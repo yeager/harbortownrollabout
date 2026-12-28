@@ -101,3 +101,26 @@ These provisional scores use the existing close-ups together with the site views
 - [Side steps](library-steps-20261219.md). The [side view](../verification/library-steps-20261219.png) matches the narrow black balusters, low return and square feet in the Lundgrens reference. The granite grain repeats and the handrail ends are simplified. Current walkthrough tests cover the main paths only.
 
 The library_approaches scenario passed all seven window, plaque, return and sign checks and six western round trips. street_addresses and world_name_signs also passed.
+
+## Seven portals
+
+[Day and night entrance comparisons](../verification/library-portals.jpg). Each pair shows the original followed by the revision. Rows run from the core to western x coordinates −400, −358, −310, −268, −130 and −88. The emphasized stone surround follows the Stockholm reference above. The six western entrances gain jointed granite jambs, a projecting lintel, recessed reveals and a metal scraper grille at the top of the existing ramp. All fourteen door panes now follow the reading-room glow. Only the core uses local spotlights.
+
+Seven shared meshes per site carry the surround, grille and fixed door details. Original hardware nodes remain on layer zero for bounds. The library approach test compares each door material and all 5,680 hardware triangles per site within 0.2 mm, checks the granite cap and rail heights, and exercises six western round trips.
+
+Western detail rises from 55 to 60 and likeness from 50 to 55. The portal has a clearer silhouette at night. The flat glass and repeated book displays still limit material quality to 50. The view shows an emitted gradient with no interior parallax. All seven overall scores remain 50.
+
+The initial double-sided trial on Linux Compatibility used Godot NG 26443087b with eight llvmpipe workers at 960 × 760 and a paused city. Each site settled for three frames before ten measured frames. Core draws changed from 1,288 to 1,182 by day and 435 to 340 at night. All western views saved 18–48 draws. Separate launches recorded higher mean frame times at the core (74.33 to 84.55 ms by day and 69.47 to 77.13 ms by night) and across the six western sites (42.61 to 46.38 and 47.40 to 51.58 ms).
+
+To separate launch variation from geometry cost, the two orientations at x = −400 and −310 were retested in the same process, alternating the original doors and revised assembly in ABBA BAAB order. Each block settled for four frames before ten measured frames. The first version cost 2.82–4.73 ms more per frame. The final version culls the back faces on closed glass and door parts. The original metal and oak materials are copied before changing their culling mode. The shared reading-room shader also culls the back faces of the closed upper windows.
+
+| Entrance | Original mean ms | Final mean ms | Draws |
+|---|---:|---:|---:|
+| −400 day | 37.16 | 36.85 | 312 → 270 |
+| −310 day | 51.76 | 52.18 | 429 → 381 |
+| −400 night | 44.97 | 44.80 | 276 → 234 |
+| −310 night | 58.39 | 58.28 | 323 → 282 |
+
+These comparisons toggle the door assembly and glass override. The upper glass keeps its final shader throughout. The result is close to neutral for the doors and does not establish a general frame rate gain.
+
+[Oblique views of all seven façades](../verification/library-wide.jpg) confirm that the upper glazing remains visible by day and night. The western sites share the same six-axis scores. The two sites at z = 17 have darker daytime doors under the canopy, while the central tree partly screens the core. The first walkthrough shutdown retained a pavement footstep playback. Switching the test to the game's normal audio-draining exit preserved the result code and the verbose rerun passed without leaked resources.

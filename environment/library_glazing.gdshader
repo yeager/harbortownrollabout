@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode cull_disabled;
+render_mode cull_back;
 
 uniform vec4 glass_color : source_color;
 uniform float night : hint_range(0.0, 1.0) = 0.0;

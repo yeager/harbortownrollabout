@@ -21,6 +21,51 @@ func verify() -> void:
 		if model.scene_file_path != "res://environment/bibliotek.glb":
 			continue
 		library_count += 1
+		var portal := model.get_node("Library portal")
+		assert(portal.get_child_count() == 7 and game.library_portal_meshes.size() == 7)
+		var triangle_counts: Array[int] = []
+		var expected := {}
+		var to_library: Transform3D = model.global_transform.affine_inverse()
+		var glass_count := 0
+		for item: MeshInstance3D in model.find_children("Entry *", "MeshInstance3D", true, false):
+			if item.name.begins_with("Entry door glass"):
+				assert(item.material_override == exterior.glass and item.layers != 0)
+				glass_count += 1
+			elif item.name == "Entry threshold":
+				assert(item.layers != 0)
+			else:
+				assert(item.layers == 0 and item.mesh.get_surface_count() == 1)
+				var finish := item.get_active_material(0)
+				var stream: PackedVector3Array = expected.get(finish, PackedVector3Array())
+				stream.append_array(to_library * item.global_transform * item.mesh.get_faces())
+				expected[finish] = stream
+		assert(glass_count == 2 and expected.size() == 3)
+		for part: MeshInstance3D in portal.get_children():
+			assert(part.mesh in game.library_portal_meshes)
+			var triangles := part.mesh.get_faces().size() / 3
+			triangle_counts.append(triangles)
+			if triangles > 144:
+				var finish := part.get_active_material(0) as BaseMaterial3D
+				assert(finish.cull_mode == BaseMaterial3D.CULL_BACK)
+				var original := PackedVector3Array()
+				for source: BaseMaterial3D in expected:
+					if source.albedo_color == finish.albedo_color:
+						assert(source.metallic == finish.metallic and source.roughness == finish.roughness)
+						assert(source.cull_mode == BaseMaterial3D.CULL_DISABLED)
+						original = expected[source]
+				var vertices := part.mesh.get_faces()
+				assert(original.size() == vertices.size())
+				for index in vertices.size():
+					assert(vertices[index].distance_to(original[index]) < .0002)
+			var box := part.get_aabb()
+			if triangles == 144:
+				assert(is_equal_approx(box.position.y, .349) and is_equal_approx(box.end.y, 2.704))
+				assert(is_equal_approx(box.size.x, 1.99))
+			if triangles == 132:
+				assert(is_equal_approx(box.end.y, .361))
+				assert(is_equal_approx(box.get_center().z, 6.73))
+		triangle_counts.sort()
+		assert(triangle_counts == [12, 24, 132, 144, 1600, 1824, 2256])
 		var panes := model.find_children("Upper glazing*", "MeshInstance3D", true, false)
 		assert(panes.size() == 4)
 		for pane: MeshInstance3D in panes:
@@ -121,7 +166,4 @@ func verify() -> void:
 				valid = false
 		checked += 1
 	print("Western library approaches checked ", checked, " valid ", valid)
-	game.queue_free()
-	await process_frame
-	await process_frame
-	quit(0 if checked == 6 and valid else 1)
+	game._finish_quit(false, 0 if checked == 6 and valid else 1)

@@ -195,6 +195,7 @@ var projector_finish: StandardMaterial3D
 var estate_instrument_lights: Array[StandardMaterial3D] = []
 var traffic_running_lenses: Array[StandardMaterial3D] = []
 var mixer_side_marker_finish: StandardMaterial3D
+var library_portal_meshes: Array[Mesh] = []
 var library_exterior := preload("res://scripts/library_exterior.gd").new()
 var library_paving: ShaderMaterial
 var bakery_display := preload("res://scripts/bakery_display.gd").new()
@@ -14520,8 +14521,7 @@ func _build_building(center: Vector3, size: Vector3, _color: Color, sign_text: S
 			var wall := model.find_child(mesh_name, true, false) as MeshInstance3D
 			wall.material_override = masonry
 		_finish_library_exterior(model)
-		_detail_library_portal(model)
-		_build_library_threshold_grille(model)
+		_light_library_portal(model)
 		_build_library_frontage(model)
 		_build_library_approach()
 	elif sign_text == "Vårdcentralen":
@@ -14723,25 +14723,60 @@ func _build_bakery_entry_light(bakery: Node3D) -> void:
 	lamp.name = "Bakery entrance light"
 	lamp.look_at(bakery.to_global(Vector3(0,.024,6.03)), bakery.global_basis.z)
 
-func _detail_library_portal(library: Node3D) -> void:
-	var stone := ShaderMaterial.new()
-	stone.shader = preload("res://environment/library_granite.gdshader")
-	stone.set_shader_parameter("stone_color", Color("#aa9d8c"))
-	var trim := _material(Color("#656259"), .76)
-	for side in [-1, 1]:
-		var x: float = side * .906
-		_make_box("Granite portal base block", Vector3(.162, .158, .177),
-			Vector3(x, .428, 6.563), Color.WHITE, false, library).material_override = stone
-		for block in 4:
-			_make_box("Jointed granite portal jamb", Vector3(.141, .522, .155),
-				Vector3(x, .773 + .527 * block, 6.554), Color.WHITE,
-				false, library).material_override = stone
-		_make_box("Portal inner shadow trim", Vector3(.022, 2.094, .066),
-			Vector3(side * .824, 1.551, 6.560), Color.WHITE, false, library).material_override = trim
-	_make_box("Granite portal lintel", Vector3(1.967, .077, .176),
-		Vector3(0, 2.646, 6.568), Color.WHITE, false, library).material_override = stone
-	_make_box("Granite lintel projecting cap", Vector3(1.990, .020, .195),
-		Vector3(0, 2.694, 6.572), Color.WHITE, false, library).material_override = stone
+func _install_library_portal(library: Node3D) -> void:
+	var portal := Node3D.new()
+	portal.name = "Library portal"
+	library.add_child(portal)
+	# Keep the original bounds for walking and batch only fixed door hardware.
+	var fittings: Array[MeshInstance3D] = []
+	for item: MeshInstance3D in library.find_children("Entry *", "MeshInstance3D", true, false):
+		if item.name.begins_with("Entry door glass"):
+			item.material_override = library_exterior.glass
+		elif item.name != "Entry threshold":
+			fittings.append(item)
+			item.layers = 0
+	if library_portal_meshes.is_empty():
+		var parts := preload("res://environment/city_infill.gd").Lot.new()
+		var stone := ShaderMaterial.new()
+		stone.shader = preload("res://environment/library_granite.gdshader")
+		stone.set_shader_parameter("stone_color", Color("#aa9d8c"))
+		var trim := _material(Color("#656259"), .76)
+		for side in [-1, 1]:
+			var x: float = side * .906
+			parts.box(stone, Vector3(x,.428,6.563), Vector3(.162,.158,.177), "Base")
+			for block in 4:
+				parts.box(stone, Vector3(x,.773 + .527*block,6.554), Vector3(.141,.522,.155), "Jamb")
+			parts.box(trim, Vector3(side*.824,1.551,6.560), Vector3(.022,2.094,.066), "Reveal")
+		parts.box(stone, Vector3(0,2.646,6.568), Vector3(1.967,.077,.176), "Lintel")
+		parts.box(stone, Vector3(0,2.694,6.572), Vector3(1.990,.020,.195), "Cap")
+		var alloy := _material(Color("#8d9494"), .48, false, "brushed")
+		alloy.metallic = .54
+		var sill := Vector3(0,.35,6.730)
+		parts.box(_material(Color("#303738")), sill + Vector3.UP*.002, Vector3(1.642,.007,.172), "Insert")
+		for side in [-1, 1]:
+			parts.box(alloy, sill + Vector3(0,.005,side*.079), Vector3(1.642,.012,.014), "End rail")
+			parts.box(alloy, sill + Vector3(side*.813,.005,0), Vector3(.016,.012,.146), "Side rail")
+		for rail in 7:
+			parts.box(alloy, sill + Vector3(0,.006,(rail-3)*.020), Vector3(1.613,.010,.008), "Scraper")
+		var local := library.global_transform.affine_inverse()
+		var closed_finishes := {}
+		for item in fittings:
+			var source := item.get_active_material(0) as BaseMaterial3D
+			if not closed_finishes.has(source):
+				var finish := source.duplicate() as BaseMaterial3D
+				finish.cull_mode = BaseMaterial3D.CULL_BACK
+				closed_finishes[source] = finish
+			parts.add(closed_finishes[source], item.mesh, local * item.global_transform, "Door hardware")
+		parts.finish()
+		for group: MeshInstance3D in parts.get_children():
+			library_portal_meshes.append(group.mesh)
+		parts.free()
+	for mesh in library_portal_meshes:
+		var group := MeshInstance3D.new()
+		group.mesh = mesh
+		portal.add_child(group)
+
+func _light_library_portal(library: Node3D) -> void:
 	for diffuser: MeshInstance3D in library.find_children("Canopy downlight diffuser*", "MeshInstance3D", true, false):
 		diffuser.material_override = _entry_light_diffuser()
 		var lamp := SpotLight3D.new()
@@ -14754,24 +14789,6 @@ func _detail_library_portal(library: Node3D) -> void:
 		library.add_child(lamp)
 		entrance_lights.append(lamp)
 
-
-func _build_library_threshold_grille(library: Node3D) -> void:
-	var grille := Node3D.new()
-	grille.name = "Library threshold grille"
-	grille.position = Vector3(0, .35, 6.730)
-	library.add_child(grille)
-	var alloy := _material(Color("#8d9494"), .48, false, "brushed")
-	alloy.metallic = .54
-	_make_box("Recessed grille insert", Vector3(1.642,.007,.172), Vector3(0,.002,0),
-		Color("#303738"), false, grille)
-	for side in [-1, 1]:
-		_make_box("Grille end rail", Vector3(1.642,.012,.014),
-			Vector3(0,.005,side*.079), Color.WHITE, false, grille).material_override = alloy
-		_make_box("Grille side rail", Vector3(.016,.012,.146),
-			Vector3(side*.813,.005,0), Color.WHITE, false, grille).material_override = alloy
-	for rail in 7:
-		_make_box("Raised scraper rail %d" % rail, Vector3(1.613,.010,.008),
-			Vector3(0,.006,(rail-3)*.020), Color.WHITE, false, grille).material_override = alloy
 
 func _build_library_approach() -> void:
 	_add_library_paving("Library sidewalk approach", 16.0, 6.70, 11.25, -.02, -.20)
@@ -14838,6 +14855,7 @@ func _add_library_paving(label: String, x: float, street: float, door: float, st
 	add_child(body, true)
 
 func _build_library_frontage(library: Node3D) -> void:
+	_install_library_portal(library)
 	var chute := preload("res://environment/library_return.glb").instantiate() as Node3D
 	chute.name = "Library book return"
 	chute.position = Vector3(-2.34, 1.20, 6.35)

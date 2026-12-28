@@ -150,8 +150,8 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Western bakery at x = −88](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) | 70 | 55 | 65 | 55 | 55 | 55 | **55/100** |
 | [Fire Station](model-reviews/fire-station-whole-building-20261227.md#rear-clerestory) | 65 | 55 | 70 | 50 | 60 | 70 | **50/100** |
 | [Car Wash](model-reviews/car-wash-whole-building-20261227.md#panel-and-glass-revision) | 70 | 65 | 75 | 55 | 70 | 80 | **55/100** |
-| [Library](model-reviews/library-whole-building-20261227.md#rear-windows-and-street-fittings) | 65 | 60 | 70 | 50 | 60 | 60 | **50/100** |
-| [Western libraries (six sites)](model-reviews/library-whole-building-20261227.md#rear-windows-and-street-fittings) | 65 | 55 | 65 | 50 | 50 | 60 | **50/100** |
+| [Library](model-reviews/library-whole-building-20261227.md#seven-portals) | 65 | 60 | 70 | 50 | 60 | 60 | **50/100** |
+| [Western libraries (six sites)](model-reviews/library-whole-building-20261227.md#seven-portals) | 65 | 60 | 65 | 50 | 55 | 60 | **50/100** |
 | [Book return](model-reviews/library-whole-building-20261227.md#rear-windows-and-street-fittings) | 75 | 70 | 65 | 55 | 65 | 70 | **55/100** |
 | [Projecting library sign](model-reviews/library-whole-building-20261227.md#rear-windows-and-street-fittings) | 75 | 65 | 75 | 55 | 60 | 70 | **55/100** |
 | [Library side steps](model-reviews/library-whole-building-20261227.md#rear-windows-and-street-fittings) | 75 | 65 | 70 | 60 | 70 | 60 | **60/100** |
@@ -280,7 +280,7 @@ A pinned-engine current-main scene traversal at `fa456ec1` counted **28 placed r
 | Imported building or facility scene | Placed roots | Placement and review status |
 | --- | ---: | --- |
 | [`bageri.glb`](../environment/bageri.glb) | 8 | [Core and seven western bakeries](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) provisionally score **55/100**. Materials and likeness limit all eight. |
-| [`bibliotek.glb`](../environment/bibliotek.glb) | 7 | [Core and six western sites](model-reviews/library-whole-building-20261227.md#rear-windows-and-street-fittings) provisionally score **50/100**. All now have rear windows, signs and returns. Western portals still lack the core detailing. |
+| [`bibliotek.glb`](../environment/bibliotek.glb) | 7 | [Core and six western sites](model-reviews/library-whole-building-20261227.md#seven-portals) provisionally score **50/100**. All now have rear windows, signs and returns. All seven portals share stonework and grilles. |
 | [`vardcentral.glb`](../environment/vardcentral.glb) | 7 | [Core and six western clinics](model-reviews/clinic-whole-building-20261227.md#plaster-and-trim) each score **50/100** provisionally. Material depth and facade fidelity remain limited. |
 | [`polisstation.glb`](../environment/polisstation.glb) | 1 | [Core police station](model-reviews/police-station-whole-building-20261227.md#office-glazing-28-december-2026) scores **55/100** after the office glazing revision. The repeated elevations still limit detail. |
 | [`brandstation.glb`](../environment/brandstation.glb) | 1 | [Core fire station](model-reviews/fire-station-whole-building-20261227.md#rear-clerestory) scores **50/100** including the three runtime bays, high windows and apron. The plain roof and tower remain open. |
