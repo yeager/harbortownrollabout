@@ -45,3 +45,20 @@ The baler, forestry harvester, wood chipper, watering tanker, road rail vehicle,
 [Front views](../verification/workplace-driver-front.jpg) and [side views](../verification/workplace-driver-side.jpg) show original left and revised right. Each operator boarded at the machine's boarding marker. Lighting and jacket colours can vary across launches. The [forestry cab](../verification/harvester-steering.jpg) shows steering at −0.38, zero and +0.38. The operator, view direction and listener now follow the front frame. The hands target the actual 185 mm wheel centreline radius instead of 160 mm.
 
 Godot NG 26443087b on Linux with isolated XDG paths passed the twelve job scenarios, grader steering and workplace selection. The selection test checks face direction, uncrossed arms at rest and palm targets within 1 mm at neutral, left, right and return. The tamper has a fixed control. At both forestry steering limits the camera and listener coincided and the camera's local horizontal direction stayed within 0.00002 of centre. This is a geometric contact check. Sleeves still obscure some fingers and the forestry rim still lacks spokes. Material ratings and overall scores are unchanged. No frame-rate change was measured here.
+
+## Dished steering wheels
+
+The forestry harvester and telescopic handler had a visible gap between their steering columns and rims. The [DJS tractor wheel photograph](https://stores.djstractorparts.com/70242933-allis-chalmers-70256852-steering-wheel-170-175-180-185-190-190xt-200-210-220/) informed the three inclined spokes and central boss. This is a generic mechanical reference. The game retains the existing controls and grip radii.
+
+Rebuild with Bob 1.3.1 using `bob eval --strict tools/workplace_spider.pipe --out vehicles/workplace_spider.glb`. Bob inspection reported one watertight mesh with 442 triangles and no non-manifold or boundary edges. Both machines reuse the same mesh. The harvester scales the spokes in the plane of the rim by 185/160 and keeps the original hub depth. The entire assembly rotates with the wheel.
+
+[Harvester](../verification/harvester-wheel.jpg) and [handler](../verification/telehandler-wheel.jpg) at both steering limits and centre, original left and revised right. Godot NG 26443087b passed workplace selection, both models, both jobs and the driven handler route. Workplace selection now checks the column endpoint within 1 mm of the hub origin and vertices inside the rim in all three spoke sectors. Sleeve occlusion remains visible near the fingers. The overall ratings remain limited by materials.
+
+Linux llvmpipe Compatibility, 960 × 760, paused city with 45 m far clip. Each comparison toggled only the hub and spokes after steering. The new part added two or three draw calls depending on view. The first ABBA check used 16 frames per state after three warmup frames per block. The largest timing difference was the handler's right turn, 80.43 → 98.41 ms. A second run reversed the initial order with BAAB ABBA and 48 measured frames per state per view.
+
+| Repeat mean ms, without → with | Left | Centre | Right |
+| --- | --- | --- | --- |
+| Forestry harvester | 94.65 → 94.68 | 90.33 → 89.79 | 81.41 → 80.78 |
+| Telescopic handler | 76.40 → 85.02 | 74.95 → 77.24 | 78.05 → 78.59 |
+
+The large right-turn difference did not repeat, but all three handler views were slower on the repeat. This change addresses missing geometry. Timing varied across runs and does not establish a moving-game FPS improvement or native Windows performance.

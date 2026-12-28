@@ -68,16 +68,7 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	yard._box(cab, "Seat back", Vector3(.53,.53,.12), Vector3(0,1.70,.48), RUBBER)
 	yard._box(cab, "Dashboard", Vector3(.82,.22,.24), Vector3(0,1.57,-.62), FRAME)
 	var wheel: Node3D = yard._pivot(cab, "Steering wheel", Vector3(0,1.78,-.42))
-	var rim := MeshInstance3D.new()
-	var ring := TorusMesh.new()
-	ring.rings = 32
-	ring.ring_segments = 8
-	ring.inner_radius = .14
-	ring.outer_radius = .18
-	rim.mesh = ring
-	rim.rotation.x = .95
-	rim.material_override = yard.city._material(RUBBER)
-	wheel.add_child(rim)
+	yard._add_dished_wheel(wheel, .14, .18, RUBBER)
 	yard._shaft(cab, "Steering column", Vector3(0,1.52,-.53), wheel.position, .035, FRAME)
 	# The boom rotates about the rear chassis pin. Its inner section and
 	# fork carriage remain children so their alignment follows the lift.

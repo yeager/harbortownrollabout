@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Connect the harvester and handler steering rims to their columns and test contact while turning](model-reviews/site-machines.md#dished-steering-wheels).
 - [x] [Face nine operators forward and verify twelve workplace control poses and forestry cab articulation](model-reviews/site-machines.md#operator-direction-and-control-contact).
 - [x] [Check glazing inside and outside ten machines and compare moving camera costs](test-reviews/workplace-eyes.md#ten-more-machines).
 - [x] [Restore eye-level views in twelve cabs and reduce rendering cost on two machines](test-reviews/workplace-eyes.md).

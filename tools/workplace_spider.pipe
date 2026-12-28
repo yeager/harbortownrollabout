@@ -1,0 +1,5 @@
+# Three dished spokes and a stepped hub. Local Z points toward the seated operator.
+# The spoke ends sit inside the 160 mm grip radius in the base size.
+def spoke(a) = extrude2d([(.028,-.022),(.056,-.019),(.134,-.012),(.155,-.016),(.155,.016),(.134,.012),(.056,.019),(.028,.022)],-.009,.009) | rot(0,-11,0) | move(0,0,-.030) | rot(0,0,a)
+def hub() = revolve([(.038,-.049),(.047,-.040),(.05,-.012),(.047,-.005),(.038,-.005),(.038,0),(.034,.004),(.025,.006)],20)
+Spider = hub() + spoke(20) + spoke(160) + spoke(270) | smooth(angle=40) | mat("Graphite",color=(.19,.21,.23),roughness=.54)

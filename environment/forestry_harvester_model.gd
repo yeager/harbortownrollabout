@@ -96,16 +96,7 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	yard._box(cab, "Seat back", Vector3(.59,.65,.14), Vector3(0,.88,.44), RUBBER)
 	yard._box(cab, "Dashboard", Vector3(1.12,.24,.28), Vector3(0,.83,-.66), FRAME)
 	var wheel: Node3D = yard._pivot(cab, "Steering wheel", Vector3(0,1.08,-.42))
-	var rim := MeshInstance3D.new()
-	var ring := TorusMesh.new()
-	ring.rings = 32
-	ring.ring_segments = 8
-	ring.inner_radius = .16
-	ring.outer_radius = .21
-	rim.mesh = ring
-	rim.rotation.x = .95
-	rim.material_override = yard.city._material(RUBBER)
-	wheel.add_child(rim)
+	yard._add_dished_wheel(wheel, .16, .21, RUBBER)
 	yard._shaft(cab, "Steering column", Vector3(0,.78,-.60), wheel.position, .04, FRAME)
 	var boom: Node3D = yard._pivot(front, "Crane lift", Vector3(0,1.55,-2.30))
 	yard._cylinder(front, "Crane base", .38, .32, boom.position, FRAME)

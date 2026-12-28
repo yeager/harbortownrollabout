@@ -913,6 +913,25 @@ func _mark_parking_bay(x: float) -> void:
 	for edge in [-2.4, 2.4]:
 		_box(self, "Yard stall stripe", Vector3(.10,.012,12), Vector3(x+edge,-.009,3), WHITE).material_override = city.marking_finish
 
+func _add_dished_wheel(wheel: Node3D, inner: float, outer: float, rubber: Color) -> void:
+	var rim := MeshInstance3D.new()
+	rim.name = "Steering rim"
+	var ring := TorusMesh.new()
+	ring.rings = 32
+	ring.ring_segments = 8
+	ring.inner_radius = inner
+	ring.outer_radius = outer
+	rim.mesh = ring
+	rim.rotation.x = .95
+	rim.material_override = city._material(rubber)
+	wheel.add_child(rim)
+	# Scale in the rim plane only, keeping the column socket depth fixed.
+	var spider := preload("res://vehicles/workplace_spider.glb").instantiate() as Node3D
+	spider.name = "Steering spider"
+	var factor := (inner + outer) * .5 / .16
+	spider.scale = Vector3(factor, 1, factor)
+	rim.add_child(spider)
+
 func _pivot(parent: Node3D, label: String, at: Vector3) -> Node3D:
 	var part := Node3D.new()
 	part.name = label

@@ -45,6 +45,25 @@ func verify_glazing(job, key: String) -> void:
 	var open_cab := key in ["amphibious_rescue", "rescue_hovercraft"]
 	assert(panes + sheets == (1 if open_cab else 4), key + " incomplete glazing")
 
+func verify_spokes(wheel: Node3D) -> void:
+	var rim := wheel.get_node("Steering rim") as MeshInstance3D
+	var ring := rim.mesh as TorusMesh
+	var spider := rim.get_node("Steering spider/Spider") as MeshInstance3D
+	var column := wheel.get_parent().get_node("Steering column") as MeshInstance3D
+	var tip := column.to_global(Vector3.UP * (column.mesh as CylinderMesh).height * .5)
+	assert(tip.distance_to(spider.global_position) < .001, "Column missed the wheel centre")
+	var major := (ring.outer_radius + ring.inner_radius) * .5
+	var minor := (ring.outer_radius - ring.inner_radius) * .5
+	var contacts := {}
+	var local := rim.global_transform.affine_inverse() * spider.global_transform
+	for vertex in spider.mesh.get_faces():
+		var point: Vector3 = local * vertex
+		var radial := Vector2(point.x, point.z)
+		# Require penetration inside the torus, not contact with its bounding box.
+		if Vector2(radial.length() - major, point.y).length() < minor - .002:
+			contacts[roundi(radial.angle() / (TAU / 3.0))] = true
+	assert(contacts.size() == 3, "All three spokes must meet the rim")
+
 func verify_driver(game, job, key: String) -> void:
 	var driver: Node3D = job.operator
 	var lids := driver.find_child("EyelidRims", true, false) as MeshInstance3D
@@ -64,6 +83,8 @@ func verify_driver(game, job, key: String) -> void:
 			_:
 				job.steering = angle
 				job._pose_steering()
+		if key in ["forestry_harvester", "telescopic_handler"]:
+			verify_spokes(job.wheel)
 		if key == "forestry_harvester":
 			assert(driver.get_parent() == job.front)
 			var previous: bool = job.cab_view
