@@ -127,8 +127,10 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 		var knuckle: Node3D = yard._pivot(truck, "Front steering knuckle", Vector3(side*.98,.48,-1.95))
 		knuckles.append(knuckle)
 		wheels.append(_wheel(knuckle, yard, Vector3.ZERO, side))
-		for z in [1.32]:
-			wheels.append(_wheel(truck, yard, Vector3(side*.98,.48,z), side))
+		var rear := wheels.back().duplicate() as Node3D
+		rear.position = Vector3(side*.98,.48,1.32)
+		truck.add_child(rear)
+		wheels.append(rear)
 	# The road chassis remains complete in both modes. Guide gear swings out
 	# beyond each bumper and lowers its flanged wheels onto the rails.
 	yard._box(truck,"Maintenance bed",Vector3(2.24,.17,3.54),Vector3(0,1.19,.43),FRAME)
@@ -148,8 +150,15 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	yard._cylinder(truck,"Beacon base",.13,.07,Vector3(.72,3.20,-2.02),FRAME,Vector3.UP)
 	yard._cylinder(truck,"Beacon",.10,.18,Vector3(.72,3.32,-2.02),Color("#e99522"),Vector3.UP)
 	var rail_wheels: Array[Node3D] = []
-	var front_gear := _rail_gear(truck,yard,-2.35,-1,rail_wheels)
-	var rear_gear := _rail_gear(truck,yard,2.15,1,rail_wheels)
+	var guide_parts: Array[MeshInstance3D] = [
+		_guide_part(preload("res://vehicles/road_rail_guide.glb"), "Machined guide wheel", STEEL, .72, .32),
+		_guide_part(preload("res://vehicles/baler_tractor_hub.glb"), "Guide wheel hub", YELLOW, .2, .43)
+	]
+	guide_parts[1].scale = Vector3.ONE * .80
+	guide_parts[1].position.x = .070
+	var front_gear := _rail_gear(truck,yard,-2.35,-1,rail_wheels,guide_parts)
+	var rear_gear := _rail_gear(truck,yard,2.15,1,rail_wheels,guide_parts)
+	for template in guide_parts: template.free()
 	for part in [truck,front_gear,rear_gear]:
 		_batch_fixed(part)
 	var grip_left := Marker3D.new()
@@ -162,7 +171,20 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 		"wheels":wheels,"knuckles":knuckles,"front_gear":front_gear,"rear_gear":rear_gear,
 		"rail_wheels":rail_wheels,"grip_left":grip_left,"grip_right":grip_right}
 
-func _rail_gear(truck: Node3D, yard: Node3D, z: float, side: int, wheels: Array[Node3D]) -> Node3D:
+func _guide_part(scene: PackedScene, label: String, color: Color, metal: float, rough: float) -> MeshInstance3D:
+	var root := scene.instantiate()
+	var part := MeshInstance3D.new()
+	part.name = label
+	part.mesh = root.find_children("*","MeshInstance3D",true,false)[0].mesh
+	root.free()
+	var finish := StandardMaterial3D.new()
+	finish.albedo_color = color
+	finish.metallic = metal
+	finish.roughness = rough
+	part.material_override = finish
+	return part
+
+func _rail_gear(truck: Node3D, yard: Node3D, z: float, side: int, wheels: Array[Node3D], guide_parts: Array[MeshInstance3D]) -> Node3D:
 	var gear: Node3D = yard._pivot(truck,"Deployable rail gear",Vector3(0,PIVOT_HEIGHT,z))
 	gear.set_meta("deploy_angle",side * angle())
 	for x in [-.48,.48]:
@@ -187,10 +209,11 @@ func _rail_gear(truck: Node3D, yard: Node3D, z: float, side: int, wheels: Array[
 	for x in [-.7175,.7175]:
 		var wheel: Node3D = yard._pivot(gear,"Flanged rail wheel",Vector3(x,0,side*ARM))
 		wheel.set_meta("radius",.25)
-		yard._cylinder(wheel,"Rail wheel tread",TREAD,.15,Vector3.ZERO,STEEL,Vector3.RIGHT)
-		yard._cylinder(wheel,"Rail flange",.30,.035,Vector3(-signf(x)*.071,0,0),FRAME,Vector3.RIGHT)
-		yard._cylinder(wheel,"Axle cap",.10,.045,Vector3(signf(x)*.09,0,0),YELLOW,Vector3.RIGHT)
-		_batch_fixed(wheel)
+		for template in guide_parts:
+			var part := template.duplicate() as MeshInstance3D
+			if x < 0: part.rotation.y = PI
+			part.position.x *= signf(x)
+			wheel.add_child(part)
 		wheels.append(wheel)
 	return gear
 
@@ -200,9 +223,15 @@ func _wheel(parent: Node3D, yard: Node3D, at: Vector3, side: int) -> Node3D:
 	yard._cylinder(wheel, "Tyre", .46, .35, Vector3.ZERO, RUBBER, Vector3.RIGHT)
 	yard._cylinder(wheel, "Wheel rim", .31, .035, Vector3(side*.18,0,0), STEEL, Vector3.RIGHT)
 	yard._cylinder(wheel, "Hub", .15, .10, Vector3(side*.20,0,0), FRAME, Vector3.RIGHT)
+	var nut := CylinderMesh.new()
+	nut.top_radius = .026
+	nut.bottom_radius = .026
+	nut.height = .035
+	nut.radial_segments = 6
+	nut.rings = 0
 	for i in 8:
 		var a := TAU*i/8
-		yard._cylinder(wheel, "Wheel nut", .026,.035,Vector3(side*.21,cos(a)*.23,sin(a)*.23),FRAME,Vector3.RIGHT)
+		yard._cylinder(wheel, "Wheel nut", .026,.035,Vector3(side*.21,cos(a)*.23,sin(a)*.23),FRAME,Vector3.RIGHT).mesh = nut
 	# Merge the tyre lugs into the wheel's fixed finish batch.
 	for i in 22:
 		var a := TAU*i/22

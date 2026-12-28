@@ -98,7 +98,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Watering tanker truck | 70 | 65 | 60 | 55 | 65 | 75 | **55/100** | 45 | [Cab and steps](model-reviews/watering-tanker-20261226.md#cab-and-steps) |
 | Mobile wood chipper | 65 | 60 | 65 | 55 | 60 | 75 | **55/100** | 45 | [Feed and discharge](model-reviews/wood-chipper-20261226.md#feed-and-discharge) |
 | Snow groomer | 75 | 65 | 70 | 55 | 70 | 75 | **55/100** | 45 | [Views and class references](model-reviews/site-machines.md) |
-| Road-rail maintenance truck | 65 | 60 | 60 | 50 | 55 | 75 | **50/100** | 50 | [Guide gear and deployment](model-reviews/road-rail-20261226.md) |
+| Road-rail maintenance truck | 65 | 60 | 60 | 55 | 55 | 75 | **55/100** | 45 | [Guide gear and deployment](model-reviews/road-rail-20261226.md) |
 | Track tamping machine | 65 | 60 | 60 | 50 | 55 | 75 | **50/100** | 50 | [Wheel profile and clearance](model-reviews/track-tamper-20261226.md) |
 | Amphibious rescue vehicle | 70 | 60 | 70 | 50 | 65 | 75 | **50/100** | 50 | [Views and class references](model-reviews/site-machines.md) |
 | Rescue hovercraft | 70 | 60 | 75 | 55 | 65 | 75 | **55/100** | 45 | [Views and class references](model-reviews/site-machines.md) |
@@ -267,7 +267,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 79 | Watering tanker truck | Site `watering_tanker` | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 80 | Mobile wood chipper | Site `wood_chipper` | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 81 | Snow groomer | Site `snow_groomer` | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 82 | Road-rail maintenance truck | Site `road_rail` | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 82 | Road-rail maintenance truck | Site `road_rail` | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 83 | Track tamping machine | Site `track_tamper` | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 84 | Amphibious rescue vehicle | Site `amphibious_rescue` | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 85 | Rescue hovercraft | Site `rescue_hovercraft` | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |

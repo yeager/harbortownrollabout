@@ -189,6 +189,8 @@ func advance(keys: Vector2, delta: float) -> void:
 	var input := keys.clamp(Vector2(-1,-1),Vector2.ONE)
 	var goal := 1.0 if rail_requested else 0.0
 	if deployment != goal:
+		steering_angle = move_toward(steering_angle,0.0,delta*.9)
+		_pose_controls()
 		deployment = move_toward(deployment,goal,delta*.7)
 		_pose_gear()
 		speed = 0

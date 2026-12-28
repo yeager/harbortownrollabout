@@ -1,0 +1,2 @@
+# Axle along X. Positive X is the exposed face, negative X is the gauge side.
+Guide = revolve([(.283,-.0885),(.30,-.080),(.30,-.064),(.292,-.056),(.259,-.0535),(.25,-.046),(.25,.061),(.241,.070),(.215,.070),(.202,.057),(.19,.035),(.138,.035),(.122,.053),(.114,.070)],24) | rot(0,90,0) | smooth(angle=36) | mat("Turned steel",color=(.54,.59,.57),roughness=.35)
