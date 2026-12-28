@@ -87,6 +87,7 @@ func compare_walls(game: Node3D, site: Node3D, camera: Camera3D) -> void:
 	game.process_mode = Node.PROCESS_MODE_DISABLED
 	camera.far = 95
 	camera.fov = 55
+	# Allow the occlusion buffer to settle after enabling the walls.
 	var views := [
 		[Vector3(40,12,16), Vector3(21,13,0), 0],
 		[Vector3(25,15.8,4), Vector3(21.3,15.8,3.5), 0],
@@ -101,11 +102,13 @@ func compare_walls(game: Node3D, site: Node3D, camera: Camera3D) -> void:
 		game._update_daylight(0)
 		camera.look_at_from_position(site.to_global(view[0]), site.to_global(view[1]))
 		var reference := PackedByteArray()
+		var draws := PackedInt32Array()
 		for enabled in [false, true, false]:
 			for wall in walls:
 				wall.visible = enabled
-			for i in 6:
+			for i in 16:
 				await RenderingServer.frame_post_draw
+			draws.append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 			var pixels := root.get_texture().get_image().get_data()
 			if reference.is_empty():
 				reference = pixels
@@ -113,6 +116,12 @@ func compare_walls(game: Node3D, site: Node3D, camera: Camera3D) -> void:
 				printerr("Hangar image changed at ", view[0], " with coverage ", enabled)
 				quit(1)
 				return
+		print("Hangar draws ", view[0], " ", draws)
+		# The rear wall must actually hide geometry before accepting equal captures.
+		if view[0] == Vector3(0,3,44) and draws[1] >= mini(draws[0], draws[2]):
+			printerr("No rear-wall occlusion detected")
+			quit(1)
+			return
 	print("Seven hangar views matched with wall coverage off, on and restored.")
 	game._finish_quit(false)
 
@@ -146,7 +155,7 @@ func drive_by(game: Node3D, site: Node3D, camera: Camera3D) -> void:
 		for wall in walls:
 			wall.visible = enabled
 		camera.global_transform = route[0]
-		for i in 6:
+		for i in 16:
 			await RenderingServer.frame_post_draw
 		for i in route.size():
 			camera.global_transform = route[i]
@@ -170,7 +179,7 @@ func drive_by(game: Node3D, site: Node3D, camera: Camera3D) -> void:
 		for wall in walls:
 			wall.visible = enabled
 		camera.global_transform = route[0]
-		for i in 6:
+		for i in 16:
 			await RenderingServer.frame_post_draw
 		var draws := 0
 		var start := Time.get_ticks_usec()

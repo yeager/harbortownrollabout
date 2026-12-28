@@ -154,3 +154,28 @@ Append `--no-hangar-walls` for controls A1 and A2. B1 and B2 leave the thirteen 
 Every frame retained focus. Recorded path and settings matched across launches, as did the final RGB captures. The player travelled 20.401 m with path checksum 3349216269. All 16 traffic vehicles moved with trajectory checksum 2178687816. Negative graphical probes rejected missing drive mode, an unscoped control, a conflicting bakery route and the eastward warmup.
 
 The four-launch comparison found 12.6% fewer draws and 4.1% fewer primitives, yet both enabled runs were slower. Mean frame time increased from 130.68 to 137.31 ms (5.1%). Update time also rose in the middle two launches. Independent launch timing cannot isolate the cause. The earlier paused camera benefit does not establish an active driving gain. Keep the discrepancy open for profiling with interleaved controls. These Linux software results do not predict Windows or hardware GPU performance.
+
+## Interleaved traffic replay
+
+Two additional 150-frame launches used the same settings, seed and drive as the fire engine test. A temporary copy of `tools/station_frame_times.gd` kept the thirteen museum walls in scope and reversed their initial visibility before preparing frames 16, 31, 46 and every subsequent 15 frames. The first launch started uncovered, the second covered. Player path, traffic checksums, focus, graphics settings and final RGB images matched the independent runs.
+
+An enable request took nine frames to match the covered control's draw count. Disabling took one. We therefore compared only frames 10–15 of each block, including the first. Every retained sample matched the corresponding independent control at the same route position in both draw calls and primitives. The cutoff follows measured visibility, independent of timing. Each column gives mean wall time in ms/frame.
+
+| Frames | Uncovered | Covered |
+| --- | --- | --- |
+| 10–15 | 120.88 | 116.44 |
+| 25–30 | 125.97 | 119.80 |
+| 40–45 | 128.85 | 116.81 |
+| 55–60 | 156.29 | 125.41 |
+| 70–75 | 130.56 | 123.32 |
+| 85–90 | 128.72 | 126.41 |
+| 100–105 | 125.46 | 115.64 |
+| 115–120 | 122.24 | 114.64 |
+| 130–135 | 123.54 | 111.81 |
+| 145–150 | 121.34 | 110.81 |
+
+All ten matched blocks favored coverage. Across 60 frames per state, mean frame time fell from 128.39 to 118.11 ms and median from 125.78 to 116.86 ms. Average draw calls fell from 4652 to 4058. Mean update time was 5.02 versus 5.00 ms. These settled samples show an 8.0% local benefit. They exclude transition frames and do not resolve the cause of the earlier independent-launch slowdown. Neither result predicts hardware GPU or Windows performance.
+
+The graphical regression checks now settle for sixteen frames and require fewer rear-view draws with coverage enabled before accepting identical captures. The original six-frame settling interval could include transition frames.
+
+The longer wait passed seven stationary views and all 54 moving image pairs. Rear draw counts were 1544, 692 and 1544 with coverage off, on and restored.
