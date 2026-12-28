@@ -28487,6 +28487,8 @@ func _fit_dumper_work_lights(model: Node3D) -> void:
 
 func _instantiate_road_model(index: int) -> Node3D:
 	var model := _build_road_model(index)
+	if index == SNOWMOBILE:
+		_finish_snowmobile_panels(model)
 	if index == PETERBILD:
 		work_vehicle_yard._warning_beacon(model, Vector3(.58, 3.235, .65))
 	elif index == MOWER:
@@ -30710,7 +30712,6 @@ func _load_vehicle_model() -> void:
 	elif vehicle_index == SNOWMOBILE:
 		bulldozer_tracks = preload("res://vehicles/bulldozer_tracks.gd").new()
 		bulldozer_tracks.fit_snowmobile(vehicle_model)
-		_finish_snowmobile_panels(vehicle_model)
 		_fit_snowmobile_grips(vehicle_model)
 	if vehicle_index == DUMPER: player_wheels.clear()
 	else: player_wheels = _rig_wheels(vehicle_model)
@@ -31021,12 +31022,10 @@ func _load_vehicle_model() -> void:
 func _finish_snowmobile_panels(model: Node3D) -> void:
 	var fairing := model.find_child("Tunnel and fairing", true, false) as MeshInstance3D
 	var bonnet := model.find_child("Graphite bonnet", true, false) as MeshInstance3D
-	var enamel := fairing.get_active_material(0).duplicate() as StandardMaterial3D
-	enamel.metallic = 0.06
-	enamel.roughness = 0.33
-	enamel.clearcoat_enabled = true
-	enamel.clearcoat = 0.36
-	enamel.clearcoat_roughness = 0.23
+	var base := fairing.get_active_material(0) as StandardMaterial3D
+	var enamel := ShaderMaterial.new()
+	enamel.shader = preload("res://environment/snowmobile_fairing.gdshader")
+	enamel.set_shader_parameter("enamel", base.albedo_color)
 	fairing.set_surface_override_material(0, enamel)
 	var graphite := bonnet.get_active_material(0).duplicate() as StandardMaterial3D
 	graphite.albedo_color = Color("#252e38")

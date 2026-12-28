@@ -774,6 +774,13 @@ func check_driving(game) -> void:
 			quit(1)
 			return
 		if index == game.SNOWMOBILE:
+			for model: Node3D in [game.vehicle_model, game.parked_cars[index]]:
+				var fairing := model.find_child("Tunnel and fairing", true, false) as MeshInstance3D
+				var finish := fairing.get_active_material(0) as ShaderMaterial if fairing else null
+				if not finish or finish.shader != preload("res://environment/snowmobile_fairing.gdshader"):
+					printerr("Missing snowmobile fairing finish on ", model.name)
+					quit(1)
+					return
 			game._refresh_status()
 			if game.dash_speed.get_parent().name != "Instrument display" or game.speedometer_kmh <= 0 \
 					or game.dash_speed.text != game.tr("%d km/h") % game.speedometer_kmh:

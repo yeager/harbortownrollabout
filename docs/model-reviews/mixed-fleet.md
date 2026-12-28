@@ -34,3 +34,22 @@ The existing paired bullet lamps are closer to the [1959 rear assembly](<https:/
 The rear now has swept tips, longer lamp surrounds, a folded metal centre panel, and recessed round bumper ends. The handle mounts reach the doors. The Blender game profile passed with warnings including unused slots and wheel n-gons. Both trial and final exports were reimported. Combining fixed trim reduced mesh objects from 163 in the trial to 147 in the final export, compared with 155 originally. All 147 have UVs and no triangle measured below 1e-12 square metres. Geometry grew from 41,262 to 44,324 triangles. Four matched Compatibility views differed by less than 0.004 mean absolute levels per RGB channel on a 0–255 scale after batching. Frame rate impact remains unmeasured.
 
 Provisional likeness rises to 60, shape and detail to 65. The roof remains thin and the flat enamel keeps the overall score at 45. The gallery test checks all four brake lenses against the active brake material.
+
+## Snowmobile fairing
+
+The [Sidewinder trail reference](https://www.yamahamotorsports.com/models/sidewinder-l-tx-gt-eps-24) shows how contrasting side graphics and dark inlets break up a large molded panel. The game keeps its cobalt color and uses an original tapered stripe and graphite vent pattern. The shader varies roughness and suppresses clearcoat over the grille. Both sides use the same local coordinates. No new mesh or decal pass.
+
+[Matched views](../verification/snowmobile-fairing-20261228.jpg) show the original on the left and revised finish on the right. The upper pair uses Axel on dry ground, the lower pair Alma with the ground snow uniform set to one. The vent slats remain visible in shade. The side profile still shows a hard crease in the shoulder and the inlet has no physical depth. Material response rises from 45 to 50. Modeled detail stays at 55.
+
+The targeted vehicle_gallery_drive test selected Snowmobile, checked both parked and player finishes, drove, steered, braked and reversed. The static visual comparison does not establish snow traction or moving highlight quality.
+
+Linux Godot NG 26443087b, Compatibility, llvmpipe with eight workers at 900 × 720. The city was paused for the comparison. A restored the previous clearcoat material on the player fairing. B used the revised shader. The two fresh profiles used ABBA and BAAB. Each block settled for three frames and measured eight consecutive frames. Values are mean milliseconds per frame, with 32 measured frames per finish per view across both runs.
+
+| View | ABBA A | ABBA B | BAAB A | BAAB B | Draws A and B |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Dry quarter | 55.85 | 52.26 | 53.82 | 55.43 | 3192 |
+| Dry side | 47.89 | 44.54 | 49.18 | 45.08 | 1468 |
+| Snow quarter | 53.37 | 52.21 | 54.07 | 52.88 | 3202 |
+| Snow side | 47.87 | 44.21 | 48.12 | 44.74 | 1477 |
+
+Both side views and the snowy quarter were faster in both orders. The dry quarter reversed direction. These short software-rendered samples cannot establish a general GPU or Windows speedup.

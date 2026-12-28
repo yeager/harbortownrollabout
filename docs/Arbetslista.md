@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Revise snowmobile side panels](model-reviews/mixed-fleet.md#snowmobile-fairing) for parked and driven models. Compare dry and snow-covered ground.
+- [ ] Inspect snowmobile vents at grazing angles and check moving highlights at night.
 - [x] [Revise classic estate headlamps](model-reviews/early-fleet.md#classic-estate-headlamps) and restore the articulated dumper projector flash.
 - [ ] Check the classic estate grille depth and lens response in rain and at night.
 - [x] [Review three east quay residents](model-reviews/quay-residents-20261228.md), seat their shoes on the pavement and lift the promenade canopy.
