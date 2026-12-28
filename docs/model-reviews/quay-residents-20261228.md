@@ -13,3 +13,13 @@
 Before gait initialization each of the six shoes sat 21.098 mm above the actor origin. The rest offset now uses the actual trainer bounds. The quay test checks that each sole starts within 1 mm of that origin, checks all ten trees and exercises passing and off-camera restarts. The three integration scores now reflect the corrected poses and route. Facial material response and repeated body shapes still limit overall quality.
 
 The separate character_ground_contact regression covered both player avatars walking and turning. tree_audio passed with 99 perches. No frame rate claim.
+
+## Rest posture and facial shadows
+
+The [before and after crops](../verification/quay-posture-20261228.jpg) pair shoulders in the first two columns and facial shading in the last two. The standing photograph above informed the slope from collar to sleeve. The sleeve cap previously reached about 1.441 m while the jacket at the shoulder pivot reached about 1.406 m. Lowering the three residents' pivots by 30 mm before rig initialization reduces the bump. They now start in the walking rig's zero-speed pose with bent elbows and planted shoes, replacing the shoe-only rest adjustment.
+
+The full head still casts shadows. For non-avatar walkers the lip, facial detail and eyelid meshes now receive light without projecting thin dark streaks across the chin and cheeks. The camera test toggled these two mesh nodes alone off/on/on/off, settling three frames per state at 900 × 720, Linux Compatibility llvmpipe on Godot NG 26443087b. The two samples per state agreed at each face. Close-up draws with shadows enabled versus disabled were 524 → 517, 544 → 537 and 526 → 519. These are isolated draw counts. No FPS inference.
+
+The shoulder contour and facial finish improve the shape and material estimates by five points. The blue and green residents are now limited by detail, material and likeness at 55. The rust resident still has an angular hairline and scores 50 for likeness. The under-nose shadow and similar body shapes remain visible. Review additional clothing and lighting before extending the stance adjustment.
+
+The final full-city comparison captured six views and exited cleanly. An earlier isolated scratch harness left renderer resources at shutdown and was excluded. The quay_walkers, character_ground_contact and character_shopper_pose scenarios passed in fresh profiles.

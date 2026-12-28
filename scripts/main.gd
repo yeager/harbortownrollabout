@@ -24249,10 +24249,11 @@ func _build_pedestrians() -> void:
 		var resident: Dictionary = walker_data.back()
 		var person: Node3D = resident.actor
 		resident.quay_route = true
-		# Off-camera residents can remain in their rest pose before gait starts.
-		for pivot: Node3D in person.get_meta("legs"):
-			var trainer := pivot.get_child(1) as MeshInstance3D
-			trainer.position.y = -pivot.position.y - trainer.get_aabb().position.y
+		# Match the rounded sleeve cap to the slope of the jacket before the
+		# gait records the rest transforms. Start with bent elbows and planted feet.
+		for shoulder: Node3D in person.get_meta("arms"):
+			shoulder.position.y -= .030
+		_animate_steps(person, 0.0, 1.0 / 60.0, false, float(resident.phase) / TAU)
 		resident.stretch = [Vector2(-36, -28), Vector2(-36, -18), Vector2(-26, -18)][i]
 		resident.speed = 1.25
 		person.rotation.y = PI
@@ -25465,6 +25466,12 @@ func _make_walker(label: String, start_x: float, lane_z: float, direction: float
 	features.position = head_origin
 	features.scale = face_scale
 	var eyelids := features.get_node("EyelidRims") as MeshInstance3D
+	if not is_avatar:
+		# The head casts the silhouette. Tiny lip and lid meshes otherwise
+		# project streaks across the skin at street shadow-map resolution.
+		eyelids.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var details := features.get_node("Facial features") as MeshInstance3D
+		details.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for surface in eyelids.mesh.get_surface_count():
 		var is_lower := eyelids.mesh.surface_get_material(surface).resource_name == "Lower eyelid skin"
 		eyelids.set_surface_override_material(surface,

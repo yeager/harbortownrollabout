@@ -46,6 +46,14 @@ func verify() -> void:
 		quit(1)
 		return
 	for neighbour in neighbours:
+		var gait = neighbour.get_meta("gait")
+		for i in 2:
+			assert(gait.arms[i].position.y < 1.35)
+			assert(gait.elbows[i].get_bone_pose_rotation(1).get_angle() > .1)
+		for label in ["EyelidRims", "Facial features"]:
+			var detail := neighbour.find_child(label, true, false) as MeshInstance3D
+			assert(detail.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		assert(neighbour.get_node("Face").cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 		for pivot: Node3D in neighbour.get_meta("legs"):
 			var shoe := pivot.get_child(1) as MeshInstance3D
 			var sole := (shoe.global_transform * shoe.get_aabb()).position.y
