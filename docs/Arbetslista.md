@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Reduce truck steering and mixer fastener geometry and compare yard and cab views](test-reviews/construction-rim-cost.md).
+- [ ] Investigate missing mixer wheel hardware groups on the pinned engine.
 - [x] [Connect the harvester and handler steering rims to their columns and test contact while turning](model-reviews/site-machines.md#dished-steering-wheels).
 - [x] [Face nine operators forward and verify twelve workplace control poses and forestry cab articulation](model-reviews/site-machines.md#operator-direction-and-control-contact).
 - [x] [Check glazing inside and outside ten machines and compare moving camera costs](test-reviews/workplace-eyes.md#ten-more-machines).

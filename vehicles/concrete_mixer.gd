@@ -702,7 +702,12 @@ func _add_cylinder(city: Node3D, label: String, at: Vector3, radius: float,
 	mesh.top_radius = radius
 	mesh.bottom_radius = radius
 	mesh.height = length
-	mesh.radial_segments = 24
+	# Small fasteners have a maximum radius of 14 mm. Keep larger fittings round.
+	match label:
+		"Service platform toe board fastener", "Underrun reflector fastener", "Mixer side marker screw", "Roller bearing cover bolt", "Tank band fastener":
+			mesh.radial_segments = 8
+		_:
+			mesh.radial_segments = 24
 	mesh.rings = 0
 	cylinder.mesh = mesh
 	cylinder.material_override = city._material(color, .46)
