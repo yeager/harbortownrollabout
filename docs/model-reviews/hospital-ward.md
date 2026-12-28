@@ -48,3 +48,16 @@ Rebuild with `bob eval --strict tools/ward_frame.pipe --out environment/ward_fra
 Paused city on Linux with Godot NG 26443087b Compatibility, 960 × 760, eight llvmpipe workers, ABBA BAAB with four settling and twelve measured frames per block. In sheet order draw calls fell from 1164 to 1136, 1314 to 1268, 2214 to 2171 and 1917 to 1894. Mean ms/frame changed from 41.52 to 42.80, 44.61 to 44.35, 38.47 to 41.00 and 49.75 to 49.31. This gives no consistent frame rate gain.
 
 A second east close-up compared the original, revised and revised with all fins hidden. Median block times were 41.61, 43.71 and 43.32 ms respectively. Removing fins alone did not recover the difference. The close-up regression remains open.
+
+## Rejected glazing experiment
+
+On 03b2c040 the same paused-city protocol compared the shipped glass against a temporary variant. It moved the sky gradient and night factor to the vertex stage, used flat room flags, skipped blind calculations in clear rooms and disabled shadow casting on the recessed panes. Both variants used the new frames and fins.
+
+| View | Current mean ms | Trial mean ms | Current median block ms | Trial median block ms |
+| --- | ---: | ---: | ---: | ---: |
+| Intake | 44.72 | 43.71 | 44.50 | 43.52 |
+| West | 45.10 | 44.90 | 45.04 | 44.66 |
+| East close-up | 44.40 | 45.03 | 42.45 | 43.83 |
+| Rear night | 49.71 | 48.86 | 49.29 | 48.57 |
+
+The last intake and night captures matched exactly in RGB. Only one pixel changed in the close-up. The west view had a mean absolute difference below 0.00001 on each 8-bit channel. The close-up lost two draws but still ran slower. Keep the existing shader. The combined experiment cannot isolate individual shader costs. Next compare the frame geometry alone with identical glazing, trim and render order.
