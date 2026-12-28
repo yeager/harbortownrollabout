@@ -24,7 +24,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Police motorcycle | 70 | 65 | 65 | 60 | 60 | 75 | **60/100** | 40 | [Shield](model-reviews/emergency-fleet.md#touring-shield) |
 | Luxury SUV | 80 | 75 | 75 | 60 | 75 | 75 | **60/100** | 40 | [Road ID 3](model-reviews/early-fleet.md) |
 | Taxi | 75 | 70 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Road ID 4](model-reviews/early-fleet.md) |
-| Recovery truck | 75 | 75 | 75 | 55 | 65 | 75 | **55/100** | 45 | [Road ID 5](model-reviews/early-fleet.md) |
+| Recovery truck | 75 | 75 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Rail and lockers](model-reviews/early-fleet.md#recovery-truck-enamel) |
 | Sports sedan | 70 | 70 | 75 | 60 | 65 | 70 | **60/100** | 40 | [Red enamel](model-reviews/early-fleet.md#sports-sedan-enamel) |
 | Classic estate | 65 | 65 | 70 | 60 | 60 | 70 | **60/100** | 40 | [Enamel](model-reviews/early-fleet.md#classic-estate-enamel) |
 | Classic fastback | 65 | 65 | 65 | 60 | 55 | 65 | **55/100** | 45 | [Paint](model-reviews/early-fleet.md#solid-enamel) |
@@ -194,7 +194,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 3 | Fire engine | Road ID 2 | [Provisional 65/100](#provisional-reference-backed-vehicle-ratings) | [Historical fire-engine score](#släckbil-711) |
 | 4 | Luxury SUV | Road ID 3 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 5 | Taxi | Road ID 4 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 6 | Recovery truck | Road ID 5 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 6 | Recovery truck | Road ID 5 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 7 | Sports sedan | Road ID 6 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 8 | Classic estate | Road ID 7 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 9 | Classic fastback | Road ID 8 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |

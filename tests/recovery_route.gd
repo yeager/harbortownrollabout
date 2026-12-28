@@ -32,6 +32,14 @@ func check_route() -> void:
 	game.allow_crashes = true
 	game.allow_red_lights = false
 	game.start_button.pressed.emit()
+	for label in ["Flatbed", "Locker door panel", "Headboard crossbeam"]:
+		var panel := game.vehicle_model.find_child(label, true, false) as MeshInstance3D
+		var finish := panel.get_active_material(0) as StandardMaterial3D if panel else null
+		if not finish or finish.metallic != 0.0 or finish.detail_enabled or not finish.normal_enabled \
+				or not finish.normal_texture or not finish.roughness_texture:
+			printerr("Missing recovery enamel on ", label)
+			quit(1)
+			return
 	game.phone.open_button.pressed.emit()
 	game.phone.take_job.pressed.emit()
 	var starting_balance: int = game.wallet

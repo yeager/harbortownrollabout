@@ -222,3 +222,22 @@ Linux Godot NG 26443087b Compatibility on llvmpipe, seed 74, parked at (-218, 2.
 Both indicators now sit 3 mm into the fixed panels. The former position left a 21 mm gap on one side and crossed the front door on the other. The bus route test checks all four corners of each housing against the actual body triangles on player, parked and traffic buses.
 
 ![Original indicators on the left and revised positions on the right](../verification/city-bus-indicators.jpg)
+
+## Recovery truck enamel
+
+The [flatbed reference](https://commons.wikimedia.org/wiki/File%3AFlatbed_tow_trucks_in_Germany_Towing_Tow_trucks_in_Germany_01.jpg) guides the contrast between painted rails and a working metal deck. Road ID 5 now imports Rescue red enamel as a dielectric instead of 22% metallic. All 17 meshes with that finish have UVs for the fine normal and roughness maps. The traction surface, yellow markings and separate cab finish remain unchanged.
+
+![Original on the left and revised on the right, curved rail above and locker below](../verification/recovery-rail.jpg)
+
+The rounded rail now has a continuous highlight without the coarse grain. In a 500 × 30 patch starting at (205, 190) in the original 960 × 760 close-up, the standard deviation of column means in the red channel fell from 1.38 to 0.58. Material rises to 60. The cab door seams and thin rear edge still limit realism.
+
+The seed 2 winch-only recovery test checked the finish on the flatbed, locker door and headboard, then passed pickup with traffic, ramp contact, winching, save restoration and loaded vehicle fit. It stops before the delivery drive.
+
+Linux Godot NG 26443087b Compatibility on llvmpipe, seed 74, paused city at (-218, 2.35) in XZ. A used the previous imported finish and B the revised one. Each block settled for four frames and timed ten, giving 40 frames per finish per view. Reversing both block and view order reproduced all four saved images pixel for pixel. Draw counts matched within each pair but changed between runs.
+
+| View | ABBA BAAB mean ms A → B | BAAB ABBA mean ms A → B | Draws first / repeat |
+|---|---|---|---|
+| Locker | 82.56 → 73.33 | 71.86 → 67.87 | 1044 / 1135 |
+| Deck | 101.59 → 96.66 | 98.33 → 91.23 | 1485 / 1574 |
+
+The first run overlapped a headless test during startup. An intermediate reverse pass gave 97.62 → 103.61 ms on the deck. Its other camera targets did not match. A wall obstructed the original wide view. These results support a cheaper locker close-up but do not establish a gameplay FPS gain.
