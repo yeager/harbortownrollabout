@@ -17,10 +17,32 @@ func verify() -> void:
 	var valid := true
 	var exterior = game.library_exterior
 	var library_count := 0
+	var source_library := preload("res://environment/bibliotek.glb").instantiate()
+	var slopes := source_library.find_children("Pitched copper roof*", "MeshInstance3D", true, false)
+	slopes.append(source_library.find_child("Copper ridge cap", true, false))
+	var reference_roof := PackedVector3Array()
+	for sheet: MeshInstance3D in slopes:
+		reference_roof.append_array(sheet.transform * sheet.mesh.get_faces())
+	var fold_bounds := (source_library.find_child("Copper standing seam", true, false) as MeshInstance3D).get_aabb()
+	source_library.free()
 	for model in game.get_children():
 		if model.scene_file_path != "res://environment/bibliotek.glb":
 			continue
 		library_count += 1
+		var sheets := model.find_child("Library copper sheets", true, false) as MeshInstance3D
+		assert(sheets.mesh == exterior.roof and sheets.mesh.get_surface_count() == 1)
+		var cover := sheets.mesh.get_faces()
+		assert(cover.size() == reference_roof.size())
+		for vertex in cover.size():
+			assert(cover[vertex].distance_to(reference_roof[vertex]) < .00025)
+		var folds := 0
+		for group: MultiMeshInstance3D in model.find_children("Library copperwork*", "MultiMeshInstance3D", false, false):
+			var batch := group.multimesh
+			if batch.mesh is BoxMesh:
+				assert(batch.mesh.get_faces().size() == 36)
+				assert(batch.mesh.get_aabb().is_equal_approx(fold_bounds))
+				folds += batch.instance_count
+		assert(folds == 30)
 		var display := model.find_child("Book display contents", true, false) as MeshInstance3D
 		assert(display.mesh == exterior.books and display.mesh.get_surface_count() == 1)
 		var points := display.transform * display.mesh.get_faces()

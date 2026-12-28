@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Replace the library roof check pattern with weathered copper and simplify 210 raised seams](model-reviews/library-whole-building-20261227.md#copper-roof).
 - [x] [Vary the eight display shelves and test book placement in all seven libraries](model-reviews/library-whole-building-20261227.md#book-displays).
 - [x] [Fit granite portals and scraper grilles at six western libraries and review all seven doors](model-reviews/library-whole-building-20261227.md#seven-portals).
 - [x] [Group the metalwork and compare graphite roof finishes on eight bakeries](model-reviews/bakery-whole-building-20261227.md#graphite-roof).

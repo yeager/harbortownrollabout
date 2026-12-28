@@ -7,6 +7,7 @@ var members: Array[NodePath] = []
 var windows: Array[MultiMesh] = []
 var pane_mesh: Mesh
 var books: ArrayMesh
+var roof: ArrayMesh
 
 func _init() -> void:
 	glass.shader = preload("res://environment/library_glazing.gdshader")
@@ -21,6 +22,7 @@ func install(model: Node3D, room_glass: ShaderMaterial) -> void:
 		_prepare_fittings(model)
 		_prepare_windows(model)
 		books = _display_books(model)
+	_install_copper(model)
 	var display := model.find_child("Book display contents", true, false) as MeshInstance3D
 	display.mesh = books
 	display.transform = Transform3D.IDENTITY
@@ -41,6 +43,26 @@ func install(model: Node3D, room_glass: ShaderMaterial) -> void:
 		if batch.mesh == pane_mesh:
 			bays.material_override = room_glass
 		model.add_child(bays, true)
+
+func _install_copper(model: Node3D) -> void:
+	var cap := model.find_child("Copper ridge cap", true, false) as MeshInstance3D
+	var panels := model.find_children("Pitched copper roof*", "MeshInstance3D", true, false)
+	panels.append(cap)
+	if roof == null:
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for panel: MeshInstance3D in panels:
+			surface.append_from(panel.mesh, 0, panel.transform)
+		var finish := ShaderMaterial.new()
+		finish.shader = preload("res://environment/library_copper.gdshader")
+		surface.set_material(finish)
+		roof = surface.commit()
+	var cover := MeshInstance3D.new()
+	cover.name = "Library copper sheets"
+	cover.mesh = roof
+	cap.get_parent().add_child(cover)
+	for panel in panels:
+		panel.free()
 
 func _prepare_windows(model: Node3D) -> void:
 	# Use the side-wall profiles for three pairs of rear windows. Each
@@ -88,6 +110,14 @@ func _prepare_fittings(model: Node3D) -> void:
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
 		batch.mesh = parts[0].mesh
+		if parts[0].name.begins_with("Copper standing seam"):
+			# The 35 mm raised folds keep their full profile and original transforms.
+			var fold := BoxMesh.new()
+			fold.size = parts[0].get_aabb().size
+			var metal := parts[0].get_active_material(0).duplicate() as StandardMaterial3D
+			metal.cull_mode = BaseMaterial3D.CULL_BACK
+			fold.material = metal
+			batch.mesh = fold
 		batch.instance_count = parts.size()
 		for i in parts.size():
 			var part: MeshInstance3D = parts[i]

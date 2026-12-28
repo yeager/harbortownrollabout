@@ -147,3 +147,22 @@ An isolated Linux Godot NG 26443087b Compatibility run with eight llvmpipe worke
 These views took about 2–6% less time per frame. Gameplay and Windows performance remain unmeasured.
 
 [Day and night city views](../verification/library-book-sites.jpg) show the left outer bay in the same site order as the portals. Labels and separate silhouettes remain visible in both orientations. The blue night tint reduces cover contrast, and the same arrangement repeats between sites. The whole-building material score remains 50.
+
+## Copper roof
+
+[Original at left and revised at right](../verification/library-copper.jpg). The original close view shows an unwanted check pattern across the copper. [Nordic Green](https://www.robametals.com/nl/producten/koper/nordic-green/) provided the patina colour reference. The simulated weathering varies the tone, roughness and metallic response between 860 mm panels and toward the eaves. Real oxidation is less regular. The ridge and slopes share one runtime mesh per library. Each raised seam keeps its original dimensions and placement with a square edge in place of a tiny bevel. The 30 folds drop from 5,640 triangles to 360.
+
+The first shader trial with additional edge and runoff calculations took 40.52 ms versus 37.65 ms in the close view. A simpler finish alone still cost 40.24 versus 38.50 ms. Simplifying the raised seams recovered the cost. The final version retains narrow shading along the folds for contrast.
+
+The original and final exterior scripts alternated in ABBA BAAB order on the same isolated building with four settling and twelve timed frames per block. Linux Godot NG 26443087b Compatibility at 960 × 760 used eight llvmpipe workers.
+
+| View | Draws | Mean ms original → revised | Median block ms original → revised |
+|---|---:|---:|---:|
+| Roof overview | 142 → 140 | 14.83 → 13.79 | 14.83 → 13.86 |
+| Close slope | 140 → 138 | 46.21 → 45.68 | 47.28 → 45.68 |
+| Street, dim light | 142 → 140 | 9.19 → 7.98 | 8.08 → 7.50 |
+| Opposite slope, dim light | 142 → 140 | 15.56 → 14.93 | 15.50 → 14.75 |
+
+Mean frame time fell by 1–13% in these samples. The street mean is sensitive to slower baseline blocks. Neither citywide nor Windows performance was measured.
+
+[Day and night city views](../verification/library-copper-city.jpg) follow the same site order as the portals. The core and the two rotated western roofs look very pale in direct sun. The seams are clearer at night. With the new copper and display work, the material axis rises from 50 to 55 across all seven sites. Uniform patina, flat glazing and repeated displays limit the result. The approach test compares the joined slopes and ridge against the original triangle positions within 0.25 mm, verifies all thirty seam bounds per roof and exercises six western round trips. Building occlusion also passed.
