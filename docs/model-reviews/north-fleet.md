@@ -139,3 +139,28 @@ Run Blender 5.3.1 with Bob 1.3.1 on PATH using `blender -b --factory-startup --p
 | Front quarter | 12.70 → 13.89 | 14.50 → 16.47 | 234 → 192 |
 | Rear | 12.55 → 13.24 | 15.05 → 15.51 | 224 → 184 |
 | Side | 11.98 → 12.24 | 13.77 → 14.83 | 289 → 249 |
+
+## Road marking operator station
+
+The [earlier carrier references](#road-marking-platform) establish the platform layout. The pedestal, pressure dials and yellow controls are a generic interpretation for the two onboard supplies. Both pointers are fixed decorative geometry. The switches sit between the dials to leave the pointers readable. [Matched studio views](../verification/marker-controls-studio.jpg) show the original on the left.
+
+The five existing deck surfaces now use the project paint, rubber and brushed steel textures, normal and roughness maps and a metal mask for the exposed steel. Existing UVs avoid the cost of the initial three-axis projection. The carriage groups its fixed hardware separately from the deck, nozzle and gauge wheel. The assembly test checks material maps, cached mesh reuse and independent pivots. The crosswalk, centerline and parking jobs passed with a 40 cm offset.
+
+Isolated comparison on Linux llvmpipe Compatibility with eight threads, 960 × 760 and shadows, one truck per process, ABBA, ten settling frames followed by 48 samples per block. Each view has 96 timed frames per variant.
+
+| View | Draws before → after | Mean ms before → after | p95 ms before → after |
+|---|---:|---:|---:|
+| Instruments | 635 → 627 | 26.45 → 30.06 | 27.94 → 31.64 |
+| Platform | 168 → 168 | 18.86 → 20.50 | 20.08 → 21.63 |
+| Generator | 116 → 116 | 16.52 → 17.75 | 17.33 → 18.74 |
+| Full truck | 371 → 359 | 16.21 → 17.06 | 17.23 → 18.04 |
+
+[City comparison](../verification/marker-controls-city.jpg) in the same paused scene, swapping the deck and carriage at the earlier three camera transforms. ABBA BAAB, three settling frames and ten samples per block, 40 frames per version per view.
+
+| View | Draws before → after | Mean ms before → after |
+|---|---:|---:|
+| Front quarter | 1332 → 1324 | 45.62 → 44.46 |
+| Side | 1108 → 1109 | 37.13 → 37.08 |
+| Rear platform | 777 → 775 | 39.92 → 40.71 |
+
+The close views cost more on the software renderer. City results vary by angle and do not establish an overall gameplay speedup. Detail rises to 65 and materials to 55. The static instruments, sharp supply hose turns and plain chassis deck keep the overall score at 55.

@@ -49,8 +49,18 @@ func verify() -> void:
 		if variant[0] == "marking":
 			var deck := cold.get_node("Marking platform equipment") as MeshInstance3D
 			assert(deck.mesh.get_surface_count() == 5)
-			assert(deck.get_meta("fixed_source_meshes") >= 60)
+			assert(deck.get_meta("fixed_source_meshes") >= 90)
+			for index in deck.mesh.get_surface_count():
+				var material := deck.get_active_material(index) as StandardMaterial3D
+				assert(material.normal_enabled and material.normal_texture and material.roughness_texture)
+				assert(material.albedo_texture and not material.uv2_triplanar)
+				if material.metallic > 0:
+					assert(material.metallic_texture)
 			var carriage := cold.get_node("Spray carriage slide/Spray head carriage") as Node3D
+			assert(carriage.get_node("Paint nozzle").layers == 1)
+			assert(carriage.get_node("Gauge wheel axle/Gauge wheel pivot").is_in_group("yard_wheels"))
+			var hardware := carriage.get_node("Spray carriage hardware") as MeshInstance3D
+			assert(hardware.get_meta("fixed_source_meshes") >= 6)
 			assert(not deck.get_aabb().has_point(deck.to_local(carriage.global_position)))
 			if not cold_only:
 				assert(deck.mesh.has_meta("fixed_vehicle_lods"))

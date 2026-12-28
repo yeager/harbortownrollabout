@@ -1418,7 +1418,7 @@ func build_lift_truck(parent: Node3D) -> void:
 		if part.mesh is CylinderMesh:
 			part.mesh = part.mesh.duplicate()
 			part.mesh.radial_segments = 6 if part.material_override == brass else 12
-	_group_lift_trim(boom, fittings, "Boom plumbing")
+	_group_rigid_trim(boom, fittings, "Boom plumbing")
 	var collar := _box(boom, "Extension collar", Vector3(.435,.378,.14), Vector3(0,0,3.48), FRAME)
 	_round_lift_panel(collar, .025)
 	_cylinder(boom, "Boom hinge pin", .115,.47,Vector3.ZERO,STEEL,Vector3.RIGHT)
@@ -1442,12 +1442,12 @@ func build_lift_truck(parent: Node3D) -> void:
 			trim.append(_beam(basket, "Basket end rail", Vector3(-.50,y,z), Vector3(.50,y,z), .044,.044,STEEL))
 	for z in range(7):
 		trim.append(_box(basket, "Basket grip strip", Vector3(.91,.006,.02), Vector3(0,-.269,.25+z*.105), FRAME))
-	_group_lift_trim(basket, trim, "Basket rails and treads")
+	_group_rigid_trim(basket, trim, "Basket rails and treads")
 	_box(basket, "Basket control enclosure", Vector3(.25,.15,.13), Vector3(-.32,.55,.18), FRAME)
 	_box(basket, "Basket emergency stop", Vector3(.048,.025,.048), Vector3(-.35,.638,.18), RED)
 
 # Group only rigid trim in the frame it travels with. Keep the sliding arm and level basket independent.
-func _group_lift_trim(pivot: Node3D, parts: Array[MeshInstance3D], label: String) -> void:
+func _group_rigid_trim(pivot: Node3D, parts: Array[MeshInstance3D], label: String) -> void:
 	preload("res://scripts/fixed_vehicle_assembly.gd").build(pivot, parts, label, 2, true)
 	for part in parts:
 		if part.layers == 0:
@@ -2618,6 +2618,11 @@ func build_marking_truck(parent: Node3D) -> void:
 		_shaft(carriage, "Paint feed line", Vector3(x,-.025,-.11),Vector3(x,-.31,-.13),.016,TIRE)
 		_shaft(carriage, "Bead feed line", Vector3(x,-.02,.09),Vector3(x,-.31,.13),.018,Color("#687957"))
 	_box(carriage, "Gauge wheel fork", Vector3(.16,.30,.095), Vector3(.21,-.35,.20), STEEL)
+	# The nozzle is the gameplay origin. Batch only trim fixed to the sliding carriage.
+	var trim: Array[MeshInstance3D] = []
+	trim.assign(carriage.find_children("*", "MeshInstance3D", false, false))
+	trim.erase(carriage.get_node("Paint nozzle"))
+	_group_rigid_trim(carriage, trim, "Spray carriage hardware")
 	var gauge_axle := _pivot(carriage, "Gauge wheel axle", Vector3(.28,-.55,.20))
 	gauge_axle.rotate_y(PI)
 	var gauge_wheel := _pivot(gauge_axle, "Gauge wheel pivot", Vector3.ZERO)

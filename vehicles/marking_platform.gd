@@ -4,7 +4,7 @@ extends RefCounted
 const Fixed = preload("res://scripts/fixed_vehicle_assembly.gd")
 const RoundedPanel = preload("res://vehicles/rounded_vehicle_panel.gd")
 const GROUP := "Marking platform equipment"
-const KEY := "marking-platform/v1"
+const KEY := "marking-platform/v2"
 
 var yard
 var root: Node3D
@@ -62,7 +62,35 @@ func build(builder, parent: Node3D) -> void:
 	_tube(Vector3(-.44, 1.29, 2.85), Vector3(-.44, 1.59, 2.85), .084, steel)
 	_box("Seat cushion", Vector3(-.44, 1.66, 2.85), Vector3(.47, .14, .48), rubber, .052)
 	_box("Backrest", Vector3(-.44, 1.86, 3.11), Vector3(.47, .43, .09), rubber, .04)
+	# Leave knee room between the seat edge and the instrument pedestal.
+	_box("Console foot", Vector3(-.44, 1.25, 2.08), Vector3(.27, .04, .23), steel)
+	_tube(Vector3(-.44, 1.27, 2.08), Vector3(-.44, 1.96, 2.08), .052, steel)
+	_box("Regulator cabinet", Vector3(-.44, 2.045, 2.08), Vector3(.56, .26, .18), teal, .023)
+	_box("Switch shelf", Vector3(-.44, 1.94, 2.23), Vector3(.56, .048, .17), steel)
+	for side in [-1, 1]:
+		var dial := Vector3(-.44 + side*.132, 2.061, 2.17)
+		_tube(dial, dial + Vector3.BACK*.024, .077, steel)
+		_tube(dial + Vector3.BACK*.024, dial + Vector3.BACK*.029, .064, enamel)
+		_tube(dial + Vector3.BACK*.032, dial + Vector3(side*.026,.041,.032), .005, rubber)
+		_tube(dial + Vector3.BACK*.028, dial + Vector3.BACK*.039, .011, rubber)
+		for tick in 7:
+			var angle := (tick - 3) * .63
+			var edge := Vector3(sin(angle), cos(angle), 0)
+			_tube(dial + edge*.048 + Vector3.BACK*.032, dial + edge*.057 + Vector3.BACK*.032, .003, rubber)
+		var stem := Vector3(-.44 + side*.058, 1.964, 2.254)
+		_tube(stem, stem + Vector3.UP*.021, .034, rubber)
+		_tube(stem, stem + Vector3.UP*.076, .012, steel)
+		_tube(stem + Vector3.UP*.071, stem + Vector3.UP*.106, .029, yellow)
 	Fixed.build_lod_cached(root, parts, GROUP, KEY)
+	# Use existing mesh UVs to avoid three texture projections per sample.
+	for surface in [steel, rubber, teal, yellow, enamel]:
+		var texture := "brushed" if surface == steel else ("rubber" if surface == rubber else "paint")
+		preload("res://art/surfaces/model_finish.gd").apply_microfinish(surface, texture)
+		surface.albedo_texture = preload("res://art/surfaces/model_finish.gd").TILES[texture]
+		surface.normal_texture = surface.detail_normal
+		surface.normal_enabled = true
+		surface.normal_scale = .35
+		surface.uv1_scale = Vector3(3, 3, 1)
 
 func _finish(color: String, roughness: float, metallic := 0.0) -> StandardMaterial3D:
 	var finish := StandardMaterial3D.new()
