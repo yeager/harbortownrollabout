@@ -29,6 +29,20 @@ static func schedule(parent: Node, game: Node) -> void:
 	street.add_beam()
 	street.sample_platform(game.tram)
 	street.sample_road_rail(game.road_rail_job.machine)
+	# These parked vehicles enter the shopping avenue view outside local light volumes.
+	var refuse := game.parked_cars[game.REFUSE] as Node3D
+	if refuse:
+		street.sample_surface(refuse.find_child("Pressed hopper wear liner", true, false) as MeshInstance3D)
+	var kitchen := game.parked_cars[game.FOOD_TRUCK] as Node3D
+	if kitchen:
+		for detail in ["Vent throat", "Rear strap hinge"]:
+			street.sample_surface(kitchen.find_child(detail, true, false) as MeshInstance3D)
+	var trike := game.parked_cars[game.SHOPPER] as Node3D
+	if trike:
+		# The ceramic backing is surface zero. Only the printed enamel needs preparation.
+		var plate := trike.find_child("Rear registration plate", true, false) as MeshInstance3D
+		if plate and plate.mesh and plate.mesh.get_surface_count() > 1:
+			street.sample_surface(plate, Vector3(-1.25, 0, -3), plate.get_active_material(1))
 	# The Supercar and police indicators share this emissive material variant.
 	var car := game.parked_cars[game.AVENTARO] as Node3D
 	if car:

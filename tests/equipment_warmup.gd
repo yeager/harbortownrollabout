@@ -10,7 +10,7 @@ var trailer_samples := 0
 var tree_samples := {}
 var freight_samples := {}
 var rail_samples := {}
-var arcade_samples := {}
+var approach_samples := {}
 var timber_texture := false
 var bench_sample := false
 var backrest_sample := false
@@ -92,7 +92,12 @@ func _observe(node: Node) -> void:
 		var optic := car.find_child("Continuous headlamp Y light guide", true, false) as MeshInstance3D
 		var film := truck.find_child("Rear outer corner reflective film", true, false) as MeshInstance3D
 		var library := current_scene.game.get_node("Biblioteket") as Node3D
-		var arcade_parts := [optic, film, library.find_child("Upper glazing", true, false),
+		var refuse := current_scene.game.parked_cars[current_scene.game.REFUSE] as Node3D
+		var kitchen := current_scene.game.parked_cars[current_scene.game.FOOD_TRUCK] as Node3D
+		var trike := current_scene.game.parked_cars[current_scene.game.SHOPPER] as Node3D
+		var approach_parts := [optic, film, refuse.find_child("Pressed hopper wear liner", true, false),
+				kitchen.find_child("Vent throat", true, false), kitchen.find_child("Rear strap hinge", true, false),
+				trike.find_child("Rear registration plate", true, false), library.find_child("Upper glazing", true, false),
 				library.find_child("Granite lintel", true, false)]
 		var tree_parts := {}
 		for tree_name in ["StreetTree_00", "StreetTree_01"]:
@@ -108,7 +113,7 @@ func _observe(node: Node) -> void:
 					assert(sample.get_active_material(surface) == source.get_active_material(surface))
 				tree_samples[[source.name, lamp]] = tree_samples.get([source.name, lamp], 0) + 1
 			if sample is MeshInstance3D and sample.material_override:
-				for part: MeshInstance3D in arcade_parts:
+				for part: MeshInstance3D in approach_parts:
 					if sample.mesh != part.mesh:
 						continue
 					assert(lamp == (part == film))
@@ -117,9 +122,13 @@ func _observe(node: Node) -> void:
 						var flash := sample.material_override as StandardMaterial3D
 						assert(flash.emission_enabled and flash.emission == preload("res://scripts/turn_indicators.gd").ON_COLOR)
 						assert(flash != optic.get_active_material(0))
+					elif part.name == "Rear registration plate":
+						assert(part.mesh.get_surface_count() == 2)
+						assert(sample.material_override == part.get_active_material(1))
+						assert(sample.material_override != part.get_active_material(0))
 					else:
 						assert(sample.material_override == part.get_active_material(0))
-					arcade_samples[part.name] = arcade_samples.get(part.name, 0) + 1
+					approach_samples[part.name] = approach_samples.get(part.name, 0) + 1
 				if rail_meshes.has(sample.mesh):
 					assert(sample.material_override == rail_meshes[sample.mesh] and not lamp)
 					assert(sample.material_override.detail_normal and sample.material_override.roughness_texture)
@@ -287,8 +296,8 @@ func _check() -> void:
 	print("Dock glass and bench slats ", glass_samples, " ", backrest_sample)
 	passed = passed and backrest_sample and glass_samples.size() == 2
 	const RailModel := preload("res://environment/road_rail_model.gd")
-	print("Arcade samples ", arcade_samples)
-	passed = passed and arcade_samples.size() == 4 and arcade_samples.values().all(func(count): return count == 1)
+	print("Arcade and shopping avenue samples ", approach_samples)
+	passed = passed and approach_samples.size() == 8 and approach_samples.values().all(func(count): return count == 1)
 	print("Road-rail samples ", rail_samples)
 	passed = passed and rail_samples.size() == 2
 	for tint in [RailModel.FRAME, RailModel.STEEL]:

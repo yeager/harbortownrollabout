@@ -60,3 +60,22 @@ A separate instrumented drive traced the first frame 5 stall to the refuse truck
 The old canopy obscured the localized name from the pavement. The two boards now sit flush on the outer canopy edge. Their light arms overlap the top of each board and both beams still land near its centre. The placement is an original adaptation informed by [commercial canopy designs](https://dcisigns.com/news/post/4-trends-popularizing-aluminum-canopies-for-commercial-use) and the Sickla reference above.
 
 [Six paired views](../verification/shopping-signs.jpg) show the old placement on the left of each pair. The neighbouring wall still blocks the lower rear entrance from beyond the path. On the frozen scene with the experimental panels enabled, draw counts fell by two to six. Timing changes ranged from −0.15 to +0.95 ms per view. No new geometry, translation or rating change.
+
+## Parked vehicle stalls
+
+On the Supercar avenue drive, the first view of the refuse hopper liner, food truck vent screen, strap hinge and tricycle plate triggered long draws at frames 5, 112, 124 and 141. The existing Compatibility splash viewport now draws the four live meshes away from the beam. The plate has two surfaces. Preparing only the ceramic backing left frame 141 at 215 and 227 ms in the first trial. The final version uses the printed enamel from surface 1 on the offscreen copy.
+
+[Per-frame measurements](../test-reviews/avenue-warmup.csv) use the avenue protocol above with the ordinary driving camera and no shopping panels. The comparison ran A1, B1, B2, A2 with fresh profiles and separate copies of the same shader cache. A uses the equipment preparation script from 1ce311cd. The last control of the first trial also served as A1. B uses the new preparation script. Local sweeper edits were identical throughout. Times are milliseconds. Preparation includes the wait for the first post-draw callback and excludes other startup stages.
+
+| Run | Preparation | Mean frame | Median | p95 | Hopper | Vent | Hinge | Plate |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| A1 | 3283.10 | 67.70 | 58.35 | 164.83 | 265.14 | 239.54 | 195.39 | 220.21 |
+| B1 | 4071.14 | 68.15 | 61.33 | 85.98 | 71.17 | 61.35 | 57.05 | 61.23 |
+| B2 | 3991.46 | 63.17 | 56.57 | 87.46 | 70.88 | 53.73 | 51.83 | 56.65 |
+| A2 | 3279.53 | 69.49 | 59.12 | 164.53 | 265.80 | 249.58 | 201.30 | 219.66 |
+
+Across the two 150-frame runs per variant, frames above 150 ms fell from 20 to 12. The four targeted frames improved in both pairs. Other stalls remain, including the cyclist and bicycle at frames 133 and 135. The pooled rate rose from 14.58 to 15.23 FPS, though the first pair was slightly slower on average. Every frame still exceeded 33.33 ms under Linux llvmpipe. No hardware GPU or Windows timing is inferred.
+
+Preparation averaged 750 ms longer while measured driving averaged 440 ms shorter. The sum of those two phases increased by 310 ms. Keep this tradeoff visible when reviewing startup. The benefit is fewer interruptions during the drive. The traffic and player checksums matched the avenue trial. Every sampled world position, draw count and primitive count matched, as did the final RGB captures.
+
+The graphical equipment test verified the live meshes, finishes and lighting, one sample per part and no leftover warmup viewports. The 1280 × 720 menu matched the prior indicator test exactly. One separate splash run took 78.97 seconds to reach the menu on the software renderer. This is a startup observation, not a paired measurement.
