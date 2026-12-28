@@ -25,6 +25,17 @@ func verify() -> void:
 		fail("The hangar must display the parked orbiter on its floor.")
 		return
 	var floor_bounds := floor.global_transform * floor.get_aabb()
+	var tug := museum.get_node("Aircraft towing tractor") as Node3D
+	var wheels := tug.find_children("Wheel*", "MeshInstance3D", true, false)
+	assert(wheels.size() == 4)
+	var tug_bounds := AABB(tug.global_position, Vector3.ZERO)
+	for part: MeshInstance3D in tug.find_children("*", "MeshInstance3D", true, false):
+		var box := part.global_transform * part.get_aabb()
+		tug_bounds = tug_bounds.merge(box)
+		if part in wheels:
+			assert(absf(box.position.y - floor_bounds.end.y) < .005)
+	assert(tug_bounds.size.distance_to(Vector3(2.98,1.755,8.83)) < .01)
+	assert(not game._on_foot_clear(tug.global_position))
 	var tires := orbiter.find_children("*gear rounded tire*", "MeshInstance3D", true, false)
 	if tires.size() != 6:
 		fail("The parked orbiter must stand on all six landing-gear tires.")

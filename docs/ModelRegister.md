@@ -1,6 +1,6 @@
 # Runtime mesh source register
 
-246 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
+247 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
 
 ## Characters (25)
 
@@ -135,7 +135,7 @@
 | [wash_hall.glb](<../environment/wash_hall.glb>) | 11,980 | 3 | 0 |
 | [wash_tower.glb](<../environment/wash_tower.glb>) | 2,004 | 4 | 0 |
 
-## Vehicles (123)
+## Vehicles (124)
 
 | Source | Triangles | Materials | Images |
 | --- | ---: | ---: | ---: |
@@ -143,6 +143,7 @@
 | [PatrolRadar.glb](<../vehicles/PatrolRadar.glb>) | 4,400 | 5 | 0 |
 | [a_traktor.glb](<../vehicles/a_traktor.glb>) | 129,478 | 38 | 2 |
 | [adrio_matrex.glb](<../vehicles/adrio_matrex.glb>) | 50,086 | 17 | 0 |
+| [aircraft_tug.glb](<../vehicles/aircraft_tug.glb>) | 23,616 | 7 | 0 |
 | [airstrim_globetour.glb](<../vehicles/airstrim_globetour.glb>) | 44,588 | 12 | 0 |
 | [ambulance.glb](<../vehicles/ambulance.glb>) | 268,746 | 39 | 1 |
 | [ambulance_helicopter.glb](<../vehicles/ambulance_helicopter.glb>) | 87,600 | 14 | 0 |

@@ -31,6 +31,16 @@ func build(city: Node3D, street_edge_x: float) -> void:
 	exhibit.find_child("Front fascia", true, false).material_override = fascia
 	_add_roof_drainage(city)
 	_add_forecourt(city, street_edge_x)
+	# Keep the east gallery aisle open at local X = 15.
+	var tug := preload("res://vehicles/aircraft_tug.glb").instantiate() as Node3D
+	tug.name = "Aircraft towing tractor"
+	tug.scale = Vector3.ONE / MODEL_SCALE
+	tug.rotation.y = PI
+	var floor_mesh := exhibit.find_child("Hangar floor",true,false) as MeshInstance3D
+	var floor_box := (global_transform.affine_inverse() * floor_mesh.global_transform) * floor_mesh.get_aabb()
+	tug.position = Vector3(18.35, floor_box.end.y, 0)
+	add_child(tug)
+	_wall(city,tug.position + Vector3.UP * .88 / MODEL_SCALE,Vector3(2.98,1.755,8.83) / MODEL_SCALE)
 	# Recess the lenses in the soffit of the imported entrance marquee.
 	for x in [-4.85, -2.43, 0.0, 2.43, 4.85]:
 		var fitting := Vector3(x, 5.075, -27.18)

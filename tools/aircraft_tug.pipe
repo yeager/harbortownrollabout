@@ -1,0 +1,2 @@
+# Rounded ballast casing between the two wheel arches, Z up.
+ballast = box(2.94, 2.22, 1.28) | bevel(vertical,.06,segs=5) | bevel(top_rim,.07,segs=5) | smooth(angle=35) | mat("Enamel",color=(.81,.84,.83),roughness=.35)
