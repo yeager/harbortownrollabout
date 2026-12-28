@@ -105,7 +105,21 @@ func verify() -> void:
 	var clinic_count := 7 if "--no-clinic-occluders" not in OS.get_cmdline_user_args() else 0
 	var police := game.find_children("Police station occluder", "OccluderInstance3D", true, false) as Array
 	assert(police.size() == (1 if "--police-occluder" in OS.get_cmdline_user_args() else 0))
-	assert(clinics.size() == clinic_count and count == instances.size() + row.size() + clinics.size() + police.size())
+	var mall: Node3D = game.shopping_center
+	var boxes := mall.find_children("Shopping panel occluder*", "OccluderInstance3D", false, false)
+	var solids: Array[AABB] = [AABB(Vector3(-17.25, 5.155, -9.35), Vector3(34.5, .29, 18.7))]
+	for side in [-1, 1]:
+		solids.append(AABB(Vector3(side * 16.85 - .16, 0, -9.175), Vector3(.32, 3.08, 18.35)))
+		solids.append(AABB(Vector3(-16.69, 3.335, side * 9.0 - .175), Vector3(33.38, 1.85, .35)))
+	for box: OccluderInstance3D in boxes:
+		var extent := (box.occluder as BoxOccluder3D).size
+		var bounds := box.transform * AABB(-extent * .5, extent)
+		for solid in solids:
+			if solid.encloses(bounds.grow(.001)):
+				solids.erase(solid)
+				break
+	assert(boxes.size() == 5 and solids.is_empty())
+	assert(clinics.size() == clinic_count and count == instances.size() + row.size() + clinics.size() + police.size() + boxes.size())
 	for item: OccluderInstance3D in clinics + police:
 		var facade := item.get_parent() as MeshInstance3D
 		assert(item in game.solid_core_camera_guard.cores)

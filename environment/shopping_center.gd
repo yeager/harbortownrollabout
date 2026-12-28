@@ -30,6 +30,7 @@ class Entrance:
 var share_box_finishes := "--experimental-shopping-materials" in OS.get_cmdline_user_args()
 var static_box_finishes: Dictionary[Color, StandardMaterial3D] = {}
 var city: Node3D
+var opaque_panels: Array[AABB] = []
 var entrances: Array[Entrance] = []
 var glass: StandardMaterial3D
 var opal: StandardMaterial3D
@@ -69,7 +70,8 @@ func build(town: Node3D) -> void:
 	for side in [-1,1]:
 		_floor("Side walk to second entrance",Vector3(walk_outer_edge-FLOOR_HALF_WIDTH,.14,FRONT_TERRACE_EDGE+11.9),
 			Vector3(side*(walk_outer_edge+FLOOR_HALF_WIDTH)*.5,-.065,(FRONT_TERRACE_EDGE-11.9)*.5),STONE)
-	_box("Standing seam roof",Vector3(34.5,.29,18.7),Vector3(0,5.30,0),INK)
+	var roof := _box("Standing seam roof",Vector3(34.5,.29,18.7),Vector3(0,5.30,0),INK)
+	opaque_panels.append(roof.transform * roof.get_aabb())
 	var seams := Lot.new()
 	seams.name = "Roof folds"
 	add_child(seams)
@@ -113,6 +115,17 @@ func _build_promenade_shopfront_surrounds() -> void:
 			jamb.material_override = cast_stone
 
 
+func add_panel_occluders() -> int:
+	for panel in opaque_panels:
+		var shape := BoxOccluder3D.new()
+		shape.size = panel.size - (Vector3.ONE * .36).min(panel.size * .5)
+		var core := OccluderInstance3D.new()
+		core.name = "Shopping panel occluder"
+		core.position = panel.get_center()
+		core.occluder = shape
+		add_child(core, true)
+	return opaque_panels.size()
+
 func _end_wall(side: float) -> void:
 	var x := side * END_WALL_X
 	var depth := WALL_Z * 2.0 + FASCIA_DEPTH
@@ -124,6 +137,8 @@ func _end_wall(side: float) -> void:
 	add_child(wall)
 	var steel: StandardMaterial3D = city._material(INK, .42)
 	wall.box(masonry, Vector3(x, 1.54, 0), Vector3(size.x, 3.08, depth), "Brick base")
+	# The collision envelope includes transparent clerestory glass. Stop below its sill.
+	opaque_panels.append(AABB(Vector3(x - size.x * .5, 0, -depth * .5), Vector3(size.x, 3.08, depth)))
 	wall.box(masonry, Vector3(x, 4.86, 0), Vector3(size.x, .78, depth), "Brick header")
 	for z in [-5.8, 0.0, 5.8]:
 		wall.box(masonry, Vector3(x, 3.775, z), Vector3(size.x, 1.39, .60), "Beam pier")
@@ -184,8 +199,9 @@ func _facade(side: float) -> void:
 		trim.box(frame, at+Vector3(0,.557,side*.216), Vector3(4.44,.023,.024), "Windowsill drip edge")
 		for vent in [-1.74,-.73,.73,1.74]:
 			trim.box(gasket, at+Vector3(vent,.624,side*.108), Vector3(.063,.014,.012), "Display window drain outlet")
-	_wall("Entrance lintel and facade fascia", Vector3(FACADE_HALF_WIDTH * 2.0, FASCIA_HEIGHT, FASCIA_DEPTH),
+	var fascia := _wall("Entrance lintel and facade fascia", Vector3(FACADE_HALF_WIDTH * 2.0, FASCIA_HEIGHT, FASCIA_DEPTH),
 		Vector3(0, FASCIA_CENTER_Y, side * WALL_Z), BRICK)
+	opaque_panels.append(fascia.transform * fascia.get_aabb())
 	for x in range(-16,17):
 		trim.box(timber, Vector3(x,4.68,side*(WALL_Z+.19)), Vector3(.055,.72,.084), "Vertical fascia fin")
 	trim.finish()

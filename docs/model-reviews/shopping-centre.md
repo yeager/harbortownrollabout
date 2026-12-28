@@ -31,3 +31,11 @@ Grouping the 33 roof seams into one mesh reduced total draws even with the new g
 | West | 2796 → 2738 | 24.57 → 25.20 |
 | Corner | 1473 → 1445 | 22.16 → 21.32 |
 | Entrance | 1379 → 1335 | 26.73 → 27.15 |
+
+## Opaque panels
+
+Five inset boxes cover the roof, both brick bases below the upper windows and both horizontal bands above the entrances. The building occlusion test independently checks their fit and counted 61 building occluders. Glass and doorways remain clear.
+
+[Ten paired crops](../verification/shopping-panels.jpg) show the control on the left of each pair. The full 960 × 760 captures matched exactly. Linux llvmpipe Compatibility, frozen scene, 95 m far plane, six daylight and four darker views. Each view alternated on/off in BAAB ABBA order with B enabled, four settling and six measured frames per block.
+
+The west wall reduced draws from 2,144 to 1,032 but mean frame time rose from 23.63 to 26.86 ms. Inside looking east, draws fell from 205 to 90 and mean time fell from 30.99 to 21.04 ms. Looking through the high windows kept all 152 draws. The evidence supports less hidden geometry submission. Moving gameplay FPS remains unverified. No art rating change.
