@@ -85,7 +85,7 @@ The [Dalarna café illustration](https://dalarna.nu/lokala-kafeer-dalarna/) info
 
 The previous [facade instance test](../test-reviews/facade-instance-check-20261227.md) retained the old geometry. This revision removes 17 front and 34 side strips per instance during installation. The eight buildings now have 408 fewer live mesh nodes, with no change to the imported GLB. The walls share the station siding shader with a bakery-specific red.
 
-![Old horizontal trim and revised vertical boards from the front and rear in day and night lighting](../verification/bakery-siding.jpg)
+![Old horizontal trim and revised vertical boards from the front and rear in day and cycling lighting](../verification/bakery-siding.jpg)
 
 Provisional core axes S 70, D 50, C 70, M 45, L 55, I 60. The lowest axis rises from 40 to **45/100**. The gables and rear now respond to changing light across individual boards. The large cup sign is washed out in direct sun. The rear remains windowless and the roof needs weathering.
 
@@ -98,15 +98,21 @@ Pinned Godot NG 26443087b on Linux with software OpenGL, 900 × 720. The static 
 | Night front | 127.74 | 118.69 | 6744 → 6540 |
 | Night rear | 146.45 | 151.02 | 3633 → 3565 |
 
-The moving camera comparison used a paused city. The original control restored the 408 imported strips and old wall finish in the revised scene. Both paths kept the new plate position. In the first run the initial revised daylight pass had 147919 draws versus 115294 on each repeat. Including startup yielded 6.25 → 5.74 FPS in daylight and 7.34 → 7.13 at night. A separate run warmed each variant through the full approach before timing.
+The moving camera comparison used a paused city. The original control restored the 408 imported strips and old wall finish in the revised scene. Both paths kept the new plate position. In the first run the initial revised daylight pass had 147919 draws versus 115294 on each repeat. Including startup yielded 6.25 → 5.74 FPS in daylight and 7.34 → 7.13 in cycle mode. A separate run warmed each variant through the full approach before timing.
 
 For each lighting condition, warm original and revised once each, then alternate ABBA BAAB with A as original. Each pass settles for four frames then moves through 14 points at (10−k, 3.8, 13−0.23k) relative to the core bakery, looking at (0,3,5) relative to it. Four passes per variant, 56 frames total per variant per light. FPS equals measured frames divided by elapsed time.
 
 | Warm approach | Original FPS | Revised FPS | Total draws per pass |
 | --- | ---: | ---: | ---: |
 | Day | 6.157 | 6.863 | 118031 → 115235 |
-| Night | 7.050 | 7.693 | 79405 → 76854 |
+| Cycle (mode 2) | 7.050 | 7.693 | 79405 → 76854 |
 
 ![End of approach before and after the wall change](../verification/bakery-siding-approach.jpg)
 
 This is one warmed software-rendering run. It does not establish a general driving improvement, GPU speedup or Windows result. The rear and startup costs remain open. Passed bakery_display, bakery_access, bakery_contact_release and building_occlusion. All eight address plates now meet the shell within 1 mm.
+
+## Upper windows
+
+[Core views before and after](../verification/bakery-upper.jpg) show daytime and forced midnight. All eight sites reuse the front pattern at the rear with one shared cream trim mesh and shaded panes. The side walls remain plain. Core detail rises to 55 and materials to 50, setting the provisional minimum at 50. The display and seven-language receipt tests passed.
+
+Linux Compatibility llvmpipe 26443087b, paused city, 960 × 760, original/revised/revised/original, four settling then twelve measured frames. Repeat images matched. Day front and rear times changed from 103.26 to 100.05 and 107.33 to 104.79 ms/frame. Forced midnight changed from 82.54 to 81.48 and 85.30 to 86.04. Cycle mode changed from 143.44 to 155.83 and 134.41 to 135.60. No general gain established.

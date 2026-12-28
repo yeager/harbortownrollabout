@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit and inspect upper bakery windows](model-reviews/bakery-whole-building-20261227.md#upper-windows).
 - [x] [Compare instanced axle assemblies against the original crane](model-reviews/special-fleet.md#crane-axle-draw-comparison) in four views.
 - [x] [Open the mobile crane carrier windows and fit the lower cab](model-reviews/special-fleet.md#mobile-crane-carrier-cab).
 - [ ] Round the crane carrier seats, fit a steering column and reduce daylight rendering cost.

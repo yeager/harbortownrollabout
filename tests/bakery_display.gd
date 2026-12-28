@@ -15,6 +15,11 @@ func run() -> void:
 			for vertex in loaf.mesh.get_faces():
 				expected.append(loaf.global_transform * vertex)
 		display.install(bakery)
+		var rear := bakery.find_child("Rear bakery windows",true,false) as Node3D
+		assert(rear.find_children("*","MeshInstance3D",false,false).size() == 4)
+		for pane: MeshInstance3D in rear.find_children("*","MeshInstance3D",false,false):
+			assert((rear.transform * pane.transform * pane.get_aabb()).end.z < -5.59)
+			assert(pane.mesh == display.window_trim or pane.material_override == display.glazing)
 		assert(not bakery.find_child("*cladding course*", true, false))
 		for title in ["Timber house shell", "Bakery timber gables"]:
 			var wall := bakery.find_child(title, true, false) as MeshInstance3D

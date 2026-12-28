@@ -26,7 +26,7 @@ The Century 2400 CC reference in row 69 shows a pale hull, contrasting trim and 
 
 A rejected experiment merged 42 fittings into two surfaces. The daytime overview dropped from 838 to 758 draws, but seven of eight views took longer, the merged meshes lost their imported levels of detail and an ordered triangle comparison failed. The final model retains the original meshes and limits 14 gauge ticks and 16 screw heads to 12 m with a 1 m margin. Rails, steering, needles and swivel movement remain independent.
 
-[Berth comparison](../verification/motorboat-berth.jpg) shows original left and revised right, day then night. Paused city, Linux Godot NG 26443087b Compatibility, eight llvmpipe workers, 960 × 760 before cropping. Each camera ran original, revised, revised, original with four settling and twelve measured frames per block. The overview looks from offset (10,6,13) with 40° vertical field of view. The close-ups use the same camera transforms within each pair.
+[Berth comparison](../verification/motorboat-berth.jpg) shows original left and revised right, day then cycling light (mode 2). Paused city, Linux Godot NG 26443087b Compatibility, eight llvmpipe workers, 960 × 760 before cropping. Each camera ran original, revised, revised, original with four settling and twelve measured frames per block. The overview looks from offset (10,6,13) with 40° vertical field of view. The close-ups use the same camera transforms within each pair.
 
 | View | Original draws | Revised draws | Original ms/frame | Revised ms/frame |
 | --- | ---: | ---: | ---: | ---: |
@@ -34,12 +34,12 @@ A rejected experiment merged 42 fittings into two surfaces. The daytime overview
 | Engine day | 864 | 812 | 70.04 | 60.15 |
 | Helm day | 1507 | 1449 | 73.69 | 78.76 |
 | Hatch day | 1704 | 1678 | 38.77 | 40.90 |
-| Overview night | 733 | 673 | 47.33 | 46.33 |
-| Engine night | 678 | 648 | 81.09 | 80.60 |
-| Helm night | 1225 | 1199 | 83.06 | 82.98 |
-| Hatch night | 2187 | 2161 | 76.47 | 79.55 |
+| Overview cycle | 733 | 673 | 47.33 | 46.33 |
+| Engine cycle | 678 | 648 | 81.09 | 80.60 |
+| Helm cycle | 1225 | 1199 | 83.06 | 82.98 |
+| Hatch cycle | 2187 | 2161 | 76.47 | 79.55 |
 
-The 30 small fittings no longer cast individual shadows. All repeat captures within each state matched. The final run used dummy audio. Night lighting differed between runs, so compare only within each pair. Draws fell in every view. Both hatch views and the daylight helm took longer. No general frame rate gain established. Both player profiles passed the helm fit check. Material rises from 45 to 50 for the new surface separation, setting the provisional overall score at **50/100**.
+The 30 small fittings no longer cast individual shadows. All repeat captures within each state matched. The final run used dummy audio. Cycle lighting differed between runs, so compare only within each pair. Draws fell in every view. Both hatch views and the daylight helm took longer. No general frame rate gain established. Both player profiles passed the helm fit check. Material rises from 45 to 50 for the new surface separation, setting the provisional overall score at **50/100**.
 
 ## Mobile crane carrier cab
 
@@ -52,9 +52,9 @@ The mobile crane photo linked in row 71 shows a broad glazed carrier cab below t
 | Front quarter day | 5800 | 5790 | 61.03 | 61.61 |
 | Side day | 5720 | 5712 | 44.87 | 46.34 |
 | Front day | 2914 | 2907 | 28.76 | 29.43 |
-| Front quarter night | 12592 | 12582 | 87.81 | 86.95 |
+| Front quarter cycle | 12592 | 12582 | 87.81 | 86.95 |
 
-Repeated captures matched within each state. Draw counts fell throughout. The glass and interior cost time in all three daylight views. The small night gain is within run variation. Material rises from 45 to 50 for visible glazing and separate paint response. Overall **50/100**. The squared seat silhouettes and missing lower steering column remain visible.
+Repeated captures matched within each state. Draw counts fell throughout. The glass and interior cost time in all three daylight views. The small cycle-mode gain is within run variation. Material rises from 45 to 50 for visible glazing and separate paint response. Overall **50/100**. The squared seat silhouettes and missing lower steering column remain visible.
 
 ## Crane axle draw comparison
 
@@ -67,7 +67,7 @@ The parked carrier uses nine shared meshes for 64 fixed cylinders across four ax
 | Front quarter day | 5790 | 5665 | 776662 | 780502 | 61.56 | 60.75 |
 | Side day | 5712 | 5623 | 467772 | 475068 | 54.07 | 56.24 |
 | Front day | 2907 | 2790 | 211742 | 216350 | 32.85 | 31.17 |
-| Front quarter night | 11129 | 11019 | 1502569 | 1504201 | 93.20 | 94.32 |
+| Front quarter cycle | 11129 | 11019 | 1502569 | 1504201 | 93.20 | 94.32 |
 
-Draws fell in all views. Side and night timings regressed. Neither a whole-game improvement nor full recovery of the previous cab cost is established. The comparison harness reported three orphan objects on exit. The second crane built only its wheels, leaving its turret, hook and boom marker unattached.
+Draws fell in all views. Side and cycle-mode timings regressed. Neither a whole-game improvement nor full recovery of the previous cab cost is established. The comparison harness reported three orphan objects on exit. The second crane built only its wheels, leaving its turret, hook and boom marker unattached.
 The full crane test passed with and without graphics and had no orphan warnings. The graphical run also checked axle orientations and wheel centers because the headless dummy renderer returns identity transforms.
