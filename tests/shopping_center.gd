@@ -12,6 +12,18 @@ func verify() -> void:
 	game.set_process(false)
 	game._change_seat()
 	var mall = game.shopping_center
+	for face in ["North window trim", "South window trim"]:
+		var group: Node = mall.get_node(face)
+		var counts: Dictionary = group.get_meta("semantic_parts")
+		assert(group.get_child_count() == 4)
+		assert(counts["Display window mullion cap"] == 30 and counts["Display window transom cap"] == 18)
+		assert(counts["Sloped stone windowsill"] == 6 and counts["Display window drain outlet"] == 24)
+		assert(counts["Vertical fascia fin"] == 33)
+	for z in [-5.8, 0.0, 5.8]:
+		var beam := mall.get_node("Glued timber ceiling beam %d" % roundi(z*10)) as MeshInstance3D
+		var bounds := beam.transform * beam.get_aabb()
+		assert(is_equal_approx(bounds.end.x, mall.FACADE_HALF_WIDTH))
+		assert(bounds.end.y >= 5.155 and is_equal_approx(bounds.position.y, 4.81))
 	var arcade := game.get_node("Glasgarden") as Node3D
 	var windows := arcade.get_node("Arcade windows")
 	var parts: Dictionary = windows.get_meta("semantic_parts")

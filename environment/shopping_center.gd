@@ -1,5 +1,6 @@
 extends Node3D
 
+const Lot := preload("res://environment/city_infill.gd").Lot
 const FLOOR_HALF_WIDTH := 17.0
 const FLOOR_HALF_DEPTH := 9.15
 const FRONT_TERRACE_EDGE := 11.65
@@ -73,7 +74,7 @@ func build(town: Node3D) -> void:
 	for x in range(-16,17):
 		_box("Folded roof seam",Vector3(.035,.058,18.55),Vector3(x,5.46,0),Color("#495958"))
 	for z in [-5.8,0.0,5.8]:
-		_box("Glued timber ceiling beam",Vector3(33.1,.24,.29),Vector3(0,4.93,z),WOOD)
+		_box("Glued timber ceiling beam %d" % roundi(z*10),Vector3(2*FACADE_HALF_WIDTH,.35,.29),Vector3(0,4.985,z),WOOD)
 		for x in [-10.0,0.0,10.0]:
 			_luminaire(Vector3(x,4.74,z))
 		_light(Vector3(0,4.4,z),9.6,1.15)
@@ -116,6 +117,13 @@ func _facade(side: float) -> void:
 	const PIER_WIDTH := .34
 	const PLINTH_LEFT := PIER_OFFSET + PIER_WIDTH * .5
 	const PLINTH_RIGHT := 2.22
+
+	var trim := Lot.new()
+	trim.name = "North window trim" if side < 0 else "South window trim"
+	add_child(trim)
+	var frame: StandardMaterial3D = city._material(Color("#405252"))
+	var gasket: StandardMaterial3D = city._material(Color("#192827"))
+	var stone: StandardMaterial3D = city._material(STONE)
 	for x in [-14.45,-9.6,-4.75,4.75,9.6,14.45]:
 		var at := Vector3(x,0,side*WALL_Z)
 		var pier_right: float = x + PIER_OFFSET + PIER_WIDTH * .5
@@ -127,30 +135,22 @@ func _facade(side: float) -> void:
 		var pane := _wall("Facade display window",Vector3(4.40,2.68,.045),at+Vector3.UP*1.94,WHITE)
 		pane.material_override = glass
 		pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var frame := Color("#405252")
-		var gasket := Color("#192827")
 		for bar in [-2.18,-1.46,0.0,1.46,2.18]:
-			_box("Display window glazing gasket",Vector3(.095,2.68,.041),
-				at+Vector3(bar,1.94,side*.039),gasket)
-			_box("Display window mullion cap",Vector3(.054,2.68,.065),
-				at+Vector3(bar,1.94,side*.067),frame)
+			trim.box(gasket, at+Vector3(bar,1.94,side*.039), Vector3(.095,2.68,.041), "Display window glazing gasket")
+			trim.box(frame, at+Vector3(bar,1.94,side*.067), Vector3(.054,2.68,.065), "Display window mullion cap")
 		for y in [.629,2.63,3.257]:
-			_box("Display window transom gasket",Vector3(4.44,.083,.045),
-				at+Vector3(0,y,side*.04),gasket)
-			_box("Display window transom cap",Vector3(4.44,.045,.086),
-				at+Vector3(0,y,side*.063),frame)
-		var sill := _box("Sloped stone windowsill",Vector3(4.46,.079,.40),
-			at+Vector3(0,.587,side*.018),STONE)
-		sill.rotation.x = side*deg_to_rad(5.0)
-		_box("Windowsill drip edge",Vector3(4.44,.023,.024),
-			at+Vector3(0,.557,side*.216),frame)
+			trim.box(gasket, at+Vector3(0,y,side*.04), Vector3(4.44,.083,.045), "Display window transom gasket")
+			trim.box(frame, at+Vector3(0,y,side*.063), Vector3(4.44,.045,.086), "Display window transom cap")
+		var slope := Basis(Vector3.RIGHT, side*deg_to_rad(5.0)).scaled_local(Vector3(4.46,.079,.40))
+		trim.add(stone, trim.unit_box, Transform3D(slope, at+Vector3(0,.587,side*.018)), "Sloped stone windowsill")
+		trim.box(frame, at+Vector3(0,.557,side*.216), Vector3(4.44,.023,.024), "Windowsill drip edge")
 		for vent in [-1.74,-.73,.73,1.74]:
-			_box("Display window drain outlet",Vector3(.063,.014,.012),
-				at+Vector3(vent,.624,side*.108),gasket)
+			trim.box(gasket, at+Vector3(vent,.624,side*.108), Vector3(.063,.014,.012), "Display window drain outlet")
 	_wall("Entrance lintel and facade fascia", Vector3(FACADE_HALF_WIDTH * 2.0, FASCIA_HEIGHT, FASCIA_DEPTH),
 		Vector3(0, FASCIA_CENTER_Y, side * WALL_Z), BRICK)
 	for x in range(-16,17):
-		_box("Vertical fascia fin",Vector3(.055,.72,.084),Vector3(x,4.68,side*(WALL_Z+.19)),WOOD)
+		trim.box(timber, Vector3(x,4.68,side*(WALL_Z+.19)), Vector3(.055,.72,.084), "Vertical fascia fin")
+	trim.finish()
 	_wall("Facade structural jamb", Vector3(.24, PIER_HEIGHT, .32),
 		Vector3(-2.36, PIER_HEIGHT * .5, side * WALL_Z), INK)
 	# Fit each dark jamb up to the brick pier beside the next window.

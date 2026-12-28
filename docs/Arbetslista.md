@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Review the shopping centre, connect roof beams and group fixed window trim](model-reviews/shopping-centre.md).
+- [ ] Review the blank shopping centre end walls and canopy depth against Sickla entrance photos.
 - [x] [Review Glasgården, close the storey gap and frame the front and rear glazing](model-reviews/glasgarden.md).
 - [ ] Give Glasgården textured masonry and review light spill at the shop entrances.
 - [x] [Raise four garage beams, anchor the lamps and extend the door track supports](model-reviews/fire-station-whole-building-20261227.md#garage-ceiling).
