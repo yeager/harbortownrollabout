@@ -30,12 +30,14 @@ func run() -> void:
 	assert(cab.global_position.distance_to(before) > .2)
 	var boom: Node3D = parts.boom
 	var head: Node3D = parts.head
-	var rollers := head.find_children("Feed roller teeth*", "MeshInstance3D", false, false)
-	assert(rollers.size() == 2 and rollers[0].mesh == rollers[1].mesh)
+	var rollers: Model.FeedRollers = head.get_node("Feed roller teeth").multimesh
+	assert(rollers == parts.rollers and rollers.instance_count == 2)
 	var cheeks := head.find_children("Head cheek*", "MeshInstance3D", false, false)
 	assert(cheeks.size() == 2)
-	for roller: MeshInstance3D in rollers:
-		var bounds := roller.transform * roller.get_aabb()
+	for index in 2:
+		var pose := rollers.poses[index]
+		assert(is_equal_approx(pose.origin.x, -.35 if index == 0 else .35))
+		var bounds := pose * rollers.mesh.get_aabb()
 		assert(absf(bounds.size.y - .35) < .001)
 		assert(bounds.size.x > .33 and bounds.size.z > .32)
 		for cheek: MeshInstance3D in cheeks:

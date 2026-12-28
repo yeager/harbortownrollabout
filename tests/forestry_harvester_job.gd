@@ -43,7 +43,21 @@ func run() -> void:
 		assert(game.delivery_points == reward + (30 if index == 2 else 0), "Reward must occur only on completion")
 		job.harvest()
 		assert(game.delivery_points == reward + (30 if index == 2 else 0), "Repeated harvest must not duplicate reward")
-		for frame in 45: job.advance(Vector2.ZERO, .05)
+		for frame in 45:
+			job.advance(Vector2.ZERO, .05)
+			var left: Transform3D = job.rollers.poses[0]
+			var right: Transform3D = job.rollers.poses[1]
+			if DisplayServer.get_name() != "headless":
+				assert(left.is_equal_approx(job.rollers.get_instance_transform(0)))
+				assert(right.is_equal_approx(job.rollers.get_instance_transform(1)))
+			assert(left.origin.is_equal_approx(Vector3(-.35,-.59,-.25)))
+			assert(right.origin.is_equal_approx(Vector3(.35,-.59,-.25)))
+			assert(left.basis.is_equal_approx(right.basis.transposed()))
+			if frame == 3:
+				assert(left.basis.x.z > .1 and right.basis.x.z < -.1)
+			if frame >= 28:
+				assert(not job.saw_audio.playing)
+				assert(left.basis.is_equal_approx(Basis.IDENTITY))
 		assert(not job.trees[index].visible and job.logs[index].visible, "Processed tree must become logs")
 	assert(job.completed and job.cut.count(true) == 3)
 	var finished: Dictionary = job.checkpoint()
@@ -63,5 +77,10 @@ func run() -> void:
 	var first: int = job.nearest_tree()
 	job.harvest()
 	assert(first >= 0 and job.cut[first], "A driven approach must allow harvesting")
+	job.advance(Vector2.ZERO, .2)
+	assert(job.saw_time > 0 and job.leave(true))
+	assert(job.saw_time == 0 and not job.saw_audio.playing)
+	for index in 2:
+		assert(job.rollers.poses[index].basis.is_equal_approx(Basis.IDENTITY))
 	print("FORESTRY_HARVESTER_JOB_PASS boarding driving harvesting rewards save reset")
 	game._finish_quit(false)

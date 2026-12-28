@@ -8,6 +8,15 @@ const RUBBER := Color("#232626")
 const GLASS := Color(.27, .45, .49, .43)
 const Batch := preload("res://environment/telehandler_model.gd")
 
+class FeedRollers extends MultiMesh:
+	# Keep the axle positions on the CPU. The dummy renderer returns identity on readback.
+	var poses: Array[Transform3D] = [Transform3D.IDENTITY, Transform3D.IDENTITY]
+
+	func set_angle(angle: float) -> void:
+		for index in 2:
+			poses[index].basis = Basis(Vector3.UP, -angle if index == 0 else angle)
+			set_instance_transform(index, poses[index])
+
 func build(root: Node3D, yard: Node3D) -> Dictionary:
 	root.name = "Forestry harvester"
 	var front: Node3D = yard._pivot(root, "Articulated front frame", Vector3.ZERO)
@@ -120,6 +129,10 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	steel.albedo_color = Color("#948b79")
 	steel.metallic = .72
 	steel.roughness = .49
+	var rollers := FeedRollers.new()
+	rollers.transform_format = MultiMesh.TRANSFORM_3D
+	rollers.mesh = teeth
+	rollers.instance_count = 2
 	for side in [-1, 1]:
 		yard._box(head, "Head cheek %d" % side, Vector3(.13,.90,.23), Vector3(side*.38,-.55,.055), PAINT)
 		yard._cylinder(head, "Knife pivot", .10, .17, Vector3(side*.36,-.25,-.11), STEEL, Vector3.UP)
@@ -133,21 +146,20 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 			yard._cylinder(head, "Roller flange", .137, .022, centre + Vector3.UP*end*.183, STEEL)
 			yard._box(head, "Bearing carrier", Vector3(.18,.065,.37),
 				centre + Vector3(0,end*.23,.11), PAINT)
-		var roller := MeshInstance3D.new()
-		roller.name = "Feed roller teeth"
-		roller.mesh = teeth
-		roller.material_override = steel
-		roller.position = centre
-		head.add_child(roller, true)
+		rollers.poses[0 if side < 0 else 1].origin = centre
+	rollers.set_angle(0.0)
+	var pair := MultiMeshInstance3D.new()
+	pair.name = "Feed roller teeth"
+	pair.multimesh = rollers
+	pair.material_override = steel
+	# The axle and flanges cast the drum shadow.
+	pair.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	head.add_child(pair)
 	yard._box(head, "Saw housing", Vector3(.95,.18,.61), Vector3(0,-1.10,-.04), FRAME)
 	for frame in [root, front, rear, cab, boom, stick, head]:
 		Batch.new()._batch_fixed(frame, yard if frame == head else null)
-	# The axle and flanges cast the drum shadow. Skip the small serrations.
-	for part in head.get_children():
-		if part is MeshInstance3D and part.material_override == steel:
-			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return {"front":front, "rear":rear, "bogies":bogies, "wheels":wheels, "cab":cab,
-		"wheel":wheel, "boom":boom, "stick":stick, "head":head,
+		"wheel":wheel, "boom":boom, "stick":stick, "head":head, "rollers":rollers,
 		"seat":cab.get_node("Seat cushion")}
 
 func _hose(yard: Node3D, parent: Node3D, points: Array) -> void:

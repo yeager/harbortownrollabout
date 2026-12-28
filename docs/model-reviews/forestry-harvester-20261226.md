@@ -20,7 +20,7 @@ The replacement removes each guard's three boxes (36 triangles) and uses one 100
 
 [Moipu steel feed roller](https://www.moipu.com/steel1.html) and its [product illustration](https://www.moipu.com/uploads/8/6/6/1/86616400/moipu-steel-800px-3d_orig.png) informed the open rows of teeth. The tooth count and dimensions are adaptations for the game. The former rubber drums and smooth bands intersected the side plates. Both sides now share a serrated steel mesh between end flanges, with dark axles and painted bearing carriers. The revised plates clear the tooth envelope. Ten rows of five teeth give the worn metal a distinct silhouette against the recessed axle.
 
-Rebuild with Bob 1.3.1 using `bob eval --strict tools/forestry_feed_teeth.pipe --out vehicles/forestry_feed_teeth.glb`. Bob inspection reported ten watertight pieces, 920 exported triangles and zero boundary or non-manifold edges. The assembly follows the boom. Individual rollers do not spin and the knife arms are still angular. Detail rises from 60 to 65, material from 50 to 55 and the provisional overall score from 50 to 55. The finish lacks wear maps and the hydraulic lines still need work.
+Rebuild with Bob 1.3.1 using `bob eval --strict tools/forestry_feed_teeth.pipe --out vehicles/forestry_feed_teeth.glb`. Bob inspection reported ten watertight pieces, 920 exported triangles and zero boundary or non-manifold edges. The assembly follows the boom. The initial rollers were stationary. The knife arms are still angular. Detail rises from 60 to 65, material from 50 to 55 and the provisional overall score from 50 to 55. The finish lacks wear maps and the hydraulic lines still need work.
 
 [Cab and two close-ups, original left and revision right](../verification/forestry-feed.jpg). The cab view mainly shows the boom. The initial prototype added two close-up draws and 1.14 ms in the front view. Grouping the head cylinders by vertex tint and keeping shadow casting on the axles and flanges instead of the teeth reduced that cost.
 
@@ -33,3 +33,11 @@ Godot NG 26443087b on Linux llvmpipe Compatibility at 960 × 760, paused forestr
 | Oblique | 87.26 → 86.75 | 277 → 276 | 784 |
 
 Forestry model, harvesting job and workplace selection passed. The model test checks both roller envelopes against both side plates and confirms mesh sharing. The gallery checker covered 96 identities and 59 assembled subjects.
+
+## Feed motion
+
+The toothed rows now share a two-instance MultiMesh and counter-rotate once per 1.4-second cut with eased acceleration and braking. Both inward faces move toward the plate. This is a visual approximation. The tree still follows the separate fall animation. The job updates the pair only during cutting or when clearing the pose. Leaving mid-cut or resetting clears the pose and stops the sound. The four-second source clip also stops at the end of a normal cut.
+
+The pinned engine's dummy renderer returns identity for MultiMesh transform queries. The model stores the two local poses on the CPU and sends them to the renderer. The headless tests check the poses and clearance. The graphical job test additionally compares renderer transforms to those poses for each of the three cuts.
+
+Model, workplace selection, headless and graphical harvesting checks passed on Godot NG 26443087b. Matched Linux llvmpipe Compatibility views at 960 × 760 compared the stationary mesh with ten sampled poses over the first quarter of the cut, ABBA BAAB, four warmup frames per block and 40 measured frames per variant. Front mean 20.63 → 20.37 ms, 285 draws and 93,668 primitives each. Oblique mean 85.64 → 83.51 ms, 276 draws and 1,659,328 primitives each. These short runs verify unchanged submission counts in both views. They do not establish a general frame rate gain.

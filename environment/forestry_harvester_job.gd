@@ -2,6 +2,7 @@ extends Node3D
 ## A small managed forestry plot. Coordinates and progress are local to the plot.
 
 const Batch := preload("res://environment/telehandler_model.gd")
+const CUT_SECONDS := 1.4
 const Model := preload("res://environment/forestry_harvester_model.gd")
 const SITE := Vector3(-664, .12, 86)
 const HOME := Vector3(0, 0, 7)
@@ -21,6 +22,7 @@ var front: Node3D
 var boom: Node3D
 var stick: Node3D
 var head: Node3D
+var rollers: Model.FeedRollers
 var wheels: Array[Node3D] = []
 var trees: Array[Node3D] = []
 var logs: Array[Node3D] = []
@@ -68,6 +70,7 @@ func build(town: Node3D, at: Vector3 = SITE) -> void:
 	boom = parts.boom
 	stick = parts.stick
 	head = parts.head
+	rollers = parts.rollers
 	wheel = parts.wheel
 	wheel_rest = wheel.basis
 	wheels.assign(parts.wheels)
@@ -165,6 +168,7 @@ func leave(recovery := false) -> bool:
 	drive_speed = 0
 	operator.hide()
 	engine_audio.stop()
+	_stop_feed()
 	city.walker.global_position = landing
 	city.walker.show()
 	city.walking_velocity = Vector3.ZERO
@@ -220,7 +224,7 @@ func harvest() -> void:
 	if index < 0: return
 	cut[index] = true
 	fall[index] = .001
-	saw_time = 1.4
+	saw_time = CUT_SECONDS
 	saw_audio.play()
 	if cut.count(true) == cut.size() and not completed:
 		completed = true
@@ -229,6 +233,16 @@ func harvest() -> void:
 		city.phone.receive(RECEIPT)
 		city._refresh_ui()
 	city._save_checkpoint()
+
+func _pose_feed() -> void:
+	# Opposite rotations move both inner tooth rows toward the back plate (+Z).
+	var angle := TAU * smoothstep(0.0, CUT_SECONDS, CUT_SECONDS - saw_time)
+	rollers.set_angle(angle)
+
+func _stop_feed() -> void:
+	saw_time = 0.0
+	saw_audio.stop()
+	_pose_feed()
 
 func advance(keys: Vector2, delta: float) -> void:
 	if not is_finite(delta) or delta <= 0: return
@@ -239,7 +253,10 @@ func advance(keys: Vector2, delta: float) -> void:
 		if fall[index] >= 1:
 			trees[index].hide()
 			logs[index].show()
-	saw_time = maxf(0, saw_time - delta)
+	if saw_time > 0:
+		saw_time = maxf(0, saw_time - delta)
+		if saw_time == 0.0: saw_audio.stop()
+		_pose_feed()
 	if not driving: return
 	var available: bool = city._forklift_controls_available()
 	var e := available and Input.is_key_pressed(KEY_E)
@@ -295,7 +312,7 @@ func reset() -> void:
 	boom.rotation.y = 0
 	posed_steering = INF
 	e_was_down = false
-	saw_time = 0
+	_stop_feed()
 	for index in trees.size():
 		trees[index].rotation = Vector3.ZERO
 		trees[index].show()
