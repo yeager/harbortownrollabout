@@ -5,7 +5,7 @@
 | Road ID | Reference | Assessment |
 | --- | --- | --- |
 | 46 | [Turbo cabriolet](<https://commons.wikimedia.org/wiki/File%3APorsche_911_Turbo_Cabriolet_RUF_BTR_%281987%29_%2853998868727%29.jpg>) | The lamps and rear wing are distinctive. The square bumper and narrow wheel arches lose the broader stance of the reference. |
-| 47 | [Military utility vehicle](<https://commons.wikimedia.org/wiki/File%3A1942_Willys_MB_%22Jeep%22_%28VFF_182%29.jpg>) | The split screen, vertical grille and spare are convincing. The pale olive finish lacks depth and the discs look flat. Verify signals near the rear corners. |
+| 47 | [Military utility vehicle](<https://commons.wikimedia.org/wiki/File%3A1942_Willys_MB_%22Jeep%22_%28VFF_182%29.jpg>) | The split screen, vertical grille and spare are convincing. The original pale olive finish and flat discs prompted the [wheel revision](#off-road-wheels). Verify signals near the rear corners. |
 | 48 | [Convertible tourer](<https://commons.wikimedia.org/wiki/File%3ABentley_Continental_GTC_1.jpg>) | The mesh grille and paired lamps read clearly, but the body has shallow shoulders and the light clusters lack dark surrounds. The [interior](<https://commons.wikimedia.org/wiki/File%3A2009_blue_Bentley_Continental_GTC_side.JPG>) has more pronounced seat bolsters. |
 | 49 | [Low-profile motorhome](<https://commons.wikimedia.org/wiki/File%3AAdria_Matrix_670_SL_%2801%29.jpg>) | The white shell and high windows are recognisable. Flat, very dark glass, plain sides and an overly rounded cab transition weaken the match. Inspect front indicator positions. |
 | 50 | [Utility quad](<https://commons.wikimedia.org/wiki/File%3APolaris_Sportsman_ATV_quad_bike.jpg>) | The winch, raised racks and footboards read well. The fenders are smoother and narrower than the photo. The rear lamps are tiny in daylight. |
@@ -41,3 +41,18 @@ Isolated motorhome without trailer, Linux llvmpipe Compatibility at 960 × 760 w
 | Front quarter | 48.55 → 47.84 | 59.21 → 61.37 | 886 → 869 |
 | Vent detail | 46.47 → 41.54 | 58.02 → 62.31 | 177 → 170 |
 | Rear quarter | 46.47 → 51.00 | 60.94 → 67.83 | 589 → 579 |
+
+## Off-road wheels
+
+The [1942 utility vehicle reference](https://commons.wikimedia.org/wiki/File%3A1942_Willys_MB_%22Jeep%22_%28VFF_182%29.jpg) shows alternating tread shoulders, recessed wheel faces and muted olive paint. The [four-view comparison](../verification/utility-wheels.jpg) shows the original on the left. The road rims now have a rolled lip and a shaded channel around the five studs. The staggered tread is shared across four rolling wheels and the scaled spare. The paint is darker and less glossy. The simplified square tread edges, bright headlamps and bare body still limit the match. The provisional minimum rises from 50 to 60.
+
+Both rim profiles passed winding checks on all 680 triangles each. The pinned gallery drive checked steering, movement, braking, reverse and common tread geometry attached to the original pivots. The isolated model fell from 71,222 to 58,382 base triangles. Ninety separate tread objects became five.
+
+Linux llvmpipe Compatibility, isolated GLB with directional shadows, 960 × 760. ABBA BAAB, four warmup frames per block and 96 measured frames per variant per view. Other CPU activity varied. The reduction in draw calls was consistent. Full-city, hardware GPU and Windows performance remain unmeasured.
+
+| View | Mean ms before → after | p95 ms before → after | Draws before → after |
+|---|---|---|---|
+| Front wheel | 24.49 → 22.14 | 27.85 → 26.33 | 371 → 283 |
+| Front quarter | 33.74 → 25.65 | 45.96 → 33.33 | 704 → 534 |
+| Rear quarter | 38.96 → 30.72 | 49.22 → 36.65 | 704 → 534 |
+| Side | 44.47 → 38.60 | 58.55 → 51.53 | 730 → 560 |

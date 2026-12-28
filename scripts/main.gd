@@ -28665,6 +28665,8 @@ func _build_road_model(index: int) -> Node3D:
 		model.add_child(cab)
 		preload("res://vehicles/construction_truck_cab.gd").build(self, cab, model,
 			preload("res://vehicles/construction_truck_cab.gd").CHILD_SEAT_DROP)
+	if index == WILLIS_JIP:
+		preload("res://scripts/utility_wheels.gd").fit(model)
 	if index == QUATTRO:
 		_fit_quattro_footwell_liner(model)
 	if index in [MATREX, AIRSTRIM]:

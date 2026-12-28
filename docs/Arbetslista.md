@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Give the off-road vehicle dished rims and share tread across all five tyres](model-reviews/east-fleet.md#off-road-wheels).
 - [x] [Fit motorhome vent grilles, side graphics and shared window seals to both configurations](model-reviews/east-fleet.md#motorhome-side-trim).
 - [x] [Refine the rally coupe grille and cabin glazing](model-reviews/district-fleet.md#rally-coupe-grille-and-glazing).
 - [x] [Seat the shopping trike windscreen seal and simplify both rolled mudguards](model-reviews/district-fleet.md#shopping-trike-shell-and-glazing).

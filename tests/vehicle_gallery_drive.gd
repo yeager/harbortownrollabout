@@ -900,6 +900,18 @@ func check_driving(game) -> void:
 				quit(1)
 				return
 		if index in [game.FOORD_T, game.WILLIS_JIP]:
+			if index == game.WILLIS_JIP:
+				var lugs: Array = game.vehicle_model.find_children("Block tread lug*", "MeshInstance3D", true, false)
+				if lugs.size() != 4 or game.vehicle_model.find_children("Spare tire tread*", "MeshInstance3D", true, false).size() != 1:
+					printerr("Off-road vehicle needs four tread meshes and a spare")
+					quit(1)
+					return
+				for lug in lugs:
+					var pivot: Node3D = lug.get_parent()
+					if not pivot.name.begins_with("Rolling wheel") or pivot.find_children("Wheel rim*", "MeshInstance3D", false, false).size() != 1 or lug.mesh != lugs[0].mesh or not lug.transform.is_equal_approx(Transform3D.IDENTITY):
+						printerr("Off-road tread detached from the rolling rim")
+						quit(1)
+						return
 			var wheel: Node3D = game.cabin_wheel
 			var has_rotating_detail := false
 			if wheel != null:
