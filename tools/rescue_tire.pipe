@@ -1,0 +1,2 @@
+# Low pressure balloon casing. The exposed rim sits in the recessed face.
+Tire = revolve([(.274,-.194),(.37,-.202),(.413,-.175),(.441,-.10),(.448,0),(.441,.10),(.413,.175),(.37,.202),(.30,.211),(.256,.201),(.237,.183),(.229,.139)],24) | rot(0,90,0) | smooth(angle=56)

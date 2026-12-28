@@ -1,6 +1,6 @@
 # Runtime mesh source register
 
-253 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
+255 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
 
 ## Characters (25)
 
@@ -136,7 +136,7 @@
 | [wash_hall.glb](<../environment/wash_hall.glb>) | 11,980 | 3 | 0 |
 | [wash_tower.glb](<../environment/wash_tower.glb>) | 2,004 | 4 | 0 |
 
-## Vehicles (129)
+## Vehicles (131)
 
 | Source | Triangles | Materials | Images |
 | --- | ---: | ---: | ---: |
@@ -217,6 +217,8 @@
 | [rescue_hovercraft_fan.glb](<../vehicles/rescue_hovercraft_fan.glb>) | 196 | 1 | 0 |
 | [rescue_hovercraft_hull.glb](<../vehicles/rescue_hovercraft_hull.glb>) | 532 | 1 | 0 |
 | [rescue_hovercraft_rudder.glb](<../vehicles/rescue_hovercraft_rudder.glb>) | 56 | 1 | 0 |
+| [rescue_rim.glb](<../vehicles/rescue_rim.glb>) | 512 | 1 | 0 |
+| [rescue_tire.glb](<../vehicles/rescue_tire.glb>) | 572 | 1 | 0 |
 | [ride_on_mower.glb](<../vehicles/ride_on_mower.glb>) | 141,514 | 15 | 0 |
 | [road_rail_bumper.glb](<../vehicles/road_rail_bumper.glb>) | 236 | 1 | 0 |
 | [road_rail_cab.glb](<../vehicles/road_rail_cab.glb>) | 892 | 1 | 0 |

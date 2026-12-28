@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Round the rescue tires and synchronize paddle speeds with turns](model-reviews/amphibious-rescue-20261226.md#paddle-wheels).
 - [x] [Route the tamper lift hoses and check raised bank clearance](model-reviews/track-tamper-20261226.md#lift-hydraulics).
 - [x] [Profile road-rail guide wheels and centre steering during deployment](model-reviews/road-rail-20261226.md#guide-wheel-profile).
 - [x] [Clear the chipper rollers and synchronize log travel, discharge and pile growth](model-reviews/wood-chipper-20261226.md#feed-and-discharge).

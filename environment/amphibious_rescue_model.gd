@@ -93,30 +93,43 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 		yard._box(stretcher,"Patient strap",Vector3(.66,.035,.075),Vector3(0,.05,z),DARK)
 	var wheels: Array[Node3D] = []
 	for side in [-1,1]:
+		var template := _wheel(yard,side)
 		for z in [-1.60,-.54,.54,1.60]:
-			var wheel: Node3D = yard._pivot(machine,"Paddle wheel",Vector3(side*1.19,.48,z))
-			wheel.set_meta("radius",.48)
-			_wheel(wheel,yard,side)
+			var wheel := template.duplicate() as Node3D
+			wheel.position = Vector3(side*1.19,.48,z)
+			machine.add_child(wheel)
 			wheels.append(wheel)
+		template.free()
 	for part in [machine,steering,stretcher]:
 		_batch_fixed(part)
 	return {"machine":machine,"boarding":boarding,"seat":seat,"steering":steering,
 		"wheels":wheels,"grip_left":grip_left,"grip_right":grip_right,"stretcher":stretcher}
 
-func _wheel(wheel: Node3D, yard: Node3D, side: int) -> void:
-	yard._cylinder(wheel,"Low pressure tire",.44,.42,Vector3.ZERO,RUBBER,Vector3.RIGHT)
-	yard._cylinder(wheel,"Rim",.25,.045,Vector3(side*.218,0,0),STEEL,Vector3.RIGHT)
-	yard._cylinder(wheel,"Hub",.12,.08,Vector3(side*.24,0,0),DARK,Vector3.RIGHT)
-	for i in 6:
-		var a := TAU*i/6
-		yard._cylinder(wheel,"Hub bolt",.021,.052,Vector3(side*.25,cos(a)*.18,sin(a)*.18),DARK,Vector3.RIGHT)
+func _wheel(yard: Node3D, side: int) -> Node3D:
+	var wheel := Node3D.new()
+	wheel.name = "Paddle wheel"
+	wheel.set_meta("radius",.48)
+	var rubber: StandardMaterial3D = yard.city._material(RUBBER,.8)
+	var alloy: StandardMaterial3D = yard.city._material(STEEL,.39).duplicate()
+	alloy.metallic = .65
+	for scene in [preload("res://vehicles/rescue_tire.glb"), preload("res://vehicles/rescue_rim.glb")]:
+		var root: Node3D = scene.instantiate()
+		var part := MeshInstance3D.new()
+		part.mesh = root.find_children("*","MeshInstance3D",true,false)[0].mesh
+		root.free()
+		part.material_override = rubber if wheel.get_child_count() == 0 else alloy
+		if side < 0: part.rotation.y = PI
+		wheel.add_child(part)
+	# Keep the chevrons facing the same way on both banks.
 	for i in 20:
 		var a := TAU*i/20
 		for half in [-1,1]:
-			var tread: MeshInstance3D = yard._box(wheel,"Paddle tread",Vector3(.24,.075,.105),
-				Vector3(half*.10,cos(a)*.44,sin(a)*.44),RUBBER)
+			var tread: MeshInstance3D = yard._box(wheel,"Paddle tread",Vector3(.213,.065,.09),
+				Vector3(half*.092,cos(a)*.438,sin(a)*.438),RUBBER)
 			tread.basis = Basis(Vector3.RIGHT,a)*Basis(Vector3.UP,half*.38)
+			tread.material_override = rubber
 	_batch_fixed(wheel)
+	return wheel
 
 func _batch_fixed(parent: Node3D) -> void:
 	# Batch fixed opaque surfaces while preserving moving children and glazing.

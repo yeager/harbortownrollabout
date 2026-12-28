@@ -1,0 +1,4 @@
+# The wheel face points outwards along X.
+def stud(a) = cyl(.019,.032,axis=x,segs=6) | move(.19,.132,0) | rot(a,0,0)
+_Dish = revolve([(.23,.132),(.244,.185),(.244,.207),(.229,.207),(.207,.176),(.106,.176),(.093,.192),(.085,.24),(.069,.25)],20) | rot(0,90,0)
+Rim = _Dish + stud(0) + stud(60) + stud(120) + stud(180) + stud(240) + stud(300) | smooth(angle=32)

@@ -251,6 +251,7 @@ func advance(keys: Vector2, delta: float) -> void:
 	steering_angle = move_toward(steering_angle,input.x*.62,delta*1.2)
 	var distance := speed*delta
 	var steps := maxi(1,ceili(absf(distance)/.10))
+	var initial_yaw := yaw
 	var actual := 0.0
 	for step in steps:
 		var travel := distance/steps
@@ -265,7 +266,9 @@ func advance(keys: Vector2, delta: float) -> void:
 		actual += travel
 	if actual != 0:
 		for wheel: Node3D in wheels:
-			wheel.rotate_object_local(Vector3.RIGHT,-actual/float(wheel.get_meta("radius",.48)))
+			# The fixed axles steer by driving the outside paddles farther.
+			var path := actual + wheel.position.x * (yaw - initial_yaw)
+			wheel.rotate_object_local(Vector3.RIGHT,-path/float(wheel.get_meta("radius",.48)))
 		city.replace_building_bound(machine_bound,machine.global_transform * HULL)
 	_pose_controls()
 	var moving_water := machine.position.x > 3 and absf(actual) > .001

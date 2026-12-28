@@ -11,6 +11,18 @@ func run() -> void:
 	game._start_game()
 	var job = game.amphibious_rescue_job
 	assert(job.driving and job.pose_allowed(job.machine.transform))
+	assert(job.wheels.size() == 8)
+	for wheel in job.wheels:
+		assert(wheel.get_child_count() == 2)
+		var radius := 0.0
+		var outside := 0.0
+		for part in wheel.get_children():
+			for vertex in part.mesh.get_faces():
+				var p: Vector3 = part.transform * vertex
+				radius = maxf(radius,Vector2(p.y,p.z).length())
+				outside = maxf(outside,signf(wheel.position.x)*p.x)
+		assert(absf(radius - wheel.get_meta("radius")) < .005)
+		assert(outside > .245 and absf(wheel.position.x) + outside < 1.45)
 	job.rescue()
 	assert(not job.carrying)
 	for frame in 260:
@@ -34,6 +46,13 @@ func run() -> void:
 	job.rescue()
 	assert(game.delivery_points == points)
 	var done: Dictionary = job.checkpoint()
+	for wheel in job.wheels: wheel.rotation.x = 0
+	for frame in 6: job.advance(Vector2(1,-1),.05)
+	var left: float = job.wheels[0].rotation.x
+	var right: float = job.wheels[4].rotation.x
+	assert(left < right and right < 0, "Outside wheels must travel farther on a right turn")
+	for wheel in job.wheels:
+		assert(is_equal_approx(wheel.rotation.x,left if wheel.position.x < 0 else right))
 	assert(job.leave(true) and job.restore(done,false) and job.completed)
 	assert(not job.restore({"version":1,"position":Vector3.INF}))
 	job.reset()
