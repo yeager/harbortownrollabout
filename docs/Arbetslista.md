@@ -2,7 +2,8 @@
 
 - [x] [Seat four grand tourer reflectors above the bonnet and combine the grille bars by finish](model-reviews/east-fleet.md#grand-tourer-front).
 - [x] [Model the track supercar wing, twin outlets, chevron lights and splitter in Bob and Blender](model-reviews/north-fleet.md#track-supercar).
-- [ ] Profile the new supercar in city traffic. Isolated Linux software rendering took 0.26–1.19 ms longer despite fewer draws.
+- [x] [Profile the Supercar in two city views and on a live west clinic drive](test-reviews/supercar-city.md).
+- [ ] Compare engine and scheduler timings on the same Supercar route. Frame 73 took 564 ms with only 6.61 ms in the game update.
 - [x] [Give the off-road vehicle dished rims and share tread across all five tyres](model-reviews/east-fleet.md#off-road-wheels).
 - [x] [Fit motorhome vent grilles, side graphics and shared window seals to both configurations](model-reviews/east-fleet.md#motorhome-side-trim).
 - [x] [Refine the rally coupe grille and cabin glazing](model-reviews/district-fleet.md#rally-coupe-grille-and-glazing).

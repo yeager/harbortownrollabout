@@ -1,0 +1,55 @@
+# Supercar city rendering
+
+The isolated [track supercar results](../model-reviews/north-fleet.md#track-supercar) suggested a possible slowdown after the body revision. Check the same car in the city before changing the mesh again. All runs here use pinned Godot NG 26443087b on Linux with Compatibility, Xvfb, Mesa llvmpipe, eight workers, affinity 0–7 and 16–23, fresh XDG paths and a common warm Mesa cache. Other host workloads varied. Compare within each run only.
+
+## Geometry comparison
+
+[Rear quarter and side views](../verification/supercar-city-comparison.jpg) show the original car from d59046bf on the left, the current 464d5a9b car in the middle and the experimental cabin batch on the right. With the city held at the menu photo site, three GLBs loaded through GLTFDocument alternated at the same vehicle transform. The original game model was hidden. The order was ABCCBA BCAACB at each camera, with three warmup frames and ten measured frames per block. Each cell covers 40 frames at 960 × 760. The p95 column uses the sample at zero-based index floor(0.95 × N).
+
+| View | Export | Draw calls | Mean ms | p95 ms |
+| --- | --- | ---: | ---: | ---: |
+| Rear quarter | Original | 1838 | 59.83 | 66.68 |
+| Rear quarter | Current | 1784 | 58.95 | 65.39 |
+| Rear quarter | Cabin batch | 1730 | 60.88 | 69.70 |
+| Side | Original | 2946 | 78.09 | 89.28 |
+| Side | Current | 2906 | 74.02 | 80.83 |
+| Side | Cabin batch | 2852 | 79.43 | 93.56 |
+
+The isolated slowdown did not recur in these two city views. The sample is too short to establish a gameplay improvement. Keep the current export. Combining fixed cabin parts by finish took the current model from 88 to 61 meshes. Both the editable model and GLB passed mesh QA. The maximum nearest-vertex difference in either direction within each material was 0.026 mm. No pixel changed by more than five levels per RGB channel in either view. Despite that close match and 54 fewer draws, the batch was slower in both views and was discarded.
+
+## Opaque shell order
+
+An initial test loaded two copies of the current GLB into the held scene. Only the second copy used render priority −3 for the painted body shell. The two captures matched byte for byte per camera. Mean times changed from 100.96 to 101.44 ms and 100.61 to 116.11 ms respectively under variable load. Draw counts stayed at 1784 and 2906. This result gives no reason to adopt early shell ordering.
+
+The second check uses the normal game vehicle, including the driver and workshop materials. The diagnostic changes only the shell's local material copy. Run each command with separate fresh XDG paths. The two cameras use six blocks per setting, each with four warmup frames and 16 measured frames. The site log contains the view index, priority setting (0 for default or 1 for early), draw count and wall times in milliseconds.
+
+```sh
+godot-4.8 --audio-driver Dummy --rendering-method gl_compatibility \
+  --windowed --resolution 900x720 --script res://tools/supercar_city_profile.gd \
+  -- --output-dir="$XDG_DATA_HOME/views"
+```
+
+| Active car view | Priority | Draw calls | Mean ms | p95 ms |
+| --- | ---: | ---: | ---: | ---: |
+| Rear quarter | 0 | 1848 | 59.61 | 78.07 |
+| Rear quarter | −3 | 1848 | 57.32 | 63.77 |
+| Side | 0 | 2969 | 74.23 | 84.03 |
+| Side | −3 | 2969 | 75.18 | 86.52 |
+
+Only two rear-quarter pixels and one side pixel changed at 960 × 760. The two views disagree on timing and the earlier raw GLB comparison also did not show a consistent benefit. Retain the default priority. This diagnostic only changes the shell in its own process.
+
+## Live drive
+
+The existing station benchmark advances traffic and the Supercar at fixed simulation steps. Use this command with the normal exported car and chase camera. The benchmark resizes the viewport to 960 × 600.
+
+```sh
+godot-4.8 --audio-driver Dummy --rendering-method gl_compatibility \
+  --windowed --resolution 640x400 --script res://tools/station_frame_times.gd -- \
+  --vehicle=45 --west-clinic --view-130 --no-adaptive-graphics --daylight \
+  --no-radio --fixed-traffic-paint --drive --frames=150 --min-drive-progress=15 \
+  --csv="$XDG_DATA_HOME/run.csv" --image="$XDG_DATA_HOME/view.png"
+```
+
+[150 frame samples](supercar-west-clinic.csv) and [final chase view](../verification/supercar-west-clinic.png). All 16 traffic vehicles moved, all 150 frames retained focus and the Supercar covered 26.369 m. Player checksum 4250739209 and traffic checksum 2178687816 provide anchors for the next comparison. Median draw count was 4,493 with 782,566 primitives.
+
+This single baseline averaged 146.18 ms per frame (6.84 FPS), median 127.26 ms, p95 334.67 ms and maximum 564.15 ms. The measured game update had a 7.56 ms median and 9.27 ms p95. On the slowest frame, number 73, only 6.61 ms fell inside that update interval. Capture engine and scheduler timings next to distinguish rendering work from waits. Host CPU and I/O pressure were nonzero. These software results do not establish GPU or Windows speed.
