@@ -17,6 +17,7 @@ const SITES := [
 var lots: Array[Node3D] = []
 var signs: Array[Label3D] = []
 var glass: StandardMaterial3D
+var screen := ShaderMaterial.new()
 var apartment_glass := ShaderMaterial.new()
 var panes: Array[ArrayMesh] = []
 var bike_tube := CylinderMesh.new()
@@ -118,7 +119,6 @@ func build(city: Node3D) -> void:
 		"leaf": material("garden leaves", "#55784b", .91, "leaf"),
 		"flower": material("warm flower heads", "#d5b261", .85, ""),
 		"gravel": material("drainage gravel", "#9b988a"),
-		"glass": glass,
 		"young_leaves": young_leaves,
 		"young_bark": young_bark,
 	}
@@ -332,6 +332,14 @@ func _rain_garden(lot: Lot, p: Dictionary) -> void:
 
 func _pavilion_garden(lot: Lot, p: Dictionary) -> void:
 	# An open-sided timber park shelter. Glazing is on the rear wall, not across access.
+	# All shelter boards are boxes. Use their UVs instead of three texture projections.
+	p = p.duplicate()
+	p.wood = p.wood.duplicate()
+	p.wood.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1
+	p.wood.uv2_triplanar = false
+	p.roof = p.roof.duplicate()
+	p.roof.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1
+	p.roof.uv2_triplanar = false
 	lot.paths.append(Rect2(-4.6, -3.4, 9.2, 6.8))
 	lot.paths.append(Rect2(-.9, 3.4, 1.8, 4.6))
 	for x in [-3.9, 3.9]:
@@ -341,12 +349,20 @@ func _pavilion_garden(lot: Lot, p: Dictionary) -> void:
 	lot.box(p.roof, Vector3(0, 3.26, 0), Vector3(8.7, .22, 6.1), "pavilion roof")
 	for x in [-3.1, -1.55, 0.0, 1.55, 3.1]:
 		lot.box(p.wood, Vector3(x, 3.1, 0), Vector3(.10, .25, 5.7), "pavilion roof joist")
-	lot.box(p.glass, Vector3(0, 1.60, -2.58), Vector3(7.8, 2.5, .07), "pavilion windscreen")
+	for z in [-2.5, 2.5]:
+		lot.box(p.wood, Vector3(0, 2.91, z), Vector3(8.16, .20, .22), "pavilion beam")
+	screen.resource_name = "pavilion glass"
+	screen.shader = preload("res://environment/pavilion_glass.gdshader")
+	var panel := QuadMesh.new()
+	panel.size = Vector2(2.6, 2.5)
+	for x in [-2.6, 0.0, 2.6]:
+		lot.add(screen, panel, Transform3D(Basis.IDENTITY, Vector3(x, 1.60, -2.58)), "pavilion windscreen")
+	lot.box(p.wood, Vector3(0, .35, -2.58), Vector3(7.8, .10, .12), "windscreen sill")
 	lot.obstacle(Vector3(0, 1.60, -2.58), Vector3(7.8, 2.5, .09))
 	for x in [-3.9, -1.3, 1.3, 3.9]:
-		lot.box(p.wood, Vector3(x, 1.60, -2.63), Vector3(.08, 2.8, .12), "windscreen mullion")
-	_bench(lot, Vector3(-2.2, .26, -.8), p)
-	_bench(lot, Vector3(2.2, .26, -.8), p)
+		lot.box(p.wood, Vector3(x, 1.60, -2.58), Vector3(.08, 2.8, .12), "windscreen mullion")
+	_bench(lot, Vector3(-2.2, .145, -.8), p)
+	_bench(lot, Vector3(2.2, .145, -.8), p)
 	for side in [-1, 1]:
 		_planter(lot, Vector3(side * 5.6, 0, 4.7), Vector2(3.0, 1.3), p, true)
 
@@ -375,6 +391,7 @@ func update_lights(night: float) -> void:
 	if night == rendered_night: return
 	rendered_night = night
 	apartment_glass.set_shader_parameter("night", smoothstep(.2, .85, night))
+	screen.set_shader_parameter("night", smoothstep(.2, .85, night))
 	if glass: glass.emission_energy_multiplier = smoothstep(.2, .85, night) * .55
 
 func _tube(lot: Lot, a: Vector3, b: Vector3, radius: float, finish: Material, semantic: String) -> void:
@@ -518,6 +535,11 @@ func _bicycle(lot: Lot, at: Vector3, p: Dictionary) -> void:
 	_bike_tube(lot, crank, foot, .012, p.steel, "kickstand")
 	lot.box(p.steel, foot, Vector3(.052, .026, .033), "kickstand shoe")
 
+func _branch(lot: Lot, shape: CylinderMesh, a: Vector3, b: Vector3, radius: float, bark: Material, label: String) -> void:
+	var axis := b - a
+	var basis := Basis(Quaternion(Vector3.UP, axis.normalized()))
+	lot.add(bark, shape, Transform3D(basis.scaled_local(Vector3(radius, axis.length(), radius)), (a+b)*.5), label)
+
 func _young_tree(lot: Lot, at: Vector3, p: Dictionary, city: Node3D) -> void:
 	# Four young oaks replace the costly mature-tree exports on these new plots.
 	# One shared bark and one alpha-scissored leaf batch per park; no update node.
@@ -531,6 +553,14 @@ func _young_tree(lot: Lot, at: Vector3, p: Dictionary, city: Node3D) -> void:
 		leaf.set_uv2(pair[0])
 		leaf.add_vertex(pair[1])
 	var blade := leaf.commit()
+	# Each branch base is buried in the trunk or its parent branch.
+	var branch_mesh := CylinderMesh.new()
+	branch_mesh.top_radius = .55
+	branch_mesh.bottom_radius = 1
+	branch_mesh.height = 1
+	branch_mesh.radial_segments = 6
+	branch_mesh.rings = 0
+	branch_mesh.cap_bottom = false
 	var trunk := CylinderMesh.new()
 	trunk.bottom_radius = .14
 	trunk.top_radius = .065
@@ -542,11 +572,11 @@ func _young_tree(lot: Lot, at: Vector3, p: Dictionary, city: Node3D) -> void:
 		var angle := branch * 2.399963
 		var origin := at + Vector3(0, 1.65 + branch * .09, 0)
 		var tip := at + Vector3(cos(angle)*1.12, 3.05 + .32*sin(branch*1.7), sin(angle)*1.12)
-		_tube(lot, origin, tip, .033, p.young_bark, "young oak branch")
+		_branch(lot, branch_mesh, origin, tip, .033, p.young_bark, "young oak branch")
 		for shoot in 4:
 			var azimuth := angle + (shoot - 1.5)*.64
 			var end := tip + Vector3(cos(azimuth)*.48, .54 + .14*shoot, sin(azimuth)*.48)
-			_tube(lot, tip, end, .012, p.young_bark, "young oak twig")
+			_branch(lot, branch_mesh, tip, end, .012, p.young_bark, "young oak twig")
 			for blade_index in 12:
 				var fraction := .16 + blade_index / 11.0 * .84
 				var side := -1.0 if blade_index % 2 == 0 else 1.0

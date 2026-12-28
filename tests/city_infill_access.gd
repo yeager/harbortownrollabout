@@ -130,6 +130,23 @@ func run() -> void:
 					found = true
 			assert(found, "Missing young-tree collision registration")
 	var tree_count := 0
+	var pavilion = infill.get_node("north_pavilion")
+	var shelter: Dictionary = pavilion.get_meta("semantic_parts")
+	var supports := pavilion.get_node("Infill graphite steel") as MeshInstance3D
+	assert(is_equal_approx(supports.get_aabb().position.y, .265), "Bench feet must reach paving")
+	assert(shelter["pavilion beam"] == 2 and shelter["pavilion windscreen"] == 3)
+	var screen := pavilion.get_node("Infill pavilion glass") as MeshInstance3D
+	assert(mesh_cost(screen).triangles == 6)
+	var screen_finish := screen.mesh.surface_get_material(0) as ShaderMaterial
+	assert(screen_finish.shader == preload("res://environment/pavilion_glass.gdshader"))
+	for night in [0.0, 1.0, 0.0]:
+		infill.update_lights(night)
+		assert(is_equal_approx(screen_finish.get_shader_parameter("night"), night))
+	assert(infill.glass != null and infill.glass.emission_enabled, "Keep service courtyard glazing")
+	var screen_bounds := screen.get_aabb()
+	assert(is_equal_approx(screen_bounds.size.x, 7.8) and is_equal_approx(screen_bounds.position.z, -2.58))
+	assert(pavilion.props.any(func(box): return box.has_point(screen_bounds.get_center())))
+	assert(not pavilion.props.any(func(box): return box.has_point(Vector3(0, 1, 2.5))))
 	for lot in infill.lots:
 		var semantics: Dictionary = lot.get_meta("semantic_parts")
 		tree_count += int(semantics.get("young oak trunk", 0))
@@ -137,6 +154,8 @@ func run() -> void:
 			var finish: Material = mesh.mesh.surface_get_material(0)
 			if finish.resource_name.begins_with("young oak"):
 				var part := mesh_cost(mesh)
+				if finish.resource_name == "young oak bark":
+					assert(part.triangles <= 1520, "Keep each pair of young oaks within the bark budget")
 				part["material"] = finish.resource_name
 				costs.trees.append(part)
 	assert(tree_count == 4 and costs.trees.size() == 4)

@@ -1,0 +1,27 @@
+# North pavilion and young oaks
+
+[Original left and revised right](../verification/north-pavilion.jpg). Front and rear daylight, summer night and winter night. The open sides, rear glazing, applied graphics and timber seating take cues from [mmcité Geomere](https://www.mmcite.com/en/geomere). The footprint, timber support frame and opaque flat roof remain original park designs.
+
+The previous 7.8 m windscreen was an opaque glowing slab. Three clear panels now meet at mullions between a sill and a beam. Two bands of dots make the screen visible from both approaches. A second beam supports the front joist ends. The rear collision wall and open front remain in place. The service courtyard still uses its separate illuminated entrance glass. A first trial broke that shared dependency and was discarded.
+
+A mirrored one-panel test against white with no lighting exposed different transmission at normal incidence. The front and rear centre pixels measured 196 and 64 out of 255. Using the absolute view angle yielded 196 from both directions in the lit trial. The unshaded trial produced matching RGB (218, 232, 236) from both sides. The visual approximation lacks reflected scenery. The roof edge and posts still need hardware. Provisional **55/100**.
+
+## Young oak
+
+The four small trees share a model. The [Woodland Trust oak reference](https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/english-oak) guides leaf shape and branching comparisons. The lobed leaves read well against the sky. Equal branch spacing, oversized leaves and identical crowns weaken the silhouette. Provisional **50/100**.
+
+Each tree reuses a tapered six-sided branch for eight limbs and 32 shoots. The root cap is omitted at the junction. The two bark meshes each use 1,504 triangles for a pair of trees. Each corresponding foliage mesh retains 1,536 triangles. The headless access test passed for 39 destinations, 28 paths, four registered trunks, the glazing geometry and the rear obstruction.
+
+## Local measurements
+
+Godot NG 26443087b on Linux Compatibility, eight llvmpipe workers, Xvfb 960 × 760, isolated XDG paths. The isolated scenes compare c1c4317c against the revision in four ABBA rounds per view, five settling frames and 24 measured frames per block. One directional light. Camera offsets (4, 1, 10), (−4, 2, −10) and (−2, .4, 8) from local (0, 1.55, 0), with dim light for the third view. The isolated scenes exclude external terrain and paths.
+
+The rain garden isolates the oak change. The lot fell from 13,544 to 11,784 triangles. Mean ms per frame were 9.99 → 9.62, 13.69 → 13.13 and 12.69 → 12.29. The revision was faster in 22 of 24 paired blocks.
+
+The initial lit glass trial on the pavilion lot fell from 7,292 to 5,562 triangles. Isolated frame times were 8.60 → 8.55, 7.68 → 7.45 and 8.16 → 8.31 ms. In separate full-city launches with six settling and twelve timed frames, the four pictured views took 18.28 → 19.14, 23.44 → 25.33, 16.99 → 17.17 and 27.52 → 28.83 ms. Each lost one draw call but all four ran slower in that comparison.
+
+To control for launch variation, a temporary probe swapped only the pavilion lot in a paused city. Three ABBA rounds per view, four settling and twelve timed frames per block. The fourth view uses offset (3, 1, −9). The lit version took 24.53 → 25.55, 26.57 → 26.81, 17.03 → 17.39 and 29.93 → 31.03 ms. Reject per-pixel lighting on this screen.
+
+An unshaded screen with a daylight tint uniform took 18.55 → 18.89, 24.53 → 24.93, 17.17 → 17.19 and 28.31 → 28.97 ms against the original. The final candidate also maps wood and roof detail via box UVs to reduce texture sampling. The bench origins were lowered by 115 mm to put the steel feet on the paving.
+
+Final same-city results in image order were 18.44 → 17.72, 23.74 → 24.32, 17.26 → 16.64 and 27.84 → 28.62 ms. Both front views improved. The rear views still cost 0.58 and 0.78 ms more. These are local static views only. The final access test also checked bench contact and the screen tint at both ends of a day/night cycle.

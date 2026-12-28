@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Review the north pavilion, replace glowing glass and simplify four oak crowns](model-reviews/north-pavilion.md).
+- [ ] Vary young oak branching and review leaf scale against nearby benches.
 - [x] [Review both courtyard houses, correct projecting windows and benchmark timber and glazing](model-reviews/courtyard-houses.md).
 - [ ] Differentiate the two rear elevations and improve ochre trim contrast.
 - [x] [Fit workshop bicycle stays, pedals, seat posts and stands and verify tyre contact](model-reviews/infill-shops.md#workshop-bicycle-pair).
