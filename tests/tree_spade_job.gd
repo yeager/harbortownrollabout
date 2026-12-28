@@ -12,6 +12,21 @@ func run() -> void:
 	var job = game.tree_spade_job
 	assert(job.driving and job.pose_allowed(job.machine.transform))
 	assert(job.nearest_target() == 1)
+	for i in 3:
+		assert(job.trees[i].position.is_equal_approx(job.SOURCES[i] + Vector3.DOWN * job.PLANT_DEPTH))
+	assert(job.blade_groups.size() == 3)
+	var steel: MultiMeshInstance3D = job.carrier.get_node("Curved cutting blade")
+	var arrays := steel.multimesh.mesh.surface_get_arrays(0)
+	var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	assert(uv.size() == 42 and indices.size() == 180)
+	assert(arrays[Mesh.ARRAY_TANGENT].size() == uv.size()*4)
+	for i in range(0, indices.size(), 3):
+		var a := uv[indices[i]]
+		assert(absf((uv[indices[i+1]]-a).cross(uv[indices[i+2]]-a)) > .0001)
+	var finish := steel.material_override as StandardMaterial3D
+	assert(finish.normal_enabled and finish.normal_texture and finish.albedo_texture)
+	assert(finish.roughness_texture and finish.metallic_texture)
 	var points: int = game.delivery_points
 	for index in [1,0,2]:
 		job.machine.transform = Transform3D(Basis.IDENTITY, Vector3(job.SOURCES[index].x + (index-1)*.65,0,-15.7 + (index-1)*.40))
@@ -55,6 +70,8 @@ func run() -> void:
 	assert(not job.restore({"version":1,"position":Vector3.INF}))
 	job.reset()
 	assert(job.carry_index == -1 and job.planted.count(true) == 0)
+	for i in 3:
+		assert(job.trees[i].position.is_equal_approx(job.SOURCES[i] + Vector3.DOWN * job.PLANT_DEPTH))
 	print("TREE_SPADE_JOB_PASS driving digging planting reward restore reset")
 	game._finish_quit(false)
 
@@ -68,7 +85,14 @@ func _check_blades(job: Node3D, closure: float) -> void:
 		assert(is_equal_approx(Vector2(tip.x,tip.z).length(), .32 - closure*.24))
 
 func _check_motion(job: Node3D, index: int, frame: int, before: Vector3, point: Vector3) -> void:
+	for group in job.blade_groups:
+		assert(group.multimesh.instance_count == 4)
+		if DisplayServer.get_name() == "headless": continue
+		for i in job.blades.size():
+			var actual: Transform3D = group.multimesh.get_instance_transform(i)
+			assert(actual.is_equal_approx(job.blades[i].transform * group.mount))
 	var after: Vector3 = job.trees[index].position
+	assert(absf(after.y - before.y) < .20, "Root ball must move continuously")
 	assert(Vector2(after.x-before.x,after.z-before.z).length() < .13)
 	if frame >= 10 and frame <= 28:
 		var head: Vector3 = job.to_local(job.carrier.global_position)

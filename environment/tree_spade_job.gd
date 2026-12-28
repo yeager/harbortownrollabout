@@ -21,6 +21,7 @@ var wheel_rest := Basis.IDENTITY
 var carrier: Node3D
 var knuckles: Array[Node3D] = []
 var wheels: Array[Node3D] = []
+var blade_groups: Array[Model.BladeGroup] = []
 var blades: Array[Node3D] = []
 var stabilizers: Array[Node3D] = []
 var trees: Array[Node3D] = []
@@ -77,7 +78,7 @@ func build(town: Node3D, at: Vector3 = SITE) -> void:
 	for index in 3:
 		var tree := Node3D.new()
 		add_child(tree)
-		tree.position = SOURCES[index]
+		tree.position = SOURCES[index] + Vector3.DOWN * PLANT_DEPTH
 		trees.append(tree)
 		var ball: MeshInstance3D = yard._cylinder(tree,"Root ball",.65,.38,Vector3(0,.19,0),Color("#67503a"),Vector3.UP)
 		ball.mesh = ball.mesh.duplicate()
@@ -129,6 +130,7 @@ func build(town: Node3D, at: Vector3 = SITE) -> void:
 	carrier = parts.carrier
 	slide = parts.slide
 	blades.assign(parts.blades)
+	blade_groups.assign(parts.blade_groups)
 	stabilizers.assign(parts.stabilizers)
 	var seat: Node3D = parts.seat
 	operator = city._add_workplace_driver(machine, "Tree spade truck", seat)
@@ -283,12 +285,16 @@ func _pose_mechanism() -> void:
 		holding = (operation == 1 and progress >= .5) or (operation == 2 and progress < .5)
 	var closure := 1.0 if holding else smoothstep(.5,1.0,mechanism)
 	if mechanism == posed_mechanism and closure == posed_closure: return
+	var moved := closure != posed_closure
 	posed_closure = closure
 	posed_mechanism = mechanism
 	carrier.position.y = lerpf(1.05,.35,mechanism)
 	slide.position.y = carrier.position.y
-	for blade in blades:
-		blade.position = Vector3(blade.get_meta("rest_position")) + Vector3(blade.get_meta("down_offset"))*closure
+	if moved:
+		for blade in blades:
+			blade.position = Vector3(blade.get_meta("rest_position")) + Vector3(blade.get_meta("down_offset"))*closure
+		for group in blade_groups:
+			group.sync(blades)
 	for jack in stabilizers:
 		jack.position = Vector3(jack.get_meta("rest_position")) + Vector3(jack.get_meta("down_offset"))*mechanism
 
@@ -320,6 +326,7 @@ func advance(keys: Vector2, delta: float) -> void:
 		if operation == 1 and progress >= .5:
 			var tree := trees[operation_index]
 			tree.position = to_local(carrier.global_position) + Vector3.DOWN * .35
+			tree.position.y -= PLANT_DEPTH * (1.0 - smoothstep(.5,.64,progress))
 		if progress >= 1:
 			if operation == 1:
 				carry_index = operation_index
@@ -393,7 +400,7 @@ func reset() -> void:
 	steering = 0
 	posed_steering = INF
 	e_was_down = false
-	for index in 3: trees[index].position = SOURCES[index]
+	for index in 3: trees[index].position = SOURCES[index] + Vector3.DOWN * PLANT_DEPTH
 	_pose_mechanism()
 	_pose_steering()
 	city.replace_building_bound(machine_bound,machine.global_transform * HULL)

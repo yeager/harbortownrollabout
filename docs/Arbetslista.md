@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Map the tree spade steel, group the moving slides and seat the starting trees](model-reviews/tree-spade-20261226.md#blade-steel-and-pickup).
 - [x] [Connect tractor axles, fit rotating steel hubs and simplify the baler pickup](model-reviews/round-baler-20261226.md#tractor-axles-and-hubs).
 - [x] [Counter-rotate harvester rollers during cuts and stop the sound on completion and exit](model-reviews/forestry-harvester-20261226.md#feed-motion).
 - [x] [Replace overlapping harvester drums with serrated steel rollers and check the cab and head views](model-reviews/forestry-harvester-20261226.md#serrated-feed-rollers).

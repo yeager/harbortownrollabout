@@ -10,6 +10,13 @@ const RUBBER := Color("#272c2a")
 const GLASS := Color(.32,.49,.53,.36)
 const CARRIER_REST := Vector3(0,1.05,4.2)
 
+class BladeGroup extends MultiMeshInstance3D:
+	var mount: Transform3D
+
+	func sync(blades: Array[Node3D]) -> void:
+		for i in blades.size():
+			multimesh.set_instance_transform(i, blades[i].transform * mount)
+
 func build(root: Node3D, yard: Node3D) -> Dictionary:
 	wheel_templates.clear()
 	finishes.clear()
@@ -156,12 +163,29 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 		blade.rotation.y = angle
 		blade.set_meta("rest_position", at)
 		blade.set_meta("down_offset", -axis)
-		_blade_mesh(blade, yard)
-		yard._box(blade,"Blade shoe",Vector3(.31,.10,.15),Vector3(0,0,.055),YELLOW)
-		var piston: MeshInstance3D = yard._cylinder(blade,"Chrome piston",.043,axis.length()*1.44,
-			Vector3(0,.27*.72,.08+.24*.72),STEEL,Vector3(0,.27,.24))
-		piston.material_override = chrome
 		blades.append(blade)
+	# Each of the four slides carries the same three parts in local space.
+	var template := blades[0]
+	_blade_mesh(template, yard)
+	yard._box(template,"Blade shoe",Vector3(.31,.10,.15),Vector3(0,0,.055),YELLOW)
+	var local_axis := Vector3(0,.27,.24)
+	var piston: MeshInstance3D = yard._cylinder(template,"Chrome piston",.043,local_axis.length()*1.44,
+		Vector3(0,.27*.72,.08+.24*.72),STEEL,local_axis)
+	piston.material_override = chrome
+	var groups: Array[BladeGroup] = []
+	for part: MeshInstance3D in template.get_children():
+		var group := BladeGroup.new()
+		group.name = part.name
+		group.mount = part.transform
+		group.multimesh = MultiMesh.new()
+		group.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+		group.multimesh.mesh = part.mesh
+		group.multimesh.instance_count = blades.size()
+		group.material_override = part.material_override
+		group.sync(blades)
+		carrier.add_child(group)
+		groups.append(group)
+		part.free()
 	var stabilizers: Array[Node3D] = []
 	for side in [-1,1]:
 		yard._box(truck, "Outrigger beam", Vector3(.74,.19,.25), Vector3(side*1.15,.84,2.72), YELLOW)
@@ -175,7 +199,7 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	for part in [truck,carrier,slide]:
 		_batch_fixed(part)
 	return {"truck":truck,"boarding":boarding,"seat":seat,"wheel":wheel,"knuckles":knuckles,
-		"wheels":wheels,"carrier":carrier,"slide":slide,"blades":blades,"stabilizers":stabilizers}
+		"wheels":wheels,"carrier":carrier,"slide":slide,"blades":blades,"blade_groups":groups,"stabilizers":stabilizers}
 
 var finishes := {}
 var wheel_templates := {}
@@ -214,20 +238,32 @@ func _blade_mesh(blade: Node3D, yard: Node3D) -> void:
 	# A curved steel sheet tapers to a point below the root ball.
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# Unroll the cone so the grain keeps its scale all the way to the tip.
+	var slope := Vector2(.87,.98).length()
+	for row in 6:
+		var v := row / 5.0
+		var distance := (.95 - v*.87) * slope / .87
+		for col in 7:
+			var u := col / 6.0
+			var angle := deg_to_rad((u-.5)*70) * .87 / slope
+			surface.set_uv(Vector2(sin(angle),cos(angle)) * distance * 2.0)
+			surface.add_vertex(_blade_point(u,v))
 	for row in 5:
 		for col in 6:
-			var a := _blade_point(float(col)/6, float(row)/5)
-			var b := _blade_point(float(col+1)/6, float(row)/5)
-			var c := _blade_point(float(col)/6, float(row+1)/5)
-			var d := _blade_point(float(col+1)/6, float(row+1)/5)
-			for p in [a,c,b,b,c,d]:
-				surface.add_vertex(p)
+			var i := row*7 + col
+			for corner in [0,7,1,1,7,8]:
+				surface.add_index(i + corner)
 	surface.generate_normals()
+	surface.generate_tangents()
 	var mesh := MeshInstance3D.new()
 	mesh.name = "Curved cutting blade"
 	mesh.mesh = surface.commit()
 	var finish: StandardMaterial3D = yard.city._material(STEEL,.48).duplicate()
-	finish.metallic = .43
+	finish.metallic = .62
+	finish.normal_enabled = true
+	finish.normal_texture = preload("res://art/surfaces/machined_normal.png")
+	finish.normal_scale = .32
+	finish.albedo_texture = preload("res://art/surfaces/brushed.png")
 	preload("res://art/surfaces/model_finish.gd").apply_microfinish(finish,"brushed")
 	finish.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mesh.material_override = finish

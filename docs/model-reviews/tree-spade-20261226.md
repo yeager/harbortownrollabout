@@ -52,3 +52,21 @@ Two uncapped 900 × 720 Compatibility llvmpipe studio comparisons each used ABBA
 The Linux Compatibility city run used the actual mission with a fixed inspection camera, paused background simulation and 50 ms driving steps. A 72 cm lateral offset previously moved the tree sideways at pickup. The revised open head follows the trunk on approach. The truck checks the short longitudinal correction for obstructions before rolling, and the lateral slide returns to centre with the load. After release it stays aligned until the truck moves clear. This is a gameplay aid within the existing 82 cm tolerance.
 
 The bottom row compares exposed and seated roots. The 38 cm root ball now sinks 35 cm into the planting site. The three-tree regression covers centred and mirrored 65 cm lateral and 40 cm longitudinal offsets, loaded restoration, motion at the handoff and restored planting depth. The score remains 50 pending further material work. Earlier studio timings predate the cross slide.
+
+## Blade steel and pickup
+
+The [Bradco attachment](https://skidsteersdirect.com/products/tree-spade-bradco-attachments) provides an additional reference for the four curved blades and hydraulic towers. The truck keeps the upright carrier and original sector shapes. Each blade previously had material maps without texture coordinates. Unrolling the conical sector gives 42 indexed vertices and tangents with consistent grain scale down to the tip. The existing brushed colour, machined normal, roughness and metallic maps now follow the sheet. The material estimate rises from 50 to 55. Blade thickness, soil wear and hydraulic routing remain simplified.
+
+[Matched steel comparison](../verification/tree-spade-steel.jpg), original left, revision right. These staged open, closed and intermediate poses predate the separate starting depth correction. The four slides now use three MultiMesh groups for blades, shoes and chrome pistons. Instance transforms change only when closure changes. Godot NG 26443087b on Linux llvmpipe Compatibility at 960 × 760, paused city, operator hidden, seed 74, 45 m far clip, ABBA BAAB, four warmup frames per block and 40 measured frames per variant.
+
+| View | Mean ms original → revised | Draws | Rendered primitives |
+|---|---|---|---|
+| Open | 24.68 → 24.49 | 160 → 137 | 79,010 → 79,226 |
+| Closed | 26.76 → 26.98 | 169 → 142 | 103,522 → 103,522 |
+| Intermediate | 34.62 → 34.83 | 154 → 130 | 122,040 → 122,160 |
+
+Submission counts fell. Timing was mixed and the grouped bounds can submit extra primitives. No overall FPS gain is established.
+
+[Live pickup at 0, 1, 1.2 and 1.5 seconds](../verification/tree-spade-source.jpg). The starting trees and reset pose now use the same 35 cm burial depth as the destination. At closure the tree is still seated. The lift eases out the burial offset while raising the carrier. Recorded root heights were −0.35, −0.35, 0.177 and 0.70 m relative to the plot.
+
+Both headless and graphical tree spade jobs passed all three transplants, carry restore, reward and reset. The tests check UV triangle area, tangent count, all four maps and vertical steps below 20 cm per 50 ms. The graphical test also compares all twelve renderer instance transforms to the slide mounts on every sampled pickup and planting step. Workplace selection passed.
