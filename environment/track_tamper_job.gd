@@ -52,7 +52,8 @@ func build(town: Node3D) -> void:
 		yard._box(self,"Sleeper",Vector3(.22,.065,2.5),Vector3(-11.2+index*.8,-.036,0),Color("#625344"))
 	for side in [-1,1]:
 		yard._box(self,"Rail foot",Vector3(23,.045,.18),Vector3(0,.02,side*.7175),Color("#645a50"))
-		yard._box(self,"Rail head",Vector3(23,.055,.075),Vector3(0,.09,side*.7175),Color("#a3a9a7"))
+		yard._box(self,"Rail web",Vector3(23,.030,.028),Vector3(0,.054,side*.7175),Color("#645a50"))
+		yard._box(self,"Rail head",Vector3(23,.055,.075),Vector3(0,HOME.y-.0275,side*.7175),Color("#a3a9a7"))
 	Model.new()._batch_fixed(self)
 	patches = MultiMeshInstance3D.new()
 	var batch := MultiMesh.new()

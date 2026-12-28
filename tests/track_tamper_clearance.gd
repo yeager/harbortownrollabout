@@ -8,6 +8,22 @@ func _initialize() -> void:
 	var machine := Node3D.new()
 	var rig := Model.new().build(machine, yard)
 	assert(rig.tines.size() == 2)
+	assert(rig.wheels.size() == 4)
+	for wheel: Node3D in rig.wheels:
+		var rim := wheel.get_child(0) as MeshInstance3D
+		var rail := signf(wheel.position.x) * .7175
+		var flange := false
+		var tread := Vector2(INF,-INF)
+		for point in rim.mesh.get_faces():
+			var p: Vector3 = wheel.transform * rim.transform * point
+			var offset := signf(rail) * (p.x - rail)
+			if p.y < -.001:
+				assert(offset < -.0375 and p.y > -.0775, "Flange must clear rail head and foot")
+				flange = true
+			if absf(p.y) < .0001:
+				tread.x = minf(tread.x,offset)
+				tread.y = maxf(tread.y,offset)
+		assert(tread.x <= -.0375 and tread.y >= .0375 and flange)
 	for part in rig.tamp_unit.get_children():
 		if part is MeshInstance3D:
 			var bounds: AABB = part.transform * part.get_aabb()

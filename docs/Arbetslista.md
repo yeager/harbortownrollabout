@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit flanged tamper wheels and connect rail heads to their bases](model-reviews/track-tamper-20261226.md#running-gear).
+- [ ] Inspect tamper hydraulic supply routing and cab panel highlights.
 - [x] [Correct wood chipper feed direction, support the rollers and seat the cooling vents](model-reviews/wood-chipper-20261226.md#infeed-and-rotor-enclosure).
 - [ ] Inspect hopper folding hardware and cab steering column attachments.
 - [x] [Fit steel restraints and shell seams to the watering tanker](model-reviews/watering-tanker-20261226.md#shell-and-saddle-bands).

@@ -50,3 +50,17 @@ Against 428a5a20, assembled mesh surfaces fell from 56 to 39 (moving bank
 27 to 9), while triangles rose from 11,932 to 14,392. Frame time remains unmeasured.
 Provisional 40 to 45. Polished rods improve material separation. Flat cab panels,
 bright sunlit paint, sparse plumbing and missing wear still limit fidelity.
+
+## Running gear
+
+[Matched views](../verification/tamper-rail.jpg) show the original left and revision right. The Plasser India compact machine above guides the chassis layout. The wheel section is an approximation fitted to the game track. Four wheels share an indexed profile with an inboard flange, recessed web, painted hub and polished tread. The rail web bridges a 20 mm gap. Raising the head 2.5 mm matches the wheel contact plane at rest. The clearance test checks the tread span, flange side and depth of every wheel at rest, then samples each tine row at 57 squeeze angles. The job test completed all sleeper cycles, restore and reset. Dynamic contact between individual polygon edges and rails remains approximate.
+
+Linux Godot NG 26443087b Compatibility, eight llvmpipe workers, isolated truck fixture with 12 m rails, ambient fill and shadows, 960 × 760 before cropping. Original, revised, revised, original with six settling and thirty timed frames per block. Repeat captures within each state matched exactly. The last view uses the lowered bank and maximum squeeze. The [control rim](../verification/tamper-rim.jpg) uses 48 by 12 subdivisions and was inspected separately without shadows.
+
+| View | Original draws | Revised draws | Original primitives | Revised primitives | Original ms/frame | Revised ms/frame |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Overview | 179 | 143 | 64866 | 64154 | 16.56 | 16.67 |
+| Rear | 88 | 78 | 32024 | 35160 | 16.57 | 16.36 |
+| Front | 60 | 48 | 19056 | 22752 | 16.97 | 16.31 |
+
+The detailed wheel profile costs primitives close up. Draws fell throughout but timing was mixed. No whole-game speedup established. Provisional material rises from 45 to 50 and sets the overall **50/100**. The bright cab panels and sparse hydraulic lines remain visible.

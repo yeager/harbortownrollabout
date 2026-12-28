@@ -23,6 +23,7 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 		for side in [-1,1]:
 			yard._cylinder(machine,"Buffer",.17,.23,Vector3(side*.72,1.05,z+signf(z)*.13),DARK,Vector3.BACK)
 		yard._box(machine,"Coupling",Vector3(.25,.20,.35),Vector3(0,1.01,z+signf(z)*.20),STEEL)
+	var wheel_mesh := _wheel_mesh()
 	var wheels: Array[Node3D] = []
 	for z in [-3.25,3.25]:
 		yard._cylinder(machine,"Axle",.11,1.72,Vector3(0,.43,z),DARK,Vector3.RIGHT)
@@ -32,10 +33,10 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 			yard._cylinder(machine,"Bearing cap",.092,.04,Vector3(side*1.17,.43,z),DARK,Vector3.RIGHT)
 			var wheel: Node3D = yard._pivot(machine,"Flanged wheel",Vector3(side*.7175,.43,z))
 			wheel.set_meta("radius",.43)
-			yard._cylinder(wheel,"Steel tread",.43,.17,Vector3.ZERO,STEEL,Vector3.RIGHT)
-			yard._cylinder(wheel,"Wheel flange",.48,.04,Vector3(-side*.087,0,0),DARK,Vector3.RIGHT)
-			yard._cylinder(wheel,"Axle hub",.18,.21,Vector3.ZERO,YELLOW,Vector3.RIGHT)
-			_batch_fixed(wheel)
+			var rim_mesh := MeshInstance3D.new()
+			rim_mesh.mesh = wheel_mesh
+			if side < 0: rim_mesh.rotation.y = PI
+			wheel.add_child(rim_mesh)
 			wheels.append(wheel)
 	# Front work cab with a Bob-generated rounded lower shell.
 	var source := preload("res://vehicles/track_tamper_cab.glb").instantiate()
@@ -87,6 +88,8 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	var torus := TorusMesh.new()
 	torus.inner_radius = .14
 	torus.outer_radius = .18
+	torus.rings = 48
+	torus.ring_segments = 12
 	rim.mesh = torus
 	rim.rotation.x = PI/2
 	rim.material_override = yard.city._material(RUBBER)
@@ -174,6 +177,39 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 		_batch_fixed(part)
 	return {"machine":machine,"boarding":boarding,"seat":seat,"steering":steering,
 		"wheels":wheels,"tamp_unit":tamp_unit,"tines":tines,"grip_left":grip_left,"grip_right":grip_right}
+
+func _wheel_mesh() -> ArrayMesh:
+	# Axial offset, radius and polish. Negative polish marks the painted hub.
+	var profile := [
+		Vector3(-.105,.10,-1), Vector3(-.105,.17,-1),
+		Vector3(-.107,.39,0), Vector3(-.107,.465,.1),
+		Vector3(-.096,.48,.3), Vector3(-.070,.468,.6),
+		Vector3(-.062,.438,.8), Vector3(-.05,.43,1), Vector3(.055,.43,1),
+		Vector3(.085,.416,.25), Vector3(.085,.363,0),
+		Vector3(-.008,.315,0), Vector3(-.014,.23,0),
+		Vector3(.016,.18,0), Vector3(.084,.17,-1), Vector3(.105,.152,-1),
+		Vector3(.105,.10,-1)]
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const SEGMENTS := 28
+	for i in profile.size():
+		var p: Vector3 = profile[i]
+		surface.set_color(Color(maxf(0,p.z), maxf(0,-p.z), 0))
+		for j in SEGMENTS:
+			var angle := TAU*j/SEGMENTS
+			surface.add_vertex(Vector3(p.x, p.y*cos(angle), p.y*sin(angle)))
+			if i == 0: continue
+			var a := (i-1)*SEGMENTS+j
+			var b := (i-1)*SEGMENTS+(j+1)%SEGMENTS
+			for index in [a,a+SEGMENTS,b,b,a+SEGMENTS,b+SEGMENTS]:
+				surface.add_index(index)
+	surface.generate_normals()
+	surface.index()
+	var mesh := surface.commit()
+	var finish := ShaderMaterial.new()
+	finish.shader = preload("res://environment/tamper_wheel.gdshader")
+	mesh.surface_set_material(0,finish)
+	return mesh
 
 func _batch_fixed(parent: Node3D) -> void:
 	# Batch fixed opaque surfaces while preserving moving children and glazing.
