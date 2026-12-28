@@ -109,7 +109,7 @@
 - [x] [Add the HDR10 display preset and check Wayland HDR activation and HDMI metadata](graphics-modernization.md#hdr10-displays).
 - [x] [Fit shared garbage truck hardware to all six rims and verify wheel motion](model-reviews/district-fleet.md#refuse-truck-wheel-hardware).
 - [x] [Fit segmented snowmobile tread and check parked and moving costs](model-reviews/mixed-fleet.md#snowmobile-tread).
-- [ ] Review the snowmobile roller faces and running gear against trail references.
+- [x] [Fit five-spoke snowmobile rollers and check clearance, wheel motion and rendering cost](model-reviews/mixed-fleet.md#snowmobile-rollers).
 - [x] [Centre fastback needles and reduce dashboard geometry at all distances](model-reviews/early-fleet.md#fastback-instruments).
 - [x] [Seat the fastback front lamps in painted carriers and verify the optical finish](model-reviews/early-fleet.md#fastback-front-lamps).
 - [ ] Smooth the fastback roof arc and inspect banding across the side panels.

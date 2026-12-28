@@ -823,6 +823,17 @@ func check_driving(game) -> void:
 			quit(1)
 			return
 		if index == game.SNOWMOBILE:
+			var shared_roller: Mesh
+			for sled: Node3D in [game.vehicle_model, game.parked_cars[index]]:
+				var rollers := sled.find_children("Bogie tyre*", "MeshInstance3D", true, false)
+				assert(rollers.size() == 8 and not sled.find_child("Wheel face*", true, false))
+				for roller: MeshInstance3D in rollers:
+					if shared_roller == null:
+						shared_roller = roller.mesh
+					assert(roller.mesh == shared_roller)
+					if sled == game.vehicle_model:
+						assert(roller.get_parent() in game.player_wheels)
+						assert(absf(roller.get_parent().get_meta("radius") - .169) < .0001)
 			if not check_snowmobile_track(track_group, game.parked_cars[index]):
 				printerr("Snowmobile tread must fit the belt and clear the ground through a full turn")
 				quit(1)

@@ -105,7 +105,31 @@ static func _sled_shoe() -> ArrayMesh:
 	return sled_shoe
 
 
+static var sled_roller: Mesh
+
+
+func _fit_sled_rollers(model: Node3D) -> void:
+	if not sled_roller:
+		var source := preload("res://vehicles/snowmobile_bogie.glb").instantiate()
+		var wheel := source.find_child("Bogie", true, false) as MeshInstance3D
+		sled_roller = wheel.mesh.duplicate()
+		var finish := StandardMaterial3D.new()
+		finish.albedo_color = Color("#353b40")
+		finish.roughness = .69
+		sled_roller.surface_set_material(0, finish)
+		source.free()
+	for tyre: MeshInstance3D in model.find_children("Bogie tyre*", "MeshInstance3D", true, false):
+		tyre.mesh = sled_roller
+	for disc in model.find_children("Wheel face*", "MeshInstance3D", true, false):
+		disc.free()
+	# Seat the rails behind the rotating spokes at hub height.
+	for rail: MeshInstance3D in model.find_children("Slide rail*", "MeshInstance3D", true, false):
+		rail.position.x = signf(rail.position.x) * .068
+		rail.position.y = .23
+
+
 func fit_snowmobile(model: Node3D) -> void:
+	_fit_sled_rollers(model)
 	track_center = 0.0
 	circuit.bake_interval = .02
 	circuit.up_vector_enabled = false

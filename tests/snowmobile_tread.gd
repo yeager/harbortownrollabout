@@ -14,13 +14,50 @@ func check() -> void:
 	root.add_child(model)
 	var tracks := preload("res://vehicles/bulldozer_tracks.gd").new()
 	tracks.fit_snowmobile(model)
-	var passed := check_clearance(tracks)
+	var passed := check_clearance(tracks) and check_rollers(model)
 	if passed:
 		print("PASS: 4096 snowmobile tread positions around the belt")
 	else:
-		printerr("Snowmobile cleat misses the belt or crosses the ground")
+		printerr("Snowmobile belt or roller geometry failed")
 	model.free()
 	quit(0 if passed else 1)
+
+
+func check_rollers(model: Node3D) -> bool:
+	var wheels := model.find_children("Bogie tyre*", "MeshInstance3D", true, false)
+	var rails := model.find_children("Slide rail*", "MeshInstance3D", true, false)
+	if wheels.size() != 8 or rails.size() != 2:
+		return false
+	var wheel := wheels[0] as MeshInstance3D
+	var faces := wheel.mesh.get_faces()
+	# The inner belt is a 32-sided circle at each end. Check every
+	# rotating vertex against its apothem, including between segments.
+	var limit := .17 * cos(PI / 32.0)
+	var radius := 0.0
+	for point in faces:
+		radius = maxf(radius, Vector2(point.x, point.z).length())
+	if radius > limit or radius < .1689 or faces.size() > 640 * 3:
+		return false
+	for rail: MeshInstance3D in rails:
+		var bounds := rail.transform * rail.get_aabb()
+		if absf(bounds.get_center().y - .23) > .0001 or absf(bounds.get_center().x) + bounds.size.x * .5 > .105:
+			return false
+	# Count open windows between the hub and rim at mid-spoke radius.
+	var previous := false
+	var openings := 0
+	for i in 121:
+		var angle := TAU * i / 120.0
+		var point := Vector3(cos(angle), 0, sin(angle)) * .08
+		var gap := true
+		for j in range(0, faces.size(), 3):
+			if Geometry3D.segment_intersects_triangle(point + Vector3.UP, point + Vector3.DOWN,
+					faces[j], faces[j + 1], faces[j + 2]) != null:
+				gap = false
+				break
+		if i > 0 and gap and not previous:
+			openings += 1
+		previous = gap
+	return openings == 5
 
 
 func check_clearance(tracks: RefCounted) -> bool:

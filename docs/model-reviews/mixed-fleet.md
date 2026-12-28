@@ -111,3 +111,18 @@ Godot NG 26443087b on Linux llvmpipe Compatibility, 960 × 760 captures with dir
 An earlier pass with default material priority regressed front mean time from 41.76 to 43.71 ms. The final Compatibility version draws opaque trim ahead of the cab.
 
 [Active city views by day and night](../verification/ice-cream-city.jpg) show the assembled van with the grille behind the bumper. The projector emission multiplier changed from 0 to 3. The camera and sun direction were fixed for the check.
+
+## Snowmobile rollers
+
+[GoSnow's bogie wheel photograph](https://www.gosnow.se/snoskoter/guide-boggiehjul) shows five broad spokes, a dark rim and a metal centre. The [Bob 1.3.1 model](../../tools/snowmobile_bogie.pipe) uses tapered webs, chamfered shoulders and the original separate axle caps. Rebuild with `bob eval --out vehicles/snowmobile_bogie.glb tools/snowmobile_bogie.pipe`. All eight rollers share one mesh across parked and driven sleds. Each replaces 760 triangles of tyre and solid disc with 612. The rails now meet the hubs from behind the spokes. Increasing radius from 163 to 169 mm leaves 1 mm nominal clearance on the straight belt and over 0.17 mm at the narrowest end chord.
+
+[Original and revised rollers above, city views below](../verification/snowmobile-rollers.jpg). The graphical test passed 4,096 belt positions, the radial envelope and five spoke openings. Vehicle gallery driving passed for Snowmobile with eight rolling pivots and shared parked geometry. The straight rails and uniform graphite finish remain simplified. Keep the overall rating at 55.
+
+Isolated Godot NG 26443087b on Linux llvmpipe Compatibility at 960 × 760 with shadows. Sweep the camera 32 mm per frame, ABBA BAAB with four settling and 24 timed frames per block, 96 per variant per view. Moving runs advance the tread 41 mm per frame. The first run overlapped other checks and showed a parked 3 m regression from 51.37 to 53.02 ms. The repeat below ran without concurrent project tests. These are model timings only.
+
+| View | Mean ms before → after | p95 ms before → after | Final draws |
+| --- | ---: | ---: | ---: |
+| Moving 1.35 m lateral | 59.39 → 49.15 | 67.93 → 54.72 | 184 → 168 |
+| Moving 6 m lateral | 20.71 → 18.20 | 25.08 → 23.52 | 425 → 401 |
+| Parked 3 m lateral | 35.85 → 30.55 | 42.26 → 35.06 | 318 → 302 |
+| Parked 14 m lateral | 12.16 → 11.72 | 15.38 → 14.23 | 447 → 423 |
