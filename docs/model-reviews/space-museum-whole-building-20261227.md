@@ -301,3 +301,22 @@ Run `tests/space_museum_render.gd -- --check-truss-members` with fresh XDG paths
 | Overhead | 185 → 154 | 21.66 → 21.94 | 22.43 → 22.69 |
 
 All 40 longer-run frames saved at block boundaries matched the corresponding reference image. The reduction of 31–87 draw calls per view held in both trials. The overhead view slowed slightly in both. The results establish fewer submissions, not an overall FPS improvement. The unchanged appearance leaves the site rating unchanged.
+
+## Exterior visitor route
+
+[West approach, east wall and rear passage by day and night](../verification/museum-visitor-route.jpg). Six enamel markers guide visitors from the dead end beside the east wall, around the rear mural and along the west wall to the rink paving. Turn at the paved junction into the museum forecourt. The first proposed east arrow would have sent walkers along the connecting street.
+
+[Queensland Museum wayfinding](https://minaletattersfield.com/post/1752/queensland-museum/) and the [Norton Simon Museum exterior project](https://www.nortonsimon.org/about/exterior-improvement-project) informed the repeating arrows, contrasting metal panels and continuous pedestrian approach. The [Queensland entrance reference](https://minaletattersfield.com/images/minale-tattersfield-queensland-00-20130716141558l.jpg) uses an architectural sign system. The game uses its own walking figure, amber door and arrow without text. No external artwork was copied.
+
+Rebuild the chamfered blank with Bob 1.3.1 using `bob eval --strict --scene tools/hangar_marker.pipe --out environment/hangar_marker.glb`. The two plates on each wall share one surface. Their height above the path keeps the protruding edge above pedestrians. The museum test checks the arrow orientation against the route on all three walls, then checks walking clearance, support and grade at intervals of at most 40 cm.
+
+Pinned Linux llvmpipe Compatibility at 960 × 760. ABBA BAAB toggled the path and sign meshes together in a paused city with four settling and ten measured frames per block. The eight views added two to four draws. Mean milliseconds follow.
+
+| View | Day before → after | Night before → after |
+|---|---:|---:|
+| West | 25.26 → 25.31 | 26.87 → 26.86 |
+| East | 28.16 → 27.39 | 22.61 → 21.66 |
+| Rear | 23.34 → 24.52 | 21.21 → 22.10 |
+| Interior | 38.85 → 39.68 | 35.82 → 35.35 |
+
+Both interior captures matched exactly. The narrow rear view was slower in both runs. No general speedup is implied. The new visitor circulation raises functional likeness to 55 and integration to 75. The basic shell and lack of elevated viewing levels still limit the comparison to the cited exhibit sites. S60 D55 C65 M55 L55 I75, provisional **55/100**.

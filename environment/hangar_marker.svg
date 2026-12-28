@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="256" viewBox="0 0 640 256">
+  <path fill="#102c49" d="M0 0H640V256H0Z"/>
+  <rect x="10" y="10" width="620" height="236" rx="14" fill="none" stroke="#81cdd6" stroke-width="5"/>
+  <!-- A visitor approaching a lit opening. The front faces follow the perimeter. -->
+  <path fill="#ef893a" d="M202 209V49H301V209H282V68H221V209Z"/>
+  <path fill="#ffc16b" d="M221 68L258 84V195L221 209Z"/>
+  <circle cx="250" cy="143" r="4" fill="#153453"/>
+  <g fill="#fff7df">
+    <circle cx="132" cy="63" r="17"/>
+    <path d="M119 85Q132 80 140 94L157 118L184 126L180 140L146 132L132 116L126 145L149 163L160 205L140 210L129 175L104 156Q97 151 100 138L108 108L91 119L83 146L68 142L78 108Z"/>
+    <path d="M100 152L117 166L104 190L68 212L57 196L88 176Z"/>
+    <path d="M368 110H507L459 62L484 37L575 128L484 219L459 194L507 146H368Z"/>
+  </g>
+  <path d="M335 51V205" stroke="#75adbd" stroke-width="4"/>
+  <g fill="#a2bcc5">
+    <circle cx="29" cy="29" r="5"/><circle cx="611" cy="29" r="5"/>
+    <circle cx="29" cy="227" r="5"/><circle cx="611" cy="227" r="5"/>
+  </g>
+</svg>

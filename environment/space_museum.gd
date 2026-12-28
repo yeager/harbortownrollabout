@@ -54,6 +54,8 @@ func build(city: Node3D, street_edge_x: float) -> void:
 	fascia.shader = preload("res://environment/hangar_fascia.gdshader")
 	exhibit.find_child("Front fascia", true, false).material_override = fascia
 	_add_roof_drainage(city)
+	_add_entrance_markers()
+	_add_side_paths(city)
 	_add_forecourt(city, street_edge_x)
 	# Keep the east gallery aisle open at local X = 15.
 	var tug := preload("res://vehicles/aircraft_tug.glb").instantiate() as Node3D
@@ -191,6 +193,54 @@ func _add_forecourt(city: Node3D, street_edge_x: float) -> void:
 	grates.name = "Trench drain iron grate ribs"
 	grates.multimesh = grid
 	drain.add_child(grates)
+
+func _add_entrance_markers() -> void:
+	var source := preload("res://environment/hangar_marker.glb").instantiate()
+	var plate := source.find_child("Plate", true, false) as MeshInstance3D
+	var faces := plate.mesh.get_faces()
+	source.free()
+	var enamel := StandardMaterial3D.new()
+	enamel.albedo_texture = preload("res://environment/hangar_marker.svg")
+	enamel.roughness = .42
+	enamel.emission_enabled = true
+	enamel.emission_texture = enamel.albedo_texture
+	enamel.emission_energy_multiplier = .18
+	# Follow the perimeter from the street end, past the mural and down to the forecourt.
+	for side: int in [-1, 0, 1]:
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		surface.set_material(enamel)
+		surface.set_smooth_group(-1)
+		for station in [-12.0, 12.0]:
+			for point in faces:
+				surface.set_uv(Vector2(.5 + point.x / 4.0, .5 - point.y / 1.6))
+				if side == 0:
+					surface.add_vertex(Vector3(station + point.x, 3.2 + point.y, 26.57 + point.z))
+				else:
+					surface.add_vertex(Vector3(side * (21.565 + point.z), 3.2 + point.y, station - side * point.x))
+		surface.generate_normals()
+		surface.index()
+		var marker := MeshInstance3D.new()
+		marker.name = "Entrance markers %d" % side
+		marker.mesh = surface.commit()
+		marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(marker)
+
+func _add_side_paths(city: Node3D) -> void:
+	# Local Z -19 meets the dead end of the connecting street. The opposite
+	# path meets the forecourt at -25 and the rink paving at -25.25.
+	var runs: Array[Rect2] = [
+		Rect2(-24.565, -19, 3, 45.57),
+		Rect2(-24.565, 26.57, 49.13, 2.73),
+		Rect2(21.565, -25, 3, 51.57),
+		Rect2(22.5, -25.25, 2.065, .25),
+	]
+	for run in runs:
+		var center := run.get_center()
+		var path: MeshInstance3D = city._make_driving_surface("Museum visitor path",
+			Vector3(run.size.x, .14, run.size.y), Vector3(center.x, -.082, center.y), Color.WHITE, false, self)
+		path.material_override = city.sidewalk_finish
+		path.add_to_group("pedestrian_only_pavement")
 
 func _add_roof_drainage(city: Node3D) -> void:
 	var drainage := Node3D.new()

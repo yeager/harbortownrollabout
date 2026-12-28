@@ -11,6 +11,7 @@ func verify() -> void:
 	game.set_process(false)
 	game.set_physics_process(false)
 	var museum := game.get_node("Rymdhamnen") as Node3D
+	_check_entrance_markers(game, museum)
 	var outlets := museum.find_children("Open outlet shoe", "MeshInstance3D", true, false)
 	assert(outlets.size() == 4)
 	for outlet: MeshInstance3D in outlets:
@@ -257,3 +258,48 @@ func verify_instances(museum: Node3D, pattern: String, prefix: String,
 		assert(grouped == original)
 	assert(positions.is_empty())
 	source.free()
+
+func _check_entrance_markers(game: Node, museum: Node3D) -> void:
+	for side: int in [-1, 0, 1]:
+		var signs := museum.get_node("Entrance markers %d" % side) as MeshInstance3D
+		assert(signs.mesh.get_surface_count() == 1 and signs.mesh.get_faces().size() == 56 * 3)
+		var enamel := signs.mesh.surface_get_material(0) as StandardMaterial3D
+		assert(enamel.albedo_texture == preload("res://environment/hangar_marker.svg"))
+		var data := signs.mesh.surface_get_arrays(0)
+		var vertices: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+		var uv: PackedVector2Array = data[Mesh.ARRAY_TEX_UV]
+		var fronts := [0, 0]
+		for i in vertices.size():
+			var p := vertices[i]
+			var front := is_equal_approx(p.z, 26.63) if side == 0 else is_equal_approx(p.x * side, 21.625)
+			if not front:
+				continue
+			# U increases along the arrow, along the east, rear and west walks.
+			var along := p.x if side == 0 else -side * p.z
+			var center := signf(along) * 12.0
+			assert(absf(uv[i].x - (.5 + (along - center) / 4.0)) < .001)
+			assert(absf(uv[i].y - (.5 - (p.y - 3.2) / 1.6)) < .001)
+			fronts[int(along > 0)] += 1
+		assert(fronts[0] >= 8 and fronts[1] >= 8)
+	var walks: Array[Rect2] = []
+	for path in museum.get_children():
+		if path.is_in_group("pedestrian_only_pavement"):
+			var bounds: AABB = path.transform * path.get_aabb()
+			assert(is_equal_approx(bounds.end.y, -.012) and path.material_override == game.sidewalk_finish)
+			walks.append(Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z))
+	assert(walks.size() == 4)
+	var route := [Vector2(-23.3, -18.9), Vector2(-23.3, 28), Vector2(23.3, 28),
+		Vector2(23.3, -25.15), Vector2(23.3, -27.5), Vector2(15, -27.5),
+		Vector2(15, -29), Vector2(0, -29)]
+	for segment in range(1, route.size()):
+		var start: Vector2 = route[segment - 1]
+		var finish: Vector2 = route[segment]
+		var count := ceili(start.distance_to(finish) * 2)
+		for i in range(count + 1):
+			var at := start.lerp(finish, float(i) / count)
+			if segment <= 3:
+				assert(walks.any(func(walk: Rect2): return walk.has_point(at)), str(at))
+			var point := museum.to_global(Vector3(at.x, 0, at.y))
+			point.y = game._foot_height(point.x, point.z)
+			assert(game._feet_supported(point) and game._on_foot_clear(point), str(point))
+			assert(absf(point.y + .0096) < .005, str(point))

@@ -1,0 +1,2 @@
+# Enamel sign blank. The local front is -Y, with the origin on the wall.
+Plate = extrude2d([(-1.92,-.80),(1.92,-.80),(2,-.72),(2,.72),(1.92,.80),(-1.92,.80),(-2,.72),(-2,-.72)],-.015,.06) | rot(90,0,0) | mat("Enamel",color=(.02,.08,.14),roughness=.38)
