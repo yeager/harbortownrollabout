@@ -3,6 +3,51 @@ extends SceneTree
 func _initialize() -> void:
 	verify.call_deferred()
 
+func guard_blocks(geometry: PackedVector3Array, z: float) -> bool:
+	var start := Vector3(.075, 2.0, z)
+	var end := Vector3(.075, 2.4, z)
+	for i in range(0, geometry.size(), 3):
+		if Geometry3D.segment_intersects_triangle(start, end, geometry[i], geometry[i+1], geometry[i+2]) != null:
+			return true
+	return false
+
+func check_forklift_guard(machine: Node3D) -> void:
+	var guard := machine.get_node("Fixed overhead guard") as MeshInstance3D
+	assert(guard.get_meta("fixed_source_meshes") == 45 and guard.mesh.get_surface_count() == 5)
+	var faces := guard.mesh.get_faces()
+	for i in 7:
+		var slat := machine.get_node("Overhead guard slat %d" % i) as MeshInstance3D
+		assert(slat.layers == 0 and guard_blocks(faces, slat.position.z))
+		if i > 0:
+			assert(not guard_blocks(faces, slat.position.z - .0885), "The guard must retain its six open slots")
+
+func check_operator_station(machine: Node3D) -> void:
+	var batch := machine.get_node("Fixed operator station") as MeshInstance3D
+	assert(batch.get_meta("fixed_source_meshes") == 25 and batch.mesh.get_surface_count() == 3)
+	var faces := batch.mesh.get_faces()
+	var deck := machine.get_node("Operator floor") as MeshInstance3D
+	var floor_y := (deck.transform * deck.get_aabb()).end.y
+	for pair in [["Console plinth", "Control console"], ["Lift valve pedestal", "Forklift lift control housing"]]:
+		var base := machine.get_node(pair[0]) as MeshInstance3D
+		var housing := machine.get_node(pair[1]) as MeshInstance3D
+		var bounds := base.transform * base.get_aabb()
+		assert(absf(bounds.position.y - floor_y) < .001)
+		assert(bounds.intersects(housing.transform * housing.get_aabb()))
+		# Verify that both contact planes survived the merge into the visible mesh.
+		for source in [base, housing]:
+			for point in source.mesh.get_faces():
+				var target: Vector3 = source.transform * point
+				var matched := false
+				for vertex in faces:
+					if vertex.distance_squared_to(target) < 1e-12:
+						matched = true
+						break
+				assert(matched, "Merged station moved a support or console by more than one micrometre")
+		assert(base.layers == 0 and housing.layers == 0)
+	for path in ["Forklift steering wheel", "Forklift lift control/Lift control grip"]:
+		var moving := machine.get_node(path) as MeshInstance3D
+		assert(moving.layers == 1 and not batch.is_ancestor_of(moving))
+
 func verify() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -25,6 +70,11 @@ func verify() -> void:
 				counts[finish] = counts.get(finish, 0) + 1
 				night_lights.append(mesh)
 		assert(counts == expected_counts, "Unexpected active light materials on " + truck_name)
+	var stations: Array[Node] = warehouse.find_children("Fixed operator station", "MeshInstance3D", true, false)
+	assert(stations.size() == 2)
+	for station in stations:
+		check_operator_station(station.get_parent())
+		check_forklift_guard(station.get_parent())
 	var roof_vehicle: Node3D = warehouse.loader
 	var driver := roof_vehicle.get_node("ForkliftCrew/Driver") as Node3D
 	var machine_space := roof_vehicle.global_transform.affine_inverse()

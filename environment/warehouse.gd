@@ -565,21 +565,98 @@ func _build_conveyor() -> void:
 	_box("Conveyor drive housing", Vector3(.37,.23,.43), Vector3(.71,.77,1.43), PAINT, unit)
 	city.building_bounds.append(AABB(unit.global_position + Vector3(-.58,0,-2.0), Vector3(1.47,1.01,4.0)))
 
+func _forklift_guard(machine: Node3D) -> void:
+	var start := machine.get_child_count()
+	for side in [-1,1]:
+		_box("Overhead guard side rail", Vector3(.10,.105,1.48),
+			Vector3(side*.61,2.18,.045), TRIM, machine)
+		for edge_z in [-.61,.70]:
+			_box("Overhead guard corner gusset", Vector3(.108,.17,.13),
+				Vector3(side*.61,2.09,edge_z), TRIM, machine)
+	for edge_z in [-.66,.75]:
+		_box("Overhead guard end beam", Vector3(1.24,.105,.10),
+			Vector3(0,2.18,edge_z), TRIM, machine)
+	for i in range(7):
+		var slat_z := -.49+i*.177
+		_box("Overhead guard slat %d" % i, Vector3(1.14,.058,.048),
+			Vector3(0,2.19,slat_z), STEEL, machine)
+		for side in [-1,1]:
+			_box("Overhead guard slat saddle", Vector3(.134,.026,.097),
+				Vector3(side*.554,2.153,slat_z), Color("#4c575c"), machine)
+	for side in [-1,1]:
+		for end in [-1,1]:
+			var corner_z := -.62 if end < 0 else .704
+			var tie := _box("Overhead guard diagonal brace", Vector3(.076,.060,.24),
+				Vector3(side*.538,2.145,corner_z-end*.093), TRIM, machine)
+			tie.rotation.y = side*end*.64
+			_box("Overhead guard joint plate %s %s" % [side,end], Vector3(.19,.019,.17),
+				Vector3(side*.566,2.242,corner_z), Color("#484e51"), machine)
+			for offset in [-.049,.049]:
+				var bolt := _roller("Overhead guard bolt", Vector3(side*.61,2.257,corner_z+offset),
+					.013,.018,STEEL,machine)
+				bolt.rotation.z = 0.0
+	# Only the fixed roof hardware shares these finishes. Keep the lights independent.
+	var parts: Array[MeshInstance3D] = []
+	var finishes := {}
+	for i in range(start, machine.get_child_count()):
+		var part := machine.get_child(i) as MeshInstance3D
+		var material := part.material_override as StandardMaterial3D
+		var key := [material.albedo_color, material.roughness]
+		if not finishes.has(key):
+			finishes[key] = material
+		part.material_override = finishes[key]
+		parts.append(part)
+	preload("res://scripts/fixed_vehicle_assembly.gd").build(machine, parts, "Fixed overhead guard")
+
+func _forklift_station(machine: Node3D) -> void:
+	const Panel = preload("res://vehicles/rounded_vehicle_panel.gd")
+	var fixed: Array[MeshInstance3D] = []
+	var vinyl: StandardMaterial3D = city._material(Color("#303a41"), .66)
+	var steel: StandardMaterial3D = city._material(STEEL, .47)
+	steel.metallic = .48
+	var tread: StandardMaterial3D = city._material(Color("#859196"), .52)
+	tread.metallic = .62
+	fixed.append(_box("Seat pedestal", Vector3(.36,.20,.34), Vector3(0,.91,.37), TRIM, machine))
+	# Both plinths start on the operator floor and leave the pedal well open.
+	fixed.append(_box("Console plinth", Vector3(.51,.13,.15), Vector3(0,.875,-.56), STEEL, machine))
+	var console := _box("Control console", Vector3(.67,.33,.20), Vector3(0,1.10,-.55), STEEL, machine)
+	console.mesh = Panel.build(console.mesh.size, .035)
+	fixed.append(console)
+	fixed.append(_box("Lift valve pedestal", Vector3(.104,.49,.21), Vector3(.34,1.055,.035), STEEL, machine))
+	var housing := _box("Forklift lift control housing", Vector3(.145,.105,.40), Vector3(.34,1.35,.035), STEEL, machine)
+	housing.mesh = Panel.build(housing.mesh.size, .026)
+	fixed.append(housing)
+	for part in fixed:
+		part.material_override = steel
+	var cushion := _box("Operator cushion", Vector3(.48,.17,.47), Vector3(0,1.09,.37), TRIM, machine)
+	cushion.mesh = Panel.build(cushion.mesh.size, .058)
+	var back := _box("Operator backrest", Vector3(.48,.46,.12), Vector3(0,1.37,.59), TRIM, machine)
+	back.mesh = Panel.build(back.mesh.size, .053)
+	for part in [cushion, back]:
+		part.material_override = vinyl
+		fixed.append(part)
+	for side in [-1,1]:
+		var pedal := _box("Forklift foot pedal", Vector3(.083,.029,.105),
+			Vector3(side*.108,.835,-.178), TRIM, machine)
+		pedal.rotation.x = -.28
+		pedal.material_override = vinyl
+		fixed.append(pedal)
+		for ridge in 3:
+			var grip := _box("Pedal grip", Vector3(.068,.008,.013), Vector3(0,.018,-.028+ridge*.028), STEEL, pedal)
+			grip.material_override = tread
+			fixed.append(grip)
+		for index in 5:
+			var bar := _box("Step grip bar", Vector3(.17,.019,.027), Vector3(side*.705,.441,-.10+index*.077), STEEL, machine)
+			bar.material_override = tread
+			fixed.append(bar)
+	preload("res://scripts/fixed_vehicle_assembly.gd").build(machine, fixed, "Fixed operator station", 2, true)
+
 func _forklift(x: float, z: float, color: Color, working := false) -> Node3D:
 	var machine := _node("Forklift", Vector3(x,0,z), self)
 	_box("Forklift chassis", Vector3(1.37,.43,2.32), Vector3(0,.51,.11), color, machine)
 	_forklift_counterweight(machine, color)
 	_box("Operator floor", Vector3(1.12,.10,1.36), Vector3(0,.76,-.09), STEEL, machine)
-	_box("Seat pedestal", Vector3(.36,.20,.34), Vector3(0,.91,.37), TRIM, machine)
-	for side in [-1,1]:
-		var pedal := _box("Forklift foot pedal", Vector3(.083,.029,.105),
-			Vector3(side*.108,.835,-.178), TRIM, machine)
-		pedal.rotation.x = -.28
-		for ridge in range(3):
-			_box("Pedal grip", Vector3(.068,.008,.013), Vector3(0,.018,-.028+ridge*.028), STEEL, pedal)
-	_box("Operator cushion", Vector3(.48,.17,.47), Vector3(0,1.09,.37), TRIM, machine)
-	_box("Operator backrest", Vector3(.48,.46,.12), Vector3(0,1.37,.59), TRIM, machine)
-	_box("Control console", Vector3(.67,.33,.20), Vector3(0,1.10,-.55), STEEL, machine)
+	_forklift_station(machine)
 	var wheel_center := Vector3(0,1.48,.025)
 	var column_base := Vector3(0,1.22,-.48)
 	var column_axis := wheel_center - column_base
@@ -599,14 +676,12 @@ func _forklift(x: float, z: float, color: Color, working := false) -> Node3D:
 	wheel.rotation.x = .37
 	machine.add_child(wheel)
 	_box("Forklift steering crossbar", Vector3(.30,.026,.04), Vector3.ZERO, TRIM, wheel)
-	_box("Forklift lift control housing", Vector3(.145,.105,.40), Vector3(.34,1.35,.035), STEEL, machine)
 	var lever := _node("Forklift lift control", Vector3(.34,1.40,.12), machine)
 	_box("Lift control shaft", Vector3(.024,.158,.024), Vector3(0,.077,0), STEEL, lever)
-	_box("Lift control grip", Vector3(.081,.051,.056), Vector3(0,.164,0), TRIM, lever)
+	var grip := _box("Lift control grip", Vector3(.081,.051,.056), Vector3(0,.164,0), TRIM, lever)
+	grip.mesh = preload("res://vehicles/rounded_vehicle_panel.gd").build(grip.mesh.size, .022)
 	for side in [-1,1]:
 		_box("Forklift recessed step", Vector3(.26,.083,.46), Vector3(side*.664,.392,.052), TRIM, machine)
-		for index in range(5):
-			_box("Step grip bar", Vector3(.17,.019,.027), Vector3(side*.705,.441,-.10+index*.077), STEEL, machine)
 		var grab := _box("Entry grab rail", Vector3(.033,.32,.034), Vector3(side*.662,1.20,-.61), STEEL, machine)
 		grab.rotation.x = -.20
 		for axle in [-.69,.79]:
@@ -650,34 +725,8 @@ func _forklift(x: float, z: float, color: Color, working := false) -> Node3D:
 			light.spot_range = 6.0
 			light.spot_angle = 33.0
 			machine.add_child(light, true)
+	_forklift_guard(machine)
 	for side in [-1,1]:
-		_box("Overhead guard side rail", Vector3(.10,.105,1.48),
-			Vector3(side*.61,2.18,.045), TRIM, machine)
-		for edge_z in [-.61,.70]:
-			_box("Overhead guard corner gusset", Vector3(.108,.17,.13),
-				Vector3(side*.61,2.09,edge_z), TRIM, machine)
-	for edge_z in [-.66,.75]:
-		_box("Overhead guard end beam", Vector3(1.24,.105,.10),
-			Vector3(0,2.18,edge_z), TRIM, machine)
-	for i in range(7):
-		var slat_z := -.49+i*.177
-		_box("Overhead guard slat %d" % i, Vector3(1.14,.058,.048),
-			Vector3(0,2.19,slat_z), STEEL, machine)
-		for side in [-1,1]:
-			_box("Overhead guard slat saddle", Vector3(.134,.026,.097),
-				Vector3(side*.554,2.153,slat_z), Color("#4c575c"), machine)
-	for side in [-1,1]:
-		for end in [-1,1]:
-			var corner_z := -.62 if end < 0 else .704
-			var tie := _box("Overhead guard diagonal brace", Vector3(.076,.060,.24),
-				Vector3(side*.538,2.145,corner_z-end*.093), TRIM, machine)
-			tie.rotation.y = side*end*.64
-			_box("Overhead guard joint plate %s %s" % [side,end], Vector3(.19,.019,.17),
-				Vector3(side*.566,2.242,corner_z), Color("#484e51"), machine)
-			for offset in [-.049,.049]:
-				var bolt := _roller("Overhead guard bolt", Vector3(side*.61,2.257,corner_z+offset),
-					.013,.018,STEEL,machine)
-				bolt.rotation.z = 0.0
 		_box("Rear work lamp bracket", Vector3(.14,.046,.09),
 			Vector3(side*.49,2.151,.743), STEEL, machine)
 		_box("Rear work lamp housing", Vector3(.145,.075,.065),

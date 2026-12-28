@@ -111,3 +111,24 @@ Linux Godot NG 26443087b Compatibility on eight llvmpipe workers at 960 × 760. 
 Each of the four captures per variant and view was pixel-identical within that run. Differences between variants were confined to the carrier cab. The second run used the same cameras with reversed order. Ambient scene totals varied between launches, so compare only within a run. The side view was about 6% quicker both times. Extra curved geometry raised primitive counts and the other timings were mixed. This does not establish a general frame rate gain.
 
 Workplace selection and resume passed, including the saved crane swing, height, load attachment and cab view.
+
+## Warehouse forklift operator station
+
+[Working and parked comparisons](../verification/forklift-station.jpg), original left, revision right. The [warehouse reference in row 72](https://commons.wikimedia.org/wiki/File:Forklift.jpeg) informed the open station. Support shapes and finishes are estimates. Previously the dashboard and valve housing stopped 125 and 487.5 mm above the floor respectively. Both now sit on steel supports. Rounded seat pads, housing, console and lever grip replace sharp boxes. The metal tread strips contrast with the darker pedals. The rear counterweight still needs surface detail. Provisional detail rises to 65 and materials to 55.
+
+On each machine the 25 fixed station parts render as three surfaces with native distance levels. The 45 overhead guard parts render as five surfaces. Moving controls and work lamps stay independent. The loading test checks merged support and housing vertices within one micrometre, verifies floor contact and traces through the seven roof slats and six openings on both machines.
+
+### Paused warehouse measurements
+
+Linux Godot NG 26443087b Compatibility on eight llvmpipe workers at 960 × 760, 48° vertical field of view and 45 m far plane. Both forklifts switched together between the previous station geometry with individual guard parts and the revision. Ten warmup frames per camera, then BAAB ABBA with four settling and twelve measured frames per block. All four repeated captures per variant and view were identical.
+
+| View | Draws before / after | Primitives before / after | Mean ms before / after |
+| --- | --- | --- | --- |
+| Driver and controls | 2286 / 2177 | 325467 / 327359 | 45.87 / 44.93 |
+| Empty station | 1049 / 991 | 103314 / 108022 | 29.33 / 29.86 |
+| Working forklift | 2203 / 1964 | 183868 / 188720 | 36.95 / 36.76 |
+| Parked forklift | 2397 / 2248 | 170368 / 173380 | 32.01 / 32.39 |
+
+Draw counts fell in every view. Rounded geometry and larger group bounds increased submitted primitives. Frame times moved in both directions by less than a millisecond. No general FPS gain is established.
+
+Warehouse loading, unloading, workplace selection and resume passed. Both saved jobs restored a carried pallet and completed with one receipt each.
