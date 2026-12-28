@@ -88,4 +88,10 @@ For the headless comparison use update_phase_profile with a temporary subclass d
 | ABBA BAAB | 1231 / 1144 | 1460 / 1334 | 755.642 / 699.890 |
 | BAAB ABBA | 1211 / 1125 | 1411 / 1271 | 738.459 / 685.844 |
 
-The independent [daylight drive](../verification/junction-route-steps.jpg) used separate profiles with the same warm cache, Compatibility llvmpipe, 960 × 760, seed 74 and traffic colour offset zero. Advance 900 steps with the UI hidden and render every 150th step after four draw frames. All six RGB pairs and the complete movement digest matched. This measures a roughly 7% reduction in traffic CPU time only. Neither continuous rendered FPS nor Windows performance was measured.
+The independent [daylight drive](../verification/junction-route-steps.jpg) used separate profiles with the same warm cache, Compatibility llvmpipe, 960 × 760, seed 74 and traffic colour offset zero. Advance 900 steps with the UI hidden and render every 150th step after four draw frames. All six RGB pairs and the complete movement digest matched. This measures a roughly 7% reduction in traffic CPU time only. The following replay checks continuous rendering separately.
+
+## Continuous rendering
+
+Compare the queue query from 8ca0b39b with a2c750bc during the same fixed-step daylight drive. Use the settings above with eight llvmpipe workers, adaptive quality disabled, 560 simulation steps then 40 warmup draws. Time 320 consecutive frames per run in ten-frame blocks, repeating ABBA BAAB four times and reversing assignments on the second run. Each variant covers every frame once. Movement digests, paired draw counts and final RGB images matched.
+
+Including stalls, baseline throughput was 5.918 FPS and revised throughput was 5.915 FPS. Median game update time went from 5.498 to 5.429 ms. Both runs stalled at frames 164, 169 and 219, with frame 219 taking 4.81 and 4.88 seconds under opposite assignments. The queue change shows no measurable FPS benefit here. Investigate these stalls separately. This Linux software test gives no Windows or hardware GPU result.
