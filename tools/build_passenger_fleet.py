@@ -481,6 +481,59 @@ def build(key, length, width, axles, color, belt, cabin):
                     mats.append(paint)
                 previous_row = row
 
+    if key == "electric_sedan":
+        # Blend the side profile between the glass headers with a cubic roof spine.
+        front, rear = sections[1], sections[-2]
+        start, roof_end = front[1][1], rear[1][1]
+        span = roof_end-start
+        stations = [start, -.53, -.43, -.33, -.23, -.13, -.03, .065, .155,
+                    .26, .37, .48, .59, .70, .81, .92, 1.03, 1.11, 1.14, 1.24, 1.34, 1.42, roof_end]
+        def roof_station(y):
+            t = (y-start)/span
+            z = (1-t)**3*front[1][2] + 3*t*(1-t)**2*1.561 + 3*t*t*(1-t)*1.391 + t**3*rear[1][2]
+            x = width*(.75+.03*t-.045*4*t*(1-t))
+            return [(-width*.91,y,belt-.025),(-x,y,z),(x,y,z),(width*.91,y,belt-.025)]
+        apex = [tuple(Vector(a).lerp(Vector(b),.21)) for a,b in zip(sections[0],front)]
+        sections = [sections[0],apex,*(roof_station(y) for y in stations),sections[-1]]
+        cabin_materials.extend([DARK,METAL])
+
+        def panel_strip(rows, finishes, reverse=False):
+            previous = []
+            for row, points in enumerate(rows):
+                current = list(range(len(verts),len(verts)+len(points)))
+                verts.extend(points)
+                if previous:
+                    for col, finish in enumerate(finishes[row-1]):
+                        corners = (previous[col],current[col],current[col+1],previous[col+1])
+                        smooth_cabin_faces.add(len(faces))
+                        faces.append(corners[::-1] if reverse else corners)
+                        mats.append(finish)
+                previous = current
+
+        panel_strip([crowned_edge(section) for section in sections],
+                    [[teslo_windscreens if i in (0,1,len(sections)-2) else paint]*10
+                     for i in range(len(sections)-1)], True)
+        for bottom,top in [(0,1),(3,2)]:
+            rows, finishes = [], []
+            for i, section in enumerate(sections):
+                foot, head = Vector(section[bottom]), Vector(section[top])
+                y = section[bottom][1]
+                # Raise the sill into the painted rear pillar. Keep both trim bands
+                # on the glazing surface, including where the aperture narrows.
+                rise = max(0,y-.45)
+                height = head.z-foot.z
+                low = min(.38*height,.024+.052*rise**2+.026*max(0,(y-1.42)/.05))
+                high = max(low+.032,height-.046-.077*rise**2)
+                if i in (0,len(sections)-1):
+                    levels = [height*k/5 for k in range(6)]
+                else:
+                    levels = [0,low,low+.014,high-.014,high,height]
+                rows.append([foot.lerp(head,z/height) for z in levels])
+                if i:
+                    pane = DARK if .065 < y <= .155 or 1.11 < y <= 1.14 else glass
+                    finishes.append([paint,METAL,pane,METAL,paint] if 1<i<len(sections)-1 else [paint]*5)
+            panel_strip(rows, finishes, bottom==0)
+
     for i,(a,b) in enumerate(zip(sections,sections[1:])):
         for j in range(3):
             if key == "classic_fastback":
@@ -509,12 +562,7 @@ def build(key, length, width, axles, color, belt, cabin):
                         finish=windscreens if i==len(sections)-2 else paint
                         quad([near[k],far[k],far[k+1],near[k+1]],finish)
                 continue
-            if key == "electric_sedan" and j == 1:
-                near,far = crowned_edge(a),crowned_edge(b)
-                finish = teslo_windscreens if i in (0,len(sections)-2) else paint
-                for k in range(len(near)-1):
-                    quad([near[k],far[k],far[k+1],near[k+1]],finish)
-            else:
+            if key != "electric_sedan":
                 quad([a[j],b[j],b[j+1],a[j+1]],glass if j!=1 or i in [0,len(sections)-2] else paint)
         if key in ("electric_sedan", "classic_fastback"):
             continue
@@ -530,27 +578,7 @@ def build(key, length, width, axles, color, belt, cabin):
         saav_side(-1,0,1)
         saav_side(1,3,2)
     if key == "electric_sedan":
-        for bottom,top in [(0,1),(3,2)]:
-            roof_edge = [Vector(section[top]) for section in sections]
-            belt_edge = [Vector(section[bottom]) for section in sections]
-            side = 1 if top == 2 else -1
-            for label, points, radius in [
-                ("Teslo continuous roof seal",roof_edge,.013),
-                ("Teslo continuous beltline seal",belt_edge,.010),
-            ]:
-                seal = tube(label,[point+Vector((side*.005,0,.003)) for point in points],
-                            radius,RUBBER)
-                seal.parent = root
-            pillar = tube("Teslo finished windscreen pillar", [
-                point+Vector((side*.003,0,.001)) for point in roof_edge[:2]
-            ],.020,DARK)
-            pillar.parent = root
-            fraction = (.11-cabin[2][0]) / (cabin[3][0]-cabin[2][0])
-            pillar_base = belt_edge[2].lerp(belt_edge[3],fraction)
-            pillar_tip = roof_edge[2].lerp(roof_edge[3],fraction)
-            bar("Teslo satin centre pillar",pillar_base,pillar_tip,.036,DARK)
-            bar("Teslo rear quarter window divider",belt_edge[5],roof_edge[5],.023,DARK)
-        for section in (sections[0],sections[1],sections[-2],sections[-1]):
+        for section in (sections[0],sections[2],sections[-2],sections[-1]):
             seal = tube("Teslo transverse glass seal",crowned_edge(section),.012,RUBBER)
             seal.parent = root
         rear_top, rear_bottom = [crowned_edge(section) for section in sections[-2:]]

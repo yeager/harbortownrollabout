@@ -28,7 +28,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Sports sedan | 70 | 70 | 75 | 55 | 65 | 70 | **55/100** | 45 | [Road ID 6](model-reviews/early-fleet.md) |
 | Classic estate | 65 | 55 | 70 | 50 | 60 | 70 | **50/100** | 50 | [Pressed glass](model-reviews/early-fleet.md#classic-estate-headlamps) |
 | Classic fastback | 60 | 60 | 65 | 50 | 55 | 65 | **50/100** | 50 | [Rear wing and lamp revision](model-reviews/early-fleet.md#fastback-revision) |
-| Electric sedan | 65 | 60 | 65 | 50 | 60 | 70 | **50/100** | 50 | [Road ID 9](model-reviews/early-fleet.md) |
+| Electric sedan | 70 | 60 | 65 | 50 | 65 | 70 | **50/100** | 50 | [Road ID 9](model-reviews/early-fleet.md) |
 | City bus 74 | 75 | 75 | 75 | 55 | 70 | 70 | **55/100** | 45 | [Road ID 10](model-reviews/early-fleet.md) |
 | Snowmobile | 60 | 55 | 60 | 50 | 55 | 60 | **50/100** | 50 | [Cowl and side panels](model-reviews/mixed-fleet.md#snowmobile-fairing) |
 | Track coupe | 80 | 80 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Road ID 13](model-reviews/mixed-fleet.md) |
