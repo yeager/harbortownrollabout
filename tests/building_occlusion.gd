@@ -17,12 +17,43 @@ func verify() -> void:
 	var instances: Array[Node] = game.find_children("Building occluder*", "OccluderInstance3D", true, false)
 	var signs := 4 if "--station-sign-occluders" in OS.get_cmdline_user_args() else 0
 	assert(game.station_sign_cores.size() == signs)
-	assert(instances.size() == 30 + signs)
+	assert(instances.size() == 25 + signs)
+	var row := game.find_children("Townhouse occluder*", "OccluderInstance3D", true, false) as Array
+	assert(row.size() == 2 and game.townhouse_shells.size() == 5)
+	var envelope := AABB()
+	for shell: MeshInstance3D in game.townhouse_shells:
+		assert(shell.mesh is BoxMesh and shell.is_visible_in_tree())
+		assert(shell.get_active_material(0).transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
+		var bounds := shell.transform * shell.get_aabb()
+		if envelope.has_volume():
+			assert(is_equal_approx(envelope.end.x, bounds.position.x))
+			assert(is_equal_approx(envelope.position.y, bounds.position.y) and is_equal_approx(envelope.position.z, bounds.position.z))
+			assert(is_equal_approx(envelope.size.y, bounds.size.y) and is_equal_approx(envelope.size.z, bounds.size.z))
+		envelope = envelope.merge(bounds) if envelope.has_volume() else bounds
+	for item: OccluderInstance3D in row:
+		assert(item in game.solid_core_camera_guard.cores)
+		var bounds := AABB(item.position - item.occluder.size * .5, item.occluder.size)
+		assert(bounds.is_equal_approx(item.core_bounds))
+		if item.name == "Townhouse occluder walls":
+			assert(bounds.is_equal_approx(envelope.grow(-.18)))
+			continue
+		var roof := game.city_infill.get_node("Townhouse details/Infill clay roofs") as MeshInstance3D
+		var faces := roof.mesh.get_faces()
+		for corner in 8:
+			var point := bounds.get_endpoint(corner)
+			assert(envelope.has_point(Vector3(point.x, envelope.get_center().y, point.z)))
+			var covered := false
+			for i in range(0, faces.size(), 3):
+				if Geometry3D.ray_intersects_triangle(roof.to_local(point + Vector3.UP * .1), Vector3.UP,
+						faces[i], faces[i+1], faces[i+2]) != null:
+					covered = true
+					break
+			assert(covered, "Attic coverage must stay below the roof")
 	var clinics := game.find_children("Clinic occluder", "OccluderInstance3D", true, false) as Array
 	var clinic_count := 7 if "--no-clinic-occluders" not in OS.get_cmdline_user_args() else 0
 	var police := game.find_children("Police station occluder", "OccluderInstance3D", true, false) as Array
 	assert(police.size() == (1 if "--police-occluder" in OS.get_cmdline_user_args() else 0))
-	assert(clinics.size() == clinic_count and count == instances.size() + clinics.size() + police.size())
+	assert(clinics.size() == clinic_count and count == instances.size() + row.size() + clinics.size() + police.size())
 	for item: OccluderInstance3D in clinics + police:
 		var facade := item.get_parent() as MeshInstance3D
 		assert(item in game.solid_core_camera_guard.cores)
@@ -52,7 +83,7 @@ func verify() -> void:
 		assert(shape.size.is_equal_approx(Vector3(5.15, .83, .07)))
 		assert(sign_mesh.get_active_material(0).transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
 	for core: MeshInstance3D in game.building_occluder_cores:
-		assert(core.find_children("*", "OccluderInstance3D", false, false).size() == 1)
+		assert(core.find_children("*", "OccluderInstance3D", false, false).size() == (0 if core in game.townhouse_shells else 1))
 	for item: OccluderInstance3D in instances:
 		var core: MeshInstance3D = item.get_parent()
 		var shape := item.occluder as BoxOccluder3D
@@ -74,7 +105,7 @@ func verify() -> void:
 	assert(homes == 11, "Actual city Stockholm coverage changed")
 	assert(game._add_stockholm_occluders() == homes)
 	assert(game._add_stockholm_occluders() == 0, "Registration must be idempotent")
-	assert(game.solid_core_camera_guard.cores.size() == homes + clinics.size() + police.size())
+	assert(game.solid_core_camera_guard.cores.size() == homes + clinics.size() + police.size() + row.size())
 	var stockholm: Array[Node] = game.find_children("Stockholm core occluder", "OccluderInstance3D", true, false)
 	assert(stockholm.size() == homes)
 	for item: OccluderInstance3D in stockholm:

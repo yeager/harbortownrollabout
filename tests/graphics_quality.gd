@@ -44,7 +44,8 @@ func run() -> void:
 		and quality.renderer == "gl_compatibility" and not OS.has_feature("mobile")
 	assert(root.use_occlusion_culling == desktop_compatibility_default)
 	if desktop_compatibility_default:
-		assert(game.find_children("Building occluder*", "OccluderInstance3D", true, false).size() == 30)
+		assert(game.find_children("Building occluder*", "OccluderInstance3D", true, false).size() == 25)
+		assert(game.find_children("Townhouse occluder*", "OccluderInstance3D", true, false).size() == 2)
 		var clinics := game.find_children("Clinic occluder", "OccluderInstance3D", true, false) as Array
 		assert(clinics.size() == (0 if "--no-clinic-occluders" in OS.get_cmdline_user_args() else 7))
 	if quality.renderer == "gl_compatibility":

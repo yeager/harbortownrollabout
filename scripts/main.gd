@@ -14207,6 +14207,7 @@ var building_occlusion_requested := false
 var solid_core_camera_guard: Node
 var station_sign_cores: Array[MeshInstance3D] = []
 var building_occluder_cores: Array[MeshInstance3D] = []
+var townhouse_shells: Array[MeshInstance3D] = []
 
 func _apply_building_occlusion() -> void:
 	var choice: int = graphics_quality.values.get("building_occlusion", graphics_quality.DEFAULT)
@@ -14255,7 +14256,28 @@ func _refresh_core_guard() -> void:
 	solid_core_camera_guard.cores = find_children("Stockholm core occluder", "OccluderInstance3D", true, false)
 	solid_core_camera_guard.cores.append_array(find_children("Clinic occluder", "OccluderInstance3D", true, false))
 	solid_core_camera_guard.cores.append_array(find_children("Police station occluder", "OccluderInstance3D", true, false))
+	solid_core_camera_guard.cores.append_array(find_children("Townhouse occluder*", "OccluderInstance3D", true, false))
 	solid_core_camera_guard.requested_enabled = building_occlusion_requested
+
+func _add_townhouse_occluders() -> int:
+	# The five opaque shells meet at party walls. Inset the perimeter only.
+	var row := townhouse_shells[0].transform * townhouse_shells[0].get_aabb()
+	for shell in townhouse_shells:
+		row = row.merge(shell.transform * shell.get_aabb())
+	var walls := row.grow(-.18)
+	# At 1.5 m from the ridge the gable reaches 5.77 m. Stay below it.
+	var attic := AABB(Vector3(walls.position.x, row.end.y - .55, row.get_center().z - 1.5),
+			Vector3(walls.size.x, 1.3, 3.0))
+	for bounds: AABB in [walls, attic]:
+		var shape := BoxOccluder3D.new()
+		shape.size = bounds.size
+		var core := preload("res://scripts/solid_core_occluder.gd").new()
+		core.name = "Townhouse occluder walls" if bounds == walls else "Townhouse occluder attic"
+		core.occluder = shape
+		core.position = bounds.get_center()
+		core.core_bounds = bounds
+		add_child(core)
+	return 2
 
 func _add_building_occluders() -> int:
 	var count := 0
@@ -14266,7 +14288,10 @@ func _add_building_occluders() -> int:
 	for label in ["Timber house shell", "Brick library"]:
 		for mesh: MeshInstance3D in find_children(label, "MeshInstance3D", true, false):
 			cores.append(mesh)
+	count += _add_townhouse_occluders()
 	for mesh: MeshInstance3D in cores:
+		if mesh in townhouse_shells:
+			continue
 		var bounds := mesh.get_aabb()
 		# Thin, solid box walls only occlude within their middle half. Leave
 		# the usual clearance at both ends and around garage openings.
@@ -14314,7 +14339,7 @@ func _add_building_occluders() -> int:
 		count += 1
 	if "--stockholm-occluders" in OS.get_cmdline_user_args():
 		count += _add_stockholm_occluders()
-	elif "--no-clinic-occluders" not in OS.get_cmdline_user_args() or include_police:
+	else:
 		_refresh_core_guard()
 	return count
 
@@ -16739,7 +16764,7 @@ func _build_new_blocks() -> void:
 		var end := -1 if i == 0 else (1 if i == 4 else 0)
 		var width := 5.4 if end == 0 else 5.35
 		var center := p - Vector3.RIGHT * end * .025
-		_make_box("Townhouse", Vector3(width, 5.1, 7), center + Vector3.UP * 2.35, paint)
+		townhouse_shells.append(_make_box("Townhouse", Vector3(width, 5.1, 7), center + Vector3.UP * 2.35, paint))
 		building_bounds.append(AABB(center + Vector3(-width*.5, -1, -3.5), Vector3(width, 8, 7)))
 		centers.append(p)
 		if end != 0:
