@@ -15,7 +15,7 @@ These [first four](../verification/early-fleet-0.jpg) and [next four](../verific
 
 ## Fastback revision
 
-[Side and rear reference](https://commons.wikimedia.org/wiki/File%3ASaab_96_left_side_and_tail_view.jpg) and [matched Godot views before and after](../verification/fastback-rear.jpg) (original on the left). The raised rear wings now carry the housings, the bumper follows the corners and the lens faces sit 54 mm closer to the body. The earlier broad shoulder trial covered the lower glass and was discarded. The front lamp pods are still too deep, the roof arc is faceted and the body finish remains flat. Provisional likeness rises from 40 to 55 and silhouette from 50 to 60. Material response limits the total to 50.
+[Side and rear reference](https://commons.wikimedia.org/wiki/File%3ASaab_96_left_side_and_tail_view.jpg) and [matched Godot views before and after](../verification/fastback-rear.jpg) (original on the left). The raised rear wings now carry the housings, the bumper follows the corners and the lens faces sit 54 mm closer to the body. The earlier broad shoulder trial covered the lower glass and was discarded. The [front lamp revision](#fastback-front-lamps) addresses the deep pods. The roof arc is faceted and the body finish remains flat. Provisional likeness rises from 40 to 55 and silhouette from 50 to 60. Material response limits the total to 50.
 
 Blender 5.3.1 game profile passed after triangulating the punched wheel caps. UV overlap and unused material slot warnings remain. Reimporting the GLB gave 80,158 triangles (up 222), 231 meshes and zero faces under 1e-12 square metres. This is no FPS measurement. Run `blender -b --factory-startup --python-exit-code 1 -P tools/check_fastback_lamps.py` in an isolated profile. On each housing 81 of 81 inset rays now cross the body inside its bounds, up from 30. The original housings had partial support. The pinned Linux steering and gallery drive tests passed, including all 77 road selections and three special launches.
 
@@ -62,3 +62,20 @@ The [runtime insert](../../scripts/estate_grille.gd) replaces the grille, four b
 The isolated moving camera used Godot NG 26443087b on Linux llvmpipe with shadows and 144 measured frames per variant per view in ABBA BAAB order. An early boxed edging trial increased close mean time. With only the exposed edge faces, final frame draw counts fell by 8, 8, 12 and 8 at 1.5, 6, 18 and 4 m forward offsets, last view dim. Mean ms/frame changed from 25.97 to 25.73, 12.31 to 12.09, 7.20 to 7.15 and 15.97 to 15.65. Corresponding p95 changed from 34.59 to 34.70, 13.94 to 13.49, 7.72 to 7.67 and 18.72 to 18.17. Small differences may include noise. No city or Windows speed claim.
 
 Raise detail to 60 and material response to 55 for the fin depth and distinct metal and dark finishes. Provisional overall 55.
+
+## Fastback front lamps
+
+[Daylight and high beam comparison](../verification/fastback-front.jpg), previous car on the left. The [1975 V4 photo set](https://www.saab-freunde.de/meine-autos/Saab-96-V4-Bauj-1975/) and the green fastback reference above provide period context. The new painted carriers blend the rectangular lamps and amber indicators into the wings. The lenses and grille sit 29 mm farther back. The two lenses share the estate's filtered pressed glass shader with their own dimensions. This replaces 18 separate ridges. The unlit reflector reads more clearly but the bright centre still saturates on flash. Raise material response and overall provisional rating to 55. The upper carrier edges remain visible against the bonnet.
+
+Blender game profile passed on both source and reimport with warnings including unused slots and split vertices. The [geometry test](../../tools/check_fastback_lamps.py) checks that the shell lies inside each front carrier at 54 samples per side and retains the 162 rear checks. Gallery driving and auxiliary high beam tests passed, including shader restoration on the sports sedan, estate and fastback. The export dropped from 80,158 to 77,534 triangles.
+
+Two independent ABBA BAAB comparisons used the classic estate grille setup above, 144 measured frames per variant per view per run. Final frame draws fell by 32, 37, 48 and 32. Mean milliseconds per frame follow in the same order.
+
+| Camera offset | First original | First revised | Repeat original | Repeat revised |
+| --- | ---: | ---: | ---: | ---: |
+| 1.5 m | 24.49 | 24.12 | 19.14 | 18.50 |
+| 6 m | 18.47 | 18.25 | 15.82 | 15.10 |
+| 18 m | 16.25 | 17.68 | 13.38 | 13.65 |
+| 4 m dim | 22.72 | 21.71 | 16.79 | 16.11 |
+
+The distant mean regressed in both runs. Its p95 changed from 20.89 to 22.34 ms and from 15.86 to 15.11 ms. Absolute timings varied substantially between runs. This isolated Linux software result cannot predict city or Windows performance.

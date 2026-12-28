@@ -1,11 +1,11 @@
 shader_type spatial;
 
+uniform vec2 half_size = vec2(0.175, 0.1025);
 uniform float high_beam_energy = 0.0;
 varying vec2 lens;
 
 void vertex() {
-	// Local half extents of the classic estate's rectangular glass.
-	lens = VERTEX.xy / vec2(0.175, 0.1025);
+	lens = VERTEX.xy / half_size;
 }
 
 void fragment() {

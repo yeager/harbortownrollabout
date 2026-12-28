@@ -21710,7 +21710,7 @@ func _add_emergency_high_beams(actor: Node3D, model: Node3D, index: int, origins
 		var original_override := lens.material_override
 		var active := lens.get_active_material(0)
 		var finish: Material
-		if active is ShaderMaterial and index in [SPORT_SEDAN, CLASSIC_ESTATE]:
+		if active is ShaderMaterial and index in [SPORT_SEDAN, CLASSIC_ESTATE, CLASSIC_FASTBACK]:
 			finish = active.duplicate()
 			finish.set_shader_parameter("high_beam_energy",4.0)
 		else:
@@ -28680,11 +28680,17 @@ func _build_road_model(index: int) -> Node3D:
 		_fit_airstrim_caravan(model)
 	if index == CLASSIC_ESTATE:
 		preload("res://scripts/estate_grille.gd").fit(model)
+	if index in [CLASSIC_ESTATE, CLASSIC_FASTBACK]:
 		var glass := ShaderMaterial.new()
 		glass.shader = preload("res://environment/estate_headlamp_glass.gdshader")
 		glass.set_shader_parameter("high_beam_energy", 0.0)
-		for lens: MeshInstance3D in model.find_children("Fluted rectangular headlamp*", "MeshInstance3D", true, false):
+		var lens_pattern := "Fluted rectangular headlamp*"
+		if index == CLASSIC_FASTBACK:
+			lens_pattern = "Headlamp lens*"
+			glass.set_shader_parameter("half_size", Vector2(.1405, .0845))
+		for lens: MeshInstance3D in model.find_children(lens_pattern, "MeshInstance3D", true, false):
 			lens.set_surface_override_material(0, glass)
+	if index == CLASSIC_ESTATE:
 		for pattern in ["Steering rim", "Steering wheel hub", "Recessed dashboard dial*", "Instrument pointer*"]:
 			for part: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):
 				part.position.x = -part.position.x

@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Seat the fastback front lamps in painted carriers and verify the optical finish](model-reviews/early-fleet.md#fastback-front-lamps).
+- [ ] Smooth the fastback roof arc and inspect banding across the side panels.
 - [x] [Replace the classic estate grille and verify the lamps and draw counts](model-reviews/early-fleet.md#classic-estate-grille).
 - [ ] Check the classic estate mirror shape and distant grille highlights in motion.
 - [x] [Reshape the electric sedan bonnet and batch wheel bolts](model-reviews/early-fleet.md#electric-sedan-bonnet).

@@ -1222,16 +1222,28 @@ def build(key, length, width, axles, color, belt, cabin):
                 .213,.022,.056,amber,.008)
         elif key == "classic_fastback":
             x = side*.501
-            box("Headlamp pocket",x,-end-.029,.657,.359,.103,.237,RUBBER,.027)
-            box("Headlamp bright surround",x,-end-.084,.657,.318,.032,.204,METAL,.020)
-            box("Headlamp lens",x,-end-.105,.657,.281,.024,.169,HEADLAMP,.016)
-            glass_flutes = material("Saav headlamp prism ridges",(.63,.67,.62),.1,.25)
-            for column in range(-4,5):
-                box("Headlamp prism ridge",x+column*.026,-end-.118,.657,
-                    .0034,.004,.137,glass_flutes,.001)
-            box("Front indicator housing",x,-end-.058,.492,.225,.092,.075,RUBBER,.012)
-            box("Front indicator bezel",x,-end-.108,.492,.205,.024,.059,METAL,.007)
-            box("Front amber indicator",x,-end-.125,.492,.184,.020,.045,amber,.006)
+            # Blend both lamps into the swept wings. The buried end clears
+            # the wheel opening and the front lip overlaps the rubber seal.
+            rings = []
+            for y, center, half_width, half_height, exponent in [
+                (-1.615,.593,.157,.142,.74),(-1.781,.611,.183,.166,.64),
+                (-1.973,.610,.187,.170,.43),(-2.082,.611,.182,.165,.30),
+                (-2.109,.612,.177,.160,.28),(-2.114,.612,.169,.154,.28),
+            ]:
+                ring = []
+                for i in range(32):
+                    angle = math.tau*i/32
+                    u,v = math.cos(angle),math.sin(angle)
+                    ring.append((x+half_width*math.copysign(abs(u)**exponent,u),y,
+                                 center+half_height*math.copysign(abs(v)**exponent,v)))
+                rings.append(ring)
+            profile_loft("Fastback painted lamp carrier",rings,paint,root,unwrap=True)
+            box("Headlamp pocket",x,-end-.043,.657,.337,.026,.222,RUBBER,.009)
+            box("Headlamp bright surround",x,-end-.061,.657,.318,.020,.204,METAL,.007)
+            box("Headlamp lens",x,-end-.076,.657,.281,.024,.169,HEADLAMP,.008)
+            box("Front indicator housing",x,-end-.041,.492,.225,.037,.075,RUBBER,.012)
+            box("Front indicator bezel",x,-end-.064,.492,.205,.019,.059,METAL,.006)
+            box("Front amber indicator",x,-end-.079,.492,.184,.020,.045,amber,.006)
         elif key == "electric_sedan":
             # The outboard tips rise and sweep backward into the front corners.
             lamp_stations = [
@@ -1653,12 +1665,12 @@ def build(key, length, width, axles, color, belt, cabin):
                     box("Twin grille upright",centre_x+offset,-end-.099,belt*.74,
                         .008,.014,.142,DARK,.002)
         if key == "classic_fastback":
-            box("Saav grille backing",0,-end-.063,.657,.669,.075,.225,DARK,.020)
+            box("Saav grille backing",0,-end-.034,.657,.669,.075,.225,DARK,.020)
             for z in (.554,.761):
-                box("Grille bright trim",0,-end-.108,z,.656,.022,.016,METAL,.005)
+                box("Grille bright trim",0,-end-.079,z,.656,.022,.016,METAL,.005)
             for i in range(5):
-                box("Grille slat",0,-end-.107,.574+i*.037,.621,.019,.012,METAL,.003)
-            box("Saav grille emblem backing",0,-end-.123,.677,.14,.025,.063,DARK,.006)
+                box("Grille slat",0,-end-.078,.574+i*.037,.621,.019,.012,METAL,.003)
+            box("Saav grille emblem backing",0,-end-.094,.677,.14,.025,.063,DARK,.006)
         else:
             for i in range(4):
                 box("Grille slat",0,-end-.065,belt*.65+i*.043,width*.83,.018,.011,METAL,.002)

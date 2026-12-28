@@ -37,7 +37,7 @@ func check() -> void:
 		for i in lenses.size(): assert(lenses[i].get_surface_override_material(0)==originals[i])
 		actor.free()
 	# Regression: previously unmatched authored optics must flash and restore.
-	for index in [4,5,6,7,11,16,19,23,44,45,46,47,50,51]:
+	for index in [4,5,6,7,8,11,16,19,23,44,45,46,47,50,51]:
 		var actor := Node3D.new()
 		root.add_child(actor)
 		var model = load(game.VEHICLE_SCENES_ALL[index]).instantiate()
@@ -56,16 +56,18 @@ func check() -> void:
 		beams.hide()
 		for i in optics.size(): assert(optics[i].get_surface_override_material(0)==originals[i])
 		actor.free()
-	game._on_vehicle_selected(game.SPORT_SEDAN)
-	var finished_optics = game._high_beam_lenses(game.vehicle_model,game.SPORT_SEDAN)
-	var finished_originals: Array = []
-	for optic in finished_optics: finished_originals.append(optic.get_surface_override_material(0))
-	game.player_high_beams.show()
-	for optic in finished_optics:
-		assert(optic.get_active_material(0) is ShaderMaterial)
-		assert(optic.get_active_material(0).get_shader_parameter("high_beam_energy")==4.0)
-	game.player_high_beams.hide()
-	for i in finished_optics.size(): assert(finished_optics[i].get_surface_override_material(0)==finished_originals[i])
+	for index in [game.SPORT_SEDAN, game.CLASSIC_ESTATE, game.CLASSIC_FASTBACK]:
+		game._on_vehicle_selected(index)
+		var finished_optics = game._high_beam_lenses(game.vehicle_model,index)
+		assert(finished_optics.size() >= 2)
+		var finished_originals: Array = []
+		for optic in finished_optics: finished_originals.append(optic.get_surface_override_material(0))
+		game.player_high_beams.show()
+		for optic in finished_optics:
+			assert(optic.get_active_material(0) is ShaderMaterial)
+			assert(optic.get_active_material(0).get_shader_parameter("high_beam_energy")==4.0)
+		game.player_high_beams.hide()
+		for i in finished_optics.size(): assert(finished_optics[i].get_surface_override_material(0)==finished_originals[i])
 	game._on_vehicle_selected(game.TIPPER)
 	game.start_button.pressed.emit()
 	game.lights_on = false
