@@ -17,13 +17,13 @@ static func install(station: Node3D, glass: Material) -> void:
 		for side in [-1, 1]:
 			var rail: float = bay + side * 2.18
 			tracks.append(Vector3(rail, 4.56, 5.275))
-			hangers.append(Vector3(rail, 4.72, 4.36))
+			hangers.append(Vector3(rail, 5.66, 4.36))
 			doors.append(Vector3(bay + side * .44, .99, -5.709))
 			pulls.append(Vector3(bay + side * .16, 1.0, -5.674))
 			panes.append(Vector3(bay + side * .93, 5.52, -6.68))
 	_repeat(station, "Sectional door hinge strips", strips, Vector3(4.16,.024,.038), _finish("723034"))
 	_repeat(station, "Overhead door tracks", tracks, Vector3(.085,.074,2.19), _finish("68747c"))
-	_repeat(station, "Track suspension brackets", hangers, Vector3(.061,.34,.058), _finish("353d43"))
+	_repeat(station, "Track suspension brackets", hangers, Vector3(.061,2.22,.058), _finish("353d43"))
 	_repeat(station, "Red locker doors", doors, Vector3(.82,1.84,.045), _finish("903334", .43))
 	_repeat(station, "Locker pulls", pulls, Vector3(.058,.21,.055), _finish("b9b6aa", .32, .72))
 	# The opaque wall spans -6.84 to -6.52. Fit one frosted face on each side.

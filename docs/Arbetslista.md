@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Raise four garage beams, anchor the lamps and extend the door track supports](model-reviews/fire-station-whole-building-20261227.md#garage-ceiling).
 - [x] [Compare and reject two vertex-stage siding changes on the shared station and bakery shader](model-reviews/fire-station-whole-building-20261227.md#siding-coordinate-experiment).
 - [x] [Compare main camera traffic visibility across 720 angles and reduce script dispatch](test-reviews/traffic-plane-loop.md)
 - [x] [Close the four gaps between adjoining homes and remove internal attic geometry](model-reviews/townhouses.md#shared-walls)

@@ -15936,7 +15936,7 @@ func _finish_fire_station_facade(model: Node3D) -> void:
 	var track_bend := _fire_door_track_bend()
 	for x in [-5.04,0.0,5.04]:
 		_road_sign_text(model, "%02d" % (roundi(x/5.04)+2), Vector3(x,5.39,7.25), .012, Color("#f2cb72"))
-		_make_box("Open red sectional door", Vector3(4.32,.15,2.80), Vector3(x,4.53,5.58), Color("#a32629"), false, model)
+		_make_box("Open red sectional door %s" % x, Vector3(4.32,.15,2.80), Vector3(x,4.53,5.58), Color("#a32629"), false, model)
 		for side in [-1,1]:
 			var rail_x: float = x+side*2.18
 			_make_box("Door guide", Vector3(.085,3.98,.074), Vector3(rail_x,1.98,6.96), track_color, false, model)
@@ -15953,8 +15953,8 @@ func _finish_fire_station_facade(model: Node3D) -> void:
 			Vector3(x,5.86,7.61),folded_trim,false,model)
 		_make_box("Canopy light",Vector3(.84,.018,.148),
 			Vector3(x,5.83,7.61),Color.WHITE,false,model).material_override = lit
-		for z in [-3.6,.15,3.35]:
-			_make_box("Ceiling light strip", Vector3(2.10,.09,.15), Vector3(x,4.48,z), Color.WHITE, false, model).material_override = lit
+		for z in [-4.0,-1.2,1.8]:
+			_make_box("Ceiling light strip %s %s" % [x, z], Vector3(2.10,.09,.15), Vector3(x,6.71,z), Color.WHITE, false, model).material_override = lit
 		var lamp := OmniLight3D.new()
 		lamp.position = Vector3(x,3.88,-1.0)
 		lamp.omni_range = 7.8
@@ -16445,8 +16445,8 @@ func _furnish_fire_station(model: Node3D, steel: Color) -> void:
 	var timber := Color("#a77f58")
 	var yellow := Color("#e9bd54")
 	var silver := Color("#9ea7a8")
-	for z in [-5.4,-2.0,1.4,4.8]:
-		_make_box("Garage ceiling beam", Vector3(15.38,.30,.20), Vector3(0,4.65,z), steel, false, model)
+	for z in [-4.0,-1.2,1.8,4.36]:
+		_make_box("Garage ceiling beam %s" % z, Vector3(15.38,.30,.20), Vector3(0,6.90,z), steel, false, model)
 	for x in [-7.22,-2.52,2.52,7.22]:
 		_make_box("Safety aisle stripe", Vector3(.095,.007,10.245), Vector3(x,-.007,.3775), yellow, false, model)
 	for x in [-2.53,2.53]:

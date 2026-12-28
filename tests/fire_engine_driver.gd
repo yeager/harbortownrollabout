@@ -900,6 +900,22 @@ func check_fixed_bay_details(station: Node3D, glass: Material) -> void:
 		assert(faces[Mesh.ARRAY_NORMAL][vertex].z * signf(depth) > .99)
 	var frames := station.get_node("Clerestory frames and drip sills") as MeshInstance3D
 	assert(frames.get_aabb().end.z >= -6.84)
+	assert(station.find_children("Open red sectional door *", "MeshInstance3D", false, false).size() == 3)
+	var beams: Array[AABB] = []
+	var roof := station.find_child("Station roof", true, false) as MeshInstance3D
+	var roof_bounds := (station.global_transform.affine_inverse() * roof.global_transform) * roof.get_aabb()
+	for beam: MeshInstance3D in station.find_children("Garage ceiling beam *", "MeshInstance3D", false, false):
+		var bounds := beam.transform * beam.get_aabb()
+		assert(bounds.intersects(roof_bounds))
+		assert(bounds.position.y > frames.get_aabb().end.y)
+		beams.append(bounds)
+	assert(beams.size() == 4)
+	var strips := station.find_children("Ceiling light strip *", "MeshInstance3D", false, false)
+	assert(strips.size() == 9)
+	for strip: MeshInstance3D in strips:
+		var fixture := strip.transform * strip.get_aabb()
+		assert(beams.any(func(beam): return beam.intersects(fixture)))
+		assert(fixture.position.y > frames.get_aabb().end.y)
 	if DisplayServer.get_name() == "headless":
 		return
 	var tracks := (station.get_node("Overhead door tracks") as MultiMeshInstance3D).multimesh
@@ -912,7 +928,9 @@ func check_fixed_bay_details(station: Node3D, glass: Material) -> void:
 		assert(is_equal_approx(pane.get_center().x, bay + side * .93))
 		var rail := tracks.get_instance_transform(i) * tracks.mesh.get_aabb()
 		assert(is_equal_approx(rail.get_center().x, bay + side * 2.18))
-		assert(rail.intersects(hangers.get_instance_transform(i) * hangers.mesh.get_aabb()))
+		var hanger := hangers.get_instance_transform(i) * hangers.mesh.get_aabb()
+		assert(rail.intersects(hanger))
+		assert(beams.any(func(beam): return beam.intersects(hanger)))
 
 func check_tower_boards(station: Node3D) -> void:
 	var source := preload("res://environment/brandstation.glb").instantiate()

@@ -104,3 +104,11 @@ Both close views improved in all eight pairs. The overview was slightly slower. 
 Six instances now submit 24 glass triangles instead of 72. Linux Godot NG 26443087b Compatibility, llvmpipe eight workers, 960 × 760, paused city, camera far 32 m. Separate launches on 571dc19a and revised code with six settling frames then twelve timed frames. Mean ms changed from 58.95 to 58.77 inside and 86.75 to 87.37 outside by day, 53.90 to 50.22 inside and 61.41 to 60.92 outside at midnight. Exterior day draws varied from 8063 to 8121. The other three views had unchanged counts. One sample per view cannot establish an FPS improvement.
 
 [Standing view at 1.65 m, daylight and midnight](../verification/fire-bay-eye.jpg). The cross rail also partially obscures this sightline. The lower glass remains visible. The graphical driver test passed the face orientation and frame bounds checks, three parking manoeuvres and visitor access.
+
+## Garage ceiling
+
+[Before left and after right](../verification/fire-ceiling.jpg). Day and midnight from 1.65 m, then 3.80 m. The crossbars were structural beams centred at 4.65 m under a roof whose underside is at 7.04 m. Their centres now sit at 6.90 m. Nine strip lights mount beneath three beams, with the six track hangers reaching the fourth. The extraction ducts remain at their original height. The beams no longer obscure the glass at either camera position. The side ducts still cross part of the elevated view.
+
+The dimensions follow the shipped station shell and equipment in tools/build_environment.py and scripts/main.gd. Each door, beam and strip now has a distinct name so Godot cannot replace duplicate names with anonymous mesh IDs during the clearance test. The regression checks roof contact, fixture attachment, track support and a clear band above the window frames.
+
+Linux Godot NG 26443087b Compatibility on llvmpipe with a 32 m far plane. The revised run overlapped a second graphical test, so the recorded timings are unsuitable for performance comparisons.
