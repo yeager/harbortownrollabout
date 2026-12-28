@@ -140,6 +140,24 @@ func _arcade_bay(facade: Lot, strip: QuadMesh, frame: Material, center: Vector3,
 		facade.add(frame, strip, Transform3D(facing.scaled_local(Vector3(.066, opening.y, 1)),
 				front + Vector3(bar * opening.x * .25, 0, side * .01)), "bay mullion")
 
+# One six-by-four tile repeat. Preserve the box tangents on the upper face
+# and sample a flat patch on the cut edges, soffits and ridge.
+func _row_roof_part(size: Vector3, tiled: bool) -> ArrayMesh:
+	var box := BoxMesh.new()
+	box.size = size
+	var arrays := box.surface_get_arrays(0)
+	var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	for index in uv.size():
+		var vertex: Vector3 = arrays[Mesh.ARRAY_VERTEX][index]
+		if tiled and arrays[Mesh.ARRAY_NORMAL][index].y > .99:
+			uv[index] = Vector2(.5 - vertex.x / size.x, .5 - vertex.z / size.z) * Vector2(15, 3)
+		else:
+			uv[index] = Vector2(1.0 / 24.0, .125)
+	arrays[Mesh.ARRAY_TEX_UV] = uv
+	var result := ArrayMesh.new()
+	result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return result
+
 func build_townhouse_details(centers: PackedVector3Array) -> void:
 	_prepare_panes()
 	var row := Lot.new()
@@ -147,15 +165,20 @@ func build_townhouse_details(centers: PackedVector3Array) -> void:
 	add_child(row)
 	var trim := material("ivory trim", "#e5e1d7", .72, "")
 	var metal := material("painted metal", "#334b48", .46, "")
-	var clay := material("clay roofs", "#85452e", .82, "")
+	var clay := material("clay roofs", "#ffffff", .82, "")
+	clay.albedo_texture = preload("res://art/surfaces/townhouse_clay.png")
+	clay.normal_enabled = true
+	clay.normal_texture = preload("res://art/surfaces/townhouse_clay_normal.png")
+	clay.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var masonry := material("chimney brick", "#754d42", .82, "")
 	var middle := (centers[0] + centers[-1]) * .5
 	var width := centers[-1].x - centers[0].x + 5.55
+	var roof := _row_roof_part(Vector3(width, .24, 4), true)
 	for side in [-1, 1]:
-		var slope := Basis(Vector3.RIGHT, side*.42).scaled_local(Vector3(width, .24, 4))
-		row.add(clay, row.unit_box, Transform3D(slope, middle+Vector3(0, 5.65, side*1.83)), "roof slope")
+		var slope := Basis(Vector3.UP, PI if side > 0 else 0.0) * Basis(Vector3.RIGHT, -.42)
+		row.add(clay, roof, Transform3D(slope, middle+Vector3(0, 5.65, side*1.83)), "roof slope")
 		row.box(metal, middle+Vector3(0, 4.81, side*3.71), Vector3(width, .11, .13), "gutter")
-	row.box(clay, middle+Vector3.UP*6.57, Vector3(width, .11, .21), "ridge")
+	row.add(clay, _row_roof_part(Vector3(width, .11, .21), false), Transform3D(Basis.IDENTITY, middle+Vector3.UP*6.57), "ridge")
 	for i in centers.size():
 		var p := centers[i]
 		var stack := p + Vector3(1.6, 6.1, -.9)

@@ -4,7 +4,7 @@
 
 The [Ålstensgatan archive](https://stockholmskallan.stockholm.se/post/6394) and [Stockholm's Grimsta heritage assessment](https://meetingspublic.stockholm.se/welcome-sv/namnder-styrelser/kommunstyrelsen/mote-2024-05-15/agenda/bilaga-miljokonsekvensbeskrivning-kulturmiljo-grimsta-12-solleftegatanpdf-18456?downloadMode=download#page=22) are references for row spacing and repeated house forms. This fictional row has no exact photographic counterpart.
 
-All five score **50/100**. A continuous ridge replaces overlapping roof sections. New street doors, framed glazing, varied blinds and intermittent warm rooms improve the silhouette and night views. Address plaques clear the windows. The plain roof and wall finishes still lack tile and plaster relief. Door designs repeat and the yard fence limits approach. Doors are decorative.
+At the first review all five scored **50/100**. A continuous ridge replaces overlapping roof sections. New street doors, framed glazing, varied blinds and intermittent warm rooms improve the silhouette and night views. Address plaques clear the windows. The original roof and wall finishes lacked tile and plaster relief. Door designs repeat and the yard fence limits approach. Doors are decorative.
 
 ## Linux checks
 
@@ -24,3 +24,20 @@ Draws fell in every view. Three views took longer on average. No frame rate gain
 [West and east ends before and after](../verification/townhouse-ends.jpg). Five 5.3 m shells at 5.4 m spacing left four 10 cm gaps. The inner walls now meet halfway while the outer edges stay at −44.65 and −17.75 m. Two outward-facing triangles close the roof ends in place of five solid prisms. The material score remains unchanged.
 
 The same Linux ABBA protocol compared the two shell designs with identical facade details and fixed occluders. The yard camera moved west to inspect the opposite gable. Draws fell by 6, 7, 4 and 4 respectively. Mean ms changed from 77.83 to 82.45 in the west yard, 61.66 to 59.17 on the street, 35.02 to 34.24 on the summer night and 58.12 to 58.53 on the winter night. Timing was mixed.
+
+## Twin-roll roof tiles
+
+[Four in-game comparisons](../verification/townhouse-tiles.jpg) show the original on the left. The [Benders Palema product photograph and data sheet](https://www.benders.se/globalassets/c4-assets/document/PB-SE-2026-TAK-Palema-2kupig-0200-HU.pdf) informed the two curved rolls, red finish, 300 mm cover width and 310–375 mm course spacing. This fictional roof fits 90 tiles across 27.15 m and 12 courses down each 4 m slope. The modeled cover dimensions are approximately 302 × 333 mm.
+
+Run `python3 tools/build_townhouse_tiles.py` with NumPy and Pillow to reproduce both 384 × 256 maps. The colour map varies the firing tone and darkens overlaps. The tangent-space normal map turns the highlights across each roll. Both slopes face their eaves and share a single 36-triangle surface with the ridge. No photograph is bundled. The edges still have straight silhouettes, the plaster walls are flat and all five doors retain the same design.
+
+The anisotropic prototype took 72.86 ms in the elevated close view against 67.78 ms with the original. Linear mipmap filtering narrowed this to 66.09 against 65.49 ms in a second trial. The final comparison below also corrects the exposed lip normals. Godot NG Compatibility on Linux llvmpipe with eight workers, 960 × 760, paused city and a 56 m far plane. Swap only the roof mesh for three ABBA rounds per view, four settling and six measured frames per block, 36 timed frames per variant per view.
+
+| View | Draws both | Before ms | After ms |
+|---|---:|---:|---:|
+| Yard | 2978 | 62.28 | 62.39 |
+| Street | 5189 | 52.06 | 52.44 |
+| Elevated | 1911 | 67.08 | 67.32 |
+| Winter night | 1006 | 56.63 | 55.98 |
+
+The first three timings rose slightly. No speedup established. The access test checked the assembled roof, both texture mip chains, all four UV corners on both slopes and 2 m clearance at 39 existing destinations. All five homes share the revised finish. Their provisional material and overall ratings increase from 50 to 55. The winter view shows the eaves from below and does not verify snow on the tiles.

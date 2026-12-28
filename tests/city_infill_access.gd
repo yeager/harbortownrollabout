@@ -13,6 +13,25 @@ func mesh_cost(mesh: MeshInstance3D) -> Dictionary:
 		triangles += count / 3
 	return {"surfaces": mesh.mesh.get_surface_count(), "triangles": triangles}
 
+func check_tiled_roof(roof: MeshInstance3D) -> void:
+	assert(mesh_cost(roof).surfaces == 1 and mesh_cost(roof).triangles == 36)
+	var finish := roof.mesh.surface_get_material(0) as StandardMaterial3D
+	assert(finish.albedo_texture.get_image().has_mipmaps())
+	assert(finish.normal_enabled and finish.normal_texture.get_image().has_mipmaps())
+	var arrays := roof.mesh.surface_get_arrays(0)
+	var corners := [{}, {}]
+	for i in arrays[Mesh.ARRAY_VERTEX].size():
+		var normal: Vector3 = arrays[Mesh.ARRAY_NORMAL][i]
+		if normal.y < .8 or absf(normal.z) < .3:
+			continue
+		var point: Vector3 = arrays[Mesh.ARRAY_VERTEX][i]
+		var uv: Vector2 = arrays[Mesh.ARRAY_TEX_UV][i]
+		# Four courses per vertical repeat. Both eaves must end at course twelve.
+		assert(is_equal_approx(uv.y, 3.0 if point.y < 5.65 else 0.0))
+		assert(is_equal_approx(uv.x, 15.0) or is_zero_approx(uv.x))
+		corners[int(normal.z > 0)][uv] = true
+	assert(corners[0].size() == 4 and corners[1].size() == 4)
+
 func run() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -38,6 +57,7 @@ func run() -> void:
 		assert(absf(gable.position.x + 31.2 - direction*13.45) < .0001)
 		assert((points[2]-points[0]).cross(points[1]-points[0]).x * direction > 0)
 	var townhouses = infill.get_node("Townhouse details")
+	check_tiled_roof(townhouses.get_node("Infill clay roofs"))
 	var trim: Dictionary = townhouses.get_meta("semantic_parts")
 	assert(trim["roof slope"] == 2 and trim.ridge == 1 and trim.gutter == 2)
 	assert(trim.chimney == 5 and trim["chimney cap"] == 5)
