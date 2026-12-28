@@ -61,7 +61,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Concrete pump truck | 65 | 60 | 65 | 50 | 50 | 75 | **50/100** | 50 | [Road ID 42](model-reviews/north-fleet.md) |
 | Street sweeper | 70 | 70 | 70 | 55 | 65 | 65 | **55/100** | 45 | [Road ID 43](model-reviews/north-fleet.md) |
 | Vintage car | 70 | 65 | 75 | 55 | 60 | 55 | **55/100** | 45 | [Road ID 44](model-reviews/north-fleet.md) |
-| Supercar | 60 | 60 | 70 | 50 | 55 | 60 | **50/100** | 50 | [Intakes and canopy](model-reviews/north-fleet.md#supercar-intakes) |
+| Supercar | 70 | 70 | 70 | 60 | 65 | 60 | **60/100** | 40 | [Track supercar](model-reviews/north-fleet.md#track-supercar) |
 | Classic sports car | 65 | 65 | 75 | 55 | 60 | 65 | **55/100** | 45 | [Road ID 46](model-reviews/east-fleet.md) |
 | Off-road vehicle | 70 | 70 | 65 | 60 | 65 | 60 | **60/100** | 40 | [Road ID 47](model-reviews/east-fleet.md#off-road-wheels) |
 | Grand tourer | 55 | 60 | 70 | 50 | 50 | 60 | **50/100** | 50 | [Road ID 48](model-reviews/east-fleet.md) |
@@ -231,7 +231,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 43 | Concrete pump truck | Road ID 42 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 44 | Street sweeper | Road ID 43 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 45 | Vintage car | Road ID 44 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 46 | Supercar | Road ID 45 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 46 | Supercar | Road ID 45 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 47 | Classic sports car | Road ID 46 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 48 | Off-road vehicle | Road ID 47 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 49 | Grand tourer | Road ID 48 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |

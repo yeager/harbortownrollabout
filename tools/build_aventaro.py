@@ -1,5 +1,7 @@
-"""Build the low, angular Lamborgini Aventaro sports coupe."""
+"""Build the track-focused V12 supercar with a fixed carbon wing."""
 import math
+import subprocess
+from tempfile import TemporaryDirectory
 import bmesh
 from pathlib import Path
 import sys
@@ -231,12 +233,21 @@ def build():
         ],v.HEADLAMP,root,unwrap=True)
         box("Rear lamp housing",(side*.665,2.351,.615),(.484,.124,.135),carbon)
         for offset in (-.136,0,.136):
+            x = side*(.665+offset)
             for sign in (-1,1):
-                pipe=box("Rear Y light pipe",(side*.665+offset+sign*.015,2.420,.635),(.022,.022,.065),tail)
-                pipe.rotation_euler.y=sign*.54
-            box("Rear Y light stem",(side*.665+offset,2.419,.597),(.019,.024,.044),tail)
-        for index in range(4):
-            box("Engine cooling louvre",(side*.49,1.25+index*.17,.766),(.34,.067,.028),carbon)
+                pipe=box("Rear Y light pipe",(x-side*.016,2.420,.615+sign*.019),
+                         (.016,.021,.058),tail)
+                pipe.rotation_euler.y=-side*sign*.76
+            box("Rear Y light stem",(x+side*.043,2.419,.615),(.094,.024,.015),tail)
+        for index in range(3):
+            y = 1.29 + index*.21
+            # Rake the outer ends back over the shoulders, leaving the spine clear.
+            v.profile_loft("Engine cooling louvre", [
+                [(side*x,y+dy,h-.052),(side*x,y+dy+.095,h-.052),
+                 (side*x,y+dy+.09,h),(side*x,y+dy,h+.01)]
+                for x,dy,h in [(.092+index*.034,0,.777),(.34,-.025,.80),
+                               (.60,.096,.817),(.677,.155,.827)]
+            ],carbon,root,unwrap=True)
 
     # Open the body between the bulkheads while keeping the exterior sill skins.
     cutter = box("Passenger compartment cutter",(0,-.083,.733),(1.389,1.457,.896),carbon,.060)
@@ -377,10 +388,71 @@ def build():
         bpy.ops.object.convert(target='MESH')
         unwrap_body(bpy.context.object)
 
-    box("Front splitter",(0,-2.305,.164),(1.76,.21,.057),carbon)
-    box("Rear diffuser",(0,2.315,.338),(1.74,.22,.209),carbon)
-    for x in (-.57,-.29,.29,.57):
-        box("Diffuser fin",(x,2.405,.246),(.044,.30,.15),carbon)
+    # The foil is a Bob loft. All hardpoints below use the original wheelbase.
+    with TemporaryDirectory() as work:
+        source = Path(work) / "foil.obj"
+        subprocess.run(["bob", "eval", "--out", str(source),
+                        str(ROOT / "tools/supercar_wing.pipe")], check=True)
+        bpy.ops.wm.obj_import(filepath=str(source), forward_axis="Y", up_axis="Z")
+        wing = bpy.context.object
+        wing.name = "Swept carbon airfoil"
+        wing.parent = root
+        wing.data.materials.clear()
+        wing.data.materials.append(carbon)
+        unwrap_body(wing)
+
+    def across(name, xs, outline, finish=carbon):
+        return v.profile_loft(name, [[(x,y,z) for y,z in outline] for x in xs],
+                              finish, root, unwrap=True)
+
+    def panel(name, outline, depth, finish=carbon):
+        return v.profile_loft(name, [[(x,y,z) for x,z in outline] for y in depth],
+                              finish, root, unwrap=True)
+
+    across("Aero central spine", [-.034,.034],
+           [(1.26,.714),(1.83,.824),(2.09,.99),(2.25,.99),(2.14,.696)])
+    for side in (-1,1):
+        across("Aero wing pedestal", [side*.543,side*.576],
+               [(1.935,.68),(2.081,.945),(2.22,.993),(2.283,.99),(2.21,.69)])
+        across("Aero end fence", [side*.927,side*.95],
+               [(2.036,.955),(2.132,1.048),(2.28,1.052),(2.306,.937),(2.238,.912)])
+        v.profile_loft("Aero lower cascade", [
+            [(side*x,y,z),(side*x,y+.144,z+.021),(side*x,y+.146,z+.006),
+             (side*x,y,z-.016)] for x,y,z in [(.555,2.1,.813),(.73,2.104,.861),(.94,2.12,.933)]
+        ],carbon,root,unwrap=True)
+        panel("Aero quarter outlet", [(side*x,z) for x,z in
+              [(.42,.531),(.888,.552),(.847,.388),(.646,.349)]], [2.302,2.405])
+        panel("Painted diffuser bridge", [(side*x,z) for x,z in
+              [(0,.561),(.395,.561),(.647,.362),(.858,.394),(.865,.355),
+               (.628,.311),(.382,.529),(0,.529)]], [2.37,2.422],paint)
+        # Rising side blades wrap the outer corners of the split front lip.
+        across("Aero splitter fin", [side*.853,side*.883],
+               [(-2.405,.14),(-2.325,.219),(-2.128,.256),(-2.14,.15)])
+        v.profile_loft("Aero splitter lip", [
+            [(side*x,y,z),(side*x,y+.24,z),(side*x,y+.24,z+.038),(side*x,y,z+.03)]
+            for x,y,z in [(0,-2.404,.135),(.37,-2.451,.129),(.79,-2.448,.135),
+                          (.94,-2.27,.147),(.966,-2.12,.16)]
+        ],carbon,root,unwrap=True)
+    panel("Aero tail light bridge", [(-.45,.654),(.45,.654),(.405,.57),(-.405,.57)],
+          [2.364,2.403])
+    for side in (-1,1):
+        for i in range(6):
+            x = side*(.615+.039*i)
+            across("Aero radiator vane", [x,x+side*.011],
+                   [(2.368,.403),(2.414,.424),(2.414,.539),(2.368,.535)])
+        panel("Aero nose slot", [(side*x,z) for x,z in
+              [(.028,.413),(.323,.41),(.287,.375),(.043,.389)]],[-2.394,-2.36])
+    for i in range(13):
+        x = i*.034-.204
+        across("Aero tail mesh", [x-.005,x+.005],
+               [(2.399,.366),(2.413,.366),(2.413,.521),(2.399,.521)])
+    panel("Aero exhaust grille", [(-.59,.334),(-.388,.544),(.388,.544),(.59,.334)],
+          [2.345,2.403])
+    panel("Rear diffuser", [(-.92,.351),(-.61,.3),(.61,.3),(.92,.351),
+          (.829,.217),(.51,.185),(-.51,.185),(-.829,.217)], [2.18,2.436])
+    for x in (-.711,-.54,-.397,-.249,.249,.397,.54,.711):
+        across("Diffuser fin", [x-.011,x+.011],
+               [(2.04,.215),(2.438,.29),(2.481,.151),(2.274,.132)])
     exhaust_metal = v.material("Satin stainless exhaust",(.37,.40,.42),.72,.29)
     exhaust_inner = v.material("Heat darkened exhaust liner",(.038,.041,.045),.28,.65)
 
@@ -411,18 +483,14 @@ def build():
         part.parent = root
         unwrap_body(part)
 
-    shroud = ((-.157,0),(-.088,-.092),(.088,-.092),(.157,0),(.088,.092),(-.088,.092))
-    exhaust_rim("Hexagonal exhaust surround",0,.459,shroud,
-                ((2.411,.98),(2.488,1),(2.507,.96),(2.505,.82),(2.417,.79)))
-    v.profile_loft("Exhaust recess back wall", [
-        [(u*.87,y,.459+w*.87) for u,w in shroud]
-        for y in (2.408,2.429)
-    ],exhaust_inner,root,unwrap=True)
-    outlet = ((-.025,-.018),(-.019,-.025),(.019,-.025),(.025,-.018),
-              (.025,.018),(.019,.025),(-.019,.025),(-.025,.018))
-    for x in (-.081,-.027,.027,.081):
-        exhaust_rim("Recessed exhaust tailpipe",x,.459,outlet,
-                    ((2.421,1),(2.475,1),(2.487,.98),(2.486,.76),(2.422,.73)))
+    outlet = [(.064*math.cos(i*math.tau/24), .064*math.sin(i*math.tau/24))
+              for i in range(24)]
+    for x in (-.307,.307):
+        exhaust_rim("High titanium outlet",x,.445,outlet,
+                    ((2.375,1),(2.462,1),(2.477,.96),(2.475,.86),(2.398,.81)))
+        v.profile_loft("Exhaust recess back wall", [
+            [(x+u*.88,y,.445+w*.88) for u,w in outlet] for y in (2.395,2.408)
+        ],exhaust_inner,root,unwrap=True)
 
     bpy.context.preferences.filepaths.save_version=0
     bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/"source_blender/aventaro.blend"))
@@ -442,7 +510,8 @@ def build():
         if wheel.name.startswith("Wheel pivot"):
             batch(wheel, ("Forged rim", "Tapered spoke", "Wheel centre cap"))
     batch(root, ("Front grille crossbar", "Front grille upright"))
-    batch(root, ("Engine cooling louvre",))
+    batch(root, ("Engine cooling louvre", "Aero "))
+    batch(root, ("Rear Y light pipe", "Rear Y light stem"))
     batch(root, ("Diffuser fin", "Rear diffuser"))
     v.export_vehicle(root,"aventaro.glb")
 

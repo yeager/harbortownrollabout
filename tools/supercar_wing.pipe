@@ -1,0 +1,3 @@
+# Inverted foil, swept tips and a shallow centre valley. Metres, Z up.
+def foil(y,h,c) = [(-h,y),(-h+.016,y+c*.14),(-h+.022,y+c*.48),(-h+.006,y+c*.84),(-h-.018,y+c),(-h-.027,y+c),(-h-.017,y+c*.62),(-h-.014,y+c*.13)]
+Wing = loft([(-.94,foil(2.095,1.008,.176)),(-.88,foil(2.074,1.002,.214)),(-.55,foil(2.042,.994,.251)),(-.08,foil(2.015,.982,.283)),(.08,foil(2.015,.982,.283)),(.55,foil(2.042,.994,.251)),(.88,foil(2.074,1.002,.214)),(.94,foil(2.095,1.008,.176))],segs=8,align=false) | rot(0,90,0) | smooth(angle=45)

@@ -736,6 +736,19 @@ func check_driving(game) -> void:
 			printerr("Incorrect rolling wheel count for ",tile.text,": ",game.player_wheels.size())
 			quit(1)
 			return
+		if index == game.AVENTARO:
+			var wing := game.vehicle_model.find_child("Swept carbon airfoil", true, false) as MeshInstance3D
+			var outlets: Array = game.vehicle_model.find_children("High titanium outlet*", "MeshInstance3D", true, false)
+			if not wing or wing.get_aabb().size.x < 1.85 or outlets.size() != 2:
+				printerr("Supercar wing or twin outlets missing")
+				quit(1)
+				return
+			var left: Vector3 = outlets[0].get_aabb().get_center()
+			var right: Vector3 = outlets[1].get_aabb().get_center()
+			if absf(left.x - right.x) < .6 or minf(left.y, right.y) < .44:
+				printerr("Supercar exhausts must sit apart above the diffuser")
+				quit(1)
+				return
 		if index in [game.AVENTARO, game.TURBO_86, game.CONTINENTALE, game.MATREX]:
 			for wheel in game.player_wheels:
 				var axle: float = game.ambulance.to_local(wheel.global_position).z

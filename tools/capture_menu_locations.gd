@@ -103,6 +103,9 @@ func capture() -> void:
 		game.camera.global_position = pos + offsets[0].normalized() * d
 		game.camera.fov = 52.0
 		var aim := pos + Vector3.UP * 1.4
+		if index == 45:
+			game.camera.global_position = pos + Vector3(-1, .42, 1).normalized() * d
+			aim = pos + Vector3.UP * .72
 		if index == 51: aim += Vector3(0, 0, 5.0)
 		if index == 52: aim += Vector3(0, 0, 8.5)
 		game.camera.look_at(aim)

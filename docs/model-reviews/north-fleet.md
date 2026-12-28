@@ -88,3 +88,18 @@ Simpler small bevels reduced triangles from 40,026 to 28,050. Grouping fixed gri
 | Rear quarter | 6.40, 6.71 | 6.16, 5.94 |
 
 Side, tail and rear quarter improved in both orders. The front quarter was mixed. These short software-rendered samples do not establish citywide or Windows performance.
+
+## Track supercar
+
+Road ID 45 keeps the Supercar name, orange factory finish, save identity, wheelbase and driving setup. The [manufacturer overview](https://www.lamborghini.com/en-en/history/aventador-svj) and [rear photograph](https://platform.cstatic-images.com/in/v2/stock_photos/c35eea5a-096e-4d00-9ab8-2f9626b6be0e/2fa18f47-d690-4b96-af6e-79398c6505b2.png) informed the swept wing, lower vanes, central spine, three pairs of rising engine vents, mirrored light guides and higher twin outlets. The front has a split lip, corner fins and two nose slots. The wing is fixed. The game does not simulate active aerodynamic channels. The simplified cooling grille, hood contours, cabin and carbon finish leave the provisional minimum at 60/100.
+
+Run Blender 5.3.1 with Bob 1.3.1 on PATH using `blender -b --factory-startup --python-exit-code 1 -P tools/build_aventaro.py`. The Bob foil is 1.88 m across. The source retains separate parts for editing. The export batches static trim and the red light guides. The game mesh audit passed all 224 source and 88 exported objects after correcting coincident outlet liners. Warnings include stacked UVs on solid materials, split vertices and source n-gons. Both assets rest at ground level. Gallery driving, wheel radius, wing span, outlet spacing, workshop repaint and restoration passed.
+
+[In-game capture](../verification/supercar-city.png) and [matched comparison, original on the left](../verification/supercar-aero.jpg). Only tile 45 changed in the gallery atlas. The isolated GLBs went from 28,050 to 27,894 triangles. Linux llvmpipe Compatibility with shadows at 960 × 760, ABBA BAAB, four warmup frames per block and 96 measured frames per variant per view. Fewer draw calls did not translate into faster software rendering. Keep the timing regression open for profiling in gameplay.
+
+| View | Mean ms before → after | p95 ms before → after | Draws before → after |
+|---|---|---|---|
+| Rear quarter | 14.63 → 15.09 | 17.97 → 19.23 | 224 → 184 |
+| Front quarter | 12.70 → 13.89 | 14.50 → 16.47 | 234 → 192 |
+| Rear | 12.55 → 13.24 | 15.05 → 15.51 | 224 → 184 |
+| Side | 11.98 → 12.24 | 13.77 → 14.83 | 289 → 249 |

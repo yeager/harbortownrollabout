@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Model the track supercar wing, twin outlets, chevron lights and splitter in Bob and Blender](model-reviews/north-fleet.md#track-supercar).
+- [ ] Profile the new supercar in city traffic. Isolated Linux software rendering took 0.26–1.19 ms longer despite fewer draws.
 - [x] [Give the off-road vehicle dished rims and share tread across all five tyres](model-reviews/east-fleet.md#off-road-wheels).
 - [x] [Fit motorhome vent grilles, side graphics and shared window seals to both configurations](model-reviews/east-fleet.md#motorhome-side-trim).
 - [x] [Refine the rally coupe grille and cabin glazing](model-reviews/district-fleet.md#rally-coupe-grille-and-glazing).
@@ -79,7 +81,7 @@
 - [ ] Check villa cladding in motion on hardware and vary room lighting across rear elevations.
 - [x] [Shape supercar intakes, frame the canopy and reduce export cost](model-reviews/north-fleet.md#supercar-intakes).
 - [x] Rebuild cruiser tyre UVs and inspect the reimported mesh.
-- [ ] Refine supercar hood creases and rear diffuser against close reference views.
+- [ ] Refine supercar hood creases and compare the side intake depth against close reference views.
 - [x] [Separate cruiser enamel, polished trim and white rubber, then verify wheel rotation](model-reviews/mixed-fleet.md#enamel-and-whitewalls).
 - [ ] Review cruiser glass in live traffic and profile the rear quarter under hardware rendering.
 - [x] [Group clinic trim, refine plaster and review seven sites](model-reviews/clinic-whole-building-20261227.md#plaster-and-trim).

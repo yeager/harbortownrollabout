@@ -44,7 +44,7 @@ index,name,kind,site_x_m,site_y_m,site_z_m,capture_script
 42,Concrete pump truck,vehicle,-445.0,-0.02,32.65,tools/capture_menu_locations.gd
 43,Street sweeper,vehicle,-475.0,-0.02,32.65,tools/capture_menu_locations.gd
 44,Foord Modell T,vehicle,-135.0,-0.02,-45.65,tools/capture_menu_locations.gd
-45,Lamborgini Aventaro,vehicle,-375.0,-0.018,29.5,tools/capture_menu_locations.gd
+45,Supercar,vehicle,-375.0,-0.018,29.5,tools/capture_menu_locations.gd
 46,Porsje 911 Turbå ’86,vehicle,-355.0,-0.018,29.5,tools/capture_menu_locations.gd
 47,Willis Jip,vehicle,-325.0,-0.018,29.5,tools/capture_menu_locations.gd
 48,Bentli Continentale GT,vehicle,-305.0,-0.018,29.5,tools/capture_menu_locations.gd
