@@ -58,8 +58,7 @@ func build(town: Node3D) -> void:
 	var floor := _floor("Shopping centre stone floor",Vector3(FLOOR_HALF_WIDTH*2,.16,FLOOR_HALF_DEPTH*2),Vector3(0,-.074,0),STONE)
 	city._register_sheltered_floor(floor)
 	for side in [-1,1]:
-		_wall("Brick end wall", Vector3(END_WALL_THICKNESS, 5.25, WALL_Z * 2.0 + FASCIA_DEPTH),
-			Vector3(side * END_WALL_X, 2.625, 0), BRICK)
+		_end_wall(float(side))
 		_facade(float(side))
 		_entrance(float(side))
 	_build_promenade_shopfront_surrounds()
@@ -71,8 +70,13 @@ func build(town: Node3D) -> void:
 		_floor("Side walk to second entrance",Vector3(walk_outer_edge-FLOOR_HALF_WIDTH,.14,FRONT_TERRACE_EDGE+11.9),
 			Vector3(side*(walk_outer_edge+FLOOR_HALF_WIDTH)*.5,-.065,(FRONT_TERRACE_EDGE-11.9)*.5),STONE)
 	_box("Standing seam roof",Vector3(34.5,.29,18.7),Vector3(0,5.30,0),INK)
+	var seams := Lot.new()
+	seams.name = "Roof folds"
+	add_child(seams)
+	var zinc: StandardMaterial3D = city._material(Color("#495958"))
 	for x in range(-16,17):
-		_box("Folded roof seam",Vector3(.035,.058,18.55),Vector3(x,5.46,0),Color("#495958"))
+		seams.box(zinc, Vector3(x,5.46,0), Vector3(.035,.058,18.55), "Folded roof seam")
+	seams.finish()
 	for z in [-5.8,0.0,5.8]:
 		_box("Glued timber ceiling beam %d" % roundi(z*10),Vector3(2*FACADE_HALF_WIDTH,.35,.29),Vector3(0,4.985,z),WOOD)
 		for x in [-10.0,0.0,10.0]:
@@ -108,6 +112,40 @@ func _build_promenade_shopfront_surrounds() -> void:
 				Vector3(.130, 2.739, .154), Vector3(stile_x, 1.923, -WALL_Z - .144), WHITE, false, surrounds)
 			jamb.material_override = cast_stone
 
+
+func _end_wall(side: float) -> void:
+	var x := side * END_WALL_X
+	var depth := WALL_Z * 2.0 + FASCIA_DEPTH
+	# Keep one continuous collision envelope across the glazed openings.
+	var size := Vector3(END_WALL_THICKNESS, 5.25, depth)
+	city.building_bounds.append(global_transform * AABB(Vector3(x, 2.625, 0) - size * .5, size))
+	var wall := Lot.new()
+	wall.name = "West clerestory" if side < 0 else "East clerestory"
+	add_child(wall)
+	var steel: StandardMaterial3D = city._material(INK, .42)
+	wall.box(masonry, Vector3(x, 1.54, 0), Vector3(size.x, 3.08, depth), "Brick base")
+	wall.box(masonry, Vector3(x, 4.86, 0), Vector3(size.x, .78, depth), "Brick header")
+	for z in [-5.8, 0.0, 5.8]:
+		wall.box(masonry, Vector3(x, 3.775, z), Vector3(size.x, 1.39, .60), "Beam pier")
+	for direction: float in [-1.0, 1.0]:
+		var corner := depth * .5 - 8.6
+		wall.box(masonry, Vector3(x, 3.775, direction*(8.6 + corner*.5)),
+			Vector3(size.x, 1.39, corner), "Corner pier")
+		for outer: bool in [false, true]:
+			var center := direction * (7.35 if outer else 2.9)
+			var width := 2.5 if outer else 5.2
+			var lights := 3 if outer else 6
+			wall.box(glass, Vector3(x, 3.775, center), Vector3(.045, 1.39, width), "High glass")
+			for y in [3.125, 4.425]:
+				wall.box(steel, Vector3(x, y, center), Vector3(.16, .09, width), "Window rail")
+			for i in range(lights + 1):
+				var z := center + (float(i)/lights - .5)*(width - .07)
+				wall.box(steel, Vector3(x, 3.775, z), Vector3(.12, 1.21, .07), "Window bar")
+			wall.box(steel, Vector3(x + side*.05, 3.08, center), Vector3(.36, .05, width), "Sill")
+	wall.finish()
+	for panel: MeshInstance3D in wall.get_children():
+		if panel.mesh.surface_get_material(0) == glass:
+			panel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _facade(side: float) -> void:
 	const FASCIA_HEIGHT := 1.85

@@ -12,6 +12,20 @@ func verify() -> void:
 	game.set_process(false)
 	game._change_seat()
 	var mall = game.shopping_center
+	var folds: Node = mall.get_node("Roof folds")
+	assert(folds.get_child_count() == 1 and folds.get_meta("semantic_parts")["Folded roof seam"] == 33)
+	for side: float in [-1, 1]:
+		var wall: Node = mall.get_node("West clerestory" if side < 0 else "East clerestory")
+		var elements: Dictionary = wall.get_meta("semantic_parts")
+		assert(wall.get_child_count() == 3 and elements["High glass"] == 4)
+		assert(elements["Beam pier"] == 3 and elements["Window bar"] == 22)
+		var center: Vector3 = mall.to_global(Vector3(side * mall.END_WALL_X, 2.625, 0))
+		var expected := AABB(center - Vector3(.16, 2.625, 9.175), Vector3(.32, 5.25, 18.35))
+		var matches := 0
+		for box: AABB in game.building_bounds:
+			if box.is_equal_approx(expected):
+				matches += 1
+		assert(matches == 1)
 	for face in ["North window trim", "South window trim"]:
 		var group: Node = mall.get_node(face)
 		var counts: Dictionary = group.get_meta("semantic_parts")

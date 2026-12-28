@@ -1,6 +1,6 @@
 # Shopping centre
 
-The [Sickla Galleria entrance photograph from Atrium Ljungberg](https://www.al.se/press/nyheter/2026/nya-butiksetableringar-starker-sicklas-utbud/) provides the brick, glazing, canopy and sign reference. The game uses a fictional symmetrical plan. The repeated display bays and continuous brick band read well at street distance. The blank end wall, shallow entrance treatment and uniform glass limit resemblance and material quality to 55/100.
+The [Sickla Galleria entrance photograph from Atrium Ljungberg](https://www.al.se/press/nyheter/2026/nya-butiksetableringar-starker-sicklas-utbud/) provides the brick, glazing, canopy and sign reference. The game uses a fictional symmetrical plan. The repeated display bays and continuous brick band read well at street distance. The simplified entrance treatment and uniform glass limit resemblance and material quality to 55/100.
 
 Three timber beams now reach the end walls and ceiling, closing 140 mm end gaps and a 105 mm gap overhead. The test measures these contacts. Each elevation combines 165 fixed parts into four meshes while keeping glass, collision and automatic doors independent.
 
@@ -16,3 +16,18 @@ The Linux comparison uses Godot NG 26443087b Compatibility, Mesa llvmpipe with e
 | Entrance night | 889 → 809 | 41.04 → 37.55 |
 
 One paired run indicates lower rendering cost in these views. Gameplay, hardware GPU and Windows performance remain unmeasured.
+
+## End walls
+
+The reference shows tall divided glazing beside brick. It does not show both ends. The high windows are a design choice that keeps the shop walls usable below 3.08 m. Four openings on each side leave solid piers where the roof beams meet the wall. Each side uses three meshes and retains its full collision envelope. The canopy already projects 2.35 m from the wall centreline with recessed lights and a timber lining. I retained it because the photograph gives no reliable depth measurement.
+
+![Before at left and after at right, east and west by day, corner and entrance at night](../verification/endwalls.jpg)
+
+Grouping the 33 roof seams into one mesh reduced total draws even with the new glazing. Under the same Linux protocol as above, timings were mixed. This pass improves detail without demonstrating a frame rate gain.
+
+| View | Draws before → after | Mean ms before → after |
+|---|---:|---:|
+| East | 2678 → 2620 | 26.30 → 27.07 |
+| West | 2796 → 2738 | 24.57 → 25.20 |
+| Corner | 1473 → 1445 | 22.16 → 21.32 |
+| Entrance | 1379 → 1335 | 26.73 → 27.15 |
