@@ -179,3 +179,20 @@ Linux Godot NG 26443087b, llvmpipe Compatibility at 960 × 760 with a 15 m far p
 | Whole car | 900 → 870 | 1010 → 980 | 44.52 → 47.86 | 51.86 → 48.45 |
 
 All six comparisons saved 30 draws. No reliable FPS gain. At whole-car distance, 635 to 747 pixels out of 729,600 differed by more than ten levels in any RGB channel at frames 0, 5 and 11 in both runs.
+
+## City bus wheel fasteners
+
+[Four hubs and both sides](../verification/city-bus-hubs.jpg). The tyre sidewalls still read as nearly flat discs in shade. Keep the 55 rating. The city bus importer now shares one steel nut mesh across 40 mounts with matching arrays and finish. The imported scene fell from 2,872,177 to 2,689,140 bytes in consecutive imports. The source GLB is unchanged. Each rolling pivot instances its own ten nuts to retain local texture coordinates, steering and spin. These are separate from the rejected fixed reflector rows.
+
+Godot NG 26443087b on Linux with llvmpipe Compatibility at 960 × 760. Alternate original nodes and wheel instances after rolling 1.73 m. Four close views and two whole-bus views at three light angles matched exactly in RGB. Repeat along the road with the order reversed because one axle was over a kerb in the initial setup. All 18 repeat pairs also matched. Full views saved 72 draws each. Mean times over 48 frames per variant along the road changed from 62.49 to 61.23 ms and 67.30 to 66.94 ms. The initial cross-road views gave 65.09 to 62.60 and 64.79 to 70.99 ms.
+
+For the moving test, select the bus, hold throttle, set camera range to 65 m and warm each lighting period for 24 frames. At each of 32 positions per period, advance three simulation steps, alternate which configuration goes first in ABBA order, settle one frame and time three frames per configuration. Only the player hub groups change within a pair. The route test ran concurrently during part of the measurement. Compare within each period only.
+
+| Period | Mean draws before → after | Mean ms before → after | Median paired change in ms |
+|---|---|---|---|
+| Day | 13,526 → 13,454 | 169.76 → 169.43 | +0.88 |
+| Night | 5,344 → 5,278 | 118.46 → 120.89 | −0.13 |
+
+All 64 paired positions matched. Of eight RGB pairs sampled every eighth position, seven matched exactly. One night pixel changed from (11, 21, 33) to (11, 21, 32). Keep the smaller import and fewer draw calls. No consistent FPS benefit was measured.
+
+The bus route passed headless and with graphics, including six stops, three fares, departure indicators and 1.89 m opposing clearance. Both modes check mount bounds and materials. Only the graphical run checks individual instance transforms because the dummy renderer returns identity.

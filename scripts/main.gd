@@ -26361,6 +26361,12 @@ func _rig_wheels(model: Node3D) -> Array[Node3D]:
 	if model.scene_file_path == VEHICLE_SCENES_ALL[0]:
 		for pivot in pivots:
 			preload("res://scripts/ambulance_trim_batch.gd").group_bolts(pivot)
+	elif model.scene_file_path == VEHICLE_SCENES_ALL[BUS]:
+		for pivot in pivots:
+			var nuts: Array[MeshInstance3D] = []
+			nuts.assign(pivot.find_children("Wheel lug nut*", "MeshInstance3D", false, false))
+			if not nuts.is_empty():
+				StaticMeshInstances.build(pivot, [], nuts)
 	return pivots
 
 func _fit_porsje_tire_marking(wheel: Node3D, tire: MeshInstance3D, radius: float, side: float) -> void:

@@ -37,6 +37,26 @@ func check_route() -> void:
 	if not check_driver(game):
 		quit(1)
 		return
+	if game.player_wheels.size() != 4:
+		printerr("Expected four rolling bus hubs")
+		quit(1)
+		return
+	for wheel: Node3D in game.player_wheels:
+		var group := wheel.get_node_or_null("Static detail instances 0") as MultiMeshInstance3D
+		if not group or group.multimesh.instance_count != 10 or not group.is_visible_in_tree():
+			printerr("Expected one visible set of ten fasteners on each bus hub")
+			quit(1)
+			return
+		var nuts: Array = group.get_meta("static_detail_sources")
+		for i in 10:
+			var nut: MeshInstance3D = nuts[i]
+			if nut.visible or nut.get_parent() != wheel or nut.mesh != group.multimesh.mesh \
+					or not group.multimesh.custom_aabb.grow(.00001).encloses(nut.transform * nut.get_aabb()) \
+					or (DisplayServer.get_name() != "headless" and not nut.transform.is_equal_approx(group.multimesh.get_instance_transform(i))) \
+					or nut.get_active_material(0) != group.material_override:
+				printerr("Bus wheel fastener lost its original mount or finish")
+				quit(1)
+				return
 	var mounts: Array[Vector3] = []
 	for side in [-1, 1]:
 		for z in [-2.18, -.56, 1.32]:
