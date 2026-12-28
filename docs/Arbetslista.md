@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Group the metalwork and compare graphite roof finishes on eight bakeries](model-reviews/bakery-whole-building-20261227.md#graphite-roof).
 - [x] [Review all eight bakeries and add 48 side windows with sloped sills](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings).
 - [x] [Check the bakery approaches at walking height, illuminate the door glazing and group the fittings](model-reviews/bakery-whole-building-20261227.md#door-visibility).
 - [x] [Review the shopping centre, connect roof beams and group fixed window trim](model-reviews/shopping-centre.md).

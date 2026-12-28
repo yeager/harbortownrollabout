@@ -2,6 +2,8 @@ extends RefCounted
 
 # Keep opposing windows independently culled. All eight bakeries use the same GLB.
 var shelves: Dictionary[StringName, ArrayMesh] = {}
+var roof: Array[ArrayMesh] = [null, null]
+var roof_finish := ShaderMaterial.new()
 var door_glass := ShaderMaterial.new()
 var hardware: Array[ArrayMesh] = [null, null]
 var crust := ShaderMaterial.new()
@@ -12,6 +14,7 @@ var trim_rows: MultiMesh
 var upper_panes: MultiMesh
 
 func _init() -> void:
+	roof_finish.shader = preload("res://environment/bakery_roof.gdshader")
 	door_glass.shader = preload("res://environment/bakery_door.gdshader")
 	glazing.shader = preload("res://environment/clinic_windows.gdshader")
 	siding.shader = preload("res://environment/fire_station_siding.gdshader")
@@ -26,6 +29,7 @@ func set_night(night: float) -> void:
 	backing.set_shader_parameter("night",night)
 
 func install(home: Node3D) -> void:
+	_install_roof(home)
 	_install_door(home)
 	_install_upper_windows(home)
 	# Carry the same board seams through the gables and around the rear wall.
@@ -70,6 +74,31 @@ func _shelf_mesh(panel: MeshInstance3D, loaves: Array[Node]) -> ArrayMesh:
 		first += vertices.size()
 	surface.set_material(crust)
 	return surface.commit()
+
+func _install_roof(home: Node3D) -> void:
+	var slope := home.find_child("Graphite pitched roof", true, false) as MeshInstance3D
+	var seam := home.find_child("Standing seams on roof slope", true, false) as MeshInstance3D
+	var parent := slope.get_parent()
+	var materials := [slope.get_active_material(0), seam.get_active_material(0)]
+	# Only the fixed metalwork shares these two finishes in the bakery GLB.
+	for i in materials.size():
+		var parts: Array[MeshInstance3D] = []
+		for part: MeshInstance3D in parent.find_children("*", "MeshInstance3D", false, false):
+			if part.mesh.get_surface_count() == 1 and part.get_active_material(0) == materials[i]:
+				parts.append(part)
+		if roof[i] == null:
+			var surface := SurfaceTool.new()
+			surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+			for part in parts:
+				surface.append_from(part.mesh, 0, part.transform)
+			surface.set_material(roof_finish if i == 0 else materials[i])
+			roof[i] = surface.commit()
+		for part in parts:
+			part.free()
+		var assembly := MeshInstance3D.new()
+		assembly.name = "Bakery roof sheets" if i == 0 else "Bakery folded steel"
+		assembly.mesh = roof[i]
+		parent.add_child(assembly)
 
 func _install_door(home: Node3D) -> void:
 	var pane := home.find_child("Door glass", true, false) as MeshInstance3D

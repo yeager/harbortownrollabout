@@ -140,14 +140,14 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Workshop display bicycles](model-reviews/infill-shops.md#rubber-and-wheel-hardware) | 65 | 60 | 60 | 55 | 55 | 70 | **55/100** |
 | [Aircraft towing tractor](model-reviews/aircraft-tug.md) | 80 | 75 | 80 | 65 | 70 | 70 | **65/100** |
 | [Clinic](model-reviews/clinic-whole-building-20261227.md#plaster-and-trim) | 65 | 55 | 65 | 50 | 50 | 70 | **50/100** |
-| [Bakery](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) | 70 | 60 | 70 | 50 | 55 | 60 | **50/100** |
-| [Western bakery at x = −490](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) | 70 | 55 | 70 | 50 | 55 | 60 | **50/100** |
-| [Western bakery at x = −448](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) | 70 | 55 | 70 | 50 | 55 | 60 | **50/100** |
-| [Western bakery at x = −400](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) | 70 | 55 | 65 | 50 | 55 | 55 | **50/100** |
-| [Western bakery at x = −358](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) | 70 | 55 | 65 | 50 | 55 | 55 | **50/100** |
-| [Western bakery at x = −220](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) | 70 | 55 | 70 | 50 | 55 | 60 | **50/100** |
-| [Western bakery at x = −178](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) | 70 | 55 | 70 | 50 | 55 | 60 | **50/100** |
-| [Western bakery at x = −88](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) | 70 | 55 | 65 | 50 | 55 | 55 | **50/100** |
+| [Bakery](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) | 70 | 60 | 70 | 55 | 55 | 60 | **55/100** |
+| [Western bakery at x = −490](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) | 70 | 55 | 70 | 55 | 55 | 60 | **55/100** |
+| [Western bakery at x = −448](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) | 70 | 55 | 70 | 55 | 55 | 60 | **55/100** |
+| [Western bakery at x = −400](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) | 70 | 55 | 65 | 55 | 55 | 55 | **55/100** |
+| [Western bakery at x = −358](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) | 70 | 55 | 65 | 55 | 55 | 55 | **55/100** |
+| [Western bakery at x = −220](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) | 70 | 55 | 70 | 55 | 55 | 60 | **55/100** |
+| [Western bakery at x = −178](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) | 70 | 55 | 70 | 55 | 55 | 60 | **55/100** |
+| [Western bakery at x = −88](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) | 70 | 55 | 65 | 55 | 55 | 55 | **55/100** |
 | [Fire Station](model-reviews/fire-station-whole-building-20261227.md#rear-clerestory) | 65 | 55 | 70 | 50 | 60 | 70 | **50/100** |
 | [Car Wash](model-reviews/car-wash-whole-building-20261227.md#panel-and-glass-revision) | 70 | 65 | 75 | 55 | 70 | 80 | **55/100** |
 | [Library](model-reviews/library-whole-building-20261227.md#rear-windows-and-street-fittings) | 65 | 60 | 70 | 50 | 60 | 60 | **50/100** |
@@ -279,7 +279,7 @@ A pinned-engine current-main scene traversal at `fa456ec1` counted **28 placed r
 
 | Imported building or facility scene | Placed roots | Placement and review status |
 | --- | ---: | --- |
-| [`bageri.glb`](../environment/bageri.glb) | 8 | [Core and seven western bakeries](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) provisionally score **50/100**. Material response limits all eight. |
+| [`bageri.glb`](../environment/bageri.glb) | 8 | [Core and seven western bakeries](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) provisionally score **55/100**. Materials and likeness limit all eight. |
 | [`bibliotek.glb`](../environment/bibliotek.glb) | 7 | [Core and six western sites](model-reviews/library-whole-building-20261227.md#rear-windows-and-street-fittings) provisionally score **50/100**. All now have rear windows, signs and returns. Western portals still lack the core detailing. |
 | [`vardcentral.glb`](../environment/vardcentral.glb) | 7 | [Core and six western clinics](model-reviews/clinic-whole-building-20261227.md#plaster-and-trim) each score **50/100** provisionally. Material depth and facade fidelity remain limited. |
 | [`polisstation.glb`](../environment/polisstation.glb) | 1 | [Core police station](model-reviews/police-station-whole-building-20261227.md#office-glazing-28-december-2026) scores **55/100** after the office glazing revision. The repeated elevations still limit detail. |

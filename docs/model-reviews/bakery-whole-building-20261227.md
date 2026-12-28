@@ -123,16 +123,16 @@ Linux Compatibility llvmpipe 26443087b, paused city, 960 × 760, original/revise
 
 | Site (x, z) | Shape | Detail | Colour | Material | Likeness | In game | Minimum | Observation |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
-| −15, −15 | 70 | 60 | 70 | 50 | 55 | 60 | 50 | The cup and lit threshold distinguish the core. Trees partly screen the rear. |
-| −490, −24 | 70 | 55 | 70 | 50 | 55 | 60 | 50 | The neighbouring garden frames the entry. The rear opens onto empty lawn. |
-| −448, −24 | 70 | 55 | 70 | 50 | 55 | 60 | 50 | The approach reads clearly, but the original unlit door competed with the upstairs light. |
-| −400, 17 | 70 | 55 | 65 | 50 | 55 | 55 | 50 | The shaded storefront faces the bend. The street sign overlaps the rear in this view. |
-| −358, 17 | 70 | 55 | 65 | 50 | 55 | 55 | 50 | A pole interrupts the approach sightline. The dark fascia loses contrast at night. |
-| −220, −24 | 70 | 55 | 70 | 50 | 55 | 60 | 50 | The uninterrupted path leads to a clear awning. The rear lacks a service entrance. |
-| −178, −24 | 70 | 55 | 70 | 50 | 55 | 60 | 50 | The red facade contrasts with the pale neighbour. The original entrance was dark. |
-| −88, 17 | 70 | 55 | 65 | 50 | 55 | 55 | 50 | The pole overlaps the shop from this angle. The white trim remains legible at night. |
+| −15, −15 | 70 | 60 | 70 | 55 | 55 | 60 | 55 | The cup and lit threshold distinguish the core. Trees partly screen the rear. |
+| −490, −24 | 70 | 55 | 70 | 55 | 55 | 60 | 55 | The neighbouring garden frames the entry. The rear opens onto empty lawn. |
+| −448, −24 | 70 | 55 | 70 | 55 | 55 | 60 | 55 | The approach reads clearly, but the original unlit door competed with the upstairs light. |
+| −400, 17 | 70 | 55 | 65 | 55 | 55 | 55 | 55 | The shaded storefront faces the bend. The street sign overlaps the rear in this view. |
+| −358, 17 | 70 | 55 | 65 | 55 | 55 | 55 | 55 | A pole interrupts the approach sightline. The dark fascia loses contrast at night. |
+| −220, −24 | 70 | 55 | 70 | 55 | 55 | 60 | 55 | The uninterrupted path leads to a clear awning. The rear lacks a service entrance. |
+| −178, −24 | 70 | 55 | 70 | 55 | 55 | 60 | 55 | The red facade contrasts with the pale neighbour. The original entrance was dark. |
+| −88, 17 | 70 | 55 | 65 | 55 | 55 | 55 | 55 | The pole overlaps the shop from this angle. The white trim remains legible at night. |
 
-All scores are provisional. The main material limitations are opaque glazing, repetitive paint and simplified roof reflections. The entrance checks above cover the western paths. These views do not establish visibility from every driving direction.
+All scores are provisional. Opaque glazing and repetitive paint remain material limitations. The entrance checks above cover the western paths. These views do not establish visibility from every driving direction.
 
 ### Window cost
 
@@ -153,6 +153,25 @@ The rear view regressed and the results do not establish an overall speedup. The
 
 [Walking views at all eight sites](../verification/bakery-door-night.jpg) follow the table order above. Each row pairs the original approach and close view on the left with the new pair on the right. From 1.65 m eye height at 6 m and 3 m from the doors, the earlier pole and sign overlaps at z = 17 do not obstruct the tested path. The overhead views still show them, so street furniture stayed in place.
 
-[Isolated door comparison](../verification/bakery-door-studio.jpg) shows the former blue pane and revised frosted finish. The two etched stripes and warm gradient are design choices for these fictional bakeries. A shared shader follows the same night setting as the adjacent bread shelves. It adds no light nodes and casts no additional light onto the path. The remaining roof and paint limitations keep the overall ratings at 50.
+[Isolated door comparison](../verification/bakery-door-studio.jpg) shows the former blue pane and revised frosted finish. The two etched stripes and warm gradient are design choices for these fictional bakeries. A shared shader follows the same night setting as the adjacent bread shelves. It adds no light nodes and casts no additional light onto the path. At this stage the remaining roof and paint limitations kept the ratings at 50.
 
 The six screws and four pull components now use two shared meshes. The display test compares every transformed triangle vertex and source material on two copies. The kick plate stays separate. The isolated test used the window protocol above with the camera at walking height. Draws changed from 84 to 76 on approach and 73 to 65 close up. Mean frame times in ms changed from 20.72 to 21.11 and 22.78 to 22.85 in daylight, then 22.12 to 22.89 and 25.06 to 24.69 in dim light. This is a visibility improvement with mixed render cost.
+
+## Graphite roof
+
+[Original left and revised right](../verification/bakery-roof.jpg). The [standing seam reference](https://loveks.com.ua/falts-nastil-volna-ukraina-0-45-pema/) shows the contrast between the raised folds and broad sheet faces. The [Plannja flashing profile](https://www.bimobject.com/en/plannja/plannja-flashingswallflashing?location=us) provided a second comparison for folded edges. The bakery retains its authored 560 mm spacing, ridge, drip edges and flashing. The coating now has small changes in tone and roughness across panels, with darker folds and rougher lower edges. The first attempt was too dark in Compatibility. The final shader uses a colour-managed graphite tint.
+
+Two shared meshes replace thirteen fixed parts per bakery. The source GLB is unchanged. The graphical test compares 7,788 triangle corners per building on two instances. The largest measured displacement after combining compressed geometry was 0.123 mm, within the 0.15 mm test tolerance.
+
+Linux Godot NG 26443087b Compatibility, eight llvmpipe workers at 960 × 760. The same isolated building alternated between the previous and current scripts in ABBA BAAB order. Each block settled for four frames before twelve timed frames. Draw calls fell from 78 to 67 in each view.
+
+| Camera | Mean ms original → revised | Median block ms original → revised |
+|---|---:|---:|
+| Roof overview | 13.86 → 11.17 | 13.81 → 11.19 |
+| Chimney | 36.07 → 26.78 | 36.01 → 26.77 |
+| Street | 7.87 → 7.30 | 7.77 → 7.27 |
+| Opposite slope | 15.97 → 13.03 | 16.06 → 13.01 |
+
+These isolated views cost 7–26% less frame time. No driving or Windows gain is established.
+
+[Day and night city views of all eight roofs](../verification/bakery-roof-city.jpg) follow the site table order. The three rotated buildings have stronger daylight reflections on the near slope. The folds remain visible in both orientations. Following the door and roof changes, material response rises from 50 to 55 across these sites. Identical repeated details, uniform timber and opaque panes still limit the result.

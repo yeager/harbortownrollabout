@@ -30,7 +30,26 @@ func run() -> void:
 				finishes[index] = part.get_active_material(0)
 			assert(part.get_active_material(0) == finishes[index])
 			fittings[index].append_array(part.transform * part.mesh.get_faces())
+		var sheets := bakery.find_child("Graphite pitched roof", true, false) as MeshInstance3D
+		var steel := bakery.find_child("Standing seams on roof slope", true, false) as MeshInstance3D
+		var sources := [sheets.get_active_material(0), steel.get_active_material(0)]
+		var metal: Array[PackedVector3Array] = [PackedVector3Array(), PackedVector3Array()]
+		for item: MeshInstance3D in sheets.get_parent().find_children("*", "MeshInstance3D", false, false):
+			var group_index := sources.find(item.get_active_material(0))
+			if group_index >= 0:
+				metal[group_index].append_array(item.transform * item.mesh.get_faces())
 		display.install(bakery)
+		assert(metal[0].size() == 2256 and metal[1].size() == 5532)
+		for group_index in 2:
+			var title := "Bakery roof sheets" if group_index == 0 else "Bakery folded steel"
+			var assembly := bakery.find_child(title, true, false) as MeshInstance3D
+			assert(assembly.mesh == display.roof[group_index])
+			assert(assembly.get_active_material(0) == (display.roof_finish if group_index == 0 else sources[1]))
+			var faces := assembly.transform * assembly.mesh.get_faces()
+			assert(faces.size() == metal[group_index].size())
+			# Allow 0.15 mm for vertex compression over the combined 13 m span.
+			for vertex in faces.size():
+				assert(faces[vertex].distance_to(metal[group_index][vertex]) < .00015)
 		var pane_glass := bakery.find_child("Door glass", true, false) as MeshInstance3D
 		assert(pane_glass.material_override == display.door_glass)
 		assert(door.get_child_count() == 3)
