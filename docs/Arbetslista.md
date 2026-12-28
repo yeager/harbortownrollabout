@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Compare minibus hardware grouping behind the townhouses and reject the distance switch](test-reviews/police-minibus-hardware.md).
 - [x] [Fit the road marking controls and compare deck materials and carriage cost](model-reviews/north-fleet.md#road-marking-operator-station).
 - [x] [Form the bucket truck roof, visor and grille and check beacon seating](model-reviews/south-fleet.md#bucket-truck-cab-and-grille).
 - [x] [Fit the bucket truck feed lines and verify independent boom and basket movement](model-reviews/south-fleet.md#bucket-truck-hydraulic-fittings).
