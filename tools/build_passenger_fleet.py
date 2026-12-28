@@ -10,6 +10,16 @@ from build_track_coupe import tube
 from build_vehicles import (clear_scene, cube, cylinder, material, mesh_from_rings,
     export_vehicle, profile_loft, text_obj, SOURCE_DIR, DARK, RUBBER, METAL, HEADLAMP, RED_LAMP, BLACK, PAINT_RED)
 
+def simplify_door_edge(points):
+    """Keep the projected curve within half a millimetre of the sampled edge."""
+    start, end = points[0], points[-1]
+    distance, split = max((((point - start).cross(end - start)).length / (end - start).length, i)
+                          for i, point in enumerate(points))
+    if distance <= .0005:
+        return [start]
+    return simplify_door_edge(points[:split+1]) + simplify_door_edge(points[split:])
+
+
 def flat_lettering_uv(glyph):
     """Project flat font geometry in its own letter plane."""
     bounds = [(min(v.co[axis] for v in glyph.data.vertices),
@@ -1010,6 +1020,8 @@ def build(key, length, width, axles, color, belt, cabin):
     estate_sill_finish = material("Estate satin rocker trim", (.043,.048,.048), .12,.62) if key == "classic_estate" else None
     if key == "classic_fastback":
         door_gap = material("Saav recessed panel gap", (.014,.017,.016), 0, .94)
+    elif key == "sport_sedan":
+        door_gap = material("Sports sedan panel gap", (.014,.014,.016), 0, .94)
     for side in [-1,1]:
         if key in ["sport_sedan","classic_estate"]:
             # Solid sail panel joins the roof to the rear deck behind the quarter glass.
@@ -1022,7 +1034,7 @@ def build(key, length, width, axles, color, belt, cabin):
                                      (side*(width*.91+depth),y2+.008,belt-.019),
                                      (side*(width*.91+depth),y2-.23,belt-.019)])
             profile_loft("Painted rear quarter pillar",pillar_rings,paint,root)
-            for y in ([.35] if key=="sport_sedan" else [.12,.94]):
+            for y in ([.12,.94] if key=="classic_estate" else []):
                 bar("Door shut line",(side*width*.992,y,belt-.045),
                     (side*width*.994,y-.018,.55),.012,DARK)
         if key=="sport_sedan":
@@ -1076,21 +1088,28 @@ def build(key, length, width, axles, color, belt, cabin):
             mirror.data.polygons[-1].material_index = 2
         else:
             box("Mirror",side*(width+.065),cabin[1][0]-.07,belt+.12,.17,.22,.13,paint)
-        if key == "classic_fastback":
+        if key in ("classic_fastback", "sport_sedan"):
             # Project the shut line onto the curved outer panel.
-            outline = [(-.657,.897),(.536,.897),(.625,.815),(.611,.360),
-                       (.532,.281),(-.582,.281),(-.655,.347)]
-            seam = bpy.data.curves.new("Saav door shut line", "CURVE")
+            if key == "sport_sedan":
+                name = "Sports sedan door shut line"
+                outline = [(-.831,.900),(.351,.900),(.337,.404),(.293,.364),
+                           (-.772,.364),(-.831,.404)]
+            else:
+                name = "Saav door shut line"
+                outline = [(-.657,.897),(.536,.897),(.625,.815),(.611,.360),
+                           (.532,.281),(-.582,.281),(-.655,.347)]
+            seam = bpy.data.curves.new(name, "CURVE")
             seam.dimensions = "3D"
             seam.bevel_depth = .003
             seam.bevel_resolution = 0
             trace = seam.splines.new("POLY")
-            segments = 14
-            trace.points.add(len(outline)*segments-1)
+            segments = 192 if key == "sport_sedan" else 14
+            path = []
             trace.use_cyclic_u = True
             for edge, (start_y,start_z) in enumerate(outline):
                 end_y,end_z = outline[(edge+1) % len(outline)]
-                for step in range(segments):
+                samples = []
+                for step in range(segments+1):
                     t = step/segments
                     y = start_y+(end_y-start_y)*t
                     z = start_z+(end_z-start_z)*t
@@ -1098,11 +1117,16 @@ def build(key, length, width, axles, color, belt, cabin):
                     if not hit:
                         raise ValueError(f"Door seam misses the panel at {y}, {z}")
                     point = surface + normal*.0015
-                    trace.points[edge*segments+step].co = (*point,1)
+                    samples.append(point)
+                path.extend(simplify_door_edge(samples) if key == "sport_sedan" else samples[:-1])
+            trace.points.add(len(path)-1)
+            for vertex, point in zip(trace.points, path):
+                vertex.co = (*point,1)
             seam.materials.append(door_gap)
-            trim = bpy.data.objects.new("Saav door shut line", seam)
+            trim = bpy.data.objects.new(name, seam)
             bpy.context.collection.objects.link(trim)
             trim.parent = root
+        if key == "classic_fastback":
             box("Saav handle gasket",side*.775,.384,.769,.024,.174,.058,RUBBER,.011)
             box("Saav door pull",side*.793,.375,.777,.025,.131,.030,METAL,.008)
             cylinder("Saav door lock",(side*.794,.450,.769),.012,.010,METAL,True,20,root)
