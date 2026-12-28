@@ -12549,6 +12549,23 @@ func _build_launch_gauge(model: Node3D, gauge_name: String, x: float, labels: Ar
 	return gauge
 
 
+func _finish_launch_shells(model: Node3D) -> void:
+	for label in ["Centre console", "Outboard cowling"]:
+		var part := model.find_child(label, true, false) as MeshInstance3D
+		var original := part.get_active_material(0) as BaseMaterial3D
+		var finish := ShaderMaterial.new()
+		finish.shader = preload("res://environment/motorboat_shell.gdshader")
+		finish.set_shader_parameter("gelcoat", original.albedo_color)
+		finish.set_shader_parameter("cowling", label == "Outboard cowling")
+		part.set_surface_override_material(0, finish)
+	# Retain imported mesh LODs. Omit only tiny hardware at distance.
+	for pattern in ["Gauge tick*", "Canopy hinge countersunk screw*", "Bow cleat mounting screw*", "Bow locker hinge screw*"]:
+		for part: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):
+			part.visibility_range_end = 12.0
+			part.visibility_range_end_margin = 1.0
+			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
 func _fit_launch_instruments(model: Node3D) -> void:
 	for part: MeshInstance3D in model.find_children("Gauge needle*", "MeshInstance3D", true, false):
 		part.hide()
@@ -12624,6 +12641,7 @@ func _build_marina(rail_metal: Material) -> void:
 	var launch_glazing := ShaderMaterial.new()
 	launch_glazing.shader = preload("res://environment/motorboat_windscreen.gdshader")
 	screen.material_override = launch_glazing
+	_finish_launch_shells(launch_model)
 	launch_model.rotation.y = PI
 	launch.add_child(launch_model)
 	_add_launch_console_grab_rail(launch_model)

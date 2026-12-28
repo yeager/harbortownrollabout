@@ -19,3 +19,24 @@ The first inspection omitted the instanced belts. Both revised angles include th
 ## Coverage
 
 Run `python3 tools/check_gallery_ratings.py` from the project root to verify slot order, labels, stable identities, minima, gaps and indexed ratings. The 96 provisional vehicle ratings span 45–65. Twelve entries share the lowest rating. The check verifies ledger consistency only. Separate buildings, people, props and variants remain under review.
+
+## Motorboat console and engine cover
+
+The Century 2400 CC reference in row 69 shows a pale hull, contrasting trim and a separate outboard. The game keeps its open seating layout. The navy skirt and narrow blue line on the swivel cover echo the existing waterline stripe. The forward console has a shaded inspection hatch with a recessed seal and metal latch. It has no physical depth or opening animation. The hatch and color layout are design choices. Broad sunlit seat backs still lose detail.
+
+A rejected experiment merged 42 fittings into two surfaces. The daytime overview dropped from 838 to 758 draws, but seven of eight views took longer, the merged meshes lost their imported levels of detail and an ordered triangle comparison failed. The final model retains the original meshes and limits 14 gauge ticks and 16 screw heads to 12 m with a 1 m margin. Rails, steering, needles and swivel movement remain independent.
+
+[Berth comparison](../verification/motorboat-berth.jpg) shows original left and revised right, day then night. Paused city, Linux Godot NG 26443087b Compatibility, eight llvmpipe workers, 960 × 760 before cropping. Each camera ran original, revised, revised, original with four settling and twelve measured frames per block. The overview looks from offset (10,6,13) with 40° vertical field of view. The close-ups use the same camera transforms within each pair.
+
+| View | Original draws | Revised draws | Original ms/frame | Revised ms/frame |
+| --- | ---: | ---: | ---: | ---: |
+| Overview day | 512 | 452 | 22.48 | 22.30 |
+| Engine day | 864 | 812 | 70.04 | 60.15 |
+| Helm day | 1507 | 1449 | 73.69 | 78.76 |
+| Hatch day | 1704 | 1678 | 38.77 | 40.90 |
+| Overview night | 733 | 673 | 47.33 | 46.33 |
+| Engine night | 678 | 648 | 81.09 | 80.60 |
+| Helm night | 1225 | 1199 | 83.06 | 82.98 |
+| Hatch night | 2187 | 2161 | 76.47 | 79.55 |
+
+The 30 small fittings no longer cast individual shadows. All repeat captures within each state matched. The final run used dummy audio. Night lighting differed between runs, so compare only within each pair. Draws fell in every view. Both hatch views and the daylight helm took longer. No general frame rate gain established. Both player profiles passed the helm fit check. Material rises from 45 to 50 for the new surface separation, setting the provisional overall score at **50/100**.

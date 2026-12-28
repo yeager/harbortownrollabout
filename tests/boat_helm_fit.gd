@@ -8,6 +8,10 @@ func run() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	game._start_game()
+	assert(game.launch.find_children("Gauge tick*", "MeshInstance3D", true, false).size() == 14)
+	for part: MeshInstance3D in game.launch.find_children("Gauge tick*", "MeshInstance3D", true, false):
+		assert(part.visibility_range_end >= 12.0)
+	assert(game.outboard.find_child("Outboard cowling", true, false).get_active_material(0) is ShaderMaterial)
 	for alma in [false, true]:
 		game._select_player_profile(alma, false)
 		for police in [false, true, false]:
