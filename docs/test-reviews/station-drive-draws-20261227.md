@@ -90,3 +90,16 @@ All 64 paired positions and eight RGB pairs matched. The route moved from X = �
 A temporary 12 mm spacing assertion failed in headless mode. The pinned dummy renderer returns identity from _multimesh_instance_get_transform in servers/rendering/dummy/storage/mesh_storage.h. An isolated two-instance test confirmed a zero translation after writing 12 mm. Check instance spacing with a graphical renderer.
 
 The graphical bus route passed the temporary spacing checks, then failed the traffic headlight count. The original bus without grouping reproduced the count failure headlessly. The test still searched direct children of the actor after the dipped beams moved to the model's Traffic headlights mount. Search that mount and retain the count, lens alignment and daylight checks. With the original bus geometry the corrected headless route passed all six stops and three paid journeys.
+
+## Police yard display vehicles
+
+On 011ff7f2, a temporary probe called build_immutable_display on the three fixed police yard vehicles after setup. The patrol car grouped 193 parts into 12 surfaces, the SUV 25 into 5 and the minibus 309 into 13. Preparation took 94 ms combined in this run. This excludes the playable fleet.
+
+Godot NG 26443087b on Linux Compatibility, Xvfb 960 × 760, eight llvmpipe workers, isolated XDG paths and a warm shader cache. Seed 74, zero traffic colour offset, 60 idle and 360 throttle steps at 60 Hz. Set camera far to 130 m. After 24 warm frames per lighting mode, advance three simulation steps per position. Alternate original and grouped layers in ABBA order with one settling frame and three timed frames per variant. The ambulance advanced from X −53.93 to −41.01 m across two successive segments.
+
+| Segment | Mean draws original / grouped | Mean ms original / grouped | Faster grouped |
+| --- | --- | --- | --- |
+| Day | 14704.50 / 14690.00 | 127.13 / 127.34 | 7 of 16 |
+| Night | 6699.81 / 6704.00 | 100.01 / 99.71 | 9 of 16 |
+
+Eight paired RGB captures at every fourth position matched exactly. The yard is largely hidden behind the fence and building from this approach. Reject grouping for this route given the preparation cost and inconsistent timing. Revisit only with evidence from a more exposed view or a cheaper prebuilt mesh.

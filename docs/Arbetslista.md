@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Measure and reject grouping the three police yard vehicles on the station drive](test-reviews/station-drive-draws-20261227.md#police-yard-display-vehicles).
 - [x] [Fit rear fire station windows and group fixed bay equipment](model-reviews/fire-station-whole-building-20261227.md#rear-clerestory).
 - [x] Check assembled subjects and linked review headings alongside the gallery scores.
 - [ ] Review fire tower grain, roof edge and inside faces of the high windows.
