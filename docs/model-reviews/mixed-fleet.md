@@ -72,3 +72,18 @@ Linux Godot NG 26443087b Compatibility, eight llvmpipe workers, uncapped 960 × 
 | Rear quarter | 8.73, 8.27 | 10.21, 10.61 |
 
 The full GLB reimport exposed 192 collapsed UV triangles per tyre after the inset. Unwrapping the finished tyres corrected them. Full Blender game checks passed on 163 editable meshes and 123 reimported meshes. Four matched Godot views differed by less than 0.002 mean absolute levels per RGB channel on a 0–255 scale. Shared UVs on joined alloy parts remain unsuitable for unique baked wear.
+
+## Snowmobile tread
+
+[Three track views](../verification/snowmobile-tread.jpg), original on the left. The [trail track reference](https://snowmobiletrackwarehouse.com/products/9968h144) informed a segmented rubber pattern. Each crossbar now has a raised centre block and swept shoulders with tapered tips. The three-block layout and dimensions are artistic choices. The matte compound replaces the reflective grey finish. Raise detail from 55 to 60 and material response from 50 to 55. Overall provisional 55. Roller faces remain plain and tread edges look sharp up close.
+
+The [runtime belt](../../vehicles/bulldozer_tracks.gd) uses 36 triangles per repeating shoe instead of 188. Player and parked sleds share geometry with independent transforms. The original GLB remains unchanged. The gallery test passed the parked and moving checks, rider fit, steering, forward travel and reverse. Headless rendering returned identity transforms, so run [the clearance test](../../tests/snowmobile_tread.gd) with graphics enabled. An early tip crossed the ground by 0.19 mm near the front curve. Shortening the tips by 1 mm passed 4,096 sampled positions with zero permitted penetration. The test checks the model ground plane and radial belt envelope. Snow traction and collision behavior are unchanged.
+
+Godot NG 26443087b on Linux llvmpipe with shadows, isolated moving camera, ABBA BAAB, 144 measured frames per variant per view. The moving belt advanced 41 mm per frame. Times include the belt update. These results cover the isolated model only.
+
+| View | Mean ms before → after | p95 ms before → after | Final frame draws |
+| --- | --- | --- | --- |
+| Moving 1.6 m | 40.66 → 38.95 | 43.13 → 41.00 | 132 → 132 |
+| Moving 6 m | 14.65 → 13.45 | 15.44 → 14.11 | 298 → 298 |
+| Parked 3 m | 26.14 → 24.91 | 28.03 → 26.84 | 330 → 236 |
+| Parked 14 m | 8.29 → 7.99 | 8.86 → 8.63 | 392 → 298 |

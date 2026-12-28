@@ -778,6 +778,10 @@ func check_driving(game) -> void:
 			quit(1)
 			return
 		if index == game.SNOWMOBILE:
+			if not check_snowmobile_track(track_group, game.parked_cars[index]):
+				printerr("Snowmobile tread must fit the belt and clear the ground through a full turn")
+				quit(1)
+				return
 			for model: Node3D in [game.vehicle_model, game.parked_cars[index]]:
 				var fairing := model.find_child("Tunnel and fairing", true, false) as MeshInstance3D
 				var finish := fairing.get_active_material(0) as ShaderMaterial if fairing else null
@@ -2005,6 +2009,21 @@ func check_roll(wheels: Array[Node3D], before: Array[Basis], travel: float, forw
 			printerr("%s wheel %s rolled %.5f m for %.5f m of travel" % [vehicle, wheel.name, wheel_travel, travel])
 			return false
 	return true
+
+func check_snowmobile_track(tracks: RefCounted, parked: Node3D) -> bool:
+	var static_belt := parked.find_child("Snowmobile cleats", true, false) as MultiMeshInstance3D
+	if not static_belt or not tracks or tracks.belts.size() != 1:
+		return false
+	var belt: MultiMesh = tracks.belts[0].multimesh
+	if static_belt.multimesh == belt or static_belt.multimesh.mesh != belt.mesh:
+		return false
+	if static_belt.multimesh.instance_count != belt.instance_count or belt.instance_count < 50:
+		return false
+	var vertices := belt.mesh.get_faces()
+	if vertices.size() > 120 or belt.mesh.surface_get_material(0).roughness < .7:
+		return false
+	return true
+
 
 func check_belt_roll(tracks: RefCounted, before: Vector2, direction: float, vehicle: String) -> bool:
 	if not tracks:

@@ -19064,6 +19064,8 @@ func _build_depot() -> void:
 		var body := Node3D.new()
 		add_child(body)
 		var model := _instantiate_road_model(i)
+		if i == SNOWMOBILE:
+			preload("res://vehicles/bulldozer_tracks.gd").new().fit_snowmobile(model)
 		var model_ready_usec := Time.get_ticks_usec() if trace_vehicles else 0
 		model.rotation.y = WorkVehicleYard.MILL_YAW if i == ROAD_MILL else 0.0 if i in [ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, BUCKET_TRUCK, CONTAINER_TRUCK] else PI
 		body.add_child(model)

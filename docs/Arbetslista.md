@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit segmented snowmobile tread and check parked and moving costs](model-reviews/mixed-fleet.md#snowmobile-tread).
+- [ ] Review the snowmobile roller faces and running gear against trail references.
 - [x] [Centre fastback needles and reduce dashboard geometry at all distances](model-reviews/early-fleet.md#fastback-instruments).
 - [x] [Seat the fastback front lamps in painted carriers and verify the optical finish](model-reviews/early-fleet.md#fastback-front-lamps).
 - [ ] Smooth the fastback roof arc and inspect banding across the side panels.

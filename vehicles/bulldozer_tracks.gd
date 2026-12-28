@@ -72,6 +72,39 @@ func fit_paver(model: Node3D) -> void:
 		_add_belt("PaverTrack"+side,model,template.mesh)
 	_update_belts()
 
+static var sled_shoe: ArrayMesh
+
+
+static func _sled_shoe() -> ArrayMesh:
+	if sled_shoe:
+		return sled_shoe
+	# Local negative Y points away from the closed track. The wider roots
+	# tuck into the rubber belt and the shoulders sweep back from the centre.
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_smooth_group(-1)
+	for lane: int in [-1,0,1]:
+		var corners := PackedVector3Array()
+		for tip in [false,true]:
+			var width := .059 if tip else .066
+			var depth := .009 if tip else .017
+			for corner: Vector2 in [Vector2(-1,-1),Vector2(1,-1),Vector2(1,1),Vector2(-1,1)]:
+				var x := lane*.146 + corner.x*width
+				var z := corner.y*depth + (.01 if lane == 0 else -.006 - lane*corner.x*.009)
+				corners.append(Vector3(x,-.019 if tip else .016,z))
+		for face in [[0,1,2,3],[7,6,5,4],[0,4,5,1],[1,5,6,2],[2,6,7,3],[3,7,4,0]]:
+			for index in [0,1,2,0,2,3]:
+				surface.add_vertex(corners[face[index]])
+	surface.generate_normals()
+	surface.index()
+	var rubber := StandardMaterial3D.new()
+	rubber.albedo_color = Color("#35393b")
+	rubber.roughness = .83
+	surface.set_material(rubber)
+	sled_shoe = surface.commit()
+	return sled_shoe
+
+
 func fit_snowmobile(model: Node3D) -> void:
 	track_center = 0.0
 	circuit.bake_interval = .02
@@ -82,11 +115,10 @@ func fit_snowmobile(model: Node3D) -> void:
 			circuit.add_point(Vector3(0,.23+end*.209*cos(angle),-.52+end*(.62+.209*sin(angle))))
 	circuit.add_point(circuit.get_point_position(0))
 	shoe_count = roundi(circuit.get_baked_length()/.072)
-	var template := model.find_child("Track cleat*",true,false) as MeshInstance3D
 	for pattern in ["Track cleat*","Return cleat*"]:
 		for part: MeshInstance3D in model.find_children(pattern,"MeshInstance3D",true,false):
-			part.hide()
-	_add_belt("Snowmobile cleats",model,template.mesh)
+			part.free()
+	_add_belt("Snowmobile cleats",model,_sled_shoe())
 	_update_belts()
 
 func _add_belt(label: String, model: Node3D, shoe: Mesh) -> void:
