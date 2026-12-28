@@ -268,3 +268,18 @@ Compared to the plain shader at 4c8562c8, the first mural variant cost 0.25–0.
 Paused Linux llvmpipe Compatibility on the pinned engine at 960 × 760. Aim at local (0,10,26), field of view 55°, far plane 95. Alternate materials in ABBA BAAB order with five settling frames and twelve timed frames per block. Windows and moving gameplay were outside this comparison.
 
 Detail rises to 55 for the integrated exterior artwork. The side walls and visitor circulation remain simpler than the architectural references. S60 D55 C65 M55 L50 I70, overall **50/100**.
+
+## Panel direction trials
+
+Two vertex shader trials assumed each triangle could use a single direction for the corrugation. The first interpolated a projected coordinate. The second kept world coordinates and passed a flat axis. Both changed pixels around the bevels. On the second trial the near side view differed at 7,696 pixels, by up to 86 channel levels. Inspection of the imported rear panel found different vertex normals on individual triangles along its rounded edges. The flat gables do not establish that the other walls are flat. Reject both variants.
+
+A third trial kept interpolated normals. It selected world Z and camera column 2 for side panels, world X and column 0 otherwise. All eight final image pairs matched exactly. The close side view was slower in both runs. Keep the current dot product and matrix multiplication.
+
+Pinned Godot NG on Linux llvmpipe Compatibility at 960 × 760. The same 31 panels shared two materials in each variant. Paused city with 108 m far plane, ABBA BAAB by day and reversed at night. Four settling frames and ten measured frames per block. Mean milliseconds per frame follow. A slow night block affected the side mean, but the median block also increased from 31.30 to 32.47 ms.
+
+| View | Day original → trial | Night original → trial |
+|---|---:|---:|
+| Front | 31.12 → 31.24 | 28.15 → 28.25 |
+| Side | 27.75 → 28.47 | 31.12 → 35.82 |
+| Rear | 29.79 → 29.71 | 24.28 → 22.94 |
+| Interior | 42.34 → 42.11 | 37.98 → 37.66 |

@@ -141,3 +141,7 @@ Pinned Godot NG on Linux llvmpipe Compatibility, paused city, 56 m far plane, si
 | Steps night | 29.51 → 30.62 | 25.40 → 25.54 |
 
 Draw counts did not change. Both runs were slower at night near the stairs, by 1.11 and 0.14 ms. Retain the change for lighting quality. These results do not establish a general speedup or change the overall likeness rating.
+
+## Rejected stair projection
+
+A trial expanded four squared distances from the first fixture using the common rise and run. The quadratic expansion shared one projection across the four lamps. With 96 timed frames per variant in the same Linux setup, the close night view went from 25.53 to 25.20 ms. Moving closer and reversing the block order gave 27.89 to 28.03 ms. The nighttime street view went from 19.19 to 19.37 ms and then 18.95 to 18.55 ms. Only three and two RGB pixels respectively differed near the stairs, by at most two channel values. Keep the simpler direct offsets. A baked light field would need to distinguish treads from vertical risers at the same horizontal coordinates.

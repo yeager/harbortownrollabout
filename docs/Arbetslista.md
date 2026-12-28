@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Compare three museum panel direction calculations and check bevels](model-reviews/space-museum-whole-building-20261227.md#panel-direction-trials).
+- [x] [Compare direct and projected Venue lamp distances at two camera ranges](model-reviews/venue-whole-building-20261227.md#rejected-stair-projection).
 - [x] [Fade Venue stair lights at dusk and check the salon display](model-reviews/venue-whole-building-20261227.md#stair-lights-at-dusk).
 - [x] [Close the gap at the top of the Venue stairs and remove the false tread stripe](model-reviews/venue-whole-building-20261227.md#continuous-stair-landing).
 - [x] [Separate the hospital service entrance from the public and ambulance entrances](model-reviews/hospital-ward.md#east-service-entrance).
