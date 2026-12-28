@@ -1008,6 +1008,8 @@ def build(key, length, width, axles, color, belt, cabin):
                 for y,x,z,scale in gutter_stations
             ],gutter_finish,root,unwrap=True)
     estate_sill_finish = material("Estate satin rocker trim", (.043,.048,.048), .12,.62) if key == "classic_estate" else None
+    if key == "classic_fastback":
+        door_gap = material("Saav recessed panel gap", (.014,.017,.016), 0, .94)
     for side in [-1,1]:
         if key in ["sport_sedan","classic_estate"]:
             # Solid sail panel joins the roof to the rear deck behind the quarter glass.
@@ -1081,7 +1083,7 @@ def build(key, length, width, axles, color, belt, cabin):
             seam = bpy.data.curves.new("Saav door shut line", "CURVE")
             seam.dimensions = "3D"
             seam.bevel_depth = .003
-            seam.bevel_resolution = 2
+            seam.bevel_resolution = 0
             trace = seam.splines.new("POLY")
             segments = 14
             trace.points.add(len(outline)*segments-1)
@@ -1093,9 +1095,11 @@ def build(key, length, width, axles, color, belt, cabin):
                     y = start_y+(end_y-start_y)*t
                     z = start_z+(end_z-start_z)*t
                     hit, surface, normal, _ = body.ray_cast((side*1.1,y,z),(-side,0,0))
-                    point = surface + normal*.002 if hit else Vector((side*.737,y,z))
+                    if not hit:
+                        raise ValueError(f"Door seam misses the panel at {y}, {z}")
+                    point = surface + normal*.0015
                     trace.points[edge*segments+step].co = (*point,1)
-            seam.materials.append(DARK)
+            seam.materials.append(door_gap)
             trim = bpy.data.objects.new("Saav door shut line", seam)
             bpy.context.collection.objects.link(trim)
             trim.parent = root

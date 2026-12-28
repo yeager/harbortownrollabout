@@ -30,12 +30,38 @@ def check_roof(cabin):
     print("Both roof edges match the curved side panels from windscreen to rear glass.")
 
 
+def check_door_gaps(parts, body):
+    gaps = [p for p in parts if p.name.startswith("Saav door shut line")]
+    assert len(gaps) == 2
+    sides = set()
+    for gap in gaps:
+        finish = gap.data.materials[0]
+        shader = next(n for n in finish.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        assert shader.inputs["Metallic"].default_value < .01
+        assert shader.inputs["Roughness"].default_value > .9
+        assert len(gap.data.polygons) <= 800
+        local = body.matrix_world.inverted() @ gap.matrix_world
+        side = 1 if (local @ gap.data.vertices[0].co).x > 0 else -1
+        sides.add(side)
+        # Keep the seam embedded in the panel with a visible outer edge.
+        offsets = []
+        for face in gap.data.polygons:
+            point = local @ face.center
+            hit, surface, normal, _ = body.ray_cast((side*1.1, point.y, point.z), (-side, 0, 0))
+            assert hit, point
+            offsets.append((point-surface).dot(normal))
+        assert -.002 < min(offsets) < 0 < max(offsets) < .0045
+    assert sides == {-1, 1}
+    print("Both matte door gaps straddle the body surface.")
+
+
 def check():
     asset = Path(__file__).resolve().parents[1] / "vehicles/classic_fastback.glb"
     bpy.ops.import_scene.gltf(filepath=str(asset))
     parts = bpy.context.selected_objects
     check_roof(next(part for part in parts if part.name == "Cabin"))
     body = next(part for part in parts if part.name == "Painted bodyshell")
+    check_door_gaps(parts, body)
     lamps = [part for part in parts if part.name.startswith("Rear combination lamp housing")]
     assert len(lamps) == 2, "Expected two rear housings"
     sides = set()

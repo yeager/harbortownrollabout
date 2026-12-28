@@ -114,7 +114,7 @@
 - [x] [Seat the fastback front lamps in painted carriers and verify the optical finish](model-reviews/early-fleet.md#fastback-front-lamps).
 - [x] [Smooth the fastback roof arc and inspect side panel highlights](model-reviews/early-fleet.md#fastback-roof).
 - [x] [Match the fastback sill to the doors and check highlights on both sides](model-reviews/early-fleet.md#solid-enamel).
-- [ ] Inspect bright flecks along the lower fastback door seam under moving light.
+- [x] [Remove bright flecks along both lower fastback door seams and verify under moving light](model-reviews/early-fleet.md#fastback-door-gaps).
 - [x] [Replace the classic estate grille and verify the lamps and draw counts](model-reviews/early-fleet.md#classic-estate-grille).
 - [ ] Check the classic estate mirror shape and distant grille highlights in motion.
 - [x] [Reshape the electric sedan bonnet and batch wheel bolts](model-reviews/early-fleet.md#electric-sedan-bonnet).
