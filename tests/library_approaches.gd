@@ -31,7 +31,34 @@ func verify() -> void:
 		for group: MultiMeshInstance3D in groups:
 			assert(group.multimesh in exterior.batches)
 			instances += group.multimesh.instance_count
-		assert(instances == 75 and exterior.members.size() == instances)
+		assert(instances == 75 and exterior.members.size() == instances + 18)
+		var bays := model.find_children("Library window bays*", "MultiMeshInstance3D", false, false)
+		assert(bays.size() == 9)
+		var panes_in_bays := 0
+		for bay: MultiMeshInstance3D in bays:
+			assert(bay.multimesh in exterior.windows)
+			if bay.material_override:
+				assert(bay.material_override == game.clinic_windows.glass)
+				panes_in_bays += bay.multimesh.instance_count
+		assert(panes_in_bays == 12)
+		var chute := model.find_child("Book return mounting plate", true, false) as MeshInstance3D
+		var sign_board := model.find_child("Library blade sign", true, false) as MeshInstance3D
+		var local: Transform3D = model.global_transform.affine_inverse()
+		var chute_bounds := local * chute.global_transform * chute.get_aabb()
+		var sign_bounds := local * sign_board.global_transform * sign_board.get_aabb()
+		assert(absf(chute_bounds.position.z - 6.35) < .001 and chute_bounds.end.x < -1.1)
+		assert(absf(sign_bounds.position.z - 6.35) < .001 and sign_bounds.position.y > 3.0)
+		var matched := 0
+		for plate: Node3D in get_nodes_in_group("town_addresses"):
+			if plate.get_meta("frontage") != Vector2(model.position.x, 0) or plate.position.z * model.position.z <= 0:
+				continue
+			var backing := plate.get_child(0) as MeshInstance3D
+			var bounds := local * backing.global_transform * backing.get_aabb()
+			assert(bounds.position.x > 3.0 and bounds.end.y < 1.75)
+			assert(absf(bounds.position.z - 6.35) < .05)
+			assert(not bounds.intersects(chute_bounds) and not bounds.intersects(sign_bounds))
+			matched += 1
+		assert(matched == 1)
 		for path in exterior.members:
 			assert(model.get_node(path).layers == 0)
 	assert(library_count == 7)

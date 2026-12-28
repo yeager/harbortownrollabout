@@ -83,3 +83,21 @@ Godot NG 26443087b on Linux llvmpipe Compatibility, 900 × 720, paused, 30 m far
 Night improved in this short run. Winter results were mixed. These are local software-rendered samples, with no hardware GPU, driving or Windows inference.
 
 The extended library_approaches scenario passed shared mesh, material, lighting, paving and walking checks. street_addresses and world_name_signs passed in fresh profiles.
+
+## Rear windows and street fittings
+
+[Seven sites from top to bottom](../verification/library-bays-20261228.jpg). Columns show the former rear wall, revised rear in sunlight and at night, then the revised front in sunlight and at night. The rear camera is fixed relative to each building. Linux Godot NG 26443087b ran in Compatibility mode on llvmpipe.
+
+The grouped openings in [Kalmar County Museum's library elevations, PDF page 101](https://kalmarlansmuseum.se/wp-content/uploads/2022/10/tullslattenabborrenlagupplost.pdf#page=101) informed three pairs of reading-room windows per rear wall. Each uses the existing side limestone, glazing and mullion profiles. The 18 side meshes and 18 new rear components render in nine batches per building. The new glass varies shades and night lighting. The upper front panes keep their existing reading-room glow.
+
+All six western sites now have projecting signs and returns. Moving their addresses below the right sill keeps the slot visible from the street on both orientations. Core detail rises to 60 and integration to 60. Western detail rises to 55 and integration to 60. Both remain limited by flat materials and the western buildings still lack the main portal's articulation. The signs and returns add geometry. No frame rate change was measured.
+
+### Individual objects
+
+These provisional scores use the existing close-ups together with the site views. Each row in the scorecard uses the lowest axis.
+
+- [Book return](library-return-20261219.md). The [close-up](../verification/library-return-20261219.png) shows a folded hood, lip, keyhole and fixings comparable with the Abax catalogue on page K26. The brass colour is distinct from the photographed stainless steel and has little brushed variation.
+- [Projecting sign](library-book-sign-20261220.md). The [night view](../verification/library-book-sign-20261220.png) shows a readable book silhouette and supporting arm. The Sigo reference is for a double-sided sign. The custom book shape is a loose interpretation. Flat page lighting limits material depth.
+- [Side steps](library-steps-20261219.md). The [side view](../verification/library-steps-20261219.png) matches the narrow black balusters, low return and square feet in the Lundgrens reference. The granite grain repeats and the handrail ends are simplified. Current walkthrough tests cover the main paths only.
+
+The library_approaches scenario passed all seven window, plaque, return and sign checks and six western round trips. street_addresses and world_name_signs also passed.

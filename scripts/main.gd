@@ -7426,10 +7426,13 @@ func _build_west_district() -> Array[Transform3D]:
 					_build_west_bakery_approach(home, walking_wall)
 				elif home.scene_file_path == BUILDING_SCENES["Biblioteket"]:
 					_build_west_library_approach(center, walking_wall)
+					_build_library_frontage(home)
 				var front := bounds.end.z + .05 if z < 0 else bounds.position.z - .05
 				var plaque := Vector3(center.x+2.0,1.85,front)
 				if home.scene_file_path == BUILDING_SCENES["Bageriet"]:
 					plaque = _bakery_plaque(home)
+				elif home.scene_file_path == BUILDING_SCENES["Biblioteket"]:
+					plaque = home.to_global(Vector3(4.488, 1.47, 6.372))
 				address_signs.register(plaque, Vector2(center.x,0), true)
 				var tree_offset := Vector3(11,0,1 if x == -240 and offset == 62 and z == 17 else 5)
 				_make_tree(center + tree_offset, 1.0)
@@ -14402,7 +14405,7 @@ func _finish_library_exterior(model: Node3D) -> void:
 	rails.owner = null
 	rails.reparent(steps, false)
 	entry.free()
-	library_exterior.install(model)
+	library_exterior.install(model, clinic_windows.glass)
 	var granite: ShaderMaterial = library_exterior.granite
 	for pattern in ["Entry threshold", "Granite sill*", "Granite lintel*", "Side entrance granite steps"]:
 		for part: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):

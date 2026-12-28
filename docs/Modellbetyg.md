@@ -124,8 +124,11 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Bakery](model-reviews/bakery-whole-building-20261227.md#continuous-timber-siding) | 70 | 50 | 70 | 45 | 55 | 60 | **45/100** |
 | [Fire Station](model-reviews/fire-station-whole-building-20261227.md#painted-timber-revision) | 65 | 50 | 70 | 45 | 60 | 70 | **45/100** |
 | [Car Wash](model-reviews/car-wash-whole-building-20261227.md#panel-and-glass-revision) | 70 | 65 | 75 | 55 | 70 | 80 | **55/100** |
-| [Library](model-reviews/library-whole-building-20261227.md#seven-entrance-paths-28-december-2026) | 65 | 55 | 70 | 50 | 60 | 55 | **50/100** |
-| [Western libraries (six sites)](model-reviews/library-whole-building-20261227.md#western-library-exteriors-28-december-2026) | 65 | 45 | 65 | 50 | 50 | 55 | **45/100** |
+| [Library](model-reviews/library-whole-building-20261227.md#rear-windows-and-street-fittings) | 65 | 60 | 70 | 50 | 60 | 60 | **50/100** |
+| [Western libraries (six sites)](model-reviews/library-whole-building-20261227.md#rear-windows-and-street-fittings) | 65 | 55 | 65 | 50 | 50 | 60 | **50/100** |
+| [Book return](model-reviews/library-whole-building-20261227.md#rear-windows-and-street-fittings) | 75 | 70 | 65 | 55 | 65 | 70 | **55/100** |
+| [Projecting library sign](model-reviews/library-whole-building-20261227.md#rear-windows-and-street-fittings) | 75 | 65 | 75 | 55 | 60 | 70 | **55/100** |
+| [Library side steps](model-reviews/library-whole-building-20261227.md#rear-windows-and-street-fittings) | 75 | 65 | 70 | 60 | 70 | 60 | **60/100** |
 | [Police Station](model-reviews/police-station-whole-building-20261227.md#office-glazing) | 65 | 55 | 65 | 55 | 60 | 70 | **55/100** |
 | [Space Museum](model-reviews/space-museum-whole-building-20261227.md) | 60 | 50 | 60 | 45 | 50 | 70 | **45/100** |
 | [School](model-reviews/school-whole-building-20261227.md#school-surface-revision) | 70 | 65 | 70 | 45 | 60 | 60 | **45/100** |
@@ -245,7 +248,7 @@ A pinned-engine current-main scene traversal at `fa456ec1` counted **28 placed r
 | Imported building or facility scene | Placed roots | Placement and review status |
 | --- | ---: | --- |
 | [`bageri.glb`](../environment/bageri.glb) | 8 | [Core bakery provisional whole-building rating: S70, D50, C70, M40, L55, I60; overall **40/100**](model-reviews/bakery-whole-building-20261227.md). Its flat material response is the lowest axis. [All eight approaches](model-reviews/bakery-whole-building-20261227.md#eight-entrance-approaches) now meet pavement. The seven western copies still need individual whole-building scores. |
-| [`bibliotek.glb`](../environment/bibliotek.glb) | 7 | [Core library provisional whole-building rating: S65, D55, C70, M50, L60, I45; overall **45/100**](model-reviews/library-whole-building-20261227.md). Its main-door approach is the lowest axis. Six western repeats share the GLB but lack core-only portal, return and book sign details; all remain **Not scored**. The 99/100 goal remains open. |
+| [`bibliotek.glb`](../environment/bibliotek.glb) | 7 | [Core and six western sites](model-reviews/library-whole-building-20261227.md#rear-windows-and-street-fittings) provisionally score **50/100**. All now have rear windows, signs and returns. Western portals still lack the core detailing. |
 | [`vardcentral.glb`](../environment/vardcentral.glb) | 7 | [Core clinic provisional whole-building rating: S65, D55, C60, M40, L50, I70; overall **40/100**](model-reviews/clinic-whole-building-20261227.md). Its flat material response is the lowest axis. Six western repeats share the GLB but lack core-only entrance detail; all six remain **Not scored**. The 99/100 goal remains open. |
 | [`polisstation.glb`](../environment/polisstation.glb) | 1 | [Core police station provisional whole-building rating: S65, D55, C65, M45, L60, I70; overall **45/100**](model-reviews/police-station-whole-building-20261227.md). Its flat broad material response is the lowest axis; the code-built yard and entrance are included in the visual review. The 99/100 goal remains open. |
 | [`brandstation.glb`](../environment/brandstation.glb) | 1 | [Core fire station provisional whole-site rating: S65, D50, C65, M35, L60, I70; overall **35/100**](model-reviews/fire-station-whole-building-20261227.md). Its flat broad exterior material response is the lowest axis; runtime-built bays and apron are included. The 99/100 goal remains open. |
