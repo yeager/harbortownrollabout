@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Review both courtyard houses, correct projecting windows and benchmark timber and glazing](model-reviews/courtyard-houses.md).
+- [ ] Differentiate the two rear elevations and improve ochre trim contrast.
 - [x] [Fit workshop bicycle stays, pedals, seat posts and stands and verify tyre contact](model-reviews/infill-shops.md#workshop-bicycle-pair).
 - [x] [Separate tyre rubber from the rack finish and fit round hubs and mudguards](model-reviews/infill-shops.md#rubber-and-wheel-hardware).
 - [x] [Review all three apartment shops, rebuild entrances and vary room lighting](model-reviews/infill-shops.md).

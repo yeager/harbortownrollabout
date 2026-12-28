@@ -186,13 +186,10 @@ func _window(lot: Lot, at: Vector3, angle: float, p: Dictionary, wide := false) 
 	var width := 2.45 if wide else 1.35
 	lot.box(p.stone, at, Vector3(width + .25, 1.94, .16), "window surround", angle)
 	lot.box(p.frame, at + rotation * Vector3(0, 0, .10), Vector3(width, 1.72, .08), "window frame", angle)
-	if p.glass == apartment_glass:
-		var bay := roundi(at.x * 2 + at.z * 3 + at.y + lot.position.x)
-		var state := 0 if at.y < 3 and at.z > 4 else 1 + posmod(bay, 4)
-		lot.add(apartment_glass, panes[state], Transform3D(rotation.scaled_local(Vector3(width - .15, 1.55, 1)),
-				at + rotation * Vector3(0, 0, .143)), "window glass")
-	else:
-		lot.box(p.glass, at + rotation * Vector3(0, 0, .15), Vector3(width - .15, 1.55, .035), "window glass", angle)
+	var bay := roundi(at.x * 2 + at.z * 3 + at.y + lot.position.x)
+	var state := 0 if at.y < 3 and at.z > 4 else 1 + posmod(bay, 4)
+	lot.add(apartment_glass, panes[state], Transform3D(rotation.scaled_local(Vector3(width - .15, 1.55, 1)),
+			at + rotation * Vector3(0, 0, .143)), "window glass")
 	lot.box(p.frame, at + rotation * Vector3(0, 0, .18), Vector3(.055, 1.57, .04), "window mullion", angle)
 	lot.box(p.stone, at + rotation * Vector3(0, -.99, .05), Vector3(width + .35, .10, .29), "window sill", angle)
 
@@ -208,8 +205,6 @@ func _balcony_door(lot: Lot, base: Vector3, p: Dictionary) -> void:
 	lot.box(p.steel, center + Vector3(.078, -.08, .177), Vector3(.035, .29, .08), "balcony pull")
 
 func _home(lot: Lot, floors: int, plaster: Material, p: Dictionary) -> void:
-	p = p.duplicate()
-	p.glass = apartment_glass
 	var height := 3.4 + (floors - 1) * 3.0
 	var setback_base := height - 3.0
 	# Full closed lower floors; a recessed top floor creates a sunny terrace.
@@ -563,20 +558,23 @@ func _young_tree(lot: Lot, at: Vector3, p: Dictionary, city: Node3D) -> void:
 	city.canopy_camera_bounds.append(AABB(ground + Vector3(-1.85, 2.65, -1.85), Vector3(3.7, 2.4, 3.7)))
 
 func _courtyard_homes(lot: Lot, p: Dictionary) -> void:
-	var cladding := material("courtyard timber cladding", "#75867b", .84, "wood")
-	var ochre := material("courtyard ochre timber", "#b29a6f", .84, "wood")
 	for side in [-1, 1]:
 		var center := Vector3(side*4.15, 0, -1.6)
-		var siding: Material = cladding if side < 0 else ochre
+		var siding := ShaderMaterial.new()
+		siding.resource_name = "courtyard timber cladding" if side < 0 else "courtyard ochre timber"
+		siding.shader = preload("res://environment/villa_boards.gdshader")
+		siding.set_shader_parameter("paint", Color("#75867b") if side < 0 else Color("#b29a6f"))
+		siding.set_shader_parameter("origin", lot.to_global(center))
+		# Keep the vertical courses continuous into the attic.
+		siding.set_shader_parameter("first_lap", 8.0)
+		siding.set_shader_parameter("course", .18)
 		lot.box(p.stone, center + Vector3.UP*.14, Vector3(5.0, .28, 6.9), "courtyard house foundation")
 		lot.box(siding, center + Vector3.UP*3.1, Vector3(4.8, 5.7, 6.6), "courtyard house shell")
 		# Include the pitched attic in the building envelope.
 		lot.obstacle(center + Vector3.UP*3.825, Vector3(4.8, 7.15, 6.6), true)
-		# Vertical boarding and separate eaves make the small houses read as timber.
-		for column in 13:
-			var x := -2.35 + column*.392
-			for face in [-1, 1]:
-				lot.box(siding, center + Vector3(x, 3.1, face*3.315), Vector3(.045, 5.68, .035), "vertical boarding")
+		for x in [-2.38, 2.38]:
+			for z in [-3.28, 3.28]:
+				lot.box(p.frame, center + Vector3(x, 3.10, z), Vector3(.105, 5.70, .105), "courtyard corner trim")
 		var gable := PrismMesh.new()
 		gable.size = Vector3(4.8, 1.3, 6.6)
 		lot.add(siding, gable, Transform3D(Basis.IDENTITY, center + Vector3.UP*6.60), "timber roof gable")
@@ -585,7 +583,7 @@ func _courtyard_homes(lot: Lot, p: Dictionary) -> void:
 			var pose := Transform3D(Basis(Vector3.BACK, -roof_side*pitch).scaled_local(Vector3(2.93, .13, 7.15)), center + Vector3(roof_side*1.25, 6.60, 0))
 			lot.add(p.roof, lot.unit_box, pose, "pitched metal roof")
 		for y in [1.70, 4.65]:
-			for z in [-2.7, -.1]:
+			for z in [-1.6, 1.6]:
 				for face in [-1, 1]:
 					_window(lot, center + Vector3(face*2.42, y, z), face*PI*.5, p)
 			_window(lot, center + Vector3(0, y, -3.32), PI, p, true)
@@ -593,8 +591,9 @@ func _courtyard_homes(lot: Lot, p: Dictionary) -> void:
 		for x in [-1.10, 1.10]: _window(lot, center + Vector3(x, 4.65, 3.32), 0, p)
 		var door := center + Vector3(-.85, 1.45, 3.40)
 		lot.box(p.steel, door, Vector3(1.0, 2.4, .10), "courtyard entrance door")
-		lot.box(p.glass, door + Vector3(0, .21, .075), Vector3(.78, 1.50, .035), "courtyard door glazing")
-		lot.box(p.frame, door + Vector3(.31, -.10, .12), Vector3(.04, .30, .04), "courtyard door handle")
+		lot.add(apartment_glass, panes[0], Transform3D(Basis.from_scale(Vector3(.78, 1.50, 1)),
+				door + Vector3(0, .21, .055)), "courtyard door glazing")
+		lot.box(p.frame, door + Vector3(.31, -.10, .08), Vector3(.04, .30, .08), "courtyard door handle")
 		lot.box(p.roof, center + Vector3(-.85, 2.82, 3.70), Vector3(1.5, .10, 1.0), "courtyard entrance canopy")
 		# Follow the outer edge of the pitched roof and the canopy lip.
 		Winter.string(lot, PackedVector3Array([
