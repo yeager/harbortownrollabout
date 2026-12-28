@@ -1444,6 +1444,17 @@ func check_driving(game) -> void:
 			quit(1)
 			return
 		if index == game.SPORT_SEDAN:
+			var grille_parts: Array[Node] = game.vehicle_model.find_children("Twin grille*", "MeshInstance3D", true, false)
+			if grille_parts.size() != 3 or game.vehicle_model.find_child("Grille slat*", true, false):
+				printerr("Sports sedan grille should have three fixed material groups")
+				quit(1)
+				return
+			for part: MeshInstance3D in grille_parts:
+				var minimum_width := .71 if part.name == "Twin grille surround" else .26
+				if part.mesh.get_surface_count() != 1 or part.get_aabb().size.x < minimum_width:
+					printerr("Missing or split sports sedan grille geometry on ", part.name)
+					quit(1)
+					return
 			var idle_angle: float = game.e33_tachometer_needle.rotation_degrees.z
 			game._update_road_speed_needles(54.0 / 3.6)
 			var before_shift: float = game.e33_tachometer_needle.rotation_degrees.z

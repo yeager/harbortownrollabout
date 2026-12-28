@@ -120,6 +120,7 @@
 - [x] [Correct sports sedan enamel bands and verify factory paint restoration](model-reviews/early-fleet.md#sports-sedan-enamel).
 - [x] [Complete the sports sedan door seams down to the sill](model-reviews/early-fleet.md#sports-sedan-doors).
 - [x] [Soften the sports sedan front valance ends](model-reviews/early-fleet.md#sports-sedan-front-bumper).
+- [x] [Group fixed sports sedan grille parts and verify draw counts](model-reviews/early-fleet.md#sports-sedan-grille).
 - [ ] Review the thick sports sedan headlamp surrounds and flat cooling duct inserts.
 - [x] [Review the classic estate grille at three resolutions and correct orange paint bands](model-reviews/early-fleet.md#classic-estate-enamel).
 - [ ] Reduce aliasing of the estate grille slats and centre diamond around the distance transition.

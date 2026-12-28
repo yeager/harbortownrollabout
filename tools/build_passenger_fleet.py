@@ -1737,13 +1737,24 @@ def build(key, length, width, axles, color, belt, cabin):
             grille_y = -end - .083
             box("Volva grille badge",0,grille_y,.735,.19,.025,.14,DARK,.009)
         elif key=="sport_sedan":
-            for centre_x in (-.09,.09):
-                box("Twin grille surround",centre_x,-end-.071,belt*.74,.15,.035,.20,METAL,.016)
-                box("Twin grille recessed insert",centre_x,-end-.090,belt*.74,
-                    .119,.009,.164,RUBBER,.010)
-                for offset in (-.041,-.021,0,.021,.041):
-                    box("Twin grille upright",centre_x+offset,-end-.099,belt*.74,
-                        .008,.014,.142,DARK,.002)
+            # Fixed grille parts share three finishes. Keep the rounded outer
+            # frames and use a single chamfer on the narrow bars.
+            bright, inserts, uprights = [], [], []
+            for centre_x in (-.09, .09):
+                bright.append(box("Twin grille surround", centre_x, -end-.071, belt*.74,
+                                  .15, .035, .20, METAL, .016))
+                inserts.append(box("Twin grille recessed insert", centre_x, -end-.090,
+                                   belt*.74, .119, .009, .164, RUBBER, .010))
+                for offset in (-.041, -.021, 0, .021, .041):
+                    uprights.append(cube("Twin grille upright",
+                                         (centre_x+offset, -end-.099, belt*.74),
+                                         (.008, .014, .142), DARK, .002, root, bevel_segments=1))
+            for i in range(4):
+                bright.append(cube("Grille slat", (0, -end-.065, belt*.65+i*.043),
+                                   (width*.83, .018, .011), METAL, .002, root, bevel_segments=1))
+            for group in (bright, inserts, uprights):
+                with bpy.context.temp_override(active_object=group[0], selected_editable_objects=group):
+                    bpy.ops.object.join()
         if key == "classic_fastback":
             box("Saav grille backing",0,-end-.034,.657,.669,.075,.225,DARK,.020)
             for z in (.554,.761):
@@ -1751,7 +1762,7 @@ def build(key, length, width, axles, color, belt, cabin):
             for i in range(5):
                 box("Grille slat",0,-end-.078,.574+i*.037,.621,.019,.012,METAL,.003)
             box("Saav grille emblem backing",0,-end-.094,.677,.14,.025,.063,DARK,.006)
-        else:
+        elif key != "sport_sedan":
             for i in range(4):
                 box("Grille slat",0,-end-.065,belt*.65+i*.043,width*.83,.018,.011,METAL,.002)
     else:

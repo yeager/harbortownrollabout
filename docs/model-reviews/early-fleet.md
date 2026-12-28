@@ -163,3 +163,19 @@ Godot NG 26443087b on Linux llvmpipe Compatibility at 960 × 760. Swap the seam 
 The [Blender geometry check](../../tools/check_sport_sedan_bumper.py) verifies both corner sweeps, duct overlap and indicator clearance. The bumper went from 188 to 176 triangles. The other 239 mesh nodes retained their positions and transforms to five decimals. Door checks, source and reimport game checks and the menu driving test passed. Blender still reports unused material slots and duplicate vertices. Reviewed wire and colour views.
 
 Pinned Godot NG 26443087b on Linux llvmpipe Compatibility at 960 × 760. Swap only the bumper mesh and transform with the city paused and a 15 m far plane. Repeat the moving light over four settling and twelve timed frames per block in ABBA BAAB order. Mean times over 48 frames per variant were 55.40 → 51.08, 53.22 → 54.18 and 46.74 → 46.69 ms in image order. Draw counts stayed at 908, 1059 and 762. Head-on p95 rose from 60.93 to 68.59 ms. No consistent speedup.
+
+## Sports sedan grille
+
+[Original left and revised right](../verification/sports-sedan-grille.jpg). The two rounded frames, two dark recesses, ten uprights and four horizontal strips now share three mesh nodes by finish. One chamfer on each narrow bar changes the highlight at close range. The frame profiles remain rounded. The grouped parts fell from 3,320 to 1,304 triangles. All 222 other mesh nodes retained their positions and transforms to five decimals. The GLB shrank by 120,784 bytes. Keep the rating unchanged.
+
+Blender source and reimport game checks passed with unused material and duplicate vertex warnings. Checked wire and colour views, bumper clearances and door seams. The gallery drive verifies three single-surface groups spanning the grille and passed selection, steering, braking and reversing.
+
+Linux Godot NG 26443087b, llvmpipe Compatibility at 960 × 760 with a 15 m far plane. Switch between the previous imported grille and the revised one in the same paused scene. Sweep the light for twelve measured frames after four settling frames per block. Run ABBA BAAB, then reverse both the view and variant order on a fresh launch. Each comparison has 48 frames per variant. Scene draw totals varied between launches, so compare within pairs.
+
+| View | Draws first run | Draws repeat | Mean ms first run | Mean ms repeat |
+|---|---|---|---|---|
+| Close angle | 586 → 556 | 665 → 635 | 50.73 → 47.12 | 64.17 → 65.39 |
+| Head on | 942 → 912 | 1052 → 1022 | 69.01 → 68.47 | 77.36 → 77.00 |
+| Whole car | 900 → 870 | 1010 → 980 | 44.52 → 47.86 | 51.86 → 48.45 |
+
+All six comparisons saved 30 draws. No reliable FPS gain. At whole-car distance, 635 to 747 pixels out of 729,600 differed by more than ten levels in any RGB channel at frames 0, 5 and 11 in both runs.
