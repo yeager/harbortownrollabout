@@ -1329,6 +1329,13 @@ func check_driving(game) -> void:
 				quit(1)
 				return
 		if index == game.CLASSIC_ESTATE:
+			var grille := game.vehicle_model.find_child("Grille", true, false) as MeshInstance3D
+			if not grille or grille.mesh.get_surface_count() != 2 or grille.get_aabb().size.z < .085 \
+					or game.vehicle_model.find_child("Grille slat*", true, false) \
+					or game.vehicle_model.find_child("Volva grille badge", true, false):
+				printerr("Classic estate needs one recessed grille with separate trim and backing")
+				quit(1)
+				return
 			var previous_time_mode: int = game.time_mode
 			var previous_day_phase: float = game.day_phase
 			game.time_mode = 2

@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Replace the classic estate grille and verify the lamps and draw counts](model-reviews/early-fleet.md#classic-estate-grille).
+- [ ] Check the classic estate mirror shape and distant grille highlights in motion.
 - [x] [Reshape the electric sedan bonnet and batch wheel bolts](model-reviews/early-fleet.md#electric-sedan-bonnet).
 - [x] [Smooth the electric sedan roof and side glazing against the reference](model-reviews/early-fleet.md#electric-sedan-roof).
 - [x] [Verify electric sedan glass in the city and seat both intake ribs](model-reviews/early-fleet.md#electric-sedan-intake-and-glass).

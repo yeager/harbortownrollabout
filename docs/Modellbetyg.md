@@ -26,7 +26,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Taxi | 75 | 70 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Road ID 4](model-reviews/early-fleet.md) |
 | Recovery truck | 75 | 75 | 75 | 55 | 65 | 75 | **55/100** | 45 | [Road ID 5](model-reviews/early-fleet.md) |
 | Sports sedan | 70 | 70 | 75 | 55 | 65 | 70 | **55/100** | 45 | [Road ID 6](model-reviews/early-fleet.md) |
-| Classic estate | 65 | 55 | 70 | 50 | 60 | 70 | **50/100** | 50 | [Pressed glass](model-reviews/early-fleet.md#classic-estate-headlamps) |
+| Classic estate | 65 | 60 | 70 | 55 | 60 | 70 | **55/100** | 45 | [Grille](model-reviews/early-fleet.md#classic-estate-grille) |
 | Classic fastback | 60 | 60 | 65 | 50 | 55 | 65 | **50/100** | 50 | [Rear wing and lamp revision](model-reviews/early-fleet.md#fastback-revision) |
 | Electric sedan | 70 | 60 | 65 | 55 | 65 | 70 | **55/100** | 45 | [City review](model-reviews/early-fleet.md#electric-sedan-intake-and-glass) |
 | City bus 74 | 75 | 75 | 75 | 55 | 70 | 70 | **55/100** | 45 | [Road ID 10](model-reviews/early-fleet.md) |
@@ -193,7 +193,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 5 | Taxi | Road ID 4 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 6 | Recovery truck | Road ID 5 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 7 | Sports sedan | Road ID 6 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 8 | Classic estate | Road ID 7 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 8 | Classic estate | Road ID 7 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 9 | Classic fastback | Road ID 8 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 10 | Electric sedan | Road ID 9 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 11 | City bus 74 | Road ID 10 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | [Historical bus score](#stadsbuss-74) |

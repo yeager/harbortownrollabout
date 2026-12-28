@@ -23,7 +23,7 @@ Blender 5.3.1 game profile passed after triangulating the punched wheel caps. UV
 
 [Daylight comparison](../verification/estate-lamps-20261228.jpg). Left shows the revised car after normal selection. On the right the first pair shows the old glass at rest and flashing, followed by the same views with the new finish. The [H4 assembly reference](https://www.hova.com/stralkastare-vanster-volvo-240260-%2819751993%29/) shows a ribbed face with a darker perimeter and a brighter reflector. The shader varies roughness across vertical ribs and fades fine lines with distance. Both lenses share one material until the flash. No geometry change.
 
-Material response rises from 45 to 50. The off state now shows depth but looks dark at an angle. A full flash still saturates the center. The shallow grille, blank badge, heavy pillars and wet and night checks remain open.
+Material response rises from 45 to 50. The off state now shows depth but looks dark at an angle. A full flash still saturates the center. The [grille revision](#classic-estate-grille) follows below. Heavy pillars and wet and night checks remain open.
 
 Godot NG 26443087b on Linux Compatibility llvmpipe, 960 × 760, matched daylight, camera and vehicle position. The initial direct model swap left the previous driver's pose above the roof. Only lamp crops from that baseline are used. Normal menu selection placed the driver below the roof. No performance inference.
 
@@ -52,3 +52,13 @@ Using the bonnet benchmark setup above, the four mean frame times in ms changed 
 The car now has 71,300 triangles, down from 75,124. Same isolated Linux software setup as the bonnet review. Excluded an initial run that overlapped the old asset test. Final frame draws changed from 370 to 326, 675 to 609, 675 to 609 and 672 to 606. Mean ms per frame changed from 25.15 to 25.47, 17.74 to 17.68, 15.15 to 14.77 and 22.85 to 20.97. Corresponding p95 changed from 30.16 to 32.70, 20.92 to 21.11, 18.25 to 18.88 and 26.78 to 26.28. Close views regressed and only the dim view improved at both mean and p95.
 
 [Day and night city captures](../verification/electric-sedan-city.jpg) show the driver through the windscreen and occupants through the side windows. The raw export was misleading. Gameplay already applies the transparent glass shader. Calling the vehicle loader alone also left the previous driver's scale in the fixture. Refreshing the UI after the switch applied the seated scale of 0.60, consistent with the separate gallery test. Paint picks up street lighting at night, but shows repeated bands across the doors and a pale strip along the sill in daylight. Revise material response from 50 to 55 based on the runtime evidence. Other axes unchanged.
+
+## Classic estate grille
+
+[City comparison with lamps off and flashing](../verification/classic-estate-grille.jpg), previous car on the left. Reference context includes the [245 estate](https://www.volvocars.com/uk/cars/legacy-models/245/) and the classic estate photograph in row 7 above. The 27 upright fins, narrow edges, diagonal trim and generic diamond are a stylized interpretation. The dark recess now separates the trim from the backing. The thin highlights lose definition at distance. Heavy pillars, blocky mirrors and horizontal paint bands remain.
+
+The [runtime insert](../../scripts/estate_grille.gd) replaces the grille, four bars and blank plate when building road model 7. The cached mesh has two surfaces and 510 triangles compared with 1,128 originally. The raw asset is unchanged. The source Blender file has fewer objects than the shipped GLB. The targeted gallery test verified depth, surfaces, removal of old parts, driving and steering.
+
+The isolated moving camera used Godot NG 26443087b on Linux llvmpipe with shadows and 144 measured frames per variant per view in ABBA BAAB order. An early boxed edging trial increased close mean time. With only the exposed edge faces, final frame draw counts fell by 8, 8, 12 and 8 at 1.5, 6, 18 and 4 m forward offsets, last view dim. Mean ms/frame changed from 25.97 to 25.73, 12.31 to 12.09, 7.20 to 7.15 and 15.97 to 15.65. Corresponding p95 changed from 34.59 to 34.70, 13.94 to 13.49, 7.72 to 7.67 and 18.72 to 18.17. Small differences may include noise. No city or Windows speed claim.
+
+Raise detail to 60 and material response to 55 for the fin depth and distinct metal and dark finishes. Provisional overall 55.
