@@ -95,10 +95,7 @@ void fragment() {
 	wheels.assign(parts.wheels)
 	tracks.assign(parts.tracks)
 	var seat: Node3D = parts.seat
-	operator = city._add_seated_occupant(machine,VEHICLE,machine.to_local(seat.global_position)+Vector3.UP*.68,true)
-	city._add_gripping_hands(operator)
-	for arm: Node3D in operator.get_meta("arms"):
-		arm.rotation = Vector3.ZERO
+	operator = city._add_workplace_driver(machine, VEHICLE, seat)
 	_pose_controls()
 	operator.hide()
 	machine_bound = city.building_bounds.size()
@@ -257,7 +254,7 @@ func _pose_controls() -> void:
 		var side := machine.to_local(arm.global_position).x
 		var control := controls[0] if side < 0 else controls[1]
 		var grip: Node3D = control.get_meta("grip_target")
-		city._fit_driver_arm(arm,grip.global_position,Vector3.UP*.060)
+		city._fit_workplace_arm(arm, grip.global_position)
 
 func hint() -> String:
 	if completed: return tr(RECEIPT)

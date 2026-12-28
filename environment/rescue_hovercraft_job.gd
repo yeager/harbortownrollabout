@@ -90,9 +90,7 @@ void fragment() {
 	rudders.assign(parts.rudders)
 	grips.assign([parts.grip_left,parts.grip_right])
 	var seat: Node3D = parts.seat
-	operator = city._add_seated_occupant(machine,VEHICLE,machine.to_local(seat.global_position)+Vector3.UP*.68,true)
-	city._add_gripping_hands(operator)
-	for arm: Node3D in operator.get_meta("arms"): arm.rotation = Vector3.ZERO
+	operator = city._add_workplace_driver(machine, VEHICLE, seat)
 	_pose_controls()
 	operator.hide()
 	machine.rotation.y = HOME_YAW
@@ -209,12 +207,12 @@ func _pose_controls() -> void:
 	for rudder: Node3D in rudders: rudder.rotation.y = -turn*.50
 	for arm: Node3D in operator.get_meta("arms"):
 		var side := signf(arm.position.x)
-		var grip: Node3D = grips[0] if side > 0 else grips[1]
+		var grip: Node3D = grips[0] if side < 0 else grips[1]
 		var hand := arm.get_node("Hand") as Node3D
 		var wheel_basis := steering.global_basis.orthonormalized()
 		var shoulder_basis := arm.global_basis.orthonormalized()
 		hand.basis = shoulder_basis.inverse() * wheel_basis * Basis.from_scale(Vector3(side,1,1))
-		city._fit_driver_arm(arm,grip.global_position,Vector3.UP*.06)
+		city._fit_workplace_arm(arm, grip.global_position)
 
 func _surface(x: float) -> float:
 	return .12-.48*clampf((x+2)/4,0,1)

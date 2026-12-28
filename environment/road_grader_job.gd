@@ -71,10 +71,7 @@ func build(town: Node3D, at: Vector3 = SITE) -> void:
 	steering_rest = steering_wheel.basis
 	boarding = parts.boarding
 	var seat: Node3D = parts.seat
-	var seat_point := machine.to_local(seat.global_position)
-	operator = city._add_seated_occupant(machine, VEHICLE_NAME, seat_point + Vector3.UP * .68, true)
-	operator.rotation.y = 0.0
-	city._add_gripping_hands(operator)
+	operator = city._add_workplace_driver(machine, VEHICLE_NAME, seat)
 	_pose_steering()
 	operator.hide()
 	machine_bound = city.building_bounds.size()
@@ -228,7 +225,7 @@ func _pose_steering() -> void:
 		var toward_driver := shoulder_basis.inverse() * (wheel_basis * WHEEL_AXIS)
 		var hand := arm.get_node("Hand") as Node3D
 		hand.basis = Basis(across, toward_driver, across.cross(toward_driver) * side)
-		city._fit_driver_arm(arm, steering_wheel.to_global(radial * .19), Vector3.UP * .060)
+		city._fit_workplace_arm(arm, steering_wheel.to_global(radial * .19))
 
 func _blade_point(side: float) -> Vector2:
 	if _winter():

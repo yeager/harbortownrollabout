@@ -22012,8 +22012,21 @@ func _add_traffic_occupants(model: Node3D, scene_path: String) -> void:
 	if vehicle in cabin_glass:
 		_fit_occupant_glazing(model, cabin_glass[vehicle][0], cabin_glass[vehicle][1])
 
-# Workplace drivers are children of their machines. Stay ahead of the face
-# in machine space regardless of the character mesh's facing convention.
+# Equipment faces local -Z. Traffic occupants start with the opposite heading.
+func _add_workplace_driver(mount: Node3D, vehicle: String, seat: Node3D) -> Node3D:
+	var head := mount.to_local(seat.global_position) + Vector3.UP * .68
+	var driver := _add_seated_occupant(mount, vehicle, head, true)
+	driver.rotation.y = 0.0
+	_add_gripping_hands(driver)
+	for arm: Node3D in driver.get_meta("arms"):
+		arm.rotation = Vector3.ZERO
+	return driver
+
+func _fit_workplace_arm(arm: Node3D, grip: Vector3) -> void:
+	# Leave a small bend even where the controls sit far from the seat.
+	_fit_driver_arm(arm, grip, Vector3.UP * .06, .11)
+
+# Return the eye point in the mounting frame, ahead of the portrait.
 func _workplace_driver_eye(driver: Node3D) -> Vector3:
 	var face := driver.get_node("Face") as Node3D
 	return driver.transform * face.position + Vector3.FORWARD * .18
@@ -33522,7 +33535,7 @@ func _frame_camera(delta: float, snap_to_car: bool) -> void:
 		camera.fov = 58
 		if forestry_harvester_job.cab_view:
 			var eye := forestry_harvester_job.driver_eye()
-			var direction := Vector3(0, -.14, -1).rotated(Vector3.RIGHT, cockpit_look.y).rotated(Vector3.UP, cockpit_look.x)
+			var direction := forestry_harvester_job.front.basis * Vector3(0, -.14, -1).rotated(Vector3.RIGHT, cockpit_look.y).rotated(Vector3.UP, cockpit_look.x)
 			camera.fov = 76
 			camera.global_position = handler.to_global(eye)
 			camera.look_at(handler.to_global(eye + direction))

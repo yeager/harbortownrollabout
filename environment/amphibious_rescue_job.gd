@@ -86,9 +86,7 @@ void fragment() {
 	wheels.assign(parts.wheels)
 	grips.assign([parts.grip_left,parts.grip_right])
 	var seat: Node3D = parts.seat
-	operator = city._add_seated_occupant(machine,VEHICLE,machine.to_local(seat.global_position)+Vector3.UP*.68,true)
-	city._add_gripping_hands(operator)
-	for arm: Node3D in operator.get_meta("arms"): arm.rotation = Vector3.ZERO
+	operator = city._add_workplace_driver(machine, VEHICLE, seat)
 	_pose_controls()
 	operator.hide()
 	machine.add_child(carried_marker)
@@ -238,7 +236,7 @@ func _pose_controls() -> void:
 	for arm: Node3D in operator.get_meta("arms"):
 		var side := machine.to_local(arm.global_position).x
 		var grip: Node3D = grips[0] if side < -.48 else grips[1]
-		city._fit_driver_arm(arm,grip.global_position,Vector3.UP*.06)
+		city._fit_workplace_arm(arm, grip.global_position)
 
 func advance(keys: Vector2, delta: float) -> void:
 	if not driving or not is_finite(delta) or delta <= 0: return

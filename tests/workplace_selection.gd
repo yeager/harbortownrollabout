@@ -45,8 +45,59 @@ func verify_glazing(job, key: String) -> void:
 	var open_cab := key in ["amphibious_rescue", "rescue_hovercraft"]
 	assert(panes + sheets == (1 if open_cab else 4), key + " incomplete glazing")
 
+func verify_driver(game, job, key: String) -> void:
+	var driver: Node3D = job.operator
+	var lids := driver.find_child("EyelidRims", true, false) as MeshInstance3D
+	var mount: Node3D = job.front if key == "forestry_harvester" else job.machine
+	var eyes := mount.to_local(lids.to_global(lids.get_aabb().get_center()))
+	assert(eyes.z < driver.position.z - .05, key + " operator faces backwards")
+	for angle in [0.0, -.35, .35, 0.0]:
+		match key:
+			"track_tamper":
+				pass # The rail control is fixed.
+			"rescue_hovercraft", "snow_groomer":
+				job.turn = angle
+				job._pose_controls()
+			"amphibious_rescue", "road_rail":
+				job.steering_angle = angle
+				job._pose_controls()
+			_:
+				job.steering = angle
+				job._pose_steering()
+		if key == "forestry_harvester":
+			assert(driver.get_parent() == job.front)
+			var previous: bool = job.cab_view
+			job.cab_view = true
+			game._update_camera(.016, true)
+			game._sync_machine_listener()
+			var view: Vector3 = job.front.to_local(game.camera.global_position)
+			var forward: Vector3 = -job.front.global_basis.z
+			assert(view.distance_to(driver.transform * driver.get_node("Face").position + Vector3.FORWARD * .18) < .001)
+			assert(forward.dot(-game.camera.global_basis.z) > .989, "View lost cab heading")
+			assert(game.listener.global_position.distance_to(game.camera.global_position) < .002)
+			job.cab_view = previous
+		for arm: Node3D in driver.get_meta("arms"):
+			var side := signf(arm.position.x)
+			var index := 0 if side < 0 else 1
+			var target: Vector3
+			match key:
+				"snow_groomer":
+					target = job.controls[index].get_meta("grip_target").global_position
+				"amphibious_rescue", "road_rail", "track_tamper", "rescue_hovercraft":
+					target = job.grips[index].global_position
+				_:
+					var wheel: Node3D = job.steering_wheel if key == "road_grader" else job.wheel
+					var rim := wheel.get_child(0) as MeshInstance3D
+					var ring := rim.mesh as TorusMesh
+					target = rim.to_global(Vector3.RIGHT * side * (ring.inner_radius + ring.outer_radius) * .5)
+			var palm: Vector3 = arm.get_node("Hand").to_global(game.PALM_GRIP)
+			assert(palm.distance_to(target) < .001, key + " palm missed the grip")
+			if angle == 0:
+				assert(driver.to_local(palm).x * side > 0, key + " arms crossed at rest")
+
 func verify_cab(game, job, key: String) -> void:
 	verify_glazing(job, key)
+	verify_driver(game, job, key)
 	var face := job.operator.get_node("Face") as Node3D
 	var previous: bool = job.cab_view
 	job.cab_view = true

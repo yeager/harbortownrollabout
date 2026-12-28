@@ -92,8 +92,7 @@ func build(town: Node3D, at: Vector3 = SITE) -> void:
 	feed = parts.feed
 	discharge = parts.discharge
 	var seat: Node3D = parts.seat
-	operator = city._add_seated_occupant(machine,"Mobile wood chipper",machine.to_local(seat.global_position)+Vector3.UP*.68,true)
-	city._add_gripping_hands(operator)
+	operator = city._add_workplace_driver(machine, "Mobile wood chipper", seat)
 	operator.hide()
 	machine_bound = city.building_bounds.size()
 	city.building_bounds.append(machine.global_transform * HULL)
@@ -207,7 +206,7 @@ func _pose_steering() -> void:
 		var toward := shoulder.inverse() * (wb * Vector3.UP)
 		var hand := arm.get_node("Hand") as Node3D
 		hand.basis = Basis(across,toward,across.cross(toward)*side)
-		city._fit_driver_arm(arm,wheel.to_global(radial*.16),Vector3.UP*.060)
+		city._fit_workplace_arm(arm, wheel.to_global(radial*.16))
 
 func nearest_bundle() -> int:
 	var point := to_local(feed.global_position)

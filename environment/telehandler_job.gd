@@ -78,9 +78,7 @@ func build(town: Node3D, at: Vector3 = SITE) -> void:
 	rams.assign(parts.rams)
 	boarding = parts.boarding
 	var seat: Node3D = parts.seat
-	operator = city._add_seated_occupant(machine, "Telescopic handler", machine.to_local(seat.global_position) + Vector3.UP * .68, true)
-	operator.rotation.y = 0
-	city._add_gripping_hands(operator)
+	operator = city._add_workplace_driver(machine, "Telescopic handler", seat)
 	_pose_steering()
 	operator.hide()
 	pallet = Node3D.new()
@@ -226,7 +224,7 @@ func _pose_steering() -> void:
 		var toward_driver := shoulder_basis.inverse() * (wheel_basis * axis)
 		var hand := arm.get_node("Hand") as Node3D
 		hand.basis = Basis(across, toward_driver, across.cross(toward_driver) * side)
-		city._fit_driver_arm(arm, wheel.to_global(radial * .16), Vector3.UP * .060)
+		city._fit_workplace_arm(arm, wheel.to_global(radial * .16))
 
 func advance(keys: Vector2, delta: float) -> void:
 	if not driving or not is_finite(delta) or delta <= 0: return

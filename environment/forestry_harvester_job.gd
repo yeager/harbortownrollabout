@@ -75,8 +75,7 @@ func build(town: Node3D, at: Vector3 = SITE) -> void:
 	machine.add_child(boarding)
 	boarding.position = Vector3(-1.65, 0, -.8)
 	var seat: Node3D = parts.seat
-	operator = city._add_seated_occupant(machine, "Forestry harvester", machine.to_local(seat.global_position) + Vector3.UP * .68, true)
-	city._add_gripping_hands(operator)
+	operator = city._add_workplace_driver(front, "Forestry harvester", seat)
 	operator.hide()
 	for index in TREE_POINTS.size():
 		var tree := Node3D.new()
@@ -174,7 +173,7 @@ func leave(recovery := false) -> bool:
 	return true
 
 func driver_eye() -> Vector3:
-	return city._workplace_driver_eye(operator)
+	return front.transform * city._workplace_driver_eye(operator)
 
 func pose_allowed(pose: Transform3D, cut_state: Variant = null) -> bool:
 	var footprint := pose * HULL
@@ -201,7 +200,7 @@ func _pose_steering() -> void:
 		var toward := shoulder.inverse() * (wb * Vector3(0,cos(.95),sin(.95)))
 		var hand := arm.get_node("Hand") as Node3D
 		hand.basis = Basis(across, toward, across.cross(toward) * side)
-		city._fit_driver_arm(arm, wheel.to_global(radial * .16), Vector3.UP * .060)
+		city._fit_workplace_arm(arm, wheel.to_global(radial * .185))
 
 func nearest_tree() -> int:
 	var best := -1

@@ -80,14 +80,12 @@ func build(town: Node3D) -> void:
 	tines.assign(parts.tines)
 	grips.assign([parts.grip_left,parts.grip_right])
 	var seat: Node3D = parts.seat
-	operator = city._add_seated_occupant(machine,VEHICLE,machine.to_local(seat.global_position)+Vector3.UP*.68,true)
-	city._add_gripping_hands(operator)
+	operator = city._add_workplace_driver(machine, VEHICLE, seat)
 	for arm: Node3D in operator.get_meta("arms"):
-		arm.rotation = Vector3.ZERO
 		var side := signf(arm.position.x)
 		var hand := arm.get_node("Hand") as Node3D
 		hand.basis = arm.global_basis.orthonormalized().inverse() * steering.global_basis.orthonormalized() * Basis.from_scale(Vector3(side,1,1))
-		city._fit_driver_arm(arm,grips[0 if side > 0 else 1].global_position,Vector3.UP*.06)
+		city._fit_workplace_arm(arm, grips[0 if side < 0 else 1].global_position)
 	operator.hide()
 	machine_bound = city.building_bounds.size()
 	city.building_bounds.append(machine.global_transform * HULL)
