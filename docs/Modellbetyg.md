@@ -163,7 +163,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Projecting library sign](model-reviews/library-whole-building-20261227.md#rear-windows-and-street-fittings) | 75 | 65 | 75 | 55 | 60 | 70 | **55/100** |
 | [Library side steps](model-reviews/library-whole-building-20261227.md#rear-windows-and-street-fittings) | 75 | 65 | 70 | 60 | 70 | 60 | **60/100** |
 | [Police Station](model-reviews/police-station-whole-building-20261227.md#office-glazing-28-december-2026) | 65 | 55 | 65 | 55 | 60 | 70 | **55/100** |
-| [Space Museum](model-reviews/space-museum-whole-building-20261227.md#gable-finish) | 60 | 50 | 65 | 50 | 50 | 70 | **50/100** |
+| [Space Museum](model-reviews/space-museum-whole-building-20261227.md#flat-gable-normals) | 60 | 50 | 65 | 55 | 50 | 70 | **50/100** |
 | [Museum downpipe shoes](model-reviews/space-museum-whole-building-20261227.md#downpipe-shoes) | 70 | 65 | 65 | 60 | 65 | 70 | **60/100** |
 | [School](model-reviews/school-whole-building-20261227.md#weathered-copper) | 70 | 65 | 70 | 55 | 60 | 60 | **55/100** |
 | [Villa 12](model-reviews/villa-timber.md) | 70 | 60 | 75 | 55 | 65 | 70 | **55/100** |
@@ -298,7 +298,7 @@ A pinned-engine current-main scene traversal at `fa456ec1` counted **28 placed r
 | [`brandstation.glb`](../environment/brandstation.glb) | 1 | [Core fire station](model-reviews/fire-station-whole-building-20261227.md#mineral-roof) scores **55/100** including the three runtime bays, high windows and apron. Roof drainage and side-wall detailing remain open. |
 | [`school.glb`](../environment/school.glb) | 1 | [Core school provisional whole-site rating: S70, D65, C70, M55, L60, I60; overall **55/100**](model-reviews/school-whole-building-20261227.md#weathered-copper). The limited range of material finishes is the lowest axis; runtime courtyard, sign and clock are included. Apartment occlusion limits street-level side/rear review. The 100/100 goal remains open. |
 | [`venue.glb`](../environment/venue.glb) | 1 | Salon nested in [`city_infill.gd`](../environment/city_infill.gd); [provisional whole-building rating: S65, D62, C70, M55, L50, I70; overall **50/100**](model-reviews/venue-whole-building-20261227.md). Its detached pavilion and open-lawn setting limit likeness to the private owner reference; the 99/100 target remains open. |
-| [`rymdhamnen.glb`](../environment/rymdhamnen.glb) | 1 | [Rymdhamnen whole site, S60 D50 C65 M50 L50 I70, overall **50/100**](model-reviews/space-museum-whole-building-20261227.md#gable-finish). The rear roof junction still shows a tonal break. |
+| [`rymdhamnen.glb`](../environment/rymdhamnen.glb) | 1 | [Rymdhamnen whole site, S60 D50 C65 M55 L50 I70, overall **50/100**](model-reviews/space-museum-whole-building-20261227.md#flat-gable-normals). The rear elevation still lacks detail. |
 | [`hangar_shoe.glb`](../environment/hangar_shoe.glb) | 4 | [Museum outlets, S70 D65 C65 M60 L65 I70, overall **60/100**](model-reviews/space-museum-whole-building-20261227.md#downpipe-shoes). |
 | [`wash_hall.glb`](../environment/wash_hall.glb) | 1 | [Separate car-wash provisional whole-site rating: S70, D65, C75, M55, L70, I80, overall **55/100**](model-reviews/car-wash-whole-building-20261227.md#panel-and-glass-revision). Panel relief and glass response improved. The rollers still need fabric detail. Current-city views and pinned wash routes confirm the location away from the fuel station. The 100/100 goal remains open. |
 

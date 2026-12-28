@@ -31,8 +31,20 @@ func verify() -> void:
 			assert(hit == null, "Keep the outlet throat open")
 	var skin := museum.find_child("Back wall", true, false).material_override as ShaderMaterial
 	assert(skin and skin.shader == preload("res://environment/hangar_cladding.gdshader"))
+	var original := preload("res://environment/rymdhamnen.glb").instantiate()
 	for label in ["Entrance closed gable", "Rear closed gable"]:
-		assert(museum.find_child(label, true, false).material_override == skin)
+		var panel := museum.find_child(label, true, false) as MeshInstance3D
+		var imported := original.find_child(label, true, false) as MeshInstance3D
+		assert(panel.material_override == skin and panel.mesh.get_faces() == imported.mesh.get_faces())
+		var arrays := panel.mesh.surface_get_arrays(0)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		for i in range(0, indices.size(), 3):
+			var plane := Plane(vertices[indices[i]], vertices[indices[i + 1]], vertices[indices[i + 2]])
+			for j in 3:
+				assert(plane.normal.dot(normals[indices[i + j]]) > .9999, "Keep metal folds aligned across each gable")
+	original.free()
 	assert(museum.find_children("*gable standing seam*", "MeshInstance3D", true, false).is_empty())
 	var fascia := museum.find_child("Front fascia", true, false).material_override as ShaderMaterial
 	assert(fascia and fascia.shader == preload("res://environment/hangar_fascia.gdshader"))

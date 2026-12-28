@@ -198,3 +198,20 @@ The local drainage comparison used the original assembly from 0c71014e and the r
 | Collector | 910 → 899 | 39.54 → 42.05 | 38.82 → 39.29 |
 
 Both launches reduced submissions but the wall and collector views took longer. Keep the modeled openings as a visual improvement. No frame-rate gain is claimed.
+
+## Flat gable normals
+
+[Original left and corrected right](../verification/museum-flat-gables.jpg). The loft in tools/build_space_museum.py produced a planar sheet with normals averaged across the roof edges. The cladding shader used those tilted directions to choose the fold axis as well as light the sheet. Both end meshes now use face normals. The museum test checks every triangle against the original imported positions and checks all three normals against its geometric plane.
+
+The original 960 × 760 rear capture measured 110.26 mean greyscale above the join and 75.25 below it. The revised pair reads 75.37 and 75.25. Samples are eight rows starting at y 221 and 257, x 400 through 559 before JPEG encoding. The physical setback of the upper panel still leaves a narrow horizontal junction. Material response rises to 55. Detail and likeness remain at 50, holding the whole site at **50/100**.
+
+Linux NG 26443087b Compatibility llvmpipe, paused city, 55 degree field of view, 95 m far plane. Swap both original and revised gable meshes on the same objects in ABBA BAAB order. Four settling frames and twelve timed frames per block. The entrance was slower and the differences are too small to establish a gameplay gain.
+
+| View | Draws both | Original ms/frame | Revised ms/frame |
+|---|---:|---:|---:|
+| Rear | 545 | 23.30 | 23.13 |
+| Join | 692 | 24.76 | 24.53 |
+| Entrance | 1007 | 29.53 | 30.01 |
+| Rear night | 119 | 19.80 | 19.20 |
+
+The route test passed. All seven occlusion views matched with the thirteen walls off, on and restored. Rear draws were 1524, 682 and 1524.

@@ -34,6 +34,8 @@ func build(city: Node3D, street_edge_x: float) -> void:
 		if part.name.begins_with("Corrugated wall") or part.name.begins_with("Entrance wing cladding") \
 				or part.name.match("Clerestory wall *pier*") or part.name in ["Back wall", "Entrance closed gable", "Rear closed gable"]:
 			part.material_override = cladding
+		if part.name in ["Entrance closed gable", "Rear closed gable"]:
+			_flatten_gable_normals(part)
 		# Only solid courses can hide the exhibit. Leave the windows and doorway open.
 		if part.name.begins_with("Corrugated wall") or part.name == "Back wall" \
 				or part.name.begins_with("Entrance wing cladding"):
@@ -94,6 +96,18 @@ func build(city: Node3D, street_edge_x: float) -> void:
 		[Vector3(-20.12,6,-.3875),Vector3(.91,.44,1.225)],
 	]:
 		city._make_driving_surface("Gallery deck collision",deck[1],deck[0],Color.TRANSPARENT,true,self).hide()
+
+# The imported loft averages roof and end normals into the broad metal faces.
+# The shared cladding uses world coordinates and needs only positions and normals.
+static func _flatten_gable_normals(part: MeshInstance3D) -> void:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_smooth_group(-1)
+	for point in part.mesh.get_faces():
+		surface.add_vertex(point)
+	surface.generate_normals()
+	surface.index()
+	part.mesh = surface.commit()
 
 func _add_exhibit_railings(city: Node3D) -> void:
 	var steel := Color("#50636a")
