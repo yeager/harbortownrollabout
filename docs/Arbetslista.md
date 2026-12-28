@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Shade the classroom windows, light selected bays after dark and batch the clock dial](model-reviews/school-whole-building-20261227.md#classroom-glazing).
+- [ ] Review the school end elevations from the alley and compare daylight reflections on hardware.
 - [x] [Review all four villa exteriors, add rear windows, timber courses and grouped trim](model-reviews/villa-timber.md).
 - [ ] Check villa cladding in motion on hardware and vary room lighting across rear elevations.
 - [x] [Shape supercar intakes, frame the canopy and reduce export cost](model-reviews/north-fleet.md#supercar-intakes).

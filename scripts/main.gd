@@ -439,6 +439,7 @@ const SYSTEM_TIME := 3
 var time_mode := SYSTEM_TIME
 var system_clock_sample_msec := -1000
 # Noon is phase zero. Begin on the eastern, rising part of the arc.
+var school_glass: ShaderMaterial
 var school_hour_hand := Node3D.new()
 var school_minute_hand := Node3D.new()
 var displayed_school_hour := INF
@@ -14090,22 +14091,20 @@ func _build_school_clock(school: Node3D) -> void:
 	_school_clock_disc(face, "Bevelled clock bezel", 1.03, .974, .068, .088, Color("#52736b"))
 	_school_clock_disc(face, "Clock dial", .943, .943, .04, .107, Color("#fff0ce"))
 	var ink := Color("#282d33")
-	var minute_marks: Array[Transform3D] = []
+	var marks: Array[Transform3D] = []
 	for minute in 60:
 		var angle := minute * TAU / 60
 		var radial := Vector3(sin(angle), cos(angle), 0)
+		var size := Vector3(.021, .049, .010)
+		var center := radial * .852 + Vector3.BACK * .129
 		if minute % 5 == 0:
-			var width := .072 if minute % 15 == 0 else .050
-			var tick := _make_box("HourMark", Vector3(width, .15, .015),
-				radial * .802 + Vector3.BACK * .132, ink, false, face)
-			tick.rotation.z = -angle
-		else:
-			minute_marks.append(Transform3D(Basis(Vector3.BACK, -angle),
-				radial * .852 + Vector3.BACK * .129))
+			size = Vector3(.072 if minute % 15 == 0 else .050, .15, .015)
+			center = radial * .802 + Vector3.BACK * .132
+		marks.append(Transform3D(Basis(Vector3.BACK, -angle).scaled_local(size), center))
 	var mark_mesh := BoxMesh.new()
-	mark_mesh.size = Vector3(.021, .049, .010)
+	mark_mesh.size = Vector3.ONE
 	mark_mesh.material = _material(ink)
-	_add_tower_facade_batch(face, "Clock minute marks", mark_mesh, minute_marks)
+	_add_tower_facade_batch(face, "Clock dial marks", mark_mesh, marks)
 	_school_clock_disc(face, "Hand spindle cap", .075, .065, .038, .202, Color("#52736b"))
 	for hand in [school_hour_hand, school_minute_hand]:
 		face.add_child(hand)
@@ -14305,7 +14304,7 @@ func _add_building_occluders() -> int:
 
 func _build_city_blocks() -> void:
 	var school := preload("res://environment/school.glb").instantiate() as Node3D
-	preload("res://environment/school_finishes.gd").apply(school)
+	school_glass = preload("res://environment/school_finishes.gd").apply(school)
 	add_child(school)
 	school.position = Vector3(136,-.12,17)
 	building_bounds.append(AABB(Vector3(125,-1,13.2),Vector3(22,10,7.6)))
@@ -17205,6 +17204,8 @@ func _update_daylight(delta: float) -> void:
 	library_exterior.glass.set_shader_parameter("night", night)
 	bakery_display.set_night(night)
 	clinic_windows.glass.set_shader_parameter("night", night)
+	if school_glass:
+		school_glass.set_shader_parameter("night", night)
 	warehouse.update_vehicle_lights(night)
 	mobile_crane.update_carrier_lights(night)
 	paving.update_work_lights(night)

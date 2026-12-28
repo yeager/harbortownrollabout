@@ -4,16 +4,30 @@ func _initialize() -> void:
 	var school := preload("res://environment/school.glb").instantiate()
 	var facade := school.find_child("Sjöstadsskolan", true, false) as MeshInstance3D
 	var profiles := preload("res://environment/school_finishes.gd")
-	profiles.apply(school)
+	var glass := profiles.apply(school)
 	var surfaces := {}
 	for index in facade.mesh.get_surface_count():
 		var original := facade.mesh.surface_get_material(index) as StandardMaterial3D
-		var active := facade.get_active_material(index) as StandardMaterial3D
+		var active := facade.get_active_material(index)
 		assert(active != original and is_equal_approx(original.roughness, .5))
 		surfaces[original.resource_name] = active
+		if active == glass:
+			# The shader derives pane height from the authored sill and head levels.
+			var vertices: PackedVector3Array = facade.mesh.surface_get_arrays(index)[Mesh.ARRAY_VERTEX]
+			var levels := {}
+			for vertex in vertices:
+				var upper := vertex.y > 3.0
+				if not upper and absf(vertex.x) < 1.0:
+					continue
+				var sill := (3.368 if absf(vertex.x) > 7.0 else 3.658) if upper else 1.268
+				var h := vertex.y - sill
+				assert(absf(h) < .002 or absf(h - 1.305) < .002)
+				levels[sill] = true
+			assert(levels.size() == 3)
 	assert(surfaces.size() == profiles.PROFILES.size())
-	var glass: StandardMaterial3D = surfaces["Blue window glass"]
-	assert(glass.metallic == 0.0 and glass.roughness < .2)
+	assert(surfaces["Blue window glass"] == glass)
+	assert(glass.shader == preload("res://environment/school_glass.gdshader"))
+	assert(is_equal_approx(glass.get_shader_parameter("roughness"), .17))
 	assert(surfaces["Apricot plaster"].roughness > .85)
 	assert(surfaces["Verdigris copper"].metallic < surfaces["Copper seam"].metallic)
 	assert(surfaces["Plinth limestone"].albedo_color.v < surfaces["Limestone"].albedo_color.v)

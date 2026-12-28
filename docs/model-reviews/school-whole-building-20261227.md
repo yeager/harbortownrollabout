@@ -43,7 +43,7 @@ Same-process fixed-camera hide/show captures observed +4 draws and +544 primitiv
 
 The imported model keeps its original materials. Instance overrides separate the response of all 18 surfaces by authored name. The plinth is darker, the plaster more diffuse and the windows smoother with zero metallic response. Oxidized copper has a lower metallic fraction than the exposed seams. The window openings still lack interior depth and the roof has no fine-scale weathering. Provisional scores S 70, D 65, C 70, M 45, L 60, I 60. The weakest axis rises from 40 to **45/100**.
 
-![Original and revised finishes in the courtyard by day and night](../verification/school-finishes.jpg)
+![Original and revised finishes in the courtyard in daylight and cycle mode](../verification/school-finishes.jpg)
 
 Each camera switched the same mesh between original, revised, revised and original finishes. Three settling frames and six recorded frames per block on pinned Godot NG 26443087b with Linux software OpenGL at 900 × 720. Camera positions relative to (136,0,17) were (2,7,-21) and (-7,2,-9), aimed at offsets (0,4,-3) and (-4,3,-3). Left column shows the original.
 
@@ -51,9 +51,28 @@ Each camera switched the same mesh between original, revised, revised and origin
 | --- | ---: | ---: | ---: |
 | Day wide | 65.23 | 64.75 | 3159 |
 | Day near | 60.69 | 60.87 | 1094 |
-| Night wide | 61.64 | 62.91 | 2585 |
-| Night near | 61.33 | 62.69 | 639 |
+| Cycle wide | 61.64 | 62.91 | 2585 |
+| Cycle near | 61.33 | 62.69 | 639 |
 
 Rejected triplanar texture detail after all four views took longer. A second trial using the model's own UVs for normal and roughness sampling cost about 7% in close views. The retained scalar settings leave the number of texture samples unchanged. Night frame times in this small sample still rose about 2%. No hardware or Windows performance conclusion.
 
 The school_finishes test checks the delivered surface names, material separation and selected optical properties. Street addresses, localized world signs and the six-stop bus route passed.
+
+## Classroom glazing
+
+The [Ellen Key courtyard photograph](https://grundskola.stockholm/optimized/serviceunitspage/filer/hitta/1266a64a-a679-4f55-a272-7939b632fa16.jpg) informed the daylight contrast between glass, frames and plaster. The blind heights and evening lighting pattern are artistic choices. The shader uses the existing pane geometry and three measured sill levels. It fades selected rooms and the entrance with the city night factor. The gradient suggests sky brightness without a reflection pass. The first trial made panes almost black in Compatibility, so the final shader uses colour-managed tints.
+
+![Earlier glazing on the left and updated panes on the right, daylight then forced midnight](../verification/school-classrooms.jpg)
+
+The dial now uses one group for all 60 marks. The two hands still rotate independently. The finish test checks 18 material assignments and the glass height assumptions. The graphical weather test checks all tick widths and directions, both hands and the glass night factor over five phases.
+
+The paired run in the paused city used pinned Godot NG 26443087b on Linux Compatibility, eight llvmpipe workers at 960 × 760. A restored the earlier dial and scalar glass, B used the revised ones. Each block settled for six frames and timed fourteen. Earlier labels on the prior finish trial have been corrected to cycle mode. The new midnight captures use forced night.
+
+| Camera | Draws A → B | ms/frame A1, B1, B2, A2 |
+|---|---|---|
+| Day wide | 3133 → 3109 | 75.51, 71.24, 70.82, 69.99 |
+| Day near | 1094 → 1070 | 62.62, 62.75, 63.30, 65.10 |
+| Midnight wide | 2585 → 2561 | 65.24, 64.63, 68.92, 65.98 |
+| Midnight near | 654 → 628 | 68.65, 66.81, 66.85, 68.70 |
+
+All four controls matched independent pre-edit captures pixel for pixel. Only the close midnight camera improved in both orders. The other timings were mixed. This does not establish a general GPU or Windows speedup. The provisional material score rises from 45 to 50 for visible variation in the previously uniform glazing. Flat plaster and opaque interiors still limit realism. S70 D65 C70 M50 L60 I60 gives **50/100**.

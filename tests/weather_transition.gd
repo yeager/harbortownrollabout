@@ -335,6 +335,15 @@ func check_transition() -> void:
 		var clock_hours := 12.0 + phase * 24.0
 		var hour_direction := Vector2.UP.rotated(-clock_hours * TAU / 12)
 		var minute_direction := Vector2.UP.rotated(-fmod(clock_hours, 1.0) * TAU)
+		assert(is_equal_approx(game.school_glass.get_shader_parameter("night"), expected_night))
+		var dial := game.school_hour_hand.get_parent().get_node("Clock dial marks") as MultiMeshInstance3D
+		assert(dial.multimesh.instance_count == 60)
+		for minute in 60:
+			var tick := dial.multimesh.get_instance_transform(minute)
+			var width := .072 if minute % 15 == 0 else (.050 if minute % 5 == 0 else .021)
+			assert(is_equal_approx(tick.basis.x.length(), width))
+			var direction := Vector3(sin(minute * TAU / 60), cos(minute * TAU / 60), 0)
+			assert(tick.basis.y.normalized().is_equal_approx(direction))
 		if not Vector2.UP.rotated(game.school_hour_hand.rotation.z).is_equal_approx(hour_direction) or not Vector2.UP.rotated(game.school_minute_hand.rotation.z).is_equal_approx(minute_direction):
 			printerr("School clock hands did not follow the day cycle at phase ", phase)
 			quit(1)

@@ -23,16 +23,23 @@ const PROFILES := {
 	"Weathered zinc rainwater goods": [.58, .54],
 }
 
-static func apply(school: Node3D) -> void:
+static func apply(school: Node3D) -> ShaderMaterial:
+	var glass := ShaderMaterial.new()
+	glass.shader = preload("res://environment/school_glass.gdshader")
 	var facade := school.find_child("Sjöstadsskolan", true, false) as MeshInstance3D
 	for index in facade.mesh.get_surface_count():
 		var source := facade.mesh.surface_get_material(index) as StandardMaterial3D
 		if not source or not PROFILES.has(source.resource_name):
 			continue
 		var profile: Array = PROFILES[source.resource_name]
+		if source.resource_name == "Blue window glass":
+			glass.set_shader_parameter("roughness", profile[0])
+			facade.set_surface_override_material(index, glass)
+			continue
 		var finish := source.duplicate() as StandardMaterial3D
 		finish.roughness = profile[0]
 		finish.metallic = profile[1]
 		if source.resource_name.begins_with("Plinth"):
 			finish.albedo_color *= Color(.75, .76, .78)
 		facade.set_surface_override_material(index, finish)
+	return glass
