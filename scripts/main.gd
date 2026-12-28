@@ -14320,7 +14320,6 @@ func _add_building_occluders() -> int:
 		for mesh: MeshInstance3D in find_children(label, "MeshInstance3D", true, false):
 			cores.append(mesh)
 	count += _add_townhouse_occluders()
-	count += shopping_center.add_panel_occluders()
 	for mesh: MeshInstance3D in cores:
 		if mesh in townhouse_shells:
 			continue

@@ -167,6 +167,7 @@
 - [x] [Texture Glasgården masonry, support the canopy and check night lighting](model-reviews/glasgarden.md#brick-and-canopy).
 - [x] [Give the four Glasgården display bays visible interior depth](model-reviews/glasgarden.md#ceramic-displays).
 - [x] [Check shopping centre occlusion against ten matched views](model-reviews/shopping-centre.md#opaque-panels).
+- [x] [Compare both moving views, confine the panel trial to benchmarks and clear the canopy from the sign sightline](model-reviews/shopping-centre.md#avenue-and-storefront-comparison).
 - [x] [Cull objects behind six solid Glasgården panels and compare fifteen image pairs](model-reviews/glasgarden.md#arcade-occlusion).
 - [x] [Verify Glasgården occlusion in four matched westbound drives](model-reviews/glasgarden.md#westbound-drive).
 - [x] [Trace and prepare the two road–rail chassis surfaces on the Glasgården approach](model-reviews/glasgarden.md#roadrail-first-appearance).

@@ -12,6 +12,26 @@ func verify() -> void:
 	game.set_process(false)
 	game._change_seat()
 	var mall = game.shopping_center
+	# Both entrance boards rest on the canopy lip. The lettering must face
+	# outward beyond the lip to stay visible from the pedestrian approach.
+	var boards := {}
+	var lettering := {}
+	for part in mall.get_children():
+		if part is MeshInstance3D and part.mesh is BoxMesh and part.mesh.size.is_equal_approx(Vector3(6.15, .84, .12)):
+			var bounds: AABB = part.transform * part.get_aabb()
+			assert(is_equal_approx(bounds.position.y, 3.65))
+			assert(is_equal_approx(absf(part.position.z) + bounds.size.z * .5, 11.35))
+			boards[signf(part.position.z)] = part.position.y
+		if part is Label3D and part.text == "Shopping centre":
+			assert(absf(part.position.z) > 11.35 and absf(part.position.z) < 11.37)
+			assert(part.basis.z.z * signf(part.position.z) > .99)
+			lettering[signf(part.position.z)] = part.position.y
+	assert(boards.size() == 2 and lettering == boards)
+	for lamp: SpotLight3D in mall.sign_wash_lights:
+		var ray := -lamp.basis.z
+		var distance := (signf(lamp.position.z) * 11.35 - lamp.position.z) / ray.z
+		assert(distance > 0 and distance < lamp.spot_range)
+		assert(absf((lamp.position + ray * distance).y - 4.07) < .1)
 	var folds: Node = mall.get_node("Roof folds")
 	assert(folds.get_child_count() == 1 and folds.get_meta("semantic_parts")["Folded roof seam"] == 33)
 	for side: float in [-1, 1]:

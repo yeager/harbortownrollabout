@@ -106,6 +106,8 @@ func verify() -> void:
 	var police := game.find_children("Police station occluder", "OccluderInstance3D", true, false) as Array
 	assert(police.size() == (1 if "--police-occluder" in OS.get_cmdline_user_args() else 0))
 	var mall: Node3D = game.shopping_center
+	assert(mall.find_children("Shopping panel occluder*", "OccluderInstance3D", false, false).is_empty())
+	count += game.shopping_center.add_panel_occluders()
 	var boxes := mall.find_children("Shopping panel occluder*", "OccluderInstance3D", false, false)
 	var solids: Array[AABB] = [AABB(Vector3(-17.25, 5.155, -9.35), Vector3(34.5, .29, 18.7))]
 	for side in [-1, 1]:

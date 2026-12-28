@@ -28,6 +28,8 @@ extends SceneTree
 ## Pass options after --. Use --west-clinic, --bakery, --depot, --warehouse, --shopping-center or --construction-site to select a route.
 ## Add --private-warehouse-materials with --warehouse to reconstruct the old separate-material control.
 ## Add --experimental-shopping-materials to enable the mall candidate; it is disabled by default.
+## Add --shopping-side to track the storefront from the pavement during a shopping centre drive.
+## Use --shopping-panels on that route to test the five shopping centre occluders.
 ## Add --private-shopping-materials with --shopping-center to compare separate factory finishes.
 ## Use --lamp-shadows or --no-lamp-shadows to compare cast shadows independently of the platform default.
 ## Use --long-view to extend the camera range.
@@ -197,6 +199,12 @@ func run() -> void:
 	var drive := "--drive" in options
 	var museum := "--museum-approach" in options
 	var arcade := "--arcade-approach" in options
+	var shopping_side := "--shopping-side" in options
+	if shopping_side or "--shopping-panels" in options:
+		if not drive or "--shopping-center" not in options or "--no-building-occluders" in options:
+			printerr("Shopping panel comparisons require --shopping-center --drive and building occlusion.")
+			quit(2)
+			return
 	if "--no-arcade-panels" in options and not arcade:
 		printerr("--no-arcade-panels requires --arcade-approach")
 		quit(2)
@@ -352,6 +360,9 @@ func run() -> void:
 	if exclude_radio:
 		game.restoring_radio = true
 	game._start_game()
+	# The panel trial reduced submissions but regressed storefront frame times.
+	if "--shopping-panels" in options:
+		game.shopping_center.add_panel_occluders()
 	if "--experimental-lamp-lod-late" in options:
 		_install_lamp_lods(game, .05)
 	elif "--experimental-lamp-lod" in options:
@@ -771,6 +782,14 @@ func run() -> void:
 		lane_z = 37.35
 	if "--shopping-center" in options:
 		route_name = "Shopping centre avenue drive"
+		if shopping_side or "--shopping-panels" in options:
+			var boxes: Array[Node] = game.shopping_center.find_children("Shopping panel occluder*", "OccluderInstance3D", false, false)
+			var expected_panels := 5 if "--shopping-panels" in options else 0
+			if not root.use_occlusion_culling or boxes.size() != expected_panels:
+				printerr("Unexpected shopping centre occlusion configuration.")
+				game._finish_quit(false, 2)
+				return
+			print("Shopping coverage ", not boxes.is_empty())
 		midpoint = game.shopping_center.position.x
 		# The road lane lies outside the tram median on this avenue.
 		lane_z = game.tram.NORTH + game.tram.LANE_OFFSET
@@ -816,7 +835,7 @@ func run() -> void:
 	game.ambulance.rotation.y = heading
 	var times := PackedFloat64Array()
 	var route_positions := PackedVector2Array()
-	var arcade_camera_path: Array[Transform3D] = []
+	var route_camera_path: Array[Transform3D] = []
 	var draw_calls := PackedInt64Array()
 	var primitives := PackedInt64Array()
 	var previous := 0
@@ -887,6 +906,8 @@ func run() -> void:
 			var x := midpoint - 24.0 + frame * (48.0 / sample_frames)
 			game.ambulance.position = Vector3(x, game._surface_height(x, lane_z), lane_z)
 			game._update_camera(0, true)
+			if shopping_side:
+				_track_shopfront(game)
 			if game.limit_parked_vehicle_shadows:
 				game._update_parked_shadow_distance()
 			if limit_parked_shadows:
@@ -977,8 +998,10 @@ func run() -> void:
 		for item in game.traffic_data:
 			traffic_trajectory.append(item.actor.position)
 		game._update_camera(0,true)
-		if arcade and frame > 0:
-			arcade_camera_path.append(game.camera.global_transform)
+		if shopping_side:
+			_track_shopfront(game)
+		if (arcade or shopping_side) and frame > 0:
+			route_camera_path.append(game.camera.global_transform)
 		if limit_parked_shadows:
 			var suppressed := _update_parked_shadow_range(game.camera.global_position, parked_shadow_meshes, parked_shadow_near)
 			suppressed_parked_max = maxi(suppressed_parked_max, suppressed)
@@ -1109,8 +1132,8 @@ func run() -> void:
 			quit(1)
 			return
 		print("Player path checksum: ", hash(route_positions), " | finish: ", route_positions[-1])
-		if arcade:
-			print("Arcade camera checksum: ", hash(arcade_camera_path), " | poses: ", arcade_camera_path.size())
+		if arcade or shopping_side:
+			print("Arcade camera checksum: " if arcade else "Shopping camera checksum: ", hash(route_camera_path), " | poses: ", route_camera_path.size())
 	var actual_rain: bool = game.weather.rain_particles.emitting
 	if root.size != requested_size:
 		printerr("Benchmark resolution changed: requested ", requested_size, ", got ", root.size)
@@ -1785,3 +1808,9 @@ func _lamp_shell(source: SphereMesh, edge_length: float) -> ArrayMesh:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, source.get_mesh_arrays(), [], {edge_length: far})
 	mesh.surface_set_material(0, source.material)
 	return mesh
+
+
+func _track_shopfront(game: Node3D) -> void:
+	var centre: Vector3 = game.shopping_center.global_position
+	var eye := Vector3(game.ambulance.global_position.x, centre.y + 1.7, centre.z + 17.0)
+	game.camera.look_at_from_position(eye, centre + Vector3(0, 2.4, 9.0))

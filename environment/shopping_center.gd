@@ -7,6 +7,9 @@ const FRONT_TERRACE_EDGE := 11.65
 const SITE := Vector3(-185,0,-78.2)
 const MAP_STOP := SITE + Vector3(15,0,18)
 const WALL_Z := 9.0
+const CANOPY_EDGE := WALL_Z + 2.35
+const SIGN_Z := CANOPY_EDGE - .06
+const SIGN_Y := 3.65 + .42
 const END_WALL_X := 16.85
 const END_WALL_THICKNESS := .32
 const FACADE_HALF_WIDTH := END_WALL_X - END_WALL_THICKNESS * .5
@@ -219,14 +222,14 @@ func _facade(side: float) -> void:
 		Vector3((FACADE_HALF_WIDTH + outer_jamb_left) * .5, PIER_HEIGHT * .5, side * WALL_Z), INK)
 	_box("Entrance canopy",Vector3(6.6,.24,2.6),Vector3(0,3.53,side*(WALL_Z+1.05)),TEAL)
 	_box("Canopy timber soffit",Vector3(6.48,.06,2.47),Vector3(0,3.385,side*(WALL_Z+1.05)),WOOD)
-	_box("Entrance signboard",Vector3(6.15,.84,.12),Vector3(0,4.30,side*(WALL_Z+.25)),TEAL)
-	_sign("Shopping centre",Vector3(0,4.30,side*(WALL_Z+.32)),side,5.60,.013)
+	_box("Entrance signboard",Vector3(6.15,.84,.12),Vector3(0,SIGN_Y,side*SIGN_Z),TEAL)
+	_sign("Shopping centre",Vector3(0,SIGN_Y,side*(SIGN_Z+.07)),side,5.60,.013)
 	_light_entrance_sign(side)
 	_canopy_details(side)
 
 func _light_entrance_sign(side: float) -> void:
 	for x in [-1.47, 1.47]:
-		var at := Vector3(x, 4.77, side * (WALL_Z + .68))
+		var at := Vector3(x, SIGN_Y + .44, side * (SIGN_Z + .43))
 		_box("Sign light mounting arm", Vector3(.075,.054,.48), at - Vector3.BACK * side * .24, INK)
 		_box("Sign wash light housing", Vector3(.38,.09,.13), at, INK)
 		_box("Sign wash light lens", Vector3(.32,.014,.095), at + Vector3.DOWN * .046, WHITE).material_override = sign_wash_diffuser
@@ -256,7 +259,7 @@ func update_lights(night: float) -> void:
 func _canopy_details(side: float) -> void:
 	var soffit_z := side*(WALL_Z+1.05)
 	_box("Folded canopy drip edge",Vector3(6.6,.067,.048),
-		Vector3(0,3.405,side*(WALL_Z+2.35)),INK)
+		Vector3(0,3.405,side*CANOPY_EDGE),INK)
 	for x in [-3.27,3.27]:
 		_box("Canopy side trim",Vector3(.048,.067,2.54),Vector3(x,3.405,soffit_z),INK)
 	for x in [-2.4,-1.2,0.0,1.2,2.4]:
