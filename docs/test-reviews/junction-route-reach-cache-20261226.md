@@ -171,3 +171,30 @@ Use the equipment replay above and capture frames 270–274, 288 and 289 immedia
 The five-frame window fell by about 92 ms in each pair. With varying host load, subtracting the median of 270, 271, 273 and 274 from frame 272 gives 259.58 and 310.11 ms of excess in A and 1.51 and 24.29 ms in B. Both controls wrote the same five Mesa paths at 272. Both candidates created one of those paths before the drive and never created the other four. This does not establish a one-to-one transfer of cache entries. Frame 289 was slower in both candidates and needs a separate trace. Route mean changes reversed and p95 rose in both pairs. This only establishes a localized first-visit improvement on Linux llvmpipe. No sustained FPS, hardware GPU, Windows or startup gain is established.
 
 All 320 draw and primitive counts, movement digests, seven intermediate RGB images and final RGB images matched across the four runs. The graphical equipment_warmup test with --capture-menu and --log-city-startup verified exactly one linden sample with the live materials, a detached visibility hierarchy and no remaining warmup viewports. The menu handoff took 68.87 s in this single launch.
+
+## First detailed spruce
+
+The slower frame at 289 also occurs without the linden sample. To check the cause, extend the isolated draw timer above to 295 frames. The diagnostic runs overlapped on separate CPU sets and serve only to identify the work. Both found the same spruce at (11.2, −0.215, 8.6), using mesh 7052 for the trunk and 7056 for the crown. The movement traces matched.
+
+| Submission | Without linden sample ms | With linden sample ms |
+|---|---:|---:|
+| Crown shadow, specialization 65631 | 27.15 | 27.69 |
+| Trunk colour, 26477179 | 47.26 | 45.99 |
+| Crown colour, 26477179 | 47.25 | 45.51 |
+
+The linden and spruce share bark and foliage shaders but have different vertex data. The pinned editor reports format 34896613407 for the linden and 34896613399 for the spruce, a difference of the vertex colour bit. The same three Mesa cache paths were written around frame 289 in all four prior linden runs. The evidence supports a separate spruce transition.
+
+The Compatibility warmup now shares the first spruce trunk and crown alongside the first linden, each with its live overrides. It skips the distance cards and cone mesh. No street geometry changes. A loads the original 8576029b warmup, B uses both species. Repeat the pinned editor equipment replay in B A A B order, capturing 271–273, 287–291 and the final view. The extra time column subtracts the median of 287, 288, 290 and 291 from frame 289. The five-frame total includes the surrounding readbacks.
+
+[Raw intervals](junction-spruce.csv) and [views at 272, 288, 289 and 291](../verification/junction-spruce.jpg).
+
+| Run | 272 ms | 289 ms | 287–291 total ms | Extra time ms | Mean ms | Median ms | p95 ms | Equipment first draw s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| B1 | 129.96 | 134.06 | 675.01 | −1.05 | 149.52 | 149.74 | 175.89 | 33.44 |
+| A1 | 135.11 | 243.33 | 798.49 | 106.13 | 157.63 | 157.12 | 192.97 | 32.22 |
+| A2 | 124.90 | 257.09 | 817.95 | 116.79 | 159.40 | 159.26 | 187.77 | 31.44 |
+| B2 | 159.98 | 206.00 | 958.92 | 14.42 | 199.50 | 198.17 | 240.55 | 33.59 |
+
+All three matching Mesa entries appeared before driving in B and during the approach in A. The local spike shrank in both comparisons. The five-frame total and route averages changed in opposite directions between pairs. All 320 frames matched in draws and primitives and the movement digest and nine RGB captures were identical across all runs. This supports a first-use stutter reduction only on Linux llvmpipe.
+
+The first equipment draw took 1.22 and 2.15 s longer in B. In a separate graphical splash run the menu handoff was 77.77 s versus 68.87 s in the earlier linden run. Load varied and a single launch per version cannot isolate the cause. The graphical equipment_warmup test verified one sample each of the linden, spruce trunk and crown with all live materials. No warmup viewports remained and the 1280 × 720 menu image matched exactly. Keep startup cost open for a smaller vertex-format sample trial.

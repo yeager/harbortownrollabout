@@ -7,7 +7,7 @@ var sampled_finishes := {}
 var tower_mesh_samples := {}
 var field_sample := false
 var trailer_samples := 0
-var linden_samples := 0
+var tree_samples := {}
 var timber_texture := false
 var bench_sample := false
 var boule_views := {}
@@ -67,14 +67,19 @@ func _observe(node: Node) -> void:
 	if node is Warmup:
 		var lamp := not node.find_children("*", "OmniLight3D", false, false).is_empty()
 		var bench := current_scene.game.tram.find_child("Bench seat", true, false) as MeshInstance3D
-		var tree := current_scene.game.get_node("StreetTree_00").find_child("Kajträd", true, false) as MeshInstance3D
+		var tree_parts := {}
+		for tree_name in ["StreetTree_00", "StreetTree_01"]:
+			var tree := current_scene.game.get_node(tree_name) as Node
+			for part: MeshInstance3D in tree.find_children("*", "MeshInstance3D", true, false):
+				tree_parts[part.mesh] = part
 		for sample in node.get_children():
-			if sample is MeshInstance3D and sample.mesh == tree.mesh:
-				assert(lamp and sample.position.x < 0 and sample.cast_shadow == tree.cast_shadow)
+			if sample is MeshInstance3D and tree_parts.has(sample.mesh):
+				var source: MeshInstance3D = tree_parts[sample.mesh]
+				assert(lamp and sample.position.x < 0 and sample.cast_shadow == source.cast_shadow)
 				assert(sample.visibility_parent.is_empty())
-				for surface in tree.mesh.get_surface_count():
-					assert(sample.get_active_material(surface) == tree.get_active_material(surface))
-				linden_samples += 1
+				for surface in source.mesh.get_surface_count():
+					assert(sample.get_active_material(surface) == source.get_active_material(surface))
+				tree_samples[source.name] = tree_samples.get(source.name, 0) + 1
 			if sample is MeshInstance3D and sample.material_override:
 				if sample.material_override.resource_name == "Body enamel" and "teslo_sybertrak.glb" in sample.material_override.resource_path:
 					body_enamel_views[[lamp, sample.position.x > 0]] = true
@@ -211,8 +216,10 @@ func _check() -> void:
 	passed = passed and field_sample and bench_sample and timber_texture
 	print("Trailer film omni samples ", trailer_samples)
 	passed = passed and trailer_samples == 1
-	print("Linden omni samples ", linden_samples)
-	passed = passed and linden_samples == 1
+	print("Tree omni samples ", tree_samples)
+	passed = passed and tree_samples.size() == 3
+	for part: StringName in [&"Kajträd", &"Avsmalnande granstam", &"Oregelbundna grengrenar"]:
+		passed = passed and tree_samples.get(part, 0) == 1
 	passed = passed and tower_mesh_samples.size() == 2
 	print("Tower live instanced samples ", tower_mesh_samples)
 	passed = passed and sampled_finishes.size() == 2 and sampled_line and sampled_equipment and remaining.is_empty()

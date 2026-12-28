@@ -3,7 +3,8 @@
 - [x] [Isolate first-visit cache effects on three junction stalls and record the equipment control](test-reviews/junction-route-reach-cache-20261226.md#first-visit-to-the-junction).
 - [x] [Trace the junction stalls and keep daytime response flashes on the lenses](test-reviews/junction-route-reach-cache-20261226.md#daylight-emergency-traffic).
 - [x] [Trace the frame 272 linden transition and prepare its live surfaces in the Compatibility splash](test-reviews/junction-route-reach-cache-20261226.md#first-detailed-linden).
-- [ ] Trace frame 289 and check whether the linden sample affects later first-use shader work.
+- [x] [Separate the spruce stall from the linden transition and prepare its trunk and crown](test-reviews/junction-route-reach-cache-20261226.md#first-detailed-spruce).
+- [ ] Compare smaller tree samples preserving vertex formats against the live meshes for startup and first visits.
 - [x] [Replace the concrete grid and preserve skate scratches under bright daylight](model-reviews/ice-rink-20261223.md#slab-and-ice-materials).
 - [x] [Rate the outdoor rink and skip ice shading and markings on bare concrete](model-reviews/ice-rink-20261223.md#assembled-rink).
 - [x] [Check continuous traffic rendering and identify three repeatable stalls](test-reviews/junction-route-reach-cache-20261226.md#continuous-rendering).
