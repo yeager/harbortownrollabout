@@ -401,28 +401,39 @@ def build(key, length, width, axles, color, belt, cabin):
         point.z += bow*.015*t
         return point
 
-    def saav_side(side, index, roof_index):
+    if key == "classic_fastback":
         # Two side windows separated by one slim B-pillar.
         # Align the B-pillar over the door seam and leave a painted C-pillar.
-        stations = [
+        side_stations = [
             (-.88,.18,.18),(-.83,.15,.15),(-.80,.074,.21),
             (-.76,.062,.36),(-.71,.057,.52),(-.63,.054,.70),
             (-.54,.053,.85),(-.49,.053,.909),(-.42,.053,.935),
-            (-.34,.053,.943),(-.23,.053,.946),(.06,.053,.948),
-            (.28,.053,.945),(.48,.054,.941),(.517,.056,.934),
+            (-.34,.053,.943),(-.23,.053,.946),(-.09,.053,.947),(.06,.053,.948),(.17,.053,.947),
+            (.28,.053,.945),(.38,.053,.943),(.48,.054,.941),(.517,.056,.934),
             (.559,.060,.925),(.60,.065,.917),(.69,.069,.910),
             (.83,.076,.892),(.96,.091,.849),(1.04,.111,.797),
             (1.09,.135,.741),(1.14,.176,.657),(1.18,.236,.552),
             (1.205,.320,.453),(1.22,.422,.422),
             (1.37,.422,.422),(1.49,.422,.422),(1.57,.422,.422),
         ]
+
+    def fastback_header(y, side):
+        # Both glass headers stay fixed. Bow the rail inwards near the apex.
+        t = (y-roof_front)/(roof_rear-roof_front)
+        half = width * (cabin[1][2]*(1-t) + cabin[-2][2]*t - .19*t*(1-t))
+        z = crown_front*(1-t) + crown_rear*t + .78*t*(1-t) - .015*(1-t)
+        return Vector((side*half,y,z))
+
+    def saav_side(side, index, roof_index):
         rows = []
-        for y, low, high in stations:
+        for y, low, high in side_stations:
             interval = next(i for i in range(len(cabin)-1) if cabin[i+1][0] >= y)
             fraction = (y-cabin[interval][0])/(cabin[interval+1][0]-cabin[interval][0])
             first, last = sections[interval:interval+2]
             bottom = Vector(first[index]).lerp(Vector(last[index]),fraction)
             top = Vector(first[roof_index]).lerp(Vector(last[roof_index]),fraction)
+            if roof_front <= y <= roof_rear:
+                top = fastback_header(y, side)
             if high == low:
                 high += .002
             border = min(.030,(high-low)*.24)
@@ -439,7 +450,7 @@ def build(key, length, width, axles, color, belt, cabin):
         finishes = (paint,RUBBER,window_molding,RUBBER,glass,
                     RUBBER,window_molding,RUBBER,paint)
         for i, (a,b) in enumerate(zip(rows,rows[1:])):
-            y = stations[i][0]
+            y = side_stations[i][0]
             pillar = y == .517
             for band, finish in enumerate(finishes):
                 if pillar or not -.83 <= y < 1.22:
@@ -457,30 +468,30 @@ def build(key, length, width, axles, color, belt, cabin):
         crown_front = sections[1][1][2]+.015
         crown_rear = sections[-2][1][2]
         previous_row = []
-        for i in range(1, len(sections)-2):
-            for step in range(9 if i == len(sections)-3 else 8):
-                t = step/8
-                left = Vector(sections[i][1]).lerp(Vector(sections[i+1][1]),t)
-                right = Vector(sections[i][2]).lerp(Vector(sections[i+1][2]),t)
-                position = (left.y-roof_front)/(roof_rear-roof_front)
-                crown_height = (crown_front*(1-position) + crown_rear*position
-                                + .88*position*(1-position))
-                crown = crown_height-left.z
-                row = []
-                for u in roof_columns:
-                    point = left.lerp(right,u)
-                    bow = 4*u*(1-u)
-                    point.z += bow*crown
-                    if i == 1:
-                        point.y -= .023*bow*(1-t)**2
-                    row.append(len(verts))
-                    verts.append(point)
-                for col in range(len(previous_row)-1):
-                    smooth_cabin_faces.add(len(faces))
-                    faces.append((previous_row[col+1],row[col+1],row[col],previous_row[col]))
-                    mats.append(paint)
-                previous_row = row
-
+        for y, _, _ in side_stations:
+            if not roof_front <= y <= roof_rear:
+                continue
+            left = fastback_header(y, -1)
+            right = fastback_header(y, 1)
+            position = (y-roof_front)/(roof_rear-roof_front)
+            crown_height = (crown_front*(1-position) + crown_rear*position
+                            + .88*position*(1-position))
+            crown = crown_height-left.z
+            row = []
+            for u in roof_columns:
+                point = left.lerp(right,u)
+                bow = 4*u*(1-u)
+                point.z += bow*crown
+                if y < cabin[2][0]:
+                    t = (y-roof_front)/(cabin[2][0]-roof_front)
+                    point.y -= .023*bow*(1-t)**2
+                row.append(len(verts))
+                verts.append(point)
+            for col in range(len(previous_row)-1):
+                smooth_cabin_faces.add(len(faces))
+                faces.append((previous_row[col+1],row[col+1],row[col],previous_row[col]))
+                mats.append(paint)
+            previous_row = row
     if key == "electric_sedan":
         # Blend the side profile between the glass headers with a cubic roof spine.
         front, rear = sections[1], sections[-2]

@@ -112,7 +112,8 @@
 - [x] [Fit five-spoke snowmobile rollers and check clearance, wheel motion and rendering cost](model-reviews/mixed-fleet.md#snowmobile-rollers).
 - [x] [Centre fastback needles and reduce dashboard geometry at all distances](model-reviews/early-fleet.md#fastback-instruments).
 - [x] [Seat the fastback front lamps in painted carriers and verify the optical finish](model-reviews/early-fleet.md#fastback-front-lamps).
-- [ ] Smooth the fastback roof arc and inspect banding across the side panels.
+- [x] [Smooth the fastback roof arc and inspect side panel highlights](model-reviews/early-fleet.md#fastback-roof).
+- [ ] Match the classic fastback sill to the door finish and check the broad highlight in city lighting.
 - [x] [Replace the classic estate grille and verify the lamps and draw counts](model-reviews/early-fleet.md#classic-estate-grille).
 - [ ] Check the classic estate mirror shape and distant grille highlights in motion.
 - [x] [Reshape the electric sedan bonnet and batch wheel bolts](model-reviews/early-fleet.md#electric-sedan-bonnet).

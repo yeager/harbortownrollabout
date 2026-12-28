@@ -5,10 +5,36 @@ import bpy
 from mathutils import Vector
 
 
+def check_roof(cabin):
+    # Compare geometric edges across split normals on the roof and side panes.
+    roof, sides = set(), set()
+    for face in cabin.data.polygons:
+        if face.normal.z > .7:
+            edges = roof
+        elif abs(face.normal.x) > .7:
+            edges = sides
+        else:
+            continue
+        for a, b in face.edge_keys:
+            pair = tuple(sorted(tuple(round(v, 5) for v in cabin.data.vertices[i].co)
+                                for i in (a, b)))
+            edges.add(pair)
+    for sign in (-1, 1):
+        rail = [edge for edge in roof & sides
+                if all(x*sign > .5 and -.49 <= y <= 1.09 and z >= 1.18 for x, y, z in edge)]
+        points = sorted({(y, z) for edge in rail for _, y, z in edge})
+        assert len(rail) >= 16 and len(points) == len(rail)+1, (sign, points)
+        assert points[0] == (-.49, 1.345) and points[-1] == (1.09, 1.185)
+        slopes = [(b[1]-a[1])/(b[0]-a[0]) for a, b in zip(points, points[1:])]
+        assert all(0 < a-b < .10 for a, b in zip(slopes, slopes[1:])), slopes
+    print("Both roof edges match the curved side panels from windscreen to rear glass.")
+
+
 def check():
     asset = Path(__file__).resolve().parents[1] / "vehicles/classic_fastback.glb"
     bpy.ops.import_scene.gltf(filepath=str(asset))
     parts = bpy.context.selected_objects
+    check_roof(next(part for part in parts if part.name == "Cabin"))
     body = next(part for part in parts if part.name == "Painted bodyshell")
     lamps = [part for part in parts if part.name.startswith("Rear combination lamp housing")]
     assert len(lamps) == 2, "Expected two rear housings"

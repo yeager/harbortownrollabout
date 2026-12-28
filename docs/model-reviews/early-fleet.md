@@ -98,3 +98,11 @@ Two ABBA BAAB runs with the front lamp fixture above applied the same pressed gl
 | 4 m dim | 14.28 → 13.21 | 17.02 → 14.87 | 16.05 → 13.33 | 18.03 → 15.00 |
 
 This establishes a saving on the isolated Linux software renderer. It does not isolate the cause of the earlier lamp regression or measure Windows or city performance. Raise detail from 60 to 65. Material and likeness still limit the overall score to 55.
+
+## Fastback roof
+
+[Roof comparison](../verification/fastback-roof.jpg). The first three rows show the prior shape on the left. The last row shows both sides of the revised car in the city. Following the [side and tail reference](https://commons.wikimedia.org/wiki/File%3ASaab_96_left_side_and_tail_view.jpg), the window tops now follow the continuous arc above the doors. The roof and side glass use the same longitudinal samples. The side profile no longer flattens abruptly over the pillar. Raise silhouette from 60 to 65. Material response and likeness still limit the score to 55. The door highlight remains broad in the light sweep and the in-game sill appears greener than the body.
+
+Only Cabin changed vertex positions among 180 exported mesh nodes. Cabin dropped from 2,414 to 1,982 triangles and the vehicle from 70,218 to 69,786. The Blender test checks both seams, fixed header endpoints, decreasing slopes and the 270 existing lamp samples. Source and reimport passed Blender 5.3.1 game checks. Reviewed colour and wire views. Retain split panel boundaries for separate normals, planar source polygons for export triangulation and existing stacked UVs for non-baked finishes. Unused source slots, instrument overlays and hidden contacts at seat rails, lamps, plates and body remain outside this cabin change. The gallery drive passed forward, steering, braking and reverse.
+
+Linux Godot NG 26443087b llvmpipe Compatibility with shadows, isolated GLBs at 960 × 760. Sweep sun elevation and azimuth for 20 measured frames after four settling frames per block, ABBA BAAB, 80 frames per variant per view. Side mean changed from 34.56 to 35.79 ms, rear quarter from 49.77 to 46.11 and front quarter from 42.14 to 47.41. Draw counts remained 270, 382 and 505 respectively. No overall speedup established.
