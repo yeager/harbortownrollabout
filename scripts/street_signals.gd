@@ -169,21 +169,27 @@ func junction_queue_gap(pos: Vector3, heading: Vector3, reach: float, length: fl
 			var previous := start
 			var step := 1
 			while step <= int(JUNCTION_LOOKAHEAD):
-				var sample := route.sample_baked(fposmod(distance + step, route_length))
+				var sample := route.sample_baked(distance + step if can_skip else fposmod(distance + step, route_length))
 				sample.y = 0
 				var hit: Variant = zone.intersects_segment(previous, sample)
-				if approach == INF and hit != null:
+				if hit != null:
 					approach = step - 1 + previous.distance_to(hit) / maxf(.001, previous.distance_to(sample))
+					if approach < reach - .05 or approach - reach >= nearest:
+						break
 					entry_point = hit
-				if approach < INF and not zone.has_point(sample):
-					if hit != null:
+					# The entry chord can also cross the exit. Otherwise follow
+					# the turn until the first sample outside the box.
+					while step < int(JUNCTION_LOOKAHEAD) and zone.has_point(sample):
+						previous = sample
+						step += 1
+						sample = route.sample_baked(distance + step if can_skip else fposmod(distance + step, route_length))
+						sample.y = 0
+					if not zone.has_point(sample):
 						exit_point = zone.intersects_segment(sample, previous)
 						exit_heading = previous.direction_to(sample)
-					else:
-						approach = INF
 					break
 				previous = sample
-				if can_skip and approach == INF:
+				if can_skip:
 					# A gap along either axis is a lower bound on distance to the box.
 					# Below 4096 m, 8192 float32 additions lose at most 1 m total.
 					# Reserve another metre for interpolation and boundary contact.
@@ -193,7 +199,7 @@ func junction_queue_gap(pos: Vector3, heading: Vector3, reach: float, length: fl
 						step += skip
 						if step >= int(JUNCTION_LOOKAHEAD):
 							break
-						previous = route.sample_baked(fposmod(distance + step, route_length))
+						previous = route.sample_baked(distance + step)
 						previous.y = 0
 				step += 1
 			if exit_point == null:

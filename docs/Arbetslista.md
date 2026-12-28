@@ -271,6 +271,7 @@
 - [x] [Revise fire station siding and compare matched day and night views](model-reviews/fire-station-whole-building-20261227.md#painted-timber-revision).
 - [ ] Review the museum perimeter horizon and remaining unscored subjects against references.
 - [x] [Reuse current poses for junction bounds](test-reviews/traffic-lane-scan-20261227.md#projecting-junction-bounds-from-the-current-pose). Lower median traffic CPU time with mixed p95 results.
+- [x] [Separate junction entry and exit scans and verify turning queues against recorded blockers](test-reviews/traffic-lane-scan-20261227.md#following-a-turn-after-junction-entry).
 - [x] [Share vehicle ordering between traffic and junction checks](test-reviews/traffic-lane-scan-20261227.md#shared-junction-vehicle-order). Verify queues, reversing and recovery loads.
 - [x] [Skip distant puddle ellipses during wheel sweeps](test-reviews/puddle-sweep-20261227.md). Compare wet route audio events and trailer contacts.
 - [x] [Give the articulated dumper a dedicated diesel loop](test-reviews/firing-order-20261227.md#articulated-dumper-loop) and restore PCM looping on the golf cart.

@@ -56,6 +56,32 @@ func _initialize() -> void:
 		gap = signals.junction_queue_gap(Vector3(12, 0, 11), Vector3.FORWARD,
 				0, 3, 1, obstacles, route, route.get_baked_length() - offset, true, blocker)
 		assert(is_finite(gap) and blocker == obstacles)
+	# A turn inside the box must follow its final chord to the blocked outlet.
+	route.clear_points()
+	for point in [Vector3(-12, 0, 0), Vector3.ZERO, Vector3(0, 0, 80)]:
+		route.add_point(point)
+	var outlet := AABB(Vector3(-.5, -1, 6), Vector3(1, 2, 1))
+	var farther := AABB(Vector3(-.5, -1, 21), Vector3(1, 2, 1))
+	obstacles.assign([farther, outlet])
+	signals._add_junction_box(Vector3(0, 0, 15), Vector2(3, 3))
+	for order in [[0, 1], [1, 0]]:
+		for cell in signals.junction_approach_grid:
+			signals.junction_approach_grid[cell] = order
+		gap = signals.junction_queue_gap(route.get_point_position(0), Vector3.RIGHT,
+				2, 4, 1, obstacles, route, 0, false, blocker)
+		assert(absf(gap - 7) < .001 and blocker == [outlet])
+		# Already entering the first junction. The next one must still be checked.
+		gap = signals.junction_queue_gap(Vector3(-4, 0, 0), Vector3.RIGHT,
+				2, 4, 1, obstacles, route, 8, false, blocker)
+		assert(absf(gap - 14) < .001 and blocker == [farther])
+	# Entry alone is insufficient if the lookahead ends inside the crossing.
+	route.clear_points()
+	route.add_point(Vector3(-54, 0, 0))
+	route.add_point(Vector3(12, 0, 0))
+	obstacles.assign([AABB(Vector3(4, -1, -.5), Vector3(1, 2, 1))])
+	gap = signals.junction_queue_gap(route.get_point_position(0), Vector3.RIGHT,
+			2, 4, 1, obstacles, route, 0, false, blocker)
+	assert(is_inf(gap) and blocker.is_empty())
 	signals.free()
-	print("Junction final chord, displaced start, route and box edits, fallbacks and wrap passed.")
+	print("Junction final chord, displaced start, route and box edits, fallbacks, wrap, turning exits and lookahead passed.")
 	quit()

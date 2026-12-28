@@ -118,3 +118,24 @@ For the junction projection, follow the shared-order procedure above with a temp
 Median traffic time fell 5–15 µs and total time fell in all four comparisons. The 95th percentile increased 10–63 µs in three runs and decreased 34 µs in one. There is no evidence of a consistent tail improvement or higher rendered FPS.
 
 All four drives matched the previous 128.81 m traffic, pedestrian and rail traces. The separate 900-step graphical drive matched the full movement trace and all six RGB captures from df745934. The traffic_projection test checked 16,384 junction boxes against the original expression, including scaled and tilted poses. junction_queue, traffic_network_contacts and heavy_recovery passed in fresh profiles.
+
+## Following a turn after junction entry
+
+Compared with 675580a3 on AMD Linux, Godot NG 26443087b. The entry scan still tests the first chord from the actual car and is allowed to skip only unreachable samples. Once a chord enters the box, its gap is fixed. Stop that box immediately if the car is already entering or the gap cannot beat the current blocker. Otherwise follow the one-metre samples to the first outside point. A box is convex, so two consecutive inside points need no intersection test. The reverse intersection on the exit chord still determines the precise outlet. Direct distances replace modulo only under the existing bounded, nonwrapping guard.
+
+The first version only removed interior intersections and rejected uncompetitive entries. Total traffic time rose 0.3% in one order and fell 1.6% in the other. Reject two additional experiments that cached nearby parked bounds. Copying filtered lists up front increased traffic time by 4.2% and 3.6%. Delaying those copies until exit still increased it by 0.2% and 0.4%. Neither cache ships. Parking, obstacle order and the full driver list remain unchanged.
+
+The final split scan matched 65,536 previous gap and blocker results including 2,576 finite gaps. Seed 14791 used 16 city routes and 16 synthetic curves, varied bake intervals, displaced starts, offsets beyond both ends, five obstacles and alternating emergency checks. The expanded junction_route_steps test covers a turn to a blocked outlet, reversed box order, an already-entering car, and a lookahead ending inside the box. Junction_queue and traffic_network_contacts also passed with two- and three-car queues, a blocked exit, 480 moving steps, independent braking and broken post handling.
+
+### CPU measurements
+
+Fresh XDG directories per run, affinity 0–7 and 16–23. A temporary subclass used identical copies of the city traffic update calling either the previous or revised junction query. The headless update_phase_profile drive used seed 74 and ten warmup steps followed by 1,200 fixed steps at 60 Hz. Each variant contributed 600 samples. Both orders covered 128.81 m with matching traffic, pedestrian and rail traces.
+
+| Order | Traffic median µs old → new | p95 µs old → new | Total ms old → new |
+|---|---:|---:|---:|
+| ABBA BAAB | 2509 → 2456 | 3272 → 3150 | 1488.894 → 1458.908 |
+| BAAB ABBA | 2043 → 2034 | 2738 → 2630 | 1273.022 → 1244.033 |
+
+The traffic phase took 2.0% and 2.3% less total time. A separate 490-step drive captured 7,389 actual city queue calls with copies of their obstacle arrays. Every answer and blocker matched on replay. Three ABBA BAAB cycles yielded median full-batch times of 151.91 ms before and 138.93 ms after, a reduction of 8.5%. These are CPU measurements. They do not establish rendered FPS or Windows performance.
+
+Two separate graphical drives switched the city query between the old and new implementations for all 1,210 steps. Seed 74, daylight, traffic colour offset zero, held throttle, 60 Hz simulation, Xvfb Compatibility and eight llvmpipe workers with the same initial Mesa cache. Both traces of player, camera, road vehicles and pedestrians matched. After six settling frames at each checkpoint, [steps 40, 180, 360, 600, 900 and 1209](../verification/junction-turn-scan.jpg) matched exactly in all RGB channels at 960 × 760.
