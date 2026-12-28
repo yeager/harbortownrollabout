@@ -113,19 +113,39 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	var head: Node3D = yard._pivot(stick, "Harvesting head", Vector3(0,-1.52,-1.36))
 	yard._box(head, "Head back plate", Vector3(.78,1.03,.15), Vector3(0,-.55,.16), PAINT)
 	yard._cylinder(head, "Head rotator", .17, .32, Vector3(0,-.13,0), STEEL)
+	var bars := preload("res://vehicles/forestry_feed_teeth.glb").instantiate()
+	var teeth := (bars.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+	bars.free()
+	var steel := StandardMaterial3D.new()
+	steel.albedo_color = Color("#948b79")
+	steel.metallic = .72
+	steel.roughness = .49
 	for side in [-1, 1]:
-		yard._box(head, "Head cheek", Vector3(.13,.90,.38), Vector3(side*.38,-.55,-.03), PAINT)
+		yard._box(head, "Head cheek %d" % side, Vector3(.13,.90,.23), Vector3(side*.38,-.55,.055), PAINT)
 		yard._cylinder(head, "Knife pivot", .10, .17, Vector3(side*.36,-.25,-.11), STEEL, Vector3.UP)
 		for level in [-.27, -.88]:
 			var elbow := Vector3(side*.57,level,-.31)
 			yard._beam(head, "Curved knife root", Vector3(side*.36,level,-.10), elbow, .13,.13, STEEL)
 			yard._beam(head, "Curved knife tip", elbow, Vector3(side*.24,level,-.51), .10,.11, STEEL)
-		yard._cylinder(head, "Feed roller", .16, .40, Vector3(side*.35,-.59,-.25), RUBBER, Vector3.UP)
-		for ridge in 5:
-			yard._cylinder(head, "Feed roller rib", .17, .025, Vector3(side*.35,-.75+ridge*.08,-.25), STEEL)
+		var centre := Vector3(side*.35,-.59,-.25)
+		yard._cylinder(head, "Roller axle", .092, .49, centre, FRAME)
+		for end in [-1, 1]:
+			yard._cylinder(head, "Roller flange", .137, .022, centre + Vector3.UP*end*.183, STEEL)
+			yard._box(head, "Bearing carrier", Vector3(.18,.065,.37),
+				centre + Vector3(0,end*.23,.11), PAINT)
+		var roller := MeshInstance3D.new()
+		roller.name = "Feed roller teeth"
+		roller.mesh = teeth
+		roller.material_override = steel
+		roller.position = centre
+		head.add_child(roller, true)
 	yard._box(head, "Saw housing", Vector3(.95,.18,.61), Vector3(0,-1.10,-.04), FRAME)
 	for frame in [root, front, rear, cab, boom, stick, head]:
-		Batch.new()._batch_fixed(frame)
+		Batch.new()._batch_fixed(frame, yard if frame == head else null)
+	# The axle and flanges cast the drum shadow. Skip the small serrations.
+	for part in head.get_children():
+		if part is MeshInstance3D and part.material_override == steel:
+			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return {"front":front, "rear":rear, "bogies":bogies, "wheels":wheels, "cab":cab,
 		"wheel":wheel, "boom":boom, "stick":stick, "head":head,
 		"seat":cab.get_node("Seat cushion")}

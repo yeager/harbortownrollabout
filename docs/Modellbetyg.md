@@ -92,7 +92,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Snow blower | 80 | 65 | 75 | 60 | 70 | 85 | **60/100** | 40 | [ZAUGG Rolba 500 official gallery](https://www.zaugg.swiss/products/rolba/500); [matched chute day/night and swivel views](model-reviews/snow-blower-discharge-20261227.md), [intake review](model-reviews/snow-blower-intake-20261226.md). Rounded main forms and working job are verified, but the simplified cabin, auger/service detail and broad enamel finish remain below the photographic reference. Native Windows and measured frame cost are open. |
 | Road grader | 80 | 70 | 75 | 60 | 70 | 85 | **60/100** | 40 | [Volvo G930B official brochure cab images](https://www.volvoce.com/-/media/volvoce/global-site/products-and-services/past-products/documents/10-motor-graders/07-volvo/v-g930b-960b/productbrochure_g930btog960b_en_22_20025743-c.pdf#page=10); [matched rear/oblique/distant day/night game views](model-reviews/road-grader-rear-cab-20261227.md), [hood](model-reviews/road-grader-engine-hood-20261226.md), [mirrors](model-reviews/road-grader-dual-mirrors-20261226.md). Six-wheel/moldboard silhouette and mission integration are verified; cabin, tire/engine detail and largely uniform finishes still fall short. Native Windows and measured frame cost are open. |
 | Telescopic handler | 70 | 65 | 70 | 55 | 65 | 75 | **55/100** | 45 | [Boom and engine housing](model-reviews/telehandler-20261224.md#boom-and-engine-housing) |
-| Forestry harvester | 70 | 60 | 60 | 50 | 65 | 75 | **50/100** | 50 | [Views and class references](model-reviews/site-machines.md) |
+| Forestry harvester | 70 | 65 | 60 | 55 | 65 | 75 | **55/100** | 45 | [Feed roller review](model-reviews/forestry-harvester-20261226.md#serrated-feed-rollers) |
 | Tractor with round baler | 65 | 55 | 70 | 50 | 60 | 75 | **50/100** | 50 | [Views and class references](model-reviews/site-machines.md) |
 | Tree spade truck | 65 | 60 | 65 | 50 | 55 | 75 | **50/100** | 50 | [Blade and carry revision](model-reviews/tree-spade-20261226.md) |
 | Watering tanker truck | 70 | 60 | 60 | 50 | 65 | 75 | **50/100** | 50 | [Views and class references](model-reviews/site-machines.md) |
@@ -261,7 +261,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 73 | Ice resurfacer | Site `ice_resurfacer` | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 74 | Road grader | Site `road_grader` | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 75 | Telescopic handler | Site `telescopic_handler` | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 76 | Forestry harvester | Site `forestry_harvester` | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 76 | Forestry harvester | Site `forestry_harvester` | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 77 | Tractor with round baler | Site `round_baler` | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 78 | Tree spade truck | Site `tree_spade` | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 79 | Watering tanker truck | Site `watering_tanker` | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |

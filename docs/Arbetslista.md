@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Replace overlapping harvester drums with serrated steel rollers and check the cab and head views](model-reviews/forestry-harvester-20261226.md#serrated-feed-rollers).
 - [x] [Reduce truck steering and mixer fastener geometry and compare yard and cab views](test-reviews/construction-rim-cost.md).
 - [x] [Verify both mixer chassis batches and all twelve rotating wheel assemblies](test-reviews/construction-rim-cost.md#wheel-assembly-audit).
 - [x] [Connect the harvester and handler steering rims to their columns and test contact while turning](model-reviews/site-machines.md#dished-steering-wheels).

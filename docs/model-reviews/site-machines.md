@@ -9,7 +9,7 @@ To reproduce the views, set SITE_VIEW_OUT to an absolute directory and run the p
 ![Amphibious rescue vehicle, harvester, hovercraft and road-rail truck](../verification/site-machines-1.jpg)
 
 - [Amphibious rescue](amphibious-rescue-20261226.md). The eight wheels and stretcher agree with the Aurora layout. The tubular cage reads clearly, but the open rear, simplified tire faces and single-color windshield surround look unfinished.
-- [Forestry harvester](forestry-harvester-20261226.md). Eight wheels, paired arches and the articulated boom follow the dimension drawing. The hydraulic routing and cutting head are sparse and the lime hood loses contrast.
+- [Forestry harvester](forestry-harvester-20261226.md). Eight wheels, paired arches and the articulated boom follow the dimension drawing. The head now has serrated feed rollers. Hydraulic routing remains sparse and the lime hood loses contrast.
 - [Rescue hovercraft](rescue-hovercraft-20261226.md). The duct and paired rudders suit the rescue class. The new skirt closes the hull gap. The open cockpit still needs formed seats, fan protection detail and more convincing rubber.
 - [Road-rail truck](road-rail-20261226.md). Baseline before the linked guide gear revision. The guide wheels distinguish the conversion, but the support arms and open bed lack the hydraulic and mounting details seen on Harsco attachments. Pale cab highlights flatten the roof and windscreen surround.
 

@@ -1,6 +1,6 @@
 # Runtime mesh source register
 
-248 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
+250 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
 
 ## Characters (25)
 
@@ -136,7 +136,7 @@
 | [wash_hall.glb](<../environment/wash_hall.glb>) | 11,980 | 3 | 0 |
 | [wash_tower.glb](<../environment/wash_tower.glb>) | 2,004 | 4 | 0 |
 
-## Vehicles (124)
+## Vehicles (126)
 
 | Source | Triangles | Materials | Images |
 | --- | ---: | ---: | ---: |
@@ -151,7 +151,7 @@
 | [amphibious_rescue_hull.glb](<../vehicles/amphibious_rescue_hull.glb>) | 424 | 1 | 0 |
 | [articulated_dumper.glb](<../vehicles/articulated_dumper.glb>) | 50,324 | 15 | 0 |
 | [asphalt_paver.glb](<../vehicles/asphalt_paver.glb>) | 98,336 | 11 | 0 |
-| [aventaro.glb](<../vehicles/aventaro.glb>) | 28,050 | 16 | 0 |
+| [aventaro.glb](<../vehicles/aventaro.glb>) | 27,894 | 16 | 0 |
 | [baler_press_roller.glb](<../vehicles/baler_press_roller.glb>) | 68 | 1 | 0 |
 | [baler_tractor_hood.glb](<../vehicles/baler_tractor_hood.glb>) | 436 | 1 | 0 |
 | [baler_tractor_rear_fender.glb](<../vehicles/baler_tractor_rear_fender.glb>) | 68 | 1 | 0 |
@@ -180,6 +180,7 @@
 | [food_truck.glb](<../vehicles/food_truck.glb>) | 109,003 | 21 | 0 |
 | [food_truck_road.glb](<../vehicles/food_truck_road.glb>) | 106,232 | 27 | 0 |
 | [foord_t.glb](<../vehicles/foord_t.glb>) | 60,357 | 18 | 0 |
+| [forestry_feed_teeth.glb](<../vehicles/forestry_feed_teeth.glb>) | 920 | 1 | 0 |
 | [forestry_harvester_hood.glb](<../vehicles/forestry_harvester_hood.glb>) | 388 | 1 | 0 |
 | [forestry_harvester_tandem_guard.glb](<../vehicles/forestry_harvester_tandem_guard.glb>) | 100 | 1 | 0 |
 | [golf_cart.glb](<../vehicles/golf_cart.glb>) | 8,688 | 6 | 0 |
@@ -264,3 +265,4 @@
 | [wood_chipper_hopper.glb](<../vehicles/wood_chipper_hopper.glb>) | 84 | 1 | 0 |
 | [wood_chipper_housing.glb](<../vehicles/wood_chipper_housing.glb>) | 444 | 1 | 0 |
 | [work_carrier_wheels.glb](<../vehicles/work_carrier_wheels.glb>) | 9,048 | 3 | 1 |
+| [workplace_spider.glb](<../vehicles/workplace_spider.glb>) | 442 | 1 | 0 |
