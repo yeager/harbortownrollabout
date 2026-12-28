@@ -56,7 +56,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Concrete mixer | 70 | 65 | 70 | 50 | 60 | 70 | **50/100** | 50 | [Road ID 35](model-reviews/civic-fleet.md) |
 | Ladder truck | 70 | 70 | 75 | 55 | 60 | 70 | **55/100** | 45 | [Road ID 36](model-reviews/north-fleet.md) |
 | Road marking truck | 65 | 50 | 65 | 45 | 50 | 60 | **45/100** | 55 | [Road ID 38](model-reviews/north-fleet.md) |
-| Vacuum truck | 70 | 55 | 65 | 45 | 55 | 60 | **45/100** | 55 | [Road ID 39](model-reviews/north-fleet.md) |
+| Vacuum truck | 70 | 60 | 65 | 50 | 60 | 60 | **50/100** | 50 | [Hose storage and enamel](model-reviews/north-fleet.md#vacuum-tank-and-hose-storage) |
 | Timber truck | 70 | 60 | 70 | 50 | 60 | 70 | **50/100** | 50 | [Stack contact and grain](model-reviews/north-fleet.md#timber-load) |
 | Concrete pump truck | 65 | 60 | 65 | 50 | 50 | 75 | **50/100** | 50 | [Road ID 42](model-reviews/north-fleet.md) |
 | Street sweeper | 70 | 70 | 70 | 55 | 65 | 65 | **55/100** | 45 | [Road ID 43](model-reviews/north-fleet.md) |
@@ -186,7 +186,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 37 | Ladder truck | Road ID 36 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 38 | Road milling machine | Road ID 37 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 39 | Road marking truck | Road ID 38 | [Provisional 45/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 40 | Vacuum truck | Road ID 39 | [Provisional 45/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 40 | Vacuum truck | Road ID 39 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 41 | Snow blower | Road ID 40 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 42 | Timber truck | Road ID 41 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 43 | Concrete pump truck | Road ID 42 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |

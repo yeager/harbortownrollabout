@@ -37,3 +37,17 @@ An initial shader using angular coordinates throughout looked striped and took l
 | Cut ends | 2826 | 55.29 | 2802 | 55.02 |
 
 Draw counts fell in every view. Timing was mixed, including a small side-view regression. These samples do not establish an overall gameplay or Windows speedup.
+
+## Vacuum tank and hose storage
+
+[City comparison](../verification/vacuum-side-20261228.jpg) with the previous model above and revised truck below. The [sewer jetter](https://commons.wikimedia.org/wiki/File%3ASewage_vacuum_jetting_truck_C_IMG_8679.JPG) and [ZWAR service truck](https://www.zwar.de/abwasser/kleinklaranlagen) informed the side equipment and pipe storage. The new truck carries a suction extension with paired cam couplings on each flank. Steel rails protect the gap between axles. Their mounts line up with the chassis beams. The pipe straps sit on the two existing hoops.
+
+The first review mistook the overexposed crowns for flat discs. Both heads already had curvature. The new blue-grey enamel covers the exterior only. The inner lining and double-sided front shadow setting remain intact. Barrel highlights still clip in direct sunlight. The stored extensions have simplified closed sockets and do not deploy. Provisional detail rises to 60, material response to 50 and likeness to 60.
+
+The door bolts, jetting hose windings and hanging hose ribs now each share a mesh under their respective moving parent. On repeated construction only the fixed groups are reused. The hinge barrels and latch handles remain on each door.
+
+The Linux Compatibility checks covered head curvature, 50 tyre poses against cabinets and new equipment, 100 saddle clearance poses, 95 door sweep samples and 96 hydraulic poses. The body test checks repeated construction and the inlet, reel and fastener group counts.
+
+[Rear service views](../verification/vacuum-door-20261228.jpg) use a separate fixture at 0°, 45° and 95° because a building blocked the fourth city camera. The drain scenario verified hose lowering, retraction, saved drainage and renewed flooding after heavy rain.
+
+Godot NG 26443087b on Linux Compatibility with eight llvmpipe workers at 900 × 720. Two fresh profiles used matching daylight cameras and six settling frames before twelve timed frames per view. Draws changed from 1609 to 1557 at the cab quarter, 1255 to 1261 broadside and 1276 to 1234 near the rear. Mean milliseconds per frame changed from 46.50 to 46.87, 38.95 to 37.47 and 48.10 to 48.87 respectively. These short samples are mixed.

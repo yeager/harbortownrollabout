@@ -2628,6 +2628,7 @@ func fit_paint_spray(nozzle: MeshInstance3D) -> MeshInstance3D:
 	return stream
 
 func build_vacuum_truck(parent: Node3D) -> void:
+	const Fixed = preload("res://scripts/fixed_vehicle_assembly.gd")
 	var blue := Color("#406b87")
 	_carrier(parent,blue,[-3.08,1.25,2.55],4.36,true)
 	_build_work_truck_cockpit(parent)
@@ -2639,14 +2640,18 @@ func build_vacuum_truck(parent: Node3D) -> void:
 	front_head.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 	var door := _pivot(parent, "Tank door hinge", Vector3(0,3.23,3.988))
 	preload("res://vehicles/dished_tank_head.gd").build(self,door,"Rear tank door",.951,.105,Vector3(0,-1.07,0),false,.008)
+	preload("res://vehicles/vacuum_tank_shell.gd").fit_exterior(self, parent, door, front_head)
 	for side in [-1,1]:
 		_cylinder(door, "Door hinge barrel", .065, .24, Vector3(side*.44,0,0), STEEL, Vector3.RIGHT).set_meta("vacuum_bearing",true)
 		_box(door, "Latch shoulder", Vector3(.13,.22,.11), Vector3(side*.75,-1.50,.04), STEEL)
 		_box(door, "Latch handle", Vector3(.053,.21,.057), Vector3(side*.75,-1.51,.107), FRAME)
-	for bolt in range(12):
-		var angle := TAU*bolt/12.0
-		_cylinder(door, "Door flange bolt", .026,.022,
-			Vector3(cos(angle)*.903,-1.07+sin(angle)*.903,.06), STEEL, Vector3.BACK)
+	if not Fixed.restore_lod_cached(door, "Door bolt circle", "vacuum-door-bolts/v1"):
+		var flange_bolts: Array[MeshInstance3D] = []
+		for bolt in range(12):
+			var angle := TAU*bolt/12.0
+			flange_bolts.append(_cylinder(door, "Door flange bolt", .026,.022,
+				Vector3(cos(angle)*.903,-1.07+sin(angle)*.903,.06), STEEL, Vector3.BACK))
+		Fixed.build_lod_cached(door, flange_bolts, "Door bolt circle", "vacuum-door-bolts/v1")
 	for z in [-.98,2.50]:
 		var saddle:=preload("res://vehicles/vacuum_tank_mounts.gd").build(self,parent,z)
 		preload("res://vehicles/formed_work_frame.gd").support_deck(self,parent,saddle)
@@ -2657,19 +2662,23 @@ func build_vacuum_truck(parent: Node3D) -> void:
 		_mount_vacuum_door(door,_box(parent,"Ladder rung",Vector3(.34,.048,.095),Vector3(-.73,.92+step*.28,4.02),STEEL))
 	var reel := _pivot(parent, "Hose reel spindle", Vector3(.30,1.91,4.27))
 	_cylinder(reel, "Reel core", .33, .50, Vector3.ZERO, TIRE, Vector3.RIGHT)
-	var strand := TorusMesh.new()
-	strand.inner_radius = .327
-	strand.outer_radius = .393
-	strand.rings = 24
-	strand.ring_segments = 8
-	strand.material = city._material(Color("#485e47"), .73)
-	for turn in range(8):
-		var winding := MeshInstance3D.new()
-		winding.name = "Jetting hose winding"
-		winding.mesh = strand
-		winding.position.x = (turn-3.5)*.064
-		winding.rotation.z = PI*.5
-		reel.add_child(winding)
+	if not Fixed.restore_lod_cached(reel, "Jetting hose coil", "vacuum-windings/v1"):
+		var windings: Array[MeshInstance3D] = []
+		var strand := TorusMesh.new()
+		strand.inner_radius = .327
+		strand.outer_radius = .393
+		strand.rings = 24
+		strand.ring_segments = 8
+		strand.material = city._material(Color("#485e47"), .73)
+		for turn in range(8):
+			var winding := MeshInstance3D.new()
+			winding.name = "Jetting hose winding"
+			winding.mesh = strand
+			winding.position.x = (turn-3.5)*.064
+			winding.rotation.z = PI*.5
+			reel.add_child(winding)
+			windings.append(winding)
+		Fixed.build_lod_cached(reel, windings, "Jetting hose coil", "vacuum-windings/v1")
 	for side in [-1,1]:
 		_cylinder(reel, "Reel flange", .437, .065, Vector3(side*.26,0,0),blue,Vector3.RIGHT)
 		_cylinder(reel, "Spindle cap", .13, .075, Vector3(side*.29,0,0),STEEL,Vector3.RIGHT)
@@ -2682,8 +2691,11 @@ func build_vacuum_truck(parent: Node3D) -> void:
 	var drop := _pivot(boom, "Suction hose drop", points[2])
 	_shaft(drop,"Suction hose",Vector3.ZERO,points[3]-points[2],.105,TIRE)
 	_cylinder(drop,"Suction coupling",.139,.22,points[3]-points[2],STEEL)
-	for rib in range(12):
-		_cylinder(drop, "Suction hose rib", .115,.024,Vector3(0,-.10-rib*.09,0),FRAME)
+	if not Fixed.restore_lod_cached(drop, "Suction hose ribs", "vacuum-ribs/v1"):
+		var ribs: Array[MeshInstance3D] = []
+		for rib in range(12):
+			ribs.append(_cylinder(drop, "Suction hose rib", .115,.024,Vector3(0,-.10-rib*.09,0),FRAME))
+		Fixed.build_lod_cached(drop, ribs, "Suction hose ribs", "vacuum-ribs/v1")
 	# The reel, its bearings and ladder are door-mounted, preserving their closed poses.
 	_mount_vacuum_door(door,reel)
 	for side in [-1,1]:

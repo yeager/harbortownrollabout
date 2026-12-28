@@ -11,6 +11,16 @@ func verify() -> void:
 	var grouped:=lockers.get_node('Vacuum cabinet grouped finishes') as MeshInstance3D
 	assert(grouped.mesh.get_surface_count()==3)
 	var faces:=grouped.global_transform*grouped.mesh.get_faces()
+	var rack := model.get_node("Stowed suction pipes and side guards") as MeshInstance3D
+	assert(rack.mesh.get_surface_count() == 3)
+	faces.append_array(rack.global_transform * rack.mesh.get_faces())
+	var door := model.get_node("Tank door hinge")
+	assert(door.get_node("Door bolt circle").get_meta("fixed_source_meshes") == 12)
+	assert(door.get_node("Hose reel spindle/Jetting hose coil").get_meta("fixed_source_meshes") == 8)
+	assert(model.get_node("Suction boom pivot/Suction hose drop/Suction hose ribs").get_meta("fixed_source_meshes") == 12)
+	var enamel := model.get_node("Vacuum tank").material_override as StandardMaterial3D
+	assert(enamel.clearcoat_enabled and enamel == door.get_node("Rear tank door").get_surface_override_material(1))
+	assert(enamel == model.get_node("Dished front tank head").get_surface_override_material(1))
 	var tank:=model.get_node('Vacuum tank') as MeshInstance3D
 	var tank_mesh:=tank.mesh as CylinderMesh
 	assert(tank_mesh!=null)
@@ -19,7 +29,7 @@ func verify() -> void:
 		for corner in 3:
 			var p:=faces[index+corner]-tank.position
 			points.append(Vector3(p.x,p.z,p.y))
-		assert(not Clearance.intersects(points,tank_mesh.top_radius,tank_mesh.height*.5,.005),'A cabinet or mounting bracket intrudes into the retained vacuum tank')
+		assert(not Clearance.intersects(points,tank_mesh.top_radius,tank_mesh.height*.5,.005),'Body equipment intrudes into the retained vacuum tank')
 	# Check the actual wing radius/width envelope as well as the smaller tyres.
 	for z in [1.25,2.55]:
 		for side in [-1,1]:
@@ -27,7 +37,7 @@ func verify() -> void:
 				var points:=PackedVector3Array()
 				for corner in 3:
 					var p:=faces[index+corner];points.append(Vector3(p.y-.5,p.x-side*.97,p.z-z))
-				assert(not Clearance.intersects(points,.546,.184,.01),'Cabinet clips the moulded rear wing envelope')
+				assert(not Clearance.intersects(points,.546,.184,.01),'Body equipment clips the moulded rear wing envelope')
 	var poses:=0
 	for wheel:Node3D in model.find_children('Wheel','Node3D',true,false):
 		if not wheel.is_in_group('yard_wheels'):continue
@@ -37,10 +47,14 @@ func verify() -> void:
 			if steer:steering.rotation_degrees.y=angle
 			var inverse:=tire.global_transform.affine_inverse()
 			for index in range(0,faces.size(),3):
-				assert(not Clearance.intersects(PackedVector3Array([inverse*faces[index],inverse*faces[index+1],inverse*faces[index+2]]),.5,.135,.01),'Cabinet or bracket clips a tyre')
+				assert(not Clearance.intersects(PackedVector3Array([inverse*faces[index],inverse*faces[index+1],inverse*faces[index+2]]),.5,.135,.01),'Body equipment clips a tyre')
 			poses+=1
 		if steer:steering.rotation.y=0
 	var repeated:=Node3D.new();fixture.add_child(repeated);builder.build_vacuum_truck(repeated)
+	var repeated_door := repeated.get_node("Tank door hinge")
+	assert(repeated_door.get_child_count() == door.get_child_count())
+	assert(repeated_door.has_node("Door hinge barrel") and repeated_door.has_node("Latch handle"))
+	assert(repeated.get_node("Stowed suction pipes and side guards").mesh == rack.mesh)
 	assert(repeated.get_node('Supported vacuum equipment lockers/Vacuum cabinet grouped finishes').mesh==grouped.mesh)
 	repeated.free()
 	for arg in OS.get_cmdline_user_args():
@@ -50,4 +64,4 @@ func verify() -> void:
 	for property in builder.get_property_list():
 		var value=builder.get(property.name)
 		if value is Node and is_instance_valid(value)and value!=builder and value.get_parent()==null:value.free()
-	fixture.free();print('PASS vacuum cabinets clear tank and rear wings; tyre poses=',poses);quit()
+	fixture.free();print('PASS vacuum cabinets, guards and pipe rack clear tank and rear wings; tyre poses=',poses);quit()
