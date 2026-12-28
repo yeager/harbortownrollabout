@@ -1,7 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
 - [x] [Fit workshop bicycle stays, pedals, seat posts and stands and verify tyre contact](model-reviews/infill-shops.md#workshop-bicycle-pair).
-- [ ] Separate tyre rubber from the rack finish and review the drive hubs and mudguards.
+- [x] [Separate tyre rubber from the rack finish and fit round hubs and mudguards](model-reviews/infill-shops.md#rubber-and-wheel-hardware).
 - [x] [Review all three apartment shops, rebuild entrances and vary room lighting](model-reviews/infill-shops.md).
 - [x] [Profile North Clay in isolation and fit balcony doors and rail returns](model-reviews/infill-shops.md#balcony-access-and-isolated-timing).
 - [ ] Differentiate the workshop glazing from the cafe.

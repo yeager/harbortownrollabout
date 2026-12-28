@@ -51,8 +51,13 @@ func run() -> void:
 	assert(display["bicycle tyre"] == 4 and display["bicycle stays"] == 12)
 	assert(display["seat post"] == 2 and display["kickstand shoe"] == 2)
 	assert(display.pedal == 4 and display["drive chain"] == 4)
-	var metal := workshop.get_node("Infill graphite steel") as MeshInstance3D
-	var vertices: PackedVector3Array = metal.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	assert(display.mudguard == 4 and display["mudguard stay"] == 8)
+	assert(display["bicycle hub"] == 4 and display["drive hub"] == 4)
+	var tyres := workshop.get_node("Infill cycle rubber") as MeshInstance3D
+	var rubber := tyres.mesh.surface_get_material(0) as StandardMaterial3D
+	assert(rubber.metallic == 0 and rubber.roughness >= .8)
+	assert(rubber.normal_enabled and rubber.normal_texture != null and rubber.roughness_texture != null)
+	var vertices: PackedVector3Array = tyres.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	for z in [9.5, 10.5]:
 		for x in [2.54, 3.66]:
 			var contact := INF

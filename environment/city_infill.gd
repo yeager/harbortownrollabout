@@ -419,7 +419,15 @@ func _shop_display(lot: Lot, shop: String, p: Dictionary) -> void:
 			var at := Vector3(3.1, .25 + step*.22, 9.1 + step*.85)
 			_planter(lot, at, Vector2(2.0, .65), p, true)
 	else:
-		# Two simple complete bicycles, with the rack between them.
+		p = p.duplicate()
+		p.rubber = material("cycle rubber", "#222327", .87, "")
+		p.rubber.normal_enabled = true
+		p.rubber.normal_texture = preload("res://art/surfaces/fine_grain_normal.png")
+		p.rubber.roughness_texture = preload("res://art/surfaces/fine_grain_rm.png")
+		p.rubber.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+		p.rubber.uv1_scale = Vector3(12, 1, 1)
+		p.rear_guard = _mudguard(deg_to_rad(43), deg_to_rad(173))
+		p.front_guard = _mudguard(deg_to_rad(56), deg_to_rad(148))
 		for z in [9.5, 10.5]: _bicycle(lot, Vector3(3.1, .265, z), p)
 		for x in [2.4, 3.8]:
 			_tube(lot, Vector3(x, .265, 10.0), Vector3(x, 1.2, 10.0), .038, p.steel, "cycle stand post")
@@ -432,21 +440,54 @@ func _bike_tube(lot: Lot, a: Vector3, b: Vector3, radius: float, finish: Materia
 	var basis := Basis(Quaternion(Vector3.UP, axis.normalized()))
 	lot.add(finish, bike_tube, Transform3D(basis.scaled_local(Vector3(radius, axis.length(), radius)), (a+b)*.5), label)
 
+# A shallow curved strip with a visible underside, shared by both display bikes.
+func _mudguard(start: float, finish: float) -> ArrayMesh:
+	var strip := SurfaceTool.new()
+	strip.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const STEPS := 10
+	for i in STEPS + 1:
+		var angle := lerpf(start, finish, float(i) / STEPS)
+		var radial := Vector3(cos(angle), sin(angle), 0)
+		for face in [1, -1]:
+			for side in [-1, 1]:
+				strip.set_normal(radial * face)
+				strip.set_uv(Vector2(float(i) / STEPS, .5 + side * .5))
+				strip.add_vertex(radial * .35 + Vector3(0, 0, side * .035))
+		if i > 0:
+			var base := (i - 1) * 4
+			for index in [0, 1, 4, 4, 1, 5, 2, 6, 3, 6, 7, 3]:
+				strip.add_index(base + index)
+	strip.generate_tangents()
+	return strip.commit()
+
 func _bicycle(lot: Lot, at: Vector3, p: Dictionary) -> void:
 	var wheel := TorusMesh.new()
 	wheel.inner_radius = .28
 	wheel.outer_radius = .33
 	wheel.rings = 20
 	wheel.ring_segments = 6
+	var hub := CylinderMesh.new()
+	hub.radial_segments = 10
+	hub.rings = 0
+	hub.top_radius = .022
+	hub.bottom_radius = .022
+	hub.height = .135
+	var axle := Basis(Vector3.RIGHT, PI*.5)
 	var rear := at + Vector3(-.56, .33, 0)
 	var front := at + Vector3(.56, .33, 0)
-	for center in [rear, front]:
-		lot.add(p.steel, wheel, Transform3D(Basis(Vector3.RIGHT, PI*.5), center), "bicycle tyre")
+	for center: Vector3 in [rear, front]:
+		lot.add(p.rubber, wheel, Transform3D(axle, center), "bicycle tyre")
 		for spoke in 4:
 			var angle := spoke * PI*.25
 			var radius := Vector3(cos(angle), sin(angle), 0)*.29
 			_bike_tube(lot, center-radius, center+radius, .005, p.frame, "wheel spokes")
-		lot.box(p.steel, center, Vector3(.044, .044, .135), "bicycle hub")
+		lot.add(p.steel, hub, Transform3D(axle, center), "bicycle hub")
+		lot.add(p.steel, p.rear_guard if center == rear else p.front_guard, Transform3D(Basis.IDENTITY, center), "mudguard")
+		for side in [-1, 1]:
+			var anchor := center + Vector3(0, 0, side*.052)
+			var angle := deg_to_rad(163 if center == rear else 137)
+			var tip := center + Vector3(.35*cos(angle), .35*sin(angle), side*.032)
+			_bike_tube(lot, anchor, tip, .006, p.steel, "mudguard stay")
 	var crank := at + Vector3(-.12, .28, 0)
 	var seat := at + Vector3(-.245, .82, 0)
 	var head := at + Vector3(.345, .85, 0)
@@ -464,10 +505,10 @@ func _bicycle(lot: Lot, at: Vector3, p: Dictionary) -> void:
 		var arm := crank + Vector3(0, 0, side*.095)
 		var pin := arm + Vector3(side*.118, side*.10, 0)
 		_bike_tube(lot, arm, pin, .014, p.steel, "pedal crank")
-		lot.box(p.steel, pin + offset, Vector3(.09, .026, .12), "pedal")
+		lot.box(p.rubber, pin + offset, Vector3(.09, .026, .12), "pedal")
 	var saddle := seat + Vector3(-.023, .10, 0)
 	_bike_tube(lot, seat, saddle, .017, p.steel, "seat post")
-	lot.box(p.steel, saddle, Vector3(.25, .055, .15), "bicycle saddle")
+	lot.box(p.rubber, saddle, Vector3(.25, .055, .15), "bicycle saddle")
 	var bar := head + Vector3(-.055, .14, 0)
 	_bike_tube(lot, head, bar, .018, p.steel, "handlebar stem")
 	lot.box(p.steel, bar, Vector3(.03, .03, .52), "handlebar")
@@ -476,7 +517,8 @@ func _bicycle(lot: Lot, at: Vector3, p: Dictionary) -> void:
 		var chain_offset := Vector3(0, lift, .076)
 		_bike_tube(lot, rear + chain_offset, crank + chain_offset, .006, p.steel, "drive chain")
 	for joint in [rear, crank]:
-		lot.box(p.steel, joint + Vector3(0, 0, .076), Vector3(.045, .054, .025), "drive hub")
+		var disc := axle.scaled_local(Vector3(1.2, .18, 1.2))
+		lot.add(p.steel, hub, Transform3D(disc, joint + Vector3(0, 0, .076)), "drive hub")
 	var foot := at + Vector3(-.32, .013, -.16)
 	_bike_tube(lot, crank, foot, .012, p.steel, "kickstand")
 	lot.box(p.steel, foot, Vector3(.052, .026, .033), "kickstand shoe")

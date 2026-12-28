@@ -43,6 +43,20 @@ The [Gazelle city bicycle reference](https://www.gazellebikes.com/en-gb/bikes/re
 
 Previously each saddle floated above the frame, single tubes crossed the tyres, the crank lacked pedals and the bikes had no support. The revision splits the stays and forks, adds hubs, cranks, pedals, chain runs and kickstands and reuses a single uncapped six-sided tube for joined parts. A five-segment tyre trial failed the 1 mm contact test. The mesh reached only 325.225 mm of its 330 mm radius. Six segments bring all four tyres to paving level. The access test also verified 39 destinations, 28 paths and the cleared rack position.
 
-Provisional pair rating **50/100**. The silhouettes are clearer and the contrasting frames read separately. The dark tyres still share a steel finish with the rack. The short spoke set, square drive hubs and lack of guards limit close views. The two bicycles share one design.
+Initial pair rating **50/100**. The silhouettes are clearer and the contrasting frames read separately. The dark tyres still share a steel finish with the rack. The short spoke set, square drive hubs and lack of guards limit close views. The two bicycles share one design.
 
 [Full city views](../verification/workshop-bicycles.jpg) show the street side, the reverse side and the approach at night. Isolated workshop comparison against ab2934e1 used the North Clay ABBA procedure above with camera offsets (.4, .68, 2.4), (−1.3, .65, −2.5) and (3, 2, 4) from local (3.1, .81, 10.5). Workshop lot geometry fell from 8,650 to 8,370 triangles. Draws stayed at 52, 9 and 52. Mean ms per frame went from 17.51 to 16.84, 5.46 to 5.45 and 14.22 to 13.85 respectively. Reverse timing is essentially unchanged. These Linux software measurements cover the isolated lot only.
+
+## Rubber and wheel hardware
+
+The same Gazelle reference above guided the long rear guard and shorter front arc. The [comparison](../verification/workshop-rubber.jpg) shows d5928571 on the left and the revision on the right. All four wheels now have curved guards on twin stays. The hubs and drive discs have a circular profile. The tyres, pedal pads and saddles share a dark dielectric finish with fine-grain normal and roughness maps. The rack retains its brushed finish. Four tyre contacts and the rack bounds passed the access test.
+
+The first candidate used triplanar detail on the rubber. Mean isolated frame times regressed in all three views, by 0.47, 0.39 and 0.46 ms. Using the authored UVs for both maps gave the results below. Both trials followed the isolated workshop protocol above, comparing against d5928571 within each run.
+
+| View | Original → revised draws | Original → revised mean ms |
+| --- | --- | --- |
+| Street | 52 → 57 | 16.40 → 16.03 |
+| Reverse | 9 → 11 | 5.27 → 5.27 |
+| Approach | 52 → 55 | 13.06 → 12.89 |
+
+The lot now has 8,850 triangles, up from 8,370. The separate finish adds draw calls. Timing differences are small and apply only to this Linux software test. Provisional **55/100**. The saddle and grips remain angular, the spokes sparse and the chain lacks sprocket teeth. The material separation and wheel hardware raise material and detail scores to 55 and 60.
