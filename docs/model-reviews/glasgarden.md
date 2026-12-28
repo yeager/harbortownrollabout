@@ -109,3 +109,18 @@ A preliminary start 36 m east of the entrance failed the distance check at 11.86
 | A2 | 74.58 | 69.59 | 79.27 | 13.41 | 5027 | 777781 |
 
 Frame 24 exceeded 200 ms only in A. Frame 28 at X −274.715 exceeded 200 ms in every run. In B it took 240.15 and 242.98 ms with 224.31 and 227.25 ms of draw running time. The cause needs a draw trace.
+
+## Road–rail first appearance
+
+A disposable instrumented build of the pinned engine timed GLES3 opaque bindings for the road–rail chassis in frames 28 and 29. The frame batch (3,096 indices) took 187.88 ms, followed by brushed steel (4,356 indices) at 100.19 ms. Both used specialization 26477183. Sampling the live surfaces offscreen beyond the local lights moved both events into equipment preparation. The initial tint-only selection also matched the bumper. The final version requires the detail normal. The splash test verified exactly one live mesh and finish per target, no remaining warmup viewports and an unchanged 1280 × 720 menu against the earlier west capture. The road–rail deployment, inspection, restore and reset test passed.
+
+[Frame data](../test-reviews/arcade-rail.csv) use the westbound drive above with all six panels active in both conditions. A used the previous equipment script from b4654139 and B the corrected version. All four runs used the pinned production engine, fresh directories and the same cache seed. Matching traffic, camera and player checksums and all 600 focused frames. Both controls matched each other in RGB, as did both candidates. Three pixels on distant lettering differed across conditions in the [enlarged crop in run order](../verification/arcade-rail-detail.png).
+
+| Run | Warmup ms | Frame 28 ms | Frame 29 ms | Worst ms | Mean ms |
+|---|---:|---:|---:|---:|---:|
+| A1 | 3637.25 | 291.32 | 200.82 | 291.32 | 79.99 |
+| B1 | 3383.31 | 68.98 | 65.09 | 160.35 | 68.78 |
+| B2 | 3281.21 | 59.92 | 53.76 | 147.81 | 65.39 |
+| A2 | 2919.78 | 259.23 | 162.85 | 259.23 | 71.36 |
+
+Frame 28 draw-thread writes fell from 1,916,928 and 1,880,064 bytes to zero. Equipment preparation averaged 54 ms longer with substantial variation between controls. This shifts work to startup. The reliable gain is avoiding the first-appearance hitch. Every frame still exceeded 33.33 ms on Linux software rendering.

@@ -9,6 +9,7 @@ var field_sample := false
 var trailer_samples := 0
 var tree_samples := {}
 var freight_samples := {}
+var rail_samples := {}
 var timber_texture := false
 var bench_sample := false
 var backrest_sample := false
@@ -71,6 +72,11 @@ func _observe(node: Node) -> void:
 		var lamp := not node.find_children("*", "OmniLight3D", false, false).is_empty()
 		var bench := current_scene.game.tram.find_child("Bench seat", true, false) as MeshInstance3D
 		var back := current_scene.game.tram.find_child("Bench back slats", true, false) as MultiMeshInstance3D
+		var chassis := current_scene.game.road_rail_job.machine.get_node("Road-rail chassis") as Node3D
+		var rail_meshes := {}
+		for part in chassis.get_children():
+			if part is MeshInstance3D and part.mesh is ArrayMesh:
+				rail_meshes[part.mesh] = part.get_active_material(0)
 		var panes := {}
 		for truck_name in ["StandbyTruck", "LoadingTruck"]:
 			var dock_truck := current_scene.game.warehouse.get_node(truck_name) as Node3D
@@ -94,6 +100,12 @@ func _observe(node: Node) -> void:
 					assert(sample.get_active_material(surface) == source.get_active_material(surface))
 				tree_samples[[source.name, lamp]] = tree_samples.get([source.name, lamp], 0) + 1
 			if sample is MeshInstance3D and sample.material_override:
+				if rail_meshes.has(sample.mesh):
+					assert(sample.material_override == rail_meshes[sample.mesh] and not lamp)
+					assert(sample.material_override.detail_normal and sample.material_override.roughness_texture)
+					assert((sample.transform * sample.get_aabb().get_center()).is_equal_approx(Vector3(-1.25, 0, -3)))
+					var tint: Color = sample.material_override.albedo_color
+					rail_samples[tint] = rail_samples.get(tint, 0) + 1
 				if panes.has(sample.material_override):
 					var pane_data: Array = panes[sample.material_override]
 					assert(lamp and sample.mesh == pane_data[1])
@@ -247,6 +259,11 @@ func _check() -> void:
 	passed = passed and trailer_samples == 1
 	print("Dock glass and bench slats ", glass_samples, " ", backrest_sample)
 	passed = passed and backrest_sample and glass_samples.size() == 2
+	const RailModel := preload("res://environment/road_rail_model.gd")
+	print("Road-rail samples ", rail_samples)
+	passed = passed and rail_samples.size() == 2
+	for tint in [RailModel.FRAME, RailModel.STEEL]:
+		passed = passed and rail_samples.get(tint, 0) == 1
 	print("Freight samples ", freight_samples)
 	for key in [[&"Road tire", false], [&"Road tire", true], [&"Riveted cargo box", true], "soil", "guide"]:
 		passed = passed and freight_samples.has(key)

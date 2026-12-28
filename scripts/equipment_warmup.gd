@@ -28,6 +28,7 @@ static func schedule(parent: Node, game: Node) -> void:
 	street.setup_view(game.city_env, game.city_sun)
 	street.add_beam()
 	street.sample_platform(game.tram)
+	street.sample_road_rail(game.road_rail_job.machine)
 	# The west approach sees both crowns outside the reach of local lights.
 	street.sample_tree(game.get_node_or_null("StreetTree_00"), 0.8)
 	street.sample_tree(game.get_node_or_null("StreetTree_01"), -0.8)
@@ -448,6 +449,20 @@ func sample_tower_offices(game: Node) -> void:
 		sample.position = Vector3(-1.25, -0.5 + float(index), -3)
 		add_child(sample)
 		index += 1
+
+# The westbound arcade approach first sees these two batches beyond local lights.
+func sample_road_rail(machine: Node3D) -> void:
+	const RailModel := preload("res://environment/road_rail_model.gd")
+	if not machine:
+		return
+	var chassis := machine.get_node_or_null("Road-rail chassis")
+	if not chassis:
+		return
+	for part in chassis.get_children():
+		if part is MeshInstance3D and part.mesh is ArrayMesh:
+			var finish := part.material_override as StandardMaterial3D
+			if finish and finish.detail_normal and finish.albedo_color in [RailModel.FRAME, RailModel.STEEL]:
+				sample_surface(part)
 
 # Preserve the imported vertex format and active finish of a single-surface mesh.
 func sample_surface(source: MeshInstance3D, at := Vector3(-1.25, 0, -3)) -> void:
