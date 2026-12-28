@@ -2,7 +2,9 @@
 import bpy
 from math import cos, exp, pi, sin, sqrt, tau
 
-def build_portrait(root, alma=False, *, hair_only=False, trim_only=False, trim_output=None):
+def build_portrait(root, alma=False, *, hair_only=False, resident_crop=False, trim_only=False, trim_output=None):
+    if resident_crop and not hair_only:
+        raise ValueError("Build the resident crop separately with hair_only=True")
     if hair_only and alma:
         raise ValueError("The targeted hair export builds the short hairstyle")
     portrait = bpy.data.collections.new("Alma portrait" if alma else "Portrait details")
@@ -239,6 +241,12 @@ def build_portrait(root, alma=False, *, hair_only=False, trim_only=False, trim_o
         else:
             hairline += (.009*sin(3*a+.9) + .004*sin(13*a))*front
             hairline += .039*exp(-((sin(a)+.045)/.30)**2)
+        if resident_crop:
+            # Keep the ear clearance and nape, blending into a swept fringe.
+            blend = min(1., front / .72)
+            blend = blend**2 * (3 - 2*blend)
+            fringe = -.035 + .111*front**.8 + .012*part + .004*sin(5*a+.6)
+            hairline += blend * (fringe - hairline)
         z=hairline+(.159-hairline)*t
         fall=(1-t)**2*(1-front**.72) if long_cut else 0
         w,d,c=section(z)
@@ -260,6 +268,8 @@ def build_portrait(root, alma=False, *, hair_only=False, trim_only=False, trim_o
             strand += .0028 * sin(19*(a + .36*t + .08*sin(a)) + 3*t) * sin(pi*t)**2
             strand += .0035 * exp(-((cos(a)+.32)/.37)**2) * front * sin(pi*t)**2
             strand = max(strand, .0055 + .002 * (1-front) * sin(pi*t)**2)
+            if resident_crop:
+                strand += (.006 - strand) * front * edge
         depth = c+(d+strand+.008*fall)*sin(a)
         height = z+.010*t-.094*fall
         # Gather longer locks behind the helix, clearing the spectacle temples.
@@ -284,7 +294,7 @@ def build_portrait(root, alma=False, *, hair_only=False, trim_only=False, trim_o
             next_column = (column+1)%columns
             faces.append((bottom_center, next_column, column))
             faces.append((bottom_center+1, rows*columns+column, rows*columns+next_column))
-        hair = mesh('Hair', vertices, faces, material('Brown hair', (.065, .039, .030)))
+        hair = mesh('ResidentCrop' if resident_crop else 'Hair', vertices, faces, material('Brown hair', (.065, .039, .030)))
         data = hair.data
         uv = data.uv_layers.new(name="Hair UV")
         for face in data.polygons:

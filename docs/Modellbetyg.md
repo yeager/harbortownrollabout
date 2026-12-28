@@ -136,7 +136,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Venue](model-reviews/venue-whole-building-20261227.md) | 65 | 62 | 70 | 55 | 50 | 70 | **50/100** |
 | [Commuter Rider](model-reviews/commuter-rider-20261227.md) | 80 | 75 | 70 | 65 | 75 | 70 | **65/100** |
 | [Quay neighbour 1, blue](model-reviews/quay-residents-20261228.md#rest-posture-and-facial-shadows) | 65 | 55 | 70 | 55 | 55 | 70 | **55/100** |
-| [Quay neighbour 2, rust](model-reviews/quay-residents-20261228.md#rest-posture-and-facial-shadows) | 65 | 55 | 65 | 55 | 50 | 70 | **50/100** |
+| [Quay neighbour 2, rust](model-reviews/quay-residents-20261228.md#rest-posture-and-facial-shadows) | 65 | 55 | 65 | 55 | 55 | 70 | **55/100** |
 | [Quay neighbour 3, green](model-reviews/quay-residents-20261228.md#rest-posture-and-facial-shadows) | 65 | 55 | 70 | 55 | 55 | 70 | **55/100** |
 | [Arcade and school bench](model-reviews/arcade-bench.md#waiting-seats-28-december-2026) | 75 | 65 | 70 | 55 | 65 | 70 | **55/100** |
 | [Tram shelter bench](model-reviews/tram-bench-seat-20261219.md#timber-revision) | 70 | 65 | 70 | 60 | 65 | 70 | **60/100** |

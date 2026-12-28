@@ -25501,6 +25501,8 @@ func _make_walker(label: String, start_x: float, lane_z: float, direction: float
 	var hair := MeshInstance3D.new()
 	hair.name = "Hair"
 	hair.mesh = preload("res://characters/Bob.obj") if variant == 1 else preload("res://characters/Hair.obj")
+	if variant >= 2 and label != "Santa":
+		hair.mesh = preload("res://characters/ResidentCrop.obj")
 	hair.position = head_origin
 	hair.scale = face_scale
 	hair.material_override = _material(hair_colours[variant], .85)

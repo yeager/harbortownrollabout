@@ -23,3 +23,9 @@ The full head still casts shadows. For non-avatar walkers the lip, facial detail
 The shoulder contour and facial finish improve the shape and material estimates by five points. The blue and green residents are now limited by detail, material and likeness at 55. The rust resident still has an angular hairline and scores 50 for likeness. The under-nose shadow and similar body shapes remain visible. Review additional clothing and lighting before extending the stance adjustment.
 
 The final full-city comparison captured six views and exited cleanly. An earlier isolated scratch harness left renderer resources at shutdown and was excluded. The quay_walkers, character_ground_contact and character_shopper_pose scenarios passed in fresh profiles.
+
+## Short hair
+
+[Daylight comparison](../verification/quay-crop-20261228.jpg) shows the previous fringe, revised matching angle, front, profile and rear. The [Forte Series side-swept fringe](https://cdn.shopify.com/s/files/1/0029/0868/4397/files/side-swept-fringe-straight-hair-men.webp?v=1768222652) shows an asymmetric sweep with small broken ends. The new curve removes the triangular peaks, clears both eyebrows and retains ear clearance. The edge still looks too uniform and the back lacks strand definition. Rust likeness rises from 50 to 55. Green stays at 55.
+
+In Blender run `build_portrait(root, hair_only=True, resident_crop=True)` from tools/build_portrait.py in an empty scene. Resident variants 2 and 3 use the new mesh except Santa. The avatars retain their original meshes. Bob inspection and Blender game QA passed with 4,608 triangles and a head-local origin warning. Reviewed wire and random material views. Eight full-city captures used the Linux setup above. The quay_walkers test passed.

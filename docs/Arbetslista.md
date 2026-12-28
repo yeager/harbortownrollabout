@@ -2,7 +2,8 @@
 
 - [x] [Review three east quay residents](model-reviews/quay-residents-20261228.md), seat their shoes on the pavement and lift the promenade canopy.
 - [x] [Fit resting shoulders and remove lip shadow streaks](model-reviews/quay-residents-20261228.md#rest-posture-and-facial-shadows).
-- [ ] Review the short hairline and nose shadow under different sun angles.
+- [x] [Smooth the resident fringe and check ear clearance](model-reviews/quay-residents-20261228.md#short-hair).
+- [ ] Review the nose shadow under different sun angles and add subtle strand variation.
 - [x] [Fix paving visibility at seven libraries](model-reviews/library-whole-building-20261227.md#seven-entrance-paths-28-december-2026) and verify all six western walks.
 - [x] [Check all library approaches after dark and with snow cover](model-reviews/library-whole-building-20261227.md#western-library-exteriors-28-december-2026), share lighting and batch copperwork.
 - [x] [Review all seven rear walls and improve the six western entrances](model-reviews/library-whole-building-20261227.md#rear-windows-and-street-fittings).
