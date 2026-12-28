@@ -44,6 +44,25 @@ const LENS_FITS := {
 }
 
 func fit(actor: Node3D, model: Node3D, bounds: AABB) -> void:
+	if model.scene_file_path.ends_with("/foord_t.glb"):
+		# Keep the single rear lantern clear. Fit the retrofit pair to the chassis ends.
+		for sx in [-1, 1]:
+			var front := Vector3(sx * .495, .55, 1.753)
+			var side := -1 if actor.to_local(model.to_global(front)).x < 0 else 1
+			_add_lamp(model, front, Vector3(.122, .06, .026), side)
+			_add_lamp(model, Vector3(sx * .428, .51, -1.533), Vector3(.122, .06, .026), side)
+		return
+	if model.scene_file_path.ends_with("/aventaro.glb"):
+		# Flash the original white guides and keep the red rear optics unobstructed.
+		for guide: MeshInstance3D in model.find_children("Continuous headlamp Y light guide*", "MeshInstance3D", true, false):
+			var center := guide.to_global(guide.get_aabb().get_center())
+			var side := -1 if actor.to_local(center).x < 0 else 1
+			use_existing_lens(guide, side, true, ON_COLOR)
+		for sx in [-1, 1]:
+			var rear := Vector3(sx * .665, .564, -2.418)
+			var side := -1 if actor.to_local(model.to_global(rear)).x < 0 else 1
+			_add_lamp(model, rear, Vector3(.35, .016, .016), side)
+		return
 	if model.scene_file_path.ends_with("/articulated_dumper.glb"):
 		# The cab turns independently. Rear lamp cases stay on the chassis during tipping.
 		var cab := model.find_child("Front_articulation_export", true, false) as Node3D

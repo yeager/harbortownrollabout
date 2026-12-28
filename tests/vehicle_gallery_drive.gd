@@ -1131,6 +1131,39 @@ func check_driving(game) -> void:
 				return
 		game._update_traffic(0.0)
 		var signals = game.driven_turn_signals
+		if index in [44, 45]:
+			for side in [-1, 1]:
+				var ends := {}
+				for light: MeshInstance3D in (signals.left if side < 0 else signals.right):
+					var lens := light.get_parent() as MeshInstance3D
+					var center := lens.to_global(lens.get_aabb().get_center())
+					var local: Vector3 = game.ambulance.to_local(center)
+					var front := local.z < 0
+					if local.x * side <= 0 or ends.has(front):
+						printerr("Incorrect signal corner on ", tile.text)
+						quit(1)
+						return
+					ends[front] = true
+					if index == 45 and front:
+						if not lens.name.begins_with("Continuous headlamp Y light guide") or light.mesh != lens.mesh:
+							printerr("Supercar must flash its original guide")
+							quit(1)
+							return
+						continue
+					var pattern := "Rear lamp housing*" if index == 45 else ("Front bumper" if front else "Ladder chassis")
+					var seated := false
+					for panel: MeshInstance3D in game.vehicle_model.find_children(pattern, "MeshInstance3D", true, false):
+						var point := panel.to_local(center)
+						var span := panel.global_basis.inverse() * lens.global_basis.z * lens.get_aabb().size.z * .5
+						var faces := panel.mesh.get_faces()
+						for i in range(0, faces.size(), 3):
+							if Geometry3D.segment_intersects_triangle(point-span, point+span, faces[i], faces[i+1], faces[i+2]) != null:
+								seated = true
+								break
+					if not seated:
+						printerr("Indicator misses ", pattern, " at ", local)
+						quit(1)
+						return
 		if signals.left.size() < 2 or signals.right.size() < 2 or signals.direction != 1:
 			printerr("Missing paired turn indicators or right turn intent on ", tile.text)
 			quit(1)
