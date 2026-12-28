@@ -7438,6 +7438,8 @@ func _build_west_district() -> Array[Transform3D]:
 				var plaque := Vector3(center.x+2.0,1.85,front)
 				if home.scene_file_path == BUILDING_SCENES["Bageriet"]:
 					plaque = _bakery_plaque(home)
+				elif home.scene_file_path == BUILDING_SCENES["Vårdcentralen"]:
+					plaque = _clinic_plaque(home)
 				elif home.scene_file_path == BUILDING_SCENES["Biblioteket"]:
 					plaque = home.to_global(Vector3(4.488, 1.47, 6.372))
 				address_signs.register(plaque, Vector2(center.x,0), true)
@@ -14435,6 +14437,10 @@ func _finish_library_exterior(model: Node3D) -> void:
 		for part: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):
 			part.set_surface_override_material(0, granite)
 
+func _clinic_plaque(home: Node3D) -> Vector3:
+	# Leave one millimetre between the backing and plaster, clear of the post and window.
+	return home.to_global(Vector3(2.95, 1.64, 6.372))
+
 func _bakery_plaque(home: Node3D) -> Vector3:
 	# Leave the 42 mm plate against the cladding between the door and window.
 	return home.to_global(Vector3(-1.67,1.85,5.671))
@@ -14505,6 +14511,8 @@ func _build_building(center: Vector3, size: Vector3, _color: Color, sign_text: S
 		var plaque_position := Vector3(center.x-address_offset,1.85,front)
 		if sign_text == "Bageriet":
 			plaque_position = _bakery_plaque(model)
+		elif sign_text == "Vårdcentralen":
+			plaque_position = _clinic_plaque(model)
 		elif sign_text == "Biblioteket":
 			# Mount the plaque against the brick below the projecting granite sill.
 			plaque_position = model.to_global(Vector3(address_offset,1.47,6.372))
@@ -15800,7 +15808,15 @@ func _localize_building_sign(model: Node3D) -> void:
 			available_width = board_rect.size.x * .43
 	var finish := baked.get_active_material(0) as StandardMaterial3D
 	baked.hide()
-	var letters := _station_sign(entry[1], at, rect.size.y / 64.0, finish.albedo_color, 0, model)
+	var tint := finish.albedo_color
+	var scale_per_pixel := rect.size.y / 64.0
+	if site == "vardcentral":
+		_make_box("Clinic entrance board", Vector3(3.9, .52, .15), Vector3(0, 3.42, 7.565), Color("#075055"), false, model)
+		at = Vector3(0, 3.42, 7.65)
+		available_width = 3.62
+		tint = Color.WHITE
+		scale_per_pixel = .006
+	var letters := _station_sign(entry[1], at, scale_per_pixel, tint, 0, model)
 	letters.name = "Localized venue name"
 	letters.double_sided = false
 	_size_world_sign(letters, available_width)

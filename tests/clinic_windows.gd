@@ -16,7 +16,21 @@ func _initialize() -> void:
 		for piece: MeshInstance3D in clinic.find_children(title + "*", "MeshInstance3D", true, false):
 			trim[piece.transform] = piece.mesh
 	assert(trim.size() == 96)
+	var ribs := {}
+	for rib: MeshInstance3D in clinic.find_children("Tactile paving rib*", "MeshInstance3D", true, false):
+		ribs[rib.transform] = rib.mesh
+	assert(ribs.size() == 8)
 	windows.install(clinic)
+	var paving := clinic.find_child("Clinic tactile paving", true, false) as MultiMeshInstance3D
+	assert(paving.multimesh.instance_count == 8)
+	if graphical:
+		for i in 8:
+			var pose := paving.multimesh.get_instance_transform(i)
+			var source: Mesh = ribs[pose]
+			assert(source.get_aabb().is_equal_approx(paving.multimesh.mesh.get_aabb()))
+			assert(source.surface_get_material(0) == paving.multimesh.mesh.surface_get_material(0))
+			ribs.erase(pose)
+		assert(ribs.is_empty())
 	var frames := clinic.find_children("Clinic trim *", "MultiMeshInstance3D", true, false)
 	assert(frames.size() == 8)
 	if graphical:

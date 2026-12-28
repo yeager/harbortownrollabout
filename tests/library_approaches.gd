@@ -217,8 +217,33 @@ func verify() -> void:
 
 func _check_clinics(game: Node) -> void:
 	var checked := 0
+	var entrances := 0
 	for home: Node in game.get_children():
-		if home.scene_file_path != "res://environment/vardcentral.glb" or home.position.x >= 0:
+		if home.scene_file_path != "res://environment/vardcentral.glb":
+			continue
+		var clinic := home as Node3D
+		var local := clinic.global_transform.affine_inverse()
+		var facade := clinic.find_child("Clinic facade", true, false) as MeshInstance3D
+		var wall := local * facade.global_transform * facade.get_aabb()
+		var matched := 0
+		for plate: Node3D in get_nodes_in_group("town_addresses"):
+			if plate.get_meta("frontage") != Vector2(clinic.position.x, 0) or plate.position.z * clinic.position.z <= 0:
+				continue
+			var backing := plate.get_child(0) as MeshInstance3D
+			var rect := local * backing.global_transform * backing.get_aabb()
+			assert(rect.position.x > 2.06 and rect.end.x < 3.73)
+			assert(absf(rect.position.z - wall.end.z - .001) < .0001)
+			matched += 1
+		assert(matched == 1)
+		var board := clinic.get_node("Clinic entrance board") as MeshInstance3D
+		var canopy := clinic.find_child("Entrance canopy", true, false) as MeshInstance3D
+		var panel := board.transform * board.get_aabb()
+		assert(panel.intersects(local * canopy.global_transform * canopy.get_aabb()))
+		var label := clinic.get_node("Localized venue name") as Label3D
+		assert(label.text == "Clinic" and label.position.z > panel.end.z)
+		assert(label.get_meta("available_width") < panel.size.x)
+		entrances += 1
+		if clinic.position.x >= 0:
 			continue
 		var landing := home.find_child("Entrance landing", true, false) as MeshInstance3D
 		var bounds := landing.global_transform * landing.get_aabb()
@@ -262,5 +287,5 @@ func _check_clinics(game: Node) -> void:
 			assert(absf(at.x-x) < .1 and absf(at.z-(finish if direction == side else street)) < .15)
 			assert(absf(at.y-(bounds.end.y if direction == side else .065)) < .01)
 		checked += 1
-	assert(checked == 6)
+	assert(entrances == 7 and checked == 6)
 	print("Western clinic approaches checked ", checked)

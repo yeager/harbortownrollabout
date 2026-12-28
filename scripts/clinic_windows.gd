@@ -12,6 +12,7 @@ func _init() -> void:
 
 func install(home: Node3D) -> void:
 	home.find_child("Clinic facade", true, false).material_override = plaster
+	_group(home.find_children("Tactile paving rib*", "MeshInstance3D", true, false), "Clinic tactile paving")
 	# The four elevations have different pane dimensions and visibility bounds.
 	var groups := {"Front": [], "Rear": [], "Left": [], "Right": []}
 	groups.Front = home.find_children("Clinic window pane*", "MeshInstance3D", true, false)

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Mount address plates on seven clinic walls, move names to the canopies and group tactile paving](model-reviews/clinic-whole-building-20261227.md#entrance-signs).
 - [x] [Connect six western clinic landings to the sidewalk and check twelve walking routes](model-reviews/clinic-whole-building-20261227.md#western-clinic-approaches).
 - [x] [Replace the library roof check pattern with weathered copper and simplify 210 raised seams](model-reviews/library-whole-building-20261227.md#copper-roof).
 - [x] [Vary the eight display shelves and test book placement in all seven libraries](model-reviews/library-whole-building-20261227.md#book-displays).
