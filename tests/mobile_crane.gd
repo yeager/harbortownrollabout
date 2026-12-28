@@ -62,6 +62,21 @@ func verify() -> void:
 		return
 	var rear_bumper := crane.find_child("Rear carrier bumper", true, false) as MeshInstance3D
 	var bumper_bounds := rear_bumper.transform * rear_bumper.get_aabb()
+	for label in ["Axle", "Axle center casting", "Axle casting flange", "Suspension lower pin",
+			"Suspension piston rod", "Suspension cylinder", "Suspension cylinder collar", "Wheel rim", "Wheel hub"]:
+		var batch := crane.get_node(label) as MultiMeshInstance3D
+		var expected := 4 if label in ["Axle", "Axle center casting"] else 8
+		assert(batch.multimesh.instance_count == expected)
+		# The dummy renderer returns identity for every MultiMesh transform.
+		if DisplayServer.get_name() == "headless": continue
+		for i in expected:
+			var pose := batch.multimesh.get_instance_transform(i)
+			var crosswise: bool = not label.begins_with("Suspension") or label == "Suspension lower pin"
+			assert(pose.basis.y.is_equal_approx(Vector3.LEFT if crosswise else Vector3.UP))
+			if label in ["Wheel rim", "Wheel hub"]:
+				var z := float([-2.9,-1.47,1.56,2.95][i >> 1])
+				var x := (1.38 if label == "Wheel rim" else 1.43) * (-1 if i % 2 == 0 else 1)
+				assert(pose.origin.is_equal_approx(Vector3(x,.54,z)))
 	var road_tyres: Array[Node] = crane.find_children("Road tyre*", "MeshInstance3D", true, false)
 	if road_tyres.size() != 8:
 		fail("The four-axle carrier needs eight road tyres")

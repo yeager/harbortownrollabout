@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Compare instanced axle assemblies against the original crane](model-reviews/special-fleet.md#crane-axle-draw-comparison) in four views.
 - [x] [Open the mobile crane carrier windows and fit the lower cab](model-reviews/special-fleet.md#mobile-crane-carrier-cab).
 - [ ] Round the crane carrier seats, fit a steering column and reduce daylight rendering cost.
 - [x] [Review motorboat console and outboard at berth](model-reviews/special-fleet.md#motorboat-console-and-engine-cover) and reduce hardware draws.

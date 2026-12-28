@@ -652,16 +652,26 @@ func _add_hook_warning_stripes(side: float) -> void:
 	hook.add_child(panel)
 
 func _build_carrier_wheels() -> void:
+	var crosswise := Basis(Vector3.BACK, PI*.5)
+	var axle_poses: Array[Transform3D] = []
+	var axle_center_casting_poses: Array[Transform3D] = []
+	var axle_casting_flange_poses: Array[Transform3D] = []
+	var suspension_lower_pin_poses: Array[Transform3D] = []
+	var suspension_piston_rod_poses: Array[Transform3D] = []
+	var suspension_cylinder_poses: Array[Transform3D] = []
+	var suspension_cylinder_collar_poses: Array[Transform3D] = []
+	var wheel_rim_poses: Array[Transform3D] = []
+	var wheel_hub_poses: Array[Transform3D] = []
 	var treads: Array[Transform3D] = []
 	var guards: Array[Transform3D] = []
 	const ARCH_RADIUS := .607
 	const ARCH_STEP := PI*22.0/180.0
 	var nuts: Array[Transform3D] = []
 	for z in [-2.9,-1.47,1.56,2.95]:
-		_cylinder("Axle",Vector3(0,.55,z),.095,2.12,STEEL,true)
-		_cylinder("Axle center casting",Vector3(0,.54,z),.192,.38,Color("#4f595b"),true)
+		axle_poses.append(Transform3D(crosswise,Vector3(0,.55,z)))
+		axle_center_casting_poses.append(Transform3D(crosswise,Vector3(0,.54,z)))
 		for side in [-1,1]:
-			_cylinder("Axle casting flange",Vector3(side*.207,.54,z),.147,.044,STEEL,true)
+			axle_casting_flange_poses.append(Transform3D(crosswise,Vector3(side*.207,.54,z)))
 		var cover := _box("Differential cover",Vector3(.269,.22,.077),
 			Vector3(0,.509,z+.165),Color("#626d70"))
 		cover.rotation.z = PI*.25
@@ -673,13 +683,13 @@ func _build_carrier_wheels() -> void:
 			var suspension := Vector3(side*.74,.56,z+.152)
 			_box("Axle suspension clevis",Vector3(.158,.116,.17),
 				suspension+Vector3(0,-.055,-.059),Color("#576165"))
-			_cylinder("Suspension lower pin",suspension+Vector3.DOWN*.080,.031,.18,STEEL,true)
-			_cylinder("Suspension piston rod",suspension+Vector3.DOWN*.030,.031,.115,STEEL)
-			_cylinder("Suspension cylinder",suspension+Vector3.UP*.076,.067,.145,Color("#475458"))
-			_cylinder("Suspension cylinder collar",suspension+Vector3.UP*.010,.073,.028,STEEL)
+			suspension_lower_pin_poses.append(Transform3D(crosswise,suspension+Vector3.DOWN*.080))
+			suspension_piston_rod_poses.append(Transform3D(Basis.IDENTITY,suspension+Vector3.DOWN*.030))
+			suspension_cylinder_poses.append(Transform3D(Basis.IDENTITY,suspension+Vector3.UP*.076))
+			suspension_cylinder_collar_poses.append(Transform3D(Basis.IDENTITY,suspension+Vector3.UP*.010))
 			_cylinder("Road tyre",Vector3(x,.54,z),.521,.48,DARK,true)
-			_cylinder("Wheel rim",Vector3(x+side*.25,.54,z),.31,.08,GOLD,true)
-			_cylinder("Wheel hub",Vector3(x+side*.30,.54,z),.13,.07,STEEL,true)
+			wheel_rim_poses.append(Transform3D(crosswise,Vector3(x+side*.25,.54,z)))
+			wheel_hub_poses.append(Transform3D(crosswise,Vector3(x+side*.30,.54,z)))
 			var arch_center := Vector3(side*1.397,.54,z)
 			for segment in range(6):
 				var start_angle := deg_to_rad(-66.0 + segment*22.0)
@@ -699,6 +709,15 @@ func _build_carrier_wheels() -> void:
 				var angle := TAU*nut/10.0
 				nuts.append(Transform3D(Basis(Vector3.BACK,PI*.5),
 					Vector3(x+side*.299,.54+cos(angle)*.203,z+sin(angle)*.203)))
+	_axle_instances("Axle",.095,2.12,STEEL,axle_poses)
+	_axle_instances("Axle center casting",.192,.38,Color("#4f595b"),axle_center_casting_poses)
+	_axle_instances("Axle casting flange",.147,.044,STEEL,axle_casting_flange_poses)
+	_axle_instances("Suspension lower pin",.031,.18,STEEL,suspension_lower_pin_poses)
+	_axle_instances("Suspension piston rod",.031,.115,STEEL,suspension_piston_rod_poses)
+	_axle_instances("Suspension cylinder",.067,.145,Color("#475458"),suspension_cylinder_poses)
+	_axle_instances("Suspension cylinder collar",.073,.028,STEEL,suspension_cylinder_collar_poses)
+	_axle_instances("Wheel rim",.31,.08,GOLD,wheel_rim_poses)
+	_axle_instances("Wheel hub",.13,.07,STEEL,wheel_hub_poses)
 	var shaft := _cylinder("Rear driveshaft tube",Vector3(0,.52,2.25),.061,.96,Color("#667277"))
 	shaft.rotation.x = PI*.5
 	for z in [1.80,2.72]:
@@ -731,6 +750,16 @@ func _build_carrier_wheels() -> void:
 	nut_mesh.bottom_radius = .023
 	nut_mesh.material = city._material(STEEL,.5)
 	_wheel_instances("Crane wheel nuts",nut_mesh,nuts)
+
+func _axle_instances(label: String, radius: float, length: float, color: Color, poses: Array[Transform3D]) -> void:
+	var shape := CylinderMesh.new()
+	shape.top_radius = radius
+	shape.bottom_radius = radius
+	shape.height = length
+	shape.radial_segments = 24
+	shape.rings = 0
+	shape.material = city._material(color,.45)
+	_wheel_instances(label,shape,poses)
 
 func _wheel_instances(label: String, mesh: Mesh, transforms: Array[Transform3D]) -> void:
 	var pattern := MultiMesh.new()

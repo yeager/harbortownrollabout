@@ -55,3 +55,19 @@ The mobile crane photo linked in row 71 shows a broad glazed carrier cab below t
 | Front quarter night | 12592 | 12582 | 87.81 | 86.95 |
 
 Repeated captures matched within each state. Draw counts fell throughout. The glass and interior cost time in all three daylight views. The small night gain is within run variation. Material rises from 45 to 50 for visible glazing and separate paint response. Overall **50/100**. The squared seat silhouettes and missing lower steering column remain visible.
+
+## Crane axle draw comparison
+
+The parked carrier uses nine shared meshes for 64 fixed cylinders across four axles. All eight road tyres remain individually addressable. The larger group bounds trade fine culling for fewer draws. The model score stays unchanged.
+
+[Original left, revised right](../verification/crane-axles.jpg). The paused site used the original wheel builder from 2b9cc9f4 for the 64 control pieces. Each camera alternated revised, original, original, revised then the inverse order. Four settling frames preceded each twelve-frame block. All eight full 960 × 760 captures matched pixel for pixel per camera. Linux Godot NG 26443087b Compatibility with eight llvmpipe workers.
+
+| View | Original draws | Revised draws | Original primitives | Revised primitives | Original ms/frame | Revised ms/frame |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Front quarter day | 5790 | 5665 | 776662 | 780502 | 61.56 | 60.75 |
+| Side day | 5712 | 5623 | 467772 | 475068 | 54.07 | 56.24 |
+| Front day | 2907 | 2790 | 211742 | 216350 | 32.85 | 31.17 |
+| Front quarter night | 11129 | 11019 | 1502569 | 1504201 | 93.20 | 94.32 |
+
+Draws fell in all views. Side and night timings regressed. Neither a whole-game improvement nor full recovery of the previous cab cost is established. The comparison harness reported three orphan objects on exit. The second crane built only its wheels, leaving its turret, hook and boom marker unattached.
+The full crane test passed with and without graphics and had no orphan warnings. The graphical run also checked axle orientations and wheel centers because the headless dummy renderer returns identity transforms.
