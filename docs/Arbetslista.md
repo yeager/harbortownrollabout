@@ -96,7 +96,8 @@
 - [x] [Prepare freight surfaces and compare the shifting warehouse stall across frames 73–74](test-reviews/supercar-city.md#west-freight-approach).
 - [x] [Trace remaining west stalls and prepare truck glazing and tram seating](test-reviews/supercar-city.md#warehouse-glazing-and-tram-seating).
 - [x] [Profile repeated west drives and simplify distant bakery chimney brickwork](model-reviews/bakery-whole-building-20261227.md#chimney-brickwork).
-- [ ] Split the library draw cost by window bays, brick shell and roof at the west approach.
+- [x] [Split west library draws by group and verify imported brick finishes](model-reviews/library-whole-building-20261227.md#west-approach-draw-groups).
+- [ ] Profile the seven library portal assemblies separately at driving and walking distances.
 - [x] [Give the off-road vehicle dished rims and share tread across all five tyres](model-reviews/east-fleet.md#off-road-wheels).
 - [x] [Fit motorhome vent grilles, side graphics and shared window seals to both configurations](model-reviews/east-fleet.md#motorhome-side-trim).
 - [x] [Refine the rally coupe grille and cabin glazing](model-reviews/district-fleet.md#rally-coupe-grille-and-glazing).

@@ -166,3 +166,29 @@ The original and final exterior scripts alternated in ABBA BAAB order on the sam
 Mean frame time fell by 1–13% in these samples. The street mean is sensitive to slower baseline blocks. Neither citywide nor Windows performance was measured.
 
 [Day and night city views](../verification/library-copper-city.jpg) follow the same site order as the portals. The core and the two rotated western roofs look very pale in direct sun. The seams are clearer at night. With the new copper and display work, the material axis rises from 50 to 55 across all seven sites. Uniform patina, flat glazing and repeated displays limit the result. The approach test compares the joined slopes and ridge against the original triangle positions within 0.25 mm, verifies all thirty seam bounds per roof and exercises six western round trips. Building occlusion also passed.
+
+## West approach draw groups
+
+On 521b7710, freeze the pinned Linux Compatibility Supercar drive at frame 120 with a warm Mesa cache. Repeat the bakery chimney diagnostic for visible library descendants within 160 m. Classify names by the first matching substring in the table order, hide one group by layer, restore it and compare stable counts. Two western buildings contributed. All groups restored to 4,499 draws and 653,107 primitives. These counters include multiple passes.
+
+| Group | Draws removed | Primitives removed |
+|---|---:|---:|
+| Brick | 4 | 204 |
+| Copper including roof sheets and grouped fittings | 30 | 2,728 |
+| Window including side and rear bays | 22 | 1,732 |
+| Glazing | 32 | 1,320 |
+| Display | 26 | 4,912 |
+| Granite | 18 | 1,624 |
+| Downpipe | 1 | 10 |
+| Door | 8 | 368 |
+| Other including generated portal meshes | 100 | 16,620 |
+
+Unmodified twelve-frame blocks varied from 91 to 151 ms. Do not rank changes by these timings. The seven generated portal assemblies per building contain 5,992 triangles including the grille and fittings, though only a subset may be submitted. Profile them independently before simplifying.
+
+### Rejected masonry trials
+
+The core applies a material override. The other six buildings inherit the same shader through surface overrides from tools/model_surface_import.gd. Clearing the material override therefore retains brick courses. The library approach test now checks the active material and shader on both wall and gable at all seven sites.
+
+[Shared colour and 1 mm mortar trial, existing left and trial right for each light condition](../verification/library-mortar-trial.jpg). Rows follow the core then western x coordinates −400, −358, −310, −268, −130 and −88. Direct sun made the western walls pale. At −400 median block means changed from 47.82 to 51.35 ms by day and 57.78 to 57.37 at night. At −310 they changed from 71.98 to 73.50 and 55.33 to 64.21. Keep the existing colour and joints.
+
+A second trial guarded the normal gradient with a uniform nonzero mortar depth condition. ABBA BAAB on the same paused views with four settling and ten measured frames per block gave 51.26 to 48.90 and 47.04 to 47.02 ms at −400, 52.56 to 52.56 and 57.01 to 57.65 at −310. Across fourteen views no more than two RGB pixels differed per view. A shadowed isolated view could not distinguish recessed and flat joints. With direct lighting and three ABBA cycles of twelve measured frames, flat walls at 3 and 26 m went from 36.64 to 39.02 and 5.35 to 5.98 ms. The 3 mm relief control at 3 m went from 32.81 to 33.47 ms and matched in RGB. Reject the extra branch. All timings used llvmpipe at 960 × 760.

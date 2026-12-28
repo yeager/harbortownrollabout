@@ -29,6 +29,12 @@ func verify() -> void:
 		if model.scene_file_path != "res://environment/bibliotek.glb":
 			continue
 		library_count += 1
+		# Western sites inherit surface overrides from the GLB import pass.
+		var wall := model.find_child("Brick library", true, false) as MeshInstance3D
+		var gable := model.find_child("Brick gable", true, false) as MeshInstance3D
+		var brick := wall.get_active_material(0) as ShaderMaterial
+		assert(brick and brick.shader == preload("res://environment/library_brick.gdshader"))
+		assert(gable.get_active_material(0) == brick)
 		var sheets := model.find_child("Library copper sheets", true, false) as MeshInstance3D
 		assert(sheets.mesh == exterior.roof and sheets.mesh.get_surface_count() == 1)
 		var cover := sheets.mesh.get_faces()
