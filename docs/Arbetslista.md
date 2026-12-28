@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Seat four grand tourer reflectors above the bonnet and combine the grille bars by finish](model-reviews/east-fleet.md#grand-tourer-front).
 - [x] [Model the track supercar wing, twin outlets, chevron lights and splitter in Bob and Blender](model-reviews/north-fleet.md#track-supercar).
 - [ ] Profile the new supercar in city traffic. Isolated Linux software rendering took 0.26–1.19 ms longer despite fewer draws.
 - [x] [Give the off-road vehicle dished rims and share tread across all five tyres](model-reviews/east-fleet.md#off-road-wheels).

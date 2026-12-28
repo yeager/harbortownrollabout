@@ -4,6 +4,31 @@ extends SceneTree
 func _initialize() -> void:
 	call_deferred("check_gallery")
 
+func check_tourer_front(model: Node3D) -> bool:
+	for pattern in ["Grille clipped diamond bar*", "Lower intake clipped diamond bar*"]:
+		if model.find_children(pattern, "MeshInstance3D", true, false).size() != 1:
+			return false
+	var body := model.find_child("Pressed coupe body", true, false) as MeshInstance3D
+	var bonnet := TriangleMesh.new()
+	if not bonnet.create_from_faces(body.transform * body.mesh.get_faces()):
+		return false
+	var housings := model.find_children("Inset headlamp bezel*", "MeshInstance3D", true, false)
+	for housing: MeshInstance3D in housings:
+		var direction := housing.basis.y
+		var vertices: PackedVector3Array = housing.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		for vertex in vertices:
+			if vertex.y < 0:
+				continue
+			var point := housing.transform * vertex
+			var hit := bonnet.intersect_ray(point + direction * .1, -direction)
+			if hit.is_empty():
+				return false
+			var gap := direction.dot(point - hit.position)
+			if gap < .001 or gap > .045:
+				printerr("Lamp clearance ", gap, " at ", vertex)
+				return false
+	return housings.size() == 4
+
 func check_camper_lamps(game) -> bool:
 	var signals = game.driven_turn_signals
 	var hitch := game.vehicle_model.get_node_or_null("Trailer articulation") as Node3D
@@ -749,6 +774,10 @@ func check_driving(game) -> void:
 				printerr("Supercar exhausts must sit apart above the diffuser")
 				quit(1)
 				return
+		if index == game.CONTINENTALE and not check_tourer_front(game.vehicle_model):
+			printerr("Grand tourer grille or headlamp fit failed")
+			quit(1)
+			return
 		if index in [game.AVENTARO, game.TURBO_86, game.CONTINENTALE, game.MATREX]:
 			for wheel in game.player_wheels:
 				var axle: float = game.ambulance.to_local(wheel.global_position).z

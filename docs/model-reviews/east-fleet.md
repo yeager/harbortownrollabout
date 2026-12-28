@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | 46 | [Turbo cabriolet](<https://commons.wikimedia.org/wiki/File%3APorsche_911_Turbo_Cabriolet_RUF_BTR_%281987%29_%2853998868727%29.jpg>) | The lamps and rear wing are distinctive. The square bumper and narrow wheel arches lose the broader stance of the reference. |
 | 47 | [Military utility vehicle](<https://commons.wikimedia.org/wiki/File%3A1942_Willys_MB_%22Jeep%22_%28VFF_182%29.jpg>) | The split screen, vertical grille and spare are convincing. The original pale olive finish and flat discs prompted the [wheel revision](#off-road-wheels). Verify signals near the rear corners. |
-| 48 | [Convertible tourer](<https://commons.wikimedia.org/wiki/File%3ABentley_Continental_GTC_1.jpg>) | The mesh grille and paired lamps read clearly, but the body has shallow shoulders and the light clusters lack dark surrounds. The [interior](<https://commons.wikimedia.org/wiki/File%3A2009_blue_Bentley_Continental_GTC_side.JPG>) has more pronounced seat bolsters. |
+| 48 | [Convertible tourer](<https://commons.wikimedia.org/wiki/File%3ABentley_Continental_GTC_1.jpg>) | The [revised lamps](#grand-tourer-front) have distinct surrounds. The body still has shallow shoulders. The [interior](<https://commons.wikimedia.org/wiki/File%3A2009_blue_Bentley_Continental_GTC_side.JPG>) has more pronounced seat bolsters. |
 | 49 | [Low-profile motorhome](<https://commons.wikimedia.org/wiki/File%3AAdria_Matrix_670_SL_%2801%29.jpg>) | The white shell and high windows are recognisable. Flat, very dark glass, plain sides and an overly rounded cab transition weaken the match. Inspect front indicator positions. |
 | 50 | [Utility quad](<https://commons.wikimedia.org/wiki/File%3APolaris_Sportsman_ATV_quad_bike.jpg>) | The winch, raised racks and footboards read well. The fenders are smoother and narrower than the photo. The rear lamps are tiny in daylight. |
 | 51 | [Conventional tractor](<https://commons.wikimedia.org/wiki/File%3APet_trak_379.JPG>) | The tall stacks, tank and long bonnet convey the correct proportions. Trailer panels and the sleeper finish look uniform. The frontal photo offers limited evidence for the trailer. |
@@ -56,3 +56,18 @@ Linux llvmpipe Compatibility, isolated GLB with directional shadows, 960 × 760.
 | Front quarter | 33.74 → 25.65 | 45.96 → 33.33 | 704 → 534 |
 | Rear quarter | 38.96 → 30.72 | 49.22 → 36.65 | 704 → 534 |
 | Side | 44.47 → 38.60 | 58.55 → 51.53 | 730 → 560 |
+
+## Grand tourer front
+
+The [front three-quarter reference](https://commons.wikimedia.org/wiki/File%3ABentley_Continental_GTC_1.jpg) shows four distinct round projectors with reflective bowls. In the [comparison](../verification/tourer-front.jpg), the original white discs on the left overlap and disappear into the bonnet. The new housings follow the two local slopes. Dark gaskets separate the faceted chrome bowls from the paint. The stylized glass and shallow shoulder profile still limit the match. The provisional minimum rises to 55/100.
+
+The pinned gallery drive checked both grille batches, all four beam origins and the day/night switch. For each front-facing section of the four housings, the test casts rays from the mesh vertices toward the actual body triangles and requires 1–45 mm clearance. The grille preserves the clipped profiles of 38 upper bars and 73 lower bars in two surfaces. The complete isolated model rises from 40,176 to 40,592 triangles.
+
+Linux llvmpipe Compatibility, isolated model at 960 × 760 with directional shadows. ABBA BAAB, four warmup frames per block and 96 measured frames per variant per view. Mean changes were small and the close-up p95 increased slightly. No full-city or hardware FPS inference.
+
+| View | Mean ms before → after | p95 ms before → after | Draws before → after |
+|---|---|---|---|
+| Headlights | 28.46 → 28.20 | 31.95 → 32.30 | 300 → 271 |
+| Front quarter | 18.83 → 18.05 | 22.41 → 21.57 | 493 → 275 |
+| Grille | 28.86 → 27.86 | 34.73 → 32.94 | 569 → 359 |
+| Opposite corner | 31.16 → 30.96 | 36.81 → 35.86 | 595 → 388 |

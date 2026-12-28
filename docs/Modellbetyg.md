@@ -64,7 +64,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Supercar | 70 | 70 | 70 | 60 | 65 | 60 | **60/100** | 40 | [Track supercar](model-reviews/north-fleet.md#track-supercar) |
 | Classic sports car | 65 | 65 | 75 | 55 | 60 | 65 | **55/100** | 45 | [Road ID 46](model-reviews/east-fleet.md) |
 | Off-road vehicle | 70 | 70 | 65 | 60 | 65 | 60 | **60/100** | 40 | [Road ID 47](model-reviews/east-fleet.md#off-road-wheels) |
-| Grand tourer | 55 | 60 | 70 | 50 | 50 | 60 | **50/100** | 50 | [Road ID 48](model-reviews/east-fleet.md) |
+| Grand tourer | 55 | 65 | 70 | 60 | 55 | 60 | **55/100** | 45 | [Road ID 48](model-reviews/east-fleet.md#grand-tourer-front) |
 | Motorhome | 60 | 65 | 65 | 55 | 55 | 65 | **55/100** | 45 | [Road ID 49](model-reviews/east-fleet.md#motorhome-side-trim) |
 | All-terrain vehicle | 65 | 70 | 60 | 55 | 60 | 70 | **55/100** | 45 | [Road ID 50](model-reviews/east-fleet.md) |
 | Long-nose truck | 75 | 70 | 70 | 55 | 65 | 65 | **55/100** | 45 | [Road ID 51](model-reviews/east-fleet.md) |
@@ -234,7 +234,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 46 | Supercar | Road ID 45 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 47 | Classic sports car | Road ID 46 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 48 | Off-road vehicle | Road ID 47 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 49 | Grand tourer | Road ID 48 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 49 | Grand tourer | Road ID 48 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 50 | Motorhome | Road ID 49 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 51 | All-terrain vehicle | Road ID 50 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 52 | Long-nose truck | Road ID 51 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |

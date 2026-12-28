@@ -28723,6 +28723,7 @@ func _build_road_model(index: int) -> Node3D:
 		_fit_police_suv_roof_hardware(model)
 		_fit_police_suv_pedals(model)
 	if index == CONTINENTALE:
+		preload("res://scripts/tourer_front.gd").fit(model)
 		_add_cab_steering_wheel(model, Vector3(.365, .786, .265), Vector3(.365, .737, .57), .176)
 	if index == PORSCHE:
 		_fit_track_coupe_footwells(model)
