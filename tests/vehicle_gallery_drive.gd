@@ -1276,6 +1276,11 @@ func check_driving(game) -> void:
 					quit(1)
 					return
 		if index == game.SHOPPER:
+			for trike: Node3D in [game.vehicle_model, game.parked_cars[index]]:
+				if not check_shopper_body(trike):
+					printerr("Check shopping trike arch clearance and moving windscreen seal")
+					quit(1)
+					return
 			if tile.text != "Shopping trike" or not game.vehicle_model.find_children("Norrsjö Shoppa rear badge*", "MeshInstance3D", true, false).is_empty():
 				printerr("The shopping trike needs a generic gallery label and a clean rear panel")
 				quit(1)
@@ -1798,6 +1803,57 @@ func check_driver_display(game: Node, displacement: Vector3, direction: String) 
 		if game.patrol_speed_fill.visible != (fill > .001) \
 				or not is_equal_approx(game.patrol_speed_fill.scale.x, maxf(fill, .001)):
 			printerr("Patrol instrument scale did not follow measured speed")
+			return false
+	return true
+
+
+func check_shopper_body(model: Node3D) -> bool:
+	var seal := model.find_child("Continuous windscreen seal", true, false) as MeshInstance3D
+	var screen := model.find_child("Wraparound windscreen", true, false) as MeshInstance3D
+	var bonnet := model.find_child("Tilting wedge front", true, false) as MeshInstance3D
+	if not seal or not screen or not bonnet or seal.get_parent() != screen.get_parent():
+		return false
+	var rubber := seal.mesh.get_faces()
+	if rubber.size() > 1400 * 3 or seal.get_parent().name != &"EntryHinge":
+		return false
+	# All 41 lower cross sections must straddle the actual bonnet.
+	var rim: PackedVector3Array = seal.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var skin := bonnet.mesh.get_faces()
+	for i in 41:
+		var low := rim[i*8]
+		var high := rim[i*8+4]
+		var seated := false
+		for j in range(0,skin.size(),3):
+			var hit: Variant = Geometry3D.ray_intersects_triangle(low, low.direction_to(high), skin[j], skin[j+1], skin[j+2])
+			if hit != null and low.distance_to(hit) < low.distance_to(high):
+				seated = true
+				break
+		if not seated:
+			return false
+	var arches := model.find_children("Front mudguard*", "MeshInstance3D", true, false)
+	if arches.size() != 2:
+		return false
+	for arch: MeshInstance3D in arches:
+		if arch.mesh.get_faces().size() > 1500 * 3 or arch.get_active_material(0) != bonnet.get_active_material(0):
+			return false
+		var tires := model.find_children("Performance tire*", "MeshInstance3D", true, false)
+		var matched := false
+		for tire: MeshInstance3D in tires:
+			var center := arch.to_local(tire.to_global(tire.get_aabb().get_center()))
+			if center.distance_to(arch.get_aabb().get_center()) > .3:
+				continue
+			matched = true
+			# Bound the tyre at every steering angle by its circumscribed sphere.
+			var radius := 0.0
+			for v in tire.mesh.get_faces():
+				radius = maxf(radius, v.distance_to(tire.get_aabb().get_center()))
+			var faces := arch.mesh.get_faces()
+			for i in faces.size():
+				var j := i-2 if i%3 == 2 else i+1
+				var closest := Geometry3D.get_closest_point_to_segment(center, faces[i], faces[j])
+				if center.distance_to(closest) < radius + .005:
+					return false
+		if not matched:
 			return false
 	return true
 

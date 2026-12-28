@@ -28788,6 +28788,7 @@ func _build_road_model(index: int) -> Node3D:
 		_fit_mower_height_scale(model)
 		_fit_mower_pedals(model)
 	if index == SHOPPER:
+		preload("res://scripts/shopper_body.gd").fit(model)
 		_fit_shopper_brake_levers(model)
 	if index == ELECTRIC_SEDAN:
 		_fit_teslo_door_speakers(model)

@@ -61,3 +61,22 @@ The Compatibility renderer draws the opaque door and shutter skins before the ki
 | Hinge close-up | 80.82 → 63.37 | 94.13 → 73.28 | 1079 → 1072 |
 
 The final shutter frames matched pixel for pixel. The isolated shutter result suggests that rendering hidden surfaces is expensive here. The test did not separate the timing contributions of geometry and panel order.
+
+## Shopping trike shell and glazing
+
+[Matched views](../verification/shopping-trike-body.jpg), original left and revision right. The [side photograph](<https://commons.wikimedia.org/wiki/File%3ANorsjoShopperRed01.JPG>) shows a glossy cherry shell, a thin dark border around the acrylic and highlights along the front arches. The [runtime fitting](../../scripts/shopper_body.gd) uses a deeper red nonmetal finish with lower roughness and separate satin rubber. The seat edges remain thick. The red can still look flat in strong sunlight and the basket and wheel faces need comparison from more angles. Raise provisional material response from 50 to 55. Overall provisional 55.
+
+The exported windscreen extends into the bonnet, hiding much of the original seal. The new seal follows the intersection of the glass and bonnet and moves with the entry hinge. A 4 mm rise missed the two lower corners, now seated with a 1 mm rise. The gallery test checks all 41 lower sections against the bonnet triangles, both parked and active. It checks arch edges against a sphere enclosing each front tyre with a 5 mm margin. The kiosk test passed the wiper sweep, hinged boarding, exit and resume. Driver contact checks passed with Axel and Alma.
+
+The two rolled arch profiles follow the [Blender source](../../tools/build_shopper.py). Each arch falls from 5,964 to 1,472 triangles. The rubber strip falls from 2,496 to 1,312. A runtime index audit found balanced directed edges and no reversed faces against the vertex normals on all three meshes. Total isolated triangles fall from 153,726 to 143,558.
+
+### Isolated trike measurements
+
+Godot NG 26443087b on Linux llvmpipe Compatibility with directional shadows, moving camera, 960 × 760 captures. ABBA BAAB, four warm-up frames then 24 measured per block, 96 per variant per view. This compares the imported model with the combined finish, geometry and early opaque shell draw order. Draw counts remained unchanged. No city, hardware GPU or Windows timing claims.
+
+| View | Mean ms | p95 ms | Final draws |
+| --- | --- | --- | --- |
+| Front oblique | 27.30 → 24.00 | 31.97 → 27.74 | 1197 |
+| Side | 35.32 → 33.29 | 40.05 → 37.31 | 818 |
+| Windscreen | 27.53 → 23.87 | 30.82 → 27.91 | 548 |
+| Wheel arch | 44.17 → 35.24 | 48.25 → 39.23 | 1078 |
