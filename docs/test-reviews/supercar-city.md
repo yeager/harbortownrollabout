@@ -60,9 +60,24 @@ Repeat the command above with `--expect-trajectory=2178687816 --engine-times --d
 
 | Mesa cache seed | Mean ms | Median ms | p95 ms | Peak ms |
 |---|---:|---:|---:|---:|
-| [Other vehicle](supercar-sched45.csv) | 97.35 | 80.31 | 263.19 | 441.78 |
+| [Other vehicle](supercar-sched45.csv) | 97.35 | 80.38 | 263.19 | 441.78 |
 | [Same route](supercar-repeat45.csv) | 79.62 | 80.72 | 95.28 | 163.67 |
 
 Frame 74 in the first run spent 434.31 ms inside the render server span. The draw callback thread ran for 405.91 ms, waited runnable for 0.014 ms and recorded no major faults. Game update took 4.87 ms. These intervals overlap. Linux counters exclude other software renderer workers and I/O pressure is host-wide. The peak points to draw work. One ordered pair cannot isolate shader caching from other host effects or establish a production speedup.
 
 Run `python3 tools/summarize_frame_capture.py --require-focus --limit 3 docs/test-reviews/supercar-*.csv` to see focused counter coverage and the counters on each slow frame.
+
+## Reverse order check
+
+Repeat both instrumented drives in reverse order, copying the same two immutable seeds into fresh cache directories. The 21 MiB control already contains unrelated Mesa data. Both warm runs use the 39 MiB cache from the first control. Median here averages the two central samples. The original control table above now uses that convention too.
+
+| Run | Mean ms | Median ms | p95 ms | Peak ms | Frames over 200 ms | Cache files modified |
+|---|---:|---:|---:|---:|---:|---:|
+| Control | 97.35 | 80.38 | 263.19 | 441.78 | 13 | 187 |
+| Warm | 79.62 | 80.72 | 95.28 | 163.67 | 0 | 13 |
+| [Warm repeat](supercar-warm-reverse.csv) | 78.25 | 79.01 | 91.72 | 159.90 | 0 | 13 |
+| [Control repeat](supercar-control-reverse.csv) | 97.21 | 79.99 | 260.85 | 446.67 | 13 | 187 |
+
+All four runs matched the original player and traffic checksums, every sampled position, focus and final PNG bytes. Count regular files under mesa_shader_cache excluding index with modification times between the two route clock readings, including warmup. File counts cannot identify individual shaders.
+
+Twelve of the thirteen slow frames repeated at identical indices, including 42, 65 and 74. Reversing the order reproduced the lower p95 with route cache reuse while the median stayed within 2 ms. Compare first visits and repeat visits separately. This isolates an llvmpipe cache effect without changing the shipped game. GPU and Windows performance remain unmeasured.
