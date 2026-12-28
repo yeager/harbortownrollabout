@@ -1,0 +1,6 @@
+# Rectangular downpipe with an open angled shoe. +X points away from the wall.
+def bend(points, depth) = extrude2d(points,-depth/2,depth/2) | rot(90,0,0)
+body = bend([(-.130,.35),(.22,.10),(.365,.10),(.365,.32),(.265,.32),(.130,.42),(.130,.56),(-.130,.56)],.33)
+socket = box(.29,.36,.065,at=(0,0,.54))
+throat = bend([(-.11,.36),(.23,.12),(.42,.12),(.42,.30),(.26,.30),(.11,.41),(.11,.60),(-.11,.60)],.29)
+Shoe = ((body + socket) - throat) | mat("Zinc",color=(.16,.22,.24),roughness=.47)

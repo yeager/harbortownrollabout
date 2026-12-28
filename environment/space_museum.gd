@@ -174,6 +174,15 @@ func _add_roof_drainage(city: Node3D) -> void:
 	add_child(drainage)
 	var zinc := Color("#657a80")
 	var joint := Color("#42565d")
+	var source := preload("res://environment/hangar_shoe.glb").instantiate()
+	var outlet: Mesh = source.find_children("*", "MeshInstance3D", true, false)[0].mesh
+	source.free()
+	var finish: StandardMaterial3D = city._material(zinc, .47)
+	finish.metallic = .54
+	var hardware: StandardMaterial3D = city._material(joint, .53)
+	hardware.metallic = .43
+	var unit := BoxMesh.new()
+	unit.size = Vector3.ONE
 	for side in [-1, 1]:
 		var gutter_x: float = side * 21.60
 		city._make_box("Gutter bed", Vector3(.56,.064,53.35),
@@ -189,17 +198,25 @@ func _add_roof_drainage(city: Node3D) -> void:
 			pipe.name = "Hangar downspout %d %d" % [side,end]
 			pipe.position = pipe_at
 			drainage.add_child(pipe)
-			city._make_box("Gutter outlet box", Vector3(.43,.47,.48),
-				Vector3(0,18.61,0), joint,false,pipe)
-			city._make_box("Rectangular rainwater pipe", Vector3(.24,17.92,.31),
-				Vector3(0,9.43,0), zinc,false,pipe)
+			# Group only the fixed hardware at this corner. Keep other elevations cullable.
+			var fixtures := SurfaceTool.new()
+			fixtures.begin(Mesh.PRIMITIVE_TRIANGLES)
+			fixtures.set_material(hardware)
+			fixtures.append_from(unit, 0, Transform3D(Basis.from_scale(Vector3(.43,.47,.48)), Vector3(0,18.61,0)))
 			for y in [2.4,6.8,11.2,15.6]:
-				city._make_box("Pipe retaining strap", Vector3(.40,.078,.36),
-					Vector3(-side*.045,y,0),joint,false,pipe)
-			city._make_box("Downspout outlet shoe", Vector3(.49,.24,.31),
-				Vector3(side*.119,.38,0),zinc,false,pipe)
-			city._make_box("Recessed outlet opening", Vector3(.018,.168,.233),
-				Vector3(side*.368,.38,0),joint.darkened(.64),false,pipe)
+				fixtures.append_from(unit, 0, Transform3D(Basis.from_scale(Vector3(.40,.078,.36)), Vector3(-side*.045,y,0)))
+			var bands := MeshInstance3D.new()
+			bands.name = "Collector and four retaining straps"
+			bands.mesh = fixtures.commit()
+			pipe.add_child(bands)
+			city._make_box("Rectangular rainwater pipe", Vector3(.24,17.92,.31),
+				Vector3(0,9.43,0), zinc,false,pipe,finish)
+			var shoe := MeshInstance3D.new()
+			shoe.name = "Open outlet shoe"
+			shoe.mesh = outlet
+			shoe.material_override = finish
+			shoe.rotation.y = PI if side < 0 else 0.0
+			pipe.add_child(shoe)
 
 func _wall(city: Node3D, at: Vector3, size: Vector3) -> void:
 	city.building_bounds.append(global_transform * AABB(at-size*.5,size))

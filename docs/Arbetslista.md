@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Replace four painted museum outlets with open downpipe shoes and check walkway clearance](model-reviews/space-museum-whole-building-20261227.md#downpipe-shoes).
 - [x] [Fit a weather-responsive mineral roof to the fire station without darkening the bays](model-reviews/fire-station-whole-building-20261227.md#mineral-roof).
 - [x] [Improve hospital entrance contrast and group the canopy panels](model-reviews/hospital-ward.md#public-entrance).
 - [x] [Seat quay end posts on the paving and simplify the twelve steel rail runs](model-reviews/quay-rail.md).

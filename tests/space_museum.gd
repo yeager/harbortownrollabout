@@ -11,6 +11,24 @@ func verify() -> void:
 	game.set_process(false)
 	game.set_physics_process(false)
 	var museum := game.get_node("Rymdhamnen") as Node3D
+	var outlets := museum.find_children("Open outlet shoe", "MeshInstance3D", true, false)
+	assert(outlets.size() == 4)
+	for outlet: MeshInstance3D in outlets:
+		var pipe := outlet.get_parent() as Node3D
+		var vertical := pipe.get_node("Rectangular rainwater pipe") as MeshInstance3D
+		var collar := outlet.transform * outlet.get_aabb()
+		assert(collar.intersects(vertical.transform * vertical.get_aabb()))
+		assert(outlet.basis.x.x * signf(pipe.position.x) > .99)
+		assert(collar.position.y > 0 and absf(pipe.position.x) + .365 < 22.11)
+		var path := museum.to_global(Vector3(signf(pipe.position.x) * 23.3, 0, pipe.position.z))
+		path.y = game._foot_height(path.x, path.z)
+		assert(game._on_foot_clear(path) and game._feet_supported(path))
+		var faces := outlet.mesh.get_faces()
+		assert(not faces.is_empty())
+		for i in range(0, faces.size(), 3):
+			var hit = Geometry3D.segment_intersects_triangle(Vector3(.45,.21,0), Vector3(.26,.21,0),
+				faces[i], faces[i + 1], faces[i + 2])
+			assert(hit == null, "Keep the outlet throat open")
 	var skin := museum.find_child("Back wall", true, false).material_override as ShaderMaterial
 	assert(skin and skin.shader == preload("res://environment/hangar_cladding.gdshader"))
 	for label in ["Entrance closed gable", "Rear closed gable"]:

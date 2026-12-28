@@ -179,3 +179,22 @@ All ten matched blocks favored coverage. Across 60 frames per state, mean frame 
 The graphical regression checks now settle for sixteen frames and require fewer rear-view draws with coverage enabled before accepting identical captures. The original six-frame settling interval could include transition frames.
 
 The longer wait passed seven stationary views and all 54 moving image pairs. Rear draw counts were 1544, 692 and 1544 with coverage off, on and restored.
+
+## Downpipe shoes
+
+[Earlier outlets left and new outlets right](../verification/museum-outlets.jpg). A [rectangular aluminium shoe with top collar](https://www.drainagecentral.co.uk/101mm-x-76mm-Rectangular-Aluminium-Downpipe-Shoe-Swaged-Collar) informed the bend and sleeve. Dimensions follow the existing museum pipe. The original black panel was solid. The new mouth and angled throat are hollow, with a folded collar over the base of each pipe. The upstream pipe remains a solid visual model.
+
+Bob 1.3.1 produced identical files on two runs of `bob eval --strict tools/hangar_shoe.pipe --out environment/hangar_shoe.glb`. The shared fitting has 82 triangles. The four collectors each share one mesh with their own four straps. The four corners remain independently cullable. The outlet score of **60/100** reflects a simple metallic finish with sharp edges and no environmental staining. The long rear wall and gallery circulation still leave the museum at **50/100**.
+
+The museum route test verified pipe overlap, orientation, a clear segment inside every opening, and supported walking beside each corner. Seven graphical views matched exactly with occlusion disabled, enabled and restored. The rear view submitted 1524, 682 and 1524 draws.
+
+The local drainage comparison used the original assembly from 0c71014e and the revised assembly in a paused city on pinned Linux NG 26443087b, Compatibility llvmpipe, 960 × 760. Four settling and twelve measured frames per block, ABBA BAAB and a separate launch reversing both view and version order. Times in ms/frame.
+
+| View | Draws | Mean first | Mean reversed |
+|---|---:|---:|---:|
+| Outlet A | 631 → 624 | 25.71 → 25.16 | 24.25 → 24.24 |
+| Outlet B | 177 → 171 | 24.40 → 24.48 | 24.25 → 24.25 |
+| Wall | 807 → 798 | 31.49 → 31.65 | 30.91 → 31.47 |
+| Collector | 910 → 899 | 39.54 → 42.05 | 38.82 → 39.29 |
+
+Both launches reduced submissions but the wall and collector views took longer. Keep the modeled openings as a visual improvement. No frame-rate gain is claimed.
