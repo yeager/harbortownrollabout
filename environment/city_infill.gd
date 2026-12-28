@@ -280,7 +280,15 @@ func build(city: Node3D) -> void:
 			_forecourt(lot, home_palette)
 			_shop_display(lot, site.shop, home_palette)
 		elif site.kind == "salon":
-			lot.add_child(preload("res://environment/venue.glb").instantiate())
+			var salon := preload("res://environment/venue.glb").instantiate()
+			lot.add_child(salon)
+			var shell := salon.find_child("Venue facade", true, false) as MeshInstance3D
+			for index in shell.mesh.get_surface_count():
+				if shell.mesh.surface_get_material(index).resource_name == "Nickel":
+					var steps := ShaderMaterial.new()
+					steps.shader = preload("res://environment/venue_steps.gdshader")
+					shell.set_surface_override_material(index, steps)
+					break
 			lot.obstacle(Vector3(0, 2.93, 0), Vector3(8.08, 5.86, 5.12), true)
 			lot.obstacle(Vector3(-4.89, 2.0, .07), Vector3(1.78, 4.0, 4.84), true)
 			lot.paths.append(Rect2(-5.82, 2.5, 10.02, 6.7))

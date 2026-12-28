@@ -74,3 +74,16 @@ The following captures are from the **integrated playable city**, pinned Godot N
 The stair's first tread ends at local z 2.4725, leaving about 0.0275 m before the paving starts; its x span lies inside the slab. The new paving ends at the existing sidewalk, without extending into the road or the neighboring Petal Power lot. A normal `_walk` route from local (3.24, 9.15) reached the salon door at z 2.81 and returned to the sidewalk at z 9.30; sampled sidewalk-join foot heights stayed at 0.065 m. On the active source, `tests/venue.gd` passed its 64 approach points, and `tests/city_infill_access.gd` passed 39 destinations with 2 m clearance, 28 paths and four young trees.
 
 The material, mesh type and collision registration are unchanged; the site now has **one fewer paving mesh**. In the fixed front-near view, day draws/primitives changed from 1854/168324 to 1853/168312; night changed from 1693/117784 to 1692/117772. Other camera views had unrelated culling differences between runs, so they are visual checks rather than isolated cost measurements. No guarded frame-time or Windows performance result is claimed. The broader apron improves site integration but does not resolve Venue's detached massing, rear wall or lighting; the conservative whole-building score remains **50/100**, with 99/100 still open.
+
+## Stair lighting
+
+The owner's private night photograph shows warm pools across the steps beside the glass corner. The imported staircase shared the handle's polished nickel. A surface override now gives the treads a matte finish, lighter leading edges and local spill from the four opal lamps. The handle retains its metal response. This approximation affects only the stair surface and does not illuminate passing people. The detached massing, solid stair side and open lawn still limit likeness to **50/100**.
+
+[Original left and revised right, day and night from the street and near the first tread](../verification/venue-steps.jpg). The Venue test checked the four lamp positions against the imported geometry, both obstacles, 64 approach points, salon displays and worker. Pinned Godot NG on Linux llvmpipe Compatibility at 960 × 760 with a 56 m camera far plane and paused city. ABBA BAAB swapped only the surface override with six settling and twelve timed frames per block. Draw counts matched. The close night view improved but these views do not establish citywide performance.
+
+| View | Draws | Original ms/frame | Revised ms/frame |
+|---|---:|---:|---:|
+| Street day | 190 | 20.15 | 20.23 |
+| Street night | 109 | 19.44 | 19.16 |
+| Close day | 181 | 27.45 | 27.00 |
+| Close night | 109 | 26.29 | 25.00 |

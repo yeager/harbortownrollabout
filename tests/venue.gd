@@ -19,6 +19,16 @@ func run() -> void:
 	game.set_physics_process(false)
 	var lot = game.city_infill.get_node("Venue")
 	var shell := lot.find_child("Venue facade", true, false) as MeshInstance3D
+	var steps := shell.get_surface_override_material(surface(shell, "Nickel")) as ShaderMaterial
+	assert(steps and steps.shader == preload("res://environment/venue_steps.gdshader"))
+	var opal: PackedVector3Array = shell.mesh.surface_get_arrays(surface(shell, "Opal"))[Mesh.ARRAY_VERTEX]
+	for tread: int in [0, 5, 10, 14]:
+		var center := Vector3(-4.052, .77, 2.35) + Vector3(0, .188, -.245) * tread
+		var bounds := AABB(center, Vector3.ZERO)
+		for point in opal:
+			if point.distance_to(center) < .14:
+				bounds = bounds.expand(point)
+		assert(bounds.size.y > .12 and bounds.get_center().distance_to(center) < .001)
 	var sign := lot.find_child("VENUE vertical sign", true, false) as MeshInstance3D
 	assert(sign.get_aabb().size.y > 4 * sign.get_aabb().size.x and sign.get_aabb().position.z > 2.5)
 	var timber := shell.mesh.surface_get_material(surface(shell, "Venue timber")) as StandardMaterial3D
