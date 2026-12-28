@@ -14,7 +14,7 @@ index,name,kind,site_x_m,site_y_m,site_z_m,capture_script
 12,Volva HT-6 police SUV,vehicle,-125.0,-0.02,2.35,tools/capture_menu_locations.gd
 13,Porsje GT5RS,vehicle,-95.0,-0.02,2.35,tools/capture_menu_locations.gd
 14,Ice cream van,vehicle,-65.0,-0.02,2.35,tools/capture_menu_locations.gd
-15,Mino Kuper S,vehicle,-35.0,-0.02,2.35,tools/capture_menu_locations.gd
+15,Small convertible,vehicle,-35.0,-0.02,2.35,tools/capture_menu_locations.gd
 16,Pusch Dakotta,vehicle,-5.0,-0.02,2.35,tools/capture_menu_locations.gd
 17,Monster truck,vehicle,25.0,-0.02,2.35,tools/capture_menu_locations.gd
 18,A-tractor,vehicle,-20.0,-0.02,2.35,tools/capture_menu_locations.gd

@@ -104,6 +104,8 @@
 - [x] [Fit motorhome vent grilles, side graphics and shared window seals to both configurations](model-reviews/east-fleet.md#motorhome-side-trim).
 - [x] [Refine the rally coupe grille and cabin glazing](model-reviews/district-fleet.md#rally-coupe-grille-and-glazing).
 - [x] [Seat the shopping trike windscreen seal and simplify both rolled mudguards](model-reviews/district-fleet.md#shopping-trike-shell-and-glazing).
+- [x] [Replace the small convertible’s overhanging strips with a folded canvas roof](model-reviews/mixed-fleet.md#small-convertible-soft-top).
+- [ ] Review the roof binding and profile the small convertible at driving distance.
 - [x] [Seat food truck hinges on both rear doors and reduce work behind opaque panels](model-reviews/district-fleet.md#food-truck-rear-hinges).
 - [x] [Fit the ice cream van grille and lamps to the bonnet and verify both service routes](model-reviews/mixed-fleet.md#ice-cream-van-front).
 - [x] [Fit and verify shared rim hardware on four construction chassis](model-reviews/civic-fleet.md#construction-truck-wheel-hardware).

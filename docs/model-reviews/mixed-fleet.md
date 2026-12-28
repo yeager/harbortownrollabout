@@ -126,3 +126,25 @@ Isolated Godot NG 26443087b on Linux llvmpipe Compatibility at 960 × 760 with s
 | Moving 6 m lateral | 20.71 → 18.20 | 25.08 → 23.52 | 425 → 401 |
 | Parked 3 m lateral | 35.85 → 30.55 | 42.26 → 35.06 | 318 → 302 |
 | Parked 14 m lateral | 12.16 → 11.72 | 15.38 → 14.23 | 447 → 423 |
+
+## Small convertible soft top
+
+The raised-roof reference in row 15 does not show how the fabric sits when open. The [Auto Bild rear view](https://www.autobild.de/artikel/mini-cooper-cabrio-gebrauchtwagen-test-22806231.html) supplied a search preview describing a black fabric top folded behind the passengers. The folds and dimensions are an interpretation. The game car retains its silver paint, four seats and registration.
+
+The previous model used four rolls, pale upholstery strips and a separate flag motif. The strips overhung the shorter rear rolls. The replacement uses a single closed canvas shell with two continuous returns, a bowed top and compressed corners. The lower surface follows the boot curvature. A Blender triangle intersection check found contact with the rear bulkhead and boot lid, clear of the seats, door caps and weather seals. The first prototype intersected both door caps and seals and buried the lower fold.
+
+Build with Bob 1.3.1 on PATH and Blender 5.3.1 using `blender -b --factory-startup --python-exit-code 1 -P tools/build_mini_cabriolet.py`. The [loft](../../tools/convertible_roof.pipe) has 13 sections. The Blender game audit passed 388 source meshes and 47 exported meshes. The roof has two source end caps with more than four sides and 177 duplicate vertex positions in the reimported GLB. The source has one closed island and the export has 620 roof triangles with no degenerates. The whole car went from 223,844 to 222,616 triangles. The unchanged mesh groups retained their vertex positions.
+
+![Left shows the old rolls and right shows the folded canvas](../verification/convertible-folds.jpg)
+
+The original cloth had no weave maps. A triplanar test increased mean frame times in all three views. The final material uses the roof UVs for a woven normal and fine roughness texture. The material score rises from 55 to 60. The corners still need more irregular compression and the soft top lacks stitched edge binding.
+
+Linux Godot NG 26443087b Compatibility on llvmpipe at 960 × 760. The paused game swapped only the roof, flag and upholstery groups in ABBA BAAB order. Each block used four settling and ten measured frames. These are 40 samples per variant per view. The whole car view slowed down despite two fewer draw calls. The comparison does not establish a gameplay speedup.
+
+| View | Original mean ms | Revised mean ms | Draws before → after |
+|---|---:|---:|---|
+| Rear quarter | 103.96 | 100.08 | 1295 → 1292 |
+| Low across boot | 99.48 | 97.03 | 1558 → 1556 |
+| Whole car | 85.29 | 91.47 | 908 → 906 |
+
+The [rear-quarter menu capture](../verification/convertible-city.png) changed only tile 15. The gallery drive checked the new canvas on the playable and parked models and passed starting, steering, braking and reversing.

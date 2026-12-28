@@ -89,6 +89,15 @@ func _apply_porsje_instrument_finish(mesh: MeshInstance3D, surface: int, source:
 	mesh.set_surface_override_material(surface, finishes[name])
 
 func apply_finish(mat: StandardMaterial3D) -> void:
+	if mat.resource_name == "Woven hood textile":
+		# The stowed roof has its own UV islands. Sample the weave once per pixel.
+		mat.normal_enabled = true
+		mat.normal_texture = preload("res://art/surfaces/denim_fabric_04_nor_gl.jpg")
+		mat.normal_scale = .48
+		mat.roughness_texture = preload("res://art/surfaces/fine_grain_rm.png")
+		mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+		mat.uv1_scale = Vector3.ONE * 32.0
+		return
 	var label := mat.resource_name.to_lower()
 	for finish: String in FINISHES:
 		for word: String in FINISHES[finish]:

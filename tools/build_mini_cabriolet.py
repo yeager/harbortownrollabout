@@ -1,7 +1,9 @@
 """Build the four-seat Mino Kuper S in metres; Blender -Y is the nose."""
 from math import cos, exp, pi, sin, sqrt, tau
 from pathlib import Path
+import subprocess
 import sys
+from tempfile import TemporaryDirectory
 
 import bpy
 from mathutils import Matrix, Vector
@@ -316,24 +318,27 @@ for side_name, u in [("left", -.29), ("right", .65)]:
                 blade[6] + Vector((0, -.008, .006))], .0065, trim)
     for part in (spindle, edge, rail, arm):
         part["export_batch"] = f"{part.name.split('.')[0]} {side_name}"
-for i in range(4):
-    y=1.22+i*.086
-    folded=cube("Folded canvas roof",(0,y,1.025+.042*sin(pi*i/3)),(1.50-.07*i,.135,.102),cloth,.048)
-    tube("Folded hem",[(-.67,y+.026,folded.location.z+.050),(0,y+.048,folded.location.z+.050),
-                      (.67,y+.026,folded.location.z+.050)],.006,seat)
-
-# Subtle woven Union Jack bands follow each ridge of the stowed soft top.
-weave=material("Graphite flag weave",(.099,.105,.111),.01,.82)
-for row in range(4):
-    y=1.22+row*.086
-    z=1.025+.042*sin(pi*row/3)+.052
-    for sign in [-1,1]:
-        cx=sign*(row-1.5)*.385
-        grid("Woven saltire", [[(max(-.63,min(.63,cx+sign*t*.385+dx)),y+t*.082,z+.001+sign*.0008)
-            for dx in [-.055,.055]] for t in [-.48,0,.48]],weave)
-    cube("Woven vertical cross",(0,y,z+.002),(.10,.087,.004),weave,.001)
-    if row==2:
-        cube("Woven transverse cross",(0,y-.035,z+.0036),(1.31,.035,.004),weave,.001)
+# The canvas folds back on itself twice. Keep the hems in the same shell
+# so the compressed ends cannot leave separate strips hanging in space.
+with TemporaryDirectory() as work:
+    source = Path(work) / "canvas.obj"
+    subprocess.run(["bob", "eval", "--out", str(source),
+                    str(TOOLS / "convertible_roof.pipe")], check=True)
+    bpy.ops.wm.obj_import(filepath=str(source), forward_axis="Y", up_axis="Z")
+    roof = bpy.context.object
+    roof.name = "Stowed canvas roof"
+    roof.data.materials.clear()
+    roof.data.materials.append(cloth)
+    # Compress the lower pleats against the curved boot while keeping
+    # the leading edge tucked behind the rear seat.
+    for vertex in roof.data.vertices:
+        x, y, z = vertex.co
+        support = min(1.0, max(0.0, (y - 1.24) / .105))
+        support = max(support, min(1.0, max(0.0, (abs(x) - .65) / .06)))
+        floor = belt(min(y, 1.48)) + .027 * (1 - (x / (width(y) - .04))**4)
+        vertex.co.z += support * (floor - .944) * (1 - 3.2 * (z - .945))
+    roof.data.update()
+    bpy.ops.object.shade_smooth_by_angle(angle=.84)
 
 
 def grille_depth(x):

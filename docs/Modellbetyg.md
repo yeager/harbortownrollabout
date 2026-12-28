@@ -33,7 +33,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Snowmobile | 60 | 60 | 60 | 55 | 55 | 60 | **55/100** | 45 | [Rollers](model-reviews/mixed-fleet.md#snowmobile-rollers) |
 | Track coupe | 80 | 80 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Road ID 13](model-reviews/mixed-fleet.md) |
 | Ice cream van | 65 | 70 | 75 | 55 | 65 | 75 | **55/100** | 45 | [Bonnet fit and optics](model-reviews/mixed-fleet.md#ice-cream-van-front) |
-| Small convertible | 70 | 65 | 70 | 55 | 65 | 70 | **55/100** | 45 | [Road ID 15](model-reviews/mixed-fleet.md) |
+| Small convertible | 70 | 65 | 70 | 60 | 65 | 70 | **60/100** | 40 | [Soft top](model-reviews/mixed-fleet.md#small-convertible-soft-top) |
 | Moped | 75 | 80 | 75 | 60 | 65 | 65 | **60/100** | 40 | [Road ID 16](model-reviews/mixed-fleet.md) |
 | Monster truck | 75 | 75 | 80 | 55 | 70 | 70 | **55/100** | 45 | [Road ID 17](model-reviews/mixed-fleet.md) |
 | A-tractor | 70 | 65 | 65 | 55 | 65 | 70 | **55/100** | 45 | [Road ID 18](model-reviews/mixed-fleet.md) |
@@ -204,7 +204,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 13 | Police SUV | Road ID 12 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 14 | Track coupe | Road ID 13 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 15 | Ice cream van | Road ID 14 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 16 | Small convertible | Road ID 15 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 16 | Small convertible | Road ID 15 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 17 | Moped | Road ID 16 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 18 | Monster truck | Road ID 17 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 19 | A-tractor | Road ID 18 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |

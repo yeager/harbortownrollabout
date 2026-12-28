@@ -1070,6 +1070,21 @@ func check_driving(game) -> void:
 				printerr("Passaro must retain its white enamel and centered ARASH plates in both game models")
 				quit(1)
 				return
+		if index == game.MINI_CABRIO:
+			for car in [game.vehicle_model, game.parked_cars[index]]:
+				var canvas := car.find_child("Woven hood textile", true, false) as MeshInstance3D
+				if not canvas:
+					printerr("Missing stowed roof on the small convertible")
+					quit(1)
+					return
+				var cloth := canvas.get_active_material(0) as StandardMaterial3D
+				var bounds := canvas.transform * canvas.get_aabb()
+				if not cloth or not cloth.normal_texture or not cloth.normal_enabled or not cloth.roughness_texture or cloth.metallic > .01 \
+						or bounds.size.x < 1.48 or bounds.position.z > -1.53 or bounds.end.z > -1.12 \
+						or bounds.end.y < 1.13 or bounds.end.y > 1.22:
+					printerr("Check the folded canvas material and rear deck fit ", bounds)
+					quit(1)
+					return
 		if index in [0, 3, game.ELECTRIC_SEDAN, game.MINI_CABRIO, game.QUATTRO, game.MULTUM, game.VOVLO_434, game.FAMILY_ESTATE, game.A_TRACTOR, game.LADDER_TRUCK, game.XC60_POLICE]:
 			var spindle_pattern: String = {
 				0: "Windscreen wiper spindle*",
