@@ -1543,8 +1543,24 @@ def build(key, length, width, axles, color, belt, cabin):
                             )
                         ])
                     profile_loft(name, rings, finish, root, unwrap=True)
+        elif key == "sport_sedan":
+            # Keep the brake ducts on a flat face, then turn the lip into each wing.
+            half = [(.653, .000, 0), (.733, .009, 15), (.783, .037, 42),
+                    (.799, .091, 76), (.803, .213, 89)]
+            sections = []
+            for side, stations in ((-1, reversed(half)), (1, half)):
+                for x, setback, angle in stations:
+                    outward = math.sin(math.radians(angle))
+                    forward = math.cos(math.radians(angle))
+                    sections.append([
+                        (side*(x+depth*outward), y+setback-depth*forward, z)
+                        for depth, z in [(-.048,.231), (.056,.231), (.072,.244),
+                                         (.072,.259), (.067,.274), (.072,.408),
+                                         (.066,.431), (.044,.447), (-.044,.447)]
+                    ])
+            profile_loft("Bumper", sections, paint, root, unwrap=True)
         else:
-            box("Bumper",0,y,.36,width*1.96,.13,.13,RUBBER if key!="sport_sedan" else paint)
+            box("Bumper",0,y,.36,width*1.96,.13,.13,RUBBER)
     if key == "classic_estate":
         exhaust_steel = material("Estate aluminised exhaust steel", (.32,.35,.36), .65,.48)
         # The rear silencer lies across the car; the tailpipe curves around its left end.
