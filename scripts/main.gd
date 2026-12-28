@@ -186,6 +186,7 @@ var vehicle_dirt := {}
 var muddy_parts: Array[Dictionary] = []
 var mud_finish := ShaderMaterial.new()
 var vehicle_model: Node3D
+var motorcycle_contact: MeshInstance3D
 var taxi_roof_diffuser: StandardMaterial3D
 var headlights: Array[SpotLight3D] = []
 var player_high_beams: Node3D
@@ -4675,6 +4676,8 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		pos.y += 4.905*bridge_jump_left*(bridge_jump_time-bridge_jump_left)
 	if ambulance.global_position != pos:
 		ambulance.global_position = pos
+	if motorcycle_contact and motorcycle_contact.visible != (bridge_jump_left <= 0.0):
+		motorcycle_contact.visible = bridge_jump_left <= 0.0
 	var measured_road_speed := _horizontal_speed(pos - previous_pose.origin, delta)
 	if bridge_jump_left <= 0.0 and (not rear_tire_contacts.is_empty()
 			or not vehicle_audio.has_road_tyres(VEHICLE_SCENES_ALL[vehicle_index], vehicle_index)):
@@ -15491,6 +15494,26 @@ func _fit_police_motorcycle_reservoirs(motorcycle: Node3D) -> void:
 		fitting.mesh.radial_segments = 6
 		_tube_between(reservoirs, union, Vector3(side * .137, 1.119, .483), .0045,
 			_material(seal, .85))
+
+
+func _fit_motorcycle_contact(model: Node3D) -> MeshInstance3D:
+	# Leave the silhouette casters intact. Fasteners below 5 cm remain visible.
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		if part.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON and part.get_aabb().size.length_squared() < .05 * .05:
+			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var shade := MeshInstance3D.new()
+	shade.name = "Tyre contact shade"
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(.48, 2.26)
+	shade.mesh = plane
+	# Model-local axle centres are at +.79 and -.77. Follow bridge pitch, not wheel spin.
+	shade.position = Vector3(0, .006, .01)
+	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var ink := ShaderMaterial.new()
+	ink.shader = preload("res://vehicles/motorcycle_contact.gdshader")
+	shade.material_override = ink
+	model.add_child(shade)
+	return shade
 
 
 func _finish_police_motorcycle_saddles(motorcycle: Node3D) -> void:
@@ -30902,6 +30925,7 @@ func _load_vehicle_model() -> void:
 		_fit_snowmobile_grips(vehicle_model)
 	if vehicle_index == DUMPER: player_wheels.clear()
 	else: player_wheels = _rig_wheels(vehicle_model)
+	motorcycle_contact = _fit_motorcycle_contact(vehicle_model) if vehicle_index == POLICE_MOTORCYCLE else null
 	if vehicle_index == FAMILY_ESTATE:
 		preload("res://scripts/estate_wheel_geometry.gd").fit(player_wheels)
 	if vehicle_index in ARTICULATED_VEHICLES:

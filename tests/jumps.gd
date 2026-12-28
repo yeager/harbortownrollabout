@@ -144,12 +144,44 @@ func check() -> void:
 	audio.update(game, .01)
 	assert(not audio.suspension.playing)
 	game.paused = false
+	game.vehicle_index = game.POLICE_MOTORCYCLE
+	game._load_vehicle_model()
+	var shade: MeshInstance3D = game.motorcycle_contact
+	assert(shade and shade.get_parent() == game.vehicle_model)
+	assert(shade.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	var fasteners := shade.get_parent().find_children("Windscreen mounting screw*", "MeshInstance3D", true, false)
+	assert(fasteners.size() == 4)
+	for screw: MeshInstance3D in fasteners:
+		assert(screw.visible and screw.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	for wheel in game.player_wheels:
+		var tyre := wheel.find_child("Road tire*", false, false) as MeshInstance3D
+		assert(tyre and tyre.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+	for direction: float in [-1, 1]:
+		var crest: float = game.HIGH_BRIDGE_X[1 if direction > 0 else 2]
+		var x := crest - direction * 2.0
+		game.ambulance.position = Vector3(x, game._surface_height(x,-48), -48)
+		game.ambulance.rotation.y = -direction * PI / 2
+		game.speed = 18.0
+		var airborne := false
+		for frame in 50:
+			game._drive(1.0 / 60)
+			assert(shade.visible == (game.bridge_jump_left <= 0))
+			if not shade.visible:
+				airborne = true
+				continue
+			for wheel in game.player_wheels:
+				var hub := shade.to_local(wheel.global_position)
+				assert(absf(absf(hub.z) - .78) < .001 and absf(hub.x) < .001)
+				var spot := shade.to_global(Vector3(0,0,hub.z))
+				assert(absf(spot.y - game._surface_height(spot.x, spot.z)) < .012)
+		assert(airborne and shade.visible)
 	if not check_bridge_contact(game, 2) or not check_bridge_contact(game, game.QUATTRO) or not check_bridge_contact(game, 0):
 		quit(1)
 		return
 	if not check_bridge_camera(game):
 		quit(1)
 		return
+	assert(game.motorcycle_contact == null)
 	print("Walking jumps, fast/slow bridge approaches, wheel contact and road camera clearance passed.")
 	game._finish_quit()
 

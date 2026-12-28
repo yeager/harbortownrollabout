@@ -46,4 +46,19 @@ The GLB dropped from 76,391 to 65,407 triangles. Linux llvmpipe Compatibility, p
 | Front | 11.51 → 10.60 | 243 → 244 |
 | Rider side | 7.84 → 7.77 | 81 → 82 |
 
-[Road portrait](../verification/motorcycle-city.png) for the shared gallery. The fixed capture hides both language-dependent marking meshes. Only atlas tile 60 changed. The live game test checks that each of the seven locales fits between the screws. At the capture position both tyre meshes reach road height −0.020 m within 0.001 mm in the headless geometry replay. The visible shadow offset remains a lighting issue. Gallery driving and the station scenario passed, including saddle trim bounds, mounting, siren, gates, dismount and the three-stop patrol.
+[Road portrait](../verification/motorcycle-city.png) for the shared gallery. The fixed capture hides both language-dependent marking meshes. Only atlas tile 60 changed. The live game test checks that each of the seven locales fits between the screws. At the capture position both tyre meshes reach road height −0.020 m within 0.001 mm in the headless geometry replay. The original capture showed a gap between the tyres and the directional shadow. Gallery driving and the station scenario passed, including saddle trim bounds, mounting, siren, gates, dismount and the three-stop patrol.
+
+## Motorcycle contact shadows
+
+[Matched crops](../verification/motorcycle-contact.png) show the player motorcycle at the road portrait location, original left and revised right. The top row uses a 48° sun elevation and the lower row 24°. Reversing the global roof fix would risk the [previous striping](sun-roof-shadows-20261207.md). Casting both sides of just the tyres left the gap visible. The same trial on the tractor also cost extra time. The ambulance probe picked up valve fittings instead of tyre rubber, so it provides no evidence about ambulance tyre contact.
+
+The active motorcycle now uses a single soft contact layer with two falloffs centred 1.56 m apart. This approximates local occlusion while retaining the directional tyre shadows. The layer follows the chassis pitch and disappears in flight. It cannot conform independently to sharp kerbs. Only the active police motorcycle uses this layer. Sub-50 mm fittings measured by local bounding-box diagonal stay visible without individual shadow passes. Parked models and overall lighting settings are unchanged.
+
+Pinned Godot NG on Linux llvmpipe Compatibility, 1280 × 720, held city view, 45 m far plane. The comparison toggled the contact layer and shadow casting of 100 small pieces together. After 30 settling frames, ABBA BAAB used five warmup and 16 measured frames per block. The means show fewer draws and no clear timing improvement. Background draw counts varied more at 48°. No Windows or hardware GPU claim.
+
+| Elevation | Mean draws before → after | Mean ms before → after |
+|---|---|---|
+| 48° | 2321.75 → 2190.00 | 79.90 → 80.10 |
+| 24° | 2807.50 → 2676.50 | 84.67 → 84.36 |
+
+The bridge jump test checks both travel directions, contact within 12 mm of the surface on approach and landing, hidden shading while airborne and cleanup on vehicle change. The station, gallery drive and seven-locale scenarios passed. The refreshed portrait changed only tile 60. The provisional rating remains 60/100.
