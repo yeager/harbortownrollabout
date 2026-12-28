@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Seat the monster truck decals and arch liners, bake tyre wear and compare rendering costs](model-reviews/mixed-fleet.md#monster-truck-tyres).
 - [x] [Reuse pedestrian step transforms and defer driveway checks until blocked](test-reviews/pedestrian-step-cost.md).
 - [x] [Isolate first-visit cache effects on three junction stalls and record the equipment control](test-reviews/junction-route-reach-cache-20261226.md#first-visit-to-the-junction).
 - [x] [Trace the junction stalls and keep daytime response flashes on the lenses](test-reviews/junction-route-reach-cache-20261226.md#daylight-emergency-traffic).

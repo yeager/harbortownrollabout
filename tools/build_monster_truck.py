@@ -3,7 +3,7 @@ from math import cos, sin, sqrt, tau
 from pathlib import Path
 import sys
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from mathutils.geometry import interpolate_bezier
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -20,6 +20,28 @@ steel = v.material("Graphite tube frame", (.09,.105,.12), .7,.32)
 glass = v.material("Smoked blue glass", (.045,.12,.19), .48,.14)
 rubber = v.material("Soft mud tire", (.024,.026,.034), 0,.85)
 lug = v.material("Chevron tread", (.047,.049,.058), 0,.8)
+pigment = lug.node_tree.nodes.new("ShaderNodeVertexColor")
+pigment.layer_name = "Tread wear"
+# Keep the rubber base colour separate from its small per-vertex variation.
+mix = lug.node_tree.nodes.new("ShaderNodeMix")
+mix.data_type = "RGBA"
+mix.blend_type = "MULTIPLY"
+mix.inputs[0].default_value = 1.0
+mix.inputs[6].default_value = (.085, .076, .071, 1)
+lug.node_tree.links.new(pigment.outputs["Color"], mix.inputs[7])
+lug.node_tree.links.new(mix.outputs[2], lug.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+
+
+def colour_lug(mesh, index):
+    # The central running band picks up grit. The recessed roots stay dark.
+    wear = mesh.color_attributes.new(name="Tread wear", type="BYTE_COLOR", domain="POINT")
+    dust = .92 + .08 * sin(index * 2.4)
+    for vertex in mesh.vertices:
+        station, edge = divmod(vertex.index, 6)
+        exposure = (1, 1, .9, .52, .22)[station] * (0, .45, 1, 1, .45, 0)[edge] * dust
+        wear.data[vertex.index].color = (.52 + .48 * exposure, .58 + .42 * exposure,
+                                         .66 + .34 * exposure, 1)
+
 
 def tube(name, a, b, r, mat):
     a,b = Vector(a),Vector(b)
@@ -53,6 +75,8 @@ def pickup_section(y, width, bottom, shoulder, crown):
     distance = min(abs(y+1.69),abs(y-1.68))
     # Keep the inner chassis tunnel low while opening the outer wings over both axles.
     rise = .44 * sqrt(max(0,1-(distance/.91)**2))
+    # Keep a continuous outer lip below the shoulder on both arches.
+    rise = min(rise, shoulder - bottom - .27)
     contour = [(0,bottom),(.88,bottom+rise*.91),(.98,bottom+rise+.055),(1,bottom+rise+.13),
                (1,shoulder-.12),(.985,shoulder-.025),(.94,shoulder+.035+wing),
                (.85,crown+wing),(.76,crown+.015+wing*.55),(.65,crown-.025),
@@ -80,7 +104,7 @@ for low, high in zip(BODY_STATIONS, BODY_STATIONS[1:]):
         fraction = step/steps
         body_rings.append(tuple(a+(b-a)*fraction for a,b in zip(low,high)))
 body_rings.append(BODY_STATIONS[-1])
-v.mesh_from_rings("Pickup body",body_rings,red,root,bevel=.018,section=pickup_section)
+v.mesh_from_rings("Pickup body",body_rings,red,root,bevel=0,section=pickup_section)
 arch_liner = v.material("Textured wheelhouse liner", (.052,.048,.045), 0,.87)
 for side in (-1,1):
     for axle in (-1.69,1.68):
@@ -90,15 +114,21 @@ for side in (-1,1):
             if abs(row[0]-axle) <= .91:
                 section = pickup_section(*row)
                 edge = section[3]
-                liner_vertices.extend((side*x,y,z-.025) for x,y,z in section[1:4])
+                liner_vertices.extend((side*x,y,z-.014) for x,y,z in section[1:4])
+                # Return the liner around the outer edge into the rolled arch lip.
+                liner_vertices.append((side*(edge[0]+.012), edge[1], edge[2]-.005))
                 points.append((side*(edge[0]+.006),edge[1],edge[2]+.012))
         border = path_tube("Rolled wheel arch lip",points,.028,red)
         border.parent = root
+        bpy.ops.object.select_all(action="DESELECT")
+        border.select_set(True)
+        bpy.context.view_layer.objects.active = border
+        bpy.ops.object.convert(target="MESH")
         faces = []
-        for start in range(0,len(liner_vertices)-3,3):
-            for band in range(2):
+        for start in range(0,len(liner_vertices)-4,4):
+            for band in range(3):
                 corner = start + band
-                face = (corner,corner+3,corner+4,corner+1)
+                face = (corner,corner+4,corner+5,corner+1)
                 faces.append(face if side > 0 else face[::-1])
         liner_mesh = bpy.data.meshes.new("Wheelhouse liner surface")
         liner_mesh.from_pydata(liner_vertices,[],faces)
@@ -175,16 +205,16 @@ for side in (-1,1):
         )
         ring = bpy.context.object
         ring.name = "Bed cargo tie-down eye"
-        ring.scale = (.94,1.28,1)
+        ring.data.transform(Matrix.Diagonal((.94, 1.28, 1, 1)))
         ring.data.materials.append(v.METAL)
         for polygon in ring.data.polygons:
             polygon.use_smooth = True
         ring.parent = root
-v.cube("Tailgate",(0,2.51,2.55),(1.83,.105,.30),red,.032,root)
+v.cube("Tailgate",(0,2.516,2.556),(1.83,.105,.30),red,.032,root)
 v.cube("Tailgate handle gasket",(0,2.565,2.596),
-       (.366,.020,.086),v.RUBBER,.016,root)
+       (.366,.020,.086),v.RUBBER,.008,root)
 v.cube("Recessed tailgate handle pocket",(0,2.576,2.597),
-       (.332,.012,.065),steel,.013,root)
+       (.332,.012,.065),steel,.005,root)
 for x in (-.118,.118):
     v.cube("Tailgate pull foot",(x,2.585,2.597),
            (.040,.023,.037),v.METAL,.008,root)
@@ -201,7 +231,7 @@ for side in (-1,1):
                              .008,.008,v.METAL,False,6,root)
         fastener.rotation_euler.x = tau/4
 v.cube("Grille steel frame",(0,-2.726,2.4),(1.27,.106,.248),steel,.049,root)
-v.cube("Recessed grille backing",(0,-2.779,2.4),(1.165,.021,.176),v.RUBBER,.027,root)
+v.cube("Recessed grille backing",(0,-2.779,2.4),(1.165,.021,.176),v.RUBBER,.009,root)
 for i in range(13):
     v.cube("Recessed grille upright",((i-6)*.086,-2.793,2.391),
            (.013,.018,.145),steel,.004,root)
@@ -246,6 +276,10 @@ for side in [-1,1]:
         bpy.context.collection.objects.link(spring)
         spring.parent = root
         coil.materials.append(red)
+        bpy.ops.object.select_all(action="DESELECT")
+        spring.select_set(True)
+        bpy.context.view_layer.objects.active = spring
+        bpy.ops.object.convert(target="MESH")
     tube("Frame rail",(x,-2.23,1.98),(x,2.30,1.98),.10,steel)
     tube("Cab pillar",(side*1.0,-1,2.75),(side*.82,-.46,3.5),.056,red)
     tube("Cab pillar",(side*.98,.9,2.8),(side*.83,.55,3.49),.065,red)
@@ -262,16 +296,16 @@ for side in [-1,1]:
     v.cube("Headlamp mounting gasket",(side*.758,-2.684,2.49),
            (.337,.091,.170),v.RUBBER,.031,root)
     v.cube("Headlamp steel surround",(side*.758,-2.725,2.49),
-           (.302,.041,.143),steel,.024,root)
+           (.302,.041,.143),steel,.018,root)
     v.cube("Headlight lens",(side*.758,-2.752,2.49),
-           (.265,.040,.109),headlamp_glass,.022,root)
+           (.265,.040,.109),headlamp_glass,.017,root)
     v.cube("Front indicator housing",(side*.758,-2.695,2.335),
            (.230,.064,.071),steel,.018,root)
     v.cube("Front amber indicator",(side*.758,-2.733,2.335),
            (.202,.025,.048),orange,.012,root)
     lamp_x = side*.78
     v.cube("Tail lamp surround",(lamp_x,2.566,2.49),(.335,.068,.207),steel,.027,root)
-    v.cube("Stop lamp lens",(lamp_x,2.606,2.526),(.29,.024,.078),v.TAIL_LAMP,.014,root)
+    v.cube("Stop lamp lens",(lamp_x,2.606,2.526),(.29,.024,.078),v.TAIL_LAMP,.010,root)
     v.cube("Rear indicator lens",(lamp_x+side*.067,2.606,2.446),(.153,.024,.051),orange,.011,root)
     v.cube("Reversing lens",(lamp_x-side*.087,2.606,2.446),(.107,.024,.051),reverse_glass,.011,root)
     # Cubic segments share endpoints but retain sharp tips between tongues.
@@ -291,10 +325,10 @@ for side in [-1,1]:
         end = Vector(tip)
         outline.extend(interpolate_bezier(cursor,Vector(handle1),Vector(handle2),end,10)[:-1])
         cursor = end
-    for label, scale, depth, finish in [("Flame silhouette",1.0,1.094,orange),("Flame core",.71,1.098,gold)]:
+    for label, scale, depth, finish in [("Flame silhouette",1.0,1.0915,orange),("Flame core",.71,1.093,gold)]:
         mesh = bpy.data.meshes.new(label)
         points = [start + (point-start)*scale for point in outline]
-        mesh.from_pydata([(side*depth,y,z) for y,z in points],[],[tuple(range(len(points)))])
+        mesh.from_pydata([(side*depth, -.535 + (y + 1.97)*.60, 2.255 + (z - 2.31)*.29) for y,z in points],[],[tuple(range(len(points)))])
         decal = bpy.data.objects.new(label,mesh)
         bpy.context.collection.objects.link(decal)
         mesh.materials.append(finish)
@@ -317,8 +351,8 @@ for side in [-1,1]:
                (.037,.035,.038), steel, .008, root)
     v.cube("Door pull handle", (side*1.133,.64,2.658),
            (.03,.23,.033), v.METAL, .011, root)
-    letters = v.text_obj("Door lettering","MONSTER",(side*1.105,0,2.36),.32,gold,side=-side,root=root)
-    # Centre the word over the flame tips on both flanks.
+    letters = v.text_obj("Door lettering","MONSTER",(side*1.0915,0,2.395),.30,gold,side=-side,root=root,flat=True)
+    # Keep the decal above the flames on the flat door skin.
     letters.location.y = -.02 - side*max(vertex.co.x for vertex in letters.data.vertices)/2
 
 for y in [-1.69,1.68]:
@@ -358,7 +392,9 @@ for y in [-1.69,1.68]:
                         angle = tau*i/22 + sweep + offset
                         ring.append((x+half*width,y+(radius+height)*cos(angle),1.04+(radius+height)*sin(angle)))
                     sections.append(ring)
-                parts.append(v.profile_loft("Chevron shoulder lug",sections,lug,root))
+                block = v.profile_loft("Chevron shoulder lug",sections,lug,root)
+                colour_lug(block.data, i)
+                parts.append(block)
         bpy.ops.object.select_all(action='DESELECT')
         for o in parts: o.select_set(True)
         bpy.context.view_layer.objects.active=tire
@@ -380,6 +416,21 @@ for y in [-1.69,1.68]:
         for i in range(8):
             a=tau*i/8
             v.cylinder("Wheel bolt",(x+side*.56,y+.3*cos(a),1.04+.3*sin(a)),.034,.04,steel,vertices=6,root=root)
+
+# Use local metre coordinates for tileable materials, including lug shoulders.
+for part in root.children:
+    if part.type != 'MESH':
+        continue
+    mesh = part.data
+    if mesh.uv_layers and not part.name.startswith(("Door lettering", "Suspension spring", "Rolled wheel arch lip")):
+        continue
+    mesh.update()
+    uv = mesh.uv_layers.active or mesh.uv_layers.new(name="UVMap")
+    for face in mesh.polygons:
+        axis = max(range(3), key=lambda k: abs(face.normal[k]))
+        for loop in face.loop_indices:
+            vertex = mesh.vertices[mesh.loops[loop].vertex_index].co
+            uv.uv[loop].vector = (vertex[(axis+1)%3], vertex[(axis+2)%3])
 
 bpy.context.preferences.filepaths.save_version=0
 v.export_vehicle(root,"monster_truck.glb")

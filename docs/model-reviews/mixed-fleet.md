@@ -166,3 +166,21 @@ Final Linux Godot NG 26443087b Compatibility comparison at 960 × 760 under llvm
 | Straight close | 76.96 | 83.65 | 808 | 18272 |
 | Oblique close | 60.21 | 55.85 | 1421 | 9136 |
 | Whole car | 62.34 | 66.61 | 741 | 192 |
+
+## Monster truck tyres
+
+Road ID 17 retains the horned truck silhouette from the reference above. The [stadium photograph](https://www.truckstar.nl/win-vier-tickets-voor-monster-jam/) shows dusty chevron crowns against dark grooves. The new vertex colours fade toward the shoulders. The rubber uses local normal and roughness maps instead of triplanar detail. The seat keeps its original material. [Before on the left and after on the right](../verification/monster-tread.jpg). The paint still clips in bright light and the horns look thin. The material score rises from 55 to a provisional 60.
+
+Build with Blender 5.3.1 using `blender -b --factory-startup --python-exit-code 1 -P tools/build_monster_truck.py`. The wheelhouse lips now meet folded liners. Body sections no longer cross over the axles. Reduced bevels keep thin lamps and handles intact. Flat lettering and smaller flame decals sit on the door instead of spanning the open arch. The game audit passed the editable source and reimported GLB with warnings for split vertices, n-gons and deliberately stacked tile UVs. The GLB grew from 2,734,792 to 2,994,060 bytes with the new attributes. Triangle count fell from 104,616 to 81,600.
+
+Pinned Godot NG on Linux llvmpipe Compatibility at 960 × 760 with shadows. Each isolated view used ABBA BAAB against the imported b43e71df mesh with four settling and twelve measured frames per block. The intermediate UV detail pass still cost 48.67 ms against 46.23 ms at the wheel. The final direct normal map reduced cost in all three views. These measurements do not establish city-wide FPS or Windows performance.
+
+| View | Mean ms before → after | Primitives before → after | Draws both |
+| --- | --- | --- | --- |
+| Front quarter | 25.96 → 22.53 | 214428 → 185340 | 800 |
+| Tyre | 46.63 → 44.69 | 260794 → 231940 | 826 |
+| Rear quarter | 31.57 → 24.07 | 183836 → 160000 | 655 |
+
+Reversing the block order to BAAB ABBA reproduced the improvement. The same three mean times changed from 28.16 to 24.02 ms, 47.76 to 46.26 ms and 31.50 to 24.14 ms. The tyre test checks that all four imported wheels retain a dark base, varying vertex colours, UVs and direct normal and roughness textures. The monster course passed forward and reverse travel, jumps, twelve checkpoints and saved prize restoration.
+
+The [street capture](../verification/monster-city.png) keeps both horns and the tyres inside the 2:1 crop. Only atlas slot 17 changed. The picture menu test passed starting, steering, braking and reversing.

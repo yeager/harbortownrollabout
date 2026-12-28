@@ -103,6 +103,10 @@ func capture() -> void:
 		game.camera.global_position = pos + offsets[0].normalized() * d
 		game.camera.fov = 52.0
 		var aim := pos + Vector3.UP * 1.4
+		if index == 17:
+			# Leave room for the horns after the 2:1 crop.
+			game.camera.global_position = pos + Vector3(-1, .57, -1).normalized() * d * 1.26
+			aim = pos + Vector3.UP * 1.78
 		if index in [15, 45]:
 			game.camera.global_position = pos + Vector3(-1, .42, 1).normalized() * d
 			aim = pos + Vector3.UP * .72
@@ -123,7 +127,7 @@ func capture() -> void:
 			await process_frame
 		await RenderingServer.frame_post_draw
 		var img := root.get_texture().get_image()
-		if index in [7, 8, 13, 15, 45, 60]:
+		if index in [7, 8, 13, 15, 17, 45, 60]:
 			assert(img.save_png(out.path_join("vehicle-%02d-high.png" % index)) == OK)
 		assert(img.get_used_rect().has_area())
 		var size := img.get_size()

@@ -35,7 +35,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Ice cream van | 65 | 70 | 75 | 55 | 65 | 75 | **55/100** | 45 | [Bonnet fit and optics](model-reviews/mixed-fleet.md#ice-cream-van-front) |
 | Small convertible | 70 | 65 | 70 | 60 | 65 | 70 | **60/100** | 40 | [Soft top](model-reviews/mixed-fleet.md#small-convertible-soft-top) |
 | Moped | 75 | 80 | 75 | 60 | 65 | 65 | **60/100** | 40 | [Road ID 16](model-reviews/mixed-fleet.md) |
-| Monster truck | 75 | 75 | 80 | 55 | 70 | 70 | **55/100** | 45 | [Road ID 17](model-reviews/mixed-fleet.md) |
+| Monster truck | 75 | 75 | 80 | 60 | 70 | 70 | **60/100** | 40 | [Tyre wear](model-reviews/mixed-fleet.md#monster-truck-tyres) |
 | A-tractor | 70 | 65 | 65 | 55 | 65 | 70 | **55/100** | 45 | [Road ID 18](model-reviews/mixed-fleet.md) |
 | Classic cruiser | 65 | 65 | 65 | 55 | 60 | 65 | **55/100** | 45 | [Enamel and whitewalls](model-reviews/mixed-fleet.md#enamel-and-whitewalls) |
 | Wheel loader | 75 | 75 | 75 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 20](model-reviews/district-fleet.md) |
@@ -206,7 +206,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 15 | Ice cream van | Road ID 14 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 16 | Small convertible | Road ID 15 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 17 | Moped | Road ID 16 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 18 | Monster truck | Road ID 17 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 18 | Monster truck | Road ID 17 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 19 | A-tractor | Road ID 18 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 20 | Classic cruiser | Road ID 19 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 21 | Wheel loader | Road ID 20 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
