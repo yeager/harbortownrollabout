@@ -1,6 +1,14 @@
 extends SceneTree
 
 class WeatherMenuGame extends "res://scripts/main.gd":
+	# Dummy rendering cannot read back MultiMesh transforms. Capture the submitted dial.
+	var dial_marks: Array = []
+
+	func _add_tower_facade_batch(tower: Node3D, title: String, mesh: Mesh, transforms: Array) -> MultiMeshInstance3D:
+		if title == "Clock dial marks":
+			dial_marks = transforms.duplicate()
+		return super._add_tower_facade_batch(tower, title, mesh, transforms)
+
 	# Menu selections in this test must leave the player's preferences untouched.
 	func _save_preferences(_source: String = "other") -> void:
 		pass
@@ -339,7 +347,7 @@ func check_transition() -> void:
 		var dial := game.school_hour_hand.get_parent().get_node("Clock dial marks") as MultiMeshInstance3D
 		assert(dial.multimesh.instance_count == 60)
 		for minute in 60:
-			var tick := dial.multimesh.get_instance_transform(minute)
+			var tick: Transform3D = game.dial_marks[minute] if DisplayServer.get_name() == "headless" else dial.multimesh.get_instance_transform(minute)
 			var width := .072 if minute % 15 == 0 else (.050 if minute % 5 == 0 else .021)
 			assert(is_equal_approx(tick.basis.x.length(), width))
 			var direction := Vector3(sin(minute * TAU / 60), cos(minute * TAU / 60), 0)
@@ -605,6 +613,23 @@ func check_transition() -> void:
 	game._finish_quit(false)
 
 func check_quay_passage(game, seasons: Node, conditions: Node) -> bool:
+	var feet := 0
+	var brackets := 0
+	for batch: MultiMeshInstance3D in game.find_children("Quay railing *", "MultiMeshInstance3D", false, false):
+		var foot := batch.name.begins_with("Quay railing feet")
+		if not foot and not batch.name.begins_with("Quay railing bracket"):
+			continue
+		var mesh := batch.multimesh.mesh
+		assert(mesh.get_surface_count() == 3)
+		var indices := 0
+		for surface in mesh.get_surface_count():
+			indices += mesh.surface_get_array_index_len(surface)
+		assert(indices > 0 and indices <= 3 * (448 if foot else 1268))
+		if foot:
+			feet += batch.multimesh.instance_count
+		else:
+			brackets += batch.multimesh.instance_count
+	assert(feet == 69 and brackets == feet)
 	for season in [2, 4]:
 		seasons.get_child(season).pressed.emit()
 		if season == 4:

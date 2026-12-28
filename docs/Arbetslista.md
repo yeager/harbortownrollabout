@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Remove redundant subdivisions in 69 quay railing feet and bracket sets](test-reviews/quay-fittings.md).
 - [x] [Match Venue stair lighting to the four existing lamps](model-reviews/venue-whole-building-20261227.md#stair-lighting).
 - [x] [Run Villa 16 seams downhill in one roof mesh and verify headless villa transforms](model-reviews/villa-timber.md#standing-seam-roof).
 - [x] [Separate the hip slopes and add tile courses to villas 14 and 18](model-reviews/villa-timber.md#tile-courses).

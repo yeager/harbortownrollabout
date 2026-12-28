@@ -9137,6 +9137,7 @@ func _quay_railing_brackets(metal: Material, socket_sides: Array) -> ArrayMesh:
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	surface.set_material(metal)
 	var stem := CylinderMesh.new()
+	stem.rings = 0
 	stem.height = .036
 	stem.top_radius = .022
 	stem.bottom_radius = .027
@@ -9170,6 +9171,7 @@ func _quay_railing_brackets(metal: Material, socket_sides: Array) -> ArrayMesh:
 	saddle.index()
 	surface.append_from(saddle.commit(), 0, Transform3D.IDENTITY)
 	var socket := CylinderMesh.new()
+	socket.rings = 0
 	socket.height = .024
 	socket.top_radius = .025
 	socket.bottom_radius = .030
@@ -9199,6 +9201,7 @@ func _quay_railing_brackets(metal: Material, socket_sides: Array) -> ArrayMesh:
 	caps.append_from(_quay_railing_post_mesh(), 0,
 		Transform3D(Basis.from_scale(Vector3(.979, .009, .979)), Vector3.UP * .759))
 	var collar := CylinderMesh.new()
+	collar.rings = 0
 	collar.height = .008
 	collar.top_radius = .027
 	collar.bottom_radius = .032
@@ -9223,11 +9226,13 @@ func _quay_anchor_thread(steel: Material, root_radius: float, crest_radius: floa
 
 func _quay_railing_foot_mesh(metal: StandardMaterial3D) -> ArrayMesh:
 	var plate := CylinderMesh.new()
+	plate.rings = 0
 	plate.height = .024
 	plate.top_radius = .087
 	plate.bottom_radius = .092
 	plate.radial_segments = 24
 	var weld := CylinderMesh.new()
+	weld.rings = 0
 	weld.height = .012
 	weld.top_radius = .055
 	weld.bottom_radius = .069
@@ -9267,11 +9272,13 @@ func _quay_railing_foot_mesh(metal: StandardMaterial3D) -> ArrayMesh:
 	var mesh := foot.commit()
 
 	var washer := CylinderMesh.new()
+	washer.rings = 0
 	washer.height = .005
 	washer.top_radius = .013
 	washer.bottom_radius = .014
 	washer.radial_segments = 16
 	var nut := CylinderMesh.new()
+	nut.rings = 0
 	nut.height = .011
 	nut.top_radius = .009
 	nut.bottom_radius = .011
@@ -9286,6 +9293,7 @@ func _quay_railing_foot_mesh(metal: StandardMaterial3D) -> ArrayMesh:
 		anchors.append_from(nut, 0, Transform3D(Basis.IDENTITY, Vector3(0, .033, z)))
 	anchors.commit(mesh)
 	var stud := CylinderMesh.new()
+	stud.rings = 0
 	stud.height = .013
 	stud.top_radius = .0054
 	stud.bottom_radius = .0064
