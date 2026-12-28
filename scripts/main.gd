@@ -19504,6 +19504,27 @@ func _prepare_parked_geometry_lod(index: int, trace_vehicles := false) -> Vector
 			separate_parts.append(shutter)
 	return parked_geometry_lod.add(parked, "user://parked-batch-%d.res" % index, separate_parts, trace_vehicles)
 
+func _warehouse_sweep_blocked(sweep: AABB) -> bool:
+	var on_foot: bool = walker.visible and not (boating or ferry_passenger
+		or tram_mode != 0 or operating_excavator)
+	if on_foot and sweep.has_point(walker.global_position + Vector3.UP):
+		return true
+	if ambulance.visible:
+		var extent: Vector2 = _player_extent()
+		var at: Vector3 = ambulance.global_position
+		if sweep.intersects(AABB(at - Vector3(extent.x,0,extent.y), Vector3(2*extent.x,2.5,2*extent.y))):
+			return true
+	for index in parked_cars.size():
+		if parked_cars[index].visible and sweep.intersects(_parked_bounds(index)):
+			return true
+	for item: Dictionary in walker_data:
+		if item.actor.is_visible_in_tree() and sweep.has_point(item.actor.global_position + Vector3.UP):
+			return true
+	for item: Dictionary in traffic_data:
+		if item.actor.visible and sweep.intersects(_traffic_bounds(item)):
+			return true
+	return false
+
 func _parked_bounds(i: int) -> AABB:
 	return parked_cars[i].transform * parked_local_bounds[i]
 

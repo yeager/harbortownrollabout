@@ -1265,7 +1265,7 @@ func _blocks_loading(bounds_index: int, step: float, lift_moving := false) -> bo
 	var current: AABB = city.building_bounds[bounds_index]
 	var moved := AABB(current.position + global_basis.z * step, current.size)
 	var sweep := current.merge(moved).grow(.28)
-	return _obstacle_in_sweep(sweep)
+	return city._warehouse_sweep_blocked(sweep)
 
 func _door_angle(t: float) -> float:
 	var opening := smoothstep(0.0,2.0,t)
@@ -1285,35 +1285,14 @@ func _blocks_doors(next: float, truck_step: float) -> bool:
 		target.origin += global_basis.z * truck_step
 		var before := hinge.global_transform * door_bounds[i]
 		var after := target * door_bounds[i]
-		if _obstacle_in_sweep(before.merge(after).grow(.40)):
+		if city._warehouse_sweep_blocked(before.merge(after).grow(.40)):
 			return true
 	return false
 
 func _blocks_unloading(next: float) -> bool:
 	if next < LIFT_DEPLOY_START or cycle_time >= LIFT_STOW_END or load_round != PALLET_COUNT - 1:
 		return false
-	return _obstacle_in_sweep(truck.global_transform * UNLOAD_AREA)
-
-func _obstacle_in_sweep(sweep: AABB) -> bool:
-	var on_foot: bool = city.walker.visible and not (city.boating or city.ferry_passenger
-		or city.tram_mode != 0 or city.operating_excavator)
-	if on_foot and sweep.has_point(city.walker.global_position + Vector3.UP):
-		return true
-	if city.ambulance.visible:
-		var extent: Vector2 = city._player_extent()
-		var at: Vector3 = city.ambulance.global_position
-		if sweep.intersects(AABB(at - Vector3(extent.x,0,extent.y), Vector3(2*extent.x,2.5,2*extent.y))):
-			return true
-	for index in city.parked_cars.size():
-		if city.parked_cars[index].visible and sweep.intersects(city._parked_bounds(index)):
-			return true
-	for item: Dictionary in city.walker_data:
-		if item.actor.is_visible_in_tree() and sweep.has_point(item.actor.global_position + Vector3.UP):
-			return true
-	for item: Dictionary in city.traffic_data:
-		if item.actor.visible and sweep.intersects(city._traffic_bounds(item)):
-			return true
-	return false
+	return city._warehouse_sweep_blocked(truck.global_transform * UNLOAD_AREA)
 
 func _pose_loading(t: float) -> void:
 	var angle := _door_angle(t)

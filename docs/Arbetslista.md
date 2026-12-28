@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Reduce warehouse obstacle check cost and compare 146 collision decisions](test-reviews/warehouse-sweeps.md).
 - [x] [Mount the warehouse forklift controls and compare the grouped roof and station on both machines](model-reviews/special-fleet.md#warehouse-forklift-operator-station).
 - [x] [Fit the crane carrier controls, graduated glazing and blade edges and verify the crane job](model-reviews/special-fleet.md#carrier-controls-and-glazing).
 - [x] [Check motorboat shell winding and compare backface culling at berth in both orders](test-reviews/motorboat-berth-cost.md).
