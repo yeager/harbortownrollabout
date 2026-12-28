@@ -84,5 +84,25 @@ func run() -> void:
 		assert(game._scooter_on_walkway(lot.to_global(door)))
 		assert(game._scooter_on_walkway(lot.to_global(apron)))
 	assert(not game._on_foot_clear(lot.to_global(Vector3(3.24, .265, 2.45))))
-	print("VENUE_OK: sign, corner glazing, stylist, two stations, two solids and 64 approach points")
+	# Exercise the work-map branch with an actual ploughed and gritted strip.
+	var strip := Transform3D(Basis.IDENTITY, lot.to_global(Vector3(0, 0, 3)))
+	var sample_point := strip.origin + Vector3.BACK * 2
+	var work = game.ground_work
+	for grit in [false, true]:
+		var changed: bool = work.sweep(strip, strip.translated(Vector3.BACK * 5), Vector3.LEFT, Vector3.RIGHT, false, grit)
+		assert(changed)
+	work.update(1.0, 1.0)
+	assert(stone.get_shader_parameter("work_map_active"))
+	assert(stone.get_shader_parameter("work_map") == work.texture)
+	var patch: Vector4 = stone.get_shader_parameter("work_bounds")
+	var region := Rect2(patch.x, patch.y, patch.z, patch.w)
+	for step in [0.0, 5.0]:
+		var point: Vector3 = strip.origin + Vector3.BACK * step
+		assert(region.has_point(Vector2(point.x, point.z)))
+	assert(work.winter_coverage_at(sample_point) == Vector2.ONE)
+	assert(work.winter_coverage_at(sample_point + Vector3.LEFT * 2) == Vector2.ZERO)
+	work.update(1.0, 0.0)
+	assert(work.winter_coverage_at(sample_point) == Vector2.ZERO)
+	assert(stone.get_shader_parameter("work_map_active") == (work.mown_pixels > 0))
+	print("VENUE_OK: sign, corner glazing, stylist, two stations, two solids 64 approach points and winter work reset")
 	game._finish_quit(false)

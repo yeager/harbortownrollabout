@@ -104,3 +104,15 @@ Paused Linux llvmpipe Compatibility on the pinned engine at 960 × 760, far plan
 | Wet close night | 390 | 35.94 → 36.96 |
 
 Keep the close-view cost open. This comparison measures neither first-use shader compilation nor Windows gameplay. Venue passed 64 walking and scooter checks, the surrounding 39 destinations retained clearance and the weather transition test passed. The detached building and open lawn still limit likeness to 50/100.
+
+## Wet paving shader trials
+
+Keep the shader from d2b9dd78. Two candidates preserved all sampled RGB pairs but neither gave a reliable win. Both used the same close camera, engine, renderer and six-frame settling period as the forecourt comparison. For winter, set material snow cover to 0.86 and use the real ground work map to plough and grit a two-metre strip from local (0,3) to (0,8). The captures showed the exposed flags and grit inside the strip and snow outside it.
+
+| Mean frame time in ms | Wet day | Wet night | Snow day | Snow night |
+| --- | ---: | ---: | ---: | ---: |
+| Combined changes, 48 frames each | 32.15 → 31.67 | 30.80 → 30.56 | — | — |
+| Reversed order, 48 frames each | 31.43 → 30.97 | 30.94 → 30.97 | 29.93 → 31.61 | 30.10 → 29.96 |
+| Joint only, 96 frames each | 35.62 → 36.20 | 30.38 → 31.86 | 29.74 → 29.80 | 29.41 → 29.13 |
+
+The combined trial skipped inactive grit and lighting calculations and applied one smoothstep to the nearer normalized edge. The joint-only trial retained the original grit and light paths. Compare within each pair because the software renderer varied between launches. The winter regression test now checks the uploaded texture and its world bounds, inside and outside samples, and thaw cleanup. It does not measure FPS.

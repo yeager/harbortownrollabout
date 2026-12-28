@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Verify winter work on Venue paving and record two rejected shader trials](model-reviews/venue-whole-building-20261227.md#wet-paving-shader-trials).
 - [x] [Fit Venue forecourt paving and warm window light while preserving scooter access](model-reviews/venue-whole-building-20261227.md#forecourt-stone-and-window-light).
 - [x] [Paint an Orbiter 103 mural on the museum rear wall and check interior visibility](model-reviews/space-museum-whole-building-20261227.md#orbiter-mural).
 - [x] [Replace the washed-out museum roof finish and compare four day and night views](model-reviews/space-museum-whole-building-20261227.md#standing-seam-roof).
