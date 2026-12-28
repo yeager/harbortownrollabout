@@ -27,7 +27,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Recovery truck | 75 | 75 | 75 | 55 | 65 | 75 | **55/100** | 45 | [Road ID 5](model-reviews/early-fleet.md) |
 | Sports sedan | 70 | 70 | 75 | 55 | 65 | 70 | **55/100** | 45 | [Road ID 6](model-reviews/early-fleet.md) |
 | Classic estate | 65 | 60 | 70 | 55 | 60 | 70 | **55/100** | 45 | [Grille](model-reviews/early-fleet.md#classic-estate-grille) |
-| Classic fastback | 60 | 60 | 65 | 55 | 55 | 65 | **55/100** | 45 | [Front lamps](model-reviews/early-fleet.md#fastback-front-lamps) |
+| Classic fastback | 60 | 65 | 65 | 55 | 55 | 65 | **55/100** | 45 | [Instruments](model-reviews/early-fleet.md#fastback-instruments) |
 | Electric sedan | 70 | 60 | 65 | 55 | 65 | 70 | **55/100** | 45 | [City review](model-reviews/early-fleet.md#electric-sedan-intake-and-glass) |
 | City bus 74 | 75 | 75 | 75 | 55 | 70 | 70 | **55/100** | 45 | [Road ID 10](model-reviews/early-fleet.md) |
 | Snowmobile | 60 | 55 | 60 | 50 | 55 | 60 | **50/100** | 50 | [Cowl and side panels](model-reviews/mixed-fleet.md#snowmobile-fairing) |

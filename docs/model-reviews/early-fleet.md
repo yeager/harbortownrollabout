@@ -79,3 +79,22 @@ Two independent ABBA BAAB comparisons used the classic estate grille setup above
 | 4 m dim | 22.72 | 21.71 | 16.79 | 16.11 |
 
 The distant mean regressed in both runs. Its p95 changed from 20.89 to 22.34 ms and from 15.86 to 15.11 ms. Absolute timings varied substantially between runs. This isolated Linux software result cannot predict city or Windows performance.
+
+## Fastback instruments
+
+[Instrument cluster](../verification/fastback-dials.jpg) and [speedometer](../verification/fastback-needle.jpg), original above. These are inspection cameras placed between the steering wheel and the instruments. The [1971 V4 listing](https://www.carandclassic.com/auctions/1971-saab-96-v4-nJdqZ8) provides period context. The gauge layout, intermediate ticks and static auxiliary readings are artistic choices. The wide inspection view exaggerates parallax at the edges. At rest the speed needle crosses the zero label.
+
+A common printed surface with 68 graduations (136 triangles) replaces 36 beveled blocks (6,768 triangles). Tapered needles with centre caps replace rectangular pointers. The three auxiliary needles now pivot visually from the dial centres. Only the speedometer responds to motion. Total exported geometry drops from 77,534 to 70,218 triangles. Blender flagged near-coplanar printing on the first attempt. Increasing the gap from 0.5 to 1.5 mm cleared those errors on source and reimport. Unused material and split vertex warnings remain.
+
+The targeted gallery check rejected the previous cluster and passed the new one. It verifies the pointer origins, printed geometry per face and speed response. One successful driving run reported a resource still in use at shutdown. Neither a verbose repeat nor the final standard run repeated that error. The cause remains unknown. The front and rear lamp checks also passed.
+
+Two ABBA BAAB runs with the front lamp fixture above applied the same pressed glass shader to both versions. Final exterior RGB captures matched exactly in all eight pairs. Each entry below reports original and revised milliseconds per frame, 144 samples per version. Final draw counts dropped by 45 in the closest view and 105 elsewhere.
+
+| Forward offset | First mean | First p95 | Repeat mean | Repeat p95 |
+| --- | --- | --- | --- | --- |
+| 1.5 m | 21.63 → 17.24 | 27.59 → 20.59 | 19.60 → 16.98 | 23.30 → 20.36 |
+| 6 m | 13.74 → 12.40 | 15.69 → 13.53 | 15.29 → 12.32 | 16.75 → 13.18 |
+| 18 m | 11.93 → 10.83 | 12.36 → 11.16 | 12.39 → 10.88 | 14.28 → 11.40 |
+| 4 m dim | 14.28 → 13.21 | 17.02 → 14.87 | 16.05 → 13.33 | 18.03 → 15.00 |
+
+This establishes a saving on the isolated Linux software renderer. It does not isolate the cause of the earlier lamp regression or measure Windows or city performance. Raise detail from 60 to 65. Material and likeness still limit the overall score to 55.

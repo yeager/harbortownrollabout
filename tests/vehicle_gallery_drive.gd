@@ -548,6 +548,10 @@ func check_driving(game) -> void:
 		var tile: Button = game.vehicle_selector.get_child(game._road_card(index))
 		tile.pressed.emit()
 		game.start_button.pressed.emit()
+		if index == game.CLASSIC_FASTBACK and not check_fastback_dials(game.vehicle_model):
+			printerr("Each fastback dial needs a centred pointer and 17 printed marks")
+			quit(1)
+			return
 		if index == game.ELECTRIC_SEDAN and not (check_teslo_roof(game) and check_driver_clearance(game, tile.text)):
 			quit(1)
 			return
@@ -1776,6 +1780,37 @@ func check_driver_display(game: Node, displacement: Vector3, direction: String) 
 		if game.patrol_speed_fill.visible != (fill > .001) \
 				or not is_equal_approx(game.patrol_speed_fill.scale.x, maxf(fill, .001)):
 			printerr("Patrol instrument scale did not follow measured speed")
+			return false
+	return true
+
+
+func check_fastback_dials(model: Node3D) -> bool:
+	var marks := model.find_child("Saav dial graduations", true, false) as MeshInstance3D
+	var faces := model.find_children("Saav analog dial*", "MeshInstance3D", true, false)
+	var pointers := model.find_children("Saav dial pointer*", "MeshInstance3D", true, false)
+	var needle := model.find_child("Saav speedometer pointer", true, false) as MeshInstance3D
+	if not marks or not needle or faces.size() != 4 or pointers.size() != 3:
+		return false
+	pointers.append(needle)
+	var triangles := marks.mesh.get_faces()
+	if triangles.size() != 4 * 17 * 6:
+		return false
+	for face: MeshInstance3D in faces:
+		var centered := 0
+		for pointer: MeshInstance3D in pointers:
+			var offset := face.to_local(pointer.global_position)
+			if Vector2(offset.x, offset.z).length() < .0005 and offset.y > .008:
+				centered += 1
+		if centered != 1:
+			return false
+		var radius := face.get_aabb().size.x * .5
+		var count := 0
+		var local := face.global_transform.affine_inverse() * marks.global_transform
+		for vertex in triangles:
+			var point := local * vertex
+			if Vector2(point.x, point.z).length() < radius and point.y > .0075:
+				count += 1
+		if count != 17 * 6:
 			return false
 	return true
 

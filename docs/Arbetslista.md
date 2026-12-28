@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Centre fastback needles and reduce dashboard geometry at all distances](model-reviews/early-fleet.md#fastback-instruments).
 - [x] [Seat the fastback front lamps in painted carriers and verify the optical finish](model-reviews/early-fleet.md#fastback-front-lamps).
 - [ ] Smooth the fastback roof arc and inspect banding across the side panels.
 - [x] [Replace the classic estate grille and verify the lamps and draw counts](model-reviews/early-fleet.md#classic-estate-grille).

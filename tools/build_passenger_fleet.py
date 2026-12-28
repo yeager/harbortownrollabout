@@ -737,17 +737,25 @@ def build(key, length, width, axles, color, belt, cabin):
         box("Saav instrument hood",.35,-.529,.924,.434,.156,.174,DARK,.032)
         box("Saav boost gauge pod",.130,-.481,.993,.089,.073,.093,DARK,.021)
         dial_print = material("Saav ivory dial printing",(.73,.73,.60),0,.76)
+        marks, quads = [], []
         for x, height, radius in ((.233,.934,.049),(.350,.939,.055),(.468,.934,.049),(.130,1.005,.034)):
             face = cylinder("Saav analog dial",(x,-.442,height),radius,.015,BLACK,
                             False,32,root)
             face.rotation_euler.x = -math.pi/2
             speedometer = x == .468
-            for tick in range(9):
-                angle = math.radians(120 - tick*30 if speedometer else -126 + tick*31.5)
-                marker_radius = radius*(.83 if speedometer else .72)
-                marker = box("Saav dial graduation",x+marker_radius*math.sin(angle),-.433,
-                             height+marker_radius*math.cos(angle),.003,.002,.006,dial_print,.0005)
-                marker.rotation_euler.y = angle
+            # Print one scale across all four dials. Half steps sit between
+            # the original graduations without changing the speedometer sweep.
+            for tick in range(17):
+                angle = math.radians(120 - tick*15 if speedometer else -126 + tick*15.75)
+                radial = Vector((math.sin(angle),0,math.cos(angle)))
+                across = Vector((math.cos(angle),0,-math.sin(angle)))
+                outer = radius*.88
+                length = radius*(.15 if tick%2 == 0 else .078)
+                half_width = .00135 if tick%2 == 0 else .00072
+                center = Vector((x,-.433,height))
+                quads.append(tuple(range(len(marks),len(marks)+4)))
+                for r,w in [(outer-length,-1),(outer,-1),(outer,1),(outer-length,1)]:
+                    marks.append(center+radial*r+across*w*half_width)
             if speedometer:
                 for speed in (0, 50, 100, 150, 200):
                     angle = math.radians(-30 + speed*1.2)
@@ -762,18 +770,35 @@ def build(key, length, width, axles, color, belt, cabin):
                 pivot = bpy.data.objects.new("SpeedometerNeedle", None)
                 bpy.context.collection.objects.link(pivot)
                 pivot.parent = root
-                pivot.location = (x,-.428,height)
+                pivot.location = (x,-.430,height)
                 angle = math.radians(-30)
-                needle_length = .040
-                pointer = box("Saav speedometer pointer",x+needle_length*.5*math.cos(angle),-.428,
-                              height+needle_length*.5*math.sin(angle),.003,.002,needle_length,PAINT_RED,.0005)
-                pointer.rotation_euler.y = math.pi/2-angle
-                pointer.parent = pivot
-                pointer.location -= pivot.location
             else:
-                pointer = box("Saav dial pointer",x-.010,-.430,height-.003,.003,.002,radius*.65,
-                              PAINT_RED,.0005)
-                pointer.rotation_euler.y = -.86
+                angle = math.radians({.233:142,.350:71,.130:118}[x])
+            # Keep each tapered needle and its centre cap in the same surface.
+            hub = radius*.105
+            outline = [(radius*.70,-.0006),(radius*.70,.0006)]
+            for step in range(15):
+                phase = math.radians(22.5+step*22.5)
+                outline.append((hub*math.cos(phase),hub*math.sin(phase)))
+            pointer_mesh = bpy.data.meshes.new("Fastback needle")
+            points = [(r*math.cos(angle)-w*math.sin(angle),0,
+                       r*math.sin(angle)+w*math.cos(angle)) for r,w in outline]
+            points.append((0,0,0))
+            pointer_mesh.from_pydata(points,[],[(len(outline),(i+1)%len(outline),i)
+                                                for i in range(len(outline))])
+            pointer_mesh.materials.append(PAINT_RED)
+            pointer = bpy.data.objects.new("Saav speedometer pointer" if speedometer else
+                                           "Saav dial pointer",pointer_mesh)
+            bpy.context.collection.objects.link(pointer)
+            pointer.parent = pivot if speedometer else root
+            if not speedometer:
+                pointer.location = (x,-.431,height)
+        scale_mesh = bpy.data.meshes.new("Fastback printed scales")
+        scale_mesh.from_pydata(marks,[],quads)
+        scale_mesh.materials.append(dial_print)
+        scales = bpy.data.objects.new("Saav dial graduations",scale_mesh)
+        bpy.context.collection.objects.link(scales)
+        scales.parent = root
     if key == "sport_sedan":
         carpet = material("BWM graphite carpet", (.038,.040,.042), 0,.93)
         cavity = box("BWM cabin cavity tool", 0,.174,.755, 1.445,1.598,1.077, carpet,.085)
