@@ -63,3 +63,9 @@ The isolated test used the same separate Linux software-rendered processes as th
 | Full truck | 660 | 18.12 → 18.01 | 19.82 → 19.66 |
 
 Mean differences were under 0.4 ms. Front and side p95 increased. No sustained frame rate improvement is established by this model change.
+
+## Three-axle cab glazing
+
+Road ID 63. The [low cab reference](https://commons.wikimedia.org/wiki/File:Cleanaway_2001_Volvo_FM12_hook_lift_truck,_8_February_2009.jpg) review above flagged the dark screen. [Four studio views](../verification/carrier-glass-studio.jpg) show the original on the left. Reduced blue-green tint opacity from 33% to 22% and lowered roughness from 0.23 to 0.12. Lighter woven inserts separate the seat centres from the dark bolsters. [City views with driver](../verification/carrier-glass-city.jpg) show the side profile clearly. The visor still hides part of the face from elevated front angles and the shaded cab remains dark. Material estimate rises from 50 to 55. Underframe plumbing remains simplified.
+
+Pinned Linux Compatibility on llvmpipe with shadows, isolated truck, four ABBA launches, ten warmup frames per view per launch and 96 measured frames per variant per view. Mean milliseconds in sheet order went from 31.19 to 31.71, 30.48 to 30.42, 22.74 to 22.40 and 29.15 to 28.95. Draw counts remained 1018, 347, 1238 and 918. No consistent speed gain. Container fixed parts, mechanism, jobs and clearance passed, including 76 ram poses and the delivery replay.

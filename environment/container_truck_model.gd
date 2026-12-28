@@ -265,6 +265,9 @@ func _fit_lift_wheel_wells(cab: Node3D, body_color := WHITE) -> void:
 func _fit_lift_glazing(cab: Node3D, body_color := WHITE) -> void:
 	var old_glass := cab.get_node("Raked windshield") as MeshInstance3D
 	var tint := old_glass.material_override.duplicate() as StandardMaterial3D
+	# Keep the shaded cockpit visible through the front and side panes.
+	tint.albedo_color = Color(.35, .59, .66, .22)
+	tint.roughness = .12
 	tint.cull_mode = BaseMaterial3D.CULL_DISABLED
 	old_glass.hide()
 	cab.get_node("Windshield brow seal").hide()
@@ -712,6 +715,14 @@ func _build_container_instruments(parent: Node3D) -> void:
 	for index in 3:
 		_box(cluster, "Recessed status window", Vector3(.018, .008, .004),
 			Vector3((index - 1) * .029, -.023, .063), Color("#436760"))
+
+func _build_lift_seats(parent: Node3D) -> void:
+	super._build_lift_seats(parent)
+	# Both seats share one woven insert finish, distinct from the dark bolsters.
+	var cloth := city._material(Color("#8299a9"), .93, false, "weave") as StandardMaterial3D
+	for seat in parent.find_children("Lift cab seat *", "Node3D", false, false):
+		seat.get_node("Seat fabric cushion").material_override = cloth
+		seat.get_node("Reclined upholstered back/Backrest woven centre").material_override = cloth
 
 func _build_work_truck_cockpit(parent: Node3D, lift_seats := false, shared_cluster := true) -> void:
 	super._build_work_truck_cockpit(parent,lift_seats,shared_cluster)

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Review the three-axle hooklift cab glass, upholstery and seated driver](model-reviews/south-fleet.md#three-axle-cab-glazing).
 - [x] [Reduce washout on the vacuum truck and compare four lighting and camera setups](model-reviews/north-fleet.md#vacuum-tank-enamel-under-direct-sun).
 - [x] [Compare minibus hardware grouping behind the townhouses and reject the distance switch](test-reviews/police-minibus-hardware.md).
 - [x] [Fit the road marking controls and compare deck materials and carriage cost](model-reviews/north-fleet.md#road-marking-operator-station).
