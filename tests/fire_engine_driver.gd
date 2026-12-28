@@ -15,6 +15,7 @@ func check_driver() -> void:
 			quit(1)
 		return
 	var station: Node3D = game.get_node("Brandstationen")
+	check_fixed_bay_details(station, game.fire_bay_glass)
 	var walls := 0
 	var siding: ShaderMaterial
 	for core: MeshInstance3D in game.building_occluder_cores:
@@ -879,3 +880,30 @@ func check_station_footway(game: Node3D) -> bool:
 		return false
 	print("Walked from the fire station apron to the eastern corner; maximum vertical step %.3f m." % largest_step)
 	return true
+
+func check_fixed_bay_details(station: Node3D, glass: Material) -> void:
+	var expected := {
+		"Sectional door hinge strips": 12, "Overhead door tracks": 6,
+		"Track suspension brackets": 6, "Red locker doors": 6, "Locker pulls": 6,
+		"Clerestory glass": 6,
+	}
+	for title in expected:
+		var panel := station.get_node(title) as MultiMeshInstance3D
+		assert(panel.multimesh.instance_count == expected[title])
+	var panes := (station.get_node("Clerestory glass") as MultiMeshInstance3D).multimesh
+	assert(panes.mesh.material == glass)
+	var frames := station.get_node("Clerestory frames and drip sills") as MeshInstance3D
+	assert(frames.get_aabb().end.z >= -6.84)
+	if DisplayServer.get_name() == "headless":
+		return
+	var tracks := (station.get_node("Overhead door tracks") as MultiMeshInstance3D).multimesh
+	var hangers := (station.get_node("Track suspension brackets") as MultiMeshInstance3D).multimesh
+	for i in 6:
+		var bay := (floori(i / 2.0) - 1) * 5.04
+		var side := -1 if i % 2 == 0 else 1
+		var pane := panes.get_instance_transform(i) * panes.mesh.get_aabb()
+		assert(pane.end.z < -6.84 and frames.get_aabb().encloses(pane))
+		assert(is_equal_approx(pane.get_center().x, bay + side * .93))
+		var rail := tracks.get_instance_transform(i) * tracks.mesh.get_aabb()
+		assert(is_equal_approx(rail.get_center().x, bay + side * 2.18))
+		assert(rail.intersects(hangers.get_instance_transform(i) * hangers.mesh.get_aabb()))

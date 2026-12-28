@@ -28,12 +28,10 @@ func verify() -> void:
 		assert(item in game.solid_core_camera_guard.cores)
 		assert(item.core_bounds.get_center().is_equal_approx(item.position))
 		assert(facade.is_visible_in_tree() and facade.mesh.get_surface_count() == 1)
-		var finish := facade.get_active_material(0)
-		if item in police:
-			assert(finish is ShaderMaterial and finish.shader == preload("res://environment/library_brick.gdshader"))
-			assert("ALPHA" not in finish.shader.code and "discard" not in finish.shader.code)
-		else:
-			assert(finish.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
+		var finish := facade.get_active_material(0) as ShaderMaterial
+		var expected := preload("res://environment/library_brick.gdshader") if item in police else preload("res://environment/clinic_plaster.gdshader")
+		assert(finish and finish.shader == expected)
+		assert("ALPHA" not in finish.shader.code and "discard" not in finish.shader.code)
 		var size := (item.occluder as BoxOccluder3D).size
 		var bounds := AABB(item.position - size * .5, size).grow(.05)
 		assert(facade.get_aabb().encloses(bounds))

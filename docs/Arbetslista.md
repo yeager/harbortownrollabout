@@ -1,5 +1,8 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit rear fire station windows and group fixed bay equipment](model-reviews/fire-station-whole-building-20261227.md#rear-clerestory).
+- [x] Check assembled subjects and linked review headings alongside the gallery scores.
+- [ ] Review fire tower grain, roof edge and inside faces of the high windows.
 - [x] [Shade the classroom windows, light selected bays after dark and batch the clock dial](model-reviews/school-whole-building-20261227.md#classroom-glazing).
 - [ ] Review the school end elevations from the alley and compare daylight reflections on hardware.
 - [x] [Review all four villa exteriors, add rear windows, timber courses and grouped trim](model-reviews/villa-timber.md).

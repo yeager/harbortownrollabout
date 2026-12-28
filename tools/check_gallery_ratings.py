@@ -1,4 +1,4 @@
-"""Cross-check the visual review ledger against the game's selectable vehicles."""
+"""Check selectable vehicle ratings, assembled scene scores and review links."""
 import json
 import re
 from pathlib import Path
@@ -10,6 +10,46 @@ def constant(file, key):
     source = (ROOT / "scripts" / file).read_text(encoding="utf-8")
     value = source.split(f"const {key} := ", 1)[1]
     return json.JSONDecoder().raw_decode(value.replace(",\n]", "\n]"))[0]
+
+
+def check_scene_ratings(ledger):
+    table = ledger.split("### Buildings, people and street furniture by weakest axis", 1)[1].split("###", 1)[0]
+    subjects = {}
+    reviews = {}
+    for line in table.splitlines():
+        if not line.startswith("| ["):
+            continue
+        row = line[2:].removesuffix(" |").split(" | ")
+        name, path = re.findall(r"\[([^]]+)\]\(([^)#]+)", row[0])[0]
+        axes = tuple(map(int, row[1:7]))
+        if name in subjects or min(axes) < 0 or max(axes) > 100 or row[7] != f"**{min(axes)}/100**":
+            raise ValueError(f"Duplicate or invalid scene rating for {name}")
+        subjects[name] = axes
+        reviews.setdefault(path, []).append(axes)
+    if not subjects:
+        raise ValueError("No assembled subjects in scorecard")
+    for line in ledger.splitlines():
+        if line.startswith("| [`") and "model-reviews/" in line and "**" in line:
+            path = re.search(r"\((model-reviews/[^)#]+)", line)[1]
+            score = int(re.search(r"\*\*(\d+)/100\*\*", line)[1])
+            axes = tuple(map(int, re.findall(r"\b[SDCMLI](\d+)\b", line)))
+            if not any(score == min(r) and (not axes or axes == r) for r in reviews.get(path, [])):
+                raise ValueError(f"Inconsistent inventory score for {path}")
+        if line.startswith("| [Villa ") and line not in table:
+            name = line.split("]", 1)[0][3:]
+            axes = tuple(map(int, line.split(" | ")[1:7]))
+            if subjects.get(name) != axes or f"**{min(axes)}/100**" not in line:
+                raise ValueError(f"Inconsistent inventory score for {name}")
+    for link in set(re.findall(r"\((model-reviews/[^)]+)\)", ledger)):
+        path, _, anchor = link.partition("#")
+        review = ROOT / "docs" / path
+        if not review.is_file():
+            raise ValueError(f"Missing review {path}")
+        if anchor:
+            headings = re.findall(r"^#+ (.+)$", review.read_text(encoding="utf-8"), re.MULTILINE)
+            if anchor not in {re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-") for h in headings}:
+                raise ValueError(f"Missing review section {link}")
+    print(f"Checked {len(subjects)} assembled subjects, inventory scores and review links.")
 
 
 def check():
@@ -25,6 +65,7 @@ def check():
     expected += [(entry["name"], f'Site `{entry["id"]}`') for entry in sites] + road[split:]
 
     ledger = (ROOT / "docs/Modellbetyg.md").read_text(encoding="utf-8")
+    check_scene_ratings(ledger)
     table = ledger.split("### Provisional reference-backed vehicle ratings", 1)[1].split("###", 1)[0]
     scores = {}
     for line in table.splitlines():

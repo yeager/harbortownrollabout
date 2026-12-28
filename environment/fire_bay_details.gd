@@ -1,0 +1,71 @@
+extends RefCounted
+
+# Fixed trim only. Door guides, lights and collision bodies remain independent.
+static func install(station: Node3D, glass: Material) -> void:
+	var frames: Array[Vector3] = []
+	var panes: Array[Vector3] = []
+	var strips: Array[Vector3] = []
+	var tracks: Array[Vector3] = []
+	var hangers: Array[Vector3] = []
+	var doors: Array[Vector3] = []
+	var pulls: Array[Vector3] = []
+	for bay in [-5.04, 0.0, 5.04]:
+		frames.append(Vector3(bay, 5.52, -6.84))
+		for segment in range(1, 5):
+			strips.append(Vector3(bay, 4.447, 4.18 + segment * .56))
+		for side in [-1, 1]:
+			var rail: float = bay + side * 2.18
+			tracks.append(Vector3(rail, 4.56, 5.275))
+			hangers.append(Vector3(rail, 4.72, 4.36))
+			doors.append(Vector3(bay + side * .44, .99, -5.709))
+			pulls.append(Vector3(bay + side * .16, 1.0, -5.674))
+			panes.append(Vector3(bay + side * .93, 5.52, -6.907))
+	_repeat(station, "Sectional door hinge strips", strips, Vector3(4.16,.024,.038), _finish("723034"))
+	_repeat(station, "Overhead door tracks", tracks, Vector3(.085,.074,2.19), _finish("68747c"))
+	_repeat(station, "Track suspension brackets", hangers, Vector3(.061,.34,.058), _finish("353d43"))
+	_repeat(station, "Red locker doors", doors, Vector3(.82,1.84,.045), _finish("903334", .43))
+	_repeat(station, "Locker pulls", pulls, Vector3(.058,.21,.055), _finish("b9b6aa", .32, .72))
+	_repeat(station, "Clerestory glass", panes, Vector3(1.78,1.16,.032), glass)
+	_reveals(station, frames)
+
+static func _finish(hex: String, roughness := .82, metallic := 0.0) -> StandardMaterial3D:
+	var finish := StandardMaterial3D.new()
+	finish.albedo_color = Color(hex)
+	finish.roughness = roughness
+	finish.metallic = metallic
+	return finish
+
+static func _repeat(parent: Node3D, title: String, points: Array[Vector3], size: Vector3, finish: Material) -> void:
+	var box := BoxMesh.new()
+	box.size = size
+	box.material = finish
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.mesh = box
+	batch.instance_count = points.size()
+	for i in points.size():
+		batch.set_instance_transform(i, Transform3D(Basis.IDENTITY, points[i]))
+	var group := MultiMeshInstance3D.new()
+	group.name = title
+	group.multimesh = batch
+	parent.add_child(group)
+
+static func _reveals(station: Node3D, centers: Array[Vector3]) -> void:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_material(_finish("536068", .47, .35))
+	var unit := BoxMesh.new()
+	unit.size = Vector3.ONE
+	for center in centers:
+		for x in [-1.86, 0.0, 1.86]:
+			surface.append_from(unit, 0, Transform3D(Basis.from_scale(Vector3(.08,1.16,.156)),
+				center + Vector3(x,0,-.071)))
+		for y in [-.625, .625]:
+			surface.append_from(unit, 0, Transform3D(Basis.from_scale(Vector3(3.80,.09,.16)),
+				center + Vector3(0,y,-.074)))
+		var slope := Basis(Vector3.RIGHT, -.15).scaled_local(Vector3(3.91,.042,.254))
+		surface.append_from(unit, 0, Transform3D(slope, center + Vector3(0,-.687,-.121)))
+	var trim := MeshInstance3D.new()
+	trim.name = "Clerestory frames and drip sills"
+	trim.mesh = surface.commit()
+	station.add_child(trim)

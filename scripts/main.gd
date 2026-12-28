@@ -249,6 +249,7 @@ var entrance_lights: Array[SpotLight3D] = []
 var station_readouts: Dictionary[Label3D, String] = {}
 var meter_backlight: StandardMaterial3D
 var fire_sign_face: StandardMaterial3D
+var fire_bay_glass := ShaderMaterial.new()
 var tower_lightbox: StandardMaterial3D
 var entrance_diffuser: StandardMaterial3D
 var street_lights: Array[SpotLight3D] = []
@@ -15936,10 +15937,6 @@ func _finish_fire_station_facade(model: Node3D) -> void:
 	for x in [-5.04,0.0,5.04]:
 		_road_sign_text(model, "%02d" % (roundi(x/5.04)+2), Vector3(x,5.39,7.25), .012, Color("#f2cb72"))
 		_make_box("Open red sectional door", Vector3(4.32,.15,2.80), Vector3(x,4.53,5.58), Color("#a32629"), false, model)
-		for segment in range(1, 5):
-			var seam_z := 4.18 + segment*.56
-			_make_box("Sectional door hinge strip", Vector3(4.16,.024,.038),
-				Vector3(x,4.447,seam_z), Color("#723034"), false, model)
 		for side in [-1,1]:
 			var rail_x: float = x+side*2.18
 			_make_box("Door guide", Vector3(.085,3.98,.074), Vector3(rail_x,1.98,6.96), track_color, false, model)
@@ -15949,13 +15946,9 @@ func _finish_fire_station_facade(model: Node3D) -> void:
 			elbow.material_override = _material(track_color)
 			elbow.position = Vector3(rail_x,3.97,6.37)
 			model.add_child(elbow)
-			_make_box("Overhead door track", Vector3(.085,.074,2.19),
-				Vector3(rail_x,4.56,5.275), track_color, false, model)
 			for y in [1.12,2.79,3.79]:
 				_make_box("Door track wall bracket %s %s" % [rail_x,y],Vector3(.188,.070,.116),
 					Vector3(rail_x+side*.04,y,6.923),cladding,false,model)
-			_make_box("Track suspension bracket", Vector3(.061,.34,.058),
-				Vector3(rail_x,4.72,4.36), cladding, false, model)
 		_make_box("Canopy luminaire housing",Vector3(.94,.052,.23),
 			Vector3(x,5.86,7.61),folded_trim,false,model)
 		_make_box("Canopy light",Vector3(.84,.018,.148),
@@ -15969,10 +15962,9 @@ func _finish_fire_station_facade(model: Node3D) -> void:
 		model.add_child(lamp)
 		var cabinet := _make_box("Equipment cabinet %02d" % (roundi(x / 5.04) + 2), Vector3(1.85,1.96,.62), Vector3(x, .98,-6.04), cladding, false, model)
 		building_bounds.append(cabinet.global_transform * cabinet.get_aabb())
-		for side in [-1,1]:
-			_make_box("Red locker door", Vector3(.82,1.84,.045), Vector3(x+side*.44,.99,-5.709), Color("#903334"), false, model)
-			_make_box("Locker pull", Vector3(.058,.21,.055), Vector3(x+side*.16,1.0,-5.674), Color("#b9b6aa"), false, model)
 
+	fire_bay_glass.shader = preload("res://environment/fire_bay_glass.gdshader")
+	preload("res://environment/fire_bay_details.gd").install(model, fire_bay_glass)
 	_furnish_fire_station(model, cladding)
 	_build_fire_station_service_connections(model)
 	_build_fire_station_exhaust_extractors(model)
@@ -17281,6 +17273,7 @@ func _update_daylight(delta: float) -> void:
 	quay_stair_light.emission_energy_multiplier = entrance_glow*1.05
 	entrance_diffuser.emission_energy_multiplier = entrance_glow*2.0
 	tower_lightbox.emission_energy_multiplier = entrance_glow*.85
+	fire_bay_glass.set_shader_parameter("night", night)
 	fire_sign_face.emission_energy_multiplier = entrance_glow*.8
 	meter_backlight.emission_energy_multiplier = entrance_glow*.48
 	for lamp in entrance_lights:

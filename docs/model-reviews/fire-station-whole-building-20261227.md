@@ -33,9 +33,9 @@ The delivered [`brandstation.glb`](../../environment/brandstation.glb) contains 
 
 [Kod Arkitekter’s Liden fire station](https://kodarkitekter.se/projekt/brandstation-liden/) and its [oblique exterior photograph](https://kodarkitekter.se/wp-content/uploads/2022/08/Kod-Sundsvall-Liden-Juli-2025-346.jpg) informed the subdued red timber and pale concrete contrast. The game retains its own three-bay plan and uses a low concrete plinth. One shared shader supplies 18 cm vertical boards with varying tone, recessed seams and distance filtering on the four working shell sections. The imported shell stays hidden. No geometry or collision change.
 
-![Old finish on the left and painted boards on the right, rear and approach by day and night](../verification/fire-station-siding.jpg)
+![Old finish on the left and painted boards on the right, rear and approach in daylight and cycle mode](../verification/fire-station-siding.jpg)
 
-Provisional axes S 65, D 50, C 70, M 45, L 60, I 70. Overall **45/100**, previously 35. The walls now show board relief and a contrasting base. The night highlight on the side is much weaker. The empty rear elevation, tower grain pattern, plain roof and lack of physical board edges still limit the result.
+Provisional axes S 65, D 50, C 70, M 45, L 60, I 70. Overall **45/100**, previously 35. The walls now show board relief and a contrasting base. The cycle-mode highlight on the side is much weaker. The empty rear elevation, tower grain pattern, plain roof and lack of physical board edges still limit the result.
 
 Godot NG 26443087b on Linux, Compatibility llvmpipe 900 × 720, fire engine selected. Paused scene, camera offsets (13,6,16) and (13,4,-12) from station center aimed at offsets (1,4,5) and (1,4,-4). Switched the same four materials in original/new/new/original order. Three settling frames then six measured per block.
 
@@ -43,7 +43,29 @@ Godot NG 26443087b on Linux, Compatibility llvmpipe 900 × 720, fire engine sele
 | --- | ---: | ---: | ---: |
 | Day rear | 234.20 | 223.68 | 31,787 |
 | Day approach | 229.25 | 221.70 | 32,709 |
-| Night rear | 218.82 | 211.11 | 25,721 |
-| Night approach | 191.51 | 190.86 | 23,688 |
+| Cycle rear | 218.82 | 211.11 | 25,721 |
+| Cycle approach | 191.51 | 190.86 | 23,688 |
 
 Separate launches had mixed timing. The short paired run shows no draw increase. Hardware GPU, moving camera and Windows performance remain unverified. Both fire_engine_driver and building_occlusion passed, including the new check that all four shell sections use one finish.
+
+## Rear clerestory
+
+[DeWees Design's Fullerton Fire Station 6](https://www.deweesdesign.com/project/6-fullerton-ca/) uses clerestories under a sloping metal roof. The game places one high pair of panes behind each bay. The spacing follows the existing apparatus stalls. The window dimensions and the frosted finish are design choices. Sills slope away from the cladding. These opaque exterior panels simulate diffused interior light. The wall remains solid inside and the panels do not cast light into the garage.
+
+The first version used office glass, which left one half of a shared window dark at midnight. The revised finish follows the city night factor across all six panes. Locker enamel and handles have separate finishes. The rear detail raises D to 55 and material response to 50. The tower grain and flat roof remain visible limitations. S65 D55 C70 M50 L60 I70 gives a provisional **50/100**.
+
+![Previous left and revised right, rear, entrance, lockers and two midnight views](../verification/fire-station-clerestory.jpg)
+
+The same paused scene switched between 36 original individual boxes with the original colours and roughness, and five groups plus two clerestory draws before shadow and lighting passes. The fire engine was selected. Each ABBA block settled for four frames and measured ten at 960 × 760 with a 64 m far plane, Linux Godot NG 26443087b Compatibility and eight llvmpipe workers. Separate launches had different traffic and were excluded. The earlier siding study used cycle mode. This comparison forces midnight.
+
+| View | Draws A → B | ms/frame A1, B1, B2, A2 |
+|---|---|---|
+| Rear day | 14801 → 14768 | 130.12, 106.20, 108.48, 108.63 |
+| Bays day | 8644 → 8577 | 92.76, 85.84, 85.25, 85.86 |
+| Lockers day | 6987 → 6973 | 68.38, 68.54, 68.48, 67.06 |
+| Rear midnight | 3350 → 3346 | 69.80, 70.20, 71.40, 69.41 |
+| Bays midnight | 5045 → 4994 | 76.24, 73.79, 75.56, 73.66 |
+
+The two daylight exterior views improved in both orders, with a large first sample on the rear camera. Lockers and the midnight rear view were slower. The midnight entrance was mixed. The reduced draw count does not establish a general frame rate gain on Linux hardware or Windows.
+
+The graphical fire engine regression verified all three parking manoeuvres, visitor access, track supports and window bounds. The occlusion test now checks the actual opaque clinic plaster shader. It passed for 37 default occluders and 42 with the police and station sign options.
