@@ -80,8 +80,10 @@ extends SceneTree
 ## Use --traffic-shadow-radius to test a 24 m shadow range for moving road vehicles.
 ## Use --traffic-lod to try earlier switching to imported mesh LODs.
 ## Use --mesh-lod-4 or --mesh-lod-1 to force the viewport mesh LOD threshold.
-## Desktop Compatibility enables 30 solid building occluders by default.
+## Desktop Compatibility enables solid building occlusion by default.
 ## Add --station-sign-occluders to test the four opaque roof signs when occlusion is enabled.
+## Use --museum-approach --drive --daylight --frames=150 to drive west along the museum avenue.
+## Add --no-hangar-walls to disable only the thirteen museum occluders for comparison.
 ## Use --building-occluders to enable them explicitly in other renderers.
 ## Use --no-building-occluders to compare without them, including after applying the performance preset.
 ## Add --experimental-parked-batching to measure the game's seven batched parked vehicles.
@@ -189,6 +191,23 @@ func run() -> void:
 		quit(2)
 		return
 	var drive := "--drive" in options
+	var museum := "--museum-approach" in options
+	if museum:
+		if not drive or "--no-building-occluders" in options:
+			printerr("Museum approach requires --drive and building occlusion.")
+			quit(2)
+			return
+		# The standard warmup sweeps east, away from the museum.
+		for conflict in ["--warm-route", "--display-route", "--west-clinic", "--bakery", "--depot",
+				"--warehouse", "--shopping-center", "--construction-site", "--canal-bridge"]:
+			if conflict in options:
+				printerr("--museum-approach conflicts with ", conflict)
+				quit(2)
+				return
+	if "--no-hangar-walls" in options and not museum:
+		printerr("--no-hangar-walls requires --museum-approach")
+		quit(2)
+		return
 	if int("--bakery" in options) + int("--depot" in options) + int("--warehouse" in options) + int("--shopping-center" in options) + int("--construction-site" in options) + int("--canal-bridge" in options) > 1:
 		printerr("Select one route: --bakery, --depot, --warehouse, --shopping-center, --construction-site or --canal-bridge.")
 		quit(2)
@@ -753,7 +772,20 @@ func run() -> void:
 		for i in 480:
 			game._update_moorings(1.0 / 60.0)
 		assert(game.boat_wakes.packets.size() >= 10)
-	game.ambulance.rotation.y = -PI/2
+	if museum:
+		route_name = "Space Museum approach"
+		midpoint = game.WESTMOST_STREET_X + 64.0
+		lane_z = -50.35
+		var walls: Array[Node] = game.get_node("Rymdhamnen").find_children("Building occluder*", "OccluderInstance3D", true, false)
+		if not root.use_occlusion_culling or walls.size() != 13:
+			printerr("Museum drive requires --drive and active building occlusion.")
+			game._finish_quit(false, 2)
+			return
+		for wall in walls:
+			wall.visible = "--no-hangar-walls" not in options
+		print("Hangar coverage ", walls[0].visible)
+	var heading := PI / 2 if museum else -PI / 2
+	game.ambulance.rotation.y = heading
 	var times := PackedFloat64Array()
 	var route_positions := PackedVector2Array()
 	var draw_calls := PackedInt64Array()
@@ -871,7 +903,7 @@ func run() -> void:
 		if not drive or frame <= 0:
 			game.ambulance.position = Vector3(x, game._surface_height(x, lane_z), lane_z)
 			if drive:
-				game.ambulance.rotation.y = -PI / 2.0
+				game.ambulance.rotation.y = heading
 				game.speed = 7.0
 		if drive:
 			game.mouse_gas = true

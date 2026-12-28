@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Compare museum wall coverage with the fire engine and moving traffic](model-reviews/space-museum-whole-building-20261227.md#fire-engine-driving-test).
+- [ ] Investigate the 5.1% driving slowdown with interleaved wall coverage controls.
 - [x] [Verify the moving west avenue approach and cover solid museum entrance panels](model-reviews/space-museum-whole-building-20261227.md#west-avenue-approach).
 - [x] [Cull hidden exhibits behind five solid museum walls and verify seven views](model-reviews/space-museum-whole-building-20261227.md#solid-wall-occlusion).
 - [x] [Align the Space Museum wall finish across the high windows and group the steel framing](model-reviews/space-museum-whole-building-20261227.md#clerestory-framing).

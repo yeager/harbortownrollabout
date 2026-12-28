@@ -127,3 +127,30 @@ Run `tests/space_museum_render.gd` with `-- --hangar-drive-by` to toggle all thi
 | All thirteen together | 95282 → 59100 | 40.30 → 35.96 |
 
 All 54 frame pairs matched in each launch. All four enabled passes in the combined trial beat all four controls. Mean frame time fell by 10.8% with 38.0% fewer draws. Entrance panels alone saved 2.2% of draws and their timing change was inconclusive. The seven stationary checks also matched with all thirteen sections off, on and restored. Only the camera moves, so these results exclude traffic simulation, vehicle physics and live input. Native GPU and Windows performance remain unverified.
+
+## Fire engine driving test
+
+[Chase camera at the end of the drive](../verification/space-museum-fire-engine.png). This route advances the main game update at 1/60 s per frame. The fire engine starts at X −470 and Z −50.35, heading west with fixed throttle and the benchmark's steering inputs. The benchmark snaps the chase camera to the car after each update. The approach ends before the junction.
+
+Four fresh launches used separate XDG data, configuration and cache directories, the same initial shader cache, eight llvmpipe workers on logical CPUs 0–7 and 16–23, Linux X11 under Xvfb, Godot NG 26443087b Compatibility at 1280 × 800. Each measured 150 frames following 38 warmup frames and a baseline frame. Each CSV records wall time independently of the simulated clock.
+
+```sh
+godot-4.8 --audio-driver Dummy --rendering-method gl_compatibility --fixed-fps 60 \
+  --resolution 1280x800 --windowed --script res://tools/station_frame_times.gd -- \
+  --deck-window --museum-approach --drive --daylight --frames=150 --vehicle=2 \
+  --no-adaptive-graphics --building-occluders --min-drive-progress=20 \
+  --csv="$XDG_DATA_HOME/run.csv" --image="$XDG_DATA_HOME/view.png"
+```
+
+Append `--no-hangar-walls` for controls A1 and A2. B1 and B2 leave the thirteen museum walls enabled. Other building occlusion remains enabled in every launch.
+
+| Run | Mean ms | Median ms | p95 ms | Mean draws | Mean primitives | Mean game update ms |
+| --- | --- | --- | --- | --- | --- | --- |
+| A1 | 129.04 | 127.31 | 136.00 | 4657 | 2182237 | 5.03 |
+| B1 | 136.47 | 134.43 | 153.32 | 4072 | 2093402 | 5.96 |
+| B2 | 138.14 | 135.41 | 157.75 | 4072 | 2093402 | 5.97 |
+| A2 | 132.32 | 130.31 | 140.39 | 4657 | 2182237 | 5.15 |
+
+Every frame retained focus. Recorded path and settings matched across launches, as did the final RGB captures. The player travelled 20.401 m with path checksum 3349216269. All 16 traffic vehicles moved with trajectory checksum 2178687816. Negative graphical probes rejected missing drive mode, an unscoped control, a conflicting bakery route and the eastward warmup.
+
+The four-launch comparison found 12.6% fewer draws and 4.1% fewer primitives, yet both enabled runs were slower. Mean frame time increased from 130.68 to 137.31 ms (5.1%). Update time also rose in the middle two launches. Independent launch timing cannot isolate the cause. The earlier paused camera benefit does not establish an active driving gain. Keep the discrepancy open for profiling with interleaved controls. These Linux software results do not predict Windows or hardware GPU performance.
