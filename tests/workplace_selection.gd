@@ -27,7 +27,26 @@ func machine_job(game, key: String):
 		"telescopic_handler": return game.telehandler_job
 	return null
 
+func verify_glazing(job, key: String) -> void:
+	var panes := 0
+	var sheets := 0
+	for part: MeshInstance3D in job.machine.find_children("*", "MeshInstance3D", true, false):
+		if job.operator.is_ancestor_of(part):
+			continue
+		var material := part.material_override as StandardMaterial3D
+		if not material or material.transparency != BaseMaterial3D.TRANSPARENCY_ALPHA:
+			continue
+		if part.mesh is BoxMesh:
+			assert(material.cull_mode == BaseMaterial3D.CULL_BACK, key + " draws both surfaces of a closed window")
+			panes += 1
+		elif key == "road_grader" and part.name.begins_with("Side window"):
+			assert(material.cull_mode == BaseMaterial3D.CULL_DISABLED, "Grader side window missing from one direction")
+			sheets += 1
+	var open_cab := key in ["amphibious_rescue", "rescue_hovercraft"]
+	assert(panes + sheets == (1 if open_cab else 4), key + " incomplete glazing")
+
 func verify_cab(game, job, key: String) -> void:
+	verify_glazing(job, key)
 	var face := job.operator.get_node("Face") as Node3D
 	var previous: bool = job.cab_view
 	job.cab_view = true

@@ -29,3 +29,28 @@ Godot NG 26443087b on Linux, llvmpipe Compatibility with shadows, 960 × 760. A 
 A short paused yard check with the handler at full reach and a raised pallet also recorded 23.33 → 21.14 ms from the front quarter and 43.28 → 42.73 ms from behind. Only 16 frames per variant per angle in that check. Moving city FPS, hardware GPU and Windows performance remain unverified. These results do not establish parity with the older, disconnected boom.
 
 The twelve individual job tests, both model tests and workplace selection passed with isolated user data. The gallery checker validated the existing 96 identities and 59 assembled subjects. No scores changed in this pass.
+
+## Ten more machines
+
+[Original left and revised right](../verification/workplace-glass.jpg) · [Running game from the seat and outside](../verification/workplace-glass-city.jpg)
+
+Closed windscreens and windows now draw one visible layer. The grader's two single-sheet side windows retain a separate two-sided material. Eight steering rims retain their dimensions with 32 rings and eight segments. The hovercraft fan guard is unchanged. Across one instance of each machine, visible MeshInstance3D geometry decreased by 19,264 triangles. The snow groomer and amphibious rescue vehicle only changed glazing.
+
+The isolated test loaded b0cfaccc and revised models into the same process, showing one at a time. Linux Godot NG 26443087b, Compatibility llvmpipe with shadows, 960 × 760, 39° field of view. Each camera followed a 12-frame lateral track at 25 mm per frame. Offsets from the mean closed pane centre were (-2.9, 0.45, -3.3) and (-6, 2.4, -7) metres. ABBA BAAB, four warmup frames per block and 48 measured frames per variant per angle.
+
+| Machine | Close mean ms | Close p95 ms | Wide mean ms | Wide p95 ms |
+| --- | --- | --- | --- | --- |
+| Round baler | 16.72 → 14.24 | 19.01 → 16.69 | 10.36 → 9.44 | 11.57 → 10.87 |
+| Tree spade | 18.59 → 15.12 | 20.27 → 16.67 | 9.88 → 9.48 | 11.38 → 10.70 |
+| Wood chipper | 18.57 → 17.52 | 20.39 → 19.40 | 9.74 → 9.26 | 10.48 → 10.39 |
+| Watering tanker | 19.10 → 15.82 | 20.51 → 16.91 | 9.91 → 10.22 | 11.98 → 13.09 |
+| Road rail | 16.47 → 14.64 | 18.37 → 16.34 | 10.29 → 9.41 | 12.41 → 11.48 |
+| Track tamper | 22.07 → 18.38 | 25.01 → 20.70 | 12.70 → 11.27 | 15.88 → 12.86 |
+| Snow groomer | 31.64 → 25.10 | 35.83 → 29.29 | 15.17 → 14.14 | 16.78 → 16.58 |
+| Amphibious rescue | 14.59 → 13.29 | 17.61 → 15.53 | 9.40 → 9.09 | 11.63 → 11.85 |
+| Rescue hovercraft | 15.22 → 14.48 | 17.14 → 16.51 | 9.13 → 8.43 | 11.65 → 10.70 |
+| Grader | 13.93 → 12.75 | 15.05 → 13.86 | 9.46 → 9.07 | 10.44 → 10.62 |
+
+The tanker wide view was slower in the first run. A separate BAAB ABBA repeat with eight warmup frames per block and 192 samples per variant per view gave close mean 16.43 → 13.95 ms and wide mean 8.53 → 7.97 ms. Wide p95 improved from 9.52 to 8.55 ms on repeat. No consistent wide-view gain is claimed for that vehicle.
+
+All ten job tests, grader steering and workplace selection passed. The selection test checks closed pane culling and both grader side sheets. The city captures show stationary machines with operators. The chipper and groomer face nearby walls at their initial poses. Active gameplay FPS and native Windows results remain open.

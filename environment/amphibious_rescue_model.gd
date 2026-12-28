@@ -54,7 +54,7 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	yard._cylinder(machine,"Amber beacon",.075,.14,Vector3(.77,2.67,-.48),YELLOW,Vector3.UP)
 	var glass: StandardMaterial3D = yard.city._material(GLASS,.16)
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+	glass.cull_mode = BaseMaterial3D.CULL_BACK
 	var screen: MeshInstance3D = yard._box(machine,"Windshield",Vector3(1.72,.91,.018),Vector3(0,1.99,-1.62),GLASS)
 	screen.rotation.x = .18
 	screen.material_override = glass

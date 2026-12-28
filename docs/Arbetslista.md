@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Check glazing inside and outside ten machines and compare moving camera costs](test-reviews/workplace-eyes.md#ten-more-machines).
 - [x] [Restore eye-level views in twelve cabs and reduce rendering cost on two machines](test-reviews/workplace-eyes.md).
 - [x] [Keep the telescopic handler boom engaged at full reach and detail the rear housing](model-reviews/telehandler-20261224.md#boom-and-engine-housing).
 - [x] [Reduce warehouse obstacle check cost and compare 146 collision decisions](test-reviews/warehouse-sweeps.md).

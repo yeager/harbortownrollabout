@@ -22,7 +22,7 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	yard._round_lift_panel(roof,.075)
 	var glass: StandardMaterial3D = yard.city._material(GLASS,.16)
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+	glass.cull_mode = BaseMaterial3D.CULL_BACK
 	for side in [-1,1]:
 		for z in [-1.96,-.17]:
 			yard._shaft(machine,"Cab post",Vector3(side*1.00,1.26,z),Vector3(side*1.04,2.96,z+.04),.055,DARK)

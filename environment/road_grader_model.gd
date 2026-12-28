@@ -51,8 +51,8 @@ func build(parent: Node3D, yard: Node3D, batch_fixed := true) -> Dictionary:
 	var ring := TorusMesh.new()
 	ring.inner_radius = .16
 	ring.outer_radius = .22
-	ring.rings = 12
-	ring.ring_segments = 24
+	ring.rings = 32
+	ring.ring_segments = 8
 	var rim := MeshInstance3D.new()
 	rim.name = "Steering rim"
 	rim.mesh = ring
@@ -88,7 +88,10 @@ func _build_cab(cab: Node3D, yard: Node3D) -> void:
 	mirror_scene.free()
 	var glazing: StandardMaterial3D = yard.city._material(Color(.31,.53,.60,.45),.18)
 	glazing.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glazing.cull_mode = BaseMaterial3D.CULL_DISABLED
+	glazing.cull_mode = BaseMaterial3D.CULL_BACK
+	# The shaped sides are single triangle fans. Keep them visible from the seat.
+	var side_glazing := glazing.duplicate() as StandardMaterial3D
+	side_glazing.cull_mode = BaseMaterial3D.CULL_DISABLED
 	yard._box(cab,"Cab floor",Vector3(1.85,.13,1.47),Vector3(0,1.37,0),DARK)
 	var roof: MeshInstance3D = yard._box(cab,"Rounded cab roof",Vector3(2.07,.19,1.66),Vector3(0,3.06,-.03),PAINT)
 	yard._round_lift_panel(roof,.13)
@@ -112,7 +115,7 @@ func _build_cab(cab: Node3D, yard: Node3D) -> void:
 		var door: MeshInstance3D = yard._box(cab,"Raked lower door %s" % side,Vector3(.055,.65,1.25),Vector3(side*.91,1.83,0),PAINT)
 		_shape_door(door,side)
 		var glass: MeshInstance3D = yard._box(cab,"Side window %s" % side,Vector3(.022,.75,1.21),Vector3(side*.92,2.51,0),GLASS)
-		glass.material_override = glazing
+		glass.material_override = side_glazing
 		_shape_side_window(glass,side)
 		yard._box(cab,"Door handle %s" % side,Vector3(.075,.035,.18),Vector3(side*.95,2.06,-.28),DARK)
 		yard._shaft(cab,"Mirror arm %s" % side,Vector3(side*.91,2.62,-.52),Vector3(side*1.16,2.62,-.67),.038,DARK)

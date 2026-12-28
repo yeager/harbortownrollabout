@@ -33,7 +33,7 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	yard._round_lift_panel(roof, .07)
 	var glass: StandardMaterial3D = yard.city._material(GLASS, .16)
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+	glass.cull_mode = BaseMaterial3D.CULL_BACK
 	for side in [-1, 1]:
 		for z in [-.32, 1.25]:
 			yard._shaft(tractor, "Cab pillar", Vector3(side*.70,1.13,z), Vector3(side*.73,2.76,z), .045, GREEN)
@@ -63,6 +63,8 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	var torus := TorusMesh.new()
 	torus.inner_radius = .14
 	torus.outer_radius = .18
+	torus.rings = 32
+	torus.ring_segments = 8
 	rim.mesh = torus
 	rim.rotation.x = PI / 2
 	rim.material_override = yard.city._material(RUBBER)

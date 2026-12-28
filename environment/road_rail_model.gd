@@ -83,7 +83,7 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	roof_scene.free()
 	var glass: StandardMaterial3D = yard.city._material(GLASS,.16)
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+	glass.cull_mode = BaseMaterial3D.CULL_BACK
 	for side in [-1,1]:
 		var pane: MeshInstance3D = yard._box(truck, "Door glazing", Vector3(.018,.97,1.48), Vector3(side*1.055,2.37,-2.55), GLASS)
 		pane.material_override = glass
@@ -112,6 +112,8 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	var torus := TorusMesh.new()
 	torus.inner_radius = .14
 	torus.outer_radius = .18
+	torus.rings = 32
+	torus.ring_segments = 8
 	rim.mesh = torus
 	rim.rotation.x = PI/2
 	rim.material_override = yard.city._material(RUBBER)
