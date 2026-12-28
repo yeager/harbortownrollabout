@@ -13,4 +13,10 @@ Linux Godot NG 26443087b, Compatibility, llvmpipe with eight threads, 960 × 760
 
 Both yard screenshot pairs were identical. The wheel close-up showed slight faceting with the hands still on the rim. The second close-up had worse tail latency. These short software runs give no Windows or hardware GPU result.
 
-Construction site, truck seating and steering rake passed. The existing mixer hardware test still fails its 242-source, 46-group expectation. Building the original and revised mixer and cab scripts side by side yielded 122 sources in 34 groups on both. Wheel lug materials had empty resource names. A visible lug on each of six wheels rotated with the wheel in both versions. Investigate the missing wheel batching separately before changing the test.
+Construction site, truck seating and steering rake passed. The original mixer hardware test failed its 242-source, 46-group expectation. Building the original and revised mixer and cab scripts side by side yielded 122 sources in 34 groups on both. Wheel lug materials had empty resource names. A visible lug on each of six wheels rotated with the wheel in both versions.
+
+## Wheel assembly audit
+
+The [shared wheel redesign](../model-reviews/civic-fleet.md#construction-truck-wheel-hardware) accounts for the difference. Before chassis instancing, construction_truck_cab.gd replaces each wheel’s ten nuts and ten vent pockets with one two-surface mesh. This removes exactly 120 sources and twelve groups per mixer. Material names are irrelevant to these assemblies.
+
+The revised mixer_hardware_instances test passed on the pinned Linux engine. It checks the 122 remaining sources and 34 groups per mixer, idempotence, source visibility and parenting, and six distinct wheel assemblies per mixer sharing one mesh across both trucks. All twelve rotated without moving their centres during 0.5 m of simulated travel. No runtime change was needed.
