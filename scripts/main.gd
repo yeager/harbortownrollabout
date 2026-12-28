@@ -16507,7 +16507,10 @@ func _build_trees() -> void:
 		tree_pit.mesh = grate
 		tree_pit.position = center + Vector3.UP * 0.028
 		add_child(tree_pit)
-		_make_tree(center, 0.79 + 0.13 * sin(z), TREE_SCENES[2 if tree_count % 2 else 0])
+		# Retain the narrow planting footprint while clearing the walking lane.
+		var width := .79 + .13 * sin(z)
+		var height := 1.32 + .035 * cos(z)
+		_make_tree(center, width, TREE_SCENES[2 if tree_count % 2 else 0], NAN, height)
 
 func _plant_park_edges() -> void:
 	var foliage := ShaderMaterial.new()
@@ -16554,7 +16557,7 @@ var pigmented_bark: ShaderMaterial
 var linden_bark: ShaderMaterial
 var oak_bark: ShaderMaterial
 
-func _make_tree(pos: Vector3, scale_factor: float, species := "", planting_height := NAN) -> void:
+func _make_tree(pos: Vector3, scale_factor: float, species := "", planting_height := NAN, height_factor := NAN) -> void:
 	var path: String = TREE_SCENES[tree_count % TREE_SCENES.size()] if species.is_empty() else species
 	var packed: PackedScene = load(path)
 	var tree := packed.instantiate() as Node3D
@@ -16628,7 +16631,7 @@ func _make_tree(pos: Vector3, scale_factor: float, species := "", planting_heigh
 	tree.position = pos
 	var ground_height := _surface_height(pos.x, pos.z) if is_nan(planting_height) else planting_height
 	tree.position.y = ground_height - 0.015
-	bird_perches.append(tree.position + Vector3.UP * 3.5 * scale_factor)
+	bird_perches.append(tree.position + Vector3.UP * 3.5 * (scale_factor if is_nan(height_factor) else height_factor))
 	tree.rotation.y = fmod(tree_count * 2.4, TAU)
 	# Vary between narrow and broad spruce crowns at stable planting positions.
 	# Scale the complete tree so its branches, collision radius and distance card agree.
@@ -16639,6 +16642,8 @@ func _make_tree(pos: Vector3, scale_factor: float, species := "", planting_heigh
 		var crown_height := 1.03 - .10 * form
 		crown_proportions = Vector3(crown_width, crown_height, crown_width)
 	tree.scale = crown_proportions * scale_factor * .86
+	if is_finite(height_factor):
+		tree.scale.y = height_factor * .86
 	add_child(tree)
 	var canopy := AABB()
 	for branch: MeshInstance3D in detailed_parts:
@@ -24244,6 +24249,10 @@ func _build_pedestrians() -> void:
 		var resident: Dictionary = walker_data.back()
 		var person: Node3D = resident.actor
 		resident.quay_route = true
+		# Off-camera residents can remain in their rest pose before gait starts.
+		for pivot: Node3D in person.get_meta("legs"):
+			var trainer := pivot.get_child(1) as MeshInstance3D
+			trainer.position.y = -pivot.position.y - trainer.get_aabb().position.y
 		resident.stretch = [Vector2(-36, -28), Vector2(-36, -18), Vector2(-26, -18)][i]
 		resident.speed = 1.25
 		person.rotation.y = PI

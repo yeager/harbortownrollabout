@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Review three east quay residents](model-reviews/quay-residents-20261228.md), seat their shoes on the pavement and lift the promenade canopy.
+- [ ] Review resting shoulder slope and facial shading on the quay residents.
 - [x] [Fix paving visibility at seven libraries](model-reviews/library-whole-building-20261227.md#seven-entrance-paths-28-december-2026) and verify all six western walks.
 - [x] [Check all library approaches after dark and with snow cover](model-reviews/library-whole-building-20261227.md#western-library-exteriors-28-december-2026), share lighting and batch copperwork.
 - [x] [Review all seven rear walls and improve the six western entrances](model-reviews/library-whole-building-20261227.md#rear-windows-and-street-fittings).

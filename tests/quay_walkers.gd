@@ -9,6 +9,30 @@ func verify() -> void:
 	await game._start_game()
 	game._change_seat()
 	game.set_process(false)
+	# The detailed crowns must clear heads on the promenade even on the
+	# shortest tree. The billboard must inherit the same vertical scale.
+	var planted := 0
+	var lowest := INF
+	for tree: Node3D in game.find_children("StreetTree_*", "Node3D", false, false):
+		if not is_equal_approx(tree.position.x, 92.0):
+			continue
+		planted += 1
+		var ground: float = game._foot_height(tree.position.x - 1.25, tree.position.z)
+		var leaves := 0
+		for branch: MeshInstance3D in tree.find_children("*", "MeshInstance3D", true, false):
+			if branch.name == "DistantTree":
+				assert(is_equal_approx(branch.global_basis.y.length(), tree.scale.y))
+				continue
+			for surface in branch.mesh.get_surface_count():
+				if branch.mesh.surface_get_material(surface).resource_name not in ["Leaf green", "Sunlit leaves", "Deep leaves"]:
+					continue
+				leaves += 1
+				var pose := branch.global_transform
+				for point: Vector3 in branch.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
+					lowest = minf(lowest, (pose * point).y - ground)
+		assert(leaves == 3)
+	print("Promenade trees ", planted, " lowest leaf above paving ", lowest)
+	assert(planted == 10 and lowest > 2.05)
 	var player: Node3D = game.walker
 	player.position = Vector3(88.85, game._foot_height(88.85, -17), -17)
 	player.rotation.y = 0.0
@@ -21,6 +45,11 @@ func verify() -> void:
 		printerr("The quay should have three residents on foot")
 		quit(1)
 		return
+	for neighbour in neighbours:
+		for pivot: Node3D in neighbour.get_meta("legs"):
+			var shoe := pivot.get_child(1) as MeshInstance3D
+			var sole := (shoe.global_transform * shoe.get_aabb()).position.y
+			assert(absf(sole - neighbour.global_position.y) < .001)
 	_check_steps(game, neighbours[0])
 	var initial_positions := neighbours.map(func(person: Node3D) -> Vector3: return person.position)
 	var encounters: Dictionary = {}
