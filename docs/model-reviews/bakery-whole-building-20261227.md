@@ -175,3 +175,35 @@ Linux Godot NG 26443087b Compatibility, eight llvmpipe workers at 960 × 760. Th
 These isolated views cost 7–26% less frame time. No driving or Windows gain is established.
 
 [Day and night city views of all eight roofs](../verification/bakery-roof-city.jpg) follow the site table order. The three rotated buildings have stronger daylight reflections on the near slope. The folds remain visible in both orientations. Following the door and roof changes, material response rises from 50 to 55 across these sites. Identical repeated details, uniform timber and opaque panes still limit the result.
+
+## Chimney brickwork
+
+At west approach frame 120 a diagnostic based on station_frame_times.gd paused the Supercar and hid one geometry group at a time by changing layers. After counts settled, ten frames each before, hidden and restored gave 68.33, 49.93 and 64.98 ms for imported scenery (1,048 draws, 213,698 primitives). A second pass split imports within 160 m by scene file using six frames per block. Removing bakery geometry saved 262 draws and 77,524 primitives. The library saved 241 and 29,518. The clinic saved 287 and 23,592. Timing noise was substantial. These are selection diagnostics, not additive cost estimates.
+
+The bakery's largest mesh was the 396-brick stack. Each course has exposed front faces, bevels and recessed sides around a solid mortar core. One shared mesh retains all 7,920 original triangles near the camera and uses the 792 front triangles at distance, with the six original materials. The renderer selects the index buffer using a 0.013 m edge length. There are no additional scene nodes or frame callbacks. Repacking compressed positions moved vertices slightly, so the shared copy stores decoded positions. This costs additional mesh memory. The bakery display test checks the original triangles, material identities and all six index buffer lengths across two instances.
+
+[Isolated views at 3, 9, 18 and 45 m, original left](../verification/bakery-chimney.jpg). Pinned Linux Compatibility llvmpipe at 960 × 760, shadows enabled. Three ABBA cycles with four settling and twelve measured frames per block. Median block means in ms were 34.12 → 35.00, 25.30 → 22.86, 20.51 → 18.91 and 8.80 → 7.62. The close view retained the bevels. At 9 m the simpler joints appear lighter and less speckled.
+
+### Paused city checks
+
+The same warm Mesa seed as the continuous check below. Pause at each step, alternate the original and revised chimney resources on all eight bakeries for three ABBA cycles, settle six frames and time ten. Compare RGB captures from the first cycle at 960 × 600. The translucent HUD covers part of the stack on this approach. The first attempt stopped after frame 40 because the drive expected one draw and counted the entire paused test. The complete run resets the draw counter after each paused block as in the parking probe.
+
+| Step | Draws both | Original primitives | Revised primitives | Original ms | Revised ms | Changed pixels |
+|---|---:|---:|---:|---:|---:|---:|
+| 40 | 3,533 | 570,401 | 556,145 | 55.47 | 53.68 | 7 |
+| 80 | 4,746 | 806,726 | 785,342 | 71.56 | 69.74 | 18 |
+| 120 | 4,499 | 681,619 | 653,107 | 70.42 | 71.62 | 3 |
+| 150 | 5,230 | 733,875 | 705,363 | 67.38 | 69.65 | 6 |
+
+### Continuous west drives
+
+Use the [west approach](../test-reviews/supercar-city.md#warehouse-glazing-and-tram-seating) with equipment preparation, engine times and both schedulers. Seed four independent XDG profiles from the first completed glazing B run including its west drive. The controls replace all eight chimney meshes with the original imported resource immediately after starting the game. Compare render costs only, since both build the shared mesh. [Per-frame counters](../test-reviews/west-chimney.csv).
+
+| Run | Mean ms | Median ms | p95 ms | FPS | Mean primitives | Draw thread running ms |
+|---|---:|---:|---:|---:|---:|---:|
+| A1 | 76.49 | 78.45 | 87.41 | 13.07 | 731181 | 57.66 |
+| B1 | 83.59 | 84.24 | 96.70 | 11.96 | 709493 | 63.06 |
+| B2 | 73.33 | 75.28 | 82.97 | 13.64 | 709717 | 55.21 |
+| A2 | 76.91 | 78.30 | 87.89 | 13.00 | 731179 | 58.35 |
+
+All 150 positions, graphics settings, focus and both movement checksums matched. Draw counts varied between runs including controls. Final images matched within each variant and differed at 26 of 576,000 pixels between variants. The reduction of about 21,600 primitives per frame and the isolated gains justify retaining the shared distance mesh. The paused views and continuous runs were mixed. There is no demonstrated gain in sustained city FPS or Windows performance.

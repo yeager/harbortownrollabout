@@ -38,7 +38,24 @@ func run() -> void:
 			var group_index := sources.find(item.get_active_material(0))
 			if group_index >= 0:
 				metal[group_index].append_array(item.transform * item.mesh.get_faces())
+		var stack := bakery.find_child("Staggered chimney brickwork", true, false) as MeshInstance3D
+		var original_stack := stack.mesh
 		display.install(bakery)
+		assert(stack.mesh == display.brickwork)
+		assert(stack.mesh.get_faces() == original_stack.get_faces())
+		# Inspect the serialized index buffers because surface_get_lods is not script-bound.
+		var surfaces := display.brickwork._get_surfaces()
+		assert(surfaces.size() == 6)
+		var total := 0
+		for i in surfaces.size():
+			assert(stack.get_active_material(i) == original_stack.surface_get_material(i))
+			var lods: Array = surfaces[i].lods
+			assert(lods.size() == 2 and is_equal_approx(lods[0], .013))
+			var packed: PackedByteArray = lods[1]
+			assert(surfaces[i].vertex_count < 65536)
+			assert(packed.size() * 10 == surfaces[i].index_data.size())
+			total += packed.size()
+		assert(total == 396 * 2 * 3 * 2, "Two distant triangles per brick with 16-bit indices")
 		assert(metal[0].size() == 2256 and metal[1].size() == 5532)
 		for group_index in 2:
 			var title := "Bakery roof sheets" if group_index == 0 else "Bakery folded steel"

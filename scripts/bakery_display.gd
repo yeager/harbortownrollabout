@@ -10,6 +10,7 @@ var crust := ShaderMaterial.new()
 var backing := ShaderMaterial.new()
 var siding := ShaderMaterial.new()
 var glazing := ShaderMaterial.new()
+var brickwork: ArrayMesh
 var trim_rows: MultiMesh
 var upper_panes: MultiMesh
 
@@ -29,6 +30,10 @@ func set_night(night: float) -> void:
 	backing.set_shader_parameter("night",night)
 
 func install(home: Node3D) -> void:
+	var chimney := home.find_child("Staggered chimney brickwork", true, false) as MeshInstance3D
+	if not brickwork:
+		brickwork = _brick_mesh(chimney.mesh)
+	chimney.mesh = brickwork
 	_install_roof(home)
 	_install_door(home)
 	_install_upper_windows(home)
@@ -49,6 +54,32 @@ func install(home: Node3D) -> void:
 		panel.add_child(display)
 	for loaf in loaves:
 		loaf.free()
+
+# The mortar core closes the gaps between brick faces. At distance, omit
+# recessed sides and bevels once their 13 mm depth is below the LOD threshold.
+func _brick_mesh(source: Mesh) -> ArrayMesh:
+	var result := ArrayMesh.new()
+	var center := source.get_aabb().get_center()
+	for surface in source.get_surface_count():
+		var arrays := source.surface_get_arrays(surface)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var fronts := PackedInt32Array()
+		for i in range(0, indices.size(), 3):
+			var a := points[indices[i]]
+			var b := points[indices[i+1]]
+			var c := points[indices[i+2]]
+			# Even the short corner bricks have faces above 20 cm².
+			if (b-a).cross(c-a).length_squared() <= .004 * .004:
+				continue
+			var offset := a - center
+			offset.y = 0
+			if normals[indices[i]].dot(offset) > 0:
+				fronts.append_array(indices.slice(i, i+3))
+		result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {.013: fronts})
+		result.surface_set_material(surface, source.surface_get_material(surface))
+	return result
 
 func _shelf_mesh(panel: MeshInstance3D, loaves: Array[Node]) -> ArrayMesh:
 	var surface := SurfaceTool.new()
