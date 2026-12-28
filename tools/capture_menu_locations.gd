@@ -106,6 +106,13 @@ func capture() -> void:
 		if index == 45:
 			game.camera.global_position = pos + Vector3(-1, .42, 1).normalized() * d
 			aim = pos + Vector3.UP * .72
+		if index == 60:
+			# The shared atlas cannot switch lettering with the player locale.
+			for pattern in ["Windscreen POLIS marking", "Translated marking"]:
+				for marking in car.find_children(pattern, "MeshInstance3D", true, false):
+					marking.hide()
+			game.camera.global_position = pos + Vector3(1, .32, -1).normalized() * d * .88
+			aim = pos + Vector3.UP * .99
 		if index == 51: aim += Vector3(0, 0, 5.0)
 		if index == 52: aim += Vector3(0, 0, 8.5)
 		game.camera.look_at(aim)
@@ -116,7 +123,7 @@ func capture() -> void:
 			await process_frame
 		await RenderingServer.frame_post_draw
 		var img := root.get_texture().get_image()
-		if index in [7, 8, 13, 45]:
+		if index in [7, 8, 13, 45, 60]:
 			assert(img.save_png(out.path_join("vehicle-%02d-high.png" % index)) == OK)
 		assert(img.get_used_rect().has_area())
 		var size := img.get_size()

@@ -115,6 +115,22 @@ func verify() -> void:
 	game.time_mode = original_time
 	game._update_daylight(0)
 	var motorcycle := game.parked_cars[game.POLICE_MOTORCYCLE].get_node("PoliceMotorcycle") as Node3D
+	var shield := motorcycle.find_child("Raked windscreen", true, false) as MeshInstance3D
+	assert(shield and shield.mesh.get_surface_count() == 2)
+	assert(shield.get_aabb().size.x > .42)
+	var transparent := 0
+	for surface in shield.mesh.get_surface_count():
+		var finish := shield.get_active_material(surface) as StandardMaterial3D
+		if finish.transparency in [BaseMaterial3D.TRANSPARENCY_ALPHA, BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS]:
+			transparent += 1
+			assert(finish.albedo_color.a > .15 and finish.albedo_color.a < .35)
+	assert(transparent == 1)
+	for saddle_name in ["Rider saddle", "Raised passenger saddle"]:
+		var saddle := motorcycle.find_child(saddle_name, true, false) as MeshInstance3D
+		var welt := saddle.get_node("Saddle stitched welt") as MeshInstance3D
+		var bounds := welt.transform * welt.get_aabb()
+		assert(bounds.size.x > .30 and bounds.size.x < .35)
+		assert(saddle.get_aabb().encloses(bounds))
 	var asphalt := yard.get_node("Police yard asphalt") as MeshInstance3D
 	var asphalt_bounds := asphalt.global_transform * asphalt.get_aabb()
 	var stand_feet := motorcycle.find_children("Central stand foot*", "MeshInstance3D", true, false)

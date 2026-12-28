@@ -26,12 +26,31 @@ func run() -> void:
 		printerr("Police motorcycle gallery tile no longer shows the motorcycle on a road")
 		quit(1)
 		return
+	# Check the live marking as well as the fixed menu image.
+	var bike := preload("res://vehicles/police_motorcycle.glb").instantiate()
+	root.add_child(bike)
+	game._localize_road_markings(bike, game.POLICE_MOTORCYCLE)
+	var screen := bike.find_child("Raked windscreen", true, false) as MeshInstance3D
+	var native := bike.find_child("Windscreen POLIS marking", true, false) as MeshInstance3D
+	var translated := bike.find_child("Translated marking", true, false) as MeshInstance3D
 	for locale in ["sv", "en", "de", "es", "fr", "fi", "nb"]:
 		TranslationServer.set_locale(locale)
 		await process_frame
+		var word: String = game.tr("Police").to_upper()
+		assert(native.visible == (word == "POLIS") and translated.visible != native.visible)
+		if translated.visible:
+			assert((translated.mesh as TextMesh).text == word)
+		var ink := native if native.visible else translated
+		var to_screen := screen.global_transform.affine_inverse() * ink.global_transform
+		var lettering := to_screen * ink.get_aabb()
+		# Stay between the screw heads and just above the tilted blue panel.
+		assert(lettering.position.x > -.115 and lettering.end.x < .115)
+		assert(lettering.position.y > -.14 and lettering.end.y < -.019)
+		assert(lettering.position.z > .020 and lettering.end.z < .026)
 		if tile.icon != icon or tile.accessibility_name != game.tr(tile.text) or tile.tooltip_text != tile.accessibility_name:
 			printerr("Police motorcycle gallery icon or accessible label changed incorrectly in ", locale)
 			quit(1)
 			return
+	bike.free()
 	print("Police motorcycle road atlas tile and translated labels remained paired across seven locales")
 	game._finish_quit(false)

@@ -495,6 +495,11 @@ def motorcycle_mirror(side, housing, steel):
 
 
 def motorcycle():
+    def box(name, location, dimensions, finish, bevel):
+        # Keep a flat strip between bevels even on thin lenses.
+        return cube(name, location, dimensions, finish, min(bevel, .40*min(dimensions)),
+                    bevel_segments=2 if min(dimensions) < .032 else 3)
+
     white, blue, lime, glass, black, steel, beacon, red = palette()
     rotor_steel = material("Satin machined brake steel", (.39,.41,.42), .78,.32)
     groove_finish = material("Tyre tread groove", (.008,.010,.012), .0,.83)
@@ -526,7 +531,7 @@ def motorcycle():
                 for lateral, radial, sweep in ((.05,.9967,0),(.30,.98,.054),(.46,.92,.116)):
                     for edge in (-.013,.013):
                         angle = base_angle + sweep + edge
-                        distance = radius*radial+.0008
+                        distance = radius*radial+.00188
                         vertices.append((side*width*lateral,y+distance*cos(angle),
                                          radius+distance*sin(angle)))
                 for row in (start,start+2):
@@ -577,14 +582,13 @@ def motorcycle():
                 bpy.context.view_layer.objects.active = disc
                 bpy.ops.object.modifier_apply(modifier=perforations.name)
                 bpy.data.objects.remove(cutter, do_unlink=True)
-                if front:
-                    # Remove sub-millimeter edges left by the drilled booleans.
-                    topology = bmesh.new()
-                    topology.from_mesh(disc.data)
-                    bmesh.ops.dissolve_degenerate(topology, dist=.00003, edges=list(topology.edges))
-                    bmesh.ops.triangulate(topology, faces=list(topology.faces), ngon_method="BEAUTY")
-                    topology.to_mesh(disc.data)
-                    topology.free()
+                # Remove sub-millimeter edges left by the drilled booleans.
+                topology = bmesh.new()
+                topology.from_mesh(disc.data)
+                bmesh.ops.dissolve_degenerate(topology, dist=.00003, edges=list(topology.edges))
+                bmesh.ops.triangulate(topology, faces=list(topology.faces), ngon_method="BEAUTY")
+                topology.to_mesh(disc.data)
+                topology.free()
                 # Replace inherited bevel normals on the newly cut friction surfaces.
                 mesh = disc.data
                 normals = [corner.vector.copy() for corner in mesh.corner_normals]
@@ -637,7 +641,7 @@ def motorcycle():
                 x = side*(width*.52+.023)
                 tube("Laced spoke", [(x,y+.091*cos(a+.23),radius+.091*sin(a+.23)),
                                     (x,y+radius*.67*cos(a),radius+radius*.67*sin(a))], .009, steel)
-    oval("Boxer crankcase", (0,.05,.569), (.247,.264,.198), black)
+    oval("Boxer crankcase", (0,.05,.569), (.247,.264,.198), black, segments=28, rings=14)
     oval("Sculpted fuel tank", (0,-.17,.958), (.278,.394,.211), white)
     for side in (-1,1):
         vertices = []
@@ -662,7 +666,7 @@ def motorcycle():
              axis_x=False,vertices=32)
     cylinder("Fuel cap lid", (0,-.17,1.184), .054,.012,black,
              axis_x=False,vertices=32)
-    cube("Fuel cap latch", (0,-.17,1.192), (.047,.021,.011), steel, .004)
+    box("Fuel cap latch", (0,-.17,1.192), (.047,.021,.011), steel, .004)
     oval("Rider saddle", (0,.34,.961), (.20,.356,.086), black)
     oval("Raised passenger saddle", (0,.63,1.015), (.182,.232,.078), black)
     fork_cast = material("Satin cast fork aluminium",(.39,.42,.44),.57,.37)
@@ -690,7 +694,7 @@ def motorcycle():
         tube("Front brake caliper mount", [
             (side*.150,-.766,.425),(side*.142,-.719,.428),(side*.126,-.67,.439),
         ], .018,steel)
-        caliper = cube("Front brake caliper", (side*.12,-.647,.438),
+        caliper = box("Front brake caliper", (side*.12,-.647,.438),
                        (.060,.080,.105),black,.018)
         caliper.rotation_euler.x = -.35
         for z in (.411,.462):
@@ -701,19 +705,19 @@ def motorcycle():
             (side*.15,-.655,.690),(side*.159,-.605,.846),
             (side*.170,-.544,1.012),(side*.203,-.472,1.116),
         ], .007,black)
-        cube("Brake hose fork clip", (side*.165,-.656,.759),
+        box("Brake hose fork clip", (side*.165,-.656,.759),
              (.030,.028,.021),black,.005)
         tube("Rear swingarm", [(side*.12,.75,.32),(side*.19,.28,.52),(side*.18,.08,.54)], .038, steel)
-        oval("Cylinder head", (side*.263,.007,.625), (.122,.169,.103), steel)
+        oval("Cylinder head", (side*.263,.007,.625), (.122,.169,.103), steel, segments=28, rings=14)
         tube("Crash protection bar", [(side*.11,-.23,.46),(side*.33,-.18,.48),
                                      (side*.37,.12,.58),(side*.29,.20,.71)], .020, steel)
         motorcycle_mirror(side, black, steel)
-        cube("Side pannier", (side*.274,.64,.829), (.248,.454,.31), black, .047)
-        cube("Pannier lid", (side*.274,.64,.954), (.254,.459,.080), black, .029)
-        cube("Pannier lid seal", (side*.397,.64,.930), (.012,.387,.010), steel, .004)
+        box("Side pannier", (side*.274,.64,.829), (.248,.454,.31), black, .047)
+        box("Pannier lid", (side*.274,.64,.954), (.254,.459,.080), black, .029)
+        box("Pannier lid seal", (side*.397,.64,.930), (.012,.387,.010), steel, .004)
         for y in (.492,.788):
-            cube("Pannier latch base", (side*.401,y,.934), (.023,.049,.054), black, .008)
-            cube("Pannier latch lever", (side*.415,y,.935), (.011,.034,.036), steel, .005)
+            box("Pannier latch base", (side*.401,y,.934), (.023,.049,.054), black, .008)
+            box("Pannier latch lever", (side*.415,y,.935), (.011,.034,.036), steel, .005)
         tube("Pannier lower cradle", [
             (side*.19,.40,.73),(side*.24,.438,.671),(side*.288,.483,.654),
             (side*.288,.785,.654),(side*.24,.851,.675),(side*.17,.861,.756),
@@ -722,7 +726,7 @@ def motorcycle():
             (side*.17,.31,.567),(side*.225,.369,.603),(side*.288,.483,.654),
         ], .015, steel)
         for y in (.49,.77):
-            cube("Pannier cradle pad", (side*.288,y,.673),
+            box("Pannier cradle pad", (side*.288,y,.673),
                  (.071,.051,.035), black, .007)
             # A formed saddle wraps under the support tube and bolts into the pad carrier.
             saddle = []
@@ -736,24 +740,24 @@ def motorcycle():
             cylinder("Pannier saddle screw",(side*.318,y,.668),
                      .009,.008,steel,True,6)
         for shift, finish in [(-.106,blue),(.068,lime)]:
-            cube("Pannier reflective panel", (side*.399,.65+shift,.847), (.016,.161,.132), finish, .007)
-        cube("Warning light fairing bracket", (side*.214,-.623,1.047),
+            box("Pannier reflective panel", (side*.399,.65+shift,.847), (.016,.161,.132), finish, .007)
+        box("Warning light fairing bracket", (side*.214,-.623,1.047),
              (.074,.063,.050), black, .009)
-        cube("Side warning light housing", (side*.225,-.654,1.072),
+        box("Side warning light housing", (side*.225,-.654,1.072),
              (.116,.048,.055), black, .012)
         for cell in (-1,0,1):
-            cube("Blue warning light optic", (side*.225+cell*.030,-.681,1.072),
+            box("Blue warning light optic", (side*.225+cell*.030,-.681,1.072),
                  (.026,.015,.037), beacon, .005)
         oval("Fairing shoulder", (side*.157,-.45,.939), (.155,.293,.154), blue)
-        stripe = cube("Fairing reflective flash", (side*.316,-.45,.975), (.021,.31,.05), lime, .009)
+        stripe = box("Fairing reflective flash", (side*.316,-.45,.975), (.021,.31,.05), lime, .009)
         stripe.rotation_euler.x = -.14
-    cube("Rear final drive housing extension", (-.127,.695,.359),
+    box("Rear final drive housing extension", (-.127,.695,.359),
          (.095,.196,.137), steel, .031)
-    cylinder("Rear final drive housing", (-.146,.77,.325),
-             .094,.070,steel,vertices=32)
+    cylinder("Rear final drive housing", (-.156,.77,.325),
+             .094,.050,steel,vertices=32)
     cylinder("Rear final drive service cover", (-.184,.77,.325),
              .065,.014,black,vertices=24)
-    rear_caliper = cube("Rear brake caliper", (-.135,.680,.419),
+    rear_caliper = box("Rear brake caliper", (-.135,.680,.419),
                         (.058,.078,.059), black, .014)
     rear_caliper.rotation_euler.x = -.52
     for y, z in ((.656,.410),(.693,.437)):
@@ -787,7 +791,7 @@ def motorcycle():
     for side in (-1,1):
         tube("Handlebar rubber grip", [(side*.263,-.457,1.149),(side*.358,-.501,1.174)],
              .029, black)
-        cube("Hand lever pivot housing", (side*.238,-.463,1.157),
+        box("Hand lever pivot housing", (side*.238,-.463,1.157),
              (.043,.048,.045), black, .008)
         lever = "Front brake" if side < 0 else "Clutch"
         tube(lever + " hand lever", [
@@ -795,13 +799,13 @@ def motorcycle():
             (side*.313,-.529,1.166),(side*.35,-.530,1.174),
         ], .009, steel)
         oval(lever + " lever ball end", (side*.35,-.530,1.174),
-             (.012,.011,.011), steel)
+             (.012,.011,.011), steel, segments=12, rings=6)
         tube("Handguard frame", [
             (side*.238,-.446,1.157),(side*.241,-.522,1.154),
             (side*.302,-.571,1.164),(side*.363,-.565,1.178),
             (side*.385,-.522,1.180),(side*.358,-.501,1.174),
         ], .013, black)
-        shield = cube("Handguard wind deflector", (side*.307,-.566,1.176),
+        shield = box("Handguard wind deflector", (side*.307,-.566,1.176),
                       (.139,.029,.064), black, .014)
         shield.rotation_euler.z = -side*.13
     mudguard_rings = []
@@ -832,7 +836,7 @@ def motorcycle():
         vertices = []
         for y,width,_,top in beak_sections:
             for fraction in (.23,.66,.85):
-                vertices.append((side*width*fraction,y,top-.014*fraction+.0015))
+                vertices.append((side*width*fraction,y,top-.014*fraction+.0025))
         faces = [(row*3+band,row*3+band+1,(row+1)*3+band+1,(row+1)*3+band)
                  for row in range(len(beak_sections)-1) for band in range(2)]
         if side < 0:
@@ -845,67 +849,102 @@ def motorcycle():
             polygon.material_index = polygon.index % 2
         film = bpy.data.objects.new("Beak reflective film",mesh)
         bpy.context.collection.objects.link(film)
-    cube("Asymmetric headlamp housing", (0,-.843,1.037), (.251,.073,.112), black, .026)
+    box("Asymmetric headlamp housing", (0,-.843,1.037), (.251,.073,.112), black, .026)
     for x, width in ((-.049,.125),(.068,.073)):
-        cube("Headlamp reflector", (x,-.877,1.039), (width,.024,.077), steel, .012)
-        cube("Headlamp optic", (x,-.891,1.041), (width*.72,.012,.042), white, .008)
-    screen = cube("Raked windscreen", (0,-.613,1.285), (.359,.047,.39), glass, .047)
+        box("Headlamp reflector", (x,-.877,1.039), (width,.024,.077), steel, .012)
+        box("Headlamp optic", (x,-.891,1.041), (width*.72,.012,.042), white, .008)
+    # Keep one optical surface so the tint is applied once from either side.
+    clear = material("Touring polycarbonate", (.34,.56,.64), 0,.15)
+    clear.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = .24
+    clear.surface_render_method = 'BLENDED'
+    # Height, half width and crown. The middle stays flat under the lettering.
+    courses = [(-.195,.132,.022),(-.165,.167,.035),(-.112,.193,.041),
+               (-.018,.212,.048),(.086,.202,.045),(.17,.18,.039),
+               (.198,.165,.035),(.208,.148,.029)]
+    columns = [-1,-.89,-.77,-.65,-.52,0,.52,.65,.77,.89,1]
+    vertices, faces = [], []
+    stride = len(columns)
+    for row,(height,width,crown) in enumerate(courses):
+        for col,u in enumerate(columns):
+            bend = max(0, (abs(u)-.65)/.35)**2
+            vertices.append((width*u, -.02+crown*bend, height))
+            if row and col:
+                i = row*stride + col
+                faces.append((i-stride-1,i-stride,i,i-1))
+    mesh = bpy.data.meshes.new("Touring shield")
+    mesh.from_pydata(vertices,[],faces)
+    mesh.materials.append(blue)
+    mesh.materials.append(clear)
+    uv = mesh.uv_layers.new()
+    for face in mesh.polygons:
+        face.material_index = int(face.index >= 3*(stride-1))
+        face.use_smooth = True
+        for loop in face.loop_indices:
+            x,_,z = vertices[mesh.loops[loop].vertex_index]
+            uv.data[loop].uv = (.5+2*x,.5+2*z)
+    screen = bpy.data.objects.new("Raked windscreen",mesh)
+    bpy.context.collection.objects.link(screen)
+    screen.location = (0,-.613,1.285)
     screen.rotation_euler.x = -.37
     screen_rotation = screen.rotation_euler.to_matrix()
+    def mount(x, depth, height):
+        return screen.location + screen_rotation @ Vector((x,depth,height))
     for side in (-1,1):
-        lower = screen.location + screen_rotation @ Vector((side*.119,.032,-.137))
-        upper = screen.location + screen_rotation @ Vector((side*.119,.032,-.054))
+        lower = mount(side*.125,-.006,-.137)
+        upper = mount(side*.125,-.006,-.054)
         tube("Windscreen support bracket", [(side*.128,-.645,1.103),lower,upper],
              .014,black)
         for height in (-.137,-.054):
-            point = screen.location + screen_rotation @ Vector((side*.119,-.029,height))
-            screw = cylinder("Windscreen mounting screw", point,.012,.013,steel,
+            point = mount(side*.125,-.022,height)
+            screw = cylinder("Windscreen mounting screw", point,.009,.009,steel,
                              axis_x=False,vertices=16)
             screw.rotation_euler.x = pi/2 + screen.rotation_euler.x
-    panel_word("Windscreen POLIS marking", "POLIS", (0,-.699,1.217), .093, 0, white)
-    cube("Instrument mounting pedestal", (0,-.501,1.158), (.101,.062,.083), black, .013)
-    instrument = cube("Instrument housing", (0,-.507,1.220), (.222,.054,.121), black, .015)
+    marking = panel_word("Windscreen POLIS marking", "POLIS", mount(0,-.022,-.078), .078, 0, white)
+    marking.rotation_euler.x += screen.rotation_euler.x
+
+    box("Instrument mounting pedestal", (0,-.501,1.158), (.101,.062,.083), black, .013)
+    instrument = box("Instrument housing", (0,-.507,1.220), (.222,.054,.121), black, .015)
     instrument.rotation_euler.x = -.35
     screen_rotation = instrument.rotation_euler.to_matrix()
-    display = cube("Instrument display glass",
+    display = box("Instrument display glass",
                    instrument.location + screen_rotation @ Vector((0,.027,0)),
                    (.194,.009,.094), glass, .011)
     display.rotation_euler.x = instrument.rotation_euler.x
-    cube("Top case carrier plate", (0,.810,1.009), (.345,.317,.029), steel, .014)
+    box("Top case carrier plate", (0,.810,1.009), (.345,.317,.029), steel, .014)
     for side in (-1,1):
         tube("Top case carrier brace", [
             (side*.132,.55,.909),(side*.154,.67,.992),
             (side*.154,.895,.992),(side*.119,.925,.915),
         ], .016, black)
-        cube("Top case mounting pad", (side*.114,.827,1.028),
+        box("Top case mounting pad", (side*.114,.827,1.028),
              (.074,.182,.026), black, .008)
-    cube("Rear top case", (0,.806,1.130), (.413,.376,.239), black, .062)
-    cube("Top case silver lid", (0,.803,1.229), (.376,.338,.064), steel, .029)
-    cube("Tail light housing", (0,.999,1.095), (.234,.037,.071), black, .014)
-    cube("Tail light lens", (0,1.021,1.095), (.211,.017,.056), red, .012)
+    box("Rear top case", (0,.806,1.130), (.413,.376,.239), black, .062)
+    box("Top case silver lid", (0,.803,1.229), (.376,.338,.064), steel, .029)
+    box("Tail light housing", (0,.999,1.095), (.234,.037,.071), black, .014)
+    box("Tail light lens", (0,1.021,1.095), (.211,.017,.056), red, .012)
     for cell in range(7):
-        cube("Tail light lens prism", ((cell-3)*.026,1.031,1.095),
+        box("Tail light lens prism", ((cell-3)*.026,1.031,1.095),
              (.005,.004,.033), red, .0015)
     indicator_core = material("Motorcycle indicator amber", (.68,.23,.038), .16,.33)
     for side in (-1, 1):
         tube("Rear indicator stalk", [(side*.158,.961,1.063),(side*.285,.988,1.049)], .015, black)
-        cube("Rear indicator housing", (side*.302,.997,1.049), (.090,.046,.039), black, .014)
-        cube("Rear indicator lens", (side*.306,1.022,1.049), (.073,.012,.027), indicator_core, .009)
+        box("Rear indicator housing", (side*.302,.997,1.049), (.090,.046,.039), black, .014)
+        box("Rear indicator lens", (side*.306,1.022,1.049), (.073,.012,.027), indicator_core, .009)
         for offset in (-.023,0,.023):
-            cube("Rear indicator optic", (side*.306+offset,1.029,1.049),
+            box("Rear indicator optic", (side*.306+offset,1.029,1.049),
                  (.018,.004,.014), indicator_core, .002)
-    cube("Motorcycle plate carrier", (0,.992,.925), (.184,.065,.253), black, .014)
-    cube("Motorcycle registration plate", (0,1.031,.862), (.172,.016,.105), white, .006)
-    cube("Motorcycle registration country strip", (.073,1.041,.862), (.020,.005,.089), blue, .003)
-    panel_word("Motorcycle registration row one", "HTM", (-.010,1.044,.884), .030, pi, black)
-    panel_word("Motorcycle registration row two", "062", (-.010,1.044,.846), .030, pi, black)
-    cube("Motorcycle plate lamp housing", (0,1.041,.928), (.091,.060,.036), black, .007)
-    cube("Motorcycle plate lamp lens", (0,1.047,.909), (.071,.032,.006), white, .002)
-    cube("Motorcycle rear reflector", (0,1.033,.788), (.107,.017,.024), red, .005)
-    flap = cube("Rear flexible splash flap", (0,1.043,.717),
+    box("Motorcycle plate carrier", (0,.992,.925), (.184,.065,.253), black, .014)
+    box("Motorcycle registration plate", (0,1.031,.862), (.172,.016,.105), white, .006)
+    box("Motorcycle registration country strip", (.073,1.041,.862), (.020,.005,.089), blue, .003)
+    panel_word("Motorcycle registration row one", "HTM", (-.010,1.0408,.884), .030, pi, black)
+    panel_word("Motorcycle registration row two", "062", (-.010,1.0408,.846), .030, pi, black)
+    box("Motorcycle plate lamp housing", (0,1.041,.928), (.091,.060,.036), black, .007)
+    box("Motorcycle plate lamp lens", (0,1.047,.909), (.071,.032,.006), white, .002)
+    box("Motorcycle rear reflector", (0,1.033,.788), (.107,.017,.024), red, .005)
+    flap = box("Rear flexible splash flap", (0,1.043,.717),
                 (.169,.021,.156), black, .014)
     flap.rotation_euler.x = .27
-    cube("Splash flap clamping strip", (0,1.039,.773),
+    box("Splash flap clamping strip", (0,1.039,.773),
          (.151,.023,.022), black, .004)
     for x in (-.053,.053):
         fastener = cylinder("Splash flap fastener", (x,1.054,.773),
@@ -916,7 +955,7 @@ def motorcycle():
          (mast_x,mast_y,1.043)], .014, steel)
     cylinder("Rear beacon mast", (mast_x,mast_y,1.265), .017,.431, black, axis_x=False)
     for z in (1.061,1.185):
-        cube("Beacon mast clamp bracket", (.204,mast_y,z), (.064,.052,.025), black, .006)
+        box("Beacon mast clamp bracket", (.204,mast_y,z), (.064,.052,.019), black, .006)
         cylinder("Beacon mast clamp collar", (mast_x,mast_y,z), .024,.027,steel,axis_x=False,vertices=20)
     cylinder("Rear beacon base", (mast_x,mast_y,1.478), .047,.025,black,axis_x=False,vertices=24)
     cylinder("Rear blue beacon", (mast_x,mast_y,1.520), .055,.074, beacon, axis_x=False)
@@ -924,16 +963,16 @@ def motorcycle():
         tube("Rider footrest frame bracket", [
             (side*.177,.236,.541),(side*.207,.238,.49),(side*.232,.238,.478),
         ], .020, steel)
-        cube("Rider footrest rail", (side*.280,.238,.478), (.135,.067,.028), steel, .008)
+        box("Rider footrest rail", (side*.280,.238,.478), (.135,.067,.028), steel, .008)
         for offset in (-.039,0,.039):
-            cube("Rider footrest grip", (side*.280+offset,.238,.496),
+            box("Rider footrest grip", (side*.280+offset,.238,.496),
                  (.021,.054,.014), black, .003)
     tube("Gear shift lever", [(-.238,.230,.480),(-.248,.124,.458),(-.271,.040,.492)], .013, steel)
     cylinder("Gear shift rubber toe peg", (-.294,.040,.492), .014,.061,black,vertices=18)
     tube("Rear brake pedal arm", [(.238,.227,.480),(.250,.127,.447),(.279,.021,.473)], .015, steel)
-    cube("Rear brake pedal tread", (.287,.018,.480), (.066,.050,.016), black, .006)
+    box("Rear brake pedal tread", (.287,.018,.480), (.066,.050,.016), black, .006)
     for y in (.006,.018,.030):
-        cube("Rear brake pedal grip", (.287,y,.490), (.050,.005,.006), steel, .001)
+        box("Rear brake pedal grip", (.287,y,.490), (.050,.005,.006), steel, .001)
     tube("Stowed side stand", [(.126,.24,.47),(.20,.36,.404),(.23,.61,.387)], .022, black)
     cylinder("Central stand pivot", (0,.25,.446), .044,.32,steel,vertices=24)
     for side in (-1,1):
@@ -941,17 +980,26 @@ def motorcycle():
             (side*.121,.25,.446),(side*.172,.32,.334),
             (side*.193,.448,.102),(side*.197,.473,.039),
         ], .026,black)
-        cube("Central stand foot", (side*.197,.470,.016),
+        box("Central stand foot", (side*.197,.470,.016),
              (.088,.096,.032),black,.009)
         cylinder("Central stand pivot cap", (side*.159,.25,.446), .036,.021,black,vertices=16)
     tube("Central stand cross brace", [(-.189,.433,.138),(.189,.433,.138)], .022,black)
     tube("Central stand pedal arm", [(.174,.35,.30),(.247,.389,.24),(.321,.462,.187)], .020,black)
-    cube("Central stand pedal tread", (.323,.468,.185),(.099,.060,.025),black,.007)
+    box("Central stand pedal tread", (.323,.468,.185),(.099,.060,.025),black,.007)
 
 
 def build(stem, name, model):
     clear_scene()
     model()
+    if model is motorcycle:
+        from vehicle_export_faces import map_solid_parts
+        # Include tube fittings and lettering in the editable mesh audit.
+        bpy.ops.object.select_all(action="SELECT")
+        bpy.context.view_layer.objects.active = bpy.context.scene.objects[0]
+        bpy.ops.object.convert(target="MESH")
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+        map_solid_parts([part for part in bpy.context.scene.objects
+                         if not part.data.uv_layers or part.name.startswith(("Motorcycle registration row", "Windscreen POLIS"))])
     parts = list(bpy.context.scene.objects)
     root = bpy.data.objects.new(name, None)
     bpy.context.collection.objects.link(root)

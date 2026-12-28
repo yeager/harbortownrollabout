@@ -15509,7 +15509,9 @@ func _finish_police_motorcycle_saddles(motorcycle: Node3D) -> void:
 		var piping := MeshInstance3D.new()
 		piping.name = "Saddle stitched welt"
 		piping.mesh = rolled_edge
-		piping.position.y = .54
+		var radii := saddle.get_aabb().size * .5
+		piping.scale = radii
+		piping.position.y = radii.y * .54
 		saddle.add_child(piping)
 
 

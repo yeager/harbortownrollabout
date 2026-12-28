@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit a clear touring shield and repair motorcycle lighting, mounts and brakes](model-reviews/emergency-fleet.md#touring-shield).
 - [x] [Connect Venue to a recessed lobby, shared landing and bicycle terrace](model-reviews/venue-whole-building-20261227.md#stair-side-terrace).
 - [x] [Guide visitors from the east street end around the Space Museum to the public entrance](model-reviews/space-museum-whole-building-20261227.md#exterior-visitor-route).
 - [x] [Group matching vertical roof braces and compare the five museum cameras](model-reviews/space-museum-whole-building-20261227.md#vertical-roof-braces).

@@ -21,7 +21,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Police car | 75 | 75 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 1](model-reviews/emergency-fleet.md) |
 | Fire engine | 80 | 80 | 80 | 65 | 75 | 75 | **65/100** | 35 | [Road ID 2](model-reviews/emergency-fleet.md) |
 | Police SUV | 75 | 70 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Road ID 12](model-reviews/emergency-fleet.md) |
-| Police motorcycle | 70 | 65 | 65 | 55 | 60 | 75 | **55/100** | 45 | [Road ID 60](model-reviews/emergency-fleet.md) |
+| Police motorcycle | 70 | 65 | 65 | 60 | 60 | 75 | **60/100** | 40 | [Shield](model-reviews/emergency-fleet.md#touring-shield) |
 | Luxury SUV | 80 | 75 | 75 | 60 | 75 | 75 | **60/100** | 40 | [Road ID 3](model-reviews/early-fleet.md) |
 | Taxi | 75 | 70 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Road ID 4](model-reviews/early-fleet.md) |
 | Recovery truck | 75 | 75 | 75 | 55 | 65 | 75 | **55/100** | 45 | [Road ID 5](model-reviews/early-fleet.md) |
@@ -248,7 +248,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 58 | Luxury saloon | Road ID 57 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 59 | Bucket truck | Road ID 58 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | [Historical bucket-truck score](#kranbil-med-arbetskorg) |
 | 60 | Hooklift truck | Road ID 59 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 61 | Police motorcycle | Road ID 60 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 61 | Police motorcycle | Road ID 60 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 62 | Emergency doctor SUV | Road ID 61 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | [Historical doctor-SUV score](#akutläkarbil-volva-ht-9) |
 | 63 | Armoured police vehicle | Road ID 62 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 64 | Three-axle hooklift truck | Road ID 63 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | [Historical hooklift score](#containerlastbil-med-krokväxlare) |
