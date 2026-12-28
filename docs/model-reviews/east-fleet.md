@@ -26,3 +26,18 @@ The pinned Linux gallery drive checked both directions, the inactive side, front
 The six living-area panes share an opaque material. A view-dependent gradient approximates sky tint over the insulated panels. The lower glazing still reads very dark and the rounded transition above the cab needs more definition against the motorhome photograph. ID 49 moves from 45 to 50 overall. ID 52 stays at 50 despite improved signal placement.
 
 The pinned Linux gallery drive passed all 77 road vehicles and three special launches. The campsite phone job passed alignment, stopping, reward and receipt checks with a maximum approach articulation of 18.76 degrees. Night readability and frame time remain unmeasured.
+
+## Motorhome side trim
+
+The [side reference](https://commons.wikimedia.org/wiki/File%3AAdria_Matrix_670_SL_%2801%29.jpg) shows two vertically spaced vents, a dark wedge and a thin lower stripe. The [comparison](../verification/camper-trim.jpg) shows the original on the left. The stripe stops before the door seal and the wedge fits between the existing windows and the rear hatch. Both sides use the same simplified treatment. The vents and seals share a satin finish, so the alloy still needs a distinct response. The dark lower glazing, rounded cab transition and separate caravan shell remain unchanged. Both configurations provisionally reach 55/100.
+
+The pinned Linux gallery tests passed for IDs 49 and 52, including the six glazed panes and the single trim surface. The articulated campsite test passed with 18.76° maximum approach angle. All 226 trim triangles agreed with their vertex normals. Replacing the six separate seals reduced the shared motorhome from 50,086 to 49,184 base triangles including the new details.
+
+Isolated motorhome without trailer, Linux llvmpipe Compatibility at 960 × 760 with directional shadows. ABBA BAAB, four warmup frames per block and 96 measured frames per variant per view. Concurrent compilation and other CPU work make timings provisional. Draw counts fell throughout, but the rear view slowed and three p95 values increased. No gameplay FPS gain established.
+
+| View | Mean ms before → after | p95 ms before → after | Draws before → after |
+|---|---|---|---|
+| Side | 43.29 → 37.68 | 55.31 → 50.23 | 643 → 630 |
+| Front quarter | 48.55 → 47.84 | 59.21 → 61.37 | 886 → 869 |
+| Vent detail | 46.47 → 41.54 | 58.02 → 62.31 | 177 → 170 |
+| Rear quarter | 46.47 → 51.00 | 60.94 → 67.83 | 589 → 579 |

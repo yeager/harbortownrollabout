@@ -28674,6 +28674,7 @@ func _build_road_model(index: int) -> Node3D:
 		for pane: MeshInstance3D in model.find_children("Living area window*", "MeshInstance3D", true, false):
 			if not pane.name.contains("gasket"):
 				pane.material_override = camper_glazing
+		preload("res://scripts/camper_trim.gd").fit(model)
 		_fit_matrex_instruments(model)
 		_fit_matrex_pedals(model)
 		_tube_between(model, Vector3(.48, 1.386, 2.570), Vector3(.48, 1.322, 2.76),

@@ -8,6 +8,9 @@ func check_camper_lamps(game) -> bool:
 	var signals = game.driven_turn_signals
 	var hitch := game.vehicle_model.get_node_or_null("Trailer articulation") as Node3D
 	var expected := 3 if hitch else 2
+	var trim := game.vehicle_model.find_child("Coach window seals and vent trim", true, false) as MeshInstance3D
+	if trim == null or trim.mesh.get_surface_count() != 1 or trim.get_aabb().size.x < 2.31:
+		return false
 	var windows := 0
 	for pane: MeshInstance3D in game.vehicle_model.find_children("Living area window*", "MeshInstance3D", true, false):
 		if not pane.name.contains("gasket"):
