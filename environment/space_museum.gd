@@ -36,6 +36,11 @@ func build(city: Node3D, street_edge_x: float) -> void:
 		if part.name.begins_with("Corrugated wall") or part.name.begins_with("Entrance wing cladding") \
 				or part.name.match("Clerestory wall *pier*") or part.name in ["Back wall", "Entrance closed gable", "Rear closed gable"]:
 			part.material_override = cladding
+		if part.name == "Back wall":
+			var painted := cladding.duplicate() as ShaderMaterial
+			painted.set_shader_parameter("painted", true)
+			painted.set_shader_parameter("mural", preload("res://environment/orbiter_mural.svg"))
+			part.material_override = painted
 		if part.name.begins_with("Folded roof sheet"):
 			part.material_override = roofing
 		if part.name in ["Entrance closed gable", "Rear closed gable"]:

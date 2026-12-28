@@ -29,7 +29,15 @@ func verify() -> void:
 			var hit = Geometry3D.segment_intersects_triangle(Vector3(.45,.21,0), Vector3(.26,.21,0),
 				faces[i], faces[i + 1], faces[i + 2])
 			assert(hit == null, "Keep the outlet throat open")
-	var skin := museum.find_child("Back wall", true, false).material_override as ShaderMaterial
+	var rear := museum.find_child("Back wall", true, false) as MeshInstance3D
+	var painted := rear.material_override as ShaderMaterial
+	var skin := museum.find_child("Rear closed gable", true, false).material_override as ShaderMaterial
+	assert(painted != skin and painted.shader == skin.shader)
+	assert(painted.get_shader_parameter("painted") and not skin.get_shader_parameter("painted"))
+	assert(painted.get_shader_parameter("mural") == preload("res://environment/orbiter_mural.svg"))
+	assert(rear.get_aabb().size.is_equal_approx(Vector3(42.7, 19, .44)))
+	assert(rear.global_basis.z.normalized().dot(Vector3.BACK) > .999)
+	assert(rear.global_basis.get_scale().is_equal_approx(Vector3.ONE * .8))
 	assert(skin and skin.shader == preload("res://environment/hangar_cladding.gdshader"))
 	var original := preload("res://environment/rymdhamnen.glb").instantiate()
 	for label in ["Entrance closed gable", "Rear closed gable"]:

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="456" viewBox="0 0 1024 456">
+  <!-- Original flight emblem for the hangar's Orbiter 103 exhibit. -->
+  <circle cx="542" cy="208" r="179" fill="#153453"/>
+  <circle cx="542" cy="208" r="167" fill="none" stroke="#367291" stroke-width="2"/>
+  <circle cx="625" cy="154" r="80" fill="#f58943"/>
+  <path fill="#ffc16b" d="M553 120a80 80 0 0 1 144 0Z"/>
+  <path fill="#228fa8" d="M398 314Q548 215 718 239A179 179 0 0 1 398 314"/>
+  <path fill="#155b80" d="M412 331Q528 249 715 253A179 179 0 0 1 412 331"/>
+  <path fill="none" stroke="#9de6e3" stroke-width="4" d="M398 314Q548 215 718 239"/>
+  <g fill="#fff5d9">
+    <path d="M456 99l4 15 15 4-15 4-4 15-4-15-15-4 15-4zM656 263l3 11 11 3-11 3-3 11-3-11-11-3 11-3z"/>
+    <circle cx="501" cy="80" r="4"/><circle cx="408" cy="175" r="4"/>
+    <circle cx="526" cy="122" r="3"/><circle cx="601" cy="322" r="4"/>
+  </g>
+  <path fill="none" stroke="#153453" stroke-width="6" d="M371 258C-201 459 797 243 882 115Q905 79 714 123"/>
+  <path fill="none" stroke="#fbba62" stroke-width="5" d="M371 258C-201 459 797 243 882 115Q905 79 714 123"/>
+  <circle cx="838" cy="149" r="13" fill="#f58943" stroke="#153453" stroke-width="4"/>
+  <g transform="translate(537 212) rotate(58)" stroke="#102b44" stroke-width="5" stroke-linejoin="round">
+    <path fill="#f9faf3" d="M-21-66L-47-5-111 58-112 83-19 76H19L112 83 111 58 47-5 21-66Z"/>
+    <path fill="#8bb3bf" d="M-109 65L-24 57V76L-109 81ZM109 65L24 57V76L109 81Z"/>
+    <path fill="#fffdf3" d="M0-140Q24-134 24-73V81L15 96H-15L-24 81V-73Q-24-134 0-140Z"/>
+    <path fill="#102b44" d="M-10-126Q0-148 10-126ZM-15-90L0-96 15-90 16-81 0-86-16-81Z"/>
+    <path fill="none" stroke="#82a8b5" stroke-width="3" d="M0-69V51M-19-64H19M-19 44H19"/>
+    <path fill="#385e75" d="M0 26L8 102H-8Z"/>
+  </g>
+</svg>

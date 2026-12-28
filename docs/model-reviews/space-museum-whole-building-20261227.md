@@ -249,3 +249,22 @@ Paused Linux llvmpipe Compatibility, pinned engine at 960 × 760, field of view 
 | (-36,38,-42) at night | 493 | 28.90 → 27.49 |
 
 The brighter slope now retains visible folds. The night ridge remains conspicuous. These samples cover stationary software rendering only. The sparse rear elevation and limited resemblance to the architectural references still constrain the whole building to 50/100.
+
+## Orbiter mural
+
+The original [flight emblem](../../environment/orbiter_mural.svg) uses the delta wing and dark nose of the [museum's own orbiter](../../tools/build_space_museum.py). Its blue disc and orange sun identify the exhibit from across the quay. A single mipmapped texture colors the outside face of the rear wall, preserving the metal folds and opaque silhouette. The ceiling and adjoining gable remain unpainted.
+
+![Plain left and painted right, rear, oblique, inside and night](../verification/museum-orbiter-mural.jpg)
+
+Compared to the plain shader at 4c8562c8, the first mural variant cost 0.25–0.44 ms per frame in four stationary views. Moving the world normal calculation to the vertex stage and reusing world position for projection gave mixed results below. No general speedup is established. The interior RGB images matched exactly before JPEG compression.
+
+| Camera | Draws in both | Mean ms plain → painted |
+| --- | ---: | ---: |
+| (0,7,70) | 606 | 21.95 → 21.65 |
+| (-32,4,50) | 678 | 24.85 → 25.28 |
+| (8,7,14) | 183 | 19.85 → 19.97 |
+| (4,9,65) at night | 143 | 16.93 → 16.83 |
+
+Paused Linux llvmpipe Compatibility on the pinned engine at 960 × 760. Aim at local (0,10,26), field of view 55°, far plane 95. Alternate materials in ABBA BAAB order with five settling frames and twelve timed frames per block. Windows and moving gameplay were outside this comparison.
+
+Detail rises to 55 for the integrated exterior artwork. The side walls and visitor circulation remain simpler than the architectural references. S60 D55 C65 M55 L50 I70, overall **50/100**.
