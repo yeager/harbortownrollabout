@@ -1,0 +1,4 @@
+# Outer hub face. X points outward and the rim face is at zero.
+def lug(a) = cyl(.017,.027,axis=x,segs=6) | move(.022,.098,0) | rot(a,0,0)
+def cap() = revolve([(.125,-.004),(.125,.009),(.119,.014),(.074,.014),(.068,.021),(.068,.047),(.058,.055),(.048,.055),(.048,.059)],20) | rot(0,90,0)
+Hub = cap() + lug(0) + lug(60) + lug(120) + lug(180) + lug(240) + lug(300) | smooth(angle=35) | mat("Satin wheel steel",color=(.54,.56,.52),roughness=.45)

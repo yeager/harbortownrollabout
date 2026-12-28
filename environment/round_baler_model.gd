@@ -9,6 +9,9 @@ const STEEL := Color("#919c9a")
 const RUBBER := Color("#25292a")
 const GLASS := Color(.32, .51, .55, .38)
 
+var hub_mesh: Mesh
+var hub_finish: StandardMaterial3D
+
 func build(root: Node3D, yard: Node3D) -> Dictionary:
 	root.name = "Tractor and round baler"
 	var tractor: Node3D = yard._pivot(root, "Tractor", Vector3.ZERO)
@@ -16,13 +19,21 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	var chassis: MeshInstance3D = yard._box(tractor, "Cast chassis", Vector3(1.02,.36,3.8), Vector3(0,.70,-.06), FRAME)
 	yard._round_lift_panel(chassis, .10)
 	_add_cover(tractor, yard, preload("res://vehicles/baler_tractor_hood.glb"), Vector3(0,1.35,-1.30), Vector3.ONE, GREEN)
+	# Bridge the 90 mm gap between the chassis top and bonnet underside.
+	yard._box(tractor, "Bonnet cradle", Vector3(.80,.15,1.66), Vector3(0,.925,-1.26), FRAME)
+	var grille: MeshInstance3D = yard._box(tractor, "Grille surround",
+		Vector3(.88,.43,.075), Vector3(0,1.30,-2.208), FRAME)
+	yard._round_lift_panel(grille, .033)
+	yard._box(tractor, "Radiator screen", Vector3(.35,.34,.018), Vector3(0,1.30,-2.247), RUBBER)
+	for row in 6:
+		yard._box(tractor, "Grille slat", Vector3(.36,.021,.027), Vector3(0,1.16+.056*row,-2.259), FRAME)
 	var fender_scene := preload("res://vehicles/baler_tractor_rear_fender.glb").instantiate()
 	var fender_mesh := (fender_scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
 	fender_scene.free()
 	for side in [-1, 1]:
 		for i in 6:
 			yard._box(tractor, "Bonnet cooling vent", Vector3(.012,.035,.15), Vector3(side*.512,1.32,-1.93+i*.20), FRAME)
-		yard._box(tractor, "Headlamp", Vector3(.22,.15,.07), Vector3(side*.30,1.31,-2.24), Color("#e8e4c9"))
+		yard._box(tractor, "Headlamp", Vector3(.19,.13,.048), Vector3(side*.30,1.33,-2.25), Color("#e8e4c9"))
 		var guard: MeshInstance3D = yard._box(tractor, "Rear mudguard", Vector3(.49,.12,1.48), Vector3(side*.91,1.63,.88), GREEN)
 		guard.mesh = fender_mesh
 		yard._box(tractor, "Rear lamp", Vector3(.18,.13,.07), Vector3(side*.91,1.70,1.60), Color("#b83b27"))
@@ -73,13 +84,25 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 		var angle := TAU * i / 3.0
 		yard._shaft(wheel, "Steering spoke", Vector3.ZERO, Vector3(cos(angle)*.15,sin(angle)*.15,0), .015, FRAME)
 	yard._shaft(tractor, "Steering column", Vector3(0,1.48,-.22), wheel.position, .035, FRAME)
+	var hub_scene := preload("res://vehicles/baler_tractor_hub.glb").instantiate()
+	hub_mesh = (hub_scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+	hub_scene.free()
+	hub_finish = StandardMaterial3D.new()
+	hub_finish.albedo_color = Color("#898d83")
+	hub_finish.metallic = .68
+	hub_finish.roughness = .45
+	var front := Vector3(0,.49,-1.65)
+	var rear := Vector3(0,.88,.88)
+	yard._cylinder(tractor, "Front axle", .082, 1.54, front, FRAME, Vector3.RIGHT)
+	yard._cylinder(tractor, "Differential", .17, .32, front, FRAME, Vector3.RIGHT)
+	yard._cylinder(tractor, "Rear axle", .15, 1.82, rear, FRAME, Vector3.RIGHT)
 	var knuckles: Array[Node3D] = []
 	var wheels: Array[Node3D] = []
 	for side in [-1, 1]:
-		var knuckle: Node3D = yard._pivot(tractor, "Steering knuckle", Vector3(side*.77,.49,-1.65))
+		var knuckle: Node3D = yard._pivot(tractor, "Steering knuckle", front + Vector3.RIGHT*side*.77)
 		knuckles.append(knuckle)
-		wheels.append(_wheel(knuckle, yard, Vector3.ZERO, .49, .24))
-		wheels.append(_wheel(tractor, yard, Vector3(side*.91,.88,.88), .88, .43))
+		wheels.append(_wheel(knuckle, yard, Vector3.ZERO, .49, .24, GREEN, side))
+		wheels.append(_wheel(tractor, yard, rear + Vector3.RIGHT*side*.91, .88, .43, GREEN, side))
 	# A-frame drawbar and guarded power take-off connect the implement to the tractor.
 	for side in [-1, 1]:
 		yard._beam(baler, "Drawbar rail", Vector3(side*.15,.54,1.93), Vector3(side*.76,.78,3.98), .14,.16, FRAME)
@@ -103,13 +126,23 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	var press: MeshInstance3D = yard._box(baler, "Crop press roller", Vector3(1.66,.27,.27), Vector3(0,1.05,3.62), STEEL)
 	press.mesh = press_mesh
 	press.material_override = (baler.find_child("Baler axle", false, false) as MeshInstance3D).material_override
+	# A private mesh keeps the 90 narrow fingers light without changing yard cylinders.
+	var tine := CylinderMesh.new()
+	tine.top_radius = .014
+	tine.bottom_radius = .014
+	tine.height = .14
+	tine.rings = 0
+	tine.radial_segments = 8
+	tine.cap_bottom = false
 	for i in 10:
 		var angle := TAU * i / 10.0
 		var radial := Vector3(0, cos(angle), sin(angle))
 		yard._shaft(pickup, "Reel tine bar", radial*.26 + Vector3.LEFT*.94, radial*.26 + Vector3.RIGHT*.94, .025, FRAME)
 		for j in 9:
 			var at := radial*.27 + Vector3(-.84+j*.21,0,0)
-			yard._shaft(pickup, "Spring tine", at, at+radial*.14, .014, STEEL)
+			var finger: MeshInstance3D = yard._cylinder(pickup, "Spring tine", .014, .14,
+				at + radial*.07, STEEL, radial)
+			finger.mesh = tine
 	for side in [-1, 1]:
 		yard._box(baler, "Pickup end plate", Vector3(.10,.51,.65), Vector3(side*1.00,.49,3.88), ORANGE)
 	# The rear door pivots at the top of the bale chamber.
@@ -137,12 +170,23 @@ func _add_cover(parent: Node3D, yard: Node3D, scene: PackedScene, at: Vector3, s
 	parent.add_child(cover)
 	source.free()
 
-func _wheel(parent: Node3D, yard: Node3D, at: Vector3, radius: float, width: float, rim_tint := GREEN) -> Node3D:
+func _wheel(parent: Node3D, yard: Node3D, at: Vector3, radius: float, width: float, rim_tint: Color, hub_side := 0) -> Node3D:
 	var pivot: Node3D = yard._pivot(parent, "Rolling wheel", at)
 	pivot.set_meta("radius", radius)
 	yard._cylinder(pivot, "Tyre", radius*.94, width, Vector3.ZERO, RUBBER, Vector3.RIGHT)
 	yard._cylinder(pivot, "Wheel rim", radius*.57, width+.025, Vector3.ZERO, rim_tint, Vector3.RIGHT)
-	yard._cylinder(pivot, "Hub", radius*.22, width+.065, Vector3.ZERO, STEEL, Vector3.RIGHT)
+	if hub_side:
+		var hub := MeshInstance3D.new()
+		hub.name = "Tractor hub"
+		hub.mesh = hub_mesh
+		hub.material_override = hub_finish
+		hub.position.x = hub_side * (width + .025) * .5
+		hub.rotation.y = PI if hub_side < 0 else 0.0
+		hub.scale = Vector3.ONE * (radius / .49)
+		hub.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		pivot.add_child(hub)
+	else:
+		yard._cylinder(pivot, "Hub", radius*.22, width+.065, Vector3.ZERO, STEEL, Vector3.RIGHT)
 	var count := 18
 	for i in count:
 		var angle := TAU * i / count

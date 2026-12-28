@@ -13,6 +13,27 @@ func run() -> void:
 	var job = game.baler_job
 	assert(job.driving and not game.walker.visible)
 	assert(job.pose_allowed(job.machine.transform))
+	var hubs: Array[Node] = job.machine.find_children("Tractor hub", "MeshInstance3D", true, false)
+	assert(hubs.size() == 4)
+	for angle in [-.5, .5, 0.0]:
+		for knuckle in job.knuckles:
+			knuckle.rotation.y = angle
+		for hub: MeshInstance3D in hubs:
+			var rolling := hub.get_parent() as Node3D
+			assert(rolling in job.wheels and hub.mesh == hubs[0].mesh)
+			var rim := rolling.get_node("Wheel rim") as MeshInstance3D
+			var width: float = rim.mesh.height
+			var side := signf(hub.position.x)
+			assert(side == signf(job.machine.to_local(rolling.global_position).x))
+			var bounds := hub.transform * hub.get_aabb()
+			var seat := bounds.position.x if side > 0 else -bounds.end.x
+			assert(seat < width*.5 and seat > width*.5 - .01)
+			var centre := hub.global_position
+			var axis := hub.global_basis.x.normalized()
+			assert(axis.dot(rolling.global_basis.x) * side > .999)
+			rolling.rotate_x(.3)
+			assert(centre.distance_to(hub.global_position) < .001)
+			rolling.rotate_x(-.3)
 	var home: Vector3 = job.machine.position
 	for frame in 15: job.advance(Vector2(.6, -1), .05)
 	assert(job.machine.position.distance_to(home) > .3)

@@ -37,3 +37,28 @@ The [official CLAAS ARION product photo](https://www.claas.com/caas/claas/media/
 Bob 1.3.1 strict evaluation passed: one watertight 34-face mesh. Each arch replaces a 12-triangle box with 68 triangles, adding 112 source triangles across both fenders while keeping the draw count unchanged. A sampled full wheel revolution using a conservative 0.90 m tread radius cleared the arch underside by at least 0.055 m. Steering uses the separate front knuckles, so rear tire clearance does not vary with steering. The pinned Godot NG 4.8 round-baler driving/job and workplace-selection tests passed, including leaving and reboarding.
 
 Matched 1280 × 800 actual-city AMD OpenGL Compatibility views show the correction: [side baseline](../verification/baler-fender-baseline-side-day.png) · [side candidate](../verification/baler-fender-candidate-side-day.png) · [oblique baseline](../verification/baler-fender-baseline-oblique-day.png) · [oblique candidate](../verification/baler-fender-candidate-oblique-day.png) · [night baseline](../verification/baler-fender-baseline-oblique-night.png) · [night candidate](../verification/baler-fender-candidate-oblique-night.png). Draws before/after matched: day side 325/325, day oblique 1,414/1,414, night side 237/237 and night oblique 859/859. Submitted primitives increased by 224 in each view, corresponding to the 112 source triangles across two passes. These are geometry and visibility checks, not a frame-time or Windows result. Fine fender fasteners, accurate lamp clusters and exact reference likeness remain open.
+
+## Tractor axles and hubs
+
+The tractor wheels previously ended at flat discs with open space between the inner rims and chassis. Front and rear axle housings now connect the wheel centres. A wider differential housing meets the chassis. A cradle spans the 90 mm vertical gap under the bonnet. A dark grille, six slats and smaller inset lamp surrounds break up the green nose.
+
+The [tractor wheel close-up](https://assets.machinerypete.com/uploads/image/processed_image/30079032/img_2_.axd), [front differential housing](https://www.ebay.com/itm/375627721033) and [front grille and headlamp layout](https://minnesotaequipment.com/wp-content/uploads/2023/10/Download-Asset_55422.jpg) informed the design. The generic tractor retains its original green finish. The bolt count, proportions and six slats are artistic choices.
+
+Rebuild using Bob 1.3.1 with `bob eval --strict tools/baler_tractor_hub.pipe --out vehicles/baler_tractor_hub.glb`. Bob inspection reported one watertight 512-triangle mesh with no boundary or non-manifold edges. Four wheels share the stepped cap with six hex heads and a satin steel finish. The mesh rotates with the wheel and receives shadows without casting a separate shadow. The job test checks seating against each rim, outward orientation and centre stability during rotation at steering angles of −0.5, 0 and +0.5 radians.
+
+Detail rises from 55 to 65, material from 50 to 55 and the provisional minimum from 50 to 55. Rim dishes, agricultural tyre profiles and chamber panels remain simplified.
+
+### Pickup geometry and cost
+
+Before simplifying the pickup, the two wheel close-ups were slower despite fewer draws. The reel has 90 narrow fingers with their roots inside the transverse bars. Their shared mesh now uses eight sides instead of 24 and omits the buried bottom cap. Radius, reach, spacing and rotation are unchanged. The rest of the yard still uses the original cylinder cache.
+
+The round baler job passed steering, collection, ejection, reward, restore and reset checks. Workplace selection passed. [Matched captures](../verification/baler-tractor-hubs.jpg) show the original on the left. Godot NG 26443087b on Linux llvmpipe Compatibility at 960 × 760, paused farm scene, seed 74, 45 m far plane, operator hidden in both versions, ABBA BAAB, four warmup frames and ten measured per block. The comparison covers the complete tractor and implement.
+
+| Camera | Mean ms original → revised | Draws | Rendered primitives |
+|---|---|---|---|
+| Front | 66.69 → 66.19 | 341 → 336 | 1,697,290 → 1,681,038 |
+| Front hub | 87.28 → 79.96 | 249 → 242 | 1,663,044 → 1,652,280 |
+| Rear hub | 19.02 → 18.06 | 115 → 113 | 55,058 → 38,250 |
+| Pickup | 19.03 → 18.02 | 87 → 87 | 52,074 → 39,114 |
+
+All four short samples had lower mean frame times. Timing varies with background load. These measurements do not establish Windows or hardware GPU performance.
