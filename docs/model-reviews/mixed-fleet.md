@@ -148,3 +148,21 @@ Linux Godot NG 26443087b Compatibility on llvmpipe at 960 × 760. The paused gam
 | Whole car | 85.29 | 91.47 | 908 → 906 |
 
 The [rear-quarter menu capture](../verification/convertible-city.png) changed only tile 15. The gallery drive checked the new canvas on the playable and parked models and passed starting, steering, braking and reversing.
+
+## Convertible rear reflectors
+
+The [rear bumper assembly listing](https://globalparts.com.pl/zderzaki-i-wzmocnienia/7380020-STB/mini-f56-f57-zderzak-tylny-cooper-s-kompletny-stratus-blue-niebieski-z5b) gives bumper context. The rib count and spacing follow the game design. The old centre rib reached exactly the lens surface while the outside ribs stood much farther out. Each rib now follows its local elliptical section, projects 1 mm and shortens towards the rim.
+
+![Old left and new right, straight, oblique and whole-car crops](../verification/convertible-reflectors.jpg)
+
+Blender 5.3.1 game checks passed on source and reimported GLB with existing split-vertex and n-gon warnings. Triangle intersection checks found each of the 18 ribs seated in exactly one insert. Only the passive reflector group changed vertex positions. The two inserts and ribs fell from 30,400 to 6,064 triangles and the complete car from 222,616 to 198,280. The GLB shrank from 6,533,116 to 5,937,428 bytes. The gallery test checks all 18 tip positions and the mesh budget on both parked and player models. Steering, braking and reversing passed.
+
+The first export submitted 568 more primitives in the whole-car view because automatic simplification chose a denser level. A sweep of 1.0, 0.65, 0.45, 0.32 and 0.20 selected 0.65 for these inserts alone. This was the only reduced setting with identical straight-on close-up pixels to the revised full-detail version.
+
+Final Linux Godot NG 26443087b Compatibility comparison at 960 × 760 under llvmpipe. The paused city swapped only the reflector group in BAAB ABBA order with four settling and ten measured frames per block, 40 samples per variant per view. Lower geometry counts did not produce a consistent frame-time gain. The overall rating stays at 60.
+
+| View | Original mean ms | Revised mean ms | Draws both | Primitives saved |
+|---|---:|---:|---:|---:|
+| Straight close | 76.96 | 83.65 | 808 | 18272 |
+| Oblique close | 60.21 | 55.85 | 1421 | 9136 |
+| Whole car | 62.34 | 66.61 | 741 | 192 |

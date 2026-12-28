@@ -306,6 +306,28 @@ func check_estate_mirrors(model: Node3D) -> void:
 					assert(hit == (faces == glass), "Estate mirror glass missing or obstructed")
 
 
+func check_convertible_reflectors(car: Node3D) -> bool:
+	var inserts := car.find_child("Passive ruby reflector", true, false) as MeshInstance3D
+	if not inserts or not inserts.mesh or not is_equal_approx(inserts.lod_bias, .65) \
+			or inserts.mesh.surface_get_array_index_len(0) > 6500 * 3:
+		return false
+	var points: PackedVector3Array = inserts.transform * inserts.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	# Each moulded rib should stand about a millimetre above the curved insert.
+	for side in [-1, 1]:
+		for rib in range(-4, 5):
+			var offset := rib * .011
+			var depth := 1.878 + .008 * sqrt(1.0 - pow(offset / .061, 2))
+			var tip := Vector3(side * .340 + offset, .269, -depth - .001)
+			var found := false
+			for point in points:
+				if point.distance_squared_to(tip) < .0004 * .0004:
+					found = true
+					break
+			if not found:
+				printerr("Missing convertible reflector rib at ", tip)
+				return false
+	return true
+
 func check_family_estate_identity(car: Node3D) -> bool:
 	var shell := car.find_child("White estate body", true, false) as MeshInstance3D
 	if not shell:
@@ -1072,6 +1094,10 @@ func check_driving(game) -> void:
 				return
 		if index == game.MINI_CABRIO:
 			for car in [game.vehicle_model, game.parked_cars[index]]:
+				if not check_convertible_reflectors(car):
+					printerr("Check convertible rear reflector profile and triangle count")
+					quit(1)
+					return
 				var canvas := car.find_child("Woven hood textile", true, false) as MeshInstance3D
 				if not canvas:
 					printerr("Missing stowed roof on the small convertible")

@@ -24,6 +24,9 @@ func _post_import(scene: Node) -> Object:
 	if scene is MeshInstance3D:
 		meshes.append(scene)
 	for mesh: MeshInstance3D in meshes:
+		# The paired bumper inserts span the car, but their ribs are only 3.6 mm wide.
+		if mesh.name == "Passive ruby reflector" and get_source_file().get_file() == "compact_convertible.glb":
+			mesh.lod_bias = .65
 		for i in mesh.mesh.get_surface_count():
 			var mat := mesh.get_active_material(i) as StandardMaterial3D
 			if is_porsje_917:

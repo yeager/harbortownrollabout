@@ -583,9 +583,12 @@ for side in (-1,1):
     oval("Rear reflector gasket",(x,1.871,.269),(.068,.008,.018),shadow)
     oval("Rear reflector ruby insert",(x,1.878,.269),(.061,.008,.013),passive_reflector)
     for rib in range(-4,5):
-        rib_x = x + rib*.011
-        oval("Moulded reflector flute",(rib_x,1.883,.269),
-             (.0018,.003,.009),passive_reflector)
+        # Follow the convex insert. Keep the centre ribs proud of the lens
+        # and shorten the outer ones so their tips stay inside the rim.
+        offset = rib * .011
+        section = sqrt(1 - (offset / .061)**2)
+        oval("Moulded reflector flute", (x + offset, 1.878 + .008*section - .002, .269),
+             (.0018, .003, .009*section), passive_reflector, segments=12, rings=8)
 
 # Rolled stainless tips open into a recessed bore under the valance.
 for x in (-.495,-.395):
