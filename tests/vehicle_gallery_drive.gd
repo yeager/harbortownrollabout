@@ -930,6 +930,12 @@ func check_driving(game) -> void:
 			printerr("Truck fasteners must rotate with and meet every rim")
 			quit(1)
 			return
+		if index == game.FOOD_TRUCK:
+			for truck: Node3D in [game.vehicle_model, game.parked_cars[index]]:
+				if not check_food_truck_hinges(truck):
+					printerr("Food truck hinge brackets must meet the body and door skins")
+					quit(1)
+					return
 		if index in [game.REFUSE, game.ICE_CREAM]:
 			var pane_pattern := "Panoramic windshield*" if index == game.REFUSE else "Swept windscreen*"
 			for model: Node3D in [game.vehicle_model, game.parked_cars[index]]:
@@ -1794,6 +1800,40 @@ func check_driver_display(game: Node, displacement: Vector3, direction: String) 
 			printerr("Patrol instrument scale did not follow measured speed")
 			return false
 	return true
+
+
+func check_food_truck_hinges(model: Node3D) -> bool:
+	var hinges := model.find_children("Rear strap hinge*", "MeshInstance3D", true, false)
+	var doors := model.find_children("Rear access door*", "MeshInstance3D", true, false)
+	var body := model.find_child("Kitchen rear", true, false) as MeshInstance3D
+	if hinges.size() != 4 or doors.size() != 2 or not body or model.find_child("Door hinge leaf*", true, false):
+		return false
+	var seats := {}
+	for hinge: MeshInstance3D in hinges:
+		if hinge.mesh != hinges[0].mesh or hinge.mesh.get_faces().size() > 392 * 3:
+			return false
+		var side := signf(hinge.position.x)
+		seats[Vector2(side, hinge.position.y)] = true
+		var door := doors[0] as MeshInstance3D
+		if signf((door.transform * door.get_aabb()).get_center().x) != side:
+			door = doors[1]
+		for panel: MeshInstance3D in [body, door]:
+			var contact := {}
+			var faces := panel.transform * panel.mesh.get_faces()
+			var mount_z := .071 if panel == body else .025
+			for v in hinge.mesh.get_faces():
+				if absf(v.z - mount_z) > .0001 or contact.has(v):
+					continue
+				var point := hinge.transform * v
+				for i in range(0, faces.size(), 3):
+					var hit: Variant = Geometry3D.ray_intersects_triangle(point, Vector3.FORWARD,
+						faces[i], faces[i+1], faces[i+2])
+					if hit != null and point.distance_to(hit) < .003:
+						contact[v] = true
+						break
+			if contact.size() != 4:
+				return false
+	return seats.size() == 4
 
 
 func check_van_front(model: Node3D) -> bool:

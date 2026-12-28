@@ -40,3 +40,24 @@ The revised player rig keeps the column foot fixed and raises the hub 165 mm whi
 The [runtime fitting](../../scripts/refuse_wheel_trim.gd) replaces 96 separate meshes with six instances of one two-surface mesh. Fastener geometry falls from 16,896 to 4,320 triangles. The GLB is unchanged. The gallery test checks shared geometry on parked and active trucks, attachment to each rotating wheel, orientation and 576 washer perimeter samples against the six rim meshes. The route test also passed.
 
 Godot NG 26443087b, Linux llvmpipe with shadows, isolated truck and moving camera, ABBA BAAB with 144 measured frames per variant per view. At 1.5, 6, 18 and 4 m lateral offsets, last view dim, mean milliseconds per frame changed from 20.77 to 20.29, 22.43 to 20.92, 14.19 to 13.12 and 22.12 to 21.21. Corresponding p95 changed from 22.84 to 22.17, 24.06 to 22.22, 14.92 to 13.75 and 23.88 to 22.86. Final frame draws fell by 112, 162, 210 and 112. These numbers do not establish city or Windows performance.
+
+## Food truck rear hinges
+
+[Matched views](../verification/food-truck-hinges.jpg) show the original on the left and the revision on the right. The [burger truck photograph](<https://commons.wikimedia.org/wiki/File%3AAioli_Burger_Food_Truck.jpg>) shows the service side and contrasts between the printed panel and metal trim. The [truck hinge photograph](https://shopee.com.my/Truck-bed-hinges-Box-Truck-Rear-Hinges-Box-Car-Door-Hinges-270MM-i.1483982840.28477654167) informed the strap shape. The rear layout follows the existing game truck. Door movement remains outside this visual revision.
+
+The original hinge leaves did not bridge the gap to the fixed rear panel. [Runtime geometry](../../scripts/food_truck_hinges.gd) retains the four pivot centres and adds tapered leaves with bevels, steel mounting feet, split knuckles, darker pins and washers, and three hex fasteners per hinge. Four instances share one mesh with 378 triangles each, down from 392 per original pair of meshes. The gallery test casts rays from four corners on each mounting face to the actual door and body triangles. Moving the leaf ends 8 mm inward cleared the door bevel and seated all 32 points per truck within 3 mm. Active and parked truck tests passed. The mission test restored all three stops and verified instructions, stopped service, rewards and receipts.
+
+Raise the provisional detail rating from 65 to 70 and material response from 50 to 55. The dark door edges remain difficult to distinguish and the seals need a closer review. Overall provisional 55.
+
+### Isolated road model
+
+The Compatibility renderer draws the opaque door and shutter skins before the kitchen equipment. Other renderers retain the original panel materials. Godot NG 26443087b on Linux llvmpipe with shadows, 960 × 760 captures, moving camera, ABBA BAAB, four warm-up frames and 20 measured frames per block. Each view compares 80 measured frames per variant. The revision includes the new hinges and draw order. These figures do not cover the full city, Windows or a hardware GPU.
+
+| View | Mean ms | p95 ms | Final draws |
+| --- | --- | --- | --- |
+| Rear | 51.55 → 47.39 | 56.59 → 50.90 | 1143 → 1135 |
+| Rear oblique | 84.58 → 66.48 | 90.57 → 73.82 | 1886 → 1867 |
+| Service shutter | 94.13 → 55.64 | 107.94 → 64.04 | 493 → 488 |
+| Hinge close-up | 80.82 → 63.37 | 94.13 → 73.28 | 1079 → 1072 |
+
+The final shutter frames matched pixel for pixel. The isolated shutter result suggests that rendering hidden surfaces is expensive here. The test did not separate the timing contributions of geometry and panel order.

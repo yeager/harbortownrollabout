@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Seat food truck hinges on both rear doors and reduce work behind opaque panels](model-reviews/district-fleet.md#food-truck-rear-hinges).
 - [x] [Fit the ice cream van grille and lamps to the bonnet and verify both service routes](model-reviews/mixed-fleet.md#ice-cream-van-front).
 - [x] [Fit and verify shared rim hardware on four construction chassis](model-reviews/civic-fleet.md#construction-truck-wheel-hardware).
 - [x] [Reduce frame time in both tipper tandem close-ups](model-reviews/civic-fleet.md#wheel-draw-order).

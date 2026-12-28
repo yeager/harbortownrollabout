@@ -28741,6 +28741,7 @@ func _build_road_model(index: int) -> Node3D:
 		preload("res://scripts/refuse_wheel_trim.gd").fit(model)
 		_fit_refuse_cab(model)
 	if index == FOOD_TRUCK:
+		preload("res://scripts/food_truck_hinges.gd").fit(model)
 		_fit_food_truck_shutter_pull(model)
 		_fit_food_truck_shutter_rivets(model)
 		var dial := model.find_child("Recessed dial", true, false) as Node3D
