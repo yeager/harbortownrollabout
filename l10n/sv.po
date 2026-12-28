@@ -3331,6 +3331,9 @@ msgstr "Indirekt ljus i skärmutrymmet (SSIL)"
 msgid "8×"
 msgstr "8×"
 
+msgid "HDR10 display"
+msgstr "HDR10-skärm"
+
 msgid "HDR output"
 msgstr "HDR-utmatning"
 

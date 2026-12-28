@@ -38718,9 +38718,14 @@ func _build_graphics_quality_settings(page: VBoxContainer, view_distance: CheckB
 		status.name = "HDRStatus"
 		grid.add_child(status)
 		var refresh_hdr := func():
-			var output: int = graphics_quality.values.get("hdr_output", graphics_quality.DEFAULT)
-			var requested: bool = graphics_quality.startup.hdr.requested if output == graphics_quality.DEFAULT else output == 1
-			status.text = preload("res://scripts/graphics_hdr.gd").status_message(get_window(), requested)
+			var requested: bool = graphics_quality.hdr_requested()
+			var message := preload("res://scripts/graphics_hdr.gd").status_message(get_window(), requested)
+			if message == "HDR active":
+				var id := get_window().get_window_id()
+				var white := DisplayServer.window_get_hdr_output_current_reference_luminance(id)
+				var peak := DisplayServer.window_get_hdr_output_current_max_luminance(id)
+				message = tr(message) + "\n" + (tr("%d nits") % roundi(white)) + " / " + (tr("%d nits") % roundi(peak))
+			status.text = message
 		refresh_hdr.call()
 		var status_timer := Timer.new()
 		status_timer.wait_time = 1.0

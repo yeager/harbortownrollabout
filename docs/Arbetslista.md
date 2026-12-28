@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Add the HDR10 display preset and check Wayland HDR activation and HDMI metadata](graphics-modernization.md#hdr10-displays).
 - [x] [Fit shared garbage truck hardware to all six rims and verify wheel motion](model-reviews/district-fleet.md#refuse-truck-wheel-hardware).
 - [x] [Fit segmented snowmobile tread and check parked and moving costs](model-reviews/mixed-fleet.md#snowmobile-tread).
 - [ ] Review the snowmobile roller faces and running gear against trail references.

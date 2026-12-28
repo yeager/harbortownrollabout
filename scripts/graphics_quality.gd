@@ -1,5 +1,6 @@
 extends RefCounted
 
+const HDR10_DISPLAY := 2
 const SECTION := "graphics"
 const DEFAULT := -1
 const SCALE := [[50, "50%"], [67, "67%"], [75, "75%"], [85, "85%"], [100, "100%"]]
@@ -48,7 +49,7 @@ const OPTIONS := {
 	"ssr": ["Screen-space reflections (SSR)", TOGGLE],
 	"ssil": ["Screen-space indirect lighting (SSIL)", TOGGLE],
 	"vrs": ["Variable rate shading (VRS)", [[0, "Off"], [1, "Balanced"], [2, "Performance"]]],
-	"hdr_output": ["HDR output", TOGGLE],
+	"hdr_output": ["HDR output", [[0, "Off"], [1, "On"], [HDR10_DISPLAY, "HDR10 display"]]],
 	"hdr_reference_white": ["HDR reference white", [[100, "%d nits"], [200, "%d nits"], [300, "%d nits"]]],
 	"hdr_peak": ["HDR peak brightness", [[400, "%d nits"], [600, "%d nits"], [1000, "%d nits"], [1600, "%d nits"], [2000, "%d nits"]]],
 }
@@ -162,7 +163,9 @@ func select(key: String, value: Variant) -> void:
 func supports(key: String) -> bool:
 	match key:
 		"vrs": return vrs.can_choose(renderer)
-		"hdr_output", "hdr_reference_white", "hdr_peak": return preload("res://scripts/graphics_hdr.gd").can_choose(renderer)
+		"hdr_reference_white": return preload("res://scripts/graphics_hdr.gd").manual_white() and supports("hdr_output")
+		"hdr_peak": return preload("res://scripts/graphics_hdr.gd").manual_peak() and supports("hdr_output")
+		"hdr_output": return preload("res://scripts/graphics_hdr.gd").can_choose(renderer)
 		"adaptive_resolution", "render_scale": return not dlss_scaler
 		"ssao", "ssr", "ssil", "sun_shafts", "portrait_focus": return renderer == "forward_plus"
 		"post_aa": return renderer != "gl_compatibility"
@@ -411,13 +414,28 @@ func _configured_model_detail() -> float:
 func _effective_model_detail() -> float:
 	return float(MODEL_DETAIL_PERFORMANCE) if adaptive_enabled() and adaptive_model_detail else _configured_model_detail()
 
+func hdr_requested() -> bool:
+	var mode: int = values.get("hdr_output", DEFAULT)
+	return startup.hdr.requested if mode == DEFAULT else mode in [1, HDR10_DISPLAY]
+
+# The compositor owns signal encoding. Keep peak tracking automatic as the
+# window moves between displays, unless the player calibrated it manually.
+func hdr_reference() -> float:
+	var white: int = values.get("hdr_reference_white", DEFAULT)
+	if white != DEFAULT:
+		return float(white)
+	return 203.0 if values.get("hdr_output") == HDR10_DISPLAY else startup.hdr.reference
+
+func hdr_peak() -> float:
+	var peak: int = values.get("hdr_peak", DEFAULT)
+	if peak != DEFAULT:
+		return float(peak)
+	return -1.0 if values.get("hdr_output") == HDR10_DISPLAY else startup.hdr.peak
+
 func apply_viewport(window: Window) -> void:
 	vrs.apply(window, values.get("vrs", DEFAULT), startup.vrs, supports("vrs"))
 	var hdr = preload("res://scripts/graphics_hdr.gd")
-	var output: int = values.get("hdr_output", DEFAULT)
-	hdr.apply(window, renderer, startup.hdr.requested if output == DEFAULT else output == 1,
-		startup.hdr.reference if values.get("hdr_reference_white", DEFAULT) == DEFAULT else float(values.hdr_reference_white),
-		startup.hdr.peak if values.get("hdr_peak", DEFAULT) == DEFAULT else float(values.hdr_peak))
+	hdr.apply(window, renderer, hdr_requested(), hdr_reference(), hdr_peak())
 	window.scaling_3d_scale = constrain_render_scale(adaptive_scale if adaptive_enabled() and adaptive_scale > 0.0 else _base_render_scale())
 	var msaa: int = values.get("msaa", DEFAULT)
 	window.msaa_3d = startup.msaa if msaa == DEFAULT or not supports("msaa") else msaa
@@ -476,10 +494,8 @@ func apply_sun_shadows(sun: DirectionalLight3D, night := 0.0) -> void:
 func apply_lighting(sun: DirectionalLight3D, environment: Environment, night := 0.0) -> void:
 	apply_sun_shadows(sun, night)
 	if is_instance_valid(environment):
-		var output: int = values.get("hdr_output", DEFAULT)
-		var requested: bool = startup.hdr.requested if output == DEFAULT else output == 1
 		preload("res://scripts/graphics_hdr.gd").prepare_environment(environment,
-			requested and supports("hdr_output"))
+			hdr_requested() and supports("hdr_output"), values.get("hdr_output") == HDR10_DISPLAY)
 		if environment.sky:
 			var size := Sky.RADIANCE_SIZE_128 if values.get("sky_reflections", DEFAULT) == 128 else Sky.RADIANCE_SIZE_256
 			if environment.sky.radiance_size != size:

@@ -3330,6 +3330,9 @@ msgstr ""
 msgid "8×"
 msgstr ""
 
+msgid "HDR10 display"
+msgstr ""
+
 msgid "HDR output"
 msgstr ""
 

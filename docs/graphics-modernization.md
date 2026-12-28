@@ -45,6 +45,12 @@ Documentation and vendor pages can evolve; pin actual implementation revisions r
 
 The initial graphical run with installed engine 1 in the original game root failed with `Element limit reached` before capture. The successful run used the release worktree and newer local engine, changing two variables; it does not identify or prove a fix for that resource failure. Keep this failure open and reproduce under controlled matching source/build conditions before publishing a new engine/game pair. Logs and images are in `~/.cache/harbortown-tests/ng-focus-hv2nqkth/pairedmodels/modern-graphics-city[-ng]-20261213*`.
 
+## HDR10 displays
+
+Select Graphics → HDR output → HDR10 display on a supported Forward+ or Mobile backend. Enable HDR in the desktop first. The preset requests linear HDR with AgX and automatic peak tracking. Windows defaults to 203 nits reference white. Saved manual overrides take priority where supported. Wayland manages both values and macOS manages reference white. The status shows current reference white followed by peak in nits. These are rendering targets, not panel measurements.
+
+Godot NG 26443087b supplies linear HDR to the compositor, which handles display encoding. The game does not submit a native PQ swapchain or override desktop metadata. A Linux Wayland Vulkan llvmpipe window probe using the game settings reported HDR active, 426 and 10000 nits, then HDR off after disabling. Concurrent read-only HDMI-A-1 DRM inspection showed BT2020_RGB and HDR_OUTPUT_METADATA EOTF 2 with descriptor 0. The desktop already had HDR enabled. The maximum bpc property is a limit. Actual link depth, color accuracy, monitor switching, Windows and macOS remain unverified.
+
 ## HDR foundation
 
 `graphics_hdr.gd` distinguishes backend capability, saved request and active display output. The game exposes request/reference-white/peak choices only on HDR-capable device/platform backends. Default luminance settings retain the startup/OS values; changing unrelated settings avoids repeated unchanged swapchain requests. The status label updates once per second while visible so display/OS changes do not leave a stale active claim. Headless/unsupported backends avoid unsupported display calls and preserve the saved request.

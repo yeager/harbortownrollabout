@@ -10,6 +10,12 @@ static func can_choose(renderer: String) -> bool:
 	var device := RenderingServer.get_rendering_device()
 	return offer_choice(renderer, true, device != null and device.has_feature(RenderingDevice.SUPPORTS_HDR_OUTPUT))
 
+static func manual_white() -> bool:
+	return OS.get_name() == "Windows"
+
+static func manual_peak() -> bool:
+	return OS.get_name() in ["Windows", "macOS"]
+
 static func capture(window: Window) -> Dictionary:
 	var state := {"requested": window.hdr_output_requested, "reference": -1.0, "peak": -1.0}
 	if DisplayServer.has_feature(DisplayServer.FEATURE_HDR_OUTPUT):
@@ -27,9 +33,9 @@ static func apply(window: Window, renderer: String, requested: bool, reference: 
 		prepare_subviewport(viewport, enable)
 	if window.hdr_output_requested != enable:
 		window.hdr_output_requested = enable
-	if not is_equal_approx(DisplayServer.window_get_hdr_output_reference_luminance(id), reference):
+	if manual_white() and not is_equal_approx(DisplayServer.window_get_hdr_output_reference_luminance(id), reference):
 		DisplayServer.window_set_hdr_output_reference_luminance(reference, id)
-	if not is_equal_approx(DisplayServer.window_get_hdr_output_max_luminance(id), peak):
+	if manual_peak() and not is_equal_approx(DisplayServer.window_get_hdr_output_max_luminance(id), peak):
 		DisplayServer.window_set_hdr_output_max_luminance(peak, id)
 
 static func status_message(window: Window, requested: bool) -> String:
@@ -48,14 +54,17 @@ static func prepare_subviewport(viewport: SubViewport, enabled: bool) -> void:
 		viewport.use_hdr_2d = viewport.get_meta(&"hdr_original_2d")
 		viewport.remove_meta(&"hdr_original_2d")
 
-static func prepare_environment(environment: Environment, enabled: bool) -> void:
+static func prepare_environment(environment: Environment, enabled: bool, hdr10 := false) -> void:
 	if enabled:
 		if not environment.has_meta(&"hdr_original_tonemap"):
 			environment.set_meta(&"hdr_original_tonemap", environment.tonemap_mode)
 			environment.set_meta(&"hdr_original_glow_blend", environment.glow_blend_mode)
 		# Filmic/ACES and soft-light glow clamp to SDR even in an HDR swapchain.
-		if environment.tonemap_mode in [Environment.TONE_MAPPER_FILMIC, Environment.TONE_MAPPER_ACES]:
+		var original: int = environment.get_meta(&"hdr_original_tonemap")
+		if hdr10 or original in [Environment.TONE_MAPPER_FILMIC, Environment.TONE_MAPPER_ACES]:
 			environment.tonemap_mode = Environment.TONE_MAPPER_AGX
+		elif environment.tonemap_mode != original:
+			environment.tonemap_mode = original
 		if environment.glow_blend_mode == Environment.GLOW_BLEND_MODE_SOFTLIGHT:
 			environment.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 	elif environment.has_meta(&"hdr_original_tonemap"):

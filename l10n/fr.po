@@ -3416,6 +3416,9 @@ msgstr "Éclairage indirect en espace écran (SSIL)"
 msgid "8×"
 msgstr "8×"
 
+msgid "HDR10 display"
+msgstr "Écran HDR10"
+
 msgid "HDR output"
 msgstr "Sortie HDR"
 

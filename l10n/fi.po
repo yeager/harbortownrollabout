@@ -3397,6 +3397,9 @@ msgstr "Ruututilan epäsuora valaistus (SSIL)"
 msgid "8×"
 msgstr "8×"
 
+msgid "HDR10 display"
+msgstr "HDR10-näyttö"
+
 msgid "HDR output"
 msgstr "HDR-ulostulo"
 
