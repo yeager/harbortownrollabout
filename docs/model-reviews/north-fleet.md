@@ -20,3 +20,20 @@ The [folded assembly and safety strip](<https://commons.wikimedia.org/wiki/File%
 The original provisional 40 for material response rises to 50. The open zigzag, simple hopper and lack of visible flexible hoses remain. The full gallery still needs night and moving views.
 
 Pinned Linux headless checks passed the pump and timber sequence with the default Swedish locale and with the English language flag. Both runs reported 301 concrete flow frames and completed the log delivery. The gallery drive checked 77 road vehicles and three special launches.
+
+## Timber load
+
+[Before and after](../verification/timber-load-20261228.jpg) from the cab quarter, side, crane and rear cut faces. The [logging truck reference](https://commons.wikimedia.org/wiki/File:Logging_truck.webp) informs the parallel stack and stakes. The goal is natural variation in diameter, bark and pith position. The chosen sizes are game dimensions. Material response rises from 45 to 50. The longitudinal grain and annual rings are still too regular, with no broken bark or knots.
+
+The previous lower row penetrated the steel bunks by 80–104 mm. The new 394–502 mm diameter logs use tangent circular sections. After assisted loading, tests/assisted_work_jobs.gd checks each lower log against the actual bunk height and each upper log against both supporting logs within 1 mm. This checks nominal cylinders, excluding small differences from the 24-sided approximation. The crane collected, secured and delivered the log. The seven independent pivots remain intact. Shading the existing caps eliminates fourteen secondary cylinders.
+
+An initial shader using angular coordinates throughout looked striped and took longer in three separate process comparisons. The revised shader uses side UVs and limits the angle calculation to the ends. For the final comparison one paused city alternated the original and revised assemblies in ABBA BAAB order. Linux Godot NG 26443087b, Compatibility, eight llvmpipe workers, 900 × 720, three settling frames then eight measured frames per block. Each mean covers 32 frames per assembly. Draws include the city and shadow passes.
+
+| View | Original draws | Original ms/frame | Revised draws | Revised ms/frame |
+| --- | ---: | ---: | ---: | ---: |
+| Cab quarter | 1709 | 52.69 | 1681 | 51.05 |
+| Side | 1647 | 42.38 | 1632 | 42.82 |
+| Crane | 1250 | 42.19 | 1236 | 42.04 |
+| Cut ends | 2826 | 55.29 | 2802 | 55.02 |
+
+Draw counts fell in every view. Timing was mixed, including a small side-view regression. These samples do not establish an overall gameplay or Windows speedup.

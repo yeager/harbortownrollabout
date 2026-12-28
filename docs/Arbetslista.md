@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Seat timber cargo on the bunks](model-reviews/north-fleet.md#timber-load), vary log diameters and combine cut ends with bark.
+- [ ] Review bark knots, wear and the open grapple clearance during manual crane movement.
 - [x] [Revise snowmobile side panels](model-reviews/mixed-fleet.md#snowmobile-fairing) for parked and driven models. Compare dry and snow-covered ground.
 - [ ] Inspect snowmobile vents at grazing angles and check moving highlights at night.
 - [x] [Revise classic estate headlamps](model-reviews/early-fleet.md#classic-estate-headlamps) and restore the articulated dumper projector flash.

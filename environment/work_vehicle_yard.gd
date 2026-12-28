@@ -1984,22 +1984,27 @@ func build_timber_truck(parent: Node3D) -> void:
 		_box(parent,"Log bunk",Vector3(2.33,.16,.25),Vector3(0,1.31,z),STEEL)
 		for side in [-1,1]:
 			_beam(parent,"Bunk stake",Vector3(side*1.03,1.28,z),Vector3(side*1.09,2.65,z),.13,.14,FRAME)
-	var end_grain := ShaderMaterial.new()
-	end_grain.shader = preload("res://environment/timber_end_grain.gdshader")
+	# Cross sections (x, height, radius) in metres. The lower row rests on the
+	# 1.39 m bunk tops. Upper centres intersect the two support-radius circles.
+	const STACK := [
+		Vector3(-.70523,1.614,.224), Vector3(-.24441,1.627,.237),
+		Vector3(.24339,1.641,.251), Vector3(.71123,1.608,.218),
+		Vector3(-.49904,2.01848,.230), Vector3(-.02369,2.00068,.197),
+		Vector3(.53714,2.01427,.224),
+	]
 	for layer in range(2):
 		for log in range(4-layer):
-			var x := (log-(3.0-layer)*.5)*.49
+			var index := layer * 4 + log
+			var section: Vector3 = STACK[index]
 			var z := .91 + .09 * (log % 2)
-			var radius := .23 + .012*(log%3)
 			var length := 4.65 + float((log+layer*2)%4)*.073
-			var stock := _pivot(parent, "Timber stock %d %d" % [layer, log], Vector3(x,1.54+layer*.40,z))
-			var bark := _cylinder(stock, "Bark", radius, length, Vector3.ZERO, Color("#795237"), Vector3.BACK)
-			bark.material_override = preload("res://environment/bark.tres")
-			bark.rotate_object_local(Vector3.UP, log*1.17+layer*.59)
-			for side in [-1,1]:
-				var cut := _cylinder(stock, "Cut end %s" % side, radius*.91,.018,
-					Vector3(0,0,side*(length*.5+.002)), WHITE, Vector3.BACK)
-				cut.material_override = end_grain
+			var stock := _pivot(parent, "Timber stock %d %d" % [layer, log], Vector3(section.x,section.y,z))
+			var bark := _cylinder(stock, "Bark", section.z, length, Vector3.ZERO, WHITE, Vector3.BACK)
+			var wood := ShaderMaterial.new()
+			wood.shader = preload("res://environment/timber_end_grain.gdshader")
+			wood.set_shader_parameter("radius", section.z)
+			wood.set_shader_parameter("variation", float(index) * 2.4)
+			bark.material_override = wood
 	_outriggers(parent,3.70,1.47)
 	var crane := _pivot(parent,"Crane slew pivot",Vector3(0,1.32,4.02))
 	_cylinder(crane,"Slew ring",.32,.19,Vector3.ZERO,FRAME)

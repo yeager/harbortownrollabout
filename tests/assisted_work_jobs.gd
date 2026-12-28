@@ -191,6 +191,7 @@ func check() -> void:
 		printerr("One press at the timber bay must load the log in gentle driving mode")
 		quit(1)
 		return
+	check_timber_stack(game.vehicle_model)
 	game.phone._show_action_rows(game.phone._active_jobs())
 	var destination := game.phone.action_rows.get_child(0).get_child(1) as Label
 	if not game.mission_marker.visible or game.phone.current_job != "Sawmill" \
@@ -296,3 +297,27 @@ func drive_timber_to_sawmill(game: Node) -> bool:
 		if item.actor.position.distance_to(car.position) < 14.0:
 			print("Nearby traffic: ", item.model.scene_file_path, ", position ", item.actor.position, ", speed ", item.speed)
 	return false
+
+func check_timber_stack(model: Node3D) -> void:
+	var sections: Array[Vector3] = []
+	var bunk := model.get_node("Log bunk") as MeshInstance3D
+	var top := bunk.position.y + bunk.get_aabb().end.y
+	for layer in 2:
+		for i in 4 - layer:
+			var stock := model.get_node("Timber stock %d %d" % [layer, i]) as Node3D
+			var bark := stock.get_node("Bark") as MeshInstance3D
+			var radius := (bark.mesh as CylinderMesh).top_radius
+			assert(stock.visible and stock.get_child_count() == 1)
+			assert(is_equal_approx(radius, bark.material_override.get_shader_parameter("radius")))
+			var p := Vector2(stock.position.x, stock.position.y)
+			var contacts := 0
+			for other in sections:
+				var gap := p.distance_to(Vector2(other.x, other.y)) - radius - other.z
+				assert(gap > -.001, "Stacked logs overlap")
+				if absf(gap) < .001 and other.y < top + .3:
+					contacts += 1
+			if layer == 0:
+				assert(absf(p.y - radius - top) < .001, "Log misses its bunk")
+			else:
+				assert(contacts == 2, "Top log must bridge two lower logs")
+			sections.append(Vector3(p.x, p.y, radius))
