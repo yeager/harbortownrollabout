@@ -96,6 +96,8 @@
 - [x] [Prepare freight surfaces and compare the shifting warehouse stall across frames 73–74](test-reviews/supercar-city.md#west-freight-approach).
 - [x] [Trace remaining west stalls and prepare truck glazing and tram seating](test-reviews/supercar-city.md#warehouse-glazing-and-tram-seating).
 - [x] [Profile repeated west drives and simplify distant bakery chimney brickwork](model-reviews/bakery-whole-building-20261227.md#chimney-brickwork).
+- [x] [Measure distant streetlamp geometry at four checkpoints and across four west drives](test-reviews/west-lamps.md).
+- [ ] Repeat the streetlamp comparison with stable host load and check close night views before enabling it.
 - [x] [Split west library draws by group and verify imported brick finishes](model-reviews/library-whole-building-20261227.md#west-approach-draw-groups).
 - [x] [Profile all seven entrance groups at driving and walking distances and limit distant mounting hardware](model-reviews/library-whole-building-20261227.md#door-hardware-at-distance).
 - [x] [Give the off-road vehicle dished rims and share tread across all five tyres](model-reviews/east-fleet.md#off-road-wheels).

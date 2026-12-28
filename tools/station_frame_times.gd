@@ -29,6 +29,7 @@ extends SceneTree
 ## Add --private-shopping-materials with --shopping-center to compare separate factory finishes.
 ## Use --lamp-shadows or --no-lamp-shadows to compare cast shadows independently of the platform default.
 ## Use --long-view to extend the camera range.
+## Use --experimental-lamp-lod to simplify distant streetlamp housings and diffusers.
 ## Use --near-lamp-shadows to cut off lamp shadows at 12 m while leaving the lights on.
 ## Use --no-streetlamp-beams to suppress streetlamp illumination while retaining the emissive lenses.
 ## --restore-cabinet-shadows restores the player ambulance fittings for matched drives.
@@ -341,6 +342,8 @@ func run() -> void:
 	if exclude_radio:
 		game.restoring_radio = true
 	game._start_game()
+	if "--experimental-lamp-lod" in options:
+		_install_lamp_lods(game)
 	if exclude_radio:
 		game.radio_enabled = false
 		game.restoring_radio = false
@@ -1714,3 +1717,41 @@ func _pickup_open(camera: Camera3D, car: Node3D, originals: Array, replicas: Arr
 		valid = valid and controls[0] == controls[3] and controls[1] == controls[2]
 	camera.global_transform = pose
 	return valid
+
+func _install_lamp_lods(game: Node) -> void:
+	var shells := {}
+	var count := 0
+	for light in game.street_lights:
+		var mast: Node = light.get_parent()
+		if not mast.name.begins_with("Breakable street lamp"):
+			continue
+		for fixture in mast.get_children():
+			if fixture is MeshInstance3D and fixture.mesh is SphereMesh:
+				if not shells.has(fixture.mesh):
+					shells[fixture.mesh] = _lamp_shell(fixture.mesh)
+				fixture.mesh = shells[fixture.mesh]
+				count += 1
+	print("Experimental road lamp LOD | parts ", count, " | shared meshes ", shells.size())
+
+# Reuse the full sphere vertices for distant fixtures. Keep both equator
+# rows and the UV seam, and skip the collapsed triangles at the poles.
+func _lamp_shell(source: SphereMesh) -> ArrayMesh:
+	var stride := source.radial_segments + 1
+	var last := source.rings + 1
+	var rows := PackedInt32Array()
+	for row in range(last + 1):
+		if mini(row, last - row) % 2 == 0 or abs(2 * row - last) == 1:
+			rows.append(row)
+	var far := PackedInt32Array()
+	for band in range(rows.size() - 1):
+		for column in range(0, source.radial_segments, 2):
+			var a := rows[band] * stride + column
+			var b := rows[band + 1] * stride + column
+			if band > 0:
+				far.append_array(PackedInt32Array([a, a + 2, b]))
+			if rows[band + 1] < last:
+				far.append_array(PackedInt32Array([a + 2, b + 2, b]))
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, source.get_mesh_arrays(), [], {.025: far})
+	mesh.surface_set_material(0, source.material)
+	return mesh
