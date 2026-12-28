@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a seamless original skate-scuff normal and roughness texture."""
+"""Pack skate-scuff normals, roughness and slab grain in one seamless tile."""
 from pathlib import Path
 import math
 import random
@@ -10,6 +10,24 @@ from PIL import Image, ImageDraw
 SIZE = 1024
 SEED = 260126
 OUTPUT = Path(__file__).resolve().parents[1] / "environment" / "rink_ice_detail.png"
+
+
+def slab_grain() -> np.ndarray:
+    """Tile fine aggregate, pores and broad trowel marks in the unused alpha channel."""
+    rng = np.random.default_rng(SEED)
+    grain = rng.normal(0.5, 0.095, (SIZE, SIZE))
+    grain -= (rng.random(grain.shape) < 0.025) * 0.3
+    for cells, amplitude in ((8, 0.055), (32, 0.05), (128, 0.065)):
+        knots = rng.normal(0, amplitude, (cells, cells))
+        # Wrap the final interval back to the first knot on each axis.
+        axis = np.arange(SIZE) * cells / SIZE
+        index = axis.astype(int)
+        t = axis - index
+        t = t * t * (3 - 2 * t)
+        for _ in range(2):
+            knots = (knots[index] * (1 - t[:, None]) + knots[(index + 1) % cells] * t[:, None]).T
+        grain += knots
+    return np.clip(grain, 0.04, 0.96)
 
 
 def main() -> None:
@@ -43,8 +61,9 @@ def main() -> None:
     normal_x = np.clip(0.5 - dx / scale * 0.45, 0, 1)
     normal_z = np.clip(0.5 - dz / scale * 0.45, 0, 1)
     roughness = np.clip(0.19 + height * 0.32, 0, 1)
-    pixels = np.stack((normal_x, normal_z, roughness), axis=-1)
-    Image.fromarray(np.rint(pixels * 255).astype(np.uint8)).save(OUTPUT, optimize=True)
+    pixels = np.stack((normal_x, normal_z, roughness, slab_grain()), axis=-1)
+    Image.fromarray(np.rint(pixels * 255).astype(np.uint8)).save(OUTPUT.with_suffix(".tmp"), format="PNG", optimize=True)
+    OUTPUT.with_suffix(".tmp").replace(OUTPUT)
 
 
 if __name__ == "__main__":

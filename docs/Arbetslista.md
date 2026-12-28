@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Replace the concrete grid and preserve skate scratches under bright daylight](model-reviews/ice-rink-20261223.md#slab-and-ice-materials).
 - [x] [Rate the outdoor rink and skip ice shading and markings on bare concrete](model-reviews/ice-rink-20261223.md#assembled-rink).
 - [x] [Check continuous traffic rendering and identify three repeatable stalls](test-reviews/junction-route-reach-cache-20261226.md#continuous-rendering).
 - [x] [Skip unreachable junction approach samples and verify wraps, displaced starts and traffic queues](test-reviews/junction-route-reach-cache-20261226.md#distance-bounded-approach-sampling).

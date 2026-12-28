@@ -47,8 +47,25 @@ func run() -> void:
 			quit(1)
 			return
 	var ice: ShaderMaterial = rink.visuals.ice_finishes[0]
-	if not ice.get_shader_parameter("ice_detail") is Texture2D:
+	var detail := ice.get_shader_parameter("ice_detail") as Texture2D
+	if detail == null:
 		printerr("Missing ice detail texture.")
+		quit(1)
+		return
+	var packed := detail.get_image()
+	if packed == null or not packed.has_mipmaps() or packed.get_format() != Image.FORMAT_RGBA8:
+		printerr("Rink grain requires alpha data and mipmaps.")
+		quit(1)
+		return
+	var minimum := 1.0
+	var maximum := 0.0
+	for y in range(0, packed.get_height(), 31):
+		for x in range(0, packed.get_width(), 31):
+			var grain := packed.get_pixel(x, y).a
+			minimum = minf(minimum, grain)
+			maximum = maxf(maximum, grain)
+	if minimum > 0.25 or maximum < 0.75:
+		printerr("Missing aggregate variation in the imported rink texture.")
 		quit(1)
 		return
 	print("Rink detail captures saved to ", output)
