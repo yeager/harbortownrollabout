@@ -1792,14 +1792,38 @@ func check_driver_display(game: Node, displacement: Vector3, direction: String) 
 	return true
 
 
+func check_wheel_materials(model: Node3D, count: int, copies: Dictionary[Material, Material]) -> bool:
+	var compatibility := RenderingServer.get_current_rendering_method() == "gl_compatibility"
+	var faces := 0
+	for pattern in ["Pressed steel wheel*", "Raised hub cap*", "Däck*", "Road tire*", "Inner twin tire*"]:
+		for part: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):
+			var source := part.mesh.surface_get_material(0) as StandardMaterial3D
+			var active := part.get_active_material(0) as StandardMaterial3D
+			if not source or not active or source.render_priority != 0:
+				return false
+			var inner: bool = pattern == "Inner twin tire*"
+			if not inner:
+				faces += 1
+			if active.render_priority != (-1 if compatibility and not inner else 0):
+				return false
+			if compatibility and not inner:
+				if copies.get(source, active) != active or source.albedo_color != active.albedo_color:
+					return false
+				copies[source] = active
+	return faces == count * 3
+
+
 func check_truck_fasteners(game: Node, index: int) -> bool:
 	var refuse: bool = index == game.REFUSE
 	var pattern := "Wheel bolt circle*" if refuse else "Wheel lug nut assembly"
 	var rim := "Alloy wheel dish*" if refuse else "Pressed steel wheel*"
 	var root_x := .165 if refuse else -.001
 	var depth := .043 if refuse else .005
+	var wheel_copies: Dictionary[Material, Material] = {}
 	var shared: Mesh
 	for model: Node3D in [game.vehicle_model, game.parked_cars[index]]:
+		if not refuse and not check_wheel_materials(model, game.player_wheels.size(), wheel_copies):
+			return false
 		var groups := model.find_children(pattern, "MeshInstance3D", true, false)
 		if groups.size() != game.player_wheels.size():
 			return false

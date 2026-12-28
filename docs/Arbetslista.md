@@ -1,7 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
 - [x] [Fit and verify shared rim hardware on four construction chassis](model-reviews/civic-fleet.md#construction-truck-wheel-hardware).
-- [ ] Investigate the dim tandem close-up regression in the isolated tipper test.
+- [x] [Reduce frame time in both tipper tandem close-ups](model-reviews/civic-fleet.md#wheel-draw-order).
 - [x] [Add the HDR10 display preset and check Wayland HDR activation and HDMI metadata](graphics-modernization.md#hdr10-displays).
 - [x] [Fit shared garbage truck hardware to all six rims and verify wheel motion](model-reviews/district-fleet.md#refuse-truck-wheel-hardware).
 - [x] [Fit segmented snowmobile tread and check parked and moving costs](model-reviews/mixed-fleet.md#snowmobile-tread).

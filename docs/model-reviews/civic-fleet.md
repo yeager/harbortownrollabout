@@ -43,7 +43,7 @@ The six-wheel chassis uses six two-surface instances instead of 120 individual m
 
 ### Isolated tipper measurements
 
-Pinned Godot NG 26443087b on Linux llvmpipe, Compatibility, 900 × 720, moving camera, shadows enabled, ABBA BAAB, 144 measured frames per variant per view. Values are original → revision. These checks cover one isolated chassis. City performance, hardware GPU performance and Windows remain unmeasured.
+Pinned Godot NG 26443087b on Linux llvmpipe, Compatibility, 960 × 760 captured (900 × 720 requested), moving camera, shadows enabled, ABBA BAAB, 144 measured frames per variant per view. Values are original → revision. These checks cover one isolated chassis. City performance, hardware GPU performance and Windows remain unmeasured.
 
 | View | Mean ms | p95 ms | Final draws |
 | --- | --- | --- | --- |
@@ -55,3 +55,20 @@ Pinned Godot NG 26443087b on Linux llvmpipe, Compatibility, 900 × 720, moving c
 | Rear tandem, sunlit | 44.11 → 44.21 | 47.72 → 49.23 | 2231 → 1696 |
 
 The dim rear close-up was also slower with individual hardware shadows enabled (28.66 → 30.44 ms). Removing those shadows reduced draws but did not resolve that regression. The sunlit tandem mean was nearly unchanged and its p95 increased.
+
+### Wheel draw order
+
+Compatibility now draws the outer tyres, pressed wheel faces and hub covers early with shared opaque material copies. This leaves the original finishes on the chassis and inner twins. The separate low-poly shadow caster experiment was discarded. It barely changed the dim rear mean (30.67 → 30.46 ms) and increased p95 (33.09 → 36.17 ms).
+
+Same rig and sample counts as above, comparing 325373f5 to the draw-order change within each run. Both versions use the detailed hardware. The front and rear camera offsets are 0.95 and 2.4 m beyond the side of the truck. Draw counts were identical within every pair.
+
+| View | Mean ms | p95 ms |
+| --- | --- | --- |
+| Front wheel, shade | 21.80 → 21.23 | 23.07 → 23.87 |
+| 6 m offset | 22.63 → 21.81 | 24.11 → 24.06 |
+| 18 m offset | 13.89 → 13.85 | 15.19 → 15.00 |
+| Rear tandem, dim | 30.06 → 27.05 | 32.17 → 28.63 |
+| Front wheel, sunlit | 26.70 → 25.75 | 29.90 → 29.75 |
+| Rear tandem, sunlit | 42.58 → 39.57 | 45.35 → 42.69 |
+
+The shaded front p95 increased. The distant mean difference is negligible. The largest gains were at the tandem. Matched final frames differed by more than five grayscale levels at two to nine pixels per view. Direct visual comparison retained the vent lips, raised nuts, tyre shoulders and wheel shading. The driving checks passed for all five trucks and cover material sharing between active and parked instances.

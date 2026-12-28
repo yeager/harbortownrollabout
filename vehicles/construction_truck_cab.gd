@@ -72,6 +72,7 @@ static func add_speed_readout(city: Node3D, cab: Node3D) -> Label3D:
 
 
 static var wheel_hardware: ArrayMesh
+static var early_wheel_materials: Dictionary[Material, Material] = {}
 
 
 static func fit_wheel_hardware(chassis: Node3D) -> void:
@@ -83,6 +84,7 @@ static func fit_wheel_hardware(chassis: Node3D) -> void:
 	if not wheel_hardware:
 		wheel_hardware = _build_wheel_hardware()
 	for cap: MeshInstance3D in caps:
+		_prioritize_wheel_faces(cap.get_parent())
 		var trim := MeshInstance3D.new()
 		trim.name = "Wheel lug nut assembly"
 		trim.mesh = wheel_hardware
@@ -127,3 +129,25 @@ static func _build_wheel_hardware() -> ArrayMesh:
 		surface.set_material(finish)
 		surface.commit(mesh)
 	return mesh
+
+
+static func _prioritize_wheel_faces(wheel: Node) -> void:
+	# In Compatibility, draw broad opaque wheel faces before the hidden inner
+	# tyres and chassis. Keep the imported materials on unrelated body parts.
+	if RenderingServer.get_current_rendering_method() != "gl_compatibility":
+		return
+	for part in wheel.get_children():
+		if not part is MeshInstance3D:
+			continue
+		var title := String(part.name)
+		if not (title.begins_with("Däck") or title.begins_with("Road tire")
+				or title.begins_with("Pressed steel wheel") or title.begins_with("Raised hub cap")):
+			continue
+		var original := part.get_active_material(0) as StandardMaterial3D
+		if not original or original.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or original.render_priority != 0:
+			continue
+		if not early_wheel_materials.has(original):
+			var copy := original.duplicate() as StandardMaterial3D
+			copy.render_priority = -1
+			early_wheel_materials[original] = copy
+		part.set_surface_override_material(0, early_wheel_materials[original])
