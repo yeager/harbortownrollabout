@@ -1,7 +1,8 @@
 # Arbetslista för Full rulle i Sjöstaden
 
 - [x] [Measure truss and seam draws at the Space Museum](model-reviews/space-museum-whole-building-20261227.md#roof-draw-audit) and group repeated plates by span.
-- [ ] Review the Space Museum gable transition from both approaches and the gallery.
+- [x] [Review the museum gables and fascia](model-reviews/space-museum-whole-building-20261227.md#gable-finish) from both approaches and the gallery.
+- [ ] Inspect rear gable normals and the roof junction in daylight.
 - [x] [Support the road marking platform rails, fit valves and route the paint line](model-reviews/north-fleet.md#road-marking-platform).
 - [ ] Review hose elbows and operator controls on the marking truck.
 - [x] [Review the vacuum tank ends, add hose storage and guard rails](model-reviews/north-fleet.md#vacuum-tank-and-hose-storage) and check repeated truck construction.

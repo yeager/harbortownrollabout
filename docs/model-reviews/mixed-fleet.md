@@ -43,7 +43,7 @@ The [Sidewinder trail reference](https://www.yamahamotorsports.com/models/sidewi
 
 The targeted vehicle_gallery_drive test selected Snowmobile, checked both parked and player finishes, drove, steered, braked and reversed. The static visual comparison does not establish snow traction or moving highlight quality.
 
-Linux Godot NG 26443087b, Compatibility, llvmpipe with eight workers at 900 × 720. The city was paused for the comparison. A restored the previous clearcoat material on the player fairing. B used the revised shader. The two fresh profiles used ABBA and BAAB. Each block settled for three frames and measured eight consecutive frames. Values are mean milliseconds per frame, with 32 measured frames per finish per view across both runs.
+Linux Godot NG 26443087b, Compatibility, llvmpipe with eight workers at 960 × 760. The city was paused for the comparison. A restored the previous clearcoat material on the player fairing. B used the revised shader. The two fresh profiles used ABBA and BAAB. Each block settled for three frames and measured eight consecutive frames. Values are mean milliseconds per frame, with 32 measured frames per finish per view across both runs.
 
 | View | ABBA A | ABBA B | BAAB A | BAAB B | Draws A and B |
 | --- | ---: | ---: | ---: | ---: | ---: |

@@ -11,6 +11,13 @@ func verify() -> void:
 	game.set_process(false)
 	game.set_physics_process(false)
 	var museum := game.get_node("Rymdhamnen") as Node3D
+	var skin := museum.find_child("Back wall", true, false).material_override as ShaderMaterial
+	assert(skin and skin.shader == preload("res://environment/hangar_cladding.gdshader"))
+	for label in ["Entrance closed gable", "Rear closed gable"]:
+		assert(museum.find_child(label, true, false).material_override == skin)
+	assert(museum.find_children("*gable standing seam*", "MeshInstance3D", true, false).is_empty())
+	var fascia := museum.find_child("Front fascia", true, false).material_override as ShaderMaterial
+	assert(fascia and fascia.shader == preload("res://environment/hangar_fascia.gdshader"))
 	verify_truss_plates(museum)
 	var orbiter := museum.find_child("Orbiter 103", true, false) as Node3D
 	var floor := museum.find_child("Hangar floor", true, false) as MeshInstance3D

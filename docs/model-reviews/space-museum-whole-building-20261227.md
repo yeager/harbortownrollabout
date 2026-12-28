@@ -33,7 +33,7 @@ The delivered [`rymdhamnen.glb`](../../environment/rymdhamnen.glb) contains 907 
 
 The [later cladding review](mill-and-hangar.md#space-museum) supersedes the earlier finish rating above. Current scores are S60, D50, C60, M45, L50 and I70. The overall estimate remains 45/100. Grouping the plates earns no visual points.
 
-On main c7a458d5, one paused city used a 900 × 720 camera at 65° vertical field of view with 108 m far clip. Front offset (0,5,50) aimed at (0,7,18) and interior offset (12,2,17) aimed at (-3,9,-3), relative to the museum in world axes. Day and night used modes 0 and 2. Each cell gives submitted draws, reported primitives and the first twelve hex digits of the PNG SHA-256. These include the scene and shadow passes. Each suppression hid only the named set, after six initial frames and four settling frames per state.
+On main c7a458d5, one paused city used a 960 × 760 camera at 65° vertical field of view with 108 m far clip. Front offset (0,5,50) aimed at (0,7,18) and interior offset (12,2,17) aimed at (-3,9,-3), relative to the museum in world axes. Day and night used modes 0 and 2. Each cell gives submitted draws, reported primitives and the first twelve hex digits of the PNG SHA-256. These include the scene and shadow passes. Each suppression hid only the named set, after six initial frames and four settling frames per state.
 
 | View | Original | Hide 396 truss parts | Hide 76 gable seams | Restored |
 | --- | --- | --- | --- | --- |
@@ -55,3 +55,24 @@ Suppressing the roof structure changes every image. Interior seam suppression le
 | Plate close-up | 286 | 182 | 24.898 | 25.304 | 01c73db76602 |
 
 The entrance improved in both orders. The shorter nine-frame ABBA BAAB run had mixed interior results, including 40.74 to 42.25 ms in daylight. The overhead close-up was slower in both orders. The evidence supports lower draw counts and a local entrance improvement. It does not establish citywide, hardware GPU or Windows speedups.
+
+## Gable finish
+
+The [Breslau hangar photograph](https://www.controller.com/listing/for-sale/246708797/hangar-custom-hangars) shows pale folded cladding and a blue horizontal band. Both triangles now use the wall finish in place of 76 raised strips at runtime. The entrance has blue panels with metal edges and a narrow accent aligned with the sign palette. The GLB retains the original geometry. The shader loses real seam relief at grazing angles.
+
+[Matched crops, original left and revised right](../verification/museum-gables-20261228.jpg) show the entrance, fascia, rear and gallery by day then night. The rear still has a visible change in brightness at the base of the triangle. Provisional color rises from 60 to 65 and material from 45 to 50. Shape 60, detail 50, likeness 50 and integration 70 remain unchanged. The lowest axis gives **50/100**.
+
+Linux Godot NG 26443087b, Compatibility, eight llvmpipe workers, paused city, 960 × 760 captured pixels. The launch request was 900 × 720. Restored original strips and materials alternated with the installed finish in revised/original/original/revised then reverse-version order. Each block settled four frames and timed twelve. All four captures per state and view matched pixel for pixel.
+
+| View | Original draws | Revised draws | Original ms/frame | Revised ms/frame |
+| --- | ---: | ---: | ---: | ---: |
+| Entrance day | 1319 | 1204 | 41.97 | 37.59 |
+| Fascia day | 980 | 888 | 38.90 | 39.38 |
+| Rear day | 1932 | 1780 | 42.61 | 41.55 |
+| Gallery day | 1102 | 1006 | 48.59 | 47.89 |
+| Entrance night | 1018 | 922 | 35.68 | 36.34 |
+| Fascia night | 616 | 539 | 37.25 | 34.89 |
+| Rear night | 1187 | 1111 | 34.45 | 33.96 |
+| Gallery night | 747 | 710 | 46.71 | 45.11 |
+
+Draws fell in every view. Timing regressed at the daytime fascia and nighttime entrance. This measures a local Linux software render only. The museum route and surface test passed.

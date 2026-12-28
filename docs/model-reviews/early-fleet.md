@@ -25,6 +25,6 @@ Blender 5.3.1 game profile passed after triangulating the punched wheel caps. UV
 
 Material response rises from 45 to 50. The off state now shows depth but looks dark at an angle. A full flash still saturates the center. The shallow grille, blank badge, heavy pillars and wet and night checks remain open.
 
-Godot NG 26443087b on Linux Compatibility llvmpipe, 900 × 720, matched daylight, camera and vehicle position. The initial direct model swap left the previous driver's pose above the roof. Only lamp crops from that baseline are used. Normal menu selection placed the driver below the roof. No performance inference.
+Godot NG 26443087b on Linux Compatibility llvmpipe, 960 × 760, matched daylight, camera and vehicle position. The initial direct model swap left the previous driver's pose above the roof. Only lamp crops from that baseline are used. Normal menu selection placed the driver below the roof. No performance inference.
 
 The fleet_high_beams test passed on 77 vehicles after correcting the articulated dumper's shared LED surface lookup. The test checks both estate shader defaults, flash energy and restoration, the dumper's two beams and unchanged rear work lenses. The articulated_dumper_playable scenario also passed.

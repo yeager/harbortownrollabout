@@ -15,13 +15,20 @@ func build(city: Node3D, street_edge_x: float) -> void:
 	var exhibit := preload("res://environment/rymdhamnen.glb").instantiate() as Node3D
 	# The exported entrance faces +Z. The forecourt and entrance opening sit at local -Z.
 	exhibit.rotation.y = PI
+	# The continuous folded finish replaces the sparse raised strips on both gables.
+	for seam in exhibit.find_children("*gable standing seam*", "MeshInstance3D", true, false):
+		seam.free()
 	_instance_gussets(exhibit.get_node("Rymdhamnen"))
 	add_child(exhibit)
 	var cladding := ShaderMaterial.new()
 	cladding.shader = preload("res://environment/hangar_cladding.gdshader")
 	for part in exhibit.find_children("*", "MeshInstance3D", true, false):
-		if part.name.begins_with("Corrugated wall") or part.name.begins_with("Entrance wing cladding") or part.name == "Back wall":
+		if part.name.begins_with("Corrugated wall") or part.name.begins_with("Entrance wing cladding") \
+				or part.name in ["Back wall", "Entrance closed gable", "Rear closed gable"]:
 			part.material_override = cladding
+	var fascia := ShaderMaterial.new()
+	fascia.shader = preload("res://environment/hangar_fascia.gdshader")
+	exhibit.find_child("Front fascia", true, false).material_override = fascia
 	_add_roof_drainage(city)
 	_add_forecourt(city, street_edge_x)
 	# Recess the lenses in the soffit of the imported entrance marquee.

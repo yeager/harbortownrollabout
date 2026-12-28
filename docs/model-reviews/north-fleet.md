@@ -27,7 +27,7 @@ Pinned Linux headless checks passed the pump and timber sequence with the defaul
 
 The previous lower row penetrated the steel bunks by 80–104 mm. The new 394–502 mm diameter logs use tangent circular sections. After assisted loading, tests/assisted_work_jobs.gd checks each lower log against the actual bunk height and each upper log against both supporting logs within 1 mm. This checks nominal cylinders, excluding small differences from the 24-sided approximation. The crane collected, secured and delivered the log. The seven independent pivots remain intact. Shading the existing caps eliminates fourteen secondary cylinders.
 
-An initial shader using angular coordinates throughout looked striped and took longer in three separate process comparisons. The revised shader uses side UVs and limits the angle calculation to the ends. For the final comparison one paused city alternated the original and revised assemblies in ABBA BAAB order. Linux Godot NG 26443087b, Compatibility, eight llvmpipe workers, 900 × 720, three settling frames then eight measured frames per block. Each mean covers 32 frames per assembly. Draws include the city and shadow passes.
+An initial shader using angular coordinates throughout looked striped and took longer in three separate process comparisons. The revised shader uses side UVs and limits the angle calculation to the ends. For the final comparison one paused city alternated the original and revised assemblies in ABBA BAAB order. Linux Godot NG 26443087b, Compatibility, eight llvmpipe workers, 960 × 760, three settling frames then eight measured frames per block. Each mean covers 32 frames per assembly. Draws include the city and shadow passes.
 
 | View | Original draws | Original ms/frame | Revised draws | Revised ms/frame |
 | --- | ---: | ---: | ---: | ---: |
@@ -50,7 +50,7 @@ The Linux Compatibility checks covered head curvature, 50 tyre poses against cab
 
 [Rear service views](../verification/vacuum-door-20261228.jpg) use a separate fixture at 0°, 45° and 95° because a building blocked the fourth city camera. The drain scenario verified hose lowering, retraction, saved drainage and renewed flooding after heavy rain.
 
-Godot NG 26443087b on Linux Compatibility with eight llvmpipe workers at 900 × 720. Two fresh profiles used matching daylight cameras and six settling frames before twelve timed frames per view. Draws changed from 1609 to 1557 at the cab quarter, 1255 to 1261 broadside and 1276 to 1234 near the rear. Mean milliseconds per frame changed from 46.50 to 46.87, 38.95 to 37.47 and 48.10 to 48.87 respectively. These short samples are mixed.
+Godot NG 26443087b on Linux Compatibility with eight llvmpipe workers at 960 × 760. Two fresh profiles used matching daylight cameras and six settling frames before twelve timed frames per view. Draws changed from 1609 to 1557 at the cab quarter, 1255 to 1261 broadside and 1276 to 1234 near the rear. Mean milliseconds per frame changed from 46.50 to 46.87, 38.95 to 37.47 and 48.10 to 48.87 respectively. These short samples are mixed.
 
 ## Road marking platform
 
@@ -60,7 +60,7 @@ Each tank now has round bands, a sealed lid with a handle and a shutoff feeding 
 
 The assembly restore test checks the deck on initial and cached builds, including mesh identity and the independent spray carriage. Carrier frame, rear bodywork and cab LOD checks passed. The marking job test now checks the source key separately from localized phone, marker and HUD text. The Swedish run painted the crosswalk, centerline and parking dividers, including progress, sound, receipts and rewards.
 
-[Matched city views](../verification/marking-city-20261228.jpg) compare original equipment on the left with revised equipment on the right. A building hid the rear in the initial separate runs. The paired test uses a closer rear camera. Godot NG 26443087b on Linux Compatibility, eight llvmpipe workers at 900 × 720, same paused city, ABBA BAAB order. Each block settled for three frames and measured ten frames for 40 timed frames per version per view.
+[Matched city views](../verification/marking-city-20261228.jpg) compare original equipment on the left with revised equipment on the right. A building hid the rear in the initial separate runs. The paired test uses a closer rear camera. Godot NG 26443087b on Linux Compatibility, eight llvmpipe workers at 960 × 760, same paused city, ABBA BAAB order. Each block settled for three frames and measured ten frames for 40 timed frames per version per view.
 
 | View | Original draws | Original ms/frame | Revised draws | Revised ms/frame |
 | --- | ---: | ---: | ---: | ---: |
