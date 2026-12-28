@@ -26,6 +26,8 @@ rubber = finish('Rubber', (.018,.021,.024), .83)
 steel = finish('Brushed alloy', (.42,.46,.49), .31,.63)
 dark = finish('Graphite', (.055,.076,.097), .52,.24)
 glass = finish('Smoked glass', (.046,.126,.174), .14,.32)
+glass.node_tree.nodes.get('Principled BSDF').inputs['Alpha'].default_value = .42
+glass.surface_render_method = 'BLENDED'
 yellow = finish('Reflector', (.99,.59,.018), .33)
 red = finish('Safety red', (.78,.022,.012), .32)
 parts = [body]
@@ -36,7 +38,7 @@ def add(mat, bevel=0):
     o.data.materials.append(mat)
     if bevel:
         b = o.modifiers.new('Rolled edge', 'BEVEL')
-        b.width, b.segments = bevel, 3
+        b.width, b.segments = bevel, 2
         b.harden_normals = True
     parts.append(o)
     return o
@@ -119,12 +121,21 @@ for y in [-1.6,-.54,.54,1.6,2.66]:
 # Front driving station and wraparound glazing.
 cab_start = len(parts)
 box((0,-3.54,.87),(2.54,.98,.90),white,.06)
-box((0,-3.52,1.61),(2.63,1.12,.73),dark,.07)
+box((0,-3.52,1.303),(2.63,1.12,.10),dark,.02)
+box((0,-3.52,1.943),(2.63,1.12,.062),dark,.016)
+box((0,-4.062,1.63),(.079,.06,.60),dark)
+box((0,-3.04,1.625),(2.6,.18,.62),dark)
+box((0,-3.92,1.372),(2.47,.24,.093),dark,.018)
+for side in [-1,1]:
+    box((side*1.275,-4.036,1.63),(.092,.12,.60),dark,.015)
+    box((side*.672,-3.274,1.494),(.50,.115,.38),rubber,.048)
+    box((side*.672,-3.275,1.727),(.30,.122,.14),rubber,.038)
+    box((side*1.302,-3.48,1.63),(.066,.06,.59),dark)
 box((0,-3.5,2.005),(2.77,1.25,.094),white,.04)
 for side in [-1,1]:
-    box((side*.653,-4.087,1.63),(1.23,.035,.568),glass,.016)
+    box((side*.653,-4.087,1.63),(1.23,.008,.568),glass)
     box((side*.647,-2.954,1.78),(1.16,.038,.295),glass,.014)
-    box((side*1.321,-3.53,1.64),(.031,.93,.54),glass,.014)
+    box((side*1.321,-3.53,1.64),(.008,.93,.57),glass)
     box((side*1.34,-3.52,1.64),(.022,.035,.55),rubber)
     box((side*1.283,-3.595,.98),(.034,.768,.482),white,.015)
     box((side*1.31,-3.30,1.15),(.028,.15,.038),dark)
@@ -135,6 +146,14 @@ for side in [-1,1]:
     rod((side*.49,-4.122,1.47),(side*1.09,-4.122,1.56),.018,rubber)
     for k in range(2):
         box((side*1.353,-3.65,.38+.185*k),(.212,.75,.062),steel,.014)
+# Front helm, inclined toward the left seat.
+rod((-.672,-3.93,1.35),(-.672,-3.766,1.505),.033,dark)
+bpy.ops.mesh.primitive_torus_add(major_radius=.167,minor_radius=.017,major_segments=32,
+    minor_segments=8,location=(-.672,-3.766,1.505),rotation=(-.81,0,0))
+add(rubber)
+for i in range(3):
+    a = 2*pi*i/3
+    rod((-.672,-3.766,1.505),(-.672+.167*cos(a),-3.766+.115*sin(a),1.505-.121*sin(a)),.012,dark)
 # Fit the complete cab and mirrors to the specified height above the step.
 for o in parts[cab_start:]:
     scale = (1.755-.30)/(2.052-.30)
@@ -183,20 +202,52 @@ for side in [-1,1]:
         box((0,side*4.265,z),(.32,.30,.066),red,.025)
     rod((0,side*4.33,.293),(0,side*4.33,.72),.054,steel)
     rod((0,side*4.33,.69),(0,side*4.33,.742),.078,red)
+def wheel(x, y):
+    """Turn a tyre, recessed rim and cap around one common axle."""
+    side = 1 if x > 0 else -1
+    profile = [
+        (-.25,.04,0), (-.25,.61,0), (-.216,.68,0), (-.165,.71,0),
+        (-.091,.71,0), (-.078,.69,0), (-.065,.71,0),
+        (.065,.71,0), (.078,.69,0), (.091,.71,0), (.165,.71,0), (.224,.687,0), (.268,.61,0), (.276,.51,0),
+        (.258,.395,0), (.278,.385,1), (.28,.347,1), (.238,.318,2),
+        (.237,.291,1), (.269,.26,1), (.269,.14,1), (.314,.121,1),
+        (.322,.04,1)]
+    count = 32
+    verts, faces = [], []
+    for i,(offset,radius,_) in enumerate(profile):
+        for j in range(count):
+            angle = 2*pi*j/count
+            verts.append((offset,radius*cos(angle),radius*sin(angle)))
+            if i:
+                a = (i-1)*count+j
+                b = (i-1)*count+(j+1)%count
+                faces.append((a,b,b+count,a+count))
+    mesh = bpy.data.meshes.new("Recessed road wheel")
+    mesh.from_pydata(verts,[],faces)
+    for mat in (rubber,steel,dark):
+        mesh.materials.append(mat)
+    for f in mesh.polygons:
+        f.material_index = profile[f.index//count+1][2]
+        f.use_smooth = True
+    o = bpy.data.objects.new("Wheel",mesh)
+    bpy.context.collection.objects.link(o)
+    o.location = (x,y,.71)
+    if x < 0:
+        o.rotation_euler.z = pi
+    parts.append(o)
+    rod((x-.245,y,.71),(x+.245,y,.71),.09,dark,16)
+    rod((x+.305*side,y,.71),(x+.324*side,y,.71),.055,steel,16)
+
+
 combine('Aircraft towing tractor',parts)
 for side in [-1,1]:
     for y in [-2,2]:
         parts.clear()
         x=side*1.16
-        rod((x-.265,y,.71),(x+.265,y,.71),.695,rubber,48)
-        for j in range(36):
-            a=2*pi*j/36
-            box((x,y+.69*sin(a),.71+.69*cos(a)),(.486,.085,.04),rubber).rotation_euler.x=-a
-        for radius,depth,mat in [(.388,.277,steel),(.326,.284,dark),(.292,.292,steel),(.146,.323,steel)]:
-            rod((x+side*.26,y,.71),(x+side*depth,y,.71),radius,mat,36)
+        wheel(x, y)
         for j in range(10):
             a=j*pi/5
             z=.71+.216*sin(a)
-            rod((x+side*.29,y+.216*cos(a),z),(x+side*.314,y+.216*cos(a),z),.026,dark,6)
+            rod((x+side*.263,y+.216*cos(a),z),(x+side*.301,y+.216*cos(a),z),.026,dark,6)
         combine('Wheel',parts)
 bpy.ops.export_scene.gltf(filepath=output,export_format='GLB',export_yup=True)

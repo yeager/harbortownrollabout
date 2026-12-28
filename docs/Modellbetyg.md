@@ -120,7 +120,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 
 | Subject and source review | S | D | C | M | L | I | Quality |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Aircraft towing tractor](model-reviews/aircraft-tug.md) | 80 | 70 | 80 | 60 | 70 | 70 | **60/100** |
+| [Aircraft towing tractor](model-reviews/aircraft-tug.md) | 80 | 75 | 80 | 65 | 70 | 70 | **65/100** |
 | [Clinic](model-reviews/clinic-whole-building-20261227.md#clinic-glazing-revision) | 65 | 55 | 65 | 45 | 50 | 70 | **45/100** |
 | [Bakery](model-reviews/bakery-whole-building-20261227.md#upper-windows) | 70 | 55 | 70 | 50 | 55 | 60 | **50/100** |
 | [Fire Station](model-reviews/fire-station-whole-building-20261227.md#painted-timber-revision) | 65 | 50 | 70 | 45 | 60 | 70 | **45/100** |

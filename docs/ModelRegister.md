@@ -143,7 +143,7 @@
 | [PatrolRadar.glb](<../vehicles/PatrolRadar.glb>) | 4,400 | 5 | 0 |
 | [a_traktor.glb](<../vehicles/a_traktor.glb>) | 129,478 | 38 | 2 |
 | [adrio_matrex.glb](<../vehicles/adrio_matrex.glb>) | 50,086 | 17 | 0 |
-| [aircraft_tug.glb](<../vehicles/aircraft_tug.glb>) | 23,616 | 7 | 0 |
+| [aircraft_tug.glb](<../vehicles/aircraft_tug.glb>) | 20,304 | 7 | 0 |
 | [airstrim_globetour.glb](<../vehicles/airstrim_globetour.glb>) | 44,588 | 12 | 0 |
 | [ambulance.glb](<../vehicles/ambulance.glb>) | 268,746 | 39 | 1 |
 | [ambulance_helicopter.glb](<../vehicles/ambulance_helicopter.glb>) | 87,600 | 14 | 0 |
