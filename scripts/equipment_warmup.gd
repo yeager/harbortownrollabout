@@ -29,6 +29,12 @@ static func schedule(parent: Node, game: Node) -> void:
 	street.add_beam()
 	street.sample_platform(game.tram)
 	street.sample_road_rail(game.road_rail_job.machine)
+	# The rounded hopper and recessed shop panels use different vertex layouts from boxes.
+	if game.street_sweeper:
+		street.sample_surface(game.street_sweeper.vehicle.get_node_or_null("Tapered collection hopper") as MeshInstance3D)
+	var bakery := game.get_node_or_null("Bageriet")
+	if bakery:
+		street.sample_surface(bakery.find_child("Shop window recess*", true, false) as MeshInstance3D)
 	# The west approach sees both crowns outside the reach of local lights.
 	street.sample_tree(game.get_node_or_null("StreetTree_00"), 0.8)
 	street.sample_tree(game.get_node_or_null("StreetTree_01"), -0.8)
@@ -366,7 +372,6 @@ func sample_platform(tram: Node) -> void:
 	logs.set_shader_parameter("grain_map", preload("res://art/surfaces/timber_grain.png"))
 	sample_material(logs, distant)
 	sample_shader(preload("res://environment/quay_paving.gdshader"), distant)
-	sample_shader(preload("res://environment/sweeper_body_finish.gdshader"), distant)
 	# Gauge markings and protective glass share programs across vehicles and pumps.
 	var scale_marks := StandardMaterial3D.new()
 	scale_marks.cull_mode = BaseMaterial3D.CULL_DISABLED

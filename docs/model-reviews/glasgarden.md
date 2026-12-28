@@ -124,3 +124,20 @@ A disposable instrumented build of the pinned engine timed GLES3 opaque bindings
 | A2 | 2919.78 | 259.23 | 162.85 | 259.23 | 71.36 |
 
 Frame 28 draw-thread writes fell from 1,916,928 and 1,880,064 bytes to zero. Equipment preparation averaged 54 ms longer with substantial variation between controls. This shifts work to startup. The reliable gain is avoiding the first-appearance hitch. Every frame still exceeded 33.33 ms on Linux software rendering.
+
+## Bakery and sweeper first appearance
+
+The earlier arcade trace identified the unshaded bakery backing on frame 7 and the tapered sweeper hopper on frame 114. Their opaque bindings took 74.55 and 87.04 ms in the instrumented build. A generic box already sampled the sweeper shader but missed the live surface. The revised offscreen pass uses the actual hopper and a bakery recess with the shared backing material. The next trace located both expensive bindings before the drive. Neither exceeded 12 ms on the two target frames.
+
+[Frame data](../test-reviews/arcade-hopper.csv) follow the same westbound protocol. Both variants include the road–rail samples. A loads the equipment script from 4de349ea and B uses the new samples. Local sweeper shape edits were present in both and remain separate. The pinned engine ran all four drives with matching player, camera and traffic checksums, 600 focused frames and identical final RGB images.
+
+| Run | Equipment preparation ms | Frame 7 ms | Frame 114 ms | Worst ms | Mean ms |
+|---|---:|---:|---:|---:|---:|
+| A1 | 4013.99 | 169.03 | 178.06 | 178.06 | 78.84 |
+| B1 | 3411.20 | 81.67 | 71.05 | 114.56 | 71.01 |
+| B2 | 3587.87 | 83.52 | 66.40 | 128.41 | 76.24 |
+| A2 | 3328.60 | 156.03 | 158.13 | 158.13 | 71.44 |
+
+The worst frame moved from 114 to 4. The earlier draw trace associates frame 4 with the Supercar indicator. Frame 7 draw-thread writes fell from 1,527,808 bytes to zero in both comparisons. Frame 114 already had zero writes, but draw running time fell from 139–154 to 47–50 ms. Mean frame time and preparation time changed direction with test order. The evidence supports lower first-appearance stalls on Linux software rendering. No steady-state speedup or startup saving is established.
+
+The graphical splash test matched both live meshes and materials once each, left zero warmup viewports and reproduced the previous 1280 × 720 menu in RGB. The sweeper test passed traffic yielding, wheels, leaf clearance, checkpoint and single reward checks.

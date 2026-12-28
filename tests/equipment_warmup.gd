@@ -26,6 +26,7 @@ var shader_counts := {
 	"drain_cast_iron.gdshader": 0,
 	"e33_headlamp_glass.gdshader": 0,
 	"sweeper_body_finish.gdshader": 0,
+	"bakery_backing.gdshader": 0,
 	"quay_paving.gdshader": 0,
 	"timber_end_grain.gdshader": 0,
 	"suv_rear_reflector.gdshader": 0,
@@ -147,6 +148,13 @@ func _observe(node: Node) -> void:
 					if sample.position.x > 0 and "uniform vec2 canal_end_span" in material.shader.code:
 						platform["quay wall"] = true
 					var file := material.shader.resource_path.get_file()
+					if file in ["sweeper_body_finish.gdshader", "bakery_backing.gdshader"]:
+						var source := current_scene.game.street_sweeper.vehicle.get_node("Tapered collection hopper") as MeshInstance3D
+						if file == "bakery_backing.gdshader":
+							source = current_scene.game.get_node("Bageriet").find_child("Shop window recess*", true, false) as MeshInstance3D
+						assert(sample.mesh == source.mesh and material == source.get_active_material(0))
+						var center: Vector3 = sample.transform * sample.get_aabb().get_center()
+						assert(not lamp and center.is_equal_approx(Vector3(-1.25, 0, -3)))
 					if file == "timber_end_grain.gdshader":
 						timber_texture = material.get_shader_parameter("grain_map") == preload("res://art/surfaces/timber_grain.png")
 					var view := (2 if lamp else 0) + int(sample.position.x > 0)
