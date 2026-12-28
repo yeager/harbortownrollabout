@@ -167,6 +167,8 @@
 - [x] [Texture Glasgården masonry, support the canopy and check night lighting](model-reviews/glasgarden.md#brick-and-canopy).
 - [x] [Give the four Glasgården display bays visible interior depth](model-reviews/glasgarden.md#ceramic-displays).
 - [x] [Cull objects behind six solid Glasgården panels and compare fifteen image pairs](model-reviews/glasgarden.md#arcade-occlusion).
+- [x] [Verify Glasgården occlusion in four matched westbound drives](model-reviews/glasgarden.md#westbound-drive).
+- [ ] Trace the recurring frame 28 draw stall on the Glasgården approach.
 - [ ] Reduce Glasgården display shader cost in the oblique and street views before varying the arrangements and reviewing side elevations.
 - [x] [Raise four garage beams, anchor the lamps and extend the door track supports](model-reviews/fire-station-whole-building-20261227.md#garage-ceiling).
 - [x] [Compare and reject two vertex-stage siding changes on the shared station and bakery shader](model-reviews/fire-station-whole-building-20261227.md#siding-coordinate-experiment).

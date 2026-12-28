@@ -23,6 +23,8 @@ extends SceneTree
 ## Add --construction-site for the avenue along the construction yard.
 ## Pass Godot --fixed-fps 60 before --script to compare the same simulated duration.
 ## The reported frame times always use the wall clock.
+## Use --arcade-approach --drive for the westbound Glasgården lane.
+## Add --no-arcade-panels to disable only the six solid arcade occluders.
 ## Pass options after --. Use --west-clinic, --bakery, --depot, --warehouse, --shopping-center or --construction-site to select a route.
 ## Add --private-warehouse-materials with --warehouse to reconstruct the old separate-material control.
 ## Add --experimental-shopping-materials to enable the mall candidate; it is disabled by default.
@@ -194,16 +196,23 @@ func run() -> void:
 		return
 	var drive := "--drive" in options
 	var museum := "--museum-approach" in options
-	if museum:
+	var arcade := "--arcade-approach" in options
+	if "--no-arcade-panels" in options and not arcade:
+		printerr("--no-arcade-panels requires --arcade-approach")
+		quit(2)
+		return
+	if museum or arcade:
+		var route_flag := "--museum-approach" if museum else "--arcade-approach"
 		if not drive or "--no-building-occluders" in options:
-			printerr("Museum approach requires --drive and building occlusion.")
+			printerr(route_flag, " requires --drive and building occlusion.")
 			quit(2)
 			return
-		# The standard warmup sweeps east, away from the museum.
+		# The standard warmup sweeps east, away from these westbound routes.
 		for conflict in ["--warm-route", "--display-route", "--west-clinic", "--bakery", "--depot",
-				"--warehouse", "--shopping-center", "--construction-site", "--canal-bridge"]:
+				"--warehouse", "--shopping-center", "--construction-site", "--canal-bridge",
+				"--arcade-approach" if museum else "--museum-approach"]:
 			if conflict in options:
-				printerr("--museum-approach conflicts with ", conflict)
+				printerr(route_flag, " conflicts with ", conflict)
 				quit(2)
 				return
 	if "--no-hangar-walls" in options and not museum:
@@ -790,10 +799,24 @@ func run() -> void:
 		for wall in walls:
 			wall.visible = "--no-hangar-walls" not in options
 		print("Hangar coverage ", walls[0].visible)
-	var heading := PI / 2 if museum else -PI / 2
+	if arcade:
+		route_name = "Glasgården approach"
+		# Drive starts 24 m before the nominal midpoint. Start 18 m east of the entrance.
+		midpoint = game.GLASGARDEN_ORIGIN.x + 42.0
+		lane_z = game.tram.SOUTH - game.tram.LANE_OFFSET
+		var panels := (game.get_node("Glasgarden") as Node3D).find_children("Building occluder*", "OccluderInstance3D", true, false)
+		if not root.use_occlusion_culling or panels.size() != 6:
+			printerr("Arcade approach requires all six building occluders.")
+			game._finish_quit(false, 2)
+			return
+		for panel: OccluderInstance3D in panels:
+			panel.visible = "--no-arcade-panels" not in options
+		print("Arcade coverage ", panels[0].visible)
+	var heading := PI / 2 if museum or arcade else -PI / 2
 	game.ambulance.rotation.y = heading
 	var times := PackedFloat64Array()
 	var route_positions := PackedVector2Array()
+	var arcade_camera_path: Array[Transform3D] = []
 	var draw_calls := PackedInt64Array()
 	var primitives := PackedInt64Array()
 	var previous := 0
@@ -954,6 +977,8 @@ func run() -> void:
 		for item in game.traffic_data:
 			traffic_trajectory.append(item.actor.position)
 		game._update_camera(0,true)
+		if arcade and frame > 0:
+			arcade_camera_path.append(game.camera.global_transform)
 		if limit_parked_shadows:
 			var suppressed := _update_parked_shadow_range(game.camera.global_position, parked_shadow_meshes, parked_shadow_near)
 			suppressed_parked_max = maxi(suppressed_parked_max, suppressed)
@@ -1084,6 +1109,8 @@ func run() -> void:
 			quit(1)
 			return
 		print("Player path checksum: ", hash(route_positions), " | finish: ", route_positions[-1])
+		if arcade:
+			print("Arcade camera checksum: ", hash(arcade_camera_path), " | poses: ", arcade_camera_path.size())
 	var actual_rain: bool = game.weather.rain_particles.emitting
 	if root.size != requested_size:
 		printerr("Benchmark resolution changed: requested ", requested_size, ", got ", root.size)

@@ -88,3 +88,24 @@ Second pass ABBA BAAB with twelve timed frames per block. The side and rear came
 | Rear | 1492 → 161 | 38.06 → 28.73 |
 
 All 15 paired final frames matched exactly in RGB. The interior wall view improved in all eight paired blocks across both launches. The oblique view improved in seven. Street timing changed direction on the repeat. These are local gains in paused views with building occlusion enabled. Driving and Windows performance remain unmeasured here.
+
+## Westbound drive
+
+The six panels improved measured throughput from 13.55 to 15.80 FPS (+16.6%) on this route. Mean frame time fell from 73.78 to 63.28 ms. These are aggregate results from two runs per condition using Linux llvmpipe with eight workers, Godot NG 26443087b Compatibility at 960 × 600 under Xvfb. Every frame still exceeded the 30 FPS budget. Hardware rendering and Windows remain untested.
+
+Run `tools/station_frame_times.gd` with these options after the argument separator. Add `--no-arcade-panels` for A only. Keep other building occluders enabled.
+
+```
+--vehicle=45 --arcade-approach --view-130 --no-adaptive-graphics --daylight --no-radio --fixed-traffic-paint --drive --frames=150 --warm-equipment --engine-times --draw-scheduler --update-scheduler --min-drive-progress=15
+```
+
+A preliminary start 36 m east of the entrance failed the distance check at 11.862 m. Each measured run used fresh user directories with the same Mesa cache copied from that preliminary drive. Starting 18 m east gave 26.369 m of travel in the westbound lane. All 600 frames retained focus. Each run matched player path 1334642985, traffic trajectory 2178687816 and camera checksum 566347733 over 150 poses. The four [final frames](../verification/arcade-drive.png) matched exactly in RGB. [Per-frame samples](../test-reviews/arcade-drive.csv) include world coordinates, draw counts and running times.
+
+| Run | Mean ms | Median ms | p95 ms | FPS | Mean draws | Mean primitives |
+|---|---:|---:|---:|---:|---:|---:|
+| A1 | 72.98 | 69.33 | 78.13 | 13.70 | 5027 | 777781 |
+| B1 | 62.91 | 59.06 | 68.99 | 15.90 | 4148 | 606102 |
+| B2 | 63.65 | 59.74 | 70.67 | 15.71 | 4148 | 606101 |
+| A2 | 74.58 | 69.59 | 79.27 | 13.41 | 5027 | 777781 |
+
+Frame 24 exceeded 200 ms only in A. Frame 28 at X −274.715 exceeded 200 ms in every run. In B it took 240.15 and 242.98 ms with 224.31 and 227.25 ms of draw running time. The cause needs a draw trace.
