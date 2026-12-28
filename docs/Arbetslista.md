@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Isolate first-visit cache effects on three junction stalls and record the equipment control](test-reviews/junction-route-reach-cache-20261226.md#first-visit-to-the-junction).
+- [ ] Attribute remaining frame 219 draw work to specific materials and lights before extending warmup.
 - [x] [Replace the concrete grid and preserve skate scratches under bright daylight](model-reviews/ice-rink-20261223.md#slab-and-ice-materials).
 - [x] [Rate the outdoor rink and skip ice shading and markings on bare concrete](model-reviews/ice-rink-20261223.md#assembled-rink).
 - [x] [Check continuous traffic rendering and identify three repeatable stalls](test-reviews/junction-route-reach-cache-20261226.md#continuous-rendering).

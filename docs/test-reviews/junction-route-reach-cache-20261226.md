@@ -95,3 +95,29 @@ The independent [daylight drive](../verification/junction-route-steps.jpg) used 
 Compare the queue query from 8ca0b39b with a2c750bc during the same fixed-step daylight drive. Use the settings above with eight llvmpipe workers, adaptive quality disabled, 560 simulation steps then 40 warmup draws. Time 320 consecutive frames per run in ten-frame blocks, repeating ABBA BAAB four times and reversing assignments on the second run. Each variant covers every frame once. Movement digests, paired draw counts and final RGB images matched.
 
 Including stalls, baseline throughput was 5.918 FPS and revised throughput was 5.915 FPS. Median game update time went from 5.498 to 5.429 ms. Both runs stalled at frames 164, 169 and 219, with frame 219 taking 4.81 and 4.88 seconds under opposite assignments. The queue change shows no measurable FPS benefit here. Investigate these stalls separately. This Linux software test gives no Windows or hardware GPU result.
+
+## First visit to the junction
+
+[Replay tool](../../tools/junction_first_visit.gd) and [320 measured intervals per run](junction-first-visit.csv). Use the continuous rendering setup above with stock traffic code and fresh absolute XDG directories per run. Copy the chosen Mesa cache into the new cache directory before launching. The original seed was an unrelated vehicle run. No driver cache is shipped.
+
+```sh
+LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=8 taskset -c 0-7,16-23 \
+  xvfb-run -a -s '-screen 0 960x760x24 -nolisten tcp' godot-4.8 \
+  --fixed-fps 60 --audio-driver Dummy --rendering-method gl_compatibility \
+  --resolution 900x720 --windowed --script res://tools/junction_first_visit.gd
+```
+
+Append `-- --warm-equipment` to schedule the Compatibility equipment pass. This isolates the pass and skips the rest of the splash. ROW reports zero-based frame, post-draw interval and game update in microseconds, draws and primitives. SPIKE logs position, camera, interval, Linux process write counters across draw and approximate Unix end time in seconds. Compare the END movement digest and RGB in `user://junction-end.png` before comparing timings.
+
+For the subset experiment, collect only files under `mesa_shader_cache/*/*` with modification times inside the three control intervals, ending at their SPIKE timestamps. Preserve relative paths when adding those files to a fresh copy of the unrelated seed. The 15, 14 and 97 files respectively total 2,261,067 bytes. The same 126 paths appeared around those frames in both earlier traffic runs, allowing 150 ms for the final screenshot when reconstructing those clocks. File timestamps indicate association, not compilation duration.
+
+| Seed and setup | 164 ms | 169 ms | 219 ms | Median ms | p95 ms |
+|---|---:|---:|---:|---:|---:|
+| Unrelated | 980.44 | 927.48 | 4663.03 | 143.26 | 165.02 |
+| Unrelated plus 126 files | 270.30 | 428.27 | 1647.90 | 185.74 | 301.87 |
+| Previous traffic run | 185.61 | 313.87 | 1133.90 | 144.54 | 162.63 |
+| Unrelated plus equipment pass | 668.43 | 881.96 | 3733.64 | 212.15 | 264.69 |
+
+The first three measurements used the development version of the replay without the equipment pass. The previous traffic seed ran first, followed by unrelated, subset and equipment. All four movement digests and final RGB images matched. Host load varied substantially. The equipment run also differed slightly in draw counts and primitives. Compare isolated stalls only.
+
+The equipment first draw took 39.82 s on this renderer. Of the 126 paths, 36 already existed before the measured drive, 77 appeared during the three stalls and 13 were absent. Even with the equipment pass, frame 219 spent just 5.67 ms in the game update and 3.73 s overall. The subset result points to substantial first-use rendering work, with additional delays even on repeat visits. Next identify the materials and lighting variants associated with the remaining 71 writes at frame 219. Cache copying is only a local diagnostic. No production performance improvement is claimed.
