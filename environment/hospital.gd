@@ -188,14 +188,16 @@ static func _add_doctor_car_display(car: Node3D, label: String, image: Image, si
 func _build_ward_shell(world: Node3D, height: float) -> void:
 	var left := ENTRANCE_X - ENTRANCE_WIDTH*.5
 	var right := ENTRANCE_X + ENTRANCE_WIDTH*.5
+	var render_finish := ShaderMaterial.new()
+	render_finish.shader = preload("res://environment/ward_render.gdshader")
 	world._make_box("Ward facade behind vestibule",Vector3(27,height,WARD_DEPTH-VESTIBULE_DEPTH),
-		Vector3(0,height*.5,(-WARD_DEPTH-VESTIBULE_DEPTH)*.5),WALL,false,self)
+		Vector3(0,height*.5,(-WARD_DEPTH-VESTIBULE_DEPTH)*.5),WALL,false,self,render_finish)
 	world._make_box("Ward facade west of entrance",Vector3(left+13.5,height,VESTIBULE_DEPTH),
-		Vector3((left-13.5)*.5,height*.5,-VESTIBULE_DEPTH*.5),WALL,false,self)
+		Vector3((left-13.5)*.5,height*.5,-VESTIBULE_DEPTH*.5),WALL,false,self,render_finish)
 	world._make_box("Ward facade east of entrance",Vector3(13.5-right,height,VESTIBULE_DEPTH),
-		Vector3((right+13.5)*.5,height*.5,-VESTIBULE_DEPTH*.5),WALL,false,self)
+		Vector3((right+13.5)*.5,height*.5,-VESTIBULE_DEPTH*.5),WALL,false,self,render_finish)
 	world._make_box("Ward facade above entrance",Vector3(ENTRANCE_WIDTH,height-3.05,VESTIBULE_DEPTH),
-		Vector3(ENTRANCE_X,(3.05+height)*.5,-VESTIBULE_DEPTH*.5),WALL,false,self)
+		Vector3(ENTRANCE_X,(3.05+height)*.5,-VESTIBULE_DEPTH*.5),WALL,false,self,render_finish)
 
 func _build_facade_sign(world: Node3D) -> void:
 	var at := Vector3(0, 9.57, .13)

@@ -44,7 +44,13 @@ func verify() -> void:
 	var blocker := ward.get_node("Ward occluder") as SolidCore
 	assert(blocker in game.solid_core_camera_guard.cores)
 	assert(ward.is_visible_in_tree() and ward.mesh is BoxMesh)
-	assert(ward.get_active_material(0).transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
+	var render_finish := ward.get_active_material(0) as ShaderMaterial
+	assert(render_finish and render_finish.shader == preload("res://environment/ward_render.gdshader"))
+	assert("ALPHA" not in render_finish.shader.code and "discard" not in render_finish.shader.code)
+	var panels := hospital.find_children("Ward facade *", "MeshInstance3D", false, false)
+	assert(panels.size() == 4)
+	for panel: MeshInstance3D in panels:
+		assert(panel.get_active_material(0) == render_finish)
 	assert(blocker.core_bounds.is_equal_approx(ward.get_aabb().grow(-.18)))
 	assert(blocker.occluder.size.is_equal_approx(blocker.core_bounds.size))
 	assert(blocker.position.is_equal_approx(blocker.core_bounds.get_center()))

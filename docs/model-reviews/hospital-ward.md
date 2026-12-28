@@ -99,3 +99,22 @@ These are stationary software-rendered views. The rear wall fills nearly the who
 Run `tests/building_occlusion.gd` headlessly for bounds and with desktop Compatibility and `-- --ward-views` for the camera guard, 36 street positions, intake, vestibule, roof and three night views. The comparison uses a 55° field of view and 95 m far plane, checks raw image bytes and requires fewer total draws with coverage enabled.
 
 The first regression run differed at the first street frame. Resetting daylight and settling the initial camera for 16 frames before each pass gave exact pixel matches in two fresh profiles. Total draws off, on and restored were 51,522 → 47,258 → 51,522 and 51,215 → 46,951 → 51,215. Both saved 4,264 submissions over 42 positions. The bounds, guard, hospital handoff, doctor route and medical helicopter tests passed.
+
+## White render and stone base
+
+[The hospital history on page 4](https://mb.cision.com/Main/18449/2827580/1053459.pdf#page=4) describes white render in the north facade renovation. The game applies that finish to all four opaque ward sections. The darker 0.88 m stone base and 1.5 m joint spacing are design choices for the fictional building. World coordinates carry the base through the recessed entrance. The projecting intake retains its warm finish.
+
+[Original on the left and revised on the right](../verification/ward-render.jpg). The grey base separates the ward from the lawn and the plaster grain fades at street distance. Material response rises from 55 to 60 for the separate roughness and texture of stone and plaster. The glass still lacks reflected scenery. The compact layout and missing service frontage keep design fidelity and the overall score at 50.
+
+The paused city comparison used Godot NG 26443087b, Linux llvmpipe Compatibility, eight workers at 960 × 760, 55° field of view and 95 m far plane. Swap only the four materials in ABBA BAAB order. Each block settled for four frames before timing twelve.
+
+| Local camera → target | Draws both | Mean ms original → revised |
+| --- | ---: | ---: |
+| Public entrance (-11,3,14) → (-7,3,1) | 944 | 32.12 → 31.28 |
+| West (-29,4,-14) → (-13,5,-10) | 651 | 31.34 → 30.26 |
+| East (17,1.8,-6) → (13.5,1.55,-6.58) | 1000 | 30.73 → 27.47 |
+| Rear night (1,5,-36) → (0,5,-18) | 99 | 25.56 → 24.34 |
+
+The results cover these stationary views only. Windows and live driving performance remain unverified.
+
+The graphical handoff, doctor route and 42 ward occlusion views passed. Draws off, on and restored were 50,149 → 45,885 → 50,149. The bounds check verified one opaque shared finish on all four sections.
