@@ -22012,6 +22012,12 @@ func _add_traffic_occupants(model: Node3D, scene_path: String) -> void:
 	if vehicle in cabin_glass:
 		_fit_occupant_glazing(model, cabin_glass[vehicle][0], cabin_glass[vehicle][1])
 
+# Workplace drivers are children of their machines. Stay ahead of the face
+# in machine space regardless of the character mesh's facing convention.
+func _workplace_driver_eye(driver: Node3D) -> Vector3:
+	var face := driver.get_node("Face") as Node3D
+	return driver.transform * face.position + Vector3.FORWARD * .18
+
 func _add_seated_occupant(group: Node3D, vehicle: String, head: Vector3, driver := false, build_legs := true) -> Node3D:
 	var colour := Color.from_hsv(traffic_occupant_random.randf(), .49, .63)
 	_make_walker("%s occupant %d" % [vehicle, group.get_child_count()], 0, 0, 1, colour, Color("#3f4853"))

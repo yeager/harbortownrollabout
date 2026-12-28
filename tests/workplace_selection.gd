@@ -9,19 +9,36 @@ func state(game, key: String) -> Vector3:
 		"mobile_crane": return Vector3(game.mobile_crane.swing,game.mobile_crane.hook_height,0)
 		"warehouse_forklift": return Vector3(0,0,game.warehouse.loader.position.z)
 		"ice_resurfacer": return game.hockey_rink.machine.position
-		"road_grader": return game.road_grader_job.machine.position
-		"forestry_harvester": return game.forestry_harvester_job.machine.position
-		"round_baler": return game.baler_job.machine.position
-		"tree_spade": return game.tree_spade_job.machine.position
-		"watering_tanker": return game.tanker_job.machine.position
-		"wood_chipper": return game.wood_chipper_job.machine.position
-		"snow_groomer": return game.snow_groomer_job.machine.position
-		"road_rail": return game.road_rail_job.machine.position
-		"track_tamper": return game.track_tamper_job.machine.position
-		"amphibious_rescue": return game.amphibious_rescue_job.machine.position
-		"rescue_hovercraft": return game.rescue_hovercraft_job.machine.position
-		"telescopic_handler": return game.telehandler_job.machine.position
-	return Vector3.ZERO
+	return machine_job(game, key).machine.position
+
+func machine_job(game, key: String):
+	match key:
+		"road_grader": return game.road_grader_job
+		"forestry_harvester": return game.forestry_harvester_job
+		"round_baler": return game.baler_job
+		"tree_spade": return game.tree_spade_job
+		"watering_tanker": return game.tanker_job
+		"wood_chipper": return game.wood_chipper_job
+		"snow_groomer": return game.snow_groomer_job
+		"road_rail": return game.road_rail_job
+		"track_tamper": return game.track_tamper_job
+		"amphibious_rescue": return game.amphibious_rescue_job
+		"rescue_hovercraft": return game.rescue_hovercraft_job
+		"telescopic_handler": return game.telehandler_job
+	return null
+
+func verify_cab(game, job, key: String) -> void:
+	var face := job.operator.get_node("Face") as Node3D
+	var previous: bool = job.cab_view
+	job.cab_view = true
+	game._update_camera(.016, true)
+	game._sync_machine_listener()
+	var offset: Vector3 = job.machine.to_local(game.camera.global_position) - job.machine.to_local(face.global_position)
+	assert(absf(offset.y) < .03 and absf(offset.x) < .03, key + " camera is not at eye height")
+	assert(offset.z < -.10 and offset.z > -.30, key + " camera must clear the face")
+	assert(game.listener.global_position.distance_to(game.camera.global_position) < .002, key + " listener lost the driver")
+	job.cab_view = previous
+	game._update_camera(.016, true)
 
 func probe() -> void:
 	seed(74)
@@ -44,6 +61,8 @@ func probe() -> void:
 		assert(game.workplace_activities.active(game)==key,"Did not start at selected workplace")
 		assert(not game.ambulance.visible and game.parked_cars[0].visible)
 		assert(game.ambulance.position.is_equal_approx(game.parked_cars[0].position),"Inactive road vehicle started on a road")
+		var job = machine_job(game, key)
+		if job != null: verify_cab(game, job, key)
 		var before:=state(game,key)
 		Input.action_press("ui_left" if key=="mobile_crane" else "ui_up")
 		for frame in 30: game._process(.02)

@@ -195,7 +195,7 @@ func leave(recovery := false) -> bool:
 	return true
 
 func driver_eye() -> Vector3:
-	return machine.to_local(operator.global_position)+Vector3(0,.55,-.10)
+	return city._workplace_driver_eye(operator)
 
 func _socket() -> Vector3:
 	return to_local(machine.to_global(Vector3(0,0,4.2)))

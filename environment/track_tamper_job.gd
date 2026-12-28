@@ -159,7 +159,7 @@ func leave(recovery := false) -> bool:
 	return true
 
 func driver_eye() -> Vector3:
-	return machine.to_local(operator.global_position)+Vector3(0,.55,-.10)
+	return city._workplace_driver_eye(operator)
 
 func toggle_tamp() -> void:
 	if not driving or absf(speed) > 1.3: return

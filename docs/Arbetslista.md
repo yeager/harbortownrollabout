@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Restore eye-level views in twelve cabs and reduce rendering cost on two machines](test-reviews/workplace-eyes.md).
 - [x] [Keep the telescopic handler boom engaged at full reach and detail the rear housing](model-reviews/telehandler-20261224.md#boom-and-engine-housing).
 - [x] [Reduce warehouse obstacle check cost and compare 146 collision decisions](test-reviews/warehouse-sweeps.md).
 - [x] [Mount the warehouse forklift controls and compare the grouped roof and station on both machines](model-reviews/special-fleet.md#warehouse-forklift-operator-station).

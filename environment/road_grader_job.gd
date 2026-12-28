@@ -170,7 +170,7 @@ func toggle_blade() -> void:
 	set_blade_lowered(not blade_lowered)
 
 func driver_eye() -> Vector3:
-	return machine.to_local(operator.global_position) + Vector3(0, .55, -.10)
+	return city._workplace_driver_eye(operator)
 
 func pose_allowed(pose: Transform3D) -> bool:
 	var point := pose.origin
