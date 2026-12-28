@@ -29,6 +29,15 @@ static func schedule(parent: Node, game: Node) -> void:
 	street.add_beam()
 	street.sample_platform(game.tram)
 	street.sample_road_rail(game.road_rail_job.machine)
+	# Only the plain commuter uses the imported finish. The second rider uses dyed knit.
+	for actor in game.traffic_data:
+		if not actor.get("pedals"):
+			continue
+		var rider := actor.pedals.rider.find_child("Commuter", true, false) as MeshInstance3D
+		if rider and rider.get_active_material(0) is StandardMaterial3D:
+			street.sample_surface(rider)
+			street.sample_surface(actor.model.find_child("Bicycle rim_001", true, false) as MeshInstance3D)
+			break
 	# These parked vehicles enter the shopping avenue view outside local light volumes.
 	var refuse := game.parked_cars[game.REFUSE] as Node3D
 	if refuse:

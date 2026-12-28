@@ -302,6 +302,7 @@
 - [x] [Skip distant pier and ferry ramp checks](test-reviews/pier-support-20261227.md) during pedestrian updates. Verify the driving traces and both landing approaches.
 - [x] [Cache fixed traffic visibility radii](test-reviews/traffic-lane-scan-20261227.md#traffic-visibility-radius). Check road scooter and mirror visibility while keeping shadow margins dynamic.
 - [x] [Reuse the menu backdrop on four paused settings tabs](test-reviews/menu-city-20261227.md#paused-settings). Keep Graphics and World live and restore the camera on close.
+- [x] [Prepare the commuter and rim shaders before driving and compare startup cost against route stalls](model-reviews/commuter-rider-20261227.md#avenue-approach).
 - [x] [Defer hidden rider poses and diagnose the sleeve close-up](model-reviews/commuter-rider-20261227.md#sleeve-inspection-and-hidden-riders). Verify chain timing and the first visible frame.
 - [x] [Check bicycle and commuter topology in Blender 5.3.1](model-reviews/commuter-rider-20261227.md#blender-source-audit-and-visual-review) with temporary seam merging. Remaining open boundaries are on the rider.
 - [x] [Keep traffic dipped beams on the body across bridge ramps](test-reviews/traffic-dipped-beams-20261227.md) and hide them with the model. The timing advantage did not repeat.

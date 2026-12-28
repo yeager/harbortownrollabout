@@ -702,7 +702,7 @@ further exterior refinement remain open.
 
 ## Traffic cyclists and café courier
 
-[Six daylight views and axis estimates](model-reviews/commuter-rider-20261227.md) put the current shared rider at a provisional **65/100**. Recheck shoulder deformation, clothing and helmet response in low light. Differentiate the two commuters and add natural upper-body motion before reassessment.
+[Six daylight views and axis estimates](model-reviews/commuter-rider-20261227.md) put the shared rider at a provisional **65/100**. Both commuters now twist with the pedal stroke. The [clothing and grip review](model-reviews/commuter-rider-20261227.md#grip-contact-and-clothing) shows distinct jerseys and helmets in daylight, darkness and the rain setting. The riders still share a face and build. Reassess after reducing the shoulder fold and the measured 5–8 mm finger penetration into the rubber.
 
 ## Granne i manuell rullstol
 

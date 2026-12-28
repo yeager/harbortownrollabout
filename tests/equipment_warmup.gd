@@ -99,6 +99,14 @@ func _observe(node: Node) -> void:
 				kitchen.find_child("Vent throat", true, false), kitchen.find_child("Rear strap hinge", true, false),
 				trike.find_child("Rear registration plate", true, false), library.find_child("Upper glazing", true, false),
 				library.find_child("Granite lintel", true, false)]
+		for actor in current_scene.game.traffic_data:
+			if actor.get("pedals") and actor.direction > 0:
+				var commuter := actor.pedals.rig.get_node("Commuter") as MeshInstance3D
+				var rim := actor.model.find_child("Bicycle rim_001", true, false) as MeshInstance3D
+				assert(commuter.get_active_material(0) is StandardMaterial3D)
+				assert(rim.get_active_material(0).shader == preload("res://environment/bicycle_brake_track.gdshader"))
+				approach_parts.append_array([commuter, rim])
+				break
 		var tree_parts := {}
 		for tree_name in ["StreetTree_00", "StreetTree_01"]:
 			var tree := current_scene.game.get_node(tree_name) as Node
@@ -297,7 +305,7 @@ func _check() -> void:
 	passed = passed and backrest_sample and glass_samples.size() == 2
 	const RailModel := preload("res://environment/road_rail_model.gd")
 	print("Arcade and shopping avenue samples ", approach_samples)
-	passed = passed and approach_samples.size() == 8 and approach_samples.values().all(func(count): return count == 1)
+	passed = passed and approach_samples.size() == 10 and approach_samples.values().all(func(count): return count == 1)
 	print("Road-rail samples ", rail_samples)
 	passed = passed and rail_samples.size() == 2
 	for tint in [RailModel.FRAME, RailModel.STEEL]:

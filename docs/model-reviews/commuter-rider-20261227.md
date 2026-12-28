@@ -100,3 +100,20 @@ Two fresh headless runs compared 27a5b242 with the updated script on Linux Godot
 This saves about 1.56 µs per hidden moving rider. No whole-frame speedup is established. The [camera test](../../tests/traffic_camera_range.gd) exercises both riders with forward and reverse travel and no movement on return. Traffic indicators and vehicle audio also passed.
 
 With llvmpipe Compatibility, compare the first and second rendered frames after each rider returns from 0.61 m forward and 0.42 m reverse travel against a separate run forcing pose updates while hidden. All four blue-rider frames were identical. The olive-rider frames each differed only at 71 pixels on a background vehicle. Comparing the first frame directly to the second within one run had shown a 535-pixel difference on initial scene display. That same difference occurred with continuous animation.
+
+## Avenue approach
+
+The original trace identified the plain commuter and the bicycle brake track at frames 133 and 135 on the [shopping avenue drive](shopping-centre.md#parked-vehicle-stalls). The existing Compatibility warmup viewport now samples one rider mesh with the imported material and one rim with its live brake track shader. The blue knit rider uses a different shader. The samples share meshes, leave the live rig alone and disappear before menu handoff.
+
+The first four runs overlapped disk maintenance. On that set, the mean frame time increased from 73.47 to 80.62 ms while both target frames improved. Repeat the same ABBA protocol after maintenance with independent profiles, a common Mesa cache seed and unchanged local sweeper edits. A uses the warmup from 958076b8 and B adds the two samples. [Full repeat data](../test-reviews/cycle-warmup.csv) covers 150 measured frames per run under Linux llvmpipe Compatibility at 960 × 600. All times below are milliseconds.
+
+| Run | Equipment preparation | Mean frame | Median | p95 | Rider 133 | Rim 135 |
+|---|---:|---:|---:|---:|---:|---:|
+| A1 | 4107.49 | 65.86 | 60.08 | 75.80 | 214.16 | 249.28 |
+| B1 | 4338.56 | 62.19 | 57.61 | 70.88 | 91.82 | 53.62 |
+| B2 | 4413.15 | 64.84 | 59.89 | 74.94 | 92.79 | 56.93 |
+| A2 | 4036.89 | 65.23 | 58.61 | 75.30 | 215.85 | 251.21 |
+
+Across the repeat, 12 frames above 150 ms became eight. Average equipment preparation rose by 304 ms and average measured driving time fell by 304 ms. The two phases together were essentially unchanged. The pooled rate rose from 15.26 to 15.74 FPS on this route. The remaining stalls include frames 11, 106, 109 and 110. Every measured frame exceeded 33.33 ms on this software renderer. Hardware and Windows performance remain unverified.
+
+All four runs matched player checksum 2657388991 and traffic checksum 2178687816. Positions, draw counts and primitive counts matched at each step. Final RGB captures were identical. The splash test verified one sample each for the plain rider and the correct brake track shader, no remaining warmup viewports and an unchanged 1280 × 720 menu image. The visual rating remains unchanged.
