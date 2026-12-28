@@ -60,6 +60,20 @@ func check() -> void:
 	game.camera.global_transform = Transform3D.IDENTITY
 	game.camera.far = 130
 	game.camera.fov = 110
+	# Compare the inline main view with the shared mirror test across both
+	# hysteresis thresholds, including the near and far clipping planes.
+	var planes: Array[Plane] = game.camera.get_frustum()
+	for plane in planes:
+		for was_visible in [true, false]:
+			for offset in [-.05, .05]:
+				actor.global_position = Vector3(0, 0, -50 if was_visible else 200)
+				game._update_traffic_render_distance()
+				assert(model.visible == was_visible)
+				var limit: float = item.render_radius + (45.0 if was_visible else 35.0)
+				var point: Vector3 = plane.project(Vector3(0, 0, -50)) + plane.normal * (limit + offset)
+				actor.global_position = point
+				game._update_traffic_render_distance()
+				assert(model.visible == game._traffic_in_view(planes, actor.global_position, limit))
 	actor.global_position = Vector3(0, 0, 110)
 	game._update_traffic_render_distance()
 	assert(not model.visible and actor.visible)

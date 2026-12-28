@@ -32529,8 +32529,14 @@ func _update_traffic_render_distance() -> void:
 		var radius := margin + float(item.render_radius)
 		if not hidden_here:
 			radius += 10.0
-		var center: Vector3 = item.actor.global_position
-		var visible_here := _traffic_in_view(planes, center, radius)
+		var actor: Node3D = item.actor
+		var center := actor.global_position
+		# Inline the main view to avoid one script call per actor per frame.
+		var visible_here := true
+		for plane in planes:
+			if plane.distance_to(center) > radius:
+				visible_here = false
+				break
 		if not visible_here and not rear_planes.is_empty():
 			visible_here = _traffic_in_view(rear_planes, center, radius)
 		if not visible_here and bucket_mirrors:
