@@ -28738,6 +28738,7 @@ func _build_road_model(index: int) -> Node3D:
 	if index == ICE_CREAM:
 		_fit_ice_cream_cab(model)
 	if index == REFUSE:
+		preload("res://scripts/refuse_wheel_trim.gd").fit(model)
 		_fit_refuse_cab(model)
 	if index == FOOD_TRUCK:
 		_fit_food_truck_shutter_pull(model)

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit shared garbage truck hardware to all six rims and verify wheel motion](model-reviews/district-fleet.md#refuse-truck-wheel-hardware).
 - [x] [Fit segmented snowmobile tread and check parked and moving costs](model-reviews/mixed-fleet.md#snowmobile-tread).
 - [ ] Review the snowmobile roller faces and running gear against trail references.
 - [x] [Centre fastback needles and reduce dashboard geometry at all distances](model-reviews/early-fleet.md#fastback-instruments).

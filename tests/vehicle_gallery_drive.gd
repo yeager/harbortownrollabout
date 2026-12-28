@@ -926,6 +926,10 @@ func check_driving(game) -> void:
 			printerr("Missing driver in exterior driving view for ", tile.text)
 			quit(1)
 			return
+		if index == game.REFUSE and not check_refuse_fasteners(game):
+			printerr("Garbage truck fasteners must rotate with and meet all six rims")
+			quit(1)
+			return
 		if index in [game.REFUSE, game.ICE_CREAM]:
 			var pane_pattern := "Panoramic windshield*" if index == game.REFUSE else "Swept windscreen*"
 			for model: Node3D in [game.vehicle_model, game.parked_cars[index]]:
@@ -1784,6 +1788,48 @@ func check_driver_display(game: Node, displacement: Vector3, direction: String) 
 		if game.patrol_speed_fill.visible != (fill > .001) \
 				or not is_equal_approx(game.patrol_speed_fill.scale.x, maxf(fill, .001)):
 			printerr("Patrol instrument scale did not follow measured speed")
+			return false
+	return true
+
+
+func check_refuse_fasteners(game: Node) -> bool:
+	var shared: Mesh
+	for model: Node3D in [game.vehicle_model, game.parked_cars[game.REFUSE]]:
+		var groups := model.find_children("Wheel bolt*", "MeshInstance3D", true, false)
+		if groups.size() != 6:
+			return false
+		for group: MeshInstance3D in groups:
+			if not shared:
+				shared = group.mesh
+			if group.mesh != shared or group.mesh.get_surface_count() != 2:
+				return false
+	for wheel: Node3D in game.player_wheels:
+		var group := wheel.find_child("Wheel bolt circle*", false, false) as MeshInstance3D
+		var dish := wheel.find_child("Alloy wheel dish*", false, false) as MeshInstance3D
+		if not group or not dish or not group.position.is_equal_approx(dish.position):
+			return false
+		var local := dish.transform.affine_inverse() * group.transform
+		var surface := dish.mesh.get_faces()
+		var outward := local.basis.x
+		if outward.dot(dish.get_aabb().get_center()) <= 0:
+			return false
+		# Each washer must straddle the pressed rim even at its outer edge.
+		var roots := {}
+		for point in group.mesh.get_faces():
+			if absf(point.x - .165) > .0001 or roots.has(point):
+				continue
+			roots[point] = true
+			var start := local * point
+			var seated := false
+			for i in range(0,surface.size(),3):
+				var hit: Variant = Geometry3D.ray_intersects_triangle(start, outward,
+						surface[i], surface[i+1], surface[i+2])
+				if hit != null and start.distance_to(hit) < .043:
+					seated = true
+					break
+			if not seated:
+				return false
+		if roots.size() != 8 * 12:
 			return false
 	return true
 
