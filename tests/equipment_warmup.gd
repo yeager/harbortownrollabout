@@ -8,6 +8,7 @@ var tower_mesh_samples := {}
 var field_sample := false
 var trailer_samples := 0
 var tree_samples := {}
+var freight_samples := {}
 var timber_texture := false
 var bench_sample := false
 var boule_views := {}
@@ -67,6 +68,10 @@ func _observe(node: Node) -> void:
 	if node is Warmup:
 		var lamp := not node.find_children("*", "OmniLight3D", false, false).is_empty()
 		var bench := current_scene.game.tram.find_child("Bench seat", true, false) as MeshInstance3D
+		var truck := current_scene.game.parked_cars[current_scene.game.PETERBILD] as Node3D
+		var tire := truck.find_child("Road tire", true, false) as MeshInstance3D
+		var box := truck.find_child("Riveted cargo box", true, false) as MeshInstance3D
+		var guide := current_scene.game.warehouse.find_child("Dock approach guide*", true, false) as MeshInstance3D
 		var tree_parts := {}
 		for tree_name in ["StreetTree_00", "StreetTree_01"]:
 			var tree := current_scene.game.get_node(tree_name) as Node
@@ -81,6 +86,14 @@ func _observe(node: Node) -> void:
 					assert(sample.get_active_material(surface) == source.get_active_material(surface))
 				tree_samples[[source.name, lamp]] = tree_samples.get([source.name, lamp], 0) + 1
 			if sample is MeshInstance3D and sample.material_override:
+				for source: MeshInstance3D in [tire, box]:
+					if sample.mesh == source.mesh:
+						assert(sample.material_override == source.get_active_material(0))
+						assert((sample.transform * sample.get_aabb().get_center()).x < 0)
+						freight_samples[[source.name, lamp]] = true
+				if lamp and sample.position.x > 0:
+					if sample.material_override == current_scene.game.soil_finish: freight_samples["soil"] = true
+					if sample.material_override == guide.get_active_material(0): freight_samples["guide"] = true
 				if sample.material_override.resource_name == "Body enamel" and "teslo_sybertrak.glb" in sample.material_override.resource_path:
 					body_enamel_views[[lamp, sample.position.x > 0]] = true
 				var ring := current_scene.game.get_node("Marina lifebuoy/Life ring") as MeshInstance3D
@@ -216,6 +229,9 @@ func _check() -> void:
 	passed = passed and field_sample and bench_sample and timber_texture
 	print("Trailer film omni samples ", trailer_samples)
 	passed = passed and trailer_samples == 1
+	print("Freight samples ", freight_samples)
+	for key in [[&"Road tire", false], [&"Road tire", true], [&"Riveted cargo box", true], "soil", "guide"]:
+		passed = passed and freight_samples.has(key)
 	print("Tree street and omni samples ", tree_samples)
 	passed = passed and tree_samples.size() == 6
 	for part: StringName in [&"Kajträd", &"Avsmalnande granstam", &"Oregelbundna grengrenar"]:

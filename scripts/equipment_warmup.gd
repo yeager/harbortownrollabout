@@ -54,6 +54,20 @@ static func schedule(parent: Node, game: Node) -> void:
 		yard.add_beam()
 		yard.sample_dusk(street)
 		yard.sample_approach(game, street)
+		# The west approach crosses the truck wheels before the dock lights overlap.
+		var truck := game.parked_cars[game.PETERBILD] as Node3D
+		if truck:
+			var tire := truck.find_child("Road tire", true, false) as MeshInstance3D
+			street.sample_freight(tire)
+			yard.sample_freight(tire)
+			yard.sample_freight(truck.find_child("Riveted cargo box", true, false) as MeshInstance3D)
+		var overlap := Vector3(1.25, 0, -3)
+		if game.soil_finish:
+			yard.sample_material(game.soil_finish, overlap)
+		if game.warehouse:
+			var guide := game.warehouse.find_child("Dock approach guide*", true, false) as MeshInstance3D
+			if guide and guide.get_active_material(0):
+				yard.sample_material(guide.get_active_material(0), overlap)
 		yard.sample_tree(game.get_node_or_null("StreetTree_00"), 0.8)
 		yard.sample_tree(game.get_node_or_null("StreetTree_01"), -0.8)
 		# The west approach first sees the snow field under a local omni light.
@@ -421,6 +435,18 @@ func sample_tower_offices(game: Node) -> void:
 		sample.position = Vector3(-1.25, -0.5 + float(index), -3)
 		add_child(sample)
 		index += 1
+
+# Keep imported vertex formats and active paint without moving the parked truck.
+func sample_freight(source: MeshInstance3D) -> void:
+	if not source or not source.mesh:
+		return
+	var sample := MeshInstance3D.new()
+	sample.mesh = source.mesh
+	sample.material_override = source.get_active_material(0)
+	var bounds := source.get_aabb()
+	sample.scale = Vector3.ONE * (0.6 / bounds.get_longest_axis_size())
+	sample.position = Vector3(-1.25, 0, -3) - bounds.get_center() * sample.scale
+	add_child(sample)
 
 # Linden and spruce use different vertex layouts for the same shaders.
 # Share their live surfaces without copying the distance cards or cone meshes.

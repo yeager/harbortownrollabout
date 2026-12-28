@@ -153,3 +153,20 @@ A used the warmup from a1496706. B also shared the three live meshes with the st
 The player and traffic checksums, positions, focus, graphics settings and final RGB images matched. Draw and primitive counts matched throughout frames 40–51. Elsewhere draw counts varied even between controls. At 42 draw-thread time fell from 270–302 ms to 65–67 ms and recorded writes fell from 1,273,856 bytes to zero. At 49 the spike relative to adjacent frames disappeared, though B2 slowed across 47–51. The wider interval was mixed. Both B runs had seven frames over 200 ms versus nine and eight. Both had worse route means and spent 0.87–1.16 s longer preparing. Retain for first-visit stutter on Linux llvmpipe. No evidence of higher sustained FPS or Windows gains.
 
 The graphical equipment test found each of the three meshes exactly once in each lighting condition with live materials. All warmup viewports were released. The 1280 × 720 menu matched the earlier spruce splash capture pixel for pixel in RGB.
+
+## West freight approach
+
+A uses ba0da427. B samples a parked truck tire on the street and under the yard omni, the imported trailer body under the omni and the soil and dock guide finishes under both yard lights. The splash shares existing meshes and materials. The pinned 150-frame Linux llvmpipe scheduler runs used the preceding setup and independent profiles. [Frame data](west-freight.csv) includes draw thread execution, writes, geometry and update times.
+
+| Run | Frame 11 ms | Frame 28 ms | Frame 29 ms | 27–31 ms | 73–74 ms | 72–76 ms | Mean ms | p95 ms | Preparation s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| A1 | 244.63 | 240.95 | 224.55 | 700.84 | 452.48 | 692.72 | 86.26 | 117.12 | 25.79 |
+| B1 | 75.25 | 81.95 | 76.03 | 424.00 | 168.10 | 423.61 | 92.42 | 107.82 | 22.94 |
+| B2 | 108.46 | 69.84 | 70.81 | 377.42 | 170.52 | 417.28 | 89.00 | 111.04 | 22.91 |
+| A2 | 286.62 | 309.15 | 288.67 | 888.50 | 473.77 | 726.46 | 108.83 | 216.19 | 21.77 |
+
+In A1 the dock spike landed at 74 and in A2 at 73. Both had 1,912,832 bytes of draw-thread writes on the slow frame. B had none on either frame. Nine Mesa cache paths written during both A drives were present before both B drives. File timestamps cannot assign individual compile costs. Draws and primitives matched at 11 and 73–74. At 28–29 the draw count varied by up to two across the four runs. Camera settings, focus, positions, player and traffic checksums and final RGB frames matched.
+
+Frames above 200 ms fell from seven and eight to three in each candidate. The remaining stalls occurred at 54, 65 and either 78 or 82. Route means and preparation costs changed in opposite directions between pairs. This supports reduced first-visit stutter only.
+
+The graphical equipment test confirmed all five freight samples and zero remaining warmup viewports. The 1280 × 720 menu matched the prior tree lighting run exactly in RGB.
