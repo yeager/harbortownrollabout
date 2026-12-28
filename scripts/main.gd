@@ -14279,6 +14279,7 @@ func _refresh_core_guard() -> void:
 		solid_core_camera_guard.name = "Solid core camera guard"
 		add_child(solid_core_camera_guard)
 	solid_core_camera_guard.cores = find_children("Stockholm core occluder", "OccluderInstance3D", true, false)
+	solid_core_camera_guard.cores.append_array(find_children("Ward occluder", "OccluderInstance3D", true, false))
 	solid_core_camera_guard.cores.append_array(find_children("Clinic occluder", "OccluderInstance3D", true, false))
 	solid_core_camera_guard.cores.append_array(find_children("Police station occluder", "OccluderInstance3D", true, false))
 	solid_core_camera_guard.cores.append_array(find_children("Townhouse occluder*", "OccluderInstance3D", true, false))
@@ -14350,6 +14351,18 @@ func _add_building_occluders() -> int:
 			core.core_bounds = AABB(core.position - shape.size * .5, shape.size)
 			clinic.add_child(core)
 			count += 1
+	# The collision box also spans the glass vestibule. Use only the opaque wall behind it.
+	var ward := get_node_or_null("Harbor Town hospital/Ward facade behind vestibule") as MeshInstance3D
+	if ward and ward.mesh is BoxMesh:
+		var core := preload("res://scripts/solid_core_occluder.gd").new()
+		core.name = "Ward occluder"
+		core.core_bounds = ward.get_aabb().grow(-.18)
+		var shape := BoxOccluder3D.new()
+		shape.size = core.core_bounds.size
+		core.occluder = shape
+		core.position = core.core_bounds.get_center()
+		ward.add_child(core)
+		count += 1
 	var police_facade := get_node_or_null("Polisstationen/Polisstation/Facade") as MeshInstance3D
 	var include_police := police_facade != null and "--police-occluder" in OS.get_cmdline_user_args()
 	if include_police:

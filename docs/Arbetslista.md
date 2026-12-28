@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Hide geometry behind the hospital ward and compare 42 camera positions](model-reviews/hospital-ward.md#ward-occlusion).
 - [x] [Skip winter material updates while mowing and verify same-tile ploughing after mowing](test-reviews/mowing-materials.md).
 - [x] [Verify winter work on Venue paving and record two rejected shader trials](model-reviews/venue-whole-building-20261227.md#wet-paving-shader-trials).
 - [x] [Fit Venue forecourt paving and warm window light while preserving scooter access](model-reviews/venue-whole-building-20261227.md#forecourt-stone-and-window-light).

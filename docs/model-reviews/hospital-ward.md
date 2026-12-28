@@ -80,3 +80,22 @@ Compared with 51de59d0 in a paused city on pinned Godot NG 26443087b, Linux llvm
 | Under canopy | 1484 → 1456 | 41.34 → 41.99 | 41.27 → 41.95 |
 | Intake | 1142 → 1122 | 39.38 → 39.20 | 39.34 → 39.20 |
 | Entrance at night | 365 → 341 | 39.08 → 38.68 | 38.99 → 38.68 |
+
+## Ward occlusion
+
+The sealed collision volume includes the glass vestibule. Use the opaque box behind it instead, inset by 0.18 m on every face. The shared camera guard bypasses occlusion inside or near that volume. The ambulance bay, vestibule and helipad remain outside the blocker. This does not alter the architectural rating.
+
+[Coverage off on the left and enabled on the right](../verification/ward-coverage.jpg). The paused Linux Compatibility trial used pinned Godot NG 26443087b and llvmpipe with eight workers at 960 × 760. Alternate the box in ABBA BAAB order. Let the occlusion buffer settle for 16 frames before measuring 12 frames per block. The final RGB pairs were identical.
+
+| Local camera → target | Draws off → on | Mean ms off → on |
+| --- | ---: | ---: |
+| Entrance (-8,3,14) → (0,2,1) | 1398 → 1356 | 48.63 → 48.36 |
+| West (-29,4,-14) → (-13,5,-10) | 1303 → 723 | 44.85 → 32.94 |
+| East (30,4,-6) → (13.5,5.3,-6.58) | 3091 → 2314 | 56.26 → 50.26 |
+| Rear night (1,6,-31) → (0,5,-18) | 1870 → 68 | 49.49 → 29.79 |
+
+These are stationary software-rendered views. The rear wall fills nearly the whole screen. The small entrance difference is inconclusive. The results do not establish Windows performance or a citywide driving gain.
+
+Run `tests/building_occlusion.gd` headlessly for bounds and with desktop Compatibility and `-- --ward-views` for the camera guard, 36 street positions, intake, vestibule, roof and three night views. The comparison uses a 55° field of view and 95 m far plane, checks raw image bytes and requires fewer total draws with coverage enabled.
+
+The first regression run differed at the first street frame. Resetting daylight and settling the initial camera for 16 frames before each pass gave exact pixel matches in two fresh profiles. Total draws off, on and restored were 51,522 → 47,258 → 51,522 and 51,215 → 46,951 → 51,215. Both saved 4,264 submissions over 42 positions. The bounds, guard, hospital handoff, doctor route and medical helicopter tests passed.
