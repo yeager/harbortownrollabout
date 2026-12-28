@@ -1,0 +1,2 @@
+# A cast terrace against the left stair cheek, with a recessed vestibule.
+Block = box(3.32,4.84,2.98,at=(-7.42,-.07,1.49)) - box(1.7,.76,2.38,at=(-7.22,-2.49,1.455))

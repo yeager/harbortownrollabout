@@ -300,7 +300,8 @@ func build(city: Node3D) -> void:
 						shell.set_surface_override_material(index, salon_lamps)
 			lot.obstacle(Vector3(0, 2.93, 0), Vector3(8.08, 5.86, 5.12), true)
 			lot.obstacle(Vector3(-4.89, 2.0, .07), Vector3(1.78, 4.0, 4.84), true)
-			lot.paths.append(Rect2(-5.82, 2.5, 10.02, 6.7))
+			lot.obstacle(Vector3(-7.42, 2.075, .07), Vector3(3.32, 4.15, 4.84), true)
+			lot.paths.append(Rect2(-9.16, 2.5, 13.36, 6.7))
 		elif site.kind == "courtyard":
 			_courtyard_homes(lot, home_palette)
 		elif site.kind == "gap_garden":

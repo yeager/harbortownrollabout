@@ -12,8 +12,8 @@ varying vec2 course;
 
 void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
-	// Twelve wide flags across the forecourt, ten courses to the sidewalk.
-	course = (VERTEX.xz + vec2(5.01, 3.35)) / vec2(0.835, 0.67);
+	// Sixteen wide flags across the forecourt, ten courses to the sidewalk.
+	course = (VERTEX.xz + vec2(6.68, 3.35)) / vec2(0.835, 0.67);
 }
 
 void fragment() {
@@ -32,6 +32,7 @@ void fragment() {
 	ALBEDO = road_grit_color(mix(stone, vec3(0.73, 0.81, 0.85), snow), world, work.b);
 	ROUGHNESS = mix(mix(0.92, 0.32, wet), 0.94, max(snow, work.b));
 	vec2 p = world - window_center;
+	vec2 lobby = p + vec2(6.64, 0.0);
 	p.x = max(abs(p.x) - 3.65, 0.0);
-	EMISSION = ALBEDO * vec3(1.05, 0.78, 0.48) * window_light / (1.0 + dot(p, p));
+	EMISSION = ALBEDO * vec3(1.05, 0.78, 0.48) * window_light * (1.0 / (1.0 + dot(p, p)) + .82 / (1.0 + 2.2 * dot(lobby, lobby)));
 }

@@ -1,5 +1,5 @@
 extends SceneTree
-## Protect the salon's display, pavement and both solid footprints.
+## Protect the salon's display, pavement and all three solid footprints.
 func _initialize() -> void:
 	create_timer(180, true, false, true).timeout.connect(func(): quit(1))
 	run.call_deferred()
@@ -21,7 +21,7 @@ func run() -> void:
 	var court := game.find_child("Infill pedestrian path Venue", true, false) as MeshInstance3D
 	var stone := game.city_infill.salon_paving as ShaderMaterial
 	assert(court.material_override == stone and stone in game.ground_finishes)
-	assert(court.get_aabb().size.is_equal_approx(Vector3(10.02, .14, 6.7)))
+	assert(court.get_aabb().size.is_equal_approx(Vector3(13.36, .14, 6.7)))
 	var window_center: Vector2 = stone.get_shader_parameter("window_center")
 	assert(window_center.is_equal_approx(Vector2(lot.position.x, lot.position.z + 2.5)))
 	assert(stone != game.quay_finish and stone.shader == preload("res://environment/venue_court.gdshader"))
@@ -46,6 +46,7 @@ func run() -> void:
 		assert(spill > .8 if mode == 1 else spill < .2)
 	assert(game.scooter_walk_surfaces.has(court.global_transform * court.get_aabb()))
 	_check_landing(shell.mesh.surface_get_arrays(surface(shell, "Nickel")))
+	_check_terrace(shell)
 	var opal: PackedVector3Array = shell.mesh.surface_get_arrays(surface(shell, "Opal"))[Mesh.ARRAY_VERTEX]
 	for tread: int in [0, 5, 10, 14]:
 		var center := Vector3(-4.052, .77, 2.35) + Vector3(0, .188, -.245) * tread
@@ -84,13 +85,16 @@ func run() -> void:
 			if absf(point.x - chair.position.x) < .2 and point.z < chair.position.z and point.y > 1.4:
 				aligned = true
 		assert(aligned)
-	assert(lot.buildings.size() == 2)
+	assert(lot.buildings.size() == 3)
 	for obstacle: AABB in lot.buildings:
 		assert(game.building_bounds.has(lot.global_transform * obstacle))
 		assert(not game._on_foot_clear(lot.to_global(Vector3(obstacle.get_center().x, .265, 2.31))))
 	for i in range(32):
 		var door := Vector3(3.24, .265, lerpf(9.2, 2.92, i / 31.0))
 		var apron := Vector3(lerpf(3.24, -4.87, i / 31.0), .265, 3.39)
+		var vestibule := Vector3(lerpf(-4.87, -7.46, i / 31.0), .265, 3.39)
+		assert(game._on_foot_clear(lot.to_global(vestibule)))
+		assert(game._scooter_on_walkway(lot.to_global(vestibule)))
 		assert(game._on_foot_clear(lot.to_global(door)), str(door))
 		assert(game._on_foot_clear(lot.to_global(apron)), str(apron))
 		assert(game._scooter_on_walkway(lot.to_global(door)))
@@ -116,7 +120,7 @@ func run() -> void:
 	work.update(1.0, 0.0)
 	assert(work.winter_coverage_at(sample_point) == Vector2.ZERO)
 	assert(not stone.get_shader_parameter("work_map_active"))
-	print("VENUE_OK: sign, corner glazing, stylist, two stations, two solids 64 approach points and winter work reset")
+	print("VENUE_OK: sign, corner glazing, stylist, two stations, three solids 96 approach points and winter work reset")
 	game._finish_quit(false)
 
 func _check_landing(arrays: Array) -> void:
@@ -133,3 +137,20 @@ func _check_landing(arrays: Array) -> void:
 					supported = true
 					break
 			assert(supported, "Gap in Venue landing at %s" % Vector2(x, z))
+
+func _check_terrace(shell: MeshInstance3D) -> void:
+	for label in ["Linen", "Brass", "Silvered mirror", "Ink", "Opal", "Venue timber", "Terrace concrete"]:
+		assert(shell.get_active_material(surface(shell, label)).cull_mode == BaseMaterial3D.CULL_BACK)
+	assert(shell.get_active_material(surface(shell, "Clear facade")).cull_mode == BaseMaterial3D.CULL_DISABLED)
+	var concrete: PackedVector3Array = shell.mesh.surface_get_arrays(surface(shell, "Terrace concrete"))[Mesh.ARRAY_VERTEX]
+	var ink: PackedVector3Array = shell.mesh.surface_get_arrays(surface(shell, "Ink"))[Mesh.ARRAY_VERTEX]
+	# The terrace meets the last tread at the same height. A railing must not cross the opening.
+	assert(Array(concrete).any(func(p: Vector3): return p.distance_to(Vector3(-5.7615, 3.10, -2.395)) < .002))
+	var opening := AABB(Vector3(-6, 3.13, -2.15), Vector3(.5, 1.12, .94))
+	for point in ink:
+		assert(not opening.has_point(point), "Blocked terrace landing")
+	# Both tyres rest on the slab and share the same 1.08 m wheelbase.
+	for hub in [-7.90, -6.82]:
+		for height in [3.10, 3.80]:
+			var contact := Vector3(hub, height, 1.89)
+			assert(Array(ink).any(func(p: Vector3): return p.distance_to(contact) < .023))

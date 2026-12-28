@@ -145,3 +145,37 @@ Draw counts did not change. Both runs were slower at night near the stairs, by 1
 ## Rejected stair projection
 
 A trial expanded four squared distances from the first fixture using the common rise and run. The quadratic expansion shared one projection across the four lamps. With 96 timed frames per variant in the same Linux setup, the close night view went from 25.53 to 25.20 ms. Moving closer and reversing the block order gave 27.89 to 28.03 ms. The nighttime street view went from 19.19 to 19.37 ms and then 18.95 to 18.55 ms. Only three and two RGB pixels respectively differed near the stairs, by at most two channel values. Keep the simpler direct offsets. A baked light field would need to distinguish treads from vertical risers at the same horizontal coordinates.
+
+## Stair-side terrace
+
+[Street, lobby, back and landing by day and night, earlier model at left](../verification/venue-terrace.jpg). The private owner photograph shows a doorway with a lit sidelight under a bicycle terrace next to the salon stair. The game now joins the terrace to the top landing, sets the door back from the stair cheek and extends the stone paving by four courses. The [salon site](https://www.thevenue.se/) identifies its Sjöstaden location. Its direct slideshow image did not load in the reference browser. The owner's photo remains the architectural reference. The [city bicycle side profile](https://schmidt-cykler.dk/vare/batavus-old-dutch/) informed the step-through frame, upright bar and rack. The cast wall joints, rear louvres and terrace dimensions are original interpretations.
+
+The low addition fits under the salon eaves. The street view keeps the glass corner and vertical sign clear. The lobby is closed and the bicycle is scenery. The terrace shares the landing visually. The stair and terrace remain solid obstacles. The setting still lacks the surrounding apartment block and canal edge.
+
+Rebuild with Blender 5.3.1 and Bob 1.3.1 via `blender -b --factory-startup --python-exit-code 1 -P tools/build_venue.py`. The Bob blank has a recessed opening. The stair cheeks use explicit triangle fans from the rear foot to prevent zero-area triangles on the exported pitch line. Different rail and post widths avoid coplanar faces at intersections.
+
+[Source and reimported mesh sheets](../verification/venue-terrace-qa.jpg) cover front, side, top and oblique views. Both geometry audits passed with 13,122 instantiated triangles including both chairs. The register counts the shared chair once. Eight source and ten export warnings remain. The facade's 98.21% UV overlap includes repeated timber mapping and untextured parts. These coordinates cannot serve as a unique lightmap. Separate components and export splits account for duplicate vertices. Closed stair sections and movable chair feet retain hidden contact faces. No flickering was apparent in the sampled views.
+
+The pinned Linux build passed the salon and infill checks, including 96 approach samples and clearance at 39 destinations. The door recess, fittings and bicycle raise detail from 62 to 65. The stair now joins an adjoining occupied frontage as in the reference, raising likeness from 50 to 55. Current provisional scores are S65, D65, C70, M55, L55 and I70. Materials and likeness set the minimum at **55/100**.
+
+Linux llvmpipe Compatibility at 960 × 760, paused city, 56 m far plane, six settling frames then twelve measured per block, ABBA BAAB per view. Mean frame times in milliseconds and draws compare the earlier building and paving with the added terrace. These close views regressed. They do not measure Windows performance.
+
+| View | Day ms | Night ms | Day draws | Night draws |
+|---|---|---|---|---|
+| Street | 19.63 → 20.58 | 19.16 → 20.82 | 181 → 183 | 103 → 105 |
+| Door | 25.12 → 27.68 | 24.55 → 28.62 | 380 → 383 | 100 → 102 |
+| Rear | 24.68 → 25.09 | 22.40 → 23.45 | 510 → 512 | 222 → 233 |
+| Landing | 29.28 → 34.52 | 24.63 → 32.62 | 810 → 813 | 119 → 122 |
+
+Two follow-up trials used the same cameras and sampling order with the terrace present in both variants. Compare within each run only because system load changed. A solid occluder inside the recessed block saved six draws from the rear and none elsewhere. All eight median times increased, so the occluder was discarded.
+
+The second trial enabled backface culling on seven opaque facade finishes, including shared fittings. The stair shader and two-sided glazing stayed unchanged. Median block times fell in six views. At most eight pixels per 960 × 760 pair differed by at least 12 levels of absolute RGB difference converted to luminance. Reviewing the frames showed no missing surfaces. The final Blender export sets the flags directly. Reimport checks verify all seven active finishes and the glass. The rebuilt mesh retains identical vertex buffers and oriented triangles, with some stylist triangles reordered.
+
+| View | Day ms, two-sided → culled | Night ms, two-sided → culled |
+|---|---|---|
+| Street | 31.84 → 29.21 | 28.85 → 29.84 |
+| Door | 37.42 → 34.30 | 40.04 → 32.80 |
+| Rear | 34.20 → 36.06 | 38.64 → 37.31 |
+| Landing | 65.58 → 61.28 | 53.24 → 48.69 |
+
+This reduces some of the terrace cost. A net improvement over the original smaller building remains unproven.

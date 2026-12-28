@@ -10,6 +10,10 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from bob_assembly import import_assembly, save_assembly
 from build_vehicles import material
 
+terrace = import_assembly("venue_terrace.pipe","Block",1,{})
+terrace_points = [v.co.copy() for v in terrace.data.vertices]
+terrace_faces = [tuple(f.vertices) for f in terrace.data.polygons]
+
 window = import_assembly("venue_window.bob","Wall",2,{"Frame":1})
 window_points = [v.co.copy() for v in window.data.vertices]
 window_faces = [(tuple(f.vertices), f.material_index) for f in window.data.polygons]
@@ -29,6 +33,7 @@ assert {index for _,index in faces} == {0,1}
 chair = import_assembly("venue_chair.bob","Seat",5,{})
 chair.name = "Hydraulic styling chair"
 chair.data.materials.clear()
+concrete = material("Terrace concrete", (.33,.34,.32), 0,.82)
 ink = material("Ink", (.024,.022,.025), .18,.43)
 steel = material("Nickel", (.42,.49,.5), .7,.23)
 wood = material("Smoked oak", (.112,.054,.03), 0,.72)
@@ -197,7 +202,11 @@ for i in range(15):
 profile.extend([(2.341, 3.10), (2.341, 0)])
 left, right = [[bm.verts.new((x, y, z)) for y, z in profile]
                for x in (-5.7615, -3.9885)]
-stair_faces = [bm.faces.new(left), bm.faces.new(right[::-1])]
+# A fan from the rear foot avoids zero-area triangles along the stair pitch.
+stair_faces = []
+for i in range(len(profile) - 2):
+    stair_faces.append(bm.faces.new((left[-1], left[i], left[i+1])))
+    stair_faces.append(bm.faces.new((right[-1], right[i+1], right[i])))
 for i in range(len(profile)):
     stair_faces.append(bm.faces.new((left[i], left[i-1], right[i-1], right[i])))
 for face in stair_faces:
@@ -211,8 +220,92 @@ for i in [0,5,10,14]:
     box(-4.014,-2.35+i*.245,h+.148,.072,.149,.346,ink)
     box(-4.052,-2.35+i*.245,h+.31,.084,.184,.128,lamp)
 bar((-5.71,-2.36,1.31),(-5.71,1.12,3.98),.035,ink)
-box(-5.71,2.28,3.52,.05,.05,.902,ink)
-bar((-5.71,1.095,3.962),(-5.71,2.29,3.962),.035,ink)
+# The landing opens onto a shared terrace. Leave its stair-side edge open above the last tread.
+finishes.append(concrete)
+vertices = [bm.verts.new(p) for p in terrace_points]
+for indices in terrace_faces:
+    bm.faces.new([vertices[i] for i in indices]).material_index = finishes.index(concrete)
+box(-7.43825,-.07,3.035,3.3535,4.93,.13,concrete)
+box(-7.42,-2.496,2.91,3.29,.022,.038,ink)
+for x in [-8.59,-6.32]:
+    box(x,-2.498,1.6,.018,.02,2.61,ink)
+# Bronze frame, closed lobby door, fanlight and illuminated sidelight.
+box(-7.22,-2.14,1.455,1.69,.084,2.38,ink)
+box(-7.46,-2.19,1.347,1.1,.04,2.13,wood)
+box(-6.64,-2.19,1.35,.394,.033,2.08,lamp)
+box(-7.22,-2.19,2.52,1.57,.033,.15,lamp)
+box(-7.018,-2.262,1.31,.037,.04,.62,gold)
+for h in [1.035,1.585]:
+    box(-7.018,-2.233,h,.026,.092,.032,gold)
+box(-6.16,-2.526,1.43,.166,.079,.297,ink)
+box(-6.16,-2.569,1.48,.104,.015,.096,lamp)
+for h in [3.23,3.67,4.13]:
+    box(-5.848,-.677,h,.032,3.436,.032,ink)
+    box(-7.416,-2.395,h,3.128,.038,.038,ink)
+    box(-8.98,-.07,h,.032,4.64,.032,ink)
+    box(-7.416,2.245,h,3.128,.038,.038,ink)
+for i in range(7):
+    for y in [-2.395,2.245]:
+        box(-8.98+i*.522,y,3.62,.056,.056,1.08,ink)
+for i in range(1,7):
+    box(-5.848,-2.395+i*.572,3.62,.056,.056,1.08,ink)
+for i in range(1,9):
+    box(-8.98,-2.395+i*.516,3.62,.056,.056,1.08,ink)
+# Formwork joints and a recessed-looking intake along the service side.
+for x in [-8.98, -7.94, -6.9, -5.86]:
+    box(x,2.351,1.63,.016,.009,2.68,ink)
+for y in [-2.31,-1.19,-.07,1.05,2.17]:
+    box(-9.081,y,1.63,.009,.016,2.68,ink)
+for z in [.39,2.91]:
+    box(-9.083,-.07,z,.016,4.81,.022,ink)
+    box(-7.42,2.351,z,3.29,.009,.022,ink)
+box(-7.42,2.37,2.29,.82,.055,.58,ink)
+for j in range(6):
+    box(-7.42,2.409,2.065+j*.09,.75,.054,.035,concrete)
+
+# A parked step-through bicycle. Share the existing finishes with the rail.
+def cycle(x,z,offset=0):
+    return (-7.36+x,-1.89+offset,3.10+z)
+
+def tube(a,b,r=.019,finish=ink):
+    bar(cycle(*a),cycle(*b),r,finish,n=6)
+
+for hub in [-.54,.54]:
+    rings = []
+    for i in range(28):
+        angle = 2*pi*i/28
+        rings.append([bm.verts.new(cycle(hub+r*cos(angle),.35+r*sin(angle),d))
+                      for r,d in [(.35,-.021),(.35,.021),(.304,.021),(.304,-.021)]])
+    for i,ring in enumerate(rings):
+        prev = rings[i-1]
+        for j in range(4):
+            face = bm.faces.new([prev[j],ring[j],ring[j-1],prev[j-1]])
+            face.material_index = finishes.index(ink)
+    for i in range(4):
+        angle = pi*i/4
+        dx,dz = .312*cos(angle),.312*sin(angle)
+        tube((hub-dx,.35-dz),(hub+dx,.35+dz),.004,concrete)
+    tube((hub,.35,-.06),(hub,.35,.06),.033)
+tube((-.54,.35,-.05),(-.12,.285,-.05),.036)
+tube((-.54,.35,-.05),(-.20,.74,-.05))
+tube((-.12,.285),(-.24,.885))
+tube((-.12,.285),(.42,.64),.028)
+tube((-.16,.47),(.39,.76),.014)
+tube((.54,.35,-.05),(.42,.64,-.05))
+tube((.54,.35,.05),(.42,.64,.05))
+tube((.42,.64,-.05),(.42,.64,.05))
+tube((.42,.64),(.33,1.066))
+tube((.33,1.066,-.28),(.33,1.066,.28))
+for d in [-.28,.28]:
+    tube((.33,1.066,d),(.19,1.078,d),.023)
+box(*cycle(-.24,.91),.22,.16,.056,ink)
+box(*cycle(-.57,.745),.39,.14,.026,ink)
+tube((-.54,.35,.05),(-.71,.738,.05),.01)
+tube((-.12,.285),(-.21,0,.24),.012)
+tube((-.12,.285,-.085),(-.12,.285,.085),.075)
+for d in [-1,1]:
+    tube((-.12,.285,d*.085),(-.12,.285+d*.15,d*.085),.014)
+    box(*cycle(-.12,.285+d*.15,d*.145),.075,.125,.027,ink)
 shell = finish("Venue facade")
 clad_facade(shell.data)
 
@@ -339,4 +432,8 @@ bpy.context.collection.objects.link(other)
 other.location = (-2.2,-1.315,.36)
 for item in [sign,station,stylist,chair,other]:
     item.parent = shell
+# Closed facade solids only. Preserve two-sided glass and the custom stair finish.
+for finish_mat in shell.data.materials:
+    if finish_mat not in (glass, steel):
+        finish_mat.use_backface_culling = True
 save_assembly(shell,"Venue","venue.glb")
