@@ -7660,7 +7660,8 @@ func _pump_nozzle_shell(heel: Vector3, head: Vector3) -> ArrayMesh:
 	var profiles := [
 		Vector3(0,.028,.030), Vector3(.10,.033,.036), Vector3(.36,.036,.038),
 		Vector3(.59,.045,.043), Vector3(.80,.058,.056), Vector3(.98,.063,.062),
-		Vector3(1.13,.052,.054), Vector3(1.22,.034,.036),
+		Vector3(1.04,.062,.060), Vector3(1.06,.074,.072), Vector3(1.12,.074,.072),
+		Vector3(1.15,.054,.054), Vector3(1.22,.034,.036),
 	]
 	var axis := heel.direction_to(head)
 	var across := axis.cross(Vector3.BACK).normalized()
@@ -7735,6 +7736,10 @@ func _pump_trigger_guard_mesh(heel: Vector3, bend: Vector3, head: Vector3) -> Ar
 	return surface.commit()
 
 func _add_pump_nozzle(face: Node3D, hose_mesh: Mesh, grip: StandardMaterial3D, rubber: StandardMaterial3D, steel: StandardMaterial3D, graphite: Color) -> void:
+	# Keep the hose, outlet, spout and grip connected at every viewing distance.
+	var detail := Node3D.new()
+	detail.name = "Nozzle fine fittings"
+	face.add_child(detail)
 	_make_box("Holster mounting flange",Vector3(.020,.395,.246),
 		Vector3(.307,1.165,-.14),graphite,false,face)
 	_make_box("Holster recessed liner",Vector3(.014,.359,.192),
@@ -7742,18 +7747,18 @@ func _add_pump_nozzle(face: Node3D, hose_mesh: Mesh, grip: StandardMaterial3D, r
 	for lip_z: float in [-.246,-.034]:
 		var inner_z := lerpf(lip_z,-.14,.20)
 		_make_box("Holster cast side wall",Vector3(.082,.356,.023),
-			Vector3(.361,1.164,lip_z),graphite,false,face)
-		_tube_between(face,Vector3(.397,1.001,lip_z),Vector3(.397,1.325,lip_z),.013,steel)
+			Vector3(.357,1.164,lip_z),graphite,false,face)
+		_tube_between(detail,Vector3(.394,1.001,lip_z),Vector3(.394,1.325,lip_z),.013,steel)
 		_make_box("Holster rubber contact strip",Vector3(.037,.193,.015),
-			Vector3(.373,1.144,inner_z),Color("#202729"),false,face)
+			Vector3(.373,1.144,inner_z),Color("#202729"),false,detail)
 	for fastener_z: float in [-.247,-.033]:
 		for fastener_y: float in [1.357,.978]:
 			var seat := Vector3(.316,fastener_y,fastener_z)
-			_tube_between(face,seat,seat + Vector3.RIGHT*.009,.008,steel)
+			_tube_between(detail,seat,seat + Vector3.RIGHT*.009,.008,steel)
 	_make_box("Holster ledge",Vector3(.098,.024,.23),
 		Vector3(.364,.975,-.14),graphite,false,face)
 	_make_box("Holster heel stop",Vector3(.033,.023,.174),
-		Vector3(.403,.996,-.14),Color("#222a2e"),false,face)
+		Vector3(.403,.996,-.14),Color("#222a2e"),false,detail)
 	var hose := MeshInstance3D.new()
 	hose.mesh = hose_mesh
 	hose.material_override = rubber
@@ -7763,7 +7768,7 @@ func _add_pump_nozzle(face: Node3D, hose_mesh: Mesh, grip: StandardMaterial3D, r
 	_make_box("Hose outlet plate", Vector3(.012,.19,.09), outlet, graphite, false, face)
 	for fixing_y in [.704, .853]:
 		var fixing := Vector3(.426, fixing_y, -.052)
-		_tube_between(face, fixing, fixing + Vector3.RIGHT*.012, .008, steel)
+		_tube_between(detail, fixing, fixing + Vector3.RIGHT*.012, .008, steel)
 	_tube_between(face, outlet, Vector3(.440,.713,-.024), .033, steel)
 	_tube_between(face, Vector3(.440,.713,-.024), Vector3(.452,.666,-.023), .029, rubber)
 	var heel := Vector3(.45,1.01,-.10)
@@ -7774,25 +7779,26 @@ func _add_pump_nozzle(face: Node3D, hose_mesh: Mesh, grip: StandardMaterial3D, r
 	swivel.bottom_radius = .039
 	swivel.height = .033
 	swivel.radial_segments = 6
+	swivel.rings = 0
 	swivel.material = steel
 	var coupling := MeshInstance3D.new()
 	coupling.name = "Nozzle swivel hex coupling"
 	coupling.mesh = swivel
 	coupling.position = heel + inlet_axis * .029
 	coupling.quaternion = Quaternion(Vector3.UP, inlet_axis)
-	face.add_child(coupling)
-	_tube_between(face, heel+inlet_axis*.004, heel+inlet_axis*.010, .037, steel)
-	_tube_between(face, heel+inlet_axis*.047, heel+inlet_axis*.053, .036, steel)
+	detail.add_child(coupling)
+	_tube_between(detail, heel+inlet_axis*.004, heel+inlet_axis*.010, .037, steel)
+	_tube_between(detail, heel+inlet_axis*.047, heel+inlet_axis*.053, .036, steel)
 	for rib in 4:
 		var sleeve_start := heel + inlet_axis*(.055 + rib*.014)
-		_tube_between(face, sleeve_start, sleeve_start + inlet_axis*.007, .030-rib*.001, rubber)
+		_tube_between(detail, sleeve_start, sleeve_start + inlet_axis*.007, .030-rib*.001, rubber)
 	var head := Vector3(.395,1.23,-.16)
 	var hood := MeshInstance3D.new()
 	hood.name = "Fuel nozzle molded grip"
 	hood.mesh = _pump_nozzle_shell(heel, head)
 	hood.material_override = grip
 	face.add_child(hood)
-	_tube_between(face, head + Vector3.RIGHT*.052, head + Vector3.RIGHT*.076, .025, steel)
+	_tube_between(detail, head + Vector3.RIGHT*.052, head + Vector3.RIGHT*.076, .025, steel)
 	var guard := Vector3(.413,1.07,-.24)
 	var trigger_guard := MeshInstance3D.new()
 	trigger_guard.name = "Rounded fuel nozzle trigger guard"
@@ -7812,11 +7818,11 @@ func _add_pump_nozzle(face: Node3D, hose_mesh: Mesh, grip: StandardMaterial3D, r
 	rim.material_override = steel
 	rim.position = socket
 	rim.rotation.z = PI*.5
-	face.add_child(rim)
+	detail.add_child(rim)
 	_tube_between(face,elbow,socket,.021,steel)
 	var lever := Node3D.new()
 	lever.name = "Fuel nozzle trigger assembly"
-	face.add_child(lever)
+	detail.add_child(lever)
 	var pivot := head.lerp(guard, .23)
 	var knuckle := head.lerp(heel, .51) + Vector3.FORWARD * .048
 	var tip := heel.lerp(guard, .47) + Vector3.UP * .021
@@ -7829,6 +7835,9 @@ func _add_pump_nozzle(face: Node3D, hose_mesh: Mesh, grip: StandardMaterial3D, r
 	_make_box("Trigger latch", Vector3(.030,.021,.022), latch, steel.albedo_color, false, lever)
 	_tube_between(lever, tip.lerp(guard,.54) - Vector3.RIGHT*.014,
 		tip.lerp(guard,.54) + Vector3.RIGHT*.014, .009, steel)
+	for fitting: MeshInstance3D in detail.find_children("*", "MeshInstance3D", true, false):
+		fitting.visibility_range_end = 13.0
+		fitting.visibility_range_end_margin = 1.0
 
 func _update_vehicle_dirt(pos: Vector3, previous: Vector3, delta: float) -> void:
 	var before := float(vehicle_dirt.get(vehicle_index,0.0))

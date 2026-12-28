@@ -7,6 +7,7 @@ func check_prices() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	_check_shop(game)
+	_check_nozzles(game)
 	var optimized_pumps := 0
 	for child in game.get_children():
 		if not child.has_meta("static_detail_counts"):
@@ -172,3 +173,24 @@ func _check_shop(game: Node3D) -> void:
 		var foot := carton.get_center()
 		foot.y = carton.position.y - .0001
 		assert(boards.any(func(board): return board.has_point(foot) and absf(board.end.y - foot.y) < .0002))
+
+func _check_nozzles(game: Node3D) -> void:
+	var groups := game.find_children("Nozzle fine fittings", "Node3D", true, false)
+	assert(groups.size() == 24)
+	for fittings: Node3D in groups:
+		var parts := fittings.find_children("*", "MeshInstance3D", true, false)
+		assert(parts.size() == 25)
+		for part: MeshInstance3D in parts:
+			assert(part.visibility_range_end == 13.0 and part.visibility_range_end_margin == 1.0)
+		var holder := fittings.get_parent()
+		var mount := holder.get_node("Holster mounting flange") as MeshInstance3D
+		var backing := mount.transform * mount.get_aabb()
+		var walls := 0
+		for piece: MeshInstance3D in holder.find_children("*", "MeshInstance3D", false, false):
+			assert(piece.visibility_range_end == 0.0)
+			if piece.get_aabb().size.is_equal_approx(Vector3(.082, .356, .023)):
+				assert(backing.intersects(piece.transform * piece.get_aabb()))
+				walls += 1
+		assert(walls == 2)
+		assert(holder.has_node("Fuel nozzle molded grip"))
+		assert(holder.has_node("Rounded fuel nozzle trigger guard"))

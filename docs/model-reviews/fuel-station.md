@@ -21,3 +21,20 @@ The original 48 shelf and carton boxes used 576 triangles. The revised 134 insta
 A separate full-city run alternated the original shelf layout and the final one behind the revised posters. ABBA BAAB order, four settling and twelve timed frames per block. Mean ms/frame changed from 40.70 to 40.87 at the daylight window, 40.21 to 40.33 from the forecourt, 41.97 to 41.90 at the night window and 36.05 to 36.51 from the night forecourt. The cost was mixed despite fewer submissions. There is no measured frame rate gain here.
 
 Draw calls fell by 143 at the closest daylight window and by 95 in the other three views. The graphical pump price test checked the floor, posts, shelf contacts, all 56 carton bases, eight displays and 24 nozzle prices across seven locales. The pump trip, world signs, city perimeter and building occlusion tests passed.
+
+## Nozzles
+
+[Original and revised grip](../verification/nozzle-guard.jpg). The [ELAFLEX ZVA Slimline 2 photograph](https://elaflex.de/dokumente/download/Manual/Manual_HowToUse_ZVASL2_EN.pdf#page=2) informed the raised protective flange near the steel spout. Both holster side walls now meet the mounting flange across the former 3 mm gap. Each swivel uses a straight hexagonal sleeve without redundant axial subdivisions. Dimensions are estimates. The grips remain generic, the metal lacks wear and the triggers are static. Shape 70, detail 70, color 75, material 60, fidelity 65 and game fit 75. Provisional **60/100** for the shared design across 24 nozzles.
+
+[All fittings left, distance filtering right](../verification/nozzle-distance.jpg). The first experiment dropped every mesh smaller than 20 cm after 13 m, including the outlet and spout connectors. It was rejected. The revised version retains these and the molded grips, trigger guards and hose loops at all distances. The 25 finer parts per nozzle have a 13 m limit with 1 m hysteresis. The previous optional pump instancing experiment stays off by default.
+
+Linux Godot NG 26443087b Compatibility, 960 × 760 with eight llvmpipe workers. A paused full-city run toggled only the 600 fitting ranges on the revised model in ABBA BAAB order. Four settling and twelve timed frames per block. RGB comparisons cover uncropped last captures. The close view was identical. Small changes remain on distant dispensers.
+
+| View | Draws before / after | Mean ms before / after | Changed pixels |
+| --- | --- | --- | --- |
+| Grip | 2342 / 2342 | 53.36 / 53.13 | 0 |
+| Lane | 3740 / 3196 | 45.25 / 45.63 | 182 |
+| Elevated forecourt | 4691 / 3491 | 44.86 / 39.32 | 340 |
+| Night street | 2424 / 1824 | 31.37 / 29.18 | 221 |
+
+The two broad views improved. The lane was slightly slower. These timings do not establish Windows or hardware GPU performance. The price test checks all mounting contacts and visibility groups with ordinary and experimental pump rendering, plus 24 price labels in seven locales.
