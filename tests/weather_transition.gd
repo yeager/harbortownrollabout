@@ -708,6 +708,15 @@ func check_rapid_season_changes(game, seasons: Node, conditions: Node, ground: A
 		printerr("Rapid season test could not mow the test strip")
 		quit(1)
 		return false
+	# Mowing, then ploughing the same strip, must update the bindings even
+	# when the texture region does not change between uploads.
+	var winter_only := [game.quay_finish, game.road_finish, game.city_infill.salon_paving,
+		game.asphalt_track_finish, game.snow_track_finish, game.sole_finish]
+	game.ground_work.update(1.0, 0.0)
+	var meadow_region: Rect2i = game.ground_work.uploaded_region
+	assert(game.soil_finish.get_shader_parameter("work_map_active"))
+	for surface in winter_only:
+		assert(not surface.get_shader_parameter("work_map_active"))
 	var saved_meadow: PackedByteArray = game.ground_work.save_meadow()
 	game.ground_work.sweep(strip, finish, Vector3.LEFT, Vector3.RIGHT, false)
 	game.ground_work.sweep(strip, finish, Vector3.LEFT, Vector3.RIGHT, false, true)
@@ -715,6 +724,11 @@ func check_rapid_season_changes(game, seasons: Node, conditions: Node, ground: A
 		printerr("Rapid season test could not stamp snow clearance and grit")
 		quit(1)
 		return false
+	game.ground_work.update(1.0, 1.0)
+	assert(game.ground_work.uploaded_region == meadow_region)
+	for surface in winter_only:
+		assert(surface.get_shader_parameter("work_map_active"))
+		assert(surface.get_shader_parameter("work_bounds") == game.soil_finish.get_shader_parameter("work_bounds"))
 	game.paused = true
 	for season in [2, 4, 3, 4, 1, 4, 2]:
 		if game.weather.season == 4:
@@ -744,6 +758,10 @@ func check_rapid_season_changes(game, seasons: Node, conditions: Node, ground: A
 			printerr("Season change must clear ploughing and grit and preserve mowing")
 			quit(1)
 			return false
+	game.ground_work.update(1.0, 0.0)
+	assert(game.soil_finish.get_shader_parameter("work_map_active"))
+	for surface in winter_only:
+		assert(not surface.get_shader_parameter("work_map_active"))
 	game.paused = false
 	seasons.get_child(4).pressed.emit()
 	conditions.get_child(3).pressed.emit()

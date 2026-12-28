@@ -103,6 +103,6 @@ func run() -> void:
 	assert(work.winter_coverage_at(sample_point + Vector3.LEFT * 2) == Vector2.ZERO)
 	work.update(1.0, 0.0)
 	assert(work.winter_coverage_at(sample_point) == Vector2.ZERO)
-	assert(stone.get_shader_parameter("work_map_active") == (work.mown_pixels > 0))
+	assert(not stone.get_shader_parameter("work_map_active"))
 	print("VENUE_OK: sign, corner glazing, stylist, two stations, two solids 64 approach points and winter work reset")
 	game._finish_quit(false)

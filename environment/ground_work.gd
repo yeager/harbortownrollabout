@@ -8,7 +8,9 @@ var mown_pixels := 0
 var area: Rect2
 var image: Image
 var texture: ImageTexture
-var attached_surfaces: Array[ShaderMaterial] = []
+var grass_surfaces: Array[ShaderMaterial] = []
+var winter_surfaces: Array[ShaderMaterial] = []
+var winter_map_active := false
 var worked_pixels := Rect2i()
 var mown_region := Rect2i()
 var uploaded_region := Rect2i()
@@ -25,12 +27,15 @@ func _init(bounds: Rect2) -> void:
 	image = Image.create_empty(int(bounds.size.x)*DENSITY, int(bounds.size.y)*DENSITY, false, Image.FORMAT_RGB8)
 	texture = ImageTexture.create_from_image(Image.create_empty(1, 1, false, Image.FORMAT_RGB8))
 
-func attach(surface: ShaderMaterial) -> void:
-	attached_surfaces.append(surface)
-	surface.set_shader_parameter("work_map_active", work_map_active)
+func attach(surface: ShaderMaterial, reads_mowing := false) -> void:
+	# Only grass reads the green channel. All surfaces can read winter work.
+	var surfaces := grass_surfaces if reads_mowing else winter_surfaces
+	surfaces.append(surface)
+	var active := work_map_active if reads_mowing else winter_map_active
+	surface.set_shader_parameter("work_map_active", active)
 	surface.set_shader_parameter("work_map", texture)
 	surface.set_shader_parameter("work_limits", Vector4(area.position.x, area.position.y, area.end.x, area.end.y))
-	if uploaded_region.has_area():
+	if active:
 		surface.set_shader_parameter("work_bounds", _uploaded_world_bounds())
 
 func sweep(start: Transform3D, finish: Transform3D, left: Vector3, right: Vector3, mowing: bool, gritting := false) -> bool:
@@ -247,9 +252,16 @@ func _upload_work_region() -> void:
 	else:
 		texture.set_image(patch)
 		uploaded_region = region
-		var world_bounds := _uploaded_world_bounds()
-		for surface in attached_surfaces:
-			surface.set_shader_parameter("work_bounds", world_bounds)
+
+func _sync_surfaces(surfaces: Array[ShaderMaterial], active: bool, changed: bool, resized: bool) -> void:
+	if not changed and not (active and resized):
+		return
+	var bounds := _uploaded_world_bounds()
+	for surface in surfaces:
+		if active:
+			surface.set_shader_parameter("work_bounds", bounds)
+		if changed:
+			surface.set_shader_parameter("work_map_active", active)
 
 func update(delta: float, snow: float) -> void:
 	if snow <= .01 and (has_ploughed or has_gritted):
@@ -262,7 +274,9 @@ func update(delta: float, snow: float) -> void:
 		dirty = true
 	upload_time -= delta
 	if dirty and upload_time <= 0:
-		var has_work := has_ploughed or has_gritted or mown_pixels > 0
+		var previous := uploaded_region
+		var winter := has_ploughed or has_gritted
+		var has_work := winter or mown_pixels > 0
 		if has_work:
 			_upload_work_region()
 		else:
@@ -271,9 +285,10 @@ func update(delta: float, snow: float) -> void:
 				# Keep the resource bound to the materials and release its old allocation.
 				texture.set_image(Image.create_empty(1, 1, false, Image.FORMAT_RGB8))
 				uploaded_region = Rect2i()
-		if work_map_active != has_work:
-			work_map_active = has_work
-			for surface in attached_surfaces:
-				surface.set_shader_parameter("work_map_active", has_work)
+		# A plough can start inside an already uploaded meadow tile.
+		_sync_surfaces(grass_surfaces, has_work, work_map_active != has_work, previous != uploaded_region)
+		_sync_surfaces(winter_surfaces, winter, winter_map_active != winter, previous != uploaded_region)
+		work_map_active = has_work
+		winter_map_active = winter
 		dirty = false
 		upload_time = .10

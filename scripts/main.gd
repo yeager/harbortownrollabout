@@ -1986,7 +1986,7 @@ func _ready() -> void:
 	_restore_gravel_progress()
 	ground_finishes.append_array([road_finish, marking_finish, sidewalk_finish, soil_finish, quay_finish])
 	for ground_material in ground_finishes:
-		ground_work.attach(ground_material)
+		ground_work.attach(ground_material, ground_material == soil_finish)
 	soil_finish.set_shader_parameter("is_grass",true)
 	_build_stars()
 	await _startup_step(90, "Preparing the main menu…")
