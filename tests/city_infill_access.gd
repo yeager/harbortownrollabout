@@ -20,6 +20,23 @@ func run() -> void:
 	game.set_process(false)
 	game.set_physics_process(false)
 	var infill = game.city_infill
+	var wall_edge := -44.65
+	var wall_count := 0
+	for core: MeshInstance3D in game.building_occluder_cores:
+		if core.position.z != -38 or not is_equal_approx(core.position.y, 2.35): continue
+		var shell := core.transform * core.get_aabb()
+		assert(absf(shell.position.x - wall_edge) < .0001, "Party walls must meet")
+		wall_edge = shell.end.x
+		wall_count += 1
+	assert(wall_count == 5 and absf(wall_edge + 17.75) < .0001)
+	var gables := game.find_children("Townhouse gable walls*", "MeshInstance3D", false, false) as Array
+	assert(gables.size() == 2)
+	for gable: MeshInstance3D in gables:
+		var points := gable.mesh.get_faces()
+		assert(points.size() == 3)
+		var direction := -1 if gable.position.x < -31.2 else 1
+		assert(absf(gable.position.x + 31.2 - direction*13.45) < .0001)
+		assert((points[2]-points[0]).cross(points[1]-points[0]).x * direction > 0)
 	var townhouses = infill.get_node("Townhouse details")
 	var trim: Dictionary = townhouses.get_meta("semantic_parts")
 	assert(trim["roof slope"] == 2 and trim.ridge == 1 and trim.gutter == 2)

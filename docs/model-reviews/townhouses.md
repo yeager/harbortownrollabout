@@ -18,3 +18,9 @@ Godot NG 26443087b Compatibility on llvmpipe with eight workers at 960 × 760. T
 | Winter night | 1051 → 1022 | 54.92 → 55.65 |
 
 Draws fell in every view. Three views took longer on average. No frame rate gain established.
+
+## Shared walls
+
+[West and east ends before and after](../verification/townhouse-ends.jpg). Five 5.3 m shells at 5.4 m spacing left four 10 cm gaps. The inner walls now meet halfway while the outer edges stay at −44.65 and −17.75 m. Two outward-facing triangles close the roof ends in place of five solid prisms. The material score remains unchanged.
+
+The same Linux ABBA protocol compared the two shell designs with identical facade details and fixed occluders. The yard camera moved west to inspect the opposite gable. Draws fell by 6, 7, 4 and 4 respectively. Mean ms changed from 77.83 to 82.45 in the west yard, 61.66 to 59.17 on the street, 35.02 to 34.24 on the summer night and 58.12 to 58.53 on the winter night. Timing was mixed.

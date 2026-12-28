@@ -16671,18 +16671,26 @@ func _build_new_blocks() -> void:
 	for i in 5:
 		var p := Vector3(-42+i*5.4,0,-38)
 		var paint: Color = [Color("#a15940"),Color("#d7bd8b"),Color("#a7bab0")][i%3]
-		_make_box("Townhouse",Vector3(5.3,5.1,7),p+Vector3.UP*2.35,paint)
-		building_bounds.append(AABB(p+Vector3(-2.65,-1,-3.5),Vector3(5.3,8,7)))
+		# Meet at shared walls without moving the two outside faces.
+		var end := -1 if i == 0 else (1 if i == 4 else 0)
+		var width := 5.4 if end == 0 else 5.35
+		var center := p - Vector3.RIGHT * end * .025
+		_make_box("Townhouse", Vector3(width, 5.1, 7), center + Vector3.UP * 2.35, paint)
+		building_bounds.append(AABB(center + Vector3(-width*.5, -1, -3.5), Vector3(width, 8, 7)))
 		centers.append(p)
-		var attic := MeshInstance3D.new()
-		attic.name = "Townhouse gable walls"
-		var gable := PrismMesh.new()
-		gable.size = Vector3(7.1, 1.53, 5.3)
-		attic.mesh = gable
-		attic.position = p + Vector3.UP * 5.66
-		attic.rotation.y = PI * .5
-		attic.material_override = _material(paint)
-		add_child(attic)
+		if end != 0:
+			var attic := MeshInstance3D.new()
+			attic.name = "Townhouse gable walls west" if end < 0 else "Townhouse gable walls east"
+			var face := SurfaceTool.new()
+			face.begin(Mesh.PRIMITIVE_TRIANGLES)
+			face.set_normal(Vector3.RIGHT * end)
+			face.add_vertex(Vector3(0, 0, -3.5 * end))
+			face.add_vertex(Vector3(0, 0, 3.5 * end))
+			face.add_vertex(Vector3(0, 1.53, 0))
+			attic.mesh = face.commit()
+			attic.position = p + Vector3(2.65 * end, 4.9, 0)
+			attic.material_override = _material(paint)
+			add_child(attic)
 		address_signs.register(p+Vector3(0,2.38,3.54),Vector2(p.x,0),true)
 	city_infill.build_townhouse_details(centers)
 	_build_workshop_street_courtyards()
