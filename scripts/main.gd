@@ -8872,8 +8872,9 @@ func _build_waterfront() -> void:
 			else:
 				open_rail_spans.append(rail_span)
 		for rail_span in open_rail_spans:
-			var rail_start := rail_span.x + .07
-			var rail_end := rail_span.y - .07
+			# Keep the 92 mm foot radius on the paving without shifting dock joins.
+			var rail_start: float = rail_span.x + (.125 if rail_span.x == span.x else .07)
+			var rail_end: float = rail_span.y - (.125 if rail_span.y == span.y else .07)
 			var intervals := ceili((rail_end - rail_start) / 2.7)
 			for i in intervals + 1:
 				var z := lerpf(rail_start, rail_end, float(i) / intervals)
@@ -9028,12 +9029,14 @@ func _quay_railing_steel(color: Color, is_post: bool, is_handrail: bool) -> Shad
 func _add_quay_rail_run(label: String, start: Vector3, length: float, intervals: int,
 		radius: float, metal: Material, snow: Material) -> void:
 	var tube := CylinderMesh.new()
+	tube.rings = 0
 	tube.top_radius = radius
 	tube.bottom_radius = radius
 	tube.radial_segments = 20
 	tube.cap_top = false
 	tube.cap_bottom = false
 	var sleeve := CylinderMesh.new()
+	sleeve.rings = 0
 	sleeve.height = .055
 	sleeve.top_radius = radius + .0025
 	sleeve.bottom_radius = radius + .0025

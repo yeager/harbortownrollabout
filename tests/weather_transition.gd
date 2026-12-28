@@ -630,6 +630,18 @@ func check_quay_passage(game, seasons: Node, conditions: Node) -> bool:
 		else:
 			brackets += batch.multimesh.instance_count
 	assert(feet == 69 and brackets == feet)
+	assert(game.quay_railing_snow.size() == 12)
+	for crest: MeshInstance3D in game.quay_railing_snow:
+		var rail := crest.get_parent() as MeshInstance3D
+		var length := crest.mesh.get_aabb().size.z
+		for end_z in [rail.position.z, rail.position.z + length]:
+			for edge in [-90., -54., -42., -6., 6., 102.]:
+				assert(absf(end_z - edge) >= .092)
+		var sections := maxi(1, floori(ceilf(length / 2.7) / 2.0))
+		assert(rail.mesh.get_surface_count() == 2)
+		assert(rail.mesh.surface_get_array_index_len(0) == sections * 40 * 3)
+		assert(rail.mesh.surface_get_array_index_len(1) == (360 + (sections - 1) * 80) * 3)
+		assert(absf(rail.mesh.get_aabb().size.z - length - .108) < .0001)
 	for season in [2, 4]:
 		seasons.get_child(season).pressed.emit()
 		if season == 4:
