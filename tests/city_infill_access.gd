@@ -188,13 +188,18 @@ func run() -> void:
 		var glazing := lot.get_node("Infill apartment panes") as MeshInstance3D
 		var panes: Array = glazing.mesh.surface_get_arrays(0)
 		var side_corners := 0
+		var rear_upper := Vector2i.ZERO
 		for i in panes[Mesh.ARRAY_VERTEX].size():
+			var point: Vector3 = panes[Mesh.ARRAY_VERTEX][i]
+			if panes[Mesh.ARRAY_NORMAL][i].z < -.99 and point.y > 3:
+				rear_upper[int(point.x > 0)] += 1
 			if absf(panes[Mesh.ARRAY_NORMAL][i].x) < .99: continue
 			var corner: Vector3 = panes[Mesh.ARRAY_VERTEX][i]
 			# Allow another 25 cm from glass edge to sill end on the 6.6 m wall.
 			assert(absf(corner.z + 1.6) + .25 < 3.3, "Courtyard sill crosses the wall corner")
 			side_corners += 1
-		assert(side_corners == 16 * 4 and mesh_cost(glazing).triangles == 56)
+		assert(side_corners == 16 * 4 and mesh_cost(glazing).triangles == 58)
+		assert(rear_upper == Vector2i(4, 8), "One green and two ochre upper rear windows")
 		for mesh: MeshInstance3D in lot.find_children("*", "MeshInstance3D", true, false):
 			if mesh.mesh.surface_get_material(0).resource_name != "standing seam roof": continue
 			for vertex: Vector3 in mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:

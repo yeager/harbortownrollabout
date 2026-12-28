@@ -185,13 +185,13 @@ func build(city: Node3D) -> void:
 		"young_bark": young_bark,
 	}
 	_prepare_panes()
-	# Reuse authored surface UVs across the shops without changing other lots.
-	var shops := palette.duplicate()
+	# Reuse authored surface UVs across the homes without changing other lots.
+	var home_palette := palette.duplicate()
 	for key in ["roof", "steel", "frame", "stone"]:
 		var finish: StandardMaterial3D = palette[key].duplicate()
 		finish.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1
 		finish.uv2_triplanar = false
-		shops[key] = finish
+		home_palette[key] = finish
 	for site: Dictionary in SITES:
 		var lot := Lot.new()
 		lot.name = site.id
@@ -200,17 +200,17 @@ func build(city: Node3D) -> void:
 		lots.append(lot)
 		if site.kind == "home":
 			var plaster := material("plaster " + site.id, site.paint)
-			_home(lot, site.floors, plaster, shops)
+			_home(lot, site.floors, plaster, home_palette)
 			_sign(lot, site.shop, Vector3(0, 2.98, 5.86))
-			_forecourt(lot, shops)
-			_shop_display(lot, site.shop, shops)
+			_forecourt(lot, home_palette)
+			_shop_display(lot, site.shop, home_palette)
 		elif site.kind == "salon":
 			lot.add_child(preload("res://environment/venue.glb").instantiate())
 			lot.obstacle(Vector3(0, 2.93, 0), Vector3(8.08, 5.86, 5.12), true)
 			lot.obstacle(Vector3(-4.89, 2.0, .07), Vector3(1.78, 4.0, 4.84), true)
 			lot.paths.append(Rect2(-5.82, 2.5, 10.02, 6.7))
 		elif site.kind == "courtyard":
-			_courtyard_homes(lot, palette)
+			_courtyard_homes(lot, home_palette)
 		elif site.kind == "gap_garden":
 			_gap_garden(lot, palette, site.id == "western_reading_garden")
 		elif site.kind == "rain":
@@ -680,7 +680,7 @@ func _courtyard_homes(lot: Lot, p: Dictionary) -> void:
 		var siding := ShaderMaterial.new()
 		siding.resource_name = "courtyard timber cladding" if side < 0 else "courtyard ochre timber"
 		siding.shader = preload("res://environment/villa_boards.gdshader")
-		siding.set_shader_parameter("paint", Color("#75867b") if side < 0 else Color("#b29a6f"))
+		siding.set_shader_parameter("paint", Color("#75867b") if side < 0 else Color("#a47742"))
 		siding.set_shader_parameter("origin", lot.to_global(center))
 		# Keep the vertical courses continuous into the attic.
 		siding.set_shader_parameter("first_lap", 8.0)
@@ -703,7 +703,11 @@ func _courtyard_homes(lot: Lot, p: Dictionary) -> void:
 			for z in [-1.6, 1.6]:
 				for face in [-1, 1]:
 					_window(lot, center + Vector3(face*2.42, y, z), face*PI*.5, p)
-			_window(lot, center + Vector3(0, y, -3.32), PI, p, true)
+			if side > 0 and y > 3:
+				for x in [-1.10, 1.10]:
+					_window(lot, center + Vector3(x, y, -3.32), PI, p)
+			else:
+				_window(lot, center + Vector3(0, y, -3.32), PI, p, true)
 		_window(lot, center + Vector3(1.1, 1.70, 3.32), 0, p)
 		for x in [-1.10, 1.10]: _window(lot, center + Vector3(x, 4.65, 3.32), 0, p)
 		var door := center + Vector3(-.85, 1.45, 3.40)
