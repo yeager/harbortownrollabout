@@ -108,14 +108,10 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	var tank := MeshInstance3D.new()
 	tank.name = "Dished water tank"
 	tank.mesh = _tank_mesh()
-	tank.material_override = yard.city._material(Color("#5a9eb0"), .35)
+	var finish := ShaderMaterial.new()
+	finish.shader = preload("res://environment/watering_tank.gdshader")
+	tank.material_override = finish
 	truck.add_child(tank)
-	# Straps follow the same elliptical section as the tank.
-	for z in [-.70,2.52]:
-		for i in 32:
-			var a := TAU*i/32
-			var b := TAU*(i+1)/32
-			yard._shaft(truck, "Tank restraint", _section(a,1.014,z), _section(b,1.014,z), .034, STEEL)
 	yard._cylinder(truck, "Filler neck", .23,.15,Vector3(0,3.00,.38),FRAME,Vector3.UP)
 	yard._cylinder(truck, "Filler cap", .27,.055,Vector3(0,3.10,.38),STEEL,Vector3.UP)
 	for side in [-1,1]:
@@ -170,11 +166,26 @@ func _section(angle: float, scale_value: float, z: float) -> Vector3:
 
 func _tank_mesh() -> ArrayMesh:
 	var rings := [Vector2(-1.48,.01),Vector2(-1.45,.42),Vector2(-1.34,.73),
-		Vector2(-1.14,.94),Vector2(-.92,1),Vector2(2.93,1),Vector2(3.16,.94),
+		Vector2(-1.14,.94),Vector2(-.94,.997),
+		# Raised weld beads at the two head-to-shell joints.
+		Vector2(-.92,1.011),Vector2(-.90,1),Vector2(-.87,1),
+		Vector2(2.88,1),Vector2(2.91,1),Vector2(2.93,1.011),Vector2(2.95,.997),Vector2(3.16,.94),
 		Vector2(3.34,.74),Vector2(3.44,.42),Vector2(3.47,.01)]
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	surface.set_smooth_group(0)
+	surface.set_color(Color.BLACK)
+	_append_section(surface, rings)
+	# Roll a continuous steel band over each saddle in the same draw.
+	surface.set_color(Color.WHITE)
+	for z in [-.75,2.52]:
+		_append_section(surface, [Vector2(z-.063,.999), Vector2(z-.057,1.016),
+			Vector2(z-.046,1.022), Vector2(z+.046,1.022), Vector2(z+.057,1.016), Vector2(z+.063,.999)])
+	surface.generate_normals()
+	surface.index()
+	return surface.commit()
+
+func _append_section(surface: SurfaceTool, rings: Array) -> void:
 	for row in rings.size()-1:
 		for col in 32:
 			var a := TAU*col/32
@@ -185,8 +196,7 @@ func _tank_mesh() -> ArrayMesh:
 			var t := _section(b,rings[row+1].y,rings[row+1].x)
 			for vertex in [p,r,q,q,r,t]:
 				surface.add_vertex(vertex)
-	surface.generate_normals()
-	return surface.commit()
+
 func _wheel(parent: Node3D, yard: Node3D, at: Vector3, side: int) -> Node3D:
 	var wheel: Node3D = yard._pivot(parent, "Rolling wheel", at)
 	wheel.set_meta("radius", .54)

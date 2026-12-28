@@ -11,6 +11,19 @@ func run() -> void:
 	game._start_game()
 	var job = game.tanker_job
 	assert(job.driving and job.pose_allowed(job.machine.transform))
+	var vessel := job.machine.find_child("Dished water tank", true, false) as MeshInstance3D
+	assert(vessel != null and vessel.mesh.get_surface_count() == 1)
+	var arrays := vessel.mesh.surface_get_arrays(0)
+	var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var bands := [false, false]
+	for i in colors.size():
+		if colors[i].r < .5: continue
+		var z := vertices[i].z
+		var side := 0 if z < 0 else 1
+		assert(absf(z - [-.75, 2.52][side]) < .065)
+		bands[side] = true
+	assert(bands.all(func(found): return found), "Both restraints must sit above their saddles")
 	var home: Vector3 = job.machine.position
 	job.set_spray(true)
 	for frame in 30: job.advance(Vector2(0,-1),.05)

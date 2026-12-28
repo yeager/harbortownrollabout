@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit steel restraints and shell seams to the watering tanker](model-reviews/watering-tanker-20261226.md#shell-and-saddle-bands).
+- [ ] Review the tanker cab door edges and highlights in outdoor light.
 - [x] [Measure truss and seam draws at the Space Museum](model-reviews/space-museum-whole-building-20261227.md#roof-draw-audit) and group repeated plates by span.
 - [x] [Review the museum gables and fascia](model-reviews/space-museum-whole-building-20261227.md#gable-finish) from both approaches and the gallery.
 - [ ] Inspect rear gable normals and the roof junction in daylight.

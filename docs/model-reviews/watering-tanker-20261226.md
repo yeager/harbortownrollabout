@@ -31,3 +31,17 @@ The [official Mercedes-Benz Trucks Arocs 6×4 layout](https://www.mercedes-benz-
 Bob 1.3.1 strict evaluation passed: one watertight 42-face mesh. Each 84-triangle guard replaces a 12-triangle box, adding 144 source triangles for the truck with no new draws. Both rear tire circumferences were sampled against the underside profile at a conservative 0.56 m tread radius; minimum clearance is 0.067 m. The guard keeps the existing outer 3.35 m longitudinal envelope. The tail lamp starts 0.055 m beyond its rear end, the mudflap remains below the end lip, and the frame rails stay inside its inner edge. The existing tank-support braces meet the guard material; day/night graphics show no protrusion through the tank. Pinned Godot NG 4.8 tanker job and workplace-selection tests passed.
 
 Matched 1280 × 800 actual-city AMD OpenGL Compatibility captures used the same fixed water-gun yaw and elevation in both models: [side baseline](../verification/tanker-guard-baseline-side-day.png) · [side candidate](../verification/tanker-guard-candidate-side-day.png) · [oblique baseline](../verification/tanker-guard-baseline-oblique-day.png) · [oblique candidate](../verification/tanker-guard-candidate-oblique-day.png) · [night baseline](../verification/tanker-guard-baseline-oblique-night.png) · [night candidate](../verification/tanker-guard-candidate-oblique-night.png). Before/after draws matched: day side 2,131/2,131, day oblique 3,296/3,296, night side 2,007/2,007 and night oblique 3,034/3,034. Submitted primitives rose by 288 in each view, corresponding to the 144 source triangles across two renderer passes. Image differences stayed near the guards and their occlusion. These views do not establish frame-time or native Windows performance. Exact reference likeness and a finer, less angular guard edge remain open.
+
+## Shell and saddle bands
+
+[Matched views](../verification/tanker-bands-20261228.jpg) show the original on the left. The Yutong and CLW references above guide the municipal tank layout. The weld profile and steel finish are visual estimates. The former 64 cylinder segments showed gaps at their ends. Two rolled strips follow the tank section and align with the cradle centers. The enamel extends over raised welds where the dished ends join the shell. Extra support loops keep the weld normals local. A vertex mask separates steel and enamel on one indexed surface. A separate steel draw added three to five submissions and was discarded.
+
+Linux Godot NG 26443087b, Compatibility, eight llvmpipe workers, isolated carrier fixture with key and fill lights. Each view alternated original, revised, revised, original with six settling and thirty timed frames per block. Repeated images for each state matched exactly. Captures measured 960 × 760 before cropping.
+
+| View | Draws both | Original primitives | Revised primitives | Original ms/frame | Revised ms/frame |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Rear side | 171 | 86152 | 65672 | 16.67 | 16.68 |
+| Shell close-up | 229 | 118340 | 92740 | 17.48 | 16.31 |
+| Front | 123 | 63232 | 47872 | 16.65 | 16.64 |
+
+Only the close-up showed a meaningful timing gain. City traffic and Windows performance remain unmeasured here. The watering job test checks both band positions, driving, fans, gun coverage, restoration and reset. Provisional material rises from 45 to 50 and sets the overall **50/100**. The boxy cab and flat door highlights remain visible.
