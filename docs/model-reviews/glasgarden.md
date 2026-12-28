@@ -4,7 +4,7 @@
 
 The 3 cm horizontal opening under the upper storey exposed daylight along the rear and sides. The revised shell meets the walls at 3.25 m while keeping its roof height. Five rear windows now break up the blank wall. Four shopfronts and five upper front bays share their finish with the rear windows. Each bay has a continuous surround and evenly spaced divisions. The upper panes have stable blind heights and occupancy. The central sliding entrance remains independent.
 
-Provisional **50/100**. Shape 60 for the recessed arcade and continuous canopy. Detail 55 for the glazing, downpipes, benches and lamps. Colour 65 for legible lettering and warm and cool contrasts. Material 50 because masonry is still flat and the opaque glazing lacks display depth. Likeness 55 for the broad entrance rhythm with simplified sides. In-game 65 for clear wayfinding and walkable entrances. The shopping test checks both automatic entrances, twelve parking spaces, all fourteen bays, front clearance and the wall joint.
+Provisional **55/100**. Shape 60 for the recessed arcade and continuous canopy. Detail 55 for the glazing, downpipes, benches and lamps. Colour 65 for legible lettering and warm and cool contrasts. Material 55 for continuous brick courses with recessed mortar, limited by opaque glazing without display depth. Likeness 55 for the broad entrance rhythm with simplified sides. In-game 65 for clear wayfinding and walkable entrances. The shopping test checks both automatic entrances, twelve parking spaces, all fourteen bays, front clearance and the wall joint.
 
 ## Rendering
 
@@ -22,3 +22,18 @@ The initial paired version cost an additional 1.24, 0.38, 0.56 and 3.22 ms per f
 | Night entrance | 712 → 645 | 43.44 → 41.67 | 5/6 |
 
 Only the night entrance showed a sizeable mean improvement. The other three views were close. This does not establish a general frame rate improvement.
+
+## Brick and canopy
+
+[Before at left and after at right](../verification/arcade-brick.jpg). The reference above guided the warm clay and light joints. The six wall sections share world-aligned courses with a 3 mm simulated recess. Six steel plates fill the 5 cm gap between the columns and soffit. One mesh combines the plates, eight drainpipe straps and ten light caps. The night approach shows light across the paving and the close view retains readable lettering. The lamps remain unchanged.
+
+On Linux Godot NG 26443087b Compatibility at 960 × 760 with eight llvmpipe workers and a paused city, the four views went from 1149 to 1115, 1652 to 1624, 594 to 577 and 645 to 623 draws. Separate launches had variable CPU load and three slower views. A second test held metalwork fixed and alternated flat A and brick B on all six walls in ABBA BAAB order per view with three settling and ten measured frames per block.
+
+| View | Mean ms flat → brick | Median block ms flat → brick |
+|---|---:|---:|
+| Front | 43.06 → 43.63 | 43.22 → 43.14 |
+| Rear | 45.88 → 45.83 | 45.55 → 46.51 |
+| Approach | 45.95 → 45.28 | 45.42 → 46.15 |
+| Entrance | 46.35 → 45.83 | 45.61 → 45.43 |
+
+The paired results show no consistent timing advantage for either material. The revised material earns five points for surface detail. No gameplay or Windows speedup is inferred.

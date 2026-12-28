@@ -64,6 +64,25 @@ func verify() -> void:
 	assert(rear_corners == 20 and shop_corners == 16 and data[Mesh.ARRAY_VERTEX].size() == 56)
 	var upper := arcade.get_node("Arcade upper storey") as MeshInstance3D
 	var rear := arcade.get_node("Arcade rear wall") as MeshInstance3D
+	assert(upper.material_override is ShaderMaterial and upper.material_override == rear.material_override)
+	var metal := arcade.get_node("Arcade metalwork")
+	var fittings: Dictionary = metal.get_meta("semantic_parts")
+	assert(metal.get_child_count() == 1 and fittings["Bearing plate"] == 6)
+	assert(fittings["Light cap"] == 10 and fittings["Downpipe strap"] == 8)
+	var column := arcade.get_node("Arcade canopy column") as MeshInstance3D
+	var canopy := arcade.get_node("Recessed arcade ceiling") as MeshInstance3D
+	var bottom := (column.transform * column.get_aabb()).end.y
+	var top := (canopy.transform * canopy.get_aabb()).position.y
+	var corners := (metal.get_child(0) as MeshInstance3D).mesh.get_faces()
+	for x in [-11.6, -7.0, -3.3, 3.3, 7.0, 11.6]:
+		var contacts := 0
+		for point in corners:
+			if is_equal_approx(point.x, x + .17) and is_equal_approx(point.z, 8.85 + .185):
+				if is_equal_approx(point.y, bottom):
+					contacts |= 1
+				if is_equal_approx(point.y, top):
+					contacts |= 2
+		assert(contacts == 3)
 	assert(is_equal_approx((upper.transform * upper.get_aabb()).position.y,
 			(rear.transform * rear.get_aabb()).end.y))
 	for threshold in [

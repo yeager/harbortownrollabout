@@ -6925,6 +6925,15 @@ func _build_shopping_arcade() -> void:
 	arcade.position = GLASGARDEN_ORIGIN
 	var brick := Color("#916451")
 	var frame := Color("#33464c")
+	var masonry := ShaderMaterial.new()
+	masonry.shader = preload("res://environment/library_brick.gdshader")
+	masonry.set_shader_parameter("clay", brick)
+	masonry.set_shader_parameter("mortar", Color("#aa9180"))
+	masonry.set_shader_parameter("mortar_recess", .003)
+	var fittings := preload("res://environment/city_infill.gd").Lot.new()
+	fittings.name = "Arcade metalwork"
+	arcade.add_child(fittings)
+	var steel := _material(Color("#5d686a"), .48)
 	var paving := Color("#b2aa97")
 	var forecourt_edge := 8.66
 	var arcade_edge := 5.5
@@ -6933,8 +6942,8 @@ func _build_shopping_arcade() -> void:
 		Vector3(0,-.061,(forecourt_edge+street_edge)*.5), paving, false, arcade)
 	_make_driving_surface("Arcade paving", Vector3(24,.12,forecourt_edge-arcade_edge),
 		Vector3(0,-.061,(arcade_edge+forecourt_edge)*.5), paving, false, arcade)
-	_make_box("Arcade upper storey", Vector3(24,3.89,14.4), Vector3(0,5.195,-1.7), brick, false, arcade)
-	_build_shopping_ground_floor(arcade, brick, frame)
+	_make_box("Arcade upper storey", Vector3(24,3.89,14.4), Vector3(0,5.195,-1.7), brick, false, arcade, masonry)
+	_build_shopping_ground_floor(arcade, brick, frame, masonry)
 	_make_box("Arcade front parapet", Vector3(24.4,1.14,.35), Vector3(0,6.83,5.55), frame, false, arcade)
 	_make_box("Arcade flat roof", Vector3(24.6,.24,15.1), Vector3(0,7.15,-1.7), frame, false, arcade)
 	for side in [-1, 1]:
@@ -6945,14 +6954,14 @@ func _build_shopping_arcade() -> void:
 		_make_box("Arcade rectangular downpipe", Vector3(.12,6.59,.15),
 			Vector3(pipe_x,3.455,pipe_z), frame, false, arcade)
 		for y in [1.32, 3.14, 4.96, 6.18]:
-			_make_box("Downpipe strap", Vector3(.26,.044,.18),
-				Vector3(side*12.015,y,pipe_z), Color("#5d686a"), false, arcade)
+			fittings.box(steel, Vector3(side*12.015,y,pipe_z), Vector3(.26,.044,.18), "Downpipe strap")
 		_make_box("Downpipe drain shoe", Vector3(.17,.22,.20),
 			Vector3(pipe_x,.15,pipe_z), Color("#424b4d"), false, arcade)
 	_make_box("Recessed arcade ceiling", Vector3(24.4,.28,4.1), Vector3(0,3.45,7.35), frame, false, arcade)
 	city_infill.build_arcade_windows(arcade, _material(frame, .52))
 	for x in [-11.6,-7.0,-3.3,3.3,7.0,11.6]:
 		_make_roadside_solid("Arcade canopy column", Vector3(.23,3.30,.26), Vector3(x,1.61,8.85), frame, true, arcade)
+		fittings.box(steel, Vector3(x,3.285,8.85), Vector3(.34,.05,.37), "Bearing plate")
 	for x in [-7.0, 7.0]:
 		var bench := Vector3(x,0,6.41)
 		_make_roadside_solid("Arcade bench collider", Vector3(1.86,.94,.61),
@@ -6974,9 +6983,9 @@ func _build_shopping_arcade() -> void:
 		var fixture := Vector3(x,3.276,7.95)
 		_make_box("Arcade light housing", Vector3(.98,.068,.20), fixture, frame, false, arcade)
 		for side in [-1, 1]:
-			_make_box("Arcade light end cap", Vector3(.035,.075,.207),
-				fixture+Vector3(side*.48,0,0), Color("#5d686a"), false, arcade)
+			fittings.box(steel, fixture+Vector3(side*.48,0,0), Vector3(.035,.075,.207), "Light cap")
 		_add_entry_light(fixture-Vector3.UP*.034, Vector3(.87,.014,.134), 3.8, arcade)
+	fittings.finish()
 	for x in [-9.7,9.7]:
 		var planter := Vector3(x,.23,11.35)
 		_make_roadside_solid("Arcade planter", Vector3(2.6,.40,1.12), planter-Vector3.UP*.04, Color("#737d76"), true, arcade)
@@ -7025,7 +7034,7 @@ func _build_arcade_planting(arcade: Node3D, soil: Vector3) -> void:
 	arcade.add_child(planting)
 
 
-func _build_shopping_ground_floor(arcade: Node3D, brick: Color, frame: Color) -> void:
+func _build_shopping_ground_floor(arcade: Node3D, brick: Color, frame: Color, masonry: Material) -> void:
 	var tile := Color("#b5aaa0")
 	var wood := Color("#a87d51")
 	_make_driving_surface("Glasgården ground floor", Vector3(24,.15,14.4), Vector3(0,-.076,-1.7), tile, true, arcade)
@@ -7034,12 +7043,12 @@ func _build_shopping_ground_floor(arcade: Node3D, brick: Color, frame: Color) ->
 	const ENTRANCE_HALF_WIDTH := 2.26
 	var inside_edge := SIDE_WALL_CENTER - SIDE_WALL_THICKNESS * .5
 	_make_roadside_solid("Arcade rear wall", Vector3(inside_edge * 2.0,3.28,.25),
-		Vector3(0,1.61,-8.78), brick, true, arcade)
+		Vector3(0,1.61,-8.78), brick, true, arcade).material_override = masonry
 	for side in [-1,1]:
 		_make_roadside_solid("Arcade side wall", Vector3(SIDE_WALL_THICKNESS,3.28,14.4),
-			Vector3(side * SIDE_WALL_CENTER,1.61,-1.7), brick, true, arcade)
+			Vector3(side * SIDE_WALL_CENTER,1.61,-1.7), brick, true, arcade).material_override = masonry
 		_make_roadside_solid("Arcade glazed frontage", Vector3(inside_edge - ENTRANCE_HALF_WIDTH,3.28,.22),
-			Vector3(side * (inside_edge + ENTRANCE_HALF_WIDTH) * .5,1.61,5.43), brick, true, arcade)
+			Vector3(side * (inside_edge + ENTRANCE_HALF_WIDTH) * .5,1.61,5.43), brick, true, arcade).material_override = masonry
 		_make_roadside_solid("Entrance sidelight barrier", Vector3(1.05,2.88,.11), Vector3(side*1.74,1.44,5.69), frame, true, arcade).hide()
 		for span in [Vector2(-8.66,-3.22),Vector2(.58,5.32)]:
 			_make_roadside_solid("Shop partition", Vector3(.18,3.24,span.y-span.x),
