@@ -46,6 +46,23 @@ func run() -> void:
 							"Missing full-height glass above a balcony or terrace")
 		apartment_count += 1
 	assert(apartment_count == 3)
+	var workshop = infill.get_node("west_workshop")
+	var display: Dictionary = workshop.get_meta("semantic_parts")
+	assert(display["bicycle tyre"] == 4 and display["bicycle stays"] == 12)
+	assert(display["seat post"] == 2 and display["kickstand shoe"] == 2)
+	assert(display.pedal == 4 and display["drive chain"] == 4)
+	var metal := workshop.get_node("Infill graphite steel") as MeshInstance3D
+	var vertices: PackedVector3Array = metal.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for z in [9.5, 10.5]:
+		for x in [2.54, 3.66]:
+			var contact := INF
+			for v in vertices:
+				if absf(v.x - x) < .02 and absf(v.z - z) < .03:
+					contact = minf(contact, v.y)
+			assert(absf(contact - .265) < .001, "Display tyre must meet the paving")
+	var rack_bounds: AABB = workshop.props.back()
+	assert(rack_bounds.has_point(Vector3(3.1, .7, 10.0)))
+	assert(not rack_bounds.has_point(Vector3(3.1, .7, 11.6)), "Clear the former rack position")
 	var additions: Array[AABB] = []
 	for lot in infill.lots:
 		for bounds: AABB in lot.buildings + lot.props:

@@ -36,3 +36,13 @@ Lowering each projecting slab by 57 cm brings its top to the assumed storey leve
 A temporary isolated North Clay scene used the same three camera offsets, one shadowed directional light, no street traffic and the Linux software renderer above. Within each view, four ABBA rounds switched visible building variants in place with five settling and 24 timed frames per block. The third view uses dim directional light and night emission. Mean frame times in ms for ef800220 → 00e4f869 were 14.57 → 14.37, 12.14 → 12.01 and 17.01 → 16.85. The earlier full-scene slowdown did not recur in isolation. This compares the entire glazing and entrance revision together.
 
 Repeating the comparison for 00e4f869 → balcony revision gave 13.24 → 13.51, 12.72 → 12.37 and 15.83 → 15.55 ms. The mixed changes cannot establish a driving performance gain.
+
+## Workshop bicycle pair
+
+The [Gazelle city bicycle reference](https://www.gazellebikes.com/en-gb/bikes/retro-bikes) and the [game commuter review](cycle-wheelbase-20261227.md) informed hub spacing, split stays, the seat post and the position of the crank below the axle line. The parked props use an estimated 1.12 m wheelbase with 660 mm tyres. They are separate from the playable bicycle. The rack now sits between the two frames and its collision area ends before the former crossbar location.
+
+Previously each saddle floated above the frame, single tubes crossed the tyres, the crank lacked pedals and the bikes had no support. The revision splits the stays and forks, adds hubs, cranks, pedals, chain runs and kickstands and reuses a single uncapped six-sided tube for joined parts. A five-segment tyre trial failed the 1 mm contact test. The mesh reached only 325.225 mm of its 330 mm radius. Six segments bring all four tyres to paving level. The access test also verified 39 destinations, 28 paths and the cleared rack position.
+
+Provisional pair rating **50/100**. The silhouettes are clearer and the contrasting frames read separately. The dark tyres still share a steel finish with the rack. The short spoke set, square drive hubs and lack of guards limit close views. The two bicycles share one design.
+
+[Full city views](../verification/workshop-bicycles.jpg) show the street side, the reverse side and the approach at night. Isolated workshop comparison against ab2934e1 used the North Clay ABBA procedure above with camera offsets (.4, .68, 2.4), (−1.3, .65, −2.5) and (3, 2, 4) from local (3.1, .81, 10.5). Workshop lot geometry fell from 8,650 to 8,370 triangles. Draws stayed at 52, 9 and 52. Mean ms per frame went from 17.51 to 16.84, 5.46 to 5.45 and 14.22 to 13.85 respectively. Reverse timing is essentially unchanged. These Linux software measurements cover the isolated lot only.

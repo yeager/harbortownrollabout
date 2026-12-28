@@ -19,6 +19,7 @@ var signs: Array[Label3D] = []
 var glass: StandardMaterial3D
 var apartment_glass := ShaderMaterial.new()
 var panes: Array[ArrayMesh] = []
+var bike_tube := CylinderMesh.new()
 var rendered_night := -1.0
 
 class Lot extends Node3D:
@@ -86,6 +87,13 @@ func material(label: String, color: String, roughness := .85, texture := "minera
 
 func build(city: Node3D) -> void:
 	name = "Surveyed city infill"
+	bike_tube.top_radius = 1
+	bike_tube.bottom_radius = 1
+	bike_tube.height = 1
+	bike_tube.radial_segments = 6
+	bike_tube.rings = 0
+	bike_tube.cap_top = false
+	bike_tube.cap_bottom = false
 	glass = material("blue grey glazing", "#527580", .24, "")
 	glass.metallic = .25
 	glass.emission_enabled = true
@@ -411,36 +419,67 @@ func _shop_display(lot: Lot, shop: String, p: Dictionary) -> void:
 			var at := Vector3(3.1, .25 + step*.22, 9.1 + step*.85)
 			_planter(lot, at, Vector2(2.0, .65), p, true)
 	else:
-		# Two simple complete bicycles, plus a frame support behind them.
+		# Two simple complete bicycles, with the rack between them.
 		for z in [9.5, 10.5]: _bicycle(lot, Vector3(3.1, .265, z), p)
 		for x in [2.4, 3.8]:
-			_tube(lot, Vector3(x, .265, 11.6), Vector3(x, 1.2, 11.6), .038, p.steel, "cycle stand post")
-		_tube(lot, Vector3(2.4, 1.2, 11.6), Vector3(3.8, 1.2, 11.6), .038, p.steel, "cycle stand crossbar")
-		lot.obstacle(Vector3(3.1, .9, 10.4), Vector3(2.0, 1.4, 2.7))
+			_tube(lot, Vector3(x, .265, 10.0), Vector3(x, 1.2, 10.0), .038, p.steel, "cycle stand post")
+		_tube(lot, Vector3(2.4, 1.2, 10.0), Vector3(3.8, 1.2, 10.0), .038, p.steel, "cycle stand crossbar")
+		lot.obstacle(Vector3(3.1, .9, 10.0), Vector3(1.84, 1.4, 1.56))
+
+# The display frames share one open tube. All ends meet another part.
+func _bike_tube(lot: Lot, a: Vector3, b: Vector3, radius: float, finish: Material, label: String) -> void:
+	var axis := b - a
+	var basis := Basis(Quaternion(Vector3.UP, axis.normalized()))
+	lot.add(finish, bike_tube, Transform3D(basis.scaled_local(Vector3(radius, axis.length(), radius)), (a+b)*.5), label)
 
 func _bicycle(lot: Lot, at: Vector3, p: Dictionary) -> void:
 	var wheel := TorusMesh.new()
-	wheel.inner_radius = .265
+	wheel.inner_radius = .28
 	wheel.outer_radius = .33
-	wheel.rings = 16
+	wheel.rings = 20
 	wheel.ring_segments = 6
-	var rear := at + Vector3(-.65, .33, 0)
-	var front := at + Vector3(.65, .33, 0)
+	var rear := at + Vector3(-.56, .33, 0)
+	var front := at + Vector3(.56, .33, 0)
 	for center in [rear, front]:
 		lot.add(p.steel, wheel, Transform3D(Basis(Vector3.RIGHT, PI*.5), center), "bicycle tyre")
 		for spoke in 4:
 			var angle := spoke * PI*.25
-			var radius := Vector3(cos(angle), sin(angle), 0)*.265
-			_tube(lot, center-radius, center+radius, .008, p.frame, "wheel spokes")
-	var crank := at + Vector3(0, .33, 0)
-	var saddle := at + Vector3(-.20, .87, 0)
-	var head := at + Vector3(.45, .90, 0)
-	for pair in [[rear, crank], [rear, saddle], [saddle, crank], [saddle, head], [head, crank], [head, front]]:
-		_tube(lot, pair[0], pair[1], .026, p.roof, "bicycle frame tube")
-	lot.box(p.steel, saddle + Vector3.UP*.07, Vector3(.30, .055, .15), "bicycle saddle")
-	_tube(lot, head, head + Vector3(.04, .14, 0), .025, p.steel, "handlebar stem")
-	_tube(lot, head + Vector3(.04, .14, -.20), head + Vector3(.04, .14, .20), .022, p.steel, "handlebar")
-	_tube(lot, crank + Vector3(0, 0, -.12), crank + Vector3(0, 0, .12), .025, p.steel, "pedal axle")
+			var radius := Vector3(cos(angle), sin(angle), 0)*.29
+			_bike_tube(lot, center-radius, center+radius, .005, p.frame, "wheel spokes")
+		lot.box(p.steel, center, Vector3(.044, .044, .135), "bicycle hub")
+	var crank := at + Vector3(-.12, .28, 0)
+	var seat := at + Vector3(-.245, .82, 0)
+	var head := at + Vector3(.345, .85, 0)
+	var crown := at + Vector3(.40, .71, 0)
+	var paint: Material = p.frame if at.z < 10 else p.roof
+	for pair in [[seat, crank], [seat, head], [crown, crank], [head, crown]]:
+		_bike_tube(lot, pair[0], pair[1], .021, paint, "bicycle frame tube")
+	# Stay and fork pairs straddle the tyre and meet at the crank, seat and crown bridges.
+	for joint in [seat, crank, crown]:
+		lot.box(paint, joint, Vector3(.042, .042, .13), "frame bridge")
+	for side in [-1, 1]:
+		var offset := Vector3(0, 0, side*.052)
+		for pair in [[rear, crank], [rear, seat], [front, crown]]:
+			_bike_tube(lot, pair[0]+offset, pair[1]+offset, .013, paint, "bicycle stays")
+		var arm := crank + Vector3(0, 0, side*.095)
+		var pin := arm + Vector3(side*.118, side*.10, 0)
+		_bike_tube(lot, arm, pin, .014, p.steel, "pedal crank")
+		lot.box(p.steel, pin + offset, Vector3(.09, .026, .12), "pedal")
+	var saddle := seat + Vector3(-.023, .10, 0)
+	_bike_tube(lot, seat, saddle, .017, p.steel, "seat post")
+	lot.box(p.steel, saddle, Vector3(.25, .055, .15), "bicycle saddle")
+	var bar := head + Vector3(-.055, .14, 0)
+	_bike_tube(lot, head, bar, .018, p.steel, "handlebar stem")
+	lot.box(p.steel, bar, Vector3(.03, .03, .52), "handlebar")
+	lot.box(p.steel, crank, Vector3(.042, .042, .21), "pedal axle")
+	for lift in [-.025, .025]:
+		var chain_offset := Vector3(0, lift, .076)
+		_bike_tube(lot, rear + chain_offset, crank + chain_offset, .006, p.steel, "drive chain")
+	for joint in [rear, crank]:
+		lot.box(p.steel, joint + Vector3(0, 0, .076), Vector3(.045, .054, .025), "drive hub")
+	var foot := at + Vector3(-.32, .013, -.16)
+	_bike_tube(lot, crank, foot, .012, p.steel, "kickstand")
+	lot.box(p.steel, foot, Vector3(.052, .026, .033), "kickstand shoe")
 
 func _young_tree(lot: Lot, at: Vector3, p: Dictionary, city: Node3D) -> void:
 	# Four young oaks replace the costly mature-tree exports on these new plots.
