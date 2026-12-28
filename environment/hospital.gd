@@ -364,7 +364,7 @@ func _build_closed_entrance(world: Node3D) -> void:
 	canopy.material_override = canopy_finish
 	world.ground_finishes.append(canopy_finish)
 	_build_public_canopy_trim(world)
-	var entrance: Label3D = world._station_sign("Harbor Town Hospital", Vector3(facade_x, 3.22, 2.12), .007, METAL, 0, self)
+	var entrance: Label3D = world._station_sign("Harbor Town Hospital", Vector3(facade_x, 3.177, 2.15), .006, Color.WHITE, 0, self)
 	world._size_world_sign(entrance, 6.15)
 	for side in [-1.0, 1.0]:
 		var fitting := Vector3(facade_x + side * 1.58, 2.942, 1.09)
@@ -408,22 +408,28 @@ func _build_public_canopy_trim(world: Node3D) -> void:
 	assembly.position.x = ENTRANCE_X
 	add_child(assembly)
 	var lining: StandardMaterial3D = world._material(Color("#c6baa5"), .67, false, "wood")
+	var panels: Array[Transform3D] = []
 	for index in 8:
-		var panel: MeshInstance3D = world._make_box("Recessed soffit cassette %d" % index,
-			Vector3(.779,.026,2.025), Vector3((index-3.5)*.795,2.946,.994), TRIM, false, assembly)
-		panel.material_override = lining
+		panels.append(Transform3D(Basis.IDENTITY, Vector3((index - 3.5) * .795, 2.946, .994)))
+	var cassette := BoxMesh.new()
+	cassette.size = Vector3(.779, .026, 2.025)
+	cassette.material = lining
+	_mesh_batch("Soffit cassettes", cassette, Vector3.ZERO, panels, assembly)
 	var frame := Color("#657372")
-	for z in [-.054,2.036]:
-		world._make_box("Soffit edge channel %s" % z, Vector3(6.43,.045,.055),
-			Vector3(0,2.940,z), frame, false, assembly)
-	for side in [-1,1]:
-		world._make_box("Soffit end channel %s" % side, Vector3(.055,.045,2.035),
-			Vector3(side*3.188,2.940,.994), frame, false, assembly)
-		world._make_box("Folded canopy end flashing %s" % side, Vector3(.035,.076,2.186),
-			Vector3(side*3.252,3.456,1.01), frame, false, assembly)
-	var lip: MeshInstance3D = world._make_box("Canopy nose flashing", Vector3(6.54,.065,.132),
-		Vector3(0,3.453,2.079), frame, false, assembly)
-	lip.rotation.x = .085
+	var channels: Array[Transform3D] = []
+	for z in [-.054, 2.036]:
+		channels.append(Transform3D(Basis.from_scale(Vector3(6.43, .045, .055)), Vector3(0, 2.940, z)))
+	for side in [-1, 1]:
+		channels.append(Transform3D(Basis.from_scale(Vector3(.055, .045, 2.035)), Vector3(side * 3.188, 2.940, .994)))
+		channels.append(Transform3D(Basis.from_scale(Vector3(.035, .076, 2.186)), Vector3(side * 3.252, 3.456, 1.01)))
+	var lip := Basis(Vector3.RIGHT, .085).scaled_local(Vector3(6.54, .065, .132))
+	channels.append(Transform3D(lip, Vector3(0, 3.453, 2.079)))
+	var section := BoxMesh.new()
+	section.size = Vector3.ONE
+	section.material = world._material(frame)
+	_mesh_batch("Soffit channels and flashing", section, Vector3.ZERO, channels, assembly)
+	world._make_box("Public entrance fascia", Vector3(6.48, .424, .032),
+		Vector3(0, 3.177, 2.121), Color("#164471"), false, assembly)
 	world._make_box("Folded canopy drip lip", Vector3(6.54,.041,.018),
 		Vector3(0,3.409,2.142), frame.darkened(.16), false, assembly)
 

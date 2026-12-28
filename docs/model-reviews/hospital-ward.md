@@ -65,3 +65,18 @@ The last intake and night captures matched exactly in RGB. Only one pixel change
 ## Hidden frame faces
 
 Removing 14 rear triangles per frame saved 1,428 triangles. Only the west image changed, with a mean absolute difference under 0.01 per 8-bit channel. The east close-up first slowed from 51.63 to 54.40 ms using an imported control and a runtime GLTFDocument trial. Loading both with GLTFDocument changed that result to 65.65 versus 63.92 ms. In that second run the intake went from 66.30 to 67.08, west from 79.39 to 78.95 and night from 67.69 to 68.14 ms. Same four cameras and timing protocol as above. System load varied. The change did not show a reliable benefit, so the closed Bob mesh remains in use.
+
+## Public entrance
+
+The [1177 photograph of Södersjukhuset](https://www.1177.se/hitta-vard/kontaktkort/Onkologiska-kliniken-Medicinsk-behandling-Sodersjukhuset/) shows a blue entrance band with white lettering. The game retains its localized name on a separate blue fascia under the existing folded lip. The original dark text nearly disappeared at night. The larger differences in campus layout and service access still limit the provisional overall score to 50/100.
+
+[Before on the left and after on the right](../verification/hospital-lining.jpg). The eight wood cassettes now share a batch and the six metal channels and end flashings share another with the angled nose. The drip lip retains its darker finish. Hospital handoff, the three doctor stops and the seven-locale sign test passed. The handoff test also checks panel counts, fascia contact and sign clearance.
+
+Compared with 51de59d0 in a paused city on pinned Godot NG 26443087b, Linux llvmpipe Compatibility at 960 × 760. Alternate the old and new assemblies and sign styles ABBA BAAB, four settling and twelve measured frames per block. The close angle slowed despite fewer draws. Other tests overlapped part of the run. The draw reduction is consistent but a general frame-time gain is unproven.
+
+| View | Draws | Mean ms/frame | Median block ms/frame |
+|---|---:|---:|---:|
+| Public entrance | 885 → 861 | 34.92 → 33.82 | 33.99 → 33.95 |
+| Under canopy | 1484 → 1456 | 41.34 → 41.99 | 41.27 → 41.95 |
+| Intake | 1142 → 1122 | 39.38 → 39.20 | 39.34 → 39.20 |
+| Entrance at night | 365 → 341 | 39.08 → 38.68 | 38.99 → 38.68 |

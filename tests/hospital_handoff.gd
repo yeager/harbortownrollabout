@@ -247,6 +247,22 @@ func verify() -> void:
 	assert(absf(door_bounds.get_center().x - sign_bounds.get_center().x) < .001)
 	assert(door_bounds.end.y < sign_bounds.position.y and door_bounds.end.z < stop_bounds.position.z)
 	assert(not game._on_foot_clear(doors.global_position), "Handover doors must keep the ward closed")
+	var lining := hospital.get_node("Public canopy lining and flashing") as Node3D
+	var panels := lining.get_node("Soffit cassettes") as MultiMeshInstance3D
+	var channels := lining.get_node("Soffit channels and flashing") as MultiMeshInstance3D
+	assert(panels.multimesh.instance_count == 8 and channels.multimesh.instance_count == 7)
+	var fascia := lining.get_node("Public entrance fascia") as MeshInstance3D
+	var fascia_bounds := fascia.global_transform * fascia.get_aabb()
+	var canopy := hospital.get_node("Public entrance canopy") as MeshInstance3D
+	assert(absf(fascia_bounds.position.z - (canopy.global_transform * canopy.get_aabb()).end.z) < .001)
+	var sign_found := false
+	for label: Label3D in hospital.find_children("*", "Label3D", false, false):
+		if label.text == "Harbor Town Hospital" and label.position.y < 4.0:
+			assert(label.global_position.z > fascia_bounds.end.z)
+			assert(absf(label.global_position.y - fascia_bounds.get_center().y) < .001)
+			assert(float(label.get_meta("available_width")) < fascia_bounds.size.x)
+			sign_found = true
+	assert(sign_found)
 	var entry := hospital.find_child("Public entrance doors", true, false) as MeshInstance3D
 	var sill := hospital.get_node("Entrance threshold") as MeshInstance3D
 	var transom := hospital.get_node("Entrance transom") as MeshInstance3D
