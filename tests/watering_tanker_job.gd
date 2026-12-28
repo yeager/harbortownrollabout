@@ -11,6 +11,33 @@ func run() -> void:
 	game._start_game()
 	var job = game.tanker_job
 	assert(job.driving and job.pose_allowed(job.machine.transform))
+	var chassis: Node3D = job.machine.get_node("Tanker chassis")
+	var painted := 0
+	for part in chassis.get_children():
+		if not part is MeshInstance3D: continue
+		var finish := part.material_override as StandardMaterial3D
+		if not finish or finish.albedo_color != job.Model.PAINT: continue
+		if part.name == "Rounded cab roof": continue
+		assert(finish.normal_enabled and finish.normal_texture)
+		assert(finish.albedo_texture and finish.roughness_texture and finish.metallic == 0)
+		var bounds: AABB = part.get_aabb()
+		assert(bounds.end.y > 2.92 and bounds.position.y < 1.1)
+		painted += 1
+	assert(painted == 1)
+	_check_steps(job, chassis)
+	assert(job.wheels.size() == 6)
+	for first in [0,3]:
+		var front: Node3D = job.wheels[first]
+		assert(front.get_parent() in job.knuckles)
+		for index in [first+1,first+2]:
+			var rear: Node3D = job.wheels[index]
+			assert(rear.get_parent() == chassis and rear.get_child_count() == front.get_child_count())
+			for i in front.get_child_count():
+				assert(front.get_child(i).mesh == rear.get_child(i).mesh)
+			var rest := rear.transform
+			front.rotate_x(.2)
+			assert(rear.transform == rest)
+			front.rotate_x(-.2)
 	var vessel := job.machine.find_child("Dished water tank", true, false) as MeshInstance3D
 	assert(vessel != null and vessel.mesh.get_surface_count() == 1)
 	var arrays := vessel.mesh.surface_get_arrays(0)
@@ -94,3 +121,28 @@ func _check_stream(job: Node3D) -> void:
 			assert(along > -.001, "Water behind barrel")
 			reach = maxf(reach,along)
 		assert(reach > 5.0)
+
+func _check_steps(job: Node3D, chassis: Node3D) -> void:
+	# Find the outer edge of each steel tread in the merged truck geometry.
+	var step_front := [INF, INF]
+	for part in chassis.get_children():
+		if not part is MeshInstance3D: continue
+		var finish := part.material_override as StandardMaterial3D
+		if not finish or finish.albedo_color != job.Model.STEEL: continue
+		for point: Vector3 in part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			var p: Vector3 = part.transform * point
+			if absf(p.x) < 1.20 or p.y > .80 or p.y < .65 or p.z > -1.5: continue
+			var index := 0 if p.x < 0 else 1
+			step_front[index] = minf(step_front[index],p.z)
+	for side in 2:
+		assert(is_finite(step_front[side]))
+		var wheel: Node3D = job.wheels[side*3]
+		var knuckle: Node3D = wheel.get_parent()
+		for part: MeshInstance3D in wheel.get_children():
+			for point: Vector3 in part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+				var p: Vector3 = part.transform * point
+				# At any wheel rotation, the radial distance bounds longitudinal reach.
+				var radius := Vector2(p.y,p.z).length()
+				assert(knuckle.position.y + radius < 1.11)
+				# The vertex distance bounds rearward travel for every steering angle.
+				assert(knuckle.position.z + p.length() + .045 < step_front[side])

@@ -45,3 +45,22 @@ Linux Godot NG 26443087b, Compatibility, eight llvmpipe workers, isolated carrie
 | Front | 123 | 63232 | 47872 | 16.65 | 16.64 |
 
 Only the close-up showed a meaningful timing gain. City traffic and Windows performance remain unmeasured here. The watering job test checks both band positions, driving, fans, gun coverage, restoration and reset. Provisional material rises from 45 to 50 and sets the overall **50/100**. The boxy cab and flat door highlights remain visible.
+
+## Cab and steps
+
+[Matched views](../verification/tanker-steps.jpg) show the previous model on the left. The [CLW cab-over reference](https://clw-vehicle.en.made-in-china.com/product/LOYanuTUmErv/China-6000-Liters-8-Tons-Sino-Water-Cart-Truck-Water-Bowser-Truck-Sprinkler-Vehicle-Water-Tank-Truck.html) informed the pale cab and dark window surrounds. Dimensions follow the game truck. The original metal steps ran through the front tyres. The shorter steps now sit behind the wheels with four grip strips and a bracket on each side. The floor clears the tread. The rear panel, header and window seals close gaps around the seat and glazing. The grab rails now have mounts and the steering wheel has a column.
+
+The panel enamel uses the project paint, normal and roughness textures. A triplanar trial covering the roof too raised side-view frame time from 33.35 to 35.86 ms. The final version uses panel UVs and keeps the UV-free Bob roof smooth. Steel rails and step plates share a metallic finish. Ten-sided narrow tubes and hexagonal wheel nuts reduce geometry. The wheels on each side share meshes while retaining separate pivots. Detail rises from 60 to 65, material from 50 to 55 and the provisional minimum from 50 to 55. The front lamps, mirrors and tyre profiles remain simple.
+
+Godot NG 26443087b on Linux with llvmpipe Compatibility, 960 × 760, paused nursery, operator hidden, seed 74, 45 m far clip, matching gun elevation and yaw. ABBA BAAB, four warmup frames per block and 40 measured frames per variant.
+
+| View | Mean ms original → revised | Draws | Rendered primitives |
+|---|---|---|---|
+| Front | 26.48 → 27.19 | 124 → 123 | 55,324 → 48,472 |
+| Door | 78.51 → 54.73 | 1,978 → 1,975 | 239,840 → 233,804 |
+| Tandem | 34.99 → 33.95 | 1,446 → 1,443 | 196,762 → 188,070 |
+| Ladder | 29.78 → 27.89 | 1,357 → 1,355 | 186,872 → 178,716 |
+
+A 154.45 ms baseline block skewed the door result. The other seven blocks ranged from 51.32 to 56.15 ms. The front view slowed slightly. Isolated headless assembly averaged 6.34 → 6.24 ms across 80 builds per variant with three warmups per block. Timing variation prevents an overall speedup claim.
+
+The watering job and workplace selection tests passed. The job checks both merged steel steps against the full rotational envelope of the front wheel vertices, with at least 45 mm longitudinal clearance. It checks tread height against the 1.11 m floor underside, shared meshes, independent pivots and panel maps.

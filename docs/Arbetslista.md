@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Clear the tanker steps from the front tyres and finish the cab and rails](model-reviews/watering-tanker-20261226.md#cab-and-steps).
 - [x] [Keep the tanker jet aligned after restoring and turning, and speed up dry-cell searches](test-reviews/tanker-aim.md).
 - [x] [Map the tree spade steel, group the moving slides and seat the starting trees](model-reviews/tree-spade-20261226.md#blade-steel-and-pickup).
 - [x] [Connect tractor axles, fit rotating steel hubs and simplify the baler pickup](model-reviews/round-baler-20261226.md#tractor-axles-and-hubs).
