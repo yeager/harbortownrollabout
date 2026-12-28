@@ -20,6 +20,7 @@ func build(city: Node3D, street_edge_x: float) -> void:
 		seam.free()
 	var hall := exhibit.get_node("Rymdhamnen") as Node3D
 	_instance_gussets(hall)
+	_instance_truss_members(hall)
 	# Keep transparent glass individually sortable and cull the two elevations independently.
 	for label in ["Clerestory mullion", "Clerestory channel frame"]:
 		var sides := [[], []]
@@ -245,8 +246,19 @@ func _wall(city: Node3D, at: Vector3, size: Vector3) -> void:
 	city.building_bounds.append(global_transform * AABB(at-size*.5,size))
 	city._make_box("Exhibit collision",size,at,Color.TRANSPARENT,true,self).hide()
 
-# The exported trusses repeat one steel plate 28 times per span. Keep each
-# span separately cullable and leave the chords and diagonal webs untouched.
+# Nine spans repeat the same web at each transverse position.
+# The web length changes with distance from the ridge.
+static func _instance_truss_members(hall: Node3D) -> void:
+	var slots := {}
+	for member: MeshInstance3D in hall.find_children("Roof truss vertical web*", "MeshInstance3D", false, false):
+		var x := roundi(member.position.x)
+		if not slots.has(x):
+			slots[x] = []
+		slots[x].append(member)
+	for x in slots:
+		_instance_parts(hall, "Truss vertical web %d" % x, slots[x])
+
+# Keep the 28 identical plates on each span separately cullable.
 static func _instance_gussets(exhibit: Node3D) -> void:
 	var spans := {}
 	for plate: MeshInstance3D in exhibit.find_children("Roof truss gusset plate*", "MeshInstance3D", false, false):

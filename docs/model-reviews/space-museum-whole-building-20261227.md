@@ -283,3 +283,21 @@ Pinned Godot NG on Linux llvmpipe Compatibility at 960 × 760. The same 31 panel
 | Side | 27.75 → 28.47 | 31.12 → 35.82 |
 | Rear | 29.79 → 29.71 | 24.28 → 22.94 |
 | Interior | 42.34 → 42.11 | 37.98 → 37.66 |
+
+## Vertical roof braces
+
+The earlier suppression trial showed the trusses contribute to both interior and entrance views. The nine spans now share one MultiMesh per transverse position for the vertical webs. Each of the seven positions retains its original web length. Chords and diagonal webs remain independent. Grouping all 144 members changed 291 pixels in the day interior comparison. Grouping only the 117 vertical and diagonal webs still changed two. The vertical-only trial matched all five views.
+
+Run `tests/space_museum.gd` graphically to read the 63 transforms and check each against the original GLB. The headless run checks geometry and materials without transform readback. The imported normal and tangent channels use the existing 0.00012 tolerance for packed frames. Positions, indices and UVs are compared exactly.
+
+Run `tests/space_museum_render.gd -- --check-truss-members` with fresh XDG paths. The existing gusset comparison remains the default. Linux llvmpipe Compatibility at 960 × 760 with pinned Godot NG, the same five viewpoints and BAAB ABBA order as the plate test. Four settling frames per block. The pilot timed twelve frames per block and the longer test timed twenty.
+
+| View | Original → grouped draws, longer run | Pilot ms/frame | Longer run ms/frame |
+|---|---:|---:|---:|
+| Front day | 1007 → 953 | 27.67 → 27.83 | 30.29 → 28.92 |
+| Interior day | 951 → 864 | 37.62 → 37.57 | 37.90 → 38.01 |
+| Front cycle | 880 → 840 | 27.07 → 26.54 | 27.05 → 27.09 |
+| Interior cycle | 890 → 819 | 34.98 → 34.45 | 35.49 → 35.39 |
+| Overhead | 185 → 154 | 21.66 → 21.94 | 22.43 → 22.69 |
+
+All 40 longer-run frames saved at block boundaries matched the corresponding reference image. The reduction of 31–87 draw calls per view held in both trials. The overhead view slowed slightly in both. The results establish fewer submissions, not an overall FPS improvement. The unchanged appearance leaves the site rating unchanged.

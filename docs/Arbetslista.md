@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Group matching vertical roof braces and compare the five museum cameras](model-reviews/space-museum-whole-building-20261227.md#vertical-roof-braces).
 - [x] [Compare three museum panel direction calculations and check bevels](model-reviews/space-museum-whole-building-20261227.md#panel-direction-trials).
 - [x] [Compare direct and projected Venue lamp distances at two camera ranges](model-reviews/venue-whole-building-20261227.md#rejected-stair-projection).
 - [x] [Fade Venue stair lights at dusk and check the salon display](model-reviews/venue-whole-building-20261227.md#stair-lights-at-dusk).

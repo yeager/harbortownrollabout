@@ -61,6 +61,7 @@ func verify() -> void:
 	for pier: MeshInstance3D in piers:
 		assert(pier.material_override == skin)
 	assert(museum.find_children("Clerestory glass pane*", "MeshInstance3D", true, false).size() == 42)
+	verify_instances(museum, "Roof truss vertical web*", "Truss vertical web ", 7, 9)
 	verify_instances(museum, "Roof truss gusset plate*", "Truss plates ", 9, 28)
 	verify_instances(museum, "Clerestory mullion*", "Clerestory mullion group ", 2, 28)
 	verify_instances(museum, "Clerestory channel frame*", "Clerestory channel frame group ", 2, 14)
@@ -225,7 +226,11 @@ func verify_instances(museum: Node3D, pattern: String, prefix: String,
 			assert(not positions.has(pose))
 			positions[pose] = group
 	for part: MeshInstance3D in originals:
-		var station := int(part.position.x > 0) if group_count == 2 else roundi(part.position.z)
+		var station := roundi(part.position.z)
+		if pattern == "Roof truss vertical web*":
+			station = roundi(part.position.x)
+		elif pattern.begins_with("Clerestory"):
+			station = int(part.position.x > 0)
 		var group := museum.find_child(prefix + str(station), true, false) as MultiMeshInstance3D
 		assert(group != null)
 		if readback:
@@ -239,13 +244,14 @@ func verify_instances(museum: Node3D, pattern: String, prefix: String,
 		var grouped := mesh.surface_get_arrays(0)
 		var original := part.mesh.surface_get_arrays(0)
 		# Godot packs the frame tangent basis with small rounding differences.
-		# Keep exact comparisons for all truss attributes and the other frame channels.
-		if pattern.begins_with("Clerestory"):
+		# Compare the remaining attributes exactly.
+		if pattern != "Roof truss gusset plate*":
 			for channel in [Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT]:
 				assert(grouped[channel].size() == original[channel].size())
 				for i in original[channel].size():
 					var delta: Variant = grouped[channel][i] - original[channel][i]
-					assert((delta.length() if delta is Vector3 else absf(delta)) < .00012)
+					var distance: float = delta.length() if delta is Vector3 else absf(delta)
+					assert(distance < .00012)
 				grouped[channel] = null
 				original[channel] = null
 		assert(grouped == original)

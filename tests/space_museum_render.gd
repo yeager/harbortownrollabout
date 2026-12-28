@@ -1,5 +1,5 @@
 extends SceneTree
-## Compare the original plate nodes with the live exhibit in one paused city.
+## Compare the original truss nodes with the live exhibit in one paused city.
 ## Run with a graphical renderer and a fresh XDG_DATA_HOME.
 
 func _initialize() -> void:
@@ -27,10 +27,13 @@ func verify() -> void:
 	if "--check-hangar-walls" in OS.get_cmdline_user_args():
 		await compare_walls(game, site, camera)
 		return
-	var groups := site.find_children("Truss plates *", "MultiMeshInstance3D", true, false)
+	var members := "--check-truss-members" in OS.get_cmdline_user_args()
 	var original := preload("res://environment/rymdhamnen.glb").instantiate()
-	var plates := original.find_children("Roof truss gusset plate*", "MeshInstance3D", true, false)
-	assert(groups.size() == 9 and plates.size() == 252)
+	var batch_pattern := "Truss vertical web *" if members else "Truss plates *"
+	var part_pattern := "Roof truss vertical web*" if members else "Roof truss gusset plate*"
+	var groups := site.find_children(batch_pattern, "MultiMeshInstance3D", true, false)
+	var plates := original.find_children(part_pattern, "MeshInstance3D", true, false)
+	assert(groups.size() == (7 if members else 9) and plates.size() == (63 if members else 252))
 	for plate in plates:
 		plate.owner = null
 		plate.reparent(groups[0].get_parent(), false)
@@ -68,7 +71,7 @@ func verify() -> void:
 				reference = frame.get_data()
 			var path := OS.get_environment("XDG_DATA_HOME").path_join("%s-%s.png" % [i, slot])
 			if frame.save_png(path) != OK or frame.get_data() != reference:
-				printerr("Capture failed or plate image changed at ", path)
+				printerr("Capture failed or truss image changed at ", path)
 				quit(1)
 				return
 			slot += 1
