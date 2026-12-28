@@ -26,12 +26,24 @@ func run() -> void:
 		var home = infill.get_node(site.id)
 		var parts: Dictionary = home.get_meta("semantic_parts")
 		assert(parts.sidelight == 2 and parts["shop door"] == 1)
-		assert(parts["window sill"] == site.floors * 10 - 1, "No sill through the entrance")
+		assert(parts["balcony door"] == (site.floors - 2) * 2 + 1)
+		assert(parts["terrace return"] == 6)
+		assert(parts["window sill"] + parts["balcony door"] == site.floors * 10 - 1, "No sill through doors")
 		var pane := home.get_node("Infill apartment panes") as MeshInstance3D
-		assert(mesh_cost(pane).triangles == (parts["window sill"] + 4) * 2)
+		assert(mesh_cost(pane).triangles == (parts["window sill"] + parts["balcony door"] + 4) * 2)
 		var occupancy: PackedVector2Array = pane.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV2]
 		assert(Array(occupancy).any(func(state): return state.y == 0))
 		assert(Array(occupancy).any(func(state): return state.y > .99))
+		# Check actual pane corners at each slab and the single recessed terrace.
+		var corners: PackedVector3Array = pane.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		for level in range(1, site.floors):
+			var terrace: bool = level == site.floors - 1
+			var deck := 3.65 + 3.0 * (level - 1) + (.08 if terrace else 0.0)
+			for center_x in ([0.0] if terrace else [-3.5, 3.5]):
+				for edge in [-1, 1]:
+					var expected := Vector3(center_x + edge * 1.135, deck + .12, 2.963 if terrace else 4.563)
+					assert(Array(corners).any(func(v): return v.distance_to(expected) < .002),
+							"Missing full-height glass above a balcony or terrace")
 		apartment_count += 1
 	assert(apartment_count == 3)
 	var additions: Array[AABB] = []

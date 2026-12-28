@@ -1,7 +1,8 @@
 # Arbetslista för Full rulle i Sjöstaden
 
 - [x] [Review all three apartment shops, rebuild entrances and vary room lighting](model-reviews/infill-shops.md).
-- [ ] Profile the north clay building in isolation and differentiate the workshop glazing from the cafe.
+- [x] [Profile North Clay in isolation and fit balcony doors and rail returns](model-reviews/infill-shops.md#balcony-access-and-isolated-timing).
+- [ ] Differentiate the workshop glazing from the cafe.
 - [x] [Measure and reject grouping the three police yard vehicles on the station drive](test-reviews/station-drive-draws-20261227.md#police-yard-display-vehicles).
 - [x] [Fit rear fire station windows and group fixed bay equipment](model-reviews/fire-station-whole-building-20261227.md#rear-clerestory).
 - [x] Check assembled subjects and linked review headings alongside the gallery scores.

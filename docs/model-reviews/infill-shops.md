@@ -26,3 +26,13 @@ Eight views had the same draw counts. North clay at midnight averaged 83 → 81 
 
 The first headless run reached report writing but failed because the fresh cache directory did not exist. The access test now creates that directory and checks the file handle.
 The clean rerun wrote valid JSON and confirmed 39 destinations with two metres of clearance, 28 paths and four young trees.
+
+## Balcony access and isolated timing
+
+[Day, night and winter close-ups](../verification/infill-balconies.jpg) show North Clay, North Cream and West Workshop in that order. Eight projecting balconies and three recessed terraces had only ordinary windows. Each now has a pair of glazed sliding leaves with a centre stile and pull. The doors are exterior modelling only. Their positions are inferred from the decks. The Venue photo establishes the balcony and glazing style, without confirming the door hardware.
+
+Lowering each projecting slab by 57 cm brings its top to the assumed storey level. Side rails now reach the plaster. The top rail turns back to meet the recessed wall at each end. Seasonal wire anchors follow the new heights and span. The access test checks both lower pane corners within 2 mm at all eleven openings. The winter test counted 22 hosts and 63,916 seasonal triangles. Material and design limitations still set the overall ratings above.
+
+A temporary isolated North Clay scene used the same three camera offsets, one shadowed directional light, no street traffic and the Linux software renderer above. Within each view, four ABBA rounds switched visible building variants in place with five settling and 24 timed frames per block. The third view uses dim directional light and night emission. Mean frame times in ms for ef800220 → 00e4f869 were 14.57 → 14.37, 12.14 → 12.01 and 17.01 → 16.85. The earlier full-scene slowdown did not recur in isolation. This compares the entire glazing and entrance revision together.
+
+Repeating the comparison for 00e4f869 → balcony revision gave 13.24 → 13.51, 12.72 → 12.37 and 15.83 → 15.55 ms. The mixed changes cannot establish a driving performance gain.

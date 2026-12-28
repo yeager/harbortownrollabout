@@ -188,6 +188,17 @@ func _window(lot: Lot, at: Vector3, angle: float, p: Dictionary, wide := false) 
 	lot.box(p.frame, at + rotation * Vector3(0, 0, .18), Vector3(.055, 1.57, .04), "window mullion", angle)
 	lot.box(p.stone, at + rotation * Vector3(0, -.99, .05), Vector3(width + .35, .10, .29), "window sill", angle)
 
+func _balcony_door(lot: Lot, base: Vector3, p: Dictionary) -> void:
+	# Two sliding leaves share the room lighting and meet at the centre stile.
+	var center := base + Vector3(0, 1.16, 0)
+	lot.box(p.stone, center, Vector3(2.7, 2.32, .16), "balcony door surround")
+	lot.box(p.frame, center + Vector3(0, 0, .10), Vector3(2.45, 2.28, .08), "balcony door")
+	var state := 1 + posmod(roundi(base.x * 2 + base.y + lot.position.x), 4)
+	lot.add(apartment_glass, panes[state], Transform3D(Basis.from_scale(Vector3(2.27, 2.08, 1)),
+			center + Vector3(0, 0, .143)), "balcony glazing")
+	lot.box(p.frame, center + Vector3(0, 0, .16), Vector3(.085, 2.10, .05), "sliding stile")
+	lot.box(p.steel, center + Vector3(.078, -.08, .177), Vector3(.035, .29, .08), "balcony pull")
+
 func _home(lot: Lot, floors: int, plaster: Material, p: Dictionary) -> void:
 	p = p.duplicate()
 	p.glass = apartment_glass
@@ -207,10 +218,15 @@ func _home(lot: Lot, floors: int, plaster: Material, p: Dictionary) -> void:
 		var y := 1.70 + 3.4 + (level - 1) * 3.0
 		var front := 2.82 if level == floors - 1 else 4.42
 		for x in [-3.5, 0.0, 3.5]:
-			_window(lot, Vector3(x, y, front), 0, p, true)
+			if level == floors - 1 and x == 0:
+				_balcony_door(lot, Vector3(x, setback_base + .33, front), p)
+			elif level < floors - 1 and x != 0:
+				_balcony_door(lot, Vector3(x, y - 1.45, front), p)
+			else:
+				_window(lot, Vector3(x, y, front), 0, p, true)
 			_window(lot, Vector3(x, y, -4.42), PI, p)
 		if level != floors - 1:
-			for x in [-3.5, 3.5]: _balcony(lot, Vector3(x, y - .96, 4.45), p)
+			for x in [-3.5, 3.5]: _balcony(lot, Vector3(x, y - 1.53, 4.45), p)
 	for side in [-1, 1]:
 		for level in floors:
 			var x: float = side * (5.27 if level == floors - 1 else 5.82)
@@ -230,8 +246,12 @@ func _home(lot: Lot, floors: int, plaster: Material, p: Dictionary) -> void:
 	lot.box(p.frame, Vector3(.34, 1.32, 4.66), Vector3(.04, .35, .08), "door pull")
 	lot.box(p.roof, Vector3(0, 2.83, 5.02), Vector3(7.7, .12, 1.5), "shop canopy")
 	# Low parapet, with open metal rails around the top-floor terrace.
-	_rail(lot, Vector3(0, setback_base + .32, 4.45), 11.6, p)
-	Winter.string(lot,PackedVector3Array([Vector3(-5.65,setback_base+1.36,4.49),Vector3(5.65,setback_base+1.36,4.49)]),floors)
+	_rail(lot, Vector3(0, setback_base + .32, 4.45), 10.4, p)
+	for side in [-1, 1]:
+		for lift in [.18, .62, 1.04]:
+			lot.box(p.steel, Vector3(side * 5.2, setback_base + .32 + lift, 3.62),
+					Vector3(.045, .045, 1.70), "terrace return")
+	Winter.string(lot,PackedVector3Array([Vector3(-5.24,setback_base+1.36,4.49),Vector3(5.24,setback_base+1.36,4.49)]),floors)
 	for x in [-3.5, 3.5]:
 		_planter(lot, Vector3(x, setback_base + .38, 3.7), Vector2(1.8, .7), p)
 	lot.box(p.steel, Vector3(-3.2, height + .6, -2.0), Vector3(1.1, .6, 1.1), "roof ventilation")
@@ -253,7 +273,7 @@ func _balcony(lot: Lot, at: Vector3, p: Dictionary) -> void:
 	_rail(lot, at + Vector3(0, .08, 1.32), 2.8, p)
 	for side in [-1, 1]:
 		for y in [.26, .70, 1.12]:
-			lot.box(p.steel, at + Vector3(side * 1.4, y, .69), Vector3(.045, .045, 1.31), "balcony end rail")
+			lot.box(p.steel, at + Vector3(side * 1.4, y, .64), Vector3(.045, .045, 1.40), "balcony end rail")
 
 func _planter(lot: Lot, at: Vector3, size: Vector2, p: Dictionary, collide := false) -> void:
 	lot.box(p.wood, at + Vector3(0, .16, 0), Vector3(size.x, .48, size.y), "timber planter")
