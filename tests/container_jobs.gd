@@ -390,15 +390,45 @@ func check_cab_shell(model: Node3D) -> bool:
 			return false
 	return true
 
+func check_rim_trim(mesh: Mesh) -> bool:
+	if not check(mesh.get_surface_count() == 2, "Expected steel hardware and dark vent inserts."):
+		return false
+	var steel: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var vents: PackedVector3Array = mesh.surface_get_arrays(1)[Mesh.ARRAY_VERTEX]
+	for index in 10:
+		var spin := Basis(Vector3.RIGHT, TAU * index / 10)
+		var nut := spin * Vector3(.095,.111,0)
+		var vent := spin * (Vector3(.0386,.198,0) + Vector3(.043,-.046,0).normalized() * .002)
+		var nut_found := false
+		var vent_found := false
+		for point in steel:
+			if point.distance_to(nut) < .0002:
+				nut_found = true
+		for point in vents:
+			if point.distance_to(vent) < .0002:
+				vent_found = true
+		if not check(nut_found and vent_found, "Missing carrier nut or vent at index %d" % index):
+			return false
+	return true
+
 func check_wheel_fit(game) -> bool:
 	var model: Node3D = game.vehicle_model
 	var total_tires := 0
+	var hardware: Mesh
 	for wheel: Node3D in game.player_wheels:
 		var outer := wheel.get_node("Outer wheel assembly")
 		var tires := outer.find_children("Rounded grooved tire*", "MeshInstance3D", false, false)
 		var rear := model.to_local(wheel.global_position).z > 0.0
-		if not check(tires.size() == (2 if rear else 1) and outer.find_children("Lug nut*", "MeshInstance3D", false, false).size() == 10,
-				"Each hub needs the correct number of tires and ten lug nuts."):
+		var trim := outer.get_node("Carrier rim hardware") as MeshInstance3D
+		var rim := outer.get_node("Dished ten-stud steel wheel") as MeshInstance3D
+		if not hardware:
+			hardware = trim.mesh
+			if not check_rim_trim(hardware):
+				return false
+		if not check(trim.mesh == hardware and trim.transform.is_equal_approx(rim.transform),
+				"All six wheels must share hardware aligned with their own rotating rim."):
+			return false
+		if not check(tires.size() == (2 if rear else 1), "Incorrect tire count."):
 			return false
 		total_tires += tires.size()
 		for tire: MeshInstance3D in tires:

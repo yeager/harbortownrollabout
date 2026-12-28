@@ -17,6 +17,7 @@ func verify() -> void:
 		var separate:=false;var cursor:Node=part
 		while cursor!=model:
 			var label:=String(cursor.name)
+			if cursor.is_in_group('yard_wheels') or label.begins_with('Hooklift cylinder '):separate=true
 			if label in ['Work truck steering wheel','Hooklift rear hinge','Needle pivot'] or label.begins_with('Wheel axle') or label.begins_with('Front steering knuckle') or label.begins_with('Transport lock pivot') or label.begins_with('Rear guide roller pivot'):separate=true
 			cursor=cursor.get_parent()
 		var label:=String(part.name)
@@ -24,7 +25,8 @@ func verify() -> void:
 		if separate:
 			assert(part.layers==1,'A mechanism, moving instrument or optical part was grouped')
 			protected_meshes+=1
-	assert(protected_meshes>80)
+	assert(model.find_children('Carrier rim hardware','MeshInstance3D',true,false).size()==6)
+	assert(protected_meshes>=86)
 	print('PASS container fixed LODs and ',protected_meshes,' separate mechanism/optical meshes')
 	model.free()
 	for property in builder.get_property_list():

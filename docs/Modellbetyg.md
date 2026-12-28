@@ -76,7 +76,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Luxury saloon | 65 | 65 | 75 | 55 | 60 | 70 | **55/100** | 45 | [Road ID 57](model-reviews/south-fleet.md) |
 | Bucket truck | 65 | 65 | 65 | 55 | 55 | 65 | **55/100** | 45 | [Cab and grille](model-reviews/south-fleet.md#bucket-truck-cab-and-grille) |
 | Hooklift truck | 65 | 60 | 70 | 55 | 60 | 55 | **55/100** | 45 | [Wheel hardware](model-reviews/civic-fleet.md#construction-truck-wheel-hardware) |
-| Three-axle hooklift truck | 70 | 65 | 70 | 55 | 60 | 65 | **55/100** | 45 | [Cab glazing](model-reviews/south-fleet.md#three-axle-cab-glazing) |
+| Three-axle hooklift truck | 70 | 65 | 70 | 55 | 60 | 65 | **55/100** | 45 | [Wheel hardware](model-reviews/south-fleet.md#three-axle-carrier-rims) and [cab glazing](model-reviews/south-fleet.md#three-axle-cab-glazing) |
 | Articulated dumper | 80 | 75 | 70 | 60 | 75 | 80 | **60/100** | 40 | [Road ID 64](model-reviews/south-fleet.md) |
 | Cruiser motorcycle | 70 | 65 | 70 | 55 | 60 | 60 | **55/100** | 45 | [Road ID 65](model-reviews/south-fleet.md) |
 | Tracked excavator | 75 | 75 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Slot 67](model-reviews/special-fleet.md) |

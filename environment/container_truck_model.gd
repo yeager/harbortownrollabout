@@ -66,13 +66,55 @@ func _fit_container_wheel(wheel: Node3D, side: float, dual: bool) -> void:
 	_cylinder(outer, "Hub flange", .131, .043, Vector3(-side * .045, 0, 0), STEEL, Vector3.RIGHT)
 	_cylinder(outer, "Drive axle cap" if dual else "Steering axle dust cap", .094 if dual else .067,
 		.095 if dual else .058, Vector3(-side * (.089 if dual else .066), 0, 0), FRAME, Vector3.RIGHT)
-	for index in 10:
-		var angle := TAU * index / 10.0
-		var radial := Vector3(0, cos(angle), sin(angle))
-		_cylinder(outer, "Lug nut %s" % index, .0175, .033, radial * .111 + Vector3.LEFT * side * .079, STEEL, Vector3.RIGHT)
-		var vent_normal := (Vector3.LEFT * side * .043 - radial * .046).normalized()
-		_cylinder(outer, "Vent recess %s" % index, .019, .002,
-			radial * .198 + Vector3.LEFT * side * .039 + vent_normal * .003, FRAME, vent_normal)
+	if not rim_hardware:
+		rim_hardware = _build_rim_hardware()
+	var trim := MeshInstance3D.new()
+	trim.name = "Carrier rim hardware"
+	trim.mesh = rim_hardware
+	trim.rotation.y = rim.rotation.y
+	trim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	outer.add_child(trim)
+
+static var rim_hardware: ArrayMesh
+
+static func _build_rim_hardware() -> ArrayMesh:
+	const Rings = preload("res://scripts/refuse_wheel_trim.gd")
+	var result := ArrayMesh.new()
+	# Match the pressed dish segment from (14,175) to (60,218) mm.
+	var slope := atan2(.046, .043)
+	var depth := .014 + (.198 - .175) * .046 / .043
+	for steel in [true, false]:
+		var vent := SurfaceTool.new()
+		vent.begin(Mesh.PRIMITIVE_TRIANGLES)
+		vent.set_smooth_group(-1)
+		if steel:
+			Rings.append_ring(vent, Vector3.ZERO, 12, [Vector2(-.002,.022),
+				Vector2(.005,.020), Vector2(.002,.017)])
+		else:
+			Rings.append_ring(vent, Vector3.ZERO, 12, [Vector2(.002,.017), Vector2(.002,0)])
+		vent.generate_normals()
+		var insert := vent.commit()
+		var ring := SurfaceTool.new()
+		ring.begin(Mesh.PRIMITIVE_TRIANGLES)
+		ring.set_smooth_group(-1)
+		for index in 10:
+			var angle := TAU * index / 10
+			var spin := Basis(Vector3.RIGHT, angle)
+			var pose := Transform3D(spin * Basis(Vector3.BACK, -slope), spin * Vector3(depth,.198,0))
+			ring.append_from(insert, 0, pose)
+			if steel:
+				# Start inside the flange and clear the larger rear axle cap.
+				Rings.append_ring(ring, spin * Vector3(0,.111,0), 6, [Vector2(.064,.016),
+					Vector2(.091,.016), Vector2(.095,.013), Vector2(.095,0)])
+		ring.generate_normals()
+		ring.index()
+		var finish := StandardMaterial3D.new()
+		finish.albedo_color = Color("#a49f97") if steel else Color("#242a2d")
+		finish.roughness = .43 if steel else .84
+		finish.metallic = .66 if steel else .12
+		ring.set_material(finish)
+		ring.commit(result)
+	return result
 
 func _container_wheel_profile(profile: PackedVector2Array) -> ArrayMesh:
 	const SEGMENTS := 48

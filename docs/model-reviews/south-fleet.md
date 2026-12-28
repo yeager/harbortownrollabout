@@ -69,3 +69,20 @@ Mean differences were under 0.4 ms. Front and side p95 increased. No sustained f
 Road ID 63. The [low cab reference](https://commons.wikimedia.org/wiki/File:Cleanaway_2001_Volvo_FM12_hook_lift_truck,_8_February_2009.jpg) review above flagged the dark screen. [Four studio views](../verification/carrier-glass-studio.jpg) show the original on the left. Reduced blue-green tint opacity from 33% to 22% and lowered roughness from 0.23 to 0.12. Lighter woven inserts separate the seat centres from the dark bolsters. [City views with driver](../verification/carrier-glass-city.jpg) show the side profile clearly. The visor still hides part of the face from elevated front angles and the shaded cab remains dark. Material estimate rises from 50 to 55. Underframe plumbing remains simplified.
 
 Pinned Linux Compatibility on llvmpipe with shadows, isolated truck, four ABBA launches, ten warmup frames per view per launch and 96 measured frames per variant per view. Mean milliseconds in sheet order went from 31.19 to 31.71, 30.48 to 30.42, 22.74 to 22.40 and 29.15 to 28.95. Draw counts remained 1018, 347, 1238 and 918. No consistent speed gain. Container fixed parts, mechanism, jobs and clearance passed, including 76 ram poses and the delivery replay.
+
+## Three-axle carrier rims
+
+Road ID 63 shares the visual approach of the [construction wheel review](civic-fleet.md#construction-truck-wheel-hardware). The narrower flange and angled rim require different dimensions. The six outer wheels now instance one two-surface mesh. Each has ten chamfered hex nuts and ten dark inserts with rolled edges following the slope of the dish. The inserts simulate holes. The hardware receives shadows but the wheel itself casts them. The plain axle covers and bright finish still limit the rating to 55.
+
+[Studio comparison](../verification/carrier-rims-studio.jpg), original left, revised right. Linux Compatibility on llvmpipe with shadows and the pinned engine at 960 × 760. Four ABBA launches, ten warmup frames per view per launch, 96 samples per variant per view. The sum of source mesh triangles fell from 111,184 to 105,064, including hidden source parts.
+
+| Camera | Draws before / after | Mean ms before / after | p95 ms before / after |
+| --- | --- | --- | --- |
+| Front wheel | 454 / 338 | 36.25 / 42.07 | 42.35 / 51.70 |
+| Tandem | 1213 / 856 | 43.00 / 42.58 | 49.38 / 52.99 |
+| Whole truck | 957 / 709 | 34.65 / 32.50 | 40.97 / 37.28 |
+| Shaded front | 855 / 624 | 44.97 / 44.91 | 49.72 / 51.20 |
+
+[Street comparison](../verification/carrier-rims-city.jpg) at x −218, z 2.35 with simulation paused and the camera far plane at 80 m. The active truck switched between its old cylinders and the shared mesh. The first run had a slow initial side block (122.6 ms) and a sign obstructing the rear view. For the repeat, move the rear camera closer, warm each view for 22 frames and reverse the order to BAAB ABBA. Each block settled for three frames and measured ten. Draws fell from 1752 to 1524, 1436 to 1250 and 1198 to 970. Mean frame times went from 79.03 to 78.23, 71.65 to 69.73 and 70.73 to 68.47 ms. These small differences overlap block variation. The reduced draws are repeatable in the two matching views. The close-up regression merits a hardware retest before claiming a general FPS gain.
+
+The fixed parts test now covers unnamed rear axles through wheel group membership and both hydraulic cylinders. The jobs test checks shared geometry, ten nut faces, ten vent centres and local transforms against each rim. Both passed along with mechanism, clearance and the filtered picture menu drive.
