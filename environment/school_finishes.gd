@@ -32,6 +32,13 @@ static func apply(school: Node3D) -> ShaderMaterial:
 		if not source or not PROFILES.has(source.resource_name):
 			continue
 		var profile: Array = PROFILES[source.resource_name]
+		if source.resource_name == "Verdigris copper":
+			var copper := ShaderMaterial.new()
+			copper.shader = preload("res://environment/school_copper.gdshader")
+			copper.set_shader_parameter("base_roughness", profile[0])
+			copper.set_shader_parameter("base_metallic", profile[1])
+			facade.set_surface_override_material(index, copper)
+			continue
 		if source.resource_name == "Blue window glass":
 			glass.set_shader_parameter("roughness", profile[0])
 			facade.set_surface_override_material(index, glass)

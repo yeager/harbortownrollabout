@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit a weathered copper finish to the school roof and canopy](model-reviews/school-whole-building-20261227.md#weathered-copper).
 - [x] [Compare museum wall coverage with the fire engine and moving traffic](model-reviews/space-museum-whole-building-20261227.md#fire-engine-driving-test).
 - [x] [Compare interleaved museum wall coverage after the visibility transition](model-reviews/space-museum-whole-building-20261227.md#interleaved-traffic-replay).
 - [x] [Verify the moving west avenue approach and cover solid museum entrance panels](model-reviews/space-museum-whole-building-20261227.md#west-avenue-approach).

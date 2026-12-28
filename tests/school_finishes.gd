@@ -29,7 +29,10 @@ func _initialize() -> void:
 	assert(glass.shader == preload("res://environment/school_glass.gdshader"))
 	assert(is_equal_approx(glass.get_shader_parameter("roughness"), .17))
 	assert(surfaces["Apricot plaster"].roughness > .85)
-	assert(surfaces["Verdigris copper"].metallic < surfaces["Copper seam"].metallic)
+	var copper := surfaces["Verdigris copper"] as ShaderMaterial
+	assert(copper.shader == preload("res://environment/school_copper.gdshader"))
+	assert(is_equal_approx(copper.get_shader_parameter("base_roughness"), .69))
+	assert(copper.get_shader_parameter("base_metallic") * 1.75 < surfaces["Copper seam"].metallic)
 	assert(surfaces["Plinth limestone"].albedo_color.v < surfaces["Limestone"].albedo_color.v)
 	school.free()
 	print("School finishes verified on all ", surfaces.size(), " imported surfaces.")

@@ -76,3 +76,22 @@ The paired run in the paused city used pinned Godot NG 26443087b on Linux Compat
 | Midnight near | 654 → 628 | 68.65, 66.81, 66.85, 68.70 |
 
 All four controls matched independent pre-edit captures pixel for pixel. Only the close midnight camera improved in both orders. The other timings were mixed. This does not establish a general GPU or Windows speedup. The provisional material score rises from 45 to 50 for visible variation in the previously uniform glazing. Flat plaster and opaque interiors still limit realism. S70 D65 C70 M50 L60 I60 gives **50/100**.
+
+## Weathered copper
+
+[Original left and revised right](../verification/school-copper.jpg). The previous highlights formed a pale grid across the green roof, especially above the west classrooms. The new patina darkens the lower folds and varies the shade between standing seams. The [standing seam photograph](https://www.pinterest.com/pin/3-3-3-copper-roof-patina--37928821847212657/) provided a visual reference for the spacing and longitudinal contrast. The [Copper Development Association design handbook, page 31](https://live.copper.org/publications/pub_list/pdf/A4050-Architectural-Handbook.pdf#page=31) describes variation with slope and orientation. No external texture was copied.
+
+The vertex shader uses the roof rings in `tools/build_school.py`. It interpolates the taper before dividing the surface into panels. There are twelve raised seams over the central bay, five per stair tower and seven per outer wing. The entry canopy uses 0.56 m spacing. This mapping must be checked again if the roof geometry changes. The weathering is an artistic approximation, with metallic response from 0.036 to 0.21 below the exposed seam value of 0.24. The shader adds no textures or geometry.
+
+The roof now has a distinct material response at the folds and a clearer panel pattern. Flat plaster, opaque rooms and uniform aging within each sheet remain limitations. Shape 70, detail 65, color 70, materials 55, likeness 60 and integration 60 give a provisional **55/100**.
+
+Linux Godot NG 26443087b Compatibility at 960 × 760 with eight llvmpipe workers. A paused city alternated the original scalar copper settings and the installed shader in ABBA BAAB order. Four settling and twelve measured frames per block.
+
+| View | Draws in both | Mean ms/frame | Median block ms/frame |
+| --- | --- | --- | --- |
+| Front | 1596 | 59.37 → 57.34 | 59.30 → 57.04 |
+| Roof | 926 | 80.68 → 75.80 | 80.84 → 75.84 |
+| Canopy | 2460 | 72.25 → 72.58 | 72.35 → 72.91 |
+| Night | 1714 | 92.77 → 90.75 | 92.26 → 90.72 |
+
+The restored controls differed from independent pre-edit captures by less than 0.001 mean absolute levels per 8-bit channel. The entrance close-up cost slightly more. This sample does not establish a general gameplay gain. The school material check verified 18 surfaces and the taxi test completed five fares including the pupil.
