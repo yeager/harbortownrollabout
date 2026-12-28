@@ -170,7 +170,7 @@
 - [x] [Verify Glasgården occlusion in four matched westbound drives](model-reviews/glasgarden.md#westbound-drive).
 - [x] [Trace and prepare the two road–rail chassis surfaces on the Glasgården approach](model-reviews/glasgarden.md#roadrail-first-appearance).
 - [x] [Prepare the live bakery recess and sweeper hopper before frames 7 and 114](model-reviews/glasgarden.md#bakery-and-sweeper-first-appearance).
-- [ ] Investigate the first Supercar indicator flash at frame 4 on the westbound arcade drive.
+- [x] [Prepare the first Supercar indicator flash, library glazing and stone, and trailer corner reflector](model-reviews/glasgarden.md#amber-flash-and-distant-surfaces).
 - [ ] Reduce Glasgården display shader cost in the oblique and street views before varying the arrangements and reviewing side elevations.
 - [x] [Raise four garage beams, anchor the lamps and extend the door track supports](model-reviews/fire-station-whole-building-20261227.md#garage-ceiling).
 - [x] [Compare and reject two vertex-stage siding changes on the shared station and bakery shader](model-reviews/fire-station-whole-building-20261227.md#siding-coordinate-experiment).

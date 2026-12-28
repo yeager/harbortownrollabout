@@ -29,6 +29,16 @@ static func schedule(parent: Node, game: Node) -> void:
 	street.add_beam()
 	street.sample_platform(game.tram)
 	street.sample_road_rail(game.road_rail_job.machine)
+	# The Supercar and police indicators share this emissive material variant.
+	var car := game.parked_cars[game.AVENTARO] as Node3D
+	if car:
+		var guide := car.find_child("Continuous headlamp Y light guide", true, false) as MeshInstance3D
+		if guide:
+			street.sample_surface(guide, Vector3(-1.25, 0, -3), preload("res://scripts/turn_indicators.gd").new().amber)
+	var library := game.get_node_or_null("Biblioteket")
+	if library:
+		for part in ["Upper glazing", "Granite lintel"]:
+			street.sample_surface(library.find_child(part, true, false) as MeshInstance3D)
 	# The rounded hopper and recessed shop panels use different vertex layouts from boxes.
 	if game.street_sweeper:
 		street.sample_surface(game.street_sweeper.vehicle.get_node_or_null("Tapered collection hopper") as MeshInstance3D)
@@ -68,6 +78,7 @@ static func schedule(parent: Node, game: Node) -> void:
 			street.sample_surface(tire)
 			yard.sample_surface(tire)
 			yard.sample_surface(truck.find_child("Riveted cargo box", true, false) as MeshInstance3D)
+			yard.sample_surface(truck.find_child("Rear outer corner reflective film", true, false) as MeshInstance3D)
 		var overlap := Vector3(1.25, 0, -3)
 		if game.soil_finish:
 			yard.sample_material(game.soil_finish, overlap)
@@ -470,12 +481,12 @@ func sample_road_rail(machine: Node3D) -> void:
 				sample_surface(part)
 
 # Preserve the imported vertex format and active finish of a single-surface mesh.
-func sample_surface(source: MeshInstance3D, at := Vector3(-1.25, 0, -3)) -> void:
+func sample_surface(source: MeshInstance3D, at := Vector3(-1.25, 0, -3), finish: Material = null) -> void:
 	if not source or not source.mesh:
 		return
 	var sample := MeshInstance3D.new()
 	sample.mesh = source.mesh
-	sample.material_override = source.get_active_material(0)
+	sample.material_override = finish if finish else source.get_active_material(0)
 	var bounds := source.get_aabb()
 	sample.scale = Vector3.ONE * (0.6 / bounds.get_longest_axis_size())
 	sample.position = at - bounds.get_center() * sample.scale

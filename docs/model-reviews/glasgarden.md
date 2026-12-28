@@ -141,3 +141,22 @@ The earlier arcade trace identified the unshaded bakery backing on frame 7 and t
 The worst frame moved from 114 to 4. The earlier draw trace associates frame 4 with the Supercar indicator. Frame 7 draw-thread writes fell from 1,527,808 bytes to zero in both comparisons. Frame 114 already had zero writes, but draw running time fell from 139–154 to 47–50 ms. Mean frame time and preparation time changed direction with test order. The evidence supports lower first-appearance stalls on Linux software rendering. No steady-state speedup or startup saving is established.
 
 The graphical splash test matched both live meshes and materials once each, left zero warmup viewports and reproduced the previous 1280 × 720 menu in RGB. The sweeper test passed traffic yielding, wheels, leaf clearance, checkpoint and single reward checks.
+
+## Amber flash and distant surfaces
+
+The first amber flash used the Y guide with a one-sided emissive finish. Making the overlay two-sided like the white guide moved a 31 ms first draw to the police car at frame 114. Sampling a generic box with the correct amber material still left a 32 ms draw on frame 4. Both trials were discarded.
+
+The revised street warmup uses the parked Supercar guide and the indicator material without touching the actual lamp. It also draws the library's upper glazing and granite lintel. The yard samples the trailer corner film under its local light. The diagnostic engine recorded no opaque binds above its 12 ms reporting threshold during the revised 150-frame route. This is a per-draw threshold, not a frame time.
+
+[Production samples](../test-reviews/arcade-flash.csv) follow the same westbound Linux Compatibility protocol. A uses the equipment warmup from 79187cc7 and B the revised samples. All runs matched the traffic, player and 150-pose camera checksums. The final RGB images matched exactly. The same unpublished sweeper shape edits were present throughout.
+
+| Run | Warmup ms | Flash 4 ms | Library 91 ms | Police 114 ms | Trailer 133 ms | Worst ms | Mean ms |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| A1 | 3617.00 | 103.68 | 107.58 | 78.75 | 100.92 | 107.58 | 70.03 |
+| B1 | 3522.50 | 69.95 | 69.51 | 72.61 | 67.01 | 91.23 | 68.98 |
+| B2 | 3685.92 | 67.70 | 72.17 | 66.49 | 70.23 | 77.92 | 64.60 |
+| A2 | 3320.93 | 104.20 | 94.12 | 59.20 | 100.78 | 106.77 | 66.07 |
+
+Preparation averaged 135 ms longer. Both runs reduced the first flash, library and trailer frame times. Police frame timing varied. The main benefit is fewer first-use stalls. All measured frames still exceeded 33.33 ms under llvmpipe.
+
+The equipment test verified the four live meshes, finishes and light placement once each, with zero remaining warmup viewports. The 1280 × 720 menu matched the previous hopper run in RGB. The Supercar gallery driving and indicator test passed.
