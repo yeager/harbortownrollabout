@@ -124,3 +124,26 @@ To separate launch variation from geometry cost, the two orientations at x = −
 These comparisons toggle the door assembly and glass override. The upper glass keeps its final shader throughout. The result is close to neutral for the doors and does not establish a general frame rate gain.
 
 [Oblique views of all seven façades](../verification/library-wide.jpg) confirm that the upper glazing remains visible by day and night. The western sites share the same six-axis scores. The two sites at z = 17 have darker daytime doors under the canopy, while the central tree partly screens the core. The first walkthrough shutdown retained a pavement footstep playback. Switching the test to the game's normal audio-draining exit preserved the result code and the verbose rerun passed without leaked resources.
+
+## Book displays
+
+[Before and after](../verification/library-books.jpg). The original is on the left. The [Hydestor school library case study](https://www.hydestor.co.nz/library-case-study-ruapotaka-school) provides a comparison for shelf-scale book displays. The existing library GLB and the shelf layout in tools/build_environment.py supply the actual dimensions and stock count. The new small sailboat illustrations are original.
+
+The imported display repeated the same two rows in all four bays. The runtime replacement derives width, height and position from each shelf, preserving the narrow inner pair. Nine spine-out volumes and two face-out books occupy each shelf. Alternating the cover position, varying book heights and adding spine labels distinguish the rows. The artwork remains abstract so no new text needs translation.
+
+The display itself scores 55/100. Shape 70 for fitted spines and separate page blocks on face-out books, detail 65 for labels and illustrations, colour 70 for varied cloth tones, material 55 for a single matte finish without paper or binding texture, likeness 60 for the simplified shelf arrangement, and in-game 65 for the readable silhouettes. The same collection appears at every address.
+
+The shared runtime mesh uses 1,712 triangles and one surface per library, down from 15,904 and four. The GLB on disk is unchanged. The approach test checks shelf contact, glazing clearance and non-overlap for 616 books across seven sites.
+
+An isolated Linux Godot NG 26443087b Compatibility run with eight llvmpipe workers at 960 × 760 alternated the original and revised versions in ABBA BAAB order. Four settling frames preceded twelve measured frames per block.
+
+| View | Draws | Mean ms original → revised | Median block ms original → revised |
+|---|---:|---:|---:|
+| Outer shelf | 64 → 61 | 17.20 → 16.14 | 17.21 → 16.15 |
+| Inner shelf | 127 → 124 | 24.09 → 23.31 | 24.10 → 23.29 |
+| Whole frontage, dim light | 145 → 142 | 11.82 → 11.59 | 11.72 → 11.46 |
+| Outer shelf, dim light | 73 → 70 | 19.10 → 18.27 | 18.96 → 18.32 |
+
+These views took about 2–6% less time per frame. Gameplay and Windows performance remain unmeasured.
+
+[Day and night city views](../verification/library-book-sites.jpg) show the left outer bay in the same site order as the portals. Labels and separate silhouettes remain visible in both orientations. The blue night tint reduces cover contrast, and the same arrangement repeats between sites. The whole-building material score remains 50.

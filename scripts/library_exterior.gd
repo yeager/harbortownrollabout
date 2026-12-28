@@ -6,6 +6,7 @@ var batches: Array[MultiMesh] = []
 var members: Array[NodePath] = []
 var windows: Array[MultiMesh] = []
 var pane_mesh: Mesh
+var books: ArrayMesh
 
 func _init() -> void:
 	glass.shader = preload("res://environment/library_glazing.gdshader")
@@ -19,6 +20,10 @@ func install(model: Node3D, room_glass: ShaderMaterial) -> void:
 		glass.set_shader_parameter("glass_color", (pane.get_active_material(0) as BaseMaterial3D).albedo_color)
 		_prepare_fittings(model)
 		_prepare_windows(model)
+		books = _display_books(model)
+	var display := model.find_child("Book display contents", true, false) as MeshInstance3D
+	display.mesh = books
+	display.transform = Transform3D.IDENTITY
 	for pane: MeshInstance3D in model.find_children("Upper glazing*", "MeshInstance3D", true, false):
 		pane.material_override = glass
 	for path in members:
@@ -89,3 +94,68 @@ func _prepare_fittings(model: Node3D) -> void:
 			batch.set_instance_transform(i, local * part.global_transform)
 			members.append(model.get_path_to(part))
 		batches.append(batch)
+
+# Build once from the imported shelves, including the narrower bays beside the entrance.
+func _display_books(model: Node3D) -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var box := BoxMesh.new()
+	box.size = Vector3.ONE
+	var card := QuadMesh.new()
+	card.size = Vector2.ONE
+	var solid := box.surface_get_arrays(0)
+	var print_face := card.surface_get_arrays(0)
+	var palette := [Color("#3885a0"), Color("#e0a247"), Color("#ca5241"),
+		Color("#5a9579"), Color("#83638a"), Color("#e4c782"), Color("#385377")]
+	var paper := Color("#ede2c5")
+	var row := 0
+	for shelf: MeshInstance3D in model.find_children("Display shelf*", "MeshInstance3D", true, false):
+		var bounds := shelf.transform * shelf.get_aabb()
+		var scale_x := bounds.size.x / 2.14
+		var base := Vector3(bounds.get_center().x, bounds.end.y, bounds.get_center().z)
+		var direction := -1.0 if row % 3 == 1 else 1.0
+		for i in 11:
+			var code := (i * 17 + row * 13 + i * row * 3) % 29
+			var cloth: Color = palette[(i * 3 + row * 2 + i / 3) % palette.size()]
+			var accent: Color = palette[(i * 3 + row * 2 + i / 3 + 3) % palette.size()]
+			if i < 9:
+				var h := .196 + .024 * ((code + i*i) % 6)
+				var w := (.099 + .012 * (code % 4)) * scale_x
+				var center := base + Vector3((-.96 + .161*i)*scale_x*direction, h*.5, .006)
+				_book_part(surface, solid, center, Vector3(w,h,.116), cloth)
+				_book_part(surface, print_face, center + Vector3(0,.034-h*.5,.059), Vector3(w*.71,.024,1), paper)
+				_book_part(surface, print_face, center + Vector3(0,h*.25,.059), Vector3(w*.86,.011,1), accent)
+			else:
+				var height := .273 + .022 * (code % 4)
+				var center := base + Vector3((.57 + .30*(i-9))*scale_x*direction, height*.5, .014)
+				_book_part(surface, solid, center, Vector3(.226*scale_x,height,.036), cloth)
+				_book_part(surface, solid, center - Vector3(0,0,.029), Vector3(.209*scale_x,height-.016,.022), paper)
+				for line in 2:
+					_book_part(surface, print_face, center + Vector3(0,height*.33-.018*line,.019),
+						Vector3((.135-.043*line)*scale_x,.008,1), paper)
+				# A small harbour scene on the cover, with the sun on alternating sides.
+				_book_part(surface, print_face, center + Vector3(0,-.025,.019), Vector3(.172*scale_x,.12,1), accent)
+				_book_part(surface, print_face, center + Vector3(0,-.068,.020), Vector3(.172*scale_x,.034,1), palette[6])
+				_book_part(surface, print_face, center + Vector3(.046*direction*scale_x,.006,.020), Vector3(.029*scale_x,.029,1), paper)
+				var mast := center + Vector3(-.018*direction*scale_x,-.051,.021)
+				for offset in [Vector2(-.031,0), Vector2(.012,.065), Vector2(.012,0)]:
+					surface.set_normal(Vector3.BACK)
+					surface.set_color(paper)
+					surface.add_vertex(mast + Vector3(offset.x*scale_x,offset.y,0))
+		row += 1
+	surface.index()
+	var finish := StandardMaterial3D.new()
+	finish.vertex_color_use_as_albedo = true
+	finish.vertex_color_is_srgb = true
+	finish.roughness = .73
+	surface.set_material(finish)
+	return surface.commit()
+
+func _book_part(surface: SurfaceTool, shape: Array, center: Vector3, size: Vector3, tint: Color) -> void:
+	var vertices: PackedVector3Array = shape[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = shape[Mesh.ARRAY_NORMAL]
+	var indices: PackedInt32Array = shape[Mesh.ARRAY_INDEX]
+	for i in indices:
+		surface.set_color(tint)
+		surface.set_normal(normals[i])
+		surface.add_vertex(center + vertices[i] * size)

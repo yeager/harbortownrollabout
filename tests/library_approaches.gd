@@ -21,6 +21,30 @@ func verify() -> void:
 		if model.scene_file_path != "res://environment/bibliotek.glb":
 			continue
 		library_count += 1
+		var display := model.find_child("Book display contents", true, false) as MeshInstance3D
+		assert(display.mesh == exterior.books and display.mesh.get_surface_count() == 1)
+		var points := display.transform * display.mesh.get_faces()
+		var shelves := model.find_children("Display shelf*", "MeshInstance3D", true, false)
+		assert(shelves.size() == 8 and points.size() == 1712 * 3)
+		var cursor := 0
+		for shelf: MeshInstance3D in shelves:
+			var bounds := shelf.transform * shelf.get_aabb()
+			var occupied: Array[AABB] = []
+			for book in 11:
+				# Nine spines with labels and two illustrated covers per shelf.
+				var count := (16 if book < 9 else 35) * 3
+				var volume := AABB(points[cursor], Vector3.ZERO)
+				for index in range(cursor, cursor + count):
+					volume = volume.expand(points[index])
+				cursor += count
+				assert(absf(volume.position.y - bounds.end.y) < .0002)
+				assert(volume.position.x > bounds.position.x and volume.end.x < bounds.end.x)
+				assert(volume.position.z > bounds.position.z and volume.end.z < bounds.end.z)
+				assert(volume.end.z < 6.640 and volume.size.y < .45)
+				for other in occupied:
+					assert(not volume.intersects(other))
+				occupied.append(volume)
+		assert(cursor == points.size())
 		var portal := model.get_node("Library portal")
 		assert(portal.get_child_count() == 7 and game.library_portal_meshes.size() == 7)
 		var triangle_counts: Array[int] = []

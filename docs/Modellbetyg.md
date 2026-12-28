@@ -151,6 +151,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Fire Station](model-reviews/fire-station-whole-building-20261227.md#rear-clerestory) | 65 | 55 | 70 | 50 | 60 | 70 | **50/100** |
 | [Car Wash](model-reviews/car-wash-whole-building-20261227.md#panel-and-glass-revision) | 70 | 65 | 75 | 55 | 70 | 80 | **55/100** |
 | [Library](model-reviews/library-whole-building-20261227.md#seven-portals) | 65 | 60 | 70 | 50 | 60 | 60 | **50/100** |
+| [Library book displays](model-reviews/library-whole-building-20261227.md#book-displays) | 70 | 65 | 70 | 55 | 60 | 65 | **55/100** |
 | [Western libraries (six sites)](model-reviews/library-whole-building-20261227.md#seven-portals) | 65 | 60 | 65 | 50 | 55 | 60 | **50/100** |
 | [Book return](model-reviews/library-whole-building-20261227.md#rear-windows-and-street-fittings) | 75 | 70 | 65 | 55 | 65 | 70 | **55/100** |
 | [Projecting library sign](model-reviews/library-whole-building-20261227.md#rear-windows-and-street-fittings) | 75 | 65 | 75 | 55 | 60 | 70 | **55/100** |
