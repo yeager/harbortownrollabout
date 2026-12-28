@@ -126,6 +126,10 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	yard._cylinder(machine,"Exhaust",.075,.85,Vector3(.72,2.66,3.20),DARK,Vector3.UP)
 	yard._cylinder(machine,"Beacon base",.12,.07,Vector3(.88,3.34,-2.36),DARK,Vector3.UP)
 	yard._cylinder(machine,"Beacon",.09,.17,Vector3(.88,3.45,-2.36),Color("#e99522"),Vector3.UP)
+	var hose_scene := preload("res://vehicles/track_tamper_hoses.glb").instantiate()
+	var hose_mesh := (hose_scene.find_children("*","MeshInstance3D",true,false)[0] as MeshInstance3D).mesh
+	hose_scene.free()
+	var rubber: StandardMaterial3D = yard.city._material(RUBBER,.78)
 	# A fixed portal transfers the lift loads to the two side girders.
 	for z in [-.48,.48]:
 		yard._box(machine,"Portal crosshead",Vector3(2.34,.19,.22),Vector3(0,2.52,z),YELLOW)
@@ -139,10 +143,15 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 			var ram_x: float = side*.7175
 			yard._cylinder(machine,"Lift barrel",.105,.84,Vector3(ram_x,2.06,z),YELLOW,Vector3.UP)
 			yard._cylinder(machine,"Rod seal",.12,.08,Vector3(ram_x,1.65,z),DARK,Vector3.UP)
-			var port := Vector3(ram_x,2.27,z)
-			var elbow := Vector3(side*.92,2.12,z)
-			yard._beam(machine,"Pressure line",port,elbow,.043,.043,RUBBER)
-			yard._beam(machine,"Pressure return",elbow,Vector3(side*1.06,1.8,z),.043,.043,RUBBER)
+			var hoses := MeshInstance3D.new()
+			hoses.mesh = hose_mesh
+			hoses.position = Vector3(ram_x,0,z)
+			if side < 0: hoses.rotation.y = PI
+			hoses.material_override = rubber
+			machine.add_child(hoses)
+			yard._box(machine,"Distributor",Vector3(.09,.26,.115),Vector3(side*1.014,2.275,z),DARK)
+			for height in [1.77,2.29]:
+				yard._cylinder(machine,"Hose ferrule",.029,.064,Vector3(side*.846,height,z),STEEL,Vector3.RIGHT)
 			yard._beam(machine,"Supply manifold",Vector3(side*1.095,2.35,z),Vector3(side*1.095,2.35,0),.09,.09,DARK)
 	var tamp_unit: Node3D = yard._pivot(machine,"Tamping unit slide",Vector3(0,1.12,0))
 	var bank_scene := preload("res://vehicles/track_tamper_bank.glb").instantiate()
@@ -211,6 +220,8 @@ func _wheel_mesh() -> ArrayMesh:
 	mesh.surface_set_material(0,finish)
 	return mesh
 
+var finishes := {}
+
 func _batch_fixed(parent: Node3D) -> void:
 	# Batch fixed opaque surfaces while preserving moving children and glazing.
 	var groups := {}
@@ -219,6 +230,20 @@ func _batch_fixed(parent: Node3D) -> void:
 		var part := child as MeshInstance3D
 		var finish := part.material_override as StandardMaterial3D
 		if finish == null or finish.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED: continue
+		# Keep the polished piston rods separate from the satin fittings.
+		var tint := finish.albedo_color
+		if finish.metallic == 0 and tint in [STEEL,YELLOW,RUBBER,DARK]:
+			if not finishes.has(tint):
+				var coating := finish.duplicate() as StandardMaterial3D
+				coating.roughness = {STEEL:.36,YELLOW:.44,RUBBER:.78,DARK:.61}[tint]
+				coating.metallic = {STEEL:.68,YELLOW:.08,RUBBER:0.0,DARK:.28}[tint]
+				finishes[tint] = coating
+			finish = finishes[tint]
+			part.material_override = finish
+		if part.mesh is CylinderMesh and part.mesh.top_radius < .10:
+			var cylinder := part.mesh.duplicate() as CylinderMesh
+			cylinder.radial_segments = 6 if cylinder.top_radius < .03 else 12
+			part.mesh = cylinder
 		if not groups.has(finish): groups[finish] = []
 		groups[finish].append(part)
 	for finish in groups:

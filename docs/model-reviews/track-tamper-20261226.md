@@ -64,3 +64,17 @@ Linux Godot NG 26443087b Compatibility, eight llvmpipe workers, isolated truck f
 | Front | 60 | 48 | 19056 | 22752 | 16.97 | 16.31 |
 
 The detailed wheel profile costs primitives close up. Draws fell throughout but timing was mixed. No whole-game speedup established. Provisional material rises from 45 to 50 and sets the overall **50/100**. The bright cab panels and sparse hydraulic lines remain visible.
+
+## Lift hydraulics
+
+The compact machine and tamping unit references above guide the layout. Hose routing is an approximation. Each lift cylinder now has two curved rubber lines with steel ferrules and a distributor on the portal. Rebuild with `bob eval --strict tools/track_tamper_hoses.pipe --out vehicles/track_tamper_hoses.glb`. The imported mesh needs the Z-up conversion in the recipe. Shared enamel, dark frame, rubber and satin steel finishes reduce batch count while keeping the rods polished. Provisional material and minimum rise to 55/100. Cab highlights, surface wear and the simplified tine hinges still need work.
+
+Godot NG 26443087b passed track_tamper_clearance and track_tamper_job. The clearance test found all eight hose ports in the imported assembly and checked the raised bank and piston lanes against the hose envelope. [Matched captures](../verification/tamper-hoses.jpg) show the original on the left. Linux llvmpipe Compatibility at 960 × 760, stationary without operator, ABBA BAAB, four settling and ten measured frames per block.
+
+| View | Mean ms before → after | Draws before → after | Primitives before → after |
+| --- | ---: | ---: | ---: |
+| Cylinder | 25.85 → 26.97 | 533 → 522 | 179112 → 181188 |
+| Lowered bank | 44.55 → 44.92 | 2346 → 2330 | 568610 → 569294 |
+| Overview | 19.02 → 18.70 | 247 → 231 | 125056 → 124652 |
+
+Close views cost more despite fewer draws. The overview alone cannot establish a gameplay speedup or Windows performance.

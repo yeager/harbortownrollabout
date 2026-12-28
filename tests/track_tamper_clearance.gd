@@ -24,10 +24,28 @@ func _initialize() -> void:
 				tread.x = minf(tread.x,offset)
 				tread.y = maxf(tread.y,offset)
 		assert(tread.x <= -.0375 and tread.y >= .0375 and flange)
+	# Sample the actual fixed rubber batch at both ports of every cylinder.
+	var ports := {}
+	var lowest := INF
+	var inner := INF
+	for part in rig.machine.get_children():
+		if not part is MeshInstance3D or not part.material_override is StandardMaterial3D: continue
+		if part.material_override.albedo_color != Model.RUBBER: continue
+		for vertex in part.mesh.get_faces():
+			var point: Vector3 = part.transform * vertex
+			if absf(point.z) > .6: continue
+			lowest = minf(lowest,point.y)
+			inner = minf(inner,absf(point.x))
+			if absf(point.x) < .86:
+				ports[Vector3(signf(point.x),signf(point.y-2),signf(point.z))] = true
+	assert(ports.size() == 8)
 	for part in rig.tamp_unit.get_children():
 		if part is MeshInstance3D:
 			var bounds: AABB = part.transform * part.get_aabb()
 			assert(bounds.position.x > -1.02 and bounds.end.x < 1.02)
+			# Outside the central piston lanes, the raised bank must clear the hoses.
+			if bounds.end.y + 1.12 >= lowest:
+				assert(maxf(absf(bounds.position.x),absf(bounds.end.x)) < inner)
 	for row: Node3D in rig.tines:
 		var corners := PackedVector3Array()
 		var lanes := {}

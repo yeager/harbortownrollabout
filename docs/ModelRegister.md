@@ -1,6 +1,6 @@
 # Runtime mesh source register
 
-252 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
+253 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
 
 ## Characters (25)
 
@@ -136,7 +136,7 @@
 | [wash_hall.glb](<../environment/wash_hall.glb>) | 11,980 | 3 | 0 |
 | [wash_tower.glb](<../environment/wash_tower.glb>) | 2,004 | 4 | 0 |
 
-## Vehicles (128)
+## Vehicles (129)
 
 | Source | Triangles | Materials | Images |
 | --- | ---: | ---: | ---: |
@@ -245,6 +245,7 @@
 | [track_tamper_bank.glb](<../vehicles/track_tamper_bank.glb>) | 212 | 1 | 0 |
 | [track_tamper_cab.glb](<../vehicles/track_tamper_cab.glb>) | 892 | 1 | 0 |
 | [track_tamper_engine.glb](<../vehicles/track_tamper_engine.glb>) | 516 | 1 | 0 |
+| [track_tamper_hoses.glb](<../vehicles/track_tamper_hoses.glb>) | 312 | 1 | 0 |
 | [tractor_snow_blade.glb](<../vehicles/tractor_snow_blade.glb>) | 92,144 | 7 | 2 |
 | [traffic_suv_blue.glb](<../vehicles/traffic_suv_blue.glb>) | 95,728 | 45 | 0 |
 | [traffic_suv_silver.glb](<../vehicles/traffic_suv_silver.glb>) | 96,366 | 45 | 0 |
