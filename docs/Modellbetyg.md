@@ -45,7 +45,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Garbage truck | 65 | 65 | 70 | 55 | 60 | 65 | **55/100** | 45 | [Wheel hardware](model-reviews/district-fleet.md#refuse-truck-wheel-hardware) |
 | Shopping trike | 75 | 65 | 70 | 55 | 75 | 65 | **55/100** | 45 | [Shell and glazing](model-reviews/district-fleet.md#shopping-trike-shell-and-glazing) |
 | Pickup truck | 65 | 65 | 65 | 55 | 55 | 70 | **55/100** | 45 | [Road ID 26](model-reviews/district-fleet.md) |
-| Rally coupe | 65 | 65 | 70 | 50 | 60 | 65 | **50/100** | 50 | [Road ID 27](model-reviews/district-fleet.md) |
+| Rally coupe | 65 | 65 | 70 | 55 | 60 | 65 | **55/100** | 45 | [Road ID 27](model-reviews/district-fleet.md) |
 | Compact MPV | 75 | 70 | 75 | 55 | 70 | 70 | **55/100** | 45 | [Road ID 28](model-reviews/civic-fleet.md) |
 | Classic saloon | 70 | 65 | 75 | 55 | 65 | 70 | **55/100** | 45 | [Road ID 29](model-reviews/civic-fleet.md) |
 | Family estate | 75 | 65 | 65 | 55 | 65 | 70 | **55/100** | 45 | [Road ID 30](model-reviews/civic-fleet.md#family-estate-finishes) |
@@ -213,7 +213,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 25 | Garbage truck | Road ID 24 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 26 | Shopping trike | Road ID 25 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 27 | Pickup truck | Road ID 26 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 28 | Rally coupe | Road ID 27 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 28 | Rally coupe | Road ID 27 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 29 | Compact MPV | Road ID 28 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 30 | Classic saloon | Road ID 29 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 31 | Family estate | Road ID 30 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |

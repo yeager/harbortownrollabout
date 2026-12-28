@@ -11,7 +11,7 @@ Daylight comparisons use [road IDs 20–23](../verification/district-fleet-0.jpg
 | 24 | [Refuse body](<https://commons.wikimedia.org/wiki/File%3AWaste_collection_vehicle-Thai.JPG>) and [lifting gear](<https://commons.wikimedia.org/wiki/File%3AOrange_refuse_collection_truck_parked_on_a_city_street_beside_a_building.jpg>) | The rear platform and arms read well. The cab front looks flat with little separation around lamps and grille. The green body needs material variation. |
 | 25 | [Shopping trike](<https://commons.wikimedia.org/wiki/File%3ANorsjoShopperRed01.JPG>) | Persuasive sloping nose, single headlight, small roof and basket. The broad red panels look uniformly dull. The screen surround and edges of the seat are thick. |
 | 26 | [Crew cab pickup](<https://commons.wikimedia.org/wiki/File%3ADodgeRam1500_crewcab.jpg>) | Clear bed liner, side steps and rear lamp segmentation. The bonnet scoop and very narrow front lamps differ from the pictured generation. |
-| 27 | [Rally coupe](<https://commons.wikimedia.org/wiki/File%3AAudi_Quattro_Red.jpg>) | Angular roof and flared arches match the period. The spoiler sits high, the grille reads as a dark rectangle and the glass lacks depth. |
+| 27 | [Rally coupe](<https://commons.wikimedia.org/wiki/File%3AAudi_Quattro_Red.jpg>) | Angular roof and flared arches match the period. The spoiler still sits high. See the [grille and glazing comparison](#rally-coupe-grille-and-glazing). |
 
 ## Wheel loader indicators
 
@@ -80,3 +80,18 @@ Godot NG 26443087b on Linux llvmpipe Compatibility with directional shadows, mov
 | Side | 35.32 → 33.29 | 40.05 → 37.31 | 818 |
 | Windscreen | 27.53 → 23.87 | 30.82 → 27.91 | 548 |
 | Wheel arch | 44.17 → 35.24 | 48.25 → 39.23 | 1078 |
+
+## Rally coupe grille and glazing
+
+The [front three-quarter reference](https://commons.wikimedia.org/wiki/File%3AAudi_Quattro_Red.jpg) shows thin horizontal reflections and a visible cabin behind blue-grey glass. Eight profiled blades now meet the side rails. Five recessed uprights share a mesh with those rails. The six cabin panes use the existing angle-dependent glass shader. The badge stays off. The spoiler height, bright flat paint and headlamp finish still limit fidelity. Material score rises from 50 to 55 provisionally.
+
+[Before on the left and after on the right](../verification/rally-trim.jpg). Pinned Godot NG passed the gallery driving and left-seat checks and the wheel geometry test. The isolated GLB with the radiator shader went from 180,020 to 177,724 base triangles.
+
+Linux llvmpipe Compatibility with directional shadows, 960 × 760, ABBA BAAB, four warmup frames per block then 24 measured frames, 96 per variant per view. This measures isolated software rendering only.
+
+| View | Mean ms before → after | p95 ms before → after | Draws before → after |
+|---|---|---|---|
+| Grille | 46.38 → 45.71 | 52.77 → 52.08 | 1655 → 1636 |
+| Front quarter | 34.24 → 31.77 | 38.86 → 35.86 | 1534 → 1520 |
+| Windshield | 46.00 → 41.29 | 52.40 → 46.58 | 1225 → 1216 |
+| Rear quarter | 35.15 → 33.13 | 40.51 → 37.84 | 1534 → 1520 |

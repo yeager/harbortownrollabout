@@ -1148,6 +1148,12 @@ func check_driving(game) -> void:
 				printerr("The plain rally grille or driver layout is incomplete")
 				quit(1)
 				return
+			var rails: Array = game.vehicle_model.find_children("Grille upright*", "MeshInstance3D", true, false)
+			var windshield := game.vehicle_model.find_child("Raked windshield glass", true, false) as MeshInstance3D
+			if rails.size() != 1 or rails[0].get_aabb().size.x < 1.11 or windshield == null or not windshield.material_override is ShaderMaterial:
+				printerr("Rally grille supports or angle-dependent glazing missing")
+				quit(1)
+				return
 			if game.ambulance.to_local(game.cabin_wheel.global_position).x >= 0.0 or game.road_driver.position.x >= 0.0:
 				printerr("Quattro driver or wheel moved off the left seat")
 				quit(1)

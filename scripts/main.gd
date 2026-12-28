@@ -28832,6 +28832,7 @@ func _build_road_model(index: int) -> Node3D:
 		var core := ShaderMaterial.new()
 		core.shader = preload("res://environment/kvattro_radiator.gdshader")
 		radiator.set_surface_override_material(0, core)
+		preload("res://scripts/rally_trim.gd").fit(model)
 		var dashboard_finish := _material(Color("#424449"), .76, false, "rubber")
 		dashboard_finish.uv2_scale = Vector3.ONE * 12.0
 		dashboard_finish.metallic_specular = .28
