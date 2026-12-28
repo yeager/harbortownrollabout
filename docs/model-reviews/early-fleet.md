@@ -208,3 +208,17 @@ The first profile looked inflated at the rim and used 1,920 triangles. The revis
 The default detail setting added 912 submitted primitives per whole view. A tyre LOD bias of 0.5 reduced that increase to 272 in the trial. Draw counts matched within pairs.
 
 The production setting reproduced the 272 extra primitives in both whole views. Close views added 2,260 primitives. On the first two wheels the mean absolute RGB difference between detail settings rounded to 0.0000 at each of three light angles. At 0.5 bias the first comparison changed whole-view mean times from 75.88 to 75.15 ms and 80.37 to 69.46 ms. Reversing the order on a fresh launch with the route test running changed 114.96 to 115.76 ms and 110.91 to 115.32 ms. No consistent timing benefit. The headless route passed including all six stops, three fares, opposing clearance and checks of shared tyre geometry, dimensions and materials on parked, traffic and driven buses.
+
+## City bus enamel and indicators
+
+The Stockholm references above guide the red finish. All 18 red panels share a nonmetallic enamel with fine normal and roughness maps. The white stripe and dark door trim retain their original finishes. The fuel door and radiator frame remain distinct in sun and shade. Material rises from 55 to 60. The abrupt ends of the lower skirt seams still need work.
+
+![Original paint on the left and solid enamel on the right, shade above and sun below](../verification/city-bus-enamel.jpg)
+
+At 960 × 760, the standard deviation of row averages in the red channel over the same plain panel patch (x 140–414, y 235–394) fell from 2.23 to 0.06 in shade and 3.61 to 1.70 in sun. The comparison used frame 5 of each moving light pass.
+
+Linux Godot NG 26443087b Compatibility on llvmpipe, seed 74, parked at (-218, 2.35) in XZ. Alternating finishes in ABBA BAAB order with four settling and twelve timed frames per pass gave 48 samples per finish per view. Mean frame times in milliseconds changed from 88.13 to 90.00 and 84.09 to 76.07 for the two panel views, and from 88.68 to 90.88 and 97.89 to 89.69 for the whole bus. Draw counts stayed at 668, 612, 2292 and 2184 respectively. These paint comparisons show no consistent speedup.
+
+Both indicators now sit 3 mm into the fixed panels. The former position left a 21 mm gap on one side and crossed the front door on the other. The bus route test checks all four corners of each housing against the actual body triangles on player, parked and traffic buses.
+
+![Original indicators on the left and revised positions on the right](../verification/city-bus-indicators.jpg)

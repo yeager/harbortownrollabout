@@ -755,7 +755,7 @@ const TAXI_STOPS := [0,2, 0,SCHOOL, 1,0, SCHOOL,1, 2,1]
 const WEST_STOPS := [Vector3(-205,0,2.8),Vector3(-460,0,-45.2)]
 const BUS_DESTINATION := "74  SICKLA UDDE"
 const BUS_REGISTRATION := "HBR 074"
-const BUS_SIDE_INDICATOR := Vector3(1.275, 1.16, 3.91)
+const BUS_SIDE_INDICATOR := Vector3(1.251, 1.16, 3.715)
 const BUS_STOPS := [0,SCHOOL,2,1,4,5]
 const BUS_MESSAGES := ["Collect passengers at the square.", "Drop off passengers at the school.", "Collect passengers at the marina.", "Drop off passengers at the clinic.", "Collect passengers at Västra torget.", "Drop off passengers at Sickla udde."]
 const BUS_MERGE_SECONDS := 6.0
@@ -27605,7 +27605,7 @@ func _fit_bus_exterior(model: Node3D) -> void:
 			marker.material_override = bus_side_marker_finish
 		var repeater := BUS_SIDE_INDICATOR
 		repeater.x *= side
-		_make_box("Bus side indicator housing", Vector3(.028, .072, .15), repeater, window_seal.albedo_color, false, model)
+		_make_box("Bus side indicator housing " + str(int(side)), Vector3(.028, .072, .15), repeater, window_seal.albedo_color, false, model)
 		repeater.x += side * .016
 		_make_box("Bus side indicator amber lens " + str(int(side)), Vector3(.014, .048, .124), repeater, Color("#9b581b"), false, model)
 	for lens: MeshInstance3D in model.find_children("Bus rear upper marker lens*", "MeshInstance3D", true, false):

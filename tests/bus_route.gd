@@ -41,7 +41,7 @@ func check_route() -> void:
 		printerr("Expected four rolling bus hubs")
 		quit(1)
 		return
-	if not check_tyres(game, game.vehicle_model):
+	if not check_tyres(game, game.vehicle_model) or not check_side_indicators(game.vehicle_model):
 		quit(1)
 		return
 	for wheel: Node3D in game.player_wheels:
@@ -90,7 +90,7 @@ func check_route() -> void:
 			quit(1)
 			return
 	var floor_panel := game.vehicle_model.find_child("Passenger saloon floor",true,false) as MeshInstance3D
-	if not check_door_floor(game.vehicle_model):
+	if not check_door_floor(game.vehicle_model) or not check_enamel(game.vehicle_model):
 		quit(1)
 		return
 	var driver: Node3D = game.road_driver
@@ -976,6 +976,43 @@ func check_door_floor(body: Node3D) -> bool:
 			return false
 	return true
 
+func check_side_indicators(model: Node3D) -> bool:
+	var shell := model.find_child("Painted bodyshell", true, false) as MeshInstance3D
+	var housings := model.find_children("Bus side indicator housing*", "MeshInstance3D", true, false)
+	if housings.size() != 2 or not shell:
+		printerr("Missing bus side indicator housing or body")
+		return false
+	var faces := shell.mesh.get_faces()
+	for housing: MeshInstance3D in housings:
+		var local := shell.global_transform.affine_inverse() * housing.global_transform
+		var bounds := local * housing.get_aabb()
+		for y in [bounds.position.y, bounds.end.y]:
+			for z in [bounds.position.z, bounds.end.z]:
+				var start := Vector3(bounds.position.x, y, z)
+				var end := Vector3(bounds.end.x, y, z)
+				var seated := false
+				for i in range(0, faces.size(), 3):
+					if Geometry3D.segment_intersects_triangle(start, end, faces[i], faces[i+1], faces[i+2]) != null:
+						seated = true
+						break
+				if not seated:
+					printerr("Bus indicator corner is off the fixed panel at ", start)
+					return false
+	return true
+
+func check_enamel(model: Node3D) -> bool:
+	for label in ["Painted bodyshell", "Sculpted red front apron", "Engine access hatch"]:
+		var panel := model.find_child(label, true, false) as MeshInstance3D
+		if not panel:
+			printerr("Missing city bus panel ", label)
+			return false
+		var paint := panel.get_active_material(0) as StandardMaterial3D
+		if not paint or paint.metallic != 0.0 or paint.detail_enabled or not paint.normal_enabled \
+				or not paint.normal_texture or not paint.roughness_texture:
+			printerr("Expected solid enamel on ", label, " in ", model.name)
+			return false
+	return true
+
 func check_tyres(game: Node, model: Node3D) -> bool:
 	var casings := model.find_children("Däck*", "MeshInstance3D", true, false)
 	if casings.size() != 4:
@@ -1007,7 +1044,7 @@ func check_traffic_lights(game: Node) -> bool:
 	if not check_glazing(game, bus) or not check_glazing(game, game.parked_cars[game.BUS]):
 		return false
 	for body: Node3D in [bus, game.parked_cars[game.BUS]]:
-		if not check_tyres(game, body):
+		if not check_tyres(game, body) or not check_enamel(body) or not check_side_indicators(body):
 			return false
 		if not check_registration(body) or not check_front_tow_cover(body) or not check_door_floor(body):
 			return false

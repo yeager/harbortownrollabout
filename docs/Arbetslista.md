@@ -272,7 +272,8 @@
 - [x] [Evaluate three offline engine previews](test-reviews/firing-order-20261227.md) without changing game audio.
 - [x] [Share the city bus wheel fasteners and test rolling hubs by day and night](model-reviews/early-fleet.md#city-bus-wheel-fasteners).
 - [x] [Round the sidewalls on City bus 74 and compare direct light and shade](model-reviews/early-fleet.md#city-bus-sidewalls).
-- [ ] Improve lower panel contrast on City bus 74 and check the tyre shoulders at grazing angles.
+- [x] [Remove horizontal paint bands on City bus 74 and seat both indicators clear of the door](model-reviews/early-fleet.md#city-bus-enamel-and-indicators).
+- [ ] Check the bus tyre shoulders at grazing angles and finish the lower skirt seams.
 - [x] [Compare city bus reflector and intake rows](test-reviews/station-drive-draws-20261227.md#city-bus-reflector-and-intake-rows). Keep individual parts and correct the traffic headlight test.
 - [x] [Project tram platform limits at walking height](test-reviews/pier-support-20261227.md#ground-level-tram-platform-checks). Preserve full checks for other heights.
 - [x] [Skip distant pier and ferry ramp checks](test-reviews/pier-support-20261227.md) during pedestrian updates. Verify the driving traces and both landing approaches.
