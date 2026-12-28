@@ -121,3 +121,24 @@ For the subset experiment, collect only files under `mesa_shader_cache/*/*` with
 The first three measurements used the development version of the replay without the equipment pass. The previous traffic seed ran first, followed by unrelated, subset and equipment. All four movement digests and final RGB images matched. Host load varied substantially. The equipment run also differed slightly in draw counts and primitives. Compare isolated stalls only.
 
 The equipment first draw took 39.82 s on this renderer. Of the 126 paths, 36 already existed before the measured drive, 77 appeared during the three stalls and 13 were absent. Even with the equipment pass, frame 219 spent just 5.67 ms in the game update and 3.73 s overall. The subset result points to substantial first-use rendering work, with additional delays even on repeat visits. Next identify the materials and lighting variants associated with the remaining 71 writes at frame 219. Cache copying is only a local diagnostic. No production performance improvement is claimed.
+
+## Daylight emergency traffic
+
+The [opaque bind timer](supercar-city.md#attribution) on the pinned revision caught three binds over 20 ms during the first 223 measured frames with the equipment pass. Marker 164 logged the stone sidewalk ground finish (24.06 ms). Marker 219 logged the SUV driver's face (20.61 ms) and deciduous street tree bark (20.95 ms). All three used specialization 26477171 with both omni and spot lighting. These samples cover only a small fraction of the delay.
+
+A separate light trace found a 42 m emergency spotlight switching on at (-46.96, 0.68, 2.35) at marker 219, behind the camera at (-25.90, 6.73, 2.35). The city fill at (0, 10, 0) stayed on. The pulse changed the illumination of surfaces far ahead. On the revised route all three monitored intervals had zero change in process write bytes during the capture run. The intervention isolates the light trigger without assigning each individual Mesa write to a material.
+
+Responding traffic retains flashing lenses in daylight and projects high beams above the same darkness threshold as traffic headlights. The setting applies on spawn and when crossing the threshold. It also applies on other renderers, which were not measured here. Player high beams, civilian flashes and warning banks are unchanged. No extra splash pass was added.
+
+[Four responding vehicles](../verification/response-lenses.jpg), left to right, show the normal and pulsing phases by day and then by night. The headless emergency_traffic and auxiliary_high_beams tests passed, including a day–night–day transition during a pulse. [Chase views](../verification/junction-response.jpg) at 219 and 224 show the control on the left. The faint daylight spill disappears. At 219, 23,630 of 729,600 pixels changed by more than four levels in any channel. Frames 164, 169, 218, 231 and the final image matched exactly. All movement traces matched.
+
+[Frame intervals](junction-response.csv) use the pinned product engine, the same unrelated cache seed and the equipment command above. The capture pair reads images after frames 164, 169, 218, 219, 220, 224, 229 and 231. The second comparison uses the original equipment control above and a fresh run without intermediate captures.
+
+| Run | 164 ms | 169 ms | 219 ms | 217–222 total ms | Median ms | p95 ms | Route FPS |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Capture before | 673.20 | 898.49 | 4117.37 | 5021.35 | 166.51 | 212.84 | 5.31 |
+| Capture after | 156.85 | 149.97 | 151.17 | 911.08 | 157.27 | 200.59 | 6.16 |
+| Before | 668.43 | 881.96 | 3733.64 | 4551.40 | 212.15 | 264.69 | 4.59 |
+| After | 166.33 | 165.81 | 146.05 | 881.01 | 156.16 | 191.35 | 6.27 |
+
+In both comparisons all three spikes fell below 170 ms. Host load varied, particularly for the earlier control. The route means include stalls and cannot establish sustained speed. The equipment first draw took 30.85 and 33.25 s for the capture pair and 39.82 and 32.82 s without captures. No startup improvement is established. Frame 272 still took 383 and 454 ms in the two revised runs. These are Linux llvmpipe results only.

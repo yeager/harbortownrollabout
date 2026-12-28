@@ -17326,6 +17326,9 @@ func _update_daylight(delta: float) -> void:
 		return
 	var previous_night := last_night
 	last_night = night
+	if (previous_night > .05) != (night > .05):
+		for unit in emergency_traffic:
+			_set_response_projection(unit.high_beams, night)
 	hockey_rink.visuals.update_lights(night)
 	if graphics_quality.renderer == "gl_compatibility" and graphics_quality.values.get("sun_shadows", graphics_quality.DEFAULT) == graphics_quality.DEFAULT:
 		graphics_quality.apply_sun_shadows(city_sun, night)
@@ -21841,6 +21844,12 @@ func _add_emergency_high_beams(actor: Node3D, model: Node3D, index: int, origins
 		)
 	return group
 
+# Keep lens pulses in daylight. Only project the long cone when traffic
+# headlights are active, so flashes do not change daylight shader variants.
+func _set_response_projection(group: Node3D, night: float) -> void:
+	for beam: SpotLight3D in group.get_children():
+		beam.visible = night > .05
+
 func _spawn_emergency_traffic(index: int, x: float, lane: float, direction: float) -> Node3D:
 	var actor := _spawn_traffic(VEHICLE_SCENES_ALL[index], x, lane, direction, 9.0, 1.0)
 	traffic_data.back().emergency = true
@@ -21872,6 +21881,7 @@ func _spawn_emergency_traffic(index: int, x: float, lane: float, direction: floa
 	actor.add_child(siren)
 	var dipped := traffic_data.back().model.get_node("Traffic headlights/Dipped beam") as SpotLight3D
 	var high_beams := _add_emergency_high_beams(actor, traffic_data.back().model, index, [dipped.position])
+	_set_response_projection(high_beams, last_night)
 	emergency_traffic.append({"high_beams": high_beams, "traffic": traffic_data.back(), "first_lamps": first_lamps, "second_lamps": second_lamps, "spill": spill, "siren": siren, "phase": index * 0.21})
 	return actor
 

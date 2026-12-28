@@ -752,6 +752,23 @@ func check_city_high_beams(game: Node) -> bool:
 				if (lens.get_active_material(0) != normal_finishes[lens]) != pulsing:
 					printerr("City traffic failed to restore or pulse a headlamp lens: ", lens.name)
 					return false
+	# Switch the sky during a pulse without toggling the headlamp lenses.
+	var saved_time: int = game.time_mode
+	game.traffic_light_mode = 0
+	for unit: Dictionary in game.emergency_traffic:
+		unit.phase = 0.0
+	game._update_traffic_signals(0.0)
+	for time in [0, 1, 0]:
+		game.time_mode = time
+		game._update_daylight(0.0)
+		for group in groups:
+			assert(group.visible)
+			for beam: SpotLight3D in group.get_children():
+				assert(beam.visible == (time == 1))
+		for lens: MeshInstance3D in normal_finishes:
+			assert(lens.get_active_material(0) != normal_finishes[lens])
+	game.time_mode = saved_time
+	game._update_daylight(0.0)
 	for service in models.size():
 		game.emergency_traffic[service].phase = phases[service]
 	game.traffic_light_mode = saved_mode
