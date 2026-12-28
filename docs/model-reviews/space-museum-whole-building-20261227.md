@@ -76,3 +76,20 @@ Linux Godot NG 26443087b, Compatibility, eight llvmpipe workers, paused city, 96
 | Gallery cycle | 747 | 710 | 46.71 | 45.11 |
 
 Draws fell in every view. Timing regressed at the daytime fascia and cycle-mode entrance. This measures a local Linux software render only. The museum route and surface test passed.
+
+## Clerestory framing
+
+[Day, close-up, interior and night comparisons, original left](../verification/space-museum-clerestory.jpg). The white inserts between the high windows interrupted the folded metal courses. All 16 piers now share the wall finish and its world-space fold spacing. The reference for the alignment is the adjoining original hangar wall from `tools/build_space_museum.py`. This repairs a local discontinuity. The rear elevation and visitor circulation still limit the building to 50/100.
+
+The 56 mullions and 28 channels share four MultiMeshes, grouped by part and wall. All 42 translucent panes remain independently sortable. The source GLB has identical positions, normals and indices within each frame type. UV coordinates differ by up to 5.96e-8. Godot NG imports identical UVs but the greatest observed normal vector difference was 0.000108 and the greatest tangent component difference was 0.000072. The test allows 0.00012 only on those frame channels. Truss checks retain exact array equality.
+
+Paused city on Linux Godot NG 26443087b Compatibility at 960 × 760 with eight llvmpipe workers. ABBA BAAB with four settling and twelve measured frames per block. The controls restore the original individual frame nodes and plain pier material.
+
+| View | Draw calls | Mean ms/frame | Median block ms/frame |
+| --- | --- | --- | --- |
+| Long side | 2048 → 1948 | 41.92 → 42.59 | 42.05 → 42.85 |
+| Pier | 1811 → 1717 | 42.55 → 45.16 | 41.54 → 44.88 |
+| Interior | 144 → 115 | 23.02 → 22.96 | 22.99 → 22.90 |
+| Night | 661 → 589 | 28.25 → 26.70 | 27.01 → 26.63 |
+
+Draw calls fell in every view. Both daylight exterior views took longer. No general FPS gain is established.

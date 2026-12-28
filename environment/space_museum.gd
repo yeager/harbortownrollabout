@@ -18,13 +18,21 @@ func build(city: Node3D, street_edge_x: float) -> void:
 	# The continuous folded finish replaces the sparse raised strips on both gables.
 	for seam in exhibit.find_children("*gable standing seam*", "MeshInstance3D", true, false):
 		seam.free()
-	_instance_gussets(exhibit.get_node("Rymdhamnen"))
+	var hall := exhibit.get_node("Rymdhamnen") as Node3D
+	_instance_gussets(hall)
+	# Keep transparent glass individually sortable and cull the two elevations independently.
+	for label in ["Clerestory mullion", "Clerestory channel frame"]:
+		var sides := [[], []]
+		for part: MeshInstance3D in hall.find_children(label + "*", "MeshInstance3D", false, false):
+			sides[int(part.position.x > 0)].append(part)
+		for index in sides.size():
+			_instance_parts(hall, "%s group %d" % [label, index], sides[index])
 	add_child(exhibit)
 	var cladding := ShaderMaterial.new()
 	cladding.shader = preload("res://environment/hangar_cladding.gdshader")
 	for part in exhibit.find_children("*", "MeshInstance3D", true, false):
 		if part.name.begins_with("Corrugated wall") or part.name.begins_with("Entrance wing cladding") \
-				or part.name in ["Back wall", "Entrance closed gable", "Rear closed gable"]:
+				or part.name.match("Clerestory wall *pier*") or part.name in ["Back wall", "Entrance closed gable", "Rear closed gable"]:
 			part.material_override = cladding
 	var fascia := ShaderMaterial.new()
 	fascia.shader = preload("res://environment/hangar_fascia.gdshader")
@@ -203,20 +211,22 @@ static func _instance_gussets(exhibit: Node3D) -> void:
 			spans[station] = []
 		spans[station].append(plate)
 	for station in spans:
-		var plates: Array = spans[station]
-		var first: MeshInstance3D = plates[0]
-		var grid := MultiMesh.new()
-		grid.transform_format = MultiMesh.TRANSFORM_3D
-		grid.mesh = first.mesh
-		grid.instance_count = plates.size()
-		for i in plates.size():
-			grid.set_instance_transform(i, plates[i].transform)
-		var group := MultiMeshInstance3D.new()
-		group.name = "Truss plates %d" % station
-		group.multimesh = grid
-		group.cast_shadow = first.cast_shadow
-		group.layers = first.layers
-		group.lod_bias = first.lod_bias
-		exhibit.add_child(group)
-		for plate in plates:
-			plate.free()
+		_instance_parts(exhibit, "Truss plates %d" % station, spans[station])
+
+static func _instance_parts(exhibit: Node3D, label: String, parts: Array) -> void:
+	var first: MeshInstance3D = parts[0]
+	var grid := MultiMesh.new()
+	grid.transform_format = MultiMesh.TRANSFORM_3D
+	grid.mesh = first.mesh
+	grid.instance_count = parts.size()
+	for i in parts.size():
+		grid.set_instance_transform(i, parts[i].transform)
+	var group := MultiMeshInstance3D.new()
+	group.name = label
+	group.multimesh = grid
+	group.cast_shadow = first.cast_shadow
+	group.layers = first.layers
+	group.lod_bias = first.lod_bias
+	exhibit.add_child(group)
+	for part in parts:
+		part.free()

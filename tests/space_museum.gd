@@ -18,7 +18,14 @@ func verify() -> void:
 	assert(museum.find_children("*gable standing seam*", "MeshInstance3D", true, false).is_empty())
 	var fascia := museum.find_child("Front fascia", true, false).material_override as ShaderMaterial
 	assert(fascia and fascia.shader == preload("res://environment/hangar_fascia.gdshader"))
-	verify_truss_plates(museum)
+	var piers := museum.find_children("Clerestory wall *pier*", "MeshInstance3D", true, false)
+	assert(piers.size() == 16)
+	for pier: MeshInstance3D in piers:
+		assert(pier.material_override == skin)
+	assert(museum.find_children("Clerestory glass pane*", "MeshInstance3D", true, false).size() == 42)
+	verify_instances(museum, "Roof truss gusset plate*", "Truss plates ", 9, 28)
+	verify_instances(museum, "Clerestory mullion*", "Clerestory mullion group ", 2, 28)
+	verify_instances(museum, "Clerestory channel frame*", "Clerestory channel frame group ", 2, 14)
 	var orbiter := museum.find_child("Orbiter 103", true, false) as Node3D
 	var floor := museum.find_child("Hangar floor", true, false) as MeshInstance3D
 	if not orbiter or not floor or not orbiter.is_visible_in_tree():
@@ -159,18 +166,19 @@ func fail(message: String) -> void:
 	printerr(message)
 	quit(1)
 
-func verify_truss_plates(museum: Node3D) -> void:
+func verify_instances(museum: Node3D, pattern: String, prefix: String,
+		group_count: int, per_group: int) -> void:
 	var source := preload("res://environment/rymdhamnen.glb").instantiate()
-	var originals := source.get_node("Rymdhamnen").find_children("Roof truss gusset plate*", "MeshInstance3D", false, false)
-	var groups := museum.find_children("Truss plates *", "MultiMeshInstance3D", true, false)
-	assert(originals.size() == 252 and groups.size() == 9)
-	assert(museum.find_children("Roof truss gusset plate*", "MeshInstance3D", true, false).is_empty())
+	var originals := source.get_node("Rymdhamnen").find_children(pattern, "MeshInstance3D", false, false)
+	var groups := museum.find_children(prefix + "*", "MultiMeshInstance3D", true, false)
+	assert(originals.size() == group_count * per_group and groups.size() == group_count)
+	assert(museum.find_children(pattern, "MeshInstance3D", true, false).is_empty())
 	var positions := {}
 	# The dummy renderer returns identity for every MultiMesh transform.
 	var readback := DisplayServer.get_name() != "headless"
 	for group: MultiMeshInstance3D in groups:
 		var grid := group.multimesh
-		assert(grid.instance_count == 28 and group.is_visible_in_tree())
+		assert(grid.instance_count == per_group and group.is_visible_in_tree())
 		assert(group.get_parent().name == "Rymdhamnen")
 		if not readback:
 			continue
@@ -179,8 +187,8 @@ func verify_truss_plates(museum: Node3D) -> void:
 			assert(not positions.has(pose))
 			positions[pose] = group
 	for part: MeshInstance3D in originals:
-		var station := roundi(part.position.z)
-		var group := museum.find_child("Truss plates %d" % station, true, false) as MultiMeshInstance3D
+		var station := int(part.position.x > 0) if group_count == 2 else roundi(part.position.z)
+		var group := museum.find_child(prefix + str(station), true, false) as MultiMeshInstance3D
 		assert(group != null)
 		if readback:
 			assert(positions.get(part.transform) == group)
@@ -190,6 +198,18 @@ func verify_truss_plates(museum: Node3D) -> void:
 		var mesh := group.multimesh.mesh
 		assert(mesh.get_surface_count() == 1 and part.mesh.get_surface_count() == 1)
 		assert(mesh.surface_get_material(0) == part.get_active_material(0))
-		assert(mesh.surface_get_arrays(0) == part.mesh.surface_get_arrays(0))
+		var grouped := mesh.surface_get_arrays(0)
+		var original := part.mesh.surface_get_arrays(0)
+		# Godot packs the frame tangent basis with small rounding differences.
+		# Keep exact comparisons for all truss attributes and the other frame channels.
+		if pattern.begins_with("Clerestory"):
+			for channel in [Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT]:
+				assert(grouped[channel].size() == original[channel].size())
+				for i in original[channel].size():
+					var delta: Variant = grouped[channel][i] - original[channel][i]
+					assert((delta.length() if delta is Vector3 else absf(delta)) < .00012)
+				grouped[channel] = null
+				original[channel] = null
+		assert(grouped == original)
 	assert(positions.is_empty())
 	source.free()
