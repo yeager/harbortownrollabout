@@ -138,3 +138,13 @@ Linux Godot NG 26443087b Compatibility, 960 × 760, eight llvmpipe workers. One 
 The graphical clinic test checks contact and clearance via transformed bounds and counts 432 triangles for ten blades, two backings and both handles including feet. Previously ten blades and two solid pulls used 2,256 triangles. This saves 12,768 triangles across seven runtime models. The source GLB remains unchanged. City approach, canopy and occlusion tests passed.
 
 Linux Godot NG 26443087b Compatibility with eight llvmpipe workers at 960 × 760. The isolated model ran in ABBA BAAB order with four settling and twelve timed frames per block. In sheet order, mean ms/frame changed from 17.70 to 16.31, 20.15 to 20.18, 8.92 to 8.61 and 15.25 to 15.12. Draws fell from 50 to 47, 105 to 99, 153 to 141 and 102 to 99. Only the vent close-up showed a substantial timing improvement. The first prototype retained bevels and took 18.28 versus 17.85 ms on that view.
+
+## Room window seals
+
+[Original left, revised right](../verification/clinic-seals.jpg). The sheltered healthcare frontage references above informed the glazing review. The dimensions are game choices. Room panes use an approximately 20 mm dark gasket, angle-dependent sky tint and an 85 mm simulated blind recess. A separate clinic material keeps the library and police glazing profiles intact while sharing the night setting. The bakery uses the default shader mode. These are opaque approximations without true reflected scenery.
+
+Four batches per clinic now share box profiles with the original bounds. Each room pane drops from 188 to 12 triangles, saving 54,208 triangles across 308 panes at full detail. The sensor and clear entrance glass remain separate. Material rises to 55 for both entries. The repeated facade layout and sparse service elevations keep reference fit and overall quality at 50.
+
+Godot NG 26443087b passed clinic_windows in headless and graphical modes. The graphical test checked each pane transform, parent, bounds and triangle cost. Both materials received the same night value. Clinic canopy, western approaches, building occlusion, police station gates and bakery display passed.
+
+Linux Compatibility, eight llvmpipe workers at 960 × 760, isolated against 799ebcf9 in ABBA BAAB order with four settling and twelve timed frames per block. In sheet order, mean ms/frame changed from 15.53 to 15.51, 18.10 to 17.07, 10.21 to 10.35 and 9.91 to 9.81. Draw counts remained 39, 141, 141 and 141. Only the side view showed a substantial improvement. No citywide or Windows FPS result.

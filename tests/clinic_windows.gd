@@ -21,6 +21,11 @@ func _initialize() -> void:
 		ribs[rib.transform] = rib.mesh
 	assert(ribs.size() == 8)
 	windows.install(clinic)
+	assert(windows.clinic_glass.get_shader_parameter("sealed_pane"))
+	assert(not windows.glass.get_shader_parameter("sealed_pane"))
+	windows.set_night(.75)
+	for material in [windows.glass, windows.clinic_glass]:
+		assert(is_equal_approx(material.get_shader_parameter("night"), .75))
 	var paving := clinic.find_child("Clinic tactile paving", true, false) as MultiMeshInstance3D
 	assert(paving.multimesh.instance_count == 8)
 	if graphical:
@@ -49,7 +54,7 @@ func _initialize() -> void:
 	for group: MultiMeshInstance3D in groups:
 		var batch := group.multimesh
 		count += batch.instance_count
-		assert(group.material_override == windows.glass)
+		assert(group.material_override == windows.clinic_glass)
 		if not graphical:
 			continue
 		for index in batch.instance_count:
@@ -58,7 +63,7 @@ func _initialize() -> void:
 			var original: Array = panes[pose]
 			assert(original[0] == group.get_parent())
 			assert(batch.mesh.get_aabb().is_equal_approx(original[1]))
-			assert(batch.mesh.get_faces().size() == original[2].get_faces().size())
+			assert(batch.mesh.get_faces().size() == 36 and batch.mesh.get_faces().size() < original[2].get_faces().size())
 			panes.erase(pose)
 	assert(not clinic.find_child("Clinic window pane*", true, false))
 	assert(not clinic.find_child("Clinic side window pane*", true, false))

@@ -5,6 +5,8 @@ const TRIM := ["Clinic window surround", "Clinic window mullion", "Clinic window
 
 var plaster := ShaderMaterial.new()
 var glass := ShaderMaterial.new()
+var clinic_glass := ShaderMaterial.new()
+var pane_shapes := {}
 var screen := StandardMaterial3D.new()
 var recess := BoxMesh.new()
 var slat := BoxMesh.new()
@@ -13,6 +15,8 @@ var handle := CylinderMesh.new()
 func _init() -> void:
 	plaster.shader = preload("res://environment/clinic_plaster.gdshader")
 	glass.shader = preload("res://environment/clinic_windows.gdshader")
+	clinic_glass.shader = glass.shader
+	clinic_glass.set_shader_parameter("sealed_pane", true)
 	screen.albedo_color = Color("#19262b")
 	screen.roughness = .86
 	recess.size = Vector3(1.13, .50, .012)
@@ -24,6 +28,10 @@ func _init() -> void:
 	handle.top_radius = .018
 	handle.bottom_radius = .018
 
+func set_night(value: float) -> void:
+	glass.set_shader_parameter("night", value)
+	clinic_glass.set_shader_parameter("night", value)
+
 func install(home: Node3D) -> void:
 	home.find_child("Clinic facade", true, false).material_override = plaster
 	_group(home.find_children("Tactile paving rib*", "MeshInstance3D", true, false), "Clinic tactile paving")
@@ -34,7 +42,7 @@ func install(home: Node3D) -> void:
 	for pane: MeshInstance3D in home.find_children("Clinic side window pane*", "MeshInstance3D", true, false):
 		groups["Left" if pane.position.x < 0 else "Right"].append(pane)
 	for side in groups:
-		_group(groups[side], "Clinic windows " + side, glass)
+		_group(groups[side], "Clinic windows " + side, clinic_glass)
 	for title in TRIM:
 		var pieces := home.find_children(title + "*", "MeshInstance3D", true, false)
 		if title == "Clinic side window surround":
@@ -94,7 +102,16 @@ func _group(panes: Array, label: String, finish: Material = null) -> void:
 	var first: MeshInstance3D = panes[0]
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
-	batch.mesh = first.mesh
+	if finish == clinic_glass:
+		# Thin individual bevels are replaced by the glazing seal in the shader.
+		var bounds := first.get_aabb()
+		if not pane_shapes.has(bounds):
+			var shape := BoxMesh.new()
+			shape.size = bounds.size
+			pane_shapes[bounds] = shape
+		batch.mesh = pane_shapes[bounds]
+	else:
+		batch.mesh = first.mesh
 	batch.instance_count = panes.size()
 	var windows := MultiMeshInstance3D.new()
 	windows.name = label

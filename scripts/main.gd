@@ -17275,7 +17275,7 @@ func _update_daylight(delta: float) -> void:
 	graphics_quality.optics.apply_air(city_env, city_sun, graphics_quality, night)
 	library_exterior.glass.set_shader_parameter("night", night)
 	bakery_display.set_night(night)
-	clinic_windows.glass.set_shader_parameter("night", night)
+	clinic_windows.set_night(night)
 	ward_glass.set_shader_parameter("night", night)
 	if school_glass:
 		school_glass.set_shader_parameter("night", night)
