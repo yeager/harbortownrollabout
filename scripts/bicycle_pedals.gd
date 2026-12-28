@@ -130,10 +130,17 @@ func _grasp(prefix: String, side: int, grip_side: int, fingers := true) -> void:
 			goal.x = current.x
 			if digit == "Thumb":
 				goal.x = center.x - side*.026
-				goal += [Vector3(0,.018,-.036),Vector3(0,-.016,-.032),Vector3(0,-.033,-.006)][j]
+				goal += [Vector3(0,.018,-.036),Vector3(0,-.016,-.035),Vector3(0,-.033,-.017)][j]
 			else:
 				# Treat each bone as a chord around the grip, with room for skin.
 				var radius := rubber + (.011 if side > 0 else .010)
+				# The thicker proximal segments need more clearance, especially
+				# on the left hand. Keep the fingertip and short pinky close.
+				if digit != "Pinky":
+					if j == 0:
+						radius += .010 if side > 0 else .004
+					elif j == 1:
+						radius += .003
 				var angle_now := atan2(current.z-center.z,current.y-center.y)
 				var angle_next := angle_now + 2.0*asin(clampf(direction.length()*HEIGHT/(2.0*radius),0,1))
 				goal += Vector3(0,cos(angle_next),sin(angle_next))*radius

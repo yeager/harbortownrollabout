@@ -117,3 +117,19 @@ The first four runs overlapped disk maintenance. On that set, the mean frame tim
 Across the repeat, 12 frames above 150 ms became eight. Average equipment preparation rose by 304 ms and average measured driving time fell by 304 ms. The two phases together were essentially unchanged. The pooled rate rose from 15.26 to 15.74 FPS on this route. The remaining stalls include frames 11, 106, 109 and 110. Every measured frame exceeded 33.33 ms on this software renderer. Hardware and Windows performance remain unverified.
 
 All four runs matched player checksum 2657388991 and traffic checksum 2178687816. Positions, draw counts and primitive counts matched at each step. Final RGB captures were identical. The splash test verified one sample each for the plain rider and the correct brake track shader, no remaining warmup viewports and an unchanged 1280 × 720 menu image. The visual rating remains unchanged.
+
+## Finger clearance
+
+The [grip reference](https://www.fixcb.ca/ergon-gp1-grips.html) shows the palm above the handlebar and the thumb wrapping from the opposite side. The game retains its cylindrical rubber grips. The revised hand pose opens the first two joints of the longer fingers and moves the thumb pad away from the bar. The little fingers, wrists, grip geometry and pedal playback stay unchanged.
+
+[Paired close views](../verification/commuter-clearance.jpg) show the left hand in the first two columns and the right hand in the last two. The previous pose is first in each pair. The forearms obscure part of the underside in the bottom row.
+
+The [traffic test](../../tests/traffic_turn_indicators.gd) accepts `--grip-surfaces` in a graphical session. For each rider it samples 16 phases halfway between baked poses. Within the grip length, each quadrant must have skin vertices reaching within 2 mm of the cylinder or closer. The test also bounds the deepest vertex. This approximates the rubber as a cylinder and does not check every triangle intersection.
+
+| Maximum sampled penetration in model mm | Previous | Revised |
+|---|---:|---:|
+| Right hand | 5.38 | 2.65 |
+| Left hand | 7.96 | 4.68 |
+| Standing courier right hand | 5.38 | 2.65 |
+
+The isolated before/after comparison used the same loaded bicycle and character assets. Both traffic riders also passed the full city check on pinned Linux Compatibility. The courier retained contact in all quadrants on one grip only. The parcel test passed. Four alternating blocks per pose of 8,192 visible advances at 0.045 m per call gave 1.76–2.12 µs before and 1.75–1.89 µs after. This excludes rendering and initial pose construction. No FPS or rating change claimed. Further work remains on finger intersections and the shoulder fold.

@@ -11,6 +11,9 @@ func verify() -> void:
 	var game = preload("res://main.tscn").instantiate()
 	root.add_child(game)
 	game._start_game()
+	if "--grip-surfaces" in OS.get_cmdline_user_args():
+		await verify_grip_surfaces(game)
+		return
 	for traffic: Dictionary in game.traffic_data:
 		if traffic.turn_signals.left.size() < 2 or traffic.turn_signals.right.size() < 2:
 			fail("Traffic vehicle is missing front or rear indicators on either side")
@@ -413,3 +416,52 @@ func selected_side_is_lit(signals: RefCounted, direction: int, minimum_lamps := 
 
 func both_sides_are_dark(signals: RefCounted) -> bool:
 	return not (signals.left + signals.right).any(func(lamp: MeshInstance3D): return lamp.visible)
+
+# Use --grip-surfaces in a graphical session to check deformed skin, including
+# between baked pedal poses. A bone-only test cannot see skin inside the grip.
+func verify_grip_surfaces(game: Node3D) -> void:
+	if DisplayServer.get_name() == "headless":
+		fail("Grip surface checks require a graphical renderer")
+		return
+	game.process_mode = Node.PROCESS_MODE_DISABLED
+	root.disable_3d = true
+	var bikes := 0
+	for actor in game.traffic_data:
+		if not actor.get("pedals"):
+			continue
+		var pedals = actor.pedals
+		pedals.set_culled(false)
+		var body := pedals.rig.get_node("Commuter") as MeshInstance3D
+		var mount := pedals.rider.get_parent() as Node3D
+		var local := mount.global_transform.affine_inverse() * body.global_transform
+		var peak := Vector2.ZERO
+		for phase in 16:
+			pedals.advance(pedals.METRES_PER_TURN * (0.5 / pedals.CYCLE_SAMPLES if phase == 0 else 1.0 / 16.0))
+			await process_frame
+			await process_frame
+			var skin := body.bake_mesh_from_current_skeleton_pose()
+			var points: PackedVector3Array = skin.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+			for side in [-1, 1]:
+				var grip: AABB = pedals.grips[side]
+				var sectors := 0
+				for point in points:
+					var offset := local * point - grip.get_center()
+					if absf(offset.x) > grip.size.x * .5:
+						continue
+					var depth := grip.size.y * .5 - Vector2(offset.y, offset.z).length()
+					if depth > -.002:
+						sectors |= 1 << ((2 if offset.y > 0 else 0) + (1 if offset.z > 0 else 0))
+						var index := 0 if side < 0 else 1
+						peak[index] = maxf(peak[index], depth)
+				if sectors != 15:
+					fail("The fingers no longer surround the rubber at phase %d" % phase)
+					return
+		print("Peak grip penetration in model mm (right, left) ", peak * 1000)
+		if peak.x > .003 or peak.y > .005:
+			fail("A rider's fingers intersect the handlebar too deeply")
+			return
+		bikes += 1
+	if bikes != 2:
+		fail("Expected two traffic cyclists")
+		return
+	game._finish_quit(false)
