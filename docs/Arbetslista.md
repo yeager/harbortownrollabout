@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Review five townhouses, correct roof overlap and clear the address plaques from glazing](model-reviews/townhouses.md)
+- [ ] Profile townhouse pane and trim cost before adding tile and plaster relief.
 - [x] [Review three gardens and correct furniture, path and stepping stone contact](model-reviews/garden-furniture.md).
 - [x] [Profile the herb bench close-up and add recessed soil and seedlings](model-reviews/garden-furniture.md#herb-seedlings).
 - [x] [Review the north pavilion, replace glowing glass and simplify four oak crowns](model-reviews/north-pavilion.md).

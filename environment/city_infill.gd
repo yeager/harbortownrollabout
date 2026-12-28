@@ -86,6 +86,68 @@ func material(label: String, color: String, roughness := .85, texture := "minera
 	if not texture.is_empty(): FINISH.apply(result, texture)
 	return result
 
+func _prepare_panes() -> void:
+	if not panes.is_empty(): return
+	apartment_glass.resource_name = "apartment panes"
+	apartment_glass.shader = preload("res://environment/infill_pane.gdshader")
+	for state in [Vector2(0, 1), Vector2(.27, 0), Vector2(.12, .85), Vector2(.05, 0), Vector2(.48, .55)]:
+		var arrays := QuadMesh.new().surface_get_arrays(0)
+		arrays[Mesh.ARRAY_TEX_UV2] = PackedVector2Array([state, state, state, state])
+		var pane := ArrayMesh.new()
+		pane.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		panes.append(pane)
+
+func build_townhouse_details(centers: PackedVector3Array) -> void:
+	_prepare_panes()
+	var row := Lot.new()
+	row.name = "Townhouse details"
+	add_child(row)
+	var trim := material("ivory trim", "#e5e1d7", .72, "")
+	var metal := material("painted metal", "#334b48", .46, "")
+	var clay := material("clay roofs", "#85452e", .82, "")
+	var masonry := material("chimney brick", "#754d42", .82, "")
+	var middle := (centers[0] + centers[-1]) * .5
+	var width := centers[-1].x - centers[0].x + 5.55
+	for side in [-1, 1]:
+		var slope := Basis(Vector3.RIGHT, side*.42).scaled_local(Vector3(width, .24, 4))
+		row.add(clay, row.unit_box, Transform3D(slope, middle+Vector3(0, 5.65, side*1.83)), "roof slope")
+		row.box(metal, middle+Vector3(0, 4.81, side*3.71), Vector3(width, .11, .13), "gutter")
+	row.box(clay, middle+Vector3.UP*6.57, Vector3(width, .11, .21), "ridge")
+	for i in centers.size():
+		var p := centers[i]
+		var stack := p + Vector3(1.6, 6.1, -.9)
+		row.box(masonry, stack, Vector3(.64, 1.7, .68), "chimney")
+		row.box(metal, stack+Vector3.UP*.86, Vector3(.74, .10, .78), "chimney cap")
+		for face in [-1, 1]:
+			var yaw := 0.0 if face > 0 else PI
+			var door := p + Vector3(0, .91, face*3.55)
+			row.box(trim, door, Vector3(1.10, 2.26, .12), "door casing")
+			row.box(metal, door+Vector3(0, 0, face*.06), Vector3(.94, 2.1, .10), "entrance")
+			row.box(trim, door+Vector3(.34, 0, face*.14), Vector3(.04, .26, .09), "pull")
+			row.add(apartment_glass, panes[0], Transform3D(Basis(Vector3.UP, yaw).scaled_local(Vector3(.68, .47, 1)),
+					door+Vector3(0, .61, face*.115)), "door pane")
+			if i > 0:
+				row.box(metal, p+Vector3(-2.70, 2.36, face*3.56), Vector3(.13, 5.02, .20), "downpipe")
+			for x in [-1.5, 1.4]:
+				for y in [1.3, 3.65]:
+					_row_window(row, trim, p+Vector3(x, y, face*3.54), yaw, 1.45, i)
+		if i == 0 or i == centers.size()-1:
+			var end := -1.0 if i == 0 else 1.0
+			for y in [1.3, 3.65]:
+				for z in [-1.75, 1.75]:
+					_row_window(row, trim, p+Vector3(end*2.69, y, z), end*PI*.5, 1.22, i)
+	row.finish()
+
+func _row_window(row: Lot, trim: Material, center: Vector3, yaw: float, width: float, house: int) -> void:
+	var rotation := Basis(Vector3.UP, yaw)
+	var outward := rotation.z
+	row.box(trim, center, Vector3(width, 1.46, .10), "frame", yaw)
+	var state := 1 + posmod(house + roundi(center.x + center.y + center.z), 4)
+	row.add(apartment_glass, panes[state], Transform3D(rotation.scaled_local(Vector3(width-.24, 1.22, 1)),
+			center + outward*.054), "window pane")
+	row.box(trim, center+outward*.07, Vector3(.045, 1.23, .046), "mullion", yaw)
+	row.box(trim, center+outward*.03-Vector3.UP*.72, Vector3(width+.10, .09, .24), "sill", yaw)
+
 func build(city: Node3D) -> void:
 	name = "Surveyed city infill"
 	bike_tube.top_radius = 1
@@ -122,14 +184,7 @@ func build(city: Node3D) -> void:
 		"young_leaves": young_leaves,
 		"young_bark": young_bark,
 	}
-	apartment_glass.resource_name = "apartment panes"
-	apartment_glass.shader = preload("res://environment/infill_pane.gdshader")
-	for state in [Vector2(0, 1), Vector2(.27, 0), Vector2(.12, .85), Vector2(.05, 0), Vector2(.48, .55)]:
-		var arrays := QuadMesh.new().surface_get_arrays(0)
-		arrays[Mesh.ARRAY_TEX_UV2] = PackedVector2Array([state, state, state, state])
-		var pane := ArrayMesh.new()
-		pane.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-		panes.append(pane)
+	_prepare_panes()
 	for site: Dictionary in SITES:
 		var lot := Lot.new()
 		lot.name = site.id

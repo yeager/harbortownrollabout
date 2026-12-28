@@ -6396,8 +6396,8 @@ func _build_world() -> void:
 	await _build_waterfront()
 	await _startup_step(33, "Building streets and neighborhoods…")
 	_build_trees()
-	_build_new_blocks()
 	add_child(city_infill)
+	_build_new_blocks()
 	city_infill.build(self)
 	monster_course.plant_woodland()
 	await _startup_step(35, "Preparing vehicles and traffic…")
@@ -16667,30 +16667,13 @@ func _make_tree(pos: Vector3, scale_factor: float, species := "", planting_heigh
 	tree_count += 1
 
 func _build_new_blocks() -> void:
-	var window_frames: Array[Transform3D] = []
-	var window_panes: Array[Transform3D] = []
-	var gable_frames: Array[Transform3D] = []
-	var gable_panes: Array[Transform3D] = []
+	var centers := PackedVector3Array()
 	for i in 5:
 		var p := Vector3(-42+i*5.4,0,-38)
 		var paint: Color = [Color("#a15940"),Color("#d7bd8b"),Color("#a7bab0")][i%3]
 		_make_box("Townhouse",Vector3(5.3,5.1,7),p+Vector3.UP*2.35,paint)
 		building_bounds.append(AABB(p+Vector3(-2.65,-1,-3.5),Vector3(5.3,8,7)))
-		for side in [-1,1]:
-			var roof := _make_box("Clay tile roof",Vector3(5.55,.24,4.0),p+Vector3(0,5.65,side*1.83),Color("#85452e"))
-			roof.rotation.x = side*.42
-		_make_box("Chimney",Vector3(.64,1.7,.68),p+Vector3(1.6,6.1,-.9),Color("#754d42"))
-		for x in [-1.5,1.4]:
-			for y in [1.3,3.65]:
-				for facade in [-1, 1]:
-					window_frames.append(Transform3D(Basis.IDENTITY, p + Vector3(x, y, facade * 3.54)))
-					window_panes.append(Transform3D(Basis.IDENTITY, p + Vector3(x, y, facade * 3.601)))
-		if i == 0 or i == 4:
-			var end_wall := -1.0 if i == 0 else 1.0
-			for y in [1.3, 3.65]:
-				for z in [-1.75, 1.75]:
-					gable_frames.append(Transform3D(Basis.IDENTITY, p + Vector3(end_wall * 2.69, y, z)))
-					gable_panes.append(Transform3D(Basis.IDENTITY, p + Vector3(end_wall * 2.751, y, z)))
+		centers.append(p)
 		var attic := MeshInstance3D.new()
 		attic.name = "Townhouse gable walls"
 		var gable := PrismMesh.new()
@@ -16700,14 +16683,8 @@ func _build_new_blocks() -> void:
 		attic.rotation.y = PI * .5
 		attic.material_override = _material(paint)
 		add_child(attic)
-		_make_box("Entrance door",Vector3(.94,2.1,.16),p+Vector3(0,.91,3.55),Color("#334b48"))
-		address_signs.register(p+Vector3(.95,1.85,3.66),Vector2(p.x,0),true)
-	var frame_finish := _material(Color("#e5e1d7"))
-	var pane_finish := _material(Color("#47606b"))
-	_batch_world_boxes("Townhouse window frames", window_frames, frame_finish, Vector3(1.45, 1.46, .10))
-	_batch_world_boxes("Townhouse window panes", window_panes, pane_finish, Vector3(1.21, 1.22, .035))
-	_batch_world_boxes("Townhouse gable window frames", gable_frames, frame_finish, Vector3(.10, 1.38, 1.22))
-	_batch_world_boxes("Townhouse gable window panes", gable_panes, pane_finish, Vector3(.035, 1.14, 1.00))
+		address_signs.register(p+Vector3(0,2.38,3.54),Vector2(p.x,0),true)
+	city_infill.build_townhouse_details(centers)
 	_build_workshop_street_courtyards()
 	var p := WORKSHOP_PLOT
 	address_signs.register(p+Vector3(0,1.85,-5.20), Vector2(p.x,-48), true)

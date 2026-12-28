@@ -120,6 +120,11 @@ These are conservative **visual review estimates**, not measured geometric simil
 
 | Subject and source review | S | D | C | M | L | I | Quality |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Townhouse 1](model-reviews/townhouses.md) | 65 | 55 | 65 | 50 | 55 | 60 | **50/100** |
+| [Townhouse 2](model-reviews/townhouses.md) | 65 | 55 | 65 | 50 | 55 | 60 | **50/100** |
+| [Townhouse 3](model-reviews/townhouses.md) | 65 | 55 | 65 | 50 | 55 | 60 | **50/100** |
+| [Townhouse 4](model-reviews/townhouses.md) | 65 | 55 | 65 | 50 | 55 | 60 | **50/100** |
+| [Townhouse 5](model-reviews/townhouses.md) | 65 | 55 | 65 | 50 | 55 | 60 | **50/100** |
 | [Reading garden](model-reviews/garden-furniture.md) | 65 | 55 | 65 | 55 | 55 | 65 | **55/100** |
 | [Herb garden](model-reviews/garden-furniture.md#herb-seedlings) | 60 | 60 | 65 | 55 | 55 | 65 | **55/100** |
 | [Rain garden](model-reviews/garden-furniture.md) | 60 | 50 | 60 | 55 | 50 | 65 | **50/100** |

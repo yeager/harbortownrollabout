@@ -20,6 +20,28 @@ func run() -> void:
 	game.set_process(false)
 	game.set_physics_process(false)
 	var infill = game.city_infill
+	var townhouses = infill.get_node("Townhouse details")
+	var trim: Dictionary = townhouses.get_meta("semantic_parts")
+	assert(trim["roof slope"] == 2 and trim.ridge == 1 and trim.gutter == 2)
+	assert(trim.chimney == 5 and trim["chimney cap"] == 5)
+	assert(trim.entrance == 10 and trim["door pane"] == 10)
+	assert(trim["window pane"] == 48 and trim.mullion == 48 and trim.sill == 48)
+	var row_glass := townhouses.get_node("Infill apartment panes") as MeshInstance3D
+	assert(row_glass.mesh.surface_get_material(0) == infill.apartment_glass)
+	assert(mesh_cost(row_glass).triangles == 116)
+	var glass_arrays := row_glass.mesh.surface_get_arrays(0)
+	for house in 5:
+		var x := -42.0 + house * 5.4
+		for side in [-1, 1]:
+			var door_corners := 0
+			for i in glass_arrays[Mesh.ARRAY_VERTEX].size():
+				var v: Vector3 = glass_arrays[Mesh.ARRAY_VERTEX][i]
+				if absf(v.x - x) < .35 and absf(v.z + 38 - side * 3.665) < .001:
+					assert(glass_arrays[Mesh.ARRAY_NORMAL][i].z * side > .99)
+					door_corners += 1
+			assert(door_corners == 4, "Expected outward-facing door glass on both sides")
+		var plate := Vector3(x, 2.38, -34.46)
+		assert(game.address_signs.entries.any(func(entry): return entry.at.distance_to(plate) < .001))
 	var apartment_count := 0
 	for site: Dictionary in infill.SITES:
 		if site.kind != "home": continue
