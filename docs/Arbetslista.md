@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Check motorboat shell winding and compare backface culling at berth in both orders](test-reviews/motorboat-berth-cost.md).
 - [x] [Separate the motorboat seat backs from the sunlit deck and compare the berth views](model-reviews/special-fleet.md#motorboat-bench-panels).
 - [x] [Share the three-axle carrier rim hardware and compare isolated and street rendering](model-reviews/south-fleet.md#three-axle-carrier-rims).
 - [x] [Review the three-axle hooklift cab glass, upholstery and seated driver](model-reviews/south-fleet.md#three-axle-cab-glazing).

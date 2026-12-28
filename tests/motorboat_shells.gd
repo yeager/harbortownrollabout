@@ -1,0 +1,43 @@
+extends SceneTree
+## Audit the imported base surfaces before experimenting with one-sided materials.
+## Match by position across split UV and normal seams, not by vertex index.
+
+func _initialize() -> void:
+	var model := preload("res://vehicles/motorboat.glb").instantiate()
+	var closed := 0
+	var open := 0
+	var failed := false
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		for surface in part.mesh.get_surface_count():
+			var data := part.mesh.surface_get_arrays(surface)
+			var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+			var indices: PackedInt32Array = data[Mesh.ARRAY_INDEX]
+			var edges := {}
+			var volume := 0.0
+			for i in range(0, indices.size(), 3):
+				var a := points[indices[i]]
+				var b := points[indices[i + 1]]
+				var c := points[indices[i + 2]]
+				# Godot uses clockwise winding. Only the sign of six times the volume matters.
+				volume += (a - points[0]).dot((c - points[0]).cross(b - points[0]))
+				for edge in [[a,b], [b,c], [c,a]]:
+					var reverse := [edge[1], edge[0]]
+					if edges.has(reverse):
+						edges[reverse] -= 1
+						if edges[reverse] == 0:
+							edges.erase(reverse)
+					else:
+						edges[edge] = edges.get(edge, 0) + 1
+			if part.name == "Open V hull":
+				open += 1
+				if edges.is_empty() or part.get_active_material(surface).cull_mode != BaseMaterial3D.CULL_DISABLED:
+					printerr("Review the open hull surface ", surface)
+					failed = true
+			elif not edges.is_empty() or volume <= 0.0:
+				printerr("Check boundary or winding on ", part.name, " surface ", surface)
+				failed = true
+			else:
+				closed += 1
+	model.free()
+	print("Motorboat surfaces with paired edges and positive volume ", closed, ", open hull surfaces ", open)
+	quit(1 if failed or open == 0 or closed == 0 else 0)
