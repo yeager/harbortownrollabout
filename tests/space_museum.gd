@@ -11,6 +11,7 @@ func verify() -> void:
 	game.set_process(false)
 	game.set_physics_process(false)
 	var museum := game.get_node("Rymdhamnen") as Node3D
+	verify_truss_plates(museum)
 	var orbiter := museum.find_child("Orbiter 103", true, false) as Node3D
 	var floor := museum.find_child("Hangar floor", true, false) as MeshInstance3D
 	if not orbiter or not floor or not orbiter.is_visible_in_tree():
@@ -139,3 +140,38 @@ func verify() -> void:
 func fail(message: String) -> void:
 	printerr(message)
 	quit(1)
+
+func verify_truss_plates(museum: Node3D) -> void:
+	var source := preload("res://environment/rymdhamnen.glb").instantiate()
+	var originals := source.get_node("Rymdhamnen").find_children("Roof truss gusset plate*", "MeshInstance3D", false, false)
+	var groups := museum.find_children("Truss plates *", "MultiMeshInstance3D", true, false)
+	assert(originals.size() == 252 and groups.size() == 9)
+	assert(museum.find_children("Roof truss gusset plate*", "MeshInstance3D", true, false).is_empty())
+	var positions := {}
+	# The dummy renderer returns identity for every MultiMesh transform.
+	var readback := DisplayServer.get_name() != "headless"
+	for group: MultiMeshInstance3D in groups:
+		var grid := group.multimesh
+		assert(grid.instance_count == 28 and group.is_visible_in_tree())
+		assert(group.get_parent().name == "Rymdhamnen")
+		if not readback:
+			continue
+		for i in grid.instance_count:
+			var pose := grid.get_instance_transform(i)
+			assert(not positions.has(pose))
+			positions[pose] = group
+	for part: MeshInstance3D in originals:
+		var station := roundi(part.position.z)
+		var group := museum.find_child("Truss plates %d" % station, true, false) as MultiMeshInstance3D
+		assert(group != null)
+		if readback:
+			assert(positions.get(part.transform) == group)
+			positions.erase(part.transform)
+		assert(group.layers == part.layers and group.cast_shadow == part.cast_shadow)
+		assert(group.lod_bias == part.lod_bias)
+		var mesh := group.multimesh.mesh
+		assert(mesh.get_surface_count() == 1 and part.mesh.get_surface_count() == 1)
+		assert(mesh.surface_get_material(0) == part.get_active_material(0))
+		assert(mesh.surface_get_arrays(0) == part.mesh.surface_get_arrays(0))
+	assert(positions.is_empty())
+	source.free()

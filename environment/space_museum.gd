@@ -15,6 +15,7 @@ func build(city: Node3D, street_edge_x: float) -> void:
 	var exhibit := preload("res://environment/rymdhamnen.glb").instantiate() as Node3D
 	# The exported entrance faces +Z. The forecourt and entrance opening sit at local -Z.
 	exhibit.rotation.y = PI
+	_instance_gussets(exhibit.get_node("Rymdhamnen"))
 	add_child(exhibit)
 	var cladding := ShaderMaterial.new()
 	cladding.shader = preload("res://environment/hangar_cladding.gdshader")
@@ -174,3 +175,31 @@ func _add_roof_drainage(city: Node3D) -> void:
 func _wall(city: Node3D, at: Vector3, size: Vector3) -> void:
 	city.building_bounds.append(global_transform * AABB(at-size*.5,size))
 	city._make_box("Exhibit collision",size,at,Color.TRANSPARENT,true,self).hide()
+
+# The exported trusses repeat one steel plate 28 times per span. Keep each
+# span separately cullable and leave the chords and diagonal webs untouched.
+static func _instance_gussets(exhibit: Node3D) -> void:
+	var spans := {}
+	for plate: MeshInstance3D in exhibit.find_children("Roof truss gusset plate*", "MeshInstance3D", false, false):
+		var station := roundi(plate.position.z)
+		if not spans.has(station):
+			spans[station] = []
+		spans[station].append(plate)
+	for station in spans:
+		var plates: Array = spans[station]
+		var first: MeshInstance3D = plates[0]
+		var grid := MultiMesh.new()
+		grid.transform_format = MultiMesh.TRANSFORM_3D
+		grid.mesh = first.mesh
+		grid.instance_count = plates.size()
+		for i in plates.size():
+			grid.set_instance_transform(i, plates[i].transform)
+		var group := MultiMeshInstance3D.new()
+		group.name = "Truss plates %d" % station
+		group.multimesh = grid
+		group.cast_shadow = first.cast_shadow
+		group.layers = first.layers
+		group.lod_bias = first.lod_bias
+		exhibit.add_child(group)
+		for plate in plates:
+			plate.free()

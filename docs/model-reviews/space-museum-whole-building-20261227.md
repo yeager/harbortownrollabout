@@ -28,3 +28,30 @@ The delivered [`rymdhamnen.glb`](../../environment/rymdhamnen.glb) contains 907 
 ## Pinned verification and limits
 
 `tests/space_museum.gd` passed on pinned Godot NG: entrance and forecourt route, orbiter tire contact, clear walking perimeter, blocking rails and walls, flush threshold drain, transparent entrance glazing and gallery surfaces. The paired captures establish sampled day/night appearance, not wet/snow material quality, moving performance or Windows rendering. No active source was changed.
+
+## Roof draw audit
+
+The [later cladding review](mill-and-hangar.md#space-museum) supersedes the earlier finish rating above. Current scores are S60, D50, C60, M45, L50 and I70. The overall estimate remains 45/100. Grouping the plates earns no visual points.
+
+On main c7a458d5, one paused city used a 900 × 720 camera at 65° vertical field of view with 108 m far clip. Front offset (0,5,50) aimed at (0,7,18) and interior offset (12,2,17) aimed at (-3,9,-3), relative to the museum in world axes. Day and night used modes 0 and 2. Each cell gives submitted draws, reported primitives and the first twelve hex digits of the PNG SHA-256. These include the scene and shadow passes. Each suppression hid only the named set, after six initial frames and four settling frames per state.
+
+| View | Original | Hide 396 truss parts | Hide 76 gable seams | Restored |
+| --- | --- | --- | --- | --- |
+| Front day | 1643 / 286634 / 1150e2bf9c3e | 1115 / 261822 / 6d13835bccc1 | 1528 / 281788 / 2c76000b46b0 | 1643 / 286634 / 1150e2bf9c3e |
+| Interior day | 1489 / 209050 / 2ae1bbf88753 | 831 / 174998 / dff4d125800b | 1393 / 204454 / 2ae1bbf88753 | 1489 / 209050 / 2ae1bbf88753 |
+| Front night | 1306 / 246004 / 92c7e8ad4688 | 833 / 223612 / 94f4f4eb79b0 | 1209 / 241986 / dbf9b6ec4229 | 1306 / 246004 / 92c7e8ad4688 |
+| Interior night | 950 / 143276 / bed653a71d42 | 585 / 123618 / 1307a185719c | 911 / 141566 / bed653a71d42 | 950 / 143276 / bed653a71d42 |
+
+Suppressing the roof structure changes every image. Interior seam suppression leaves the images unchanged but the exterior loses detail. The revised museum preserves those parts. Nine MultiMeshes each hold the original 28 identical steel gussets on one span. The render test restores individual nodes temporarily for comparison. The museum scenario checks source arrays, materials, transforms, entrance, landing gear and walkable routes. Transform readback requires a graphical renderer because the headless dummy returns identity.
+
+[Graphical comparison test](../../tests/space_museum_render.gd) on pinned Linux Godot NG 26443087b, Compatibility, eight llvmpipe workers and warm shaders. Use a fresh absolute XDG data directory for the PNG files and separate config and cache directories. The close camera at (1,13,2.2) aims at (0,14.64,0). Alternating grouped and original nodes in BAAB ABBA order with four settling and twenty timed frames per block gave 80 measured frames per variant per view. Each row had identical image bytes in all eight captures.
+
+| View | Original draws | Group draws | Original ms/frame | Group ms/frame | PNG SHA-256 prefix |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Front day | 1643 | 1319 | 28.207 | 27.917 | 1150e2bf9c3e |
+| Interior day | 1489 | 1102 | 38.117 | 37.912 | 2ae1bbf88753 |
+| Front night | 1298 | 1020 | 28.685 | 28.092 | 4d2c7dc65775 |
+| Interior night | 947 | 747 | 36.574 | 36.570 | 26fbe2e982b3 |
+| Plate close-up | 286 | 182 | 24.898 | 25.304 | 01c73db76602 |
+
+The entrance improved in both orders. The shorter nine-frame ABBA BAAB run had mixed interior results, including 40.74 to 42.25 ms in daylight. The overhead close-up was slower in both orders. The evidence supports lower draw counts and a local entrance improvement. It does not establish citywide, hardware GPU or Windows speedups.
