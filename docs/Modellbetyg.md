@@ -48,7 +48,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Rally coupe | 65 | 65 | 70 | 50 | 60 | 65 | **50/100** | 50 | [Road ID 27](model-reviews/district-fleet.md) |
 | Compact MPV | 75 | 70 | 75 | 55 | 70 | 70 | **55/100** | 45 | [Road ID 28](model-reviews/civic-fleet.md) |
 | Classic saloon | 70 | 65 | 75 | 55 | 65 | 70 | **55/100** | 45 | [Road ID 29](model-reviews/civic-fleet.md) |
-| Family estate | 75 | 65 | 65 | 50 | 65 | 70 | **50/100** | 50 | [Road ID 30](model-reviews/civic-fleet.md) |
+| Family estate | 75 | 65 | 65 | 55 | 65 | 70 | **55/100** | 45 | [Road ID 30](model-reviews/civic-fleet.md#family-estate-finishes) |
 | Tipper truck | 65 | 60 | 70 | 50 | 55 | 65 | **50/100** | 50 | [Road ID 31](model-reviews/civic-fleet.md) |
 | Bulldozer | 65 | 70 | 70 | 55 | 60 | 65 | **55/100** | 45 | [Road ID 32](model-reviews/civic-fleet.md) |
 | Gullwing coupe | 65 | 60 | 65 | 55 | 55 | 70 | **55/100** | 45 | [Road ID 33](model-reviews/civic-fleet.md) |
@@ -216,7 +216,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 28 | Rally coupe | Road ID 27 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 29 | Compact MPV | Road ID 28 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 30 | Classic saloon | Road ID 29 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 31 | Family estate | Road ID 30 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 31 | Family estate | Road ID 30 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 32 | Tipper truck | Road ID 31 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 33 | Bulldozer | Road ID 32 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 34 | Gullwing coupe | Road ID 33 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |

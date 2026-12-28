@@ -7,6 +7,7 @@ func verify() -> void:
 	while not is_instance_valid(game.start_button): await process_frame
 	var model = preload("res://vehicles/family_estate.glb").instantiate()
 	root.add_child(model)
+	_check_finishes(model)
 	var wheels: Array[Node3D] = game._rig_wheels(model)
 	assert(wheels.size() == 4)
 	var original: Array = []
@@ -95,3 +96,29 @@ func verify() -> void:
 	for part in layers: assert(part.layers == layers[part])
 	print("PASS Passaro per-wheel trim ", reduced, "; native LOD levels=", levels, "; pivots, calipers, forward/reverse rotation and tyre dirt retained.")
 	game._finish_quit(false)
+
+func _check_finishes(model: Node3D) -> void:
+	var tyres := 0
+	var liners := 0
+	var panels := 0
+	var lenses := 0
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		for index in part.mesh.get_surface_count():
+			var finish := part.mesh.surface_get_material(index) as StandardMaterial3D
+			if not finish:
+				continue
+			match finish.resource_name:
+				"Tire rubber":
+					if part.name.begins_with("Däck"):
+						assert(finish.cull_mode == BaseMaterial3D.CULL_BACK)
+						tyres += 1
+					elif part.name.begins_with("Fixed wheelhouse liner"):
+						assert(finish.cull_mode == BaseMaterial3D.CULL_DISABLED)
+						liners += 1
+				"Glacier white enamel":
+					assert(finish.albedo_color.to_html(false) == "bec1c2")
+					panels += 1
+				"Tail lamp":
+					assert(finish.albedo_color.to_html(false) == "9e101b")
+					lenses += 1
+	assert(tyres == 4 and liners == 4 and panels > 10 and lenses == 9)

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Recover family estate panel contrast and check tyre rendering on both sides](model-reviews/civic-fleet.md#family-estate-finishes).
 - [x] [Render the fleet engine bank with Firing Order and check all 60 loops](test-reviews/firing-order-20261227.md#fleet-engine-bank).
 - [x] [Cull hidden trolley faces and compare four city views twice](model-reviews/fuel-station.md#closed-trolley-surfaces).
 - [x] [Ground the recovery trolley and face its drawers toward the open bay](model-reviews/fuel-station.md#recovery-trolley).
