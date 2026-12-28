@@ -90,3 +90,24 @@ Pinned Linux Godot NG Compatibility, llvmpipe with eight workers, 960 × 760. Pa
 The overview changes by under 1 ms. Close-ups still cost up to 7.22 ms more in this short run. A procedural panel trial added 5–7 ms across all four close-ups. The vertex lighting trial overlapped compilation and produced unstable timings. Retain the textured version for visual contrast and recheck hardware cost. No FPS gain claimed.
 
 Helm fit verified both seat overrides share the panel and leave the imported seams intact. Both player profiles passed hand placement checks. Boat steps and wake tests passed.
+
+## Carrier controls and glazing
+
+[Site comparison](../verification/crane-controls.jpg) with the original on the left. The [carrier reference from row 71](https://commons.wikimedia.org/wiki/File:Empting_Liebherr_Mobilkran.jpg) informs the broad front opening. The placement of the lower steering column, three spokes and instrument hood is an estimate. The carrier remains stationary. The player operates the separate upper station.
+
+The two lower seats have rounded backs and head restraints. Each of the three glass sheets has a darker upper edge and remains independently sortable. Rubber lips reach the outside of the windscreen. The fixed wipers and jets now share the cab batches with a separate metallic finish for steel. The front pillars are still angular and the panel lacks gauge detail. Provisional detail rises to 70 and materials to 55. Likeness remains 55.
+
+The mobile crane test checks all twelve sectors of the steering rim, the three graded panes, four distinct contact corners per rubber lip and separate metal trim in the merged cab. Pickup, swing, phone lockout, drop and saved completion passed.
+
+Linux Godot NG 26443087b Compatibility on eight llvmpipe workers at 960 × 760. The paused site alternated the original cab and wipers from 874c8603 with the complete revision. Four settling frames preceded each twelve-frame block. Each view used 48 measured frames per variant per run. The second run reversed the block order and freed the comparison builder's three unused detached nodes.
+
+| Camera | Draws saved | Added primitives | First ms before / after | Reverse ms before / after |
+| --- | --- | --- | --- | --- |
+| Front quarter | 44 | 4248 | 85.44 / 89.87 | 75.19 / 75.23 |
+| Side | 59 | 4068 | 81.56 / 76.46 | 58.68 / 54.87 |
+| Windscreen | 40 | 2696 | 46.53 / 50.66 | 40.53 / 36.87 |
+| Cycling light | 44 | 4248 | 106.01 / 106.09 | 77.14 / 79.12 |
+
+Each of the four captures per variant and view was pixel-identical within that run. Differences between variants were confined to the carrier cab. The second run used the same cameras with reversed order. Ambient scene totals varied between launches, so compare only within a run. The side view was about 6% quicker both times. Extra curved geometry raised primitive counts and the other timings were mixed. This does not establish a general frame rate gain.
+
+Workplace selection and resume passed, including the saved crane swing, height, load attachment and cab view.

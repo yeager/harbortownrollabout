@@ -107,7 +107,6 @@ func build(town: Node3D, at: Vector3) -> void:
 					marker+Vector3((stripe_index-1)*.075,0,marker_face*.012),Color("#eee9da"))
 				stripe.rotation.z = edge * marker_face * .55
 	_build_carrier_cab()
-	_build_carrier_windscreen()
 	_box("Front bumper",Vector3(2.77,.23,.22),Vector3(0,.86,-4.16),DARK)
 	_build_carrier_front()
 	_build_carrier_details()
@@ -773,6 +772,47 @@ func _wheel_instances(label: String, mesh: Mesh, transforms: Array[Transform3D])
 	batch.multimesh = pattern
 	add_child(batch)
 
+func _carrier_pane(shell: Node3D, label: String, size: Vector2, at: Vector3, yaw: float, glass: StandardMaterial3D) -> void:
+	# Two-sided sheets share the same upper sun strip without overlapping transparent boxes.
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for row in [Vector2(0, .22), Vector2(.78, .22), Vector2(1, .40)]:
+		for side in [-.5, .5]:
+			surface.set_color(Color(1, 1, 1, row.y / .4))
+			surface.set_normal(Vector3.FORWARD)
+			surface.add_vertex(Vector3(side * size.x, (row.x - .5) * size.y, 0))
+	for index in [0,1,2, 1,3,2, 2,3,4, 3,5,4]:
+		surface.add_index(index)
+	var pane := MeshInstance3D.new()
+	pane.name = label
+	pane.mesh = surface.commit()
+	pane.material_override = glass
+	pane.position = at
+	pane.rotation.y = yaw
+	shell.add_child(pane)
+
+func _carrier_controls(shell: Node3D) -> void:
+	# The road carrier stays parked while the separate upper station operates the crane.
+	var centre := Vector3(-.71,1.68,-3.56)
+	var tilt := Basis(Vector3.RIGHT, deg_to_rad(36))
+	var wheel := TorusMesh.new()
+	wheel.inner_radius = .174
+	wheel.outer_radius = .208
+	wheel.rings = 28
+	wheel.ring_segments = 8
+	var rim := MeshInstance3D.new()
+	rim.mesh = wheel
+	rim.transform = Transform3D(tilt, centre)
+	rim.material_override = city._material(DARK, .72)
+	shell.add_child(rim)
+	_link("Steering column", centre - tilt.y * .28, centre, .064, DARK, shell)
+	var hub := _cylinder("Steering hub", centre, .052, .063, DARK, false, shell)
+	hub.basis = tilt
+	for direction in [Vector3.LEFT, Vector3.RIGHT, Vector3.BACK]:
+		_link("Steering spoke", centre, centre + tilt * direction * .19, .023, STEEL, shell)
+	var cluster := _box("Instrument hood", Vector3(.43,.11,.21), Vector3(-.71,1.63,-3.89), DARK, shell)
+	cluster.mesh = preload("res://vehicles/rounded_vehicle_panel.gd").build(cluster.mesh.size, .04)
+
 func _build_carrier_cab() -> void:
 	var shell := Node3D.new()
 	shell.name = "Carrier cab"
@@ -783,19 +823,25 @@ func _build_carrier_cab() -> void:
 	_box("Dashboard",Vector3(2.45,.115,.31),Vector3(0,1.522,-3.93),DARK,shell)
 	var glass := StandardMaterial3D.new()
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glass.albedo_color = Color(.18,.37,.45,.32)
+	glass.albedo_color = Color(.25,.48,.56,.40)
+	glass.vertex_color_use_as_albedo = true
+	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
 	glass.roughness = .16
 	for side in [-1,1]:
 		_box("Corner pillar",Vector3(.14,.615,.183),Vector3(side*1.255,1.7775,-4.0135),GOLD,shell)
-		_box("Seat back",Vector3(.50,.40,.115),Vector3(side*.71,1.67,-3.08),DARK,shell)
-		_box("Head restraint",Vector3(.30,.135,.11),Vector3(side*.71,1.93,-3.08),DARK,shell)
+		var back := _box("Seat back",Vector3(.50,.40,.115),Vector3(side*.71,1.67,-3.08),DARK,shell)
+		back.mesh = preload("res://vehicles/rounded_vehicle_panel.gd").build(back.mesh.size, .046)
+		var head := _box("Head restraint",Vector3(.30,.135,.11),Vector3(side*.71,1.93,-3.08),DARK,shell)
+		head.mesh = preload("res://vehicles/rounded_vehicle_panel.gd").build(head.mesh.size, .046)
 		for edge in [-1,1]:
 			_box("Side seal",Vector3(.028,.045,1.08),Vector3(side*1.333,1.77+edge*.3225,-3.44),DARK,shell)
 			_box("Vertical seal",Vector3(.028,.60,.05),Vector3(side*1.333,1.77,-3.44+edge*.515),DARK,shell)
-		_box("Cab side glazing",Vector3(.029,.60,.98),Vector3(side*1.348,1.77,-3.44),GLASS,shell).material_override = glass
+		_carrier_pane(shell, "Cab side glazing", Vector2(.98,.60), Vector3(side*1.34,1.77,-3.44), -side*PI/2, glass)
 		_box("Front seal",Vector3(2.46,.035,.059),Vector3(0,1.81+side*.3275,-4.119),DARK,shell)
 		_box("Front pillar seal",Vector3(.035,.62,.059),Vector3(side*1.2125,1.81,-4.119),DARK,shell)
-	_box("Carrier windscreen",Vector3(2.39,.62,.045),Vector3(0,1.81,-4.141),GLASS,shell).material_override = glass
+	_carrier_pane(shell, "Carrier windscreen", Vector2(2.39,.62), Vector3(0,1.81,-4.145), 0, glass)
+	_carrier_controls(shell)
+	_build_carrier_windscreen(shell)
 	# Keep transparent panes separate for sorting.
 	var batches := {}
 	for part: MeshInstance3D in shell.get_children():
@@ -812,27 +858,35 @@ func _build_carrier_cab() -> void:
 	for finish in batches:
 		var batch := MeshInstance3D.new()
 		batch.mesh = batches[finish].commit()
-		batch.material_override = city._material(finish, .38 if finish == GOLD else .72)
+		var material: StandardMaterial3D = city._material(finish, .38 if finish == GOLD else .72)
+		if finish == STEEL:
+			material.metallic = .68
+			material.roughness = .39
+		batch.material_override = material
 		shell.add_child(batch)
 
-func _build_carrier_windscreen() -> void:
+func _build_carrier_windscreen(shell: Node3D) -> void:
 	for x in [-.84,-.10,.64]:
 		var pivot := Vector3(x,1.523,-4.180)
-		var spindle := _box("Wiper spindle cap",Vector3(.080,.072,.036),pivot,STEEL)
+		var spindle := _box("Wiper spindle cap",Vector3(.080,.072,.068),pivot,STEEL,shell)
 		spindle.rotation.z = PI*.25
 		var blade_joint := pivot+Vector3(.258,.128,-.023)
-		_link("Windscreen wiper arm",pivot,blade_joint,.027,DARK,self)
+		_link("Windscreen wiper arm",pivot,blade_joint,.027,DARK,shell)
 		_link("Windscreen wiper blade",blade_joint+Vector3(-.171,-.030,0),
-			blade_joint+Vector3(.198,.035,0),.035,DARK,self)
+			blade_joint+Vector3(.198,.035,0),.035,DARK,shell)
+		# Bridge the blade frame to the outside of the glass.
+		var lip := _box("Rubber blade edge", Vector3(.375,.012,.042),
+			blade_joint+Vector3(.0135,.0025,.037),DARK,shell)
+		lip.rotation.z = atan2(.065,.369)
 	for x in [-.53,.21,.95]:
 		var washer := Vector3(x,1.455,-4.180)
 		_box("Washer jet mounting gasket",Vector3(.074,.035,.057),
-			washer+Vector3.BACK*.050,DARK)
-		var housing := _box("Windscreen washer jet",Vector3(.080,.044,.058),washer,DARK)
+			washer+Vector3.BACK*.050,DARK,shell)
+		var housing := _box("Windscreen washer jet",Vector3(.080,.044,.058),washer,DARK,shell)
 		housing.rotation.x = deg_to_rad(-22.0)
 		for side in [-1,1]:
 			_box("Washer nozzle outlet",Vector3(.010,.012,.007),
-				washer+Vector3(side*.016,.010,-.031),STEEL)
+				washer+Vector3(side*.016,.010,-.031),STEEL,shell)
 
 func _build_carrier_front() -> void:
 	front_headlamp_finish = city._material(Color("#e6e5d7"),.35,true)

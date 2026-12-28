@@ -83,7 +83,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Tram | 70 | 70 | 75 | 55 | 65 | 65 | **55/100** | 45 | [Slot 68](model-reviews/special-fleet.md) |
 | Motorboat | 60 | 55 | 65 | 55 | 55 | 60 | **55/100** | 45 | [Bench panels](model-reviews/special-fleet.md#motorboat-bench-panels) |
 | Combine harvester | 70 | 70 | 70 | 55 | 65 | 65 | **55/100** | 45 | [Slot 70](model-reviews/special-fleet.md) |
-| Mobile crane | 60 | 65 | 65 | 50 | 55 | 60 | **50/100** | 50 | [Carrier cab](model-reviews/special-fleet.md#mobile-crane-carrier-cab) |
+| Mobile crane | 60 | 70 | 65 | 55 | 55 | 60 | **55/100** | 45 | [Carrier controls and glazing](model-reviews/special-fleet.md#carrier-controls-and-glazing) |
 | Warehouse forklift | 65 | 60 | 70 | 50 | 60 | 60 | **50/100** | 50 | [Slot 72](model-reviews/special-fleet.md) |
 | Ice resurfacer | 75 | 75 | 75 | 60 | 70 | 65 | **60/100** | 40 | [Slot 73](model-reviews/special-fleet.md) |
 | Emergency doctor SUV | 75 | 70 | 75 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 61](model-reviews/emergency-fleet.md) |
@@ -256,7 +256,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 68 | Tram | Extra 2 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | [Historical tram score](#tvärbanans-spårvagn) |
 | 69 | Motorboat | Extra 3 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 70 | Combine harvester | Site `combine` | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 71 | Mobile crane | Site `mobile_crane` | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 71 | Mobile crane | Site `mobile_crane` | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 72 | Warehouse forklift | Site `warehouse_forklift` | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 73 | Ice resurfacer | Site `ice_resurfacer` | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 74 | Road grader | Site `road_grader` | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |

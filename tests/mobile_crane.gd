@@ -35,12 +35,39 @@ func verify() -> void:
 	var crane = game.mobile_crane
 	var shell := crane.get_node("Carrier cab") as Node3D
 	var panes := 0
+	var steel_parts := 0
+	var rim_sectors := {}
+	var wheel_pose := Transform3D(Basis(Vector3.RIGHT, deg_to_rad(36)), Vector3(-.71,1.68,-3.56)).affine_inverse()
+	var lip_corners := [{}, {}, {}]
+	var windscreen := shell.get_node("Carrier windscreen") as MeshInstance3D
 	for part: MeshInstance3D in shell.get_children():
 		var finish := part.get_active_material(0) as BaseMaterial3D
 		if finish.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA:
 			assert(finish.albedo_color.a < .5 and part.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+			assert(finish.cull_mode == BaseMaterial3D.CULL_DISABLED and finish.vertex_color_use_as_albedo)
+			var colors: PackedColorArray = part.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+			assert(colors.size() == 6 and colors[0].a < colors[4].a)
 			panes += 1
-	assert(panes == 3 and shell.get_child_count() == 5)
+		elif finish.metallic > .5:
+			steel_parts += 1
+		else:
+			# The four rear corners of each rubber lip must touch the actual pane.
+			var points: PackedVector3Array = part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+			for point in points:
+				var wheel_point := wheel_pose * part.transform * point
+				var wheel_radius := Vector2(wheel_point.x, wheel_point.z).length()
+				if absf(wheel_point.y) < .02 and absf(wheel_radius - .191) < .019:
+					rim_sectors[posmod(roundi(atan2(wheel_point.z, wheel_point.x) * 12 / TAU), 12)] = true
+				var local := windscreen.transform.affine_inverse() * part.transform * point
+				if absf(local.z) > .0001 or absf(local.y + .1565) > .045:
+					continue
+				for i in 3:
+					if absf(local.x - [-.5685,.1715,.9115][i]) < .19:
+						lip_corners[i][local] = true
+	for corners in lip_corners:
+		assert(corners.size() == 4)
+	assert(rim_sectors.size() >= 12, "The merged rim should surround the column on the driver side")
+	assert(panes == 3 and steel_parts == 1 and shell.get_child_count() == 6)
 	for time in [1,0]:
 		game.time_mode = time
 		game._update_daylight(0.0)

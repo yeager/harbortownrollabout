@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit the crane carrier controls, graduated glazing and blade edges and verify the crane job](model-reviews/special-fleet.md#carrier-controls-and-glazing).
 - [x] [Check motorboat shell winding and compare backface culling at berth in both orders](test-reviews/motorboat-berth-cost.md).
 - [x] [Separate the motorboat seat backs from the sunlit deck and compare the berth views](model-reviews/special-fleet.md#motorboat-bench-panels).
 - [x] [Share the three-axle carrier rim hardware and compare isolated and street rendering](model-reviews/south-fleet.md#three-axle-carrier-rims).
