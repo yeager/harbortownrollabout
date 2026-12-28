@@ -34,6 +34,9 @@ func build(city: Node3D, street_edge_x: float) -> void:
 		if part.name.begins_with("Corrugated wall") or part.name.begins_with("Entrance wing cladding") \
 				or part.name.match("Clerestory wall *pier*") or part.name in ["Back wall", "Entrance closed gable", "Rear closed gable"]:
 			part.material_override = cladding
+		# Only solid courses can hide the exhibit. Leave the clerestory and entrance open.
+		if part.name.begins_with("Corrugated wall") or part.name == "Back wall":
+			city.building_occluder_cores.append(part)
 	var fascia := ShaderMaterial.new()
 	fascia.shader = preload("res://environment/hangar_fascia.gdshader")
 	exhibit.find_child("Front fascia", true, false).material_override = fascia

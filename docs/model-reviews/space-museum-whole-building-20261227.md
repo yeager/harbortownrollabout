@@ -93,3 +93,21 @@ Paused city on Linux Godot NG 26443087b Compatibility at 960 × 760 with eight l
 | Night | 661 → 589 | 28.25 → 26.70 | 27.01 → 26.63 |
 
 Draw calls fell in every view. Both daylight exterior views took longer. No general FPS gain is established.
+
+## Solid wall occlusion
+
+Dividing the four framing batches into 28 bay groups added 1,316 to 3,384 submitted primitives in all four clerestory views. That trial was discarded. Instead, the existing building occlusion setting now covers the four solid side courses and rear wall of the museum. Each box is inset 0.18 local units on every face. The window band, entrance and gables stay open. The building test checks the five opaque meshes and their box corners against the triangle planes.
+
+[Seven matched views](../verification/space-museum-walls.jpg) with only the five new occluders toggled off on the left and on at right. Same paused Linux Compatibility configuration and ABBA BAAB protocol as the clerestory test, in a fresh launch. All seven final RGB pairs were identical before JPEG encoding. A separate run of `tests/space_museum_render.gd -- --check-hangar-walls` on desktop Compatibility with occlusion enabled matched every image byte off, on and off again.
+
+| View | Draw calls | Primitives | Mean ms/frame | Median block ms/frame |
+| --- | --- | --- | --- | --- |
+| Long side | 1948 → 725 | 406028 → 331188 | 34.32 → 31.47 | 34.36 → 31.84 |
+| Pier | 1717 → 768 | 257480 → 168658 | 40.15 → 38.38 | 40.26 → 38.37 |
+| Interior | 115 → 115 | 47380 → 47380 | 22.59 → 22.45 | 22.56 → 22.46 |
+| Night oblique | 589 → 203 | 121904 → 50270 | 26.67 → 22.52 | 26.39 → 23.04 |
+| Rear | 1544 → 692 | 294778 → 89812 | 32.93 → 25.58 | 32.11 → 25.96 |
+| Entrance | 1213 → 1212 | 273784 → 273700 | 38.81 → 37.66 | 38.57 → 37.50 |
+| Night street | 1701 → 220 | 405650 → 246376 | 38.42 → 31.99 | 38.40 → 32.41 |
+
+The strongest gains occur behind solid walls. The interior and entrance show little or no culling change, so their small timing differences are inconclusive. These fixed Linux software views do not establish moving gameplay, hardware GPU or Windows results.

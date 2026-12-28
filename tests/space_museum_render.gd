@@ -21,6 +21,9 @@ func verify() -> void:
 	camera.fov = 65
 	camera.far = 108
 	var site := game.get_node("Rymdhamnen") as Node3D
+	if "--check-hangar-walls" in OS.get_cmdline_user_args():
+		await compare_walls(game, site, camera)
+		return
 	var groups := site.find_children("Truss plates *", "MultiMeshInstance3D", true, false)
 	var original := preload("res://environment/rymdhamnen.glb").instantiate()
 	var plates := original.find_children("Roof truss gusset plate*", "MeshInstance3D", true, false)
@@ -70,3 +73,42 @@ func verify() -> void:
 	await process_frame
 	await process_frame
 	quit()
+
+# Run with -- --check-hangar-walls on desktop Compatibility with occlusion enabled.
+func compare_walls(game: Node3D, site: Node3D, camera: Camera3D) -> void:
+	var walls := site.find_children("Building occluder*", "OccluderInstance3D", true, false)
+	if walls.size() != 5 or not root.use_occlusion_culling:
+		printerr("Expected five active hangar occluders")
+		quit(1)
+		return
+	game.process_mode = Node.PROCESS_MODE_DISABLED
+	camera.far = 95
+	camera.fov = 55
+	var views := [
+		[Vector3(40,12,16), Vector3(21,13,0), 0],
+		[Vector3(25,15.8,4), Vector3(21.3,15.8,3.5), 0],
+		[Vector3(-12,10,-10), Vector3(-21,15.8,-7), 0],
+		[Vector3(-38,9,-30), Vector3(-21,14,-10), 1],
+		[Vector3(0,3,44), Vector3(0,6,26), 0],
+		[Vector3(0,3,-48), Vector3(0,7,-24), 0],
+		[Vector3(34,2,6), Vector3(21,5,0), 1],
+	]
+	for view in views:
+		game.time_mode = view[2]
+		game._update_daylight(0)
+		camera.look_at_from_position(site.to_global(view[0]), site.to_global(view[1]))
+		var reference := PackedByteArray()
+		for enabled in [false, true, false]:
+			for wall in walls:
+				wall.visible = enabled
+			for i in 6:
+				await RenderingServer.frame_post_draw
+			var pixels := root.get_texture().get_image().get_data()
+			if reference.is_empty():
+				reference = pixels
+			if pixels != reference:
+				printerr("Hangar image changed at ", view[0], " with coverage ", enabled)
+				quit(1)
+				return
+	print("Seven hangar views matched with wall coverage off, on and restored.")
+	game._finish_quit(false)

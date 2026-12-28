@@ -8,16 +8,24 @@ func verify() -> void:
 	root.add_child(game)
 	game._start_game()
 	game.set_process(false)
-	assert(game.building_occluder_cores.size() == 15, "Seven original cores and eight opaque building sections")
+	assert(game.building_occluder_cores.size() == 20, "Fifteen city cores and five solid hangar walls")
 	var renamed := 0
+	var hangar := 0
 	for core: MeshInstance3D in game.building_occluder_cores:
+		if game.get_node("Rymdhamnen").is_ancestor_of(core):
+			assert(core.name.begins_with("Corrugated wall") or core.name == "Back wall")
+			assert(core.material_override.shader == preload("res://environment/hangar_cladding.gdshader"))
+			assert("ALPHA" not in core.material_override.shader.code and "discard" not in core.material_override.shader.code)
+			hangar += 1
+			continue
 		if String(core.name) not in ["Townhouse", "Tower core", "Station shell", "School building", "Shop back wall", "Paint booth side wall"]: renamed += 1
+	assert(hangar == 5)
 	assert(renamed == 9, "Exercise generated sibling names rather than only the first matching node")
 	var count: int = game._add_building_occluders()
 	var instances: Array[Node] = game.find_children("Building occluder*", "OccluderInstance3D", true, false)
 	var signs := 4 if "--station-sign-occluders" in OS.get_cmdline_user_args() else 0
 	assert(game.station_sign_cores.size() == signs)
-	assert(instances.size() == 25 + signs)
+	assert(instances.size() == 30 + signs)
 	var row := game.find_children("Townhouse occluder*", "OccluderInstance3D", true, false) as Array
 	assert(row.size() == 2 and game.townhouse_shells.size() == 5)
 	var envelope := AABB()

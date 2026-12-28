@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Cull hidden exhibits behind five solid museum walls and verify seven views](model-reviews/space-museum-whole-building-20261227.md#solid-wall-occlusion).
 - [x] [Align the Space Museum wall finish across the high windows and group the steel framing](model-reviews/space-museum-whole-building-20261227.md#clerestory-framing).
 - [x] [Instance the fire station front grilles](model-reviews/fire-station-whole-building-20261227.md#front-ventilation) and [check hidden ward geometry](model-reviews/hospital-ward.md#hidden-frame-faces).
 - [x] [Test and reject the combined ward glass optimization](model-reviews/hospital-ward.md#rejected-glazing-experiment).
