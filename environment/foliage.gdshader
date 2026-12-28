@@ -12,6 +12,7 @@ uniform float linden_veins : hint_range(0.0, 1.0) = 1.0;
 uniform bool spruce_needles = false;
 uniform float spruce_spring_growth : hint_range(0.0, 1.0) = 0.0;
 uniform bool use_leaf_silhouette = false;
+uniform bool pin_leaf_base = false;
 uniform float oak_veins : hint_range(0.0, 1.0) = 1.0;
 uniform float oak_canopy_variation : hint_range(0.0, 1.0) = 1.0;
 uniform float oak_translucency : hint_range(0.0, 1.0) = 1.0;
@@ -23,7 +24,7 @@ void vertex() {
 	grain_uv = vec2(VERTEX.x + 0.43 * VERTEX.z, VERTEX.y + 0.71 * VERTEX.z) * 1.5;
 	float breeze = sin(harbor_scene_time * 1.15 + dot(VERTEX.xz, vec2(0.31, 0.18)));
 	float flutter = sin(harbor_scene_time * 2.7 + dot(VERTEX, vec3(1.3, 2.2, 0.7)));
-	VERTEX.xz += vec2(0.036, 0.014) * (breeze + 0.22 * flutter) * stiffness;
+	VERTEX.xz += vec2(0.036, 0.014) * (breeze + 0.22 * flutter) * stiffness * (pin_leaf_base ? (UV2.x - .07) : 1.0);
 }
 
 void fragment() {

@@ -32,6 +32,28 @@ func check_tiled_roof(roof: MeshInstance3D) -> void:
 		corners[int(normal.z > 0)][uv] = true
 	assert(corners[0].size() == 4 and corners[1].size() == 4)
 
+func check_oak_leaves(mesh: MeshInstance3D) -> void:
+	var arrays := mesh.mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var bark := mesh.get_parent().get_node("Infill young oak bark") as MeshInstance3D
+	var wood: PackedVector3Array = bark.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	assert(points.size() == 2 * 32 * 12 * 4)
+	assert(mesh.mesh.surface_get_material(0).get_shader_parameter("pin_leaf_base"))
+	for twig in 64:
+		var stems := PackedVector3Array()
+		for leaf in 12:
+			var i := (twig * 12 + leaf) * 4
+			# Recover the mask stem at UV2 (0.07, 0.50) on the transformed quad.
+			var uv: Vector2 = arrays[Mesh.ARRAY_TEX_UV2][i]
+			var span: Vector2 = arrays[Mesh.ARRAY_TEX_UV2][i+2] - uv
+			var weight := (Vector2(.07,.5) - uv) / span
+			stems.append(points[i] + (points[i+1]-points[i])*weight.x + (points[i+3]-points[i])*weight.y)
+		for index in 12:
+			assert(stems[index].distance_to(stems[0].lerp(stems[11], index/11.0)) < .001)
+		var nearest := INF
+		for point in wood: nearest = minf(nearest, point.distance_squared_to(stems[11]))
+		assert(nearest < .008*.008, "Terminal leaf must meet the twig cap")
+
 func run() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -298,6 +320,7 @@ func run() -> void:
 				var part := mesh_cost(mesh)
 				if finish.resource_name == "young oak bark":
 					assert(part.triangles <= 1520, "Keep each pair of young oaks within the bark budget")
+				if finish.resource_name == "young oak leaves": check_oak_leaves(mesh)
 				part["material"] = finish.resource_name
 				costs.trees.append(part)
 	assert(tree_count == 4 and costs.trees.size() == 4)

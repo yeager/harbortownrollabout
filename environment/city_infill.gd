@@ -234,6 +234,7 @@ func build(city: Node3D) -> void:
 	young_leaves.set_shader_parameter("leaf_color", Color("#658440"))
 	young_leaves.set_shader_parameter("leaf_grain", preload("res://art/surfaces/leaf.png"))
 	young_leaves.set_shader_parameter("use_leaf_silhouette", true)
+	young_leaves.set_shader_parameter("pin_leaf_base", true)
 	young_leaves.set_shader_parameter("leaf_silhouette", preload("res://environment/oak_leaf_mask.svg"))
 	var young_bark := preload("res://environment/bark.tres").duplicate()
 	young_bark.resource_name = "young oak bark"
@@ -758,13 +759,13 @@ func _young_tree(lot: Lot, at: Vector3, p: Dictionary, city: Node3D) -> void:
 	# One shared bark and one alpha-scissored leaf batch per park; no update node.
 	var leaf := SurfaceTool.new()
 	leaf.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for pair in [[Vector2(0, 0), Vector3(-.16, -.29, 0)], [Vector2(1, 0), Vector3(.16, -.29, 0)],
-		[Vector2(1, 1), Vector3(.16, .29, 0)], [Vector2(0, 0), Vector3(-.16, -.29, 0)],
-		[Vector2(1, 1), Vector3(.16, .29, 0)], [Vector2(0, 1), Vector3(-.16, .29, 0)]]:
+	# Crop transparent margins. The mask stem starts at (0.07, 0.50).
+	for uv in [Vector2(.06,.18), Vector2(.95,.18), Vector2(.95,.81), Vector2(.06,.81)]:
 		leaf.set_normal(Vector3.BACK)
-		leaf.set_uv(pair[0])
-		leaf.set_uv2(pair[0])
-		leaf.add_vertex(pair[1])
+		leaf.set_uv(uv)
+		leaf.set_uv2(uv)
+		leaf.add_vertex(Vector3(uv.x - .07, uv.y - .5, 0))
+	for index in [0, 2, 1, 0, 3, 2]: leaf.add_index(index)
 	var blade := leaf.commit()
 	# Each branch base is buried in the trunk or its parent branch.
 	var branch_mesh := CylinderMesh.new()
@@ -781,21 +782,28 @@ func _young_tree(lot: Lot, at: Vector3, p: Dictionary, city: Node3D) -> void:
 	trunk.radial_segments = 8
 	trunk.rings = 0
 	lot.add(p.young_bark, trunk, Transform3D(Basis.IDENTITY, at + Vector3.UP*1.375), "young oak trunk")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(lot.name + str(at))
+	var phase := rng.randf_range(0, TAU)
 	for branch in 8:
-		var angle := branch * 2.399963
+		var angle := phase + branch * 2.399963 + rng.randf_range(-.21, .21)
 		var origin := at + Vector3(0, 1.65 + branch * .09, 0)
-		var tip := at + Vector3(cos(angle)*1.12, 3.05 + .32*sin(branch*1.7), sin(angle)*1.12)
+		var reach := rng.randf_range(.85, 1.15) - .31 * maxi(0, branch - 5)
+		var tip := at + Vector3(cos(angle)*reach, 2.77 + branch*.125 + rng.randf_range(-.12,.12), sin(angle)*reach)
 		_branch(lot, branch_mesh, origin, tip, .033, p.young_bark, "young oak branch")
 		for shoot in 4:
 			var azimuth := angle + (shoot - 1.5)*.64
-			var end := tip + Vector3(cos(azimuth)*.48, .54 + .14*shoot, sin(azimuth)*.48)
-			_branch(lot, branch_mesh, tip, end, .012, p.young_bark, "young oak twig")
+			var start := origin.lerp(tip, 1.0 - shoot*.085)
+			var end := start + Vector3(cos(azimuth)*.48, rng.randf_range(.58,.98), sin(azimuth)*.48)
+			_branch(lot, branch_mesh, start, end, .012, p.young_bark, "young oak twig")
 			for blade_index in 12:
 				var fraction := .16 + blade_index / 11.0 * .84
-				var side := -1.0 if blade_index % 2 == 0 else 1.0
-				var leaf_at := tip.lerp(end, fraction) + Vector3(cos(azimuth + PI*.5)*side*.16, .06, sin(azimuth + PI*.5)*side*.16)
-				var orientation := Basis(Vector3.UP, azimuth + blade_index*.7) * Basis(Vector3.RIGHT, -.65 + blade_index*.13)
-				lot.add(p.young_leaves, blade, Transform3D(orientation, leaf_at), "young oak leaf blade")
+				var leaf_at := start.lerp(end, fraction)
+				var heading := azimuth + blade_index * 2.399963
+				var size := rng.randf_range(.28, .39)
+				var orientation := Basis(Vector3.UP, heading) * Basis(Vector3.BACK, rng.randf_range(-.35,.8))
+				orientation *= Basis(Vector3.RIGHT, rng.randf_range(.55,1.52))
+				lot.add(p.young_leaves, blade, Transform3D(orientation.scaled(size * Vector3.ONE), leaf_at), "young oak leaf blade")
 	var ground := lot.to_global(at)
 	city.trunks.append(Vector3(ground.x, .14, ground.z))
 	city.canopy_camera_bounds.append(AABB(ground + Vector3(-1.85, 2.65, -1.85), Vector3(3.7, 2.4, 3.7)))

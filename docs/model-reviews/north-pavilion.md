@@ -8,7 +8,7 @@ A mirrored one-panel test against white with no lighting exposed different trans
 
 ## Young oak
 
-The four small trees share a model. The [Woodland Trust oak reference](https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/english-oak) guides leaf shape and branching comparisons. The lobed leaves read well against the sky. Equal branch spacing, oversized leaves and identical crowns weaken the silhouette. Provisional **50/100**.
+The four small trees share a model. The [Woodland Trust oak reference](https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/english-oak) guides leaf shape and branching comparisons. The lobed leaves read well against the sky. Equal branch spacing, oversized leaves and identical crowns weaken the silhouette. Initial **50/100**.
 
 Each tree reuses a tapered six-sided branch for eight limbs and 32 shoots. The root cap is omitted at the junction. The two bark meshes each use 1,504 triangles for a pair of trees. Each corresponding foliage mesh retains 1,536 triangles. The headless access test passed for 39 destinations, 28 paths, four registered trunks, the glazing geometry and the rear obstruction.
 
@@ -25,3 +25,11 @@ To control for launch variation, a temporary probe swapped only the pavilion lot
 An unshaded screen with a daylight tint uniform took 18.55 → 18.89, 24.53 → 24.93, 17.17 → 17.19 and 28.31 → 28.97 ms against the original. The final candidate also maps wood and roof detail via box UVs to reduce texture sampling. The bench origins were lowered by 115 mm to put the steel feet on the paving.
 
 Final same-city results in image order were 18.44 → 17.72, 23.74 → 24.32, 17.26 → 16.64 and 27.84 → 28.62 ms. Both front views improved. The rear views still cost 0.58 and 0.78 ms more. These are local static views only. The final access test also checked bench contact and the screen tint at both ends of a day/night cycle.
+
+## Leaf attachment
+
+[City comparison, original left](../verification/oak-stems.jpg). The Woodland Trust reference above guided the revised crown and alternate leaves. The mask runs horizontally from the stem at UV2 (0.07, 0.50). The old vertical cards floated off the twig. The revised indexed cards crop transparent margins, share four vertices per blade and weight wind displacement toward the free end. Only the four infill oaks opt into that wind setting. Each crown uses repeatable local variation in branch length, angle, shoot placement and leaf size. Provisional shape rises to 60 and reference fit to 55, setting 55/100 overall. Blades remain enlarged for distance readability and secondary twigs are sparse.
+
+Godot NG 26443087b passed city_infill_access. The test reconstructs 1,536 stem positions in the two foliage batches, checks their alignment along each shoot and verifies all 128 terminal stems against bark geometry. It checks the wind flag without measuring displacement during animation. All 39 destinations stayed clear.
+
+Linux llvmpipe Compatibility at 960 × 760 against 0dd25176. The original geometry used the updated shader with pinning disabled. Four ABBA passes with five settling and 24 timed frames per block on the isolated rain lot gave mean frame times of 5.36 → 4.31 ms for one crown, 16.00 → 12.16 ms close and 13.69 → 12.75 ms for the dim pair. The city used three ABBA passes with four settling and twelve timed frames per block. Overview averaged 45.74 → 45.35 ms and close-up 41.50 → 36.67 ms with unchanged draw counts. These stationary views do not establish citywide driving or Windows performance.
