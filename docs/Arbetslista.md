@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Reduce washout on the vacuum truck and compare four lighting and camera setups](model-reviews/north-fleet.md#vacuum-tank-enamel-under-direct-sun).
 - [x] [Compare minibus hardware grouping behind the townhouses and reject the distance switch](test-reviews/police-minibus-hardware.md).
 - [x] [Fit the road marking controls and compare deck materials and carriage cost](model-reviews/north-fleet.md#road-marking-operator-station).
 - [x] [Form the bucket truck roof, visor and grille and check beacon seating](model-reviews/south-fleet.md#bucket-truck-cab-and-grille).

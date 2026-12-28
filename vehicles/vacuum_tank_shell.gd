@@ -32,11 +32,11 @@ static func fit_exterior(builder, model: Node3D, door: Node3D, front: MeshInstan
 	const LABEL := "Stowed suction pipes and side guards"
 	const KEY := "vacuum-side-equipment/v1"
 	var enamel := front.get_surface_override_material(1) as StandardMaterial3D
-	enamel.albedo_color = Color("#c1d1d6")
-	enamel.roughness = .36
+	enamel.albedo_color = Color("#94acb6")
+	enamel.roughness = .62
 	enamel.clearcoat_enabled = true
-	enamel.clearcoat = .29
-	enamel.clearcoat_roughness = .24
+	enamel.clearcoat = .16
+	enamel.clearcoat_roughness = .42
 	model.get_node("Vacuum tank").material_override = enamel
 	door.get_node("Rear tank door").set_surface_override_material(1, enamel)
 	if Fixed.restore_lod_cached(model, LABEL, KEY):

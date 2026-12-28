@@ -164,3 +164,13 @@ Isolated comparison on Linux llvmpipe Compatibility with eight threads, 960 × 7
 | Rear platform | 777 → 775 | 39.92 → 40.71 |
 
 The close views cost more on the software renderer. City results vary by angle and do not establish an overall gameplay speedup. Detail rises to 65 and materials to 55. The static instruments, sharp supply hose turns and plain chassis deck keep the overall score at 55.
+
+## Vacuum tank enamel under direct sun
+
+[Original left and revised right](../verification/vacuum-enamel-studio.jpg). The [earlier reference review](#vacuum-tank-and-hose-storage) identified glare on the tank. Darker blue-grey paint and a softer, weaker clearcoat keep the barrel and rear door readable without changing the lining. Material response rises provisionally from 50 to 55. The upper barrel still loses blue-channel detail and the finish lacks local wear.
+
+Both repetitions gave the same near-white counts (all RGB channels at least 250 in the original 960 × 760 PNGs, upper bounds excluded). The rear crop (460,130)–(670,300) went from 24,853 to 2,115 pixels and the side crop (200,280)–(610,380) from 28,831 to 218. The latter still has 25,277 pixels with at least one channel at 255.
+
+Pinned Linux Compatibility on llvmpipe with shadows, separate launches in ABBA order, ten warmup frames per view per launch and 96 measured frames per variant per view. Mean milliseconds in sheet order went from 31.24 to 30.80, 28.07 to 27.43, 18.51 to 18.47 and 21.44 to 21.29. Draw counts held at 185, 437, 513 and 463. Side p95 rose from 19.44 to 19.80 ms. Treat this as a visual improvement only. A separate mapped barrel trial showed coarse grain and higher mean times across all four views, so the shared enamel remains.
+
+All six vacuum tests passed, including 96 hydraulic poses, 95 door sweep poses, tyre clearance and the repeat drain job. The filtered picture menu drive passed.
