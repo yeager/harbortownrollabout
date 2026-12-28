@@ -96,3 +96,11 @@ Isolated brandstation.glb under Linux Godot NG 26443087b Compatibility at 960 ×
 | Dim roof overview | 587 → 581 | 23.67 → 23.73 |
 
 Both close views improved in all eight pairs. The overview was slightly slower. No citywide gain established.
+
+## Garage-side glass
+
+[Day and midnight, original left and revised right](../verification/fire-bay-inside.jpg). The six exterior panes were invisible from the garage because their backs ended outside the solid wall. Each now uses two opposing quads instead of a box. The exterior face remains at local z = −6.923 m. The inner face at −6.48 m simulates diffuse daylight. Both fit inside extended frames. These are opaque frosted windows with simulated lighting. Collision and occlusion remain solid. The metal rail crosses the elevated interior sightline.
+
+Six instances now submit 24 glass triangles instead of 72. Linux Godot NG 26443087b Compatibility, llvmpipe eight workers, 960 × 760, paused city, camera far 32 m. Separate launches on 571dc19a and revised code with six settling frames then twelve timed frames. Mean ms changed from 58.95 to 58.77 inside and 86.75 to 87.37 outside by day, 53.90 to 50.22 inside and 61.41 to 60.92 outside at midnight. Exterior day draws varied from 8063 to 8121. The other three views had unchanged counts. One sample per view cannot establish an FPS improvement.
+
+[Standing view at 1.65 m, daylight and midnight](../verification/fire-bay-eye.jpg). The cross rail also partially obscures this sightline. The lower glass remains visible. The graphical driver test passed the face orientation and frame bounds checks, three parking manoeuvres and visitor access.

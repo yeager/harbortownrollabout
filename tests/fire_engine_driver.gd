@@ -892,7 +892,12 @@ func check_fixed_bay_details(station: Node3D, glass: Material) -> void:
 		var panel := station.get_node(title) as MultiMeshInstance3D
 		assert(panel.multimesh.instance_count == expected[title])
 	var panes := (station.get_node("Clerestory glass") as MultiMeshInstance3D).multimesh
-	assert(panes.mesh.material == glass)
+	assert(panes.mesh.surface_get_material(0) == glass)
+	assert(panes.mesh.get_faces().size() == 12)
+	var faces := panes.mesh.surface_get_arrays(0)
+	for vertex in faces[Mesh.ARRAY_VERTEX].size():
+		var depth: float = faces[Mesh.ARRAY_VERTEX][vertex].z
+		assert(faces[Mesh.ARRAY_NORMAL][vertex].z * signf(depth) > .99)
 	var frames := station.get_node("Clerestory frames and drip sills") as MeshInstance3D
 	assert(frames.get_aabb().end.z >= -6.84)
 	if DisplayServer.get_name() == "headless":
@@ -903,7 +908,7 @@ func check_fixed_bay_details(station: Node3D, glass: Material) -> void:
 		var bay := (floori(i / 2.0) - 1) * 5.04
 		var side := -1 if i % 2 == 0 else 1
 		var pane := panes.get_instance_transform(i) * panes.mesh.get_aabb()
-		assert(pane.end.z < -6.84 and frames.get_aabb().encloses(pane))
+		assert(pane.position.z < -6.84 and pane.end.z > -6.52 and frames.get_aabb().encloses(pane))
 		assert(is_equal_approx(pane.get_center().x, bay + side * .93))
 		var rail := tracks.get_instance_transform(i) * tracks.mesh.get_aabb()
 		assert(is_equal_approx(rail.get_center().x, bay + side * 2.18))

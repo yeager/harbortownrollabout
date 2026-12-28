@@ -20,13 +20,21 @@ static func install(station: Node3D, glass: Material) -> void:
 			hangers.append(Vector3(rail, 4.72, 4.36))
 			doors.append(Vector3(bay + side * .44, .99, -5.709))
 			pulls.append(Vector3(bay + side * .16, 1.0, -5.674))
-			panes.append(Vector3(bay + side * .93, 5.52, -6.907))
+			panes.append(Vector3(bay + side * .93, 5.52, -6.68))
 	_repeat(station, "Sectional door hinge strips", strips, Vector3(4.16,.024,.038), _finish("723034"))
 	_repeat(station, "Overhead door tracks", tracks, Vector3(.085,.074,2.19), _finish("68747c"))
 	_repeat(station, "Track suspension brackets", hangers, Vector3(.061,.34,.058), _finish("353d43"))
 	_repeat(station, "Red locker doors", doors, Vector3(.82,1.84,.045), _finish("903334", .43))
 	_repeat(station, "Locker pulls", pulls, Vector3(.058,.21,.055), _finish("b9b6aa", .32, .72))
-	_repeat(station, "Clerestory glass", panes, Vector3(1.78,1.16,.032), glass)
+	# The opaque wall spans -6.84 to -6.52. Fit one frosted face on each side.
+	var faces := SurfaceTool.new()
+	faces.begin(Mesh.PRIMITIVE_TRIANGLES)
+	faces.set_material(glass)
+	var pane := QuadMesh.new()
+	pane.size = Vector2(1.78, 1.16)
+	faces.append_from(pane, 0, Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, -.243)))
+	faces.append_from(pane, 0, Transform3D(Basis.IDENTITY, Vector3(0, 0, .20)))
+	_instances(station, "Clerestory glass", panes, faces.commit())
 	_reveals(station, frames)
 
 static func _finish(hex: String, roughness := .82, metallic := 0.0) -> StandardMaterial3D:
@@ -40,9 +48,12 @@ static func _repeat(parent: Node3D, title: String, points: Array[Vector3], size:
 	var box := BoxMesh.new()
 	box.size = size
 	box.material = finish
+	_instances(parent, title, points, box)
+
+static func _instances(parent: Node3D, title: String, points: Array[Vector3], mesh: Mesh) -> void:
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
-	batch.mesh = box
+	batch.mesh = mesh
 	batch.instance_count = points.size()
 	for i in points.size():
 		batch.set_instance_transform(i, Transform3D(Basis.IDENTITY, points[i]))
@@ -59,11 +70,11 @@ static func _reveals(station: Node3D, centers: Array[Vector3]) -> void:
 	unit.size = Vector3.ONE
 	for center in centers:
 		for x in [-1.86, 0.0, 1.86]:
-			surface.append_from(unit, 0, Transform3D(Basis.from_scale(Vector3(.08,1.16,.156)),
-				center + Vector3(x,0,-.071)))
+			surface.append_from(unit, 0, Transform3D(Basis.from_scale(Vector3(.08,1.16,.545)),
+				center + Vector3(x,0,.1235)))
 		for y in [-.625, .625]:
-			surface.append_from(unit, 0, Transform3D(Basis.from_scale(Vector3(3.80,.09,.16)),
-				center + Vector3(0,y,-.074)))
+			surface.append_from(unit, 0, Transform3D(Basis.from_scale(Vector3(3.80,.09,.55)),
+				center + Vector3(0,y,.121)))
 		var slope := Basis(Vector3.RIGHT, -.15).scaled_local(Vector3(3.91,.042,.254))
 		surface.append_from(unit, 0, Transform3D(slope, center + Vector3(0,-.687,-.121)))
 	var trim := MeshInstance3D.new()
