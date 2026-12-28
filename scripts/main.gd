@@ -199,6 +199,7 @@ var estate_instrument_lights: Array[StandardMaterial3D] = []
 var traffic_running_lenses: Array[StandardMaterial3D] = []
 var mixer_side_marker_finish: StandardMaterial3D
 var library_portal_meshes: Array[Mesh] = []
+var library_fastener_finish: BaseMaterial3D
 var library_exterior := preload("res://scripts/library_exterior.gd").new()
 var library_paving: ShaderMaterial
 var bakery_display := preload("res://scripts/bakery_display.gd").new()
@@ -14855,6 +14856,8 @@ func _install_library_portal(library: Node3D) -> void:
 				var finish := source.duplicate() as BaseMaterial3D
 				finish.cull_mode = BaseMaterial3D.CULL_BACK
 				closed_finishes[source] = finish
+			if item.name.begins_with("Entry kick plate fastener"):
+				library_fastener_finish = closed_finishes[source]
 			parts.add(closed_finishes[source], item.mesh, local * item.global_transform, "Door hardware")
 		parts.finish()
 		for group: MeshInstance3D in parts.get_children():
@@ -14863,6 +14866,10 @@ func _install_library_portal(library: Node3D) -> void:
 	for mesh in library_portal_meshes:
 		var group := MeshInstance3D.new()
 		group.mesh = mesh
+		# Only the small mounting plates and screw heads share this finish.
+		if library_fastener_finish != null and mesh.surface_get_material(0) == library_fastener_finish:
+			group.visibility_range_end = 48.0
+			group.visibility_range_end_margin = 4.0
 		portal.add_child(group)
 
 func _light_library_portal(library: Node3D) -> void:

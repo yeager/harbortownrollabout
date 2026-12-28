@@ -96,6 +96,11 @@ func verify() -> void:
 			assert(part.mesh in game.library_portal_meshes)
 			var triangles := part.mesh.get_faces().size() / 3
 			triangle_counts.append(triangles)
+			if triangles == 1824:
+				assert(part.visibility_range_end == 48.0 and part.visibility_range_end_margin == 4.0)
+				assert(part.get_active_material(0) == game.library_fastener_finish)
+			else:
+				assert(part.visibility_range_end == 0.0)
 			if triangles > 144:
 				var finish := part.get_active_material(0) as BaseMaterial3D
 				assert(finish.cull_mode == BaseMaterial3D.CULL_BACK)

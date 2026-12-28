@@ -192,3 +192,21 @@ The core applies a material override. The other six buildings inherit the same s
 [Shared colour and 1 mm mortar trial, existing left and trial right for each light condition](../verification/library-mortar-trial.jpg). Rows follow the core then western x coordinates −400, −358, −310, −268, −130 and −88. Direct sun made the western walls pale. At −400 median block means changed from 47.82 to 51.35 ms by day and 57.78 to 57.37 at night. At −310 they changed from 71.98 to 73.50 and 55.33 to 64.21. Keep the existing colour and joints.
 
 A second trial guarded the normal gradient with a uniform nonzero mortar depth condition. ABBA BAAB on the same paused views with four settling and ten measured frames per block gave 51.26 to 48.90 and 47.04 to 47.02 ms at −400, 52.56 to 52.56 and 57.01 to 57.65 at −310. Across fourteen views no more than two RGB pixels differed per view. A shadowed isolated view could not distinguish recessed and flat joints. With direct lighting and three ABBA cycles of twelve measured frames, flat walls at 3 and 26 m went from 36.64 to 39.02 and 5.35 to 5.98 ms. The 3 mm relief control at 3 m went from 32.81 to 33.47 ms and matched in RGB. Reject the extra branch. All timings used llvmpipe at 960 × 760.
+
+### Door hardware at distance
+
+Godot NG 26443087b on Linux llvmpipe Compatibility, daylight. Hide one group at a time and restore it. Count pixels with any RGB channel change. The driving column covers two libraries at frame 120 on the 150-frame west clinic drive with vehicle 45, 130 m view, fixed paint and adaptive graphics off at 960 × 600. The walking column gives the range over all seven entrances at 960 × 760 with a 52° camera at local (1.05, 1.8, 10.45) facing (0, 1.52, 6.45). All 49 walking comparisons restored exactly.
+
+| Group | Triangles per entrance | Driving pixels | Walking pixels |
+|---|---:|---:|---:|
+| Insert | 12 | 0 | 41–966 |
+| Reveals | 24 | 0 | 3,311–3,398 |
+| Scraper rails | 132 | 2 | 4,608–5,277 |
+| Granite | 144 | 20 | 34,789–44,030 |
+| Pulls, supports and kick plates | 1,600 | 3 | 10,644–15,678 |
+| Mounting plates and fasteners | 1,824 | 0 | 26–56 |
+| Leaves, crossbars and beads | 2,256 | 22 | 51,465–56,319 |
+
+Use the same 48 m range and 4 m margin as the library sign for mounting plates and fasteners only. Keep the two inexpensive trim groups intact. Switching the range on, off and back on preserved RGB, draw and primitive counts at every walking viewpoint. The approach test checks the range alongside the existing material and vertex comparisons.
+
+At the driving checkpoint the range reduced draws from 4,499 to 4,497 and submitted primitives from 653,107 to 649,459. The independent baseline and revised PNGs matched byte for byte. Twelve-frame block means with the range enabled, disabled and enabled again were 170.68, 182.09 and 178.82 ms. The spread is too large to infer a gameplay FPS improvement.
