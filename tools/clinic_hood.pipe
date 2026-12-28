@@ -1,0 +1,4 @@
+# Rear wall at -0.085 along Bob Y. Folded flashing, drip lip and two side brackets.
+_Panel = extrude2d([(-.10,-.026),(.32,-.058),(.32,-.096),(.34,-.096),(.34,-.038),(-.076,-.006),(-.076,.05),(-.10,.05)],-1.015,1.015) | rot(90,0,90)
+def cheek(x) = extrude2d([(-.096,-.194),(.284,-.055),(.284,-.044),(-.096,-.016)],-.013,.013) | rot(90,0,90) | move(x,0,0)
+Hood = _Panel + cheek(-.969) + cheek(.969) | smooth(angle=30)

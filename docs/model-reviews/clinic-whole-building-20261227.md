@@ -148,3 +148,13 @@ Four batches per clinic now share box profiles with the original bounds. Each ro
 Godot NG 26443087b passed clinic_windows in headless and graphical modes. The graphical test checked each pane transform, parent, bounds and triangle cost. Both materials received the same night value. Clinic canopy, western approaches, building occlusion, police station gates and bakery display passed.
 
 Linux Compatibility, eight llvmpipe workers at 960 × 760, isolated against 799ebcf9 in ABBA BAAB order with four settling and twelve timed frames per block. In sheet order, mean ms/frame changed from 15.53 to 15.51, 18.10 to 17.07, 10.21 to 10.35 and 9.91 to 9.81. Draw counts remained 39, 141, 141 and 141. Only the side view showed a substantial improvement. No citywide or Windows FPS result.
+
+## Rear weather protection
+
+[Earlier rear elevations on the left](../verification/clinic-hoods.jpg). The sheltered healthcare entrance references above informed the service entrance treatment. The folded flashings, triangular brackets, powder coating and window hood depths are original design choices. Rebuild the 54-triangle shared profile with `bob eval --strict tools/clinic_hood.pipe --out environment/clinic_hood.glb`. The twelve hoods and wider service shelter share one batch. The central site and two western variants have different coatings and projections. Detail rises to 60 and design fit to 55. The seven clinics still share a floor plan and service door colour. There is no simulated runoff.
+
+The original pipes passed through three continuous sills. Round pipes now stand beyond the ends with four wall clips each. The graphical clinic window test checks sill clearance, wall contact, twelve matching cap locations and service door clearance. The first shelter bounds overlapped the door by about 7 mm. Raising it 70 mm leaves about 63 mm clear above the door. Canopy, building occlusion and western approaches passed.
+
+Linux Godot NG 26443087b Compatibility at 960 × 760, eight llvmpipe workers against 1ecdd3f6. Both isolated models used matching night values. ABBA BAAB, four settling and twelve measured frames per block. In sheet order, mean ms/frame changed from 14.50 to 14.46, 18.05 to 16.99, 8.81 to 8.36 and 7.36 to 7.08. Draws fell from 105 to 102 near the door and 141 to 131 elsewhere. No citywide or Windows FPS conclusion.
+
+[City rear views](../verification/clinic-hood-city.jpg) show seven day and seven night captures in reading order. The Västra torget shelter obscured the last site, so the final two views move closer to that entrance.

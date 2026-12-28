@@ -139,10 +139,10 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [West workshop](model-reviews/infill-shops.md) | 60 | 60 | 60 | 55 | 55 | 70 | **55/100** |
 | [Workshop display bicycles](model-reviews/infill-shops.md#rubber-and-wheel-hardware) | 65 | 60 | 60 | 55 | 55 | 70 | **55/100** |
 | [Aircraft towing tractor](model-reviews/aircraft-tug.md) | 80 | 75 | 80 | 65 | 70 | 70 | **65/100** |
-| [Clinic](model-reviews/clinic-whole-building-20261227.md#plaster-and-trim) | 65 | 55 | 65 | 55 | 50 | 70 | **50/100** |
+| [Clinic](model-reviews/clinic-whole-building-20261227.md#plaster-and-trim) | 65 | 60 | 65 | 55 | 55 | 70 | **55/100** |
 | [Harbor Fuel station](model-reviews/fuel-station.md) | 65 | 65 | 70 | 55 | 50 | 70 | **50/100** |
 | [Harbor Town hospital](model-reviews/hospital-ward.md) | 65 | 65 | 65 | 55 | 50 | 70 | **50/100** |
-| [Western clinics (six sites)](model-reviews/clinic-whole-building-20261227.md#western-clinic-approaches) | 65 | 55 | 65 | 55 | 50 | 65 | **50/100** |
+| [Western clinics (six sites)](model-reviews/clinic-whole-building-20261227.md#western-clinic-approaches) | 65 | 60 | 65 | 55 | 55 | 65 | **55/100** |
 | [Bakery](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) | 70 | 60 | 70 | 55 | 55 | 60 | **55/100** |
 | [Western bakery at x = −490](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) | 70 | 55 | 70 | 55 | 55 | 60 | **55/100** |
 | [Western bakery at x = −448](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) | 70 | 55 | 70 | 55 | 55 | 60 | **55/100** |
@@ -291,7 +291,7 @@ A pinned-engine current-main scene traversal at `fa456ec1` counted **28 placed r
 | --- | ---: | --- |
 | [`bageri.glb`](../environment/bageri.glb) | 8 | [Core and seven western bakeries](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) provisionally score **55/100**. Materials and likeness limit all eight. |
 | [`bibliotek.glb`](../environment/bibliotek.glb) | 7 | [Core and six western sites](model-reviews/library-whole-building-20261227.md#copper-roof) provisionally score **55/100**. All now have rear windows, signs and returns. All seven portals share stonework and grilles. |
-| [`vardcentral.glb`](../environment/vardcentral.glb) | 7 | [Core and six western clinics](model-reviews/clinic-whole-building-20261227.md#plaster-and-trim) each score **50/100** provisionally. Material depth and facade fidelity remain limited. |
+| [`vardcentral.glb`](../environment/vardcentral.glb) | 7 | [Core and six western clinics](model-reviews/clinic-whole-building-20261227.md#rear-weather-protection) each score **55/100** provisionally. Material depth and facade fidelity remain limited. |
 | [`polisstation.glb`](../environment/polisstation.glb) | 1 | [Core police station](model-reviews/police-station-whole-building-20261227.md#office-glazing-28-december-2026) scores **55/100** after the office glazing revision. The repeated elevations still limit detail. |
 | [`brandstation.glb`](../environment/brandstation.glb) | 1 | [Core fire station](model-reviews/fire-station-whole-building-20261227.md#rear-clerestory) scores **50/100** including the three runtime bays, high windows and apron. The plain roof and tower remain open. |
 | [`school.glb`](../environment/school.glb) | 1 | [Core school provisional whole-site rating: S70, D65, C70, M50, L60, I60; overall **50/100**](model-reviews/school-whole-building-20261227.md#classroom-glazing). The limited range of material finishes is the lowest axis; runtime courtyard, sign and clock are included. Apartment occlusion limits street-level side/rear review. The 100/100 goal remains open. |

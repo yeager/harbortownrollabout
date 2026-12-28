@@ -1,6 +1,6 @@
 # Runtime mesh source register
 
-255 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
+256 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
 
 ## Characters (25)
 
@@ -32,7 +32,7 @@
 | [UpperSleeve.obj](<../characters/UpperSleeve.obj>) | 768 | — | — |
 | [commuter.glb](<../characters/commuter.glb>) | 24,472 | 1 | 3 |
 
-## Environment (99)
+## Environment (100)
 
 | Source | Triangles | Materials | Images |
 | --- | ---: | ---: | ---: |
@@ -54,6 +54,7 @@
 | [cake_candles.glb](<../environment/cake_candles.glb>) | 360 | 6 | 0 |
 | [cake_raspberries.glb](<../environment/cake_raspberries.glb>) | 432 | 1 | 0 |
 | [clinic_entry.glb](<../environment/clinic_entry.glb>) | 724 | 2 | 0 |
+| [clinic_hood.glb](<../environment/clinic_hood.glb>) | 54 | 1 | 0 |
 | [courier_carton.glb](<../environment/courier_carton.glb>) | 588 | 5 | 0 |
 | [crane_foot.glb](<../environment/crane_foot.glb>) | 764 | 1 | 0 |
 | [cyklist.glb](<../environment/cyklist.glb>) | 25,064 | 8 | 0 |

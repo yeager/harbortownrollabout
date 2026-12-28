@@ -10,6 +10,9 @@ var pane_shapes := {}
 var screen := StandardMaterial3D.new()
 var recess := BoxMesh.new()
 var slat := BoxMesh.new()
+var hood: Mesh
+var coatings := {}
+var pipe := CylinderMesh.new()
 var handle := CylinderMesh.new()
 
 func _init() -> void:
@@ -22,6 +25,11 @@ func _init() -> void:
 	recess.size = Vector3(1.13, .50, .012)
 	recess.material = screen
 	slat.size = Vector3(1.12, .016, .104)
+	pipe.height = 9.10
+	pipe.top_radius = .047
+	pipe.bottom_radius = .047
+	pipe.radial_segments = 12
+	pipe.rings = 0
 	handle.radial_segments = 12
 	handle.rings = 0
 	handle.height = .264
@@ -45,14 +53,62 @@ func install(home: Node3D) -> void:
 		_group(groups[side], "Clinic windows " + side, clinic_glass)
 	for title in TRIM:
 		var pieces := home.find_children(title + "*", "MeshInstance3D", true, false)
-		if title == "Clinic side window surround":
+		if title == "Rear window drip cap":
+			_rear_hoods(home, pieces)
+		elif title == "Clinic side window surround":
 			var left := pieces.filter(func(p): return p.position.x < 0)
 			var right := pieces.filter(func(p): return p.position.x > 0)
 			_group(left, "Clinic trim left")
 			_group(right, "Clinic trim right")
 		else:
 			_group(pieces, "Clinic trim " + title)
+	_drainage(home)
 	_service_entrance(home)
+
+func _rear_hoods(home: Node3D, caps: Array) -> void:
+	if not hood:
+		var source := preload("res://environment/clinic_hood.glb").instantiate()
+		hood = source.find_children("*", "MeshInstance3D", true, false)[0].mesh
+		source.free()
+	# Keep the rear flashing against the wall at every projection depth.
+	var bay := posmod(roundi(home.position.x), 5)
+	for cap: MeshInstance3D in caps:
+		cap.mesh = hood
+		var deep := (absf(cap.position.x) < 3.0) == (bay % 2 == 0)
+		cap.scale.z = 1.0 + (.38 if deep else .0) + .05 * bay
+		cap.position.z = -6.35 - .085 * cap.scale.z
+	var shelter := MeshInstance3D.new()
+	shelter.mesh = hood
+	caps[0].get_parent().add_child(shelter)
+	shelter.scale = Vector3(1.28, 1.4, 2.4)
+	shelter.position = Vector3(0, 2.64, -6.35 - .085 * shelter.scale.z)
+	caps.append(shelter)
+	# Powder-coated hoods follow the local clinic trim palette.
+	var tone: Color = [Color("#486063"), Color("#576675"), Color("#497476"), Color("#6a645c"), Color("#3d6268")][bay]
+	if not coatings.has(tone):
+		var paint := StandardMaterial3D.new()
+		paint.albedo_color = tone
+		paint.metallic = .28
+		paint.roughness = .42
+		coatings[tone] = paint
+	_group(caps, "Clinic trim Rear window drip cap", coatings[tone])
+
+func _drainage(home: Node3D) -> void:
+	var brackets := []
+	var pipes := []
+	for piece: MeshInstance3D in home.find_children("Rear downpipe*", "MeshInstance3D", true, false):
+		# The continuous sills end 6.26 m from the centreline.
+		piece.position.x = signf(piece.position.x) * 6.43
+		if "bracket" in piece.name:
+			piece.position.z = -6.415
+			brackets.append(piece)
+		else:
+			if not pipe.material: pipe.material = piece.get_active_material(0)
+			piece.mesh = pipe
+			pipes.append(piece)
+	_group(pipes, "Clinic downpipes")
+	_group(brackets, "Clinic pipe brackets")
+	_group(home.find_children("Rear continuous stone sill*", "MeshInstance3D", true, false), "Clinic sill courses")
 
 func _service_entrance(home: Node3D) -> void:
 	var screens := []

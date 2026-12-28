@@ -41,6 +41,20 @@ func _initialize() -> void:
 	if graphical:
 		for frame: MultiMeshInstance3D in frames:
 			var trim_mesh := frame.multimesh.mesh
+			if frame.name == "Clinic trim Rear window drip cap":
+				assert(frame.multimesh.instance_count == 13)
+				assert(trim_mesh.get_faces().size() <= 60 * 3)
+				for index in 12:
+					var hood := frame.multimesh.get_instance_transform(index)
+					var match_count := 0
+					for pose: Transform3D in trim.keys():
+						if not Vector2(pose.origin.x, pose.origin.y).is_equal_approx(Vector2(hood.origin.x, hood.origin.y)): continue
+						if not is_equal_approx(pose.origin.z, -6.435): continue
+						assert(is_equal_approx(trim[pose].get_aabb().size.x, trim_mesh.get_aabb().size.x))
+						trim.erase(pose)
+						match_count += 1
+					assert(match_count == 1)
+				continue
 			for index in frame.multimesh.instance_count:
 				var transform := frame.multimesh.get_instance_transform(index)
 				var original_mesh: Mesh = trim[transform]
@@ -91,6 +105,24 @@ func _boxes(clinic: Node, title: String, count: int) -> Array[AABB]:
 	return boxes
 
 func _check_service_entrance(clinic: Node) -> void:
+	var covers := _boxes(clinic, "Clinic trim Rear window drip cap", 13)
+	for cover in covers:
+		assert(cover.end.z > -6.35 and cover.position.z < -6.76)
+	var shelter: AABB = covers.back()
+	assert(shelter.position.y > 2.29 and shelter.position.z < -7.3)
+	for door in _boxes(clinic, "Clinic service door leaf", 2):
+		assert(shelter.position.x < door.position.x and shelter.end.x > door.end.x)
+		assert(not shelter.intersects(door))
+	var clips := _boxes(clinic, "Clinic pipe brackets", 8)
+	for pipe in _boxes(clinic, "Clinic downpipes", 2):
+		for sill in _boxes(clinic, "Clinic sill courses", 3):
+			assert(not pipe.intersects(sill))
+		var mounts := 0
+		for clip in clips:
+			if clip.intersects(pipe):
+				assert(clip.end.z > -6.35)
+				mounts += 1
+		assert(mounts == 4)
 	var triangles := 0
 	for title in ["Clinic vent recesses", "Clinic rain louvres", "Clinic service handles"]:
 		var group := clinic.find_child(title, true, false) as MultiMeshInstance3D
