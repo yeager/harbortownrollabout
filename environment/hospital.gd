@@ -52,15 +52,6 @@ func build(world: Node3D) -> void:
 		for side in [-1.0, 1.0]:
 			world._make_box("Side concrete course", Vector3(.15, .15, WARD_DEPTH),
 				Vector3(side * 13.51, band, -WARD_DEPTH * .5), TRIM, false, self)
-	var glazing: StandardMaterial3D = world._material(GLASS, .22)
-	glazing.metallic = .19
-	glazing.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glazing.albedo_color.a = .53
-	var warm_glazing: StandardMaterial3D = world._material(Color("#9b8660"), .35, true)
-	warm_glazing.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	warm_glazing.albedo_color.a = .49
-	warm_glazing.emission = Color("#edc582")
-	warm_glazing.emission_energy_multiplier = .36
 	var windows: Array[Transform3D] = []
 	var clear_panes: Array[Transform3D] = []
 	var lit_panes: Array[Transform3D] = []
@@ -94,8 +85,6 @@ func build(world: Node3D) -> void:
 	_box_batch("Cast window sills", Vector3(1.76, .10, .26), Vector3(0, -.78, .11), world._material(TRIM), windows)
 	_box_batch("Rear precast fins", Vector3(.14, 2.20, .30), Vector3.ZERO,
 		world._material(TRIM, .76), rear_fins)
-	_box_batch("Ward glazing", Vector3(.71, 1.37, .035), Vector3.ZERO, glazing, clear_panes)
-	_box_batch("Lit ward glazing", Vector3(.71, 1.37, .035), Vector3.ZERO, warm_glazing, lit_panes)
 	_build_facade_sign(world)
 	_build_closed_entrance(world)
 	_build_intake(world)
@@ -232,18 +221,26 @@ func _build_ward_window_frames(world: Node3D, windows: Array[Transform3D],
 		_box_batch("Ward window jambs",Vector3(.080,1.39,.102),Vector3(side*.77,.025,.154),frame,windows)
 		_box_batch("Ward window head and base",Vector3(1.62,.078,.102),Vector3(0,.025+side*.735,.154),frame,windows)
 	_box_batch("Ward window centre mullions",Vector3(.048,1.39,.102),Vector3(0,.025,.154),frame,windows)
-	_box_batch("Ward shaded window reveals",Vector3(.71,1.37,.014),Vector3(0,0,-.049),
-		world._material(GLASS.darkened(.42),.72),clear_panes)
-	_box_batch("Ward lit window reveals",Vector3(.71,1.37,.014),Vector3(0,0,-.049),
-		world._material(Color("#917457"),.79),lit_panes)
-	var blinds: Array[Transform3D] = []
-	for panes in [clear_panes,lit_panes]:
-		for index in range(1, panes.size(), 7):
-			blinds.append(panes[index])
-	_box_batch("Ward partially lowered blinds",Vector3(.677,.393,.012),Vector3(0,.464,-.026),
-		world._material(TRIM.darkened(.16),.83),blinds)
-	_box_batch("Ward blind bottom rails",Vector3(.677,.023,.016),Vector3(0,.266,-.028),
-		world._material(METAL.lightened(.20),.66),blinds)
+	# The sealed ward has no visible interior. Encode lights and blinds on the outer glass.
+	var pane := QuadMesh.new()
+	pane.size = Vector2(.71, 1.37)
+	pane.material = world.ward_glass
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.use_custom_data = true
+	batch.mesh = pane
+	batch.instance_count = clear_panes.size() + lit_panes.size()
+	var slot := 0
+	for group in [clear_panes, lit_panes]:
+		for i in group.size():
+			var pose: Transform3D = group[i]
+			batch.set_instance_transform(slot, pose.translated_local(Vector3.BACK * .0175))
+			batch.set_instance_custom_data(slot, Color(float(slot >= clear_panes.size()), float(i % 7 == 1), 0))
+			slot += 1
+	var glass := MultiMeshInstance3D.new()
+	glass.name = "Ward glazing"
+	glass.multimesh = batch
+	add_child(glass)
 
 func _add_panes(pose: Transform3D, panes: Array[Transform3D]) -> void:
 	for side in [-1.0, 1.0]:

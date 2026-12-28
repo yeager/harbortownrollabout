@@ -202,6 +202,7 @@ var library_exterior := preload("res://scripts/library_exterior.gd").new()
 var library_paving: ShaderMaterial
 var bakery_display := preload("res://scripts/bakery_display.gd").new()
 var clinic_windows := preload("res://scripts/clinic_windows.gd").new()
+var ward_glass := ShaderMaterial.new()
 var bus_plate_finish: StandardMaterial3D
 var bus_plate_lamp_finish: StandardMaterial3D
 var refuse_plate_lamp_finish: StandardMaterial3D
@@ -14385,6 +14386,7 @@ func _build_city_blocks() -> void:
 	]
 	for plot in plots:
 		_build_building(plot[0], plot[1], plot[2], plot[3])
+	ward_glass.shader = preload("res://environment/ward_glass.gdshader")
 	var hospital := Hospital.new()
 	add_child(hospital)
 	hospital.build(self)
@@ -17236,6 +17238,7 @@ func _update_daylight(delta: float) -> void:
 	library_exterior.glass.set_shader_parameter("night", night)
 	bakery_display.set_night(night)
 	clinic_windows.glass.set_shader_parameter("night", night)
+	ward_glass.set_shader_parameter("night", night)
 	if school_glass:
 		school_glass.set_shader_parameter("night", night)
 	warehouse.update_vehicle_lights(night)

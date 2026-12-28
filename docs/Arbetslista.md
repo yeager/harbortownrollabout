@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Review the hospital and replace six ward glass and backing batches with one daylight-aware surface batch](model-reviews/hospital-ward.md).
 - [x] [Fit tubular door pulls and lighter weather louvres to seven clinic service entrances](model-reviews/clinic-whole-building-20261227.md#service-entrances).
 - [x] [Mount address plates on seven clinic walls, move names to the canopies and group tactile paving](model-reviews/clinic-whole-building-20261227.md#entrance-signs).
 - [x] [Connect six western clinic landings to the sidewalk and check twelve walking routes](model-reviews/clinic-whole-building-20261227.md#western-clinic-approaches).

@@ -182,6 +182,26 @@ func verify() -> void:
 		fail("Walk access must reach the intake and stop at the hospital ward")
 		return
 	var hospital: Node3D = entrance_walk.get_parent()
+	var ward := hospital.get_node("Ward glazing") as MultiMeshInstance3D
+	var windows := ward.multimesh
+	assert(windows.instance_count == 204 and windows.mesh is QuadMesh)
+	assert(windows.mesh.material == game.ward_glass and windows.use_custom_data)
+	if DisplayServer.get_name() != "headless":
+		var lit := 0
+		var blinds := 0
+		var elevations := [0, 0, 0, 0]
+		for index in windows.instance_count:
+			var pose := windows.get_instance_transform(index)
+			var flags := windows.get_instance_custom_data(index)
+			lit += int(flags.r)
+			blinds += int(flags.g)
+			var normal := pose.basis.z
+			var outward := pose.origin - Vector3(0, 0, -9.15)
+			var axis := 0 if normal.z > .99 else 1 if normal.z < -.99 else 2 if normal.x > .99 else 3
+			assert(absf(outward.dot(normal) - (9.15 if axis < 2 else 13.5) - .1805) < .001)
+			elevations[axis] += 1
+		assert(elevations == [54, 66, 42, 42])
+		assert(lit == 34 and blinds == 30)
 	var shutter := hospital.find_child("Raised ambulance shutter", true, false) as MeshInstance3D
 	var roof := hospital.find_child("Ambulance intake roof", true, false) as MeshInstance3D
 	var shutter_box := shutter.global_transform * shutter.get_aabb()
