@@ -87,3 +87,27 @@ Godot NG 26443087b on Linux llvmpipe with shadows, isolated moving camera, ABBA 
 | Moving 6 m | 14.65 → 13.45 | 15.44 → 14.11 | 298 → 298 |
 | Parked 3 m | 26.14 → 24.91 | 28.03 → 26.84 | 330 → 236 |
 | Parked 14 m | 8.29 → 7.99 | 8.86 → 8.63 | 392 → 298 |
+
+
+## Ice cream van front
+
+The [freezer van photograph](<https://commons.wikimedia.org/wiki/File%3AHemglass_september_2016_bild_2.jpg>) shows a tapered dark grille with two crossbars, swept lamps and a bumper ahead of the grille. [Matched captures](../verification/ice-cream-front.jpg) show the original on the left and the revision on the right. The slide-out window, roof equipment and branding differ from the photograph. The bumper still lacks lower intake detail. The reflector facets and simplified blue bodywork are visible at close range.
+
+The [front trim](../../scripts/freezer_van_front.gd) follows the exported cab triangles. The GLB is unchanged. The old grille frame reached 3.094 m along local Z against the bumper at 3.055 m. The new trim sits behind the bumper. The gallery test checks every distinct trim vertex against the bonnet from 15 mm below to 47 mm above its surface, on both active and parked vans. This checks vertices only. The new projector lenses provide beam positions and follow the day/night switch. Two independent front indicators replace the combined prototype that failed the left/right check. Three customer orders, payouts, chime, snowman service and replay passed.
+
+The revised front uses seven shared meshes in place of 41 separate pieces. The isolated model falls from 142,460 to 135,265 triangles. The updated provisional ratings are 65 for silhouette, 70 for detail, 75 for colour, 55 for material response, 65 for likeness and 75 for integration. The grille and reflector finishes improve separation between surfaces. A fully modelled reflector bowl, lens texture and bumper treatment remain outstanding.
+
+### Isolated van measurements
+
+Godot NG 26443087b on Linux llvmpipe Compatibility, 960 × 760 captures with directional shadows. The camera moves sideways. ABBA BAAB, six warm-up frames then 36 measured per block, 144 measured frames per variant per view. The baseline uses the imported van, the revision adds the front fitting. These figures exclude the active driver, gameplay lights and city. They do not establish Windows or GPU performance.
+
+| View | Mean ms | p95 ms | Final draws |
+| --- | --- | --- | --- |
+| Front | 45.18 → 43.49 | 49.80 → 48.05 | 1134 → 1066 |
+| Oblique | 23.52 → 19.24 | 25.94 → 20.70 | 247 → 179 |
+| Whole van | 38.27 → 35.66 | 41.60 → 38.69 | 1614 → 1512 |
+| Dim lamp close-up | 35.52 → 31.84 | 37.82 → 34.57 | 548 → 480 |
+
+An earlier pass with default material priority regressed front mean time from 41.76 to 43.71 ms. The final Compatibility version draws opaque trim ahead of the cab.
+
+[Active city views by day and night](../verification/ice-cream-city.jpg) show the assembled van with the grille behind the bumper. The projector emission multiplier changed from 0 to 3. The camera and sun direction were fixed for the check.

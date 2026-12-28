@@ -933,6 +933,10 @@ func check_driving(game) -> void:
 		if index in [game.REFUSE, game.ICE_CREAM]:
 			var pane_pattern := "Panoramic windshield*" if index == game.REFUSE else "Swept windscreen*"
 			for model: Node3D in [game.vehicle_model, game.parked_cars[index]]:
+				if index == game.ICE_CREAM and not check_van_front(model):
+					printerr("Van front trim and optics must follow the bonnet on ", model.name)
+					quit(1)
+					return
 				var panes: Array[Node] = model.find_children(pane_pattern, "MeshInstance3D", true, false)
 				var expected_panes := 1 if index == game.REFUSE else 2
 				if panes.size() != expected_panes:
@@ -1181,7 +1185,7 @@ func check_driving(game) -> void:
 				printerr("The speedometer did not follow actual motion on ", tile.text)
 				quit(1)
 				return
-		if index in [2, game.ELECTRIC_SEDAN, game.SHOPPER, game.REFUSE, game.QUATTRO, game.A_TRACTOR, game.MINI_CABRIO, game.MONSTER_TRUCK, game.MULTUM, game.VOVLO_434, game.FAMILY_ESTATE, game.LADDER_TRUCK, game.CONTINENTALE, game.MATREX, game.HUNTSMAN, game.CHEVRAY_G20, game.SYBERTRAK]:
+		if index in [2, game.ICE_CREAM, game.ELECTRIC_SEDAN, game.SHOPPER, game.REFUSE, game.QUATTRO, game.A_TRACTOR, game.MINI_CABRIO, game.MONSTER_TRUCK, game.MULTUM, game.VOVLO_434, game.FAMILY_ESTATE, game.LADDER_TRUCK, game.CONTINENTALE, game.MATREX, game.HUNTSMAN, game.CHEVRAY_G20, game.SYBERTRAK]:
 			var lens_pattern: String = {2: "Swept transparent headlamp cover*", game.MINI_CABRIO: "Projector lens*", game.MULTUM: "Lower headlight lens*", game.LADDER_TRUCK: "Headlamp projector lens*", game.CONTINENTALE: "Headlamp lens*", game.MATREX: "Swept headlamp lens*", game.HUNTSMAN: "Convex lamp lens*", game.CHEVRAY_G20: "Headlamp lens*", game.SYBERTRAK: "Headlamp lens*"}.get(index, "Headlight lens*")
 			var lenses: Array = game.vehicle_model.find_children(lens_pattern, "MeshInstance3D", true, false)
 			var expected_lenses: int = {game.SHOPPER: 1, game.CONTINENTALE: 4}.get(index, 2)
@@ -1195,7 +1199,7 @@ func check_driving(game) -> void:
 					printerr("Headlight beam offset from lens")
 					quit(1)
 					return
-		if index in [game.ELECTRIC_SEDAN, game.SHOPPER, game.MINI_CABRIO, game.MONSTER_TRUCK, game.MULTUM, game.VOVLO_434, game.FAMILY_ESTATE, game.LADDER_TRUCK, game.CONTINENTALE, game.MATREX, game.HUNTSMAN, game.CHEVRAY_G20, game.SYBERTRAK]:
+		if index in [game.ICE_CREAM, game.ELECTRIC_SEDAN, game.SHOPPER, game.MINI_CABRIO, game.MONSTER_TRUCK, game.MULTUM, game.VOVLO_434, game.FAMILY_ESTATE, game.LADDER_TRUCK, game.CONTINENTALE, game.MATREX, game.HUNTSMAN, game.CHEVRAY_G20, game.SYBERTRAK]:
 			for night in [true,false]:
 				game.time_mode = 1 if night else 0
 				game._update_daylight(0)
@@ -1790,6 +1794,43 @@ func check_driver_display(game: Node, displacement: Vector3, direction: String) 
 			printerr("Patrol instrument scale did not follow measured speed")
 			return false
 	return true
+
+
+func check_van_front(model: Node3D) -> bool:
+	var cab := model.find_child("Pressed steel bonnet*", true, false) as MeshInstance3D
+	var bumper := model.find_child("Front bumper", true, false) as MeshInstance3D
+	if not cab or not bumper or model.find_child("Grille louvre*", true, false):
+		return false
+	var limit := (bumper.transform * bumper.get_aabb()).end.z
+	var faces := cab.mesh.get_faces()
+	var front := PackedVector3Array()
+	for i in range(0, faces.size(), 3):
+		var triangle: PackedVector3Array = cab.transform * faces.slice(i, i + 3)
+		if maxf(triangle[0].z, maxf(triangle[1].z, triangle[2].z)) > 2.7:
+			front.append_array(triangle)
+	var pieces := 0
+	var roots := {}
+	for pattern in ["Freezer graphite surround", "Recessed radiator core", "Headlight reflector rims",
+			"Front amber indicator*", "Headlight lens*"]:
+		for part: MeshInstance3D in cab.get_parent().find_children(pattern, "MeshInstance3D", false, false):
+			pieces += 1
+			for vertex in part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+				var point: Vector3 = part.transform * vertex
+				if point.z >= limit:
+					return false
+				if roots.has(point):
+					continue
+				var start := Vector3(point.x, point.y, 3.2)
+				var surface_z := 0.0
+				for i in range(0, front.size(), 3):
+					var hit: Variant = Geometry3D.ray_intersects_triangle(start, Vector3.FORWARD,
+						front[i], front[i+1], front[i+2])
+					if hit != null:
+						surface_z = maxf(surface_z, hit.z)
+				if point.z - surface_z > .047 or point.z - surface_z < -.015:
+					return false
+				roots[point] = point.z < surface_z
+	return pieces == 7 and roots.values().count(true) >= 43
 
 
 func check_wheel_materials(model: Node3D, count: int, copies: Dictionary[Material, Material]) -> bool:

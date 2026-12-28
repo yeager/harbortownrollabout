@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit the ice cream van grille and lamps to the bonnet and verify both service routes](model-reviews/mixed-fleet.md#ice-cream-van-front).
 - [x] [Fit and verify shared rim hardware on four construction chassis](model-reviews/civic-fleet.md#construction-truck-wheel-hardware).
 - [x] [Reduce frame time in both tipper tandem close-ups](model-reviews/civic-fleet.md#wheel-draw-order).
 - [x] [Add the HDR10 display preset and check Wayland HDR activation and HDMI metadata](graphics-modernization.md#hdr10-displays).
