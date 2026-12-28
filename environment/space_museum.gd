@@ -28,12 +28,16 @@ func build(city: Node3D, street_edge_x: float) -> void:
 		for index in sides.size():
 			_instance_parts(hall, "%s group %d" % [label, index], sides[index])
 	add_child(exhibit)
+	var roofing := ShaderMaterial.new()
+	roofing.shader = preload("res://environment/hangar_roof.gdshader")
 	var cladding := ShaderMaterial.new()
 	cladding.shader = preload("res://environment/hangar_cladding.gdshader")
 	for part in exhibit.find_children("*", "MeshInstance3D", true, false):
 		if part.name.begins_with("Corrugated wall") or part.name.begins_with("Entrance wing cladding") \
 				or part.name.match("Clerestory wall *pier*") or part.name in ["Back wall", "Entrance closed gable", "Rear closed gable"]:
 			part.material_override = cladding
+		if part.name.begins_with("Folded roof sheet"):
+			part.material_override = roofing
 		if part.name in ["Entrance closed gable", "Rear closed gable"]:
 			_flatten_gable_normals(part)
 		# Only solid courses can hide the exhibit. Leave the windows and doorway open.

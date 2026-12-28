@@ -232,3 +232,20 @@ A paused Linux Compatibility trial used the pinned engine on llvmpipe at 960 × 
 The control also fluctuated, so the small rear timing change is inconclusive. The clearest gain was above the side wall. Driving performance and Windows remain unverified for this change. The daylight captures show little surface definition on the bright roof. Keep that material issue open and the visual score unchanged.
 
 Run `tests/building_occlusion.gd` to check all corners against the actual mesh planes and `tests/space_museum_render.gd -- --check-hangar-walls` to compare seven wall views and three elevated roof views with coverage off, on and off again.
+
+## Standing seam roof
+
+The two existing slopes now share a zinc finish. The 560 mm seam pitch falls within the range described in [VMZINC roofing guidance](https://www.vmzinc.com/en-gb/technical-support/general-technical-recommendations/roof-and-wall-build-ups). The long courses are a visual simplification with no transverse joints. World-space shading aligns the folds across the ridge and fades their normal and roughness variation as they approach pixel size. The underside retains the pale lining. Its captured mean absolute RGB differences were 0.26, 0.22 and 0.20 levels out of 255, with a peak of 34.
+
+![Original left and zinc right, rear, side, ceiling and night approach](../verification/museum-zinc.jpg)
+
+Paused Linux llvmpipe Compatibility, pinned engine at 960 × 760, field of view 55°, far plane 95. Alternate imported and revised materials in ABBA BAAB order. Each block settled for five frames before timing twelve. The three exterior views aim at local (0,12,0) and the ceiling view at (0,21,0).
+
+| Camera | Draws in both | Mean ms original → revised |
+| --- | ---: | ---: |
+| (8,42,38) | 746 | 39.78 → 36.20 |
+| (-34,32,1) | 808 | 32.65 → 30.04 |
+| (0,7,-14) | 274 | 24.63 → 23.47 |
+| (-36,38,-42) at night | 493 | 28.90 → 27.49 |
+
+The brighter slope now retains visible folds. The night ridge remains conspicuous. These samples cover stationary software rendering only. The sparse rear elevation and limited resemblance to the architectural references still constrain the whole building to 50/100.

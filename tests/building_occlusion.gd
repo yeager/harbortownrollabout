@@ -15,7 +15,9 @@ func verify() -> void:
 	for core: MeshInstance3D in game.building_occluder_cores:
 		if game.get_node("Rymdhamnen").is_ancestor_of(core):
 			if core.name.begins_with("Folded roof sheet"):
-				assert(core.get_active_material(0).transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
+				var finish := core.get_active_material(0) as ShaderMaterial
+				assert(finish and finish.shader == preload("res://environment/hangar_roof.gdshader"))
+				assert("ALPHA" not in finish.shader.code and "discard" not in finish.shader.code)
 				continue
 			if core.name.begins_with("Entrance wing cladding"):
 				wings += 1
