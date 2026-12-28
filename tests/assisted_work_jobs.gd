@@ -299,6 +299,9 @@ func drive_timber_to_sawmill(game: Node) -> bool:
 	return false
 
 func check_timber_stack(model: Node3D) -> void:
+	var grain_map := preload("res://art/surfaces/timber_grain.png")
+	assert(grain_map.get_image().has_mipmaps())
+	var variations := {}
 	var sections: Array[Vector3] = []
 	var bunk := model.get_node("Log bunk") as MeshInstance3D
 	var top := bunk.position.y + bunk.get_aabb().end.y
@@ -309,6 +312,10 @@ func check_timber_stack(model: Node3D) -> void:
 			var radius := (bark.mesh as CylinderMesh).top_radius
 			assert(stock.visible and stock.get_child_count() == 1)
 			assert(is_equal_approx(radius, bark.material_override.get_shader_parameter("radius")))
+			assert(bark.material_override.get_shader_parameter("grain_map") == grain_map)
+			var phase: float = bark.material_override.get_shader_parameter("variation")
+			assert(not variations.has(phase))
+			variations[phase] = true
 			var p := Vector2(stock.position.x, stock.position.y)
 			var contacts := 0
 			for other in sections:

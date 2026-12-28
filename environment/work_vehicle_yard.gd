@@ -2002,6 +2002,7 @@ func build_timber_truck(parent: Node3D) -> void:
 			var bark := _cylinder(stock, "Bark", section.z, length, Vector3.ZERO, WHITE, Vector3.BACK)
 			var wood := ShaderMaterial.new()
 			wood.shader = preload("res://environment/timber_end_grain.gdshader")
+			wood.set_shader_parameter("grain_map", preload("res://art/surfaces/timber_grain.png"))
 			wood.set_shader_parameter("radius", section.z)
 			wood.set_shader_parameter("variation", float(index) * 2.4)
 			bark.material_override = wood

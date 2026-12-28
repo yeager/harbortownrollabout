@@ -6,6 +6,7 @@ const Warmup := preload("res://scripts/equipment_warmup.gd")
 var sampled_finishes := {}
 var tower_mesh_samples := {}
 var field_sample := false
+var timber_texture := false
 var bench_sample := false
 var boule_views := {}
 var body_enamel_views := {}
@@ -91,6 +92,8 @@ func _observe(node: Node) -> void:
 					if sample.position.x > 0 and "uniform vec2 canal_end_span" in material.shader.code:
 						platform["quay wall"] = true
 					var file := material.shader.resource_path.get_file()
+					if file == "timber_end_grain.gdshader":
+						timber_texture = material.get_shader_parameter("grain_map") == preload("res://art/surfaces/timber_grain.png")
 					var view := (2 if lamp else 0) + int(sample.position.x > 0)
 					quay_views[file] = quay_views.get(file, 0) | (1 << view)
 					if shader_counts.has(file):
@@ -194,7 +197,7 @@ func _check() -> void:
 	print("Minibus finishes ", sampled_finishes.keys(), " boule views ", boule_views.keys())
 	var passed := windscreen_views.has(-1.0) and windscreen_views.has(1.0)
 	print("West approach snow field and bench ", field_sample, " ", bench_sample)
-	passed = passed and field_sample and bench_sample
+	passed = passed and field_sample and bench_sample and timber_texture
 	passed = passed and tower_mesh_samples.size() == 2
 	print("Tower live instanced samples ", tower_mesh_samples)
 	passed = passed and sampled_finishes.size() == 2 and sampled_line and sampled_equipment and remaining.is_empty()

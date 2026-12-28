@@ -332,7 +332,10 @@ func sample_quay(game: Node, street) -> void:
 func sample_platform(tram: Node) -> void:
 	var distant := Vector3(-1.25, 0, -3)
 	sample_shader(preload("res://environment/suv_rear_reflector.gdshader"), distant)
-	sample_shader(preload("res://environment/timber_end_grain.gdshader"), distant)
+	var logs := ShaderMaterial.new()
+	logs.shader = preload("res://environment/timber_end_grain.gdshader")
+	logs.set_shader_parameter("grain_map", preload("res://art/surfaces/timber_grain.png"))
+	sample_material(logs, distant)
 	sample_shader(preload("res://environment/quay_paving.gdshader"), distant)
 	sample_shader(preload("res://environment/sweeper_body_finish.gdshader"), distant)
 	# Gauge markings and protective glass share programs across vehicles and pumps.

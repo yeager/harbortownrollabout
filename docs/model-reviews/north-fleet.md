@@ -38,6 +38,23 @@ An initial shader using angular coordinates throughout looked striped and took l
 
 Draw counts fell in every view. Timing was mixed, including a small side-view regression. These samples do not establish an overall gameplay or Windows speedup.
 
+### Timber grain
+
+[In-game comparison, previous left and revised right](../verification/timber-grain.jpg). The [Wernigerode spruce stack](https://commons.wikimedia.org/wiki/File:Stack_of_spruce_logs_near_Wernigerode,_Germany_%E2%80%93_side_view.jpg) is the side reference. Compare the broken brown bark and lighter exposed wood with the previous continuous stripes. The cut faces now have narrower, less uniform growth bands and an uneven bark boundary. No reference pixels were used.
+
+Run `python3 tools/build_timber_grain.py` with NumPy, SciPy and Pillow to bake the shared 256 × 512 linear texture. Red modulates surface brightness, bark thickness and roughness. Green changes ring spacing. Blue marks exposed wood. All seven logs sample different offsets. The mipmapped image adds one texture fetch and replaces the old sinusoidal bark calculation. The delivery test checks shared texture identity, mipmaps, unique phases and stack contacts. The graphical splash test verified the same texture binding and removal of the warmup views.
+
+Pinned Godot NG Compatibility on Linux llvmpipe with eight workers, 960 × 760, same loaded truck and city held still. Switch the seven log materials via matched duplicate nodes with only one set visible. ABBA BAAB order with four blocks per variant and view, three settling frames then eight measured per block. Mean milliseconds follow.
+
+| View | Draws both | Before ms | After ms |
+|---|---:|---:|---:|
+| Cab quarter | 1562 | 54.21 | 53.95 |
+| Side | 1447 | 42.38 | 43.34 |
+| Crane | 1136 | 45.77 | 45.98 |
+| Cut ends | 2372 | 59.01 | 58.12 |
+
+Timing changes went both ways, with the largest increase of 0.96 ms from the side. No overall FPS gain established. Material estimate rises from 50 to 55. The trunks still have straight cylindrical silhouettes, knots lack physical relief and both ends share a pattern. Wet and low-light response remain unreviewed.
+
 ## Vacuum tank and hose storage
 
 [City comparison](../verification/vacuum-side-20261228.jpg) with the previous model above and revised truck below. The [sewer jetter](https://commons.wikimedia.org/wiki/File%3ASewage_vacuum_jetting_truck_C_IMG_8679.JPG) and [ZWAR service truck](https://www.zwar.de/abwasser/kleinklaranlagen) informed the side equipment and pipe storage. The new truck carries a suction extension with paired cam couplings on each flank. Steel rails protect the gap between axles. Their mounts line up with the chassis beams. The pipe straps sit on the two existing hoops.
