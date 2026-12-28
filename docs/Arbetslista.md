@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit a weather-responsive mineral roof to the fire station without darkening the bays](model-reviews/fire-station-whole-building-20261227.md#mineral-roof).
 - [x] [Improve hospital entrance contrast and group the canopy panels](model-reviews/hospital-ward.md#public-entrance).
 - [x] [Seat quay end posts on the paving and simplify the twelve steel rail runs](model-reviews/quay-rail.md).
 - [x] [Remove redundant subdivisions in 69 quay railing feet and bracket sets](test-reviews/quay-fittings.md).

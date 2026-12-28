@@ -905,6 +905,15 @@ func check_fixed_bay_details(station: Node3D, glass: Material) -> void:
 	assert(station.find_children("Open red sectional door *", "MeshInstance3D", false, false).size() == 3)
 	var beams: Array[AABB] = []
 	var roof := station.find_child("Station roof", true, false) as MeshInstance3D
+	assert(roof.mesh.get_surface_count() == 2)
+	assert(roof.get_active_material(0) is StandardMaterial3D)
+	var deck := roof.mesh.surface_get_arrays(1)
+	var top: PackedVector3Array = deck[Mesh.ARRAY_VERTEX]
+	for index in deck[Mesh.ARRAY_INDEX]:
+		assert(absf(top[index].y - roof.get_aabb().end.y) < .001)
+	var felt := roof.get_active_material(1) as ShaderMaterial
+	assert(felt and felt.shader == preload("res://environment/fire_roof.gdshader"))
+	assert(felt.get_shader_parameter("mineral") is Texture2D)
 	var roof_bounds := (station.global_transform.affine_inverse() * roof.global_transform) * roof.get_aabb()
 	for beam: MeshInstance3D in station.find_children("Garage ceiling beam *", "MeshInstance3D", false, false):
 		var bounds := beam.transform * beam.get_aabb()
@@ -951,6 +960,11 @@ func check_tower_boards(station: Node3D) -> void:
 
 func check_roof_hardware(station: Node3D) -> void:
 	var source := preload("res://environment/brandstation.glb").instantiate()
+	var before := source.find_child("Station roof", true, false) as MeshInstance3D
+	var after := station.find_child("Station roof", true, false) as MeshInstance3D
+	assert(after.get_active_material(0) == before.get_active_material(0))
+	assert(after.mesh.get_faces().size() == before.mesh.get_faces().size())
+	assert(after.get_aabb().is_equal_approx(before.get_aabb()))
 	var originals := source.find_children("Smoke vent *", "MeshInstance3D", true, false)
 	assert(originals.size() == 24)
 	var expected := {}

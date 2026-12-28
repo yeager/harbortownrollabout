@@ -145,3 +145,18 @@ Paused city on Linux with Godot NG 26443087b Compatibility, eight llvmpipe worke
 | Night | 3112 → 3008 | 104.46 → 106.30 | 105.81 → 106.81 |
 
 All four final image pairs matched at every RGB pixel before JPEG encoding. The first street control block averaged 205.39 ms, skewing the mean. Median times increased slightly throughout, including the unchanged tower control. Only the reduction in draw calls and node count is established. The fire engine and building occlusion tests passed.
+
+## Mineral roof
+
+[Original left and revised right](../verification/fire-felt.jpg). The exposed deck uses staggered mineral felt with grain, roughness and normal maps. [Mataki UnoTech](https://mataki.se/yttertak/svetsbara-tatskikt/unotech) informed the choice of exposed roof membrane. The 0.90 by 7.5 m repeat is a design estimate. The material darkens when wet and accumulates snow. Vent housings and the drying tower cap still lack modeled drifts. Drainage details and side-wall variation remain open. Material response rises from 50 to 55 and the lowest axis is now tied with detail at **55/100**.
+
+A first trial affected the entire slab and darkened the ceiling. The final implementation partitions the original triangle indices at the crown, retaining the imported finish on the underside and bevels. The graphical driver test checked the material, deck heights, total geometry count, bounds, visitor access and three vehicle manoeuvres. The headless weather scenario passed. The garage control changed by less than 0.001 mean absolute levels on each 8-bit RGB channel.
+
+Compared against 201279cd in the paused city with pinned NG 26443087b on Linux Compatibility, eight llvmpipe workers, 960 × 760, far plane 32 m. Alternate original and split meshes ABBA BAAB per view, four settling and twelve timed frames per block. Other tests overlapped part of the run. The roof cost two or three additional draws. These local means do not predict Windows or driving performance.
+
+| View | Draws | Mean ms/frame | Median block ms/frame |
+|---|---:|---:|---:|
+| Dry deck | 8313 → 8315 | 78.69 → 75.43 | 77.15 → 75.26 |
+| Wet vent close-up | 4878 → 4881 | 74.94 → 68.71 | 75.05 → 68.65 |
+| Snow | 5711 → 5713 | 72.50 → 70.95 | 71.74 → 71.01 |
+| Garage | 1593 → 1596 | 43.84 → 43.55 | 43.67 → 43.45 |

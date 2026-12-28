@@ -16079,6 +16079,7 @@ func _finish_fire_station_facade(model: Node3D) -> void:
 
 	fire_bay_glass.shader = preload("res://environment/fire_bay_glass.gdshader")
 	preload("res://environment/fire_bay_details.gd").install(model, fire_bay_glass)
+	ground_finishes.append(preload("res://environment/fire_bay_details.gd").felt_roof(model))
 	_furnish_fire_station(model, cladding)
 	_build_fire_station_service_connections(model)
 	_build_fire_station_exhaust_extractors(model)
