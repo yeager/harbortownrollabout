@@ -5,10 +5,24 @@ const TRIM := ["Clinic window surround", "Clinic window mullion", "Clinic window
 
 var plaster := ShaderMaterial.new()
 var glass := ShaderMaterial.new()
+var screen := StandardMaterial3D.new()
+var recess := BoxMesh.new()
+var slat := BoxMesh.new()
+var handle := CylinderMesh.new()
 
 func _init() -> void:
 	plaster.shader = preload("res://environment/clinic_plaster.gdshader")
 	glass.shader = preload("res://environment/clinic_windows.gdshader")
+	screen.albedo_color = Color("#19262b")
+	screen.roughness = .86
+	recess.size = Vector3(1.13, .50, .012)
+	recess.material = screen
+	slat.size = Vector3(1.12, .016, .104)
+	handle.radial_segments = 12
+	handle.rings = 0
+	handle.height = .264
+	handle.top_radius = .018
+	handle.bottom_radius = .018
 
 func install(home: Node3D) -> void:
 	home.find_child("Clinic facade", true, false).material_override = plaster
@@ -30,6 +44,49 @@ func install(home: Node3D) -> void:
 			_group(right, "Clinic trim right")
 		else:
 			_group(pieces, "Clinic trim " + title)
+	_service_entrance(home)
+
+func _service_entrance(home: Node3D) -> void:
+	var screens := []
+	var frames := home.find_children("Service ventilation frame*", "MeshInstance3D", true, false)
+	for frame: MeshInstance3D in frames:
+		var inset := MeshInstance3D.new()
+		inset.mesh = recess
+		frame.get_parent().add_child(inset)
+		inset.position = frame.position + Vector3(0, 0, -.061)
+		screens.append(inset)
+	_group(screens, "Clinic vent recesses")
+	_group(frames, "Clinic vent surrounds")
+	var blades := home.find_children("Service ventilation blade*", "MeshInstance3D", true, false)
+	for blade: MeshInstance3D in blades:
+		# Pitch the exposed edge down and overlap the backing at the upper edge.
+		blade.rotation.x = deg_to_rad(-38)
+		if not slat.material:
+			slat.material = blade.get_active_material(0)
+		blade.mesh = slat
+		blade.position.z = -6.486
+	_group(blades, "Clinic rain louvres")
+
+	var pulls := home.find_children("Service door pull*", "MeshInstance3D", true, false)
+	var hardware := []
+	for grip: MeshInstance3D in pulls:
+		grip.position.z = -6.647
+		if not handle.material:
+			handle.material = grip.get_active_material(0)
+		grip.mesh = handle
+		hardware.append(grip)
+		for side in [-1, 1]:
+			var foot := MeshInstance3D.new()
+			foot.mesh = grip.mesh
+			grip.get_parent().add_child(foot)
+			foot.position = Vector3(grip.position.x, grip.position.y + side * .107, -6.604)
+			foot.rotation.x = PI * .5
+			foot.scale.y = .34
+			hardware.append(foot)
+	_group(hardware, "Clinic service handles")
+	for part in ["Service door leaf", "Service door kick plate"]:
+		_group(home.find_children(part + "*", "MeshInstance3D", true, false), "Clinic " + part.to_lower())
+
 
 func _group(panes: Array, label: String, finish: Material = null) -> void:
 	if panes.is_empty():

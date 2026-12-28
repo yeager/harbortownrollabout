@@ -70,6 +70,50 @@ func _initialize() -> void:
 		if part.get_active_material(0).resource_name == "Clinic clear entrance glass":
 			clear += 1
 	assert(clear == 4)
+	if graphical:
+		_check_service_entrance(clinic)
 	clinic.free()
 	print("44 panes across four elevations and four separate entrance panes. Transform and bounds readback ", graphical)
 	quit()
+
+func _boxes(clinic: Node, title: String, count: int) -> Array[AABB]:
+	var group := clinic.find_child(title, true, false) as MultiMeshInstance3D
+	var batch := group.multimesh
+	assert(batch.instance_count == count)
+	var boxes: Array[AABB] = []
+	for i in count:
+		boxes.append(batch.get_instance_transform(i) * batch.mesh.get_aabb())
+	return boxes
+
+func _check_service_entrance(clinic: Node) -> void:
+	var triangles := 0
+	for title in ["Clinic vent recesses", "Clinic rain louvres", "Clinic service handles"]:
+		var group := clinic.find_child(title, true, false) as MultiMeshInstance3D
+		triangles += group.multimesh.mesh.get_faces().size() * group.multimesh.instance_count
+	assert(triangles == 432 * 3)
+	var screens := _boxes(clinic, "Clinic vent recesses", 2)
+	var frames := _boxes(clinic, "Clinic vent surrounds", 2)
+	var blades := _boxes(clinic, "Clinic rain louvres", 10)
+	for screen in screens:
+		var attached := 0
+		assert(frames.any(func(frame): return frame.intersects(screen)))
+		for blade in blades:
+			if blade.intersects(screen):
+				assert(blade.position.z < screen.position.z - .07)
+				attached += 1
+		assert(attached == 5)
+	var leaves := _boxes(clinic, "Clinic service door leaf", 2)
+	var hardware := _boxes(clinic, "Clinic service handles", 6)
+	for leaf in leaves:
+		var grips := 0
+		for bar in hardware:
+			if bar.size.y < .2 or absf(bar.get_center().x - leaf.get_center().x) > .41:
+				continue
+			assert(leaf.position.z - bar.end.z > .06)
+			var feet := 0
+			for foot in hardware:
+				if foot.intersects(bar) and foot.intersects(leaf):
+					feet += 1
+			assert(feet == 2)
+			grips += 1
+		assert(grips == 1)
