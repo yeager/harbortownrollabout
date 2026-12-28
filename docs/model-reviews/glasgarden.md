@@ -55,3 +55,36 @@ On pinned Linux Compatibility with eight llvmpipe workers at 960 × 760, the fro
 | Night close | 384 | 37.95 | 43.19 |
 
 The first night close block took 58.85 ms per frame and the three subsequent display blocks averaged 37.66 to 38.43 ms. Keep that outlier in the reported mean. These are paused views, with no evidence of a driving FPS gain.
+
+## Arcade occlusion
+
+The first trial shared the curtain and display tint and reused UV for the projected coordinates. On an isolated glass layer the median oblique block rose from 2.46 to 3.17 ms and front from 2.64 to 3.04 ms. The shader remains unchanged.
+
+The solid upper storey and five opaque walls now participate in building occlusion. The two front walls stop short of the entrance. The thin wall boxes use only their central half in depth. The building test checks the opaque finish, keeps a 4.5 m central passage clear and tests all corners against the actual mesh faces. The shopping test also passed.
+
+Linux Compatibility on pinned Godot NG with llvmpipe, eight workers and 960 × 760. The same paused scene switched only the six arcade occluders. Each block settled for four frames. First pass BAAB ABBA with six timed frames per block. B enables the occluders. Cameras use 55 degrees and a 52 m far plane. The first side view was obstructed by a neighbouring building.
+
+| First pass | Draws off → on | Mean ms off → on |
+|---|---:|---:|
+| Front | 693 → 437 | 30.28 → 30.47 |
+| Oblique | 741 → 559 | 41.43 → 40.20 |
+| Street | 727 → 661 | 33.33 → 34.44 |
+| Night approach | 375 → 198 | 33.04 → 32.07 |
+| Night display | 384 → 178 | 39.42 → 38.50 |
+| Entrance | 404 → 197 | 27.66 → 27.25 |
+| Looking out | 2806 → 2641 | 51.24 → 50.48 |
+| Interior wall | 2911 → 73 | 44.36 → 35.74 |
+| Side | 148 → 148 | 33.14 → 32.65 |
+| Rear | 795 → 248 | 30.07 → 29.28 |
+
+Second pass ABBA BAAB with twelve timed frames per block. The side and rear cameras moved closer to the walls. [View samples](../verification/glasgarden-occlusion.jpg) show the first five cameras on the left and the remaining five on the right, with the closer side and rear views.
+
+| Second pass | Draws off → on | Mean ms off → on |
+|---|---:|---:|
+| Oblique | 741 → 559 | 46.50 → 40.24 |
+| Street | 719 → 657 | 44.44 → 40.83 |
+| Interior wall | 2911 → 73 | 45.52 → 29.04 |
+| Side | 400 → 247 | 64.47 → 61.96 |
+| Rear | 1492 → 161 | 38.06 → 28.73 |
+
+All 15 paired final frames matched exactly in RGB. The interior wall view improved in all eight paired blocks across both launches. The oblique view improved in seven. Street timing changed direction on the repeat. These are local gains in paused views with building occlusion enabled. Driving and Windows performance remain unmeasured here.
