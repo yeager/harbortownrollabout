@@ -271,7 +271,8 @@
 - [x] [Give the articulated dumper a dedicated diesel loop](test-reviews/firing-order-20261227.md#articulated-dumper-loop) and restore PCM looping on the golf cart.
 - [x] [Evaluate three offline engine previews](test-reviews/firing-order-20261227.md) without changing game audio.
 - [x] [Share the city bus wheel fasteners and test rolling hubs by day and night](model-reviews/early-fleet.md#city-bus-wheel-fasteners).
-- [ ] Review the flat sidewalls and lower panel contrast on City bus 74 in direct light and shade.
+- [x] [Round the sidewalls on City bus 74 and compare direct light and shade](model-reviews/early-fleet.md#city-bus-sidewalls).
+- [ ] Improve lower panel contrast on City bus 74 and check the tyre shoulders at grazing angles.
 - [x] [Compare city bus reflector and intake rows](test-reviews/station-drive-draws-20261227.md#city-bus-reflector-and-intake-rows). Keep individual parts and correct the traffic headlight test.
 - [x] [Project tram platform limits at walking height](test-reviews/pier-support-20261227.md#ground-level-tram-platform-checks). Preserve full checks for other heights.
 - [x] [Skip distant pier and ferry ramp checks](test-reviews/pier-support-20261227.md) during pedestrian updates. Verify the driving traces and both landing approaches.

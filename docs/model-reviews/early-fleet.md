@@ -196,3 +196,15 @@ For the moving test, select the bus, hold throttle, set camera range to 65 m and
 All 64 paired positions matched. Of eight RGB pairs sampled every eighth position, seven matched exactly. One night pixel changed from (11, 21, 33) to (11, 21, 32). Keep the smaller import and fewer draw calls. No consistent FPS benefit was measured.
 
 The bus route passed headless and with graphics, including six stops, three fares, departure indicators and 1.89 m opposing clearance. Both modes check mount bounds and materials. Only the graphical run checks individual instance transforms because the dummy renderer returns identity.
+
+## City bus sidewalls
+
+[Previous left and revised right](../verification/city-bus-sidewalls.jpg). Road ID 10 now has a rounded shoulder, raised bead band and curved sidewall around each pressed steel wheel. Compare the Stockholm bus photographs above and [Continental's urban bus tyre](https://www.continental-tires.com/us/en/products/truck/tires/conti-urban-ha3/) for the reinforced shoulder. The dimensions follow the game, not a particular tyre product. The dark lower panels still lack separation in shade. Tread channels and sidewall markings remain absent. Keep the 55 rating.
+
+The active bus GLB has 370 nodes and the older Blender scene has 286 objects. Preserve both. Build the [Bob 1.3.1 profile](../../tools/city_bus_tyre.pipe) with `blender -b --factory-startup --python-exit-code 1 -P tools/build_city_bus_tyre.py`. Blender 5.3.1 adds UVs and nonmetallic rubber. The project importer supplies the grain normal and roughness maps. Two builds produced identical GLBs. Bob reported a closed solid. Blender reimport passed with split vertex and origin warnings. The origin belongs at the axle. Inspected wire and colour views.
+
+The first profile looked inflated at the rim and used 1,920 triangles. The revised shared casing uses 1,280 at full detail versus 572 originally. All variants keep the 460 mm rolling radius and 210 mm width. Godot NG 26443087b on Linux, llvmpipe Compatibility at 960 × 760. Roll the wheels 1.73 m, compare all four hubs and two whole-bus views in moving sunlight. Alternate the original and revised meshes in eight blocks of four settling and twelve timed frames per whole view. Reverse the order for the repeat.
+
+The default detail setting added 912 submitted primitives per whole view. A tyre LOD bias of 0.5 reduced that increase to 272 in the trial. Draw counts matched within pairs.
+
+The production setting reproduced the 272 extra primitives in both whole views. Close views added 2,260 primitives. On the first two wheels the mean absolute RGB difference between detail settings rounded to 0.0000 at each of three light angles. At 0.5 bias the first comparison changed whole-view mean times from 75.88 to 75.15 ms and 80.37 to 69.46 ms. Reversing the order on a fresh launch with the route test running changed 114.96 to 115.76 ms and 110.91 to 115.32 ms. No consistent timing benefit. The headless route passed including all six stops, three fares, opposing clearance and checks of shared tyre geometry, dimensions and materials on parked, traffic and driven buses.

@@ -211,6 +211,7 @@ var refuse_plate_lamp_finish: StandardMaterial3D
 var refuse_plate_finish: StandardMaterial3D
 var rear_plate_lamp_finish: StandardMaterial3D
 var rear_plate_finishes: Dictionary[Material, StandardMaterial3D] = {}
+var bus_tyre_mesh: ArrayMesh
 var bus_side_marker_finish: StandardMaterial3D
 var bus_rear_marker_finish: StandardMaterial3D
 var traffic_headlights: Array[SpotLight3D] = []
@@ -27381,6 +27382,15 @@ func _bus_corner_valance_mesh() -> ArrayMesh:
 	return surface.commit()
 
 func _fit_bus_exterior(model: Node3D) -> void:
+	# Keep the original wheel transforms and rigging names on all bus variants.
+	for tyre: MeshInstance3D in model.find_children("Däck*", "MeshInstance3D", true, false):
+		if not bus_tyre_mesh:
+			var source := preload("res://vehicles/city_bus_tyre.glb").instantiate()
+			var casing := source.find_child("Tyre", true, false) as MeshInstance3D
+			bus_tyre_mesh = casing.mesh
+			source.free()
+		tyre.mesh = bus_tyre_mesh
+		tyre.lod_bias = .5
 	var floor_finish := ShaderMaterial.new()
 	floor_finish.shader = preload("res://environment/city_bus_floor.gdshader")
 	var floor_panel := model.find_child("Passenger saloon floor",true,false) as MeshInstance3D

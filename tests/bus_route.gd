@@ -41,6 +41,9 @@ func check_route() -> void:
 		printerr("Expected four rolling bus hubs")
 		quit(1)
 		return
+	if not check_tyres(game, game.vehicle_model):
+		quit(1)
+		return
 	for wheel: Node3D in game.player_wheels:
 		var group := wheel.get_node_or_null("Static detail instances 0") as MultiMeshInstance3D
 		if not group or group.multimesh.instance_count != 10 or not group.is_visible_in_tree():
@@ -973,6 +976,22 @@ func check_door_floor(body: Node3D) -> bool:
 			return false
 	return true
 
+func check_tyres(game: Node, model: Node3D) -> bool:
+	var casings := model.find_children("Däck*", "MeshInstance3D", true, false)
+	if casings.size() != 4:
+		printerr("Expected four city bus tyres")
+		return false
+	for casing: MeshInstance3D in casings:
+		if casing.mesh != game.bus_tyre_mesh or casing.lod_bias != .5 \
+				or not casing.get_aabb().size.is_equal_approx(Vector3(.92,.21,.92)):
+			printerr("Bus tyre lost its shared mesh or original rolling dimensions")
+			return false
+	var rubber := game.bus_tyre_mesh.surface_get_material(0) as StandardMaterial3D
+	if not rubber or rubber.metallic != 0.0 or not rubber.uv2_triplanar or not rubber.detail_normal or not rubber.roughness_texture:
+		printerr("Bus sidewalls need nonmetallic textured rubber")
+		return false
+	return true
+
 func check_traffic_lights(game: Node) -> bool:
 	var bus: Node3D = game._spawn_traffic(game.VEHICLE_SCENES_ALL[game.BUS], -480, 56, 1, 5.0, .8)
 	var traffic_bus: Dictionary = game.traffic_data.back()
@@ -988,6 +1007,8 @@ func check_traffic_lights(game: Node) -> bool:
 	if not check_glazing(game, bus) or not check_glazing(game, game.parked_cars[game.BUS]):
 		return false
 	for body: Node3D in [bus, game.parked_cars[game.BUS]]:
+		if not check_tyres(game, body):
+			return false
 		if not check_registration(body) or not check_front_tow_cover(body) or not check_door_floor(body):
 			return false
 		var markers := body.find_children("Bus rear upper marker lens*", "MeshInstance3D", true, false)

@@ -29,7 +29,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Classic estate | 65 | 65 | 70 | 60 | 60 | 70 | **60/100** | 40 | [Enamel](model-reviews/early-fleet.md#classic-estate-enamel) |
 | Classic fastback | 65 | 65 | 65 | 60 | 55 | 65 | **55/100** | 45 | [Paint](model-reviews/early-fleet.md#solid-enamel) |
 | Electric sedan | 70 | 60 | 65 | 60 | 65 | 70 | **60/100** | 40 | [Paint](model-reviews/early-fleet.md#solid-enamel) |
-| City bus 74 | 75 | 75 | 75 | 55 | 70 | 70 | **55/100** | 45 | [Road ID 10](model-reviews/early-fleet.md) |
+| City bus 74 | 75 | 75 | 75 | 55 | 70 | 70 | **55/100** | 45 | [Sidewalls](model-reviews/early-fleet.md#city-bus-sidewalls) |
 | Snowmobile | 60 | 60 | 60 | 55 | 55 | 60 | **55/100** | 45 | [Rollers](model-reviews/mixed-fleet.md#snowmobile-rollers) |
 | Track coupe | 80 | 80 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Road ID 13](model-reviews/mixed-fleet.md) |
 | Ice cream van | 65 | 70 | 75 | 55 | 65 | 75 | **55/100** | 45 | [Bonnet fit and optics](model-reviews/mixed-fleet.md#ice-cream-van-front) |
