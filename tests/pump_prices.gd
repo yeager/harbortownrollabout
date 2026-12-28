@@ -140,12 +140,40 @@ func check_displays(game: Node, locale: String) -> bool:
 			return false
 	return true
 
+func _check_service_wall(game: Node3D) -> void:
+	var service := game.get_node("Station service fittings") as MultiMeshInstance3D
+	var wall := game.get_node("Shop back wall") as MeshInstance3D
+	assert(wall in game.building_occluder_cores)
+	var wall_bounds := service.global_transform.affine_inverse() * wall.global_transform * wall.get_aabb()
+	var batch := service.multimesh
+	assert(batch.instance_count == 36)
+	var boxes: Array[AABB] = []
+	for i in batch.instance_count:
+		boxes.append(batch.get_instance_transform(i) * batch.mesh.get_aabb())
+	var frame := boxes[2]
+	var door := boxes[3]
+	var threshold := boxes[4]
+	assert(frame.intersects(wall_bounds) and frame.intersects(door))
+	assert(is_zero_approx(threshold.position.y) and threshold.intersects(door))
+	assert(boxes[5].intersects(door))
+	for hinge in boxes.slice(6,9): assert(hinge.intersects(door))
+	var grip := boxes[11]
+	assert(grip.position.z - door.end.z > .05)
+	for foot in boxes.slice(9,11): assert(foot.intersects(grip) and foot.intersects(door))
+	for grille in range(12,36,8):
+		assert(boxes[grille].intersects(wall_bounds))
+		var backing := boxes[grille+1]
+		assert(backing.intersects(boxes[grille]))
+		for blade in boxes.slice(grille+2,grille+8):
+			assert(blade.intersects(backing) and blade.end.z > backing.end.z)
+
 func _check_shop(game: Node3D) -> void:
 	var shelves := game.get_node("Station grocery bays") as MultiMeshInstance3D
 	var batch := shelves.multimesh
 	assert(batch.instance_count == 134 and batch.use_colors)
 	if DisplayServer.get_name() == "headless":
 		return
+	_check_service_wall(game)
 	var floor_mesh := game.get_node("Shop tile floor") as MeshInstance3D
 	var floor_box := shelves.global_transform.affine_inverse() * floor_mesh.global_transform * floor_mesh.get_aabb()
 	var boards: Array[AABB] = []

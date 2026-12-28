@@ -140,7 +140,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Workshop display bicycles](model-reviews/infill-shops.md#rubber-and-wheel-hardware) | 65 | 60 | 60 | 55 | 55 | 70 | **55/100** |
 | [Aircraft towing tractor](model-reviews/aircraft-tug.md) | 80 | 75 | 80 | 65 | 70 | 70 | **65/100** |
 | [Clinic](model-reviews/clinic-whole-building-20261227.md#plaster-and-trim) | 65 | 60 | 65 | 55 | 55 | 70 | **55/100** |
-| [Harbor Fuel station](model-reviews/fuel-station.md) | 65 | 65 | 70 | 55 | 50 | 70 | **50/100** |
+| [Harbor Fuel station](model-reviews/fuel-station.md#service-wall) | 65 | 65 | 70 | 55 | 55 | 70 | **55/100** |
 | [Harbor Town hospital](model-reviews/hospital-ward.md) | 65 | 65 | 65 | 55 | 50 | 70 | **50/100** |
 | [Western clinics (six sites)](model-reviews/clinic-whole-building-20261227.md#western-clinic-approaches) | 65 | 60 | 65 | 55 | 55 | 65 | **55/100** |
 | [Bakery](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) | 70 | 60 | 70 | 55 | 55 | 60 | **55/100** |

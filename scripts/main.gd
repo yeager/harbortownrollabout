@@ -8003,6 +8003,11 @@ func _build_petrol_station(center: Vector3) -> void:
 	meter_glass.render_priority = 1
 	var rubber := _material(Color("#242829"), .84, false, "rubber")
 	var stucco := _material(cream, .91, false, "mineral")
+	# All shop walls have box UVs. Keep the shared mineral finish unchanged.
+	stucco = stucco.duplicate()
+	stucco.uv2_triplanar = false
+	stucco.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1
+	stucco.uv1_scale = Vector3(10,8,1)
 	var concrete := _material(Color("#a9aa9e"), .93, false, "mineral")
 	var enamel := _material(cream, .32, false, "paint")
 	var gold_enamel := _material(gold, .34, false, "paint")
@@ -8226,6 +8231,9 @@ func _build_petrol_station(center: Vector3) -> void:
 			canopy_light.light_color = Color("#fff2dc")
 	var kiosk := center+Vector3(-3,0,6)
 	var shell := Vector3(12,3.2,4.4)
+	var fittings := preload("res://environment/station_service.gd").new()
+	fittings.position = kiosk
+	add_child(fittings)
 	building_bounds.append(AABB(kiosk+Vector3(-6,-1,-2.2),shell+Vector3.UP))
 	_make_box("Shop back wall",Vector3(12,3.2,.16),kiosk+Vector3(0,1.6,2.12),cream).material_override = stucco
 	for side in [-1,1]:

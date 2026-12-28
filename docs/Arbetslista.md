@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit a fixed service door, grilles and roof trim at Harbor Fuel](model-reviews/fuel-station.md#service-wall).
 - [x] [Shelter the clinic service doors and keep drainpipes clear of window sills](model-reviews/clinic-whole-building-20261227.md#rear-weather-protection).
 - [x] [Fit recessed blinds and perimeter seals to 308 clinic panes](model-reviews/clinic-whole-building-20261227.md#room-window-seals).
 - [x] [Add recessed blinds and consistent plaster grain to three shop buildings](model-reviews/infill-shops.md#recessed-blinds).
