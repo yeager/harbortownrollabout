@@ -695,34 +695,16 @@ func _build_helipad(world: Node3D) -> void:
 	deck.bottom_radius = 8.4
 	deck.height = .3
 	deck.radial_segments = 48
+	deck.rings = 0
 	var platform := MeshInstance3D.new()
 	platform.name = "Hospital rooftop helipad"
 	platform.mesh = deck
-	var deck_finish: ShaderMaterial = world._noise_material(Color("#283639"), Color("#435355"), 3.4, .22)
-	deck_finish.set_shader_parameter("roof_surface", true)
-	# Keep enough contrast around the landing marks after snowfall.
-	deck_finish.set_shader_parameter("snow_retention", .45)
+	var deck_finish := ShaderMaterial.new()
+	deck_finish.shader = preload("res://environment/helipad.gdshader")
 	platform.material_override = deck_finish
 	world.ground_finishes.append(deck_finish)
 	platform.position = center - Vector3.UP * .15
 	add_child(platform)
-	var stripe := TorusMesh.new()
-	stripe.inner_radius = 7.71
-	stripe.outer_radius = 7.84
-	stripe.rings = 64
-	stripe.ring_segments = 6
-	var perimeter := MeshInstance3D.new()
-	perimeter.name = "Helipad perimeter marking"
-	perimeter.mesh = stripe
-	perimeter.material_override = world._material(Color("#d9be55"), .78)
-	perimeter.position = center + Vector3.UP * .008
-	perimeter.scale.y = .09
-	add_child(perimeter)
-	for side in [-1.0, 1.0]:
-		world._make_box("Helipad H upright", Vector3(.37, .012, 3.5),
-			center + Vector3(side * .95, .012, 0), Color("#f5f2d8"), false, self)
-	world._make_box("Helipad H crossbar", Vector3(1.70, .012, .36),
-		center + Vector3(0, .012, 0), Color("#f5f2d8"), false, self)
 	var lamp: StandardMaterial3D = world._material(Color("#61dca0"), .32, true)
 	lamp.emission = Color("#27e282")
 	lamp.emission_energy_multiplier = 1.5

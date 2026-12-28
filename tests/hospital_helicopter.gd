@@ -9,6 +9,15 @@ func check_landing() -> void:
 	var aircraft: Node3D = game.medical_helicopter
 	var pad: Vector3 = game.HOSPITAL_HELIPAD
 	_check_plant(game, pad)
+	var deck := game.find_child("Hospital rooftop helipad", true, false) as MeshInstance3D
+	var landing := deck.global_transform * deck.get_aabb()
+	assert(landing.get_center().is_equal_approx(pad - Vector3.UP * .15))
+	assert(is_equal_approx(landing.end.y, pad.y))
+	assert(deck.material_override in game.ground_finishes)
+	assert(deck.material_override.shader == preload("res://environment/helipad.gdshader"))
+	assert(deck.mesh.get_faces().size() == 192 * 3)
+	var lamps := game.find_child("Helipad perimeter lights", true, false) as MultiMeshInstance3D
+	assert(lamps.multimesh.instance_count == 12)
 	var patrol: Node3D = game.helicopter
 	var patrol_mesh: AABB = game._model_bounds(patrol, patrol)
 	var medical_mesh: AABB = game._model_bounds(aircraft, aircraft)

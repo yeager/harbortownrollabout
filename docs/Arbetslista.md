@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Paint the hospital landing symbol on the deck and check approach, snow, wet and low-light views](model-reviews/hospital-ward.md#helipad).
 - [x] [Fit and batch weather protection on both hospital rooftop units and verify helipad clearance](model-reviews/hospital-ward.md#roof-equipment).
 - [x] [Review the hospital and replace six ward glass and backing batches with one daylight-aware surface batch](model-reviews/hospital-ward.md).
 - [x] [Fit tubular door pulls and lighter weather louvres to seven clinic service entrances](model-reviews/clinic-whole-building-20261227.md#service-entrances).
