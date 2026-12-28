@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="448" viewBox="0 0 768 448">
+  <defs>
+    <linearGradient id="wall" x2="0" y2="1">
+      <stop stop-color="#29232b"/><stop offset=".45" stop-color="#ac8160"/><stop offset="1" stop-color="#503a34"/>
+    </linearGradient>
+    <linearGradient id="plinth">
+      <stop stop-color="#af876c"/><stop offset=".4" stop-color="#ead3a3"/><stop offset="1" stop-color="#815d4b"/>
+    </linearGradient>
+    <linearGradient id="glaze">
+      <stop stop-color="#20353b"/><stop offset=".24" stop-color="#689291"/><stop offset=".37" stop-color="#95b5a7"/><stop offset=".6" stop-color="#447376"/><stop offset="1" stop-color="#1f323b"/>
+    </linearGradient>
+    <linearGradient id="clay">
+      <stop stop-color="#84432c"/><stop offset=".42" stop-color="#f8ab67"/><stop offset=".84" stop-color="#aa4a2d"/><stop offset="1" stop-color="#67332e"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#ffe3a3"/><stop offset="1" stop-color="#ffbc72" stop-opacity="0"/>
+    </radialGradient>
+    <g id="pendant">
+      <path d="M0 -140V0" stroke="#382f31" stroke-width="4"/>
+      <ellipse cy="82" rx="120" ry="139" fill="url(#light)"/>
+      <path d="M-39 24Q-36 -6 0 -6T39 24Z" fill="#50332d"/>
+      <ellipse cy="24" rx="39" ry="6" fill="#fff0b0"/>
+    </g>
+    <g id="vase">
+      <path d="M-26 0C-66 -80 -15 -63 -15 -109L-17 -128H17L15 -109C15 -63 66 -80 26 0Z" fill="url(#glaze)"/>
+      <ellipse cy="-128" rx="17" ry="3" fill="#243332"/>
+      <path d="M-40 -41Q0 -35 40 -41M-40 -36Q0 -30 40 -36" stroke="#f8d58f" fill="none" stroke-width="2"/>
+    </g>
+    <g id="bowl">
+      <path d="M-50 -40Q-40 -11 -19 0H19Q40 -11 50 -40Z" fill="url(#clay)"/>
+      <ellipse cy="-40" rx="50" ry="7" stroke="#ffd19b" stroke-width="2" fill="#693b34"/>
+    </g>
+  </defs>
+  <rect width="768" height="448" fill="url(#wall)"/>
+  <path d="M0 400H768V448H0Z" fill="#322b2f"/>
+  <use href="#pendant" x="125" y="58"/><use href="#pendant" x="342" y="33"/><use href="#pendant" x="621" y="89"/>
+  <path d="M56 389H726" stroke="#362427" stroke-width="32"/>
+  <rect x="64" y="310" width="662" height="70" fill="url(#plinth)"/>
+  <rect x="222" y="235" width="282" height="145" fill="url(#plinth)"/>
+  <path d="M64 310H222V235H504V310H726" fill="none" stroke="#ffe0a2" stroke-width="5"/>
+  <use href="#bowl" x="137" y="307"/><use href="#vase" x="298" y="233"/>
+  <use href="#bowl" x="440" y="233"/><use href="#vase" transform="translate(618 307) scale(.8)"/>
+  <use href="#vase" transform="translate(678 307) scale(.52)"/>
+</svg>

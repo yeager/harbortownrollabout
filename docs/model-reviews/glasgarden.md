@@ -4,7 +4,7 @@
 
 The 3 cm horizontal opening under the upper storey exposed daylight along the rear and sides. The revised shell meets the walls at 3.25 m while keeping its roof height. Five rear windows now break up the blank wall. Four shopfronts and five upper front bays share their finish with the rear windows. Each bay has a continuous surround and evenly spaced divisions. The upper panes have stable blind heights and occupancy. The central sliding entrance remains independent.
 
-Provisional **55/100**. Shape 60 for the recessed arcade and continuous canopy. Detail 55 for the glazing, downpipes, benches and lamps. Colour 65 for legible lettering and warm and cool contrasts. Material 55 for continuous brick courses with recessed mortar, limited by opaque glazing without display depth. Likeness 55 for the broad entrance rhythm with simplified sides. In-game 65 for clear wayfinding and walkable entrances. The shopping test checks both automatic entrances, twelve parking spaces, all fourteen bays, front clearance and the wall joint.
+Provisional **55/100**. Shape 60 for the recessed arcade and continuous canopy. Detail 60 for the recessed displays, glazing, downpipes, benches and lamps. Colour 65 for legible lettering and warm and cool contrasts. Material 55 for continuous brick courses with recessed mortar, limited by opaque glazing with simulated reflections. Likeness 55 for the broad entrance rhythm with simplified sides. In-game 65 for clear wayfinding and walkable entrances. The shopping test checks both automatic entrances, twelve parking spaces, all fourteen bays, front clearance and the wall joint.
 
 ## Rendering
 
@@ -37,3 +37,21 @@ On Linux Godot NG 26443087b Compatibility at 960 × 760 with eight llvmpipe work
 | Entrance | 46.35 → 45.83 | 45.61 → 45.43 |
 
 The paired results show no consistent timing advantage for either material. The revised material earns five points for surface detail. No gameplay or Windows speedup is inferred.
+
+## Ceramic displays
+
+[Day and night comparison](../verification/glasgarden-displays.jpg) with the original on the left. The [shop window reference](https://bannerprintingltd.co.uk/shop-window-display-ideas/) informed the stepped platforms and lighting. The original vector illustration uses pendant lights, glazed vases and terracotta bowls. The four lower panes project the illustration 36 cm behind the frame as the camera moves. The outer bays mirror the arrangement and the two shops have different colour temperatures. All four still share the same composition and the merchandise occupies one simulated depth plane. Detail rises from 55 to 60. Material and likeness remain at 55.
+
+The shopping centre test checks the mipmapped texture, all sixteen display corners, exclusion of the upper and rear windows, entrance clearance and both automatic doors. The existing glass mesh still uses 28 triangles. The additional 768 × 448 texture uses mipmaps to reduce distant shimmer.
+
+On pinned Linux Compatibility with eight llvmpipe workers at 960 × 760, the frozen city alternated revised and original materials in BAAB ABBA order. Four settling frames and twelve timed frames per block gave 48 samples per material per view. The earlier inverse-matrix trial was slower in four views. The final shader uses the rigid facade transform and a flat tint. It matched that trial within two RGB levels but still cost time versus the original plain glass in all five views.
+
+| View | Draws both | Original mean ms | Display mean ms |
+|---|---:|---:|---:|
+| Front | 693 | 36.92 | 37.63 |
+| Oblique | 741 | 57.68 | 59.76 |
+| Street | 727 | 48.54 | 51.26 |
+| Night entrance | 375 | 48.02 | 48.82 |
+| Night close | 384 | 37.95 | 43.19 |
+
+The first night close block took 58.85 ms per frame and the three subsequent display blocks averaged 37.66 to 38.43 ms. Keep that outlier in the reported mean. These are paused views, with no evidence of a driving FPS gain.

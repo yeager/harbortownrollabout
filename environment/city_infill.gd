@@ -106,6 +106,7 @@ func build_arcade_windows(arcade: Node3D, frame: Material) -> void:
 	_prepare_panes()
 	arcade_glass.resource_name = "arcade glass"
 	arcade_glass.shader = preload("res://environment/arcade_glass.gdshader")
+	arcade_glass.set_shader_parameter("display_art", preload("res://environment/arcade_display.svg"))
 	var strip := QuadMesh.new()
 	strip.size = Vector2.ONE
 	var facade := Lot.new()

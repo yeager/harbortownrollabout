@@ -47,12 +47,17 @@ func verify() -> void:
 	assert(trim.mesh.get_faces().size() == 14 * 11 * 6)
 	var glass := windows.get_node("Infill arcade glass") as MeshInstance3D
 	assert(glass.mesh.surface_get_material(0) == game.city_infill.arcade_glass)
+	var display := game.city_infill.arcade_glass.get_shader_parameter("display_art") as Texture2D
+	assert(display and display.get_size() == Vector2(768, 448))
+	assert(display.get_image().has_mipmaps(), "Street views need filtered display textures")
 	var data := glass.mesh.surface_get_arrays(0)
 	var rear_corners := 0
 	var shop_corners := 0
 	for i in data[Mesh.ARRAY_VERTEX].size():
 		var vertex: Vector3 = data[Mesh.ARRAY_VERTEX][i]
 		var normal: Vector3 = data[Mesh.ARRAY_NORMAL][i]
+		var pane: Vector2 = data[Mesh.ARRAY_TEX_UV2][i]
+		assert((pane.x < .01) == (vertex.y < 3.25 and vertex.z > 0), "Only street displays use the artwork")
 		if vertex.z < 0:
 			assert(normal.z < -.99 and vertex.z < -8.90)
 			rear_corners += 1

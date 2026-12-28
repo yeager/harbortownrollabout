@@ -125,7 +125,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Townhouse 3](model-reviews/townhouses.md) | 65 | 55 | 65 | 55 | 55 | 60 | **55/100** |
 | [Townhouse 4](model-reviews/townhouses.md) | 65 | 55 | 65 | 55 | 55 | 60 | **55/100** |
 | [Townhouse 5](model-reviews/townhouses.md) | 65 | 55 | 65 | 55 | 55 | 60 | **55/100** |
-| [Glasgården arcade](model-reviews/glasgarden.md) | 60 | 55 | 65 | 55 | 55 | 65 | **55/100** |
+| [Glasgården arcade](model-reviews/glasgarden.md) | 60 | 60 | 65 | 55 | 55 | 65 | **55/100** |
 | [Shopping centre](model-reviews/shopping-centre.md) | 65 | 60 | 65 | 55 | 55 | 65 | **55/100** |
 | [Reading garden](model-reviews/garden-furniture.md) | 65 | 55 | 65 | 55 | 55 | 65 | **55/100** |
 | [Herb garden](model-reviews/garden-furniture.md#herb-seedlings) | 60 | 60 | 65 | 55 | 55 | 65 | **55/100** |
