@@ -14,7 +14,8 @@
 - [x] [Separate tyre rubber from the rack finish and fit round hubs and mudguards](model-reviews/infill-shops.md#rubber-and-wheel-hardware).
 - [x] [Review all three apartment shops, rebuild entrances and vary room lighting](model-reviews/infill-shops.md).
 - [x] [Profile North Clay in isolation and fit balcony doors and rail returns](model-reviews/infill-shops.md#balcony-access-and-isolated-timing).
-- [ ] Differentiate the workshop glazing from the cafe.
+- [x] [Differentiate workshop and cafe glazing and clear three signs of the canopies](model-reviews/infill-shops.md#street-level-glazing).
+- [ ] Add depth behind the shop glass and profile workshop frame materials.
 - [x] [Measure and reject grouping the three police yard vehicles on the station drive](test-reviews/station-drive-draws-20261227.md#police-yard-display-vehicles).
 - [x] [Fit rear fire station windows and group fixed bay equipment](model-reviews/fire-station-whole-building-20261227.md#rear-clerestory).
 - [x] Check assembled subjects and linked review headings alongside the gallery scores.

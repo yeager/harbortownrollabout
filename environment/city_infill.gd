@@ -185,6 +185,13 @@ func build(city: Node3D) -> void:
 		"young_bark": young_bark,
 	}
 	_prepare_panes()
+	# Reuse authored surface UVs across the shops without changing other lots.
+	var shops := palette.duplicate()
+	for key in ["roof", "steel", "frame", "stone"]:
+		var finish: StandardMaterial3D = palette[key].duplicate()
+		finish.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1
+		finish.uv2_triplanar = false
+		shops[key] = finish
 	for site: Dictionary in SITES:
 		var lot := Lot.new()
 		lot.name = site.id
@@ -193,10 +200,10 @@ func build(city: Node3D) -> void:
 		lots.append(lot)
 		if site.kind == "home":
 			var plaster := material("plaster " + site.id, site.paint)
-			_home(lot, site.floors, plaster, palette)
-			_sign(lot, site.shop, Vector3(0, 3.02, 4.65))
-			_forecourt(lot, palette)
-			_shop_display(lot, site.shop, palette)
+			_home(lot, site.floors, plaster, shops)
+			_sign(lot, site.shop, Vector3(0, 2.98, 5.86))
+			_forecourt(lot, shops)
+			_shop_display(lot, site.shop, shops)
 		elif site.kind == "salon":
 			lot.add_child(preload("res://environment/venue.glb").instantiate())
 			lot.obstacle(Vector3(0, 2.93, 0), Vector3(8.08, 5.86, 5.12), true)
@@ -240,12 +247,25 @@ func _window(lot: Lot, at: Vector3, angle: float, p: Dictionary, wide := false) 
 	var rotation := Basis(Vector3.UP, angle)
 	var width := 2.45 if wide else 1.35
 	lot.box(p.stone, at, Vector3(width + .25, 1.94, .16), "window surround", angle)
-	lot.box(p.frame, at + rotation * Vector3(0, 0, .10), Vector3(width, 1.72, .08), "window frame", angle)
+	var display := at.y < 3 and at.z > 4
+	var workshop := display and lot.name == &"west_workshop"
+	var cafe := display and lot.name == &"north_cream"
+	var finish: Material = p.steel if workshop else (p.wood if cafe else p.frame)
+	lot.box(finish, at + rotation * Vector3(0, 0, .10), Vector3(width, 1.72, .08), "window frame", angle)
 	var bay := roundi(at.x * 2 + at.z * 3 + at.y + lot.position.x)
-	var state := 0 if at.y < 3 and at.z > 4 else 1 + posmod(bay, 4)
+	var state := 0 if display else 1 + posmod(bay, 4)
+	if cafe: state = 2 if at.x < 0 else 4
+	if workshop: state = 2
 	lot.add(apartment_glass, panes[state], Transform3D(rotation.scaled_local(Vector3(width - .15, 1.55, 1)),
 			at + rotation * Vector3(0, 0, .143)), "window glass")
-	lot.box(p.frame, at + rotation * Vector3(0, 0, .18), Vector3(.055, 1.57, .04), "window mullion", angle)
+	if workshop:
+		for side in [-1, 1]:
+			lot.box(finish, at + Vector3(side * (width-.15)/6, 0, .16), Vector3(.045, 1.57, .04), "steel glazing bar")
+		lot.box(finish, at + Vector3(0, .36, .16), Vector3(width-.13, .045, .045), "steel transom")
+	elif cafe:
+		lot.box(finish, at + Vector3(0, .48, .16), Vector3(width-.13, .075, .045), "timber transom")
+	else:
+		lot.box(finish, at + rotation * Vector3(0, 0, .16), Vector3(.055, 1.57, .04), "window mullion", angle)
 	lot.box(p.stone, at + rotation * Vector3(0, -.99, .05), Vector3(width + .35, .10, .29), "window sill", angle)
 
 func _balcony_door(lot: Lot, base: Vector3, p: Dictionary) -> void:
@@ -303,6 +323,7 @@ func _home(lot: Lot, floors: int, plaster: Material, p: Dictionary) -> void:
 			Vector3(0, 1.57, 4.628)), "door glass")
 	lot.box(p.frame, Vector3(.34, 1.32, 4.66), Vector3(.04, .35, .08), "door pull")
 	lot.box(p.roof, Vector3(0, 2.83, 5.02), Vector3(7.7, .12, 1.5), "shop canopy")
+	lot.box(p.roof, Vector3(0, 2.98, 5.80), Vector3(7.7, .62, .08), "sign fascia")
 	# Low parapet, with open metal rails around the top-floor terrace.
 	_rail(lot, Vector3(0, setback_base + .32, 4.45), 10.4, p)
 	for side in [-1, 1]:

@@ -64,6 +64,19 @@ func run() -> void:
 		if site.kind != "home": continue
 		var home = infill.get_node(site.id)
 		var parts: Dictionary = home.get_meta("semantic_parts")
+		assert(parts["sign fascia"] == 1)
+		for surface_name in ["standing seam roof", "graphite steel", "window trim", "sandstone"]:
+			var section := home.get_node("Infill " + surface_name) as MeshInstance3D
+			var finish := section.mesh.surface_get_material(0) as StandardMaterial3D
+			assert(finish.detail_uv_layer == BaseMaterial3D.DETAIL_UV_1 and not finish.uv2_triplanar)
+			assert(finish.detail_normal and finish.roughness_texture)
+		var shop_label := home.get_node("Localized infill shop sign") as Label3D
+		assert(shop_label.position.z > 5.84 and is_equal_approx(shop_label.position.y, 2.98))
+		assert(shop_label.text == infill.tr(site.shop))
+		var steel_bays := 2 if site.id == "west_workshop" else 0
+		assert(parts.get("steel glazing bar", 0) == 2 * steel_bays)
+		assert(parts.get("steel transom", 0) == steel_bays)
+		assert(parts.get("timber transom", 0) == (2 if site.id == "north_cream" else 0))
 		assert(parts.sidelight == 2 and parts["shop door"] == 1)
 		assert(parts["balcony door"] == (site.floors - 2) * 2 + 1)
 		assert(parts["terrace return"] == 6)

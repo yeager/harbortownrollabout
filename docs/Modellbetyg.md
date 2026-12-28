@@ -133,8 +133,8 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Green courtyard house](model-reviews/courtyard-houses.md) | 65 | 60 | 65 | 55 | 55 | 65 | **55/100** |
 | [Ochre courtyard house](model-reviews/courtyard-houses.md) | 65 | 55 | 60 | 55 | 50 | 65 | **50/100** |
 | [North clay](model-reviews/infill-shops.md) | 65 | 60 | 70 | 55 | 60 | 65 | **55/100** |
-| [North cream](model-reviews/infill-shops.md) | 65 | 55 | 60 | 50 | 55 | 65 | **50/100** |
-| [West workshop](model-reviews/infill-shops.md) | 60 | 55 | 55 | 50 | 50 | 65 | **50/100** |
+| [North cream](model-reviews/infill-shops.md) | 65 | 60 | 60 | 50 | 55 | 70 | **50/100** |
+| [West workshop](model-reviews/infill-shops.md) | 60 | 60 | 60 | 50 | 55 | 70 | **50/100** |
 | [Workshop display bicycles](model-reviews/infill-shops.md#rubber-and-wheel-hardware) | 65 | 60 | 60 | 55 | 55 | 70 | **55/100** |
 | [Aircraft towing tractor](model-reviews/aircraft-tug.md) | 80 | 75 | 80 | 65 | 70 | 70 | **65/100** |
 | [Clinic](model-reviews/clinic-whole-building-20261227.md#plaster-and-trim) | 65 | 55 | 65 | 50 | 50 | 70 | **50/100** |

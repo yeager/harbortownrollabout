@@ -60,3 +60,21 @@ The first candidate used triplanar detail on the rubber. Mean isolated frame tim
 | Approach | 52 → 55 | 13.06 → 12.89 |
 
 The lot now has 8,850 triangles, up from 8,370. The separate finish adds draw calls. Timing differences are small and apply only to this Linux software test. Provisional **55/100**. The saddle and grips remain angular, the spokes sparse and the chain lacks sprocket teeth. The material separation and wheel hardware raise material and detail scores to 55 and 60.
+
+## Street-level glazing
+
+[Original left and revised right](../verification/shop-fascias.jpg). The cafe uses broad timber lights with two blind heights. The bicycle workshop uses narrow steel divisions with a high crossbar. References include the [timber shopfront photograph](https://devshopfitters.co.uk/timber-shopfronts/) and [steel window examples](https://www.bbc.co.uk/news/business-68777865). The dimensions and colours are game choices.
+
+The former centre bars floated 17 mm ahead of the glass. Their backs now reach the window frames. All three localized signs move from behind the canopy to its front edge. The first brushed steel backing showed a distracting repeated pattern, so the finished fascia shares the canopy finish. Detail and readability improved, especially from below. Both North Cream and West Workshop remain at **50/100** because the same flat sky gradient still stands in for depth and reflections.
+
+Isolated Linux Godot NG 26443087b Compatibility, Xvfb 960 × 760 and eight llvmpipe workers. Compared against d75fc0b5 with ambient fill, five settling frames and ten timed frames per block over three ABBA rounds. Mean milliseconds per frame follow.
+
+| Building | Front | Oblique | Dim light | Draws in each view, unchanged |
+| --- | --- | --- | --- | --- |
+| Cafe | 15.83 → 13.46 | 20.45 → 16.36 | 18.83 → 17.47 | 52, 52, 46 |
+| Workshop | 16.72 → 15.83 | 21.63 → 16.92 | 20.52 → 16.64 | 54, 56, 48 |
+| Florist | 19.54 → 17.87 | 20.74 → 17.98 | 27.01 → 23.25 | 52, 52, 51 |
+
+Across the nine equally weighted views the mean changed from 20.14 to 17.31 ms (14.1% less time). This comparison covers isolated buildings under software rendering only.
+
+The initial facade revision alone increased mean time in eight views. The final version samples detail through the existing mesh UVs for roof, steel, trim and sandstone instead of three projections. These four material copies are shared only by the three shop lots. Normal and roughness textures remain present. Texture scale now follows each surface, so long fascias can stretch grain. The access test checked the material assignments, shop names and glazing counts.
