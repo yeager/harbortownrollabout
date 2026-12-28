@@ -3,17 +3,22 @@ import math
 import sys
 from pathlib import Path
 import bpy
+import bmesh
 from mathutils import Vector
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from build_vehicles import (clear_scene, cube, cylinder, material, mesh_from_rings,
-    export_vehicle, profile_loft, SOURCE_DIR, PAINT_WHITE, GLASS, DARK, RUBBER,
-    METAL, HEADLAMP, RED_LAMP)
+    export_vehicle, profile_loft, SOURCE_DIR, GLASS, DARK, RUBBER,
+    METAL as SATIN_ALLOY, HEADLAMP, RED_LAMP)
 
 clear_scene()
 root=bpy.data.objects.new("Sjöstad hardtop",None)
 bpy.context.collection.objects.link(root)
-paint=material("Seafoam enamel",(.258,.435,.412),.38,.39)
+paint=material("Seafoam enamel",(.258,.435,.412),0,.24)
+PAINT_WHITE=material("Ivory enamel",(.87,.86,.78),0,.26)
+METAL=material("Polished brightwork",(.71,.74,.75),.96,.18)
+whitewall=material("Warm white sidewall",(.74,.72,.64),0,.68)
+wheel_sets=[]
 def box(name,xyz,size,finish,bevel=.022):
     return cube(name,xyz,size,finish,min(bevel,.36*min(size)),root)
 def axle_part(name,x,y,r,d,finish):
@@ -38,13 +43,27 @@ for y in [-1.65,1.64]:
     bpy.ops.object.modifier_apply(modifier=mod.name)
     bpy.data.objects.remove(cutter,do_unlink=True)
     for side in [-1,1]:
-        axle_part("Däck",side*.9,y,.35,.21,RUBBER)
-        axle_part("Alloy wheel",side*1.007,y,.244,.025,METAL)
+        tyre = axle_part("Däck",side*.9,y,.35,.21,RUBBER)
+        # Inset the outward cap so the white rubber shares the tyre surface.
+        tyre.data.materials.append(whitewall)
+        mesh = bmesh.new()
+        mesh.from_mesh(tyre.data)
+        cap = max(mesh.faces, key=lambda face: side * face.calc_center_median().z)
+        assert len(cap.verts) == 48
+        for width in (.012, .060):
+            inset = bmesh.ops.inset_individual(mesh, faces=[cap], thickness=width, depth=0)
+        for face in inset["faces"]:
+            face.material_index = 1
+        mesh.to_mesh(tyre.data)
+        mesh.free()
+        rim = axle_part("Alloy wheel",side*1.007,y,.244,.025,SATIN_ALLOY)
         axle_part("Wheel hub",side*1.021,y,.197,.029,DARK)
+        wheel_sets.append([rim])
         for i in range(5):
             a=i*math.tau/5
-            spoke=box("Alloy wheel spoke",(side*1.043,y+.11*math.sin(a),.35+.11*math.cos(a)),(.025,.065,.197),METAL)
+            spoke=box("Alloy wheel spoke",(side*1.043,y+.11*math.sin(a),.35+.11*math.cos(a)),(.025,.065,.197),SATIN_ALLOY)
             spoke.rotation_euler.x=-a
+            wheel_sets[-1].append(spoke)
 # Keep the footwell below the window line so the seats sit inside the body.
 cavity = box("Cabin cavity", (0,.09,.875), (1.67,1.96,.78), DARK,.045)
 cut = body.modifiers.new("Passenger compartment", 'BOOLEAN')
@@ -341,7 +360,15 @@ bpy.ops.wm.save_as_mainfile(filepath=str(Path(SOURCE_DIR)/"Raggarbil.blend"))
 
 # Keep editable trim separate in the source. Batch only fixed metalwork for export.
 # Brake lenses and bumper pods retain their individual bounds for lighting.
+for wheel in wheel_sets:
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in wheel:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = wheel[0]
+    bpy.ops.object.join()
+
 for prefixes in [
+    ("Grille blade",),
     ("Chrome fin crown", "Bullet tail bezel", "Recessed reflector", "Boot lip",
      "Rolled bumper sill", "Rear window pillar stainless edge"),
     ("Windshield pillar", "Windshield lower stainless surround",

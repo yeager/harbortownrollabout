@@ -53,3 +53,20 @@ Linux Godot NG 26443087b, Compatibility, llvmpipe with eight workers at 960 × 7
 | Snow side | 47.87 | 44.21 | 48.12 | 44.74 | 1477 |
 
 Both side views and the snowy quarter were faster in both orders. The dry quarter reversed direction. These short software-rendered samples cannot establish a general GPU or Windows speedup.
+
+## Enamel and whitewalls
+
+The [1959 front quarter](<https://commons.wikimedia.org/wiki/File%3A1959_Cadillac_Series_63_Coupe_deVille_%2826326647690%29.jpg>) and [rear quarter](<https://commons.wikimedia.org/wiki/File%3A1959_Cadillac_Series_6300_Coupe_deVille_%2824191431072%29.jpg>) show pale sidewalls and bright reflective trim. The game retains seafoam paint and five-spoke rims. Both enamel finishes are now dielectric. The trim reflects the sky more sharply while the wheel faces keep a satin finish. The white band shares the tyre mesh. Its width is estimated. The slab sides and opaque studio glass still limit realism. Provisional material score rises from 45 to 55, setting overall quality at **55/100**.
+
+![Previous left and revised right under the same procedural sky](../verification/cruiser-enamel.jpg)
+
+Blender 5.3.1 game profile passed with warnings including unused body slots and n-gons. The GLB grew from 44,324 to 45,092 triangles. Joining each set of spokes to its own rim and grouping grille blades reduced studio draws from 148 to 128 in every view. The wheel test checks four quarter turns and relative rim transforms. The traffic regression passed 6,720 checks.
+
+Linux Godot NG 26443087b Compatibility, eight llvmpipe workers, uncapped 960 × 760, isolated GLBs in ABBA order. Each block settled for ten frames before timing thirty. The final comparison used separate immutable inputs after discarding a run in which the baseline file changed. Side timing improved in both orders. Rear quarter timing regressed in both. The other views were mixed. City and Windows performance remain unverified.
+
+| View | Original ms/frame A1, A2 | Revised ms/frame B1, B2 |
+|---|---|---|
+| Front quarter | 8.53, 7.89 | 7.15, 8.59 |
+| Side | 8.58, 6.95 | 5.94, 6.41 |
+| Tail | 11.14, 9.70 | 11.26, 10.53 |
+| Rear quarter | 8.73, 8.27 | 10.21, 10.61 |

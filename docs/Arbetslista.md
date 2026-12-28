@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Separate cruiser enamel, polished trim and white rubber, then verify wheel rotation](model-reviews/mixed-fleet.md#enamel-and-whitewalls).
+- [ ] Review cruiser glass in live traffic and profile the rear quarter under hardware rendering.
 - [x] [Group clinic trim, refine plaster and review seven sites](model-reviews/clinic-whole-building-20261227.md#plaster-and-trim).
 - [ ] Connect western clinic landings to sidewalks and check access from street level.
 - [x] [Model the aircraft towing tractor and fit it beside the orbiter](model-reviews/aircraft-tug.md).
