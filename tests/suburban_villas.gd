@@ -98,6 +98,41 @@ func check_villas() -> void:
 			printerr("Missing villa entrance at house ", number)
 			quit(1)
 			return
+		var wall := lot.get_node("Painted timber walls") as MeshInstance3D
+		var boards := wall.material_override as ShaderMaterial
+		assert(boards and boards.shader == preload("res://environment/villa_boards.gdshader"))
+		var laps := lot.find_children("*laps*", "MultiMeshInstance3D", false, false)
+		assert(laps.size() == (3 if number in [16, 18] else 0))
+		for panel: MultiMeshInstance3D in laps:
+			var rows := 15 if number == 16 else 10
+			var first := .49 if number == 16 else 3.31
+			var step := .19 if number == 16 else .23
+			assert(panel.multimesh.instance_count == rows)
+			assert(is_equal_approx(boards.get_shader_parameter("course"), step))
+			assert(is_equal_approx(boards.get_shader_parameter("first_lap"), first))
+			for row in rows:
+				var at := panel.transform * panel.multimesh.get_instance_transform(row)
+				assert(is_equal_approx(at.origin.y, first + step * row))
+		var panes := (lot.get_node("Window panes") as MultiMeshInstance3D).multimesh
+		var frames := (lot.get_node("Window frames") as MultiMeshInstance3D).multimesh
+		var sills := (lot.get_node("Window sills") as MultiMeshInstance3D).multimesh
+		var counts := {12: 5, 14: 8, 16: 4, 18: 9}
+		assert(panes.instance_count == counts[number])
+		assert(panes.mesh.material == villas.window_glass)
+		assert(frames.instance_count == panes.instance_count * 3)
+		assert(sills.instance_count == panes.instance_count)
+		var rear := 0
+		for i in panes.instance_count:
+			var pane := panes.get_instance_transform(i)
+			var frame := frames.get_instance_transform(i * 3)
+			var sill := sills.get_instance_transform(i)
+			var facing := signf(pane.origin.z)
+			if facing < 0:
+				rear += 1
+				assert(is_equal_approx(pane.origin.z, wall.get_aabb().position.z + wall.position.z - .125))
+			assert(is_equal_approx((pane.origin.z - frame.origin.z) * facing, .065))
+			assert(is_equal_approx(sill.origin.y, frame.origin.y - frame.basis.y.length() * .5))
+		assert(rear == (4 if number in [14, 18] else 2))
 		var door := lot.get_node("Front door") as MeshInstance3D
 		var glazed := false
 		for surface in door.mesh.get_surface_count():

@@ -107,11 +107,20 @@ func _build_lot(index: int) -> void:
 	var roof: Color = ROOFING[index]
 	var wall_center := Vector3(-1.65, wall_height * .5 + .25, -depth * .5)
 	_box(lot, "Stone foundation", Vector3(width + .10, .33, depth + .10), wall_center * Vector3(1, 0, 1) + Vector3.UP * .165, Color("#90908b"))
-	_box(lot, "Painted timber walls", Vector3(width, wall_height, depth), wall_center, siding)
+	var first_lap: float = [100.0, 100.0, .49, 3.31][index]
+	var course := .19 if index == 2 else .23
+	var boards := ShaderMaterial.new()
+	boards.shader = preload("res://environment/villa_boards.gdshader")
+	boards.set_shader_parameter("paint", siding)
+	boards.set_shader_parameter("origin", lot.to_global(Vector3(-1.65 - width * .5, 0, 0)))
+	boards.set_shader_parameter("first_lap", first_lap)
+	boards.set_shader_parameter("course", course)
+	var walls := _box(lot, "Painted timber walls", Vector3(width, wall_height, depth), wall_center, siding)
+	walls.material_override = boards
 	var house_bounds := AABB(lot.to_global(Vector3(-1.65 - width * .5, 0, -depth)), Vector3(width, wall_height + 2.2, depth))
 	world.building_bounds.append(house_bounds)
 	var eave := wall_height + .25
-	var roof_finish := _roof(lot, index, width, depth, eave, pitch, siding, roof)
+	var roof_finish := _roof(lot, index, width, depth, eave, pitch, siding, roof, boards)
 	for side in [-1, 1]:
 		_box(lot, "Painted corner board", Vector3(.14, wall_height, .12), Vector3(-1.65 + side * (width * .5 - .05), wall_height * .5 + .25, .058), TRIM)
 	if index != 2:
@@ -121,15 +130,12 @@ func _build_lot(index: int) -> void:
 		if index == 0:
 			_batch_villa12_battens(lot, side, width, depth, wall_height, pitch, siding)
 		elif index in [2, 3]:
-			var first_course := .49 if index == 2 else 3.31
-			var course_height := .19 if index == 2 else .23
-			for row in floori((eave - first_course) / course_height):
-				var y := first_course + course_height * row
-				_box(lot, "Horizontal weatherboard lap", Vector3(.033, .032, depth - .06),
-					Vector3(cladding_x, y, -depth * .50), siding.darkened(.09))
-				if side == 1:
-					_box(lot, "Front weatherboard lap", Vector3(width - .20, .032, .031),
-						Vector3(-1.65, y, .007), siding.darkened(.09))
+			var rows := floori((eave - first_lap) / course)
+			_weatherboard_laps(lot, "Side laps %d" % side, rows, course,
+				Vector3(cladding_x, first_lap, -depth * .50), Vector3(.033, .032, depth - .06), siding)
+			if side == 1:
+				_weatherboard_laps(lot, "Front laps", rows, course,
+					Vector3(-1.65, first_lap, .007), Vector3(width - .20, .032, .031), siding)
 		var window_at := Vector3(cladding_x, 2.07, -depth * .73)
 		_side_window(lot, window_at, side, Vector2(1.38, 1.16))
 		if two_storeys:
@@ -138,6 +144,7 @@ func _build_lot(index: int) -> void:
 	if index == 0:
 		_batch_villa12_battens(lot, 0, width, depth, wall_height, pitch, siding)
 		_villa12_rear_gable_window(lot, depth, eave)
+	var windows := WindowBatch.new()
 	var front_windows := [
 		[Vector4(-4.45, 1.94, 1.68, 1.52), Vector4(1.1, 1.94, 1.68, 1.52)],
 		[Vector4(-4.30, 1.90, 1.36, 1.65), Vector4(.83, 1.90, 1.36, 1.65)],
@@ -147,11 +154,11 @@ func _build_lot(index: int) -> void:
 	for window: Vector4 in front_windows[index]:
 		var window_z := .06
 		if index == 2 and window.x < 0:
-			_box(lot, "Projecting bay", Vector3(2.90, 2.10, .48), Vector3(window.x, 1.47, .22), siding.darkened(.08))
+			_box(lot, "Projecting bay", Vector3(2.90, 2.10, .48), Vector3(window.x, 1.47, .22), siding.darkened(.08)).material_override = boards
 			var cap := _box(lot, "Bay roof", Vector3(3.02, .12, .62), Vector3(window.x, 2.55, .21), roof)
 			cap.material_override = roof_finish
 			window_z = .47
-		_window(lot, Vector3(window.x, window.y, window_z), Vector2(window.z, window.w))
+		windows.add(Vector3(window.x, window.y, window_z), Vector2(window.z, window.w))
 		if index == 0:
 			for side in [-1, 1]:
 				_box(lot, "Painted shutter", Vector3(.28, 1.30, .08), Vector3(window.x + side * .98, window.y, .091), Color("#77909a"))
@@ -159,9 +166,18 @@ func _build_lot(index: int) -> void:
 		_box(lot, "Storey band", Vector3(width, .085, .116), Vector3(-1.65, 3.13, .055), siding.darkened(.12))
 		for window_x in ([-1.65, 1.0] if index == 1 else [-4.18, .96]):
 			var size := Vector2(1.32, 1.24) if index == 1 else Vector2(1.91, 1.38)
-			_window(lot, Vector3(window_x, 4.34, .06), size)
+			windows.add(Vector3(window_x, 4.34, .06), size)
 	elif index == 0:
-		_window(lot, Vector3(-1.65, eave + .55, .066), Vector2(.74, .67))
+		windows.add(Vector3(-1.65, eave + .55, .066), Vector2(.74, .67))
+	# Face the rear glazing away from the lot, clear of the vertical battens.
+	var rear_z := -depth - .06
+	for x in [-3.96, .66]:
+		var lower: Vector2 = [Vector2(1.48, 1.26), Vector2(1.36, 1.65),
+			Vector2(2.21, .99), Vector2(1.70, 1.42)][index]
+		windows.add(Vector3(x, 1.86, rear_z), lower, -1)
+		if two_storeys:
+			windows.add(Vector3(x, 4.34, rear_z), Vector2(1.32, 1.24), -1)
+	windows.install(lot, world._material(TRIM), window_glass, world._material(Color("#b2aaa0")))
 	if index == 1:
 		_box(lot, "Balcony door frame", Vector3(1.18, 1.82, .13), Vector3(-4.06, 4.47, .06), TRIM)
 		_box(lot, "Balcony door glazing", Vector3(.94, 1.53, .035), Vector3(-4.06, 4.53, .132), Color.WHITE).material_override = window_glass
@@ -269,6 +285,23 @@ func _fit_chimney(lot: Node3D, index: int, width: float, depth: float, eave: flo
 	for flue_x in ([-.17, .17] if index == 3 else [0.0]):
 		_box(lot, "Chimney flue", Vector3(.24, .15, .25), base + Vector3(flue_x, 1.14, 0), Color("#383532"))
 
+func _weatherboard_laps(lot: Node3D, label: String, rows: int, course: float,
+		start: Vector3, size: Vector3, siding: Color) -> void:
+	var strip := BoxMesh.new()
+	strip.size = size
+	strip.material = world._material(siding.darkened(.09))
+	var laps := MultiMesh.new()
+	laps.transform_format = MultiMesh.TRANSFORM_3D
+	laps.mesh = strip
+	laps.instance_count = rows
+	for row in rows:
+		laps.set_instance_transform(row, Transform3D(Basis.IDENTITY, Vector3.UP * course * row))
+	var panel := MultiMeshInstance3D.new()
+	panel.name = label
+	panel.position = start
+	panel.multimesh = laps
+	lot.add_child(panel)
+
 func _batch_villa12_battens(lot: Node3D, side: int, width: float, depth: float, wall_height: float, pitch: float, siding: Color) -> void:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -360,7 +393,7 @@ func _downspout(lot: Node3D, inlet: Vector3, wall: Vector3, color: Color) -> voi
 		var at := outlet.lerp(offset, fraction)
 		_box(lot, "Downspout wall bracket", Vector3(.125, .044, .15), at - Vector3.BACK * .026, color.darkened(.13))
 
-func _roof(lot: Node3D, index: int, width: float, depth: float, eave: float, pitch: float, siding: Color, roof: Color) -> ShaderMaterial:
+func _roof(lot: Node3D, index: int, width: float, depth: float, eave: float, pitch: float, siding: Color, roof: Color, boards: ShaderMaterial) -> ShaderMaterial:
 	var finish := ShaderMaterial.new()
 	finish.shader = preload("res://environment/villa_roof.gdshader")
 	finish.set_shader_parameter("roof_color", roof)
@@ -390,15 +423,15 @@ func _roof(lot: Node3D, index: int, width: float, depth: float, eave: float, pit
 		var gutter_y := eave - .43 * tan(pitch) - .08
 		_box(lot, "Metal roof gutter", Vector3(.15, .14, depth + .92), Vector3(right + .44, gutter_y, -depth * .5), roof)
 		_downspout(lot, Vector3(right + .44, gutter_y - .06, .38), Vector3(right - .20, 0, .12), roof)
-		_box(lot, "Tall side wall", Vector3(.13, step, depth), Vector3(left, eave + step * .5, -depth * .5), siding)
+		_box(lot, "Tall side wall", Vector3(.13, step, depth), Vector3(left, eave + step * .5, -depth * .5), siding).material_override = boards
 		for z in [0.0, -depth]:
-			_triangles(lot, "Sloping wall head", [Vector3(left,eave,z), Vector3(right,eave,z), Vector3(left,eave + step,z)], siding)
+			_triangles(lot, "Sloping wall head", [Vector3(left,eave,z), Vector3(right,eave,z), Vector3(left,eave + step,z)], siding).material_override = boards
 		for rib in range(1, 12):
 			var x := lerpf(left - .28, right + .28, rib / 12.0)
 			_box(lot, "Standing seam", Vector3(.033, .027, depth + .88), Vector3(x, eave + (right - x) * tan(pitch) + .19, -depth * .5), roof.lightened(.19))
 	else:
 		for z in [0.0, -depth]:
-			_triangles(lot, "Timber gable", [Vector3(left,eave,z), Vector3(right,eave,z), Vector3(-1.65,eave+peak,z)], siding)
+			_triangles(lot, "Timber gable", [Vector3(left,eave,z), Vector3(right,eave,z), Vector3(-1.65,eave+peak,z)], siding).material_override = boards
 		for side in [-1, 1]:
 			var run := width * .50 + .40
 			var roof_at := Vector3(-1.65 + side * run * .50, eave + peak - tan(pitch) * run * .50, -depth * .50)
@@ -464,12 +497,39 @@ func _triangles(lot: Node3D, label: String, vertices: Array[Vector3], color: Col
 	lot.add_child(panel)
 	return panel
 
-func _window(lot: Node3D, at: Vector3, size: Vector2) -> void:
-	_box(lot, "Window frame", Vector3(size.x, size.y, .12), at, TRIM)
-	_box(lot, "Glazing", Vector3(size.x - .19, size.y - .18, .026), at + Vector3.BACK * .065, Color.WHITE).material_override = window_glass
-	_box(lot, "Window mullion", Vector3(.062, size.y, .046), at + Vector3.BACK * .085, TRIM)
-	_box(lot, "Window transom", Vector3(size.x, .062, .046), at + Vector3.BACK * .085 + Vector3.UP * .20, TRIM)
-	_box(lot, "Stone sill", Vector3(size.x + .19, .088, .22), at + Vector3(0, -size.y * .50, .07), Color("#b2aaa0"))
+class WindowBatch:
+	var frames: Array[Transform3D] = []
+	var panes: Array[Transform3D] = []
+	var sills: Array[Transform3D] = []
+
+	func add(at: Vector3, size: Vector2, facing := 1) -> void:
+		var out := Vector3.BACK * facing
+		frames.append(Transform3D(Basis.from_scale(Vector3(size.x, size.y, .12)), at))
+		panes.append(Transform3D(Basis.from_scale(Vector3(size.x - .19, size.y - .18, .026)), at + out * .065))
+		frames.append(Transform3D(Basis.from_scale(Vector3(.062, size.y, .046)), at + out * .085))
+		frames.append(Transform3D(Basis.from_scale(Vector3(size.x, .062, .046)), at + out * .088 + Vector3.UP * .20))
+		sills.append(Transform3D(Basis.from_scale(Vector3(size.x + .19, .088, .22)),
+			at + Vector3.DOWN * size.y * .50 + out * .07))
+
+	func install(lot: Node3D, trim: Material, glass: Material, stone: Material) -> void:
+		_group(lot, "Window frames", frames, trim)
+		_group(lot, "Window panes", panes, glass)
+		_group(lot, "Window sills", sills, stone)
+
+	func _group(lot: Node3D, title: String, parts: Array[Transform3D], finish: Material) -> void:
+		var unit := BoxMesh.new()
+		unit.size = Vector3.ONE
+		unit.material = finish
+		var group := MultiMesh.new()
+		group.transform_format = MultiMesh.TRANSFORM_3D
+		group.mesh = unit
+		group.instance_count = parts.size()
+		for i in parts.size():
+			group.set_instance_transform(i, parts[i])
+		var panel := MultiMeshInstance3D.new()
+		panel.name = title
+		panel.multimesh = group
+		lot.add_child(panel)
 
 func _grounds(lot: Node3D, index: int) -> void:
 	var drive_x := DRIVEWAY_OFFSET

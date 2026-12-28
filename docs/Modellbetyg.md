@@ -133,7 +133,10 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Police Station](model-reviews/police-station-whole-building-20261227.md#office-glazing) | 65 | 55 | 65 | 55 | 60 | 70 | **55/100** |
 | [Space Museum](model-reviews/space-museum-whole-building-20261227.md#gable-finish) | 60 | 50 | 65 | 50 | 50 | 70 | **50/100** |
 | [School](model-reviews/school-whole-building-20261227.md#school-surface-revision) | 70 | 65 | 70 | 45 | 60 | 60 | **45/100** |
-| [Villa12](model-reviews/villa12-whole-building-20261227.md) | 70 | 55 | 75 | 45 | 65 | 70 | **45/100** |
+| [Villa 12](model-reviews/villa-timber.md) | 70 | 60 | 75 | 55 | 65 | 70 | **55/100** |
+| [Villa 14](model-reviews/villa-timber.md) | 65 | 60 | 70 | 50 | 55 | 65 | **50/100** |
+| [Villa 16](model-reviews/villa-timber.md) | 70 | 60 | 70 | 50 | 60 | 65 | **50/100** |
+| [Villa 18](model-reviews/villa-timber.md) | 65 | 60 | 65 | 50 | 55 | 65 | **50/100** |
 | [Venue](model-reviews/venue-whole-building-20261227.md) | 65 | 62 | 70 | 55 | 50 | 70 | **50/100** |
 | [Commuter Rider](model-reviews/commuter-rider-20261227.md) | 80 | 75 | 70 | 65 | 75 | 70 | **65/100** |
 | [Quay neighbour 1, blue](model-reviews/quay-residents-20261228.md#rest-posture-and-facial-shadows) | 65 | 55 | 70 | 55 | 55 | 70 | **55/100** |
@@ -265,10 +268,10 @@ Code-built architecture also needs its own inventory and ratings. Confirmed sour
 
 | Code-built villa | S | D | C | M | L | I | Provisional overall | Review status |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| [Villa 12](model-reviews/villa12-whole-building-20261227.md) | 70 | 55 | 75 | 45 | 65 | 70 | **45/100** | Front red-house identity is clear; rear battens and roof courses help, but plain material response and limited rear openings still constrain the whole-building result. Gap to 100: 54. |
-| Villa 14 | — | — | — | — | — | — | Not scored | Distinct yellow two-storey/hipped-roof variant; whole-building audit pending. |
-| Villa 16 | — | — | — | — | — | — | Not scored | Distinct green mono-pitch variant; whole-building audit pending. |
-| Villa 18 | — | — | — | — | — | — | Not scored | Distinct pale two-storey/gabled variant; whole-building audit pending. |
+| [Villa 12](model-reviews/villa-timber.md) | 70 | 60 | 75 | 55 | 65 | 70 | **55/100** | White trim and vertical boards frame a plain rear garden. |
+| [Villa 14](model-reviews/villa-timber.md) | 65 | 60 | 70 | 50 | 55 | 65 | **50/100** | The balcony is legible but the hipped roof reads as one surface. |
+| [Villa 16](model-reviews/villa-timber.md) | 70 | 60 | 70 | 50 | 60 | 65 | **50/100** | Strong mono-pitch silhouette and a projecting bay. Plain rear openings. |
+| [Villa 18](model-reviews/villa-timber.md) | 65 | 60 | 65 | 50 | 55 | 65 | **50/100** | Two cladding directions define the floors. Pale trim loses contrast. |
 
 The first small six-axis review batch is **Venue**, the **core clinic** and **Villa 12**. They exercise a single imported whole building, a repeated imported model with core-only detailing, and a distinct procedural house with a shared door asset. [Venue](model-reviews/venue-whole-building-20261227.md), [core clinic](model-reviews/clinic-whole-building-20261227.md) and [Villa 12](model-reviews/villa12-whole-building-20261227.md) now have provisional whole-building reviews based on current-city near/far front, rear and side day/night views and relevant functional checks. Seasonal visual variants remain partly unchecked. The clinic's six repeated placements lack its core-only entry details and are unscored. Villas 14, 16 and 18 have distinct source geometry and front views but need their own rear/side reviews. Before rating these structures, inspect whole-building references and matched current-main exterior views at close and ordinary distances, in day/night and relevant seasons; verify routes, doors, collision and repeated-instance differences. The owner-supplied Venue reference photograph remains private, and the exhaustive architecture and prop audit is open.
 

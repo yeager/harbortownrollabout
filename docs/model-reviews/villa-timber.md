@@ -1,0 +1,51 @@
+# Four timber villas
+
+[TräGuiden](https://www.traguiden.se/underhall/ytbehandling-och-underhall/utforande---utvandigt/nymalning-av-olika-byggnadsdelar/fasader/) describes vertical boarded facades with cover strips and horizontal panel alternatives. A shared shader aligns seams across wall and gable, varies the paint and roughness, and fades fine relief with distance. Physical laps follow the horizontal courses. Twelve new rear windows follow existing floor heights. The positions are inferred from the exterior. No interior layout was modelled.
+
+The sheets show the previous build at left and the revision at right in front daylight, rear daylight and front midnight views. These provisional whole-building ratings use the lowest of six axes. The other designs below are architectural comparisons. None establishes a surveyed match.
+
+- [Villa 12](../verification/villa-12-timber.jpg) retains the red gable, white trim and shutter contrast from the [earlier reference audit](villa12-whole-building-20261227.md). Lower rear windows now balance the attic opening. Detail rises to 60 and material to 55. The glazing still reads as a single colour. **55/100**.
+- [Villa 14](../verification/villa-14-timber.jpg) shares the two-storey hipped form of [Balans Vinkel Valm](https://www.eksjohus.se/husmodeller/balans-vinkel-valm/). The rectangular plan and small balcony are simpler. The roof lacks tile relief and the yellow rear wall needs more trim around the openings. **50/100**.
+- [Villa 16](../verification/villa-16-timber.jpg) uses horizontal boards and white frames like [Villa 4420](https://byggingenjorsbyran.se/referensprojekt/villa-4420/). The green finish and simple plan differ. The high corner, standing seams and projecting bay read clearly. The rear lacks a garden connection. **50/100**.
+- [Villa 18](../verification/villa-18-timber.jpg) uses the standard gable option described for [Stjärnhem](https://www.eksjohus.se/husmodeller/stjarnhem/stjarnhem-klassisk/). The pictured option there is hipped. The front entrance is clear, but the pale trim blends into the boards in direct sunlight. The rear needs a stronger transition between the two storeys. **50/100**.
+
+## Paused city checks
+
+Pinned Godot NG 26443087b on Linux Compatibility, eight llvmpipe workers at 960 × 760. Separate processes used matching cameras, a 56 m far plane, six settling frames and twelve timed frames per sample, repeated in reverse order. Mean ms/frame follows the draw count in each cell. Draws fell throughout. Nine views ran slower, with concurrent host workloads varying during the runs. These results cannot establish an overall speedup.
+
+| House | Day front | Day rear | Midnight front |
+|---|---|---|---|
+| 12 | 2851 → 2827, 44.99 → 61.87 | 3804 → 3648, 51.21 → 61.52 | 559 → 538, 33.11 → 42.19 |
+| 14 | 2304 → 2248, 35.87 → 41.19 | 4184 → 3954, 58.84 → 72.10 | 422 → 369, 27.59 → 31.40 |
+| 16 | 2224 → 2083, 45.75 → 49.99 | 3233 → 3037, 56.68 → 60.13 | 710 → 593, 39.62 → 42.48 |
+| 18 | 2174 → 1967, 36.78 → 35.69 | 3191 → 3065, 53.01 → 49.85 | 290 → 212, 24.62 → 24.07 |
+
+The graphical suburban test checks all 75 lap heights, 26 pane positions, frame and sill counts, and shared night lighting. Driveway, route, parking and seasonal checks passed.
+
+## Grouping control
+
+A second run kept all revised materials and geometry. In the same paused scene, A drew 205 individual pieces and B drew the same transforms in 18 MultiMeshes. Each ABBA block settled for five frames and timed fourteen. Matched captures differed by less than 0.001 mean absolute levels per RGB channel on a 0–255 scale. The rear of 12 and 16 and front of 18 improved in both orders. The other views were mixed or slower.
+
+| Camera | Draws A → B | ms/frame A1, B1, B2, A2 |
+|---|---|---|
+| 12 front | 2871 → 2827 | 46.78, 45.74, 44.77, 44.57 |
+| 12 rear | 3828 → 3648 | 51.84, 51.50, 51.73, 52.21 |
+| 16 front | 2304 → 2083 | 45.01, 46.99, 46.64, 45.58 |
+| 16 rear | 3253 → 3037 | 58.16, 56.59, 56.35, 57.65 |
+| 18 front | 2274 → 1967 | 36.63, 36.04, 35.98, 36.03 |
+| 18 rear | 3231 → 3065 | 50.25, 51.30, 50.80, 49.96 |
+
+## Whole revision control
+
+The final ABBA run reconstructed the earlier 145 individual parts, original transom depth and plain materials in the same scene for A. B used the full revision. Each block settled for five frames and timed fourteen. Draw counts matched the separate runs and the daylight control images differed from their respective earlier captures by less than 0.001 mean absolute levels per RGB channel. The front of 14 and rear of 18 improved in both orders. The rear of 14 and fronts of 16 and 18 slowed in both. The remaining timings were mixed. Hardware, moving cameras and Windows remain untested.
+
+| Camera | Draws A → B | ms/frame A1, B1, B2, A2 |
+|---|---|---|
+| 12 front | 2851 → 2827 | 44.70, 44.71, 44.18, 44.22 |
+| 12 rear | 3804 → 3648 | 51.95, 50.08, 50.26, 50.19 |
+| 14 front | 2304 → 2248 | 36.10, 35.65, 35.73, 36.08 |
+| 14 rear | 4184 → 3954 | 58.35, 58.67, 58.21, 57.83 |
+| 16 front | 2224 → 2083 | 44.63, 45.07, 46.62, 45.78 |
+| 16 rear | 3233 → 3037 | 55.80, 54.26, 54.85, 54.59 |
+| 18 front | 2174 → 1967 | 35.06, 35.32, 36.00, 35.58 |
+| 18 rear | 3191 → 3065 | 49.73, 49.51, 49.70, 50.10 |

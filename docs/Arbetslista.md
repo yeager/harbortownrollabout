@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Review all four villa exteriors, add rear windows, timber courses and grouped trim](model-reviews/villa-timber.md).
+- [ ] Check villa cladding in motion on hardware and vary room lighting across rear elevations.
 - [x] [Shape supercar intakes, frame the canopy and reduce export cost](model-reviews/north-fleet.md#supercar-intakes).
 - [x] Rebuild cruiser tyre UVs and inspect the reimported mesh.
 - [ ] Refine supercar hood creases and rear diffuser against close reference views.
