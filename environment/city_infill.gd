@@ -254,7 +254,7 @@ func build(city: Node3D) -> void:
 	_prepare_panes()
 	# Reuse authored surface UVs across the homes without changing other lots.
 	var home_palette := palette.duplicate()
-	for key in ["roof", "steel", "frame", "stone"]:
+	for key in ["roof", "steel", "frame", "stone", "wood"]:
 		var finish: StandardMaterial3D = palette[key].duplicate()
 		finish.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1
 		finish.uv2_triplanar = false
@@ -267,6 +267,14 @@ func build(city: Node3D) -> void:
 		lots.append(lot)
 		if site.kind == "home":
 			var plaster := material("plaster " + site.id, site.paint)
+			plaster.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1
+			plaster.uv2_triplanar = false
+			plaster.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			plaster.albedo_texture = plaster.detail_albedo
+			plaster.normal_texture = plaster.detail_normal
+			plaster.normal_enabled = true
+			plaster.normal_scale = .48
+			plaster.detail_enabled = false
 			_home(lot, site.floors, plaster, home_palette)
 			_sign(lot, site.shop, Vector3(0, 2.98, 5.86))
 			_forecourt(lot, home_palette)
@@ -346,13 +354,32 @@ func _balcony_door(lot: Lot, base: Vector3, p: Dictionary) -> void:
 	lot.box(p.frame, center + Vector3(0, 0, .16), Vector3(.085, 2.10, .05), "sliding stile")
 	lot.box(p.steel, center + Vector3(.078, -.08, .177), Vector3(.035, .29, .08), "balcony pull")
 
+func _plaster_shell(lot: Lot, plaster: Material, center: Vector3, size: Vector3, label: String) -> void:
+	# Tile each face in metres, keeping adjacent floors on the same vertical grid.
+	var box := BoxMesh.new()
+	box.size = size
+	var arrays := box.surface_get_arrays(0)
+	var uv := PackedVector2Array()
+	for i in arrays[Mesh.ARRAY_VERTEX].size():
+		var normal: Vector3 = arrays[Mesh.ARRAY_NORMAL][i]
+		var point: Vector3 = center + arrays[Mesh.ARRAY_VERTEX][i]
+		var tangent: Vector4 = Vector4(arrays[Mesh.ARRAY_TANGENT][4*i], arrays[Mesh.ARRAY_TANGENT][4*i+1],
+				arrays[Mesh.ARRAY_TANGENT][4*i+2], arrays[Mesh.ARRAY_TANGENT][4*i+3])
+		var u := Vector3(tangent.x, tangent.y, tangent.z)
+		var v := normal.cross(u) * tangent.w
+		uv.append(Vector2(point.dot(u), point.dot(v)) * 1.5)
+	arrays[Mesh.ARRAY_TEX_UV] = uv
+	var shell := ArrayMesh.new()
+	shell.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	lot.add(plaster, shell, Transform3D(Basis.IDENTITY, center), label)
+
 func _home(lot: Lot, floors: int, plaster: Material, p: Dictionary) -> void:
 	var height := 3.4 + (floors - 1) * 3.0
 	var setback_base := height - 3.0
 	# Full closed lower floors; a recessed top floor creates a sunny terrace.
 	lot.box(p.stone, Vector3(0, .14, 0), Vector3(12.1, .28, 9.1), "foundation")
-	lot.box(plaster, Vector3(0, .25 + setback_base * .5, 0), Vector3(11.6, setback_base, 8.8), "lower shell")
-	lot.box(plaster, Vector3(0, .25 + setback_base + 1.5, -.8), Vector3(10.5, 3.0, 7.2), "recessed top shell")
+	_plaster_shell(lot, plaster, Vector3(0, .25 + setback_base * .5, 0), Vector3(11.6, setback_base, 8.8), "lower shell")
+	_plaster_shell(lot, plaster, Vector3(0, .25 + setback_base + 1.5, -.8), Vector3(10.5, 3.0, 7.2), "recessed top shell")
 	lot.obstacle(Vector3(0, .25 + height * .5, 0), Vector3(12.1, height, 9.1), true)
 	lot.box(p.roof, Vector3(0, .27 + height, -.8), Vector3(10.8, .16, 7.5), "roof edge")
 	lot.box(p.stone, Vector3(0, .27 + setback_base, 0), Vector3(12.0, .12, 9.1), "terrace cornice")

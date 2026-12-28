@@ -65,7 +65,7 @@ The lot now has 8,850 triangles, up from 8,370. The separate finish adds draw ca
 
 [Original left and revised right](../verification/shop-fascias.jpg). The cafe uses broad timber lights with two blind heights. The bicycle workshop uses narrow steel divisions with a high crossbar. References include the [timber shopfront photograph](https://devshopfitters.co.uk/timber-shopfronts/) and [steel window examples](https://www.bbc.co.uk/news/business-68777865). The dimensions and colours are game choices.
 
-The former centre bars floated 17 mm ahead of the glass. Their backs now reach the window frames. All three localized signs move from behind the canopy to its front edge. The first brushed steel backing showed a distracting repeated pattern, so the finished fascia shares the canopy finish. Detail and readability improved, especially from below. Both North Cream and West Workshop remain at **50/100** because the same flat sky gradient still stands in for depth and reflections.
+The former centre bars floated 17 mm ahead of the glass. Their backs now reach the window frames. All three localized signs move from behind the canopy to its front edge. The first brushed steel backing showed a distracting repeated pattern, so the finished fascia shares the canopy finish. Detail and readability improved, especially from below. Both North Cream and West Workshop initially stayed at **50/100** because the same flat sky gradient still stands in for depth and reflections.
 
 Isolated Linux Godot NG 26443087b Compatibility, Xvfb 960 × 760 and eight llvmpipe workers. Compared against d75fc0b5 with ambient fill, five settling frames and ten timed frames per block over three ABBA rounds. Mean milliseconds per frame follow.
 
@@ -78,3 +78,19 @@ Isolated Linux Godot NG 26443087b Compatibility, Xvfb 960 × 760 and eight llvmp
 Across the nine equally weighted views the mean changed from 20.14 to 17.31 ms (14.1% less time). This comparison covers isolated buildings under software rendering only.
 
 The initial facade revision alone increased mean time in eight views. The final version samples detail through the existing mesh UVs for roof, steel, trim and sandstone instead of three projections. These four material copies are shared only by the three shop lots. Normal and roughness textures remain present. Texture scale now follows each surface, so long fascias can stretch grain. The access test checked the material assignments, shop names and glazing counts.
+
+## Recessed blinds
+
+[Matched views](../verification/infill-bays.jpg) show the cafe, workshop and florist in rows. Each pair shows the original on the left. The Venue photograph above guides the contrast between warm occupied rooms, blinds and dark frames. The shared apartment pane shader, also used on the townhouse row, projects the view onto a recessed blind and darkens the jambs. Sky tint changes with angle. This approximates depth without reflecting actual buildings. North Cream and West Workshop rise to provisional 55 for material and overall quality. Flat room interiors and bright trim remain limitations.
+
+The shop plaster now has 1.5 texture repeats per metre along each face with direct albedo, normal and roughness sampling. Timber uses existing mesh UVs. The access test checked the plaster triangle edges, material maps, window counts and 39 destinations.
+
+Linux Godot NG 26443087b Compatibility, 960 × 760, eight llvmpipe workers, against 4473a03b. Hosting both variants together biased timings toward the first building instantiated, confirmed by reversing creation order. The final comparison used separate launches in ABBA order per site with fresh XDG paths. Each launch used two blocks per angle with five settling and ten measured frames per block. Mean ms per frame follow.
+
+| Building | Front | Oblique | Dim |
+| --- | ---: | ---: | ---: |
+| Cafe | 13.77 → 12.44 | 16.75 → 14.87 | 16.27 → 14.05 |
+| Workshop | 15.19 → 13.72 | 16.81 → 15.56 | 16.36 → 15.31 |
+| Florist | 17.98 → 15.67 | 18.01 → 16.11 | 24.35 → 20.40 |
+
+Equal weighting gives 17.28 → 15.35 ms across these isolated views. This measures the combined revision. City driving, townhouse timing and Windows performance remain unverified.

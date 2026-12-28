@@ -112,6 +112,18 @@ func run() -> void:
 			var finish := section.mesh.surface_get_material(0) as StandardMaterial3D
 			assert(finish.detail_uv_layer == BaseMaterial3D.DETAIL_UV_1 and not finish.uv2_triplanar)
 			assert(finish.detail_normal and finish.roughness_texture)
+		var wall := home.get_node("Infill plaster " + site.id) as MeshInstance3D
+		var render := wall.mesh.surface_get_material(0) as StandardMaterial3D
+		assert(render.normal_enabled and render.normal_texture and render.roughness_texture)
+		var data := wall.mesh.surface_get_arrays(0)
+		var indices: PackedInt32Array = data[Mesh.ARRAY_INDEX]
+		assert(indices.size() == 72)
+		for index in range(0, indices.size(), 3):
+			var a := indices[index]
+			for b in [indices[index+1], indices[index+2]]:
+				var metres: float = data[Mesh.ARRAY_VERTEX][a].distance_to(data[Mesh.ARRAY_VERTEX][b])
+				var repeats: float = data[Mesh.ARRAY_TEX_UV][a].distance_to(data[Mesh.ARRAY_TEX_UV][b])
+				assert(is_equal_approx(repeats, metres * 1.5))
 		var shop_label := home.get_node("Localized infill shop sign") as Label3D
 		assert(shop_label.position.z > 5.84 and is_equal_approx(shop_label.position.y, 2.98))
 		assert(shop_label.text == infill.tr(site.shop))

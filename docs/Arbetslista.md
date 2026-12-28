@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Add recessed blinds and consistent plaster grain to three shop buildings](model-reviews/infill-shops.md#recessed-blinds).
 - [x] [Attach oak leaves to their twigs and reduce canopy rendering cost](model-reviews/north-pavilion.md#leaf-attachment).
 - [x] [Plant the rain garden directly in gravel and reduce its rendering cost](model-reviews/garden-furniture.md#rain-garden-sedges).
 - [x] [Round the rescue tires and synchronize paddle speeds with turns](model-reviews/amphibious-rescue-20261226.md#paddle-wheels).
