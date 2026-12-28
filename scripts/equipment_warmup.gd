@@ -51,6 +51,7 @@ static func schedule(parent: Node, game: Node) -> void:
 		yard.add_beam()
 		yard.sample_dusk(street)
 		yard.sample_approach(game, street)
+		yard.sample_linden(game)
 		# The west approach first sees the snow field under a local omni light.
 		if game.snow_groomer_job.finish:
 			yard.sample_material(game.snow_groomer_job.finish, Vector3(-1.25, 0, -3))
@@ -416,6 +417,24 @@ func sample_tower_offices(game: Node) -> void:
 		sample.position = Vector3(-1.25, -0.5 + float(index), -3)
 		add_child(sample)
 		index += 1
+
+# The first detailed linden needs both vertex formats and its wind shadow.
+# Share the mesh and surface overrides, leaving the street LOD hierarchy alone.
+func sample_linden(game: Node) -> void:
+	var tree := game.get_node_or_null("StreetTree_00")
+	if not tree:
+		return
+	var source := tree.find_child("Kajträd", true, false) as MeshInstance3D
+	if not source or not source.mesh:
+		return
+	var sample := MeshInstance3D.new()
+	sample.mesh = source.mesh
+	for surface in source.mesh.get_surface_count():
+		sample.set_surface_override_material(surface, source.get_active_material(surface))
+	var bounds := source.get_aabb()
+	sample.scale = Vector3.ONE * (0.8 / bounds.get_longest_axis_size())
+	sample.position = Vector3(-1.25, 0.8, -3) - bounds.get_center() * sample.scale
+	add_child(sample)
 
 func sample_batch(finish: Material, at: Vector3, colors: bool) -> void:
 	var sample := MultiMeshInstance3D.new()

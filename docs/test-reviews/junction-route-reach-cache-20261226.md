@@ -142,3 +142,32 @@ Responding traffic retains flashing lenses in daylight and projects high beams a
 | After | 166.33 | 165.81 | 146.05 | 881.01 | 156.16 | 191.35 | 6.27 |
 
 In both comparisons all three spikes fell below 170 ms. Host load varied, particularly for the earlier control. The route means include stalls and cannot establish sustained speed. The equipment first draw took 30.85 and 33.25 s for the capture pair and 39.82 and 32.82 s without captures. No startup improvement is established. Frame 272 still took 383 and 454 ms in the two revised runs. These are Linux llvmpipe results only.
+
+## First detailed linden
+
+The tree at (8.6, −0.215, 11.8) replaces its billboard with a detailed mesh at frame 272. The range test uses the billboard as visibility parent. A simple frustum test on each branch missed the transition. The renderer submitted 103,820 more primitives despite 49 fewer calls there.
+
+The prior opaque bind timer found no bind above 20 ms. An isolated diagnostic built from the pinned source timed GLES3 submission from the shader check through the draw call across all passes (binary SHA-256 `96b88d910566baaab0e7944d9ee9220cf976b712d3824c01116f7a98f93f6c20`). Mesh 18500 and materials 1777 and 1778 matched 36 instances of the same linden. These are CPU submission intervals, not GPU timings.
+
+| Pass | Surface | Specialization | Time ms |
+|---|---|---:|---:|
+| Shadow | Foliage | 65631 | 42.97 |
+| Colour | Bark | 26477179 | 44.88 |
+| Colour | Foliage | 26477179 | 160.70 |
+
+The 248.54 ms sum accounts for most of the excess in a 377.03 ms frame. The candidate shares the tree mesh and all four live surface materials with a small sample under the existing yard omni light outside the spotlight. The actual tree keeps its wind, shadows and distance settings.
+
+Use the equipment replay above and capture frames 270–274, 288 and 289 immediately after recording the draw time. Store images in memory until the route finishes. The following interval includes readback. A is d50b6fd3 and B includes the sample. The reverse control loads a separate copy of the original warmup. Each run uses the pinned product editor and an independent copy of the same cache seed.
+
+[Intervals](junction-linden.csv) and [views at 271, 272, 273 and 289](../verification/junction-linden.jpg).
+
+| Run | 272 ms | 270–274 total ms | 289 ms | Mean ms | Median ms | p95 ms | Equipment first draw s |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| A1 | 384.01 | 887.34 | 251.13 | 151.75 | 149.28 | 179.81 | 31.57 |
+| B1 | 159.38 | 794.71 | 315.14 | 168.05 | 164.08 | 202.38 | 31.48 |
+| B2 | 253.53 | 1165.45 | 406.85 | 194.72 | 182.26 | 259.22 | 34.87 |
+| A2 | 497.66 | 1257.44 | 298.53 | 213.54 | 210.15 | 252.68 | 39.02 |
+
+The five-frame window fell by about 92 ms in each pair. With varying host load, subtracting the median of 270, 271, 273 and 274 from frame 272 gives 259.58 and 310.11 ms of excess in A and 1.51 and 24.29 ms in B. Both controls wrote the same five Mesa paths at 272. Both candidates created one of those paths before the drive and never created the other four. This does not establish a one-to-one transfer of cache entries. Frame 289 was slower in both candidates and needs a separate trace. Route mean changes reversed and p95 rose in both pairs. This only establishes a localized first-visit improvement on Linux llvmpipe. No sustained FPS, hardware GPU, Windows or startup gain is established.
+
+All 320 draw and primitive counts, movement digests, seven intermediate RGB images and final RGB images matched across the four runs. The graphical equipment_warmup test with --capture-menu and --log-city-startup verified exactly one linden sample with the live materials, a detached visibility hierarchy and no remaining warmup viewports. The menu handoff took 68.87 s in this single launch.
