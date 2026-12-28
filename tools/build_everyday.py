@@ -112,6 +112,9 @@ def build(i,label,l,b,w,r,h,n,t):
                 Y=belt(end)*(1-v)+top*v+.035*sin(pi*v)
                 width=w+bulge(z)-(.066+sweep*.206)*v**3
                 low=max(2*r-.017,Y-.247)
+                # Keep the low nose below the next shoulder edge on the hybrid.
+                if label == "Ylva" and sign < 0:
+                    low = min(low, Y-.149)
                 haunch.append([(s*x,hi,z) for x,hi in
                                [(w-.178,low-.021),(width-.009,low),(width+.003,Y-.129),
                                 (width-.012,Y-.078),(width-.071,Y-.036),(w-.187,Y-.042)]])
@@ -148,13 +151,20 @@ def build(i,label,l,b,w,r,h,n,t):
             surround = trim if i in (0,7,8,9) else paint
             def lip(angle):
                 return [(s*(w+x),radius+R*sin(angle),z+R*cos(angle)) for R,x in
-                    [(r,-.048),(r,.014),(r+band*.35,.026+flare*.56),
+                    [(r-.014,-.055),(r-.014,.014),(r+band*.35,.026+flare*.56),
                      (r+band,.012+flare*.28),(r+band+.01,-.065)]]
             # Recessed mudguard closes the view into the opposite wheel well.
             trim.loft([[(s*(w-dx),radius+R*sin(angle),z+R*cos(angle))
                         for dx,R in [(.047,r-.011),(.392,r-.012),(.404,r+.018),(.049,r+.021)]]
                        for angle in [pi*k/12 for k in range(13)]],TYRE)
-            trim.rod((s*(w-.427),radius,z),(s*(w-.409),radius,z),radius-.086,TYRE,16)
+            # Cover the inboard opening down to the sill. The former hub disc
+            # left daylight between its edge and the wheelhouse crown.
+            reach = r + .016
+            back = [(.219, z+reach)] + [
+                (radius+reach*sin(pi*k/8), z+reach*cos(pi*k/8)) for k in range(9)
+            ] + [(.219, z-reach)]
+            trim.loft([[(s*(w-dx), y, depth) for y,depth in back]
+                       for dx in (.393,.419)], TYRE)
             surround.loft([lip(pi*k/14) for k in range(15)],TYRE if surround is trim else white)
         # Curved glass follows the rake of each cabin. Pillars widen below the roof.
         pp = [.44,.56,.47,.413,.373,.395,.427,.515,.39,.357][i]

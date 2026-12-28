@@ -160,7 +160,7 @@
 | [brandbil.glb](<../vehicles/brandbil.glb>) | 164,978 | 28 | 0 |
 | [bulldozer.glb](<../vehicles/bulldozer.glb>) | 188,192 | 15 | 0 |
 | [chevray_g20.glb](<../vehicles/chevray_g20.glb>) | 54,066 | 17 | 1 |
-| [citron_brygga.glb](<../vehicles/citron_brygga.glb>) | 13,516 | 6 | 0 |
+| [citron_brygga.glb](<../vehicles/citron_brygga.glb>) | 13,436 | 6 | 0 |
 | [city_bus.glb](<../vehicles/city_bus.glb>) | 82,806 | 52 | 0 |
 | [classic_estate.glb](<../vehicles/classic_estate.glb>) | 55,177 | 16 | 0 |
 | [classic_fastback.glb](<../vehicles/classic_fastback.glb>) | 80,158 | 23 | 0 |
@@ -168,13 +168,13 @@
 | [compact_convertible.glb](<../vehicles/compact_convertible.glb>) | 223,844 | 21 | 0 |
 | [crawler_excavator.glb](<../vehicles/crawler_excavator.glb>) | 93,932 | 19 | 0 |
 | [dam_pickup.glb](<../vehicles/dam_pickup.glb>) | 86,950 | 20 | 0 |
-| [dassa_dunge.glb](<../vehicles/dassa_dunge.glb>) | 12,548 | 6 | 0 |
+| [dassa_dunge.glb](<../vehicles/dassa_dunge.glb>) | 12,468 | 6 | 0 |
 | [doctor_suv.glb](<../vehicles/doctor_suv.glb>) | 184,709 | 38 | 0 |
 | [electric_kick_scooter.glb](<../vehicles/electric_kick_scooter.glb>) | 38,692 | 11 | 0 |
 | [electric_sedan.glb](<../vehicles/electric_sedan.glb>) | 78,380 | 28 | 0 |
 | [emergency_front_module.glb](<../vehicles/emergency_front_module.glb>) | 864 | 3 | 0 |
 | [emergency_roof_bar.glb](<../vehicles/emergency_roof_bar.glb>) | 9,504 | 5 | 0 |
-| [fait_pinna.glb](<../vehicles/fait_pinna.glb>) | 12,784 | 6 | 0 |
+| [fait_pinna.glb](<../vehicles/fait_pinna.glb>) | 12,704 | 6 | 0 |
 | [family_estate.glb](<../vehicles/family_estate.glb>) | 292,878 | 31 | 0 |
 | [farm_tractor.glb](<../vehicles/farm_tractor.glb>) | 163,192 | 17 | 2 |
 | [food_truck.glb](<../vehicles/food_truck.glb>) | 109,003 | 21 | 0 |
@@ -198,8 +198,8 @@
 | [monster_truck.glb](<../vehicles/monster_truck.glb>) | 104,616 | 16 | 0 |
 | [motorboat.glb](<../vehicles/motorboat.glb>) | 29,986 | 13 | 0 |
 | [multum.glb](<../vehicles/multum.glb>) | 127,322 | 22 | 1 |
-| [nissla_juni.glb](<../vehicles/nissla_juni.glb>) | 13,196 | 6 | 0 |
-| [pejo_tour.glb](<../vehicles/pejo_tour.glb>) | 12,536 | 6 | 0 |
+| [nissla_juni.glb](<../vehicles/nissla_juni.glb>) | 13,116 | 6 | 0 |
+| [pejo_tour.glb](<../vehicles/pejo_tour.glb>) | 12,456 | 6 | 0 |
 | [peterbild_379.glb](<../vehicles/peterbild_379.glb>) | 153,052 | 36 | 3 |
 | [police_minibus.glb](<../vehicles/police_minibus.glb>) | 77,302 | 15 | 0 |
 | [police_motorcycle.glb](<../vehicles/police_motorcycle.glb>) | 76,391 | 15 | 0 |
@@ -211,7 +211,7 @@
 | [raggarbil.glb](<../vehicles/raggarbil.glb>) | 45,092 | 13 | 0 |
 | [rally_coupe.glb](<../vehicles/rally_coupe.glb>) | 180,020 | 21 | 2 |
 | [refuse_truck.glb](<../vehicles/refuse_truck.glb>) | 136,024 | 24 | 1 |
-| [renaud_tindra.glb](<../vehicles/renaud_tindra.glb>) | 12,920 | 6 | 0 |
+| [renaud_tindra.glb](<../vehicles/renaud_tindra.glb>) | 12,840 | 6 | 0 |
 | [rescue_hovercraft_fan.glb](<../vehicles/rescue_hovercraft_fan.glb>) | 196 | 1 | 0 |
 | [rescue_hovercraft_hull.glb](<../vehicles/rescue_hovercraft_hull.glb>) | 532 | 1 | 0 |
 | [rescue_hovercraft_rudder.glb](<../vehicles/rescue_hovercraft_rudder.glb>) | 56 | 1 | 0 |
@@ -222,7 +222,7 @@
 | [round_baler_cover.glb](<../vehicles/round_baler_cover.glb>) | 500 | 1 | 0 |
 | [sandcat.glb](<../vehicles/sandcat.glb>) | 77,694 | 12 | 0 |
 | [shopping_trike.glb](<../vehicles/shopping_trike.glb>) | 153,726 | 24 | 1 |
-| [skova_otta.glb](<../vehicles/skova_otta.glb>) | 12,368 | 6 | 0 |
+| [skova_otta.glb](<../vehicles/skova_otta.glb>) | 12,288 | 6 | 0 |
 | [snow_groomer_blade_wing.glb](<../vehicles/snow_groomer_blade_wing.glb>) | 52 | 1 | 0 |
 | [snow_groomer_engine.glb](<../vehicles/snow_groomer_engine.glb>) | 492 | 1 | 0 |
 | [snow_groomer_louvre.glb](<../vehicles/snow_groomer_louvre.glb>) | 68 | 1 | 0 |
@@ -237,7 +237,7 @@
 | [telehandler_hood.glb](<../vehicles/telehandler_hood.glb>) | 388 | 1 | 0 |
 | [teslo_sybertrak.glb](<../vehicles/teslo_sybertrak.glb>) | 84,644 | 25 | 2 |
 | [tipper.glb](<../vehicles/tipper.glb>) | 127,348 | 28 | 1 |
-| [toya_ylva.glb](<../vehicles/toya_ylva.glb>) | 12,416 | 6 | 0 |
+| [toya_ylva.glb](<../vehicles/toya_ylva.glb>) | 12,336 | 6 | 0 |
 | [track_coupe.glb](<../vehicles/track_coupe.glb>) | 125,445 | 21 | 0 |
 | [track_tamper_bank.glb](<../vehicles/track_tamper_bank.glb>) | 212 | 1 | 0 |
 | [track_tamper_cab.glb](<../vehicles/track_tamper_cab.glb>) | 892 | 1 | 0 |
@@ -253,8 +253,8 @@
 | [tree_spade_reservoir.glb](<../vehicles/tree_spade_reservoir.glb>) | 116 | 1 | 0 |
 | [trionn_530.glb](<../vehicles/trionn_530.glb>) | 71,012 | 17 | 0 |
 | [viarello_huntsman.glb](<../vehicles/viarello_huntsman.glb>) | 68,624 | 23 | 0 |
-| [voksmark_glimt.glb](<../vehicles/voksmark_glimt.glb>) | 12,256 | 6 | 0 |
-| [volva_sal.glb](<../vehicles/volva_sal.glb>) | 12,596 | 6 | 0 |
+| [voksmark_glimt.glb](<../vehicles/voksmark_glimt.glb>) | 12,176 | 6 | 0 |
+| [volva_sal.glb](<../vehicles/volva_sal.glb>) | 12,516 | 6 | 0 |
 | [vovlo_434.glb](<../vehicles/vovlo_434.glb>) | 144,939 | 28 | 0 |
 | [watering_tanker_tandem_guard.glb](<../vehicles/watering_tanker_tandem_guard.glb>) | 84 | 1 | 0 |
 | [wheel_loader.glb](<../vehicles/wheel_loader.glb>) | 60,052 | 14 | 0 |

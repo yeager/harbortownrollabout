@@ -65,7 +65,7 @@ The pinned Linux everyday car test passed with both drivers and checked all 40 m
 
 The earlier [texture pilot](../test-reviews/everyday-wheel-pbr-pilot-amd-20261222.md) had uneven results. The new shader reads the original packed vertex colours at import-defined boundaries. There are no texture fetches, extra surfaces or new geometry. All four wheels still share one mesh per car. Only the wheel mesh gets the new material. Enamel, windows, cabin and lights remain separate. The game now recognises this material as a tyre for the dirt overlay.
 
-The material estimate rises from 50 to 55 on each of the ten cars. Dark spokes remain distinct from the barrel on 68, 73 and 74. The narrower ten-spoke rims on 71 and 72 keep their openings. The lighter five to eight spokes on 66, 67, 69, 70 and 75 show less white clipping. The arches still show gaps, especially on 66 and 73. The tyres need tread and the flat barrels lack brake hardware. Body and silhouette scores are unchanged.
+The material estimate rises from 50 to 55 on each of the ten cars. Dark spokes remain distinct from the barrel on 68, 73 and 74. The narrower ten-spoke rims on 71 and 72 keep their openings. The lighter five to eight spokes on 66, 67, 69, 70 and 75 show less white clipping. The original arches showed gaps, especially on 66 and 73. See the [liner revision](#wheel-arch-liners). The tyres need tread and the flat barrels lack brake hardware. Body and silhouette scores are unchanged.
 
 The everyday car test checked four shared wheels, a single surface, the shader and all four colour codes on each traffic and player model. Both drivers completed the existing fit and driving checks. The side-on culling comparison changed at most two luminance pixels per wheel capture.
 
@@ -90,3 +90,15 @@ Linux Compatibility, Godot NG 26443087b, eight llvmpipe workers at 960 × 760. T
 | Low light 6 m | 20.22 | 19.39 | 21.45 | 20.85 |
 
 In a separate first run with the same cameras, mean frame times changed from 22.87 to 21.64, 20.19 to 18.67, 15.84 to 14.86 and 19.57 to 18.63 ms respectively.
+
+## Wheel arch liners
+
+[Original and revised wheel wells](../verification/everyday-arches.jpg) and [front wheels at both steering limits](../verification/everyday-arch-lock.jpg) follow road ID order 66–75. The [front splashguard reference](https://www.ebay.co.uk/itm/225790401381) informed the continuous curved coverage. Dimensions follow the game tyre envelope.
+
+The old circular plate stopped 86 mm inside the tread radius. A curved panel now extends down to the sill behind each wheel. A 14 mm return on the arch lip covers the exposed painted edges between the curved liner and the pressed body. A separate correction to the hybrid nose prevents the lower edge folding over the shoulder in the exported mesh. The upper gaps are closed. Small side openings near the bumper are still visible at some steering angles. The tyres still lack tread and the provisional scores remain unchanged.
+
+Bob 1.3.1 and Blender 5.3.1 reproduced all ten baseline GLBs byte for byte before editing. The Blender game profile passed on all ten revised sources and ten reimported exports. Random-colour and wire views covered the front, right, underside and three-quarter angle. Accepted warnings cover split vertices at export seams, 11–22 hidden opposing fitting pairs per car and four contact pairs between glass and enamel on the compact estate. These closed components retain their contact surfaces.
+
+Run Blender in background mode with factory settings and Python exit code 1 on `tools/everyday_clearance.py`, then repeat with `-- --glb`. Each pass checked 4,880 rays at 12 and 32 mm beyond the tyre and 1,360 poses including every whole degree from −33 to +33 for both front wheels. The original city hatchback failed the first ray. Both revised passes found zero misses and no tyre intersections. The everyday car gameplay test passed with both drivers.
+
+The revised backing uses 20 fewer triangles per wheel, saving 800 across ten cars. In the moving camera fixture above, switching only Fittings and Everyday enamel meshes between builds kept draw counts unchanged. Mean ms/frame changed from 21.53 to 21.03, 18.94 to 18.81, 15.13 to 15.40 and 19.23 to 19.02. Corresponding p95 changed from 23.95 to 23.07, 19.71 to 19.88, 16.06 to 16.47 and 20.75 to 20.25. Mixed results on Linux software rendering give no general speedup claim.
