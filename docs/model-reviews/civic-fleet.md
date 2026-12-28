@@ -72,3 +72,20 @@ Same rig and sample counts as above, comparing 325373f5 to the draw-order change
 | Rear tandem, sunlit | 42.58 → 39.57 | 45.35 → 42.69 |
 
 The shaded front p95 increased. The distant mean difference is negligible. The largest gains were at the tandem. Matched final frames differed by more than five grayscale levels at two to nine pixels per view. Direct visual comparison retained the vent lips, raised nuts, tyre shoulders and wheel shading. The driving checks passed for all five trucks and cover material sharing between active and parked instances.
+
+## Cab grilles and mixer projectors
+
+The [MSM front quarter photograph](https://msmcommercials.com/products/2012-scania-r440-8x4-tipper) and road ID 31 reference above informed the dark radiator face and horizontal layers. The original five silver bars now share a single graphite mesh with folded lips and tapered ends. [Tipper comparison](../verification/tipper-vanes.jpg), original left. The tipper gains detail and material response but remains at 55 for likeness because of its flat nose and different axle layout. The recovery cab also uses these vanes at its own depth. Its lifting gear still needs review.
+
+[City day and night views](../verification/construction-grilles.jpg), tipper, mixer and heavy recovery from top to bottom. The mixer previously hid the curved upper lenses and built separate lamps behind the imported rims. The existing fitted projectors now serve both the player and construction traffic. Each traffic beam starts 35 mm ahead of the transformed lens centre. The two lower optics stay passive. [Mixer comparison](../verification/mixer-projectors.jpg) shows the former obstruction on the left with powered traffic lenses in both versions. The mixer reaches 60 provisionally. The cab finish and grille backing still lack surface variation.
+
+Rebuild using Bob 1.3.1 on PATH and Blender 5.3.1 with `blender -b --factory-startup --python-exit-code 1 -P tools/build_tipper_grille.py`. The [loft source](../../tools/tipper_grille.pipe) produces five watertight components. Blender UV mapping and reimported game mesh QA passed with split vertex and off-ground warnings for this mounted part. The exported 340 triangles replace 540 on the tipper and 420 on heavy recovery. The construction grille test checks contact at each of five heights, both backing depths, reuse and repeat fitting. Mixer hardware tests check the 117 remaining instanced parts in 32 groups on each site mixer, the six rotating assemblies and actual traffic beam positions. Concrete plant, tipper delivery, tipper headlamp optics and recovery cab glazing passed on pinned Godot NG.
+
+Linux llvmpipe Compatibility at 960 × 760 with shadows. ABBA BAAB against 3d845fae, four settling and twelve measured frames per block. Mean ms per frame and draw counts follow. The front views use the same camera at two sun intensities. An initial mixer fixture leaked resources at shutdown and was discarded. These mixer results use a fully initialized game with its city hidden and an isolated camera. The two reused curved lenses add a net 72–152 submitted primitives to the mixer views. Mixer times were mixed and these runs establish no city-wide FPS change.
+
+| View | Tipper ms | Tipper draws | Mixer ms | Mixer draws |
+| --- | --- | --- | --- | --- |
+| Front | 35.17 → 34.33 | 867 → 859 | 37.65 → 38.85 | 1314 → 1292 |
+| Oblique | 29.36 → 28.67 | 747 → 739 | 36.45 → 36.43 | 1145 → 1123 |
+| Whole vehicle | 22.50 → 22.39 | 944 → 932 | 25.56 → 25.92 | 1233 → 1205 |
+| Front in low sun intensity | 31.47 → 30.71 | 867 → 859 | 37.62 → 37.55 | 1314 → 1292 |

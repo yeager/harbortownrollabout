@@ -36,7 +36,7 @@ func build(city: Node3D, with_occupants := true) -> void:
 	chassis.rotation.y = PI
 	_add_registration_plate(city, "front", Vector3(0,.84,-4.105), -1.0)
 	preload("res://vehicles/construction_truck_cab.gd").build(city, self, chassis)
-	_build_headlights(city, chassis)
+	_name_headlights(chassis)
 	_build_windshield_wipers(city)
 	_build_side_markers(city)
 	for wheel: Node3D in chassis.find_children("Wheel*", "Node3D", true, false):
@@ -372,29 +372,17 @@ func _build_windshield_wipers(city: Node3D) -> void:
 		var end := joint + Vector3(.27,.048,.018)
 		city._tube_between(pivot, start, end, .018, rubber)
 
-func _build_headlights(city: Node3D, chassis: Node3D) -> void:
-	for lens: MeshInstance3D in chassis.find_children("Projector headlight*", "MeshInstance3D", true, false):
-		lens.hide()
-	for side in [-1,1]:
-		var center := Vector3(side*.97,1.19,-3.987)
-		city._make_box("Mixer headlamp housing", Vector3(.308,.334,.067), center, DARK, false, self)
-		city._make_box("Mixer headlamp reflector panel", Vector3(.265,.272,.024),
-			center + Vector3.FORWARD*.038, Color("#6a7475"), false, self)
-		var main := center + Vector3(-side*.044,.045,-.053)
-		_add_cylinder(city, "Mixer headlamp reflector ring", main, .075,.018,Vector3.RIGHT,STEEL)
-		var lens := _add_cylinder(city, "Mixer headlamp outer lens", main + Vector3.FORWARD*.012,
-			.055,.013,Vector3.RIGHT,Color("#d1dad5"))
-		lens.mesh.material = lens.material_override
-		lens.material_override = null
-		_add_cylinder(city, "Mixer secondary headlamp lens", center + Vector3(side*.076,.035,-.054),
-			.037,.018,Vector3.RIGHT,Color("#b7c3c0"))
-		city._make_box("Mixer headlamp lower light guide", Vector3(.206,.017,.013),
-			center + Vector3(0,-.091,-.056), Color("#e1e6d9"), false, self)
+func _name_headlights(chassis: Node3D) -> void:
+	# Keep the curved lenses in the imported reflector bowls. The mixer
+	# uses a different name for player beams and traffic lighting.
+	var lenses := chassis.find_children("Projector headlight*", "MeshInstance3D", true, false)
+	for i in lenses.size():
+		lenses[i].name = "Mixer headlamp outer lens %d" % i
 
 func add_traffic_headlights(city: Node3D) -> void:
 	var color := Color("#fff0d9")
 	var night := maxf(city.last_night, 0)
-	for lens: MeshInstance3D in find_children("Mixer headlamp outer lens*", "MeshInstance3D", false, false):
+	for lens: MeshInstance3D in find_children("Mixer headlamp outer lens*", "MeshInstance3D", true, false):
 		var finish := lens.get_active_material(0).duplicate() as StandardMaterial3D
 		finish.emission_enabled = true
 		finish.emission = color
@@ -403,7 +391,7 @@ func add_traffic_headlights(city: Node3D) -> void:
 		city.traffic_running_lenses.append(finish)
 		var beam := SpotLight3D.new()
 		beam.name = "Mixer traffic headlight"
-		beam.position = lens.position + Vector3.FORWARD * .035
+		beam.position = to_local(lens.to_global(lens.get_aabb().get_center())) + Vector3.FORWARD * .035
 		beam.rotation.x = deg_to_rad(-7.0)
 		beam.spot_range = 28.0
 		beam.spot_angle = 26.0

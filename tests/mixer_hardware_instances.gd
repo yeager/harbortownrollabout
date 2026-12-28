@@ -16,10 +16,21 @@ func verify() -> void:
 	var shared_trim: ArrayMesh
 	for mixer: Node3D in [site.mixer, site.pump_mixer]:
 		var counts: Vector2i = mixer.get_meta("hardware_instance_counts", Vector2i.ZERO)
-		# Six wheels now replace 120 imported nuts and vents before chassis batching.
-		assert(counts == Vector2i(122, 34), "Both construction mixers need the imported hardware groups")
+		# The shared wheel hardware and single folded grille replace 125 imported parts.
+		assert(counts == Vector2i(117, 32), "Both construction mixers need the imported hardware groups")
 		assert(MixerHardware.build(mixer) == Vector2i.ZERO, "Build must be idempotent")
 		var assembly := mixer.get_node("tipper/Harbor Town tipper") as Node3D
+		var lenses := assembly.find_children("Mixer headlamp outer lens*", "MeshInstance3D", false, false)
+		assert(lenses.size() == 2 and mixer.find_child("Mixer headlamp housing*", true, false) == null)
+		var beams := mixer.find_children("Mixer traffic headlight*", "SpotLight3D", false, false)
+		assert(beams.size() == (2 if mixer == site.mixer else 0))
+		for lens: MeshInstance3D in lenses:
+			var center := mixer.to_local(lens.to_global(lens.get_aabb().get_center()))
+			assert(lens.visible and absf(absf(center.x) - .97) < .001)
+			assert(absf(center.y - 1.33) < .001 and center.z < -4.06)
+			if mixer == site.mixer:
+				var origin := center + Vector3.FORWARD * .035
+				assert(beams.any(func(beam): return beam.position.distance_to(origin) < .001))
 		var groups := assembly.find_children("Static detail instances*", "MultiMeshInstance3D", true, false)
 		assert(groups.size() == counts.y)
 		for group: MultiMeshInstance3D in groups:
@@ -51,5 +62,5 @@ func verify() -> void:
 			var before: Transform3D = poses[trim]
 			assert(not before.basis.is_equal_approx(trim.global_basis), "Wheel hardware must rotate")
 			assert(before.origin.is_equal_approx(trim.global_position), "Trim must remain centred")
-	print("Both mixers grouped 122 chassis parts into 34 groups and rotated all six shared wheel assemblies")
+	print("Both mixers grouped 117 chassis parts into 32 groups and rotated all six shared wheel assemblies")
 	game._finish_quit(false)

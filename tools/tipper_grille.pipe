@@ -1,0 +1,4 @@
+# Five swept radiator vanes. Bob Z is vertical and -Y faces the road.
+def lip(h,d) = [(-h,.004),(-h+.011,-d+.006),(-h+.020,-d),(-h+.035,-d),(-h+.053,-d+.018),(-h+.063,.004)]
+def bar(w,h) = loft([(-w,lip(h,.016)),(-w+.043,lip(h,.043)),(-.31,lip(h,.053)),(.31,lip(h,.053)),(w-.043,lip(h,.043)),(w,lip(h,.016))],segs=6,align=false) | rot(0,90,0)
+Vanes = join(bar(.607,.005),bar(.635,.135),bar(.658,.265),bar(.679,.395),bar(.696,.525)) | smooth(angle=30) | mat("Satin graphite vanes",color=(.31,.35,.37),metallic=.42,roughness=.39)

@@ -7,6 +7,7 @@ const CHILD_SEAT_HIP_Y := 2.365 - CHILD_SEAT_DROP
 
 static func build(city: Node3D, cab: Node3D, chassis: Node3D, seat_drop := 0.0) -> void:
 	fit_wheel_hardware(chassis)
+	fit_grille(chassis)
 	var rubber := Color("#343639")
 	var vinyl := Color("#333b41")
 	for side in [-1, 1]:
@@ -71,6 +72,28 @@ static func add_speed_readout(city: Node3D, cab: Node3D) -> Label3D:
 	reading.font_size = 48
 	city._size_world_sign(reading, .218)
 	return reading
+
+
+static var grille_vanes: Mesh
+
+
+static func fit_grille(chassis: Node3D) -> void:
+	var recess := chassis.find_child("Recessed grille", true, false) as MeshInstance3D
+	if not recess:
+		return
+	var bars := recess.get_parent().find_children("Grille bar*", "MeshInstance3D", false, false)
+	if bars.size() != 5:
+		return
+	if not grille_vanes:
+		var source := preload("res://vehicles/tipper_grille.glb").instantiate()
+		grille_vanes = source.find_child("Vanes", true, false).mesh
+		source.free()
+	# Seat the five folded lips 4 mm into the front face of the radiator.
+	var first := bars[0] as MeshInstance3D
+	first.mesh = grille_vanes
+	first.position = recess.position + Vector3(0, -.2335, recess.get_aabb().end.z)
+	for i in range(1, bars.size()):
+		bars[i].free()
 
 
 static var wheel_hardware: ArrayMesh
