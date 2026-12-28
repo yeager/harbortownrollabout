@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Cull hidden Space Museum exhibits through the folded roof and compare elevated views](model-reviews/space-museum-whole-building-20261227.md#folded-roof-occlusion).
 - [x] [Correct lighting on both Space Museum gables](model-reviews/space-museum-whole-building-20261227.md#flat-gable-normals).
 - [x] [Replace four painted museum outlets with open downpipe shoes and check walkway clearance](model-reviews/space-museum-whole-building-20261227.md#downpipe-shoes).
 - [x] [Fit a weather-responsive mineral roof to the fire station without darkening the bays](model-reviews/fire-station-whole-building-20261227.md#mineral-roof).

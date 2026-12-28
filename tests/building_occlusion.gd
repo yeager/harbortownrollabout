@@ -8,12 +8,15 @@ func verify() -> void:
 	root.add_child(game)
 	game._start_game()
 	game.set_process(false)
-	assert(game.building_occluder_cores.size() == 28, "Fifteen city cores and thirteen opaque hangar sections")
+	assert(game.building_occluder_cores.size() == 30, "Fifteen city cores, thirteen hangar walls and two roof sheets")
 	var renamed := 0
 	var hangar := 0
 	var wings := 0
 	for core: MeshInstance3D in game.building_occluder_cores:
 		if game.get_node("Rymdhamnen").is_ancestor_of(core):
+			if core.name.begins_with("Folded roof sheet"):
+				assert(core.get_active_material(0).transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
+				continue
 			if core.name.begins_with("Entrance wing cladding"):
 				wings += 1
 			else:
@@ -30,6 +33,9 @@ func verify() -> void:
 	var signs := 4 if "--station-sign-occluders" in OS.get_cmdline_user_args() else 0
 	assert(game.station_sign_cores.size() == signs)
 	assert(instances.size() == 38 + signs)
+	var roofs: Array[Node] = game.get_node("Rymdhamnen").find_children("Roof occluder", "OccluderInstance3D", true, false)
+	assert(roofs.size() == 2)
+	instances.append_array(roofs)
 	var row := game.find_children("Townhouse occluder*", "OccluderInstance3D", true, false) as Array
 	assert(row.size() == 2 and game.townhouse_shells.size() == 5)
 	var envelope := AABB()

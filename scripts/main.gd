@@ -14318,10 +14318,11 @@ func _add_building_occluders() -> int:
 		if mesh in townhouse_shells:
 			continue
 		var bounds := mesh.get_aabb()
-		# Thin, solid box walls only occlude within their middle half. Leave
+		# Thin walls and folded roof sheets only occlude within their middle half. Leave
 		# the usual clearance at both ends and around garage openings.
 		var margin := Vector3.ONE * .18
-		if mesh.mesh is BoxMesh:
+		var roof := mesh.name.begins_with("Folded roof sheet")
+		if mesh.mesh is BoxMesh or roof:
 			margin = margin.min(bounds.size * .25)
 			if mesh in station_sign_cores:
 				# Flat opaque box without bevels. Keep 5 cm inside the face perimeter.
@@ -14332,7 +14333,7 @@ func _add_building_occluders() -> int:
 		var shape := BoxOccluder3D.new()
 		shape.size = bounds.size
 		var occluder := OccluderInstance3D.new()
-		occluder.name = "Building occluder"
+		occluder.name = "Roof occluder" if roof else "Building occluder"
 		occluder.occluder = shape
 		occluder.position = bounds.get_center()
 		mesh.add_child(occluder)

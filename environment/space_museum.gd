@@ -38,7 +38,7 @@ func build(city: Node3D, street_edge_x: float) -> void:
 			_flatten_gable_normals(part)
 		# Only solid courses can hide the exhibit. Leave the windows and doorway open.
 		if part.name.begins_with("Corrugated wall") or part.name == "Back wall" \
-				or part.name.begins_with("Entrance wing cladding"):
+				or part.name.begins_with("Entrance wing cladding") or part.name.begins_with("Folded roof sheet"):
 			city.building_occluder_cores.append(part)
 	var fascia := ShaderMaterial.new()
 	fascia.shader = preload("res://environment/hangar_fascia.gdshader")

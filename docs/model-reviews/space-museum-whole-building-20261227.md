@@ -215,3 +215,20 @@ Linux NG 26443087b Compatibility llvmpipe, paused city, 55 degree field of view,
 | Rear night | 119 | 19.80 | 19.20 |
 
 The route test passed. All seven occlusion views matched with the thirteen walls off, on and restored. Rear draws were 1524, 682 and 1524.
+
+## Folded roof occlusion
+
+The two opaque sloped sheets now hide geometry behind them when building occlusion is enabled. Each box inherits its sheet transform and occupies the middle half of the 0.35-unit thickness, with 0.18 units of clearance around the perimeter. The existing museum wall switch still controls only the thirteen walls.
+
+A paused Linux Compatibility trial used the pinned engine on llvmpipe at 960 × 760. With the walls active, alternate roof coverage off and on in ABBA BAAB order. Allow 16 frames to settle, then measure 12 frames per block. The last RGB pair matched exactly in all four views.
+
+| Local camera | Draws off → on | Mean ms off → on |
+| --- | ---: | ---: |
+| Rear above (8,42,38) | 1200 → 746 | 48.44 → 47.92 |
+| Side above (-34,32,1) | 1255 → 808 | 47.41 → 41.36 |
+| Entrance above (3,47,-24) | 1152 → 746 | 44.11 → 41.99 |
+| Entrance at night (0,3,-48) | 645 → 645 | 42.43 → 41.33 |
+
+The control also fluctuated, so the small rear timing change is inconclusive. The clearest gain was above the side wall. Driving performance and Windows remain unverified for this change. The daylight captures show little surface definition on the bright roof. Keep that material issue open and the visual score unchanged.
+
+Run `tests/building_occlusion.gd` to check all corners against the actual mesh planes and `tests/space_museum_render.gd -- --check-hangar-walls` to compare seven wall views and three elevated roof views with coverage off, on and off again.

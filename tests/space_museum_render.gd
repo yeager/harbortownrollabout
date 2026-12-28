@@ -96,15 +96,23 @@ func compare_walls(game: Node3D, site: Node3D, camera: Camera3D) -> void:
 		[Vector3(0,3,44), Vector3(0,6,26), 0],
 		[Vector3(0,3,-48), Vector3(0,7,-24), 0],
 		[Vector3(34,2,6), Vector3(21,5,0), 1],
+		[Vector3(8,42,38), Vector3(0,12,0), 0],
+		[Vector3(-34,32,1), Vector3(0,12,0), 0],
+		[Vector3(3,47,-24), Vector3(0,12,0), 0],
 	]
+	var roofs := site.find_children("Roof occluder", "OccluderInstance3D", true, false)
+	assert(roofs.size() == 2)
 	for view in views:
+		var elevated: bool = view[0].y > 30
+		for wall in walls:
+			wall.visible = true
 		game.time_mode = view[2]
 		game._update_daylight(0)
 		camera.look_at_from_position(site.to_global(view[0]), site.to_global(view[1]))
 		var reference := PackedByteArray()
 		var draws := PackedInt32Array()
 		for enabled in [false, true, false]:
-			for wall in walls:
+			for wall in (roofs if elevated else walls):
 				wall.visible = enabled
 			for i in 16:
 				await RenderingServer.frame_post_draw
@@ -117,12 +125,12 @@ func compare_walls(game: Node3D, site: Node3D, camera: Camera3D) -> void:
 				quit(1)
 				return
 		print("Hangar draws ", view[0], " ", draws)
-		# The rear wall must actually hide geometry before accepting equal captures.
-		if view[0] == Vector3(0,3,44) and draws[1] >= mini(draws[0], draws[2]):
-			printerr("No rear-wall occlusion detected")
+		# Require actual coverage from the rear wall and each elevated roof view.
+		if (elevated or view[0] == Vector3(0,3,44)) and draws[1] >= mini(draws[0], draws[2]):
+			printerr("No occlusion detected at ", view[0])
 			quit(1)
 			return
-	print("Seven hangar views matched with wall coverage off, on and restored.")
+	print("Ten hangar views matched with wall or roof coverage off, on and restored.")
 	game._finish_quit(false)
 
 # Use -- --hangar-drive-by with desktop Compatibility. Only the camera moves.
