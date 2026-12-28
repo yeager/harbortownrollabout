@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit Venue forecourt paving and warm window light while preserving scooter access](model-reviews/venue-whole-building-20261227.md#forecourt-stone-and-window-light).
 - [x] [Paint an Orbiter 103 mural on the museum rear wall and check interior visibility](model-reviews/space-museum-whole-building-20261227.md#orbiter-mural).
 - [x] [Replace the washed-out museum roof finish and compare four day and night views](model-reviews/space-museum-whole-building-20261227.md#standing-seam-roof).
 - [x] [Cull hidden Space Museum exhibits through the folded roof and compare elevated views](model-reviews/space-museum-whole-building-20261227.md#folded-roof-occlusion).

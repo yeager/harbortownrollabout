@@ -87,3 +87,20 @@ The owner's private night photograph shows warm pools across the steps beside th
 | Street night | 109 | 19.44 | 19.16 |
 | Close day | 181 | 27.45 | 27.00 |
 | Close night | 109 | 26.29 | 25.00 |
+
+## Forecourt stone and window light
+
+The owner's private night photograph shows broad paving joints and warm light falling on the damp approach. The 10.02 × 6.7 m forecourt now uses twelve flags across and ten courses deep, fitted to the existing mesh. The pattern and dimensions are an interpretation. Light fades from the glazed frontage using the same night transition as the neighboring displays. This is a material approximation without moving shadows. The shared quay shader remains unchanged.
+
+![Original left and revised right, dry street and wet close views in day and night lighting](../verification/venue-court.jpg)
+
+Paused Linux llvmpipe Compatibility on the pinned engine at 960 × 760, far plane 56. Alternate sidewalk and stone in ABBA BAAB order with six settling frames and twelve timed frames per block. The street camera at local (-11,5,12) targets (-1,2.4,1). The close camera at (3,2,9) targets (-1,.35,3.8). Set wet to one on both finishes for the close views.
+
+| View | Draws in both | Mean ms sidewalk → stone |
+| --- | ---: | ---: |
+| Dry street day | 190 | 24.53 → 23.84 |
+| Dry street night | 109 | 24.14 → 22.93 |
+| Wet close day | 515 | 34.50 → 35.91 |
+| Wet close night | 390 | 35.94 → 36.96 |
+
+Keep the close-view cost open. This comparison measures neither first-use shader compilation nor Windows gameplay. Venue passed 64 walking and scooter checks, the surrounding 39 destinations retained clearance and the weather transition test passed. The detached building and open lawn still limit likeness to 50/100.

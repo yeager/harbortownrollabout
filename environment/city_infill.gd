@@ -20,6 +20,7 @@ var glass: StandardMaterial3D
 var screen := ShaderMaterial.new()
 var apartment_glass := ShaderMaterial.new()
 var arcade_glass := ShaderMaterial.new()
+var salon_paving := ShaderMaterial.new()
 var panes: Array[ArrayMesh] = []
 var bike_tube := CylinderMesh.new()
 var rendered_night := -1.0
@@ -322,6 +323,13 @@ func build(city: Node3D) -> void:
 			var paving: MeshInstance3D = city._make_driving_surface("Infill pedestrian path " + site.id,
 				Vector3(path.size.x, .14, path.size.y), at, Color.WHITE)
 			paving.material_override = section.finish
+			if site.kind == "salon":
+				salon_paving.shader = preload("res://environment/venue_court.gdshader")
+				salon_paving.set_shader_parameter("window_center", Vector2(lot.position.x, lot.position.z + path.position.y))
+				city.ground_finishes.append(salon_paving)
+				paving.material_override = salon_paving
+				# Keep the apron in the walkway index after replacing the sidewalk finish.
+				paving.add_to_group("pedestrian_only_pavement")
 			paving.add_to_group("infill_pedestrian_paths")
 			paving.set_meta("infill_lot", site.id)
 	update_lights(0)
@@ -638,6 +646,7 @@ func _notification(what: int) -> void:
 func update_lights(night: float) -> void:
 	if night == rendered_night: return
 	rendered_night = night
+	salon_paving.set_shader_parameter("window_light", smoothstep(.2, .85, night))
 	apartment_glass.set_shader_parameter("night", smoothstep(.2, .85, night))
 	arcade_glass.set_shader_parameter("night", smoothstep(.2, .85, night))
 	screen.set_shader_parameter("night", smoothstep(.2, .85, night))

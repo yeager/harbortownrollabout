@@ -18,6 +18,19 @@ func run() -> void:
 	game.set_process(false)
 	game.set_physics_process(false)
 	var lot = game.city_infill.get_node("Venue")
+	var court := game.find_child("Infill pedestrian path Venue", true, false) as MeshInstance3D
+	var stone := game.city_infill.salon_paving as ShaderMaterial
+	assert(court.material_override == stone and stone in game.ground_finishes)
+	assert(court.get_aabb().size.is_equal_approx(Vector3(10.02, .14, 6.7)))
+	var window_center: Vector2 = stone.get_shader_parameter("window_center")
+	assert(window_center.is_equal_approx(Vector2(lot.position.x, lot.position.z + 2.5)))
+	assert(stone != game.quay_finish and stone.shader == preload("res://environment/venue_court.gdshader"))
+	for mode in [1, 0]:
+		game.time_mode = mode
+		game._update_daylight(0)
+		var spill: float = stone.get_shader_parameter("window_light")
+		assert(spill > .8 if mode == 1 else spill < .2)
+	assert(game.scooter_walk_surfaces.has(court.global_transform * court.get_aabb()))
 	var shell := lot.find_child("Venue facade", true, false) as MeshInstance3D
 	var steps := shell.get_surface_override_material(surface(shell, "Nickel")) as ShaderMaterial
 	assert(steps and steps.shader == preload("res://environment/venue_steps.gdshader"))
@@ -68,6 +81,8 @@ func run() -> void:
 		var apron := Vector3(lerpf(3.24, -4.87, i / 31.0), .265, 3.39)
 		assert(game._on_foot_clear(lot.to_global(door)), str(door))
 		assert(game._on_foot_clear(lot.to_global(apron)), str(apron))
+		assert(game._scooter_on_walkway(lot.to_global(door)))
+		assert(game._scooter_on_walkway(lot.to_global(apron)))
 	assert(not game._on_foot_clear(lot.to_global(Vector3(3.24, .265, 2.45))))
 	print("VENUE_OK: sign, corner glazing, stylist, two stations, two solids and 64 approach points")
 	game._finish_quit(false)
