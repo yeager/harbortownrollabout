@@ -23,7 +23,7 @@
 - [x] Check assembled subjects and linked review headings alongside the gallery scores.
 - [x] [Fit vertical grain and group the fire tower boards](model-reviews/fire-station-whole-building-20261227.md#drying-tower).
 - [x] [Fit inward-facing high windows at the fire station](model-reviews/fire-station-whole-building-20261227.md#garage-side-glass).
-- [ ] Review the fire station roof edge and flashing.
+- [x] [Fit fire station perimeter flashing and group the three smoke vents by material](model-reviews/fire-station-whole-building-20261227.md#roof-flashing).
 - [x] [Shade the classroom windows, light selected bays after dark and batch the clock dial](model-reviews/school-whole-building-20261227.md#classroom-glazing).
 - [ ] Review the school end elevations from the alley and compare daylight reflections on hardware.
 - [x] [Review all four villa exteriors, add rear windows, timber courses and grouped trim](model-reviews/villa-timber.md).

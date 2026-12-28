@@ -112,3 +112,19 @@ Six instances now submit 24 glass triangles instead of 72. Linux Godot NG 264430
 The dimensions follow the shipped station shell and equipment in tools/build_environment.py and scripts/main.gd. Each door, beam and strip now has a distinct name so Godot cannot replace duplicate names with anonymous mesh IDs during the clearance test. The regression checks roof contact, fixture attachment, track support and a clear band above the window frames.
 
 Linux Godot NG 26443087b Compatibility on llvmpipe with a 32 m far plane. The revised run overlapped a second graphical test, so the recorded timings are unsuitable for performance comparisons.
+
+## Roof flashing
+
+[Original left and revised right](../verification/fire-roof-flashing.jpg). The exposed slab now has a graphite cap, turned-down apron and narrow projecting galvanized lip. The [GAF commercial drip edge](https://www.gaf.com/en-us/roofing-materials/commercial-roofing-materials/perimeter-edge-metal/everguard-tpo-drip-edge) informed the profile. Dimensions and colours follow the fictional station. The main roof field still lacks membrane seams, so material response remains 50.
+
+The three static smoke vents share the perimeter materials. Roof hardware falls from 24 meshes to three, retaining the original 4,512 vent triangles and adding 144 for the folded edges. The larger batches lose independent component culling. The comparison uses the imported station with tower grain on both sides, excluding runtime bay additions and preparation cost.
+
+Linux Godot NG 26443087b Compatibility on eight llvmpipe workers at 960 × 760. Four ABBA rounds per view, five settling frames and ten measured frames per block.
+
+| View | Draws | Mean ms | Faster pairs |
+| --- | --- | --- | --- |
+| Front roof | 999 → 907 | 39.84 → 37.50 | 8/8 |
+| Hinge side | 366 → 338 | 34.52 → 34.64 | 4/8 |
+| Dim overview | 597 → 548 | 21.31 → 20.52 | 3/8 |
+
+Only the front roof view improved consistently. No general frame rate gain established.

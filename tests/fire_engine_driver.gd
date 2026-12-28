@@ -16,6 +16,7 @@ func check_driver() -> void:
 		return
 	var station: Node3D = game.get_node("Brandstationen")
 	check_tower_boards(station)
+	check_roof_hardware(station)
 	check_fixed_bay_details(station, game.fire_bay_glass)
 	var walls := 0
 	var siding: ShaderMaterial
@@ -946,3 +947,27 @@ func check_tower_boards(station: Node3D) -> void:
 	assert(paint.detail_albedo and paint.detail_normal and paint.roughness_texture)
 	var data := tower.mesh.surface_get_arrays(0)
 	assert(data[Mesh.ARRAY_TANGENT].size() == 4 * data[Mesh.ARRAY_VERTEX].size())
+
+func check_roof_hardware(station: Node3D) -> void:
+	var source := preload("res://environment/brandstation.glb").instantiate()
+	var originals := source.find_children("Smoke vent *", "MeshInstance3D", true, false)
+	assert(originals.size() == 24)
+	var expected := {}
+	for part: MeshInstance3D in originals:
+		var finish := part.get_active_material(0)
+		if not expected.has(finish): expected[finish] = PackedVector3Array()
+		expected[finish].append_array(part.transform * part.mesh.get_faces())
+	source.free()
+	var groups := station.find_children("Roof hardware *", "MeshInstance3D", false, false)
+	assert(groups.size() == 3 and expected.size() == 3)
+	var extra := 0
+	for group: MeshInstance3D in groups:
+		var finish := group.get_active_material(0)
+		var points := group.mesh.get_faces()
+		var original: PackedVector3Array = expected[finish]
+		assert(points.size() >= original.size())
+		for i in original.size():
+			assert(points[i].distance_to(original[i]) < .001, "Roof vent moved during grouping")
+		extra += points.size() - original.size()
+		expected.erase(finish)
+	assert(expected.is_empty() and extra == 4 * 3 * 36)

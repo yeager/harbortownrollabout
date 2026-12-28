@@ -3,6 +3,7 @@ extends RefCounted
 # Fixed trim only. Door guides, lights and collision bodies remain independent.
 static func install(station: Node3D, glass: Material) -> void:
 	finish_tower(station)
+	finish_roof(station)
 	var frames: Array[Vector3] = []
 	var panes: Array[Vector3] = []
 	var strips: Array[Vector3] = []
@@ -124,3 +125,45 @@ static func finish_tower(station: Node3D) -> void:
 	visual.mesh = batch.commit()
 	boards[0].get_parent().add_child(visual)
 	for board in boards: board.free()
+
+static func finish_roof(station: Node3D) -> void:
+	var vents := station.find_children("Smoke vent *", "MeshInstance3D", true, false)
+	if vents.is_empty(): return
+	var groups: Dictionary[Material, SurfaceTool] = {}
+	var to_station := station.global_transform.affine_inverse()
+	var flashing: SurfaceTool
+	var steel: SurfaceTool
+	for part: MeshInstance3D in vents:
+		var finish := part.get_active_material(0)
+		if not groups.has(finish):
+			var surface := SurfaceTool.new()
+			surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+			surface.set_material(finish)
+			groups[finish] = surface
+		var batch: SurfaceTool = groups[finish]
+		batch.append_from(part.mesh, 0, to_station * part.global_transform)
+		if part.name.begins_with("Smoke vent roof flashing"): flashing = batch
+		if part.name.begins_with("Smoke vent insulated curb"): steel = batch
+	var roof := station.find_child("Station roof", true, false) as MeshInstance3D
+	var bounds := (to_station * roof.global_transform) * roof.get_aabb()
+	var unit := BoxMesh.new()
+	unit.size = Vector3.ONE
+	for edge in 4:
+		var turn := Basis(Vector3.UP, edge * PI * .5)
+		var span := bounds.size.x if edge % 2 == 0 else bounds.size.z
+		var depth := bounds.size.z if edge % 2 == 0 else bounds.size.x
+		var rim := Vector3(bounds.get_center().x, bounds.end.y, bounds.get_center().z) + turn.z * depth * .5
+		# Butt the short returns against the front and back runs.
+		var full := edge % 2 == 0
+		var cap := Vector3(span + (.06 if full else -.26), .036, .16)
+		var apron := Vector3(span + (.06 if full else -.02), .16, .04)
+		var lip := Vector3(span + (.091 if full else -.019), .025, .055)
+		flashing.append_from(unit, 0, Transform3D(turn.scaled_local(cap), rim - turn.z*.05))
+		flashing.append_from(unit, 0, Transform3D(turn.scaled_local(apron), rim + turn*Vector3(0,-.09,.01)))
+		steel.append_from(unit, 0, Transform3D(turn.scaled_local(lip), rim + turn*Vector3(0,-.17,.018)))
+	for finish: Material in groups:
+		var visual := MeshInstance3D.new()
+		visual.name = "Roof hardware " + finish.resource_name
+		visual.mesh = groups[finish].commit()
+		station.add_child(visual)
+	for part in vents: part.free()
