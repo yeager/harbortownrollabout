@@ -189,6 +189,14 @@ func run() -> void:
 					if absf(point.x - (-1.0 + pot * .32)) < .105: bottom = minf(bottom, point.y)
 				assert(is_equal_approx(bottom, 1.04), "Pot must touch the worktop")
 		if site.kind == "rain":
+			var plants := plot.get_node("Infill rain sedge") as MeshInstance3D
+			assert(plot.get_meta("semantic_parts")["rain sedge clump"] == 72)
+			assert(plot.get_meta("semantic_parts")["sedge seed head"] == 72)
+			assert(mesh_cost(plants).triangles <= 4600)
+			for vertex in plants.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+				assert(absf(absf(vertex.x) - 4.4) <= 2.1 and absf(vertex.z + 1) <= 3.35)
+				# Include the seed head above the highest blade.
+				assert(vertex.y >= .249 and vertex.y <= .25 + .606 * 1.52 + .0675)
 			var stone := plot.get_node("Infill sandstone") as MeshInstance3D
 			var paving: PackedVector3Array = stone.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 			for row in 4:

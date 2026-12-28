@@ -4,7 +4,7 @@
 
 - **Reading garden 55/100**. The two rows and rain cap recall the [Little Free Library two-storey cabinet](https://shop.littlefreelibrary.org/collections/all-products/products/amish-two-story). The cabinet now clears the planting. Each book rests on its shelf. The open front lacks weather protection and the spines need more variation.
 - **Herb garden initially 50/100**. The lower shelf follows the [Forest potting bench](https://www.forestgarden.co.uk/product/potting-bench/). The four legs now reach the lawn and the five pots touch the worktop. The original tops looked solid and lacked soil and seedlings.
-- **Rain garden 50/100**. Compared with [RHS gravel planting](https://www.rhs.org.uk/plants/for-places/gravel-gardens), the repeated planting rows look too uniform. This is a dry landscape model without simulated drainage. Eight stones now rest on the ground. The cross path meets both adjacent sections without overlap.
+- **Rain garden initially 50/100**. Compared with [RHS gravel planting](https://www.rhs.org.uk/plants/for-places/gravel-gardens), the repeated planting rows look too uniform. This is a dry landscape model without simulated drainage. Eight stones now rest on the ground. The cross path meets both adjacent sections without overlap.
 
 The access test checks both feet on all 14 infill benches against the appropriate ground, deck or paving level. Twelve needed height corrections. It also checks each pot and stepping stone, fixture clearance, and overlapping paving including pairs with identical finishes. All 39 destinations and 28 path sections passed.
 
@@ -21,3 +21,19 @@ In separate city launches with six settling and twelve timed frames, overview an
 A temporary paused-city comparison used the Linux setup above. Three ABBA rounds per view, four settling and twelve timed frames per block. The camera looked at local (−1.3, 1.25, −2.5) from offsets (3, .1, 3), (1.4, .51, 1.12) and (.96, .25, 1.3). The last view used midnight lighting. An initial run had mismatched paving shadows and was discarded. After matching the shadow settings, a68c51c4 → b177b8f1 took 38.90 → 38.78 ms in the original close-up and 36.45 → 37.61 ms at the closer angle. The earlier 7 ms slowdown did not repeat.
 
 Comparing b177b8f1 with the planted version, mean frame times changed from 39.13 → 38.60, 35.07 → 34.49 and 41.40 → 40.80 ms. Draws changed from 405 → 405, 542 → 544 and 343 → 344. These small differences cover static software-rendered views only.
+
+## Rain garden sedges
+
+[Original left and revision right](../verification/rain-sedge.jpg). Following the RHS gravel planting reference above, the two stone beds now hold 72 irregularly spaced clumps directly in the gravel. Golden seed heads, tapered blades and shaded roots replace repeated balls in timber boxes. Detail and reference fit rise to 55, setting a provisional 55/100. The repeated blade profile and lack of a visible water inlet remain limitations.
+
+The plant batch uses vertex colors for blades and seed heads. Gravel detail uses the box atlas with 1.5 repeats per metre on top. Godot NG 26443087b passed city_infill_access including plant bounds, triangle budget, 39 destinations, 28 paths and four trees.
+
+Linux Compatibility, 960 × 760, eight llvmpipe workers against ec9d3dd2. With shadows, the isolated lot went from 9,224 to 7,864 triangles. Four ABBA passes per view with five settling and 24 timed frames per block gave the following means.
+
+| View | Draws before → after | ms before → after |
+| --- | ---: | ---: |
+| Overview | 43 → 33 | 10.95 → 9.74 |
+| Close | 20 → 16 | 19.91 → 14.21 |
+| Dim | 44 → 33 | 11.68 → 9.78 |
+
+City comparison used three ABBA passes, four settling and twelve timed frames per block. The first planting version with triplanar gravel regressed in both city views. Final overview averaged 54.22 → 50.66 ms and close-up 57.74 → 58.98 ms. City timings varied considerably. The isolated gains do not establish citywide or Windows performance.

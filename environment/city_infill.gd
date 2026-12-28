@@ -465,18 +465,77 @@ func _garden_palette(p: Dictionary) -> Dictionary:
 	garden.small_bloom = bloom
 	return garden
 
+func _sedge_clump() -> ArrayMesh:
+	# Two triangles to the bend and one to the tip. Shade the roots in the mesh.
+	var blades := SurfaceTool.new()
+	blades.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 14:
+		var angle := i * 2.399963
+		var out := Vector3(cos(angle), 0, sin(angle))
+		var across := out.cross(Vector3.UP)
+		var reach := .14 + .23 * (i % 5) / 4.0
+		var base := out * .055
+		var bend := out * reach * .48 + Vector3.UP * (.52 - reach * .57)
+		var tip := out * reach + Vector3.UP * (.82 - reach * 1.53)
+		var tint := Color("#486b49").lerp(Color("#8a9d48"), (i % 4) / 3.0)
+		var vertices := [base - across*.022, base + across*.022,
+				bend - across*.028, bend + across*.028, tip]
+		for index in [0, 2, 1, 1, 2, 3, 2, 4, 3]:
+			blades.set_color(tint.darkened(.58) if index < 2 else tint)
+			blades.add_vertex(vertices[index])
+	blades.generate_normals()
+	blades.index()
+	return blades.commit()
+
 func _rain_garden(lot: Lot, p: Dictionary) -> void:
 	# A planted dry rain garden, with stone rills rather than an unsafe deep pool.
-	p = _garden_palette(p)
+	# The top face occupies one third by one half of the box UV atlas.
+	var gravel: StandardMaterial3D = p.gravel.duplicate()
+	gravel.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1
+	gravel.uv2_triplanar = false
+	gravel.uv1_scale = Vector3(4.2 * 3, 6.7 * 2, 1) * 1.5
+	var sedge := material("rain sedge", "#ffffff", .87, "")
+	sedge.vertex_color_use_as_albedo = true
+	sedge.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var clump := _sedge_clump()
+	var seed := SphereMesh.new()
+	seed.radial_segments = 5
+	seed.rings = 1
+	var arrays := seed.surface_get_arrays(0)
+	var colors := PackedColorArray()
+	colors.resize(arrays[Mesh.ARRAY_VERTEX].size())
+	colors.fill(Color("#bc8d45"))
+	arrays[Mesh.ARRAY_COLOR] = colors
+	var head := ArrayMesh.new()
+	head.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3187
 	lot.paths.append(Rect2(-.9, -7, 1.8, 12.8))
 	lot.paths.append(Rect2(-7.3, 5.8, 14.6, 2.2))
 	for side in [-1, 1]:
 		var at := Vector3(side * 4.4, 0, -1.0)
 		lot.box(p.stone, at + Vector3(0, .04, 0), Vector3(4.5, .32, 7.0), "rain garden stone bank")
-		lot.box(p.gravel, at + Vector3(0, .22, 0), Vector3(4.2, .07, 6.7), "drainage gravel bed")
+		lot.box(gravel, at + Vector3(0, .22, 0), Vector3(4.2, .07, 6.7), "drainage gravel bed")
 		lot.obstacle(at + Vector3.UP * .15, Vector3(4.5, .5, 7.0))
-		for row in 4:
-			_planter(lot, at + Vector3(0, .15, -2.25 + row * 1.5), Vector2(3.2, .65), p)
+		# Plant directly in the gravel, leaving both paths and their sightlines open.
+		var roots: Array[Vector2] = []
+		for attempt in 400:
+			if roots.size() == 36: break
+			var root := Vector2(rng.randf_range(-1.6, 1.6), rng.randf_range(-2.85, 2.85))
+			if roots.any(func(other): return root.distance_squared_to(other) < .22): continue
+			roots.append(root)
+			var height := rng.randf_range(.60, 1.52)
+			var spread := rng.randf_range(.84, 1.30)
+			var basis := Basis(Vector3.UP, rng.randf_range(0, TAU)).scaled_local(Vector3(spread, height, spread))
+			var pose := Transform3D(basis, at + Vector3(root.x, .25, root.y))
+			lot.add(sedge, clump, pose, "rain sedge clump")
+			if roots.size() % 3 == 0:
+				# The three tallest blades carry golden seed heads at their tips.
+				for blade in [0, 5, 10]:
+					var angle: float = blade * 2.399963
+					var tip := Vector3(.14*cos(angle), .606, .14*sin(angle))
+					lot.add(sedge, head, Transform3D(Basis.IDENTITY.scaled(Vector3(.065, .135, .065)),
+							pose * tip), "sedge seed head")
 		_bench(lot, Vector3(side * 4.4, -.12, 4.6), p)
 	# Four low stepping stones flank the open accessible central path.
 	for row in 4:

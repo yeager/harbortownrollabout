@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Plant the rain garden directly in gravel and reduce its rendering cost](model-reviews/garden-furniture.md#rain-garden-sedges).
 - [x] [Round the rescue tires and synchronize paddle speeds with turns](model-reviews/amphibious-rescue-20261226.md#paddle-wheels).
 - [x] [Route the tamper lift hoses and check raised bank clearance](model-reviews/track-tamper-20261226.md#lift-hydraulics).
 - [x] [Profile road-rail guide wheels and centre steering during deployment](model-reviews/road-rail-20261226.md#guide-wheel-profile).
