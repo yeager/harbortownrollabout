@@ -10,7 +10,11 @@ func check() -> void:
 	game._on_vehicle_selected(game.PUMP_TRUCK)
 	game.start_button.pressed.emit()
 	for joint in game.pump_boom.joints:
-		assert(joint.get_node("Fixed pump parts").get_meta("fixed_source_meshes") == 5)
+		assert(joint.get_node("Fixed pump parts").get_meta("fixed_source_meshes") == 8)
+		assert(joint.get_node("Fixed pump parts").mesh.get_surface_count() == 1)
+		assert(is_equal_approx(joint.get_node("Box section").material_override.roughness, .38))
+	assert(game.pump_boom.turret.get_node("Fixed turret base").get_meta("fixed_source_meshes") == 3)
+	assert(game.pump_boom.cylinder.layers and game.pump_boom.piston.layers and game.pump_boom.piston_pin.layers)
 	assert(game.vehicle_model.get_node("Pump service bay/Fixed pump parts").mesh.get_surface_count() == 4)
 	assert(game.vehicle_model.get_node("Rear concrete inlet/Fixed pump parts").mesh.get_surface_count() == 2)
 	if not game.route_arrows[0].visible or game.route_arrows[0].position.z <= game.ambulance.position.z \
@@ -81,6 +85,13 @@ func check() -> void:
 	var lifted := false
 	for frame in 640:
 		game._drive(1.0 / 60.0)
+		for i in 4:
+			var joint: Node3D = game.pump_boom.joints[i]
+			var outlet: Node3D = joint.get_node("Delivery swivel")
+			var inlet: Vector3 = game.pump_boom.hose.global_position
+			if i < 3:
+				inlet = game.pump_boom.joints[i + 1].to_global(Vector3.RIGHT * .20)
+			assert(outlet.global_position.distance_to(inlet) < .001)
 		pump_audio.update(game, 1.0 / 60.0)
 		lifted = lifted or (is_instance_valid(pump_audio.boom_hydraulics) and pump_audio.boom_hydraulics.playing)
 		var flowing: bool = is_instance_valid(pump_audio.concrete_flow) and pump_audio.concrete_flow.playing

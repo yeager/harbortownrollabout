@@ -2070,7 +2070,11 @@ func build_pump_truck(parent: Node3D) -> void:
 		_box(hopper,"Inlet grating",Vector3(.023,.055,.86),Vector3(x*.126,.38,0),FRAME)
 	_group_pump_parts(hopper)
 	var turret := _pivot(parent,"Pump boom turret",Vector3(0,1.41,-1.26))
-	_cylinder(turret,"Slew bearing",.49,.26,Vector3.ZERO,FRAME)
+	var enamel := city._material(RED, .38) as StandardMaterial3D
+	var pipe_steel := city._material(STEEL, .43) as StandardMaterial3D
+	var pipe_meshes: Dictionary[CylinderMesh, CylinderMesh] = {}
+	pipe_steel.metallic = .58
+	var bearing := _cylinder(turret,"Slew bearing",.49,.26,Vector3.ZERO,FRAME)
 	var joints := [Vector3(0,.14,0), Vector3(0,3.01,2.60), Vector3(0,3.75,4.87),
 		Vector3(0,3.60,6.41), Vector3(0,2.24,6.65)]
 	var previous_joint := turret
@@ -2082,13 +2086,28 @@ func build_pump_truck(parent: Node3D) -> void:
 		var end: Vector3 = joints[i]
 		var span := end - start
 		var joint := _pivot(previous_joint, "Boom hinge %d" % i, start - previous_origin)
-		_beam(joint, "Box section", Vector3.ZERO, span, .30-i*.036, .34-i*.034, RED)
+		var section := _beam(joint, "Box section", Vector3.ZERO, span, .30-i*.036, .34-i*.034, RED)
+		section.material_override = enamel
 		_shaft(joint, "Delivery pipe", Vector3(.20,0,0), span + Vector3(.20,0,0), .057, STEEL)
 		_cylinder(joint, "Hinge pin", .13, .34, Vector3.ZERO, FRAME, Vector3.RIGHT)
 		for fraction in [.24,.76]:
 			var anchor := span * float(fraction)
 			_cylinder(joint, "Pipe saddle", .026, .20, anchor + Vector3.RIGHT*.10, STEEL, Vector3.RIGHT)
 			_cylinder(joint, "Clamp band", .073, .064, anchor + Vector3.RIGHT*.20, STEEL, span.normalized())
+		# Each collar turns with its own segment, centred on the next hinge axis.
+		var outlet := span + Vector3.RIGHT * .20
+		_cylinder(joint, "Delivery swivel", .092, .129, outlet, STEEL, Vector3.RIGHT)
+		_cylinder(joint, "Swivel flange", .107, .024, outlet + Vector3.RIGHT * .046, STEEL, Vector3.RIGHT)
+		_cylinder(joint, "Swivel hub", .052, .026, outlet + Vector3.RIGHT * .073, STEEL, Vector3.RIGHT)
+		for child in joint.get_children():
+			if child is MeshInstance3D and child.material_override == cylinder_finishes[STEEL]:
+				child.material_override = pipe_steel
+				# Share the slim fittings without changing the general cylinder cache.
+				if not pipe_meshes.has(child.mesh):
+					var tube := child.mesh.duplicate() as CylinderMesh
+					tube.radial_segments = 12
+					pipe_meshes[child.mesh] = tube
+				child.mesh = pipe_meshes[child.mesh]
 		_group_pump_parts(joint)
 		joint.rotation.x = atan2(span.y, span.z) - folded_pitch[i-1] - bend
 		bend += joint.rotation.x
@@ -2098,11 +2117,14 @@ func build_pump_truck(parent: Node3D) -> void:
 	var first_hinge := turret.get_node("Boom hinge 1") as Node3D
 	var ram_pin := first_hinge.transform * Vector3(-.26,1.38,1.27)
 	var gland := ram_base.lerp(ram_pin,.62)
-	_box(turret, "Lift cylinder mounting bracket", Vector3(.38,.28,.66), Vector3(-.16,.11,.39), FRAME)
+	var bracket := _box(turret, "Lift cylinder mounting bracket", Vector3(.38,.28,.66), Vector3(-.16,.11,.39), FRAME)
 	_shaft(turret, "Boom lift cylinder", ram_base, gland,.106, STEEL)
 	_shaft(turret, "Boom lift piston", gland, ram_pin,.061, STEEL)
-	_cylinder(turret, "Lift cylinder pin", .128,.12, ram_base, FRAME, Vector3.RIGHT)
+	var pin := _cylinder(turret, "Lift cylinder pin", .128,.12, ram_base, FRAME, Vector3.RIGHT)
 	_cylinder(turret, "Lift piston pin", .10,.29,ram_pin,FRAME,Vector3.RIGHT)
+	bracket.material_override = bearing.material_override
+	var fixed: Array[MeshInstance3D] = [bearing, bracket, pin]
+	preload("res://scripts/fixed_vehicle_assembly.gd").build(turret, fixed, "Fixed turret base")
 	var hose_mount: Vector3 = joints.back() - previous_origin + Vector3.RIGHT * .20
 	var hose := _pivot(previous_joint, "End hose pivot", hose_mount)
 	hose.rotation.x = PI * .5 - bend

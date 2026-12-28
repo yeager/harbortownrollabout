@@ -21,6 +21,25 @@ The original provisional 40 for material response rises to 50. The open zigzag, 
 
 Pinned Linux headless checks passed the pump and timber sequence with the default Swedish locale and with the English language flag. Both runs reported 301 concrete flow frames and completed the log delivery. The gallery drive checked 77 road vehicles and three special launches.
 
+### Pump swivel joints
+
+[Folded reference](https://commons.wikimedia.org/wiki/File:Sany_concrete_pump_trucks1.jpg) and [operating boom](https://commons.wikimedia.org/wiki/File:Concrete-pump-20120210-001.jpg) informed the articulated delivery line. [Before and after](../verification/pump-swivels.jpg) and [in the city](../verification/pump-city.jpg) show the darker metal pipe, red enamel sections and four stepped couplings. Dimensions are illustrative. The deployed city image uses a forced pose at the parking yard. The mission test operates in the actual work bay.
+
+Each moving section carries its own pipe, two supports, two bands and three swivel parts as one steel surface. Fixed base hardware shares a separate surface. The ram, piston and moving pin stay independent. The assisted work test checked outlet alignment with the next inlet or hose within 1 mm throughout 640 frames and completed 301 concrete flow frames and the log delivery.
+
+The first triplanar paint and rounded panel prototype was slower in every view. The final version retains straight box sections, uses simpler enamel and shares 12-sided cylinders for the thin pipework. Layer-enabled MeshInstance3D source triangles fell from 96,582 to 96,198. This excludes MultiMeshes and does not measure submitted LOD counts.
+
+Pinned Linux Compatibility, llvmpipe eight workers, directional shadows, 960 × 760. Isolated runtime models, ABBA BAAB display order with four settling and 24 measured frames per block. Repeat with model construction order reversed. Each column gives original → revised mean ms across 96 samples per version.
+
+| View | Draws | Original built first | Revised built first |
+|---|---:|---:|---:|
+| Folded | 991 → 983 | 28.63 → 31.83 | 28.75 → 28.42 |
+| Deployed | 888 → 882 | 23.81 → 24.47 | 26.96 → 25.76 |
+| Coupling | 647 → 639 | 16.32 → 16.88 | 15.76 → 16.51 |
+| Base | 137 → 133 | 13.02 → 15.14 | 15.11 → 13.38 |
+
+The close coupling costs 0.56–0.75 ms more on this renderer. Other timing differences reverse with construction order. No gameplay speedup established. Detail rises to 65, material and likeness to 55. The simplified joints, open folded zigzag, missing hydraulic hoses and plain hopper still limit fidelity.
+
 ## Timber load
 
 [Before and after](../verification/timber-load-20261228.jpg) from the cab quarter, side, crane and rear cut faces. The [logging truck reference](https://commons.wikimedia.org/wiki/File:Logging_truck.webp) informs the parallel stack and stakes. The goal is natural variation in diameter, bark and pith position. The chosen sizes are game dimensions. Material response rises from 45 to 50. The longitudinal grain and annual rings are still too regular, with no broken bark or knots.
