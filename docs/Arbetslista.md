@@ -113,13 +113,14 @@
 - [x] [Centre fastback needles and reduce dashboard geometry at all distances](model-reviews/early-fleet.md#fastback-instruments).
 - [x] [Seat the fastback front lamps in painted carriers and verify the optical finish](model-reviews/early-fleet.md#fastback-front-lamps).
 - [x] [Smooth the fastback roof arc and inspect side panel highlights](model-reviews/early-fleet.md#fastback-roof).
-- [ ] Match the classic fastback sill to the door finish and check the broad highlight in city lighting.
+- [x] [Match the fastback sill to the doors and check highlights on both sides](model-reviews/early-fleet.md#solid-enamel).
+- [ ] Inspect bright flecks along the lower fastback door seam under moving light.
 - [x] [Replace the classic estate grille and verify the lamps and draw counts](model-reviews/early-fleet.md#classic-estate-grille).
 - [ ] Check the classic estate mirror shape and distant grille highlights in motion.
 - [x] [Reshape the electric sedan bonnet and batch wheel bolts](model-reviews/early-fleet.md#electric-sedan-bonnet).
 - [x] [Smooth the electric sedan roof and side glazing against the reference](model-reviews/early-fleet.md#electric-sedan-roof).
 - [x] [Verify electric sedan glass in the city and seat both intake ribs](model-reviews/early-fleet.md#electric-sedan-intake-and-glass).
-- [ ] Investigate electric sedan door banding and pale sill in daylight.
+- [x] [Remove repeating bands and yellow sill reflections on the electric sedan](model-reviews/early-fleet.md#solid-enamel).
 - [x] [Separate rubber and metal on 40 everyday wheels with a single material per car](model-reviews/road-fleet.md#everyday-wheel-materials).
 - [x] [Close upper wheel arch gaps on road IDs 66–75 and verify front steering clearance](model-reviews/road-fleet.md#wheel-arch-liners).
 - [x] [Add tread to all ten everyday cars and verify rotation, contrast and distant views](model-reviews/road-fleet.md#rolling-tyre-tread).

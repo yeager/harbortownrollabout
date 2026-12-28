@@ -27,8 +27,8 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Recovery truck | 75 | 75 | 75 | 55 | 65 | 75 | **55/100** | 45 | [Road ID 5](model-reviews/early-fleet.md) |
 | Sports sedan | 70 | 70 | 75 | 55 | 65 | 70 | **55/100** | 45 | [Road ID 6](model-reviews/early-fleet.md) |
 | Classic estate | 65 | 60 | 70 | 55 | 60 | 70 | **55/100** | 45 | [Grille](model-reviews/early-fleet.md#classic-estate-grille) |
-| Classic fastback | 65 | 65 | 65 | 55 | 55 | 65 | **55/100** | 45 | [Roof](model-reviews/early-fleet.md#fastback-roof) |
-| Electric sedan | 70 | 60 | 65 | 55 | 65 | 70 | **55/100** | 45 | [City review](model-reviews/early-fleet.md#electric-sedan-intake-and-glass) |
+| Classic fastback | 65 | 65 | 65 | 60 | 55 | 65 | **55/100** | 45 | [Paint](model-reviews/early-fleet.md#solid-enamel) |
+| Electric sedan | 70 | 60 | 65 | 60 | 65 | 70 | **60/100** | 40 | [Paint](model-reviews/early-fleet.md#solid-enamel) |
 | City bus 74 | 75 | 75 | 75 | 55 | 70 | 70 | **55/100** | 45 | [Road ID 10](model-reviews/early-fleet.md) |
 | Snowmobile | 60 | 60 | 60 | 55 | 55 | 60 | **55/100** | 45 | [Rollers](model-reviews/mixed-fleet.md#snowmobile-rollers) |
 | Track coupe | 80 | 80 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Road ID 13](model-reviews/mixed-fleet.md) |
@@ -198,7 +198,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 7 | Sports sedan | Road ID 6 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 8 | Classic estate | Road ID 7 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 9 | Classic fastback | Road ID 8 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 10 | Electric sedan | Road ID 9 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 10 | Electric sedan | Road ID 9 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 11 | City bus 74 | Road ID 10 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | [Historical bus score](#stadsbuss-74) |
 | 12 | Snowmobile | Road ID 11 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 13 | Police SUV | Road ID 12 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
