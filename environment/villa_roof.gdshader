@@ -3,6 +3,7 @@ render_mode cull_disabled;
 
 uniform vec4 roof_color : source_color;
 uniform float snow_cover : hint_range(0.0, 1.0) = 0.0;
+uniform bool coated_steel = false;
 uniform bool tiled = false;
 varying vec2 tile_position;
 varying vec3 world_position;
@@ -39,6 +40,10 @@ void fragment() {
 		float tint = fract(dot(floor(tile_position), vec2(.38197, .713))) - .5;
 		paint *= 1.0 + rolls * (.14 * wave + .09 * tint) - .32 * rows * lip;
 		rough += rolls * (.05 * wave + .08 * tint);
+	}
+	if (coated_steel) {
+		rough = .44;
+		paint *= .96 + .08 * upward;
 	}
 	ALBEDO = mix(paint, vec3(.88, .93, .98), snow);
 	ROUGHNESS = mix(rough, .95, snow);

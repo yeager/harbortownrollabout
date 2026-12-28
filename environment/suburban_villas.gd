@@ -294,8 +294,10 @@ func _weatherboard_laps(lot: Node3D, label: String, rows: int, course: float,
 	laps.transform_format = MultiMesh.TRANSFORM_3D
 	laps.mesh = strip
 	laps.instance_count = rows
+	var offsets: Array[Transform3D] = []
 	for row in rows:
-		laps.set_instance_transform(row, Transform3D(Basis.IDENTITY, Vector3.UP * course * row))
+		offsets.append(Transform3D(Basis.IDENTITY, Vector3.UP * course * row))
+	WindowBatch._set_parts(laps, offsets)
 	var panel := MultiMeshInstance3D.new()
 	panel.name = label
 	panel.position = start
@@ -427,9 +429,19 @@ func _roof(lot: Node3D, index: int, width: float, depth: float, eave: float, pit
 		_box(lot, "Tall side wall", Vector3(.13, step, depth), Vector3(left, eave + step * .5, -depth * .5), siding).material_override = boards
 		for z in [0.0, -depth]:
 			_triangles(lot, "Sloping wall head", [Vector3(left,eave,z), Vector3(right,eave,z), Vector3(left,eave + step,z)], siding).material_override = boards
-		for rib in range(1, 12):
-			var x := lerpf(left - .28, right + .28, rib / 12.0)
-			_box(lot, "Standing seam", Vector3(.033, .027, depth + .88), Vector3(x, eave + (right - x) * tan(pitch) + .19, -depth * .5), roof.lightened(.19))
+		# Fold along the fall of the sheet so runoff reaches the low gutter.
+		var sheet := panel.mesh as BoxMesh
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		surface.append_from(sheet, 0, Transform3D.IDENTITY)
+		var rib := BoxMesh.new()
+		rib.size = Vector3(sheet.size.x, .032, .022)
+		var courses := roundi(sheet.size.z / .475)
+		for seam in range(1, courses):
+			var z := sheet.size.z * (float(seam) / courses - .5)
+			surface.append_from(rib, 0, Transform3D(Basis.IDENTITY, Vector3(0, (sheet.size.y + rib.size.y) * .5, z)))
+		panel.mesh = surface.commit()
+		finish.set_shader_parameter("coated_steel", true)
 	else:
 		for z in [0.0, -depth]:
 			_triangles(lot, "Timber gable", [Vector3(left,eave,z), Vector3(right,eave,z), Vector3(-1.65,eave+peak,z)], siding).material_override = boards
@@ -500,6 +512,13 @@ func _triangles(lot: Node3D, label: String, vertices: Array[Vector3], color: Col
 	return panel
 
 class WindowBatch:
+	static func _set_parts(group: MultiMesh, parts: Array[Transform3D]) -> void:
+		for i in parts.size():
+			group.set_instance_transform(i, parts[i])
+		# The dummy renderer returns identity for every MultiMesh transform.
+		if DisplayServer.get_name() == "headless":
+			group.set_meta("source_transforms", parts)
+
 	var frames: Array[Transform3D] = []
 	var panes: Array[Transform3D] = []
 	var sills: Array[Transform3D] = []
@@ -526,8 +545,7 @@ class WindowBatch:
 		group.transform_format = MultiMesh.TRANSFORM_3D
 		group.mesh = unit
 		group.instance_count = parts.size()
-		for i in parts.size():
-			group.set_instance_transform(i, parts[i])
+		_set_parts(group, parts)
 		var panel := MultiMeshInstance3D.new()
 		panel.name = title
 		panel.multimesh = group

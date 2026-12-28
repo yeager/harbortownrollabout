@@ -167,7 +167,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [School](model-reviews/school-whole-building-20261227.md#weathered-copper) | 70 | 65 | 70 | 55 | 60 | 60 | **55/100** |
 | [Villa 12](model-reviews/villa-timber.md) | 70 | 60 | 75 | 55 | 65 | 70 | **55/100** |
 | [Villa 14](model-reviews/villa-timber.md#tile-courses) | 65 | 60 | 70 | 55 | 55 | 65 | **55/100** |
-| [Villa 16](model-reviews/villa-timber.md) | 70 | 60 | 70 | 50 | 60 | 65 | **50/100** |
+| [Villa 16](model-reviews/villa-timber.md#standing-seam-roof) | 70 | 60 | 70 | 55 | 60 | 65 | **55/100** |
 | [Villa 18](model-reviews/villa-timber.md#tile-courses) | 65 | 60 | 65 | 55 | 55 | 65 | **55/100** |
 | [Venue](model-reviews/venue-whole-building-20261227.md) | 65 | 62 | 70 | 55 | 50 | 70 | **50/100** |
 | [Pump payment terminals (eight)](model-reviews/fuel-station.md#payment-terminals) | 65 | 65 | 70 | 60 | 55 | 65 | **55/100** |
@@ -305,7 +305,7 @@ Code-built architecture also needs its own inventory and ratings. Confirmed sour
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | [Villa 12](model-reviews/villa-timber.md) | 70 | 60 | 75 | 55 | 65 | 70 | **55/100** | White trim and vertical boards frame a plain rear garden. |
 | [Villa 14](model-reviews/villa-timber.md#tile-courses) | 65 | 60 | 70 | 55 | 55 | 65 | **55/100** | The hips now separate the courses. Rear trim remains sparse. |
-| [Villa 16](model-reviews/villa-timber.md) | 70 | 60 | 70 | 50 | 60 | 65 | **50/100** | Strong mono-pitch silhouette and a projecting bay. Plain rear openings. |
+| [Villa 16](model-reviews/villa-timber.md#standing-seam-roof) | 70 | 60 | 70 | 55 | 60 | 65 | **55/100** | Strong mono-pitch silhouette and a projecting bay. Plain rear openings. |
 | [Villa 18](model-reviews/villa-timber.md#tile-courses) | 65 | 60 | 65 | 55 | 55 | 65 | **55/100** | Two cladding directions define the floors. Pale trim loses contrast. |
 
 The first small six-axis review batch is **Venue**, the **core clinic** and **Villa 12**. They exercise a single imported whole building, a repeated imported model with core-only detailing, and a distinct procedural house with a shared door asset. [Venue](model-reviews/venue-whole-building-20261227.md), [core clinic](model-reviews/clinic-whole-building-20261227.md) and [Villa 12](model-reviews/villa12-whole-building-20261227.md) now have provisional whole-building reviews based on current-city near/far front, rear and side day/night views and relevant functional checks. Seasonal visual variants remain partly unchecked. Later reviews cover the [six western clinics](model-reviews/clinic-whole-building-20261227.md#entrance-signs) and [Villas 14, 16 and 18](model-reviews/villa-timber.md). The owner-supplied Venue reference photograph remains private, and the exhaustive architecture and prop audit is open.

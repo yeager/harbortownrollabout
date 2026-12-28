@@ -3,6 +3,11 @@ extends SceneTree
 func _initialize() -> void:
 	check_villas.call_deferred()
 
+func _part(group: MultiMesh, index: int) -> Transform3D:
+	if DisplayServer.get_name() == "headless":
+		return group.get_meta("source_transforms")[index]
+	return group.get_instance_transform(index)
+
 func check_villas() -> void:
 	var scene := preload("res://main.tscn")
 	var game = scene.instantiate()
@@ -111,11 +116,24 @@ func check_villas() -> void:
 			assert(is_equal_approx(boards.get_shader_parameter("course"), step))
 			assert(is_equal_approx(boards.get_shader_parameter("first_lap"), first))
 			for row in rows:
-				var at := panel.transform * panel.multimesh.get_instance_transform(row)
+				var at := panel.transform * _part(panel.multimesh, row)
 				assert(is_equal_approx(at.origin.y, first + step * row))
 		var panes := (lot.get_node("Window panes") as MultiMeshInstance3D).multimesh
 		var frames := (lot.get_node("Window frames") as MultiMeshInstance3D).multimesh
 		var sills := (lot.get_node("Window sills") as MultiMeshInstance3D).multimesh
+		if number == 16:
+			var steel := lot.get_node("Single-slope metal roof") as MeshInstance3D
+			assert(steel.material_override.get_shader_parameter("coated_steel"))
+			assert(steel.mesh.get_surface_count() == 1)
+			var vertices: PackedVector3Array = steel.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+			var edges := {}
+			for point in vertices:
+				if point.y > .13:
+					var z := roundi(point.z * 1000)
+					edges[z] = int(edges.get(z, 0)) | (1 if point.x < -5.5 else (2 if point.x > 5.5 else 0))
+			assert(edges.size() == 30)
+			for mask in edges.values():
+				assert(mask == 3)
 		if number == 14:
 			var hip := lot.get_node("Hipped tile roof") as MeshInstance3D
 			var normals: PackedVector3Array = hip.mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
@@ -131,9 +149,9 @@ func check_villas() -> void:
 		assert(sills.instance_count == panes.instance_count)
 		var rear := 0
 		for i in panes.instance_count:
-			var pane := panes.get_instance_transform(i)
-			var frame := frames.get_instance_transform(i * 3)
-			var sill := sills.get_instance_transform(i)
+			var pane := _part(panes, i)
+			var frame := _part(frames, i * 3)
+			var sill := _part(sills, i)
 			var facing := signf(pane.origin.z)
 			if facing < 0:
 				rear += 1

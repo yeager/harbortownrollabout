@@ -6,7 +6,7 @@ The sheets show the previous build at left and the revision at right in front da
 
 - [Villa 12](../verification/villa-12-timber.jpg) retains the red gable, white trim and shutter contrast from the [earlier reference audit](villa12-whole-building-20261227.md). Lower rear windows now balance the attic opening. Detail rises to 60 and material to 55. The glazing still reads as a single colour. **55/100**.
 - [Villa 14](../verification/villa-14-timber.jpg) shares the two-storey hipped form of [Balans Vinkel Valm](https://www.eksjohus.se/husmodeller/balans-vinkel-valm/). The rectangular plan and small balcony are simpler. The original roof lacked tile relief and the yellow rear wall needs more trim around the openings. Initial review **50/100**.
-- [Villa 16](../verification/villa-16-timber.jpg) uses horizontal boards and white frames like [Villa 4420](https://byggingenjorsbyran.se/referensprojekt/villa-4420/). The green finish and simple plan differ. The high corner, standing seams and projecting bay read clearly. The rear lacks a garden connection. **50/100**.
+- [Villa 16](../verification/villa-16-timber.jpg) uses horizontal boards and white frames like [Villa 4420](https://byggingenjorsbyran.se/referensprojekt/villa-4420/). The green finish and simple plan differ. The high corner, standing seams and projecting bay read clearly. The rear lacks a garden connection. Initial review **50/100**.
 - [Villa 18](../verification/villa-18-timber.jpg) uses the standard gable option described for [Stjärnhem](https://www.eksjohus.se/husmodeller/stjarnhem/stjarnhem-klassisk/). The pictured option there is hipped. The front entrance is clear, but the pale trim blends into the boards in direct sunlight. The rear needs a stronger transition between the two storeys. Initial review **50/100**.
 
 ## Paused city checks
@@ -68,3 +68,20 @@ Linux llvmpipe at 960 × 760 with a paused world. Each camera alternated the ori
 | 18 rear | 2808 | 48.51 | 48.76 |
 | 18 night | 212 | 29.19 | 30.18 |
 | 18 snow | 2402 | 50.34 | 46.09 |
+
+## Standing seam roof
+
+[Villa 16 before and after](../verification/villa-steel.jpg). The original eleven ribs ran across the slope. Fifteen folds now follow the sheet to the low gutter in the same mesh and use the snow-aware coated finish. The [Ruukki Classic C profile](https://www.ruukki.com/docs/default-source/system-products-pdfs/global-ruukki/ruukki-classic-c-en.pdf#page=3) informed the 475 mm spacing and 32 mm height. The end folds remain rectangular and the rear needs a garden entrance. Material and provisional overall score rise to **55/100**.
+
+Both graphical and headless tests passed for the four villas. The pinned engine dummy backend returns identity transforms in servers/rendering/dummy/storage/mesh_storage.h. Headless checks now read the exact input arrays for laps, glazing, frames and sills. Graphical checks still use renderer readback. The test also checks that all fifteen seams span the slope in one surface.
+
+Separate Linux llvmpipe Compatibility launches at 960 × 760 saved the comparison images. Draw counts fell by 22 but all four views took longer with other tests running concurrently. A second comparison alternated both roofs within the same paused scene, using the same shader with the coated finish switched off for the old roof. ABBA BAAB with six settling and twelve timed frames per block gave the following means.
+
+| View | Original draws | Revised draws | Original ms/frame | Revised ms/frame |
+|---|---:|---:|---:|---:|
+| Street | 1973 | 1951 | 44.90 | 45.17 |
+| Garden | 2905 | 2883 | 55.12 | 54.76 |
+| Overhead | 2878 | 2856 | 46.04 | 46.05 |
+| Snow | 3184 | 3162 | 54.98 | 54.50 |
+
+The mixed differences below half a millisecond do not establish an FPS improvement.

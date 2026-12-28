@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Run Villa 16 seams downhill in one roof mesh and verify headless villa transforms](model-reviews/villa-timber.md#standing-seam-roof).
 - [x] [Separate the hip slopes and add tile courses to villas 14 and 18](model-reviews/villa-timber.md#tile-courses).
 - [x] [Fit a weathered copper finish to the school roof and canopy](model-reviews/school-whole-building-20261227.md#weathered-copper).
 - [x] [Compare museum wall coverage with the fire engine and moving traffic](model-reviews/space-museum-whole-building-20261227.md#fire-engine-driving-test).
