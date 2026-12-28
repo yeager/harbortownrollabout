@@ -4,6 +4,7 @@ extends RefCounted
 static func install(station: Node3D, glass: Material) -> void:
 	finish_tower(station)
 	finish_roof(station)
+	_repeat_vents(station)
 	var frames: Array[Vector3] = []
 	var panes: Array[Vector3] = []
 	var strips: Array[Vector3] = []
@@ -125,6 +126,26 @@ static func finish_tower(station: Node3D) -> void:
 	visual.mesh = batch.commit()
 	boards[0].get_parent().add_child(visual)
 	for board in boards: board.free()
+
+# Retain the imported mesh, bevels and LODs for each repeated component.
+static func _repeat_vents(station: Node3D) -> void:
+	for key in ["Facade vent frame jamb", "Facade vent frame crossbar", "Facade vent frame screw",
+			"Facade vent angled blade", "Facade vent recessed backing", "Facade vent vertical screen wire"]:
+		var parts := station.find_children(key + "*", "MeshInstance3D", true, false)
+		if parts.is_empty():
+			continue
+		var first: MeshInstance3D = parts[0]
+		var batch := MultiMesh.new()
+		batch.transform_format = MultiMesh.TRANSFORM_3D
+		batch.mesh = first.mesh
+		batch.instance_count = parts.size()
+		var visual := MultiMeshInstance3D.new()
+		visual.name = key + " instances"
+		visual.multimesh = batch
+		first.get_parent().add_child(visual)
+		for index in parts.size():
+			batch.set_instance_transform(index, parts[index].transform)
+			parts[index].free()
 
 static func finish_roof(station: Node3D) -> void:
 	var vents := station.find_children("Smoke vent *", "MeshInstance3D", true, false)

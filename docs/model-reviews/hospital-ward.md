@@ -61,3 +61,7 @@ On 03b2c040 the same paused-city protocol compared the shipped glass against a t
 | Rear night | 49.71 | 48.86 | 49.29 | 48.57 |
 
 The last intake and night captures matched exactly in RGB. Only one pixel changed in the close-up. The west view had a mean absolute difference below 0.00001 on each 8-bit channel. The close-up lost two draws but still ran slower. Keep the existing shader. The combined experiment cannot isolate individual shader costs. Next compare the frame geometry alone with identical glazing, trim and render order.
+
+## Hidden frame faces
+
+Removing 14 rear triangles per frame saved 1,428 triangles. Only the west image changed, with a mean absolute difference under 0.01 per 8-bit channel. The east close-up first slowed from 51.63 to 54.40 ms using an imported control and a runtime GLTFDocument trial. Loading both with GLTFDocument changed that result to 65.65 versus 63.92 ms. In that second run the intake went from 66.30 to 67.08, west from 79.39 to 78.95 and night from 67.69 to 68.14 ms. Same four cameras and timing protocol as above. System load varied. The change did not show a reliable benefit, so the closed Bob mesh remains in use.

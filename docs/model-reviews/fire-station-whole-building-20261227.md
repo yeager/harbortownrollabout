@@ -128,3 +128,20 @@ Linux Godot NG 26443087b Compatibility on eight llvmpipe workers at 960 × 760. 
 | Dim overview | 597 → 548 | 21.31 → 20.52 | 3/8 |
 
 Only the front roof view improved consistently. No general frame rate gain established.
+
+## Front ventilation
+
+[Paired game views](../verification/fire-station-grilles.jpg) show the original on the left. The two grilles above the vehicle bays use six MultiMeshes for 58 static parts. The imported blades, screws, backing, wire and frame sections retain their original meshes. The fire engine test compares triangle positions, materials and part counts against the imported station. The graphical comparison also checks every local transform. This work preserves the existing design and score.
+
+Two earlier trials included the tower blades. Joining by material slowed three views. Using seven MultiMeshes kept the visible surfaces within one RGB level at one pixel across four captures, but the tower close-up increased from 78.67 to 84.89 ms. The final version leaves the tower alone.
+
+Paused city on Linux with Godot NG 26443087b Compatibility, eight llvmpipe workers and 960 × 760. ABBA BAAB per view, four settling and twelve timed frames per block. The comparison switches between the original vent nodes and the live groups in one scene. Other activity on the machine varied between runs. Compare times within rows only.
+
+| View | Draw calls | Mean ms/frame | Median block ms/frame |
+| --- | --- | --- | --- |
+| Street | 9355 → 9251 | 152.39 → 138.93 | 138.65 → 139.37 |
+| Grille | 3072 → 3026 | 100.01 → 107.24 | 101.36 → 101.94 |
+| Tower | 3390 → 3390 | 82.41 → 82.38 | 80.71 → 81.69 |
+| Night | 3112 → 3008 | 104.46 → 106.30 | 105.81 → 106.81 |
+
+All four final image pairs matched at every RGB pixel before JPEG encoding. The first street control block averaged 205.39 ms, skewing the mean. Median times increased slightly throughout, including the unchanged tower control. Only the reduction in draw calls and node count is established. The fire engine and building occlusion tests passed.

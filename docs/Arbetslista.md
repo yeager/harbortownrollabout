@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Instance the fire station front grilles](model-reviews/fire-station-whole-building-20261227.md#front-ventilation) and [check hidden ward geometry](model-reviews/hospital-ward.md#hidden-frame-faces).
 - [x] [Test and reject the combined ward glass optimization](model-reviews/hospital-ward.md#rejected-glazing-experiment).
 - [x] [Seal hospital ward glazing and fit upper-floor sun fins](model-reviews/hospital-ward.md#ward-frames-and-fins).
 - [x] [Fit a fixed service door, grilles and roof trim at Harbor Fuel](model-reviews/fuel-station.md#service-wall).

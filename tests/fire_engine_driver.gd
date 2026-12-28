@@ -17,6 +17,7 @@ func check_driver() -> void:
 	var station: Node3D = game.get_node("Brandstationen")
 	check_tower_boards(station)
 	check_roof_hardware(station)
+	check_vent_instances(station)
 	check_fixed_bay_details(station, game.fire_bay_glass)
 	var walls := 0
 	var siding: ShaderMaterial
@@ -971,3 +972,22 @@ func check_roof_hardware(station: Node3D) -> void:
 		extra += points.size() - original.size()
 		expected.erase(finish)
 	assert(expected.is_empty() and extra == 4 * 3 * 36)
+
+func check_vent_instances(station: Node3D) -> void:
+	var source := preload("res://environment/brandstation.glb").instantiate()
+	var total := 0
+	for visual: MultiMeshInstance3D in station.find_children("Facade vent *", "MultiMeshInstance3D", true, false):
+		var key := String(visual.name).trim_suffix(" instances")
+		var originals := source.find_children(key + "*", "MeshInstance3D", true, false)
+		var batch := visual.multimesh
+		assert(batch.instance_count == originals.size())
+		total += originals.size()
+		for i in originals.size():
+			var part := originals[i] as MeshInstance3D
+			assert(part.get_parent().name == visual.get_parent().name or part.get_parent() == source)
+			assert(part.get_active_material(0) == batch.mesh.surface_get_material(0))
+			assert(part.mesh.get_faces() == batch.mesh.get_faces(), key)
+			if DisplayServer.get_name() != "headless":
+				assert(batch.get_instance_transform(i).is_equal_approx(part.transform))
+	assert(total == 58)
+	source.free()
