@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Replace 96 box keys and 96 labels with eight shared raised keypads](model-reviews/fuel-station.md#payment-terminals).
 - [x] [Fit nozzle guards and limit 600 small pump fittings by viewing distance](model-reviews/fuel-station.md#nozzles).
 - [x] [Support the station shelves, clear the poster sight lines and review the forecourt](model-reviews/fuel-station.md).
 - [x] [Paint the hospital landing symbol on the deck and check approach, snow, wet and low-light views](model-reviews/hospital-ward.md#helipad).

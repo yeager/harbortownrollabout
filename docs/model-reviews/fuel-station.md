@@ -38,3 +38,20 @@ Linux Godot NG 26443087b Compatibility, 960 × 760 with eight llvmpipe workers. 
 | Night street | 2424 / 1824 | 31.37 / 29.18 | 221 |
 
 The two broad views improved. The lane was slightly slower. These timings do not establish Windows or hardware GPU performance. The price test checks all mounting contacts and visibility groups with ordinary and experimental pump rendering, plus 24 price labels in seven locales.
+
+## Payment terminals
+
+[Old left, revised right](../verification/payment-keys.jpg). The [Verifone UX100 outdoor terminal](https://www.verifone.com/en-uk/hardware-product/verifone-ux100) is a tactile 16-key reference. The game retains its compact 12-key arrangement. An original [vector face sheet](../../environment/pump_keys.svg) supplies the digits, a printed locator dot, a dark cross and a check mark. Each tapered key meets the membrane. The eight readers share one 120-triangle keypad mesh. The old 96 boxes and 96 text nodes are gone. Dynamic prices and localized fuel names remain separate.
+
+Shape 65, detail 65, color 70, material 60, reference fidelity 55 and game fit 65. Provisional **55/100**. The blank display, simplified housing and static keys limit the score. This is a visual prop.
+
+Paused city on Linux Godot NG 26443087b Compatibility, 960 × 760, eight llvmpipe workers. A single run alternated the original key construction and revised mesh on all eight readers in ABBA BAAB order. Each block used four settling and twelve measured frames. The oblique view was effectively unchanged. The other three means improved by 3–4.5% in this run.
+
+| Camera | Draw calls before / after | Mean ms before / after |
+| --- | --- | --- |
+| Face on | 3341 / 3137 | 48.74 / 47.17 |
+| Oblique | 3650 / 3470 | 52.89 / 52.84 |
+| Lane | 4262 / 3992 | 38.69 / 37.07 |
+| Night | 2677 / 2466 | 56.97 / 54.46 |
+
+The pump price scenario verified mesh sharing, backing contact, UV orientation and twelve key faces under normal graphical and experimental headless rendering. All seven price locales, the world sign scenario and a separate refueling trip passed.

@@ -8,6 +8,7 @@ func check_prices() -> void:
 	root.add_child(game)
 	_check_shop(game)
 	_check_nozzles(game)
+	_check_keypads(game)
 	var optimized_pumps := 0
 	for child in game.get_children():
 		if not child.has_meta("static_detail_counts"):
@@ -194,3 +195,35 @@ func _check_nozzles(game: Node3D) -> void:
 		assert(walls == 2)
 		assert(holder.has_node("Fuel nozzle molded grip"))
 		assert(holder.has_node("Rounded fuel nozzle trigger guard"))
+
+func _check_keypads(game: Node3D) -> void:
+	var readers := game.find_children("Payment keys", "MeshInstance3D", true, false)
+	assert(readers.size() == 8)
+	var keys: Mesh = readers[0].mesh
+	assert(keys.get_surface_count() == 1 and keys.get_faces().size() == 120 * 3)
+	assert(keys.surface_get_material(0).albedo_texture == preload("res://environment/pump_keys.svg"))
+	for reader: MeshInstance3D in readers:
+		assert(reader.mesh == keys)
+		var membrane := reader.get_parent().get_node("Payment keypad membrane") as MeshInstance3D
+		var backing := membrane.transform * membrane.get_aabb()
+		var pad := reader.transform * keys.get_aabb()
+		assert(backing.intersects(pad) and pad.position.z < backing.position.z)
+		assert(backing.position.x < pad.position.x and backing.end.x > pad.end.x)
+		assert(backing.position.y < pad.position.y and backing.end.y > pad.end.y)
+	var arrays := keys.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var coords: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var faces := {}
+	for i in vertices.size():
+		if normals[i].z > -.99:
+			continue
+		var point := vertices[i]
+		var uv := coords[i]
+		assert(absf((.5 - uv.x) * .18 - point.x) < .0001)
+		assert(absf((.5 - uv.y) * .16 - point.y) < .0001)
+		var cell := Vector2i(uv * Vector2(3, 4))
+		faces[cell] = faces.get(cell, 0) + 1
+	for row in 4:
+		for column in 3:
+			assert(faces[Vector2i(column, row)] == 4)

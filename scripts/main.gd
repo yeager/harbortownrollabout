@@ -7605,7 +7605,7 @@ func _tube_between(parent: Node3D, start: Vector3, end: Vector3, radius: float,
 	parent.add_child(part)
 	return part
 
-func _build_pump_card_reader(face: Node3D, graphite: Color, cream: Color,
+func _build_pump_card_reader(face: Node3D, graphite: Color, keys: ArrayMesh,
 		rubber: StandardMaterial3D, steel: StandardMaterial3D) -> void:
 	_make_box("Card reader",Vector3(.23,.29,.036),Vector3(.18,.91,-.35),graphite,false,face)
 	_make_box("Reader screen gasket",Vector3(.184,.057,.009),Vector3(.18,1.022,-.370),
@@ -7622,18 +7622,11 @@ func _build_pump_card_reader(face: Node3D, graphite: Color, cream: Color,
 			Vector3(.18+side*.074,.792,-.376),graphite,false,face)
 		end.material_override = steel
 	_make_box("Card opening",Vector3(.137,.016,.004),Vector3(.18,.792,-.369),Color("#101619"),false,face)
-	var key_labels := ["1","2","3","4","5","6","7","8","9","×","0","✓"]
-	for row in 4:
-		for column in 3:
-			var symbol: String = key_labels[row*3+column]
-			var key_position := Vector3(.24-column*.06,.971-row*.04,-.377)
-			var key_color := cream
-			if symbol == "×":
-				key_color = Color("#ec7166")
-			elif symbol == "✓":
-				key_color = Color("#79c791")
-			_make_box("Payment key",Vector3(.049,.034,.012),key_position,key_color,false,face)
-			_station_sign(symbol,key_position+Vector3.FORWARD*.008,.00044,graphite,PI,face)
+	var keypad := MeshInstance3D.new()
+	keypad.name = "Payment keys"
+	keypad.mesh = keys
+	keypad.position = Vector3(.18, .911, -.377)
+	face.add_child(keypad)
 
 func _pump_hose_with_sag(sag: float) -> Mesh:
 	var original := preload("res://environment/pump_hose.obj")
@@ -8013,6 +8006,7 @@ func _build_petrol_station(center: Vector3) -> void:
 	var concrete := _material(Color("#a9aa9e"), .93, false, "mineral")
 	var enamel := _material(cream, .32, false, "paint")
 	var gold_enamel := _material(gold, .34, false, "paint")
+	var keys := preload("res://environment/pump_keys.gd").build()
 	var hoses := [_pump_hose_with_sag(.055), _pump_hose_with_sag(-.04), _pump_hose_with_sag(0)]
 	var grip_finishes := {
 		"D": _material(Color("#303338"), .42),
@@ -8199,7 +8193,7 @@ func _build_petrol_station(center: Vector3) -> void:
 						Vector3(-.165,.647-slot*.027,-.365),gold,false,face)
 					vane.rotation.x = .27
 					vane.material_override = gold_enamel
-				_build_pump_card_reader(face, graphite, cream, rubber, steel)
+				_build_pump_card_reader(face, graphite, keys, rubber, steel)
 				var rack_x := .865 if face_yaw == 0 else -.865
 				var door_center := Vector3(rack_x,.565,-.337)
 				_make_box("Hose cabinet seam",Vector3(.85,.345,.009),door_center,graphite,false,face)
