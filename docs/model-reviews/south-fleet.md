@@ -42,3 +42,24 @@ Both checkpoint recoveries passed. With both trucks loaded, the second model was
 | Full truck | 635 → 584 | 21.90 → 21.03 | 24.50 → 23.16 |
 
 The full truck improved in this sample. The close views cost slightly more, especially the boom p95. Check that view on hardware before drawing gameplay or Windows conclusions.
+
+## Bucket truck cab and grille
+
+The [N-series front photograph](https://cdn.images.stock.i-motor.net.au/vehicles/medium/3652859-MY25NQR-5c15b97f-6f48-5132-b3bc-7e3bdfa818de.jpg) provides a cab-over reference for the shallow roof crown and the rise at the ends of the paired grille bars. The game retains its own horizontal service lamps, twin mirrors and warning beacons. The one-piece sun visor is a design choice.
+
+[Four matched views, original at left](../verification/bucket-crown.jpg) show the rolled roof edges, thinner front lip and continuous dark panel behind the lamps. The roof has flat lands under the beacons. The geometry test samples 16 points around each mounting foot with 1 mm tolerance. The visor and lamp carrier share the existing cab batch. The upper grille bars clear the cowl.
+
+Silhouette rises from 60 to 65 and class likeness from 50 to 55. The front still looks wide against the photograph, the side panel lacks a clear door perimeter and the white paint has little variation. Likeness and materials limit the provisional overall score to 55.
+
+[Game views](../verification/bucket-crown-game.jpg) show the driver's sightline, parked cab and two raised positions. The graphical mission test passed both live mirrors, both player sizes, wheel clearance, all three jobs, leveling and traffic restart. The lighting test retained four projectors and both working indicators. Fixed cab grouping and distance mesh reuse passed.
+
+The isolated test used the same separate Linux software-rendered processes as the hydraulic review, 96 samples per version per view. The camera shifted laterally through 24 positions, twice per process after ten settling frames. Draw counts include shadows. This compares the cab alone against a5e189af with the hydraulic changes present in both versions.
+
+| View | Draws both | Mean ms before → after | p95 ms before → after |
+|---|---:|---:|---:|
+| Front quarter | 540 | 22.90 → 22.80 | 24.76 → 24.43 |
+| Front | 646 | 23.14 → 23.20 | 24.98 → 25.83 |
+| Side | 412 | 24.28 → 23.90 | 26.25 → 27.29 |
+| Full truck | 660 | 18.12 → 18.01 | 19.82 → 19.66 |
+
+Mean differences were under 0.4 ms. Front and side p95 increased. No sustained frame rate improvement is established by this model change.

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Form the bucket truck roof, visor and grille and check beacon seating](model-reviews/south-fleet.md#bucket-truck-cab-and-grille).
 - [x] [Fit the bucket truck feed lines and verify independent boom and basket movement](model-reviews/south-fleet.md#bucket-truck-hydraulic-fittings).
 - [x] [Close the gaps in townhouse occlusion and compare three camera paths](test-reviews/townhouse-occlusion.md).
 - [x] [Fit twin-roll tiles to all five townhouses and verify both eaves, draw counts and access](model-reviews/townhouses.md#twin-roll-roof-tiles).

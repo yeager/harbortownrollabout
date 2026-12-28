@@ -1014,7 +1014,8 @@ func _cab(parent: Node3D, z: float, floor_height: float, width: float, depth: fl
 	_box(cab, "Lower skid lip", Vector3(width-.18,.06,.14), Vector3(0,.048,front-.012), STEEL)
 	_box(cab, "Recessed grille", Vector3(width*.54,.30,.055), Vector3(0,.38,front-.062), FRAME)
 	for slot in range(4):
-		_box(cab, "Grille slat", Vector3(width*.48,.023,.02), Vector3(0,.27+slot*.068,front-.096), STEEL)
+		var label := "Grille slat" if slot == 0 else "Grille slat %d" % slot
+		_box(cab, label, Vector3(width*.48,.023,.02), Vector3(0,.27+slot*.068,front-.096), STEEL)
 	for side in [-1,1]:
 		var x: float = side*width*.5
 		var window_x := x*.956
@@ -1742,12 +1743,63 @@ func _fit_lift_lower_body(parent: Node3D, cab: Node3D) -> void:
 	preload("res://vehicles/carrier_front_mouldings.gd").build(self,parent,cab,WHITE,false)
 
 
+func _form_bucket_cab(cab: Node3D) -> void:
+	# Pressed crown with a level seating strip under both beacon feet.
+	var sections: Array[PackedVector3Array] = []
+	for station: Vector3 in [Vector3(-.92, .982, 1.414), Vector3(-.894, 1.059, 1.46),
+			Vector3(-.82, 1.115, 1.514), Vector3(-.67, 1.14, 1.55),
+			Vector3(-.38, 1.15, 1.56), Vector3(.10, 1.15, 1.53),
+			Vector3(.46, 1.15, 1.53), Vector3(.89, 1.145, 1.526),
+			Vector3(.97, 1.125, 1.505), Vector3(1.0, 1.087, 1.46)]:
+		var z := station.x
+		var w := station.y
+		var h := station.z
+		var lip := minf(.09, (h - 1.36) * .75)
+		sections.append(PackedVector3Array([
+			Vector3(-w,1.36,z), Vector3(w,1.36,z), Vector3(w,h-lip,z),
+			Vector3(w-.022,h-lip*.43,z), Vector3(w-.067,h-lip*.14,z),
+			Vector3(w-.16,h,z), Vector3(.65,h,z), Vector3(.38,h+.018,z), Vector3(0,h+.024,z), Vector3(-.38,h+.018,z), Vector3(-.65,h,z), Vector3(-w+.16,h,z),
+			Vector3(-w+.067,h-lip*.14,z), Vector3(-w+.022,h-lip*.43,z), Vector3(-w,h-lip,z)]))
+	_fit_lift_section_mesh(cab.get_node("Roof cap"), sections)
+	for slot in [2, 3]:
+		var slat := cab.get_node("Grille slat %d" % slot) as MeshInstance3D
+		var bars: Array[PackedVector3Array] = []
+		for x in [-.74, -.65, -.52, -.44, .44, .52, .65, .74]:
+			var rise := smoothstep(.44, .74, absf(x))
+			var y := slat.position.y + rise*.035
+			var face := -slat.position.z - rise*.026
+			bars.append(_lift_well_section(face-.041, face+.018, y-.021, y+.021, x))
+		_fit_lift_section_mesh(slat, bars)
+		slat.rotation.y = PI*.5
+	# Carry the grille surround out behind the lamps and back into each corner.
+	var surround := _box(cab, "Formed lamp carrier", Vector3.ONE, Vector3.ZERO, FRAME)
+	_fit_lift_section_mesh(surround, [
+		_lift_well_section(-.65,.65,.209,.542,-1.092),
+		_lift_well_section(-.73,.73,.179,.548,-1.082),
+		_lift_well_section(-1.045,1.045,.123,.472,-1.063),
+		_lift_well_section(-1.114,1.114,.105,.438,-1.035),
+		_lift_well_section(-1.145,1.145,.10,.415,-.993)])
+	# Sweep one thin folded visor across the windscreen and back to the pillars.
+	var brow := _box(cab, "Sun visor", Vector3.ONE, Vector3.ZERO, FRAME)
+	sections.clear()
+	for x in [-1.108, -1.088, -1.042, -.974, -.75, 0., .75, .974, 1.042, 1.088, 1.108]:
+		var turn := pow(maxf(0., (absf(x)-.974)/.134), 2)
+		var depth := .984 - .156*turn
+		var bottom := 1.302 + .039*turn
+		sections.append(PackedVector3Array([
+			Vector3(depth-.018,bottom,x), Vector3(depth,bottom+.009,x),
+			Vector3(depth-.028,1.399,x), Vector3(depth-.048,1.426,x),
+			Vector3(depth-.106,1.426,x), Vector3(depth-.106,1.392,x),
+			Vector3(depth-.053,1.381,x)]))
+	_fit_lift_section_mesh(brow, sections)
+	brow.rotation.y = PI*.5
+
 func _detail_lift_truck_cab(parent: Node3D) -> void:
 	var cab := parent.get_node("Glazed cab")
 	_fit_lift_wheel_wells(cab)
 	_fit_lift_glazing(cab)
 	_fit_lift_door_equipment(cab)
-	_round_lift_panel(cab.get_node("Roof cap"), .07)
+	_form_bucket_cab(cab)
 	var rear_closure := _box(cab, "Lower rear cab closure", Vector3(2.24,.519,.120), Vector3(0,.340,.946), WHITE)
 	_round_lift_panel(rear_closure, .022)
 	var rear_liner := _box(cab, "Cab rear acoustic liner", Vector3(2.16,1.173,.041), Vector3(0,.693,.833), FRAME)

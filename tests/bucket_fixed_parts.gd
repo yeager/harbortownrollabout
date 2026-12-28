@@ -14,6 +14,21 @@ func verify() -> void:
 		assert(count>0)
 	var lockers := model.get_node("Utility lockers/Locker panels and hardware") as MeshInstance3D
 	assert(lockers.get_meta("fixed_source_meshes") == 68 and lockers.mesh.get_surface_count() == 5)
+	var cab := model.get_node("Glazed cab") as Node3D
+	for slot in [2, 3]:
+		var bar := cab.get_node("Grille slat %d" % slot) as MeshInstance3D
+		var bounds := bar.transform * bar.get_aabb()
+		assert(bar.layers == 0 and bounds.size.x > 1.47 and bounds.size.y > .075)
+		assert(bounds.end.y < .54, "Swept grille must clear the windscreen cowl")
+	var visor := cab.get_node("Sun visor") as MeshInstance3D
+	assert(visor.layers == 0 and cab.get_node("Formed lamp carrier").layers == 0)
+	assert(model.find_children("Amber warning beacon*", "Node3D", false, false).size() == 2)
+	for beacon: Node3D in model.find_children("Amber warning beacon*", "Node3D", false, false):
+		for step in 16:
+			var rim := Vector2.from_angle(step * TAU / 16) * .107
+			var contact := builder._carrier_roof_height(model, beacon.position.x + rim.x, beacon.position.z + rim.y)
+			assert(absf(contact - beacon.position.y) < .001, "Entire beacon foot must sit flush")
+	assert(builder._carrier_roof_height(model, 0, -3.22) > builder._carrier_roof_height(model, .83, -3.22) + .02)
 	var paint := model.get_node("Lift turret/Lift boom/Outer boom").material_override as StandardMaterial3D
 	var pipes := model.get_node("Lift turret/Lift boom/Boom plumbing") as MeshInstance3D
 	assert(pipes.get_meta("fixed_source_meshes") == 22 and pipes.mesh.get_surface_count() == 3)
