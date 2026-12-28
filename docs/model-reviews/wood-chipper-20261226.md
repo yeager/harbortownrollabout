@@ -29,3 +29,20 @@ The [Ufkes 952MEGA truck-mounted chipper](https://www.ufkes.net/index.php/machin
 `tools/wood_chipper_hopper.pipe` strictly evaluates to three watertight genus-zero components, 84 triangles versus six on the three flat panels (+78). Its 2.09 m outer mouth and 1.61 m depth include the new panel thickness, extending at most about 17 mm beyond the old surface while retaining the truck collision bounds. Pinned Godot NG `4.8.stable_harbortown2.harbortown.26443087b` imported the GLB and passed `tests/wood_chipper_job.gd` and `tests/workplace_selection.gd`. The hopper was also inspected at its resting angle and a raised −0.6-radian pose.
 
 Matched AMD OpenGL Compatibility actual-city views show the deeper front lip and continuous sloping tray, including in the raised pose: [rear control](../verification/wood-chipper-hopper-control-rear-day.png) · [rear candidate](../verification/wood-chipper-hopper-candidate-rear-day.png) · [angle control](../verification/wood-chipper-hopper-control-angle-day.png) · [angle candidate](../verification/wood-chipper-hopper-candidate-angle-day.png) · [raised control](../verification/wood-chipper-hopper-control-raised-day.png) · [raised candidate](../verification/wood-chipper-hopper-candidate-raised-day.png) · [night control](../verification/wood-chipper-hopper-control-angle-night.png) · [night candidate](../verification/wood-chipper-hopper-candidate-angle-night.png). With scene processing paused for count parity, control and candidate draws matched at 14,339 rear day, 10,067 angle/raised day, 10,798 rear night and 7,943 angle night. Submitted primitives rose by 234 in day views and 156 in night views, reflecting render passes. The three formed panels retain a visible join when raised. These counts do not measure moving gameplay or Windows FPS, and full 99/100 model quality remains open.
+
+## Infeed and rotor enclosure
+
+[Original left and revised right](../verification/chipper-infeed.jpg). The Ufkes and Overland references above guide the infeed arrangement. The ten floating slats extended 235 mm beyond the front of the housing even before its corner radius. A shaded panel with four fasteners and five slots per side fits on the flat cheek. The slots have no physical depth. The wear along the feed bed is an artistic estimate. Side plates now connect both shafts to the housing. The bottom roller formerly pushed its top surface toward local +Z, away from the rotor. Both contact surfaces now move toward local −Z. The job test checks the first 50 ms of each of three feeds as well as driving, discharge, completion, restore and reset.
+
+Detail rises from 55 to 60 and materials from 45 to 50. Shape 65, color 65, likeness 60 and integration 75 remain unchanged. Overall **50/100**. The folded transport pose and cab attachments need separate review.
+
+Linux Godot NG 26443087b Compatibility, llvmpipe eight workers, isolated fixture, 960 × 760 before cropping. Original, revised, revised, original with six settling and thirty timed frames per block. Repeat captures within each state were identical. [Cab inspection with shadows disabled](../verification/chipper-wheel.jpg) checks the steering rim at 48 by 12 subdivisions. Exterior views include shadows.
+
+| View | Draws both | Original primitives | Revised primitives | Original ms/frame | Revised ms/frame |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Rear quarter | 248 | 82566 | 69286 | 16.69 | 16.67 |
+| Cooling panel | 62 | 16548 | 17124 | 16.66 | 16.66 |
+| Feed bed | 136 | 45736 | 37768 | 16.65 | 16.68 |
+| Steering rim | 13 | 6172 | 3132 | 16.65 | 16.68 |
+
+The supports cost primitives when the steering rim is culled. Timing stayed near 16.67 ms throughout. No measurable frame rate improvement in this test.

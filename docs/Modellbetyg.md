@@ -96,7 +96,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Tractor with round baler | 65 | 55 | 70 | 50 | 60 | 75 | **50/100** | 50 | [Views and class references](model-reviews/site-machines.md) |
 | Tree spade truck | 65 | 60 | 65 | 50 | 55 | 75 | **50/100** | 50 | [Blade and carry revision](model-reviews/tree-spade-20261226.md) |
 | Watering tanker truck | 70 | 60 | 60 | 50 | 65 | 75 | **50/100** | 50 | [Views and class references](model-reviews/site-machines.md) |
-| Mobile wood chipper | 65 | 55 | 65 | 45 | 60 | 75 | **45/100** | 55 | [Views and class references](model-reviews/site-machines.md) |
+| Mobile wood chipper | 65 | 60 | 65 | 50 | 60 | 75 | **50/100** | 50 | [Views and class references](model-reviews/site-machines.md) |
 | Snow groomer | 75 | 65 | 70 | 55 | 70 | 75 | **55/100** | 45 | [Views and class references](model-reviews/site-machines.md) |
 | Road-rail maintenance truck | 65 | 60 | 60 | 50 | 55 | 75 | **50/100** | 50 | [Guide gear and deployment](model-reviews/road-rail-20261226.md) |
 | Track tamping machine | 65 | 60 | 60 | 45 | 55 | 75 | **45/100** | 55 | [Hydraulic lift and clearance](model-reviews/track-tamper-20261226.md) |
@@ -226,7 +226,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 77 | Tractor with round baler | Site `round_baler` | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 78 | Tree spade truck | Site `tree_spade` | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 79 | Watering tanker truck | Site `watering_tanker` | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 80 | Mobile wood chipper | Site `wood_chipper` | [Provisional 45/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 80 | Mobile wood chipper | Site `wood_chipper` | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 81 | Snow groomer | Site `snow_groomer` | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 82 | Road-rail maintenance truck | Site `road_rail` | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 83 | Track tamping machine | Site `track_tamper` | [Provisional 45/100](#provisional-reference-backed-vehicle-ratings) | — |

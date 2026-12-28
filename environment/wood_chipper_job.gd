@@ -264,7 +264,7 @@ func advance(keys: Vector2, delta: float) -> void:
 		var dest := to_local(feed.global_position)
 		bundle.position = start.lerp(dest,smoothstep(0,1,feed_progress))
 		for index in rollers.size():
-			rollers[index].rotate_object_local(Vector3.RIGHT,delta*8*(1 if index == 0 else -1))
+			rollers[index].rotate_object_local(Vector3.RIGHT,delta*8*(-1 if index == 0 else 1))
 		var outlet := to_local(discharge.global_position)
 		var destination := piles[feeding].position + Vector3.UP*.35
 		for index in 28:

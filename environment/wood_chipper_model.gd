@@ -77,6 +77,8 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	var torus := TorusMesh.new()
 	torus.inner_radius = .14
 	torus.outer_radius = .18
+	torus.rings = 48
+	torus.ring_segments = 12
 	rim.mesh = torus
 	rim.rotation.x = PI/2
 	rim.material_override = yard.city._material(RUBBER)
@@ -100,14 +102,18 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	housing.name = "Rotor housing"
 	housing.mesh = original.mesh
 	housing.position = Vector3(0,1.92,1.78)
-	housing.material_override = yard.city._material(Color("#c86227"),.42)
+	var coating := ShaderMaterial.new()
+	coating.shader = preload("res://environment/chipper_finish.gdshader")
+	housing.material_override = coating
 	truck.add_child(housing)
 	source.free()
 	for side in [-1,1]:
 		yard._cylinder(truck, "Rotor bearing", .30,.18,Vector3(side*.96,1.85,1.85),FRAME,Vector3.RIGHT)
 		yard._cylinder(truck, "Bearing cap", .13,.20,Vector3(side*1.02,1.85,1.85),STEEL,Vector3.RIGHT)
-		for i in 5:
-			yard._box(truck, "Cooling louvre", Vector3(.045,.065,.63),Vector3(side*.92,1.62+i*.15,1.07),FRAME)
+		# Bridge the gap from the rotor enclosure to the feed roller shafts.
+		yard._box(truck, "Feed cheek", Vector3(.10,.71,.76), Vector3(side*.585,1.60,2.88), FRAME)
+		for y in [1.32,1.65]:
+			yard._cylinder(truck, "Feed hub", .093,.14,Vector3(side*.595,y,3.12),STEEL,Vector3.RIGHT)
 		yard._box(truck, "Service step", Vector3(.40,.07,.87),Vector3(side*1.04,.93,.12),STEEL)
 		yard._shaft(truck, "Hydraulic line", Vector3(side*.89,1.30,1.0),Vector3(side*.89,1.32,3.12),.036,RUBBER)
 	# Rear feed rollers have independent rotation about their X axes.
@@ -128,7 +134,9 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	var tray := MeshInstance3D.new()
 	tray.name = "Formed feed hopper"
 	tray.mesh = hopper_source.mesh
-	tray.material_override = yard.city._material(Color("#c86227"),.42)
+	var tray_finish := coating.duplicate() as ShaderMaterial
+	tray_finish.set_shader_parameter("hopper", true)
+	tray.material_override = tray_finish
 	hopper.add_child(tray)
 	hopper_scene.free()
 	for side in [-1,1]:

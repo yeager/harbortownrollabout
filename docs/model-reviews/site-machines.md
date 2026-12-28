@@ -28,7 +28,7 @@ To reproduce the views, set SITE_VIEW_OUT to an absolute directory and run the p
 
 - [Tree spade](tree-spade-20261226.md). Baseline before the linked blade revision. The ring and vertical cylinders suggest the Big John installation. Thin blades, bare supports and missing visible hose runs make the attachment look too light.
 - [Watering tanker](watering-tanker-20261226.md). The top gun, bands, rear ladder and spray bar establish the Yutong class layout. [Fitted steel bands and shell welds](watering-tanker-20261226.md#shell-and-saddle-bands) improve material separation. The white cab still has flat highlights.
-- [Wood chipper](wood-chipper-20261226.md). The curved discharge pipe and intake follow the Ufkes equipment arrangement. The feeder panels, cab front and frame still need fasteners, hinges and differentiated coatings.
+- [Wood chipper](wood-chipper-20261226.md). The curved discharge pipe and intake follow the Ufkes equipment arrangement. [Feed supports, wear and the cooling panel](wood-chipper-20261226.md#infeed-and-rotor-enclosure) improve the assembly. Cab detailing and folding hardware remain incomplete.
 
 ## Hovercraft skirt correction
 

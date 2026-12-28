@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Correct wood chipper feed direction, support the rollers and seat the cooling vents](model-reviews/wood-chipper-20261226.md#infeed-and-rotor-enclosure).
+- [ ] Inspect hopper folding hardware and cab steering column attachments.
 - [x] [Fit steel restraints and shell seams to the watering tanker](model-reviews/watering-tanker-20261226.md#shell-and-saddle-bands).
 - [ ] Review the tanker cab door edges and highlights in outdoor light.
 - [x] [Measure truss and seam draws at the Space Museum](model-reviews/space-museum-whole-building-20261227.md#roof-draw-audit) and group repeated plates by span.
