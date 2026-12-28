@@ -33,6 +33,14 @@ func verify() -> void:
 	game.set_physics_process(false)
 	game._start_game()
 	var crane = game.mobile_crane
+	var shell := crane.get_node("Carrier cab") as Node3D
+	var panes := 0
+	for part: MeshInstance3D in shell.get_children():
+		var finish := part.get_active_material(0) as BaseMaterial3D
+		if finish.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA:
+			assert(finish.albedo_color.a < .5 and part.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+			panes += 1
+	assert(panes == 3 and shell.get_child_count() == 5)
 	for time in [1,0]:
 		game.time_mode = time
 		game._update_daylight(0.0)

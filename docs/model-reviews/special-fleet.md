@@ -40,3 +40,18 @@ A rejected experiment merged 42 fittings into two surfaces. The daytime overview
 | Hatch night | 2187 | 2161 | 76.47 | 79.55 |
 
 The 30 small fittings no longer cast individual shadows. All repeat captures within each state matched. The final run used dummy audio. Night lighting differed between runs, so compare only within each pair. Draws fell in every view. Both hatch views and the daylight helm took longer. No general frame rate gain established. Both player profiles passed the helm fit check. Material rises from 45 to 50 for the new surface separation, setting the provisional overall score at **50/100**.
+
+## Mobile crane carrier cab
+
+The mobile crane photo linked in row 71 shows a broad glazed carrier cab below the rotating machinery. The revised lower cab has open window frames, three tinted panes, a dashboard and two seat backs with head restraints. The seating layout is an estimate. The upper operator station retains its original sightlines. Dark trim and yellow panels are grouped separately from the glass. The inspection test checks the three transparent panes and two opaque batches. Crane pickup, operator view, swing clearance, drop and saved completion passed.
+
+[Matched site views](../verification/crane-carrier-cab.jpg) show original left and revised right. Linux Godot NG 26443087b Compatibility, llvmpipe eight workers, 960 × 760 before cropping. Each paused view used original, revised, revised, original with four settling and twelve timed frames per block. The comparison restores the original seven solid cab meshes in the same scene. A first pass allocated 25 separate draws per fully visible cab pass because each box received a unique material instance. Grouping by paint color retained five surfaces.
+
+| View | Original draws | Revised draws | Original ms/frame | Revised ms/frame |
+| --- | ---: | ---: | ---: | ---: |
+| Front quarter day | 5800 | 5790 | 61.03 | 61.61 |
+| Side day | 5720 | 5712 | 44.87 | 46.34 |
+| Front day | 2914 | 2907 | 28.76 | 29.43 |
+| Front quarter night | 12592 | 12582 | 87.81 | 86.95 |
+
+Repeated captures matched within each state. Draw counts fell throughout. The glass and interior cost time in all three daylight views. The small night gain is within run variation. Material rises from 45 to 50 for visible glazing and separate paint response. Overall **50/100**. The squared seat silhouettes and missing lower steering column remain visible.

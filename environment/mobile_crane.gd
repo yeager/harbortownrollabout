@@ -106,7 +106,7 @@ func build(town: Node3D, at: Vector3) -> void:
 				var stripe := _box("Stabilizer warning stripe",Vector3(.026,.095,.006),
 					marker+Vector3((stripe_index-1)*.075,0,marker_face*.012),Color("#eee9da"))
 				stripe.rotation.z = edge * marker_face * .55
-	_box("Carrier cab",Vector3(2.65,1.14,1.43),Vector3(0,1.58,-3.39),GOLD)
+	_build_carrier_cab()
 	_build_carrier_windscreen()
 	_box("Front bumper",Vector3(2.77,.23,.22),Vector3(0,.86,-4.16),DARK)
 	_build_carrier_front()
@@ -744,9 +744,49 @@ func _wheel_instances(label: String, mesh: Mesh, transforms: Array[Transform3D])
 	batch.multimesh = pattern
 	add_child(batch)
 
+func _build_carrier_cab() -> void:
+	var shell := Node3D.new()
+	shell.name = "Carrier cab"
+	add_child(shell)
+	_box("Lower shell",Vector3(2.65,.46,1.43),Vector3(0,1.24,-3.39),GOLD,shell)
+	_box("Roof",Vector3(2.65,.065,1.43),Vector3(0,2.1175,-3.39),GOLD,shell)
+	_box("Rear bulkhead",Vector3(2.65,.615,.245),Vector3(0,1.7775,-2.7975),GOLD,shell)
+	_box("Dashboard",Vector3(2.45,.115,.31),Vector3(0,1.522,-3.93),DARK,shell)
+	var glass := StandardMaterial3D.new()
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.albedo_color = Color(.18,.37,.45,.32)
+	glass.roughness = .16
+	for side in [-1,1]:
+		_box("Corner pillar",Vector3(.14,.615,.183),Vector3(side*1.255,1.7775,-4.0135),GOLD,shell)
+		_box("Seat back",Vector3(.50,.40,.115),Vector3(side*.71,1.67,-3.08),DARK,shell)
+		_box("Head restraint",Vector3(.30,.135,.11),Vector3(side*.71,1.93,-3.08),DARK,shell)
+		for edge in [-1,1]:
+			_box("Side seal",Vector3(.028,.045,1.08),Vector3(side*1.333,1.77+edge*.3225,-3.44),DARK,shell)
+			_box("Vertical seal",Vector3(.028,.60,.05),Vector3(side*1.333,1.77,-3.44+edge*.515),DARK,shell)
+		_box("Cab side glazing",Vector3(.029,.60,.98),Vector3(side*1.348,1.77,-3.44),GLASS,shell).material_override = glass
+		_box("Front seal",Vector3(2.46,.035,.059),Vector3(0,1.81+side*.3275,-4.119),DARK,shell)
+		_box("Front pillar seal",Vector3(.035,.62,.059),Vector3(side*1.2125,1.81,-4.119),DARK,shell)
+	_box("Carrier windscreen",Vector3(2.39,.62,.045),Vector3(0,1.81,-4.141),GLASS,shell).material_override = glass
+	# Keep transparent panes separate for sorting.
+	var batches := {}
+	for part: MeshInstance3D in shell.get_children():
+		if part.material_override == glass:
+			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			continue
+		var finish := (part.get_active_material(0) as StandardMaterial3D).albedo_color
+		if not batches.has(finish):
+			var surface := SurfaceTool.new()
+			surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+			batches[finish] = surface
+		batches[finish].append_from(part.mesh,0,part.transform)
+		part.free()
+	for finish in batches:
+		var batch := MeshInstance3D.new()
+		batch.mesh = batches[finish].commit()
+		batch.material_override = city._material(finish, .38 if finish == GOLD else .72)
+		shell.add_child(batch)
+
 func _build_carrier_windscreen() -> void:
-	_box("Windscreen rubber surround",Vector3(2.46,.69,.059),Vector3(0,1.81,-4.119),DARK)
-	_box("Carrier windscreen",Vector3(2.39,.62,.045),Vector3(0,1.81,-4.141),GLASS)
 	for x in [-.84,-.10,.64]:
 		var pivot := Vector3(x,1.523,-4.180)
 		var spindle := _box("Wiper spindle cap",Vector3(.080,.072,.036),pivot,STEEL)
@@ -808,8 +848,6 @@ func _build_carrier_details() -> void:
 	rear_tail_finish.emission = Color("#d52c25")
 	for side in [-1,1]:
 		var edge := float(side)
-		_box("Cab side window gasket",Vector3(.028,.69,1.08),Vector3(edge*1.333,1.77,-3.44),DARK)
-		_box("Cab side glazing",Vector3(.029,.60,.98),Vector3(edge*1.348,1.77,-3.44),GLASS)
 		_box("Cab window divider",Vector3(.043,.61,.039),Vector3(edge*1.365,1.77,-3.67),DARK)
 		_box("Cab door handle recess",Vector3(.028,.10,.24),Vector3(edge*1.335,1.32,-3.06),DARK)
 		_box("Cab door pull",Vector3(.043,.038,.16),Vector3(edge*1.356,1.32,-3.06),STEEL)

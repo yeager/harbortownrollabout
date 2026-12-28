@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Open the mobile crane carrier windows and fit the lower cab](model-reviews/special-fleet.md#mobile-crane-carrier-cab).
+- [ ] Round the crane carrier seats, fit a steering column and reduce daylight rendering cost.
 - [x] [Review motorboat console and outboard at berth](model-reviews/special-fleet.md#motorboat-console-and-engine-cover) and reduce hardware draws.
 - [ ] Reduce blown highlights on launch seats and profile the hatch close-up.
 - [x] [Fit flanged tamper wheels and connect rail heads to their bases](model-reviews/track-tamper-20261226.md#running-gear).
