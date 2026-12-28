@@ -111,3 +111,19 @@ Dividing the four framing batches into 28 bay groups added 1,316 to 3,384 submit
 | Night street | 1701 → 220 | 405650 → 246376 | 38.42 → 31.99 | 38.40 → 32.41 |
 
 The strongest gains occur behind solid walls. The interior and entrance show little or no culling change, so their small timing differences are inconclusive. These fixed Linux software views do not establish moving gameplay, hardware GPU or Windows results.
+
+## West avenue approach
+
+[Six samples from the moving camera](../verification/space-museum-drive.jpg). The path crosses the west avenue and paved forecourt at Z −45.4, from X −492 to −545, with a 58° field of view, 3.6 m camera height and 220 m far plane. It looks toward the exhibit through the glass and portal. A first exploratory path beyond the road boundary was excluded.
+
+The first five boxes cover the side and rear courses. Eight additional boxes now fit inside the four solid panels on either side of the entrance. The doorway, 24 clear entrance panes and 42 high windows remain uncovered. The same desktop Compatibility setting controls all thirteen. The shell check tests every corner against the imported geometry.
+
+Run `tests/space_museum_render.gd` with `-- --hangar-drive-by` to toggle all thirteen, or add `--entrance-only` to hold the original five active. The test compares image bytes at all 54 camera positions before timing ABBA BAAB, six settling frames per pass and 54 measured frames. Linux Godot NG 26443087b Compatibility, 960 × 760, eight llvmpipe workers. Each row is an independent launch with other occluders unchanged.
+
+| Coverage varied | Mean draws per pass | Mean ms/frame |
+| --- | --- | --- |
+| Side and rear only, before adding entrance coverage | 95282 → 60181 | 41.32 → 37.20 |
+| Eight entrance panels only | 59648 → 58327 | 36.99 → 36.76 |
+| All thirteen together | 95282 → 59100 | 40.30 → 35.96 |
+
+All 54 frame pairs matched in each launch. All four enabled passes in the combined trial beat all four controls. Mean frame time fell by 10.8% with 38.0% fewer draws. Entrance panels alone saved 2.2% of draws and their timing change was inconclusive. The seven stationary checks also matched with all thirteen sections off, on and restored. Only the camera moves, so these results exclude traffic simulation, vehicle physics and live input. Native GPU and Windows performance remain unverified.

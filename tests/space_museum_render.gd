@@ -21,6 +21,9 @@ func verify() -> void:
 	camera.fov = 65
 	camera.far = 108
 	var site := game.get_node("Rymdhamnen") as Node3D
+	if "--hangar-drive-by" in OS.get_cmdline_user_args():
+		await drive_by(game, site, camera)
+		return
 	if "--check-hangar-walls" in OS.get_cmdline_user_args():
 		await compare_walls(game, site, camera)
 		return
@@ -77,8 +80,8 @@ func verify() -> void:
 # Run with -- --check-hangar-walls on desktop Compatibility with occlusion enabled.
 func compare_walls(game: Node3D, site: Node3D, camera: Camera3D) -> void:
 	var walls := site.find_children("Building occluder*", "OccluderInstance3D", true, false)
-	if walls.size() != 5 or not root.use_occlusion_culling:
-		printerr("Expected five active hangar occluders")
+	if walls.size() != 13 or not root.use_occlusion_culling:
+		printerr("Expected thirteen active hangar occluders")
 		quit(1)
 		return
 	game.process_mode = Node.PROCESS_MODE_DISABLED
@@ -111,4 +114,70 @@ func compare_walls(game: Node3D, site: Node3D, camera: Camera3D) -> void:
 				quit(1)
 				return
 	print("Seven hangar views matched with wall coverage off, on and restored.")
+	game._finish_quit(false)
+
+# Use -- --hangar-drive-by with desktop Compatibility. Only the camera moves.
+func drive_by(game: Node3D, site: Node3D, camera: Camera3D) -> void:
+	var walls := site.find_children("Building occluder*", "OccluderInstance3D", true, false)
+	if walls.size() != 13 or not root.use_occlusion_culling:
+		printerr("Expected thirteen active hangar occluders")
+		quit(1)
+		return
+	game.process_mode = Node.PROCESS_MODE_DISABLED
+	game.time_mode = 0
+	game._update_daylight(0)
+	camera.fov = 58
+	camera.far = game._camera_view_distance()
+	Engine.max_fps = 0
+	var route: Array[Transform3D] = []
+	if "--entrance-only" in OS.get_cmdline_user_args():
+		walls = walls.filter(func(wall): return wall.get_parent().name.begins_with("Entrance wing cladding"))
+		assert(walls.size() == 8)
+	# Follow the west avenue into the paved forecourt, looking toward the exhibit.
+	var target := site.position + Vector3(0, 5, 15)
+	for i in 54:
+		var eye := Vector3(game.WESTMOST_STREET_X + 18 - i, 3.6, -45.4)
+		camera.look_at_from_position(eye, target)
+		route.append(camera.global_transform)
+	print("Drive-by far plane ", camera.far)
+	var reference: Array[PackedByteArray] = []
+	# Compare every frame outside the timed runs and warm both paths.
+	for enabled in [false, true]:
+		for wall in walls:
+			wall.visible = enabled
+		camera.global_transform = route[0]
+		for i in 6:
+			await RenderingServer.frame_post_draw
+		for i in route.size():
+			camera.global_transform = route[i]
+			await RenderingServer.frame_post_draw
+			var frame := root.get_texture().get_image()
+			var pixels := frame.get_data()
+			if not enabled:
+				reference.append(pixels)
+			elif reference[i] != pixels:
+				printerr("Occlusion changed drive-by frame ", i)
+				quit(1)
+				return
+			if enabled and i % 9 == 0:
+				var path := OS.get_environment("XDG_DATA_HOME").path_join("drive-%d.png" % i)
+				if frame.save_png(path) != OK:
+					printerr("Capture failed at ", path)
+					quit(1)
+					return
+	reference.clear()
+	for enabled in [false, true, true, false, true, false, false, true]:
+		for wall in walls:
+			wall.visible = enabled
+		camera.global_transform = route[0]
+		for i in 6:
+			await RenderingServer.frame_post_draw
+		var draws := 0
+		var start := Time.get_ticks_usec()
+		for pose in route:
+			camera.global_transform = pose
+			await RenderingServer.frame_post_draw
+			draws += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+		var elapsed := Time.get_ticks_usec() - start
+		print("DRIVE ", int(enabled), " ", draws, " ", elapsed / (1000.0 * route.size()))
 	game._finish_quit(false)
