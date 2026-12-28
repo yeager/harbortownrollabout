@@ -133,7 +133,7 @@
 | [tram_platform_information.glb](<../environment/tram_platform_information.glb>) | 176 | 4 | 0 |
 | [umbrella_canopy.glb](<../environment/umbrella_canopy.glb>) | 768 | 2 | 0 |
 | [vardcentral.glb](<../environment/vardcentral.glb>) | 56,376 | 13 | 0 |
-| [venue.glb](<../environment/venue.glb>) | 10,666 | 12 | 1 |
+| [venue.glb](<../environment/venue.glb>) | 10,598 | 12 | 1 |
 | [villa_door.glb](<../environment/villa_door.glb>) | 820 | 4 | 0 |
 | [ward_frame.glb](<../environment/ward_frame.glb>) | 52 | 1 | 0 |
 | [ward_service.glb](<../environment/ward_service.glb>) | 280 | 4 | 0 |

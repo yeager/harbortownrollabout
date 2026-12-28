@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Close the gap at the top of the Venue stairs and remove the false tread stripe](model-reviews/venue-whole-building-20261227.md#continuous-stair-landing).
 - [x] [Separate the hospital service entrance from the public and ambulance entrances](model-reviews/hospital-ward.md#east-service-entrance).
 - [x] [Give the hospital ward white render and a continuous stone base](model-reviews/hospital-ward.md#white-render-and-stone-base).
 - [x] [Hide geometry behind the hospital ward and compare 42 camera positions](model-reviews/hospital-ward.md#ward-occlusion).

@@ -20,7 +20,7 @@ void fragment() {
 	if (local.x < -3.9) {
 		float pool = spill(0.) + spill(5.) + spill(10.) + spill(14.);
 		float edge = 1.0 - smoothstep(.014, .03, mod(2.4705 - local.z, .245));
-		ALBEDO = vec3(.32, .295, .26) + vec3(.17 * edge * top * step(-1.23, local.z));
+		ALBEDO = vec3(.32, .295, .26) + vec3(.17 * edge * top * step(-1.0, local.z));
 		ROUGHNESS = .81;
 		EMISSION = vec3(1., .71, .39) * pool * mix(.035, .48, top);
 	} else {

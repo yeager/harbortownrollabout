@@ -1,4 +1,4 @@
-"""blender -b --factory-startup -P tools/build_venue.py. Requires Bob 0.1.5."""
+"""blender -b --factory-startup -P tools/build_venue.py. Requires Bob 1.3.1."""
 from math import cos, sin, pi
 from pathlib import Path
 import sys
@@ -186,11 +186,23 @@ for z in [1.12,1.66]:
 box(0,-2.422,2.87,7.81,.015,5.06,glass)
 box(-3.886,-1.57,2.87,.015,1.79,5.06,glass)
 box(-3.886,-.03,4.235,.015,1.33,2.18,glass)
-# External stairs to the upper landing.
+# Extrude one closed flight. The last tread and landing share a level surface.
+profile = [(-2.4705, 0)]
 for i in range(15):
-    h = .46+i*.188
-    box(-4.875,-2.348+i*.245,h/2,1.773,.245,h,steel)
-box(-4.87,1.816,1.55,1.769,1.05,3.10,steel)
+    y = -2.4705 + i * .245
+    h = .46 + i * .188 if i < 14 else 3.10
+    profile.append((y, h))
+    if i < 14:
+        profile.append((y + .245, h))
+profile.extend([(2.341, 3.10), (2.341, 0)])
+left, right = [[bm.verts.new((x, y, z)) for y, z in profile]
+               for x in (-5.7615, -3.9885)]
+stair_faces = [bm.faces.new(left), bm.faces.new(right[::-1])]
+for i in range(len(profile)):
+    stair_faces.append(bm.faces.new((left[i], left[i-1], right[i-1], right[i])))
+for face in stair_faces:
+    face.material_index = finishes.index(steel)
+assert all(edge.is_manifold and edge.is_contiguous for face in stair_faces for edge in face.edges)
 box(-3.997,1.816,4.194,.058,.909,2.20,ink)
 box(-4.033,1.816,4.414,.027,.75,1.46,mirror)
 for i in [0,5,10,14]:

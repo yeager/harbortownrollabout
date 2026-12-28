@@ -34,6 +34,7 @@ func run() -> void:
 	var shell := lot.find_child("Venue facade", true, false) as MeshInstance3D
 	var steps := shell.get_surface_override_material(surface(shell, "Nickel")) as ShaderMaterial
 	assert(steps and steps.shader == preload("res://environment/venue_steps.gdshader"))
+	_check_landing(shell.mesh.surface_get_arrays(surface(shell, "Nickel")))
 	var opal: PackedVector3Array = shell.mesh.surface_get_arrays(surface(shell, "Opal"))[Mesh.ARRAY_VERTEX]
 	for tread: int in [0, 5, 10, 14]:
 		var center := Vector3(-4.052, .77, 2.35) + Vector3(0, .188, -.245) * tread
@@ -106,3 +107,18 @@ func run() -> void:
 	assert(not stone.get_shader_parameter("work_map_active"))
 	print("VENUE_OK: sign, corner glazing, stylist, two stations, two solids 64 approach points and winter work reset")
 	game._finish_quit(false)
+
+func _check_landing(arrays: Array) -> void:
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	# Sample the last tread, the old 86.5 mm gap and the landing across its width.
+	for x in [-5.6, -4.87, -4.1]:
+		for z in [-1.08, -1.21, -1.25, -1.29, -1.82, -2.30]:
+			var supported := false
+			for i in range(0, indices.size(), 3):
+				var hit = Geometry3D.ray_intersects_triangle(Vector3(x, 4, z), Vector3.DOWN,
+					vertices[indices[i]], vertices[indices[i+1]], vertices[indices[i+2]])
+				if hit != null and absf(hit.y - 3.10) < .001:
+					supported = true
+					break
+			assert(supported, "Gap in Venue landing at %s" % Vector2(x, z))

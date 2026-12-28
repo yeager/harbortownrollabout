@@ -116,3 +116,11 @@ Keep the shader from d2b9dd78. Two candidates preserved all sampled RGB pairs bu
 | Joint only, 96 frames each | 35.62 → 36.20 | 30.38 → 31.86 | 29.74 → 29.80 | 29.41 → 29.13 |
 
 The combined trial skipped inactive grit and lighting calculations and applied one smoothstep to the nearer normalized edge. The joint-only trial retained the original grit and light paths. Compare within each pair because the software renderer varied between launches. The winter regression test now checks the uploaded texture and its world bounds, inside and outside samples, and thaw cleanup. It does not measure FPS.
+
+## Continuous stair landing
+
+The owner’s night photograph shows an uninterrupted stair flight next to the salon. In the previous model the last tread stopped 86.5 mm short of the landing and 8 mm below it. A single closed profile now runs up to the door. The first comparison revealed a second painted edge on the flat landing, so the step shader now stops the stripes after the final riser. The existing solid gameplay footprint remains unchanged. The detached building and surroundings still limit the overall score to 50/100.
+
+Blender 5.3.1 and Bob 1.3.1 rebuilt the salon with 10,598 triangles, down from 10,666. The generator checks manifold edges and winding. The Venue scene test casts 18 rays against the imported triangles across the tread, seam and landing.
+
+[Day and night comparison, original on the left](../verification/venue-landing.jpg). Linux llvmpipe Compatibility at 960 × 760, paused city, ABBA BAAB, six settling frames then twelve measured frames per block. Mean frame time changed from 19.48 to 19.67 ms and 18.93 to 18.73 ms from the street, then 32.26 to 31.49 ms and 31.76 to 31.51 ms at the landing. The small differences do not establish a gameplay FPS improvement.
