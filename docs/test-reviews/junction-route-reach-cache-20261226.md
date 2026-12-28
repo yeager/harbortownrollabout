@@ -72,3 +72,20 @@ All runs retained focus, matched hashes for traffic (2962478155), player positio
 ## Bakery contact recovery
 
 The apparent parked car was a live vehicle at the 2.8 m lateral limit. A separate headless trace recorded first contact at frame 93 and repeated bumper contacts even with infinite signal and queue clearances. Allow up to 3.2 m during contact recovery only, retaining the existing obstacle and pedestrian checks. The eight-second bakery_contact_release regression failed at x = −22.53 m before the change and passed at x = 2.93 m with a maximum offset of 3.1515 m. The AMD graphical run reached x = 4.88 m. Frames 180, 300 and 479 showed the car partly on the pavement, the ambulance passing and the ambulance crossing the junction. The approach slowdown still occurs. Contact yield, low-speed steering release, junction queue, traffic network contacts and tram road yield passed. No FPS claim for this gameplay change.
+
+## Distance-bounded approach sampling
+
+Baseline 8ca0b39b on AMD Linux with pinned Godot NG 26443087b. The rejected cache above stays out. A separate first trial excluded the querying vehicle by array index during both obstacle loops. With graphical work running concurrently, its median traffic time rose from 1.560 to 1.615 ms. Discarded that trial and kept obstacle order and self removal unchanged.
+
+The new scan checks the first chord from the actual car position even when the car has moved sideways. After a miss, the larger horizontal axis gap to the current junction is a lower bound on travel to it. Linear Curve3D baked samples follow cumulative segment length. For routes shorter than 4096 m, each float32 accumulation rounds by at most 2⁻¹³ m. With at most 8192 points the sum is below one metre. Subtract two metres before rounding down to allow another metre for segment length, interpolation and boundary error at city coordinates. Advance only through that safe interval and sample its endpoint before testing the next original one-metre chord. Never skip after entry. Negative distances, possible wraps, longer routes and denser curves use the full one-metre scan. There are no retained route references or invalidation handlers.
+
+The new junction_route_steps scenario passed against both implementations, including a complete crossing in the last chord, displaced driver, moved box, edited route, long and dense routes and five open-curve wraps. An independent comparison used seed 14791 and 2048 queries on each of 16 city routes and 16 synthetic curves with varying height, tangents and bake intervals. It varied vehicle offset, reach, route distance including wrap, five obstacle boxes and the clear-entry flag. All 65,536 gaps and blocker arrays matched exactly, including 2576 finite gaps. junction_queue, traffic_network_contacts, bakery_contact_release, tram_road_yield, junction_bumper_release and traffic_turn_probe_cache passed.
+
+For the headless comparison use update_phase_profile with a temporary subclass dispatching the same traffic loop to either the old or the revised signal query. Seed 74, time mode 1, radio off, throttle held, 60 Hz and CPUs 0–7 and 16–23. After ten settling steps alternate implementations across 1200 steps, 600 each. A is original. Both orders covered 128.81 m with matching traffic, pedestrian, player and rail traces.
+
+| Order | Traffic median µs A / B | p95 µs A / B | Total ms A / B |
+|---|---|---|---|
+| ABBA BAAB | 1231 / 1144 | 1460 / 1334 | 755.642 / 699.890 |
+| BAAB ABBA | 1211 / 1125 | 1411 / 1271 | 738.459 / 685.844 |
+
+The independent [daylight drive](../verification/junction-route-steps.jpg) used separate profiles with the same warm cache, Compatibility llvmpipe, 960 × 760, seed 74 and traffic colour offset zero. Advance 900 steps with the UI hidden and render every 150th step after four draw frames. All six RGB pairs and the complete movement digest matched. This measures a roughly 7% reduction in traffic CPU time only. Neither continuous rendered FPS nor Windows performance was measured.

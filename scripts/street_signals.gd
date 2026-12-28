@@ -146,7 +146,6 @@ func junction_queue_gap(pos: Vector3, heading: Vector3, reach: float, length: fl
 	var start := Vector3(pos.x, 0, pos.z)
 	var far := start + heading * JUNCTION_LOOKAHEAD
 	var route_length := route.get_baked_length() if route else 0.0
-	var route_samples := PackedVector3Array()
 	if obstacles.is_empty() or heading.is_zero_approx():
 		return nearest
 	var approach_cell := _junction_approach_cell(start)
@@ -162,13 +161,16 @@ func junction_queue_gap(pos: Vector3, heading: Vector3, reach: float, length: fl
 		if route_length > 0:
 			if not _has_junction_obstacle(vicinity, obstacles):
 				continue
+			# Linear baked distance bounds travel between samples. A wrapped open
+			# route can jump across the whole city, so scan every chord there.
+			var can_skip := distance >= 0.0 and distance + JUNCTION_LOOKAHEAD < route_length \
+					and route_length < 4096.0 and route.get_baked_points().size() <= 8192
+			# Always test the first chord from the actual (possibly displaced) car.
 			var previous := start
-			for step in range(1, int(JUNCTION_LOOKAHEAD) + 1):
-				if route_samples.size() < step:
-					var point := route.sample_baked(fposmod(distance + step, route_length))
-					point.y = 0
-					route_samples.append(point)
-				var sample := route_samples[step - 1]
+			var step := 1
+			while step <= int(JUNCTION_LOOKAHEAD):
+				var sample := route.sample_baked(fposmod(distance + step, route_length))
+				sample.y = 0
 				var hit: Variant = zone.intersects_segment(previous, sample)
 				if approach == INF and hit != null:
 					approach = step - 1 + previous.distance_to(hit) / maxf(.001, previous.distance_to(sample))
@@ -181,6 +183,19 @@ func junction_queue_gap(pos: Vector3, heading: Vector3, reach: float, length: fl
 						approach = INF
 					break
 				previous = sample
+				if can_skip and approach == INF:
+					# A gap along either axis is a lower bound on distance to the box.
+					# Below 4096 m, 8192 float32 additions lose at most 1 m total.
+					# Reserve another metre for interpolation and boundary contact.
+					var delta := (sample - zone.get_center()).abs() - zone.size * .5
+					var skip := floori(minf(JUNCTION_LOOKAHEAD, maxf(delta.x, delta.z) - 2.0))
+					if skip > 1:
+						step += skip
+						if step >= int(JUNCTION_LOOKAHEAD):
+							break
+						previous = route.sample_baked(fposmod(distance + step, route_length))
+						previous.y = 0
+				step += 1
 			if exit_point == null:
 				continue
 		else:

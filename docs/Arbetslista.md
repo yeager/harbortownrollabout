@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Skip unreachable junction approach samples and verify wraps, displaced starts and traffic queues](test-reviews/junction-route-reach-cache-20261226.md#distance-bounded-approach-sampling).
 - [x] [Keep police motorcycle contact shadows under both tyres on slopes and hide them in jumps](model-reviews/emergency-fleet.md#motorcycle-contact-shadows).
 - [x] [Fit a clear touring shield and repair motorcycle lighting, mounts and brakes](model-reviews/emergency-fleet.md#touring-shield).
 - [x] [Connect Venue to a recessed lobby, shared landing and bicycle terrace](model-reviews/venue-whole-building-20261227.md#stair-side-terrace).
