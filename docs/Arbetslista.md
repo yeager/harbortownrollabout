@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Keep the telescopic handler boom engaged at full reach and detail the rear housing](model-reviews/telehandler-20261224.md#boom-and-engine-housing).
 - [x] [Reduce warehouse obstacle check cost and compare 146 collision decisions](test-reviews/warehouse-sweeps.md).
 - [x] [Mount the warehouse forklift controls and compare the grouped roof and station on both machines](model-reviews/special-fleet.md#warehouse-forklift-operator-station).
 - [x] [Fit the crane carrier controls, graduated glazing and blade edges and verify the crane job](model-reviews/special-fleet.md#carrier-controls-and-glazing).

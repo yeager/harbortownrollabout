@@ -29,13 +29,18 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	var hood_mesh := hood_source.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
 	var hood := MeshInstance3D.new()
 	hood.name = "Rounded engine cover"
-	hood.mesh = hood_mesh.mesh
-	hood.material_override = yard.city._material(PAINT, .43)
+	hood.mesh = _painted_cover(hood_mesh.mesh)
+	var enamel: StandardMaterial3D = yard.city._material(PAINT, .43)
+	enamel.albedo_texture = preload("res://art/surfaces/paint.png")
+	enamel.normal_enabled = true
+	enamel.normal_texture = preload("res://art/surfaces/fine_grain_normal.png")
+	enamel.roughness_texture = preload("res://art/surfaces/fine_grain_rm.png")
+	enamel.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+	hood.material_override = enamel
 	hood.position = Vector3(.77,1.62,.75)
 	root.add_child(hood)
 	hood_source.free()
-	for i in 7:
-		yard._box(root, "Engine cooling louvre", Vector3(.018,.035,.15), Vector3(1.157,1.51,.02+i*.23), FRAME)
+	_build_rear(root, yard)
 	yard._cylinder(root, "Exhaust stack", .062, .79, Vector3(.94,2.24,1.39), FRAME)
 	yard._cylinder(root, "Exhaust collar", .09, .09, Vector3(.94,2.03,1.39), STEEL)
 	var cab: Node3D = yard._pivot(root, "Operator cab", Vector3(-.69,0,-.18))
@@ -75,9 +80,15 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	# fork carriage remain children so their alignment follows the lift.
 	var boom: Node3D = yard._pivot(root, "Boom lift pivot", Vector3(.04,1.53,1.65))
 	yard._cylinder(root, "Boom pivot pin", .20, .58, boom.position, STEEL, Vector3.RIGHT)
-	yard._beam(boom, "Outer boom", Vector3.ZERO, Vector3(0,-.48,-3.22), .45,.46, PAINT)
+	# The job advances the slider along local -Z. Keep the sleeve on that
+	# axis and overlap it by 34 cm even at the full 1.5 m stroke.
+	yard._beam(boom, "Boom heel", Vector3.ZERO, Vector3(0,-.42,-1.46), .45,.46, PAINT)
+	yard._box(boom, "Outer boom", Vector3(.45,.46,1.86), Vector3(0,-.42,-2.29), PAINT)
+	yard._box(boom, "Wear collar", Vector3(.49,.50,.13), Vector3(0,-.42,-3.17), FRAME)
 	var extension: Node3D = yard._pivot(boom, "Telescopic section", Vector3(0,-.42,-2.86))
-	yard._beam(extension, "Inner boom", Vector3.ZERO, Vector3(0,-.21,-1.40), .32,.33, FRAME)
+	yard._box(extension, "Inner boom", Vector3(.32,.33,2.88), Vector3(0,0,.04), FRAME)
+	yard._box(extension, "Carriage clevis", Vector3(.35,.38,.22), Vector3(0,-.14,-1.35), PAINT)
+	yard._cylinder(extension, "Carriage pin", .088,.46, Vector3(0,-.21,-1.40), STEEL, Vector3.RIGHT)
 	var forks: Node3D = yard._pivot(extension, "Fork carriage pivot", Vector3(0,-.21,-1.40))
 	var rams: Array[Dictionary] = []
 	yard._box(forks, "Carriage top rail", Vector3(1.65,.13,.15), Vector3(0,.23,0), FRAME)
@@ -97,15 +108,63 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 		for tread in 4:
 			yard._box(cab, "Step grip", Vector3(.24,.018,.035), Vector3(side*.55,.704,-.07+tread*.14), STEEL)
 		yard._box(root, "Front work lamp", Vector3(.22,.15,.07), Vector3(side*.61,1.04,-2.30), Color("#f1ead4"))
-	yard._box(root, "Rear counterweight", Vector3(1.64,.52,.36), Vector3(0,.96,2.30), FRAME)
-	_batch_fixed(root)
-	_batch_fixed(cab)
-	_batch_fixed(boom)
-	_batch_fixed(forks)
+	_batch_fixed(root, yard)
+	_batch_fixed(cab, yard)
+	_batch_fixed(boom, yard)
+	_batch_fixed(forks, yard)
 	pose_rams(boom, rams)
 	return {"boom":boom, "extension":extension, "forks":forks, "steering_knuckles":knuckles, "rams":rams,
 		"steering_wheel":wheel, "seat":cab.get_node("Seat cushion"),
 		"boarding":yard._pivot(root, "Boarding point", Vector3(-1.65,.2,-.12))}
+
+# The Bob cover has normals but no UVs. Project each triangle once at build
+# time so the paint uses one texture lookup per map even in close views.
+static func _painted_cover(source: Mesh) -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.create_from(source, 0)
+	surface.deindex()
+	var arrays := surface.commit_to_arrays()
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var result := SurfaceTool.new()
+	result.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in range(0, points.size(), 3):
+		var face := (points[i+1] - points[i]).cross(points[i+2] - points[i])
+		var axis := face.abs().max_axis_index()
+		for j in range(i, i+3):
+			var p := points[j]
+			result.set_uv(Vector2(p[(axis+1)%3], p[(axis+2)%3]) * 5.0)
+			result.set_normal(normals[j])
+			result.add_vertex(p)
+	result.index()
+	result.generate_tangents()
+	return result.commit()
+
+func _build_rear(root: Node3D, yard: Node3D) -> void:
+	# Leave the centre open for the moving boom and the two lift rams.
+	for side in [-1, 1]:
+		var x: float = .04 + side * .31
+		yard._beam(root, "Pivot cheek", Vector3(x,.88,1.90), Vector3(x,1.58,1.65), .095,.32, FRAME).set_meta("pivot_support", true)
+		yard._beam(root, "Pivot brace", Vector3(x,.88,1.13), Vector3(x,1.44,1.66), .09,.14, FRAME)
+		yard._cylinder(root, "Bearing cap", .105,.06, Vector3(x+side*.05,1.53,1.65), STEEL, Vector3.RIGHT)
+	yard._box(root, "Engine cradle", Vector3(.27,.39,1.96), Vector3(.55,1.09,.75), FRAME)
+	yard._box(root, "Hood lower seal", Vector3(.63,.04,2.01), Vector3(.77,1.26,.75), RUBBER)
+	yard._box(root, "Side intake", Vector3(.018,.36,.78), Vector3(1.153,1.62,1.14), RUBBER)
+	yard._box(root, "Rear intake", Vector3(.49,.36,.018), Vector3(.77,1.62,1.843), RUBBER)
+	for i in 6:
+		var y := 1.48 + i * .056
+		yard._box(root, "Side cooling vane", Vector3(.041,.019,.735), Vector3(1.174,y,1.14), FRAME).rotation.z = -.36
+		yard._box(root, "Rear cooling vane", Vector3(.455,.019,.041), Vector3(.77,y,1.864), FRAME).rotation.x = .36
+	yard._box(root, "Service door seam", Vector3(.009,.56,.012), Vector3(1.151,1.57,.58), FRAME)
+	yard._box(root, "Service latch", Vector3(.03,.055,.14), Vector3(1.16,1.75,.43), FRAME)
+	var weight: MeshInstance3D = yard._box(root, "Rear counterweight", Vector3(1.64,.52,.36), Vector3(0,.96,2.30), FRAME)
+	yard._round_lift_panel(weight, .105)
+	yard._box(root, "Tow receiver", Vector3(.26,.17,.07), Vector3(0,.88,2.49), RUBBER)
+	yard._box(root, "Tow pin", Vector3(.05,.20,.045), Vector3(0,.88,2.53), STEEL)
+	for side in [-1, 1]:
+		yard._box(root, "Lamp recess", Vector3(.34,.16,.04), Vector3(side*.53,1.025,2.49), RUBBER)
+		yard._box(root, "Tail lens", Vector3(.18,.105,.025), Vector3(side*.48,1.025,2.517), Color("#b52921"))
+		yard._box(root, "Indicator lens", Vector3(.075,.105,.025), Vector3(side*.62,1.025,2.517), Color("#f28716"))
 
 static func pose_rams(boom: Node3D, rams: Array) -> void:
 	for ram: Dictionary in rams:
@@ -128,10 +187,17 @@ func _build_wheel(axle: Node3D, yard: Node3D, side: int) -> void:
 	yard._cylinder(wheel, "Tire carcass", .53, .36, Vector3.ZERO, RUBBER, Vector3.RIGHT)
 	yard._cylinder(wheel, "Recessed rim", .33, .035, Vector3(side*.19,0,0), PAINT, Vector3.RIGHT)
 	yard._cylinder(wheel, "Axle hub", .15, .09, Vector3(side*.22,0,0), FRAME, Vector3.RIGHT)
+	var nut_mesh := CylinderMesh.new()
+	nut_mesh.radial_segments = 6
+	nut_mesh.rings = 0
+	nut_mesh.top_radius = .026
+	nut_mesh.bottom_radius = .026
+	nut_mesh.height = .035
 	for lug in 8:
 		var angle := TAU * lug / 8.0
-		yard._cylinder(wheel, "Wheel nut", .026, .035,
+		var nut: MeshInstance3D = yard._cylinder(wheel, "Wheel nut", .026, .035,
 			Vector3(side*.222,cos(angle)*.24,sin(angle)*.24), STEEL, Vector3.RIGHT)
+		nut.mesh = nut_mesh
 	var tread := BoxMesh.new()
 	tread.size = Vector3(.19,.075,.17)
 	var instances := MultiMesh.new()
@@ -149,12 +215,13 @@ func _build_wheel(axle: Node3D, yard: Node3D, side: int) -> void:
 	blocks.multimesh = instances
 	blocks.material_override = yard.city._material(RUBBER.darkened(.08), .92)
 	wheel.add_child(blocks)
-	_batch_fixed(wheel)
+	_batch_fixed(wheel, yard)
 
 
-func _batch_fixed(root: Node3D) -> void:
+func _batch_fixed(root: Node3D, yard: Node3D = null) -> void:
 	# Keep glazing and animated children separate from fixed opaque parts.
 	var groups := {}
+	var cylinders: StandardMaterial3D
 	for child in root.get_children():
 		if not child is MeshInstance3D or child.get_child_count() != 0:
 			continue
@@ -162,6 +229,14 @@ func _batch_fixed(root: Node3D) -> void:
 		var finish := part.material_override as StandardMaterial3D
 		if finish == null or finish.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
 			continue
+		# Yard cylinders differ only in tint. Keep the paint maps and glass separate.
+		if yard != null and finish == yard.cylinder_finishes.get(finish.albedo_color):
+			if cylinders == null:
+				cylinders = finish.duplicate() as StandardMaterial3D
+				cylinders.albedo_color = Color.WHITE
+				cylinders.vertex_color_use_as_albedo = true
+				cylinders.vertex_color_is_srgb = true
+			finish = cylinders
 		if not groups.has(finish): groups[finish] = []
 		groups[finish].append(part)
 	for finish in groups:
@@ -169,12 +244,22 @@ func _batch_fixed(root: Node3D) -> void:
 		if parts.size() < 2: continue
 		var surface := SurfaceTool.new()
 		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var colors := PackedColorArray()
 		for part: MeshInstance3D in parts:
 			for index in part.mesh.get_surface_count():
 				surface.append_from(part.mesh, index, part.transform)
+				if finish != cylinders: continue
+				var tint := (part.material_override as StandardMaterial3D).albedo_color
+				for vertex in part.mesh.surface_get_arrays(index)[Mesh.ARRAY_VERTEX].size():
+					colors.append(tint)
 		var batch := MeshInstance3D.new()
 		batch.name = "Fixed finish batch"
-		batch.mesh = surface.commit()
+		var arrays := surface.commit_to_arrays()
+		if finish == cylinders:
+			arrays[Mesh.ARRAY_COLOR] = colors
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		batch.mesh = mesh
 		batch.material_override = finish
 		root.add_child(batch)
 		for part: MeshInstance3D in parts: part.hide()

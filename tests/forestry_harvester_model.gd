@@ -39,6 +39,4 @@ func run() -> void:
 	assert(head.global_position.distance_to(before) > .2)
 	assert(machine.find_child("Rounded engine enclosure", true, false) is MeshInstance3D)
 	print("FORESTRY_HARVESTER_MODEL_PASS eight wheels bogies articulation crane head Bob enclosure")
-	game.queue_free()
-	await process_frame
-	quit()
+	game._finish_quit(false)

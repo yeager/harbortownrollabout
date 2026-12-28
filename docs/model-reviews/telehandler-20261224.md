@@ -19,3 +19,24 @@ Bob strict evaluation passed: one watertight genus-zero surface, 68 triangles. T
 Pinned Godot NG `4.8.stable_harbortown2.harbortown.26443087b` imported the final GLB and passed `tests/telehandler_model.gd`, `tests/telehandler_job.gd`, `tests/telehandler_route.gd` and `tests/workplace_selection.gd`. Matched AMD OpenGL Compatibility actual-city views show the arched wheel coverage from both sides in daylight and at night: [right control](../verification/telehandler-fender-control-right-day.png) · [right candidate](../verification/telehandler-fender-candidate-right-day.png) · [left control](../verification/telehandler-fender-control-left-day.png) · [left candidate](../verification/telehandler-fender-candidate-left-day.png) · [night control](../verification/telehandler-fender-control-right-night.png) · [night candidate](../verification/telehandler-fender-candidate-right-night.png) · [steer right](../verification/telehandler-fender-candidate-front-turn-day.png) · [steer left](../verification/telehandler-fender-candidate-front-turn-opposite-day.png).
 
 With scene processing paused for count parity, control and candidate draw counts matched in all six paired views: right day 2,159, left day 11,666, both turned views 1,146 and 1,144, right night 1,667, left night 10,614. Submitted primitives decreased by 1,056 in each day view and 704 in each night view, reflecting three or two render passes. These are geometry counts, not a measured frame-time improvement. Moving gameplay FPS, native Windows/macOS graphics and full 99/100 model quality remain open.
+
+## Boom and engine housing
+
+The original inner arm started 1.14 m beyond the outer arm at full extension. The new sleeve and slider share the job's local travel axis, retaining 34 cm of overlap at 1.5 m of reach. The carriage pin follows the existing fork pivot. Two braced cheeks now support the main pivot. No fork, pallet, driving or save coordinates changed.
+
+The [540-140 class photograph](https://www.morrisleslie.com/product/2022-jcb-540-140-telehandler-2/) and technical drawing above guide the offset boom, dark sliding member and yellow body. The intake layout, rounded counterweight, static tail and indicator lenses, tow pin and service latch are generic details. The existing Bob cover receives projected UVs, tangents and mapped enamel. The wheel nuts use six flats. Cylinders on the same rigid assembly share a finish with per-vertex tints while each steering joint remains independent.
+
+[Original on the left and revision on the right](../verification/telehandler-rear.jpg) · [Raised pallet at maximum reach](../verification/telehandler-load.jpg). Detail rises from 60 to 65 and materials from 50 to 55. The cab interior, simplified hoses and uniformly clean steel limit the provisional rating to 55/100.
+
+Pinned Godot NG 26443087b on Linux passed telehandler model, job, route, relocation, workplace selection and both forestry model and job scenarios. Both model tests now use the game's audio shutdown path after direct scene teardown reported leaked resources. The model check covers the hood maps and tangent data, two supports and 16 slider positions. Actual yard capture used the pickup socket, transfer and lift controls at lift 0.4 and reach 1.5. The separate route test drove to the pallet and delivered it.
+
+Compatibility llvmpipe with shadows, 960 × 760, original d72c5ae2 versus revision, isolated ABBA runs with 10 warmup and 48 measured moving-camera frames per view per run. Each variant contributed 96 samples per view. Visible MeshInstance3D geometry dropped from 11,740 to 10,180 triangles excluding unchanged MultiMesh treads. Combining box colours as well as cylinders slowed the close views, so only the cylinder colours share a batch across tints.
+
+| View | Final frame draws before → after | Mean ms before → after | p95 ms before → after |
+| --- | --- | --- | --- |
+| Rear quarter | 173 → 151 | 12.76 → 13.58 | 15.30 → 15.30 |
+| Rear | 116 → 101 | 11.20 → 11.25 | 12.72 → 12.75 |
+| Engine side | 70 → 60 | 15.25 → 16.35 | 17.82 → 18.93 |
+| Full reach | 133 → 117 | 6.75 → 7.05 | 7.50 → 8.09 |
+
+This visual fix costs frame time in the isolated software renderer. Full-scene FPS and native Windows results remain open.

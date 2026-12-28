@@ -18,6 +18,27 @@ func verify() -> void:
 		printerr("Telehandler wheels or Bob engine cover missing")
 		quit(1)
 		return
+	var hood := machine.get_node("Rounded engine cover") as MeshInstance3D
+	var enamel := hood.material_override as StandardMaterial3D
+	var arrays := hood.mesh.surface_get_arrays(0)
+	if not enamel.normal_enabled or not enamel.normal_texture or not enamel.roughness_texture \
+			or arrays[Mesh.ARRAY_TEX_UV] == null or arrays[Mesh.ARRAY_TANGENT] == null:
+		printerr("Engine cover missing mapped paint or tangent space")
+		quit(1)
+		return
+	var pin := machine.get_node("Boom pivot pin") as MeshInstance3D
+	var chassis := machine.get_node("Box-section chassis") as MeshInstance3D
+	var supports := 0
+	for part: MeshInstance3D in machine.find_children("*", "MeshInstance3D", false, false):
+		if not part.has_meta("pivot_support"):
+			continue
+		var bounds := part.transform * part.get_aabb()
+		if bounds.intersects(pin.transform * pin.get_aabb()) and bounds.intersects(chassis.transform * chassis.get_aabb()):
+			supports += 1
+	if supports != 2:
+		printerr("Boom pivot requires two chassis supports")
+		quit(1)
+		return
 	for joint: Node3D in parts.steering_knuckles:
 		joint.rotation.y = .3 if joint.position.z < 0 else -.3
 		if absf(joint.rotation.y) < .29:
@@ -33,6 +54,20 @@ func verify() -> void:
 		quit(1)
 		return
 	var extension: Node3D = parts.extension
+	var sleeve := boom.get_node("Outer boom") as MeshInstance3D
+	var slider := extension.get_node("Inner boom") as MeshInstance3D
+	var housing := sleeve.transform * sleeve.get_aabb()
+	var rest := extension.position
+	for step in 16:
+		extension.position = rest + Vector3.FORWARD * step * .1
+		var inner := extension.transform * slider.transform * slider.get_aabb()
+		var overlap := housing.intersection(inner)
+		if overlap.size.z < .33 or not is_equal_approx(overlap.size.x, inner.size.x) \
+				or not is_equal_approx(overlap.size.y, inner.size.y):
+			printerr("Boom disconnected or off axis at reach step ", step)
+			quit(1)
+			return
+	extension.position = rest
 	before = forks.global_position
 	extension.position.z -= .5
 	if forks.global_position.distance_to(before) < .49:
@@ -40,6 +75,4 @@ func verify() -> void:
 		quit(1)
 		return
 	print("Telehandler imported hood, four steering joints, boom and fork extension verified")
-	game.queue_free()
-	await process_frame
-	quit()
+	game._finish_quit(false)
