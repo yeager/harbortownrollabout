@@ -20,12 +20,28 @@ func _initialize() -> void:
 	for rib: MeshInstance3D in clinic.find_children("Tactile paving rib*", "MeshInstance3D", true, false):
 		ribs[rib.transform] = rib.mesh
 	assert(ribs.size() == 8)
+	var markers := {}
+	for mark: MeshInstance3D in clinic.find_children("Glazing safety marker*", "MeshInstance3D", true, false):
+		markers[mark.transform] = mark.mesh
+	assert(markers.size() == 20)
 	windows.install(clinic)
 	assert(windows.clinic_glass.get_shader_parameter("sealed_pane"))
 	assert(not windows.glass.get_shader_parameter("sealed_pane"))
 	windows.set_night(.75)
 	for material in [windows.glass, windows.clinic_glass]:
 		assert(is_equal_approx(material.get_shader_parameter("night"), .75))
+	var strip := clinic.find_child("Clinic safety markers", true, false) as MultiMeshInstance3D
+	var marker_batch := strip.multimesh
+	assert(marker_batch.instance_count == markers.size())
+	assert(clinic.find_children("Glazing safety marker*", "MeshInstance3D", true, false).is_empty())
+	for piece: Mesh in markers.values():
+		assert(piece.get_aabb().is_equal_approx(marker_batch.mesh.get_aabb()))
+		assert(piece.surface_get_material(0) == marker_batch.mesh.surface_get_material(0))
+		assert(piece.get_faces() == marker_batch.mesh.get_faces())
+	if graphical:
+		for i in marker_batch.instance_count:
+			assert(markers.erase(marker_batch.get_instance_transform(i)))
+		assert(markers.is_empty())
 	var paving := clinic.find_child("Clinic tactile paving", true, false) as MultiMeshInstance3D
 	assert(paving.multimesh.instance_count == 8)
 	if graphical:
