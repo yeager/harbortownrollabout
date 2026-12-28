@@ -32,6 +32,7 @@ func build(world: Node3D) -> void:
 	ward_roof_finish.set_shader_parameter("roof_surface", true)
 	ward_roof.material_override = ward_roof_finish
 	world.ground_finishes.append(ward_roof_finish)
+	var brackets: Array[Transform3D] = []
 	var drain_finish: StandardMaterial3D = world._material(METAL.lightened(.14), .42)
 	for side in [-1.0, 1.0]:
 		var drain_x: float = side * 13.15
@@ -42,20 +43,17 @@ func build(world: Node3D) -> void:
 		for index in range(run.size() - 1):
 			world._tube_between(self, run[index], run[index + 1], .062, drain_finish)
 		for height in [1.05, 3.54, 6.14, 8.74]:
-			world._make_box("Roof drain bracket", Vector3(.16, .055, .31),
-				Vector3(drain_x, height, .155), METAL, false, self)
+			brackets.append(Transform3D(Basis.IDENTITY, Vector3(drain_x,height,.155)))
+	_box_batch("Roof drain brackets", Vector3(.16,.055,.31), Vector3.ZERO, world._material(METAL), brackets)
+	var courses: Array[Transform3D] = []
 	for band in [3.82, 6.42, 9.02]:
-		world._make_box("Precast concrete course", Vector3(27.04, .15, .19),
-			Vector3(0, band, .035), TRIM, false, self)
-		world._make_box("Rear concrete course", Vector3(27.04, .15, .19),
-			Vector3(0, band, -WARD_DEPTH - .035), TRIM, false, self)
+		for z in [.035, -WARD_DEPTH - .035]:
+			courses.append(Transform3D(Basis.from_scale(Vector3(27.04,.15,.19)), Vector3(0,band,z)))
 		for side in [-1.0, 1.0]:
-			world._make_box("Side concrete course", Vector3(.15, .15, WARD_DEPTH),
-				Vector3(side * 13.51, band, -WARD_DEPTH * .5), TRIM, false, self)
+			courses.append(Transform3D(Basis.from_scale(Vector3(.15,.15,WARD_DEPTH)), Vector3(side*13.51,band,-WARD_DEPTH*.5)))
 	var windows: Array[Transform3D] = []
 	var clear_panes: Array[Transform3D] = []
 	var lit_panes: Array[Transform3D] = []
-	var rear_fins: Array[Transform3D] = []
 	var rear_facing := Basis(Vector3.UP, PI)
 	for floor_index in 3:
 		for column in 11:
@@ -72,19 +70,23 @@ func build(world: Node3D) -> void:
 			windows.append(pose)
 			_add_panes(pose, lit_panes if (2 * column + floor_index) % 7 == 2 else clear_panes)
 			if column % 2 == 0:
-				rear_fins.append(pose.translated_local(Vector3(-.92, 0, .13)))
+				courses.append(pose * Transform3D(Basis.from_scale(Vector3(.14,2.20,.30)), Vector3(-.98,0,.13)))
 		for column in 7:
 			var z := -1.9 - column * 2.34
 			for side in [-1.0, 1.0]:
 				var pose := Transform3D(Basis(Vector3.UP, side * PI / 2),
 					Vector3(side * 13.5, 2.62 + floor_index * 2.60, z))
 				windows.append(pose)
+				# Shade upper side rooms with deeper fins toward the afternoon sun.
+				if floor_index > 0:
+					var depth := .52 if side < 0 else .36
+					var fin := Basis.from_scale(Vector3(.12, 2.20, depth))
+					courses.append(pose * Transform3D(fin, Vector3(side*.99, 0, depth*.5-.02)))
 				_add_panes(pose, lit_panes if (column + floor_index) % 5 == 3 else clear_panes)
-	_box_batch("Brick window panels", Vector3(1.93, 2.17, .10), Vector3.BACK * .055, world._material(BRICK), windows)
+	_box_batch("Brick window panels", Vector3(1.93, 2.17, .11), Vector3.BACK * .05, world._material(BRICK), windows)
 	_build_ward_window_frames(world, windows, clear_panes, lit_panes)
 	_box_batch("Cast window sills", Vector3(1.76, .10, .26), Vector3(0, -.78, .11), world._material(TRIM), windows)
-	_box_batch("Rear precast fins", Vector3(.14, 2.20, .30), Vector3.ZERO,
-		world._material(TRIM, .76), rear_fins)
+	_box_batch("Ward precast courses and fins", Vector3.ONE, Vector3.ZERO, world._material(TRIM, .76), courses)
 	_build_facade_sign(world)
 	_build_closed_entrance(world)
 	_build_intake(world)
@@ -216,11 +218,11 @@ func _build_facade_sign(world: Node3D) -> void:
 
 func _build_ward_window_frames(world: Node3D, windows: Array[Transform3D],
 		clear_panes: Array[Transform3D], lit_panes: Array[Transform3D]) -> void:
-	var frame: Material = world._material(METAL, .43)
-	for side in [-1.0,1.0]:
-		_box_batch("Ward window jambs",Vector3(.080,1.39,.102),Vector3(side*.77,.025,.154),frame,windows)
-		_box_batch("Ward window head and base",Vector3(1.62,.078,.102),Vector3(0,.025+side*.735,.154),frame,windows)
-	_box_batch("Ward window centre mullions",Vector3(.048,1.39,.102),Vector3(0,.025,.154),frame,windows)
+	var source := preload("res://environment/ward_frame.glb").instantiate()
+	var frame := source.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	var batch_frames := _mesh_batch("Ward twin frames", frame.mesh, Vector3(0,.025,.154), windows)
+	batch_frames.material_override = world._material(METAL, .43)
+	source.free()
 	# The sealed ward has no visible interior. Encode lights and blinds on the outer glass.
 	var pane := QuadMesh.new()
 	pane.size = Vector2(.71, 1.37)

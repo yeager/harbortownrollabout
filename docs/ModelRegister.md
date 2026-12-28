@@ -1,6 +1,6 @@
 # Runtime mesh source register
 
-256 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
+257 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
 
 ## Characters (25)
 
@@ -32,7 +32,7 @@
 | [UpperSleeve.obj](<../characters/UpperSleeve.obj>) | 768 | — | — |
 | [commuter.glb](<../characters/commuter.glb>) | 24,472 | 1 | 3 |
 
-## Environment (100)
+## Environment (101)
 
 | Source | Triangles | Materials | Images |
 | --- | ---: | ---: | ---: |
@@ -134,6 +134,7 @@
 | [vardcentral.glb](<../environment/vardcentral.glb>) | 56,376 | 13 | 0 |
 | [venue.glb](<../environment/venue.glb>) | 10,666 | 12 | 1 |
 | [villa_door.glb](<../environment/villa_door.glb>) | 820 | 4 | 0 |
+| [ward_frame.glb](<../environment/ward_frame.glb>) | 52 | 1 | 0 |
 | [wash_hall.glb](<../environment/wash_hall.glb>) | 11,980 | 3 | 0 |
 | [wash_tower.glb](<../environment/wash_tower.glb>) | 2,004 | 4 | 0 |
 

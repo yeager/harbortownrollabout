@@ -1,0 +1,3 @@
+# Twin openings in a single extrusion. Bob Z is height, -Y faces the street.
+def opening(x) = box(.70,.20,1.36,at=(x,0,0))
+Frame = box(1.62,.102,1.548) - opening(-.385) - opening(.385)

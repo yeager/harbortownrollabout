@@ -38,3 +38,13 @@ Isolated original and new pairs used the same box and material functions extract
 Shape 70, detail 65, color 75, material 55, design fidelity 65 and game fit 75. Provisional **55/100**. Wet roughness and partial snow respond to weather. Paint stays clear by design. The even finish lacks wear and drainage detail. The graphical flight check verified deck center, height, light count, weather material registration, skid contact, departure, return and displays.
 
 The first flat overlay cost more frame time in all views and was discarded. Painting directly in the deck shader removed four draws and reduced the deck plus markings from 1,380 to 192 triangles. Linux Godot NG 26443087b Compatibility at 960 × 760 with eight llvmpipe workers, isolated pad without windsock fabric, ABBA BAAB order, four settling and twelve timed frames per block. In sheet order, mean ms/frame changed from 1.36 to 1.09, 1.16 to 0.94, 0.84 to 0.72 and 1.25 to 1.00. Draw calls fell from 19 to 15. The separate wet check was visual only. These timings apply to the isolated pad.
+
+## Ward frames and fins
+
+[Matched views with the original on the left](../verification/ward-frames.jpg). The intake, west wall, east close-up and rear night view use the same ward lights and blinds. The previous frame left bright gaps above and beside the glass. Each new opening covers 5 mm of the pane on all four edges. The rear fins now clear the sills. The upper side rooms have deeper shading on the west. These are design choices for the fictional hospital. The whole building remains at 50/100.
+
+Rebuild with `bob eval --strict tools/ward_frame.pipe --out environment/ward_frame.glb`. The 102 frames save 816 triangles before the 28 additional fins, saving 480 overall. The concrete trim shares one batch and the drain brackets share another.
+
+Paused city on Linux with Godot NG 26443087b Compatibility, 960 × 760, eight llvmpipe workers, ABBA BAAB with four settling and twelve measured frames per block. In sheet order draw calls fell from 1164 to 1136, 1314 to 1268, 2214 to 2171 and 1917 to 1894. Mean ms/frame changed from 41.52 to 42.80, 44.61 to 44.35, 38.47 to 41.00 and 49.75 to 49.31. This gives no consistent frame rate gain.
+
+A second east close-up compared the original, revised and revised with all fins hidden. Median block times were 41.61, 43.71 and 43.32 ms respectively. Removing fins alone did not recover the difference. The close-up regression remains open.

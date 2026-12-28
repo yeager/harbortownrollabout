@@ -187,6 +187,7 @@ func verify() -> void:
 	assert(windows.instance_count == 204 and windows.mesh is QuadMesh)
 	assert(windows.mesh.material == game.ward_glass and windows.use_custom_data)
 	if DisplayServer.get_name() != "headless":
+		_check_ward_frames(hospital, windows)
 		var lit := 0
 		var blinds := 0
 		var elevations := [0, 0, 0, 0]
@@ -521,3 +522,28 @@ func confirm_response(game: Node3D) -> void:
 		event.pressed = pressed
 		root.push_input(event, true)
 		Input.flush_buffered_events()
+
+func _check_ward_frames(hospital: Node, windows: MultiMesh) -> void:
+	var frames := (hospital.get_node("Ward twin frames") as MultiMeshInstance3D).multimesh
+	var trim := (hospital.get_node("Ward precast courses and fins") as MultiMeshInstance3D).multimesh
+	var sills := (hospital.get_node("Cast window sills") as MultiMeshInstance3D).multimesh
+	assert(frames.instance_count == 102 and frames.mesh.get_faces().size() == 52 * 3)
+	assert(trim.instance_count == 58 and sills.instance_count == 102)
+	assert((hospital.get_node("Roof drain brackets") as MultiMeshInstance3D).multimesh.instance_count == 8)
+	# Each opening overlaps the glass by 5 mm on all four edges.
+	for point in frames.mesh.get_faces():
+		if absf(point.x) < .80:
+			assert(absf(absf(absf(point.x) - .385) - .35) < .0001)
+			assert(absf(absf(point.y) - .68) < .0001)
+	for i in frames.instance_count:
+		var pose := frames.get_instance_transform(i)
+		for side in [-1, 1]:
+			var expected := pose * Vector3(side * .385, 0, .0265)
+			var matches := 0
+			for j in windows.instance_count:
+				if windows.get_instance_transform(j).origin.distance_to(expected) < .001:
+					matches += 1
+			assert(matches == 1)
+		var sill := sills.get_instance_transform(i) * sills.mesh.get_aabb()
+		for j in range(12, trim.instance_count):
+			assert(not sill.intersects(trim.get_instance_transform(j) * trim.mesh.get_aabb()))
