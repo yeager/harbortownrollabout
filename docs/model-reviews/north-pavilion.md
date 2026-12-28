@@ -49,3 +49,13 @@ The central shoot now rises from just below the trunk cap. Staggered branch coll
 ![Daylight city views, original left and revised right](../verification/oak-crown.jpg)
 
 Same Linux software renderer and block sampling as the bark review, now aimed at the canopy. Isolated median block means in ms moved from 5.95 to 6.01, 16.87 to 15.52 close and 12.67 to 12.51 wide in dim light. The first isolated view overlapped the tail of the earlier trial. Both plots had 7,864 triangles. Paused city measurements moved from 45.02 to 45.34 at 2,070 draws and 41.65 to 40.17 close at 2,415 draws. The close view improved in both settings. Wider views were mixed.
+
+## Oak leaf sprays
+
+The four young oaks now use five lobed leaves on each shared stem. The existing oak mask supplied the outlines and veins. The [Woodland Trust description](https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/english-oak) informed the clustered arrangement and target blade length. At full size the 0.22–0.31 m scale times 0.87 of the source outline times 0.41–0.47 yields about 8–13 cm per blade. Tip leaves taper further. The trunk, twig positions and mature oak material are unchanged. The access test checks the imported mask, cropped bounds, stem opacity and mipmap presence. Eight mip levels were verified after reimport.
+
+![Previous left and grouped leaves right, west rain garden](../verification/oak-sprays.jpg)
+
+In daylight, the finer leaf clusters and broken shadow read at walking distance. Some gaps remain and the five blades share a plane. Likeness and minimum score rise to **60/100**. A ten-card trial left larger gaps and failed to improve any of the three isolated views versus the previous single leaves. It also changed subsequent seeded branching. Keep twelve cards per shoot.
+
+Same Linux software renderer, views and sampling as the crown review. Isolated median block means in ms changed from 3.79 to 3.92, 11.96 to 12.78 close and 11.88 to 12.16 wide. The paused city changed from 44.67 to 43.80 at walking distance and 32.67 to 33.17 close. Draw counts remained 2,070 and 2,415. This visual change adds no geometry and demonstrates no general speed gain.

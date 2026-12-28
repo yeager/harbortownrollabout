@@ -239,7 +239,7 @@ func build(city: Node3D) -> void:
 	young_leaves.set_shader_parameter("leaf_grain", preload("res://art/surfaces/leaf.png"))
 	young_leaves.set_shader_parameter("use_leaf_silhouette", true)
 	young_leaves.set_shader_parameter("pin_leaf_base", true)
-	young_leaves.set_shader_parameter("leaf_silhouette", preload("res://environment/oak_leaf_mask.svg"))
+	young_leaves.set_shader_parameter("leaf_silhouette", preload("res://environment/young_oak_spray.svg"))
 	var young_bark := ShaderMaterial.new()
 	young_bark.shader = preload("res://environment/young_oak_bark.gdshader")
 	young_bark.resource_name = "young oak bark"
@@ -870,7 +870,7 @@ func _young_tree(lot: Lot, at: Vector3, p: Dictionary, city: Node3D) -> void:
 				var size := rng.randf_range(.22, .31) * (1.0 - .28 * smoothstep(.7, 1.0, fraction))
 				var orientation := Basis(Vector3.UP, heading) * Basis(Vector3.BACK, rng.randf_range(-.35,.8))
 				orientation *= Basis(Vector3.RIGHT, rng.randf_range(.55,1.52))
-				lot.add(p.young_leaves, blade, Transform3D(orientation.scaled(size * Vector3.ONE), leaf_at), "young oak leaf blade")
+				lot.add(p.young_leaves, blade, Transform3D(orientation.scaled(size * Vector3.ONE), leaf_at), "young oak leaf spray")
 	var ground := lot.to_global(at)
 	city.trunks.append(Vector3(ground.x, .14, ground.z))
 	city.canopy_camera_bounds.append(AABB(ground + Vector3(-1.85, 2.65, -1.85), Vector3(3.7, 2.4, 3.7)))

@@ -55,13 +55,20 @@ func check_oak_leaves(mesh: MeshInstance3D) -> void:
 	var wood: PackedVector3Array = bark.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	assert(points.size() == 2 * 32 * 12 * 4)
 	assert(mesh.mesh.surface_get_material(0).get_shader_parameter("pin_leaf_base"))
+	var mask: Texture2D = mesh.mesh.surface_get_material(0).get_shader_parameter("leaf_silhouette")
+	assert(mask == preload("res://environment/young_oak_spray.svg"))
+	var image := mask.get_image()
+	assert(image.has_mipmaps(), "Retain the oak spray at distance")
+	assert(image.get_pixel(18, 128).a > .42, "The common stem must reach the twig")
+	var bounds := image.get_used_rect()
+	assert(Rect2i(16, 47, 227, 160).encloses(bounds), "Keep every lobe within the cropped card")
 	for twig in 64:
 		var stems := PackedVector3Array()
 		for leaf in 12:
 			var i := (twig * 12 + leaf) * 4
 			var length := points[i].distance_to(points[i+1])
 			assert(length <= .277, "Keep oak cards below one sixth of a 1.8 m bench")
-			if leaf == 11: assert(length <= .200, "Young tip leaves should be smaller")
+			if leaf == 11: assert(length <= .200, "Tip sprays should be smaller")
 			# Recover the mask stem at UV2 (0.07, 0.50) on the transformed quad.
 			var uv: Vector2 = arrays[Mesh.ARRAY_TEX_UV2][i]
 			var span: Vector2 = arrays[Mesh.ARRAY_TEX_UV2][i+2] - uv
