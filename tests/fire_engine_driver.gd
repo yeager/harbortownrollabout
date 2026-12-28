@@ -15,6 +15,7 @@ func check_driver() -> void:
 			quit(1)
 		return
 	var station: Node3D = game.get_node("Brandstationen")
+	check_tower_boards(station)
 	check_fixed_bay_details(station, game.fire_bay_glass)
 	var walls := 0
 	var siding: ShaderMaterial
@@ -907,3 +908,18 @@ func check_fixed_bay_details(station: Node3D, glass: Material) -> void:
 		var rail := tracks.get_instance_transform(i) * tracks.mesh.get_aabb()
 		assert(is_equal_approx(rail.get_center().x, bay + side * 2.18))
 		assert(rail.intersects(hangers.get_instance_transform(i) * hangers.mesh.get_aabb()))
+
+func check_tower_boards(station: Node3D) -> void:
+	var source := preload("res://environment/brandstation.glb").instantiate()
+	var expected := PackedVector3Array()
+	for board: MeshInstance3D in source.find_children("Drying tower timber cladding*", "MeshInstance3D", true, false):
+		expected.append_array(board.transform * board.mesh.get_faces())
+	source.free()
+	var tower := station.find_child("Tower board finish", true, false) as MeshInstance3D
+	assert(tower.mesh.get_surface_count() == 1 and not expected.is_empty())
+	assert(expected == tower.mesh.get_faces(), "Keep the original bevels and vent cutouts")
+	var paint := tower.get_active_material(0) as StandardMaterial3D
+	assert(paint.vertex_color_use_as_albedo and paint.vertex_color_is_srgb)
+	assert(paint.detail_albedo and paint.detail_normal and paint.roughness_texture)
+	var data := tower.mesh.surface_get_arrays(0)
+	assert(data[Mesh.ARRAY_TANGENT].size() == 4 * data[Mesh.ARRAY_VERTEX].size())

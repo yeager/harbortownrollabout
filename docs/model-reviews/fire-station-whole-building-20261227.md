@@ -82,3 +82,17 @@ Linux Godot NG 26443087b Compatibility on eight llvmpipe workers at 960 × 760. 
 | Flat direction | 1.185 → 1.157 | 0.635 → 0.639 | 0.527 → 0.543 |
 
 Reject both. The translated capture differed by up to 47 red levels out of 255 although the mean absolute red difference stayed below 0.001. Keep the existing per-pixel course calculation. These are isolated shader results. Tower grain, roof edges and interior windows require separate review.
+
+## Drying tower
+
+[Original left and revised right](../verification/fire-tower-grain.jpg). The source geometry in tools/build_environment.py supplies the bevelled vertical boards, two vent openings and three paint shades. The runtime finish takes the grain direction from those boards and uses the existing wood texture, fine grain normal and roughness maps. The three meshes share one surface with sRGB vertex colours. An earlier linear tint trial darkened the paint excessively. A common roughness of 0.76 replaces three base values from 0.72 to 0.78. The roof slab remains plain, so the whole building stays at 50/100.
+
+Isolated brandstation.glb under Linux Godot NG 26443087b Compatibility at 960 × 760 on eight llvmpipe workers. Four ABBA rounds per angle with five settling and ten measured frames per block. The test compares the imported station with and without the runtime tower finish. It excludes loading and mesh preparation.
+
+| View | Draws | Mean ms |
+| --- | --- | --- |
+| Vent side | 181 → 175 | 31.03 → 29.41 |
+| Rear | 357 → 351 | 33.36 → 30.23 |
+| Dim roof overview | 587 → 581 | 23.67 → 23.73 |
+
+Both close views improved in all eight pairs. The overview was slightly slower. No citywide gain established.

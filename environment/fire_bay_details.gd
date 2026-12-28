@@ -2,6 +2,7 @@ extends RefCounted
 
 # Fixed trim only. Door guides, lights and collision bodies remain independent.
 static func install(station: Node3D, glass: Material) -> void:
+	finish_tower(station)
 	var frames: Array[Vector3] = []
 	var panes: Array[Vector3] = []
 	var strips: Array[Vector3] = []
@@ -69,3 +70,46 @@ static func _reveals(station: Node3D, centers: Array[Vector3]) -> void:
 	trim.name = "Clerestory frames and drip sills"
 	trim.mesh = surface.commit()
 	station.add_child(trim)
+
+static func finish_tower(station: Node3D) -> void:
+	var boards := station.find_children("Drying tower timber cladding*", "MeshInstance3D", true, false)
+	if boards.is_empty(): return
+	var finish := StandardMaterial3D.new()
+	finish.resource_name = "Painted tower boards"
+	finish.vertex_color_use_as_albedo = true
+	finish.vertex_color_is_srgb = true
+	finish.roughness = .76
+	finish.detail_enabled = true
+	finish.detail_albedo = preload("res://art/surfaces/wood.png")
+	finish.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MUL
+	finish.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	preload("res://art/surfaces/model_finish.gd").apply_microfinish(finish, "wood")
+	var batch := SurfaceTool.new()
+	var offset := 0
+	batch.begin(Mesh.PRIMITIVE_TRIANGLES)
+	batch.set_material(finish)
+	for board: MeshInstance3D in boards:
+		var paint := board.get_active_material(0) as StandardMaterial3D
+		var data := board.mesh.surface_get_arrays(0)
+		var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = data[Mesh.ARRAY_NORMAL]
+		var tint := paint.albedo_color
+
+		for i in points.size():
+			var v := board.transform * points[i]
+			var n := (board.basis * normals[i]).normalized()
+			# The source grain runs along U. Keep it upright on all four walls.
+			var lateral := v.z if absf(n.x) > absf(n.z) else v.x
+			batch.set_uv(Vector2(v.y*.52, lateral*1.04))
+			batch.set_color(tint)
+			batch.set_normal(n)
+			batch.add_vertex(v)
+		for index in data[Mesh.ARRAY_INDEX]:
+			batch.add_index(offset + index)
+		offset += points.size()
+	batch.generate_tangents()
+	var visual := MeshInstance3D.new()
+	visual.name = "Tower board finish"
+	visual.mesh = batch.commit()
+	boards[0].get_parent().add_child(visual)
+	for board in boards: board.free()
