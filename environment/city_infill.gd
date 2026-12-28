@@ -21,6 +21,9 @@ var screen := ShaderMaterial.new()
 var apartment_glass := ShaderMaterial.new()
 var arcade_glass := ShaderMaterial.new()
 var salon_paving := ShaderMaterial.new()
+var salon_steps := ShaderMaterial.new()
+var salon_lamps: StandardMaterial3D
+var salon_lamp_energy: float
 var panes: Array[ArrayMesh] = []
 var bike_tube := CylinderMesh.new()
 var rendered_night := -1.0
@@ -285,11 +288,16 @@ func build(city: Node3D) -> void:
 			lot.add_child(salon)
 			var shell := salon.find_child("Venue facade", true, false) as MeshInstance3D
 			for index in shell.mesh.get_surface_count():
-				if shell.mesh.surface_get_material(index).resource_name == "Nickel":
-					var steps := ShaderMaterial.new()
-					steps.shader = preload("res://environment/venue_steps.gdshader")
-					shell.set_surface_override_material(index, steps)
-					break
+				var finish := shell.mesh.surface_get_material(index)
+				match finish.resource_name:
+					"Nickel":
+						salon_steps.shader = preload("res://environment/venue_steps.gdshader")
+						shell.set_surface_override_material(index, salon_steps)
+					"Opal":
+						# Leave the stylist's pendant lights on their original material.
+						salon_lamps = finish.duplicate() as StandardMaterial3D
+						salon_lamp_energy = salon_lamps.emission_energy_multiplier
+						shell.set_surface_override_material(index, salon_lamps)
 			lot.obstacle(Vector3(0, 2.93, 0), Vector3(8.08, 5.86, 5.12), true)
 			lot.obstacle(Vector3(-4.89, 2.0, .07), Vector3(1.78, 4.0, 4.84), true)
 			lot.paths.append(Rect2(-5.82, 2.5, 10.02, 6.7))
@@ -646,11 +654,14 @@ func _notification(what: int) -> void:
 func update_lights(night: float) -> void:
 	if night == rendered_night: return
 	rendered_night = night
-	salon_paving.set_shader_parameter("window_light", smoothstep(.2, .85, night))
-	apartment_glass.set_shader_parameter("night", smoothstep(.2, .85, night))
-	arcade_glass.set_shader_parameter("night", smoothstep(.2, .85, night))
-	screen.set_shader_parameter("night", smoothstep(.2, .85, night))
-	if glass: glass.emission_energy_multiplier = smoothstep(.2, .85, night) * .55
+	var light := smoothstep(.2, .85, night)
+	salon_steps.set_shader_parameter("lamp_light", light)
+	if salon_lamps: salon_lamps.emission_energy_multiplier = salon_lamp_energy * light
+	salon_paving.set_shader_parameter("window_light", light)
+	apartment_glass.set_shader_parameter("night", light)
+	arcade_glass.set_shader_parameter("night", light)
+	screen.set_shader_parameter("night", light)
+	if glass: glass.emission_energy_multiplier = light * .55
 
 func _tube(lot: Lot, a: Vector3, b: Vector3, radius: float, finish: Material, semantic: String) -> void:
 	var tube := CylinderMesh.new()

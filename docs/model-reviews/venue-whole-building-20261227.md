@@ -124,3 +124,20 @@ The owner’s night photograph shows an uninterrupted stair flight next to the s
 Blender 5.3.1 and Bob 1.3.1 rebuilt the salon with 10,598 triangles, down from 10,666. The generator checks manifold edges and winding. The Venue scene test casts 18 rays against the imported triangles across the tread, seam and landing.
 
 [Day and night comparison, original on the left](../verification/venue-landing.jpg). Linux llvmpipe Compatibility at 960 × 760, paused city, ABBA BAAB, six settling frames then twelve measured frames per block. Mean frame time changed from 19.48 to 19.67 ms and 18.93 to 18.73 ms from the street, then 32.26 to 31.49 ms and 31.76 to 31.51 ms at the landing. The small differences do not establish a gameplay FPS improvement.
+
+## Stair lights at dusk
+
+[Matched views with the original on the left](../verification/venue-dusk.jpg). The owner's night photograph shows distinct warm stripes across the lower steps. The imported shell's opal fixtures now fade with the forecourt, including the upper gallery lights. The styling stations retain the imported material. Full daylight skips the four spill calculations and night increases the light on horizontal treads. These are local material effects. They do not cast light on people.
+
+At 960 × 760 the close stair crop (453, 380) to (554, 591) changed from 134.04 to 130.22 in daylight and 42.69 to 46.86 at night on the 0–255 grayscale scale. The adjacent shopfront crop (680, 240) to (900, 520) matched pixel for pixel in both conditions. The Venue test covers half intensity, night, day and isolation from the original material.
+
+Pinned Godot NG on Linux llvmpipe Compatibility, paused city, 56 m far plane, six settling frames per block. The first run used ABBA BAAB with twelve timed frames per block. The repeat reversed order and doubled the measured frames. Mean frame times in milliseconds follow.
+
+| View | Original → revised | Reversed order |
+|---|---:|---:|
+| Street day | 23.47 → 23.04 | 20.43 → 20.11 |
+| Street night | 23.10 → 22.32 | 18.87 → 19.01 |
+| Steps day | 32.61 → 33.13 | 27.35 → 26.73 |
+| Steps night | 29.51 → 30.62 | 25.40 → 25.54 |
+
+Draw counts did not change. Both runs were slower at night near the stairs, by 1.11 and 0.14 ms. Retain the change for lighting quality. These results do not establish a general speedup or change the overall likeness rating.

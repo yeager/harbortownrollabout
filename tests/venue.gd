@@ -25,15 +25,26 @@ func run() -> void:
 	var window_center: Vector2 = stone.get_shader_parameter("window_center")
 	assert(window_center.is_equal_approx(Vector2(lot.position.x, lot.position.z + 2.5)))
 	assert(stone != game.quay_finish and stone.shader == preload("res://environment/venue_court.gdshader"))
+	var shell := lot.find_child("Venue facade", true, false) as MeshInstance3D
+	var steps := shell.get_surface_override_material(surface(shell, "Nickel")) as ShaderMaterial
+	assert(steps and steps.shader == preload("res://environment/venue_steps.gdshader"))
+	var lamp_slot := surface(shell, "Opal")
+	var lamps := shell.get_surface_override_material(lamp_slot) as StandardMaterial3D
+	var original := shell.mesh.surface_get_material(lamp_slot) as StandardMaterial3D
+	assert(lamps != original and lamps.emission_enabled and original.emission_energy_multiplier > 1.0)
+	var energy := original.emission_energy_multiplier
+	game.city_infill.update_lights(.525)
+	assert(is_equal_approx(steps.get_shader_parameter("lamp_light"), .5))
+	assert(is_equal_approx(lamps.emission_energy_multiplier, energy * .5))
 	for mode in [1, 0]:
 		game.time_mode = mode
 		game._update_daylight(0)
 		var spill: float = stone.get_shader_parameter("window_light")
+		assert(is_equal_approx(steps.get_shader_parameter("lamp_light"), spill))
+		assert(is_equal_approx(lamps.emission_energy_multiplier, energy * spill))
+		assert(original.emission_energy_multiplier == energy)
 		assert(spill > .8 if mode == 1 else spill < .2)
 	assert(game.scooter_walk_surfaces.has(court.global_transform * court.get_aabb()))
-	var shell := lot.find_child("Venue facade", true, false) as MeshInstance3D
-	var steps := shell.get_surface_override_material(surface(shell, "Nickel")) as ShaderMaterial
-	assert(steps and steps.shader == preload("res://environment/venue_steps.gdshader"))
 	_check_landing(shell.mesh.surface_get_arrays(surface(shell, "Nickel")))
 	var opal: PackedVector3Array = shell.mesh.surface_get_arrays(surface(shell, "Opal"))[Mesh.ARRAY_VERTEX]
 	for tread: int in [0, 5, 10, 14]:
