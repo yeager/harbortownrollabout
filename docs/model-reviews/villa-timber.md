@@ -5,9 +5,9 @@
 The sheets show the previous build at left and the revision at right in front daylight, rear daylight and front midnight views. These provisional whole-building ratings use the lowest of six axes. The other designs below are architectural comparisons. None establishes a surveyed match.
 
 - [Villa 12](../verification/villa-12-timber.jpg) retains the red gable, white trim and shutter contrast from the [earlier reference audit](villa12-whole-building-20261227.md). Lower rear windows now balance the attic opening. Detail rises to 60 and material to 55. The glazing still reads as a single colour. **55/100**.
-- [Villa 14](../verification/villa-14-timber.jpg) shares the two-storey hipped form of [Balans Vinkel Valm](https://www.eksjohus.se/husmodeller/balans-vinkel-valm/). The rectangular plan and small balcony are simpler. The roof lacks tile relief and the yellow rear wall needs more trim around the openings. **50/100**.
+- [Villa 14](../verification/villa-14-timber.jpg) shares the two-storey hipped form of [Balans Vinkel Valm](https://www.eksjohus.se/husmodeller/balans-vinkel-valm/). The rectangular plan and small balcony are simpler. The original roof lacked tile relief and the yellow rear wall needs more trim around the openings. Initial review **50/100**.
 - [Villa 16](../verification/villa-16-timber.jpg) uses horizontal boards and white frames like [Villa 4420](https://byggingenjorsbyran.se/referensprojekt/villa-4420/). The green finish and simple plan differ. The high corner, standing seams and projecting bay read clearly. The rear lacks a garden connection. **50/100**.
-- [Villa 18](../verification/villa-18-timber.jpg) uses the standard gable option described for [Stjärnhem](https://www.eksjohus.se/husmodeller/stjarnhem/stjarnhem-klassisk/). The pictured option there is hipped. The front entrance is clear, but the pale trim blends into the boards in direct sunlight. The rear needs a stronger transition between the two storeys. **50/100**.
+- [Villa 18](../verification/villa-18-timber.jpg) uses the standard gable option described for [Stjärnhem](https://www.eksjohus.se/husmodeller/stjarnhem/stjarnhem-klassisk/). The pictured option there is hipped. The front entrance is clear, but the pale trim blends into the boards in direct sunlight. The rear needs a stronger transition between the two storeys. Initial review **50/100**.
 
 ## Paused city checks
 
@@ -49,3 +49,22 @@ The final ABBA run reconstructed the earlier 145 individual parts, original tran
 | 16 rear | 3233 → 3037 | 55.80, 54.26, 54.85, 54.59 |
 | 18 front | 2174 → 1967 | 35.06, 35.32, 36.00, 35.58 |
 | 18 rear | 3191 → 3065 | 49.73, 49.51, 49.70, 50.10 |
+
+## Tile courses
+
+The [Palema double-roll sheet](https://www.benders.se/globalassets/c4-assets/document/PB-SE-2026-TAK-Palema-2kupig-halvpall-0200-HU.pdf#page=1) gives a working width of 300 mm and a working length of 310–375 mm. The shader uses a 340 mm course along each slope. Paired rolls and row shadows fade separately at distance. Villa 14 needed flat normals per slope because averaging across the hips obscured the tile rows. Villa 18 retains its gable form. The material score rises from 50 to 55 for both, giving each **55/100** provisionally. The ridges still lack physical caps and the tile relief uses paint and roughness only.
+
+[Before on the left and after on the right](../verification/villa-tiles.jpg). The graphical suburban villa test passed with the pinned Linux Compatibility renderer, including normal alignment, seasonal materials, driveway access and parked cars. The headless attempt stopped at the existing pane-to-frame transform check.
+
+Linux llvmpipe at 960 × 760 with a paused world. Each camera alternated the original and revised roof in ABBA BAAB order with six settling frames and twelve timed frames per block. Draw counts matched within each view. These samples measure local rendering cost only.
+
+| View | Draws | Original ms/frame | Revised ms/frame |
+|---|---:|---:|---:|
+| 14 front | 2414 | 37.03 | 36.68 |
+| 14 rear | 3504 | 59.42 | 55.89 |
+| 14 night | 369 | 27.86 | 27.79 |
+| 14 snow | 2571 | 35.33 | 35.09 |
+| 18 front | 2171 | 35.43 | 35.98 |
+| 18 rear | 2808 | 48.51 | 48.76 |
+| 18 night | 212 | 29.19 | 30.18 |
+| 18 snow | 2402 | 50.34 | 46.09 |

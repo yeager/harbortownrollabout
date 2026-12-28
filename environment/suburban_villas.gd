@@ -397,6 +397,7 @@ func _roof(lot: Node3D, index: int, width: float, depth: float, eave: float, pit
 	var finish := ShaderMaterial.new()
 	finish.shader = preload("res://environment/villa_roof.gdshader")
 	finish.set_shader_parameter("roof_color", roof)
+	finish.set_shader_parameter("tiled", index == 1 or index == 3)
 	roof_finishes.append(finish)
 	var left := -1.65 - width * .5
 	var right := -1.65 + width * .5
@@ -485,6 +486,7 @@ func _villa12_roof_courses(panel_size: Vector3) -> ArrayMesh:
 func _triangles(lot: Node3D, label: String, vertices: Array[Vector3], color: Color) -> MeshInstance3D:
 	var faces := SurfaceTool.new()
 	faces.begin(Mesh.PRIMITIVE_TRIANGLES)
+	faces.set_smooth_group(-1)
 	for vertex in vertices:
 		faces.add_vertex(vertex)
 	faces.generate_normals()

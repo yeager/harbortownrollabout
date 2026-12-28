@@ -116,6 +116,14 @@ func check_villas() -> void:
 		var panes := (lot.get_node("Window panes") as MultiMeshInstance3D).multimesh
 		var frames := (lot.get_node("Window frames") as MultiMeshInstance3D).multimesh
 		var sills := (lot.get_node("Window sills") as MultiMeshInstance3D).multimesh
+		if number == 14:
+			var hip := lot.get_node("Hipped tile roof") as MeshInstance3D
+			var normals: PackedVector3Array = hip.mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
+			assert(normals.size() == 18)
+			for i in range(0, normals.size(), 3):
+				assert(normals[i].y > .8 and normals[i].y < .98)
+				assert(normals[i].dot(normals[i + 1]) > .9999)
+				assert(normals[i].dot(normals[i + 2]) > .9999)
 		var counts := {12: 5, 14: 8, 16: 4, 18: 9}
 		assert(panes.instance_count == counts[number])
 		assert(panes.mesh.material == villas.window_glass)
@@ -222,7 +230,16 @@ func check_villas() -> void:
 		printerr("The gardens did not switch to winter evening decorations")
 		quit(1)
 		return
-	for finish: ShaderMaterial in villas.roof_finishes:
+	if villas.roof_finishes.size() != 4:
+		printerr("Expected one roof finish per villa")
+		quit(1)
+		return
+	for index in villas.roof_finishes.size():
+		var finish: ShaderMaterial = villas.roof_finishes[index]
+		if finish.get_shader_parameter("tiled") != (index in [1, 3]):
+			printerr("Tile relief must only cover the roofs of villas 14 and 18")
+			quit(1)
+			return
 		if not is_equal_approx(float(finish.get_shader_parameter("snow_cover")), .85):
 			printerr("A villa roof did not receive snow coverage")
 			quit(1)
