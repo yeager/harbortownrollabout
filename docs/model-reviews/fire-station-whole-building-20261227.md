@@ -69,3 +69,16 @@ The same paused scene switched between 36 original individual boxes with the ori
 The two daylight exterior views improved in both orders, with a large first sample on the rear camera. Lockers and the midnight rear view were slower. The midnight entrance was mixed. The reduced draw count does not establish a general frame rate gain on Linux hardware or Windows.
 
 The graphical fire engine regression verified all three parking manoeuvres, visitor access, track supports and window bounds. The occlusion test now checks the actual opaque clinic plaster shader. It passed for 37 default occluders and 42 with the police and station sign options.
+
+## Siding coordinate experiment
+
+At 62117329 the station shell and bakery walls share fire_station_siding.gdshader. The tower uses separate bevelled boards. A local experiment moved the wall coordinate dot product and view-space relief direction into the vertex stage. A second variant also used flat interpolation for the direction.
+
+Linux Godot NG 26443087b Compatibility on eight llvmpipe workers at 960 × 760. One 15.16 × 7.08 × 13.63 m box with a directional light, four ABBA rounds per view, four settling and sixteen measured frames per block. Camera offsets from the centre were (0,0,13), (12,1,14) and (21,3,7). The last box was translated to (−331,3.54,−100) to expose precision issues. Values are mean ms per frame.
+
+| Variant | Front baseline → trial | Corner | Translated side |
+| --- | --- | --- | --- |
+| Vertex | 1.128 → 1.144 | 0.635 → 0.649 | 0.545 → 0.547 |
+| Flat direction | 1.185 → 1.157 | 0.635 → 0.639 | 0.527 → 0.543 |
+
+Reject both. The translated capture differed by up to 47 red levels out of 255 although the mean absolute red difference stayed below 0.001. Keep the existing per-pixel course calculation. These are isolated shader results. Tower grain, roof edges and interior windows require separate review.
