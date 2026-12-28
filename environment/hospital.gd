@@ -252,7 +252,7 @@ func _box_batch(label: String, size: Vector3, offset: Vector3, finish: Material,
 	geometry.material = finish
 	_mesh_batch(label, geometry, offset, poses)
 
-func _mesh_batch(label: String, geometry: Mesh, offset: Vector3, poses: Array[Transform3D]) -> MultiMeshInstance3D:
+func _mesh_batch(label: String, geometry: Mesh, offset: Vector3, poses: Array[Transform3D], parent: Node3D = self) -> MultiMeshInstance3D:
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
 	batch.mesh = geometry
@@ -262,7 +262,7 @@ func _mesh_batch(label: String, geometry: Mesh, offset: Vector3, poses: Array[Tr
 	var instances := MultiMeshInstance3D.new()
 	instances.name = label
 	instances.multimesh = batch
-	add_child(instances)
+	parent.add_child(instances)
 	return instances
 
 func _build_closed_entrance(world: Node3D) -> void:
@@ -628,10 +628,20 @@ func _guard_ring_mesh(top: float, bottom: float, height: float) -> CylinderMesh:
 	mesh.rings = 0
 	return mesh
 
+func _plant_batch(unit: Node3D, label: String, size: Vector3, finish: Material, poses: Array[Transform3D]) -> void:
+	var box := BoxMesh.new()
+	box.size = size
+	box.material = finish
+	_mesh_batch(label, box, Vector3.ZERO, poses, unit)
+
 func _build_roof_plant(world: Node3D) -> void:
 	var casing := Color("#9ea7a5")
 	var panel := Color("#c1c7c1")
-	var bracket := Color("#516169")
+	var sheet: StandardMaterial3D = world._material(panel, .43)
+	sheet.metallic = .32
+	var steel: StandardMaterial3D = world._material(Color("#53636b"), .42)
+	steel.metallic = .48
+	var shadow: Material = world._material(METAL.darkened(.55))
 	for side in [-1, 1]:
 		var unit := Node3D.new()
 		unit.name = "Hospital roof plant %s" % side
@@ -641,23 +651,38 @@ func _build_roof_plant(world: Node3D) -> void:
 			Vector3(0, .12, 0), METAL, false, unit)
 		world._make_box("Air handling casing", Vector3(3.18, 1.37, 4.57),
 			Vector3(0, .912, 0), casing, false, unit)
-		world._make_box("Folded metal weather cap", Vector3(3.27, .10, 4.66),
-			Vector3(0, 1.638, 0), panel, false, unit)
+		var cap: MeshInstance3D = world._make_box("Folded metal weather cap", Vector3(3.28, .067, 4.82),
+			Vector3(0, 1.597, 0), panel, false, unit, sheet)
+		cap.rotation.x = .011
+		var seams: Array[Transform3D] = []
+		for x in [-1.56, -.78, 0.0, .78, 1.56]:
+			seams.append(cap.transform.translated_local(Vector3(x, .048, 0)))
+		_plant_batch(unit, "Standing seams", Vector3(.026, .035, 4.80), sheet, seams)
+		var panels: Array[Transform3D] = []
+		var latches: Array[Transform3D] = []
+		var hinges: Array[Transform3D] = []
 		for index in 3:
 			var z := (index - 1) * 1.46
-			world._make_box("Service panel %d" % index, Vector3(.045, 1.08, 1.37),
-				Vector3(side * 1.602, .90, z), panel, false, unit)
-			world._make_box("Service panel latch %d" % index, Vector3(.055, .20, .09),
-				Vector3(side * 1.644, .91, z + .48), METAL, false, unit)
-		for bay in [-1, 1]:
-			var x: float = bay * .755
-			world._make_box("Intake recess %s" % bay, Vector3(1.40, 1.14, .060),
-				Vector3(x, .92, 2.302), METAL.darkened(.23), false, unit)
-			for index in 8:
-				var slat: MeshInstance3D = world._make_box("Intake slat %s %d" % [bay, index],
-					Vector3(1.34, .077, .105), Vector3(x, .45 + index * .132, 2.348),
-					bracket, false, unit)
-				slat.rotation.x = -.35
+			panels.append(Transform3D(Basis.IDENTITY, Vector3(side * 1.602, .90, z)))
+			latches.append(Transform3D(Basis.IDENTITY, Vector3(side * 1.644, .91, z + .48)))
+			for y in [.52, 1.28]:
+				hinges.append(Transform3D(Basis.IDENTITY, Vector3(side * 1.614, y, z - .68)))
+		_plant_batch(unit, "Access doors", Vector3(.045, 1.08, 1.37), sheet, panels)
+		_plant_batch(unit, "Door latches", Vector3(.055, .20, .09), steel, latches)
+		_plant_batch(unit, "Door hinges", Vector3(.052, .13, .12), steel, hinges)
+		var vents: Array[Transform3D] = []
+		var slats: Array[Transform3D] = []
+		for face in [0.0, PI]:
+			var facing := Basis(Vector3.UP, face)
+			for bay in [-1, 1]:
+				var opening := Transform3D(facing, facing * Vector3(bay * .755, .92, 2.302))
+				vents.append(opening)
+				for index in 8:
+					# Pitch down towards the outside on both ends.
+					var blade := opening.translated_local(Vector3(0, -.46 + index * .132, .064))
+					slats.append(blade.rotated_local(Vector3.RIGHT, .66))
+		_plant_batch(unit, "Vent recesses", Vector3(1.40, 1.14, .060), shadow, vents)
+		_plant_batch(unit, "Weather blades", Vector3(1.34, .019, .137), steel, slats)
 		var clearance := AABB(unit.global_position + Vector3(-1.71, 0, -2.43),
 			Vector3(3.42, 1.69, 4.86))
 		world.building_bounds.append(clearance)

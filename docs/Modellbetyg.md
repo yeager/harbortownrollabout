@@ -151,6 +151,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Western bakery at x = −178](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) | 70 | 55 | 70 | 55 | 55 | 60 | **55/100** |
 | [Western bakery at x = −88](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) | 70 | 55 | 65 | 55 | 55 | 55 | **55/100** |
 | [Fire Station](model-reviews/fire-station-whole-building-20261227.md#rear-clerestory) | 65 | 55 | 70 | 50 | 60 | 70 | **50/100** |
+| [Hospital roof equipment (two units)](model-reviews/hospital-ward.md#roof-equipment) | 65 | 60 | 65 | 55 | 55 | 75 | **55/100** |
 | [Car Wash](model-reviews/car-wash-whole-building-20261227.md#panel-and-glass-revision) | 70 | 65 | 75 | 55 | 70 | 80 | **55/100** |
 | [Library](model-reviews/library-whole-building-20261227.md#copper-roof) | 65 | 60 | 70 | 55 | 60 | 60 | **55/100** |
 | [Library book displays](model-reviews/library-whole-building-20261227.md#book-displays) | 70 | 65 | 70 | 55 | 60 | 65 | **55/100** |

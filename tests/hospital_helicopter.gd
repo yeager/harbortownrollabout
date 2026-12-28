@@ -8,6 +8,7 @@ func check_landing() -> void:
 	root.add_child(game)
 	var aircraft: Node3D = game.medical_helicopter
 	var pad: Vector3 = game.HOSPITAL_HELIPAD
+	_check_plant(game, pad)
 	var patrol: Node3D = game.helicopter
 	var patrol_mesh: AABB = game._model_bounds(patrol, patrol)
 	var medical_mesh: AABB = game._model_bounds(aircraft, aircraft)
@@ -368,3 +369,25 @@ func check_landing() -> void:
 	assert(game.medical_flight_readouts[1].text == "0 m")
 	print("Both flight displays matched route motion. The medical display showed zero speed and height on the helipad.")
 	game._finish_quit(false)
+
+func _check_plant(game: Node3D, pad: Vector3) -> void:
+	var units := game.find_children("Hospital roof plant *", "Node3D", true, false)
+	assert(units.size() == 2)
+	for unit: Node3D in units:
+		var clearance := AABB(Vector3(-1.71, 0, -2.43), Vector3(3.42, 1.69, 4.86))
+		assert(AABB(unit.global_position + clearance.position, clearance.size) in game.building_bounds)
+		assert(absf(unit.global_position.x - pad.x) - 1.71 > 8.4)
+		var blades := unit.get_node("Weather blades") as MultiMeshInstance3D
+		assert(blades.multimesh.instance_count == 32)
+		if DisplayServer.get_name() == "headless":
+			continue
+		var forward := 0
+		for group: MultiMeshInstance3D in unit.find_children("*", "MultiMeshInstance3D", false, false):
+			var batch := group.multimesh
+			for i in batch.instance_count:
+				var pose := batch.get_instance_transform(i)
+				assert(clearance.grow(.0001).encloses(pose * batch.mesh.get_aabb()))
+				if group == blades:
+					assert(pose.basis.z.y < -.5 and pose.basis.z.z * pose.origin.z > 0)
+					forward += int(pose.origin.z > 0)
+		assert(forward == 16)
