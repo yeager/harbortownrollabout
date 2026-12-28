@@ -2,6 +2,8 @@ extends RefCounted
 
 # Keep opposing windows independently culled. All eight bakeries use the same GLB.
 var shelves: Dictionary[StringName, ArrayMesh] = {}
+var door_glass := ShaderMaterial.new()
+var hardware: Array[ArrayMesh] = [null, null]
 var crust := ShaderMaterial.new()
 var backing := ShaderMaterial.new()
 var siding := ShaderMaterial.new()
@@ -10,6 +12,7 @@ var trim_rows: MultiMesh
 var upper_panes: MultiMesh
 
 func _init() -> void:
+	door_glass.shader = preload("res://environment/bakery_door.gdshader")
 	glazing.shader = preload("res://environment/clinic_windows.gdshader")
 	siding.shader = preload("res://environment/fire_station_siding.gdshader")
 	siding.set_shader_parameter("ochre_red", Color("#a43b2c"))
@@ -17,11 +20,13 @@ func _init() -> void:
 	backing.shader = preload("res://environment/bakery_backing.gdshader")
 
 func set_night(night: float) -> void:
+	door_glass.set_shader_parameter("night", night)
 	glazing.set_shader_parameter("night", night)
 	crust.set_shader_parameter("night",night)
 	backing.set_shader_parameter("night",night)
 
 func install(home: Node3D) -> void:
+	_install_door(home)
 	_install_upper_windows(home)
 	# Carry the same board seams through the gables and around the rear wall.
 	for title in ["Timber house shell", "Bakery timber gables"]:
@@ -65,6 +70,32 @@ func _shelf_mesh(panel: MeshInstance3D, loaves: Array[Node]) -> ArrayMesh:
 		first += vertices.size()
 	surface.set_material(crust)
 	return surface.commit()
+
+func _install_door(home: Node3D) -> void:
+	var pane := home.find_child("Door glass", true, false) as MeshInstance3D
+	pane.material_override = door_glass
+	var door := home.find_child("Bakery glazed door", true, false) as MeshInstance3D
+	# Keep fittings in door-local space so they move with each site's threshold.
+	var groups: Array[Array] = [[], []]
+	for part: MeshInstance3D in door.find_children("*", "MeshInstance3D", false, false):
+		if part.name.begins_with("Bakery door hardware screw"):
+			groups[0].append(part)
+		elif part.name == "Bakery door backplate" or part.name == "Bakery rounded door pull" or part.name.begins_with("Bakery pull standoff"):
+			groups[1].append(part)
+	for i in groups.size():
+		if hardware[i] == null:
+			var surface := SurfaceTool.new()
+			surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+			for part: MeshInstance3D in groups[i]:
+				surface.append_from(part.mesh, 0, part.transform)
+			surface.set_material(groups[i][0].get_active_material(0))
+			hardware[i] = surface.commit()
+		for part in groups[i]:
+			part.free()
+		var assembly := MeshInstance3D.new()
+		assembly.name = "Door screws" if i == 0 else "Door pull assembly"
+		assembly.mesh = hardware[i]
+		door.add_child(assembly)
 
 func _install_upper_windows(home: Node3D) -> void:
 	var frames := home.find_children("Upper window*", "MeshInstance3D", true, false)

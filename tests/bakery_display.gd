@@ -19,7 +19,28 @@ func run() -> void:
 			if not pane.name.begins_with("Insulated glazing display"):
 				original.append(pane.transform)
 		assert(original.size() == 3)
+		var door := bakery.find_child("Bakery glazed door", true, false) as MeshInstance3D
+		var fittings: Array[PackedVector3Array] = [PackedVector3Array(), PackedVector3Array()]
+		var finishes: Array[Material] = [null, null]
+		for part: MeshInstance3D in door.find_children("*", "MeshInstance3D", false, false):
+			if part.name == "Bakery door kick plate":
+				continue
+			var index := 0 if part.name.contains("screw") else 1
+			if finishes[index] == null:
+				finishes[index] = part.get_active_material(0)
+			assert(part.get_active_material(0) == finishes[index])
+			fittings[index].append_array(part.transform * part.mesh.get_faces())
 		display.install(bakery)
+		var pane_glass := bakery.find_child("Door glass", true, false) as MeshInstance3D
+		assert(pane_glass.material_override == display.door_glass)
+		assert(door.get_child_count() == 3)
+		for index in 2:
+			var group := door.get_node("Door screws" if index == 0 else "Door pull assembly") as MeshInstance3D
+			assert(group.mesh == display.hardware[index] and group.get_active_material(0) == finishes[index])
+			var actual := group.transform * group.mesh.get_faces()
+			assert(actual.size() == fittings[index].size() and not actual.is_empty())
+			for vertex in actual.size():
+				assert(actual[vertex].distance_to(fittings[index][vertex]) < .00001)
 		var frames := bakery.find_child("Bakery upper trim", true, false) as MultiMeshInstance3D
 		var glass := bakery.find_child("Bakery upper glazing", true, false) as MultiMeshInstance3D
 		assert(frames.multimesh == display.trim_rows and frames.multimesh.instance_count == 4)
@@ -57,7 +78,7 @@ func run() -> void:
 		bakery.free()
 	for value in [0.0, .45, 1.0, 0.0]:
 		display.set_night(value)
-		for material in [display.crust,display.backing]:
+		for material in [display.crust,display.backing,display.door_glass]:
 			assert(is_equal_approx(material.get_shader_parameter("night"),value))
 	print("Both shelf meshes preserve the full triangle stream and share daylight transitions.")
 	quit()

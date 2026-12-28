@@ -125,11 +125,11 @@ Linux Compatibility llvmpipe 26443087b, paused city, 960 × 760, original/revise
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | −15, −15 | 70 | 60 | 70 | 50 | 55 | 60 | 50 | The cup and lit threshold distinguish the core. Trees partly screen the rear. |
 | −490, −24 | 70 | 55 | 70 | 50 | 55 | 60 | 50 | The neighbouring garden frames the entry. The rear opens onto empty lawn. |
-| −448, −24 | 70 | 55 | 70 | 50 | 55 | 60 | 50 | The approach reads clearly, but the unlit door competes with the upstairs light. |
+| −448, −24 | 70 | 55 | 70 | 50 | 55 | 60 | 50 | The approach reads clearly, but the original unlit door competed with the upstairs light. |
 | −400, 17 | 70 | 55 | 65 | 50 | 55 | 55 | 50 | The shaded storefront faces the bend. The street sign overlaps the rear in this view. |
 | −358, 17 | 70 | 55 | 65 | 50 | 55 | 55 | 50 | A pole interrupts the approach sightline. The dark fascia loses contrast at night. |
 | −220, −24 | 70 | 55 | 70 | 50 | 55 | 60 | 50 | The uninterrupted path leads to a clear awning. The rear lacks a service entrance. |
-| −178, −24 | 70 | 55 | 70 | 50 | 55 | 60 | 50 | The red facade contrasts with the pale neighbour. The night entrance needs a light. |
+| −178, −24 | 70 | 55 | 70 | 50 | 55 | 60 | 50 | The red facade contrasts with the pale neighbour. The original entrance was dark. |
 | −88, 17 | 70 | 55 | 65 | 50 | 55 | 55 | 50 | The pole overlaps the shop from this angle. The white trim remains legible at night. |
 
 All scores are provisional. The main material limitations are opaque glazing, repetitive paint and simplified roof reflections. The entrance checks above cover the western paths. These views do not establish visibility from every driving direction.
@@ -148,3 +148,11 @@ The first trial retained all rounded geometry and slowed all four camera views. 
 | Entrance, dim light | 13.06 → 13.11 | 13.05 → 13.10 |
 
 The rear view regressed and the results do not establish an overall speedup. The isolated test has no ambient sky light. Use the actual city sheet above for the visual review. The graphical bakery display test checks all twelve transforms on two copies. Headless checks cover mesh counts, shelf geometry and material sharing because the dummy renderer returns identity for instance transforms.
+
+## Door visibility
+
+[Walking views at all eight sites](../verification/bakery-door-night.jpg) follow the table order above. Each row pairs the original approach and close view on the left with the new pair on the right. From 1.65 m eye height at 6 m and 3 m from the doors, the earlier pole and sign overlaps at z = 17 do not obstruct the tested path. The overhead views still show them, so street furniture stayed in place.
+
+[Isolated door comparison](../verification/bakery-door-studio.jpg) shows the former blue pane and revised frosted finish. The two etched stripes and warm gradient are design choices for these fictional bakeries. A shared shader follows the same night setting as the adjacent bread shelves. It adds no light nodes and casts no additional light onto the path. The remaining roof and paint limitations keep the overall ratings at 50.
+
+The six screws and four pull components now use two shared meshes. The display test compares every transformed triangle vertex and source material on two copies. The kick plate stays separate. The isolated test used the window protocol above with the camera at walking height. Draws changed from 84 to 76 on approach and 73 to 65 close up. Mean frame times in ms changed from 20.72 to 21.11 and 22.78 to 22.85 in daylight, then 22.12 to 22.89 and 25.06 to 24.69 in dim light. This is a visibility improvement with mixed render cost.
