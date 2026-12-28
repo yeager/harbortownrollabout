@@ -1406,13 +1406,16 @@ def build(key, length, width, axles, color, belt, cabin):
                                     (.088,.330),(.079,.349),(.054,.352)]
                 ])
             profile_loft("Teslo lower intake insert",intake,DARK,root)
-            for height in (.283,.318):
-                for i in range(12):
-                    a = (i-6)/6
-                    b = (i-5)/6
-                    bar("Lower intake horizontal rib",
-                        (.570*a,y-.108+.024*abs(a)**3,height),
-                        (.570*b,y-.108+.024*abs(b)**3,height),.006,RUBBER)
+            # Follow the same bowed and tapered surface as the lower insert.
+            # Seat each continuous blade 2 mm into its supporting panel.
+            for edge, fraction in [(2,.68),(3,.66)]:
+                rings = []
+                for section in intake[2:-2]:
+                    base = Vector(section[edge]).lerp(Vector(section[edge+1]),fraction)
+                    rings.append([base+Vector((0,depth,rise)) for depth,rise in [
+                        (.002,-.004),(-.006,-.004),(-.008,-.002),
+                        (-.008,.002),(-.006,.004),(.002,.004)]])
+                profile_loft("Lower intake horizontal rib",rings,RUBBER,root,unwrap=True)
         elif key == "electric_sedan":
             # Wrap the painted bumper and its lower insert around the rear quarters.
             rear_profile = [

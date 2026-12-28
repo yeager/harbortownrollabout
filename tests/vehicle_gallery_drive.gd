@@ -1773,10 +1773,54 @@ func check_driver_display(game: Node, displacement: Vector3, direction: String) 
 	return true
 
 
+func check_sedan_intake(model: Node3D) -> bool:
+	var insert := model.find_child("Teslo lower intake insert", true, false) as MeshInstance3D
+	var ribs := model.find_children("Lower intake horizontal rib*", "MeshInstance3D", true, false)
+	if not insert or ribs.size() != 2:
+		return false
+	var panel := insert.mesh.get_faces()
+	for rib: MeshInstance3D in ribs:
+		var vertices := rib.mesh.get_faces()
+		var relative := insert.global_transform.affine_inverse() * rib.global_transform
+		var samples := {}
+		for vertex in vertices:
+			var p := relative * vertex
+			var station := roundi(p.x * 1000)
+			if not samples.has(station):
+				samples[station] = AABB(p, Vector3.ZERO)
+			samples[station] = samples[station].expand(p)
+		if samples.size() < 12 or rib.get_aabb().size.x < 1.1:
+			return false
+		for section: AABB in samples.values():
+			var origin := section.get_center() + Vector3.BACK * .05
+			var depth := -INF
+			for i in range(0, panel.size(), 3):
+				var hit: Variant = Geometry3D.ray_intersects_triangle(origin, Vector3.FORWARD,
+						panel[i], panel[i+1], panel[i+2])
+				if hit != null:
+					depth = maxf(depth, hit.z)
+			if depth <= section.position.z or depth >= section.end.z:
+				return false
+	return true
+
+
 func check_teslo_roof(game: Node) -> bool:
 	var cabin := game.vehicle_model.find_child("Cabin", true, false) as MeshInstance3D
 	if not cabin:
 		printerr("Teslo Model Z is missing its cabin")
+		return false
+	if not check_sedan_intake(game.vehicle_model):
+		printerr("The electric sedan must have two continuous ribs seated in the intake")
+		return false
+	var glazing := 0
+	for surface in cabin.mesh.get_surface_count():
+		if cabin.mesh.surface_get_material(surface).resource_name in ["Smoked blue glazing", "Teslo blue-grey safety glass"]:
+			var window := cabin.get_active_material(surface) as ShaderMaterial
+			if not window or window.shader != preload("res://vehicles/teslo_glazing.gdshader"):
+				printerr("Electric sedan glazing must use the runtime glass shader")
+				return false
+			glazing += 1
+	if glazing != 2:
 		return false
 	var bounds := cabin.get_aabb()
 	var origin := Vector3(bounds.get_center().x, bounds.end.y + .1, bounds.get_center().z)
