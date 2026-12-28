@@ -170,3 +170,20 @@ In A1 the dock spike landed at 74 and in A2 at 73. Both had 1,912,832 bytes of d
 Frames above 200 ms fell from seven and eight to three in each candidate. The remaining stalls occurred at 54, 65 and either 78 or 82. Route means and preparation costs changed in opposite directions between pairs. This supports reduced first-visit stutter only.
 
 The graphical equipment test confirmed all five freight samples and zero remaining warmup viewports. The 1280 × 720 menu matched the prior tree lighting run exactly in RGB.
+
+## Warehouse glazing and tram seating
+
+With 3e9f5876 active, the same diagnostic engine timed 140.48 ms submitting the standby truck door glass at 54, 34.79 ms for the tram seat and 139.48 ms for instanced back slats at 65. At 78 the loading truck door glass took 181.01 ms under overlapping lights. Cab enamel and the mural took another 63.33 ms combined. The earlier freight and tree samples stayed below the 12 ms reporting threshold in this drive.
+
+A uses 3e9f5876, B shares each truck's live glass mesh and finish with the appropriate yard light combination. The street viewport shares the seat mesh and backrest MultiMesh. Use the same pinned Linux llvmpipe west approach scheduler protocol and fresh profiles as above. The late spike moved to 89 in A1, so the comparison interval was widened to 75–95 before B1 finished. [All 150 intervals per run](west-glazing.csv) include draws and primitives.
+
+| Run | Frame 54 ms | Frame 65 ms | Peak 75–95 ms | Total 75–95 ms | Mean ms | p95 ms | Preparation s |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| A1 | 218.82 | 249.77 | 259.77 | 1997.10 | 81.48 | 111.02 | 22.93 |
+| B1 | 88.91 | 86.61 | 114.19 | 1848.58 | 78.83 | 90.52 | 22.96 |
+| B2 | 86.66 | 84.41 | 116.45 | 1893.38 | 83.91 | 103.25 | 22.10 |
+| A2 | 226.37 | 254.31 | 259.67 | 1998.54 | 80.66 | 115.08 | 22.19 |
+
+Both controls had three frames above 200 ms. B peaked at 122.16 and 124.70 ms. Eight Mesa paths written during both A routes were present before both B routes. Draw-thread writes at 54 and 65 fell from 1,187,840 and 1,069,056 bytes to zero with matching geometry counts. Draw counts elsewhere varied even between controls. Player and traffic checksums, positions, focus, graphics settings and final RGB frames matched. Mean times and preparation differences reversed with run order. All frames still exceeded 33.33 ms on this software renderer. This is a first-visit improvement only.
+
+The graphical equipment test confirmed both live truck panes, their light positions, the shared bench seat and backrest and zero remaining warmup viewports. The 1280 × 720 menu matched the freight run pixel for pixel in RGB.

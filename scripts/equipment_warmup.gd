@@ -58,13 +58,20 @@ static func schedule(parent: Node, game: Node) -> void:
 		var truck := game.parked_cars[game.PETERBILD] as Node3D
 		if truck:
 			var tire := truck.find_child("Road tire", true, false) as MeshInstance3D
-			street.sample_freight(tire)
-			yard.sample_freight(tire)
-			yard.sample_freight(truck.find_child("Riveted cargo box", true, false) as MeshInstance3D)
+			street.sample_surface(tire)
+			yard.sample_surface(tire)
+			yard.sample_surface(truck.find_child("Riveted cargo box", true, false) as MeshInstance3D)
 		var overlap := Vector3(1.25, 0, -3)
 		if game.soil_finish:
 			yard.sample_material(game.soil_finish, overlap)
 		if game.warehouse:
+			# The standby truck sees the yard lamp alone. The loading truck
+			# enters both light volumes as it approaches the dock.
+			for truck_name in ["StandbyTruck", "LoadingTruck"]:
+				var dock_truck := game.warehouse.get_node_or_null(truck_name) as Node3D
+				if dock_truck:
+					var window := dock_truck.find_child("Door window", true, false) as MeshInstance3D
+					yard.sample_surface(window, overlap if truck_name == "LoadingTruck" else Vector3(-1.25, 0, -3))
 			var guide := game.warehouse.find_child("Dock approach guide*", true, false) as MeshInstance3D
 			if guide and guide.get_active_material(0):
 				yard.sample_material(guide.get_active_material(0), overlap)
@@ -391,10 +398,16 @@ func sample_platform(tram: Node) -> void:
 		sample_shader(preload("res://environment/drain_cast_iron.gdshader"), at)
 		sample_shader(preload("res://environment/e33_headlamp_glass.gdshader"), at)
 	if tram:
-		# The seat is an ordinary mesh, unlike the instanced back slats.
+		# The slats use an instanced program even with the same timber finish.
 		var seat := tram.find_child("Bench seat", true, false) as MeshInstance3D
-		if seat and seat.material_override:
-			sample_material(seat.material_override, distant)
+		sample_surface(seat, distant)
+		var back := tram.find_child("Bench back slats", true, false) as MultiMeshInstance3D
+		if back and back.multimesh:
+			var slats := MultiMeshInstance3D.new()
+			slats.multimesh = back.multimesh
+			slats.scale = Vector3.ONE * .25
+			slats.position = distant - back.get_aabb().get_center() * slats.scale
+			add_child(slats)
 		var floor_panel := tram.find_child("Section floor*", true, false) as MeshInstance3D
 		if floor_panel and floor_panel.material_override:
 			for at in [distant, beam]:
@@ -436,8 +449,8 @@ func sample_tower_offices(game: Node) -> void:
 		add_child(sample)
 		index += 1
 
-# Keep imported vertex formats and active paint without moving the parked truck.
-func sample_freight(source: MeshInstance3D) -> void:
+# Preserve the imported vertex format and active finish of a single-surface mesh.
+func sample_surface(source: MeshInstance3D, at := Vector3(-1.25, 0, -3)) -> void:
 	if not source or not source.mesh:
 		return
 	var sample := MeshInstance3D.new()
@@ -445,7 +458,7 @@ func sample_freight(source: MeshInstance3D) -> void:
 	sample.material_override = source.get_active_material(0)
 	var bounds := source.get_aabb()
 	sample.scale = Vector3.ONE * (0.6 / bounds.get_longest_axis_size())
-	sample.position = Vector3(-1.25, 0, -3) - bounds.get_center() * sample.scale
+	sample.position = at - bounds.get_center() * sample.scale
 	add_child(sample)
 
 # Linden and spruce use different vertex layouts for the same shaders.

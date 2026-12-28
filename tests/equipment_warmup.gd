@@ -11,6 +11,8 @@ var tree_samples := {}
 var freight_samples := {}
 var timber_texture := false
 var bench_sample := false
+var backrest_sample := false
+var glass_samples := {}
 var boule_views := {}
 var body_enamel_views := {}
 var boat_lifebuoy_views := 0
@@ -68,6 +70,12 @@ func _observe(node: Node) -> void:
 	if node is Warmup:
 		var lamp := not node.find_children("*", "OmniLight3D", false, false).is_empty()
 		var bench := current_scene.game.tram.find_child("Bench seat", true, false) as MeshInstance3D
+		var back := current_scene.game.tram.find_child("Bench back slats", true, false) as MultiMeshInstance3D
+		var panes := {}
+		for truck_name in ["StandbyTruck", "LoadingTruck"]:
+			var dock_truck := current_scene.game.warehouse.get_node(truck_name) as Node3D
+			var pane := dock_truck.find_child("Door window", true, false) as MeshInstance3D
+			panes[pane.get_active_material(0)] = [truck_name, pane.mesh]
 		var truck := current_scene.game.parked_cars[current_scene.game.PETERBILD] as Node3D
 		var tire := truck.find_child("Road tire", true, false) as MeshInstance3D
 		var box := truck.find_child("Riveted cargo box", true, false) as MeshInstance3D
@@ -86,6 +94,12 @@ func _observe(node: Node) -> void:
 					assert(sample.get_active_material(surface) == source.get_active_material(surface))
 				tree_samples[[source.name, lamp]] = tree_samples.get([source.name, lamp], 0) + 1
 			if sample is MeshInstance3D and sample.material_override:
+				if panes.has(sample.material_override):
+					var pane_data: Array = panes[sample.material_override]
+					assert(lamp and sample.mesh == pane_data[1])
+					var center: Vector3 = sample.transform * sample.get_aabb().get_center()
+					assert(center.is_equal_approx(Vector3(1.25 if pane_data[0] == "LoadingTruck" else -1.25, 0, -3)))
+					glass_samples[pane_data[0]] = true
 				for source: MeshInstance3D in [tire, box]:
 					if sample.mesh == source.mesh:
 						assert(sample.material_override == source.get_active_material(0))
@@ -111,7 +125,7 @@ func _observe(node: Node) -> void:
 				if lamp and sample.position.x < 0 and sample.material_override == current_scene.game.snow_groomer_job.finish:
 					field_sample = true
 				if not lamp and sample.position.x < 0 and bench and sample.material_override == bench.material_override:
-					bench_sample = true
+					bench_sample = sample.mesh == bench.mesh
 				if sample.material_override == current_scene.game.water_finish:
 					bakery_views[["water", light_pair]] = true
 				var material := sample.material_override as ShaderMaterial
@@ -171,6 +185,8 @@ func _observe(node: Node) -> void:
 			if sample is Label3D:
 				sign_passes[[node.get_instance_id(), sample.double_sided, signf(sample.position.x)]] = true
 			if sample is MultiMeshInstance3D:
+				if sample.multimesh == back.multimesh:
+					backrest_sample = not lamp and (sample.transform * sample.get_aabb().get_center()).x < 0
 				for title in ["Tower office back walls", "Tower office glazing"]:
 					var source := current_scene.game.get_node("Sjöstadstornet/" + title) as MultiMeshInstance3D
 					if sample.multimesh.mesh == source.multimesh.mesh:
@@ -229,6 +245,8 @@ func _check() -> void:
 	passed = passed and field_sample and bench_sample and timber_texture
 	print("Trailer film omni samples ", trailer_samples)
 	passed = passed and trailer_samples == 1
+	print("Dock glass and bench slats ", glass_samples, " ", backrest_sample)
+	passed = passed and backrest_sample and glass_samples.size() == 2
 	print("Freight samples ", freight_samples)
 	for key in [[&"Road tire", false], [&"Road tire", true], [&"Riveted cargo box", true], "soil", "guide"]:
 		passed = passed and freight_samples.has(key)

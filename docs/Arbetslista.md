@@ -94,7 +94,8 @@
 - [x] [Warm the reflective trailer film before the first west approach](test-reviews/supercar-city.md#trailer-reflective-film).
 - [x] [Trace west approach draws and prepare tree shading outside local lights at 42 and 49](test-reviews/supercar-city.md#west-approach-tree-lighting).
 - [x] [Prepare freight surfaces and compare the shifting warehouse stall across frames 73–74](test-reviews/supercar-city.md#west-freight-approach).
-- [ ] Trace the remaining west approach stalls at 54, 65 and 78–82 with freight preparation active.
+- [x] [Trace remaining west stalls and prepare truck glazing and tram seating](test-reviews/supercar-city.md#warehouse-glazing-and-tram-seating).
+- [ ] Profile repeated west drives for sustained costs separately from first-use shader stalls.
 - [x] [Give the off-road vehicle dished rims and share tread across all five tyres](model-reviews/east-fleet.md#off-road-wheels).
 - [x] [Fit motorhome vent grilles, side graphics and shared window seals to both configurations](model-reviews/east-fleet.md#motorhome-side-trim).
 - [x] [Refine the rally coupe grille and cabin glazing](model-reviews/district-fleet.md#rally-coupe-grille-and-glazing).
