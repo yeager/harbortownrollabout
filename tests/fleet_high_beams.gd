@@ -16,6 +16,20 @@ func check() -> void:
 		var originals: Array = []
 		for optic in optics: originals.append(optic.get_active_material(0))
 		var rear: Array = []
+		if index == game.DUMPER:
+			assert(optics.size() == 1)
+			assert(optics[0].mesh.surface_get_material(0).resource_name == "M_AX40_LED")
+			assert(game.player_high_beams.get_child_count() == 2)
+			for lamp in game.vehicle_model.find_children("*", "MeshInstance3D", true, false):
+				if lamp.material_override == game.dumper_work_lens:
+					rear.append([lamp, lamp.get_active_material(0)])
+			assert(rear.size() == 2)
+		if index == game.CLASSIC_ESTATE:
+			assert(optics.size() == 2)
+			for finish in originals:
+				assert(finish is ShaderMaterial)
+				assert(finish.shader == preload("res://environment/estate_headlamp_glass.gdshader"))
+				assert(finish.get_shader_parameter("high_beam_energy") == 0.0)
 		if index==game.PAVER:
 			assert(optics.size()==6)
 			assert(game.player_high_beams.get_child_count()==2)

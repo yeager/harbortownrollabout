@@ -21587,6 +21587,13 @@ func _auxiliary_high_beam_lenses(model: Node3D) -> Array[Node]:
 
 func _high_beam_lenses(model: Node3D, index: int) -> Array[Node]:
 	var result := _auxiliary_high_beam_lenses(model)
+	if index == DUMPER:
+		# Both front projectors share one exported surface. Group numbers can change.
+		for lens: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			if lens.mesh == null or lens.mesh.get_surface_count() == 0: continue
+			var finish := lens.mesh.surface_get_material(0)
+			if finish and finish.resource_name == "M_AX40_LED": result.append(lens)
+		return result
 	var patterns: Array = []
 	if index==PORSJE_917: patterns=["Headlamp optical lens*"]
 	elif index==MAYBAR: patterns=["Maybar projector lens*"]
@@ -21641,7 +21648,7 @@ func _add_emergency_high_beams(actor: Node3D, model: Node3D, index: int, origins
 		var original_override := lens.material_override
 		var active := lens.get_active_material(0)
 		var finish: Material
-		if active is ShaderMaterial and index==SPORT_SEDAN:
+		if active is ShaderMaterial and index in [SPORT_SEDAN, CLASSIC_ESTATE]:
 			finish = active.duplicate()
 			finish.set_shader_parameter("high_beam_energy",4.0)
 		else:
@@ -28608,6 +28615,11 @@ func _build_road_model(index: int) -> Node3D:
 	if index == AIRSTRIM:
 		_fit_airstrim_caravan(model)
 	if index == CLASSIC_ESTATE:
+		var glass := ShaderMaterial.new()
+		glass.shader = preload("res://environment/estate_headlamp_glass.gdshader")
+		glass.set_shader_parameter("high_beam_energy", 0.0)
+		for lens: MeshInstance3D in model.find_children("Fluted rectangular headlamp*", "MeshInstance3D", true, false):
+			lens.set_surface_override_material(0, glass)
 		for pattern in ["Steering rim", "Steering wheel hub", "Recessed dashboard dial*", "Instrument pointer*"]:
 			for part: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):
 				part.position.x = -part.position.x
@@ -30569,15 +30581,12 @@ func _load_vehicle_model() -> void:
 		# Projector centre, 5 mm ahead of the lens.
 		for side in [-1, 1]:
 			beam_origins.append(Vector3(side * 1.065, 1.531, -4.25))
-		for lens: MeshInstance3D in vehicle_model.find_children("*", "MeshInstance3D", true, false):
-			var finish := lens.mesh.surface_get_material(0) as StandardMaterial3D
-			if finish and finish.resource_name == "M_AX40_LED":
-				projector_finish = finish.duplicate()
-				projector_finish.emission_enabled = true
-				projector_finish.emission = headlight_color
-				projector_finish.emission_energy_multiplier = 3.0 * maxf(last_night, 0)
-				lens.set_surface_override_material(0, projector_finish)
-				break
+		for lens: MeshInstance3D in _high_beam_lenses(vehicle_model, DUMPER):
+			projector_finish = lens.mesh.surface_get_material(0).duplicate()
+			projector_finish.emission_enabled = true
+			projector_finish.emission = headlight_color
+			projector_finish.emission_energy_multiplier = 3.0 * maxf(last_night, 0)
+			lens.set_surface_override_material(0, projector_finish)
 	if beam_origins.is_empty():
 		for side in [-1,1]:
 			beam_origins.append(Vector3(side*player_half_size.x*.72,.87,-front_reach-.03))

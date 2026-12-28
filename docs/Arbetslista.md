@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Revise classic estate headlamps](model-reviews/early-fleet.md#classic-estate-headlamps) and restore the articulated dumper projector flash.
+- [ ] Check the classic estate grille depth and lens response in rain and at night.
 - [x] [Review three east quay residents](model-reviews/quay-residents-20261228.md), seat their shoes on the pavement and lift the promenade canopy.
 - [x] [Fit resting shoulders and remove lip shadow streaks](model-reviews/quay-residents-20261228.md#rest-posture-and-facial-shadows).
 - [x] [Smooth the resident fringe and check ear clearance](model-reviews/quay-residents-20261228.md#short-hair).

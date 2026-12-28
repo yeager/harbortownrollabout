@@ -18,3 +18,13 @@ These [first four](../verification/early-fleet-0.jpg) and [next four](../verific
 [Side and rear reference](https://commons.wikimedia.org/wiki/File%3ASaab_96_left_side_and_tail_view.jpg) and [matched Godot views before and after](../verification/fastback-rear.jpg) (original on the left). The raised rear wings now carry the housings, the bumper follows the corners and the lens faces sit 54 mm closer to the body. The earlier broad shoulder trial covered the lower glass and was discarded. The front lamp pods are still too deep, the roof arc is faceted and the body finish remains flat. Provisional likeness rises from 40 to 55 and silhouette from 50 to 60. Material response limits the total to 50.
 
 Blender 5.3.1 game profile passed after triangulating the punched wheel caps. UV overlap and unused material slot warnings remain. Reimporting the GLB gave 80,158 triangles (up 222), 231 meshes and zero faces under 1e-12 square metres. This is no FPS measurement. Run `blender -b --factory-startup --python-exit-code 1 -P tools/check_fastback_lamps.py` in an isolated profile. On each housing 81 of 81 inset rays now cross the body inside its bounds, up from 30. The original housings had partial support. The pinned Linux steering and gallery drive tests passed, including all 77 road selections and three special launches.
+
+## Classic estate headlamps
+
+[Daylight comparison](../verification/estate-lamps-20261228.jpg). Left shows the revised car after normal selection. On the right the first pair shows the old glass at rest and flashing, followed by the same views with the new finish. The [H4 assembly reference](https://www.hova.com/stralkastare-vanster-volvo-240260-%2819751993%29/) shows a ribbed face with a darker perimeter and a brighter reflector. The shader varies roughness across vertical ribs and fades fine lines with distance. Both lenses share one material until the flash. No geometry change.
+
+Material response rises from 45 to 50. The off state now shows depth but looks dark at an angle. A full flash still saturates the center. The shallow grille, blank badge, heavy pillars and wet and night checks remain open.
+
+Godot NG 26443087b on Linux Compatibility llvmpipe, 900 × 720, matched daylight, camera and vehicle position. The initial direct model swap left the previous driver's pose above the roof. Only lamp crops from that baseline are used. Normal menu selection placed the driver below the roof. No performance inference.
+
+The fleet_high_beams test passed on 77 vehicles after correcting the articulated dumper's shared LED surface lookup. The test checks both estate shader defaults, flash energy and restoration, the dumper's two beams and unchanged rear work lenses. The articulated_dumper_playable scenario also passed.
