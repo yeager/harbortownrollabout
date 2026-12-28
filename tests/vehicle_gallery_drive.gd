@@ -1043,6 +1043,11 @@ func check_driving(game) -> void:
 				quit(1)
 				return
 			for wheel: Node3D in game.player_wheels:
+				var fasteners := wheel.find_children("Wheel bolt*", "MeshInstance3D", false, false)
+				if fasteners.size() != 1 or fasteners[0].mesh.get_surface_count() != 1:
+					printerr("Each electric sedan wheel must carry one rotating bolt group")
+					quit(1)
+					return
 				if is_zero_approx(wheel.rotation.x) or wheel.find_children("Alloy wheel swept spoke*", "MeshInstance3D", false, false).size() != 5 or wheel.find_children("Tire valve*", "MeshInstance3D", false, false).size() != 1:
 					printerr("Teslo spokes and valves must roll with each wheel")
 					quit(1)

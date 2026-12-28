@@ -10,7 +10,7 @@ These [first four](../verification/early-fleet-0.jpg) and [next four](../verific
 | 6 | [Red sports saloon](https://commons.wikimedia.org/wiki/File%3A1988_BMW_M3_E30_Evolution_Red.jpg) | Quad lamps, spoiler and wheel pattern are convincing. The front valance has square ends and the headlamp surrounds look thick. |
 | 7 | [Classic estate](https://commons.wikimedia.org/wiki/File%3AVolvo245.jpg) | The long roof and bumper strips work. The pillars look heavy, the grille shallow and the lamps read as flat white panels. |
 | 8 | [Green fastback](https://commons.wikimedia.org/wiki/File%3ASAAB96-green.jpg) | Lowest likeness in this group. The curved roof ends in a conspicuous shelf, the wings blend into straight sides and the lamp blocks project beyond the body. Preserve the glass heater and cabin detail when reshaping the rear. |
-| 9 | [White electric sedan](https://commons.wikimedia.org/wiki/File%3ATesla_Model_S_Solid_White_Front.jpg) | The blank nose and slim lamps fit the reference. The bonnet seam and triangular window outline are conspicuous against the white paint. |
+| 9 | [White electric sedan](https://commons.wikimedia.org/wiki/File%3ATesla_Model_S_Solid_White_Front.jpg) | The blank nose and slim lamps fit the reference. The triangular window outline remains conspicuous after the [bonnet revision](#electric-sedan-bonnet). |
 | 10 | [Stockholm front](https://commons.wikimedia.org/wiki/File%3A2015-04-23_0014_R%C3%B6d_SL-buss_som_f%C3%B6rst%C3%A4rkning_p%C3%A5_linje_4_p%C3%A5_Valhallav%C3%A4gen.jpg) and [side glazing on an articulated bus](https://commons.wikimedia.org/wiki/File%3ASL_Stockholm_bus_-_line_50_to_Odenplan_%28MAN_Lion%27s_City_4080%29.jpg) | Clear route display, doors, roof equipment and seats. Tyres and lower panels lack tonal separation. Compare window rhythm only on the articulated example. |
 
 ## Fastback revision
@@ -28,3 +28,11 @@ Material response rises from 45 to 50. The off state now shows depth but looks d
 Godot NG 26443087b on Linux Compatibility llvmpipe, 960 × 760, matched daylight, camera and vehicle position. The initial direct model swap left the previous driver's pose above the roof. Only lamp crops from that baseline are used. Normal menu selection placed the driver below the roof. No performance inference.
 
 The fleet_high_beams test passed on 77 vehicles after correcting the articulated dumper's shared LED surface lookup. The test checks both estate shader defaults, flash energy and restoration, the dumper's two beams and unchanged rear work lenses. The articulated_dumper_playable scenario also passed.
+
+## Electric sedan bonnet
+
+[Matched views before and after](../verification/electric-sedan-bonnet.jpg), original above. The [2018 front quarter](https://www.consumerreports.org/cars/tesla/model-s/2018/photos-and-video/) informed the taper toward the lamps and the bowed leading edge. The new seam is 4.2 mm across. A thinner 3.2 mm trial broke into dots at gallery scale. The roof and glazing still need smoother transitions. Keep the provisional 50/100.
+
+Five hex fasteners now share one mesh per wheel with a single bevel segment. The complete car dropped from 78,380 to 75,436 triangles. Blender game checks passed on the source and reimported GLB with warnings including an unused paint slot and split rim vertices. The targeted vehicle_gallery_drive run checked steering, rolling bolt groups, spokes, valves, fixed calipers and reverse.
+
+Godot NG 26443087b on Linux llvmpipe with shadows, one car and a moving camera, ABBA BAAB with 144 measured frames per version per view. At 2.5, 11 and 27 m and in low light at 6 m, mean frame times in ms changed from 21.78 to 21.59, 14.72 to 14.41, 11.82 to 11.65 and 18.36 to 17.95. The corresponding p95 values changed from 24.97 to 24.28, 15.84 to 15.33, 12.36 to 12.37 and 20.20 to 19.79. Final frame draw counts fell by 24, 48, 48 and 45. Small timing differences may include noise. City and Windows performance remain unmeasured.

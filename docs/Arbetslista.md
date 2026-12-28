@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Reshape the electric sedan bonnet and batch wheel bolts](model-reviews/early-fleet.md#electric-sedan-bonnet).
+- [ ] Smooth the electric sedan roof and side glazing against the reference.
 - [x] [Separate rubber and metal on 40 everyday wheels with a single material per car](model-reviews/road-fleet.md#everyday-wheel-materials).
 - [x] [Close upper wheel arch gaps on road IDs 66–75 and verify front steering clearance](model-reviews/road-fleet.md#wheel-arch-liners).
 - [x] [Add tread to all ten everyday cars and verify rotation, contrast and distant views](model-reviews/road-fleet.md#rolling-tyre-tread).

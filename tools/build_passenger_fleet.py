@@ -260,10 +260,15 @@ def build(key, length, width, axles, color, belt, cabin):
                     profile_loft("Alloy wheel swept spoke",sections,METAL,root)
                 cylinder("Wheel hub",(side*(rim_x+.007),y,wheel),.059,.024,DARK,True,40,root)
                 cylinder("Center cap",(side*(rim_x+.022),y,wheel),.025,.008,METAL,True,32,root)
+                bolts = []
                 for bolt in range(5):
                     angle = math.tau*bolt/5
-                    cylinder("Wheel bolt",(side*(rim_x+.023),y+.043*math.cos(angle),
-                              wheel+.043*math.sin(angle)),.0055,.008,METAL,True,6,root)
+                    bolts.append(cylinder("Wheel bolt",(side*(rim_x+.023),y+.043*math.cos(angle),
+                                          wheel+.043*math.sin(angle)),.0055,.008,METAL,True,6,root,
+                                          bevel_segments=1))
+                # All five fasteners rotate about the same hub.
+                with bpy.context.temp_override(active_object=bolts[0], selected_editable_objects=bolts):
+                    bpy.ops.object.join()
                 cylinder("Tire valve",(side*(rim_x+.012),y+.2116,wheel),
                          .005,.024,RUBBER,True,16,root)
                 continue
@@ -1653,20 +1658,28 @@ def build(key, length, width, axles, color, belt, cabin):
 
         hood = bpy.data.curves.new("Teslo bonnet shut line","CURVE")
         hood.dimensions = "3D"
-        hood.bevel_depth = .0025
-        hood.bevel_resolution = 2
+        hood.bevel_depth = .0021
+        hood.bevel_resolution = 1
+        # Trace one half from the nose to the cowl, then mirror at the centre.
+        half = []
+        for step in range(17):
+            t = step/16
+            half.append((.508*t, -2.388+.074*t*t))
+        for step in range(1,33):
+            t = step/32
+            half.append((.508+.216*t+.024*math.sin(math.pi*t), -2.314+.991*t))
+        for step in range(1,17):
+            t = 1-step/16
+            half.append((.724*t, -1.38+.057*t*t))
+        outline = half + [(-x,y) for x,y in reversed(half[1:-1])]
         contour = hood.splines.new("POLY")
-        contour.points.add(159)
+        contour.points.add(len(outline)-1)
         contour.use_cyclic_u = True
-        for step, point in enumerate(contour.points):
-            angle = math.tau*step/len(contour.points)
-            longitudinal = math.copysign(abs(math.sin(angle))**.45,math.sin(angle))
-            y = -1.881 + .522*longitudinal
-            x = (.588+.037*longitudinal)*math.copysign(abs(math.cos(angle))**.45,math.cos(angle))
+        for point,(x,y) in zip(contour.points,outline):
             hit,surface,normal,_ = body.ray_cast((x,y,1.25),(0,0,-1))
             if not hit:
                 raise RuntimeError("Teslo bonnet seam misses the upper panel")
-            point.co = (*(surface + normal*.0015),1)
+            point.co = (*(surface + normal*.0014),1)
         hood.materials.append(RUBBER)
         hood_seam = bpy.data.objects.new(hood.name,hood)
         bpy.context.collection.objects.link(hood_seam)
