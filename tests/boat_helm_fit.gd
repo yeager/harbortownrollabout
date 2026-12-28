@@ -12,6 +12,20 @@ func run() -> void:
 	for part: MeshInstance3D in game.launch.find_children("Gauge tick*", "MeshInstance3D", true, false):
 		assert(part.visibility_range_end >= 12.0)
 	assert(game.outboard.find_child("Outboard cowling", true, false).get_active_material(0) is ShaderMaterial)
+	var shells := 0
+	var shared_panel: ShaderMaterial
+	for part: MeshInstance3D in game.launch.find_children("Backrest*", "MeshInstance3D", true, false):
+		var source := part.mesh.surface_get_material(0)
+		if source.resource_name == "Ivory gelcoat":
+			var panel := part.get_surface_override_material(0) as ShaderMaterial
+			assert(panel and panel.shader == preload("res://environment/motorboat_backrest.gdshader"))
+			assert(panel.get_shader_parameter("upholstery") == preload("res://environment/motorboat_backrest.svg"))
+			assert(not shared_panel or panel == shared_panel)
+			shared_panel = panel
+			shells += 1
+		else:
+			assert(part.get_active_material(0) == source, "Preserve the imported upholstery seams")
+	assert(shells == 2)
 	for alma in [false, true]:
 		game._select_player_profile(alma, false)
 		for police in [false, true, false]:

@@ -81,7 +81,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Cruiser motorcycle | 70 | 65 | 70 | 55 | 60 | 60 | **55/100** | 45 | [Road ID 65](model-reviews/south-fleet.md) |
 | Tracked excavator | 75 | 75 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Slot 67](model-reviews/special-fleet.md) |
 | Tram | 70 | 70 | 75 | 55 | 65 | 65 | **55/100** | 45 | [Slot 68](model-reviews/special-fleet.md) |
-| Motorboat | 60 | 55 | 65 | 50 | 55 | 60 | **50/100** | 50 | [Console and engine cover](model-reviews/special-fleet.md#motorboat-console-and-engine-cover) |
+| Motorboat | 60 | 55 | 65 | 55 | 55 | 60 | **55/100** | 45 | [Bench panels](model-reviews/special-fleet.md#motorboat-bench-panels) |
 | Combine harvester | 70 | 70 | 70 | 55 | 65 | 65 | **55/100** | 45 | [Slot 70](model-reviews/special-fleet.md) |
 | Mobile crane | 60 | 65 | 65 | 50 | 55 | 60 | **50/100** | 50 | [Carrier cab](model-reviews/special-fleet.md#mobile-crane-carrier-cab) |
 | Warehouse forklift | 65 | 60 | 70 | 50 | 60 | 60 | **50/100** | 50 | [Slot 72](model-reviews/special-fleet.md) |
@@ -254,7 +254,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 66 | Cruiser motorcycle | Road ID 65 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 67 | Tracked excavator | Extra 1 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 68 | Tram | Extra 2 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | [Historical tram score](#tvärbanans-spårvagn) |
-| 69 | Motorboat | Extra 3 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 69 | Motorboat | Extra 3 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 70 | Combine harvester | Site `combine` | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 71 | Mobile crane | Site `mobile_crane` | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 72 | Warehouse forklift | Site `warehouse_forklift` | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |

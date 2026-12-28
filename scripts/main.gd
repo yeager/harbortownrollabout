@@ -12568,6 +12568,12 @@ func _build_launch_gauge(model: Node3D, gauge_name: String, x: float, labels: Ar
 
 
 func _finish_launch_shells(model: Node3D) -> void:
+	var backrest := ShaderMaterial.new()
+	backrest.shader = preload("res://environment/motorboat_backrest.gdshader")
+	backrest.set_shader_parameter("upholstery", preload("res://environment/motorboat_backrest.svg"))
+	for shell: MeshInstance3D in model.find_children("Backrest*", "MeshInstance3D", true, false):
+		if shell.get_active_material(0).resource_name == "Ivory gelcoat":
+			shell.set_surface_override_material(0, backrest)
 	for label in ["Centre console", "Outboard cowling"]:
 		var part := model.find_child(label, true, false) as MeshInstance3D
 		var original := part.get_active_material(0) as BaseMaterial3D

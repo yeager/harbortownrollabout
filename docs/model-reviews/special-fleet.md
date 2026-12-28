@@ -71,3 +71,22 @@ The parked carrier uses nine shared meshes for 64 fixed cylinders across four ax
 
 Draws fell in all views. Side and cycle-mode timings regressed. Neither a whole-game improvement nor full recovery of the previous cab cost is established. The comparison harness reported three orphan objects on exit. The second crane built only its wheels, leaving its turret, hook and boom marker unattached.
 The full crane test passed with and without graphics and had no orphan warnings. The graphical run also checked axle orientations and wheel centers because the headless dummy renderer returns identity transforms.
+
+## Motorboat bench panels
+
+[Berth comparison](../verification/motorboat-seats.jpg). Original left, revised right. The Century photo in row 69 informs the hull and trim contrast. The blue inserts and piping are original design choices for the existing open boat. Both 1.42 m shells use one mipmapped panel texture. The channels line up with the front seams at ±430 mm. These are shaded details without relief. The white deck and outboard still clip under direct sun. Material estimate rises provisionally to 55. The hull needs further work.
+
+Pinned Linux Godot NG Compatibility, llvmpipe with eight workers, 960 × 760. Paused city, 80 m far plane, 40° vertical field of view. Launch-local camera positions (0.32,1.44,4.35), (5,4,7) and (−1.85,1.88,2.1). Day and cycling mode both showed bright daylight. Each view warmed for 14 frames and switched only the two seat materials in ABBA order with four settling and twelve measured frames per block.
+
+| Light and camera | Draws both | Original ms | Panel ms |
+| --- | --- | --- | --- |
+| Day stern | 2273 | 62.71 | 64.06 |
+| Day berth | 895 | 45.74 | 46.52 |
+| Day side | 710 | 77.79 | 83.41 |
+| Cycling stern | 2294 | 61.57 | 68.79 |
+| Cycling berth | 895 | 42.33 | 42.09 |
+| Cycling side | 768 | 83.84 | 83.21 |
+
+The overview changes by under 1 ms. Close-ups still cost up to 7.22 ms more in this short run. A procedural panel trial added 5–7 ms across all four close-ups. The vertex lighting trial overlapped compilation and produced unstable timings. Retain the textured version for visual contrast and recheck hardware cost. No FPS gain claimed.
+
+Helm fit verified both seat overrides share the panel and leave the imported seams intact. Both player profiles passed hand placement checks. Boat steps and wake tests passed.
