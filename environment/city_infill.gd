@@ -286,11 +286,12 @@ func _planter(lot: Lot, at: Vector3, size: Vector2, p: Dictionary, collide := fa
 	leaves.height = 1.0
 	leaves.radial_segments = 8
 	leaves.rings = 3
+	var bloom: Mesh = p.get("small_bloom", leaves)
 	var count := maxi(2, floori(size.x / .36))
 	for i in count:
 		var center := at + Vector3(lerpf(-size.x * .38, size.x * .38, i / float(count - 1)), .53, 0)
 		lot.add(p.leaf, leaves, Transform3D(Basis.IDENTITY.scaled(Vector3(.38, .32, size.y * .64)), center), "planter leaves")
-		lot.add(p.flower, leaves, Transform3D(Basis.IDENTITY.scaled(Vector3(.12, .09, .12)), center + Vector3.UP * .17), "flower")
+		lot.add(p.flower, bloom, Transform3D(Basis.IDENTITY.scaled(Vector3(.12, .09, .12)), center + Vector3.UP * .17), "flower")
 	if collide: lot.obstacle(at + Vector3.UP * .28, Vector3(size.x, .8, size.y))
 
 func _bench(lot: Lot, at: Vector3, p: Dictionary, angle := 0.0) -> void:
@@ -308,15 +309,25 @@ func _forecourt(lot: Lot, p: Dictionary) -> void:
 	lot.paths.append(Rect2(-4.3, 4.65, 8.6, 1.2))
 	for side in [-1, 1]:
 		_planter(lot, Vector3(side * 6.9, 0, 2.6), Vector2(1.3, 2.6), p, true)
-		_bench(lot, Vector3(side * 3.0, 0, 7.2), p)
+		_bench(lot, Vector3(side * 3.0, -.12, 7.2), p)
 	# Back gardens stay open around the sides; no enclosing fence across entries.
 	for side in [-1, 1]:
 		_planter(lot, Vector3(side * 3.0, 0, -6.6), Vector2(3.2, 1.2), p, true)
 
+func _garden_palette(p: Dictionary) -> Dictionary:
+	var garden := p.duplicate()
+	# The flower heads are only 12 cm wide. Keep the larger leaf clusters round.
+	var bloom := SphereMesh.new()
+	bloom.radial_segments = 6
+	bloom.rings = 1
+	garden.small_bloom = bloom
+	return garden
+
 func _rain_garden(lot: Lot, p: Dictionary) -> void:
 	# A planted dry rain garden, with stone rills rather than an unsafe deep pool.
-	lot.paths.append(Rect2(-.9, -7, 1.8, 15))
-	lot.paths.append(Rect2(-7.3, 5.8, 14.6, 1.8))
+	p = _garden_palette(p)
+	lot.paths.append(Rect2(-.9, -7, 1.8, 12.8))
+	lot.paths.append(Rect2(-7.3, 5.8, 14.6, 2.2))
 	for side in [-1, 1]:
 		var at := Vector3(side * 4.4, 0, -1.0)
 		lot.box(p.stone, at + Vector3(0, .04, 0), Vector3(4.5, .32, 7.0), "rain garden stone bank")
@@ -324,11 +335,11 @@ func _rain_garden(lot: Lot, p: Dictionary) -> void:
 		lot.obstacle(at + Vector3.UP * .15, Vector3(4.5, .5, 7.0))
 		for row in 4:
 			_planter(lot, at + Vector3(0, .15, -2.25 + row * 1.5), Vector2(3.2, .65), p)
-		_bench(lot, Vector3(side * 4.4, 0, 4.6), p)
+		_bench(lot, Vector3(side * 4.4, -.12, 4.6), p)
 	# Four low stepping stones flank the open accessible central path.
 	for row in 4:
 		for side in [-1, 1]:
-			lot.box(p.stone, Vector3(side * 1.4, .25, -4 + row * 2.0), Vector3(.55, .12, .65), "rill stepping stone")
+			lot.box(p.stone, Vector3(side * 1.4, .06, -4 + row * 2.0), Vector3(.55, .12, .65), "rill stepping stone")
 
 func _pavilion_garden(lot: Lot, p: Dictionary) -> void:
 	# An open-sided timber park shelter. Glazing is on the rear wall, not across access.
@@ -639,7 +650,7 @@ func _courtyard_homes(lot: Lot, p: Dictionary) -> void:
 		Winter.star(lot, Transform3D(Basis.IDENTITY, center + Vector3(side * 1.41, 5.12, 3.51)), .22)
 		Winter.star(lot, Transform3D(Basis(Vector3.UP, PI), center + Vector3(-side * .54, 2.10, -3.51)), .28)
 		lot.decks.append(Rect2(side*4.15-2.5, 1.75, 5.0, 4.9))
-		_bench(lot, Vector3(side*4.15, .26, 5.5), p)
+		_bench(lot, Vector3(side*4.15, .145, 5.5), p)
 		_planter(lot, Vector3(side*6.9, 0, 7.6), Vector2(2.0, 1.1), p, true)
 		_planter(lot, Vector3(side*4.15, 0, -6.5), Vector2(3.2, 1.2), p, true)
 	# Shared route branches onto both private terraces; its centre stays open.
@@ -658,12 +669,13 @@ func _courtyard_homes(lot: Lot, p: Dictionary) -> void:
 
 func _gap_garden(lot: Lot, p: Dictionary, reading: bool) -> void:
 	# Existing tree centre is (0,5). Route is offset beyond its trunk/low branches.
+	p = _garden_palette(p)
 	lot.paths.append(Rect2(1.7, -7.5, 1.6, 15.5))
-	lot.paths.append(Rect2(-3.1, -6.8, 4.8, 1.5))
+	lot.paths.append(Rect2(-3.1, -7.5, 4.8, 4.5))
 	var accent := material("reading garden blue" if reading else "herb garden clay", "#467780" if reading else "#9e7564", .8, "wood")
 	for row in 3:
 		_planter(lot, Vector3(-2.2, 0, -.5+row*3.6), Vector2(1.25, 2.0), p, true)
-	_bench(lot, Vector3(-.6, 0, -4.5), p)
+	_bench(lot, Vector3(-.6, .145, -4.5), p)
 	for x in [-2.8, 1.15]:
 		for z in [-7.3, -3.2]:
 			lot.box(p.wood, Vector3(x, 1.60, z), Vector3(.10, 2.7, .10), "garden pergola post")
@@ -674,28 +686,29 @@ func _gap_garden(lot: Lot, p: Dictionary, reading: bool) -> void:
 		lot.box(p.wood, Vector3(-2.85+slat*.58, 3.06, -5.25), Vector3(.07, .13, 4.4), "garden pergola slat")
 	if reading:
 		# Weatherproof book-swap cabinet; spines are colours rather than literal text.
-		var cabinet := Vector3(-2.3, 1.22, -2.0)
+		var cabinet := Vector3(-.65, 1.22, -2.20)
 		lot.box(accent, cabinet, Vector3(1.10, 1.2, .40), "book cabinet back")
 		for side in [-1, 1]:
 			lot.box(p.frame, cabinet + Vector3(side*.54, 0, .16), Vector3(.07, 1.25, .48), "book cabinet side")
 		for shelf in [-.58, 0.0, .58]:
 			lot.box(p.wood, cabinet + Vector3(0, shelf, .16), Vector3(1.12, .06, .48), "book shelf")
-		for shelf in [-.53, .05]:
+		for shelf in [-.55, .03]:
 			for book in 8:
+				var height := .34 + .03 * (book % 3)
 				lot.box(p.flower if book%3==0 else p.roof if book%3==1 else p.wood,
-					cabinet + Vector3(-.43+book*.123, shelf+.20, .38), Vector3(.085, .34+.03*(book%3), .13), "book spine")
+					cabinet + Vector3(-.43+book*.123, shelf+height*.5, .325), Vector3(.085, height, .26), "book spine")
 		lot.box(p.roof, cabinet + Vector3(0, .66, .16), Vector3(1.32, .09, .64), "book cabinet rain cap")
 		for x in [-.38, .38]:
-			lot.box(p.steel, Vector3(cabinet.x+x, .51, cabinet.z), Vector3(.06, .98, .15), "book cabinet leg")
-		lot.obstacle(Vector3(cabinet.x, 1.0, cabinet.z+.1), Vector3(1.32, 1.9, .64))
+			lot.box(p.steel, Vector3(cabinet.x+x, .32, cabinet.z), Vector3(.06, .64, .15), "book cabinet leg")
+		lot.obstacle(Vector3(cabinet.x, 1.0, cabinet.z+.16), Vector3(1.32, 1.9, .64))
 	else:
 		# A shared potting bench with lower storage and small clay seedling pots.
-		var bench := Vector3(-.7, .99, -1.7)
+		var bench := Vector3(-.35, .99, -2.20)
 		lot.box(p.wood, bench, Vector3(2.0, .10, .7), "potting bench top")
 		lot.box(p.wood, bench + Vector3(0, -.50, 0), Vector3(1.88, .07, .64), "potting bench lower shelf")
 		for x in [-.86, .86]:
 			for z in [-.23, .23]:
-				lot.box(p.steel, bench + Vector3(x, -.36, z), Vector3(.05, .72, .05), "potting bench leg")
+				lot.box(p.steel, bench + Vector3(x, -.52, z), Vector3(.05, .94, .05), "potting bench leg")
 		for pot in 5:
 			var shape := CylinderMesh.new()
 			shape.bottom_radius = .07
@@ -703,5 +716,5 @@ func _gap_garden(lot: Lot, p: Dictionary, reading: bool) -> void:
 			shape.height = .17
 			shape.radial_segments = 10
 			shape.rings = 0
-			lot.add(accent, shape, Transform3D(Basis.IDENTITY, bench+Vector3(-.65+pot*.32,.145,0)), "seedling pot")
+			lot.add(accent, shape, Transform3D(Basis.IDENTITY, bench+Vector3(-.65+pot*.32,.135,0)), "seedling pot")
 		lot.obstacle(bench - Vector3.UP*.10, Vector3(2.0, 1.2, .7))

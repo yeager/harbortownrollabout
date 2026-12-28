@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Review three gardens and correct furniture, path and stepping stone contact](model-reviews/garden-furniture.md).
+- [ ] Profile the herb bench close-up and add recessed soil and seedlings.
 - [x] [Review the north pavilion, replace glowing glass and simplify four oak crowns](model-reviews/north-pavilion.md).
 - [ ] Vary young oak branching and review leaf scale against nearby benches.
 - [x] [Review both courtyard houses, correct projecting windows and benchmark timber and glazing](model-reviews/courtyard-houses.md).

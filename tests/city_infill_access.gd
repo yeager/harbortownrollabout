@@ -68,6 +68,44 @@ func run() -> void:
 	var rack_bounds: AABB = workshop.props.back()
 	assert(rack_bounds.has_point(Vector3(3.1, .7, 10.0)))
 	assert(not rack_bounds.has_point(Vector3(3.1, .7, 11.6)), "Clear the former rack position")
+	# Verify the merged geometry at each individual foot, including courtyard decks.
+	for site: Dictionary in infill.SITES:
+		if site.kind == "salon": continue
+		var plot = infill.get_node(site.id)
+		var steel := plot.get_node("Infill graphite steel") as MeshInstance3D
+		var points: PackedVector3Array = steel.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var benches: Dictionary = {
+			"home": [3.0, 7.2, 0.0], "courtyard": [4.15, 5.5, .265],
+			"rain": [4.4, 4.6, 0.0], "pavilion": [2.2, -.8, .265],
+			"gap_garden": [0.0, -4.5, .265],
+		}
+		var layout: Array = benches[site.kind]
+		for seat_x in ([-.6] if site.kind == "gap_garden" else [-layout[0], layout[0]]):
+			for offset in [-.65, .65]:
+				var foot := Vector3(seat_x + offset + .04, layout[2], layout[1] + .2)
+				assert(Array(points).any(func(v): return v.distance_to(foot) < .001), "Floating bench at " + site.id)
+		if site.kind == "gap_garden":
+			var fixture: AABB = plot.props.back()
+			for planter in plot.props.slice(0, 3):
+				assert(not fixture.intersects(planter), "Garden furniture overlaps planting")
+			assert(is_zero_approx(steel.get_aabb().position.y))
+		if site.id == "western_herb_garden":
+			var pots := plot.get_node("Infill herb garden clay") as MeshInstance3D
+			var rims: PackedVector3Array = pots.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+			for pot in 5:
+				var bottom := INF
+				for point in rims:
+					if absf(point.x - (-1.0 + pot * .32)) < .105: bottom = minf(bottom, point.y)
+				assert(is_equal_approx(bottom, 1.04), "Pot must touch the worktop")
+		if site.kind == "rain":
+			var stone := plot.get_node("Infill sandstone") as MeshInstance3D
+			var paving: PackedVector3Array = stone.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+			for row in 4:
+				for side in [-1, 1]:
+					var corner := Vector3(side * 1.4 + .275, 0, -4 + row * 2.0 + .325)
+					assert(Array(paving).any(func(v): return v.distance_to(corner) < .001), "Floating stepping stone")
+			assert(is_equal_approx(plot.paths[0].end.y, plot.paths[1].position.y))
+			assert(is_equal_approx(plot.paths[1].end.y, plot.paths[2].position.y))
 	var additions: Array[AABB] = []
 	for lot in infill.lots:
 		for bounds: AABB in lot.buildings + lot.props:
@@ -111,11 +149,11 @@ func run() -> void:
 		assert(absf(first_bounds.end.y - .065) < .0001, "Infill paving is not aligned with the sidewalk")
 		for second_index in range(index + 1, paving_parts.size()):
 			var second := paving_parts[second_index] as MeshInstance3D
-			if first.get_meta("infill_lot") != second.get_meta("infill_lot") or first.material_override == second.material_override: continue
-			mixed_surface_pairs += 1
+			if first.get_meta("infill_lot") != second.get_meta("infill_lot"): continue
+			if first.material_override != second.material_override: mixed_surface_pairs += 1
 			var second_bounds := second.global_transform * second.get_aabb()
 			var shared := Rect2(first_bounds.position.x, first_bounds.position.z, first_bounds.size.x, first_bounds.size.z).intersection(Rect2(second_bounds.position.x, second_bounds.position.z, second_bounds.size.x, second_bounds.size.z))
-			assert(shared.get_area() < .0001, "Wood/stone paving overlaps and may flicker")
+			assert(shared.get_area() < .0001, "Infill paving overlaps and may flicker")
 	assert(mixed_surface_pairs > 0)
 	var costs := {"paths": [], "trees": [], "destinations_clear": destinations.size(), "clearance_metres": 2.0, "roof_samples": roof_samples, "mixed_surface_pairs": mixed_surface_pairs}
 	for paving: MeshInstance3D in get_nodes_in_group("infill_pedestrian_paths"):

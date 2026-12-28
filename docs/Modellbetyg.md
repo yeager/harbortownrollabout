@@ -120,6 +120,9 @@ These are conservative **visual review estimates**, not measured geometric simil
 
 | Subject and source review | S | D | C | M | L | I | Quality |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Reading garden](model-reviews/garden-furniture.md) | 65 | 55 | 65 | 55 | 55 | 65 | **55/100** |
+| [Herb garden](model-reviews/garden-furniture.md) | 60 | 50 | 60 | 55 | 50 | 65 | **50/100** |
+| [Rain garden](model-reviews/garden-furniture.md) | 60 | 50 | 60 | 55 | 50 | 65 | **50/100** |
 | [North pavilion](model-reviews/north-pavilion.md) | 65 | 55 | 65 | 60 | 55 | 70 | **55/100** |
 | [Young oak](model-reviews/north-pavilion.md#young-oak) | 55 | 55 | 65 | 55 | 50 | 70 | **50/100** |
 | [Green courtyard house](model-reviews/courtyard-houses.md) | 65 | 60 | 65 | 55 | 55 | 65 | **55/100** |
