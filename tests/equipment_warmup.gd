@@ -75,11 +75,11 @@ func _observe(node: Node) -> void:
 		for sample in node.get_children():
 			if sample is MeshInstance3D and tree_parts.has(sample.mesh):
 				var source: MeshInstance3D = tree_parts[sample.mesh]
-				assert(lamp and sample.position.x < 0 and sample.cast_shadow == source.cast_shadow)
+				assert(sample.position.x < 0 and sample.cast_shadow == source.cast_shadow)
 				assert(sample.visibility_parent.is_empty())
 				for surface in source.mesh.get_surface_count():
 					assert(sample.get_active_material(surface) == source.get_active_material(surface))
-				tree_samples[source.name] = tree_samples.get(source.name, 0) + 1
+				tree_samples[[source.name, lamp]] = tree_samples.get([source.name, lamp], 0) + 1
 			if sample is MeshInstance3D and sample.material_override:
 				if sample.material_override.resource_name == "Body enamel" and "teslo_sybertrak.glb" in sample.material_override.resource_path:
 					body_enamel_views[[lamp, sample.position.x > 0]] = true
@@ -216,10 +216,11 @@ func _check() -> void:
 	passed = passed and field_sample and bench_sample and timber_texture
 	print("Trailer film omni samples ", trailer_samples)
 	passed = passed and trailer_samples == 1
-	print("Tree omni samples ", tree_samples)
-	passed = passed and tree_samples.size() == 3
+	print("Tree street and omni samples ", tree_samples)
+	passed = passed and tree_samples.size() == 6
 	for part: StringName in [&"Kajträd", &"Avsmalnande granstam", &"Oregelbundna grengrenar"]:
-		passed = passed and tree_samples.get(part, 0) == 1
+		for lamp in [false, true]:
+			passed = passed and tree_samples.get([part, lamp], 0) == 1
 	passed = passed and tower_mesh_samples.size() == 2
 	print("Tower live instanced samples ", tower_mesh_samples)
 	passed = passed and sampled_finishes.size() == 2 and sampled_line and sampled_equipment and remaining.is_empty()

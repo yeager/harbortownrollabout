@@ -134,3 +134,22 @@ On frame 31 the draw thread ran for 231–233 ms in A and 76–77 ms in B. Its r
 The improvement holds across the surrounding five frames. The frame 29 spike remains. Average route time and benchmark preparation costs moved in opposite directions between pairs. These Linux llvmpipe results establish a local reduction in first-visit stutter only.
 
 Separate splash tests with `--capture-menu --log-city-startup` and the same cache seed ran B then A. B used the current splash and A used temporary copies pointing to the original warmup. The equipment interval was 30.51 s for B and 28.81 s for A, while handoff occurred at 59.91 s and 63.59 s respectively. One launch each cannot establish startup cost. Both released all warmup viewports. The two 1280 × 720 menu captures differed at zero RGB pixels. B sampled the trailer film exactly once under the omni light. The semitrailer test verified both live rail materials share that shader and passed the articulation, wheel, collision and recovery checks.
+
+## West approach tree lighting
+
+A disposable build of the pinned engine timed the GLES3 surface loop through draw submission, including work after shader binding. The same 150-frame west approach with equipment preparation logged calls longer than 12 ms. Mesh and material IDs matched the shared linden at marker 42 (43.69 ms bark and 163.87 ms foliage) and spruce at 49 (43.02 and 39.88 ms). Both used specialization 26477183 outside local lights. The previous yard sample covered 26477179. These are elapsed submission times, not GPU timings.
+
+The same trace matched trailer enamel at 28, truck tire rubber at 29, instanced bench slats at 65, dock guides and west district ground at 74. Ground alone took 218.84 ms. No individual draw crossed the threshold at 73. These observations guide future tests and do not establish the entire cause of every spike.
+
+A used the warmup from a1496706. B also shared the three live meshes with the street viewport outside its beam. Repeated the west approach scheduler command above with the pinned product engine, fresh profiles, the same Mesa seed and equipment preparation. [Per-frame counters](west-tree-lighting.csv) record all four runs.
+
+| Run | Frame 42 ms | Frame 49 ms | Frames 40–51 ms | Mean ms | p95 ms | Preparation s |
+|---|---:|---:|---:|---:|---:|---:|
+| A1 | 324.21 | 206.10 | 1461.23 | 102.58 | 231.32 | 21.07 |
+| B1 | 89.61 | 94.81 | 1122.84 | 116.78 | 148.59 | 22.23 |
+| B2 | 87.81 | 164.52 | 1403.91 | 106.17 | 184.49 | 21.95 |
+| A2 | 290.96 | 171.35 | 1277.93 | 96.05 | 221.64 | 21.08 |
+
+The player and traffic checksums, positions, focus, graphics settings and final RGB images matched. Draw and primitive counts matched throughout frames 40–51. Elsewhere draw counts varied even between controls. At 42 draw-thread time fell from 270–302 ms to 65–67 ms and recorded writes fell from 1,273,856 bytes to zero. At 49 the spike relative to adjacent frames disappeared, though B2 slowed across 47–51. The wider interval was mixed. Both B runs had seven frames over 200 ms versus nine and eight. Both had worse route means and spent 0.87–1.16 s longer preparing. Retain for first-visit stutter on Linux llvmpipe. No evidence of higher sustained FPS or Windows gains.
+
+The graphical equipment test found each of the three meshes exactly once in each lighting condition with live materials. All warmup viewports were released. The 1280 × 720 menu matched the earlier spruce splash capture pixel for pixel in RGB.
