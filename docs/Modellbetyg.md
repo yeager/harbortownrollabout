@@ -140,6 +140,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Workshop display bicycles](model-reviews/infill-shops.md#rubber-and-wheel-hardware) | 65 | 60 | 60 | 55 | 55 | 70 | **55/100** |
 | [Aircraft towing tractor](model-reviews/aircraft-tug.md) | 80 | 75 | 80 | 65 | 70 | 70 | **65/100** |
 | [Clinic](model-reviews/clinic-whole-building-20261227.md#plaster-and-trim) | 65 | 55 | 65 | 50 | 50 | 70 | **50/100** |
+| [Harbor Fuel station](model-reviews/fuel-station.md) | 65 | 65 | 70 | 55 | 50 | 70 | **50/100** |
 | [Harbor Town hospital](model-reviews/hospital-ward.md) | 65 | 65 | 65 | 55 | 50 | 70 | **50/100** |
 | [Western clinics (six sites)](model-reviews/clinic-whole-building-20261227.md#western-clinic-approaches) | 65 | 55 | 65 | 50 | 50 | 65 | **50/100** |
 | [Bakery](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) | 70 | 60 | 70 | 55 | 55 | 60 | **55/100** |
@@ -151,6 +152,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Western bakery at x = −178](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) | 70 | 55 | 70 | 55 | 55 | 60 | **55/100** |
 | [Western bakery at x = −88](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) | 70 | 55 | 65 | 55 | 55 | 55 | **55/100** |
 | [Fire Station](model-reviews/fire-station-whole-building-20261227.md#rear-clerestory) | 65 | 55 | 70 | 50 | 60 | 70 | **50/100** |
+| [Station grocery bays](model-reviews/fuel-station.md#grocery-bays) | 65 | 60 | 65 | 55 | 60 | 65 | **55/100** |
 | [Hospital roof equipment (two units)](model-reviews/hospital-ward.md#roof-equipment) | 65 | 60 | 65 | 55 | 55 | 75 | **55/100** |
 | [Car Wash](model-reviews/car-wash-whole-building-20261227.md#panel-and-glass-revision) | 70 | 65 | 75 | 55 | 70 | 80 | **55/100** |
 | [Hospital helipad](model-reviews/hospital-ward.md#helipad) | 70 | 65 | 75 | 55 | 65 | 75 | **55/100** |

@@ -8247,7 +8247,9 @@ func _build_petrol_station(center: Vector3) -> void:
 		[3.4,"HOT DOG YOGA","Breathe in. Ketchup out.",Color("#932c37"),Color("#ffe079")]
 	]
 	for ad in posters:
-		var at := kiosk+Vector3(ad[0],1.82,-2.155)
+		# Leave a clear view of the shelves and keep the posters below the transom.
+		var offset := .33 if ad[0] == -3.8 else -.33 if ad[0] == -1.2 else 0.0
+		var at := kiosk+Vector3(ad[0] + offset,1.76,-2.141)
 		_make_box("Window poster",Vector3(1.42,.97,.016),at,ad[3])
 		var ink: Color = ad[4]
 		var headline := _station_sign(ad[1],at+Vector3(0,.31,-.018),.0026,Color.WHITE)
@@ -8258,6 +8260,8 @@ func _build_petrol_station(center: Vector3) -> void:
 		if ad[0]==-3.8:
 			var ring := MeshInstance3D.new()
 			var doughnut := TorusMesh.new()
+			doughnut.rings = 32
+			doughnut.ring_segments = 8
 			doughnut.inner_radius=.078
 			doughnut.outer_radius=.168
 			ring.mesh=doughnut
@@ -8291,11 +8295,9 @@ func _build_petrol_station(center: Vector3) -> void:
 			_make_box("Yoga mat",Vector3(.64,.035,.018),icon_center+Vector3.DOWN*.12,Color("#83ded0"))
 	for x in [-4.9,-2.8]:
 		_add_entry_light(kiosk+Vector3(x,2.77,1.14),Vector3(1.78,.035,.10),3.0)
-		for level in [1.13,1.58,2.03]:
-			_make_box("Grocery shelf",Vector3(1.95,.055,.47),kiosk+Vector3(x,level,1.59),cream)
-			for j in 7:
-				var tint: Color = [Color("#b34f30"),gold,Color("#438278")][posmod(j+roundi(level*5),3)]
-				_make_box("Pantry carton",Vector3(.18,.28,.22),kiosk+Vector3(x+(j-3)*.25,level+.17,1.56),tint)
+	var shelves := preload("res://environment/station_shelves.gd").new()
+	shelves.position = kiosk
+	add_child(shelves)
 	_make_box("Checkout plinth",Vector3(2.25,1,.74),kiosk+Vector3(3.1,.57,-.70),graphite)
 	_make_box("Checkout countertop",Vector3(2.39,.08,.86),kiosk+Vector3(3.1,1.11,-.70),cream)
 	_make_box("Till monitor",Vector3(.48,.34,.10),kiosk+Vector3(2.75,1.32,-.56),graphite)

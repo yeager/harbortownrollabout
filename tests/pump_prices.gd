@@ -6,6 +6,7 @@ func _initialize() -> void:
 func check_prices() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
+	_check_shop(game)
 	var optimized_pumps := 0
 	for child in game.get_children():
 		if not child.has_meta("static_detail_counts"):
@@ -136,3 +137,38 @@ func check_displays(game: Node, locale: String) -> bool:
 			printerr("Missing fuel grade on a pump face")
 			return false
 	return true
+
+func _check_shop(game: Node3D) -> void:
+	var shelves := game.get_node("Station grocery bays") as MultiMeshInstance3D
+	var batch := shelves.multimesh
+	assert(batch.instance_count == 134 and batch.use_colors)
+	if DisplayServer.get_name() == "headless":
+		return
+	var floor_mesh := game.get_node("Shop tile floor") as MeshInstance3D
+	var floor_box := shelves.global_transform.affine_inverse() * floor_mesh.global_transform * floor_mesh.get_aabb()
+	var boards: Array[AABB] = []
+	var boxes: Array[AABB] = []
+	var posts: Array[AABB] = []
+	var bases: Array[AABB] = []
+	for i in batch.instance_count:
+		var bounds := batch.get_instance_transform(i) * batch.mesh.get_aabb()
+		assert(bounds.position.x > floor_box.position.x + .18)
+		assert(bounds.end.z < floor_box.end.z - .16)
+		if is_equal_approx(bounds.size.y, .06):
+			boards.append(bounds)
+		elif is_equal_approx(bounds.size.z, .23):
+			boxes.append(bounds)
+		elif is_equal_approx(bounds.size.y, 2.0):
+			posts.append(bounds)
+		elif is_equal_approx(bounds.size.z, .58):
+			bases.append(bounds)
+			assert(is_equal_approx(bounds.position.y, floor_box.end.y))
+	assert(boards.size() == 8 and boxes.size() == 56 and posts.size() == 4 and bases.size() == 2)
+	for post in posts:
+		assert(bases.any(func(base): return base.grow(.0001).intersects(post)))
+	for board in boards:
+		assert(posts.filter(func(post): return post.intersects(board)).size() == 2)
+	for carton in boxes:
+		var foot := carton.get_center()
+		foot.y = carton.position.y - .0001
+		assert(boards.any(func(board): return board.has_point(foot) and absf(board.end.y - foot.y) < .0002))

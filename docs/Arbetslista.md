@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Support the station shelves, clear the poster sight lines and review the forecourt](model-reviews/fuel-station.md).
 - [x] [Paint the hospital landing symbol on the deck and check approach, snow, wet and low-light views](model-reviews/hospital-ward.md#helipad).
 - [x] [Fit and batch weather protection on both hospital rooftop units and verify helipad clearance](model-reviews/hospital-ward.md#roof-equipment).
 - [x] [Review the hospital and replace six ward glass and backing batches with one daylight-aware surface batch](model-reviews/hospital-ward.md).
