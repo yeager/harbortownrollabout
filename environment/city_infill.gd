@@ -19,6 +19,7 @@ var signs: Array[Label3D] = []
 var glass: StandardMaterial3D
 var screen := ShaderMaterial.new()
 var apartment_glass := ShaderMaterial.new()
+var arcade_glass := ShaderMaterial.new()
 var panes: Array[ArrayMesh] = []
 var bike_tube := CylinderMesh.new()
 var rendered_night := -1.0
@@ -96,6 +97,48 @@ func _prepare_panes() -> void:
 		var pane := ArrayMesh.new()
 		pane.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		panes.append(pane)
+
+func build_arcade_windows(arcade: Node3D, frame: Material) -> void:
+	_prepare_panes()
+	arcade_glass.resource_name = "arcade glass"
+	arcade_glass.shader = preload("res://environment/arcade_glass.gdshader")
+	var strip := QuadMesh.new()
+	strip.size = Vector2.ONE
+	var facade := Lot.new()
+	facade.name = "Arcade windows"
+	arcade.add_child(facade)
+	frame.resource_name = "arcade frames"
+	for i in 5:
+		var x := (i - 2) * 4.5
+		# Stop below the parapet and leave the centre entrance free.
+		_arcade_bay(facade, strip, frame, Vector3(x, 5.19, 5.55), Vector2(4.05, 2.10), 1 + i % 4)
+		_arcade_bay(facade, strip, frame, Vector3(x, 5.28, -8.95), Vector2(3.35, 1.48), 1 + (i + 2) % 4, -1)
+		if i != 2:
+			_arcade_bay(facade, strip, frame, Vector3(x, 1.53, 5.59), Vector2(4.2, 2.52), 0)
+	facade.finish()
+
+func _arcade_bay(facade: Lot, strip: QuadMesh, frame: Material, center: Vector3, size: Vector2, state: int, side := 1) -> void:
+	var opening := size - Vector2(.16, .16)
+	var facing := Basis(Vector3.UP, PI) if side < 0 else Basis.IDENTITY
+	# Keep the opaque wall behind the glass. Only draw the exposed frame strips.
+	var front := center + facing.z * .06
+	for end in [-1, 1]:
+		var jamb := Basis(Vector3.UP, end * PI * .5)
+		var rail := Basis(Vector3.RIGHT, -end * PI * .5)
+		var middle := front - facing.z * .055
+		facade.add(frame, strip, Transform3D(jamb.scaled_local(Vector3(.11, size.y, 1)),
+				middle + Vector3.RIGHT * end * size.x * .5), "jamb return")
+		facade.add(frame, strip, Transform3D(rail.scaled_local(Vector3(size.x, .11, 1)),
+				middle + Vector3.UP * end * size.y * .5), "rail return")
+		facade.add(frame, strip, Transform3D(facing.scaled_local(Vector3(size.x, .08, 1)),
+				front + Vector3.UP * end * (size.y - .08) * .5), "bay rail")
+		facade.add(frame, strip, Transform3D(facing.scaled_local(Vector3(.08, opening.y, 1)),
+				front + Vector3.RIGHT * end * (size.x - .08) * .5), "bay jamb")
+	facade.add(arcade_glass, panes[state], Transform3D(facing.scaled_local(Vector3(opening.x, opening.y, 1)),
+			front), "bay glass")
+	for bar in [-1, 0, 1]:
+		facade.add(frame, strip, Transform3D(facing.scaled_local(Vector3(.066, opening.y, 1)),
+				front + Vector3(bar * opening.x * .25, 0, side * .01)), "bay mullion")
 
 func build_townhouse_details(centers: PackedVector3Array) -> void:
 	_prepare_panes()
@@ -478,6 +521,7 @@ func update_lights(night: float) -> void:
 	if night == rendered_night: return
 	rendered_night = night
 	apartment_glass.set_shader_parameter("night", smoothstep(.2, .85, night))
+	arcade_glass.set_shader_parameter("night", smoothstep(.2, .85, night))
 	screen.set_shader_parameter("night", smoothstep(.2, .85, night))
 	if glass: glass.emission_energy_multiplier = smoothstep(.2, .85, night) * .55
 

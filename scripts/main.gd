@@ -6925,7 +6925,6 @@ func _build_shopping_arcade() -> void:
 	arcade.position = GLASGARDEN_ORIGIN
 	var brick := Color("#916451")
 	var frame := Color("#33464c")
-	var glass := Color("#486c77")
 	var paving := Color("#b2aa97")
 	var forecourt_edge := 8.66
 	var arcade_edge := 5.5
@@ -6934,7 +6933,7 @@ func _build_shopping_arcade() -> void:
 		Vector3(0,-.061,(forecourt_edge+street_edge)*.5), paving, false, arcade)
 	_make_driving_surface("Arcade paving", Vector3(24,.12,forecourt_edge-arcade_edge),
 		Vector3(0,-.061,(arcade_edge+forecourt_edge)*.5), paving, false, arcade)
-	_make_box("Arcade upper storey", Vector3(24,3.86,14.4), Vector3(0,5.21,-1.7), brick, false, arcade)
+	_make_box("Arcade upper storey", Vector3(24,3.89,14.4), Vector3(0,5.195,-1.7), brick, false, arcade)
 	_build_shopping_ground_floor(arcade, brick, frame)
 	_make_box("Arcade front parapet", Vector3(24.4,1.14,.35), Vector3(0,6.83,5.55), frame, false, arcade)
 	_make_box("Arcade flat roof", Vector3(24.6,.24,15.1), Vector3(0,7.15,-1.7), frame, false, arcade)
@@ -6951,15 +6950,7 @@ func _build_shopping_arcade() -> void:
 		_make_box("Downpipe drain shoe", Vector3(.17,.22,.20),
 			Vector3(pipe_x,.15,pipe_z), Color("#424b4d"), false, arcade)
 	_make_box("Recessed arcade ceiling", Vector3(24.4,.28,4.1), Vector3(0,3.45,7.35), frame, false, arcade)
-	for x in [-9,-4.5,0,4.5,9]:
-		_make_box("Upper glass bay", Vector3(4.05,2.1,.10), Vector3(x,5.25,5.55), glass, false, arcade)
-		for mullion in [-1,0,1]:
-			_make_box("Upper bay mullion", Vector3(.075,2.1,.075), Vector3(x+mullion*1.26,5.25,5.62), frame, false, arcade)
-		if not is_zero_approx(x):
-			_make_box("Shopfront frame", Vector3(4.2,2.52,.11), Vector3(x,1.53,5.55), frame, false, arcade)
-			_make_box("Shopfront glass", Vector3(4.0,2.26,.11), Vector3(x,1.53,5.62), glass, false, arcade)
-			for offset in [-1.03,0,1.03]:
-				_make_box("Shopfront mullion", Vector3(.066,2.32,.07), Vector3(x+offset,1.53,5.70), frame, false, arcade)
+	city_infill.build_arcade_windows(arcade, _material(frame, .52))
 	for x in [-11.6,-7.0,-3.3,3.3,7.0,11.6]:
 		_make_roadside_solid("Arcade canopy column", Vector3(.23,3.30,.26), Vector3(x,1.61,8.85), frame, true, arcade)
 	for x in [-7.0, 7.0]:

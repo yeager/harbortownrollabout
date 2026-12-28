@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Review Glasgården, close the storey gap and frame the front and rear glazing](model-reviews/glasgarden.md).
+- [ ] Give Glasgården textured masonry and review light spill at the shop entrances.
 - [x] [Raise four garage beams, anchor the lamps and extend the door track supports](model-reviews/fire-station-whole-building-20261227.md#garage-ceiling).
 - [x] [Compare and reject two vertex-stage siding changes on the shared station and bakery shader](model-reviews/fire-station-whole-building-20261227.md#siding-coordinate-experiment).
 - [x] [Compare main camera traffic visibility across 720 angles and reduce script dispatch](test-reviews/traffic-plane-loop.md)

@@ -13,6 +13,33 @@ func verify() -> void:
 	game._change_seat()
 	var mall = game.shopping_center
 	var arcade := game.get_node("Glasgarden") as Node3D
+	var windows := arcade.get_node("Arcade windows")
+	var parts: Dictionary = windows.get_meta("semantic_parts")
+	assert(parts["bay rail"] == 28 and parts["bay jamb"] == 28 and parts["bay mullion"] == 42)
+	assert(parts["jamb return"] == 28 and parts["rail return"] == 28)
+	var trim := windows.get_node("Infill arcade frames") as MeshInstance3D
+	assert(trim.mesh.get_faces().size() == 14 * 11 * 6)
+	var glass := windows.get_node("Infill arcade glass") as MeshInstance3D
+	assert(glass.mesh.surface_get_material(0) == game.city_infill.arcade_glass)
+	var data := glass.mesh.surface_get_arrays(0)
+	var rear_corners := 0
+	var shop_corners := 0
+	for i in data[Mesh.ARRAY_VERTEX].size():
+		var vertex: Vector3 = data[Mesh.ARRAY_VERTEX][i]
+		var normal: Vector3 = data[Mesh.ARRAY_NORMAL][i]
+		if vertex.z < 0:
+			assert(normal.z < -.99 and vertex.z < -8.90)
+			rear_corners += 1
+		else:
+			assert(normal.z > .99 and vertex.y < 6.26)
+			if vertex.y < 3.25:
+				assert(absf(vertex.x) > 2.26, "Display crosses the sliding entrance")
+				shop_corners += 1
+	assert(rear_corners == 20 and shop_corners == 16 and data[Mesh.ARRAY_VERTEX].size() == 56)
+	var upper := arcade.get_node("Arcade upper storey") as MeshInstance3D
+	var rear := arcade.get_node("Arcade rear wall") as MeshInstance3D
+	assert(is_equal_approx((upper.transform * upper.get_aabb()).position.y,
+			(rear.transform * rear.get_aabb()).end.y))
 	for threshold in [
 		[mall, Vector3(0,0,-9.15), Vector3.BACK],
 		[mall, Vector3(0,0,9.15), Vector3.BACK],
