@@ -5,6 +5,8 @@ const Warmup := preload("res://scripts/equipment_warmup.gd")
 
 var sampled_finishes := {}
 var tower_mesh_samples := {}
+var field_sample := false
+var bench_sample := false
 var boule_views := {}
 var body_enamel_views := {}
 var boat_lifebuoy_views := 0
@@ -61,6 +63,7 @@ func _initialize() -> void:
 func _observe(node: Node) -> void:
 	if node is Warmup:
 		var lamp := not node.find_children("*", "OmniLight3D", false, false).is_empty()
+		var bench := current_scene.game.tram.find_child("Bench seat", true, false) as MeshInstance3D
 		for sample in node.get_children():
 			if sample is MeshInstance3D and sample.material_override:
 				if sample.material_override.resource_name == "Body enamel" and "teslo_sybertrak.glb" in sample.material_override.resource_path:
@@ -75,6 +78,10 @@ func _observe(node: Node) -> void:
 				if sample.material_override == line.get_active_material(0):
 					lifebuoy_views["line"] = lifebuoy_views.get("line", 0) | (1 << int(lamp))
 				var light_pair := Vector2i(int(lamp), int(sample.position.x > 0))
+				if lamp and sample.position.x < 0 and sample.material_override == current_scene.game.snow_groomer_job.finish:
+					field_sample = true
+				if not lamp and sample.position.x < 0 and bench and sample.material_override == bench.material_override:
+					bench_sample = true
 				if sample.material_override == current_scene.game.water_finish:
 					bakery_views[["water", light_pair]] = true
 				var material := sample.material_override as ShaderMaterial
@@ -186,6 +193,8 @@ func _check() -> void:
 		root.get_texture().get_image().save_png("user://warmup-menu.png")
 	print("Minibus finishes ", sampled_finishes.keys(), " boule views ", boule_views.keys())
 	var passed := windscreen_views.has(-1.0) and windscreen_views.has(1.0)
+	print("West approach snow field and bench ", field_sample, " ", bench_sample)
+	passed = passed and field_sample and bench_sample
 	passed = passed and tower_mesh_samples.size() == 2
 	print("Tower live instanced samples ", tower_mesh_samples)
 	passed = passed and sampled_finishes.size() == 2 and sampled_line and sampled_equipment and remaining.is_empty()

@@ -51,6 +51,9 @@ static func schedule(parent: Node, game: Node) -> void:
 		yard.add_beam()
 		yard.sample_dusk(street)
 		yard.sample_approach(game, street)
+		# The west approach first sees the snow field under a local omni light.
+		if game.snow_groomer_job.finish:
+			yard.sample_material(game.snow_groomer_job.finish, Vector3(-1.25, 0, -3))
 		var sybertrak := game.find_child("teslo_sybertrak", true, false) as Node3D
 		var body := sybertrak.find_child("Cab rear bulkhead", true, false) as MeshInstance3D if sybertrak else null
 		if body and body.get_active_material(0):
@@ -364,6 +367,10 @@ func sample_platform(tram: Node) -> void:
 		sample_shader(preload("res://environment/drain_cast_iron.gdshader"), at)
 		sample_shader(preload("res://environment/e33_headlamp_glass.gdshader"), at)
 	if tram:
+		# The seat is an ordinary mesh, unlike the instanced back slats.
+		var seat := tram.find_child("Bench seat", true, false) as MeshInstance3D
+		if seat and seat.material_override:
+			sample_material(seat.material_override, distant)
 		var floor_panel := tram.find_child("Section floor*", true, false) as MeshInstance3D
 		if floor_panel and floor_panel.material_override:
 			for at in [distant, beam]:

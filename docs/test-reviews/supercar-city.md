@@ -81,3 +81,37 @@ Repeat both instrumented drives in reverse order, copying the same two immutable
 All four runs matched the original player and traffic checksums, every sampled position, focus and final PNG bytes. Count regular files under mesa_shader_cache excluding index with modification times between the two route clock readings, including warmup. File counts cannot identify individual shaders.
 
 Twelve of the thirteen slow frames repeated at identical indices, including 42, 65 and 74. Reversing the order reproduced the lower p95 with route cache reuse while the median stayed within 2 ms. Compare first visits and repeat visits separately. This isolates an llvmpipe cache effect without changing the shipped game. GPU and Windows performance remain unmeasured.
+
+## West approach shader warmup
+
+The first-visit baseline above skips the splash. Adding `--warm-equipment` to the scheduler command runs the existing Compatibility warmup, so this is the control for changes to that pass. Keep the unrelated 21 MiB seed fixed and copy it to a new cache directory for each run.
+
+### Attribution
+
+A post-draw frustum query found museum aircraft materials on frames 42 and 65 and no new MeshInstance3D material on frame 74. That query cannot account for occlusion, instancing, shader variants or changes to previously visible resources. Hiding AviationMuseum in a disposable diagnostic without splash warmup left 13 intervals over 200 ms, including 399 ms at 42 and 465 ms at 65. Keep the museum visible.
+
+For attribution only, the local build of pinned revision `26443087b` with a 20 ms opaque bind timer (binary SHA-256 `9ef5d93cfa3004535a67ec1c6b8f45534776474a8aab324c5371ab37a8f32c83`) logged geometry and material IDs between route markers. Map both RID local indices against the scene before driving. These are timed binds, not full draw durations.
+
+| Marker | Geometry / material | Specialization | Bind ms | Match |
+|---|---|---|---:|---|
+| 19 | 23398 / 9708 | 26477179 | 116.02 | Snow training field progress overlay |
+| 31 | 54138 / 18913 | 26477179 | 92.19 | Trailer side rail reflective film |
+| 65 | 14238 / 20671 | 26477183 | 103.92 | Four tram benches share the seat mesh and timber |
+| 73 | 19635 / 861 | 26477171 | 25.41 | West district ground |
+
+The opaque timer did not establish the cause of the frame 42 spike or fully explain frames 73–74. The candidate samples the existing snow progress material under the yard omni light and the existing wooden seat outside the street spot beam. Both reuse splash viewports. No geometry, light or simulation changes persist after the splash.
+
+### Product build checks
+
+Use the pinned product binary for these four runs in order. A uses the original warmup from `63772253`, B adds the two samples. The second control loads the saved original warmup from a temporary copy of the benchmark. Each run retained focus and matched the baseline positions, traffic trajectory and final PNG bytes. The final view was also inspected visually.
+
+| Run | Frame 19 ms | Frame 65 ms | Mean ms | p95 ms | Frames over 200 ms | Warmup through first post-draw s |
+|---|---:|---:|---:|---:|---:|---:|
+| [A1](west-warmup-a1.csv) | 294.16 | 442.20 | 94.75 | 232.40 | 10 | 21.32 |
+| [B1](west-warmup-b1.csv) | 67.92 | 284.57 | 102.12 | 243.50 | 9 | 20.82 |
+| [B2](west-warmup-b2.csv) | 67.17 | 253.88 | 92.01 | 227.98 | 9 | 21.02 |
+| [A2](west-warmup-a2.csv) | 321.64 | 482.73 | 111.93 | 269.46 | 10 | 22.42 |
+
+Frame 19 lost its large spike. Frame 65 still stalls despite a reduction of at least 157 ms. Other launches overlapped parts of the first pair and host load varied. Mean and p95 reversed direction between pairs. The warmup counter includes the entire first draw and excludes later splash work. These Linux software runs support a targeted first-use improvement only. They cannot establish sustained speed, total launch cost, GPU or Windows results.
+
+The graphical `tests/equipment_warmup.gd` splash test passed with both live material identities in the expected lighting regions and zero warmup viewports remaining at the menu.
