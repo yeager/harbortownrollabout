@@ -117,7 +117,8 @@
 - [x] [Remove bright flecks along both lower fastback door seams and verify under moving light](model-reviews/early-fleet.md#fastback-door-gaps).
 - [x] [Replace the classic estate grille and verify the lamps and draw counts](model-reviews/early-fleet.md#classic-estate-grille).
 - [x] [Fit the classic estate mirrors and check distant grille highlights in motion](model-reviews/early-fleet.md#classic-estate-mirrors-and-distant-grille).
-- [ ] Review the classic estate grille transition at higher resolutions and correct the orange paint bands.
+- [x] [Review the classic estate grille at three resolutions and correct orange paint bands](model-reviews/early-fleet.md#classic-estate-enamel).
+- [ ] Reduce aliasing of the estate grille slats and centre diamond around the distance transition.
 - [x] [Reshape the electric sedan bonnet and batch wheel bolts](model-reviews/early-fleet.md#electric-sedan-bonnet).
 - [x] [Smooth the electric sedan roof and side glazing against the reference](model-reviews/early-fleet.md#electric-sedan-roof).
 - [x] [Verify electric sedan glass in the city and seat both intake ribs](model-reviews/early-fleet.md#electric-sedan-intake-and-glass).
