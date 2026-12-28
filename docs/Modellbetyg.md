@@ -26,7 +26,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Taxi | 75 | 70 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Road ID 4](model-reviews/early-fleet.md) |
 | Recovery truck | 75 | 75 | 75 | 55 | 65 | 75 | **55/100** | 45 | [Road ID 5](model-reviews/early-fleet.md) |
 | Sports sedan | 70 | 70 | 75 | 55 | 65 | 70 | **55/100** | 45 | [Road ID 6](model-reviews/early-fleet.md) |
-| Classic estate | 65 | 60 | 70 | 55 | 60 | 70 | **55/100** | 45 | [Grille](model-reviews/early-fleet.md#classic-estate-grille) |
+| Classic estate | 65 | 65 | 70 | 55 | 60 | 70 | **55/100** | 45 | [Mirrors](model-reviews/early-fleet.md#classic-estate-mirrors-and-distant-grille) |
 | Classic fastback | 65 | 65 | 65 | 60 | 55 | 65 | **55/100** | 45 | [Paint](model-reviews/early-fleet.md#solid-enamel) |
 | Electric sedan | 70 | 60 | 65 | 60 | 65 | 70 | **60/100** | 40 | [Paint](model-reviews/early-fleet.md#solid-enamel) |
 | City bus 74 | 75 | 75 | 75 | 55 | 70 | 70 | **55/100** | 45 | [Road ID 10](model-reviews/early-fleet.md) |

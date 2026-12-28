@@ -280,6 +280,32 @@ func check_rear_wiper_clearance(game, window_name: String) -> bool:
 				return false
 	return true
 
+func check_estate_mirrors(model: Node3D) -> void:
+	var pair := model.find_child("Estate mirrors", true, false)
+	assert(pair and not model.find_child("Mirror", true, false))
+	var housing := pair.get_node("Housing") as MeshInstance3D
+	var pane := pair.get_node("Glass") as MeshInstance3D
+	var shell := housing.mesh.get_faces()
+	var glass := pane.mesh.get_faces()
+	assert(shell.size() + glass.size() <= 376 * 3)
+	# Probe from behind the car, including the corners nearest the arm.
+	for side in [-1, 1]:
+		for dx in [-.069, 0.0, .069]:
+			for dy in [-.034, 0.0, .034]:
+				var offset := Vector3(dx, dy, -.035).rotated(Vector3.UP, deg_to_rad(13.0))
+				var point := Vector3(.946, 1.108, .590) + offset
+				point.x *= side
+				var start := point + Vector3.FORWARD * .10
+				var end := point + Vector3.BACK * .001
+				for faces in [shell, glass]:
+					var hit := false
+					for i in range(0, faces.size(), 3):
+						if Geometry3D.segment_intersects_triangle(start, end, faces[i], faces[i+1], faces[i+2]) != null:
+							hit = true
+							break
+					assert(hit == (faces == glass), "Estate mirror glass missing or obstructed")
+
+
 func check_family_estate_identity(car: Node3D) -> bool:
 	var shell := car.find_child("White estate body", true, false) as MeshInstance3D
 	if not shell:
@@ -1437,6 +1463,16 @@ func check_driving(game) -> void:
 				printerr("Classic estate needs one recessed grille with separate trim and backing")
 				quit(1)
 				return
+			check_estate_mirrors(game.vehicle_model)
+			check_estate_mirrors(game.parked_cars[index])
+			var grille_mesh := grille.mesh as ArrayMesh
+			assert(grille_mesh.get_faces().size() == 510 * 3)
+			var surfaces := grille_mesh._get_surfaces()
+			for i in 2:
+				var lods: Array = surfaces[i].lods
+				assert(lods.size() == 2 and is_equal_approx(lods[0], .013))
+				var packed: PackedByteArray = lods[1]
+				assert(packed.size() == [24, 108][i] * 3 * 2)
 			var previous_time_mode: int = game.time_mode
 			var previous_day_phase: float = game.day_phase
 			game.time_mode = 2

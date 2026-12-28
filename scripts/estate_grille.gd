@@ -22,23 +22,28 @@ static func _bar(batch: SurfaceTool, center: Vector3, size: Vector3, angle := 0.
 	batch.append_from(bar, 0, Transform3D(Basis(Vector3.BACK, angle), center))
 
 
-static func _finish(batch: SurfaceTool, mesh: ArrayMesh, color: Color, metal: float, rough: float) -> void:
+static func _finish(batch: SurfaceTool, mesh: ArrayMesh, color: Color, metal: float, rough: float, fin_triangles: int) -> void:
 	var finish := StandardMaterial3D.new()
 	finish.albedo_color = color
 	finish.metallic = metal
 	finish.roughness = rough
-	batch.set_material(finish)
-	batch.commit(mesh)
+	# At distance the narrow highlights alias. Retain the frame, badge,
+	# diagonal and recessed backing using the same vertices and materials.
+	var arrays := batch.commit_to_arrays()
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var distant := indices.slice(fin_triangles * 3)
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {.013: distant})
+	mesh.surface_set_material(mesh.get_surface_count() - 1, finish)
 
 
 static func _build() -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	var dark := SurfaceTool.new()
-	_bar(dark, Vector3(0,0,-.009), Vector3(.774,.214,.032))
 	for i in range(-13,14):
 		_bar(dark, Vector3(i*.027,0,.022), Vector3(.012,.194,.034))
+	_bar(dark, Vector3(0,0,-.009), Vector3(.774,.214,.032))
 	_bar(dark, Vector3(0,0,.054), Vector3(.097,.086,.016))
-	_finish(dark, mesh, Color("#1b2329"), .14, .43)
+	_finish(dark, mesh, Color("#1b2329"), .14, .43, 27 * 12)
 
 	var trim := SurfaceTool.new()
 	# Only the forward face of each metal strip is exposed.
@@ -54,5 +59,5 @@ static func _build() -> ArrayMesh:
 	for x in [-1,1]:
 		for y in [-1,1]:
 			_bar(trim, Vector3(x*.016,y*.016,.063), Vector3(.046,.008,.006), -x*y*PI/4)
-	_finish(trim, mesh, Color("#c2c9ce"), .68, .28)
+	_finish(trim, mesh, Color("#c2c9ce"), .68, .28, 27 * 2)
 	return mesh

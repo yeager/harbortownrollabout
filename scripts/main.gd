@@ -28832,6 +28832,7 @@ func _build_road_model(index: int) -> Node3D:
 		_fit_airstrim_caravan(model)
 	if index == CLASSIC_ESTATE:
 		preload("res://scripts/estate_grille.gd").fit(model)
+		preload("res://scripts/estate_mirrors.gd").fit(model)
 	if index in [CLASSIC_ESTATE, CLASSIC_FASTBACK]:
 		var glass := ShaderMaterial.new()
 		glass.shader = preload("res://environment/estate_headlamp_glass.gdshader")
