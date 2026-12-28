@@ -115,3 +115,22 @@ Use the pinned product binary for these four runs in order. A uses the original 
 Frame 19 lost its large spike. Frame 65 still stalls despite a reduction of at least 157 ms. Other launches overlapped parts of the first pair and host load varied. Mean and p95 reversed direction between pairs. The warmup counter includes the entire first draw and excludes later splash work. These Linux software runs support a targeted first-use improvement only. They cannot establish sustained speed, total launch cost, GPU or Windows results.
 
 The graphical `tests/equipment_warmup.gd` splash test passed with both live material identities in the expected lighting regions and zero warmup viewports remaining at the menu.
+
+## Trailer reflective film
+
+A uses the warmup from `3b6bddd1`. B adds one red side rail sample under the yard omni light outside the spotlight. Both trailer colours share the shader. The previous instrumented run identified that exact surface and light combination at marker 31. This change only affects the Compatibility splash.
+
+Repeat the west approach scheduler command with `--warm-equipment` and the same unrelated 21 MiB Mesa seed in four fresh XDG profiles. Use the pinned product engine. The A benchmark loads an external copy of the original warmup. [Matched intervals](west-trailer-film.csv) include frame, draw thread, write and game update counters. The station comparison tool matched the route checksums, focus, positions and graphics settings for all 150 frames in both pairs. Every final PNG was byte-identical to the original drive.
+
+| Order | Frame 31 ms | Frames 29–33 total ms | Route mean ms | Route p95 ms | Frames over 200 ms | Benchmark preparation through post-draw s |
+|---|---:|---:|---:|---:|---:|---:|
+| A1 | 258.67 | 667.36 | 86.90 | 221.56 | 9 | 20.47 |
+| B1 | 95.06 | 509.50 | 88.67 | 214.75 | 8 | 25.36 |
+| B2 | 93.63 | 510.71 | 88.12 | 218.29 | 8 | 21.61 |
+| A2 | 252.04 | 666.87 | 88.43 | 221.09 | 9 | 22.65 |
+
+On frame 31 the draw thread ran for 231–233 ms in A and 76–77 ms in B. Its recorded writes fell from 1,929,216 bytes to zero. Six identical relative Mesa cache paths were modified during both controls and before both candidate drives. Subtracting elapsed CSV intervals backwards from the route end timestamp places all six writes about 74–199 ms into frame 31 in A. File times are approximate. They do not measure shader compilation durations.
+
+The improvement holds across the surrounding five frames. The frame 29 spike remains. Average route time and benchmark preparation costs moved in opposite directions between pairs. These Linux llvmpipe results establish a local reduction in first-visit stutter only.
+
+Separate splash tests with `--capture-menu --log-city-startup` and the same cache seed ran B then A. B used the current splash and A used temporary copies pointing to the original warmup. The equipment interval was 30.51 s for B and 28.81 s for A, while handoff occurred at 59.91 s and 63.59 s respectively. One launch each cannot establish startup cost. Both released all warmup viewports. The two 1280 × 720 menu captures differed at zero RGB pixels. B sampled the trailer film exactly once under the omni light. The semitrailer test verified both live rail materials share that shader and passed the articulation, wheel, collision and recovery checks.

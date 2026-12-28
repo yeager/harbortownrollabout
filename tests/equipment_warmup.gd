@@ -6,6 +6,7 @@ const Warmup := preload("res://scripts/equipment_warmup.gd")
 var sampled_finishes := {}
 var tower_mesh_samples := {}
 var field_sample := false
+var trailer_samples := 0
 var timber_texture := false
 var bench_sample := false
 var boule_views := {}
@@ -79,6 +80,8 @@ func _observe(node: Node) -> void:
 				if sample.material_override == line.get_active_material(0):
 					lifebuoy_views["line"] = lifebuoy_views.get("line", 0) | (1 << int(lamp))
 				var light_pair := Vector2i(int(lamp), int(sample.position.x > 0))
+				if lamp and sample.position.x < 0 and sample.material_override == preload("res://vehicles/trailer_reflective_red.tres"):
+					trailer_samples += 1
 				if lamp and sample.position.x < 0 and sample.material_override == current_scene.game.snow_groomer_job.finish:
 					field_sample = true
 				if not lamp and sample.position.x < 0 and bench and sample.material_override == bench.material_override:
@@ -198,6 +201,8 @@ func _check() -> void:
 	var passed := windscreen_views.has(-1.0) and windscreen_views.has(1.0)
 	print("West approach snow field and bench ", field_sample, " ", bench_sample)
 	passed = passed and field_sample and bench_sample and timber_texture
+	print("Trailer film omni samples ", trailer_samples)
+	passed = passed and trailer_samples == 1
 	passed = passed and tower_mesh_samples.size() == 2
 	print("Tower live instanced samples ", tower_mesh_samples)
 	passed = passed and sampled_finishes.size() == 2 and sampled_line and sampled_equipment and remaining.is_empty()

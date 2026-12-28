@@ -54,6 +54,8 @@ static func schedule(parent: Node, game: Node) -> void:
 		# The west approach first sees the snow field under a local omni light.
 		if game.snow_groomer_job.finish:
 			yard.sample_material(game.snow_groomer_job.finish, Vector3(-1.25, 0, -3))
+		# Both trailer stripe colours share the same omni-only program.
+		yard.sample_material(preload("res://vehicles/trailer_reflective_red.tres"), Vector3(-1.25, 0, -3))
 		var sybertrak := game.find_child("teslo_sybertrak", true, false) as Node3D
 		var body := sybertrak.find_child("Cab rear bulkhead", true, false) as MeshInstance3D if sybertrak else null
 		if body and body.get_active_material(0):

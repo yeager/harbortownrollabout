@@ -10,6 +10,13 @@ func verify() -> void:
 	var tractor := Truck.instantiate() as Node3D
 	root.add_child(tractor)
 	var trailer := Trailer.new(tractor)
+	var film := preload("res://vehicles/trailer_reflective_red.tres")
+	var white := preload("res://vehicles/trailer_reflective_white.tres")
+	assert(film.shader == white.shader and film.shader != null)
+	var finishes := []
+	for rail: MeshInstance3D in tractor.find_children("Side rail reflective film*", "MeshInstance3D", true, false):
+		finishes.append(rail.get_active_material(0))
+	assert(film in finishes and white in finishes)
 	assert(trailer.wheels.size() == 8)
 	assert(is_equal_approx(trailer.axle_offset.z, -9.885))
 	var hitch_offset := tractor.to_local(trailer.hitch.global_position)

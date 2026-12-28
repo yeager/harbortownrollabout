@@ -8,7 +8,8 @@
 - [x] [Compare draw and update scheduling on the Supercar route](test-reviews/supercar-city.md#draw-thread-timing).
 - [x] [Reverse the Supercar cache comparison and isolate first-visit stalls](test-reviews/supercar-city.md#reverse-order-check).
 - [x] [Trace west approach shader binds and warm the snow overlay and tram bench](test-reviews/supercar-city.md#west-approach-shader-warmup).
-- [ ] Investigate the remaining frame 42 and 73–74 stalls beyond opaque shader binds and the trailer film at frame 31.
+- [x] [Warm the reflective trailer film before the first west approach](test-reviews/supercar-city.md#trailer-reflective-film).
+- [ ] Investigate the remaining frame 29, 42 and 73–74 stalls beyond opaque shader binds.
 - [x] [Give the off-road vehicle dished rims and share tread across all five tyres](model-reviews/east-fleet.md#off-road-wheels).
 - [x] [Fit motorhome vent grilles, side graphics and shared window seals to both configurations](model-reviews/east-fleet.md#motorhome-side-trim).
 - [x] [Refine the rally coupe grille and cabin glazing](model-reviews/district-fleet.md#rally-coupe-grille-and-glazing).
