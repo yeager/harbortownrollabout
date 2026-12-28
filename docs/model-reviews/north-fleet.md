@@ -69,3 +69,22 @@ The assembly restore test checks the deck on initial and cached builds, includin
 | Rear deck | 870 | 36.19 | 861 | 37.87 |
 
 The first revision cost 2.43 ms/frame in the rear view. Reducing small fittings to eight or twelve sides, simplifying the access doors and removing the clearcoat layer left 2,504 source triangles across 69 batched parts. The final rear view still costs 1.68 ms/frame more than the original. The other timings are close. Draw counts fell across all three views. These measurements do not establish a general speedup.
+
+## Supercar intakes
+
+The [orange roadster photograph](<https://commons.wikimedia.org/wiki/File%3ALamborghini_Aventador_LP_700-4_Roadster_%2854193820008%29.jpg>) shows a central opening under the nose, tall side ducts and a strong shoulder above the rear wheel. The revised coupe has three recessed frontal openings, broader rear shoulders, rising painted side edges and dark rails outlining the canopy. Dimensions are estimates. The hood lacks the reference creases and the rear diffuser remains blocky. Provisional S60 D60 C70 M50 L55 I60 gives **50/100**. Uniform trim and lamp surfaces are now the weakest area.
+
+![Original left and revised right](../verification/supercar-ducts.jpg)
+
+Blender 5.3.1 game checks passed across all 180 source meshes and 105 reimported meshes after correcting overlapping sills and seating the light guides. Warnings include wheel n-gons and an unused body slot. The paint booth restored the original finish. The wheel test measured tyre contact, front and rear radii and quarter turns on each pivot.
+
+Simpler small bevels reduced triangles from 40,026 to 28,050. Grouping fixed grille, diffuser and cooling parts and joining each wheel's spokes to its rim reduced draws from 180 to 112 across four views. Linux Godot NG 26443087b Compatibility, eight llvmpipe workers, uncapped 960 × 760, isolated original and revised GLBs in ABBA order with ten settling and thirty timed frames per block.
+
+| View | Original ms/frame A1, A2 | Revised ms/frame B1, B2 |
+|---|---|---|
+| Front quarter | 6.20, 6.42 | 6.33, 6.14 |
+| Side | 5.30, 5.47 | 5.13, 4.79 |
+| Tail | 7.13, 7.50 | 7.05, 6.67 |
+| Rear quarter | 6.40, 6.71 | 6.16, 5.94 |
+
+Side, tail and rear quarter improved in both orders. The front quarter was mixed. These short software-rendered samples do not establish citywide or Windows performance.

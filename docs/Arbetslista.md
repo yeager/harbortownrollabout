@@ -1,5 +1,8 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Shape supercar intakes, frame the canopy and reduce export cost](model-reviews/north-fleet.md#supercar-intakes).
+- [x] Rebuild cruiser tyre UVs and inspect the reimported mesh.
+- [ ] Refine supercar hood creases and rear diffuser against close reference views.
 - [x] [Separate cruiser enamel, polished trim and white rubber, then verify wheel rotation](model-reviews/mixed-fleet.md#enamel-and-whitewalls).
 - [ ] Review cruiser glass in live traffic and profile the rear quarter under hardware rendering.
 - [x] [Group clinic trim, refine plaster and review seven sites](model-reviews/clinic-whole-building-20261227.md#plaster-and-trim).

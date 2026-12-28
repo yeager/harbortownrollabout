@@ -345,7 +345,7 @@ triangles.keep_custom_normals = True
 for modifier in list(body.modifiers):
     bpy.ops.object.modifier_apply(modifier=modifier.name)
 uv_parts = [part for part in root.children_recursive
-            if part.type == "MESH" and (not part.data.uv_layers or part == body)]
+            if part.type == "MESH" and (not part.data.uv_layers or part == body or part.name.startswith("Däck"))]
 if uv_parts:
     bpy.ops.object.select_all(action="DESELECT")
     for part in uv_parts:

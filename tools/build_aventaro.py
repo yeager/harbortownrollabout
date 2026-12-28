@@ -28,7 +28,8 @@ def build():
     silver = v.material("Dark forged alloy", (.17,.19,.20), .64,.32)
 
     def box(name, pos, dimensions, finish, bevel=.018):
-        return v.cube(name,pos,dimensions,finish,min(bevel,min(dimensions)*.35),root)
+        return v.cube(name,pos,dimensions,finish,min(bevel,min(dimensions)*.35),root,
+                      bevel_segments=1 if name.startswith(("Front grille", "Rear Y", "Engine cooling", "Side intake")) else 3)
 
     def profile(y, width, bottom, shoulder, centre):
         outline = [(0,centre),(.31,centre+.003),(.60,.54*centre+.46*shoulder),
@@ -46,8 +47,8 @@ def build():
             (-1.72,1.019,.155,.643,.554),(-1.56,1.034,.158,.744,.579),
             (-1.35,1.042,.16,.770,.592),(-1.14,1.025,.165,.732,.615),
             (-.85,.985,.17,.644,.649),(-.32,.977,.17,.650,.673),
-            (.30,.991,.17,.685,.704),(.82,1.024,.175,.734,.729),
-            (1.35,1.044,.18,.762,.744),(1.80,1.039,.185,.757,.742),
+            (.30,.982,.17,.709,.704),(.82,1.047,.175,.815,.751),
+            (1.35,1.055,.18,.823,.744),(1.80,1.039,.185,.757,.742),
             (2.16,1.007,.205,.735,.731),(2.32,.952,.235,.698,.709),
             (2.38,.872,.251,.657,.693),
         ]
@@ -56,7 +57,7 @@ def build():
                           list(interpolated_sections(sections,4)),paint,root)
 
     def radiator_intake(side):
-        corners=[(.305,.362),(.475,.582),(.870,.628),(.935,.496),(.824,.329)]
+        corners=[(.185,.326),(.432,.657),(.874,.732),(.795,.504),(.645,.322)]
         aperture=[]
         for index,(y,z) in enumerate(corners):
             rear=corners[index-1]
@@ -109,7 +110,7 @@ def build():
         bpy.ops.object.modifier_apply(modifier=opening.name)
         bpy.data.objects.remove(cutter,do_unlink=True)
 
-        for y in (.525,.648,.771):
+        for y in (.478,.570,.662):
             edges=[]
             for (ay,az),(by,bz) in zip(aperture,aperture[1:]+aperture[:1]):
                 if min(ay,by)<=y<max(ay,by):
@@ -118,7 +119,21 @@ def build():
             box("Side intake duct vane",(side*.914,y,(lower+upper)*.5),
                 (.104,.021,upper-lower-.015),carbon,.005)
 
+    # The centre opening tapers towards the splitter, leaving two painted webs.
+    throat = [(-.335,.322),(.335,.322),(.259,.194),(-.259,.194)]
+    cutter = v.profile_loft("Lower cooling duct cutter", [
+        [(x,y,z) for x,z in throat] for y in (-2.52,-2.253)
+    ], carbon, root)
+    opening = shell.modifiers.new("Centre cooling duct", "BOOLEAN")
+    opening.object = cutter
+    opening.material_mode = "TRANSFER"
+    bpy.context.view_layer.objects.active = shell
+    bpy.ops.object.modifier_apply(modifier=opening.name)
+    bpy.data.objects.remove(cutter, do_unlink=True)
+
     grille = v.material("Painted radiator grille",(.070,.075,.079),.33,.44)
+    for z, width in ((.224,.558),(.260,.606),(.296,.645)):
+        box("Front grille crossbar", (0,-2.291,z), (width,.021,.010), grille,.003)
     for side in (-1,1):
         for y, radius in ((-1.355,.335),(1.345,.353)):
             front = y < 0
@@ -141,18 +156,28 @@ def build():
             for index in range(10):
                 a=index*math.tau/10
                 spoke=v.cube("Tapered spoke",(side*.159,.139*math.sin(a),.139*math.cos(a)),
-                             (.026,.025,.201),silver,.007,pivot)
+                             (.026,.025,.201),silver,.006,pivot,bevel_segments=1)
                 spoke.rotation_euler.x=-a
             v.cylinder("Wheel centre cap",(side*.166,0,0),.059,.028,silver,vertices=24,root=pivot)
             pivot.location=(side*.88,y,radius)
-        sill=box("Carbon side sill",(side*.973,-.015,.255),(.09,1.89,.09),carbon)
+        sill=box("Carbon side sill",(side*.976,-.015,.222),(.096,1.89,.075),carbon)
         sill.rotation_euler.z=-side*.018
         radiator_intake(side)
+        # Sweep the sill up into the rear shoulder along the trailing duct edge.
+        blade = []
+        for y, x, low, high in [
+            (-.88,.97,.252,.291),(-.36,.975,.248,.303),(.18,.989,.245,.312),
+            (.585,1.03,.256,.32),(.686,1.045,.276,.346),
+            (.81,1.058,.387,.576),(.892,1.051,.574,.729),(.962,1.034,.712,.759)
+        ]:
+            blade.append([(side*(x+dx),y,z) for dx,z in [
+                (-.06,low),(.012,low),(.037,low+.014),(.021,high),(-.06,high)]])
+        v.profile_loft("Rising intake buttress", blade, paint, root, unwrap=True)
         box("Mirror stalk",(side*.857,-.62,.804),(.384,.072,.076),carbon)
         mirror=box("Angular side mirror",(side*1.038,-.62,.832),(.265,.14,.09),paint)
         mirror.rotation_euler.z=side*.31
         # A blind duct leaves a dark back wall behind the grille.
-        mouth = [(.329,.225),(.425,.366),(.750,.370),(.833,.308),(.780,.225)]
+        mouth = [(.323,.205),(.421,.377),(.75,.380),(.855,.295),(.785,.205)]
         cutter = v.profile_loft("Front duct cutter", [
             [(side*x,y,z) for x,z in mouth] for y in (-2.52,-2.208)
         ], carbon, root)
@@ -202,7 +227,7 @@ def build():
                  (.772,-2.245),(.788,-2.230),(.718,-2.158),
                  (.814,-1.906),(.797,-1.899),(.702,-2.147)]
         v.profile_loft("Continuous headlamp Y light guide",[
-            [lamp_surface(x,y,lift) for x,y in guide] for lift in (.017,.026)
+            [lamp_surface(x,y,lift) for x,y in guide] for lift in (.005,.026)
         ],v.HEADLAMP,root,unwrap=True)
         box("Rear lamp housing",(side*.665,2.351,.615),(.484,.124,.135),carbon)
         for offset in (-.136,0,.136):
@@ -248,8 +273,18 @@ def build():
         (.40,.660,.716,1.106),(.67,.675,.728,.972),(.98,.677,.738,.832),
         (1.20,.666,.743,.779),
     )]
-    cabin = v.profile_loft("Curved glasshouse and roof",
-                          list(interpolated_sections(cabin_sections,4)),glass,root,unwrap=True)
+    canopy_rows = list(interpolated_sections(cabin_sections,4))
+    cabin = v.profile_loft("Curved glasshouse and roof", canopy_rows,glass,root,unwrap=True)
+    # Continue the roof rails down the windscreen into the front wings.
+    for side in (-1, 1):
+        rail = []
+        for row in canopy_rows:
+            x,y,z = row[4]
+            if y > .93:
+                break
+            rail.append([(side*(x+dx),y,z+dz) for dx,dz in [
+                (-.034,-.025),(-.038,.016),(-.010,.026),(.024,.012),(.030,-.035)]])
+        v.profile_loft("Swept canopy rail", rail, carbon, root, unwrap=True)
     cabin.data.materials.append(paint)
     for face in cabin.data.polygons:
         if all(abs(cabin.data.vertices[index].co.x)<.49 and
@@ -391,6 +426,24 @@ def build():
 
     bpy.context.preferences.filepaths.save_version=0
     bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/"source_blender/aventaro.blend"))
+    # Preserve the individual lamp meshes and tyre bounds used by the game.
+    def batch(parent, prefixes):
+        parts = [obj for obj in parent.children if obj.name.startswith(prefixes)]
+        assert len(parts) > 1
+        assert all(not obj.modifiers and obj.data.materials[0] == parts[0].data.materials[0]
+                   for obj in parts)
+        bpy.ops.object.select_all(action="DESELECT")
+        for obj in parts:
+            obj.select_set(True)
+        bpy.context.view_layer.objects.active = parts[0]
+        bpy.ops.object.join()
+
+    for wheel in root.children:
+        if wheel.name.startswith("Wheel pivot"):
+            batch(wheel, ("Forged rim", "Tapered spoke", "Wheel centre cap"))
+    batch(root, ("Front grille crossbar", "Front grille upright"))
+    batch(root, ("Engine cooling louvre",))
+    batch(root, ("Diffuser fin", "Rear diffuser"))
     v.export_vehicle(root,"aventaro.glb")
 
 

@@ -150,7 +150,7 @@
 | [amphibious_rescue_hull.glb](<../vehicles/amphibious_rescue_hull.glb>) | 424 | 1 | 0 |
 | [articulated_dumper.glb](<../vehicles/articulated_dumper.glb>) | 50,324 | 15 | 0 |
 | [asphalt_paver.glb](<../vehicles/asphalt_paver.glb>) | 98,336 | 11 | 0 |
-| [aventaro.glb](<../vehicles/aventaro.glb>) | 40,026 | 16 | 0 |
+| [aventaro.glb](<../vehicles/aventaro.glb>) | 28,050 | 16 | 0 |
 | [baler_press_roller.glb](<../vehicles/baler_press_roller.glb>) | 68 | 1 | 0 |
 | [baler_tractor_hood.glb](<../vehicles/baler_tractor_hood.glb>) | 436 | 1 | 0 |
 | [baler_tractor_rear_fender.glb](<../vehicles/baler_tractor_rear_fender.glb>) | 68 | 1 | 0 |

@@ -70,3 +70,5 @@ Linux Godot NG 26443087b Compatibility, eight llvmpipe workers, uncapped 960 × 
 | Side | 8.58, 6.95 | 5.94, 6.41 |
 | Tail | 11.14, 9.70 | 11.26, 10.53 |
 | Rear quarter | 8.73, 8.27 | 10.21, 10.61 |
+
+The full GLB reimport exposed 192 collapsed UV triangles per tyre after the inset. Unwrapping the finished tyres corrected them. Full Blender game checks passed on 163 editable meshes and 123 reimported meshes. Four matched Godot views differed by less than 0.002 mean absolute levels per RGB channel on a 0–255 scale. Shared UVs on joined alloy parts remain unsuitable for unique baked wear.
