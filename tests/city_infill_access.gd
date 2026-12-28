@@ -59,6 +59,9 @@ func check_oak_leaves(mesh: MeshInstance3D) -> void:
 		var stems := PackedVector3Array()
 		for leaf in 12:
 			var i := (twig * 12 + leaf) * 4
+			var length := points[i].distance_to(points[i+1])
+			assert(length <= .277, "Keep oak cards below one sixth of a 1.8 m bench")
+			if leaf == 11: assert(length <= .200, "Young tip leaves should be smaller")
 			# Recover the mask stem at UV2 (0.07, 0.50) on the transformed quad.
 			var uv: Vector2 = arrays[Mesh.ARRAY_TEX_UV2][i]
 			var span: Vector2 = arrays[Mesh.ARRAY_TEX_UV2][i+2] - uv

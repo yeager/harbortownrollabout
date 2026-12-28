@@ -842,22 +842,32 @@ func _young_tree(lot: Lot, at: Vector3, p: Dictionary, city: Node3D) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(lot.name + str(at))
 	var phase := rng.randf_range(0, TAU)
+	# Uneven whorls taper to a leader rooted just below the trunk cap.
+	var collars := [1.65, 1.74, 1.94, 2.01, 2.24, 2.35, 2.51, 2.71]
 	for branch in 8:
-		var angle := phase + branch * 2.399963 + rng.randf_range(-.21, .21)
-		var origin := at + Vector3(0, 1.65 + branch * .09, 0)
-		var reach := rng.randf_range(.85, 1.15) - .31 * maxi(0, branch - 5)
-		var tip := at + Vector3(cos(angle)*reach, 2.77 + branch*.125 + rng.randf_range(-.12,.12), sin(angle)*reach)
+		var angle := phase + branch * 2.399963 + rng.randf_range(-.32, .32)
+		var origin := at + Vector3.UP * (float(collars[branch]) + rng.randf_range(-.025, .025))
+		var reach := rng.randf_range(.85, 1.1) - .38 * maxi(0, branch - 5)
+		var tip := at + Vector3(cos(angle)*reach, 2.85 + branch*.125 + rng.randf_range(-.1,.1), sin(angle)*reach)
 		_branch(lot, branch_mesh, origin, tip, .033, p.young_bark, "young oak branch")
+		# Continue the limb, then alternate lateral shoots farther down its axis.
+		var side := 1.0 if branch % 2 == 0 else -1.0
 		for shoot in 4:
-			var azimuth := angle + (shoot - 1.5)*.64
-			var start := origin.lerp(tip, 1.0 - shoot*.085)
-			var end := start + Vector3(cos(azimuth)*.48, rng.randf_range(.58,.98), sin(azimuth)*.48)
+			var azimuth := angle + rng.randf_range(-.16, .16)
+			if shoot > 0:
+				azimuth += side * rng.randf_range(.65, 1.35)
+				side = -side
+			var start := origin.lerp(tip, 1.0 - shoot * rng.randf_range(.09, .135))
+			var span := rng.randf_range(.32, .55)
+			if branch == 7 and shoot == 0: span = .05
+			var lift := rng.randf_range(.72, .94) if shoot == 0 else rng.randf_range(.46, .78)
+			var end := start + Vector3(cos(azimuth)*span, lift, sin(azimuth)*span)
 			_branch(lot, branch_mesh, start, end, .012, p.young_bark, "young oak twig")
 			for blade_index in 12:
 				var fraction := .16 + blade_index / 11.0 * .84
 				var leaf_at := start.lerp(end, fraction)
 				var heading := azimuth + blade_index * 2.399963
-				var size := rng.randf_range(.28, .39)
+				var size := rng.randf_range(.22, .31) * (1.0 - .28 * smoothstep(.7, 1.0, fraction))
 				var orientation := Basis(Vector3.UP, heading) * Basis(Vector3.BACK, rng.randf_range(-.35,.8))
 				orientation *= Basis(Vector3.RIGHT, rng.randf_range(.55,1.52))
 				lot.add(p.young_leaves, blade, Transform3D(orientation.scaled(size * Vector3.ONE), leaf_at), "young oak leaf blade")

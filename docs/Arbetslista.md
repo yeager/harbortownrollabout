@@ -151,7 +151,8 @@
 - [x] [Review three gardens and correct furniture, path and stepping stone contact](model-reviews/garden-furniture.md).
 - [x] [Profile the herb bench close-up and add recessed soil and seedlings](model-reviews/garden-furniture.md#herb-seedlings).
 - [x] [Review the north pavilion, replace glowing glass and simplify four oak crowns](model-reviews/north-pavilion.md).
-- [ ] Vary young oak branching and review leaf scale against nearby benches.
+- [x] [Vary young oak branching and review leaf scale against nearby benches](model-reviews/north-pavilion.md#oak-crown).
+- [ ] Try clustered oak leaf masks near 10 cm per blade and check density and distant shadows.
 - [x] [Review both courtyard houses, correct projecting windows and benchmark timber and glazing](model-reviews/courtyard-houses.md).
 - [x] [Differentiate the courtyard rear elevations and improve ochre trim contrast](model-reviews/courtyard-houses.md#rear-windows).
 - [x] [Fit workshop bicycle stays, pedals, seat posts and stands and verify tyre contact](model-reviews/infill-shops.md#workshop-bicycle-pair).

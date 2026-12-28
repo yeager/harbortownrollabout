@@ -41,3 +41,11 @@ The previous angular coordinates followed the whole plot after batching, leaving
 ![West rain garden in daylight, original left and revised right](../verification/young-oak-bark.jpg)
 
 Pinned Linux Compatibility on llvmpipe at 960 × 760. Median block means in milliseconds, original then revised. The isolated plot retained 7,864 triangles. Four ABBA cycles of 24 measured frames after five settling frames gave 7.85 to 7.75 at walking distance, 2.59 to 2.55 close and 14.71 to 14.87 in the dim wide view. In the paused city, three ABBA cycles of 12 measured frames after four settling frames gave 45.04 to 45.23 and 34.03 to 34.13. Draw counts stayed at 2,375 and 2,478 respectively. No demonstrated frame rate improvement. The city access test checked the base seams, tangents, leaf attachment and geometry budgets across both parks.
+
+## Oak crown
+
+The central shoot now rises from just below the trunk cap. Staggered branch collars and alternating side shoots break up the repeating fan. Smaller terminal leaves expose more of the branching structure. The [Woodland Trust reference](https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/english-oak) describes clustered leaves about 10 cm long. The previous cards reached 35 cm. New cards reach 27.6 cm and terminal cards stay under 20 cm, compared with the [1.8 m bench in the isolated rain garden](../verification/oak-bench.jpg). The access test checks both limits on four trees and verifies twig attachment. Detail rises to 60. The sparse crown and remaining scale difference keep likeness and overall quality at **55/100**.
+
+![Daylight city views, original left and revised right](../verification/oak-crown.jpg)
+
+Same Linux software renderer and block sampling as the bark review, now aimed at the canopy. Isolated median block means in ms moved from 5.95 to 6.01, 16.87 to 15.52 close and 12.67 to 12.51 wide in dim light. The first isolated view overlapped the tail of the earlier trial. Both plots had 7,864 triangles. Paused city measurements moved from 45.02 to 45.34 at 2,070 draws and 41.65 to 40.17 close at 2,415 draws. The close view improved in both settings. Wider views were mixed.
