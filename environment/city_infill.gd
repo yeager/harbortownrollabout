@@ -667,12 +667,67 @@ func _courtyard_homes(lot: Lot, p: Dictionary) -> void:
 	for index in 9:
 		lot.box(p.wood, Vector3(-6.3+index*.5375, 3.11, 4.25), Vector3(.075, .14, 4.15), "pergola roof slat")
 
+func _clay_pot() -> ArrayMesh:
+	# Follow the outer wall, lip and inner wall down to the soil.
+	var profile := PackedVector2Array([Vector2(.07, 0), Vector2(.093, .135),
+			Vector2(.103, .135), Vector2(.103, .17), Vector2(.088, .17), Vector2(.085, .14)])
+	var pot := SurfaceTool.new()
+	pot.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const SIDES := 16
+	for band in profile.size() - 1:
+		var step := profile[band+1] - profile[band]
+		for i in SIDES + 1:
+			var angle := TAU * i / SIDES
+			var radial := Vector3(cos(angle), 0, sin(angle))
+			for j in 2:
+				var point := profile[band+j]
+				pot.set_normal((radial * step.y - Vector3.UP * step.x).normalized())
+				pot.set_uv(Vector2(float(i)/SIDES, float(band+j)/5.0))
+				pot.add_vertex(radial * point.x + Vector3.UP * point.y)
+			if i > 0:
+				var base := (band * (SIDES+1) + i - 1) * 2
+				for corner in [0, 2, 1, 1, 2, 3]:
+					pot.add_index(base + corner)
+	pot.generate_tangents()
+	return pot.commit()
+
+func _seedlings(lot: Lot, bench: Vector3, p: Dictionary) -> void:
+	var clay := material("herb garden clay", "#ba6848", .86, "mineral")
+	var shape := _clay_pot()
+	var soil := CylinderMesh.new()
+	soil.height = .014
+	soil.bottom_radius = .085
+	soil.top_radius = .086
+	soil.radial_segments = 16
+	soil.rings = 0
+	soil.cap_bottom = false
+	var blade := SphereMesh.new()
+	blade.radial_segments = 6
+	blade.rings = 2
+	for pot in 5:
+		var base := bench + Vector3(-.65+pot*.32, .05, 0)
+		lot.add(clay, shape, Transform3D(Basis.IDENTITY, base), "seedling pot")
+		lot.add(p.soil, soil, Transform3D(Basis.IDENTITY, base+Vector3.UP*.14), "pot soil")
+		var stem := base + Vector3.UP*.145
+		var height := .09 + .022 * ((pot*3)%5)
+		lot.box(p.leaf, stem + Vector3.UP * height*.5, Vector3(.009, height, .009), "herb stem")
+		for level in 3:
+			var joint := stem + Vector3.UP * height * (.38 + level*.3)
+			for side in 2:
+				var tilt := Basis(Vector3.UP, pot*1.3 + level*PI*.5 + side*PI) * Basis(Vector3.BACK, .42 + level*.19)
+				var length := .105 - level*.018
+				lot.add(p.leaf, blade, Transform3D(tilt.scaled_local(Vector3(length, .013, length*.56)),
+						joint + tilt.x * length*.43), "herb leaf")
+
 func _gap_garden(lot: Lot, p: Dictionary, reading: bool) -> void:
 	# Existing tree centre is (0,5). Route is offset beyond its trunk/low branches.
 	p = _garden_palette(p)
 	lot.paths.append(Rect2(1.7, -7.5, 1.6, 15.5))
 	lot.paths.append(Rect2(-3.1, -7.5, 4.8, 4.5))
-	var accent := material("reading garden blue" if reading else "herb garden clay", "#467780" if reading else "#9e7564", .8, "wood")
+	if not reading:
+		p.wood = p.wood.duplicate()
+		p.wood.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1
+		p.wood.uv2_triplanar = false
 	for row in 3:
 		_planter(lot, Vector3(-2.2, 0, -.5+row*3.6), Vector2(1.25, 2.0), p, true)
 	_bench(lot, Vector3(-.6, .145, -4.5), p)
@@ -686,6 +741,7 @@ func _gap_garden(lot: Lot, p: Dictionary, reading: bool) -> void:
 		lot.box(p.wood, Vector3(-2.85+slat*.58, 3.06, -5.25), Vector3(.07, .13, 4.4), "garden pergola slat")
 	if reading:
 		# Weatherproof book-swap cabinet; spines are colours rather than literal text.
+		var accent := material("reading garden blue", "#467780", .8, "wood")
 		var cabinet := Vector3(-.65, 1.22, -2.20)
 		lot.box(accent, cabinet, Vector3(1.10, 1.2, .40), "book cabinet back")
 		for side in [-1, 1]:
@@ -709,12 +765,5 @@ func _gap_garden(lot: Lot, p: Dictionary, reading: bool) -> void:
 		for x in [-.86, .86]:
 			for z in [-.23, .23]:
 				lot.box(p.steel, bench + Vector3(x, -.52, z), Vector3(.05, .94, .05), "potting bench leg")
-		for pot in 5:
-			var shape := CylinderMesh.new()
-			shape.bottom_radius = .07
-			shape.top_radius = .10
-			shape.height = .17
-			shape.radial_segments = 10
-			shape.rings = 0
-			lot.add(accent, shape, Transform3D(Basis.IDENTITY, bench+Vector3(-.65+pot*.32,.135,0)), "seedling pot")
+		_seedlings(lot, bench, p)
 		lot.obstacle(bench - Vector3.UP*.10, Vector3(2.0, 1.2, .7))

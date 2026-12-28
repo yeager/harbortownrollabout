@@ -91,6 +91,25 @@ func run() -> void:
 			assert(is_zero_approx(steel.get_aabb().position.y))
 		if site.id == "western_herb_garden":
 			var pots := plot.get_node("Infill herb garden clay") as MeshInstance3D
+			var herb_parts: Dictionary = plot.get_meta("semantic_parts")
+			assert(herb_parts["pot soil"] == 5 and herb_parts["herb stem"] == 5 and herb_parts["herb leaf"] == 30)
+			var soil := plot.get_node("Infill garden soil") as MeshInstance3D
+			var foliage := plot.get_node("Infill garden leaves") as MeshInstance3D
+			var dirt: PackedVector3Array = soil.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+			var sprouts: PackedVector3Array = foliage.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+			for i in 5:
+				var pos := Vector3(-1.0 + i*.32, 0, -2.20)
+				var surface := -INF
+				var root_y := INF
+				var top := -INF
+				for v in dirt:
+					if absf(v.x-pos.x) < .1 and absf(v.z-pos.z) < .1: surface = maxf(surface, v.y)
+				for v in sprouts:
+					if absf(v.x-pos.x) < .13 and absf(v.z-pos.z) < .13:
+						root_y = minf(root_y, v.y)
+						top = maxf(top, v.y)
+				assert(is_equal_approx(surface, 1.187) and surface < pots.get_aabb().end.y)
+				assert(root_y <= surface and top > pots.get_aabb().end.y)
 			var rims: PackedVector3Array = pots.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 			for pot in 5:
 				var bottom := INF
