@@ -17,6 +17,8 @@ const SITES := [
 var lots: Array[Node3D] = []
 var signs: Array[Label3D] = []
 var glass: StandardMaterial3D
+var apartment_glass := ShaderMaterial.new()
+var panes: Array[ArrayMesh] = []
 var rendered_night := -1.0
 
 class Lot extends Node3D:
@@ -112,6 +114,14 @@ func build(city: Node3D) -> void:
 		"young_leaves": young_leaves,
 		"young_bark": young_bark,
 	}
+	apartment_glass.resource_name = "apartment panes"
+	apartment_glass.shader = preload("res://environment/infill_pane.gdshader")
+	for state in [Vector2(0, 1), Vector2(.27, 0), Vector2(.12, .85), Vector2(.05, 0), Vector2(.48, .55)]:
+		var arrays := QuadMesh.new().surface_get_arrays(0)
+		arrays[Mesh.ARRAY_TEX_UV2] = PackedVector2Array([state, state, state, state])
+		var pane := ArrayMesh.new()
+		pane.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		panes.append(pane)
 	for site: Dictionary in SITES:
 		var lot := Lot.new()
 		lot.name = site.id
@@ -168,11 +178,19 @@ func _window(lot: Lot, at: Vector3, angle: float, p: Dictionary, wide := false) 
 	var width := 2.45 if wide else 1.35
 	lot.box(p.stone, at, Vector3(width + .25, 1.94, .16), "window surround", angle)
 	lot.box(p.frame, at + rotation * Vector3(0, 0, .10), Vector3(width, 1.72, .08), "window frame", angle)
-	lot.box(p.glass, at + rotation * Vector3(0, 0, .15), Vector3(width - .15, 1.55, .035), "window glass", angle)
+	if p.glass == apartment_glass:
+		var bay := roundi(at.x * 2 + at.z * 3 + at.y + lot.position.x)
+		var state := 0 if at.y < 3 and at.z > 4 else 1 + posmod(bay, 4)
+		lot.add(apartment_glass, panes[state], Transform3D(rotation.scaled_local(Vector3(width - .15, 1.55, 1)),
+				at + rotation * Vector3(0, 0, .143)), "window glass")
+	else:
+		lot.box(p.glass, at + rotation * Vector3(0, 0, .15), Vector3(width - .15, 1.55, .035), "window glass", angle)
 	lot.box(p.frame, at + rotation * Vector3(0, 0, .18), Vector3(.055, 1.57, .04), "window mullion", angle)
 	lot.box(p.stone, at + rotation * Vector3(0, -.99, .05), Vector3(width + .35, .10, .29), "window sill", angle)
 
 func _home(lot: Lot, floors: int, plaster: Material, p: Dictionary) -> void:
+	p = p.duplicate()
+	p.glass = apartment_glass
 	var height := 3.4 + (floors - 1) * 3.0
 	var setback_base := height - 3.0
 	# Full closed lower floors; a recessed top floor creates a sunny terrace.
@@ -183,7 +201,7 @@ func _home(lot: Lot, floors: int, plaster: Material, p: Dictionary) -> void:
 	lot.box(p.roof, Vector3(0, .27 + height, -.8), Vector3(10.8, .16, 7.5), "roof edge")
 	lot.box(p.stone, Vector3(0, .27 + setback_base, 0), Vector3(12.0, .12, 9.1), "terrace cornice")
 	for x in [-3.8, 0.0, 3.8]:
-		_window(lot, Vector3(x, 1.70, 4.42), 0, p, true)
+		if x != 0: _window(lot, Vector3(x, 1.70, 4.42), 0, p, true)
 		_window(lot, Vector3(x, 1.70, -4.42), PI, p)
 	for level in range(1, floors):
 		var y := 1.70 + 3.4 + (level - 1) * 3.0
@@ -199,10 +217,17 @@ func _home(lot: Lot, floors: int, plaster: Material, p: Dictionary) -> void:
 			var y := 1.70 if level == 0 else 5.10 + (level - 1) * 3.0
 			for z in [-2.5, .8]:
 				_window(lot, Vector3(x, y, z), side * PI * .5, p)
-	# Glazed shop entrance replaces the centre shop window visually.
-	lot.box(p.steel, Vector3(0, 1.45, 4.63), Vector3(1.05, 2.4, .11), "shop door")
-	lot.box(p.glass, Vector3(0, 1.57, 4.70), Vector3(.83, 1.86, .035), "door glass")
-	lot.box(p.frame, Vector3(.34, 1.32, 4.75), Vector3(.04, .35, .04), "door pull")
+	# Recess the entrance and carry the shop glazing down to the threshold.
+	lot.box(p.stone, Vector3(0, 1.47, 4.44), Vector3(2.7, 2.45, .16), "entrance surround")
+	for side in [-1, 1]:
+		var center := Vector3(side * .91, 1.49, 4.54)
+		lot.box(p.frame, center, Vector3(.77, 2.32, .08), "sidelight frame")
+		lot.add(apartment_glass, panes[0], Transform3D(Basis.from_scale(Vector3(.63, 2.17, 1)),
+				center + Vector3(0, 0, .043)), "sidelight")
+	lot.box(p.steel, Vector3(0, 1.45, 4.57), Vector3(1.05, 2.4, .11), "shop door")
+	lot.add(apartment_glass, panes[0], Transform3D(Basis.from_scale(Vector3(.83, 1.86, 1)),
+			Vector3(0, 1.57, 4.628)), "door glass")
+	lot.box(p.frame, Vector3(.34, 1.32, 4.66), Vector3(.04, .35, .08), "door pull")
 	lot.box(p.roof, Vector3(0, 2.83, 5.02), Vector3(7.7, .12, 1.5), "shop canopy")
 	# Low parapet, with open metal rails around the top-floor terrace.
 	_rail(lot, Vector3(0, setback_base + .32, 4.45), 11.6, p)
@@ -210,7 +235,9 @@ func _home(lot: Lot, floors: int, plaster: Material, p: Dictionary) -> void:
 	for x in [-3.5, 3.5]:
 		_planter(lot, Vector3(x, setback_base + .38, 3.7), Vector2(1.8, .7), p)
 	lot.box(p.steel, Vector3(-3.2, height + .6, -2.0), Vector3(1.1, .6, 1.1), "roof ventilation")
-	lot.box(p.glass, Vector3(2.0, height + .40, -1.5), Vector3(2.5, .15, 2.0), "rooflight")
+	lot.box(p.roof, Vector3(2.0, height + .40, -1.5), Vector3(2.5, .15, 2.0), "rooflight curb")
+	lot.add(apartment_glass, panes[0], Transform3D(Basis(Vector3.RIGHT, -PI * .5).scaled_local(Vector3(2.35, 1.85, 1)),
+			Vector3(2.0, height + .485, -1.5)), "rooflight")
 
 func _rail(lot: Lot, at: Vector3, width: float, p: Dictionary) -> void:
 	for y in [.18, .62, 1.04]:
@@ -324,6 +351,7 @@ func _notification(what: int) -> void:
 func update_lights(night: float) -> void:
 	if night == rendered_night: return
 	rendered_night = night
+	apartment_glass.set_shader_parameter("night", smoothstep(.2, .85, night))
 	if glass: glass.emission_energy_multiplier = smoothstep(.2, .85, night) * .55
 
 func _tube(lot: Lot, a: Vector3, b: Vector3, radius: float, finish: Material, semantic: String) -> void:

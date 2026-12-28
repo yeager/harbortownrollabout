@@ -20,6 +20,20 @@ func run() -> void:
 	game.set_process(false)
 	game.set_physics_process(false)
 	var infill = game.city_infill
+	var apartment_count := 0
+	for site: Dictionary in infill.SITES:
+		if site.kind != "home": continue
+		var home = infill.get_node(site.id)
+		var parts: Dictionary = home.get_meta("semantic_parts")
+		assert(parts.sidelight == 2 and parts["shop door"] == 1)
+		assert(parts["window sill"] == site.floors * 10 - 1, "No sill through the entrance")
+		var pane := home.get_node("Infill apartment panes") as MeshInstance3D
+		assert(mesh_cost(pane).triangles == (parts["window sill"] + 4) * 2)
+		var occupancy: PackedVector2Array = pane.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV2]
+		assert(Array(occupancy).any(func(state): return state.y == 0))
+		assert(Array(occupancy).any(func(state): return state.y > .99))
+		apartment_count += 1
+	assert(apartment_count == 3)
 	var additions: Array[AABB] = []
 	for lot in infill.lots:
 		for bounds: AABB in lot.buildings + lot.props:
@@ -84,6 +98,10 @@ func run() -> void:
 	assert(tree_count == 4 and costs.trees.size() == 4)
 
 	var output := OS.get_cache_dir().path_join("harbortown-city-infill-access-20261216.json")
-	FileAccess.open(output, FileAccess.WRITE).store_string(JSON.stringify(costs, "  "))
+	assert(DirAccess.make_dir_recursive_absolute(output.get_base_dir()) == OK)
+	var report := FileAccess.open(output, FileAccess.WRITE)
+	assert(report != null, "Could not open infill verification report")
+	report.store_string(JSON.stringify(costs, "  "))
+	report.close()
 	print("INFILL_ACCESS_OK: ", destinations.size(), " existing destinations retain 2m clearance; ", costs.paths.size(), " paths and four young trees accounted")
 	game._finish_quit(false)
