@@ -37,3 +37,15 @@ Each run used fresh XDG paths with an identical initial Mesa cache and CPU affin
 The game retains the original spheres. For a quiet-host retest, use the same flags above with the pinned engine and add `--experimental-lamp-lod` to the candidate runs only. The benchmark substitutes both meshes after startup. Check for 274 parts and two shared meshes. Confirm close and night views before considering a gameplay change.
 
 A separate 150-frame validation of the benchmark flag matched both trajectory checksums and produced a byte-identical final PNG to B1.
+
+## Night silhouettes
+
+The [night comparison](../verification/west-lamps-night.png) uses two groups of three columns. Each group shows the original spheres, the .025 experiment and the delayed .05 experiment. Rows use longitudinal offsets of 1, 3, 6, 9, 12, 16, 24 and 32 m. These are native 150 × 100 centre crops from 960 × 760 Linux Compatibility frames on llvmpipe. The first row looks directly into the illuminated diffuser.
+
+With seed 74 and time mode 1, freeze the city, hide the UI and parked cars and aim at the diffuser at (-500, 4.324, -43.08). Set vertical FOV to 39 degrees and far distance to 50 m. For offset d, place the camera relative to the diffuser at (-.52d, -min(.51d, 2.7), d) on the left and (.05d, -min(.51d, 2.7), -d) on the right. Refresh streetlight distance and allow six rendered frames per view.
+
+Against the original, 19 pixels across the 16 crops changed by more than 30 levels in any RGB channel at .025. At .05 only one did, in the oblique 24 m crop. A separate .0125 trial changed 16 such pixels at each of 6 and 9 m in the oblique view. Avoid that early transition. Static captures cannot rule out shimmer in motion.
+
+For the delayed trial, add `--experimental-lamp-lod-late` to the drive flags above. One delayed run followed by one control covered 150 frames each with the same player and traffic checksums as above. The delayed run substituted 274 parts using two shared meshes. Mean primitives fell from 706,143 to 695,287. Median draws stayed at 4,404, with differences on 26 individual frames. The final images differed at 34 pixels, three by more than 30 levels.
+
+Control versus delayed mean frame time was 77.19 versus 75.58 ms, median 76.39 versus 76.90 ms and p95 101.26 versus 85.73 ms. CPU pressure varied and the median moved in the opposite direction to the mean. This single pair supports a geometry reduction only. Gameplay still uses the original spheres.

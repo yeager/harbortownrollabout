@@ -30,6 +30,7 @@ extends SceneTree
 ## Use --lamp-shadows or --no-lamp-shadows to compare cast shadows independently of the platform default.
 ## Use --long-view to extend the camera range.
 ## Use --experimental-lamp-lod to simplify distant streetlamp housings and diffusers.
+## Use --experimental-lamp-lod-late instead to retain the full silhouette farther away.
 ## Use --near-lamp-shadows to cut off lamp shadows at 12 m while leaving the lights on.
 ## Use --no-streetlamp-beams to suppress streetlamp illumination while retaining the emissive lenses.
 ## --restore-cabinet-shadows restores the player ambulance fittings for matched drives.
@@ -342,8 +343,10 @@ func run() -> void:
 	if exclude_radio:
 		game.restoring_radio = true
 	game._start_game()
-	if "--experimental-lamp-lod" in options:
-		_install_lamp_lods(game)
+	if "--experimental-lamp-lod-late" in options:
+		_install_lamp_lods(game, .05)
+	elif "--experimental-lamp-lod" in options:
+		_install_lamp_lods(game, .025)
 	if exclude_radio:
 		game.radio_enabled = false
 		game.restoring_radio = false
@@ -1718,7 +1721,7 @@ func _pickup_open(camera: Camera3D, car: Node3D, originals: Array, replicas: Arr
 	camera.global_transform = pose
 	return valid
 
-func _install_lamp_lods(game: Node) -> void:
+func _install_lamp_lods(game: Node, edge_length: float) -> void:
 	var shells := {}
 	var count := 0
 	for light in game.street_lights:
@@ -1728,14 +1731,14 @@ func _install_lamp_lods(game: Node) -> void:
 		for fixture in mast.get_children():
 			if fixture is MeshInstance3D and fixture.mesh is SphereMesh:
 				if not shells.has(fixture.mesh):
-					shells[fixture.mesh] = _lamp_shell(fixture.mesh)
+					shells[fixture.mesh] = _lamp_shell(fixture.mesh, edge_length)
 				fixture.mesh = shells[fixture.mesh]
 				count += 1
 	print("Experimental road lamp LOD | parts ", count, " | shared meshes ", shells.size())
 
 # Reuse the full sphere vertices for distant fixtures. Keep both equator
 # rows and the UV seam, and skip the collapsed triangles at the poles.
-func _lamp_shell(source: SphereMesh) -> ArrayMesh:
+func _lamp_shell(source: SphereMesh, edge_length: float) -> ArrayMesh:
 	var stride := source.radial_segments + 1
 	var last := source.rings + 1
 	var rows := PackedInt32Array()
@@ -1752,6 +1755,6 @@ func _lamp_shell(source: SphereMesh) -> ArrayMesh:
 			if rows[band + 1] < last:
 				far.append_array(PackedInt32Array([a + 2, b + 2, b]))
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, source.get_mesh_arrays(), [], {.025: far})
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, source.get_mesh_arrays(), [], {edge_length: far})
 	mesh.surface_set_material(0, source.material)
 	return mesh
