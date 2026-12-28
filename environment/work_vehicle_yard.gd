@@ -1394,11 +1394,30 @@ func build_lift_truck(parent: Node3D) -> void:
 	outer.material_override = enamel
 	_round_lift_panel(outer, .03)
 	# Rigid feed lines stop at the telescoping collar, clear of the sliding section.
+	var zinc: StandardMaterial3D = city._material(STEEL, .43)
+	zinc.metallic = .52
+	var brass: StandardMaterial3D = city._material(Color("#c39851"), .37)
+	brass.metallic = .65
 	for side in [-1, 1]:
 		_cylinder(boom, "Hinge retainer", .071, .024, Vector3(side*.24,0,0), FRAME, Vector3.RIGHT)
-		_cylinder(boom, "Hydraulic line", .022, 3.08, Vector3(side*.218, .04, 1.83), FRAME, Vector3.BACK)
-		for z in [.31, 1.83, 3.35]:
-			_box(boom, "Line saddle", Vector3(.063,.093,.074), Vector3(side*.211,.04,z), STEEL)
+		_cylinder(boom, "Hydraulic line", .022, 3.08, Vector3(side*.245, .04, 1.83), FRAME, Vector3.BACK)
+		for z in [.54, 1.83, 3.12]:
+			_box(boom, "Line saddle", Vector3(.093,.083,.045), Vector3(side*.23,.04,z), STEEL).material_override = zinc
+		for direction in [-1, 1]:
+			var port := Vector3(side*.245, .04, 1.83 + direction*1.54)
+			_cylinder(boom, "Return elbow", .038, .103, port - Vector3.RIGHT*side*.013, STEEL, Vector3.RIGHT).material_override = zinc
+			var nut := _cylinder(boom, "Compression nut", .039, .058, port - Vector3.BACK*direction*.061,
+					Color("#c39851"), Vector3.BACK)
+			nut.material_override = brass
+			_cylinder(boom, "Crimp sleeve", .028, .077, port - Vector3.BACK*direction*.127, STEEL, Vector3.BACK).material_override = zinc
+	var fittings: Array[MeshInstance3D] = []
+	fittings.assign(boom.find_children("*", "MeshInstance3D", false, false))
+	fittings.erase(outer)
+	for part in fittings:
+		if part.mesh is CylinderMesh:
+			part.mesh = part.mesh.duplicate()
+			part.mesh.radial_segments = 6 if part.material_override == brass else 12
+	_group_lift_trim(boom, fittings, "Boom plumbing")
 	var collar := _box(boom, "Extension collar", Vector3(.435,.378,.14), Vector3(0,0,3.48), FRAME)
 	_round_lift_panel(collar, .025)
 	_cylinder(boom, "Boom hinge pin", .115,.47,Vector3.ZERO,STEEL,Vector3.RIGHT)
@@ -1408,21 +1427,30 @@ func build_lift_truck(parent: Node3D) -> void:
 	var basket := _pivot(extension, "Work basket", Vector3(0,0,1.66))
 	_box(basket, "Basket mounting yoke", Vector3(.57,.34,.21), Vector3(0,-.17,.09), FRAME)
 	_box(basket, "Non-slip basket floor", Vector3(1.09,.095,.85), Vector3(0,-.32,.56), STEEL)
+	var trim: Array[MeshInstance3D] = []
 	for x in [-.50,.50]:
 		_beam(basket, "Basket diagonal brace %s" % x, Vector3(x,-.245,.19), Vector3(x,.18,.93), .032,.032,STEEL)
 		_beam(basket, "Yoke wing %s" % x, Vector3(x*.48,-.10,.09), Vector3(x,-.313,.55), .052,.052,FRAME)
 		for z in [.18,.94]:
-			_beam(basket, "Basket rail post", Vector3(x,-.29,z), Vector3(x,.66,z), .045,.045,STEEL)
+			trim.append(_beam(basket, "Basket rail post", Vector3(x,-.29,z), Vector3(x,.66,z), .045,.045,STEEL))
 		for y in [.18,.66]:
-			_beam(basket, "Basket side rail", Vector3(x,y,.18), Vector3(x,y,.94), .044,.044,STEEL)
-		_box(basket, "Basket side kick plate", Vector3(.036,.16,.78), Vector3(x,-.20,.56), STEEL)
+			trim.append(_beam(basket, "Basket side rail", Vector3(x,y,.18), Vector3(x,y,.94), .044,.044,STEEL))
+		trim.append(_box(basket, "Basket side kick plate", Vector3(.036,.16,.78), Vector3(x,-.20,.56), STEEL))
 	for z in [.18,.94]:
 		for y in [.18,.66]:
-			_beam(basket, "Basket end rail", Vector3(-.50,y,z), Vector3(.50,y,z), .044,.044,STEEL)
+			trim.append(_beam(basket, "Basket end rail", Vector3(-.50,y,z), Vector3(.50,y,z), .044,.044,STEEL))
 	for z in range(7):
-		_box(basket, "Basket grip strip", Vector3(.91,.006,.02), Vector3(0,-.269,.25+z*.105), FRAME)
+		trim.append(_box(basket, "Basket grip strip", Vector3(.91,.006,.02), Vector3(0,-.269,.25+z*.105), FRAME))
+	_group_lift_trim(basket, trim, "Basket rails and treads")
 	_box(basket, "Basket control enclosure", Vector3(.25,.15,.13), Vector3(-.32,.55,.18), FRAME)
 	_box(basket, "Basket emergency stop", Vector3(.048,.025,.048), Vector3(-.35,.638,.18), RED)
+
+# Group only rigid trim in the frame it travels with. Keep the sliding arm and level basket independent.
+func _group_lift_trim(pivot: Node3D, parts: Array[MeshInstance3D], label: String) -> void:
+	preload("res://scripts/fixed_vehicle_assembly.gd").build(pivot, parts, label, 2, true)
+	for part in parts:
+		if part.layers == 0:
+			part.free()
 
 # Retain flat centres on the stamped panels and roll the edges into the adjacent face.
 func _round_lift_panel(part: MeshInstance3D, radius: float) -> void:

@@ -74,7 +74,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Heavy recovery truck | 70 | 70 | 75 | 55 | 65 | 70 | **55/100** | 45 | [Road ID 55](model-reviews/south-fleet.md) |
 | Racing sports car | 80 | 75 | 70 | 60 | 75 | 70 | **60/100** | 40 | [Road ID 56](model-reviews/south-fleet.md) |
 | Luxury saloon | 65 | 65 | 75 | 55 | 60 | 70 | **55/100** | 45 | [Road ID 57](model-reviews/south-fleet.md) |
-| Bucket truck | 60 | 60 | 65 | 55 | 50 | 65 | **50/100** | 50 | [Road ID 58](model-reviews/south-fleet.md) |
+| Bucket truck | 60 | 65 | 65 | 55 | 50 | 65 | **50/100** | 50 | [Boom plumbing](model-reviews/south-fleet.md#bucket-truck-hydraulic-fittings) |
 | Hooklift truck | 65 | 60 | 70 | 55 | 60 | 55 | **55/100** | 45 | [Wheel hardware](model-reviews/civic-fleet.md#construction-truck-wheel-hardware) |
 | Three-axle hooklift truck | 70 | 65 | 70 | 50 | 60 | 65 | **50/100** | 50 | [Road ID 63](model-reviews/south-fleet.md) |
 | Articulated dumper | 80 | 75 | 70 | 60 | 75 | 80 | **60/100** | 40 | [Road ID 64](model-reviews/south-fleet.md) |

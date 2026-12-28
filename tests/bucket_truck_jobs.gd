@@ -161,6 +161,8 @@ func run() -> void:
 		assert(jobs.stage == jobs.Stage.WORK and game.phone.town_activity.visible)
 		assert(not game.road_driver.visible and jobs.helper.visible)
 		assert(jobs.basket.global_basis.y.normalized().dot(Vector3.UP) > .999)
+		var rails := jobs.basket.get_node("Basket rails and treads") as MeshInstance3D
+		assert(rails.global_transform.is_equal_approx(jobs.basket.global_transform))
 		assert(jobs.basket.to_global(Vector3(0, .12, .94)).distance_to(jobs.item_position(i)) < (.43 if i == 0 else .3))
 		var stopped := {}
 		if i == 0:
@@ -443,6 +445,8 @@ func check_cab(game: Node3D) -> void:
 
 
 func check_ram(turret: Node3D, boom: Node3D) -> void:
+	var plumbing := boom.get_node("Boom plumbing") as MeshInstance3D
+	assert(plumbing.global_transform.is_equal_approx(boom.global_transform))
 	var yard := preload("res://environment/work_vehicle_yard.gd")
 	var ram := turret.get_node("Lift ram") as Node3D
 	var barrel := ram.get_node("Lift cylinder barrel") as MeshInstance3D

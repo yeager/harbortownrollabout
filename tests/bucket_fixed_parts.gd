@@ -15,6 +15,14 @@ func verify() -> void:
 	var lockers := model.get_node("Utility lockers/Locker panels and hardware") as MeshInstance3D
 	assert(lockers.get_meta("fixed_source_meshes") == 68 and lockers.mesh.get_surface_count() == 5)
 	var paint := model.get_node("Lift turret/Lift boom/Outer boom").material_override as StandardMaterial3D
+	var pipes := model.get_node("Lift turret/Lift boom/Boom plumbing") as MeshInstance3D
+	assert(pipes.get_meta("fixed_source_meshes") == 22 and pipes.mesh.get_surface_count() == 3)
+	assert(pipes.layers == 1 and pipes.mesh.has_meta("native_group_lods"))
+	var rails := model.get_node("Lift turret/Lift boom/Lift extension/Work basket/Basket rails and treads") as MeshInstance3D
+	assert(rails.get_meta("fixed_source_meshes") == 21 and rails.mesh.get_surface_count() == 2)
+	assert(rails.layers == 1 and rails.transform == Transform3D.IDENTITY)
+	assert(pipes.get_aabb().end.z < 3.41, "Feed lines must clear the extension collar")
+	assert(pipes.get_aabb().size.x > .56, "Both return elbows must project outside the boom")
 	assert(paint.detail_enabled and paint.detail_normal and paint.roughness_texture)
 	assert(model.find_children("Basket diagonal brace*", "MeshInstance3D", true, false).size() == 2)
 	var protected_meshes:=0

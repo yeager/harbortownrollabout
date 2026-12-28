@@ -25,3 +25,20 @@ Road ID 58 rises provisionally from 40 to 50. The [utility truck side view](<htt
 The pinned Linux fixed-parts test checked 68 stationary meshes grouped into five surfaces and 138 separate moving or optical meshes. The three jobs, basket levelling, traffic restart, front clearance at 23 positions per side and two checkpoint recoveries passed.
 
 An isolated 900 × 720 Compatibility run on llvmpipe used the same three camera transforms, 12 warm-up frames and 30 measured frames per view. Draw counts fell from 310 to 306, 156 to 151 and 184 to 181. Median frame intervals changed from 16.670 to 16.694 ms, 16.615 to 16.624 ms and 16.670 to 16.640 ms. No measurable FPS gain at this cadence.
+
+## Bucket truck hydraulic fittings
+
+[Matched views, original at left](../verification/bucket-unions.jpg) show the hinge, extension collar, outer boom and full truck. Both lines now terminate in transverse elbows through brass compression nuts and steel sleeves. Three saddles on each side clear the connections. The fittings are a generic interpretation. The utility fleet photographs in the [earlier review](#bucket-truck-revision) establish the truck class but do not resolve individual ports. Detail rises from 60 to 65. Likeness remains 50 and limits the overall score because the cab still has a boxy profile.
+
+The 22 outer boom parts share three surfaces. The 21 rails, kick plates and treads share two on the independently leveling basket. Native distance meshes are generated for both groups. The job test checks plumbing alignment during travel, rail alignment at each destination, bus clearance and lamp clearance. All three jobs and 184 carrier clearance poses passed.
+
+Both checkpoint recoveries passed. With both trucks loaded, the second model was slower in every view regardless of which version loaded first. The comparison below therefore used four separate Linux llvmpipe Compatibility processes in ABBA order, only one model per process, 960 × 760 with shadows. Each view used ten warm-up frames then two 24-frame sweeps per process, giving 96 samples per variant. Counts include shadow passes. Values run from original to revised.
+
+| View | Draws | Mean ms | p95 ms |
+|---|---:|---:|---:|
+| Hinge | 430 → 358 | 29.67 → 29.71 | 32.64 → 33.44 |
+| Collar | 122 → 118 | 22.65 → 22.95 | 25.27 → 25.70 |
+| Boom | 430 → 375 | 22.94 → 23.54 | 25.14 → 27.93 |
+| Full truck | 635 → 584 | 21.90 → 21.03 | 24.50 → 23.16 |
+
+The full truck improved in this sample. The close views cost slightly more, especially the boom p95. Check that view on hardware before drawing gameplay or Windows conclusions.
