@@ -179,6 +179,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Quay neighbour 1, blue](model-reviews/quay-residents-20261228.md#rest-posture-and-facial-shadows) | 65 | 55 | 70 | 55 | 55 | 70 | **55/100** |
 | [Quay neighbour 2, rust](model-reviews/quay-residents-20261228.md#rest-posture-and-facial-shadows) | 65 | 55 | 65 | 55 | 55 | 70 | **55/100** |
 | [Quay neighbour 3, green](model-reviews/quay-residents-20261228.md#rest-posture-and-facial-shadows) | 65 | 55 | 70 | 55 | 55 | 70 | **55/100** |
+| [Outdoor hockey rink](model-reviews/ice-rink-20261223.md#assembled-rink) | 75 | 65 | 70 | 55 | 60 | 75 | **55/100** |
 | [Arcade and school bench](model-reviews/arcade-bench.md#waiting-seats-28-december-2026) | 75 | 65 | 70 | 55 | 65 | 70 | **55/100** |
 | [Tram shelter bench](model-reviews/tram-bench-seat-20261219.md#timber-revision) | 70 | 65 | 70 | 60 | 65 | 70 | **60/100** |
 

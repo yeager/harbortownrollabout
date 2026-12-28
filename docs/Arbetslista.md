@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Rate the outdoor rink and skip ice shading and markings on bare concrete](model-reviews/ice-rink-20261223.md#assembled-rink).
 - [x] [Check continuous traffic rendering and identify three repeatable stalls](test-reviews/junction-route-reach-cache-20261226.md#continuous-rendering).
 - [x] [Skip unreachable junction approach samples and verify wraps, displaced starts and traffic queues](test-reviews/junction-route-reach-cache-20261226.md#distance-bounded-approach-sampling).
 - [x] [Keep police motorcycle contact shadows under both tyres on slopes and hide them in jumps](model-reviews/emergency-fleet.md#motorcycle-contact-shadows).

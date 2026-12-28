@@ -14,6 +14,7 @@ func run() -> void:
 	game._change_seat()
 	var rink = game.hockey_rink
 	rink.set_process(false)
+	check_ice_visibility(rink)
 	assert(game.walker.visible and not rink.driving)
 	assert(not rink.board(), "Distant player must not board")
 	game.walker.global_position = rink.machine.find_child("Boarding point", true, false).global_position
@@ -58,6 +59,7 @@ func run() -> void:
 	assert(game.walker.visible and not rink.operator.visible and not rink.driving)
 	assert(game._on_foot_clear(game.walker.global_position))
 	assert(rink.restore(saved))
+	assert(rink.visuals.markings.visible and rink.visuals.ice_surface.get_shader_parameter("has_ice"))
 	game._sync_machine_listener()
 	assert(rink.driving and rink.operator.visible and not game.walker.visible)
 	assert(rink.coverage.covered_count == covered)
@@ -74,6 +76,7 @@ func run() -> void:
 	assert(game.wallet == coins_before + 25, "Completion reward must be paid once")
 	game.mode = "menu"
 	game._resume_road_checkpoint()
+	assert(rink.visuals.markings.visible and rink.visuals.ice_surface.get_shader_parameter("has_ice"))
 	assert(rink.completed and game.wallet == coins_before + 25)
 	assert(rink.coverage.covered_count == rink.coverage.eligible_count)
 	assert(game.phone.delivery_receipts.has(rink.RECEIPT))
@@ -85,3 +88,17 @@ func run() -> void:
 		assert(rink.visuals.texture.get_image().get_data() == rink.coverage.pixels)
 	print("Rink activity: drive, gate, ice, stationary hold, atomic resume and one-time reward passed")
 	game._finish_quit(false)
+
+func check_ice_visibility(rink) -> void:
+	var visuals = rink.visuals
+	assert(not visuals.markings.visible and not visuals.ice_surface.get_shader_parameter("has_ice"))
+	rink.coverage.stamp(Vector2(-1, 0), Vector2(1, 0), 1.956)
+	visuals.upload_elapsed = 0.0
+	visuals.upload()
+	assert(not visuals.markings.visible and not visuals.ice_surface.get_shader_parameter("has_ice"))
+	visuals.upload_elapsed = 0.1
+	visuals.upload()
+	assert(visuals.markings.visible and visuals.ice_surface.get_shader_parameter("has_ice"))
+	rink.coverage.clear()
+	visuals.upload(true)
+	assert(not visuals.markings.visible and not visuals.ice_surface.get_shader_parameter("has_ice"))

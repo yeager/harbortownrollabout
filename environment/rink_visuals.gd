@@ -11,6 +11,8 @@ var obstacle_bounds: Array[int] = []
 var texture: ImageTexture
 var uploaded_revision := -1
 var upload_elapsed := 0.0
+var markings: MeshInstance3D
+var ice_surface: ShaderMaterial
 var ice_finishes: Array[ShaderMaterial] = []
 var lenses: StandardMaterial3D
 
@@ -57,15 +59,15 @@ func build(rink: Node3D) -> void:
 		obstacle_bounds.append(gate_bounds.back())
 	texture = ImageTexture.create_from_image(owner.coverage.image())
 	var ice := model.find_child("Rink ice", true, false) as MeshInstance3D
-	var finish := ShaderMaterial.new()
-	finish.shader = preload("res://environment/rink_ice.gdshader")
-	finish.set_shader_parameter("coverage", texture)
-	finish.set_shader_parameter("ice_detail", ICE_DETAIL)
-	finish.set_shader_parameter("rink_origin", owner.global_position)
-	ice_finishes.append(finish)
-	ice.material_override = finish
+	ice_surface = ShaderMaterial.new()
+	ice_surface.shader = preload("res://environment/rink_ice.gdshader")
+	ice_surface.set_shader_parameter("coverage", texture)
+	ice_surface.set_shader_parameter("ice_detail", ICE_DETAIL)
+	ice_surface.set_shader_parameter("rink_origin", owner.global_position)
+	ice_finishes.append(ice_surface)
+	ice.material_override = ice_surface
 	ice.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var markings := model.find_child("Hockey markings", true, false) as MeshInstance3D
+	markings = model.find_child("Hockey markings", true, false) as MeshInstance3D
 	for index in markings.mesh.get_surface_count():
 		var original := markings.get_active_material(index) as StandardMaterial3D
 		var ink := ShaderMaterial.new()
@@ -129,5 +131,10 @@ func pose_gates(service: bool, public: bool, delta: float) -> void:
 func upload(force := false) -> void:
 	if texture != null and uploaded_revision != owner.coverage.revision and (force or upload_elapsed >= .1):
 		texture.update(owner.coverage.image())
+		# Keep both passes in step with the throttled coverage texture.
+		var has_ice: bool = owner.coverage.covered_count > 0
+		if uploaded_revision < 0 or markings.visible != has_ice:
+			markings.visible = has_ice
+			ice_surface.set_shader_parameter("has_ice", has_ice)
 		uploaded_revision = owner.coverage.revision
 		upload_elapsed = 0.0
