@@ -41,7 +41,8 @@ var posed_steering := INF
 var q_down := false
 var e_down := false
 var spray_time := 0.0
-var gun_landing := Vector3.ZERO
+const DEFAULT_REACH := 8.0
+var gun_reach := DEFAULT_REACH
 var stamp_timer := 0.0
 var machine_bound := -1
 var nearby_bounds: Array[int] = []
@@ -195,15 +196,15 @@ func set_spray(value: bool) -> void:
 	if not is_instance_valid(spray_mesh): return
 	spray_mesh.visible = value
 	if value:
+		_draw_spray()
 		if not pump_audio.playing: pump_audio.play()
 	else: pump_audio.stop()
 
 func toggle_spray() -> void: set_spray(not spraying)
 func toggle_mode() -> void:
 	gun_mode = not gun_mode
-	if gun_mode:
-		gun_landing = to_local(tip.global_position) + global_basis.inverse() * tip.global_basis.z * 7
-		gun_landing.y = .025
+	gun_reach = DEFAULT_REACH
+	if spraying: _draw_spray()
 
 func _water_at(point: Vector3, radius: float) -> void:
 	var p := Vector2(point.x,point.z)
@@ -226,14 +227,27 @@ func _spray_target() -> Vector3:
 	var origin := to_local(turret.global_position)
 	var best := Vector3.INF
 	var distance := 11.0
+	# Keep row-major tie order. Skip wet spans and cells outside the best reach.
+	var next_dry := moisture.find(0)
 	for z in HEIGHT:
-		for x in WIDTH:
-			if moisture[z*WIDTH+x] != 0: continue
-			var point := Vector3((x+.5)*CELL-HALF.x,0,(z+.5)*CELL-HALF.y)
-			var d := Vector2(point.x-origin.x,point.z-origin.z).length()
+		if next_dry < 0: break
+		var row := z * WIDTH
+		if next_dry >= row + WIDTH: continue
+		var depth := (z+.5)*CELL-HALF.y
+		var dz := depth - origin.z
+		if absf(dz) > distance: continue
+		var first := maxi(0, floori((origin.x-distance+HALF.x)/CELL))
+		var limit := row + mini(WIDTH, ceili((origin.x+distance+HALF.x)/CELL))
+		if next_dry < row + first:
+			next_dry = moisture.find(0, row + first)
+		while next_dry >= 0 and next_dry < limit:
+			var x := (next_dry-row+.5)*CELL-HALF.x
+			if x-origin.x > distance: break
+			var d := Vector2(x-origin.x,dz).length()
 			if d > 1.2 and d < distance:
 				distance = d
-				best = point
+				best = Vector3(x,0,depth)
+			next_dry = moisture.find(0, next_dry+1)
 	return best
 
 func _draw_spray() -> void:
@@ -243,14 +257,19 @@ func _draw_spray() -> void:
 		var origin := to_local(outlets[n].global_position)
 		var right_axis: Vector3 = global_basis.inverse() * outlets[n].global_basis.x
 		var forward: Vector3 = global_basis.inverse() * outlets[n].global_basis.z
-		var end := gun_landing if gun_mode else origin + forward*1.14 + right_axis*(-.8 if n == 0 else .8) - Vector3.UP*.58
+		var end := origin + forward*1.14 + right_axis*(-.8 if n == 0 else .8) - Vector3.UP*.58
+		var control := Vector3.ZERO
+		if gun_mode:
+			# Keep the stream on the current barrel heading while turning or resuming.
+			end = to_local(turret.global_position) + Vector3(forward.x,0,forward.z).normalized()*gun_reach
+			end.y = .025
+			control = origin + forward * origin.distance_to(end) * .52
 		for i in count:
 			var t := fposmod(spray_time*1.7+fposmod(i*.618034,1.0),1.0)
 			var spread := sin(i*17.3)*t
 			var pos := origin.lerp(end,t)
 			if gun_mode:
 				# The initial tangent follows the barrel before gravity bends the stream.
-				var control := origin + forward * origin.distance_to(end) * .52
 				pos = origin*(1-t)*(1-t) + control*2*(1-t)*t + end*t*t
 			else:
 				pos.y += sin(t*PI)*.10
@@ -293,8 +312,9 @@ func advance(keys: Vector2, delta: float) -> void:
 				var heading := atan2(local.x,local.z)
 				turret.rotation.y = rotate_toward(turret.rotation.y,heading,.35)
 				if absf(angle_difference(turret.rotation.y,heading)) < .08:
-					gun_landing = target + Vector3.UP*.025
+					turret.rotation.y = heading
 					var reach := Vector2(local.x,local.z).length()
+					gun_reach = reach
 					nozzle.rotation.x = -clampf(atan2(4.0,reach),.20,.95)
 					_water_at(target,2.4)
 		else:
@@ -331,7 +351,7 @@ func reset() -> void:
 	turret.rotation.y = 0
 	nozzle.rotation.x = -.3
 	stamp_timer = 0
-	gun_landing = Vector3.ZERO
+	gun_reach = DEFAULT_REACH
 	drive_speed = 0
 	steering = 0
 	posed_steering = INF

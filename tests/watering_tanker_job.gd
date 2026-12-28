@@ -31,8 +31,10 @@ func run() -> void:
 	assert(job.moisture.count(255) > 0, "Rear fans must water while driving")
 	job.toggle_mode()
 	assert(job.gun_mode)
+	_check_targets(job)
 	var saved: Dictionary = job.checkpoint()
 	assert(job.leave(true) and job.restore(saved) and job.driving and job.spraying)
+	_check_stream(job)
 	for x in [-4.0,0.0,4.0]:
 		job.machine.transform = Transform3D(Basis.IDENTITY,Vector3(x,0,-1))
 		game.replace_building_bound(job.machine_bound,job.machine.global_transform * job.HULL)
@@ -49,3 +51,46 @@ func run() -> void:
 	assert(not job.completed and job.moisture.count(255) == 0)
 	print("WATERING_TANKER_JOB_PASS driving fans gun coverage restore reset")
 	game._finish_quit(false)
+
+func _check_targets(job: Node3D) -> void:
+	var pose: Transform3D = job.machine.transform
+	var moisture: PackedByteArray = job.moisture
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 293
+	for wet in [0.0, .5, .95, 1.0]:
+		for sample in 32:
+			job.moisture = moisture.duplicate()
+			for i in moisture.size():
+				job.moisture[i] = 255 if rng.randf() < wet else 0
+			job.machine.position = Vector3(rng.randf_range(-18,18),0,rng.randf_range(-10,10))
+			var origin := job.to_local(job.turret.global_position)
+			var best := Vector3.INF
+			var distance := 11.0
+			for z in job.HEIGHT:
+				for x in job.WIDTH:
+					if job.moisture[z*job.WIDTH+x]: continue
+					var point := Vector3((x+.5)*job.CELL-job.HALF.x,0,(z+.5)*job.CELL-job.HALF.y)
+					var d := Vector2(point.x-origin.x,point.z-origin.z).length()
+					if d > 1.2 and d < distance:
+						distance = d
+						best = point
+			assert(job._spray_target() == best)
+	job.moisture = moisture
+	job.machine.transform = pose
+
+func _check_stream(job: Node3D) -> void:
+	if DisplayServer.get_name() == "headless": return
+	for heading in [0.0, 1.65, -1.65, 0.0]:
+		if heading != 0.0 or job.turret.rotation.y != 0.0:
+			job.turret.rotation.y = heading
+			job._draw_spray()
+		var origin := job.to_local(job.tip.global_position)
+		var direction: Vector3 = job.global_basis.inverse() * job.tip.global_basis.z
+		var forward := Vector3(direction.x,0,direction.z).normalized()
+		var reach := 0.0
+		for i in 60:
+			var drop: Vector3 = job.spray_mesh.multimesh.get_instance_transform(i).origin
+			var along := (drop-origin).dot(forward)
+			assert(along > -.001, "Water behind barrel")
+			reach = maxf(reach,along)
+		assert(reach > 5.0)
