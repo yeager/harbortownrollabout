@@ -1,0 +1,92 @@
+extends RefCounted
+## Static paint equipment in carrier coordinates. The moving spray arm stays separate.
+
+const Fixed = preload("res://scripts/fixed_vehicle_assembly.gd")
+const RoundedPanel = preload("res://vehicles/rounded_vehicle_panel.gd")
+const GROUP := "Marking platform equipment"
+const KEY := "marking-platform/v1"
+
+var yard
+var root: Node3D
+var parts: Array[MeshInstance3D] = []
+var fittings: Dictionary = {}
+
+func build(builder, parent: Node3D) -> void:
+	if Fixed.restore_lod_cached(parent, GROUP, KEY):
+		return
+	yard = builder
+	root = parent
+	var steel := _finish("#a3b2b9", .37, .68)
+	var rubber := _finish("#252c33", .81)
+	var teal := _finish("#347270", .39)
+	var yellow := _finish("#e7a921", .45)
+	var enamel := _finish("#d1dada", .32)
+	_box("Generator", Vector3(0, 1.75, -.60), Vector3(1.86, 1.04, 1.53), teal, .065)
+	for side in [-1, 1]:
+		var x: float = side * .60
+		var rail: float = side * 1.077
+		_box("Grille recess", Vector3(side * .931, 1.77, -.81), Vector3(.016, .71, .76), rubber)
+		for row in 7:
+			_box("Air louvre", Vector3(side * .951, 1.50 + row * .09, -.81),
+				Vector3(.045, .032, .70), teal).rotation.z = side * .36
+		_box("Access door", Vector3(side * .937, 1.77, -.13), Vector3(.025, .72, .46), teal)
+		_box("Recessed pull", Vector3(side * .953, 1.78, -.21), Vector3(.013, .15, .043), rubber)
+		# Circular collars follow the tank wall without protruding square corners.
+		_tube(Vector3(x, 1.23, 1.10), Vector3(x, 2.50, 1.10), .48, enamel)
+		for height in [1.29, 2.36]:
+			_tube(Vector3(x, height - .04, 1.10), Vector3(x, height + .04, 1.10), .492, steel)
+		_tube(Vector3(x, 2.50, 1.10), Vector3(x, 2.53, 1.10), .302, rubber)
+		_tube(Vector3(x, 2.53, 1.10), Vector3(x, 2.59, 1.10), .29, steel)
+		for dz in [-.09, .09]:
+			_box("Handle foot", Vector3(x, 2.62, 1.10 + dz), Vector3(.029, .06, .029), rubber)
+		_box("Filler handle", Vector3(x, 2.66, 1.10), Vector3(.034, .028, .212), rubber)
+		# The outlets meet the transverse header behind the vessels.
+		_tube(Vector3(x, 1.54, 1.57), Vector3(x, 1.54, 1.66), .072, steel)
+		_tube(Vector3(x, 1.54, 1.66), Vector3(x, 1.54, 1.82), .044, rubber)
+		_tube(Vector3(x, 1.54, 1.72), Vector3(x, 1.67, 1.72), .023, steel)
+		_box("Shutoff lever", Vector3(x, 1.68, 1.72), Vector3(.19, .026, .038), yellow)
+		_box("Toe board", Vector3(rail, 1.324, 2.77), Vector3(.058, .188, 2.12), yellow)
+		for z in [1.76, 2.77, 3.78]:
+			_box("Stanchion", Vector3(rail, 1.70, z), Vector3(.052, .94, .052), steel)
+		for h in [1.77, 2.17]:
+			_tube(Vector3(rail, h, 1.734), Vector3(rail, h, 3.806), .032, yellow)
+		_box("Side board", Vector3(rail, 1.31, -.65), Vector3(.058, .16, 1.88), yellow)
+	_tube(Vector3(-.64, 1.54, 1.80), Vector3(.75, 1.54, 1.80), .045, steel)
+	# Drop through a deck gland, then route aft to the flexible carriage lead.
+	_tube(Vector3(.73, 1.54, 1.80), Vector3(.73, 1.32, 1.80), .038, rubber)
+	_tube(Vector3(.73, 1.32, 1.80), Vector3(.73, 1.32, 3.32), .038, rubber)
+	_tube(Vector3(.73, 1.32, 3.32), Vector3(.89, 1.32, 3.32), .038, rubber)
+	_tube(Vector3(.89, 1.35, 3.32), Vector3(.89, 1.24, 3.32), .071, steel)
+	_tube(Vector3(.89, 1.25, 3.32), Vector3(.89, .68, 3.30), .038, rubber)
+	_box("Pedestal foot", Vector3(-.44, 1.26, 2.85), Vector3(.38, .06, .38), steel)
+	_tube(Vector3(-.44, 1.29, 2.85), Vector3(-.44, 1.59, 2.85), .084, steel)
+	_box("Seat cushion", Vector3(-.44, 1.66, 2.85), Vector3(.47, .14, .48), rubber, .052)
+	_box("Backrest", Vector3(-.44, 1.86, 3.11), Vector3(.47, .43, .09), rubber, .04)
+	Fixed.build_lod_cached(root, parts, GROUP, KEY)
+
+func _finish(color: String, roughness: float, metallic := 0.0) -> StandardMaterial3D:
+	var finish := StandardMaterial3D.new()
+	finish.albedo_color = Color(color)
+	finish.roughness = roughness
+	finish.metallic = metallic
+	return finish
+
+func _box(label: String, at: Vector3, size: Vector3, finish: Material, radius := 0.0) -> MeshInstance3D:
+	var part: MeshInstance3D = yard._box(root, label, size, at, Color.WHITE)
+	if radius > 0.0:
+		part.mesh = RoundedPanel.build(size, radius)
+	part.material_override = finish
+	parts.append(part)
+	return part
+
+func _tube(a: Vector3, b: Vector3, radius: float, finish: Material) -> void:
+	var part: MeshInstance3D = yard._cylinder(root, "Plumbing", radius, a.distance_to(b), (a + b) * .5, Color.WHITE, b - a)
+	# Narrow fittings need fewer facets than the tanks. Never edit the shared yard cylinder.
+	if radius < .10:
+		if not fittings.has(part.mesh):
+			var fitting := part.mesh.duplicate() as CylinderMesh
+			fitting.radial_segments = 8 if radius < .05 else 12
+			fittings[part.mesh] = fitting
+		part.mesh = fittings[part.mesh]
+	part.material_override = finish
+	parts.append(part)

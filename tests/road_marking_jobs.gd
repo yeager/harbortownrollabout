@@ -3,6 +3,16 @@ extends SceneTree
 func _initialize() -> void:
 	check.call_deferred()
 
+func has_task(game, source: String) -> bool:
+	# The phone stores the translation key so switching languages updates its rows.
+	if game.phone.current_job != source or not game.mission_marker.visible:
+		return false
+	game.phone._show_action_rows(game.phone._active_jobs())
+	var row := game.phone.action_rows.get_child(0).get_child(1) as Label
+	var caption := game.mission_marker.get_node("MissionLabel") as Label3D
+	return row.can_auto_translate() and row.tr(row.text) == tr(source) \
+		and caption.text == tr(source) and game.mission_label.text == tr(source)
+
 func paint(game, start: Vector3, direction: Vector3, tool: Vector3, finished: Callable) -> bool:
 	var basis := Basis.looking_at(direction)
 	var center := start - basis * tool - direction * 1.0 + Vector3.BACK * .40
@@ -58,7 +68,7 @@ func check() -> void:
 					printerr("A painted crosswalk stripe left the asphalt at ", Vector2(x, z))
 					quit(1)
 					return
-	if game.phone.current_job != tr("Paint the centerline") or game.mission_label.text != tr("Paint the centerline"):
+	if not has_task(game, "Paint the centerline"):
 		printerr("The next marking task did not appear after the crosswalk")
 		quit(1)
 		return
@@ -67,7 +77,7 @@ func check() -> void:
 		printerr("Could not finish the centerline with a small offset from the guide: ", game.ambulance.position)
 		quit(1)
 		return
-	if game.phone.current_job != tr("Paint the parking bays") or game.mission_label.text != tr("Paint the parking bays"):
+	if not has_task(game, "Paint the parking bays"):
 		printerr("The parking task did not appear after the centerline")
 		quit(1)
 		return

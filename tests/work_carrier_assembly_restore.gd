@@ -26,6 +26,8 @@ func assemblies(model:Node) -> Array[Node]:
 	var found:Array[Node]=[]
 	for node in model.find_children('*','Node3D',true,false):
 		var label:=String(node.name)
+		if label in ["Marking platform equipment", "Stowed suction pipes and side guards", "Door bolt circle", "Jetting hose coil", "Suction hose ribs"]:
+			found.append(node)
 		if label=='Formed commercial frame' or label=='Supported rear wheel bodywork' or label=='Supported vacuum equipment lockers' or label.begins_with('Supported body subframe ') or label.begins_with('Curved vacuum tank saddle '):found.append(node)
 	return found
 
@@ -44,6 +46,14 @@ func verify() -> void:
 		Batcher.lod_meshes.clear()
 		var cold:=Node3D.new();fixture.add_child(cold);builder.call(variant[1],cold)
 		var expected:=assemblies(cold)
+		if variant[0] == "marking":
+			var deck := cold.get_node("Marking platform equipment") as MeshInstance3D
+			assert(deck.mesh.get_surface_count() == 5)
+			assert(deck.get_meta("fixed_source_meshes") >= 60)
+			var carriage := cold.get_node("Spray carriage slide/Spray head carriage") as Node3D
+			assert(not deck.get_aabb().has_point(deck.to_local(carriage.global_position)))
+			if not cold_only:
+				assert(deck.mesh.has_meta("fixed_vehicle_lods"))
 		assert(expected.size()>=3)
 		assert(not Batcher.lod_meshes.is_empty())
 		var warm:=Node3D.new();fixture.add_child(warm)
@@ -52,6 +62,8 @@ func verify() -> void:
 		var hashes:={}
 		for index in expected.size():
 			assert(expected[index].name==actual[index].name)
+			if expected[index] is MeshInstance3D:
+				assert(expected[index].mesh == actual[index].mesh)
 			for part in expected[index].find_children('*','MeshInstance3D',true,false):
 				if part.mesh.has_meta('fixed_vehicle_lods'):
 					var cached:=actual[index].get_node(expected[index].get_path_to(part)) as MeshInstance3D

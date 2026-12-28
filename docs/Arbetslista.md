@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Support the road marking platform rails, fit valves and route the paint line](model-reviews/north-fleet.md#road-marking-platform).
+- [ ] Review hose elbows and operator controls on the marking truck.
 - [x] [Review the vacuum tank ends, add hose storage and guard rails](model-reviews/north-fleet.md#vacuum-tank-and-hose-storage) and check repeated truck construction.
 - [x] [Seat timber cargo on the bunks](model-reviews/north-fleet.md#timber-load), vary log diameters and combine cut ends with bark.
 - [ ] Review bark knots, wear and the open grapple clearance during manual crane movement.
@@ -38,7 +40,7 @@
 - [x] [Review gallery slots 29–36 and fit the paver lights](model-reviews/civic-fleet.md).
 - [x] [Rebuild the gullwing roof and check the glass fit](model-reviews/civic-fleet.md#gullwing-roof). Continue with the lower door recess, pillar shape and remaining mesh findings.
 - [x] [Review eight more vehicles and detail the concrete pump](model-reviews/north-fleet.md).
-- [ ] Inspect tipper and mixer cab lamps, vintage car and supercar signal mounts and road marker plumbing.
+- [ ] Inspect tipper and mixer cab lamps, and vintage car and supercar signal mounts.
 - [x] [Review gallery slots 47–54 and fit quad signals to the rack and rear lenses](model-reviews/east-fleet.md).
 - [x] [Fit motorhome and caravan signals and shade the six living-area panes](model-reviews/east-fleet.md#motorhome-revision).
 - [ ] Refine the motorhome cab transition, headlamp shape and night glazing.

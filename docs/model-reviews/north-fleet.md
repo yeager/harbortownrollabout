@@ -51,3 +51,21 @@ The Linux Compatibility checks covered head curvature, 50 tyre poses against cab
 [Rear service views](../verification/vacuum-door-20261228.jpg) use a separate fixture at 0°, 45° and 95° because a building blocked the fourth city camera. The drain scenario verified hose lowering, retraction, saved drainage and renewed flooding after heavy rain.
 
 Godot NG 26443087b on Linux Compatibility with eight llvmpipe workers at 900 × 720. Two fresh profiles used matching daylight cameras and six settling frames before twelve timed frames per view. Draws changed from 1609 to 1557 at the cab quarter, 1255 to 1261 broadside and 1276 to 1234 near the rear. Mean milliseconds per frame changed from 46.50 to 46.87, 38.95 to 37.47 and 48.10 to 48.87 respectively. These short samples are mixed.
+
+## Road marking platform
+
+The [cold paint carrier](https://commons.wikimedia.org/wiki/File%3ADY-TMAL_cold_paint_road_marking_truck.jpg) and [Hofmann H75](https://www.hofmannmarking.de/en/products/machines/h75) informed the side protection, tank access and machinery layout. The game retains its two upright vessels and original chassis. [Rear and side comparisons](../verification/marking-deck-20261228.jpg) show the original above and revision below. The previous rails had no uprights, the seat lacked a base and the tank straps projected square corners.
+
+Each tank now has round bands, a sealed lid with a handle and a shutoff feeding the transverse header. The fixed hose reaches the existing carriage lead. A supported seat, double yellow rails, toe boards and vented generator replace the bare platform. Enamel, rubber, painted panels and steel use five shared surfaces. The spray mechanism remains independent. The rigid hose bends, simple valve handles and lack of an operator console limit the result. Provisional detail rises to 60, material response to 50 and likeness to 55.
+
+The assembly restore test checks the deck on initial and cached builds, including mesh identity and the independent spray carriage. Carrier frame, rear bodywork and cab LOD checks passed. The marking job test now checks the source key separately from localized phone, marker and HUD text. The Swedish run painted the crosswalk, centerline and parking dividers, including progress, sound, receipts and rewards.
+
+[Matched city views](../verification/marking-city-20261228.jpg) compare original equipment on the left with revised equipment on the right. A building hid the rear in the initial separate runs. The paired test uses a closer rear camera. Godot NG 26443087b on Linux Compatibility, eight llvmpipe workers at 900 × 720, same paused city, ABBA BAAB order. Each block settled for three frames and measured ten frames for 40 timed frames per version per view.
+
+| View | Original draws | Original ms/frame | Revised draws | Revised ms/frame |
+| --- | ---: | ---: | ---: | ---: |
+| Cab quarter | 1483 | 46.70 | 1469 | 46.46 |
+| Side | 1251 | 36.80 | 1239 | 36.87 |
+| Rear deck | 870 | 36.19 | 861 | 37.87 |
+
+The first revision cost 2.43 ms/frame in the rear view. Reducing small fittings to eight or twelve sides, simplifying the access doors and removing the clearcoat layer left 2,504 source triangles across 69 batched parts. The final rear view still costs 1.68 ms/frame more than the original. The other timings are close. Draw counts fell across all three views. These measurements do not establish a general speedup.

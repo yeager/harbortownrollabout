@@ -2495,21 +2495,12 @@ func _build_milling_track(pod: WorkBeltLoop, side: float) -> void:
 	pod.advance(0.0)
 
 func build_marking_truck(parent: Node3D) -> void:
-	var teal := Color("#3d7777")
 	_carrier(parent, YELLOW,[-3.07,1.53,2.65],3.87,true)
 	_build_work_truck_cockpit(parent)
 	_fit_lift_instruments(parent,true)
 	var body_deck:=_box(parent,"Marking platform",Vector3(2.25,.16,5.48),Vector3(0,1.15,1.11),FRAME)
 	preload("res://vehicles/formed_work_frame.gd").support_deck(self,parent,body_deck)
-	_box(parent,"Generator enclosure",Vector3(1.86,1.07,1.53),Vector3(0,1.73,-.60),teal)
-	for side in [-1,1]:
-		var x: float = side*.60
-		_cylinder(parent,"Paint vessel",.48,1.27,Vector3(x,1.87,1.10),WHITE)
-		_cylinder(parent,"Tank access cap",.29,.10,Vector3(x,2.54,1.10),STEEL)
-		_box(parent,"Tank strap",Vector3(.92,.10,.9),Vector3(x,1.81,1.10),STEEL)
-		_beam(parent,"Platform side rail",Vector3(side*1.1,1.9,1.9),Vector3(side*1.1,1.9,3.62),.056,.055,STEEL)
-	_box(parent,"Operator seat",Vector3(.47,.14,.48),Vector3(-.44,1.66,2.85),FRAME)
-	_box(parent,"Operator backrest",Vector3(.47,.43,.09),Vector3(-.44,1.86,3.11),FRAME)
+	preload("res://vehicles/marking_platform.gd").new().build(self, parent)
 	var rail_origin := Vector3(.80,.66,3.54)
 	_box(parent, "Guide rail housing", Vector3(.90,.20,.25), rail_origin-Vector3.RIGHT*.32, FRAME)
 	var arm := _pivot(parent, "Spray carriage slide", rail_origin)
@@ -2532,7 +2523,6 @@ func build_marking_truck(parent: Node3D) -> void:
 	gauge_wheel.add_to_group("yard_wheels")
 	_cylinder(gauge_wheel, "Gauge wheel", .11,.083,Vector3.ZERO,TIRE,Vector3.RIGHT)
 	_cylinder(gauge_wheel, "Gauge wheel hub", .065,.096,Vector3.ZERO,STEEL,Vector3.RIGHT)
-	_shaft(parent, "Paint hose supply", Vector3(.62,1.58,1.39), Vector3(.89,.68,3.30),.038,TIRE)
 	_shaft(arm, "Flexible paint hose", Vector3(.09,.02,-.24), Vector3(.70,-.06,-.12),.027,TIRE)
 
 func _build_lift_seats(parent: Node3D) -> void:
