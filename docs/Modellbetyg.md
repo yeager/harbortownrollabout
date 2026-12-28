@@ -49,11 +49,11 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Compact MPV | 75 | 70 | 75 | 55 | 70 | 70 | **55/100** | 45 | [Road ID 28](model-reviews/civic-fleet.md) |
 | Classic saloon | 70 | 65 | 75 | 55 | 65 | 70 | **55/100** | 45 | [Road ID 29](model-reviews/civic-fleet.md) |
 | Family estate | 75 | 65 | 65 | 55 | 65 | 70 | **55/100** | 45 | [Road ID 30](model-reviews/civic-fleet.md#family-estate-finishes) |
-| Tipper truck | 65 | 60 | 70 | 50 | 55 | 65 | **50/100** | 50 | [Road ID 31](model-reviews/civic-fleet.md) |
+| Tipper truck | 65 | 60 | 70 | 55 | 55 | 65 | **55/100** | 45 | [Wheel hardware](model-reviews/civic-fleet.md#construction-truck-wheel-hardware) |
 | Bulldozer | 65 | 70 | 70 | 55 | 60 | 65 | **55/100** | 45 | [Road ID 32](model-reviews/civic-fleet.md) |
 | Gullwing coupe | 65 | 60 | 65 | 55 | 55 | 70 | **55/100** | 45 | [Road ID 33](model-reviews/civic-fleet.md) |
 | Asphalt paver | 75 | 80 | 75 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 34](model-reviews/civic-fleet.md) |
-| Concrete mixer | 70 | 65 | 70 | 50 | 60 | 70 | **50/100** | 50 | [Road ID 35](model-reviews/civic-fleet.md) |
+| Concrete mixer | 70 | 65 | 70 | 55 | 60 | 70 | **55/100** | 45 | [Wheel hardware](model-reviews/civic-fleet.md#construction-truck-wheel-hardware) |
 | Ladder truck | 70 | 70 | 75 | 55 | 60 | 70 | **55/100** | 45 | [Road ID 36](model-reviews/north-fleet.md) |
 | Road marking truck | 65 | 60 | 65 | 50 | 55 | 60 | **50/100** | 50 | [Platform and paint supply](model-reviews/north-fleet.md#road-marking-platform) |
 | Vacuum truck | 70 | 60 | 65 | 50 | 60 | 60 | **50/100** | 50 | [Hose storage and enamel](model-reviews/north-fleet.md#vacuum-tank-and-hose-storage) |
@@ -75,7 +75,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Racing sports car | 80 | 75 | 70 | 60 | 75 | 70 | **60/100** | 40 | [Road ID 56](model-reviews/south-fleet.md) |
 | Luxury saloon | 65 | 65 | 75 | 55 | 60 | 70 | **55/100** | 45 | [Road ID 57](model-reviews/south-fleet.md) |
 | Bucket truck | 60 | 60 | 65 | 55 | 50 | 65 | **50/100** | 50 | [Road ID 58](model-reviews/south-fleet.md) |
-| Hooklift truck | 65 | 60 | 70 | 50 | 60 | 55 | **50/100** | 50 | [Road ID 59](model-reviews/south-fleet.md) |
+| Hooklift truck | 65 | 60 | 70 | 55 | 60 | 55 | **55/100** | 45 | [Wheel hardware](model-reviews/civic-fleet.md#construction-truck-wheel-hardware) |
 | Three-axle hooklift truck | 70 | 65 | 70 | 50 | 60 | 65 | **50/100** | 50 | [Road ID 63](model-reviews/south-fleet.md) |
 | Articulated dumper | 80 | 75 | 70 | 60 | 75 | 80 | **60/100** | 40 | [Road ID 64](model-reviews/south-fleet.md) |
 | Cruiser motorcycle | 70 | 65 | 70 | 55 | 60 | 60 | **55/100** | 45 | [Road ID 65](model-reviews/south-fleet.md) |
@@ -217,11 +217,11 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 29 | Compact MPV | Road ID 28 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 30 | Classic saloon | Road ID 29 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 31 | Family estate | Road ID 30 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 32 | Tipper truck | Road ID 31 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 32 | Tipper truck | Road ID 31 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 33 | Bulldozer | Road ID 32 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 34 | Gullwing coupe | Road ID 33 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 35 | Asphalt paver | Road ID 34 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 36 | Concrete mixer | Road ID 35 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 36 | Concrete mixer | Road ID 35 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 37 | Ladder truck | Road ID 36 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 38 | Road milling machine | Road ID 37 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 39 | Road marking truck | Road ID 38 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
@@ -245,7 +245,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 57 | Racing sports car | Road ID 56 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 58 | Luxury saloon | Road ID 57 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 59 | Bucket truck | Road ID 58 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | [Historical bucket-truck score](#kranbil-med-arbetskorg) |
-| 60 | Hooklift truck | Road ID 59 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 60 | Hooklift truck | Road ID 59 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 61 | Police motorcycle | Road ID 60 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 62 | Emergency doctor SUV | Road ID 61 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | [Historical doctor-SUV score](#akutläkarbil-volva-ht-9) |
 | 63 | Armoured police vehicle | Road ID 62 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |

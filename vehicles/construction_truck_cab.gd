@@ -6,6 +6,7 @@ const CHILD_SEAT_HIP_Y := 2.365 - CHILD_SEAT_DROP
 
 
 static func build(city: Node3D, cab: Node3D, chassis: Node3D, seat_drop := 0.0) -> void:
+	fit_wheel_hardware(chassis)
 	var rubber := Color("#343639")
 	var vinyl := Color("#333b41")
 	for side in [-1, 1]:
@@ -68,3 +69,61 @@ static func add_speed_readout(city: Node3D, cab: Node3D) -> Label3D:
 	reading.font_size = 48
 	city._size_world_sign(reading, .218)
 	return reading
+
+
+static var wheel_hardware: ArrayMesh
+
+
+static func fit_wheel_hardware(chassis: Node3D) -> void:
+	var caps := chassis.find_children("Raised hub cap*", "MeshInstance3D", true, false)
+	var nuts := chassis.find_children("Wheel lug nut*", "MeshInstance3D", true, false)
+	var vents := chassis.find_children("Fälghål skuggficka*", "MeshInstance3D", true, false)
+	if caps.size() not in [6, 8] or nuts.size() != 10 * caps.size() or vents.size() != nuts.size():
+		return
+	if not wheel_hardware:
+		wheel_hardware = _build_wheel_hardware()
+	for cap: MeshInstance3D in caps:
+		var trim := MeshInstance3D.new()
+		trim.name = "Wheel lug nut assembly"
+		trim.mesh = wheel_hardware
+		trim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# Both cap centres sit 16 mm proud of their respective dish planes.
+		trim.position.x = cap.position.x - signf(cap.position.x) * .016
+		if cap.position.x < 0:
+			trim.rotation.y = PI
+		cap.get_parent().add_child(trim)
+	for part in nuts + vents:
+		part.free()
+
+
+static func _build_wheel_hardware() -> ArrayMesh:
+	const Rings = preload("res://scripts/refuse_wheel_trim.gd")
+	var mesh := ArrayMesh.new()
+	for steel in [false, true]:
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		surface.set_smooth_group(-1)
+		for index in 10:
+			var angle := TAU * index / 10
+			var radial := Vector3(0, sin(angle), cos(angle))
+			var lug := radial * .157
+			var vent := radial * .222
+			if steel:
+				Rings.append_ring(surface, lug, 6, [Vector2(.003,.017), Vector2(.022,.017),
+					Vector2(.025,.014), Vector2(.025,0)])
+				# Rolled lip slopes inward to the dark recess.
+				Rings.append_ring(surface, vent, 12, [Vector2(-.001,.026), Vector2(.005,.023),
+					Vector2(.001,.019)])
+			else:
+				Rings.append_ring(surface, vent, 12, [Vector2(.001,.019), Vector2(.001,0)])
+				Rings.append_ring(surface, lug, 10, [Vector2(-.001,.021), Vector2(.004,.021), Vector2(.004,0)])
+				Rings.append_ring(surface, lug, 8, [Vector2(.024,.009), Vector2(.029,.009), Vector2(.029,0)])
+		surface.generate_normals()
+		surface.index()
+		var finish := StandardMaterial3D.new()
+		finish.albedo_color = Color("#a59f94") if steel else Color("#363433")
+		finish.metallic = .66 if steel else .28
+		finish.roughness = .43 if steel else .68
+		surface.set_material(finish)
+		surface.commit(mesh)
+	return mesh

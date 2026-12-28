@@ -926,8 +926,8 @@ func check_driving(game) -> void:
 			printerr("Missing driver in exterior driving view for ", tile.text)
 			quit(1)
 			return
-		if index == game.REFUSE and not check_refuse_fasteners(game):
-			printerr("Garbage truck fasteners must rotate with and meet all six rims")
+		if index in [game.REFUSE, game.TIPPER, game.MIXER_TRUCK, game.HOOKLIFT_TRUCK, game.HEAVY_RECOVERY] and not check_truck_fasteners(game, index):
+			printerr("Truck fasteners must rotate with and meet every rim")
 			quit(1)
 			return
 		if index in [game.REFUSE, game.ICE_CREAM]:
@@ -1792,11 +1792,16 @@ func check_driver_display(game: Node, displacement: Vector3, direction: String) 
 	return true
 
 
-func check_refuse_fasteners(game: Node) -> bool:
+func check_truck_fasteners(game: Node, index: int) -> bool:
+	var refuse: bool = index == game.REFUSE
+	var pattern := "Wheel bolt circle*" if refuse else "Wheel lug nut assembly"
+	var rim := "Alloy wheel dish*" if refuse else "Pressed steel wheel*"
+	var root_x := .165 if refuse else -.001
+	var depth := .043 if refuse else .005
 	var shared: Mesh
-	for model: Node3D in [game.vehicle_model, game.parked_cars[game.REFUSE]]:
-		var groups := model.find_children("Wheel bolt*", "MeshInstance3D", true, false)
-		if groups.size() != 6:
+	for model: Node3D in [game.vehicle_model, game.parked_cars[index]]:
+		var groups := model.find_children(pattern, "MeshInstance3D", true, false)
+		if groups.size() != game.player_wheels.size():
 			return false
 		for group: MeshInstance3D in groups:
 			if not shared:
@@ -1804,19 +1809,20 @@ func check_refuse_fasteners(game: Node) -> bool:
 			if group.mesh != shared or group.mesh.get_surface_count() != 2:
 				return false
 	for wheel: Node3D in game.player_wheels:
-		var group := wheel.find_child("Wheel bolt circle*", false, false) as MeshInstance3D
-		var dish := wheel.find_child("Alloy wheel dish*", false, false) as MeshInstance3D
-		if not group or not dish or not group.position.is_equal_approx(dish.position):
+		var group := wheel.find_child(pattern, false, false) as MeshInstance3D
+		var dish := wheel.find_child(rim, false, false) as MeshInstance3D
+		if not group or not dish or (refuse and not group.position.is_equal_approx(dish.position)):
 			return false
 		var local := dish.transform.affine_inverse() * group.transform
 		var surface := dish.mesh.get_faces()
 		var outward := local.basis.x
-		if outward.dot(dish.get_aabb().get_center()) <= 0:
+		var facing := outward.dot(dish.get_aabb().get_center()) if refuse else group.transform.basis.x.dot(group.position)
+		if facing <= 0:
 			return false
-		# Each washer must straddle the pressed rim even at its outer edge.
+		# Each washer or vent lip must straddle the pressed rim even at its outer edge.
 		var roots := {}
 		for point in group.mesh.get_faces():
-			if absf(point.x - .165) > .0001 or roots.has(point):
+			if absf(point.x - root_x) > .0001 or roots.has(point):
 				continue
 			roots[point] = true
 			var start := local * point
@@ -1824,12 +1830,12 @@ func check_refuse_fasteners(game: Node) -> bool:
 			for i in range(0,surface.size(),3):
 				var hit: Variant = Geometry3D.ray_intersects_triangle(start, outward,
 						surface[i], surface[i+1], surface[i+2])
-				if hit != null and start.distance_to(hit) < .043:
+				if hit != null and start.distance_to(hit) < depth:
 					seated = true
 					break
 			if not seated:
 				return false
-		if roots.size() != 8 * 12:
+		if roots.size() != (8 * 12 if refuse else 10 * (10 + 12)):
 			return false
 	return true
 

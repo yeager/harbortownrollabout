@@ -23,7 +23,7 @@ static func fit(model: Node3D) -> void:
 		part.free()
 
 
-static func _ring(surface: SurfaceTool, center: Vector3, sides: int, profile: Array[Vector2]) -> void:
+static func append_ring(surface: SurfaceTool, center: Vector3, sides: int, profile: Array[Vector2]) -> void:
 	# The inner end sits inside the dish. The profile runs out along the axle.
 	for i in sides:
 		var a := TAU*i/sides
@@ -54,11 +54,11 @@ static func _build() -> ArrayMesh:
 			var angle := TAU*index/8
 			var center := Vector3(0,.222*sin(angle),.222*cos(angle))
 			if steel:
-				_ring(surface,center,6,[Vector2(.207,.027),Vector2(.227,.027),
+				append_ring(surface,center,6,[Vector2(.207,.027),Vector2(.227,.027),
 						Vector2(.231,.023),Vector2(.231,0)])
 			else:
-				_ring(surface,center,12,[Vector2(.165,.04),Vector2(.208,.04),Vector2(.208,0)])
-				_ring(surface,center,8,[Vector2(.230,.013),Vector2(.235,.013),Vector2(.235,0)])
+				append_ring(surface,center,12,[Vector2(.165,.04),Vector2(.208,.04),Vector2(.208,0)])
+				append_ring(surface,center,8,[Vector2(.230,.013),Vector2(.235,.013),Vector2(.235,0)])
 		surface.generate_normals()
 		surface.index()
 		var finish := StandardMaterial3D.new()

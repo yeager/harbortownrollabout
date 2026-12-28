@@ -32,3 +32,26 @@ The [white estate rear view](https://jammer.ie/vehicle/691812-volkswagen-passat-
 Only the four tyre meshes cull back faces. Wheelhouse liners and window seals retain the shared two-sided rubber. The estate wheel test checked the imported finishes, moving wheels and dirt response. The paint workshop regression also passed.
 
 Linux Godot NG 26443087b Compatibility on llvmpipe with eight workers, isolated GLB with and without the post-import script, ABBA BAAB per view, four settling and twelve timed frames per block. In picture order mean ms/frame changed from 30.52 to 29.73, 22.24 to 20.10, 25.94 to 25.14, 25.90 to 24.22 and 27.82 to 27.27. Draw counts remained unchanged. This measures the isolated car only.
+
+## Construction truck wheel hardware
+
+[Front and tandem comparison](../verification/construction-rims.jpg), original left, revision right. The tipper photo above and the [hooklift reference](south-fleet.md) show darker ventilation holes and dusty hardware. The mixer reference uses a different wheel pattern and the heavy recovery photo is nearly head-on. The ten-lug layout follows the four game chassis. The shared mesh adds a rolled vent lip around a dark inset, a muted metal chamfer on each nut, washers and exposed stud ends. Vent holes are simulated. The small parts receive light without casting separate shadows. The tyres and flat hub covers still need work.
+
+Raise the provisional material score from 50 to 55 for the tipper, mixer and high-cab hooklift. The heavy recovery truck stays at 55 pending work on its lifting gear. The other hooklift at ID 63 uses a separate model.
+
+The six-wheel chassis uses six two-surface instances instead of 120 individual meshes. Hardware triangles drop from 18,240 to 8,640. The first driving test exposed stationary hardware when the game reparents the rims. The assembly now uses the wheel lug nut prefix for the pivot lookup. Gallery driving passed for IDs 24, 31, 35, 55 and 59 with parked and active mesh sharing, steering, braking and reverse. The test samples all washer and vent perimeters against the rotating rims, 220 points per construction wheel.
+
+### Isolated tipper measurements
+
+Pinned Godot NG 26443087b on Linux llvmpipe, Compatibility, 900 × 720, moving camera, shadows enabled, ABBA BAAB, 144 measured frames per variant per view. Values are original → revision. These checks cover one isolated chassis. City performance, hardware GPU performance and Windows remain unmeasured.
+
+| View | Mean ms | p95 ms | Final draws |
+| --- | --- | --- | --- |
+| Front wheel, shade | 25.36 → 24.91 | 28.80 → 28.29 | 249 → 173 |
+| 6 m offset | 28.49 → 25.91 | 32.25 → 30.10 | 728 → 542 |
+| 18 m offset | 15.71 → 14.33 | 19.91 → 17.59 | 1253 → 965 |
+| Rear tandem, dim | 28.99 → 30.58 | 31.11 → 32.58 | 428 → 276 |
+| Front wheel, sunlit | 32.68 → 29.96 | 39.83 → 35.84 | 1350 → 1148 |
+| Rear tandem, sunlit | 44.11 → 44.21 | 47.72 → 49.23 | 2231 → 1696 |
+
+The dim rear close-up was also slower with individual hardware shadows enabled (28.66 → 30.44 ms). Removing those shadows reduced draws but did not resolve that regression. The sunlit tandem mean was nearly unchanged and its p95 increased.
