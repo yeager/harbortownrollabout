@@ -81,7 +81,7 @@ func _check() -> void:
 	assert(game.parked_paint_surfaces["bentli_continentale"][0].paint.albedo_color == red)
 	game._choose_workshop_paint(0)
 	assert(game.paint_surfaces[0].paint.albedo_color == original)
-	for index: int in [game.AVENTARO, game.TURBO_86, game.CLASSIC_ESTATE, game.CLASSIC_FASTBACK, game.ELECTRIC_SEDAN]:
+	for index: int in [game.AVENTARO, game.TURBO_86, game.SPORT_SEDAN, game.CLASSIC_ESTATE, game.CLASSIC_FASTBACK, game.ELECTRIC_SEDAN]:
 		game.mode = "menu"
 		game._on_vehicle_selected(index)
 		game.start_button.pressed.emit()
@@ -89,12 +89,12 @@ func _check() -> void:
 		var model: String = game._paint_model_name()
 		var paint: StandardMaterial3D = game.paint_surfaces[0].paint
 		var factory: Color = paint.albedo_color
-		if index in [game.CLASSIC_ESTATE, game.CLASSIC_FASTBACK, game.ELECTRIC_SEDAN]:
+		if index in [game.SPORT_SEDAN, game.CLASSIC_ESTATE, game.CLASSIC_FASTBACK, game.ELECTRIC_SEDAN]:
 			for finish: StandardMaterial3D in [paint, game.paint_surfaces[0].coat, game.parked_paint_surfaces[model][0].paint]:
 				assert(finish.metallic == 0.0 and not finish.detail_enabled)
 				assert(finish.normal_enabled and finish.normal_texture and finish.roughness_texture)
 				assert(finish.albedo_color == factory)
-				if index == game.CLASSIC_ESTATE:
+				if index in [game.SPORT_SEDAN, game.CLASSIC_ESTATE]:
 					assert(is_equal_approx(finish.roughness, .255) and is_equal_approx(finish.normal_scale, .52))
 		var roughness := paint.roughness
 		var metallic := paint.metallic
