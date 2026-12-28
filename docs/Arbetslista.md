@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Reuse pedestrian step transforms and defer driveway checks until blocked](test-reviews/pedestrian-step-cost.md).
 - [x] [Isolate first-visit cache effects on three junction stalls and record the equipment control](test-reviews/junction-route-reach-cache-20261226.md#first-visit-to-the-junction).
 - [x] [Trace the junction stalls and keep daytime response flashes on the lenses](test-reviews/junction-route-reach-cache-20261226.md#daylight-emergency-traffic).
 - [x] [Trace the frame 272 linden transition and prepare its live surfaces in the Compatibility splash](test-reviews/junction-route-reach-cache-20261226.md#first-detailed-linden).

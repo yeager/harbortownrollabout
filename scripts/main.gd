@@ -26180,12 +26180,13 @@ func _update_pedestrians(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		var quay_route := item.has("quay_route")
 		var axis := 2 if quay_route else 0
 		var heading := (PI if direction > 0 else 0.0) if quay_route else -direction * PI * .5
-		var previous_heading := person.rotation.y
 		var facing := person.rotation
+		var previous_heading := facing.y
 		facing.y = rotate_toward(facing.y, heading, delta * 4.8)
-		if person.rotation != facing: person.rotation = facing
-		var alignment := maxf(0.0, cos(person.rotation.y - heading))
-		var next := person.position
+		if previous_heading != facing.y: person.rotation = facing
+		var alignment := maxf(0.0, cos(facing.y - heading))
+		var start_position := person.position
+		var next := start_position
 		next[axis] += direction * float(item.speed) * delta * alignment
 		var stretch: Vector2 = item.get("stretch", Vector2(-44,44))
 		if next[axis] < stretch.x or next[axis] > stretch.y:
@@ -26194,17 +26195,18 @@ func _update_pedestrians(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		var local := world_to_car * next
 		var blocked := car_visible and absf(local.x) < player_half_size.x+.4 and local.z > -front_reach-.4 and local.z < rear_reach+.4
 		# Clear the driveway if a vehicle and the resident are waiting on each other.
-		var at_workshop := bool(item.get("workshop_driveway", false)) and minf(absf(person.position.x-STATION_DROP.x),absf(person.position.x-STATION_PUMP_ENTRY)) < 3.5
-		var at_ladder_exit := ladder_at_exit and absf(person.position.x - STATION_LADDER_BAY.x) < 3.5 \
-			and absf(person.position.z - 6.4) < .35
-		if blocked and (at_workshop or at_ladder_exit or (absf(person.position.x-WashHall.SITE.x)<3.5 and absf(absf(person.position.z-WashHall.SITE.z)-17.8)<1.0)):
-			item.direction = signf(person.position.x - ambulance.position.x)
-			if is_zero_approx(item.direction):
-				item.direction = -direction
-			var current_local := world_to_car * person.position
-			if absf(local.x) > absf(current_local.x):
-				blocked = false
-		blocked = blocked or not street_signals.pedestrian_step_clear(person.position, next, closed_crossings) or _near_parked_vehicle(next, .4, parked_bounds, parked_grid)
+		if blocked:
+			var at_workshop := bool(item.get("workshop_driveway", false)) and minf(absf(start_position.x-STATION_DROP.x),absf(start_position.x-STATION_PUMP_ENTRY)) < 3.5
+			var at_ladder_exit := ladder_at_exit and absf(start_position.x - STATION_LADDER_BAY.x) < 3.5 \
+				and absf(start_position.z - 6.4) < .35
+			if (at_workshop or at_ladder_exit or (absf(start_position.x-WashHall.SITE.x)<3.5 and absf(absf(start_position.z-WashHall.SITE.z)-17.8)<1.0)):
+				item.direction = signf(start_position.x - ambulance.position.x)
+				if is_zero_approx(item.direction):
+					item.direction = -direction
+				var current_local := world_to_car * start_position
+				if absf(local.x) > absf(current_local.x):
+					blocked = false
+		blocked = blocked or not street_signals.pedestrian_step_clear(start_position, next, closed_crossings) or _near_parked_vehicle(next, .4, parked_bounds, parked_grid)
 		if item.get("pushing",false) or item.has("chair"):
 			var front := next - person.basis.z * (.36 if item.has("chair") else .88)
 			var relative := world_to_car * front
@@ -26212,7 +26214,7 @@ func _update_pedestrians(delta: float, rail_bodies: Array[AABB] = []) -> void:
 			blocked = blocked or _near_parked_vehicle(front, .38, parked_bounds, parked_grid)
 		if item.has("chair") and walker.visible:
 			var relative := person.to_local(walker.position + Vector3.UP * .4)
-			var finish := relative - person.basis.inverse() * (next - person.position)
+			var finish := relative - person.basis.inverse() * (next - start_position)
 			var clearance := Wheelchair.BODY_BOUNDS.grow(.24)
 			if clearance.intersects_segment(relative, finish) != null:
 				blocked = true
@@ -26220,7 +26222,7 @@ func _update_pedestrians(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		var distance := 0.0
 		if not blocked:
 			var checked_height := next.y
-			next.y = _foot_height(next.x, next.z, person.position.y)
+			next.y = _foot_height(next.x, next.z, start_position.y)
 			if quay_route and quay_tram_bounds.is_empty():
 				quay_tram_bounds = tram.car_bounds(null, rail_bodies)
 			var scooter_blocked: bool = item.has("scooter") \
@@ -26229,8 +26231,8 @@ func _update_pedestrians(delta: float, rail_bodies: Array[AABB] = []) -> void:
 			if scooter_blocked or (quay_route and not _on_foot_clear(next, parked_bounds, quay_tram_bounds, next.y == checked_height)):
 				item.direction = -direction
 			else:
-				distance = minf(absf(next[axis] - person.position[axis]), float(item.speed) * delta)
-				if person.position != next: person.position = next
+				distance = minf(absf(next[axis] - start_position[axis]), float(item.speed) * delta)
+				if start_position != next: person.position = next
 		if item.has("scooter"):
 			var turn := -angle_difference(previous_heading, person.rotation.y) / maxf(delta, .00001)
 			item.scooter.turn_signals.advance(turn, delta, calm_mode or steady_player_lights)
