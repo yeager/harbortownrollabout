@@ -102,16 +102,16 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Track tamping machine | 65 | 60 | 60 | 50 | 55 | 75 | **50/100** | 50 | [Wheel profile and clearance](model-reviews/track-tamper-20261226.md) |
 | Amphibious rescue vehicle | 70 | 60 | 70 | 50 | 65 | 75 | **50/100** | 50 | [Views and class references](model-reviews/site-machines.md) |
 | Rescue hovercraft | 70 | 60 | 75 | 55 | 65 | 75 | **55/100** | 45 | [Views and class references](model-reviews/site-machines.md) |
-| City hatchback | 70 | 55 | 70 | 50 | 60 | 75 | **50/100** | 50 | [Road ID 66](model-reviews/road-fleet.md) |
-| Mini hatchback | 65 | 55 | 75 | 50 | 55 | 75 | **50/100** | 50 | [Road ID 67](model-reviews/road-fleet.md) |
-| Hybrid hatchback | 60 | 55 | 70 | 50 | 55 | 75 | **50/100** | 50 | [Road ID 68](model-reviews/road-fleet.md) |
-| Family hatchback | 65 | 55 | 70 | 50 | 60 | 75 | **50/100** | 50 | [Road ID 69](model-reviews/road-fleet.md) |
-| Compact estate | 70 | 60 | 75 | 50 | 65 | 75 | **50/100** | 50 | [Road ID 70](model-reviews/road-fleet.md) |
-| Large estate | 70 | 60 | 60 | 50 | 65 | 75 | **50/100** | 50 | [Road ID 71](model-reviews/road-fleet.md) |
-| Family sedan | 65 | 60 | 70 | 50 | 60 | 75 | **50/100** | 50 | [Road ID 72](model-reviews/road-fleet.md) |
-| Compact crossover | 65 | 60 | 75 | 50 | 60 | 75 | **50/100** | 50 | [Road ID 73](model-reviews/road-fleet.md) |
-| Compact SUV | 60 | 55 | 70 | 50 | 55 | 75 | **50/100** | 50 | [Road ID 74](model-reviews/road-fleet.md) |
-| Passenger van | 70 | 65 | 65 | 50 | 65 | 75 | **50/100** | 50 | [Road ID 75](model-reviews/road-fleet.md) |
+| City hatchback | 70 | 55 | 70 | 55 | 60 | 75 | **55/100** | 45 | [Road ID 66](model-reviews/road-fleet.md#everyday-wheel-materials) |
+| Mini hatchback | 65 | 55 | 75 | 55 | 55 | 75 | **55/100** | 45 | [Road ID 67](model-reviews/road-fleet.md#everyday-wheel-materials) |
+| Hybrid hatchback | 60 | 55 | 70 | 55 | 55 | 75 | **55/100** | 45 | [Road ID 68](model-reviews/road-fleet.md#everyday-wheel-materials) |
+| Family hatchback | 65 | 55 | 70 | 55 | 60 | 75 | **55/100** | 45 | [Road ID 69](model-reviews/road-fleet.md#everyday-wheel-materials) |
+| Compact estate | 70 | 60 | 75 | 55 | 65 | 75 | **55/100** | 45 | [Road ID 70](model-reviews/road-fleet.md#everyday-wheel-materials) |
+| Large estate | 70 | 60 | 60 | 55 | 65 | 75 | **55/100** | 45 | [Road ID 71](model-reviews/road-fleet.md#everyday-wheel-materials) |
+| Family sedan | 65 | 60 | 70 | 55 | 60 | 75 | **55/100** | 45 | [Road ID 72](model-reviews/road-fleet.md#everyday-wheel-materials) |
+| Compact crossover | 65 | 60 | 75 | 55 | 60 | 75 | **55/100** | 45 | [Road ID 73](model-reviews/road-fleet.md#everyday-wheel-materials) |
+| Compact SUV | 60 | 55 | 70 | 55 | 55 | 75 | **55/100** | 45 | [Road ID 74](model-reviews/road-fleet.md#everyday-wheel-materials) |
+| Passenger van | 70 | 65 | 65 | 55 | 65 | 75 | **55/100** | 45 | [Road ID 75](model-reviews/road-fleet.md#everyday-wheel-materials) |
 | Golf cart | 75 | 65 | 75 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 76](model-reviews/road-fleet.md) |
 
 ### Buildings, people and street furniture by weakest axis
@@ -271,16 +271,16 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 83 | Track tamping machine | Site `track_tamper` | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 84 | Amphibious rescue vehicle | Site `amphibious_rescue` | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 85 | Rescue hovercraft | Site `rescue_hovercraft` | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 86 | City hatchback | Road ID 66 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 87 | Mini hatchback | Road ID 67 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 88 | Hybrid hatchback | Road ID 68 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 89 | Family hatchback | Road ID 69 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 90 | Compact estate | Road ID 70 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 91 | Large estate | Road ID 71 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 92 | Family sedan | Road ID 72 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 93 | Compact crossover | Road ID 73 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 94 | Compact SUV | Road ID 74 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 95 | Passenger van | Road ID 75 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 86 | City hatchback | Road ID 66 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 87 | Mini hatchback | Road ID 67 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 88 | Hybrid hatchback | Road ID 68 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 89 | Family hatchback | Road ID 69 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 90 | Compact estate | Road ID 70 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 91 | Large estate | Road ID 71 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 92 | Family sedan | Road ID 72 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 93 | Compact crossover | Road ID 73 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 94 | Compact SUV | Road ID 74 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 95 | Passenger van | Road ID 75 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 96 | Golf cart | Road ID 76 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 
 ## Playable-city building inventory seed · 27 December 2026

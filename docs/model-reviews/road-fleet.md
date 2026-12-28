@@ -58,3 +58,35 @@ Both revised cars passed the seated-driver tests. The smallest measured crown cl
 The original marker centres ranged from 47 mm inside the visible surface to 34 mm outside it. For slots 86–95, sample the imported triangles along the longitudinal axis on a 4 mm grid around each left mount. Fit a plane to a 120 × 40 mm patch, favouring low maximum error and small displacements. Mirror the result and store the offsets and slopes in TurnIndicators. Traffic needs no runtime triangle queries.
 
 The pinned Linux everyday car test passed with both drivers and checked all 40 mounts at the centre and four inset corners against the outermost visible surface. [Isolated Compatibility views](../verification/everyday-indicators.jpg) show the front and rear in slot order, two cars per row. Two city capture attempts timed out. These views establish fit only. Blocky lamp details and uneven visual integration remain, so the reference scores stand.
+
+## Everyday wheel materials
+
+[Daylight wheel pairs](../verification/everyday-wheel-materials.jpg) read left to right, then down by road ID 66–75. Each pair starts with the original. The [Norfolk alloy wheel](https://premiumwheels.de/en/Original-16-Zoll-Sommerraeder-VW-Golf-VIII-8-Norfolk-Alufelge/169474943) and [existing references](everyday-cars.md) informed the contrast between rubber, dark recesses and metal. The five bolt positions and 94 mm pitch circle are generic artistic choices. The bolts are shaded surface marks. They fade with distance and rotate with the hub.
+
+The earlier [texture pilot](../test-reviews/everyday-wheel-pbr-pilot-amd-20261222.md) had uneven results. The new shader reads the original packed vertex colours at import-defined boundaries. There are no texture fetches, extra surfaces or new geometry. All four wheels still share one mesh per car. Only the wheel mesh gets the new material. Enamel, windows, cabin and lights remain separate. The game now recognises this material as a tyre for the dirt overlay.
+
+The material estimate rises from 50 to 55 on each of the ten cars. Dark spokes remain distinct from the barrel on 68, 73 and 74. The narrower ten-spoke rims on 71 and 72 keep their openings. The lighter five to eight spokes on 66, 67, 69, 70 and 75 show less white clipping. The arches still show gaps, especially on 66 and 73. The tyres need tread and the flat barrels lack brake hardware. Body and silhouette scores are unchanged.
+
+The everyday car test checked four shared wheels, a single surface, the shader and all four colour codes on each traffic and player model. Both drivers completed the existing fit and driving checks. The side-on culling comparison changed at most two luminance pixels per wheel capture.
+
+### Frame cost
+
+Linux Compatibility, Godot NG 26443087b, eight llvmpipe workers at 960 × 760. The [moving camera test](../../tools/everyday_wheel_cost.gd) places all ten models in a row, rotating the wheels as the camera passes. It alternates the original fittings material with the imported shader in ABBA BAAB order. Six settling frames and 36 measured frames per block give 144 samples per state per view. The camera distances are lateral offsets. Daylight at 2.5, 11 and 27 metres and low light at 6 metres used 55, 152, 252 and 94 final-frame draw calls respectively in both states.
+
+[City comparison](../verification/everyday-wheel-city.jpg) with the player hatchback and ten traffic cars loaded, traffic simulation held and the camera and wheel rotations advanced along a 2.64 m measured path. A and B alternate as above with 100 measured frames per state per view. The side-on 11 m view was occluded by a tree, so the two distant views were repeated from behind along the road with the far plane shortened from 55 to 42 m. No cross-view comparison is valid. Timing includes loading spikes and small changes in background draw counts. The 27 m difference is effectively flat with a slightly higher p95. These runs do not establish native GPU or Windows gains.
+
+| City camera | Mean ms before | Mean ms after | p95 ms before | p95 ms after |
+| --- | ---: | ---: | ---: | ---: |
+| Day side close | 117.91 | 108.50 | 136.09 | 118.47 |
+| Day following 11 m | 86.38 | 84.26 | 91.62 | 89.90 |
+| Day following 27 m | 78.09 | 77.81 | 81.44 | 81.89 |
+| Night side | 128.83 | 121.77 | 144.52 | 143.31 |
+
+| Isolated camera | Mean ms before | Mean ms after | p95 ms before | p95 ms after |
+| --- | ---: | ---: | ---: | ---: |
+| Day 2.5 m | 22.64 | 20.95 | 25.94 | 22.87 |
+| Day 11 m | 20.15 | 19.04 | 21.51 | 19.91 |
+| Day 27 m | 16.09 | 15.19 | 17.05 | 16.24 |
+| Low light 6 m | 20.22 | 19.39 | 21.45 | 20.85 |
+
+In a separate first run with the same cameras, mean frame times changed from 22.87 to 21.64, 20.19 to 18.67, 15.84 to 14.86 and 19.57 to 18.63 ms respectively.

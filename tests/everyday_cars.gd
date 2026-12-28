@@ -73,6 +73,7 @@ func run() -> void:
 		var id := paths.find(item.model.scene_file_path)
 		if id not in game.EVERYDAY: continue
 		traffic[id] = item
+		check_wheels(item.model, id)
 		check(item.front_axle.size() == 2 and item.wheels.size() == 4, ["traffic wheels",id])
 		print("Traffic ", id," ",item.width," x ",item.length)
 	check(traffic.size()==10, "missing traffic models")
@@ -88,6 +89,12 @@ func run() -> void:
 			game._process(1.0/60)
 			if not alma and id in game.EVERYDAY:
 				check_lenses(game.vehicle_model, id)
+				check_wheels(game.vehicle_model, id)
+				game._show_mud(true)
+				for wheel: MeshInstance3D in game.vehicle_model.find_children("Tire and alloy*", "MeshInstance3D", true, false):
+					check(wheel.get_active_material(0).next_pass == game.mud_finish, ["dirty wheel", id])
+				game._show_mud(false)
+				check_wheels(game.vehicle_model, id)
 			check(game.vehicle_index == id and tile.button_pressed, ["menu",id])
 			check(game.player_wheels.size()==4 and game.front_knuckles.size()==2, ["wheels",id])
 			var driver: Node3D = game.road_driver
@@ -165,3 +172,23 @@ func run() -> void:
 			check(game.vehicle_index==id and not game.walker.visible,["board",id])
 	print("Everyday failures ",failures)
 	game._finish_quit(false,int(failures>0))
+
+func check_wheels(model: Node3D, id: int) -> void:
+	var wheels := model.find_children("Tire and alloy*", "MeshInstance3D", true, false)
+	check(wheels.size() == 4, ["wheel count", id])
+	var shared: Mesh
+	for wheel: MeshInstance3D in wheels:
+		var finish := wheel.get_active_material(0) as ShaderMaterial
+		check(finish and finish.shader == preload("res://art/surfaces/everyday_wheel.gdshader"),
+				["wheel finish", id, wheel.name])
+		if shared:
+			check(wheel.mesh == shared, ["wheel mesh reuse", id])
+			continue
+		shared = wheel.mesh
+		check(shared.get_surface_count() == 1, ["wheel surfaces", id])
+		var colours: PackedColorArray = shared.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+		var regions := {}
+		for colour in colours:
+			regions[colour.r8] = true
+		check(regions.has(2) and regions.has(3) and regions.has(57) and regions.has(150),
+				["barrel, rubber, steel and alloy", id, regions])

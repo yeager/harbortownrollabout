@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Separate rubber and metal on 40 everyday wheels with a single material per car](model-reviews/road-fleet.md#everyday-wheel-materials).
+- [ ] Close visible wheel arch gaps on road IDs 66–75 and verify front steering clearance.
 - [x] [Recover family estate panel contrast and check tyre rendering on both sides](model-reviews/civic-fleet.md#family-estate-finishes).
 - [x] [Render the fleet engine bank with Firing Order and check all 60 loops](test-reviews/firing-order-20261227.md#fleet-engine-bank).
 - [x] [Cull hidden trolley faces and compare four city views twice](model-reviews/fuel-station.md#closed-trolley-surfaces).
