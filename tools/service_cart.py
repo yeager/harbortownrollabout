@@ -13,6 +13,7 @@ red = body.active_material
 def finish(name, rgb, rough, metallic):
     material = bpy.data.materials.new(name)
     material.use_nodes = True
+    material.use_backface_culling = True
     inputs = material.node_tree.nodes.get('Principled BSDF').inputs
     inputs['Base Color'].default_value = (*rgb, 1)
     inputs['Roughness'].default_value = rough

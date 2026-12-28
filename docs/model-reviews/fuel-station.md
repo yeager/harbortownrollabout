@@ -63,3 +63,9 @@ The pump price scenario verified mesh sharing, backing contact, UV orientation a
 Bob 1.3.1 and Blender 5.3.1 produced one mesh with 1,048 triangles and four materials. Source and reimport passed mesh checks with zero UV overlap. The 62 hidden opposing triangle pairs keep fitted pieces closed. The lowest vertex is 0.58 m below the collision pivot by design. Export splits 776 vertices at seams. The repair test checks four contacts at pavement level and clearance from the workshop car.
 
 Linux Godot NG 26443087b Compatibility on llvmpipe, held city with four 12-frame samples per state in ABBA BAAB order. Mean ms/frame changed from 30.28 to 30.55, 33.50 to 39.44, 43.54 to 42.01 and 29.04 to 31.18 in picture order. The wider view improved but close-up rendering costs more, particularly from ground level.
+
+### Closed trolley surfaces
+
+The coated steel, satin metal and rubber parts were double-sided despite being closed. Backface culling now matches the enamel body. The GLB binary payload matched byte for byte and the JSON differed only in those three flags. Both Blender checks retained the same warnings. The repair test now checks all four imported materials.
+
+Using the same four views and timing protocol above, the runtime trial changed mean frame times from 29.72 to 28.55, 32.36 to 29.60, 35.88 to 36.67 and 31.88 to 29.01 ms. A second run with the final export and the old flags restored on the comparison copy measured 37.00 to 35.99, 33.02 to 31.10, 39.98 to 40.74 and 32.14 to 30.33 ms. The three close views improved in both runs. The wider view regressed about 2% in both. Final paired screenshots differed at 4, 4, 1 and 5 pixels respectively. No rating change.

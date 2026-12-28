@@ -64,6 +64,8 @@ func _check_trolley(game: Node3D) -> void:
 	assert(bounds.end.z > .31)
 	var wheels := {}
 	for index in chest.mesh.get_surface_count():
+		var finish := chest.mesh.surface_get_material(index) as BaseMaterial3D
+		assert(finish.cull_mode == BaseMaterial3D.CULL_BACK)
 		var vertices: PackedVector3Array = chest.mesh.surface_get_arrays(index)[Mesh.ARRAY_VERTEX]
 		for point: Vector3 in vertices:
 			if absf(point.y - bounds.position.y) > .0001:
