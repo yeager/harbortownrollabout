@@ -8,6 +8,7 @@ func run() -> void:
 	root.add_child(game)
 	game._on_vehicle_selected(game.RECOVERY)
 	await game._start_game()
+	_check_trolley(game)
 	game.set_process(false)
 	game.ambulance.position = game.STATION_DROP
 	game.listener.reparent(game.ambulance, false)
@@ -55,3 +56,19 @@ func run() -> void:
 		var result := preload("res://tests/audio_preview.gd").save(frames, "user://repair.wav")
 		assert(result == OK)
 	game._finish_quit(false, 0)
+
+func _check_trolley(game: Node3D) -> void:
+	var chest := game.get_node("Mechanic's tool chest") as MeshInstance3D
+	var bounds := chest.get_aabb()
+	assert(not (chest.global_transform * bounds).intersects(game.WORKSHOP_CAR_BOUNDS))
+	assert(bounds.end.z > .31)
+	var wheels := {}
+	for index in chest.mesh.get_surface_count():
+		var vertices: PackedVector3Array = chest.mesh.surface_get_arrays(index)[Mesh.ARRAY_VERTEX]
+		for point: Vector3 in vertices:
+			if absf(point.y - bounds.position.y) > .0001:
+				continue
+			var contact := chest.to_global(point)
+			assert(absf(contact.y - game._surface_height(contact.x, contact.z)) < .001)
+			wheels[Vector2i(int(signf(point.x)), int(signf(point.z)))] = true
+	assert(wheels.size() == 4)

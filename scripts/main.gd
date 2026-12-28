@@ -8323,11 +8323,13 @@ func _build_petrol_station(center: Vector3) -> void:
 
 	# Keep the repair equipment clear of the tow approach and loading marker.
 	var service_cart := STATION_PARKING + Vector3(-3.2,0,0)
-	_make_roadside_solid("Mechanic's tool chest", Vector3(.87,.86,.54), service_cart+Vector3.UP*.56, Color("#973b35"), true)
-	_make_box("Tool chest worktop", Vector3(.94,.06,.60), service_cart+Vector3.UP*1.01, graphite)
-	for row in 4:
-		_make_box("Tool drawer seam", Vector3(.78,.02,.018), service_cart+Vector3(0,.35+row*.16,-.28), graphite)
-		_make_box("Tool drawer pull", Vector3(.43,.025,.05), service_cart+Vector3(0,.41+row*.16,-.30), cream)
+	# Retain the cabinet collision box and vehicle clearance independently of the castors.
+	var cabinet := _make_roadside_solid("Mechanic's tool chest", Vector3(.87,.86,.54),
+			service_cart + Vector3.UP * .56, graphite, true)
+	var trolley := preload("res://environment/service_cart.glb").instantiate()
+	cabinet.mesh = (trolley.find_child("Recovery tool trolley", true, false) as MeshInstance3D).mesh
+	cabinet.material_override = null
+	trolley.free()
 	if "--experimental-pump-instancing" in OS.get_cmdline_user_args():
 		for pump: Node3D in pumps:
 			pump.set_meta("static_detail_counts", StaticMeshInstances.build(pump))

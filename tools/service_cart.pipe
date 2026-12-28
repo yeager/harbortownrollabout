@@ -1,0 +1,2 @@
+# Cabinet skin, Z up.
+cabinet = box(.87,.54,.86) | bevel(vertical,.022,segs=4) | bevel(top_rim,.007,segs=2) | smooth(angle=35) | mat("Vermilion enamel",color=(.54,.043,.027),roughness=.34)

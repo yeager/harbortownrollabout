@@ -55,3 +55,11 @@ Paused city on Linux Godot NG 26443087b Compatibility, 960 × 760, eight llvmpip
 | Night | 2677 / 2466 | 56.97 / 54.46 |
 
 The pump price scenario verified mesh sharing, backing contact, UV orientation and twelve key faces under normal graphical and experimental headless rendering. All seven price locales, the world sign scenario and a separate refueling trip passed.
+
+## Recovery trolley
+
+[Before and after](../verification/recovery-cart.jpg). The original cabinet floated 15 cm above the asphalt and faced the wall. The five drawers now face the repair bay. The [Bahco trolley photograph](https://www.bahco.com/jp_ja/productpdf/download/file/id/58288/name/53%2522_Tool_Trolley_General_Purpose_Tool_Kit_-_488_Pcs.pdf/#page=1) informed the stacked drawers, handle and castors. Red paint follows the old cabinet. Proportions are estimates. Static fittings and plain paint limit the provisional score to **60/100**.
+
+Bob 1.3.1 and Blender 5.3.1 produced one mesh with 1,048 triangles and four materials. Source and reimport passed mesh checks with zero UV overlap. The 62 hidden opposing triangle pairs keep fitted pieces closed. The lowest vertex is 0.58 m below the collision pivot by design. Export splits 776 vertices at seams. The repair test checks four contacts at pavement level and clearance from the workshop car.
+
+Linux Godot NG 26443087b Compatibility on llvmpipe, held city with four 12-frame samples per state in ABBA BAAB order. Mean ms/frame changed from 30.28 to 30.55, 33.50 to 39.44, 43.54 to 42.01 and 29.04 to 31.18 in picture order. The wider view improved but close-up rendering costs more, particularly from ground level.

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Ground the recovery trolley and face its drawers toward the open bay](model-reviews/fuel-station.md#recovery-trolley).
 - [x] [Replace 96 box keys and 96 labels with eight shared raised keypads](model-reviews/fuel-station.md#payment-terminals).
 - [x] [Fit nozzle guards and limit 600 small pump fittings by viewing distance](model-reviews/fuel-station.md#nozzles).
 - [x] [Support the station shelves, clear the poster sight lines and review the forecourt](model-reviews/fuel-station.md).

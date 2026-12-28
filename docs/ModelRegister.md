@@ -1,6 +1,6 @@
 # Runtime mesh source register
 
-247 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
+248 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
 
 ## Characters (25)
 
@@ -32,7 +32,7 @@
 | [UpperSleeve.obj](<../characters/UpperSleeve.obj>) | 768 | — | — |
 | [commuter.glb](<../characters/commuter.glb>) | 24,472 | 1 | 3 |
 
-## Environment (98)
+## Environment (99)
 
 | Source | Triangles | Materials | Images |
 | --- | ---: | ---: | ---: |
@@ -109,6 +109,7 @@
 | [rullator.glb](<../environment/rullator.glb>) | 37,232 | 8 | 0 |
 | [rymdhamnen.glb](<../environment/rymdhamnen.glb>) | 141,496 | 23 | 1 |
 | [school.glb](<../environment/school.glb>) | 16,240 | 18 | 0 |
+| [service_cart.glb](<../environment/service_cart.glb>) | 1,048 | 4 | 0 |
 | [sickla_udde.glb](<../environment/sickla_udde.glb>) | 277,934 | 26 | 0 |
 | [sjostad_bay.obj](<../environment/sjostad_bay.obj>) | 28 | — | — |
 | [sjukhus.glb](<../environment/sjukhus.glb>) | 47,584 | 7 | 0 |
