@@ -52,4 +52,17 @@ godot-4.8 --audio-driver Dummy --rendering-method gl_compatibility \
 
 [150 frame samples](supercar-west-clinic.csv) and [final chase view](../verification/supercar-west-clinic.png). All 16 traffic vehicles moved, all 150 frames retained focus and the Supercar covered 26.369 m. Player checksum 4250739209 and traffic checksum 2178687816 provide anchors for the next comparison. Median draw count was 4,493 with 782,566 primitives.
 
-This single baseline averaged 146.18 ms per frame (6.84 FPS), median 127.26 ms, p95 334.67 ms and maximum 564.15 ms. The measured game update had a 7.56 ms median and 9.27 ms p95. On the slowest frame, number 73, only 6.61 ms fell inside that update interval. Capture engine and scheduler timings next to distinguish rendering work from waits. Host CPU and I/O pressure were nonzero. These software results do not establish GPU or Windows speed.
+This single baseline averaged 146.18 ms per frame (6.84 FPS), median 127.26 ms, p95 334.67 ms and maximum 564.15 ms. The measured game update had a 7.56 ms median and 9.27 ms p95. On the slowest frame, number 73, only 6.61 ms fell inside that update interval. Host CPU and I/O pressure were nonzero. These software results do not establish GPU or Windows speed.
+
+## Draw thread timing
+
+Repeat the command above with `--expect-trajectory=2178687816 --engine-times --draw-scheduler --update-scheduler`. Use fresh XDG paths per launch. Seed the first cache from the existing unrelated vehicle run and the second from the completed first drive. Both runs matched all 150 baseline X/Z positions, retained focus and produced byte-identical final PNGs. Draw and primitive counts varied slightly.
+
+| Mesa cache seed | Mean ms | Median ms | p95 ms | Peak ms |
+|---|---:|---:|---:|---:|
+| [Other vehicle](supercar-sched45.csv) | 97.35 | 80.31 | 263.19 | 441.78 |
+| [Same route](supercar-repeat45.csv) | 79.62 | 80.72 | 95.28 | 163.67 |
+
+Frame 74 in the first run spent 434.31 ms inside the render server span. The draw callback thread ran for 405.91 ms, waited runnable for 0.014 ms and recorded no major faults. Game update took 4.87 ms. These intervals overlap. Linux counters exclude other software renderer workers and I/O pressure is host-wide. The peak points to draw work. One ordered pair cannot isolate shader caching from other host effects or establish a production speedup.
+
+Run `python3 tools/summarize_frame_capture.py --require-focus --limit 3 docs/test-reviews/supercar-*.csv` to see focused counter coverage and the counters on each slow frame.

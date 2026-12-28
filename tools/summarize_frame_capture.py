@@ -8,6 +8,13 @@ import statistics
 from pathlib import Path
 
 
+SCHEDULER_FIELDS = tuple(
+    f"{phase}_{counter}"
+    for phase in ("draw", "update")
+    for counter in ("running_ms", "runnable_wait_ms", "major_faults", "read_bytes", "write_bytes", "host_io_some_ms")
+)
+
+
 def percentile(values, fraction):
     ordered = sorted(values)
     return ordered[math.ceil(len(ordered) * fraction) - 1]
@@ -64,6 +71,22 @@ def summarize(path, limit, require_focus=False):
         f"  Median {statistics.median(times):.2f} ms | "
         f"p95 {percentile(times, .95):.2f} ms | max {max(times):.2f} ms"
     )
+    for field in SCHEDULER_FIELDS:
+        if field not in rows[0]:
+            continue
+        # The Linux sampler leaves unavailable counters empty.
+        values = []
+        for index in focused:
+            raw = rows[index][field]
+            if not raw:
+                continue
+            value = float(raw)
+            if not math.isfinite(value) or value < 0:
+                raise ValueError(f"{path}: sample {index + 1} has an invalid {field}")
+            values.append(value)
+        if values:
+            print(f"  {field} ({len(values)}/{len(focused)}) | median {statistics.median(values):.3f} "
+                  f"| p95 {percentile(values, .95):.3f} | max {max(values):.3f}")
     pipeline_columns = [name for name in rows[0] if name.startswith("pipelines_")]
     slowest = sorted(focused, key=lambda index: float(rows[index]["frame_ms"]), reverse=True)
     for index in slowest[:limit]:
@@ -74,7 +97,7 @@ def summarize(path, limit, require_focus=False):
             "world_x", "world_z", "night_blend", "darkness", "scale_3d",
             "sun_shadow_range_m", "game_update_ms", "frame_setup_cpu_ms", "physics_process_ms",
             "render_server_span_ms", "render_setup_cpu_ms", "prior_sample_readback_ms", "harness_preparation_ms", "process_frame_wait_ms", "render_cpu_ms", "render_gpu_ms",
-            "viewport_render_cpu_ms", "viewport_render_gpu_ms",
+            "viewport_render_cpu_ms", "viewport_render_gpu_ms", *SCHEDULER_FIELDS,
         ):
             if row.get(field):
                 context.append(f"{field}={row[field]}")
