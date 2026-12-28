@@ -11,7 +11,24 @@ func _initialize() -> void:
 			panes[part.transform] = [part.get_parent(), part.get_aabb(), part.mesh]
 	assert(panes.size() == 44)
 	var windows := preload("res://scripts/clinic_windows.gd").new()
+	var trim := {}
+	for title in windows.TRIM:
+		for piece: MeshInstance3D in clinic.find_children(title + "*", "MeshInstance3D", true, false):
+			trim[piece.transform] = piece.mesh
+	assert(trim.size() == 96)
 	windows.install(clinic)
+	var frames := clinic.find_children("Clinic trim *", "MultiMeshInstance3D", true, false)
+	assert(frames.size() == 8)
+	if graphical:
+		for frame: MultiMeshInstance3D in frames:
+			var trim_mesh := frame.multimesh.mesh
+			for index in frame.multimesh.instance_count:
+				var transform := frame.multimesh.get_instance_transform(index)
+				var original_mesh: Mesh = trim[transform]
+				assert(original_mesh.get_aabb().is_equal_approx(trim_mesh.get_aabb()))
+				assert(original_mesh.surface_get_material(0) == trim_mesh.surface_get_material(0))
+				trim.erase(transform)
+		assert(trim.is_empty())
 	assert(clinic.find_child("Door sensor lens", true, false) != null)
 	var groups := clinic.find_children("Clinic windows *", "MultiMeshInstance3D", true, false)
 	assert(groups.size() == 4)

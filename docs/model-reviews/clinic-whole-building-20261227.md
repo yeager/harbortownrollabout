@@ -77,9 +77,38 @@ An initial control duplicated the door sensor and a later attempt stalled under 
 | --- | ---: | ---: | ---: |
 | Core day | 91.98 | 85.76 | 5387 → 5324 |
 | West day | 80.70 | 78.77 | 7897 → 7735 |
-| Core night | 88.62 | 88.17 | 2616 → 2553 |
-| West night | 77.84 | 78.62 | 7268 → 7164 |
+| Core cycle | 88.62 | 88.17 | 2616 → 2553 |
+| West cycle | 77.84 | 78.62 | 7268 → 7164 |
 
-![Main and western clinics in daylight and at night, original left and revised right](../verification/clinic-windows.jpg)
+![Main and western clinics in daylight and during the cycle, original left and revised right](../verification/clinic-windows.jpg)
 
 Provisional core axes S 65, D 55, C 65, M 45, L 50, I 70. The weakest axis rises from 40 to **45/100**. The shades and selective room lighting give the floors more depth. The walls still read flat, and the window reflections lack surrounding trees and buildings. A small slowdown in the western night view remains.
+
+## Plaster and trim
+
+Compared with the Hoskins reference above, the facade still lacks deep openings and a distinct public entrance. Warm render, recessed joints and a contrasting base improve material separation. The window test checked transforms, sizes and materials for 96 trim pieces per building, now in eight groups. The canopy test passed.
+
+![Original left and revised right, day then midnight](../verification/clinic-plaster.jpg)
+
+Paused Linux Godot NG 26443087b Compatibility, eight llvmpipe workers at 960 × 760. Each camera used ABBA with four settling and twelve measured frames per block. The control restored separate trims and the old wall material. Repeated images matched within each state. These short software-rendered samples cannot establish hardware or Windows performance. The midnight core difference is negligible.
+
+| View | ms/frame before → after | Draws before → after |
+|---|---:|---:|
+| Core day | 106.64 → 97.18 | 3924 → 3787 |
+| West day | 43.06 → 39.94 | 1388 → 1126 |
+| Core midnight | 94.18 → 94.08 | 1022 → 965 |
+| West midnight | 46.61 → 45.59 | 899 → 691 |
+
+Provisional scores use the lowest axis. Western rows follow the image order. Unpaved approaches and repeated room lighting limit site fit and fidelity. Front, rear and midnight views cover the exterior only.
+
+| X, Z | S | D | C | M | L | I | Overall | Observation |
+|---|---:|---:|---:|---:|---:|---:|---|
+| 16, -15 |65|55|65|50|50|70|50| Paved landing, faint lettering |
+| -490, 17 |65|50|65|50|50|55|50| Grass between landing and pavement |
+| -448, 17 |65|50|65|50|50|55|50| Lamp overlaps entrance in oblique view |
+| -310, -24 |65|50|65|50|50|50|50| Isolated landing on lawn |
+| -268, -24 |65|50|65|50|50|50|50| Broad empty rear lawn |
+| -220, 17 |65|50|65|50|50|55|50| Unpaved gap near street |
+| -178, 17 |65|50|65|50|50|55|50| Bare rear service threshold |
+
+![Western clinic elevations](../verification/clinic-west-sites.jpg)

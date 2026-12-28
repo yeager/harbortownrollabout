@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Group clinic trim, refine plaster and review seven sites](model-reviews/clinic-whole-building-20261227.md#plaster-and-trim).
+- [ ] Connect western clinic landings to sidewalks and check access from street level.
 - [x] [Model the aircraft towing tractor and fit it beside the orbiter](model-reviews/aircraft-tug.md).
 - [x] [Fit tractor seats, front controls and profiled wheels](model-reviews/aircraft-tug.md#cab-and-wheels).
 - [ ] Verify the rear controls and tyre pattern against closer references.

@@ -121,7 +121,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Subject and source review | S | D | C | M | L | I | Quality |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Aircraft towing tractor](model-reviews/aircraft-tug.md) | 80 | 75 | 80 | 65 | 70 | 70 | **65/100** |
-| [Clinic](model-reviews/clinic-whole-building-20261227.md#clinic-glazing-revision) | 65 | 55 | 65 | 45 | 50 | 70 | **45/100** |
+| [Clinic](model-reviews/clinic-whole-building-20261227.md#plaster-and-trim) | 65 | 55 | 65 | 50 | 50 | 70 | **50/100** |
 | [Bakery](model-reviews/bakery-whole-building-20261227.md#upper-windows) | 70 | 55 | 70 | 50 | 55 | 60 | **50/100** |
 | [Fire Station](model-reviews/fire-station-whole-building-20261227.md#painted-timber-revision) | 65 | 50 | 70 | 45 | 60 | 70 | **45/100** |
 | [Car Wash](model-reviews/car-wash-whole-building-20261227.md#panel-and-glass-revision) | 70 | 65 | 75 | 55 | 70 | 80 | **55/100** |
@@ -253,7 +253,7 @@ A pinned-engine current-main scene traversal at `fa456ec1` counted **28 placed r
 | --- | ---: | --- |
 | [`bageri.glb`](../environment/bageri.glb) | 8 | [Core bakery provisional whole-building rating: S70, D55, C70, M50, L55, I60; overall **50/100**](model-reviews/bakery-whole-building-20261227.md). Its material response is the lowest axis. [All eight approaches](model-reviews/bakery-whole-building-20261227.md#eight-entrance-approaches) now meet pavement. The seven western copies still need individual whole-building scores. |
 | [`bibliotek.glb`](../environment/bibliotek.glb) | 7 | [Core and six western sites](model-reviews/library-whole-building-20261227.md#rear-windows-and-street-fittings) provisionally score **50/100**. All now have rear windows, signs and returns. Western portals still lack the core detailing. |
-| [`vardcentral.glb`](../environment/vardcentral.glb) | 7 | [Core clinic provisional whole-building rating: S65, D55, C60, M45, L50, I70; overall **45/100**](model-reviews/clinic-whole-building-20261227.md). Its material response is the lowest axis. Six western repeats share the GLB but lack core-only entrance detail; all six remain **Not scored**. The 100/100 goal remains open. |
+| [`vardcentral.glb`](../environment/vardcentral.glb) | 7 | [Core and six western clinics](model-reviews/clinic-whole-building-20261227.md#plaster-and-trim) each score **50/100** provisionally. Material depth and facade fidelity remain limited. |
 | [`polisstation.glb`](../environment/polisstation.glb) | 1 | [Core police station provisional whole-building rating: S65, D55, C65, M45, L60, I70; overall **45/100**](model-reviews/police-station-whole-building-20261227.md). Its flat broad material response is the lowest axis; the code-built yard and entrance are included in the visual review. The 100/100 goal remains open. |
 | [`brandstation.glb`](../environment/brandstation.glb) | 1 | [Core fire station provisional whole-site rating: S65, D50, C65, M45, L60, I70; overall **45/100**](model-reviews/fire-station-whole-building-20261227.md). Its exterior material response is the lowest axis; runtime-built bays and apron are included. The 100/100 goal remains open. |
 | [`school.glb`](../environment/school.glb) | 1 | [Core school provisional whole-site rating: S70, D65, C70, M45, L60, I60; overall **45/100**](model-reviews/school-whole-building-20261227.md). The limited range of material finishes is the lowest axis; runtime courtyard, sign and clock are included. Apartment occlusion limits street-level side/rear review. The 100/100 goal remains open. |
