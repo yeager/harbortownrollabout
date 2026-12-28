@@ -32,6 +32,22 @@ func check_tiled_roof(roof: MeshInstance3D) -> void:
 		corners[int(normal.z > 0)][uv] = true
 	assert(corners[0].size() == 4 and corners[1].size() == 4)
 
+func check_oak_bark(mesh: MeshInstance3D) -> void:
+	var arrays := mesh.mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
+	assert(tangents.size() == points.size() * 4)
+	assert(mesh.mesh.surface_get_material(0).shader == preload("res://environment/young_oak_bark.gdshader"))
+	# Both trunk bases need independent, complete wraps after lot batching.
+	for x in [-5.7, 5.7]:
+		var ring := {}
+		for i in points.size():
+			if absf(points[i].x - x) < .15 and is_zero_approx(points[i].y) and is_equal_approx(uv[i].y, .5):
+				ring[uv[i].x] = points[i]
+		for segment in 9: assert(ring.has(segment / 8.0))
+		assert(ring[0.0].is_equal_approx(ring[1.0]))
+
 func check_oak_leaves(mesh: MeshInstance3D) -> void:
 	var arrays := mesh.mesh.surface_get_arrays(0)
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
@@ -331,6 +347,7 @@ func run() -> void:
 			if finish.resource_name.begins_with("young oak"):
 				var part := mesh_cost(mesh)
 				if finish.resource_name == "young oak bark":
+					check_oak_bark(mesh)
 					assert(part.triangles <= 1520, "Keep each pair of young oaks within the bark budget")
 				if finish.resource_name == "young oak leaves": check_oak_leaves(mesh)
 				part["material"] = finish.resource_name

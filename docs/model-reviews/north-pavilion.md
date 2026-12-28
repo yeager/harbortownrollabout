@@ -33,3 +33,11 @@ Final same-city results in image order were 18.44 → 17.72, 23.74 → 24.32, 17
 Godot NG 26443087b passed city_infill_access. The test reconstructs 1,536 stem positions in the two foliage batches, checks their alignment along each shoot and verifies all 128 terminal stems against bark geometry. It checks the wind flag without measuring displacement during animation. All 39 destinations stayed clear.
 
 Linux llvmpipe Compatibility at 960 × 760 against 0dd25176. The original geometry used the updated shader with pinning disabled. Four ABBA passes with five settling and 24 timed frames per block on the isolated rain lot gave mean frame times of 5.36 → 4.31 ms for one crown, 16.00 → 12.16 ms close and 13.69 → 12.75 ms for the dim pair. The city used three ABBA passes with four settling and twelve timed frames per block. Overview averaged 45.74 → 45.35 ms and close-up 41.50 → 36.67 ms with unchanged draw counts. These stationary views do not establish citywide driving or Windows performance.
+
+## Young oak bark
+
+The previous angular coordinates followed the whole plot after batching, leaving the stems almost smooth. Each tapered cylinder now uses its own UV wrap for interrupted grooves, normal relief and roughness. The Woodland Trust reference above informs the grey brown colour and fissures. Material rises from 55 to 60. The regular spacing of branches and grooves still limits detail and likeness. Overall **55/100**.
+
+![West rain garden in daylight, original left and revised right](../verification/young-oak-bark.jpg)
+
+Pinned Linux Compatibility on llvmpipe at 960 × 760. Median block means in milliseconds, original then revised. The isolated plot retained 7,864 triangles. Four ABBA cycles of 24 measured frames after five settling frames gave 7.85 to 7.75 at walking distance, 2.59 to 2.55 close and 14.71 to 14.87 in the dim wide view. In the paused city, three ABBA cycles of 12 measured frames after four settling frames gave 45.04 to 45.23 and 34.03 to 34.13. Draw counts stayed at 2,375 and 2,478 respectively. No demonstrated frame rate improvement. The city access test checked the base seams, tangents, leaf attachment and geometry budgets across both parks.

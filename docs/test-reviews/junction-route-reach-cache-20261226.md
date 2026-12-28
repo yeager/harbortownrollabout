@@ -198,3 +198,9 @@ The Compatibility warmup now shares the first spruce trunk and crown alongside t
 All three matching Mesa entries appeared before driving in B and during the approach in A. The local spike shrank in both comparisons. The five-frame total and route averages changed in opposite directions between pairs. All 320 frames matched in draws and primitives and the movement digest and nine RGB captures were identical across all runs. This supports a first-use stutter reduction only on Linux llvmpipe.
 
 The first equipment draw took 1.22 and 2.15 s longer in B. In a separate graphical splash run the menu handoff was 77.77 s versus 68.87 s in the earlier linden run. Load varied and a single launch per version cannot isolate the cause. The graphical equipment_warmup test verified one sample each of the linden, spruce trunk and crown with all live materials. No warmup viewports remained and the 1280 × 720 menu image matched exactly. Keep startup cost open for a smaller vertex-format sample trial.
+
+## Compact tree samples
+
+In a screening pair on 19d39493, four 12-triangle boxes used the live materials and matched the two packed vertex formats. The same Linux software route ran first with boxes and then with live meshes. First equipment draw took 31.88 versus 31.01 seconds. Frame 272 took 147.78 versus 174.21 ms and frame 289 took 135.50 versus 180.36 ms. Route medians also shifted from 146.74 to 151.62 ms. All nine RGB checks, the movement digest and 320 draw and primitive counts matched.
+
+Keep the live samples. The smaller substitute did not demonstrate a startup saving in this pair. Order and load may account for the differences. No speed claim follows from one pair. Profile shader compilation separately before changing the geometry again.

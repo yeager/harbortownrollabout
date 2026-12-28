@@ -240,7 +240,8 @@ func build(city: Node3D) -> void:
 	young_leaves.set_shader_parameter("use_leaf_silhouette", true)
 	young_leaves.set_shader_parameter("pin_leaf_base", true)
 	young_leaves.set_shader_parameter("leaf_silhouette", preload("res://environment/oak_leaf_mask.svg"))
-	var young_bark := preload("res://environment/bark.tres").duplicate()
+	var young_bark := ShaderMaterial.new()
+	young_bark.shader = preload("res://environment/young_oak_bark.gdshader")
 	young_bark.resource_name = "young oak bark"
 	var palette := {
 		"stone": material("sandstone", "#c1baa7"),
