@@ -6,7 +6,8 @@ var crust := ShaderMaterial.new()
 var backing := ShaderMaterial.new()
 var siding := ShaderMaterial.new()
 var glazing := ShaderMaterial.new()
-var window_trim: ArrayMesh
+var trim_rows: MultiMesh
+var upper_panes: MultiMesh
 
 func _init() -> void:
 	glazing.shader = preload("res://environment/clinic_windows.gdshader")
@@ -68,31 +69,51 @@ func _shelf_mesh(panel: MeshInstance3D, loaves: Array[Node]) -> ArrayMesh:
 func _install_upper_windows(home: Node3D) -> void:
 	var frames := home.find_children("Upper window*", "MeshInstance3D", true, false)
 	var parent := frames[0].get_parent() as Node3D
-	if window_trim == null:
+	var panes: Array[MeshInstance3D] = []
+	for pane: MeshInstance3D in parent.find_children("Insulated glazing*", "MeshInstance3D", false, false):
+		if not pane.name.begins_with("Insulated glazing display"):
+			panes.append(pane)
+	if trim_rows == null:
 		var surface := SurfaceTool.new()
 		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var block := BoxMesh.new()
+		block.size = Vector3.ONE
 		for frame: MeshInstance3D in frames:
-			surface.append_from(frame.mesh, 0, frame.transform)
+			var bounds := frame.get_aabb()
+			var fit := Transform3D(Basis.from_scale(bounds.size), bounds.get_center())
+			if frame.name.begins_with("Upper window sill"):
+				# Slope the projecting lip outward without opening a wall gap.
+				fit.basis = Basis(Vector3.RIGHT, deg_to_rad(5.0)) * fit.basis
+			surface.append_from(block, 0, frame.transform * fit)
 		surface.set_material(home.find_child("Upper window surround", true, false).get_active_material(0))
-		window_trim = surface.commit()
+		trim_rows = _instances(surface.commit(), 4)
+		var lite := BoxMesh.new()
+		lite.size = panes[0].get_aabb().size
+		upper_panes = _instances(lite, 4 * panes.size())
+		# The side walls sit 70 cm farther from the origin than the shopfront.
+		for i in 4:
+			var facing := Basis(Vector3.UP, i * PI * .5)
+			var row := Transform3D(facing, facing.z * (.70 if i % 2 else 0.0))
+			trim_rows.set_instance_transform(i, row)
+			for j in panes.size():
+				upper_panes.set_instance_transform(i * panes.size() + j, row * panes[j].transform)
 	for frame in frames:
 		frame.free()
-	var rear := Node3D.new()
-	rear.name = "Rear bakery windows"
-	rear.rotation.y = PI
-	parent.add_child(rear)
-	for wall in [parent, rear]:
-		var trim := MeshInstance3D.new()
-		trim.name = "Bakery upper trim"
-		trim.mesh = window_trim
-		wall.add_child(trim)
-	for pane: MeshInstance3D in parent.find_children("Insulated glazing*", "MeshInstance3D", false, false):
-		if pane.name.begins_with("Insulated glazing display"):
-			continue
-		pane.material_override = glazing
-		var copy := MeshInstance3D.new()
-		copy.name = "Rear pane"
-		copy.mesh = pane.mesh
-		copy.transform = pane.transform
-		copy.material_override = glazing
-		rear.add_child(copy)
+	for pane in panes:
+		pane.free()
+	var trim := MultiMeshInstance3D.new()
+	trim.name = "Bakery upper trim"
+	trim.multimesh = trim_rows
+	parent.add_child(trim)
+	var windows := MultiMeshInstance3D.new()
+	windows.name = "Bakery upper glazing"
+	windows.multimesh = upper_panes
+	windows.material_override = glazing
+	parent.add_child(windows)
+
+func _instances(mesh: Mesh, count: int) -> MultiMesh:
+	var result := MultiMesh.new()
+	result.transform_format = MultiMesh.TRANSFORM_3D
+	result.mesh = mesh
+	result.instance_count = count
+	return result

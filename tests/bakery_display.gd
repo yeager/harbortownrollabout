@@ -14,12 +14,31 @@ func run() -> void:
 		for loaf: MeshInstance3D in loaves:
 			for vertex in loaf.mesh.get_faces():
 				expected.append(loaf.global_transform * vertex)
+		var original: Array[Transform3D] = []
+		for pane: MeshInstance3D in bakery.find_children("Insulated glazing*", "MeshInstance3D", true, false):
+			if not pane.name.begins_with("Insulated glazing display"):
+				original.append(pane.transform)
+		assert(original.size() == 3)
 		display.install(bakery)
-		var rear := bakery.find_child("Rear bakery windows",true,false) as Node3D
-		assert(rear.find_children("*","MeshInstance3D",false,false).size() == 4)
-		for pane: MeshInstance3D in rear.find_children("*","MeshInstance3D",false,false):
-			assert((rear.transform * pane.transform * pane.get_aabb()).end.z < -5.59)
-			assert(pane.mesh == display.window_trim or pane.material_override == display.glazing)
+		var frames := bakery.find_child("Bakery upper trim", true, false) as MultiMeshInstance3D
+		var glass := bakery.find_child("Bakery upper glazing", true, false) as MultiMeshInstance3D
+		assert(frames.multimesh == display.trim_rows and frames.multimesh.instance_count == 4)
+		assert(glass.multimesh == display.upper_panes and glass.multimesh.instance_count == 12)
+		assert(glass.material_override == display.glazing)
+		assert(frames.multimesh.mesh.get_faces().size() == 9 * 12 * 3)
+		assert(glass.multimesh.mesh.get_faces().size() == 12 * 3)
+		# The dummy renderer returns identity for every MultiMesh transform.
+		if DisplayServer.get_name() != "headless":
+			for i in 4:
+				var row := frames.multimesh.get_instance_transform(i)
+				var outward: Vector3 = [Vector3.BACK, Vector3.RIGHT, Vector3.FORWARD, Vector3.LEFT][i]
+				assert(row.basis.z.is_equal_approx(outward))
+				var face := 6.35 if i % 2 else 5.65
+				for j in 3:
+					var at := glass.multimesh.get_instance_transform(i * 3 + j)
+					assert(at.is_equal_approx(row * original[j]))
+					assert(is_equal_approx(at.origin.dot(outward), face + .086))
+					assert(at.origin.y > 4.0)
 		assert(not bakery.find_child("*cladding course*", true, false))
 		for title in ["Timber house shell", "Bakery timber gables"]:
 			var wall := bakery.find_child(title, true, false) as MeshInstance3D

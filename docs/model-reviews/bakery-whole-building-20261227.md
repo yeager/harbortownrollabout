@@ -12,7 +12,7 @@ The sheets use game-only captures from current main with pinned Godot NG `264430
 
 The core is a two-storey red timber bakery with a pitched standing-seam roof, white trim, large bread-display windows, a striped awning, cup sign, threshold and entry light. Its shop purpose reads from the street in both periods. The rear and right side are almost entirely blank red boards, without service openings or shop cues. The roof and facade materials look broad and simple outside the detailed front. The close front also shows the upper sign lettering crossing the fascia/window line; its placement merits a focused correction and a new view check.
 
-The seven western placements share [`bageri.glb`](../../environment/bageri.glb) but do not receive the core-only cup sign, threshold assembly, scraper grate, facade flashing or entry light in [`main.gd`](../../scripts/main.gd). The sampled western copy opens toward grass with no dedicated paved approach, while the core faces a sidewalk. Its front still communicates bakery through the display windows and awning. The repeats remain **unscored** pending separate entrance/access and rotated-placement reviews.
+The seven western placements share [`bageri.glb`](../../environment/bageri.glb) but do not receive the core-only cup sign, threshold assembly, scraper grate, facade flashing or entry light in [`main.gd`](../../scripts/main.gd). The sampled western copy opens toward grass with no dedicated paved approach, while the core faces a sidewalk. Its front still communicates bakery through the display windows and awning. The initial review left these copies unscored. See the eight-site review below.
 
 The delivered GLB contains 161 meshes, 169 primitives and 28 materials, with no image textures, normal maps or metallic-roughness maps. A current-city traversal counted 221 runtime `MeshInstance3D` nodes at the core and 161 at each of seven repeats. These counts do not measure frame time or prove a performance opportunity.
 
@@ -113,6 +113,38 @@ This is one warmed software-rendering run. It does not establish a general drivi
 
 ## Upper windows
 
-[Core views before and after](../verification/bakery-upper.jpg) show daytime and forced midnight. All eight sites reuse the front pattern at the rear with one shared cream trim mesh and shaded panes. The side walls remain plain. Core detail rises to 55 and materials to 50, setting the provisional minimum at 50. The display and seven-language receipt tests passed.
+[Core views before and after](../verification/bakery-upper.jpg) show daytime and forced midnight. All eight sites reuse the front pattern at the rear with one shared cream trim mesh and shaded panes. The side walls were still plain at this stage. Core detail rises to 55 and materials to 50, setting the provisional minimum at 50. The display and seven-language receipt tests passed.
 
 Linux Compatibility llvmpipe 26443087b, paused city, 960 × 760, original/revised/revised/original, four settling then twelve measured frames. Repeat images matched. Day front and rear times changed from 103.26 to 100.05 and 107.33 to 104.79 ms/frame. Forced midnight changed from 82.54 to 81.48 and 85.30 to 86.04. Cycle mode changed from 143.44 to 155.83 and 134.41 to 135.60. No general gain established.
+
+## Eight whole buildings
+
+[All eight sites](../verification/bakery-sites.jpg) appear in table order. Columns show the entrance, rear, night entrance and night rear. The oblique views also show both eaves walls. The Flying Carpet and KOSMOS references above guide the treatment of all sides and the street threshold. These fictional shops share a single design. The comparison measures how each fits its surroundings, with no claim of an exact replica.
+
+| Site (x, z) | Shape | Detail | Colour | Material | Likeness | In game | Minimum | Observation |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| −15, −15 | 70 | 60 | 70 | 50 | 55 | 60 | 50 | The cup and lit threshold distinguish the core. Trees partly screen the rear. |
+| −490, −24 | 70 | 55 | 70 | 50 | 55 | 60 | 50 | The neighbouring garden frames the entry. The rear opens onto empty lawn. |
+| −448, −24 | 70 | 55 | 70 | 50 | 55 | 60 | 50 | The approach reads clearly, but the unlit door competes with the upstairs light. |
+| −400, 17 | 70 | 55 | 65 | 50 | 55 | 55 | 50 | The shaded storefront faces the bend. The street sign overlaps the rear in this view. |
+| −358, 17 | 70 | 55 | 65 | 50 | 55 | 55 | 50 | A pole interrupts the approach sightline. The dark fascia loses contrast at night. |
+| −220, −24 | 70 | 55 | 70 | 50 | 55 | 60 | 50 | The uninterrupted path leads to a clear awning. The rear lacks a service entrance. |
+| −178, −24 | 70 | 55 | 70 | 50 | 55 | 60 | 50 | The red facade contrasts with the pale neighbour. The night entrance needs a light. |
+| −88, 17 | 70 | 55 | 65 | 50 | 55 | 55 | 50 | The pole overlaps the shop from this angle. The white trim remains legible at night. |
+
+All scores are provisional. The main material limitations are opaque glazing, repetitive paint and simplified roof reflections. The entrance checks above cover the western paths. These views do not establish visibility from every driving direction.
+
+### Window cost
+
+The twelve upper windows per bakery now use two shared MultiMesh resources. A 70 cm offset keeps the side rows seated against the wider axis of the building. A five-degree outward slope replaces the rounded sill profile. The original six windows used 4,512 triangles per building. The twelve revised windows use 576. GLB source sizes are unchanged.
+
+The first trial retained all rounded geometry and slowed all four camera views. Keeping just the rounded sills also cost 0.14–0.56 ms per frame in that trial. For the final comparison the original and revised standalone bakery alternated in ABBA BAAB order with four settling and twelve measured frames per block. Godot NG 26443087b ran in Linux Compatibility at 960 × 760 with eight llvmpipe workers. Draw calls fell from 92 to 86 in each view.
+
+| Isolated view | Mean ms original → revised | Median block ms original → revised |
+|---|---:|---:|
+| Front corner | 11.16 → 10.47 | 10.79 → 10.47 |
+| Rear corner | 9.08 → 9.59 | 9.18 → 9.57 |
+| Side, dim light | 11.12 → 10.94 | 11.70 → 10.98 |
+| Entrance, dim light | 13.06 → 13.11 | 13.05 → 13.10 |
+
+The rear view regressed and the results do not establish an overall speedup. The isolated test has no ambient sky light. Use the actual city sheet above for the visual review. The graphical bakery display test checks all twelve transforms on two copies. Headless checks cover mesh counts, shelf geometry and material sharing because the dummy renderer returns identity for instance transforms.
