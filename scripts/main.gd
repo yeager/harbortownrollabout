@@ -143,7 +143,9 @@ var walking_building_grid: Dictionary[Vector2i, Array] = {}
 var walking_building_count := -1
 var building_bounds: Array[AABB] = []
 var walking_obstacle_outlines := {}
-var west_library_doors := PackedVector2Array()
+# Each metre-wide X cell on either side of the avenue maps to at most one ramp.
+# The vector holds centre X, ramp end distance, landing end distance and rise target.
+var west_approaches: Dictionary[Vector2i, Vector4] = {}
 var canopy_camera_bounds: Array[AABB] = []
 var bridge_camera_solids: Array[Dictionary] = []
 var gravel_surfaces: Array[AABB] = []
@@ -7428,8 +7430,10 @@ func _build_west_district() -> Array[Transform3D]:
 				if home.scene_file_path == BUILDING_SCENES["Bageriet"]:
 					_build_west_bakery_approach(home, walking_wall)
 				elif home.scene_file_path == BUILDING_SCENES["Biblioteket"]:
-					_build_west_library_approach(center, walking_wall)
+					_build_west_approach(center, walking_wall, false)
 					_build_library_frontage(home)
+				elif home.scene_file_path == BUILDING_SCENES["Vårdcentralen"]:
+					_build_west_approach(center, walking_wall, true)
 				var front := bounds.end.z + .05 if z < 0 else bounds.position.z - .05
 				var plaque := Vector3(center.x+2.0,1.85,front)
 				if home.scene_file_path == BUILDING_SCENES["Bageriet"]:
@@ -12501,12 +12505,13 @@ func _foot_height(x: float,z: float, reference_height := NAN) -> float:
 	if not is_nan(platform): return platform
 	var deck := _pier_height(x,z)
 	var road := _surface_height(x,z)
-	if x < 0 and absf(z) >= 7.60 and absf(z) <= 17.525:
-		for door in west_library_doors:
-			if absf(x - door.x) <= .975 and z * door.y > 0 and absf(z) <= absf(door.y) + .275:
-				var progress := (absf(z) - 7.60) / (absf(door.y) - 7.60)
-				road = maxf(road, lerpf(.065, .35, minf(progress, 1.0)))
-				break
+	if x < 0 and absf(z) >= 7.60 and absf(z) <= 17.66:
+		var key := Vector2i(floori(x), signi(roundi(z)))
+		if west_approaches.has(key):
+			var ramp := west_approaches[key]
+			if absf(x - ramp.x) <= .975 and absf(z) <= ramp.z:
+				var progress := (absf(z) - 7.60) / (ramp.y - 7.60)
+				road = maxf(road, lerpf(.065, ramp.w, minf(progress, 1.0)))
 	if absf(x - 16.0) <= .975 and z >= 6.70 and z <= 11.525:
 		# Continue the ramp height across the modeled threshold lip.
 		road = maxf(road, lerpf(-.02, .35, clampf((z - 6.70) / 4.55, 0.0, 1.0)))
@@ -14791,31 +14796,47 @@ func _light_library_portal(library: Node3D) -> void:
 
 
 func _build_library_approach() -> void:
-	_add_library_paving("Library sidewalk approach", 16.0, 6.70, 11.25, -.02, -.20)
+	_add_entrance_paving("Library sidewalk approach", 16.0, 6.70, 11.25, -.02, -.20)
 
-func _build_west_library_approach(center: Vector3, wall: AABB) -> void:
+func _build_west_approach(center: Vector3, wall: AABB, clinic: bool) -> void:
 	var side := signf(center.z)
 	var street := side * 7.60
-	var door := center.z - side * 6.75
-	west_library_doors.append(Vector2(center.x, door))
+	var door := center.z - side * (7.62 if clinic else 6.75)
+	var height := .15 if clinic else .35
+	var depth := 1.28 if clinic else .275
+	var ramp := Vector4(center.x, absf(door), absf(door) + depth, height)
+	for cell in range(floori(center.x - .975), floori(center.x + .975) + 1):
+		west_approaches[Vector2i(cell, int(side))] = ramp
 	# Let walkers pass beneath the canopy only within the doorway.
 	var front := wall.position.z if side > 0 else wall.end.z
 	var back := wall.end.z if side > 0 else wall.position.z
-	var stop := door + side * .18
+	var stop := door + side * (.96 if clinic else .18)
 	walking_obstacle_outlines[wall] = PackedVector2Array([
 		Vector2(wall.position.x, back), Vector2(wall.end.x, back),
 		Vector2(wall.end.x, front), Vector2(center.x + 1.1, front),
 		Vector2(center.x + 1.1, stop), Vector2(center.x - 1.1, stop),
 		Vector2(center.x - 1.1, front), Vector2(wall.position.x, front),
 	])
-	_add_library_paving("West library sidewalk approach", center.x, street, door, .065, -.40)
+	var label := "West clinic sidewalk approach" if clinic else "West library sidewalk approach"
+	_add_entrance_paving(label, center.x, street, door, .065, -.40, height)
+	if clinic:
+		# The imported landing is visual only. Support walkers across its flat top.
+		var landing := StaticBody3D.new()
+		landing.name = "Clinic landing collision"
+		landing.position = Vector3(center.x, height*.5, door + side*depth*.5)
+		var shape := CollisionShape3D.new()
+		var slab := BoxShape3D.new()
+		slab.size = Vector3(1.95, height, depth)
+		shape.shape = slab
+		landing.add_child(shape)
+		add_child(landing, true)
 
-func _add_library_paving(label: String, x: float, street: float, door: float, start_y: float, base_y: float) -> void:
+func _add_entrance_paving(label: String, x: float, street: float, door: float, start_y: float, base_y: float, height := .35) -> void:
 	var half_width := .975
 	var half_length := absf(street - door) * .5
 	var points: Array[Vector3] = [
-		Vector3(-half_width, start_y, -half_length), Vector3(-half_width, .35, half_length),
-		Vector3(half_width, .35, half_length), Vector3(half_width, start_y, -half_length),
+		Vector3(-half_width, start_y, -half_length), Vector3(-half_width, height, half_length),
+		Vector3(half_width, height, half_length), Vector3(half_width, start_y, -half_length),
 		Vector3(-half_width, base_y, -half_length), Vector3(-half_width, base_y, half_length),
 		Vector3(half_width, base_y, half_length), Vector3(half_width, base_y, -half_length),
 	]

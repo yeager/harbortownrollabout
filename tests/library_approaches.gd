@@ -212,4 +212,55 @@ func verify() -> void:
 				valid = false
 		checked += 1
 	print("Western library approaches checked ", checked, " valid ", valid)
+	_check_clinics(game)
 	game._finish_quit(false, 0 if checked == 6 and valid else 1)
+
+func _check_clinics(game: Node) -> void:
+	var checked := 0
+	for home: Node in game.get_children():
+		if home.scene_file_path != "res://environment/vardcentral.glb" or home.position.x >= 0:
+			continue
+		var landing := home.find_child("Entrance landing", true, false) as MeshInstance3D
+		var bounds := landing.global_transform * landing.get_aabb()
+		var x: float = home.position.x
+		var side := signf(home.position.z)
+		var street := side * 7.60
+		var edge := bounds.position.z if side > 0 else bounds.end.z
+		var finish := edge + side * .71
+		var path_found := false
+		for path in get_nodes_in_group("pedestrian_only_pavement"):
+			if not path.name.begins_with("West clinic sidewalk approach") or path.position.x != x:
+				continue
+			var shape: AABB = path.global_transform * path.get_aabb()
+			assert(is_equal_approx(shape.end.y, bounds.end.y))
+			assert(is_equal_approx(shape.size.z, absf(edge - street)))
+			assert(path.material_override == game.library_paving)
+			path_found = true
+		assert(path_found)
+		for offset in [-.8, 0.0, .8]:
+			for i in range(1, 21):
+				var z := lerpf(street, finish, i / 20.0)
+				var height := lerpf(.065, bounds.end.y, clampf(inverse_lerp(street, edge, z), 0, 1))
+				var ray := PhysicsRayQueryParameters3D.create(Vector3(x+offset,.6,z), Vector3(x+offset,-.3,z))
+				var hit := root.world_3d.direct_space_state.intersect_ray(ray)
+				assert(not hit.is_empty() and absf(hit.position.y - height) < .01)
+				assert(absf(game._foot_height(x+offset,z) - height) < .01)
+		assert(game._building_blocks_walking(Vector3(x, 1, edge + side*1.1)))
+		for dx in [-1.4, 1.4]:
+			assert(game._building_blocks_walking(Vector3(x+dx, 1, finish)))
+		game.walker.position = Vector3(x,.065,street)
+		for direction in [side, -side]:
+			game.walker.rotation.y = PI if direction > 0 else 0
+			game.walking_velocity = Vector3.ZERO
+			Input.action_press("ui_up")
+			for frame in 340:
+				game._walk(1.0 / 60)
+				if direction != side and side * game.walker.position.z <= 7.6:
+					break
+			Input.action_release("ui_up")
+			var at: Vector3 = game.walker.position
+			assert(absf(at.x-x) < .1 and absf(at.z-(finish if direction == side else street)) < .15)
+			assert(absf(at.y-(bounds.end.y if direction == side else .065)) < .01)
+		checked += 1
+	assert(checked == 6)
+	print("Western clinic approaches checked ", checked)

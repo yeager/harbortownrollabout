@@ -99,16 +99,26 @@ Paused Linux Godot NG 26443087b Compatibility, eight llvmpipe workers at 960 × 
 | Core midnight | 94.18 → 94.08 | 1022 → 965 |
 | West midnight | 46.61 → 45.59 | 899 → 691 |
 
-Provisional scores use the lowest axis. Western rows follow the image order. Unpaved approaches and repeated room lighting limit site fit and fidelity. Front, rear and midnight views cover the exterior only.
+Provisional scores use the lowest axis. Western rows follow the image order. The original unpaved approaches limited site fit. Repeated room lighting still limits fidelity. Front, rear and midnight views cover the exterior only.
 
 | X, Z | S | D | C | M | L | I | Overall | Observation |
 |---|---:|---:|---:|---:|---:|---:|---|
 | 16, -15 |65|55|65|50|50|70|50| Paved landing, faint lettering |
-| -490, 17 |65|50|65|50|50|55|50| Grass between landing and pavement |
-| -448, 17 |65|50|65|50|50|55|50| Lamp overlaps entrance in oblique view |
-| -310, -24 |65|50|65|50|50|50|50| Isolated landing on lawn |
-| -268, -24 |65|50|65|50|50|50|50| Broad empty rear lawn |
-| -220, 17 |65|50|65|50|50|55|50| Unpaved gap near street |
-| -178, 17 |65|50|65|50|50|55|50| Bare rear service threshold |
+| -490, 17 |65|55|65|50|50|65|50| Short paved approach across lawn |
+| -448, 17 |65|55|65|50|50|65|50| Lamp overlaps entrance in oblique view |
+| -310, -24 |65|55|65|50|50|65|50| Long path meets the raised landing |
+| -268, -24 |65|55|65|50|50|65|50| Broad empty rear lawn |
+| -220, 17 |65|55|65|50|50|65|50| Short pavement connection |
+| -178, 17 |65|55|65|50|50|65|50| Bare rear service threshold |
 
 ![Western clinic elevations](../verification/clinic-west-sites.jpg)
+
+## Western clinic approaches
+
+[Day and night comparison](../verification/clinic-approaches.jpg). Each pair shows the old and new approach. The core is unchanged. The six western clinics now connect to the avenue in both orientations. Following the sheltered frontage and street integration references above, the paths meet the tactile landing rather than ending on the lawn. Each is 1.95 m wide and rises 85 mm over 1.78 or 8.78 m. The existing vehicle bounds remain. The pedestrian outline permits access to the door while keeping the walls and interior closed.
+
+The library approach scenario now checks six clinic round trips as well as six library routes. For each clinic it compares walking height and collision rays along three lines, twenty points per line, including the flat landing. All 360 comparisons passed within 10 mm. The canopy test and graphical window checks also passed. Western detail reaches 55 and integration 65. Material response and reference likeness keep each overall score at 50. The four short approaches remain shaded and the rear service areas are still sparse.
+
+Linux Godot NG 26443087b Compatibility, eight llvmpipe workers at 960 × 760. One paused-city launch per version, three settling frames and ten measured frames per site. The new path costs one extra draw per western view. Western mean times went from 39.51 to 35.56 ms by day and 35.13 to 34.67 ms by night. The unchanged central site varied from 71.10 to 57.76 and 59.58 to 82.32 ms, so the launch comparison does not establish a frame rate gain.
+
+The walking height lookup uses a metre-wide X cell and the avenue side to distinguish opposite addresses. A separate microbenchmark extracted the original and revised west approach branches, including the new clinic heights in the latter. Four blocks per version ran in ABBA BAAB order. Each block sampled 4,096 positions across both rows fifty times. Mean time for 204,800 lookups fell from 67.54 to 40.10 ms. This measures only the ramp branch.
