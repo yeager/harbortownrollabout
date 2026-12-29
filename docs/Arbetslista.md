@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Prepare the oak before driving and compare eight eastern clinic runs](test-reviews/clinic-oak.md)
 - [x] [Prepare the telehandler cover before the eastern drive and trace the remaining tree hitch](test-reviews/clinic-east-cover.md)
 - [x] [Verify both eastern apartment cores on the clinic road](test-reviews/clinic-east.md)
 - [x] [Shape the marking truck grille and align cab inspection with the game](model-reviews/north-fleet.md#marking-truck-grille)

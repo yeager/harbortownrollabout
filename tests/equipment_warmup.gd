@@ -113,7 +113,7 @@ func _observe(node: Node) -> void:
 				approach_parts.append_array([commuter, rim])
 				break
 		var tree_parts := {}
-		for tree_name in ["StreetTree_00", "StreetTree_01"]:
+		for tree_name in ["StreetTree_00", "StreetTree_01", "StreetTree_02"]:
 			var tree := current_scene.game.get_node(tree_name) as Node
 			for part: MeshInstance3D in tree.find_children("*", "MeshInstance3D", true, false):
 				tree_parts[part.mesh] = part
@@ -124,7 +124,12 @@ func _observe(node: Node) -> void:
 				assert(sample.visibility_parent.is_empty())
 				for surface in source.mesh.get_surface_count():
 					assert(sample.get_active_material(surface) == source.get_active_material(surface))
-				tree_samples[[source.name, lamp]] = tree_samples.get([source.name, lamp], 0) + 1
+				# Both deciduous meshes have the same node name.
+				var label := source.name
+				if source.get_active_material(0) == current_scene.game.oak_bark:
+					assert(source.mesh.get_surface_count() == 4)
+					label = &"Oak"
+				tree_samples[[label, lamp]] = tree_samples.get([label, lamp], 0) + 1
 			if sample is MeshInstance3D and sample.material_override:
 				for part: MeshInstance3D in approach_parts:
 					if sample.mesh != part.mesh:
@@ -319,7 +324,7 @@ func _check() -> void:
 	for key in [[&"Road tire", false], [&"Road tire", true], [&"Riveted cargo box", true], "soil", "guide"]:
 		passed = passed and freight_samples.has(key)
 	print("Tree street and omni samples ", tree_samples)
-	passed = passed and tree_samples.size() == 6
+	passed = passed and tree_samples.size() == 7 and tree_samples.get([&"Oak", false], 0) == 1
 	for part: StringName in [&"Kajträd", &"Avsmalnande granstam", &"Oregelbundna grengrenar"]:
 		for lamp in [false, true]:
 			passed = passed and tree_samples.get([part, lamp], 0) == 1

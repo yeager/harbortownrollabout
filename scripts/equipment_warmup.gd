@@ -76,6 +76,8 @@ static func schedule(parent: Node, game: Node) -> void:
 	# The west approach sees both crowns outside the reach of local lights.
 	street.sample_tree(game.get_node_or_null("StreetTree_00"), 0.8)
 	street.sample_tree(game.get_node_or_null("StreetTree_01"), -0.8)
+	# The second deciduous mesh first appears on the eastern clinic road.
+	street.sample_tree(game.get_node_or_null("StreetTree_02"), 0.0)
 	# A headlight reaches the textured apartment windows on the bakery approach.
 	for pane in game.apartment_lights:
 		if pane.emission_texture == preload("res://environment/apartment_evening.svg"):
