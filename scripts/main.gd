@@ -24287,7 +24287,9 @@ func _back_traffic_out(item: Dictionary, delta: float, parked_bounds: Array[AABB
 		item.scooter.roll(-travel,item.actor.scale.y,delta)
 	else:
 		_roll_traffic_wheels(item, -travel, -item.actor.basis.z)
+	var old_heading: float = item.actor.rotation.y
 	_place_traffic(item)
+	_steer_traffic_car(item, old_heading, -travel)
 
 func _traffic_can_reverse(item: Dictionary, travel: float, parked_bounds: Array[AABB], rail_bodies: Array[AABB]) -> bool:
 	var actor: Node3D = item.actor

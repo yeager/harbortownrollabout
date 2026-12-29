@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Turn front wheels when traffic reverses around a junction bend](test-reviews/traffic-wheel-roll-20261226.md#reverse-steering-at-junctions)
 - [x] [Reduce parked collision snapshot time across 77 vehicles and verify unchanged movement and screenshots](test-reviews/traffic-lane-scan-20261227.md#parking-snapshots-for-77-vehicles)
 - [x] [Fit 16 open steel awning braces across eight bakeries and verify canopy contact, street access and day/night views](model-reviews/bakery-whole-building-20261227.md#awning-supports)
 - [x] [Reject the single-surface chimney palette after both test orders slowed the distant daytime view](model-reviews/bakery-whole-building-20261227.md#rejected-single-surface-chimney-palette)

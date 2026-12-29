@@ -20,3 +20,13 @@ Godot NG 26443087b on AMD Linux, fresh XDG directories per launch. The transform
 Run the benchmark with `--script res://tools/benchmark_traffic_wheel_roll.gd -- --tram-street`. Across 3,000 updates per block in ABBA BAAB order, original blocks took 14,284 / 14,100 / 14,035 / 13,978 µs and cached blocks took 7,488 / 7,460 / 7,385 / 7,365 µs. Final transforms matched. The mean saving was 2.22 µs per four-car update (47.3% of wheel rotation time). Gameplay FPS and Windows performance remain unmeasured for this change.
 
 All four paired AMD OpenGL front-quarter views were byte-identical after 0.48 m of roll from the same initial poses.
+
+## Reverse steering at junctions
+
+On e49bcb98, city cars backing out of a junction rolled their wheels and changed heading but retained the previous steering angle. Use the heading before placement and the signed reverse distance in the same steering calculation used for forward travel. Blocked reverse attempts still return before changing the pose.
+
+On AMD Linux with Godot NG 26443087b, tests/traffic_reverse_steering.gd failed on the original code and passed after the change. The test samples a real traffic route at 240 offsets, skipping blocked steps. It checks both front joints after each successful 34 cm reverse move, including ten bends and 186 straight samples after the first bend. The 6,720 roll comparisons, junction queue scenarios and scooter circuit also passed.
+
+A separate trial compared the current forward steering writes with skipping writes when the joint yaw already matched. Using tools/update_phase_profile.gd with seed 74 and ten warmups, alternate ABBA BAAB and invert the order on a second launch. For 600 updates per method per launch the total traffic times were 1155.951 vs 1166.746 ms and 1169.409 vs 1164.660 ms. Road and tram traces matched. The direction of the timing change reversed under concurrent host load, so the trial was discarded.
+
+[Fixed camera comparison](../verification/reverse-steering.jpg) on Linux software OpenGL. Left shows a forced straight control. Right shows the actual reverse pose at 0.48 radians. Both use the same car and route position.
