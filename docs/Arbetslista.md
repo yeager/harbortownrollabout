@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Skip relief calculations on flat brick walls and compare four city views in both orders](test-reviews/flat-mortar.md)
 - [x] [Fit twelve framed bays to Glasgården’s side walls and inspect both alleys by day and night](model-reviews/glasgarden.md#side-windows)
 - [x] [Fit Glasgården entrance glazing to the frame, mark both panes and batch the lobby trim](model-reviews/glasgarden.md#framed-sidelights)
 - [x] [Index barley ears and draw stems with leaves to save 16 draws and 38,400 triangles in the field overview](test-reviews/harvest-debris.md#indexed-barley-ears-and-shared-stem-surfaces)

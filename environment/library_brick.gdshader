@@ -27,13 +27,18 @@ void fragment() {
 	vec3 brick = clay.rgb * mix(1.0, mix(0.87, 1.13, variation), visible_courses);
 	ALBEDO = mix(brick, mortar.rgb, joint);
 	ROUGHNESS = mix(0.82, 0.96, joint);
-	// Screen derivatives convert the mortar height into a view-space normal.
-	float height = -joint * mortar_recess;
-	vec3 dx = dFdx(VERTEX);
-	vec3 dy = dFdy(VERTEX);
-	vec3 tangent_x = cross(dy, NORMAL);
-	vec3 tangent_y = cross(NORMAL, dx);
-	float area = dot(dx, tangent_x);
-	vec3 slope = dFdx(height) * tangent_x + dFdy(height) * tangent_y;
-	NORMAL = normalize(NORMAL - sign(area) * slope / max(abs(area), 0.0000001));
+	// Flat masonry needs no derivative-based relief. This branch is uniform across the draw.
+	if (mortar_recess != 0.0) {
+		// Screen derivatives convert the mortar height into a view-space normal.
+		float height = -joint * mortar_recess;
+		vec3 dx = dFdx(VERTEX);
+		vec3 dy = dFdy(VERTEX);
+		vec3 tangent_x = cross(dy, NORMAL);
+		vec3 tangent_y = cross(NORMAL, dx);
+		float area = dot(dx, tangent_x);
+		vec3 slope = dFdx(height) * tangent_x + dFdy(height) * tangent_y;
+		NORMAL = normalize(NORMAL - sign(area) * slope / max(abs(area), 0.0000001));
+	} else {
+		NORMAL = normalize(NORMAL);
+	}
 }
