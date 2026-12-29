@@ -13,6 +13,49 @@ from build_vehicles import attach, clear_scene, cube, cylinder, export_vehicle, 
 PROJECT = Path(__file__).resolve().parents[1]
 
 
+def build_grille(root):
+    """Make one continuous graphite lattice with a closed outer edge."""
+    polymer = material("Satin graphite grille", (.061, .072, .077), .06, .42)
+    points, faces, shared, boundary = [], [], {}, {}
+
+    def vertex(x, y, z):
+        key = (round(x, 6), round(y, 6), round(z, 6))
+        if key not in shared:
+            shared[key] = len(points)
+            points.append(key)
+        return shared[key]
+
+    corners = [(2, 0), (1, 1), (-1, 1), (-2, 0), (-1, -1), (1, -1)]
+    for column in range(-4, 5):
+        for row in range(-2 + column % 2, 3, 2):
+            rings = []
+            for scale, depth in ((1, -3.050), (.79, -3.050), (.79, -3.021), (1, -3.021)):
+                rings.append([vertex((3*column + dx*scale)*.044, depth,
+                                     1.158 + (row + dz*scale)*.047) for dx, dz in corners])
+            for i in range(6):
+                j = (i+1) % 6
+                for a, b in zip(rings, rings[1:]):
+                    faces.append((a[i], a[j], b[j], b[i]))
+                # Adjacent cells share a wall. Close only the exposed perimeter.
+                key = tuple(sorted((rings[0][i], rings[0][j])))
+                if key in boundary:
+                    del boundary[key]
+                else:
+                    boundary[key] = (rings[0][j], rings[0][i], rings[3][i], rings[3][j])
+    mesh = bpy.data.meshes.new("Pickup intake lattice")
+    mesh.from_pydata(points, [], faces + list(boundary.values()))
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+    assert all(e.is_manifold for e in bm.edges)
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.materials.append(polymer)
+    grille = bpy.data.objects.new("Honeycomb grille", mesh)
+    bpy.context.collection.objects.link(grille)
+    grille.parent = root
+
+
 def build_pickup():
     clear_scene()
     root = bpy.data.objects.new("DAM Pickup", None)
@@ -503,8 +546,7 @@ def build_pickup():
         profile_loft("Forged tow eye", loop_sections, tow_finish, root, close_ends=False)
     panel("Grille surround", (0, -2.916, 1.155), (1.46, .17, .44), trim, .10)
     panel("Recessed grille", (0, -3.011, 1.158), (1.28, .025, .31), liner)
-    for row in range(6):
-        panel("Grille slat", (0, -3.03, 1.029+row*.051), (1.23, .019, .012), alloy, .003)
+    build_grille(root)
     for side in [-1, 1]:
         panel("Headlight housing", (side*.849, -2.935, 1.241), (.335, .16, .221), trim)
         panel("LED signature channel", (side*.839, -3.019, 1.291),
@@ -525,10 +567,24 @@ def build_pickup():
               (.039, .020, .055), white, .009)
         panel("Front amber marker", (side*.972, -3.012, 1.227), (.025, .029, .115), amber)
         panel("Fog light", (side*.811, -3.041, .777), (.131, .022, .047), white)
-    panel("Raised hood scoop", (0, -1.957, 1.468), (.69, .65, .111), paint, .053)
-    panel("Scoop opening", (0, -2.234, 1.497), (.55, .147, .055), liner, .025)
+    # The crown reaches 1.50 m. Keep the marker row clear of it inside a
+    # hollow intake with a flared lip and a shallow ramp back to the bonnet.
+    sections = []
+    for y, width, top in [
+        (-2.370, .386, 1.591), (-2.350, .395, 1.607), (-2.270, .401, 1.613),
+        (-2.080, .398, 1.590), (-1.815, .375, 1.518), (-1.690, .348, 1.487),
+    ]:
+        half = [(width, 1.381), (width, top-.068), (width-.038, top-.018),
+                (width-.078, top-.004), (0, top)]
+        inner = [(0, top-.025), (width-.084, top-.030),
+                 (width-.061, top-.042), (width-.042, top-.074), (width-.042, 1.385)]
+        outer = half + [(-x, z) for x, z in reversed(half[:-1])]
+        inside = [(-x, z) for x, z in reversed(inner[1:])] + inner
+        sections.append([(x, y, z) for x, z in outer + inside])
+    profile_loft("Raised hood scoop", sections, trim, root)
+    panel("Scoop opening", (0, -2.302, 1.516), (.684, .022, .104), liner, .007)
     for x in [-.16, 0, .16]:
-        panel("Scoop marker", (x, -2.304, 1.499), (.042, .018, .015), amber, .005)
+        panel("Scoop marker", (x, -2.319, 1.535), (.051, .022, .019), amber, .005)
 
     plate_white = material("Reflective plate enamel", (.84, .86, .82), .02, .44)
     plate_blue = material("Blue registration band", (.023, .089, .39), .02, .48)

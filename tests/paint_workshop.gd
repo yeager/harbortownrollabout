@@ -81,7 +81,7 @@ func _check() -> void:
 	assert(game.parked_paint_surfaces["bentli_continentale"][0].paint.albedo_color == red)
 	game._choose_workshop_paint(0)
 	assert(game.paint_surfaces[0].paint.albedo_color == original)
-	for index: int in [game.AVENTARO, game.TURBO_86, game.CLASSIC_CRUISER, game.SPORT_SEDAN, game.QUATTRO, game.CLASSIC_ESTATE, game.CLASSIC_FASTBACK, game.ELECTRIC_SEDAN]:
+	for index: int in [game.DAM_PICKUP, game.AVENTARO, game.TURBO_86, game.CLASSIC_CRUISER, game.SPORT_SEDAN, game.QUATTRO, game.CLASSIC_ESTATE, game.CLASSIC_FASTBACK, game.ELECTRIC_SEDAN]:
 		game.mode = "menu"
 		game._on_vehicle_selected(index)
 		game.start_button.pressed.emit()
@@ -105,6 +105,15 @@ func _check() -> void:
 		game.paint_choices.get_child(4).pressed.emit()
 		assert(paint.albedo_color == blue and paint.roughness == roughness and paint.metallic == metallic)
 		assert(game.parked_paint_surfaces[model][0].paint.albedo_color == blue)
+		if index == game.DAM_PICKUP:
+			for finish: StandardMaterial3D in [paint, game.paint_surfaces[0].coat, game.parked_paint_surfaces[model][0].paint]:
+				assert(finish.clearcoat_enabled and finish.normal_enabled)
+				assert(finish.normal_texture and finish.roughness_texture)
+			for car: Node3D in [game.vehicle_model, game.parked_cars[index]]:
+				var grille := car.find_child("Honeycomb grille", true, false) as MeshInstance3D
+				var polymer := grille.get_active_material(0) as StandardMaterial3D
+				assert(polymer.metallic == 0.0 and polymer.albedo_color != blue)
+				assert(car.find_children("Scoop marker*", "MeshInstance3D", true, false).size() == 3)
 		if index == game.CLASSIC_CRUISER:
 			for car: Node3D in [game.vehicle_model, game.parked_cars[index]]:
 				var dash := car.find_child("Padded dashboard", true, false) as MeshInstance3D
