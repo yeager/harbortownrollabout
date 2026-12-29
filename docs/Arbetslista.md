@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Shade the compactor and hopper cheeks and check the collection route and mud overlay](model-reviews/district-fleet.md#compactor-enamel).
 - [x] [Clear the mower tyres, reshape both guards and taper the steering column cover](model-reviews/district-fleet.md#mower-guard-clearance).
 - [x] [Match mower covers and vinyl and check both drivers and the seven-pass meadow route](model-reviews/district-fleet.md#ride-on-mower-enamel).
 - [x] [Close the food truck shutter gap and distinguish the rear doors from their seals](model-reviews/district-fleet.md#closed-food-truck).

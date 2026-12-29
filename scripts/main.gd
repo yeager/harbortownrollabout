@@ -27281,6 +27281,17 @@ func _update_quattro_gauge_light(night: float) -> void:
 		quattro_gauge_needle.emission_energy_multiplier = lerpf(.02,.51,night)
 
 func _fit_refuse_livery(model: Node3D) -> void:
+	var shell := model.find_child("Compactor body", true, false) as MeshInstance3D
+	var paint := shell.mesh.surface_get_material(0) as StandardMaterial3D
+	var enamel := ShaderMaterial.new()
+	enamel.resource_name = "Compactor enamel"
+	enamel.shader = preload("res://environment/refuse_body_enamel.gdshader")
+	enamel.set_shader_parameter("enamel", paint.albedo_color * Color(.93, .93, .93))
+	enamel.set_shader_parameter("finish_grain", preload("res://art/surfaces/mineral.png"))
+	enamel.set_shader_parameter("fine_normal", preload("res://art/surfaces/fine_grain_normal.png"))
+	shell.set_surface_override_material(0, enamel)
+	for cheek: MeshInstance3D in model.find_children("Hopper cheek*", "MeshInstance3D", true, false):
+		cheek.set_surface_override_material(0, enamel)
 	var lift_paint := _material(Color("#c68d34"), .47, false, "paint")
 	var contact_steel := _material(Color("#aeb6b4"), .33, false, "brushed")
 	contact_steel.metallic = .72

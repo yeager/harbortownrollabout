@@ -96,6 +96,7 @@ func _observe(node: Node) -> void:
 		var kitchen := current_scene.game.parked_cars[current_scene.game.FOOD_TRUCK] as Node3D
 		var trike := current_scene.game.parked_cars[current_scene.game.SHOPPER] as Node3D
 		var approach_parts := [optic, film, refuse.find_child("Pressed hopper wear liner", true, false),
+				refuse.find_child("Compactor body", true, false),
 				current_scene.game.get_node("KebabVan").find_child("Cab backrest insert", true, false),
 				current_scene.game.get_node("Surveyed city infill/north_pavilion/Infill pavilion glass"),
 				kitchen.find_child("Vent throat", true, false), kitchen.find_child("Rear strap hinge", true, false),
@@ -307,7 +308,7 @@ func _check() -> void:
 	passed = passed and backrest_sample and glass_samples.size() == 2
 	const RailModel := preload("res://environment/road_rail_model.gd")
 	print("Arcade and shopping avenue samples ", approach_samples)
-	passed = passed and approach_samples.size() == 12 and approach_samples.values().all(func(count): return count == 1)
+	passed = passed and approach_samples.size() == 13 and approach_samples.values().all(func(count): return count == 1)
 	print("Road-rail samples ", rail_samples)
 	passed = passed and rail_samples.size() == 2
 	for tint in [RailModel.FRAME, RailModel.STEEL]:

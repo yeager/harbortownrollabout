@@ -42,6 +42,7 @@ static func schedule(parent: Node, game: Node) -> void:
 	var refuse := game.parked_cars[game.REFUSE] as Node3D
 	if refuse:
 		street.sample_surface(refuse.find_child("Pressed hopper wear liner", true, false) as MeshInstance3D)
+		street.sample_surface(refuse.find_child("Compactor body", true, false) as MeshInstance3D)
 	var kitchen := game.parked_cars[game.FOOD_TRUCK] as Node3D
 	if kitchen:
 		for detail in ["Vent throat", "Rear strap hinge"]:

@@ -19,6 +19,12 @@ func check_route() -> void:
 	tile.pressed.emit()
 	game.start_button.pressed.emit()
 	var parked_truck: Node3D = game.parked_cars[game.REFUSE].get_child(0)
+	var shell := game.vehicle_model.find_child("Compactor body", true, false) as MeshInstance3D
+	var clean := shell.get_active_material(0)
+	game._show_mud(true)
+	assert(shell.get_active_material(0).next_pass == game.mud_finish)
+	game._show_mud(false)
+	assert(shell.get_active_material(0) == clean)
 	if not check_livery(game.vehicle_model, parked_truck):
 		quit(1)
 		return
@@ -287,6 +293,13 @@ func livery_follows_body(body: Node3D, expected: Dictionary[Node3D, Transform3D]
 func check_livery(driven: Node3D, parked: Node3D) -> bool:
 	var slogans: Array[Label3D] = []
 	for truck in [driven, parked]:
+		var shell := truck.find_child("Compactor body", true, false) as MeshInstance3D
+		var enamel := shell.get_active_material(0) as ShaderMaterial
+		assert(enamel and enamel.shader == preload("res://environment/refuse_body_enamel.gdshader"))
+		var cheeks: Array[Node] = truck.find_children("Hopper cheek*", "MeshInstance3D", true, false)
+		assert(cheeks.size() == 2)
+		for cheek: MeshInstance3D in cheeks:
+			assert(cheek.get_active_material(0) == enamel)
 		if truck.find_child("Fleet marking*", true, false):
 			printerr("The old ECO 24 lettering returned on ", truck.name)
 			return false
