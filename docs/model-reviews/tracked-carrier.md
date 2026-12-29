@@ -1,6 +1,6 @@
 # Tracked rescue carrier
 
-Open Sickla Udde and press **6** to replay the steering demonstration. Drag to orbit and scroll to zoom. The red rescue livery is an original interpretation. The model uses the [BV 206 rescue exercise photographs](https://www.hasicovo.cz/cs/zpravy/hasici-cvicili-se-specialnim-pasovym-vozidlem) for the twin cabin layout and [published dimensions](https://hagglunds.bv206.co.uk/hagglunds-bv206-specifications/) for approximate scale. The mirrors and roof light extend beyond the nominal body envelope.
+Open Sickla Udde and press **6** to replay the steering demonstration. Drag to orbit and scroll to zoom. Both cabins now wear [matte olive green](#olive-green). Earlier comparisons below show the original red livery. The model uses the [BV 206 rescue exercise photographs](https://www.hasicovo.cz/cs/zpravy/hasici-cvicili-se-specialnim-pasovym-vozidlem) for the twin cabin layout and [published dimensions](https://hagglunds.bv206.co.uk/hagglunds-bv206-specifications/) for approximate scale. The mirrors and roof light extend beyond the nominal body envelope.
 
 [Four Godot views](../verification/tracked-carrier.jpg) show the split windscreen, four belts, rear access and articulated chassis. Bob 1.3.1 generated the roof with `bob eval --out vehicles/tracked_roof.obj tools/tracked_carrier.pipe`. Blender 5.3.1 measured 1.84 × 2.92 × 0.16 m with no non-manifold edges. Godot assembles and caches two independent meshes with distance LODs. Two telescoping cylinders follow the rear unit. The viewer loads the model on demand. The first version had no driving or moving belts.
 
@@ -39,3 +39,7 @@ Escape in the standalone district used to quit while the audio server still held
 The district now disables physics before parking either vehicle. Standalone exit uses the main game's real-time drain interval (at least 400 ms). The embedded view returns to the menu immediately. Arbitrary external scripts calling SceneTree.quit directly bypass this handler.
 
 Run `godot-4.8 --headless --verbose --script res://tests/sickla_audio_close.gd` and repeat with `-- --cart`. On pinned Linux Godot NG all six headless repeats and one graphical run per vehicle using llvmpipe and Dummy audio released playback before shutdown. The menu test also closed a moving carrier before opening the cart or walker and completed two full district visits. Physical audio devices and Windows remain untested.
+
+## Olive green
+
+[Four current district views](../verification/carrier-olive.jpg) show the olive finish on both bodies, roofs and rear hatch. The [BV 206 personnel carrier photographs](https://www.modsurplus.com/index.php/search-by-description/50392-hagglund-bv206-personnel-carrier) informed the subdued paint and contrast with black tracks and seals. The chosen sRGB shade #697343 and roughness 0.76 approximate the finish under district lighting. The white stripes were removed. The headlamps, tail lights and amber beacon retain their original colors.

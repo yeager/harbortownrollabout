@@ -3,7 +3,7 @@ extends Node3D
 const Fixed = preload("res://scripts/fixed_vehicle_assembly.gd")
 const RoundedPanel = preload("res://vehicles/rounded_vehicle_panel.gd")
 const Belt = preload("res://vehicles/rescue_belt.gd")
-const PAINT := Color("#bc3022")
+const PAINT := Color("#697343")
 const RUBBER := Color("#191e22")
 const STEEL := Color("#69747a")
 const GLASS := Color("#243e4d")
@@ -20,7 +20,7 @@ func _ready() -> void:
 		unit = Node3D.new()
 		unit.name = "Tractor" if front else "PassengerCabinPivot"
 		add_child(unit)
-		var key := "rescue/v3/" + str(front)
+		var key := "rescue/v4/" + str(front)
 		var belt := Belt.new()
 		belt.name = "Belts"
 		belt.position.z = -1.84 if front else 1.84
@@ -109,6 +109,7 @@ func _piece(mesh: Mesh, point: Vector3, color: Color) -> MeshInstance3D:
 		var mat := StandardMaterial3D.new()
 		mat.albedo_color = color
 		mat.roughness = .37
+		if color == PAINT: mat.roughness = .76
 		if color == GLASS: mat.roughness = .14
 		if color == RUBBER: mat.roughness = .86
 		if color == STEEL: mat.metallic = .62
@@ -162,10 +163,9 @@ func _cabin(z: float, front: bool) -> void:
 	_box(Vector3(0,1.10,z),Vector3(1.81,.56,2.98),PAINT,.10)
 	_open_cabin(z,front)
 	# Bob exports Z up.
-	_piece(preload("res://vehicles/tracked_roof.obj"),Vector3(0,2.29,z),WHITE).rotation.x = -PI*.5
+	_piece(preload("res://vehicles/tracked_roof.obj"),Vector3(0,2.29,z),PAINT).rotation.x = -PI*.5
 	_box(Vector3(0,2.215,z),Vector3(1.82,.044,2.91),RUBBER,.018)
 	for side in [-1,1]:
-		_box(Vector3(.909*side,1.18,z),Vector3(.013,.079,2.81),WHITE)
 		_box(Vector3(.919*side,.89,z),Vector3(.035,.058,2.95),STEEL)
 		for i in 3:
 			var at := z+(i-1)*.91
@@ -190,7 +190,7 @@ func _cabin(z: float, front: bool) -> void:
 	_box(Vector3(0,.775,z+1.51),Vector3(1.73,.125,.17),RUBBER,.045)
 	if not front:
 		_box(Vector3(0,1.30,z+1.51),Vector3(.20,.045,.06),RUBBER)
-		_box(Vector3(0,2.382,z),Vector3(.74,.054,.83),STEEL,.024)
+		_box(Vector3(0,2.382,z),Vector3(.74,.054,.83),PAINT,.024)
 		return
 
 	for side in [-1,1]:

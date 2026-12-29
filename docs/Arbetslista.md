@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Paint both tracked carrier cabins and roofs olive green](model-reviews/tracked-carrier.md#olive-green)
 - [x] [Stop district physics and drain engine playback on standalone exit](model-reviews/tracked-carrier.md#district-shutdown)
 - [x] [Batch the rescue carrier track updates and compare all 1,024 phase pairs](model-reviews/tracked-carrier.md#track-update-cost)
 - [x] [Drive the tracked rescue carrier on Sickla Udde roads](model-reviews/tracked-carrier.md#district-driving)
