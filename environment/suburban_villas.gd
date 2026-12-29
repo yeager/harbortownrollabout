@@ -177,7 +177,7 @@ func _build_lot(index: int) -> void:
 		windows.add(Vector3(x, 1.86, rear_z), lower, -1)
 		if two_storeys:
 			windows.add(Vector3(x, 4.34, rear_z), Vector2(1.32, 1.24), -1)
-	windows.install(lot, world._material(TRIM), window_glass, world._material(Color("#b2aaa0")))
+	windows.install(lot, world._material(TRIM), world.ward_glass, world._material(Color("#b2aaa0")), index)
 	if index == 1:
 		_box(lot, "Balcony door frame", Vector3(1.18, 1.82, .13), Vector3(-4.06, 4.47, .06), TRIM)
 		_box(lot, "Balcony door glazing", Vector3(.94, 1.53, .035), Vector3(-4.06, 4.53, .132), Color.WHITE).material_override = window_glass
@@ -526,15 +526,35 @@ class WindowBatch:
 	func add(at: Vector3, size: Vector2, facing := 1) -> void:
 		var out := Vector3.BACK * facing
 		frames.append(Transform3D(Basis.from_scale(Vector3(size.x, size.y, .12)), at))
-		panes.append(Transform3D(Basis.from_scale(Vector3(size.x - .19, size.y - .18, .026)), at + out * .065))
+		# Only the exterior face is visible against the solid painted backing.
+		var face := Basis(Vector3.RIGHT * facing, Vector3.UP, out)
+		panes.append(Transform3D(face.scaled(Vector3(size.x - .19, size.y - .18, 1)), at + out * .078))
 		frames.append(Transform3D(Basis.from_scale(Vector3(.062, size.y, .046)), at + out * .085))
 		frames.append(Transform3D(Basis.from_scale(Vector3(size.x, .062, .046)), at + out * .088 + Vector3.UP * .20))
 		sills.append(Transform3D(Basis.from_scale(Vector3(size.x + .19, .088, .22)),
 			at + Vector3.DOWN * size.y * .50 + out * .07))
 
-	func install(lot: Node3D, trim: Material, glass: Material, stone: Material) -> void:
+	func install(lot: Node3D, trim: Material, glass: Material, stone: Material, house: int) -> void:
 		install_boxes(lot, "Window frames", frames, trim)
-		install_boxes(lot, "Window panes", panes, glass)
+		var pane := QuadMesh.new()
+		pane.size = Vector2.ONE
+		pane.material = glass
+		var rooms := MultiMesh.new()
+		rooms.transform_format = MultiMesh.TRANSFORM_3D
+		rooms.use_custom_data = true
+		rooms.mesh = pane
+		rooms.instance_count = panes.size()
+		_set_parts(rooms, panes)
+		for i in panes.size():
+			# The neighbouring narrow lights in the fourth house share one room.
+			var room := i - 1 if house == 3 and i >= 2 else i
+			var light := [1.0, 0.0, 0.42, 0.82, 0.0][(house * 2 + room) % 5] as float
+			var blind := float((room + house) % 3 == 0)
+			rooms.set_instance_custom_data(i, Color(light, blind, 0))
+		var glazing := MultiMeshInstance3D.new()
+		glazing.name = "Window panes"
+		glazing.multimesh = rooms
+		lot.add_child(glazing)
 		install_boxes(lot, "Window sills", sills, stone)
 
 	static func install_boxes(lot: Node3D, title: String, parts: Array[Transform3D], finish: Material) -> void:

@@ -160,7 +160,9 @@ func check_villas() -> void:
 				assert(normals[i].dot(normals[i + 2]) > .9999)
 		var counts := {12: 5, 14: 8, 16: 4, 18: 9}
 		assert(panes.instance_count == counts[number])
-		assert(panes.mesh.material == villas.window_glass)
+		assert(panes.mesh is QuadMesh and panes.use_custom_data)
+		assert(panes.mesh.material == game.ward_glass)
+		assert(game.ward_glass.shader == preload("res://environment/ward_glass.gdshader"))
 		assert(frames.instance_count == panes.instance_count * 3)
 		assert(sills.instance_count == panes.instance_count)
 		var rear := 0
@@ -171,8 +173,10 @@ func check_villas() -> void:
 			var facing := signf(pane.origin.z)
 			if facing < 0:
 				rear += 1
-				assert(is_equal_approx(pane.origin.z, wall.get_aabb().position.z + wall.position.z - .125))
-			assert(is_equal_approx((pane.origin.z - frame.origin.z) * facing, .065))
+				assert(is_equal_approx(pane.origin.z, wall.get_aabb().position.z + wall.position.z - .138))
+			assert(is_equal_approx((pane.origin.z - frame.origin.z) * facing, .078))
+			assert(pane.basis.z.is_equal_approx(Vector3.BACK * facing))
+			assert(pane.basis.determinant() > 0.0)
 			assert(is_equal_approx(sill.origin.y, frame.origin.y - frame.basis.y.length() * .5))
 		assert(rear == (4 if number in [14, 18] else 2))
 		var door := lot.get_node("Front door") as MeshInstance3D
@@ -260,6 +264,7 @@ func check_villas() -> void:
 	game.weather.season = 4
 	game.weather.snow = .85
 	game._update_daylight(0)
+	assert(game.ward_glass.get_shader_parameter("night") > .85)
 	if villas.window_glass.emission_energy_multiplier < .9 or not villas.winter_trim.visible or villas.flower_heads.visible or villas.bulb_finishes[0].emission_energy_multiplier < 1.5:
 		printerr("The gardens did not switch to winter evening decorations")
 		quit(1)
@@ -282,6 +287,7 @@ func check_villas() -> void:
 	game.weather.season = 2
 	game.weather.snow = 0.0
 	game._update_daylight(0)
+	assert(game.ward_glass.get_shader_parameter("night") < .12)
 	if not is_zero_approx(villas.window_glass.emission_energy_multiplier) or villas.winter_trim.visible or not villas.flower_heads.visible:
 		printerr("The gardens did not switch back to summer")
 		quit(1)

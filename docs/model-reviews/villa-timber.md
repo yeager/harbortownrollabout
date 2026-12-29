@@ -100,3 +100,11 @@ Pinned Godot NG 26443087b on Linux llvmpipe Compatibility at 900 × 720. In each
 | 18 | 1108 | 1026 | 62.45 | 63.07 |
 
 All views needed fewer draws. Frame times moved in both directions, so this does not establish an FPS improvement.
+
+## Room light and blinds
+
+[Matched views](../verification/villa-glazing.jpg) show the previous finish at left and the shared city glazing shader at right on identical exterior faces. Each house has three views in order, front daylight, front night and rear daylight. Compare the mix of warm rooms and dark windows in the [Kullavik evening photograph](https://www.hemnet.se/bostad/villa-5rum-kullavik-kungsbacka-kommun-vastra-ekekullsvagen-18-21606746). Room assignments are inferred. Villa 18’s two adjacent narrow panes share their lighting and blind setting.
+
+Material rises from 55 to 60 on all four houses for the shaded recesses, blind response and reduced uniform glow. Villa 12 and Villa 16 reach **60/100**. Villa 14 and Villa 18 remain **55/100** on reference likeness. The rear panes are quite dark in shade. The sky gradient is an approximation. Side windows, doors and the separate rear attic window retain the old finish.
+
+Pinned Godot NG 26443087b on Linux software OpenGL at 900 × 720 reported equal draw counts within each of the twelve pairs. Each of the 26 box panes became a two-triangle quad at the former outside surface, saving 260 triangles. No FPS gain is inferred. The villa scenario checked positive winding, outward orientation, rear offsets, shader binding and night and day values alongside driveway, pedestrian and season checks.
