@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Compare granite, plain stone and a grain cutoff in two isolated render orders](model-reviews/central-kerbs.md#isolated-grain-cost).
 - [x] [Keep lane filtering active on blocked approaches until the queue reaches the stopping threshold](test-reviews/traffic-lane-scan-20261227.md#lane-filtering-on-a-blocked-approach).
 - [x] [Identify the apparent pavement spike and round the Komodo dragon tail](model-reviews/komodo.md).
 - [x] [Fit the Komodo harness, reshape the jaw and toes and verify lead and stride](model-reviews/komodo.md#jaw-harness-and-gait).

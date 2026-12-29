@@ -17,3 +17,22 @@ The [Beer Sten granite edging photograph](https://www.beersten.no/produktkategor
 [Four paired views](../verification/kerb-stone.jpg) show the former surface at left. The right column uses dry stone on both axes, then isolated wet and snow inputs on the kerb only. The surroundings remain dry for comparison. Godot NG 26443087b passed the graphical city perimeter test. All 16 adjacent pairs matched draw and primitive counts within each pair. The third camera had more visible geometry after the first pair. Under concurrent CPU load median llvmpipe frame time rose from 203 to 214 ms, with 10 of 16 pairs slower. A performance cost remains possible. Repeat on a quiet machine before extending this treatment elsewhere.
 
 Current provisional score **60/100**. Shape 65, detail 60, color 70, material 65, reference likeness 60 and integration 70. Block joints and grain address the uniform strip. Square ends, the missing bevel and lack of tactile paving still limit fidelity.
+
+## Isolated grain cost
+
+The trial skipped the crystal hash when footprint reached 0.011, where the grain weight already reaches zero. The controls were the current granite shader and the original #ddd6ba standard material with roughness 0.82. Godot NG 26443087b rendered a single MultiMesh box at 960 × 760 with one directional light, 52° vertical field of view, Compatibility and one llvmpipe worker on AMD Linux CPUs 6–7. The first two cameras viewed the long and transverse spans from 1.4 and 1.9 m. The next two viewed them from 7 and 12.7 m. No city logic or other scenery ran.
+
+Each view had one warm-up round followed by twelve measured rounds. For each material visit two frames settled and four were timed. Each round averaged the two visits per material. With A for granite, B for the shortcut and C for plain, the first run alternated ABCCBA and BCAACB. The second alternated CBAABC and ACBBCA. Times are median milliseconds per frame. Win counts compare each round against the current granite shader for the shortcut and against plain for granite.
+
+| Run | View | Plain | Granite | Shortcut | Shortcut wins | Granite wins |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 | 1 | 11.95 | 7.93 | 8.50 | 3 | 12 |
+| 1 | 2 | 12.65 | 10.32 | 10.12 | 8 | 12 |
+| 1 | 3 | 4.79 | 3.52 | 4.59 | 2 | 12 |
+| 1 | 4 | 5.36 | 4.17 | 4.34 | 5 | 11 |
+| 2 | 1 | 6.33 | 5.33 | 5.00 | 8 | 11 |
+| 2 | 2 | 6.20 | 4.36 | 4.66 | 6 | 12 |
+| 2 | 3 | 4.64 | 4.38 | 4.13 | 7 | 8 |
+| 2 | 4 | 4.10 | 4.33 | 4.27 | 7 | 5 |
+
+All eight paired granite and shortcut images matched exactly in RGB. The shortcut won 46 of 96 rounds and reversed direction between runs at both distant views. Keep the current code. Granite beat plain in 83 of 96 isolated rounds. This does not reproduce the apparent slowdown from the city shots. Background load still varied substantially and a quiet moving city comparison remains open. No hardware FPS inference.
