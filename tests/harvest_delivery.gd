@@ -32,8 +32,7 @@ func check_harvest_resume(game: Node3D) -> void:
 	assert(is_zero_approx(farm.cab_hinge.rotation.y))
 	assert(farm.barley_load.visible and farm.barley_load.scale.is_equal_approx(saved_scale))
 	assert(farm.harvested == saved_cut and farm.loaded == saved_cut.size())
-	if DisplayServer.get_name() != "headless":
-		_assert_crop_visibility(farm)
+	_assert_crop_visibility(farm)
 	for frame in 1120:
 		farm.advance(Vector2.UP, 1.0 / 60.0)
 		if farm.loaded == farm.LOAD_TARGET:
@@ -122,14 +121,17 @@ func check_harvest_profiles(game: Node3D) -> void:
 	assert(not game.walker.visible and farm.operator.visible)
 	farm._cut_barley(Vector2(-28.0, 0.0))
 	assert(farm.loaded == 1)
+	_assert_crop_visibility(farm)
 	var axel_cut: Dictionary = farm.harvested.duplicate()
 	game._save_checkpoint()
 	game._select_player_profile(true, true)
 	assert(not farm.barley_load.visible)
 	assert(farm.harvested.is_empty() and farm.loaded == 0 and not farm.driving)
+	_assert_crop_visibility(farm)
 	assert(farm.combine.position.is_equal_approx(farm.COMBINE_HOME))
 	game._select_player_profile(false, true)
 	assert(farm.harvested == axel_cut and farm.loaded == 1 and not farm.driving)
+	_assert_crop_visibility(farm)
 	print("Axel and Alma loaded independent crop progress in the same session.")
 	game._finish_quit(false)
 
@@ -390,8 +392,7 @@ func run() -> void:
 	assert(farm.monitor_speed.text == game.tr("%d km/h") % roundi(farm.drive_speed * 3.6))
 	assert(not farm.reel_pivot.basis.is_equal_approx(reel_before_cut))
 	assert(farm.harvested.size() == farm.LOAD_TARGET)
-	if DisplayServer.get_name() != "headless":
-		_assert_crop_visibility(farm)
+	_assert_crop_visibility(farm)
 	assert(farm.grate_beacon.visible)
 	assert(game.wallet == coins_before_harvest and not game.phone.delivery_receipts.has(delivery_message))
 	game._change_seat()
@@ -454,8 +455,7 @@ func run() -> void:
 	assert(not farm.driving)
 	game._change_seat()
 	assert(farm.driving and farm.harvested.is_empty())
-	if DisplayServer.get_name() != "headless":
-		_assert_crop_visibility(farm)
+	_assert_crop_visibility(farm)
 	game.queue_free()
 	await process_frame
 	game = load("res://main.tscn").instantiate()
@@ -489,8 +489,13 @@ func _assert_crop_visibility(farm: Node3D) -> void:
 	var per_slot: int = farm.BARLEY_STEMS_PER_SLOT
 	assert(farm.barley.instance_count == 16 * per_row * per_slot)
 	assert(farm.ears.instance_count == farm.barley.instance_count)
-	assert(farm.stubble.instance_count == farm.barley.instance_count)
+	assert(farm.stubble.instance_count == farm.LOAD_TARGET * 10 * per_slot)
 	assert(farm.straw.instance_count == farm.stubble.instance_count)
+	var sections: Array = farm.harvested.keys()
+	assert(farm.stubble.visible_instance_count == sections.size() * 10 * per_slot)
+	assert(farm.straw.visible_instance_count == farm.stubble.visible_instance_count)
+	if DisplayServer.get_name() == "headless":
+		return
 	for row in 16:
 		for slot in per_row:
 			var cut: bool = farm.harvested.has(Vector2i(floori(slot / 10.0), row))
@@ -498,8 +503,17 @@ func _assert_crop_visibility(farm: Node3D) -> void:
 			for stem in per_slot:
 				assert((farm.barley.get_instance_transform(first + stem).origin.y < 0) == cut)
 				assert((farm.ears.get_instance_transform(first + stem).origin.y < 0) == cut)
-				assert((farm.stubble.get_instance_transform(first + stem).origin.y >= 0) == cut)
-				assert((farm.straw.get_instance_transform(first + stem).origin.y >= 0) == cut)
+				if not cut:
+					continue
+				var section := sections.find(Vector2i(floori(slot / 10.0), row))
+				var index := (section * 10 + slot % 10) * per_slot + stem
+				var stalk: Vector3 = farm.stubble.get_instance_transform(index).origin
+				var straw: Vector3 = farm.straw.get_instance_transform(index).origin
+				var phase := slot * 18.62 + row * .74 + stem * 2.07
+				var x := -50.2 + slot*.408 + .12*sin(slot*5.31 + row*.88) + (stem - 1)*.10
+				var z := -5.2 + row*1.77 + .13*cos(slot*14.37 + row) + (stem - 1)*.32 + .09*cos(phase)
+				assert(stalk.y > 0 and Vector2(stalk.x - x, stalk.z - z).length() < .0001)
+				assert(straw.y > 0 and absf(straw.x - stalk.x) <= .161 and absf(straw.z - stalk.z) <= .201)
 
 
 func check_rear_steering(farm: Node, hubs: Array[Vector3], direction: int) -> void:

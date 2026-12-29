@@ -21,6 +21,7 @@ const GRAIN_TRANSFER_TIME := 1.0
 const AUGER_SWING_ANGLE := PI * .5
 const BARLEY_STEMS_PER_SLOT := 3
 const BARLEY_SLOTS_PER_ROW := 160
+const CUT_STEMS_PER_SECTION := 10 * BARLEY_STEMS_PER_SLOT
 const HARVEST_AREA := Rect2(-52,-6,68,31)
 const DRIVING_AREA := Rect2(-55,-15,105,42)
 const CAB_LOCK := PI * .85
@@ -702,7 +703,8 @@ func _add_barley(town: Node3D) -> void:
 	cut_plants.multimesh = MultiMesh.new()
 	cut_plants.multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	cut_plants.multimesh.mesh = cut_stalk
-	cut_plants.multimesh.instance_count = stem_count
+	cut_plants.multimesh.instance_count = LOAD_TARGET * CUT_STEMS_PER_SECTION
+	cut_plants.multimesh.visible_instance_count = 0
 	cut_plants.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	stubble = cut_plants.multimesh
 	add_child(cut_plants)
@@ -713,16 +715,14 @@ func _add_barley(town: Node3D) -> void:
 	fragments.multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	fragments.multimesh.use_colors = true
 	fragments.multimesh.mesh = fragment
-	fragments.multimesh.instance_count = stem_count
+	fragments.multimesh.instance_count = LOAD_TARGET * CUT_STEMS_PER_SECTION
+	fragments.multimesh.visible_instance_count = 0
 	fragments.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	straw = fragments.multimesh
 	add_child(fragments)
 	for row in 16:
 		for column in BARLEY_SLOTS_PER_ROW:
-			_pose_barley(row,column,true)
-	for index in stem_count:
-		var straw_shade := .83 + .17 * cos(index * 3.13)
-		straw.set_instance_color(index, Color(straw_shade, straw_shade, straw_shade))
+			_pose_barley(row, column)
 	add_child(plants)
 
 func _loose_straw_mesh(town: Node3D) -> ArrayMesh:
@@ -875,7 +875,15 @@ func _barley_ear_mesh() -> ArrayMesh:
 	surface.generate_normals()
 	return surface.commit()
 
-func _pose_barley(row: int, column: int, visible: bool) -> void:
+# Standing plants have stable field indices. Only harvested sections need debris.
+func _append_cut_section(key: Vector2i) -> void:
+	var start := stubble.visible_instance_count
+	for column in 10:
+		_pose_barley(key.y, key.x * 10 + column, start + column * BARLEY_STEMS_PER_SLOT)
+	stubble.visible_instance_count = start + CUT_STEMS_PER_SECTION
+	straw.visible_instance_count = stubble.visible_instance_count
+
+func _pose_barley(row: int, column: int, cut_start := -1) -> void:
 	var x := -50.2+column*.408 + .12*sin(column*5.31+row*.88)
 	var z := -5.2+row*1.77 + .13*cos(column*14.37+row)
 	var first := (row * BARLEY_SLOTS_PER_ROW + column) * BARLEY_STEMS_PER_SLOT
@@ -895,22 +903,26 @@ func _pose_barley(row: int, column: int, visible: bool) -> void:
 		# Keep the pivot at the base of the ear so nodding cannot pull it off the stalk.
 		var ear_base := root_point + lean.y * .601
 		var ear_center := ear_base + ear_basis.y * .084
-		if not visible:
+		if cut_start >= 0:
 			stem_center.y = -1.0
 			ear_center.y = -1.0
 		barley.set_instance_transform(first + stem,Transform3D(lean,stem_center))
 		ears.set_instance_transform(first + stem, Transform3D(ear_basis, ear_center))
 		ears.set_instance_color(first + stem, Color("#c7c394").lerp(Color("#fff0d4"), maturity))
 		barley.set_instance_color(first + stem, Color("#abb286").lerp(Color("#fff2da"), maturity))
+		if cut_start < 0:
+			continue
 		var point := root_point
-		point.y = -1.0 if visible else .065 * height
-		stubble.set_instance_transform(first + stem,Transform3D(basis,point))
+		point.y = .065 * height
+		stubble.set_instance_transform(cut_start + stem,Transform3D(basis,point))
 		var scatter := Vector3(.16 * sin(phase * 2.71),0,.20 * cos(phase * 1.61))
 		point += scatter
-		point.y = -1.0 if visible else .016 + .005 * sin(phase)
+		point.y = .016 + .005 * sin(phase)
 		var fragment_scale := Vector3(.68 + absf(cos(phase)) * .45,1.0,.62 + absf(sin(phase)) * .61)
 		var fragment_basis := Basis(Vector3.UP,phase * 1.32).scaled_local(fragment_scale)
-		straw.set_instance_transform(first + stem,Transform3D(fragment_basis,point))
+		straw.set_instance_transform(cut_start + stem,Transform3D(fragment_basis,point))
+		var shade := .83 + .17 * cos((first + stem) * 3.13)
+		straw.set_instance_color(cut_start + stem, Color(shade, shade, shade))
 
 func checkpoint() -> Dictionary:
 	return {
@@ -962,11 +974,12 @@ func restore(saved: Dictionary, resume_driver := true) -> void:
 	for key: Vector2i in harvested:
 		if not restored.has(key):
 			for column in 10:
-				_pose_barley(key.y, key.x * 10 + column, true)
+				_pose_barley(key.y, key.x * 10 + column)
 	harvested = restored
+	stubble.visible_instance_count = 0
+	straw.visible_instance_count = 0
 	for key: Vector2i in harvested:
-		for column in 10:
-			_pose_barley(key.y, key.x * 10 + column, false)
+		_append_cut_section(key)
 	combine.position = Vector3(position.x, combine.position.y, position.z)
 	combine.rotation.y = heading
 	city.replace_building_bound(bounds_index, combine.global_transform * vehicle_bounds)
@@ -1005,8 +1018,10 @@ func board() -> void:
 	if delivered:
 		for key: Vector2i in harvested:
 			for column in 10:
-				_pose_barley(key.y,key.x*10+column,true)
+				_pose_barley(key.y, key.x * 10 + column)
 		harvested.clear()
+		stubble.visible_instance_count = 0
+		straw.visible_instance_count = 0
 		delivered = false
 	driving = true
 	_seat_operator()
@@ -1201,12 +1216,11 @@ func _cut_barley(point: Vector2) -> void:
 	var row := clampi(roundi((point.y+5.2)/1.77),0,15)
 	var section := clampi(floori((point.x+50.2)/4.08),0,15)
 	var key := Vector2i(section,row)
-	if harvested.has(key):
+	if harvested.has(key) or harvested.size() >= LOAD_TARGET:
 		return
 	harvested[key] = true
 	loaded += 1
-	for column in 10:
-		_pose_barley(row,section*10+column,false)
+	_append_cut_section(key)
 	if loaded == LOAD_TARGET:
 		grate_beacon.show()
 		parking_marker.show()
