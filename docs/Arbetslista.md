@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Model the articulated rescue carrier and verify district view 6](model-reviews/tracked-carrier.md)
 - [x] [Recover road marking tank highlights](model-reviews/north-fleet.md#paint-vessels)
 - [x] [Reject slower courtyard visibility boxes](test-reviews/infill-wall-visibility.md#courtyard-trial)
 - [x] [Differentiate upper floors above the cafe and workshop](model-reviews/infill-shops.md#upper-floor-frames)

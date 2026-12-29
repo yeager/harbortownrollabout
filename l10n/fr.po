@@ -4147,3 +4147,6 @@ msgstr "Mise au point sur le visage"
 
 msgid "Vacuum waste truck"
 msgstr "Camion aspirateur de déchets"
+
+msgid "Tracked rescue carrier"
+msgstr "Chenillette de secours"

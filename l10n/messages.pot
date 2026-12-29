@@ -4061,3 +4061,6 @@ msgstr ""
 
 msgid "Vacuum waste truck"
 msgstr ""
+
+msgid "Tracked rescue carrier"
+msgstr ""

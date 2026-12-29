@@ -4132,3 +4132,6 @@ msgstr "Portrettfokus"
 
 msgid "Vacuum waste truck"
 msgstr "Avfallssugebil"
+
+msgid "Tracked rescue carrier"
+msgstr "Beltevogn for redning"

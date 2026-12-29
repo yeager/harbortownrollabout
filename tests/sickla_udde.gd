@@ -134,6 +134,32 @@ func run() -> void:
 		assert(not truck.visible)
 		model.show_collection()
 		assert(model.collector == truck and truck.visible)
+		assert(model.carrier == null)
+		event = InputEventKey.new()
+		event.keycode = KEY_6
+		event.pressed = true
+		root.push_input(event)
+		await capture("carrier")
+		var rescue = model.carrier
+		assert(rescue.visible and not truck.visible and not model.is_physics_processing())
+		rescue.turn.kill()
+		for section in ["Tractor", "PassengerCabinPivot"]:
+			var shell = rescue.get_node(section + "/Shell")
+			assert(absf(shell.get_aabb().position.y) < .001)
+			assert(shell.mesh.has_meta("fixed_vehicle_lods"))
+		for angle in [-18,0,18]:
+			rescue._steer(deg_to_rad(angle))
+			for i in 2:
+				var sleeve = rescue.rams[i*2]
+				var rod = rescue.rams[i*2+1]
+				assert((sleeve.transform*(Vector3.UP*.5)).distance_to(rod.transform*(Vector3.DOWN*.5)) < .001)
+				assert(rod.basis.y.length() > .2)
+		model.show_collection()
+		assert(not rescue.visible and truck.visible)
+		model.show_carrier()
+		assert(model.carrier == rescue and not truck.visible)
+		model.show_overview()
+		assert(not rescue.visible)
 		event = InputEventKey.new()
 		event.keycode = KEY_ESCAPE
 		event.pressed = true

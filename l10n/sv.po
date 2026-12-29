@@ -4062,3 +4062,6 @@ msgstr "Porträttfokus"
 
 msgid "Vacuum waste truck"
 msgstr "Sopsugbil"
+
+msgid "Tracked rescue carrier"
+msgstr "Räddningsbandvagn"

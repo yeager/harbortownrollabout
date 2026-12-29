@@ -1,0 +1,2 @@
+# Shared insulated cabin roof, metres. Long axis Y, up Z.
+roof = box(1.84, 2.92, .16) | bevel(vertical,.105,segs=5) | bevel(top_rim,.055,segs=4) | smooth(angle=35)

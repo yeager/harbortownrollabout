@@ -4128,3 +4128,6 @@ msgstr "Muotokuvan tarkennus"
 
 msgid "Vacuum waste truck"
 msgstr "Imujäteauto"
+
+msgid "Tracked rescue carrier"
+msgstr "Pelastustelavaunu"

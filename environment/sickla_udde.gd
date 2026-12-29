@@ -13,6 +13,7 @@ const MAX_PITCH := deg_to_rad(87.0)
 
 @onready var camera: Camera3D = $Camera3D
 var cart
+var carrier: Node3D
 var collector: Node3D
 var walker: CharacterBody2D
 var distance := 0.0
@@ -30,6 +31,7 @@ func _ready() -> void:
 	show_overview()
 
 func show_overview() -> void:
+	if carrier: carrier.hide()
 	if collector: collector.hide()
 	if cart: cart.park()
 	set_physics_process(false)
@@ -37,6 +39,7 @@ func show_overview() -> void:
 	_frame(CENTRE, Vector3(-97, 225, 129))
 
 func show_entrance() -> void:
+	if carrier: carrier.hide()
 	if collector: collector.hide()
 	if cart: cart.park()
 	set_physics_process(false)
@@ -44,7 +47,23 @@ func show_entrance() -> void:
 	# The outward normal of the long street wall points north-east.
 	_frame(ENTRANCE, Vector3(7.85, -4.4, -12.0))
 
+func show_carrier() -> void:
+	if collector: collector.hide()
+	if cart: cart.park()
+	set_physics_process(false)
+	if not carrier:
+		carrier = load("res://vehicles/tracked_carrier.gd").new()
+		carrier.name = "Tracked rescue carrier"
+		carrier.position = Vector3(0,.006,-10.55)
+		carrier.rotation.y = atan2(56.77,38.56)
+		add_child(carrier)
+	carrier.show()
+	carrier.articulate()
+	camera.fov = 49
+	_frame(carrier.to_global(Vector3(0,1.22,0)), carrier.basis * Vector3(-5.65,2.1,-5.7))
+
 func show_collection() -> void:
+	if carrier: carrier.hide()
 	if cart: cart.park()
 	set_physics_process(false)
 	if not collector:
@@ -59,6 +78,7 @@ func show_collection() -> void:
 	_frame(collector.to_global(Vector3(0,1.88,.42)), collector.basis * Vector3(-7.6,2.2,7.7))
 
 func show_cart() -> void:
+	if carrier: carrier.hide()
 	if collector: collector.hide()
 	if not cart:
 		cart = load("res://environment/sickla_cart.gd").new()
@@ -69,6 +89,7 @@ func show_cart() -> void:
 	set_physics_process(true)
 
 func show_on_foot() -> void:
+	if carrier: carrier.hide()
 	if collector: collector.hide()
 	if cart: cart.park()
 	if not walker:
@@ -159,6 +180,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_3: show_on_foot()
 			KEY_4: show_cart()
 			KEY_5: show_collection()
+			KEY_6: show_carrier()
 			KEY_EQUAL, KEY_PLUS, KEY_KP_ADD: _zoom(.84)
 			KEY_MINUS, KEY_KP_SUBTRACT: _zoom(1.0 / .84)
 			KEY_ESCAPE: _request_close()
@@ -212,6 +234,7 @@ func _build_overlay() -> void:
 		"3   " + tr("On foot"): show_on_foot,
 		"4   " + tr("Golf cart"): show_cart,
 		"5   " + tr("Vacuum waste truck"): show_collection,
+		"6   " + tr("Tracked rescue carrier"): show_carrier,
 	}
 	for title: String in destinations:
 		var button := Button.new()
