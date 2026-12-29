@@ -5,10 +5,10 @@ func _initialize() -> void:
 	verify.call_deferred()
 
 func verify() -> void:
-	var atlas := "--atlas-views" in OS.get_cmdline_user_args()
-	if atlas or "--ward-views" in OS.get_cmdline_user_args():
-		await compare_views(atlas)
-		return
+	for flag in ["--ward-views", "--atlas-views", "--east-north-views", "--east-south-views"]:
+		if flag in OS.get_cmdline_user_args():
+			await compare_views(flag)
+			return
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	game._start_game()
@@ -251,9 +251,13 @@ func verify() -> void:
 			plaster_count += 1
 	assert(plaster_count == 6)
 	var defaults: Array[Node] = game.find_children("Stockholm core occluder", "OccluderInstance3D", true, false)
-	assert(defaults.size() == 1 and defaults[0].get_parent() == game.warehouse_screen_home)
-	assert(game.warehouse_screen_home.position == Vector3(-468, 0, 17))
-	assert(defaults[0] in game.solid_core_camera_guard.cores)
+	var expected_sites := [Vector3(-468,0,17), Vector3(-378,0,-24), Vector3(-378,0,17)]
+	assert(defaults.size() == expected_sites.size())
+	for core in defaults:
+		assert(core.get_parent() in game.clinic_road_homes)
+		assert(core in game.solid_core_camera_guard.cores)
+		expected_sites.erase(core.get_parent().position)
+	assert(expected_sites.is_empty())
 	assert(clinics.size() == clinic_count and count == defaults.size() + plaster_count + instances.size() + school_cores.size() + row.size() + clinics.size() + police.size() + boxes.size())
 	for item: OccluderInstance3D in clinics + police:
 		var facade := item.get_parent() as MeshInstance3D
@@ -317,8 +321,8 @@ func verify() -> void:
 	print("Stockholm candidate: all 11 actual city houses covered, idempotent, conservative bounds")
 	game._finish_quit(false)
 
-# Run on desktop Compatibility with -- --ward-views or --atlas-views and a fresh user profile.
-func compare_views(atlas: bool) -> void:
+# Run each view flag on desktop Compatibility with its own fresh profile.
+func compare_views(flag: String) -> void:
 	var game = preload("res://main.tscn").instantiate()
 	root.add_child(game)
 	while not is_instance_valid(game.start_button) or not game.start_button.is_inside_tree():
@@ -333,8 +337,15 @@ func compare_views(atlas: bool) -> void:
 	game.process_mode = Node.PROCESS_MODE_DISABLED
 	var building := game.get_node("Harbor Town hospital") as Node3D
 	var core := building.get_node("Ward facade behind vestibule/Ward occluder") as SolidCore
+	var atlas := flag != "--ward-views"
 	if atlas:
-		building = game.warehouse_screen_home
+		var site := Vector3(-468,0,17)
+		if flag.begins_with("--east"):
+			site = Vector3(-378,0,-24 if flag == "--east-north-views" else 17)
+		for home in game.clinic_road_homes:
+			if home.position == site:
+				building = home
+		assert(building.position == site)
 		core = building.get_node("Stockholm core occluder") as SolidCore
 	var guard = game.solid_core_camera_guard
 	var camera := Camera3D.new()

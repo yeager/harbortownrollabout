@@ -9037,9 +9037,10 @@ func _build_waterfront() -> void:
 	for x: float in [-468,-378]:
 		for z: float in [-24,17]:
 			var home := preload("res://environment/stockholm_apartment.gd").new()
-			if x == -468 and z == 17:
-				# This solid facade screens the warehouse from the west clinic road.
-				warehouse_screen_home = home
+			# The south facade screens the warehouse. Both eastern homes
+			# screen the next block along the clinic road.
+			if z == 17 or x == -378:
+				clinic_road_homes.append(home)
 			home.build(4,z>0,Color("#d7ab76") if z>0 else Color("#bb8878"),historic_windows)
 			home.position = Vector3(x,0,z)
 			home.rotation.y = PI if z<0 else 0.0
@@ -14428,7 +14429,7 @@ var building_occlusion_requested := false
 var solid_core_camera_guard: Node
 var station_sign_cores: Array[MeshInstance3D] = []
 var building_occluder_cores: Array[MeshInstance3D] = []
-var warehouse_screen_home: Node3D
+var clinic_road_homes: Array[Node3D] = []
 var townhouse_shells: Array[MeshInstance3D] = []
 
 func _apply_building_occlusion() -> void:
@@ -14453,7 +14454,7 @@ func _add_stockholm_occluders(all_homes := true) -> int:
 	for home in get_children():
 		if home.get_script() != preload("res://environment/stockholm_apartment.gd"):
 			continue
-		if not all_homes and home != warehouse_screen_home:
+		if not all_homes and home not in clinic_road_homes:
 			continue
 		if home.get_node_or_null("Stockholm core occluder") != null:
 			continue

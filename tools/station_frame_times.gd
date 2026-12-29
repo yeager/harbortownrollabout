@@ -25,7 +25,7 @@ extends SceneTree
 ## The reported frame times always use the wall clock.
 ## Use --arcade-approach --drive for the westbound Glasgården lane.
 ## Add --no-arcade-panels to disable only the six solid arcade occluders.
-## Pass options after --. Use --west-clinic, --bakery, --depot, --warehouse, --shopping-center or --construction-site to select a route.
+## Pass options after --. Use --west-clinic, --clinic-east, --bakery, --depot, --warehouse, --shopping-center or --construction-site to select a route.
 ## Add --private-warehouse-materials with --warehouse to reconstruct the old separate-material control.
 ## Add --experimental-shopping-materials to enable the mall candidate; it is disabled by default.
 ## Add --shopping-side to track the storefront from the pavement during a shopping centre drive.
@@ -164,6 +164,13 @@ func run() -> void:
 		quit(2)
 		return
 	var options := OS.get_cmdline_user_args()
+	if "--clinic-east" in options:
+		for conflict in ["--west-clinic", "--display-route", "--bakery", "--depot", "--warehouse",
+				"--shopping-center", "--construction-site", "--canal-bridge", "--museum-approach", "--arcade-approach"]:
+			if conflict in options:
+				printerr("--clinic-east conflicts with ", conflict)
+				quit(2)
+				return
 	var scheduler := preload("res://tools/draw_scheduler.gd").new() if "--draw-scheduler" in options else null
 	var scheduler_rows: Array[PackedStringArray] = []
 	if scheduler and ("--engine-times" not in options or not scheduler.available()):
@@ -771,6 +778,9 @@ func run() -> void:
 	if "--west-clinic" in options:
 		route_name = "West clinic approach"
 		midpoint = -475.0
+	elif "--clinic-east" in options:
+		route_name = "Clinic road eastern apartments"
+		midpoint = -392.0
 	if depot:
 		route_name = "Motor pool drive"
 		midpoint = -34.5
