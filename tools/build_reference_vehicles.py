@@ -1640,6 +1640,13 @@ def continentale_window_trim(m, canopy):
             topology.to_mesh(mesh)
             topology.free()
         unwrap_body(strip)
+        raise_glass(strip)
+
+    def raise_glass(part):
+        # Lift the coupe crown and its fitted trim together about the belt line.
+        for vertex in part.data.vertices:
+            vertex.co.z += .22 * (vertex.co.z - .75)
+        part.data.update()
 
     for side, label in ((-1, "left"), (1, "right")):
         fit(f"Continentale window surround {label}", side, contour, .007, bright, True)
@@ -1651,6 +1658,7 @@ def continentale_window_trim(m, canopy):
             .031, m.paint)
         fit(f"Continentale glass junction seal {label}", side,
             [(.279, .759), (.241, .975), (.210, 1.176)], .008, rubber)
+    raise_glass(canopy)
 
 
 def continentale_cockpit(m, canopy):
@@ -1711,9 +1719,10 @@ def coupe(turbo):
     body=coupe_shell(m,"Pressed coupe body",[
         (-length*.500,x*.74,.22,.585,.614),(-length*.477,x*.87,.18,.636,.657),
         (-length*.426,x*.95,.18,.732 if turbo else .738,.687),
-        (-axle,x*.987,.17,.804 if turbo else .775,.739),
+        (-axle,x*.987,.17,.804 if turbo else .821,.739),
         (-.58,x*.91,.18,.749,.775),(.34,x*.919,.18,.761,.793),
-        (.88,x*.969,.18,.803,.825),(axle,x,.19,.834,.833),
+        (.88,x*.969,.18,.803 if turbo else .855,.825),
+        (axle,x,.19,.834 if turbo else .927,.833),
         (length*.446,x*.967,.21,.797,.807),
         (length*.483,x*.894,.23,.747,.761),(length*.50,x*.79,.28,.674,.722),
     ])

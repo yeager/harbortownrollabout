@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Raise the grand tourer shoulders and roof and check both drivers](model-reviews/east-fleet.md#grand-tourer-roof-and-shoulders).
+- [ ] Compare the grand tourer painted roof width and glazing with an overhead reference.
 - [x] [Clear grand tourer front tyres and seat the three lower intakes](model-reviews/east-fleet.md#grand-tourer-wheel-wells-and-intakes).
 - [x] [Seat the grand tourer indicators and check both flash cycles and 48 mounting samples](model-reviews/east-fleet.md#grand-tourer-indicators).
 - [x] [Revise classic sports car enamel and verify parked, repainted and restored finishes](model-reviews/east-fleet.md#classic-sports-car-enamel).
