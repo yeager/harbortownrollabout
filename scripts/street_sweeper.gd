@@ -68,27 +68,66 @@ func _ready() -> void:
 	route.add_point(route.get_point_position(0))
 	var random := RandomNumberGenerator.new()
 	random.seed = 318
+	var finish := StandardMaterial3D.new()
+	finish.vertex_color_use_as_albedo = true
+	finish.vertex_color_is_srgb = true
+	finish.roughness = .86
+	finish.cull_mode = BaseMaterial3D.CULL_DISABLED
 	for z in [ROAD_Z, WALK_Z]:
 		for i in range(22):
 			var point := Vector3(-398.0 + i * 2.1, 0, z + random.randf_range(-.67, .67))
 			point.y = world._surface_height(point.x, point.z) + .014
-			var leaf := world._make_box("Sweepable leaf", Vector3(.085, .012, .065), point,
-				Color("#bc8539").lerp(Color("#eac477"), random.randf()), false, self) as MeshInstance3D
+			var surface := SurfaceTool.new()
+			surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+			_append_leaf(surface, Vector3.ZERO, .085, random.randf(), 0.0)
+			var leaf := _leaf_mesh("Sweepable leaf", surface, finish, point)
 			leaf.rotation.y = random.randf_range(0, TAU)
 			debris.append(leaf)
 	for index in JOB_LEAF_COUNT:
 		var point := Vector3(JOB_BAY.x+2.35+index*1.12,0,JOB_BAY.y+(.39 if index%2 == 0 else -.40))
 		point.y = world._surface_height(point.x,point.z) + .014
-		var leaf: MeshInstance3D = _box("Leaf on service path",Vector3(.11,.014,.08),point,
-			Color("#bd7130").lerp(Color("#eac477"),random.randf()),self)
-		leaf.rotation.y = random.randf_range(0, TAU)
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_append_leaf(surface, Vector3.ZERO, .11, random.randf(), 0.0)
+		var heading := random.randf_range(0, TAU)
 		for spread in range(5):
 			var offset := Vector3(random.randf_range(-.17,.17),random.randf_range(-.004,.003),random.randf_range(-.12,.12))
-			var fleck := _box("Leaf",Vector3(.09,.008,.072),offset,
-				Color("#bc8539").lerp(Color("#eac477"),random.randf()),leaf)
-			fleck.rotation.y = random.randf_range(0, TAU)
+			var shade := random.randf()
+			_append_leaf(surface, offset, .09, shade, random.randf_range(0, TAU))
+		var leaf := _leaf_mesh("Leaf on service path", surface, finish, point)
+		leaf.rotation.y = heading
 		job_leaves.append(leaf)
 	_place()
+
+func _leaf_mesh(label: String, surface: SurfaceTool, finish: Material, point: Vector3) -> MeshInstance3D:
+	var leaf := MeshInstance3D.new()
+	leaf.name = label
+	leaf.position = point
+	surface.generate_normals()
+	leaf.mesh = surface.commit()
+	leaf.material_override = finish
+	add_child(leaf)
+	return leaf
+
+func _append_leaf(surface: SurfaceTool, offset: Vector3, length: float, shade: float, heading: float) -> void:
+	# Keep the pickup origin and random sequence independent of the curled blade.
+	const EDGE := [
+		Vector3(-.32,.02,0), Vector3(-.28,.06,-.22), Vector3(-.13,.09,-.37),
+		Vector3(.02,.055,-.29), Vector3(.10,.08,-.315), Vector3(.50,.11,0),
+		Vector3(.11,.05,.30), Vector3(.05,.04,.26), Vector3(-.12,.10,.38), Vector3(-.27,.06,.22),
+	]
+	var pose := Transform3D(Basis(Vector3.UP, heading).scaled(Vector3.ONE * length), offset - Vector3.UP * .010)
+	var tint := Color("#a44818").lerp(Color("#e49b26"), shade)
+	for i in EDGE.size():
+		surface.set_color(tint.lightened(.14 if i < 5 else .04))
+		surface.add_vertex(pose * Vector3(.005,0,0))
+		for j in [i, (i + 1) % EDGE.size()]:
+			surface.set_color(tint.darkened(.22 if j % 3 == 0 else .04 if i < 5 else .13))
+			surface.add_vertex(pose * EDGE[j])
+	surface.set_color(Color("#754521"))
+	for point in [Vector3(-.50,.02,-.012), Vector3(-.30,.025,-.018), Vector3(-.30,.025,.018),
+			Vector3(-.50,.02,-.012), Vector3(-.30,.025,.018), Vector3(-.50,.02,.012)]:
+		surface.add_vertex(pose * point)
 
 func _box(label: String, size: Vector3, at: Vector3, tint: Color, parent: Node3D = null) -> MeshInstance3D:
 	var part: MeshInstance3D = world._make_box(label, size, at, tint, false, parent if parent else vehicle)

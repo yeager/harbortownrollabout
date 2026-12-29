@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Shape autumn leaves and combine each six-leaf service pile into one mesh](model-reviews/sweeper-birch.md)
 - [x] [Reuse brush contacts during each street sweeping pass and check swaps and edge pickup](test-reviews/sweeper-brush-contacts.md)
 - [x] [Reduce small cylinder geometry and inspect 18 views across six work trucks](test-reviews/carrier-small-cylinders.md)
 - [x] [Fit pump cabinet louvres and paddle pulls and reduce Compatibility draw calls](model-reviews/north-fleet.md#pump-cabinet)

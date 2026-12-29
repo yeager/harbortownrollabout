@@ -96,6 +96,15 @@ func verify() -> void:
 	sweeper.advance(.1)
 	game.vehicle_audio.update(game, .1)
 	assert(motor.playing)
+	assert(sweeper.debris.size() == 44 and sweeper.job_leaves.size() == 12)
+	for pile: MeshInstance3D in sweeper.job_leaves:
+		assert(pile.mesh.get_surface_count() == 1 and pile.get_child_count() == 0)
+		assert(pile.mesh.get_faces().size() == 6 * 12 * 3)
+		assert(pile.material_override == sweeper.debris[0].material_override)
+		assert(pile.get_aabb().position.y >= -.014, "The pile must stay above the service path")
+	for blade: MeshInstance3D in sweeper.debris:
+		assert(blade.mesh.get_faces().size() == 12 * 3)
+		assert(blade.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR] != null)
 	var loose: Node3D = sweeper.debris[0]
 	var saved_leaf := loose.global_transform
 	loose.global_position = sweeper.brushes[0].global_position - Vector3.UP * sweeper.BRUSH_GROUND_OFFSET
