@@ -19,6 +19,13 @@ func verify() -> void:
 		quit(1)
 		return
 	var cab := machine.get_node("Operator cab") as Node3D
+	var pedestal := cab.get_node("Column pedestal") as MeshInstance3D
+	var support := pedestal.transform * pedestal.get_aabb()
+	var dash := cab.get_node("Dashboard") as MeshInstance3D
+	assert(is_equal_approx(support.position.y, 1.165))
+	assert(support.intersects(dash.transform * dash.get_aabb()))
+	var rim := parts.steering_wheel.get_node("Steering rim") as MeshInstance3D
+	assert(rim.mesh.get_faces().size() <= 384 * 3)
 	assert(parts.seat == cab.get_node("Seat cushion"))
 	assert(parts.seat.position.is_equal_approx(Vector3(0,1.43,.27)))
 	var support_top := 0.0

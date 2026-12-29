@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Support the telehandler dashboard and check the lower triangle count against spoke contact and hand positions](model-reviews/telehandler-20261224.md#dashboard-and-steering-rim)
 - [x] [Support the telehandler seat and verify driver fit and cab rendering](model-reviews/telehandler-20261224.md#suspended-operator-seat)
 - [ ] Reduce the close-up cost of the woven pads while preserving driver fit.
 - [x] [Reuse the graphite finish on seven telehandler cab shafts and verify frame 48](test-reviews/clinic-oak.md#telehandler-cab-finish)

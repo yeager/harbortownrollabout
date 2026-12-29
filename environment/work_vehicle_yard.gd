@@ -915,11 +915,11 @@ func _mark_parking_bay(x: float) -> void:
 	for edge in [-2.4, 2.4]:
 		_box(self, "Yard stall stripe", Vector3(.10,.012,12), Vector3(x+edge,-.009,3), WHITE).material_override = city.marking_finish
 
-func _add_dished_wheel(wheel: Node3D, inner: float, outer: float, rubber: Color) -> void:
+func _add_dished_wheel(wheel: Node3D, inner: float, outer: float, rubber: Color, rings := 32) -> void:
 	var rim := MeshInstance3D.new()
 	rim.name = "Steering rim"
 	var ring := TorusMesh.new()
-	ring.rings = 32
+	ring.rings = rings
 	ring.ring_segments = 8
 	ring.inner_radius = inner
 	ring.outer_radius = outer

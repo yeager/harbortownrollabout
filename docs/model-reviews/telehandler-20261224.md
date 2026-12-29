@@ -54,3 +54,13 @@ Linux software GL, 32 frames per variant per view. Draw counts stayed at 68, 49,
 The first fabric trial took 266.26 ms at frame 50. Preparing the steering spider yielded 210.37 ms. Preparing both spider and cushion with lighter geometry still took 239.43 ms. Removed both samples. Matching the engine cover material features yielded 147.22 ms before tangent generation.
 
 The final 150-frame clinic-east drive matched the original player and traffic checksums, sampled positions, settings and final RGB image. Frame 50 changed from 125.74 to 97.81 ms, mean from 92.53 to 85.52 and p95 from 105.17 to 103.81. One completed pair cannot establish a sustained improvement. An interrupted drive without results was excluded.
+
+## Dashboard and steering rim
+
+The [536-95 cab photograph](https://www.agropool.ch/de/jcb-teleskoplader-536-95-agri-xtra/a448056/) informed the dark console around the steering column. The rounded housing, central pedestal and paired demister outlets are a generic interpretation. [Original left, revision right](../verification/telehandler-dash.jpg).
+
+The pedestal closes the gap to the floor. The telehandler rim retains its 140 and 180 mm inner and outer radii and eight cross-section segments. Reducing the circumference from 32 to 24 divisions saves 128 triangles, covering the 108 added by the housing, pedestal and eight upward-facing slats. Total visible geometry fell from 7,586 to 7,566 triangles. The forestry machine retains 32 divisions.
+
+Pinned Godot NG passed telehandler model, job, driven delivery, forestry harvester model and workplace selection checks including spoke penetration and steering poses. The plain console still lacks instruments. The rating remains 55.
+
+Isolated Linux software GL repeat, 32 timed frames per variant per view in alternating blocks. Quarter, side, driver and extended means in ms changed from 22.32 to 22.22, 33.01 to 32.56, 30.95 to 31.27 and 19.13 to 19.40. Draw counts remained 68, 54 and 96 in exterior views. The driver view rose from 160 to 161. No sustained FPS gain established.

@@ -65,9 +65,22 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	var rear: MeshInstance3D = yard._box(cab, "Rear glazing", Vector3(.91,1.15,.018), Vector3(0,1.93,.81), GLASS)
 	rear.material_override = glass
 	_build_seat(cab, yard)
-	yard._box(cab, "Dashboard", Vector3(.82,.22,.24), Vector3(0,1.57,-.62), FRAME)
+	var dash: MeshInstance3D = yard._box(cab, "Dashboard", Vector3(.82,.22,.24), Vector3(0,1.57,-.62), FRAME)
+	dash.mesh = preload("res://vehicles/rounded_vehicle_panel.gd").build((dash.mesh as BoxMesh).size, .045, 2)
+	yard._box(cab, "Column pedestal", Vector3(.19,.31,.16), Vector3(0,1.32,-.62), FRAME)
+	# Flush slats share the latch finish and need only their upward faces.
+	var slat := PlaneMesh.new()
+	slat.size = Vector2(.175, .007)
+	for side in [-1, 1]:
+		for row in 4:
+			var vent := MeshInstance3D.new()
+			vent.name = "Demister slat"
+			vent.mesh = slat
+			vent.material_override = yard.box_finishes[STEEL]
+			vent.position = Vector3(side*.255, 1.681, -.675 + row*.014)
+			cab.add_child(vent)
 	var wheel: Node3D = yard._pivot(cab, "Steering wheel", Vector3(0,1.78,-.42))
-	yard._add_dished_wheel(wheel, .14, .18, RUBBER)
+	yard._add_dished_wheel(wheel, .14, .18, RUBBER, 24)
 	yard._shaft(cab, "Steering column", Vector3(0,1.52,-.53), wheel.position, .035, FRAME)
 	# The boom rotates about the rear chassis pin. Its inner section and
 	# fork carriage remain children so their alignment follows the lift.
