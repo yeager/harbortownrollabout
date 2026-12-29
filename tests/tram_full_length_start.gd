@@ -126,6 +126,13 @@ func verify() -> void:
 				quit(1)
 				return
 			if i != 1:
+				var backing := car.find_child("Cab display backing*", false, false) as MeshInstance3D
+				assert((backing.transform * backing.get_aabb()).position.y >= 2.67)
+				var blades := car.find_children("Wiper blade*", "MeshInstance3D", true, false)
+				assert(blades.size() == 2)
+				for blade: MeshInstance3D in blades:
+					var relative := car.global_transform.affine_inverse() * blade.global_transform
+					assert((relative * blade.get_aabb()).end.y < 1.45, "Wipers must park below the driver")
 				var roof_triangles := 0
 				for pattern in ["Roof equipment*", "Roof grilles and mounts*"]:
 					var pieces := car.find_children(pattern, "MeshInstance3D", false, false)
@@ -224,6 +231,10 @@ func verify() -> void:
 				push_error("Missing indicator on one side")
 				quit(1)
 				return
+			for flash: MeshInstance3D in [pair.left[0], pair.right[0]]:
+				var lens := flash.get_parent() as MeshInstance3D
+				assert(lens.name.begins_with("Tram amber lens") and flash.mesh == lens.mesh)
+				assert((flash.transform * flash.get_aabb()).get_center().is_equal_approx(lens.get_aabb().get_center()))
 			pair.advance(-1, .1, false)
 			if not pair.left[0].visible or pair.right[0].visible:
 				push_error("Incorrect indicator side")

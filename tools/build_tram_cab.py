@@ -7,14 +7,14 @@ import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from mathutils import Vector
-from build_vehicles import clear_scene, material, cube, export_vehicle, SOURCE_DIR
+from build_vehicles import clear_scene, material, profile_loft, export_vehicle, SOURCE_DIR
 
 clear_scene()
 root = bpy.data.objects.new("Tram cab", None)
 bpy.context.collection.objects.link(root)
-blue = material("Transit blue enamel", (.014,.25,.51), .32,.26)
+blue = material("Transit blue enamel", (.012,.205,.44), .19,.31)
 glass = material("Cab safety glass", (.026,.067,.083), .42,.16)
-seal = material("Screen surround", (.014,.021,.026), .18,.3)
+seal = material("Screen surround", (.014,.021,.026), .04,.46)
 silver = material("Roof fairing", (.66,.71,.74), .42,.3)
 lamp = material("Dipped headlight", (.91,.86,.68), .1,.2,1.25)
 # Profile measurements at the nose tip. The side returns meet the saloon
@@ -80,20 +80,23 @@ for face,slot in zip(mesh.polygons,slots):
 
 def fascia_patch(name,x0,x1,z0,z1,radius,offset,mat,*,back_offset=-.010):
     # A rounded patch projected onto the actual compound-curved nose.
+    # Small catches and lenses span very little curvature.
+    spans = 2 if x1 - x0 < .25 else 6
+    steps = 4 if x1 - x0 < .25 else 8
     outline=[]
     for cx,cz,a0 in [(x1-radius,z1-radius,0),(x0+radius,z1-radius,90),
                      (x0+radius,z0+radius,180),(x1-radius,z0+radius,270)]:
-        for step in range(9):
-            a=math.radians(a0+90*step/8)
+        for step in range(steps + 1):
+            a=math.radians(a0+90*step/steps)
             outline.append((cx+radius*math.cos(a),cz+radius*math.sin(a)))
     # Multiple intermediate rings conform broad faceplates to the screen.
     cx,cz=(x0+x1)/2,(z0+z1)/2
     points=[(cx,surface_y(cx,cz)+offset,cz)]
     patches=[]
-    for ring in range(1,7):
+    for ring in range(1, spans + 1):
         start=len(points)
         for i,(x,z) in enumerate(outline):
-            x,z=cx+(x-cx)*ring/6,cz+(z-cz)*ring/6
+            x,z=cx+(x-cx)*ring/spans,cz+(z-cz)*ring/spans
             points.append((x,surface_y(x,z)+offset,z))
             j=(i+1)%len(outline)
             if ring==1: patches.append((0,start+j,start+i))
@@ -119,8 +122,9 @@ def fascia_patch(name,x0,x1,z0,z1,radius,offset,mat,*,back_offset=-.010):
 
 for side in [-1,1]:
     x=side*.86
-    fascia_patch("Recessed lamp cluster",x-.17,x+.17,.85,1.025,.075,.010,seal)
+    fascia_patch("Recessed lamp cluster",x-.17,x+.17,.794,1.025,.075,.010,seal)
     fascia_patch("Dipped LED lens",x-.122,x+.122,.933,.979,.021,.019,lamp,back_offset=.005)
+    fascia_patch("Tram amber lens",x-.070,x+.070,.819,.861,.019,.019,seal,back_offset=.005)
     fascia_patch("Marker light",x-.058,x+.058,.881,.909,.013,.019,lamp,back_offset=.005)
 fascia_patch("Route indicator surround",-.76,.76,2.235,2.446,.078,.010,seal)
 fascia_patch("Amber matrix panel",-.694,.694,2.256,2.424,.050,.017,glass,back_offset=.005)
@@ -131,19 +135,31 @@ fascia_patch("Lower service hatch",-.48,.48,.525,.70,.035,.012,blue,back_offset=
 for x in (-.39,.39):
     fascia_patch("Recessed quarter-turn latch",x-.017,x+.017,.643,.677,.016,.016,silver,back_offset=.008)
     fascia_patch("Latch slot",x-.009,x+.009,.658,.662,.0015,.019,seal,back_offset=.012)
-def screen_point(x,z):
-    return Vector((x,surface_y(x,z)+.018,z))
 
-def wiper_bar(label, start, end, width):
-    offset = end-start
-    bar = cube(label,(start+end)*.5,(width,.020,offset.length),seal,.006,root)
-    bar.rotation_euler = offset.to_track_quat("Z","Y").to_euler()
 
-for side in (-1,1):
-    hinge = screen_point(side*.76,1.20)
-    joint = screen_point(side*.36,1.54)
-    wiper_bar("Wiper arm",hinge,joint,.022)
-    wiper_bar("Wiper blade",screen_point(side*.63,1.39),screen_point(side*.10,1.70),.036)
+def parked_wiper(label, start, end, width, steps, arm=False):
+    sections = []
+    for index in range(steps + 1):
+        x, z = start.lerp(end, index / steps)
+        # Recess only the pivot into the black belt below the glass.
+        inner = (-.006 if not index else .015) if arm else .0016
+        outer = .030 if arm else .019
+        profile = []
+        for dz, depth in ((-.5, inner), (-.5, outer - .004), (-.32, outer),
+                          (.32, outer), (.5, outer - .004), (.5, inner)):
+            height = z + dz * width
+            hit, point, _, _ = obj.ray_cast((x, 4, height), (0, -1, 0))
+            if not hit:
+                raise ValueError(f"{label} misses cab at {x}, {height}")
+            profile.append((x, point.y + depth, height))
+        sections.append(profile)
+    profile_loft(label, sections, seal, root, unwrap=True)
+
+
+for side in (-1, 1):
+    joint = Vector((side * .39, 1.29))
+    parked_wiper("Wiper arm", Vector((side * .76, 1.17)), joint, .022, 7, arm=True)
+    parked_wiper("Wiper blade", Vector((side * .73, 1.25)), Vector((side * .05, 1.33)), .032, 14)
 
 # The nose colour tapers into the saloon waist; its upper edge follows the
 # lower windscreen rather than breaking abruptly at the cab/saloon seam.

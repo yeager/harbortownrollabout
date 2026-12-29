@@ -691,17 +691,7 @@ static func fit_traffic_lights(game: Node3D, train: Dictionary) -> Array[RefCoun
 			for lens: MeshInstance3D in cab.find_children("Dipped LED lens*", "MeshInstance3D", true, false):
 				var center := cab.to_local(lens.to_global(lens.get_aabb().get_center()))
 				game.tram._add_dipped_beam(game, cab, center + Vector3.FORWARD * .12)
-		var indicators := preload("res://scripts/turn_indicators.gd").new()
-		var left: Array[Vector3] = []
-		var right: Array[Vector3] = []
-		for lens: MeshInstance3D in cab.find_children("Marker light*", "MeshInstance3D", true, false):
-			var center := cab.to_local(lens.to_global(lens.get_aabb().get_center()))
-			var anchor := center + Vector3(0, -.065, -.064)
-			# The rear cab faces the opposite way, so its local sides are reversed.
-			var lamps := left if (center.x < 0.0) == leading else right
-			lamps.append(anchor)
-		indicators.fit_anchors(cab, left, right, Vector3(.14, .045, .024))
-		fitted.append(indicators)
+		fitted.append(game.tram._fit_cab_indicators(cab, leading))
 	return fitted
 
 

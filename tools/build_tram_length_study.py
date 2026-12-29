@@ -177,6 +177,11 @@ for i, (start, end, doorway) in enumerate(SECTIONS):
             cube("Door window", (side * (HALF_WIDTH - .0105), y, 1.705 + WINDOW_HEAD_RISE * .5),
                  (.021, HALF_DOOR - .13, 1.09 + WINDOW_HEAD_RISE), glass, .009)
     for y in (lower, upper):
+        if abs(y) > 14:
+            # Keep the end header behind the display and above the glazed area.
+            cube("Cab display backing", (0, math.copysign(14.55, y), 2.87),
+                 (2.43, .11, .38), rubber, .032)
+            continue
         # Extend the header into the roof bevel while keeping its lower edge fixed.
         header_height = .23 + ROOF_RISE
         cube("Vestibule header", (0, y, 2.19 + header_height * .5), (2.45, .11, header_height), rubber, .032)

@@ -167,3 +167,13 @@ Pinned Godot NG Compatibility on Linux llvmpipe at 960 × 760 with directional s
 | Opposite end | 56 | 39.51 → 38.85 |
 | Car and joint | 299 | 57.78 → 55.73 |
 | Distant | 469 | 64.14 → 61.30 |
+
+## Tram cab clearance
+
+The [Stockholm service photograph](https://sverigesradio.se/artikel/trasig-kontaktledning-problem-med-tvarbanan) and [Johan Hellström’s A35B photograph](https://www.lokman.se/Tagbilder/Svenska_tag/SL_Spartrafik/A35B_474_Bbs_210516.jpg) supplement the two local route references for slot 68. [City comparisons](../verification/tram-cab-clearance.jpg) show the original on the left. A cream vestibule header crossed the upper windscreen. The cab ends now have a narrower black backing behind the display. The parked blades follow the curved lower glass, leaving the driver visible. The amber flashes use the fitted lens meshes at both ends.
+
+Following the roof and cab revisions, the provisional minimum rises from 55 to 60. The darker blue paint, less reflective black surround and separate roof finishes improve material contrast. The cabin still needs better glass reflections, more rounded outer corners and finer interior controls. The five shots assess daylight appearance only.
+
+Small lamp and latch inserts use fewer subdivisions. The standalone cab fell from 11,863 to 8,815 triangles including the two new lenses. Blender game checks passed on the source cab, its GLB and the leading cab assembly in the long model before and after export. Wire and random material views were reviewed. UV overlap and coincident vertex warnings remain. Intersection checks on all four full-length blades found contact with their respective arms and no penetration of the shell. All four amber lenses meet their lamp clusters. Startup checks cover backing and blade height, flash mesh alignment, lamps, doors and displays on both services. The separate street test passed 683.5 m of track, opposing lanes, four stops, boarding, alighting and pedestrian protection.
+
+Linux llvmpipe Compatibility, pinned engine, fixed city cameras, six settling frames then twelve measured frames per view. Mean frame times in ms changed from 258.61 to 215.75 head-on, 302.65 to 187.02 oblique, 202.45 to 212.36 from the side, 275.47 to 190.04 at the windscreen and 278.09 to 241.58 at the rear. CPU and memory pressure varied substantially between runs. This comparison checks the images and does not establish a general FPS improvement.

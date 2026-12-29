@@ -1099,10 +1099,7 @@ func _ready() -> void:
 			car.add_child(cab)
 			world._fit_occupant_glazing(cab, "Swept cab shell", "Cab safety glass")
 			_fit_driver_cab(world, cab, i == 0)
-			var indicators := preload("res://scripts/turn_indicators.gd").new()
-			indicators.fit_anchors(car, [Vector3(-.86, .825, end * 2.89)],
-				[Vector3(.86, .825, end * 2.89)], Vector3(.14, .045, .024))
-			cab_indicators.append(indicators)
+			cab_indicators.append(_fit_cab_indicators(cab, i == 0))
 			if i == 2:
 				_fit_tail_lenses(cab)
 			world._make_box("Cab bulkhead", Vector3(2.12,2.08,.12), Vector3(0,1.41,end*2.17), Color("#374b58"),false,car)
@@ -1243,6 +1240,15 @@ func _collector_mesh(world: Node3D, full_length: bool, rise: float) -> ArrayMesh
 			var center := Vector3(x, 2.809 + rise, z)
 			surface.append_from(foot, 0, Transform3D(Basis.IDENTITY.scaled(Vector3(1.4, .52, 1.4)), center))
 	return surface.commit(mesh)
+
+
+func _fit_cab_indicators(cab: Node3D, leading: bool) -> RefCounted:
+	var indicators := preload("res://scripts/turn_indicators.gd").new()
+	for lens: MeshInstance3D in cab.find_children("Tram amber lens*", "MeshInstance3D", true, false):
+		var center := lens.transform * lens.get_aabb().get_center()
+		# Rear cab local left faces the right side of the train.
+		indicators.use_existing_lens(lens, -1 if (center.x < 0.0) == leading else 1, true)
+	return indicators
 
 
 func _fit_tail_lenses(cab: Node3D) -> void:

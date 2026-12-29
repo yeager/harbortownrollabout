@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Clear the tram windscreen and mount indicators on the curved nose](model-reviews/special-fleet.md#tram-cab-clearance).
 - [x] [Replace tram roof bars with folded louvres and guarded fan openings](model-reviews/special-fleet.md#tram-roof-ventilation).
 - [x] [Share the tram roof collector and verify carbon strip heights on both services](model-reviews/special-fleet.md#tram-roof-collector).
 - [x] [Fit the gullwing diffuser around both outlets and group rigid trim](model-reviews/civic-fleet.md#gullwing-diffuser).
