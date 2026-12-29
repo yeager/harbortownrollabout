@@ -199,3 +199,11 @@ Use the current ladder_truck.blend as the editable master. The original Python g
 The pinned engine passed ladder_lockers, ladder_finishes and the gallery drive for the ladder truck. The GLB now has 153,190 triangles instead of 153,958. UV splits increased the raw vertex count from 142,997 to 144,525.
 
 Six isolated Linux llvmpipe views compared 442abfb3 against the combined mesh and finish revision at 960 × 760 in Compatibility. Each view used ABBA BAAB, four settling frames and twelve timed frames per block. Draw counts matched in every view. Primitive differences ranged from −1,464 to +1,872 with distance and shadows. Mean frame time across the 24 blocks per variant went from 95.86 to 96.86 ms, while the median went from 93.33 to 91.30 ms. The rear plate close-up was slower (median 129.59 to 143.79 ms) under concurrent CPU load. No sustained FPS gain established.
+
+## Timber drying checks
+
+The [Woodcraft cut log photograph](https://www.woodcraft.com/blogs/magazine/hot-new-tools-issue-24) shows drying checks extending inward from the rim. The seven logs now use different grain offsets on opposite cuts. Each end has a separate check direction and the slit tapers toward the pith. Width is an artistic estimate. The existing texture supplies the slight deflection. The shader filters narrow checks at distance without adding geometry or texture reads.
+
+[Matched truck views](../verification/timber-checks.jpg) show the previous finish at left. The crane view changed by at most two RGB levels per channel. The last row shows the splits best. Material rises from 55 to 60 for distinct cut surfaces, bringing the provisional rating to 60/100. The repeated single split, circular sections and lack of saw marks still limit realism.
+
+Godot NG 26443087b on Linux passed assisted_work_jobs through grapple pickup, securing and delivery. A 960 × 760 Compatibility run with eight llvmpipe workers switched the seven materials on the same loaded vehicle in ABBA BAAB order. Each block settled for three frames and measured eight. Cab, side, crane and rear draws stayed at 1,515, 1,381, 1,136 and 2,370 respectively. Mean frame times in ms changed from 136.90 to 121.93, 101.97 to 109.65, 119.58 to 107.50 and 167.78 to 165.99. The side view slowed and the machine had concurrent CPU load. No FPS gain is established.
