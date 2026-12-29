@@ -104,3 +104,11 @@ The final run used the registered boxes, 75 m and 52° on both sides. One full A
 | West | 2,243 → 1,962 | 46.88 → 45.11 | 21.33 → 22.17 |
 
 On the east side all four enabled passes (83–88 ms) beat all four disabled passes (105–119 ms). West timings overlap and the earlier median went the other way. Only the east approach showed a clear local timing benefit. These camera tests exclude gameplay simulation and do not establish hardware GPU or Windows results.
+
+## Checkout
+
+[Day and night comparison](../verification/fuel-checkout.jpg) with the previous layout on the left. The [retail display reference](https://au.stockinthechannel.com/Product/HP-ElitePOS/8542906) informed the pedestal, rectangular bezel and compact customer screen. The cashier faces the larger screen. The counter now starts at the tile surface instead of extending 50 mm into the floor. Moving the right poster 330 mm toward the outer jamb opens the sightline from the pavement.
+
+The 17 checkout pieces share the grocery batch, replacing three individually submitted boxes. This adds 168 triangles at close range. The checkout now shares the stock's 24 m visibility range and skips shadow casting. No frame rate gain is claimed. The screens show static bars, and the closed shop remains inaccessible. Shared matte finishes and simple silhouettes still limit the station to 55/100.
+
+Pinned Linux Godot NG Compatibility on llvmpipe passed the graphical pump price test. It checks floor contact, cabinet and pedestal support, both displays and their screen graphics, the original 134 grocery pieces, eight pump displays and 24 nozzle prices across seven languages.

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit a dual-screen checkout and clear the sightline from the pavement](model-reviews/fuel-station.md#checkout)
 - [x] [Cull hidden geometry behind the fuel shop ends and ceiling](model-reviews/fuel-station.md#shop-wall-occlusion)
 - [x] [Fit the spare tyres to the fuel station rack and batch both rows](model-reviews/fuel-station.md#spare-tyre-rack)
 - [x] [Connect the bakery cup to its hanger and reduce the rim and handle geometry](model-reviews/bakery-whole-building-20261227.md#suspended-cup)

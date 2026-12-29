@@ -8319,7 +8319,7 @@ func _build_petrol_station(center: Vector3) -> void:
 	]
 	for ad in posters:
 		# Leave a clear view of the shelves and keep the posters below the transom.
-		var offset := .33 if ad[0] == -3.8 else -.33 if ad[0] == -1.2 else 0.0
+		var offset := -.33 if ad[0] == -1.2 else .33
 		var at := kiosk+Vector3(ad[0] + offset,1.76,-2.141)
 		_make_box("Window poster",Vector3(1.42,.97,.016),at,ad[3])
 		var ink: Color = ad[4]
@@ -8369,9 +8369,6 @@ func _build_petrol_station(center: Vector3) -> void:
 	var shelves := preload("res://environment/station_shelves.gd").new()
 	shelves.position = kiosk
 	add_child(shelves)
-	_make_box("Checkout plinth",Vector3(2.25,1,.74),kiosk+Vector3(3.1,.57,-.70),graphite)
-	_make_box("Checkout countertop",Vector3(2.39,.08,.86),kiosk+Vector3(3.1,1.11,-.70),cream)
-	_make_box("Till monitor",Vector3(.48,.34,.10),kiosk+Vector3(2.75,1.32,-.56),graphite)
 	_add_entry_light(kiosk+Vector3(3.1,2.87,-.70),Vector3(1.9,.04,.18),3.6)
 	var door_glass := _make_box("Door glazing",Vector3(1.08,2.08,.03),kiosk+Vector3(1.12,1.47,-2.18),cream)
 	door_glass.material_override = glazing

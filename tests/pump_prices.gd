@@ -170,7 +170,7 @@ func _check_service_wall(game: Node3D) -> void:
 func _check_shop(game: Node3D) -> void:
 	var shelves := game.get_node("Station grocery bays") as MultiMeshInstance3D
 	var batch := shelves.multimesh
-	assert(batch.instance_count == 134 and batch.use_colors)
+	assert(batch.instance_count == 134 + 17 and batch.use_colors)
 	if DisplayServer.get_name() == "headless":
 		return
 	_check_service_wall(game)
@@ -180,7 +180,23 @@ func _check_shop(game: Node3D) -> void:
 	var boxes: Array[AABB] = []
 	var posts: Array[AABB] = []
 	var bases: Array[AABB] = []
-	for i in batch.instance_count:
+	var checkout: Array[AABB] = []
+	for i in range(134, batch.instance_count):
+		var part := batch.get_instance_transform(i) * batch.mesh.get_aabb()
+		assert(part.position.z > -2.0 and part.end.x < floor_box.end.x)
+		checkout.append(part)
+	assert(is_equal_approx(checkout[0].position.y, floor_box.end.y))
+	for pair in [[0,1], [1,2], [2,4], [4,5], [2,16]]:
+		assert(is_equal_approx(checkout[pair[0]].end.y, checkout[pair[1]].position.y))
+		assert(checkout[pair[0]].grow(.0001).intersects(checkout[pair[1]]))
+	assert(checkout[1].intersects(checkout[3]))
+	for housing in [6, 11]:
+		assert(checkout[5].intersects(checkout[housing]))
+		var screen := checkout[housing+1]
+		assert(checkout[housing].intersects(screen))
+		for row in range(housing+2,housing+5):
+			assert(screen.intersects(checkout[row]))
+	for i in 134:
 		var bounds := batch.get_instance_transform(i) * batch.mesh.get_aabb()
 		assert(bounds.position.x > floor_box.position.x + .18)
 		assert(bounds.end.z < floor_box.end.z - .16)
