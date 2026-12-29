@@ -1,7 +1,8 @@
 # Arbetslista för Full rulle i Sjöstaden
 
 - [x] [Keep lane filtering active on blocked approaches until the queue reaches the stopping threshold](test-reviews/traffic-lane-scan-20261227.md#lane-filtering-on-a-blocked-approach).
-- [ ] Investigate the dark spike beside the pedestrian at [step 900, bottom left](verification/blocked-approach.jpg).
+- [x] [Identify the apparent pavement spike and round the Komodo dragon tail](model-reviews/komodo.md).
+- [ ] Fit the Komodo harness to the shoulders and refine the jaw and toes.
 - [x] [Raise the pickup intake above the bonnet and verify grille, marker visibility and paint restoration](model-reviews/district-fleet.md#pickup-intake).
 - [x] [Replace segmented snowmobile skis and check ground contact through both steering locks](model-reviews/mixed-fleet.md#snowmobile-skis).
 - [x] [Avoid redundant ladder updates during the café flip and verify re-aiming after chassis displacement](test-reviews/ladder-flip.md).

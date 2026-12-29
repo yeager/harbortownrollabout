@@ -5,10 +5,15 @@ uniform float phase = 0.;
 varying float facing_up;
 void vertex() {
 	if (tail_sway) {
-		float t = UV.y;
+		// The end caps occupy the first 1% and last 3% of the UV strip.
+		float t = clamp((UV.y - .01) / .96, 0., 1.);
 		float wave = phase - 2.8*t;
-		VERTEX.x += t*t*(.55*turn_bend+.19*sin(wave));
-		float slope = (2.*t*(.55*turn_bend+.19*sin(wave))-.532*t*t*cos(wave))/1.23;
+		// The relaxed tip curls back behind the handler. Leave room for
+		// the walking wave on the outside of a turn.
+		float relaxed = 1.0 - abs(turn_bend);
+		float sway = .55 * turn_bend + .10 * sin(wave) + relaxed * (.38 - .64*t);
+		VERTEX.x += t*t*sway;
+		float slope = (2.*t*sway - t*t*(.64*relaxed + .28*cos(wave))) / 1.23;
 		NORMAL = normalize(vec3(NORMAL.xy, NORMAL.z - slope*NORMAL.x));
 	}
 	facing_up = normalize(MODEL_NORMAL_MATRIX * NORMAL).y;

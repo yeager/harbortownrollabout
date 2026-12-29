@@ -69,27 +69,45 @@ func _ready() -> void:
 		lead.append(rod(self,Vector3.ZERO,Vector3.UP,.007,.007,strap))
 
 func _build_tail(scales: ShaderMaterial) -> void:
-	const RINGS := 24
+	const RINGS := 22
 	const SIDES := 16
+	const TIP_RADIUS := .013
+	const DROP := .285
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for ring in range(RINGS+1):
-		var t := float(ring)/RINGS
-		var radius := .16*pow(1.0-t,1.12)+.002
-		var centre := Vector3(0,-.245*sin(t*PI*.5),1.23*t)
-		var slope := -.245*PI*.5*cos(t*PI*.5)/1.23
-		var up := Vector3(0,1,-slope).normalized()
-		for side in range(SIDES+1):
-			var u := float(side)/SIDES
-			var radial := Vector3.RIGHT*cos(TAU*u)+up*sin(TAU*u)
-			surface.set_normal((radial+Vector3.BACK*.13).normalized())
-			surface.set_uv(Vector2(u,t))
-			surface.add_vertex(centre+radial*radius)
-			if ring < RINGS and side < SIDES:
-				var a := ring*(SIDES+1)+side
-				var b := a+SIDES+1
-				for index in [a,b,a+1,a+1,b,b+1]:
+	# Roll the last ring into a hemispherical end. Keep the same sway
+	# weight across the cap so turning never pulls the tip apart.
+	for ring in range(RINGS + 2):
+		var t := minf(1.0, float(ring) / RINGS)
+		var cap_angle := PI * .25 if ring > RINGS else 0.0
+		var radius := .145 * pow(1.0 - t, 1.2) + TIP_RADIUS * cos(cap_angle)
+		var centre := Vector3(0, -DROP * sin(t * PI * .5), 1.23 * t + TIP_RADIUS * sin(cap_angle))
+		var slope := -DROP * PI * .5 * cos(t * PI * .5) / 1.23
+		var up := Vector3(0, 1, -slope).normalized()
+		var tangent := Vector3(0, slope, 1).normalized()
+		var taper := .174 * pow(1.0 - t, .2) / 1.23
+		for side in range(SIDES + 1):
+			var u := float(side) / SIDES
+			var radial := Vector3.RIGHT * cos(TAU * u) + up * sin(TAU * u)
+			surface.set_normal((radial + tangent * (taper + tan(cap_angle))).normalized())
+			surface.set_uv(Vector2(u, .985 if ring > RINGS else .01 + .96 * t))
+			surface.add_vertex(centre + radial * radius)
+			if ring <= RINGS and side < SIDES:
+				var a := ring * (SIDES + 1) + side
+				var b := a + SIDES + 1
+				for index in [a, b, a+1, a+1, b, b+1]:
 					surface.add_index(index)
+	var tip := (RINGS + 2) * (SIDES + 1)
+	surface.set_normal(Vector3.BACK)
+	surface.set_uv(Vector2(.5, 1))
+	surface.add_vertex(Vector3(0, -DROP, 1.23 + TIP_RADIUS))
+	surface.set_normal(Vector3.FORWARD)
+	surface.set_uv(Vector2(.5, 0))
+	surface.add_vertex(Vector3.ZERO)
+	for side in SIDES:
+		var end := (RINGS + 1) * (SIDES + 1) + side
+		for index in [end, tip, end+1, side, side+1, tip+1]:
+			surface.add_index(index)
 	var tail := MeshInstance3D.new()
 	tail.name = "TaperedTail"
 	tail.mesh = surface.commit()
