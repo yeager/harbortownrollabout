@@ -251,6 +251,62 @@ for side in (-1,1):
         pull_ring.name = "Canopy pin pull ring"
         pull_ring.parent = root
         pull_ring.data.materials.append(steel)
+
+# Tensioned fabric and three arched bows. The middle bow branches from the front legs.
+with tempfile.TemporaryDirectory() as work:
+    path = Path(work) / "canopy.glb"
+    report = subprocess.check_output([
+        "bob", "eval", "--full", "--scene", "--out", path,
+        Path(__file__).with_name("motorboat_canopy.bob"),
+    ], text=True)
+    stats = json.loads(report)["parts"]["canvas"]
+    assert stats["watertight"] and stats["components"] == 1 and stats["genus"] == 0
+    bpy.ops.import_scene.gltf(filepath=str(path))
+canvas = bpy.data.objects["canvas"]
+canvas.name = "Three bow sunshade"
+canvas.parent = root
+canvas.data.materials.clear()
+canvas.data.materials.append(material("Navy canopy fabric", (.018,.070,.145), 0, .86))
+bpy.ops.object.select_all(action="DESELECT")
+canvas.select_set(True)
+bpy.context.view_layer.objects.active = canvas
+bpy.ops.object.mode_set(mode="EDIT")
+bpy.ops.mesh.select_all(action="SELECT")
+bpy.ops.mesh.remove_doubles(threshold=.000001)
+bpy.ops.uv.smart_project(island_margin=.006)
+bpy.ops.object.mode_set(mode="OBJECT")
+
+frame = []
+for y, height in [(-.35,2.07),(.52,2.12),(1.39,2.07)]:
+    sections = []
+    for i in range(-5,6):
+        x = i * .176
+        z = height - .09*(x/.928)**2 - .030
+        sections.append([(x, y+.014*math.cos(t), z+.014*math.sin(t))
+                         for t in (math.tau*j/10 for j in range(10))])
+    frame.append(profile_loft("Shade rib", sections, steel, root, unwrap=True))
+    for side in (-1,1):
+        top = Vector((side*.88,y,z))
+        front = Vector((side*.930,.42,.620))
+        if y < 0:
+            base = front
+        elif y > 1:
+            base = Vector((side*.886,1.38,.590))
+        else:
+            base = front.lerp(Vector((side*.88,-.35,1.959)),.42)
+        frame.append(tube("Shade support", base, top, .014, steel))
+
+# Bake bevels before joining the static fittings. Keep the small screw distance cutoff.
+frame.extend(obj for obj in root.children if obj.name.startswith((
+    "Canopy hinge deck plate", "Canopy hinge clevis ear", "Canopy pin pull ring", "Removable canopy pin")))
+bpy.ops.object.select_all(action="DESELECT")
+for obj in frame:
+    obj.select_set(True)
+bpy.context.view_layer.objects.active = frame[0]
+bpy.ops.object.convert(target="MESH")
+bpy.ops.object.join()
+bpy.context.object.name = "Sunshade frame and hinges"
+
 pivot = bpy.data.objects.new("Outboard swivel", None)
 bpy.context.collection.objects.link(pivot)
 pivot.parent = root

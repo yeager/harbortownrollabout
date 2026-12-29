@@ -208,7 +208,7 @@
 | [merloo_p256.glb](<../vehicles/merloo_p256.glb>) | 70,768 | 13 | 0 |
 | [merseda_maybar.glb](<../vehicles/merseda_maybar.glb>) | 63,396 | 19 | 2 |
 | [monster_truck.glb](<../vehicles/monster_truck.glb>) | 81,600 | 16 | 0 |
-| [motorboat.glb](<../vehicles/motorboat.glb>) | 30,130 | 13 | 0 |
+| [motorboat.glb](<../vehicles/motorboat.glb>) | 32,218 | 14 | 0 |
 | [multum.glb](<../vehicles/multum.glb>) | 127,322 | 22 | 1 |
 | [nissla_juni.glb](<../vehicles/nissla_juni.glb>) | 13,116 | 6 | 0 |
 | [pejo_tour.glb](<../vehicles/pejo_tour.glb>) | 12,456 | 6 | 0 |

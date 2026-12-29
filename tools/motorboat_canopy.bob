@@ -1,0 +1,3 @@
+# Fabric over three bows, +Y aft. The two spans dip between the ribs.
+def panel(y,z) = [(i*.116,y,z-.09*i*i/64) for i in range(-8,9)] + [(i*.116,y,z-.09*i*i/64-.022) for i in range(8,-9,-1)]
+canvas = loft([panel(-.41,2.053),panel(-.35,2.07),panel(.06,2.076),panel(.52,2.12),panel(.98,2.076),panel(1.39,2.07),panel(1.45,2.053)])

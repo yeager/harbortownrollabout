@@ -113,16 +113,22 @@ func check_seat(game, alma: bool, police: bool) -> bool:
 	var hip: Vector3 = game.launch.to_local(skipper.get_meta("legs")[0].global_position)
 	if absf(hip.y - seat_bounds.end.y - .05) > .005:
 		return false
-	if not police:
-		return true
-	var floor_mesh := game.police_boat.find_child("Wheelhouse floor", true, false) as MeshInstance3D
-	var roof := game.police_boat.find_child("Wheelhouse roof", true, false) as MeshInstance3D
+	var roof_name := "Wheelhouse roof" if police else "Three bow sunshade"
+	var roof := game.launch.find_child(roof_name, true, false) as MeshInstance3D
 	var roof_bottom := boat_bounds(game.launch, roof).position.y
-	var floor_top := boat_bounds(game.launch, floor_mesh).end.y
+	if not police:
+		var frame := game.launch.find_child("Sunshade frame and hinges", true, false) as MeshInstance3D
+		assert(frame and frame.mesh.get_surface_count() == 1)
+		assert(boat_bounds(game.launch, frame).end.y >= roof_bottom)
 	var head_top := -INF
 	for part: MeshInstance3D in skipper.find_children("*", "MeshInstance3D", true, false):
 		if part.is_visible_in_tree() and (part.name in ["Face", "Hair"] or part.name.contains("Cap")):
 			head_top = maxf(head_top, boat_bounds(game.launch, part).end.y)
+	if not police:
+		print("Sunshade clearance ", pose, " ", roof_bottom - head_top)
+		return is_finite(head_top) and roof_bottom - head_top >= .10
+	var floor_mesh := game.police_boat.find_child("Wheelhouse floor", true, false) as MeshInstance3D
+	var floor_top := boat_bounds(game.launch, floor_mesh).end.y
 	var legs := skipper.get_node(active_legs)
 	for label in ["Left boot", "Right boot"]:
 		var boot := legs.get_node(label) as MeshInstance3D

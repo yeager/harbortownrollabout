@@ -81,7 +81,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Cruiser motorcycle | 70 | 70 | 70 | 60 | 60 | 60 | **60/100** | 40 | [Grip and cuff](model-reviews/south-fleet.md#cruiser-grip-and-cuff) and [saddle](model-reviews/south-fleet.md#cruiser-saddle-and-alloy) |
 | Tracked excavator | 75 | 75 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Slot 67](model-reviews/special-fleet.md) |
 | Tram | 70 | 75 | 75 | 60 | 65 | 70 | **60/100** | 40 | [Slot 68](model-reviews/special-fleet.md) |
-| Motorboat | 60 | 60 | 65 | 60 | 55 | 60 | **55/100** | 45 | [Fittings and finish](model-reviews/special-fleet.md#motorboat-finish-consistency) |
+| Motorboat | 65 | 65 | 65 | 60 | 60 | 60 | **60/100** | 40 | [Three-bow canopy](model-reviews/special-fleet.md#motorboat-sunshade) |
 | Combine harvester | 70 | 70 | 70 | 55 | 65 | 65 | **55/100** | 45 | [Slot 70](model-reviews/special-fleet.md) |
 | Mobile crane | 60 | 70 | 65 | 55 | 55 | 60 | **55/100** | 45 | [Carrier controls and glazing](model-reviews/special-fleet.md#carrier-controls-and-glazing) |
 | Warehouse forklift | 65 | 65 | 70 | 60 | 60 | 60 | **60/100** | 40 | [Counterweight and grille](model-reviews/special-fleet.md#forklift-counterweight) |
@@ -264,7 +264,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 66 | Cruiser motorcycle | Road ID 65 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 67 | Tracked excavator | Extra 1 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 68 | Tram | Extra 2 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | [Historical tram score](#tvärbanans-spårvagn) |
-| 69 | Motorboat | Extra 3 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 69 | Motorboat | Extra 3 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 70 | Combine harvester | Site `combine` | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 71 | Mobile crane | Site `mobile_crane` | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 72 | Warehouse forklift | Site `warehouse_forklift` | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
