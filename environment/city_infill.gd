@@ -163,11 +163,26 @@ func _row_roof_part(size: Vector3, tiled: bool) -> ArrayMesh:
 	result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return result
 
+# Every rear face lies inside the wall or the underlying frame. Reuse the
+# other five faces for all four facade directions, with local +Z outward.
+func _row_trim_shape() -> ArrayMesh:
+	var arrays := BoxMesh.new().surface_get_arrays(0)
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var exposed := PackedInt32Array()
+	for index in arrays[Mesh.ARRAY_INDEX]:
+		if normals[index].z > -.99:
+			exposed.append(index)
+	arrays[Mesh.ARRAY_INDEX] = exposed
+	var shape := ArrayMesh.new()
+	shape.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return shape
+
 func build_townhouse_details(centers: PackedVector3Array) -> void:
 	_prepare_panes()
 	var row := Lot.new()
 	row.name = "Townhouse details"
 	add_child(row)
+	var profile := _row_trim_shape()
 	var trim := material("ivory trim", "#e5e1d7", .72, "")
 	var metal := material("painted metal", "#334b48", .46, "")
 	var clay := material("clay roofs", "#ffffff", .82, "")
@@ -192,32 +207,42 @@ func build_townhouse_details(centers: PackedVector3Array) -> void:
 		for face in [-1, 1]:
 			var yaw := 0.0 if face > 0 else PI
 			var door := p + Vector3(0, .91, face*3.55)
-			row.box(trim, door, Vector3(1.10, 2.26, .12), "door casing")
-			row.box(metal, door+Vector3(0, 0, face*.06), Vector3(.94, 2.1, .10), "entrance")
-			row.box(trim, door+Vector3(.34, 0, face*.14), Vector3(.04, .26, .09), "pull")
+			var facing := Basis(Vector3.UP, yaw)
+			row.add(trim, profile, Transform3D(facing.scaled_local(Vector3(1.10, 2.26, .12)), door), "door casing")
+			row.add(metal, profile, Transform3D(facing.scaled_local(Vector3(.94, 2.1, .10)),
+					door + facing.z * .06), "entrance")
+			var spindle := door + facing * Vector3(.37, .09, .13)
+			row.add(trim, profile, Transform3D(facing.scaled_local(Vector3(.05, .16, .055)), spindle), "lever plate")
+			row.box(trim, spindle + facing * Vector3(-.052, .045, .04), Vector3(.14, .027, .035), "door lever", yaw)
+			row.add(trim, profile, Transform3D(facing.scaled_local(Vector3(.29, .062, .018)),
+					door + facing * Vector3(0, -.09, .115)), "letter plate")
+			if i % 2 == 0:
+				row.add(trim, profile, Transform3D(facing.scaled_local(Vector3(.032, .48, .023)),
+						door + facing * Vector3(0, .61, .12)), "door glazing bar")
 			row.add(apartment_glass, panes[0], Transform3D(Basis(Vector3.UP, yaw).scaled_local(Vector3(.68, .47, 1)),
 					door+Vector3(0, .61, face*.115)), "door pane")
 			if i > 0:
 				row.box(metal, p+Vector3(-2.70, 2.36, face*3.56), Vector3(.13, 5.02, .20), "downpipe")
 			for x in [-1.5, 1.4]:
 				for y in [1.3, 3.65]:
-					_row_window(row, trim, p+Vector3(x, y, face*3.54), yaw, 1.45, i)
+					_row_window(row, profile, trim, p+Vector3(x, y, face*3.54), yaw, 1.45, i)
 		if i == 0 or i == centers.size()-1:
 			var end := -1.0 if i == 0 else 1.0
 			for y in [1.3, 3.65]:
 				for z in [-1.75, 1.75]:
-					_row_window(row, trim, p+Vector3(end*2.69, y, z), end*PI*.5, 1.22, i)
+					_row_window(row, profile, trim, p+Vector3(end*2.69, y, z), end*PI*.5, 1.22, i)
 	row.finish()
 
-func _row_window(row: Lot, trim: Material, center: Vector3, yaw: float, width: float, house: int) -> void:
+func _row_window(row: Lot, profile: Mesh, trim: Material, center: Vector3, yaw: float, width: float, house: int) -> void:
 	var rotation := Basis(Vector3.UP, yaw)
 	var outward := rotation.z
-	row.box(trim, center, Vector3(width, 1.46, .10), "frame", yaw)
+	row.add(trim, profile, Transform3D(rotation.scaled_local(Vector3(width, 1.46, .10)), center), "frame")
 	var state := 1 + posmod(house + roundi(center.x + center.y + center.z), 4)
 	row.add(apartment_glass, panes[state], Transform3D(rotation.scaled_local(Vector3(width-.24, 1.22, 1)),
 			center + outward*.054), "window pane")
-	row.box(trim, center+outward*.07, Vector3(.045, 1.23, .046), "mullion", yaw)
-	row.box(trim, center+outward*.03-Vector3.UP*.72, Vector3(width+.10, .09, .24), "sill", yaw)
+	row.add(trim, profile, Transform3D(rotation.scaled_local(Vector3(.045, 1.23, .046)), center + outward*.07), "mullion")
+	row.add(trim, profile, Transform3D(rotation.scaled_local(Vector3(width+.10, .09, .24)),
+			center + outward*.03 - Vector3.UP*.72), "sill")
 
 func build(city: Node3D) -> void:
 	name = "Surveyed city infill"

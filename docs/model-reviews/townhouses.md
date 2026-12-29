@@ -41,3 +41,24 @@ The anisotropic prototype took 72.86 ms in the elevated close view against 67.78
 | Winter night | 1006 | 56.63 | 55.98 |
 
 The first three timings rose slightly. No speedup established. The access test checked the assembled roof, both texture mip chains, all four UV corners on both slopes and 2 m clearance at 39 existing destinations. All five homes share the revised finish. Their provisional material and overall ratings increase from 50 to 55. The winter view shows the eaves from below and does not verify snow on the tiles.
+
+## Entrance hardware
+
+The [Ålstensgatan 102 photograph](https://www.boneo.se/bostad/id-3586076-radhus-5rum-alsten-bromma-alstensgatan-102) shows how a contrasting surround separates an entrance from the plaster wall. The lever, letter plate and two glazing layouts are original details for this row. [Six in-game comparisons](../verification/townhouse-doors.jpg) show the previous version on the left. The yard fence obscures parts of the north-facing doors.
+
+Each entrance has a lever on a narrow plate, mirrored to face inward across the door. Homes 1, 3 and 5 have divided glass above the letter plate. Homes 2 and 4 retain single panes. The doors remain decorative. Modeled detail rises from 55 to 60 on each house. Flat plaster and limited resemblance to the reference still constrain materials and likeness to 55. Each provisional overall score remains **55/100**.
+
+A shared five-sided mesh omits the face embedded in the wall, casing or door. Applied to the frames, mullions and sills of 48 windows and the flush door parts, this reduces the combined detail meshes from 2,480 to 2,412 triangles including the new fittings. Both versions use five material batches. The access test checked the submitted lever and letter plate corners on both faces of all five houses, glazing direction, addresses and clearance at 39 destinations.
+
+Godot NG 26443087b on Linux Compatibility, eight llvmpipe workers at 960 × 760. The paused city retained its walls, plaques and occluders while the detail meshes alternated against 9162d86b. Three ABBA rounds per view, four settling and six timed frames per block gave 36 timed frames per variant per view.
+
+| View | Original ms | Revised ms | Draws in both |
+| --- | ---: | ---: | ---: |
+| Yard | 83.50 | 78.07 | 2979 |
+| Street | 77.13 | 75.79 | 4506 |
+| Summer night | 57.59 | 53.73 | 924 |
+| Winter night | 89.90 | 85.91 | 1003 |
+| Street entrance | 109.36 | 106.84 | 10724 |
+| Yard entrance through fence | 73.20 | 77.73 | 750 |
+
+The close yard view regressed. Five lower means in static views do not establish an overall gameplay FPS gain.

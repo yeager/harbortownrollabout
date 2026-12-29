@@ -111,6 +111,11 @@ func run() -> void:
 	assert(trim.chimney == 5 and trim["chimney cap"] == 5)
 	assert(trim.entrance == 10 and trim["door pane"] == 10)
 	assert(trim["window pane"] == 48 and trim.mullion == 48 and trim.sill == 48)
+	assert(trim["lever plate"] == 10 and trim["door lever"] == 10 and trim["letter plate"] == 10)
+	assert(trim["door glazing bar"] == 6)
+	var ivory := townhouses.get_node("Infill ivory trim") as MeshInstance3D
+	assert(mesh_cost(ivory).surfaces == 1 and mesh_cost(ivory).triangles <= 1920)
+	var hardware := ivory.mesh.get_faces()
 	var row_glass := townhouses.get_node("Infill apartment panes") as MeshInstance3D
 	assert(row_glass.mesh.surface_get_material(0) == infill.apartment_glass)
 	assert(mesh_cost(row_glass).triangles == 116)
@@ -125,6 +130,11 @@ func run() -> void:
 					assert(glass_arrays[Mesh.ARRAY_NORMAL][i].z * side > .99)
 					door_corners += 1
 			assert(door_corners == 4, "Expected outward-facing door glass on both sides")
+			# Test actual submitted corners on each face, including mirrored handles.
+			var lever_tip := Vector3(x + side * .248, 1.0585, -38 + side * 3.7375)
+			var letter_corner := Vector3(x + .145, .851, -38 + side * 3.674)
+			assert(Array(hardware).any(func(v): return v.distance_to(lever_tip) < .001))
+			assert(Array(hardware).any(func(v): return v.distance_to(letter_corner) < .001))
 		var plate := Vector3(x, 2.38, -34.46)
 		assert(game.address_signs.entries.any(func(entry): return entry.at.distance_to(plate) < .001))
 	var apartment_count := 0
