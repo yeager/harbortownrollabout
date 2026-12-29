@@ -22,3 +22,23 @@ Godot NG 26443087b on Linux, Compatibility, llvmpipe 8 threads, 960 × 760. Seed
 The median paired reduction was 29,200 total primitives. Only 40 pairs ran faster. Resampling the 18 consecutive four-pair blocks with replacement 10,000 times (Python random seed 74) gives a central 95% interval of −2.66 to +4.65 ms for mean time saved. The interval includes a slowdown.
 
 The right-side foliage changed at samples 0 and 24, sample 48 matched exactly and a left-side tree changed at 71. A close crop at 0 showed a different distribution of leaves against the brick facade. Retain the current foliage until a change demonstrates a reliable gain. These software measurements establish neither hardware GPU nor Windows performance.
+
+## Linden leaves at the junction
+
+On 7d5441d4 the earlier bias experiment left two questions open. Can we avoid alpha testing on opaque leaves, and can we reduce geometry without losing whole leaves? The following trials used the same route, renderer and paired block analysis as above. Each row compares against its own control. Positive time savings favour the candidate.
+
+The shader trial replaced three materials across 108 slots. It kept the linden wind and lighting code and omitted the final alpha, spruce and oak paths. Both shaders warmed for ten frames each. The median paired differences in draws and primitives were zero.
+
+The mesh trial used the [small-leaved lime photograph](https://commons.wikimedia.org/wiki/File:Tilia_cordata_leaf.jpg) to check the notch and pointed tip. A temporary index level at 0.028 retained the eight perimeter points and triangulated each blade from the notch instead of the raised centre. The three surfaces retained 2,496, 2,722 and 710 leaves. This costs 213,408 extra index bytes shared by 36 trees. The trial kept the original near mesh and later levels.
+
+At a 65° field of view, isolated renders matched pixel for pixel at 6, 12, 16 and 20 m. At 26 and 31 m the combined primitive count fell from 113,762 to 90,050. The broad outline held, but 877 and 598 pixels respectively changed by more than ten levels in at least one RGB channel. The images below pair the original on the left with the trial on the right, nearest first.
+
+![Linden crown crops at six distances](../verification/linden-junction.png)
+
+| Trial | Mean ms, A → B | Median ms, A → B | p95 ms, A → B | Faster pairs | 95% interval for mean ms saved |
+|---|---:|---:|---:|---:|---:|
+| Opaque shader | 150.62 → 151.14 | 151.73 → 151.26 | 178.76 → 198.02 | 41/72 | −6.34 to +4.63 |
+| Six triangles, AB BA BA AB | 184.35 → 182.11 | 188.15 → 181.99 | 225.54 → 229.73 | 50/72 | −3.74 to +7.67 |
+| Six triangles, BA AB AB BA | 300.54 → 286.64 | 289.85 → 279.45 | 387.69 → 368.94 | 46/72 | +5.08 to +22.58 |
+
+Vehicle positions and speeds matched within every pair. Both geometry runs saved a median 47,424 primitives and zero draws per pair. The reverse run had substantial unrelated CPU load. Its isolated capture check overlapped startup but finished before the first timed pair. The control changed from 184 to 301 ms across runs. Keep the shader unchanged and repeat the geometry test under stable load before shipping. The reverse result alone cannot establish a repeatable FPS gain.
