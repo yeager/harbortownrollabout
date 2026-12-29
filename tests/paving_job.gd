@@ -202,6 +202,23 @@ func verify() -> void:
 	if game.free_drive or site.stage() != 0 or not game.vehicle_model.find_child("Floating screed",true,false):
 		fail("The asphalt paver did not start at the paving job")
 		return
+	var liners := game.vehicle_model.find_children("Hopper floor wear liner*", "MeshInstance3D", true, false) as Array[Node]
+	assert(liners.size() == 4)
+	var steel: StandardMaterial3D = liners[0].get_active_material(0)
+	for liner in liners:
+		assert(liner.get_active_material(0) == steel)
+	assert(steel.normal_enabled and steel.normal_texture and steel.albedo_texture)
+	assert(steel.roughness_texture and steel.roughness_texture == steel.metallic_texture)
+	assert(steel.roughness_texture_channel == BaseMaterial3D.TEXTURE_CHANNEL_GREEN)
+	assert(steel.metallic_texture_channel == BaseMaterial3D.TEXTURE_CHANNEL_BLUE)
+	var wear := steel.roughness_texture.get_image()
+	assert(wear.has_mipmaps())
+	var centre := wear.get_pixelv(wear.get_size() / 2)
+	var rim := wear.get_pixel(0, wear.get_height() / 2)
+	assert(centre.g < rim.g and centre.b > rim.b)
+	var wing := game.vehicle_model.find_child("Hopper wing", true, false) as MeshInstance3D
+	var enamel := wing.get_active_material(0) as StandardMaterial3D
+	assert(enamel.metallic == 0.0 and enamel.normal_enabled and enamel.roughness_texture)
 	var wheel: Node3D = game.cabin_wheel
 	if not wheel or game.ambulance.to_local(wheel.global_position).x < .5:
 		fail("The paver steering wheel is missing from the right-hand console")

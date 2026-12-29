@@ -169,3 +169,17 @@ The closed window solids now use back-face culling and alpha blending without a 
 The construction site test checks the four active panes and three enamel panels, track movement, pallet pushing, blade clearance and re-entry. Material response rises from 55 to 60 for a provisional **60/100**. The boxy frame and broad rear panel remain visible. Night reflections and wet glass are unverified.
 
 Godot NG 26443087b on Linux llvmpipe with eight workers, isolated models at 960 × 760, ABBA BAAB per view, four settling and twelve timed frames per block. In picture order draws fell by 12, 13, 8, 4 and 1 with unchanged primitive counts. Mean ms/frame changed from 41.11 to 39.35, 43.40 to 45.66, 41.81 to 43.24, 48.31 to 46.21 and 35.16 to 33.40. Timing was mixed and establishes no gameplay speedup.
+
+## Asphalt paver hopper
+
+The [tracked paver photographs](https://www.bossmachinery.nl/en/vehicles/asphalt-paver/2463/vogelesuper-1900-3i) guided the contrast between painted wings and exposed feed equipment. The wear distribution is an interpretation. Blender inspection of the procedural source before export and the delivered GLB confirmed four separate liner plates with matching UV layouts. In Godot the upper faces occupy U 0.628–0.872 and V 0.252–0.498.
+
+At import, seed 3407 produces a shared 256 × 256 colour map and a packed roughness and metallic map with mipmaps. Longitudinal scuffs follow the conveyor. The darker edge residue reflects less light than the worn steel in the centre. The teal panels use fine grain normals and roughness with a nonmetallic enamel finish. Both materials are confined to closed solids. The generated maps add about 0.31 MiB to the imported scene.
+
+![Original at left and revised at right, including overhead and low-angle hopper details](../verification/paver-finishes.jpg)
+
+The same wear pattern repeats on all four plates and the wing rims still need a more convincing rolled profile. Material response rises from 55 to 60 for a provisional **60/100**.
+
+Linux Godot NG 26443087b Compatibility on llvmpipe with eight workers, isolated model at 960 × 760, ABBA BAAB per view, four settling and twelve timed frames per block. Original to final mean ms/frame in picture order was 29.89 to 29.02, 32.72 to 32.50, 55.88 to 52.00, 31.62 to 31.98 and 42.48 to 41.08. Draw and primitive counts matched. These results do not establish gameplay FPS. Back-face culling on the new finishes changed 3, 0, 0, 1 and 2 pixels respectively against the two-sided trial.
+
+The paving job checked the shared liner material, packed channels, mipmaps, centre and rim response and wing enamel. It completed 25 m, both roller passes and save restoration. The graphical track transform test also passed.
