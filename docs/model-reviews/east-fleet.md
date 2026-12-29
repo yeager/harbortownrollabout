@@ -147,3 +147,11 @@ Bob counted 40,176 triangles before and 39,848 after. The Linux llvmpipe setup a
 | Distant | 28.88 | 33.58 | 30.51 | 32.34 |
 
 Draw counts held. Distant primitives rose from 55,496 to 55,864 and three views were slower in both orders. The machine was busy and the gallery check overlapped the start of the second run. Retain the visual correction and investigate distant detail separately. No speedup established.
+
+## Grand tourer front setup
+
+At the 14 m camera the right windscreen pillar alone drew 488 primitives at normal bias and 332 at half bias. With the game grille and lamps fitted, applying half bias to all Continentale-prefixed parts reduced that view from 59,868 to 54,352 primitives but changed 240 pixels. A closer rear quarter changed 1,524 pixels including the window surrounds. Three of five views took longer. Suppressing shadows on the two grille lattices saved 2,828 primitives but changed 6,063 pixels near the front. Neither experiment shipped.
+
+Instead, retain the two immutable reflector meshes across fits. The first fit still constructs them. The updated tourer_indicators test checks that two cars share geometry but have independent material overrides, then exercises both flash cycles and 48 mounting points. It passed along with the grand tourer gallery drive on Godot NG 26443087b.
+
+Headless Linux timings cover only tourer_front.fit on fresh instances. Eight blocks in ABBA BAAB order and a second run in reverse each dropped the first fit per block and measured 88 fits per version. Median time fell from 2.352 to 0.939 ms and from 7.173 to 4.510 ms under varying load. The reflector surface arrays matched byte for byte. Five paired 960 × 760 Linux llvmpipe views of the fitted car matched exactly in RGB. This reduces repeated setup cost only. No sustained frame rate or Windows result is established.

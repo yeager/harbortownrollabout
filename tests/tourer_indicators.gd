@@ -8,6 +8,24 @@ func check() -> void:
 	root.add_child(car)
 	var model := preload("res://vehicles/bentli_continentale.glb").instantiate() as Node3D
 	car.add_child(model)
+	var second := preload("res://vehicles/bentli_continentale.glb").instantiate() as Node3D
+	var front_fit := preload("res://scripts/tourer_front.gd")
+	front_fit.fit(model)
+	front_fit.fit(second)
+	var profiles := {}
+	var bezels := model.find_children("Inset headlamp bezel*", "MeshInstance3D", true, false)
+	for bezel: MeshInstance3D in bezels:
+		var other := second.get_node(model.get_path_to(bezel)) as MeshInstance3D
+		if bezel.mesh != other.mesh or bezel.material_override == other.material_override:
+			printerr("Reflectors must share geometry and keep independent finishes across cars.")
+			second.free()
+			quit(1)
+			return
+		profiles[bezel.mesh] = true
+	second.free()
+	if bezels.size() != 4 or profiles.size() != 2:
+		quit(1)
+		return
 	model.rotation.y = PI
 	var bounds := AABB()
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):

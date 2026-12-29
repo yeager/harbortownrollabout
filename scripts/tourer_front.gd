@@ -50,11 +50,17 @@ static func _reflector(radius: float) -> ArrayMesh:
 	return st.commit()
 
 
+# The reflector profiles are fixed. Keep paint and lighting overrides per car.
+static var _large_reflector: ArrayMesh
+static var _small_reflector: ArrayMesh
+
+
 static func fit(model: Node3D) -> void:
 	_lattice(model, "Grille clipped diamond bar*")
 	_lattice(model, "Lower intake clipped diamond bar*")
-	var large := _reflector(.104)
-	var small := _reflector(.068)
+	if _large_reflector == null:
+		_large_reflector = _reflector(.104)
+		_small_reflector = _reflector(.068)
 	var chrome := StandardMaterial3D.new()
 	chrome.vertex_color_use_as_albedo = true
 	chrome.vertex_color_is_srgb = true
@@ -62,7 +68,7 @@ static func fit(model: Node3D) -> void:
 	chrome.metallic = .58
 	for bezel: MeshInstance3D in model.find_children("Inset headlamp bezel*", "MeshInstance3D", true, false):
 		var inner := absf(bezel.position.x) < .75
-		bezel.mesh = large if inner else small
+		bezel.mesh = _large_reflector if inner else _small_reflector
 		bezel.transform = _seat(bezel.position.x, .060)
 		bezel.material_override = chrome
 	var glass := StandardMaterial3D.new()
