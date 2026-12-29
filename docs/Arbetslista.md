@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Clear the wood chipper front wheels and close the cab](model-reviews/wood-chipper-20261226.md#cab-clearance)
 - [x] [Seal municipal truck cabs and batch steering spokes](model-reviews/municipal-cabs.md)
 - [x] [Fit the road-rail truck and tamper cabs and check the merged beacon and grille geometry](model-reviews/rail-cabs.md)
 - [x] [Cache upper-body rest poses and arm membership and compare six daytime captures](test-reviews/pedestrian-step-cost.md#upper-body-registration)

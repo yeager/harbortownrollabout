@@ -10,6 +10,7 @@ func run() -> void:
 	game.workplace_activities.select(game,"wood_chipper")
 	game._start_game()
 	var job = game.wood_chipper_job
+	_check_steps(job)
 	assert(job.driving and job.pose_allowed(job.machine.transform))
 	assert(job.nearest_bundle() == 1)
 	var home: Vector3 = job.machine.position
@@ -70,3 +71,25 @@ func run() -> void:
 	assert(not job.completed and job.processed.count(true) == 0)
 	print("WOOD_CHIPPER_JOB_PASS driving feeding discharge restore reset")
 	game._finish_quit(false)
+
+func _check_steps(job) -> void:
+	var chassis: Node3D = job.machine.get_node("Chipper truck chassis")
+	var roof: MeshInstance3D = chassis.get_node("Rounded cab roof")
+	assert(roof.material_override.uv1_triplanar and roof.material_override.normal_enabled)
+	assert(job.knuckles.size() == 2)
+	for pivot: Node3D in job.knuckles:
+		var step_front := INF
+		for part: MeshInstance3D in chassis.find_children("*", "MeshInstance3D", false, false):
+			for vertex: Vector3 in part.mesh.get_faces():
+				var p := part.transform * vertex
+				if signf(pivot.position.x)*p.x > 1.2 and absf(p.y-.665) < .001 and p.z < -1.0:
+					step_front = minf(step_front, p.z)
+		assert(is_finite(step_front))
+		for angle in [-.48, .48, 0.0]:
+			job.steering = angle
+			job._pose_steering()
+			var meshes := pivot.find_children("*", "MeshInstance3D", true, false)
+			assert(not meshes.is_empty())
+			for mesh: MeshInstance3D in meshes:
+				var bounds: AABB = (chassis.global_transform.affine_inverse() * mesh.global_transform) * mesh.get_aabb()
+				assert(bounds.end.z + .05 < step_front)

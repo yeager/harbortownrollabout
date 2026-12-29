@@ -54,3 +54,11 @@ The supports cost primitives when the steering rim is culled. Timing stayed near
 The existing 2.5 second action stages and lifts the bundle, feeds it through the rollers and hides the trailing ends inside the housing. Loading is assisted without a visible loader. Chips begin after the leading ends enter the rotor housing. Each of the 28 chips travels once over 0.65 seconds from the aimed outlet while the chute can return independently. The pile grows as chips arrive. The flight is a visual approximation without obstacle collision.
 
 Godot NG 26443087b passed workplace selection and the three-bundle job including opposing roller directions, throat clearance, stream timing, partial pile, interrupted recovery, rewards, restore and reset. Linux llvmpipe Compatibility at 960 × 760 compared the complete cycles in the paused timber yard with matching cameras, operators hidden, seed 74 and 45 m far clip. ABBA BAAB, five settling frames then 50 steps of 50 ms per block, 200 measured frames per variant. Mean frame time was 36.73 → 37.05 ms and mean job update was 102.93 → 107.23 microseconds. The visual correction has a small measured cost. No speedup is claimed.
+
+## Cab clearance
+
+The [truck-mounted chipper reference](https://www.trekkerweb.nl/artikel/355525-ufkes-greentec-962-houtversnipperaar-op-een-man-tgs-28.480-pk/) informs the separation between cab and equipment. The [municipal cab](municipal-cabs.md) closes the door gaps and adds enamel and supported steering. Narrower steps now sit behind the front tires. The squared pillars and simplified wheel arches still need work. Materials rise to 60 and the provisional minimum reaches 60/100.
+
+![Original left and revised right](../verification/chipper-cab.jpg)
+
+The Linux wood_chipper_job scenario passed on Godot NG 26443087b, including a 5 cm clearance check against wheel mesh bounds at neutral and both steering limits. Matching isolated llvmpipe Compatibility views went from 114/110/63/106 to 108/107/59/103 draw calls. Gameplay FPS remains unmeasured for this change.

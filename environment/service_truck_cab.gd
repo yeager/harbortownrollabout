@@ -1,5 +1,5 @@
 extends RefCounted
-## Common cab geometry for the municipal tanker and tree spade.
+## Shared cab for the tanker, tree spade and mobile wood chipper.
 
 const AMBER := Color("#e99522")
 const FRAME := Color("#3d4948")

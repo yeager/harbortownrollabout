@@ -96,7 +96,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Tractor with round baler | 65 | 65 | 70 | 60 | 60 | 75 | **60/100** | 40 | [Enamel and exhausts](model-reviews/machine-enamel.md) |
 | Tree spade truck | 65 | 60 | 65 | 60 | 60 | 75 | **60/100** | 40 | [Municipal cab](model-reviews/municipal-cabs.md) |
 | Watering tanker truck | 70 | 65 | 60 | 60 | 65 | 75 | **60/100** | 40 | [Municipal cab](model-reviews/municipal-cabs.md) |
-| Mobile wood chipper | 65 | 60 | 65 | 55 | 60 | 75 | **55/100** | 45 | [Feed and discharge](model-reviews/wood-chipper-20261226.md#feed-and-discharge) |
+| Mobile wood chipper | 65 | 60 | 65 | 60 | 60 | 75 | **60/100** | 40 | [Cab clearance](model-reviews/wood-chipper-20261226.md#cab-clearance) |
 | Snow groomer | 75 | 65 | 70 | 60 | 70 | 75 | **60/100** | 40 | [Enamel and exhausts](model-reviews/machine-enamel.md) |
 | Road-rail maintenance truck | 65 | 60 | 60 | 60 | 60 | 75 | **60/100** | 40 | [Rail cabs](model-reviews/rail-cabs.md) |
 | Track tamping machine | 65 | 60 | 60 | 60 | 60 | 75 | **60/100** | 40 | [Rail cabs](model-reviews/rail-cabs.md) |
@@ -279,7 +279,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 77 | Tractor with round baler | Site `round_baler` | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 78 | Tree spade truck | Site `tree_spade` | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 79 | Watering tanker truck | Site `watering_tanker` | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 80 | Mobile wood chipper | Site `wood_chipper` | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 80 | Mobile wood chipper | Site `wood_chipper` | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 81 | Snow groomer | Site `snow_groomer` | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 82 | Road-rail maintenance truck | Site `road_rail` | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 83 | Track tamping machine | Site `track_tamper` | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
