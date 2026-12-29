@@ -62,6 +62,18 @@ func check() -> void:
 		var current: Vector3 = game.vehicle_model.to_local(game.road_marker_nozzle.global_position)
 		assert(absf(current.x - nozzle.x) < .0001 and absf(current.z - nozzle.z) < .0001)
 		assert(absf(current.y - nozzle.y - (.085 if z > 0 else 0.0)) < .001)
+	# Switching between the driven and parked copies must preserve tyre contact.
+	for z in [2.35, 0.0]:
+		game.ambulance.transform = Transform3D(Basis.IDENTITY, Vector3(-218, game._surface_height(-218, z), z))
+		game._drive(1.0 / 60.0)
+		var axle_path := "Spray head carriage/Gauge wheel axle"
+		var expected: Vector3 = game.road_marker_slide.get_node(axle_path).global_position
+		await game._change_seat()
+		assert(game.walker.visible and game.parked_marker_slide.is_visible_in_tree())
+		assert(expected.distance_to(game.parked_marker_slide.get_node(axle_path).global_position) < .001)
+		await game._change_seat()
+		assert(not game.walker.visible and game.vehicle_index == game.ROAD_MARKER)
+		assert(expected.distance_to(game.road_marker_slide.get_node(axle_path).global_position) < .001)
 	if not paint(game, yard.CROSSWALK_START, Vector3.RIGHT, game.crosswalk_bar.position,
 			func() -> bool: return yard.crosswalk_length >= yard.CROSSWALK_LENGTH):
 		printerr("Could not finish the crosswalk with a small offset from the guide: ", game.ambulance.position)

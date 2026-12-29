@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Keep gauge wheel contact when leaving, re-entering and restoring the marking truck](model-reviews/north-fleet.md#parked-marking-truck).
 - [x] [Clear the marking truck gauge tyre and support both hub ends](model-reviews/north-fleet.md#marking-carriage-fork).
 - [x] [Lift the marking carriage over the curb while keeping the spray guide aligned](model-reviews/north-fleet.md#marking-carriage-curb-contact).
 - [x] [Share work truck steering rims and reject slower distance simplification](test-reviews/work-rim.md).

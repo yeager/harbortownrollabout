@@ -664,6 +664,7 @@ var mill_tracks: Array[Node] = []
 var mill_drum: Node3D
 var mill_conveyor: Node3D
 var mill_discharge: Timer
+var parked_marker_slide: Node3D
 var road_marker_slide: Node3D
 var road_marker_nozzle: Node3D
 var road_marker_spray: MeshInstance3D
@@ -18553,6 +18554,8 @@ func _park_at_home(body: Node3D, index: int) -> void:
 		hitch.rotation.y = 0.0
 		_update_parked_semitrailer_bounds(body, index)
 
+	if index == ROAD_MARKER:
+		work_vehicle_yard.fit_marking_slide(parked_marker_slide, true)
 	if body.has_meta("ladder_wheels"):
 		_fit_ladder_wheel_contact(body.get_meta("ladder_wheels"))
 	if body.has_meta("bay_wheel_chock"):
@@ -18859,6 +18862,8 @@ func _set_parked_pose(index: int, pose: Transform3D) -> void:
 		hitch.rotation.y = semitrailer.hitch.rotation.y
 		_update_parked_semitrailer_bounds(body, index)
 
+	if index == ROAD_MARKER:
+		work_vehicle_yard.fit_marking_slide(parked_marker_slide, true)
 	if body.has_meta("ladder_wheels"):
 		_fit_ladder_wheel_contact(body.get_meta("ladder_wheels"))
 	if body.has_meta("bay_wheel_chock"):
@@ -19249,6 +19254,8 @@ func _build_depot() -> void:
 		var model_ready_usec := Time.get_ticks_usec() if trace_vehicles else 0
 		model.rotation.y = WorkVehicleYard.MILL_YAW if i == ROAD_MILL else 0.0 if i in [ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, BUCKET_TRUCK, CONTAINER_TRUCK] else PI
 		body.add_child(model)
+		if i == ROAD_MARKER:
+			parked_marker_slide = model.get_node("Spray carriage slide")
 		if i == DUMPER:
 			var rig := DumperRig.new(); rig.bind(model)
 			body.set_meta("ax40_rig",rig)
@@ -37873,6 +37880,8 @@ func _resume_road_checkpoint() -> void:
 		steering = -angle / DumperRig.STEERING_LIMIT
 	if vehicle_index == LADDER_TRUCK:
 		_fit_ladder_wheel_contact(player_wheels)
+	if road_marker_slide:
+		work_vehicle_yard.fit_marking_slide(road_marker_slide, bridge_jump_left <= 0.0)
 	var mown_meadow: Variant = road_checkpoint.get("mown_meadow")
 	ground_work.restore_meadow(mown_meadow if mown_meadow is PackedByteArray else PackedByteArray())
 	_update_meadow_sign()
