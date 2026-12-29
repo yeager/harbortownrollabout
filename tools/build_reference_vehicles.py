@@ -1501,7 +1501,7 @@ def turbo_cockpit(m, canopy):
     canopy_mesh.to_mesh(canopy.data)
     canopy_mesh.free()
 
-    m.box("Turbo carpet floor", (0, .077, .287), (1.32, 1.79, .032), carpet)
+    m.box("Turbo carpet floor", (0, .097, .287), (1.32, 1.75, .032), carpet)
     for x in (-.34, .34):
         m.box("Turbo seat rail base", (x, .12, .344), (.30, .42, .075), bezel)
         m.box("Turbo front seat cushion", (x, .12, .448), (.43, .46, .10), leather, .045)
@@ -1715,7 +1715,9 @@ def coupe(turbo):
     for side in (-1,1):
         for station in (-axle,axle):
             radius=.309 if turbo else .355
-            bpy.ops.mesh.primitive_cylinder_add(vertices=40,radius=radius+.028,depth=.49,
+            # Allow the inner tyre shoulder to sweep inward at 33 degrees of lock.
+            depth = .80 if turbo and station < 0 else .49
+            bpy.ops.mesh.primitive_cylinder_add(vertices=40,radius=radius+.028,depth=depth,
                                                location=(side*x,station,radius),rotation=(0,math.pi/2,0))
             cutter=bpy.context.object
             modifier=body.modifiers.new("Wheel clearance","BOOLEAN")
@@ -1739,9 +1741,9 @@ def coupe(turbo):
     if not turbo:
         continentale_doors(m,body)
     # Open a footwell and passenger compartment inside the pressed shell.
-    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, .08 if turbo else .14, .710))
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, .10 if turbo else .14, .710))
     cutter = bpy.context.object
-    cutter.scale = (1.30, 1.81, .82) if turbo else (1.48, 2.06, .82)
+    cutter.scale = (1.30, 1.77, .82) if turbo else (1.48, 2.06, .82)
     modifier = body.modifiers.new("Cabin and footwell opening", "BOOLEAN")
     modifier.object = cutter
     bpy.context.view_layer.objects.active = body
