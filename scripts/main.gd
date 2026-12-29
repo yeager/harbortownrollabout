@@ -15151,6 +15151,17 @@ func _build_library_frontage(library: Node3D) -> void:
 	chute.name = "Library book return"
 	chute.position = Vector3(-2.34, 1.20, 6.35)
 	library.add_child(chute)
+	var plate := chute.find_child("Book return mounting plate", true, false) as MeshInstance3D
+	for index in plate.mesh.get_surface_count():
+		var original := plate.mesh.surface_get_material(index) as StandardMaterial3D
+		if original.resource_name == "Patinated brass":
+			var steel := ShaderMaterial.new()
+			steel.shader = preload("res://environment/return_steel.gdshader")
+			steel.set_shader_parameter("brushing", preload("res://art/surfaces/brushed.png"))
+			steel.set_shader_parameter("machining", preload("res://art/surfaces/machined_rm.png"))
+			steel.set_shader_parameter("grain_normal", preload("res://art/surfaces/machined_normal.png"))
+			plate.set_surface_override_material(index, steel)
+			break
 	var sign := preload("res://environment/library_book_sign.glb").instantiate() as Node3D
 	sign.position = Vector3(3.15, 3.64, 6.35)
 	library.add_child(sign)

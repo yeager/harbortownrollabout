@@ -169,7 +169,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Library](model-reviews/library-whole-building-20261227.md#copper-roof) | 65 | 60 | 70 | 55 | 60 | 60 | **55/100** |
 | [Library book displays](model-reviews/library-whole-building-20261227.md#book-displays) | 70 | 65 | 70 | 55 | 60 | 65 | **55/100** |
 | [Western libraries (six sites)](model-reviews/library-whole-building-20261227.md#copper-roof) | 65 | 60 | 65 | 55 | 55 | 60 | **55/100** |
-| [Book return](model-reviews/library-whole-building-20261227.md#rear-windows-and-street-fittings) | 75 | 70 | 65 | 55 | 65 | 70 | **55/100** |
+| [Book return](model-reviews/library-return-20261219.md#brushed-steel-hood) | 75 | 70 | 70 | 60 | 65 | 70 | **60/100** |
 | [Projecting library sign](model-reviews/library-whole-building-20261227.md#rear-windows-and-street-fittings) | 75 | 65 | 75 | 55 | 60 | 70 | **55/100** |
 | [Library side steps](model-reviews/library-whole-building-20261227.md#rear-windows-and-street-fittings) | 75 | 65 | 70 | 60 | 70 | 60 | **60/100** |
 | [Police Station](model-reviews/police-station-whole-building-20261227.md#office-glazing-28-december-2026) | 65 | 55 | 65 | 55 | 60 | 70 | **55/100** |

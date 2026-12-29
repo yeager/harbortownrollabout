@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Review the library return in daylight and at midnight with brushed steel](model-reviews/library-return-20261219.md#brushed-steel-hood)
 - [x] [Resolve the drive screenshot differences and compare 244 model imports](test-reviews/traffic-lane-scan-20261227.md#model-cache-comparison)
 - [x] [Share surface grid calculations and measure support lookups in both orders](test-reviews/traffic-lane-scan-20261227.md#shared-surface-grid)
 - [x] [Close the mini hatchback headlamp gap and check turn signal clearance](model-reviews/hood-joins.md#mini-hatchback-reflector)

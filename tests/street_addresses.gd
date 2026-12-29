@@ -201,6 +201,26 @@ func verify() -> void:
 	var backing := library_plate.get_child(0) as MeshInstance3D
 	var plaque_bounds := backing.global_transform * backing.get_aabb()
 	var chute := library.find_child("Book return mounting plate", true, false) as MeshInstance3D
+	var steel_count := 0
+	for index in chute.mesh.get_surface_count():
+		var base := chute.mesh.surface_get_material(index)
+		var finish := chute.get_surface_override_material(index) as ShaderMaterial
+		if base.resource_name != "Patinated brass":
+			if chute.get_surface_override_material(index) != null:
+				fail("Keep the return slot, brass trim and enamel book unchanged")
+				return
+			continue
+		if not finish or finish.shader != preload("res://environment/return_steel.gdshader"):
+			fail("The return hood and mounting plate need their steel finish")
+			return
+		for parameter in ["brushing", "machining", "grain_normal"]:
+			if not finish.get_shader_parameter(parameter) is Texture2D:
+				fail("Missing book return texture " + parameter)
+				return
+		steel_count += 1
+	if steel_count != 1:
+		fail("Expected one shared steel surface for the library return")
+		return
 	var brick := library.find_child("Brick library", true, false) as MeshInstance3D
 	var local := library.global_transform.affine_inverse()
 	var chute_bounds := local * chute.global_transform * chute.get_aabb()
