@@ -1647,6 +1647,8 @@ var launch_passengers := Node3D.new()
 const LAUNCH_SPEED_SCALE_KNOTS := 18.0
 const METRES_PER_SECOND_TO_KNOTS := 3600.0 / 1852.0
 var launch_speed_pointer: Node3D
+var displayed_launch_speed := -INF
+var displayed_launch_rpm := -INF
 var launch_speed_reading: Label3D
 const LAUNCH_IDLE_RPM := 750.0
 const LAUNCH_MAX_RPM := 6000.0
@@ -3138,6 +3140,8 @@ func _notification(what: int) -> void:
 			else:
 				_toggle_pause()
 		return
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		displayed_launch_rpm = -INF
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_instance_valid(renderer_choices):
 		if evening_parade.hunting:
 			evening_parade.refresh_signs(self)
@@ -12606,6 +12610,10 @@ func _build_launch_gauge(model: Node3D, gauge_name: String, x: float, labels: Ar
 		Color("#c0e0df"), PI, gauge)
 	reading.name = "Numeric reading"
 	reading.font_size = 28
+	# Match the imported ticks. The dial faces and bezels remain visible.
+	for detail: GeometryInstance3D in gauge.find_children("*", "GeometryInstance3D", true, false):
+		detail.visibility_range_end = 12.0
+		detail.visibility_range_end_margin = 1.0
 	return gauge
 
 
@@ -12643,10 +12651,15 @@ func _fit_launch_instruments(model: Node3D) -> void:
 	launch_rpm_reading = tachometer.get_node("Numeric reading") as Label3D
 	launch_rpm_reading.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_size_world_sign(launch_rpm_reading, .066)
+	displayed_launch_rpm = -INF
 	_update_launch_instruments(0.0)
 
 
 func _update_launch_instruments(metres_per_second: float) -> void:
+	if displayed_launch_speed == metres_per_second and displayed_launch_rpm == launch_engine_rpm:
+		return
+	displayed_launch_speed = metres_per_second
+	displayed_launch_rpm = launch_engine_rpm
 	var knots := metres_per_second * METRES_PER_SECOND_TO_KNOTS
 	launch_speed_pointer.rotation.z = lerpf(-2.10, 2.10, clampf(knots / LAUNCH_SPEED_SCALE_KNOTS, 0.0, 1.0))
 	var reading := "%d kn" % roundi(knots)

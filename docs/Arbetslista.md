@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Skip unchanged motorboat instrument updates and limit distant gauge details](test-reviews/launch-dials.md).
 - [x] [Recover motorboat hull shading in bright light and verify the stripe color](model-reviews/special-fleet.md#motorboat-gelcoat).
 - [x] [Keep the bow locker visible in sunlight with separate non-slip panels](model-reviews/special-fleet.md#motorboat-bow-grip).
 - [x] [Cull hidden geometry behind the school and compare both pass orders](test-reviews/school-occlusion.md).
