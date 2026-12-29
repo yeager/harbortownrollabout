@@ -229,3 +229,11 @@ Linux Godot NG 26443087b Compatibility, llvmpipe, seed 74, paused city, 40 degre
 Across the three 960 × 760 daylight frames the pure-white RGB count fell from 72,122 to 48,034 before JPEG encoding. The largest reduction came from the stern view (43,067 to 24,194). These whole-frame counts include unrelated highlights. The other three views held at 833, 1 and 124. Draw counts remained 500, 478, 1030, 308, 331 and 739. No FPS claim. The helm scenario checks all six surfaces and both skippers.
 
 Detail rises to 60 for the fitted tapered cleats, four fasteners per foot and visible engine cover transitions. The cowling remains faceted and its top still clips. Likeness stays at 55 given the different seating and absent canopy compared with row 69.
+
+## Outboard cover shading
+
+[Previous left and revised right](../verification/motorboat-cowling.jpg). The [white outboard reference](https://www.dossmarine.com/inventory/outboards/yamaha/350-hp-outboard-motor) shows the continuous transition from the side wall into the shoulder. The game retains its own stripe, latch and intake. Only the main cover uses smooth loft shading. The top still clips in direct sun and the outer profile retains visible corners. Overall remains 55.
+
+Bob 1.3.1 requires full output for the builder's component and genus assertions. Blender 5.3.1 reopened the saved source with 216 welded cover vertices and 428 smooth faces. Bob confirmed the exported cover is watertight. Against 944e8686 all 162 node surfaces retained their triangle counts and corresponding vertex positions within 0.001 mm in both directions. The cover dropped from 848 to 292 exported vertices and the whole GLB from 1,289,008 to 1,234,408 bytes. The imported shell test checks normal continuity at UV splits. Helm and wake scenarios also passed.
+
+Paused Linux Compatibility, Godot NG 26443087b, llvmpipe, 960 × 760, seed 74. Aim at (0,.64,2.29) in launch space with offsets (.93,.38,1.04) and (-1.17,.69,.38), field of view 38 degrees. After nine frames in modes 0 and 2, draws were 181, 357, 194 and 233 before and 181, 357, 194 and 232 after. No frame rate claim.

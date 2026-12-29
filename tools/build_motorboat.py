@@ -263,7 +263,7 @@ parts = []
 with tempfile.TemporaryDirectory() as work:
     path = Path(work) / "cowling.glb"
     report = subprocess.check_output([
-        "bob", "eval", "--json", "--scene", "--out", path,
+        "bob", "eval", "--full", "--scene", "--out", path,
         Path(__file__).with_name("motorboat_cowling.bob"),
     ], text=True)
     stats = json.loads(report)["parts"]
@@ -300,6 +300,14 @@ bpy.ops.mesh.select_all(action="SELECT")
 bpy.ops.mesh.remove_doubles(threshold=.000001)
 bpy.ops.uv.smart_project(island_margin=.006)
 bpy.ops.object.mode_set(mode="OBJECT")
+
+# The cover is a continuous loft. Share normals across the welded stations.
+cover = parts[0]
+if cover.data.has_custom_normals:
+    bpy.context.view_layer.objects.active = cover
+    bpy.ops.mesh.customdata_custom_splitnormals_clear()
+for face in cover.data.polygons:
+    face.use_smooth = True
 
 for part in parts:
     part.parent = pivot

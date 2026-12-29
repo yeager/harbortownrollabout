@@ -4,6 +4,18 @@ extends SceneTree
 
 func _initialize() -> void:
 	var model := preload("res://vehicles/motorboat.glb").instantiate()
+	var cover := model.find_child("Outboard cowling", true, false) as MeshInstance3D
+	var shell := cover.mesh.surface_get_arrays(0)
+	var positions: PackedVector3Array = shell[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = shell[Mesh.ARRAY_NORMAL]
+	var by_position: Dictionary[Vector3, Vector3] = {}
+	for i in positions.size():
+		var point := positions[i]
+		if by_position.has(point):
+			assert(by_position[point].dot(normals[i]) > .999, "Hard normal seam across the cowling UV islands")
+		by_position[point] = normals[i]
+	assert(by_position.size() == 216 and positions.size() < 400)
+	print("Cowling vertices ", positions.size(), " at ", by_position.size(), " positions")
 	var closed := 0
 	var open := 0
 	var failed := false
