@@ -119,6 +119,13 @@ func check_harly() -> void:
 			for i in 2:
 				var grip := model.find_child("GripLeft" if i == 0 else "GripRight",true,false) as Node3D
 				assert(game.moped_pose.hands[i].global_position.distance_to(grip.global_position) < .005)
+				var axis := grip.global_basis * Vector3(.135, 0, -.082 if i == 0 else .082)
+				var palm: MeshInstance3D = game.moped_pose.hands[i]
+				assert(absf(palm.global_basis.x.normalized().dot(axis.normalized())) > .999)
+				assert(palm.mesh.get_faces().size() <= 900 * 3)
+				var cuff: MeshInstance3D = game.moped_pose.arms[i*2+1]
+				assert(absf(cuff.global_basis.y.normalized().dot(axis.normalized())) < .70)
+				assert(cuff.mesh.get_faces().size() <= 550 * 3)
 		game.mouse_gas = false
 		game.mouse_steering = 0
 	print("Harly Dundersson passed")

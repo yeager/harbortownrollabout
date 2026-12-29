@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit tapered sleeves and steering hands to cruiser and moped grips](model-reviews/south-fleet.md#cruiser-grip-and-cuff)
 - [x] [Revise trailer silver and batch its side seams](model-reviews/east-fleet.md#long-nose-truck-trailer)
 - [x] [Fit and batch the luxury saloon grille](model-reviews/south-fleet.md#luxury-saloon-grille)
 - [x] [Avoid repeated dashboard speed formatting](test-reviews/dash-reading.md)

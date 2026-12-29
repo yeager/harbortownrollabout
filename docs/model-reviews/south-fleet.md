@@ -114,3 +114,11 @@ The speed label now occupies the driver side of the central display. The reverse
 Material rises from 55 to 60. The rectangular surround, simplified lamps and squared shoulders still limit likeness. Provisional minimum 60/100.
 
 Pinned Linux Compatibility on llvmpipe at 960 × 760, four alternating blocks per variant and view, four warm-up frames then twelve moving frames per block. Including shadows the isolated views saved 40 draw calls each. Mean milliseconds changed from 37.39 to 35.54, 28.31 to 25.62, 30.21 to 26.79 and 31.35 to 32.90. Timing was mixed and excludes city traffic.
+
+## Cruiser grip and cuff
+
+The [rider reference](https://northofberlin.com/wp-content/uploads/2022/10/DSC06585.jpg) shows fingers wrapping around the rubber grip and a distinct cuff. [Axel and Alma](../verification/cruiser-grips.jpg) show the former spheres and straight sleeves on the left. The right uses four curved finger sections, a wider palm toward the wrist and a rolled sleeve. The hands follow the fork and the roughly 31 degree sweep on both bikes. The thumb and individual finger joints remain simplified. Cruiser detail rises from 65 to 70. The material minimum remains 55.
+
+The [previous trial](../test-reviews/traffic-moped-geometry.md) kept matching radii at the hand and sleeve, producing flecks. This revision changes the join and shares both meshes across the cruiser, player moped and traffic moped. The pinned engine measured 864 triangles per hand and 520 per sleeve instead of 4,224 and 3,456. Across both arms this saves 12,592 triangles per rider, with no change to the upper arms or legs. No FPS gain is inferred.
+
+At full lock the first cuff trial exposed the bar through Alma's sleeve. The inside elbow now swings outward as the grip approaches the body. The Linux Compatibility captures show both hands for Axel and Alma at [20 degrees](../verification/cruiser-turn.jpg) and [33 degrees](../verification/cruiser-lock.jpg) in both directions. The cruiser test checks grip position, hand alignment and forearm angle at full lock. The moped test covers the two player profiles and the traffic rider. The outside arm still stretches to reach the far grip.

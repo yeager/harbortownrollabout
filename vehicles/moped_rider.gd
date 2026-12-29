@@ -11,20 +11,81 @@ var legs: Array[MeshInstance3D] = []
 var hands: Array[MeshInstance3D] = []
 var shoes: Array[MeshInstance3D] = []
 
+static var shared_sleeve: ArrayMesh
+static var shared_palm: ArrayMesh
+
+static func _gripping_hand() -> ArrayMesh:
+	if shared_palm:
+		return shared_palm
+	# Cross-sections along the rubber grip. Finger creases fade into the palm.
+	const SIDES := 24
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var widths := [-.047, -.045, -.041, -.034, -.026, -.023, -.020, -.012, -.003, 0.,
+			.003, .012, .020, .023, .026, .034, .041, .045, .047]
+	for row in widths.size():
+		var x: float = widths[row]
+		var taper := sqrt(maxf(.0001, 1.0 - pow(absf(x) / .047, 8)))
+		for i in SIDES:
+			var angle := TAU * i / SIDES
+			var y := cos(angle)
+			var z := sin(angle)
+			var crease := .006 if row in [5, 9, 13] else 0.0
+			var radius := (.044 - crease * smoothstep(.05, .75, -z + .34*y)) * taper
+			surface.add_vertex(Vector3(x, y * radius + .005, z * radius * (1.32 if z > 0 else .96)))
+			if row > 0:
+				var a := row * SIDES + i
+				var b := row * SIDES + (i + 1) % SIDES
+				for vertex in [a - SIDES, a, b - SIDES, a, b, b - SIDES]:
+					surface.add_index(vertex)
+	surface.generate_normals()
+	shared_palm = surface.commit()
+	return shared_palm
+
+
+static func _sleeve_mesh() -> ArrayMesh:
+	if shared_sleeve:
+		return shared_sleeve
+	# Local +Y points toward the grip. End the folded cuff inside the palm.
+	const SIDES := 20
+	var profile := PackedVector2Array([
+		Vector2(.001, -.24), Vector2(.034, -.228), Vector2(.055, -.198),
+		Vector2(.060, -.15), Vector2(.057, -.06), Vector2(.049, .095),
+		Vector2(.046, .126), Vector2(.043, .132), Vector2(.047, .136),
+		Vector2(.048, .142), Vector2(.046, .168), Vector2(.043, .174),
+		Vector2(.032, .175), Vector2(.031, .151)])
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for row in profile.size():
+		var ring := profile[row]
+		for i in SIDES:
+			var angle := TAU * i / SIDES
+			surface.add_vertex(Vector3(ring.x * cos(angle), ring.y, ring.x * sin(angle)))
+			if row > 0:
+				var a := row * SIDES + i
+				var b := row * SIDES + (i + 1) % SIDES
+				for vertex in [a - SIDES, b - SIDES, a, a, b - SIDES, b]:
+					surface.add_index(vertex)
+	surface.generate_normals()
+	shared_sleeve = surface.commit()
+	return shared_sleeve
+
+
 func _ready() -> void:
 	var rider := get_parent() as Node3D
 	for i in 2:
 		var sleeve: MeshInstance3D = rider.get_meta("arms")[i].get_child(0)
 		var trouser: MeshInstance3D = rider.get_meta("legs")[i].get_child(0)
-		for radius in [.067, .052]:
-			arms.append(_segment(radius, sleeve.material_override))
+		arms.append(_segment(.067, sleeve.material_override))
+		var forearm := MeshInstance3D.new()
+		forearm.mesh = _sleeve_mesh()
+		forearm.material_override = sleeve.material_override
+		add_child(forearm)
+		arms.append(forearm)
 		for radius in [.086, .066]:
 			legs.append(_segment(radius, trouser.material_override))
 		var hand := MeshInstance3D.new()
-		var palm := SphereMesh.new()
-		palm.radius = .052
-		palm.height = .112
-		hand.mesh = palm
+		hand.mesh = _gripping_hand()
 		hand.material_override = rider.get_node("Face").material_override
 		add_child(hand)
 		hands.append(hand)
@@ -132,14 +193,21 @@ func fit_to(model: Node3D) -> void:
 # Only the bars move relative to the rider while steering. fit_to refreshes
 # the attachment points when the vehicle or rider changes.
 func follow_grips() -> void:
+	var inverse := global_transform.affine_inverse()
 	for i in grips.size():
 		var side := -1.0 if i == 0 else 1.0
 		var shoulder := shoulders[i].position
-		var hand := to_local(grips[i].global_position)
-		var elbow := _joint(shoulder, hand, Vector3(side*.38,-1,0), .345)
+		var grip := inverse * grips[i].global_transform
+		var hand := grip.origin
+		# Swing the inside elbow out as the grip sweeps back toward the body.
+		var reach := smoothstep(.365, .61, shoulder.distance_to(hand))
+		var bend := Vector3(side, 0, -.27).lerp(Vector3(side * .38, -1, 0), reach)
+		var elbow := _joint(shoulder, hand, bend, .345)
 		_fit(arms[i*2], shoulder, elbow)
 		_fit(arms[i*2+1], elbow, hand)
 		hands[i].position = hand
+		# Both imported handlebars sweep back about 31 degrees.
+		hands[i].basis = grip.basis.orthonormalized() * Basis(Vector3.UP, PI - side * .54)
 
 # Project the swept-back grip end and its rubber rim onto the lateral axis.
 # Dimensions relative to the Harly fork pivot in tools/build_harly.py.
