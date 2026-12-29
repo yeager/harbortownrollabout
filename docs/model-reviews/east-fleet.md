@@ -192,3 +192,22 @@ Both gallery driving tests passed, including the blade counts and glass texture 
 The fairing shares the trim surface. The six side panes and roof glass share a second surface. All 462 trim and 1,134 glass triangles agreed with their vertex normals. Both configurations passed the gallery driving and seven-opening checks. The campsite task passed with a maximum articulation of 18.76 degrees.
 
 Pinned Linux Compatibility on llvmpipe against 435efdbb, four eight-frame samples per variant per view in ABBA BAAB order. Base triangles rose from 49,184 to 49,426. Draw calls fell from 1089 to 1064, 159 to 155, 482 to 469 and 951 to 933. Mean frame times in ms were 50.51 to 56.06, 26.10 to 25.50, 27.81 to 29.00 and 19.03 to 18.76. The close overhead view slowed down. These studio samples establish no gameplay FPS gain.
+
+## Camper van glazing and alloy
+
+The [conversion van photographs](https://classiccardb.com/chevrolet/142254-1986-chevy-g20-gladiator-conversion-van-immaculate-low-mileage-survivor-loaded.html) and the Road ID 53 reference above informed the dark rear glazing and bright wheels. [Shade](../verification/van-shade.jpg) and [direct sun](../verification/van-sun.jpg) show the former materials on the left. The two rear panes use the motorhome panorama, so the reflection follows the view direction but cannot show moving traffic. Cab glass retains its transparency. The first brushed finish obscured the spokes in shade. Lighter alloy with metallic 0.65 restores the contrast. All 28 spokes, caps and rims share the machined normal, roughness and metallic maps.
+
+The GLB was unchanged. Welding by exact position within each primitive gave one reverse edge per directed edge on 47 brightwork parts, 28 alloy parts, four tyres and two rear panes. These closed shells now cull backfaces. The gallery test verified both panes, the 28 wheel parts, launch, steering, braking and reversing.
+
+Pinned Linux Godot NG Compatibility with llvmpipe, eight workers at 960 × 760. Two isolated runs with directional shadows moved the camera 14 mm per frame. Four settling frames and twelve timed frames per block. B is revised. Shade used BAAB ABBA. Sun used ABBA BAAB, with the gallery test running concurrently for part of the second run. Mean frame times in ms follow. Draw counts were unchanged.
+
+| View | Shade A → B | Sun A → B |
+| --- | --- | --- |
+| Rear doors | 30.18 → 27.52 | 33.88 → 28.08 |
+| Rear quarter | 32.43 → 26.20 | 28.59 → 26.92 |
+| Wheel | 27.66 → 24.67 | 29.23 → 24.33 |
+| Front quarter | 39.54 → 32.90 | 34.76 → 33.44 |
+
+The isolated results do not establish city or Windows FPS. Material 55 → 60 brings the provisional overall rating to **60/100**. The shallow nose, thin windscreen surround and simplified hubs remain visible.
+
+[Street views](../verification/van-street.jpg) show the assembled van. A star overlay obscures part of the rear doors in the second capture. The isolated views show both panes unobstructed.

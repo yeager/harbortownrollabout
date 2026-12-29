@@ -29003,11 +29003,14 @@ func _build_road_model(index: int) -> Node3D:
 		preload("res://scripts/utility_wheels.gd").fit(model)
 	if index == QUATTRO:
 		_fit_quattro_footwell_liner(model)
-	if index in [MATREX, AIRSTRIM]:
+	if index in [MATREX, AIRSTRIM, CHEVRAY_G20]:
 		if not camper_glazing:
 			camper_glazing = ShaderMaterial.new()
 			camper_glazing.shader = preload("res://environment/camper_glazing.gdshader")
 			camper_glazing.set_shader_parameter("skyline", preload("res://environment/portland_landing_pad.exr"))
+	if index == CHEVRAY_G20:
+		preload("res://scripts/camper_trim.gd").fit_van(model, camper_glazing)
+	if index in [MATREX, AIRSTRIM]:
 		preload("res://scripts/camper_trim.gd").fit(model, camper_glazing)
 		_fit_matrex_instruments(model)
 		_fit_matrex_pedals(model)

@@ -165,3 +165,26 @@ static func fit(model: Node3D, glazing: ShaderMaterial) -> void:
 	trim.material_override = finish
 	for seal in seals:
 		seal.free()
+
+# The conversion van's closed brightwork, rims and tyre shells share finishes.
+static var _van_finishes := {}
+
+static func fit_van(model: Node3D, glazing: ShaderMaterial) -> void:
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		if not part.mesh or part.mesh.get_surface_count() != 1:
+			continue
+		if part.name.begins_with("Rear door privacy glass"):
+			part.material_override = glazing
+			continue
+		var source := part.get_active_material(0) as StandardMaterial3D
+		if not source or source.resource_name not in ["Polished brightwork", "Brushed equipment metal", "Tire rubber"]:
+			continue
+		if not _van_finishes.has(source):
+			var finish := source.duplicate() as StandardMaterial3D
+			finish.cull_mode = BaseMaterial3D.CULL_BACK
+			if source.resource_name == "Brushed equipment metal":
+				finish.albedo_color = Color("#e1e4e3")
+				finish.metallic = .65
+				preload("res://art/surfaces/model_finish.gd").apply(finish, "brushed")
+			_van_finishes[source] = finish
+		part.material_override = _van_finishes[source]

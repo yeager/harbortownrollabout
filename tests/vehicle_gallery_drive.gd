@@ -687,6 +687,20 @@ func check_driving(game) -> void:
 			quit(1)
 			return
 		if index == game.CHEVRAY_G20:
+			var privacy := 0
+			var alloys := 0
+			for part: MeshInstance3D in game.vehicle_model.find_children("*", "MeshInstance3D", true, false):
+				if part.name.begins_with("Rear door privacy glass"):
+					assert(part.material_override == game.camper_glazing and game.camper_glazing != null)
+					privacy += 1
+				if part.mesh and part.mesh.get_surface_count() == 1:
+					var imported := part.mesh.surface_get_material(0)
+					if imported and imported.resource_name == "Brushed equipment metal":
+						var rim_finish := part.get_active_material(0) as StandardMaterial3D
+						assert(rim_finish != imported and rim_finish.cull_mode == BaseMaterial3D.CULL_BACK)
+						assert(rim_finish.detail_enabled and rim_finish.detail_normal and rim_finish.roughness_texture)
+						alloys += 1
+			assert(privacy == 2 and alloys == 28)
 			var speed_pointer := game.vehicle_model.find_child("G20 speedometer needle", true, false) as Node3D
 			var speed_face := game.vehicle_model.find_child("G20 speedometer face", true, false) as Node3D
 			if not speed_pointer or not speed_face or speed_pointer.global_position.distance_to(speed_face.global_position) > .05:
