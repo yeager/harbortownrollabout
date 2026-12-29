@@ -30,3 +30,23 @@ The harvest_delivery scenario passed headlessly and graphically, including unloa
 | Pooled | 178.20 | 156.77 | 5.61 | 6.38 |
 
 All 18 block endpoints agreed on distance from the starting point and number of sections cut. Both runs ended at 11.157 m with nine sections cut. The first run overlapped part of a separate graphical test on different CPU cores. Compare within each run. Both orders improved despite different absolute speeds.
+
+## Standing barley visibility
+
+Compared with 4e3c5948, the field uses 16 patches of eight rows by 20 slots. Each patch has 480 stems and 480 ears. All patches share the same two source meshes and keep the original world-space wind, with a 0.2 m culling margin. Cut straw still uses the original field index for colour.
+
+Repeat the paired graphical checks above with shared debris and alternate only the standing crop. Use a 45 m camera far plane for the close views. Add a 180 m far plane overview from local (-18, 50, 45) towards (-18, 0, 8). Both orders produced identical transforms and colours for every stem and ear across the two implementations. The final RGB captures differed at 0–43 of 729,600 pixels per pair. No missing bands were visible.
+
+| View | Fewer primitives | Extra draws | First ms | Reverse ms | Changed pixels in each run |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Tractor front | 1,051,200 | 0 | 68.86 → 32.05 | 67.34 → 29.86 | 3 |
+| Front wheel | 630,720 | 18 | 98.84 → 73.44 | 94.79 → 75.28 | 0 |
+| Three cut sections | 911,040 | 6 | 78.52 → 47.70 | 73.24 → 42.43 | 4 |
+| Full load | 911,040 | 6 | 76.58 → 47.42 | 77.92 → 50.78 | 4 |
+| Field overview | 0 | 45 | 107.45 → 107.14 | 167.58 → 180.74 | 43 |
+
+The full-field view cannot skip geometry and was slower in the reverse run. The two overview runs varied considerably. Keep this view in future hardware comparisons.
+
+Repeat the moving combine protocol with both fields cut in sync and shared visible debris. All 18 checkpoints matched across orders, ending at 11.157 m with nine sections harvested. Mean times fell from 161.93 to 147.85 ms and from 159.45 to 141.13 ms. The pooled rate rose from 6.22 to 6.92 FPS (+11.2%) over 160 timed frames per version on Linux llvmpipe. Hardware and Windows performance remain unmeasured.
+
+The headless and graphical harvest delivery tests passed. Headless resume verified one delivery and a fresh crop after reopening. The graphical profile switch preserved independent progress for Axel and Alma.

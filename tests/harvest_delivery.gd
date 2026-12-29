@@ -487,8 +487,10 @@ func assert_operator_pose(game: Node3D, farm: Node3D) -> void:
 func _assert_crop_visibility(farm: Node3D) -> void:
 	var per_row: int = farm.BARLEY_SLOTS_PER_ROW
 	var per_slot: int = farm.BARLEY_STEMS_PER_SLOT
-	assert(farm.barley.instance_count == 16 * per_row * per_slot)
-	assert(farm.ears.instance_count == farm.barley.instance_count)
+	assert(farm.barley.size() == 16 and farm.ears.size() == 16)
+	for patch in 16:
+		assert(farm.barley[patch].instance_count == 8 * 20 * per_slot)
+		assert(farm.ears[patch].instance_count == 8 * 20 * per_slot)
 	assert(farm.stubble.instance_count == farm.LOAD_TARGET * 10 * per_slot)
 	assert(farm.straw.instance_count == farm.stubble.instance_count)
 	var sections: Array = farm.harvested.keys()
@@ -499,10 +501,11 @@ func _assert_crop_visibility(farm: Node3D) -> void:
 	for row in 16:
 		for slot in per_row:
 			var cut: bool = farm.harvested.has(Vector2i(floori(slot / 10.0), row))
-			var first := (row * per_row + slot) * per_slot
+			var patch := floori(row / 8.0) * 8 + floori(slot / 20.0)
+			var first := ((row % 8) * 20 + slot % 20) * per_slot
 			for stem in per_slot:
-				assert((farm.barley.get_instance_transform(first + stem).origin.y < 0) == cut)
-				assert((farm.ears.get_instance_transform(first + stem).origin.y < 0) == cut)
+				assert((farm.barley[patch].get_instance_transform(first + stem).origin.y < 0) == cut)
+				assert((farm.ears[patch].get_instance_transform(first + stem).origin.y < 0) == cut)
 				if not cut:
 					continue
 				var section := sections.find(Vector2i(floori(slot / 10.0), row))

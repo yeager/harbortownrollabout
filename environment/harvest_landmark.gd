@@ -21,6 +21,9 @@ const GRAIN_TRANSFER_TIME := 1.0
 const AUGER_SWING_ANGLE := PI * .5
 const BARLEY_STEMS_PER_SLOT := 3
 const BARLEY_SLOTS_PER_ROW := 160
+const PATCH_ROWS := 8
+const PATCH_COLUMNS := 20
+const PATCHES_ACROSS := BARLEY_SLOTS_PER_ROW / PATCH_COLUMNS
 const CUT_STEMS_PER_SECTION := 10 * BARLEY_STEMS_PER_SLOT
 const HARVEST_AREA := Rect2(-52,-6,68,31)
 const DRIVING_AREA := Rect2(-55,-15,105,42)
@@ -32,8 +35,8 @@ var wheel_pivots: Array[Node]
 var rear_knuckles: Array[Node3D] = []
 var reel_pivot: Node3D
 var barley_wind_materials: Array[ShaderMaterial] = []
-var barley: MultiMesh
-var ears: MultiMesh
+var barley: Array[MultiMesh] = []
+var ears: Array[MultiMesh] = []
 var stubble: MultiMesh
 var straw: MultiMesh
 var driving := false
@@ -677,26 +680,10 @@ func _add_barley(town: Node3D) -> void:
 	stem_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, stalk.surface_get_arrays(0))
 	stem_mesh.surface_set_material(0, _barley_finish(Color("#bba052")))
 	_add_barley_leaves(stem_mesh)
-	var stem_count := 16 * BARLEY_SLOTS_PER_ROW * BARLEY_STEMS_PER_SLOT
-	var heads := MultiMeshInstance3D.new()
-	heads.name = "Barley ears"
-	heads.multimesh = MultiMesh.new()
-	heads.multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	heads.multimesh.use_colors = true
-	heads.multimesh.mesh = _barley_ear_mesh()
-	heads.multimesh.instance_count = stem_count
-	heads.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(heads)
-	ears = heads.multimesh
-	var plants := MultiMeshInstance3D.new()
-	plants.name = "Barley rows"
-	plants.multimesh = MultiMesh.new()
-	plants.multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	plants.multimesh.use_colors = true
-	plants.multimesh.mesh = stem_mesh
-	plants.multimesh.instance_count = stem_count
-	plants.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	barley = plants.multimesh
+	var ear_mesh := _barley_ear_mesh()
+	for patch in PATCHES_ACROSS * (16 / PATCH_ROWS):
+		ears.append(_crop_patch("Barley ears %d" % patch, ear_mesh))
+		barley.append(_crop_patch("Barley rows %d" % patch, stem_mesh))
 	var cut_stalk := _cut_barley_stalk(town)
 	var cut_plants := MultiMeshInstance3D.new()
 	cut_plants.name = "Barley stubble"
@@ -723,7 +710,21 @@ func _add_barley(town: Node3D) -> void:
 	for row in 16:
 		for column in BARLEY_SLOTS_PER_ROW:
 			_pose_barley(row, column)
+
+func _crop_patch(label: String, mesh: Mesh) -> MultiMesh:
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.use_colors = true
+	batch.mesh = mesh
+	batch.instance_count = PATCH_ROWS * PATCH_COLUMNS * BARLEY_STEMS_PER_SLOT
+	var plants := MultiMeshInstance3D.new()
+	plants.name = label
+	plants.multimesh = batch
+	plants.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Allow for the wind shader moving the tips outside the static bounds.
+	plants.extra_cull_margin = .2
 	add_child(plants)
+	return batch
 
 func _loose_straw_mesh(town: Node3D) -> ArrayMesh:
 	# Two strips meet along the curled center of a split piece of straw.
@@ -886,7 +887,9 @@ func _append_cut_section(key: Vector2i) -> void:
 func _pose_barley(row: int, column: int, cut_start := -1) -> void:
 	var x := -50.2+column*.408 + .12*sin(column*5.31+row*.88)
 	var z := -5.2+row*1.77 + .13*cos(column*14.37+row)
-	var first := (row * BARLEY_SLOTS_PER_ROW + column) * BARLEY_STEMS_PER_SLOT
+	@warning_ignore("integer_division")
+	var patch := (row / PATCH_ROWS) * PATCHES_ACROSS + column / PATCH_COLUMNS
+	var first := ((row % PATCH_ROWS) * PATCH_COLUMNS + column % PATCH_COLUMNS) * BARLEY_STEMS_PER_SLOT
 	var ripening_patch := .53 + .24 * sin(x * .19 + z * .13) + .18 * cos(x * .31 - z * .37)
 	for stem in BARLEY_STEMS_PER_SLOT:
 		var phase := column * 18.62 + row * .74 + stem * 2.07
@@ -906,10 +909,10 @@ func _pose_barley(row: int, column: int, cut_start := -1) -> void:
 		if cut_start >= 0:
 			stem_center.y = -1.0
 			ear_center.y = -1.0
-		barley.set_instance_transform(first + stem,Transform3D(lean,stem_center))
-		ears.set_instance_transform(first + stem, Transform3D(ear_basis, ear_center))
-		ears.set_instance_color(first + stem, Color("#c7c394").lerp(Color("#fff0d4"), maturity))
-		barley.set_instance_color(first + stem, Color("#abb286").lerp(Color("#fff2da"), maturity))
+		barley[patch].set_instance_transform(first + stem,Transform3D(lean,stem_center))
+		ears[patch].set_instance_transform(first + stem, Transform3D(ear_basis, ear_center))
+		ears[patch].set_instance_color(first + stem, Color("#c7c394").lerp(Color("#fff0d4"), maturity))
+		barley[patch].set_instance_color(first + stem, Color("#abb286").lerp(Color("#fff2da"), maturity))
 		if cut_start < 0:
 			continue
 		var point := root_point
@@ -921,7 +924,8 @@ func _pose_barley(row: int, column: int, cut_start := -1) -> void:
 		var fragment_scale := Vector3(.68 + absf(cos(phase)) * .45,1.0,.62 + absf(sin(phase)) * .61)
 		var fragment_basis := Basis(Vector3.UP,phase * 1.32).scaled_local(fragment_scale)
 		straw.set_instance_transform(cut_start + stem,Transform3D(fragment_basis,point))
-		var shade := .83 + .17 * cos((first + stem) * 3.13)
+		var field_index := (row * BARLEY_SLOTS_PER_ROW + column) * BARLEY_STEMS_PER_SLOT + stem
+		var shade := .83 + .17 * cos(field_index * 3.13)
 		straw.set_instance_color(cut_start + stem, Color(shade, shade, shade))
 
 func checkpoint() -> Dictionary:
