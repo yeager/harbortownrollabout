@@ -1093,10 +1093,12 @@ func _gap_garden(lot: Lot, p: Dictionary, reading: bool) -> void:
 	p = _garden_palette(p)
 	lot.paths.append(Rect2(1.7, -7.5, 1.6, 15.5))
 	lot.paths.append(Rect2(-3.1, -7.5, 4.8, 4.5))
-	if not reading:
-		p.wood = p.wood.duplicate()
-		p.wood.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1
-		p.wood.uv2_triplanar = false
+	# All these pieces have box UVs. Keep material overrides local to this lot.
+	for key in (["wood", "frame", "roof", "steel"] if reading else ["wood"]):
+		var finish: StandardMaterial3D = p[key].duplicate()
+		finish.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1
+		finish.uv2_triplanar = false
+		p[key] = finish
 	for row in 3:
 		_planter(lot, Vector3(-2.2, 0, -.5+row*3.6), Vector2(1.25, 2.0), p, true)
 	_bench(lot, Vector3(-.6, .145, -4.5), p)
@@ -1111,18 +1113,41 @@ func _gap_garden(lot: Lot, p: Dictionary, reading: bool) -> void:
 	if reading:
 		# Weatherproof book-swap cabinet; spines are colours rather than literal text.
 		var accent := material("reading garden blue", "#467780", .8, "wood")
+		accent.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1
+		accent.uv2_triplanar = false
+		var label := QuadMesh.new()
 		var cabinet := Vector3(-.65, 1.22, -2.20)
-		lot.box(accent, cabinet, Vector3(1.10, 1.2, .40), "book cabinet back")
+		lot.box(accent, cabinet + Vector3(0, 0, -.12), Vector3(1.10, 1.2, .08), "book cabinet back")
 		for side in [-1, 1]:
 			lot.box(p.frame, cabinet + Vector3(side*.54, 0, .16), Vector3(.07, 1.25, .48), "book cabinet side")
 		for shelf in [-.58, 0.0, .58]:
 			lot.box(p.wood, cabinet + Vector3(0, shelf, .16), Vector3(1.12, .06, .48), "book shelf")
-		for shelf in [-.55, .03]:
+		var covers := [p.flower, accent, p.roof, p.wood, accent]
+		for row in 2:
+			var shelf := -.55 + row*.58
 			for book in 8:
-				var height := .34 + .03 * (book % 3)
-				lot.box(p.flower if book%3==0 else p.roof if book%3==1 else p.wood,
-					cabinet + Vector3(-.43+book*.123, shelf+height*.5, .325), Vector3(.085, height, .26), "book spine")
-		lot.box(p.roof, cabinet + Vector3(0, .66, .16), Vector3(1.32, .09, .64), "book cabinet rain cap")
+				var height := .32 + .031 * ((book*3 + row*2) % 5)
+				var width := .078 + .009 * ((book + row) % 4)
+				var spine := .31 + .012 * ((book*3 + row) % 4)
+				var x := (book - 3.5)*.123
+				lot.box(covers[(book + row*2)%5], cabinet + Vector3(x, shelf+height*.5, spine-.13),
+						Vector3(width, height, .26), "book spine")
+				lot.add(p.frame, label, Transform3D(Basis.from_scale(Vector3(width*.79, .043, 1)),
+						cabinet + Vector3(x, shelf+.078, spine+.002)), "book label")
+		# The glazed door sits inside the rain cap and clears both shelves.
+		for side in [-1, 1]:
+			lot.box(accent, cabinet + Vector3(side*.512, 0, .422), Vector3(.076, 1.21, .04), "library stile")
+			lot.box(accent, cabinet + Vector3(0, side*.57, .422), Vector3(.948, .07, .04), "library rail")
+			lot.box(p.steel, cabinet + Vector3(-.535, side*.42, .445), Vector3(.046, .105, .014), "library hinge")
+		lot.box(p.steel, cabinet + Vector3(.51, 0, .458), Vector3(.032, .15, .034), "library pull")
+		var pane := StandardMaterial3D.new()
+		pane.resource_name = "library glazing"
+		pane.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		pane.albedo_color = Color(.48, .72, .82, .15)
+		pane.roughness = .17
+		lot.add(pane, QuadMesh.new(), Transform3D(Basis.from_scale(Vector3(.96, 1.08, 1)),
+				cabinet + Vector3(0, 0, .42)), "library pane")
+		lot.box(p.roof, cabinet + Vector3(0, .67, .16), Vector3(1.32, .09, .64), "book cabinet rain cap")
 		for x in [-.38, .38]:
 			lot.box(p.steel, Vector3(cabinet.x+x, .32, cabinet.z), Vector3(.06, .64, .15), "book cabinet leg")
 		lot.obstacle(Vector3(cabinet.x, 1.0, cabinet.z+.16), Vector3(1.32, 1.9, .64))

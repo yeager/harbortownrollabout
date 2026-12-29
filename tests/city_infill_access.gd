@@ -288,6 +288,21 @@ func run() -> void:
 			for planter in plot.props.slice(0, 3):
 				assert(not fixture.intersects(planter), "Garden furniture overlaps planting")
 			assert(is_zero_approx(steel.get_aabb().position.y))
+		if site.id == "western_reading_garden":
+			var cabinet := Vector3(-.65, 1.22, -2.20)
+			var glass := plot.get_node("Infill library glazing") as MeshInstance3D
+			var pane_z := glass.get_aabb().position.z - cabinet.z
+			assert(is_equal_approx(pane_z, .42))
+			var cabinet_trim := plot.get_node("Infill window trim") as MeshInstance3D
+			var labels := 0
+			for vertex: Vector3 in cabinet_trim.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+				var local := vertex - cabinet
+				if is_equal_approx(absf(local.x), .505) or is_equal_approx(absf(local.x), .575): continue
+				assert(absf(local.x) < .474 and absf(local.y) < .535)
+				assert(local.z > .26 and local.z < pane_z - .06, "Spine label must clear the pane")
+				labels += 1
+			assert(labels == 16 * 4)
+			assert(plot.get_meta("semantic_parts")["book spine"] == 16)
 		if site.id == "western_herb_garden":
 			var pots := plot.get_node("Infill herb garden clay") as MeshInstance3D
 			var herb_parts: Dictionary = plot.get_meta("semantic_parts")

@@ -131,7 +131,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Glasgården arcade](model-reviews/glasgarden.md) | 60 | 60 | 65 | 55 | 55 | 65 | **55/100** |
 | [Shopping centre](model-reviews/shopping-centre.md) | 65 | 60 | 65 | 60 | 55 | 65 | **55/100** |
 | [Warehouse exterior](model-reviews/warehouse-exterior.md#clerestory-windows) | 70 | 70 | 65 | 60 | 60 | 70 | **60/100** |
-| [Reading garden](model-reviews/garden-furniture.md) | 65 | 55 | 65 | 55 | 55 | 65 | **55/100** |
+| [Reading garden](model-reviews/garden-furniture.md#glazed-book-cabinet) | 65 | 65 | 65 | 60 | 60 | 65 | **60/100** |
 | [Herb garden](model-reviews/garden-furniture.md#folded-basil-leaves) | 65 | 65 | 65 | 60 | 60 | 65 | **60/100** |
 | [Rain garden](model-reviews/garden-furniture.md#rain-garden-sedges) | 60 | 55 | 60 | 55 | 55 | 65 | **55/100** |
 | [North pavilion](model-reviews/north-pavilion.md#post-and-roof-joints) | 65 | 60 | 65 | 60 | 60 | 70 | **60/100** |

@@ -47,3 +47,11 @@ Godot NG 26443087b reports 36 submitted triangles per original sphere and 12 per
 The paused Linux Compatibility comparison against 9c98f9b3 used llvmpipe at 960 × 760. Three ABBA rounds per view, four settling and twelve measured frames per block. The camera aimed at local (−.36, 1.27, −2.2) from offsets (3, .1, 3), (.38, .31, .76) and (.1, .18, .52). The third view used midnight lighting.
 
 Mean frame times changed from 67.73 to 69.55 ms, 71.78 to 72.84 ms and 76.84 to 76.08 ms. Both daylight views slowed slightly. No FPS gain established. Revised herb garden score 60/100. Shape 65, detail 65, color 65, material 60, likeness 60 and integration 65. The large planter foliage remains simplified and the blades lack secondary veins.
+
+## Glazed book cabinet
+
+[Original left and revision right](../verification/reading-cabinet.jpg). The [Exchange book stop](https://www.theexchangeerith.com/news/little-book-stop-with-a-big-purpose) informed the framed clear door and visible hardware. The old books extended 55 mm past the shelf and 5 mm into the back. A thinner back and staggered spines now leave at least 72 mm between labels and glass. The door is static. The two rows still repeat cover colors and the labels have no text. Revised reading garden score 60/100. Shape 65, detail 65, color 65, material 60, likeness 60 and integration 65.
+
+The initial close-up slowed with solid label boxes. Flat labels and mesh UV detail on the wood, trim, steel and cap brought the revised lot from 1,718 to 1,558 triangles versus 1,440 originally. Glass adds one draw. The Linux software setup above compared 9e7fe7fd and the revision at local (−.65, 1.22, −1.92) from offsets (.1, .12, 1.45), (1.5, .4, 1.45) and (−1, .4, 3) with dim lighting in the last view. Each view used four alternating ABBA rounds of five settling and 24 timed frames per block.
+
+The first run averaged 24.77 → 22.90, 24.09 → 21.26 and 17.18 → 13.92 ms. Its startup overlapped a preliminary test. A separate reverse-order run averaged 19.36 → 18.47, 16.27 → 14.25 and 15.57 → 12.91 ms. This comparison covers only the isolated lot, without terrain or neighboring buildings.
