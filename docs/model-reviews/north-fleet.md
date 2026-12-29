@@ -261,3 +261,9 @@ Two identical trucks gave different timings despite pixel-identical close-ups. T
 Each moving housing carries one mesh for six red stripes. The pump, lift and timber trucks reuse the two handed meshes within each builder. The assisted work test checks both pads against the rear guard bounds over 150 deployment and 150 retraction steps. It also checks the six boxes per marker and all four supports. Bucket truck jobs and fixed parts passed.
 
 Pinned Linux Compatibility on llvmpipe recorded 143 to 123, 432 to 384, 145 to 125 and 815 to 745 draws in the four paired views. A 12 m moving camera sweep swapped only supports and receivers on the same carrier. Four 96-frame blocks per variant in each order averaged 23.55 to 23.27 ms and 30.21 to 30.50 ms. An overlapping run with other tests was excluded. Draws decreased without a repeatable frame rate change.
+
+### Parked timber supports
+
+[Old and revised parked poses](../verification/timber-supports.jpg). The unoccupied truck used to extend both supports into the parking area until the player selected it. Construction and crane control now share the driving pose. Pad bottoms are 23 cm above the road and centres are 1.12 m from the centreline. The working pose retains 1.47 m reach and ground contact. [Timber carrier gallery](https://www.riedler.com/fahrzeuge/rungenfahrzeuge/aufbauten/galerie-ohne-plateau) for comparison. Dimensions follow the existing game crane. No material or likeness score change.
+
+A separate trial grouped the headboard, four bunks and eight stakes into two surfaces. The same truck with stowed supports alternated between its original rack and the combined rack during four 96-frame camera sweeps per variant per run. Mean frame time increased from 25.14 to 28.04 ms and from 40.04 to 43.46 ms with reversed order on Linux llvmpipe. The rack change was discarded.

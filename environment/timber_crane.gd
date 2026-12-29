@@ -1,5 +1,8 @@
 extends RefCounted
 
+const STOWED_REACH := 1.12
+const STOWED_LIFT := .23
+const WORK_REACH := 1.47
 const CRADLE := Vector3(-2.20,.65,3.55)
 const GRIP_OFFSET := Vector3(0,.29,0)
 const ASSISTED_LOAD_POSES := [
@@ -48,10 +51,10 @@ func set_active(deployed: bool) -> void:
 	opening = 0.0
 	_show_stock()
 	for support in supports:
-		support.position.x = signf(support.position.x) * (1.47 if active else 1.12)
-		support.get_node("Exposed jack rod").position.y = .245 + (0.0 if active else .23)
-		support.get_node("Swivel foot").position.y = .101 + (0.0 if active else .23)
-		support.get_node("Jack pad").position.y = .0375 + (0.0 if active else .23)
+		support.position.x = signf(support.position.x) * (WORK_REACH if active else STOWED_REACH)
+		support.get_node("Exposed jack rod").position.y = .245 + (0.0 if active else STOWED_LIFT)
+		support.get_node("Swivel foot").position.y = .101 + (0.0 if active else STOWED_LIFT)
+		support.get_node("Jack pad").position.y = .0375 + (0.0 if active else STOWED_LIFT)
 	slew.rotation.y = 1.34 if active else 0.0
 	boom.rotation.x = 0.0
 	knuckle.rotation.x = 0.0

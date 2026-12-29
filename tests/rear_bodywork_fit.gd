@@ -12,6 +12,28 @@ func verify() -> void:
 		assert(bodywork.get_meta('guard_count')==variant[2] and bodywork.get_meta('flap_count')==2)
 		assert(bodywork.get_child_count()==1,'Fixed construction parts must leave the render culler')
 		var grouped:=bodywork.get_node('Rear bodywork grouped finishes') as MeshInstance3D
+		if variant[0] in ["timber", "bucket", "pump"]:
+			var rear_limit := (grouped.global_transform * grouped.get_aabb()).end.z
+			var rear_count := 0
+			for support in model.find_children("Outrigger *", "Node3D", false, false):
+				if not support.has_node("Jack pad") or support.position.z < 0:
+					continue
+				rear_count += 1
+				var pad := support.get_node("Jack pad") as MeshInstance3D
+				var bounds := pad.global_transform * pad.get_aabb()
+				assert(bounds.position.z > rear_limit)
+				assert(bounds.position.y > .22 and absf(support.position.x) < 1.13)
+			assert(rear_count == 2)
+		if variant[0] == "timber":
+			var crane := preload("res://environment/timber_crane.gd").new(model)
+			for deployed in [true, false]:
+				crane.set_active(deployed)
+				for support in crane.supports:
+					var pad := support.get_node("Jack pad") as MeshInstance3D
+					var bounds := pad.global_transform * pad.get_aabb()
+					assert(bounds.position.z > (grouped.global_transform * grouped.get_aabb()).end.z)
+					assert(is_equal_approx(bounds.position.y, 0.0 if deployed else .23))
+					assert(is_equal_approx(absf(support.position.x), 1.47 if deployed else 1.12))
 		assert(grouped.mesh.get_surface_count()==3)
 		var surfaces:=grouped.global_transform*grouped.mesh.get_faces()
 		for surface in grouped.mesh.get_surface_count():

@@ -1346,10 +1346,9 @@ func _lift_step_grip() -> ArrayMesh:
 			surface.append_from(crossbar, 0, Transform3D(Basis.IDENTITY, center))
 	return surface.commit()
 
-func _outriggers(parent: Node3D, z: float, width: float, stowed := false) -> void:
+func _outriggers(parent: Node3D, z: float, width: float, parked_reach := 1.10, foot_lift := .26) -> void:
 	for side in [-1,1]:
-		var x: float = side * (1.10 if stowed else width)
-		var foot_lift := .26 if stowed else 0.0
+		var x: float = side * parked_reach
 		var support := _pivot(parent, "Outrigger %s %s" % [side, z], Vector3(x,0,z))
 		_box(parent, "Outrigger receiver", Vector3(.65,.27,.32), Vector3(side*.74,.92,z), FRAME)
 		_box(support, "Sliding outrigger", Vector3(width-.75,.20,.24),
@@ -1413,8 +1412,8 @@ func build_lift_truck(parent: Node3D) -> void:
 	# Project the finish in the assembled locker frame, continuous across door seams.
 	preload("res://art/surfaces/model_finish.gd").apply(enamel, "paint")
 	preload("res://art/surfaces/model_finish.gd").apply(hardware, "brushed")
-	_outriggers(parent, -1.36, 1.94, true)
-	_outriggers(parent, 3.53, 1.94, true)
+	_outriggers(parent, -1.36, 1.94)
+	_outriggers(parent, 3.53, 1.94)
 	var turret := _pivot(parent, "Lift turret", Vector3(0,1.34,-1.34))
 	_cylinder(turret, "Slew bearing", .49,.24,Vector3.ZERO,FRAME)
 	_box(turret, "Lift pedestal", Vector3(.64,.61,.66), Vector3(0,.35,0), service_yellow)
@@ -2114,7 +2113,8 @@ func build_timber_truck(parent: Node3D) -> void:
 			wood.set_shader_parameter("radius", section.z)
 			wood.set_shader_parameter("variation", float(index) * 2.4)
 			bark.material_override = wood
-	_outriggers(parent,3.70,1.47)
+	const Crane = preload("res://environment/timber_crane.gd")
+	_outriggers(parent, 3.70, Crane.WORK_REACH, Crane.STOWED_REACH, Crane.STOWED_LIFT)
 	var crane := _pivot(parent,"Crane slew pivot",Vector3(0,1.32,4.02))
 	_cylinder(crane,"Slew ring",.32,.19,Vector3.ZERO,FRAME)
 	_box(crane,"Pedestal",Vector3(.39,.90,.38),Vector3(0,.43,0),RED)
@@ -2187,8 +2187,8 @@ func build_pump_truck(parent: Node3D) -> void:
 	var body_deck:=_box(parent,"Pump deck",Vector3(2.26,.15,6.15),Vector3(0,1.18,1.25),STEEL)
 	preload("res://vehicles/formed_work_frame.gd").support_deck(self,parent,body_deck)
 	_build_pump_cabinet(parent)
-	_outriggers(parent,-1.56,1.8,true)
-	_outriggers(parent,3.84,1.67,true)
+	_outriggers(parent,-1.56,1.8)
+	_outriggers(parent,3.84,1.67)
 	var hopper := _pivot(parent,"Rear concrete inlet",Vector3(0,1.31,4.02))
 	_build_inlet_grate(hopper)
 	var turret := _pivot(parent,"Pump boom turret",Vector3(0,1.41,-1.26))
