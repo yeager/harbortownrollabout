@@ -17,6 +17,30 @@ func check() -> void:
 	assert(game.pump_boom.cylinder.layers and game.pump_boom.piston.layers and game.pump_boom.piston_pin.layers)
 	assert(game.vehicle_model.get_node("Pump service bay/Fixed pump parts").mesh.get_surface_count() == 4)
 	assert(game.vehicle_model.get_node("Rear concrete inlet/Fixed pump parts").mesh.get_surface_count() == 2)
+	var guards := game.vehicle_model.get_node("Supported rear wheel bodywork/Rear bodywork grouped finishes") as MeshInstance3D
+	var rear_limit := (guards.transform * guards.get_aabb()).end.z
+	var rear_supports := 0
+	assert(game.pump_boom.supports.size() == 4)
+	for support in game.pump_boom.supports:
+		var stripes := support.get_node("Outrigger warning stripes") as MeshInstance3D
+		assert(stripes.mesh.get_faces().size() == 6 * 12 * 3)
+		if support.position.z > 0:
+			rear_supports += 1
+			for part: MeshInstance3D in support.find_children("*", "MeshInstance3D", false, false):
+				var bounds: AABB = support.transform * part.transform * part.get_aabb()
+				assert(bounds.position.z > rear_limit, "Rear jack must clear the splash flap")
+	assert(rear_supports == 2)
+	for deploy in [true, false]:
+		game.pump_boom.active = deploy
+		for step in 150:
+			game.pump_boom.advance(1.0 / 60.0, 0.0, Vector4.ZERO)
+			for support in game.pump_boom.supports:
+				if support.position.z > 0:
+					var pad := support.get_node("Jack pad") as MeshInstance3D
+					var foot_bounds: AABB = support.transform * pad.transform * pad.get_aabb()
+					assert(foot_bounds.position.z > rear_limit)
+					assert(foot_bounds.position.y >= -.001)
+		assert(game.pump_boom.progress == (1.0 if deploy else 0.0))
 	if not game.route_arrows[0].visible or game.route_arrows[0].position.z <= game.ambulance.position.z \
 			or game.turn_preview.text != tr("Reverse") or not game.turn_preview.visible:
 		printerr("The pump must show reverse guidance out of the bay")

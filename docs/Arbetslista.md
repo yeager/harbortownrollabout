@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Clear the rear pump tyres and combine the moving jack stripes](model-reviews/north-fleet.md#rear-jack-clearance)
 - [x] [Fit the concrete pump inlet grate and brace the bars](model-reviews/north-fleet.md#pump-inlet)
 - [x] [Map both forklift counterweights and fit angled cooling vanes](model-reviews/special-fleet.md#forklift-counterweight)
 - [x] [Replace opaque warehouse window panels with recessed framed glass](model-reviews/warehouse-exterior.md#clerestory-windows)

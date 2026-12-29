@@ -73,6 +73,7 @@ const YELLOW := Color("#e7ad32")
 var city: Node3D
 var box_meshes: Dictionary[Vector3, BoxMesh] = {}
 var cylinder_meshes: Dictionary[Vector2, CylinderMesh] = {}
+var outrigger_stripes: Dictionary[int, ArrayMesh] = {}
 var box_finishes: Dictionary[Color, StandardMaterial3D] = {}
 var cylinder_finishes: Dictionary[Color, StandardMaterial3D] = {}
 var mudguard_mesh: ArrayMesh
@@ -1358,11 +1359,19 @@ func _outriggers(parent: Node3D, z: float, width: float, stowed := false) -> voi
 		_cylinder(support, "Exposed jack rod", .068,.36,Vector3(0,.245 + foot_lift,0), STEEL)
 		_cylinder(support, "Swivel foot", .12,.075,Vector3(0,.101 + foot_lift,0), STEEL)
 		_box(support, "Jack pad", Vector3(.42,.075,.39), Vector3(0,.0375 + foot_lift,0), FRAME)
-		for face in [-1,1]:
-			for stripe in range(3):
-				var marker := _box(support, "Outrigger warning stripe", Vector3(.19,.048,.01),
-					Vector3(0,.64+stripe*.10,face*.133), RED)
-				marker.rotation.z = side*.37
+		# All six reflectors travel with the housing, independently of the jack rod.
+		var marker := _box(support, "Outrigger warning stripes", Vector3(.19,.048,.01),
+				Vector3(0,.74,0), RED)
+		if not outrigger_stripes.has(side):
+			var stripes := SurfaceTool.new()
+			stripes.begin(Mesh.PRIMITIVE_TRIANGLES)
+			var tilt := Basis(Vector3.BACK, side*.37)
+			for face in [-1,1]:
+				for row in range(-1,2):
+					var offset := Vector3(0,row*.10,face*.133)
+					stripes.append_from(marker.mesh, 0, Transform3D(tilt, offset))
+			outrigger_stripes[side] = stripes.commit()
+		marker.mesh = outrigger_stripes[side]
 
 func build_lift_truck(parent: Node3D) -> void:
 	var service_yellow := Color("#e6bc42")
@@ -2179,7 +2188,7 @@ func build_pump_truck(parent: Node3D) -> void:
 	preload("res://vehicles/formed_work_frame.gd").support_deck(self,parent,body_deck)
 	_build_pump_cabinet(parent)
 	_outriggers(parent,-1.56,1.8,true)
-	_outriggers(parent,3.08,1.67,true)
+	_outriggers(parent,3.84,1.67,true)
 	var hopper := _pivot(parent,"Rear concrete inlet",Vector3(0,1.31,4.02))
 	_build_inlet_grate(hopper)
 	var turret := _pivot(parent,"Pump boom turret",Vector3(0,1.41,-1.26))

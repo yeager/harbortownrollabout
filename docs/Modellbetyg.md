@@ -58,7 +58,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Road marking truck | 65 | 70 | 65 | 55 | 55 | 60 | **55/100** | 45 | [Carriage fork](model-reviews/north-fleet.md#marking-carriage-fork) |
 | Vacuum truck | 70 | 60 | 65 | 60 | 60 | 60 | **60/100** | 40 | [Satin tank paint](model-reviews/north-fleet.md#satin-tank-paint) |
 | Timber truck | 70 | 60 | 70 | 60 | 60 | 70 | **60/100** | 40 | [Timber drying checks](model-reviews/north-fleet.md#timber-drying-checks) |
-| Concrete pump truck | 65 | 65 | 65 | 55 | 55 | 75 | **55/100** | 45 | [Pump inlet](model-reviews/north-fleet.md#pump-inlet) |
+| Concrete pump truck | 65 | 65 | 65 | 55 | 55 | 75 | **55/100** | 45 | [Rear jack clearance](model-reviews/north-fleet.md#rear-jack-clearance) |
 | Street sweeper | 70 | 70 | 70 | 55 | 65 | 65 | **55/100** | 45 | [Road ID 43](model-reviews/north-fleet.md) |
 | Vintage car | 70 | 65 | 75 | 55 | 60 | 55 | **55/100** | 45 | [Road ID 44](model-reviews/north-fleet.md) |
 | Supercar | 70 | 70 | 70 | 60 | 65 | 60 | **60/100** | 40 | [Track supercar](model-reviews/north-fleet.md#track-supercar) |
