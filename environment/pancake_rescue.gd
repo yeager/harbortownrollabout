@@ -25,6 +25,7 @@ var level_basket: Node3D
 var turntable: Node3D
 var helper: Node3D
 var movable_parts: Array[Dictionary] = []
+var raised_model_transform: Transform3D
 var basket_rest := Vector3.ZERO
 var chime: AudioStreamPlayer3D
 var sweep: AudioStreamPlayer3D
@@ -115,7 +116,10 @@ func advance(city: Node3D, delta: float) -> void:
 	elif stage == Stage.FLIPPING:
 		var previous := progress
 		progress = minf(progress + delta / 1.9, 1.0)
-		_pose_ladder(1.0)
+		# The basket stays at the roof during the flip. Re-aim if the truck moved.
+		if movable_ladder.get_parent_node_3d().global_transform != raised_model_transform:
+			_pose_ladder(1.0)
+		_pose_spatula(lerpf(-.22, .45, progress))
 		var blade_progress := smoothstep(0.0, .28, progress)
 		spatula.position.z += blade_progress * .48
 		var flight := clampf((progress - .28) / .72, 0.0, 1.0)
@@ -167,8 +171,14 @@ func _pose_ladder(amount: float) -> void:
 	turntable.basis = level_basket.basis
 	helper.visible = amount > .55
 	spatula.visible = amount > .83
+	if amount == 1.0:
+		raised_model_transform = model.global_transform
+	if stage != Stage.FLIPPING:
+		_pose_spatula(-.22)
+
+func _pose_spatula(angle: float) -> void:
 	spatula.position = level_basket.global_position + Vector3(0, .54, 1.02)
-	spatula.rotation.x = lerpf(-.22, .45, progress) if stage == Stage.FLIPPING else -.22
+	spatula.rotation.x = angle
 
 func _restore_ladder() -> void:
 	for held in movable_parts:

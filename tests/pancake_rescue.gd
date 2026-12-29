@@ -235,7 +235,19 @@ func verify() -> void:
 	game.phone.open_button.pressed.emit()
 	game.phone.town_activity.pressed.emit()
 	assert(job.stage == job.Stage.FLIPPING)
+	var roof_pose: Transform3D = job.level_basket.global_transform
+	var stop_pose: Transform3D = game.ambulance.global_transform
+	var blade_start: Vector3 = job.spatula.position
 	job.advance(game, .50)
+	assert(job.level_basket.global_transform.is_equal_approx(roof_pose))
+	assert(job.spatula.position.z > blade_start.z)
+	# If the chassis shifts, the basket should still reach the roof.
+	game.ambulance.position.x += .12
+	job.advance(game, 0.0)
+	assert(job.level_basket.global_position.distance_to(roof_pose.origin) < .001)
+	game.ambulance.global_transform = stop_pose
+	job.advance(game, 0.0)
+	assert(job.level_basket.global_transform.is_equal_approx(roof_pose))
 	assert(not job.sweep.playing and not job.landing.playing)
 	job.advance(game, .40)
 	assert(job.sweep.playing and job.sweep.global_position.is_equal_approx(job.pancake.global_position))
