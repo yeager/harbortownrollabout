@@ -3,6 +3,7 @@ extends MultiMeshInstance3D
 const COUNT := 48
 const STEPS := 32
 static var poses: Array[Transform3D] = []
+static var strips: Array[PackedFloat32Array] = []
 static var perimeter := 0.0
 var phases := PackedInt32Array([-1,-1])
 var travel := Vector2.ZERO
@@ -38,6 +39,27 @@ static func _sample() -> void:
 		origin.y = maxf(origin.y,absf(axis.y.y)*.006+absf(axis.z.y)*.024)
 		poses.append(Transform3D(axis,origin))
 
+	# MultiMesh stores each 3D transform as three rows of four floats.
+	# Share 64 single-side strips across both cabins instead of 1024 pairs.
+	for side in 2:
+		var x := -.625 if side == 0 else .625
+		for phase in STEPS:
+			var strip := PackedFloat32Array()
+			strip.resize(COUNT*12)
+			for j in COUNT:
+				var pose := poses[j*STEPS+phase]
+				var k := j*12
+				# Cleats rotate only about local X.
+				strip[k] = 1
+				strip[k+3] = x
+				strip[k+5] = pose.basis.y.y
+				strip[k+6] = pose.basis.z.y
+				strip[k+7] = pose.origin.y
+				strip[k+9] = pose.basis.y.z
+				strip[k+10] = pose.basis.z.z
+				strip[k+11] = pose.origin.z
+			strips.append(strip)
+
 func _ready() -> void:
 	if poses.is_empty(): _sample()
 	var tread := BoxMesh.new()
@@ -54,13 +76,15 @@ func _ready() -> void:
 	advance(0,0)
 
 func advance(metres: float, yaw: float) -> void:
+	var changed := false
 	for i in 2:
 		var x := -.625 if i == 0 else .625
 		travel[i] = fposmod(travel[i]-metres-x*yaw,perimeter)
 		var phase := roundi(travel[i]*poses.size()/perimeter)%STEPS
 		if phase == phases[i]: continue
 		phases[i] = phase
-		for j in COUNT:
-			var pose := poses[j*STEPS+phase]
-			pose.origin.x = x
-			multimesh.set_instance_transform(i*COUNT+j,pose)
+		changed = true
+	if changed:
+		var buffer := strips[phases[0]].duplicate()
+		buffer.append_array(strips[STEPS+phases[1]])
+		multimesh.buffer = buffer

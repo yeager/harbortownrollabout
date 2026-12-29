@@ -23,3 +23,11 @@ Select **6** in Sickla Udde. Use W/S or up/down for forward and reverse, A/D or 
 Four belts each have 48 moving cleats with 32 phase steps per pitch. Each cabin uses one MultiMesh. Graphical readback of all 32 phases found 2.8 mm penetration at tilted corners before correcting their height. The lowest tread then stayed within 0.001 mm of local ground for all four belts. The road wheels are rotationally symmetric and remain static. No FPS gain is claimed.
 
 Integration rises to 65 for driving, steering and track motion. The weakest axes are now material and reference likeness at 60. The operator seat remains empty and the cabin layout is approximate.
+
+## Track update cost
+
+The four belts now submit up to two complete buffers per tick. The two cabins share 64 precomputed strips (144 KiB of float data). Stationary phases skip submission. This trades startup work and memory for fewer calls while moving.
+
+Pinned Godot NG 26443087b on Linux Compatibility with llvmpipe. Each of five alternating blocks per version updated both cabins 4,096 times using a sinusoidal travel and turn sequence with reversals. Median block means fell from 28.56 to 2.03 microseconds per update and from 31.78 to 2.27 on repeat. These are CPU submission timings. Whole-game FPS was not measured.
+
+Run `godot-4.8 --rendering-method gl_compatibility --script res://tests/rescue_belt.gd` with a graphical display. All 1,024 phase pairs matched individual transforms. RGB frames 0, 90, 145, 219 and 309 in the [district drive](#district-driving) matched the previous implementation exactly. Both menu round trips passed. Immediate shutdown of the standalone replay sometimes reported a pending tractor diesel playback resource. Exiting 750 ms after parking was clean. Audio code was unchanged.
