@@ -3,6 +3,7 @@ extends RefCounted
 const SHOE_COUNT := 44
 const SPROCKET_TEETH := 12
 const TRACK_CENTER := 1.17
+const RETURN_ORIENTATION := Basis(Vector3.RIGHT, Vector3.DOWN, Vector3.FORWARD)
 
 var circuit := Curve3D.new()
 var belts: Array[MultiMeshInstance3D] = []
@@ -10,6 +11,8 @@ var offsets := Vector2.ZERO
 var sprockets: Array[Node3D] = []
 var dozer_rollers: Array[Node3D] = []
 var paver_rollers: Array[Node] = []
+var lower_run := Vector2.ZERO
+var upper_run := Vector2.ZERO
 var shoe_count := SHOE_COUNT
 var track_center := TRACK_CENTER
 
@@ -146,6 +149,20 @@ func fit_snowmobile(model: Node3D) -> void:
 	_update_belts()
 
 func _add_belt(label: String, model: Node3D, shoe: Mesh) -> void:
+	if belts.is_empty():
+		for i in range(1, circuit.point_count):
+			var a := circuit.get_point_position(i-1)
+			var b := circuit.get_point_position(i)
+			if a.y != b.y or a.x != b.x or absf(a.z-b.z) < .1:
+				continue
+			if circuit.get_point_out(i-1) != Vector3.ZERO or circuit.get_point_in(i) != Vector3.ZERO:
+				continue
+			# Keep both tangent samples clear of the end rollers.
+			var run := Vector2(circuit.get_closest_offset(a)+.046, circuit.get_closest_offset(b)-.046)
+			if b.z < a.z:
+				lower_run = run
+			else:
+				upper_run = run
 	var belt := MultiMeshInstance3D.new()
 	belt.name = label
 	belt.multimesh = MultiMesh.new()
@@ -187,10 +204,14 @@ func _update_belts() -> void:
 		for index: int in shoe_count:
 			var along := fposmod(index * length / shoe_count + phase, length)
 			var position := circuit.sample_baked(along)
-			var before := circuit.sample_baked(fposmod(along - .045, length))
-			var after := circuit.sample_baked(fposmod(along + .045, length))
-			var back := after.direction_to(before)
-			var orientation := Basis(Vector3.RIGHT, back.cross(Vector3.RIGHT), back)
+			var orientation := Basis.IDENTITY
+			if along >= upper_run.x and along < upper_run.y:
+				orientation = RETURN_ORIENTATION
+			elif along < lower_run.x or along >= lower_run.y:
+				var before := circuit.sample_baked(fposmod(along - .045, length))
+				var after := circuit.sample_baked(fposmod(along + .045, length))
+				var back := after.direction_to(before)
+				orientation = Basis(Vector3.RIGHT, back.cross(Vector3.RIGHT), back)
 			multimesh.set_instance_transform(index, Transform3D(orientation, position + shift))
 			if paired:
 				right.set_instance_transform(index, Transform3D(orientation, position + lateral))

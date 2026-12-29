@@ -25,6 +25,17 @@ func run() -> void:
 				printerr("Incorrect shoe transform on ", vehicle, " after ", motion)
 				quit(1)
 				return
+		# Put shoe zero on both sides of each transition and across the loop seam.
+		for run: Vector2 in [tracks.lower_run, tracks.upper_run]:
+			if run == Vector2.ZERO:
+				continue
+			for boundary: float in [0.0, run.x, run.y]:
+				for delta: float in [-.002, -.0001, 0.0, .0001, .002]:
+					tracks.advance(boundary + delta - tracks.offsets.x, 0.0)
+					if not check_shoes(tracks):
+						printerr("Incorrect shoe transition on ", vehicle, " at ", boundary + delta)
+						quit(1)
+						return
 		model.free()
 	print("Track shoe transforms verified through reversal, turn and straight exit")
 	quit()

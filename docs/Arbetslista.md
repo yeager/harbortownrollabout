@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Skip redundant tangent samples on horizontal track runs and verify the end transitions](test-reviews/track-shoe-sampling.md#horizontal-runs).
 - [x] [Fit continuous trike seat piping, unwrap the mudguards and compare paint and upholstery](model-reviews/district-fleet.md#shopping-trike-upholstery).
 - [x] [Batch the shopping trike basket and compare its rail finish and junction draw cost](model-reviews/district-fleet.md#shopping-trike-basket).
 - [x] [Shade the compactor and hopper cheeks and check the collection route and mud overlay](model-reviews/district-fleet.md#compactor-enamel).
