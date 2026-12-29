@@ -31,3 +31,27 @@ Both runs selected 21,513 parts. The initial prototype saved the last pair per v
 ## Decision
 
 Keep this diagnostic out of gameplay. A radial cutoff can remove visible shadows at the edges of a wide camera or under low sun. Test a camera-depth bound with allowance for vehicle extent and projected shadow length on open roads, including turns and crossing the threshold. Include the cost of updating caster state. These paused Linux software measurements establish neither moving FPS nor Windows performance.
+
+## Moving camera and low sun
+
+Starting from e7bd1cbc, use the same paused city and renderer as above. Increase the camera far plane to 130 m. Retain the 45 m sun range. Compare the default sun direction toward the light (−0.314, 0.743, 0.591) with a 12° sun elevation (−0.459, 0.208, 0.864). For each camera sample, let F be the normalized forward vector and L the direction toward the light. The trial restores a vehicle when its origin depth along F falls below
+
+    45 + 9 + 6 × max(0, F dot L) / max(0.01, L.y)
+
+Suppress above this limit plus 2 m. The 9 m extent and 6 m drop are trial allowances, unproven for long trailers or elevated parking. Scan visible parked roots and displays, recording only normal casters on nonzero layers when suppressing. Restore the recorded parts on return and at each pass end. Time from before the scan to the post-draw callback, excluding camera placement and image readback. This captures switching work and rendering with the simulation frozen.
+
+For each pass repeat the initial pose four times before samples t = 0 through 31. Look along (sin yaw, −0.14, cos yaw). Both paths test rapid yaw changes with one camera pose per frame.
+
+- **Townhouse stress path** uses eye (−30 + 0.35t, 2.4, −50 + 0.82t) and yaw 38° × sin(0.21t). It crosses geometry beside the police yard. Treat this as a culling stress test. All 64 final RGB pairs matched. The first daylight control included a 9.92 s stall. The warm control took 290.82 ms per frame against 303.28 and 316.31 ms for B. Under low sun A drifted from 286.66 to 368.38 ms around B at 303.26 and 304.83 ms. The scan switched up to 6,062 parts and took up to 8.33 ms. No consistent timing win.
+- **Open road** uses eye (−79 + 0.82t, 3.8, 2.35) and yaw 75° + 35° × sin(0.21t). Capture one A and one B pass before each timed ABBA series. No image readback during the timed passes.
+
+Open-road results, 32 frames per pass. The p95 is the 61st ordered sample of 64 per variant.
+
+Sun | A1 / B1 / B2 / A2 mean ms | A / B p95 ms | Mean draws both variants | B scan mean / peak ms
+--- | --- | --- | ---: | ---
+Default | 349.88 / 353.90 / 306.93 / 367.80 | 513.07 / 414.06 | 19,068.69 | 0.39 / 2.15
+12° | 342.16 / 364.49 / 338.11 / 384.27 | 449.63 / 470.65 | 21,188.19 | 0.41 / 3.12
+
+All 128 timed A/B pose comparisons had identical draw counts. The trial still changed 232 parts per frame on average. In each series B1 was slower than A1 and B2 faster than A2. The low-sun images matched. Default samples 0, 2, 6 and 7 differed by 2, 2, 1 and 1 pixels respectively, with maximum channel deltas of 165, 114, 57 and 1. The capture passes had different warmup histories, so the cause of those differences is unresolved.
+
+Reject the per-frame depth scan. Do not extrapolate the held-view gain to normal driving. A future test should first identify a sustained reduction along a playable route before paying for individual mesh switches.
