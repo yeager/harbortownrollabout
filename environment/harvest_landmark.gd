@@ -676,10 +676,9 @@ func _add_barley(town: Node3D) -> void:
 	stalk.height = .65
 	stalk.radial_segments = 5
 	stalk.rings = 0
-	var stem_mesh := ArrayMesh.new()
-	stem_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, stalk.surface_get_arrays(0))
-	stem_mesh.surface_set_material(0, _barley_finish(Color("#bba052")))
-	_add_barley_leaves(stem_mesh)
+	# The stem base is buried even at maximum lean. Share one wind surface with the leaves.
+	stalk.cap_bottom = false
+	var stem_mesh := _barley_stem_mesh(stalk)
 	var ear_mesh := _barley_ear_mesh()
 	for patch in PATCHES_ACROSS * (16 / PATCH_ROWS):
 		ears.append(_crop_patch("Barley ears %d" % patch, ear_mesh))
@@ -789,7 +788,7 @@ func _cut_barley_stalk(town: Node3D) -> ArrayMesh:
 	surface.index()
 	return surface.commit()
 
-func _add_barley_leaves(mesh: ArrayMesh) -> void:
+func _barley_stem_mesh(stalk: CylinderMesh) -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	const SECTIONS := 4
@@ -824,7 +823,18 @@ func _add_barley_leaves(mesh: ArrayMesh) -> void:
 		_add_leaf_triangle(surface,last + 1,last + 3,last + 2,side)
 	surface.set_material(_barley_finish(Color.WHITE))
 	surface.generate_normals()
-	surface.commit(mesh)
+	surface.index()
+	var stem := stalk.surface_get_arrays(0)
+	var positions: PackedVector3Array = stem[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = stem[Mesh.ARRAY_NORMAL]
+	var offset: int = surface.commit_to_arrays()[Mesh.ARRAY_VERTEX].size()
+	surface.set_color(Color("#bba052"))
+	for i in positions.size():
+		surface.set_normal(normals[i])
+		surface.add_vertex(positions[i])
+	for index in stem[Mesh.ARRAY_INDEX]:
+		surface.add_index(offset + index)
+	return surface.commit()
 
 func _add_leaf_triangle(surface: SurfaceTool, a: int, b: int, c: int, side: float) -> void:
 	surface.add_index(a)
@@ -874,6 +884,7 @@ func _barley_ear_mesh() -> ArrayMesh:
 		surface.add_vertex(tip + Vector3(side*(.037-index*.002), .126+index*.002, awn_offset*.019))
 	surface.set_material(_barley_finish(Color.WHITE))
 	surface.generate_normals()
+	surface.index()
 	return surface.commit()
 
 # Standing plants have stable field indices. Only harvested sections need debris.

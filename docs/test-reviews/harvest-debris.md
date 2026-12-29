@@ -50,3 +50,21 @@ The full-field view cannot skip geometry and was slower in the reverse run. The 
 Repeat the moving combine protocol with both fields cut in sync and shared visible debris. All 18 checkpoints matched across orders, ending at 11.157 m with nine sections harvested. Mean times fell from 161.93 to 147.85 ms and from 159.45 to 141.13 ms. The pooled rate rose from 6.22 to 6.92 FPS (+11.2%) over 160 timed frames per version on Linux llvmpipe. Hardware and Windows performance remain unmeasured.
 
 The headless and graphical harvest delivery tests passed. Headless resume verified one delivery and a fresh crop after reopening. The graphical profile switch preserved independent progress for Axel and Alma.
+
+## Indexed barley ears and shared stem surfaces
+
+Compare with 1326afc3 using the standing barley protocol above. Index the ear after normal generation, retaining 98 triangles and reducing stored vertices from 294 to 162 per ear mesh. The five-sided stalk has a buried base. Removing the lower cap saves five triangles per stem. Store stalk colour in the mesh and draw it with the leaves. Each patch now needs two draws instead of three. All 16 patches share the same two source meshes.
+
+| View | Fewer draws | Fewer primitives | First ms | Reverse ms | Different RGB pixels first / reverse |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Tractor front | 1 | 2,400 | 38.26 → 36.05 | 31.36 → 31.34 | 3 / 3 |
+| Front wheel | 7 | 16,800 | 93.32 → 76.68 | 83.31 → 77.38 | 0 / 0 |
+| Three cut sections | 3 | 7,200 | 45.29 → 40.52 | 48.92 → 48.21 | 3 / 2 |
+| Full load | 3 | 7,200 | 56.85 → 55.20 | 41.84 → 39.43 | 2 / 2 |
+| Field overview | 16 | 38,400 | 227.61 → 209.47 | 140.14 → 144.67 | 29 / 29 |
+
+All 7,680 pairs of stem and ear transforms and instance colours matched in each fixed view. No missing plants were apparent. The overview lost time in the reverse run despite fewer draws and primitives. Compare timings within each run because absolute software-rendering speeds varied.
+
+Both moving combine runs reached 11.157 m with nine sections cut. All 18 checkpoints matched. Mean milliseconds per frame fell from 176.83 to 172.02 and from 176.95 to 159.83 in reverse order. Over 160 timed frames per version the pooled rate rose from 5.65 to 6.03 FPS (+6.6% using unrounded times). This measures the pinned Linux llvmpipe setup only. Hardware and Windows performance remain unverified.
+
+The graphical and headless harvest delivery scenarios passed with checks for mesh sharing, surface counts, triangle counts and ear vertex budget.

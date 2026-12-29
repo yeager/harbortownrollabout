@@ -488,7 +488,15 @@ func _assert_crop_visibility(farm: Node3D) -> void:
 	var per_row: int = farm.BARLEY_SLOTS_PER_ROW
 	var per_slot: int = farm.BARLEY_STEMS_PER_SLOT
 	assert(farm.barley.size() == 16 and farm.ears.size() == 16)
+	var plant: ArrayMesh = farm.barley[0].mesh
+	var ear: ArrayMesh = farm.ears[0].mesh
+	assert(plant.get_surface_count() == 1 and ear.get_surface_count() == 1)
+	# Two folded leaves, five stem sides and an upper cap. The lower cap is buried.
+	assert(plant.surface_get_array_index_len(0) == (28 + 10 + 5) * 3)
+	assert(ear.surface_get_array_index_len(0) == 98 * 3)
+	assert(ear.surface_get_array_len(0) <= 162)
 	for patch in 16:
+		assert(farm.barley[patch].mesh == plant and farm.ears[patch].mesh == ear)
 		assert(farm.barley[patch].instance_count == 8 * 20 * per_slot)
 		assert(farm.ears[patch].instance_count == 8 * 20 * per_slot)
 	assert(farm.stubble.instance_count == farm.LOAD_TARGET * 10 * per_slot)
