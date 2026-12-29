@@ -1,0 +1,4 @@
+# Normalized tractor lug. Scale uniformly by rolling radius on both tractor axles.
+# The leading point faces forward at the top of the wheel.
+def section(x,a,b) = [(x,a,.90),(x,b,.90),(x,b,sqrt(1-b*b)),(x,a,sqrt(1-a*a))]
+Lug = loft([section(-.22,-.135,.005),section(0,-.005,.135),section(.22,-.135,.005)]) | flat() | mat("Tread rubber",color=(.02,.022,.023),roughness=.82)

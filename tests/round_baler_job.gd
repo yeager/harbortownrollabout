@@ -35,6 +35,45 @@ func run() -> void:
 		job.gate.rotation.x = 0.0
 		lens_count += 1
 	assert(lens_count == 1)
+	# Each pair shares its rubber surface but retains independent wheel transforms.
+	var tyres := {}
+	assert(job.wheels.size() == 6)
+	for pivot: Node3D in job.wheels:
+		var tyre := pivot.get_node("Tyre") as MeshInstance3D
+		assert(tyre.transform == Transform3D.IDENTITY and tyre.mesh.get_surface_count() == 1)
+		var radius := float(pivot.get_meta("radius"))
+		var shadow := pivot.get_node("Tyre shadow") as MeshInstance3D
+		assert(tyre.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		assert(shadow.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
+		assert(is_equal_approx(shadow.mesh.top_radius, radius*.985))
+		if tyres.has(radius):
+			assert(tyres[radius] == tyre.mesh)
+			continue
+		tyres[radius] = tyre.mesh
+		var vertices: PackedVector3Array = tyre.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var outer := 0.0
+		for point in vertices:
+			outer = maxf(outer, Vector2(point.y, point.z).length())
+		assert(outer >= radius*.999 and outer <= radius*1.007)
+		if pivot.has_node("Tractor hub"):
+			# Sample the rolling envelope every half degree, including between lugs.
+			for step in 720:
+				var down := Vector3.DOWN.rotated(Vector3.RIGHT, TAU * step / 720)
+				var reach := 0.0
+				for point in vertices:
+					reach = maxf(reach, point.dot(down))
+				assert(absf(radius - reach) < .002, "Tractor tread exceeds the 2 mm contact tolerance")
+			# At the crown the centre of the chevron leads both shoulders toward -Z.
+			for x in [-.22, 0.0, .22]:
+				var z := -.135 if x == 0 else -.005
+				var expected := Vector3(x, sqrt(1.0 - z*z), z) * radius
+				var found := false
+				for point in vertices:
+					if expected.distance_to(point) < .0001:
+						found = true
+						break
+				assert(found, "Missing forward tractor tread edge")
+	assert(tyres.size() == 3)
 	var hubs: Array[Node] = job.machine.find_children("Tractor hub", "MeshInstance3D", true, false)
 	assert(hubs.size() == 4)
 	for angle in [-.5, .5, 0.0]:

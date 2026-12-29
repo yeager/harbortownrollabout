@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit directional tread to the baler tractor, share six tyre meshes in three pairs and check ground contact](model-reviews/round-baler-20261226.md#chevron-tread-and-shared-wheel-meshes)
 - [x] [Seat four round baler gate ribs and check the triangular reflectors over 61 hinge angles](model-reviews/round-baler-20261226.md#rear-gate-reflectors)
 - [x] [Flatten three ambulance unit numbers and verify 52,359 fewer source triangles](model-reviews/emergency-fleet.md#ambulance-unit-numbers)
 - [x] [Refresh the mesh register](ModelRegister.md) with nine missing sources and 14 revised triangle counts. Check for drift and report the lowest provisional ratings with `python3 tools/check_gallery_ratings.py`.

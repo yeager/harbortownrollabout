@@ -1,6 +1,6 @@
 # Runtime mesh source register
 
-270 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
+271 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
 
 ## Characters (25)
 
@@ -142,7 +142,7 @@
 | [wash_hall.glb](<../environment/wash_hall.glb>) | 11,980 | 3 | 0 |
 | [wash_tower.glb](<../environment/wash_tower.glb>) | 2,004 | 4 | 0 |
 
-## Vehicles (140)
+## Vehicles (141)
 
 | Source | Triangles | Materials | Images |
 | --- | ---: | ---: | ---: |
@@ -163,6 +163,7 @@
 | [baler_tractor_hood.glb](<../vehicles/baler_tractor_hood.glb>) | 436 | 1 | 0 |
 | [baler_tractor_hub.glb](<../vehicles/baler_tractor_hub.glb>) | 512 | 1 | 0 |
 | [baler_tractor_rear_fender.glb](<../vehicles/baler_tractor_rear_fender.glb>) | 68 | 1 | 0 |
+| [baler_tractor_tread.glb](<../vehicles/baler_tractor_tread.glb>) | 20 | 1 | 0 |
 | [bargare.glb](<../vehicles/bargare.glb>) | 167,252 | 29 | 0 |
 | [bentli_continentale.glb](<../vehicles/bentli_continentale.glb>) | 39,848 | 21 | 0 |
 | [brandbil.glb](<../vehicles/brandbil.glb>) | 164,978 | 28 | 0 |

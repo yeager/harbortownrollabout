@@ -9,6 +9,9 @@ const STEEL := Color("#919c9a")
 const RUBBER := Color("#25292a")
 const GLASS := Color(.32, .51, .55, .38)
 
+var tractor_lug: Mesh
+var tyres := {}
+var tyre_finish: StandardMaterial3D
 var hub_mesh: Mesh
 var hub_finish: StandardMaterial3D
 
@@ -84,6 +87,10 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 		var angle := TAU * i / 3.0
 		yard._shaft(wheel, "Steering spoke", Vector3.ZERO, Vector3(cos(angle)*.15,sin(angle)*.15,0), .015, FRAME)
 	yard._shaft(tractor, "Steering column", Vector3(0,1.48,-.22), wheel.position, .035, FRAME)
+	var tread_scene := preload("res://vehicles/baler_tractor_tread.glb").instantiate()
+	tractor_lug = (tread_scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+	tread_scene.free()
+	tyre_finish = yard.city._material(RUBBER, .82)
 	var hub_scene := preload("res://vehicles/baler_tractor_hub.glb").instantiate()
 	hub_mesh = (hub_scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
 	hub_scene.free()
@@ -190,7 +197,17 @@ func _add_cover(parent: Node3D, yard: Node3D, scene: PackedScene, at: Vector3, s
 func _wheel(parent: Node3D, yard: Node3D, at: Vector3, radius: float, width: float, rim_tint: Color, hub_side := 0) -> Node3D:
 	var pivot: Node3D = yard._pivot(parent, "Rolling wheel", at)
 	pivot.set_meta("radius", radius)
-	yard._cylinder(pivot, "Tyre", radius*.94, width, Vector3.ZERO, RUBBER, Vector3.RIGHT)
+	var tyre: MeshInstance3D = yard._cylinder(pivot, "Tyre", radius*.94, width, Vector3.ZERO, RUBBER, Vector3.RIGHT)
+	var key := Vector3(radius, width, absf(hub_side))
+	if not tyres.has(key):
+		tyres[key] = _treaded_tyre(tyre, radius, width, hub_side != 0)
+	tyre.transform = Transform3D.IDENTITY
+	tyre.mesh = tyres[key]
+	tyre.material_override = tyre_finish
+	# Keep tread detail in the colour pass and cast a continuous rolling silhouette.
+	tyre.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var shadow: MeshInstance3D = yard._cylinder(pivot, "Tyre shadow", radius*.985, width, Vector3.ZERO, RUBBER, Vector3.RIGHT)
+	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	yard._cylinder(pivot, "Wheel rim", radius*.57, width+.025, Vector3.ZERO, rim_tint, Vector3.RIGHT)
 	if hub_side:
 		var hub := MeshInstance3D.new()
@@ -204,13 +221,24 @@ func _wheel(parent: Node3D, yard: Node3D, at: Vector3, radius: float, width: flo
 		pivot.add_child(hub)
 	else:
 		yard._cylinder(pivot, "Hub", radius*.22, width+.065, Vector3.ZERO, STEEL, Vector3.RIGHT)
-	var count := 18
-	for i in count:
-		var angle := TAU * i / count
-		var tread: MeshInstance3D = yard._box(pivot, "Tyre lug", Vector3(width*.88, radius*.10, radius*.23), Vector3(0,cos(angle)*radius*.95,sin(angle)*radius*.95), RUBBER)
-		tread.rotation.x = angle
-	_batch_fixed(pivot)
 	return pivot
+
+func _treaded_tyre(casing: MeshInstance3D, radius: float, width: float, driven: bool) -> ArrayMesh:
+	# Bake the casing and tread in pivot space once per axle, keeping the rim independent.
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.append_from(casing.mesh, 0, casing.transform)
+	var lug := tractor_lug
+	var pose := Transform3D(Basis.from_scale(Vector3.ONE * radius), Vector3.ZERO)
+	if not driven:
+		var block := BoxMesh.new()
+		block.size = Vector3(width*.88, radius*.10, radius*.23)
+		lug = block
+		pose = Transform3D(Basis.IDENTITY, Vector3.UP*radius*.95)
+	var count := 16 if driven else 18
+	for i in count:
+		surface.append_from(lug, 0, pose.rotated(Vector3.RIGHT, TAU * i / count))
+	return surface.commit()
 
 func _batch_fixed(parent: Node3D) -> void:
 	# Merge opaque, stationary parts by finish within each moving assembly.

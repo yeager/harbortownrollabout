@@ -74,3 +74,41 @@ The first temporary motion probe compared transformed positions with Godot's def
 [Inspection views, original left](../verification/baler-rear-gate.jpg) on Linux Godot NG 26443087b with llvmpipe at 960 × 760. Alternate the old and new implementations in one scene, four warmup frames and ten measured frames per block, four blocks per implementation and camera. With the far plane at 45 m the original and revised gate used the same draw counts (183 closed, 191 close, 187 open). Mean frame times in ms were 26.27 → 26.39, 28.73 → 34.22 and 23.99 → 24.74. The close inspection view places the camera 0.67 m from one reflector. Disabling lens shadows reduced draw calls but the close view still took 33.97 ms against 29.62. Moving the cover to the end of the scene tree also failed to recover the difference. Discard both trials.
 
 Using the regular 58° driving camera at (0, 4.2, 8) looking toward (0, 1.3, −1) with the normal far plane, the lower gate falls mostly outside the image. Closed, orbit at 0.55 radians and raised views measured 37.17 → 36.62, 31.15 → 32.08 and 36.10 → 37.02 ms respectively. Draw counts remained 485, 310 and 485. These fixed views show no consistent performance gain and do not measure Windows performance. The round baler job passed driving, steering, collection, ejection, reward, restore and reset checks.
+
+## Chevron tread and shared wheel meshes
+
+Compare the [BKT TR 135 agricultural tread](https://commercial.bkt-tires.com/pattern/tr-135/) and the [tractor wheel photograph](https://assets.machinerypete.com/uploads/image/processed_image/30079032/img_2_.axd). The four powered tyres now carry 16 forward-pointing chevrons each. The two implement tyres retain 18 straight blocks. All six casings use matte rubber with roughness 0.82. The cylinders still have square shoulders, and the chamber lacks the panel finish of the reference. Keep the 55/100 material rating.
+
+Rebuild with `bob eval --strict tools/baler_tractor_tread.pipe --out vehicles/baler_tractor_tread.glb`. Bob 1.3.1 found 12 vertices, 20 triangles and no open or non-manifold edges. The three cross sections set each outer corner on the unit circle. Use uniform scaling to preserve the face normals when merging. Each tractor tyre gains 104 triangles. Building one surface for each axle pair replaces 108 temporary tread nodes and six separate tread batches. The hubs and steering pivots remain independent.
+
+### Rolling and construction checks
+
+On pinned Linux Godot NG 26443087b the first flat chevron trial left gaps of up to 4.41 mm at the front and 7.92 mm at the rear. Projecting the final imported wheel vertices onto the ground normal every half degree gave maximum gaps of 1.03 and 1.85 mm respectively. These are geometric measurements on level ground. The two straight-block implement tyres retain their existing maximum projection of 4.22 mm beyond the nominal radius. The round baler regression checks both tractor sizes over 720 positions, the forward edge, three shared meshes, steering, the moving gate and the job cycle.
+
+For the headless assembly test compare 34068a4f with the revision in one active round baler scene. Alternate ABBA BAAB, discard the first block and run 12 more. Time only a fresh model builder and its build call under a hidden fixture, freeing the fixture outside the timer. Across 48 builds per version median time fell from 3.077 to 2.516 ms and p95 from 4.167 to 3.529 ms. This measures construction during setup.
+
+### Paired wheel rendering
+
+Use Godot NG 26443087b on Linux with software OpenGL, eight llvmpipe threads, 960 × 760. Place the old and revised assemblies at the same transform in the round baler activity. Alternate visibility with the simulation held still. Render four warmup frames and time ten frames per block. Repeat ABBA BAAB, then invert the order in a fresh process. Times are mean ms per frame across four blocks per implementation. The last two views use the 58° driving camera at zero and 0.55 radians of orbit.
+
+The first version rendered the full tread in shadow passes. Draw counts fell, but the normal driving view was slower in both orders.
+
+| Camera | First ms | First draws | Reverse ms | Reverse draws |
+| --- | ---: | ---: | ---: | ---: |
+| Front | 78.13 → 78.40 | 406 → 392 | 76.03 → 76.26 | 405 → 391 |
+| Front wheel | 111.70 → 116.54 | 317 → 302 | 112.45 → 112.73 | 316 → 301 |
+| Rear wheel | 28.42 → 27.80 | 161 → 154 | 29.27 → 28.53 | 161 → 154 |
+| Driving camera | 26.27 → 27.54 | 172 → 158 | 28.94 → 31.21 | 172 → 158 |
+| Orbit | 25.85 → 25.31 | 173 → 159 | 28.12 → 28.48 | 172 → 158 |
+
+The [final assembly](../verification/baler-chevron-tread.jpg) uses a shadow-only cylinder at 98.5% of the rolling radius. This retains the tyre silhouette while omitting individual grooves from its cast shadow. The original appears on the left in each view. Repeat the paired comparison against 34068a4f with this shadow in both test orders.
+
+| Camera | First ms | First draws | Reverse ms | Reverse draws |
+| --- | ---: | ---: | ---: | ---: |
+| Rear wheel | 27.78 → 27.82 | 160 → 153 | 27.28 → 26.18 | 160 → 153 |
+| Driving camera | 26.19 → 26.62 | 172 → 158 | 25.17 → 23.87 | 172 → 158 |
+| Orbit | 21.14 → 20.22 | 171 → 157 | 22.03 → 22.81 | 170 → 156 |
+
+The driving camera used 1,312 fewer rendered primitives in both orders. Frame times varied with order. No overall FPS or Windows conclusion follows. Repeating the construction test with shadow proxies gave 2.821 → 2.286 ms median and 3.064 → 2.417 ms p95. The prior 3.077 → 2.516 ms comparison used full tread shadows.
+
+The final round baler and workplace selection regressions passed, including profile resume and returning to road vehicles. Single extra front and front-wheel inspection samples measured 78.71 → 75.83 and 111.20 → 116.22 ms. The latter close-up remains a performance concern.
