@@ -227,3 +227,23 @@ Linux Compatibility llvmpipe, eight workers at 960 × 760 with directional shado
 | Distant | 58.88 | 60.42 | 58.20 | 59.21 | 6 |
 
 The corner and distant views were slower in both orders. The other three changed direction. Retain the visual and clearance correction without claiming an FPS improvement.
+
+## Tipper cab access steps
+
+The [door step insert](https://www.lojadr3.com.br/estribo-porta-scania-ntg-p-medio-2648023-cl543-original/p/16551) informed the dark perforated surface over a metal carrier. The [folding grille step](https://www.truckinwithkermie.com/blog/scania-p-280-ignore-consider-shortlist-or-buy) serves maintenance access. It would need a separate hinge and clearance check. The front bumper remains unchanged.
+
+[Step comparison](../verification/tipper-treads.jpg) shows four strips per step on the left and one perforated insert on the right. The original upper strips extended 70 mm into the carrier width. The new inner edges clear it by 23 mm on the upper step and 53 mm on the lower step. The insert overlaps the deck by 2.5 mm. Keep the overall rating at 60/100.
+
+Build with Bob 1.3.1 on PATH and Blender 5.3.1 using `blender -b --factory-startup --python-exit-code 1 -P tools/build_tipper_tread.py`. The initial ten-opening design cost 420 triangles per insert. The delivered eight-opening design uses 268. Across four steps this replaces 1,728 triangles with 1,072. Blender game checks found no errors, one source warning and two delivery warnings for vertical placement and split vertices. Wire and random-color views showed all eight openings. Intersection tests on the reimported mesh found only the matching deck at each mount. Both front tyres cleared all four pads at every degree from −33 to +33.
+
+Pinned Godot NG 26443087b passed tipper_delivery including four deck fit checks, steering, saving, reopening and a single delivery reward. Linux Compatibility llvmpipe with eight workers, directional shadows and 960 × 760 compared the same two trucks with the previous and revised grips. Each block settled four frames and timed twelve. Run A used ABBA BAAB. Run B reversed the order and used low side light except in the fourth view. Compare times within each run only.
+
+| View | A old → new ms | B old → new ms | Draws saved A / B |
+|---|---:|---:|---:|
+| Side | 19.85 → 19.52 | 35.85 → 35.94 | 24 / 60 |
+| Rear quarter | 19.85 → 20.70 | 21.37 → 20.91 | 24 / 24 |
+| Front quarter | 33.19 → 32.59 | 47.63 → 47.11 | 24 / 60 |
+| Wide | 34.20 → 37.38 | 32.58 → 32.95 | 48 / 48 |
+| Distant | 22.09 → 20.45 | 40.21 → 39.98 | 24 / 48 |
+
+The wide view was slower in both runs. Distant primitives rose by 416 and 832 despite the lower full-detail count. No consistent FPS gain.

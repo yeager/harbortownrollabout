@@ -1,0 +1,5 @@
+# Raised graphite insert for the metal step. Leave the silver deck visible.
+_pad = box(.218,.468,.016) | bevel(vertical,.022,2)
+def slot(z) = (z,[(-.039,0),(-.025,-.033),(.025,-.033),(.039,0),(.025,.033),(-.025,.033)])
+_slots = loft([slot(-.02),slot(.02)],segs=6,align=false) | move(-.05,-.165,0) | array(2,(.10,0,0)) | array(4,(0,.11,0))
+Tread = (_pad - _slots) | mat("Step rubber",color=(.04,.05,.06),roughness=.74)

@@ -5,6 +5,31 @@ extends SceneTree
 func _initialize() -> void:
 	check_delivery.call_deferred()
 
+func check_treads(model: Node3D) -> bool:
+	var steps := model.find_children("Cab access step*", "MeshInstance3D", true, false)
+	var pads := model.find_children("Step grip*", "MeshInstance3D", true, false)
+	if steps.size() != 4 or pads.size() != 4:
+		return false
+	var shared: Mesh = pads[0].mesh
+	for step: MeshInstance3D in steps:
+		var deck := step.transform * step.get_aabb()
+		var mounted := 0
+		for pad: MeshInstance3D in pads:
+			var bounds := pad.transform * pad.get_aabb()
+			if not deck.intersects(bounds):
+				continue
+			if pad.mesh != shared or bounds.position.x < deck.position.x or bounds.end.x > deck.end.x:
+				return false
+			if bounds.position.z < deck.position.z or bounds.end.z > deck.end.z:
+				return false
+			if minf(absf(bounds.position.x), absf(bounds.end.x)) < .91 or bounds.end.y <= deck.end.y:
+				return false
+			mounted += 1
+		if mounted != 1:
+			return false
+	return true
+
+
 func check_delivery() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -24,6 +49,10 @@ func check_delivery() -> void:
 	tile.pressed.emit()
 	game.start_button.pressed.emit()
 	game.set_process(false)
+	if not check_treads(game.vehicle_model):
+		printerr("Each tipper step needs one seated tread clear of the carrier")
+		quit(1)
+		return
 	var approach_start := Vector2(-129, 37.35)
 	var approach: PackedVector2Array = game._tipper_pickup_path(approach_start, Vector2.RIGHT)
 	var repeated_approach: PackedVector2Array = game._tipper_pickup_path(approach_start, Vector2.RIGHT)

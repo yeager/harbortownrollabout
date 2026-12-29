@@ -11,6 +11,7 @@ static func build(city: Node3D, cab: Node3D, chassis: Node3D, seat_drop := 0.0) 
 	if chassis.scene_file_path == "res://vehicles/tipper.glb":
 		fit_tipper_corners(chassis)
 		fit_tipper_lamps(chassis)
+		fit_tipper_treads(chassis)
 	var rubber := Color("#343639")
 	var vinyl := Color("#333b41")
 	for side in [-1, 1]:
@@ -80,6 +81,27 @@ static func add_speed_readout(city: Node3D, cab: Node3D) -> Label3D:
 static var grille_vanes: Mesh
 static var tipper_corners: Mesh
 static var tipper_lamp: Mesh
+static var tipper_tread: Mesh
+
+
+static func fit_tipper_treads(chassis: Node3D) -> void:
+	var grips := chassis.find_children("Step grip*", "MeshInstance3D", true, false)
+	var steps := chassis.find_children("Cab access step*", "MeshInstance3D", true, false)
+	if grips.size() != 16 or steps.size() != 4:
+		return
+	if not tipper_tread:
+		var source := preload("res://vehicles/tipper_tread.glb").instantiate()
+		tipper_tread = source.find_child("Tread", true, false).mesh
+		source.free()
+	for step: MeshInstance3D in steps:
+		var pad := grips.pop_back() as MeshInstance3D
+		var finish := pad.get_active_material(0)
+		pad.mesh = tipper_tread
+		pad.material_override = finish
+		# Keep the inside edge clear of the vertical carrier at 900 mm.
+		pad.position = step.position + Vector3(signf(step.position.x) * .052, .041, 0)
+	for grip in grips:
+		grip.free()
 
 
 static func fit_tipper_lamps(chassis: Node3D) -> void:
