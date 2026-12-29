@@ -40,3 +40,17 @@ Compatibility llvmpipe with shadows, 960 × 760, original d72c5ae2 versus revisi
 | Full reach | 133 → 117 | 6.75 → 7.05 | 7.50 → 8.09 |
 
 This visual fix costs frame time in the isolated software renderer. Full-scene FPS and native Windows results remain open.
+
+## Suspended operator seat
+
+The [mechanical suspension reference](https://tornadoparts.com/products/jcb-telehandler-seat-fits-various-models-gray-cloth-mechanical-suspension) informed the raised base, folded boot and contoured cloth pads. The support closes a 200 mm floor gap. The backrest moved forward 65 mm from the first fitting while the cushion height and controls stayed fixed.
+
+[Seat comparison, original left](../verification/telehandler-seat.jpg) and [occupied seat](../verification/telehandler-driver.jpg). Model, job, relocation and driven route tests passed. Plain dashboard and frame materials still limit the rating.
+
+The six pads use two segments per rounded edge, a weave texture, fine-grain normal and roughness maps and generated tangents. Other panels retain three segments. The model grew from 6,974 to 7,586 triangles, saving 384 against the first revision. Carrier cab lighting also passed.
+
+Linux software GL, 32 frames per variant per view. Draw counts stayed at 68, 49, 45 and 96. Mean milliseconds for quarter, side, fabric and extended views changed from 25.18 to 27.14, 33.64 to 36.45, 31.39 to 37.68 and 17.07 to 16.94. Close views cost more.
+
+The first fabric trial took 266.26 ms at frame 50. Preparing the steering spider yielded 210.37 ms. Preparing both spider and cushion with lighter geometry still took 239.43 ms. Removed both samples. Matching the engine cover material features yielded 147.22 ms before tangent generation.
+
+The final 150-frame clinic-east drive matched the original player and traffic checksums, sampled positions, settings and final RGB image. Frame 50 changed from 125.74 to 97.81 ms, mean from 92.53 to 85.52 and p95 from 105.17 to 103.81. One completed pair cannot establish a sustained improvement. An interrupted drive without results was excluded.

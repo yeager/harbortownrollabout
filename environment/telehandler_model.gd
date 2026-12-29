@@ -64,8 +64,7 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	windscreen.material_override = glass
 	var rear: MeshInstance3D = yard._box(cab, "Rear glazing", Vector3(.91,1.15,.018), Vector3(0,1.93,.81), GLASS)
 	rear.material_override = glass
-	yard._box(cab, "Seat cushion", Vector3(.53,.13,.48), Vector3(0,1.43,.27), RUBBER)
-	yard._box(cab, "Seat back", Vector3(.53,.53,.12), Vector3(0,1.70,.48), RUBBER)
+	_build_seat(cab, yard)
 	yard._box(cab, "Dashboard", Vector3(.82,.22,.24), Vector3(0,1.57,-.62), FRAME)
 	var wheel: Node3D = yard._pivot(cab, "Steering wheel", Vector3(0,1.78,-.42))
 	yard._add_dished_wheel(wheel, .14, .18, RUBBER)
@@ -213,6 +212,40 @@ func _build_wheel(axle: Node3D, yard: Node3D, side: int) -> void:
 	_batch_fixed(wheel, yard)
 
 
+func _build_seat(cab: Node3D, yard: Node3D) -> void:
+	# Bridge the floor at 1.165 m to the cushion underside at 1.365 m.
+	yard._box(cab, "Seat plinth", Vector3(.35,.03,.35), Vector3(0,1.18,.27), FRAME)
+	yard._box(cab, "Suspension core", Vector3(.26,.14,.26), Vector3(0,1.265,.27), FRAME)
+	for fold in 4:
+		yard._box(cab, "Boot rib", Vector3(.29,.018,.29), Vector3(0,1.211+fold*.036,.27), FRAME)
+	yard._box(cab, "Seat pan", Vector3(.44,.03,.39), Vector3(0,1.35,.27), FRAME)
+	var cloth: StandardMaterial3D = yard.city._material(Color("#585e64"), .95)
+	cloth.albedo_texture = preload("res://art/surfaces/weave.png")
+	cloth.normal_enabled = true
+	cloth.normal_texture = preload("res://art/surfaces/fine_grain_normal.png")
+	cloth.normal_scale = .35
+	cloth.roughness_texture = preload("res://art/surfaces/fine_grain_rm.png")
+	cloth.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+	cloth.uv1_scale = Vector3(2, 2, 1)
+	# The driver uses the cushion origin as the seating reference.
+	var cushion: MeshInstance3D = yard._box(cab, "Seat cushion", Vector3(.39,.13,.48), Vector3(0,1.43,.27), RUBBER)
+	cushion.mesh = preload("res://vehicles/rounded_vehicle_panel.gd").build((cushion.mesh as BoxMesh).size, .055, 2)
+	cushion.material_override = cloth
+	var back: MeshInstance3D = yard._box(cab, "Seat back", Vector3(.39,.53,.12), Vector3(0,1.70,.445), RUBBER)
+	back.mesh = preload("res://vehicles/rounded_vehicle_panel.gd").build((back.mesh as BoxMesh).size, .055, 2)
+	back.material_override = cloth
+	back.rotation.x = .12
+	for side in [-1, 1]:
+		var bolster: MeshInstance3D = yard._box(cab, "Thigh bolster", Vector3(.10,.145,.43),
+				Vector3(side*.214,1.448,.27), RUBBER)
+		bolster.mesh = preload("res://vehicles/rounded_vehicle_panel.gd").build((bolster.mesh as BoxMesh).size, .047, 2)
+		bolster.material_override = cloth
+		var wing: MeshInstance3D = yard._box(cab, "Backrest wing", Vector3(.105,.47,.14),
+				Vector3(side*.208,1.698,.405), RUBBER)
+		wing.mesh = preload("res://vehicles/rounded_vehicle_panel.gd").build((wing.mesh as BoxMesh).size, .05, 2)
+		wing.material_override = cloth
+		wing.rotation.x = back.rotation.x
+
 func _batch_fixed(root: Node3D, yard: Node3D = null) -> void:
 	# Keep glazing and animated children separate from fixed opaque parts.
 	var groups := {}
@@ -249,6 +282,8 @@ func _batch_fixed(root: Node3D, yard: Node3D = null) -> void:
 					colors.append(tint)
 		var batch := MeshInstance3D.new()
 		batch.name = "Fixed finish batch"
+		if finish.normal_enabled:
+			surface.generate_tangents()
 		var arrays := surface.commit_to_arrays()
 		if finish == cylinders:
 			arrays[Mesh.ARRAY_COLOR] = colors

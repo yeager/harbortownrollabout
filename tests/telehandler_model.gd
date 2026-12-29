@@ -19,6 +19,32 @@ func verify() -> void:
 		quit(1)
 		return
 	var cab := machine.get_node("Operator cab") as Node3D
+	assert(parts.seat == cab.get_node("Seat cushion"))
+	assert(parts.seat.position.is_equal_approx(Vector3(0,1.43,.27)))
+	var support_top := 0.0
+	for label in ["Cab floor", "Seat plinth", "Suspension core", "Seat pan", "Seat cushion"]:
+		var part := cab.get_node(label) as MeshInstance3D
+		var bounds := part.transform * part.get_aabb()
+		if label != "Cab floor":
+			assert(is_equal_approx(bounds.position.y, support_top), "Gap under " + label)
+		support_top = bounds.end.y
+	var cloth := parts.seat.material_override as StandardMaterial3D
+	assert(cloth.albedo_texture == preload("res://art/surfaces/weave.png"))
+	assert(cloth.normal_enabled and cloth.normal_texture and cloth.roughness_texture)
+	var upholstery := 0
+	var visible_vertices := 0
+	var upholstery_vertices := 0
+	for part: MeshInstance3D in cab.find_children("*", "MeshInstance3D", false, false):
+		if part.material_override != cloth:
+			continue
+		if part.visible:
+			assert(part.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV] != null)
+			assert(part.mesh.surface_get_arrays(0)[Mesh.ARRAY_TANGENT] != null)
+			visible_vertices += part.mesh.get_faces().size()
+		else:
+			upholstery += 1
+			upholstery_vertices += part.mesh.get_faces().size()
+	assert(upholstery == 6 and visible_vertices == upholstery_vertices)
 	var graphite: StandardMaterial3D = game.work_vehicle_yard.cylinder_finishes[Model.FRAME]
 	var shaft_count := 0
 	var source_vertices := 0

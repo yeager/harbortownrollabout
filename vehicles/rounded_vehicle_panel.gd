@@ -4,10 +4,11 @@ extends RefCounted
 ## vehicle parts, with analytic normals and cached metre-sized geometry.
 static var cache:={}
 const SEGMENTS:=3
-static func build(size:Vector3, requested_radius:float) -> ArrayMesh:
+static func build(size:Vector3, requested_radius:float, segments := SEGMENTS) -> ArrayMesh:
+	assert(segments >= 1)
 	assert(size.x>0 and size.y>0 and size.z>0 and requested_radius>0)
 	var radius:=minf(requested_radius,minf(size.x,minf(size.y,size.z))*.49)
-	var key:=Vector4(size.x,size.y,size.z,radius)
+	var key:=[size, radius, segments]
 	if cache.has(key):return cache[key]
 	var half:=size*.5;var core:=half-Vector3.ONE*radius
 	var surface:=SurfaceTool.new();surface.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -24,9 +25,9 @@ static func build(size:Vector3, requested_radius:float) -> ArrayMesh:
 			for side_v in [-1,1]:
 				var origin:=Vector3.ZERO;origin[u]=side_u*core[u];origin[v]=side_v*core[v]
 				var along:=Vector3.ZERO;along[axis]=core[axis]
-				for segment in SEGMENTS:
+				for segment in segments:
 					var normals:=PackedVector3Array()
-					for fraction in [float(segment)/SEGMENTS,float(segment+1)/SEGMENTS]:
+					for fraction in [float(segment)/segments,float(segment+1)/segments]:
 						var normal:=Vector3.ZERO;normal[u]=side_u*(1-fraction);normal[v]=side_v*fraction;normals.append(normal.normalized())
 					var a:=origin-along+normals[0]*radius;var b:=origin+along+normals[0]*radius
 					var c:=origin+along+normals[1]*radius;var d:=origin-along+normals[1]*radius
@@ -36,17 +37,17 @@ static func build(size:Vector3, requested_radius:float) -> ArrayMesh:
 		for y in [-1,1]:
 			for z in [-1,1]:
 				var signs:=Vector3(x,y,z);var origin:=core*signs
-				for i in SEGMENTS:
-					for j in range(SEGMENTS-i):
-						_corner_triangle(surface,origin,signs,radius,Vector2i(i,j),Vector2i(i+1,j),Vector2i(i,j+1),size)
-						if i+j<SEGMENTS-1:
-							_corner_triangle(surface,origin,signs,radius,Vector2i(i+1,j),Vector2i(i+1,j+1),Vector2i(i,j+1),size)
+				for i in segments:
+					for j in range(segments-i):
+						_corner_triangle(surface,origin,signs,radius,Vector2i(i,j),Vector2i(i+1,j),Vector2i(i,j+1),size,segments)
+						if i+j<segments-1:
+							_corner_triangle(surface,origin,signs,radius,Vector2i(i+1,j),Vector2i(i+1,j+1),Vector2i(i,j+1),size,segments)
 	surface.index()
 	var mesh:=surface.commit();cache[key]=mesh;return mesh
 
-static func _corner_triangle(surface:SurfaceTool,origin:Vector3,signs:Vector3,radius:float,a:Vector2i,b:Vector2i,c:Vector2i,size:Vector3) -> void:
+static func _corner_triangle(surface:SurfaceTool,origin:Vector3,signs:Vector3,radius:float,a:Vector2i,b:Vector2i,c:Vector2i,size:Vector3,segments:int) -> void:
 	var normals:=PackedVector3Array()
-	for pair in [a,b,c]:normals.append((Vector3(pair.x,pair.y,SEGMENTS-pair.x-pair.y)*signs).normalized())
+	for pair in [a,b,c]:normals.append((Vector3(pair.x,pair.y,segments-pair.x-pair.y)*signs).normalized())
 	_triangle(surface,origin+normals[0]*radius,origin+normals[1]*radius,origin+normals[2]*radius,normals[0],normals[1],normals[2],size)
 
 static func _triangle(surface:SurfaceTool,a:Vector3,b:Vector3,c:Vector3,na:Vector3,nb:Vector3,nc:Vector3,size:Vector3) -> void:

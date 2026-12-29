@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Support the telehandler seat and verify driver fit and cab rendering](model-reviews/telehandler-20261224.md#suspended-operator-seat)
+- [ ] Reduce the close-up cost of the woven pads while preserving driver fit.
 - [x] [Reuse the graphite finish on seven telehandler cab shafts and verify frame 48](test-reviews/clinic-oak.md#telehandler-cab-finish)
 - [x] [Prepare the oak before driving and compare eight eastern clinic runs](test-reviews/clinic-oak.md)
 - [x] [Prepare the telehandler cover before the eastern drive and trace the remaining tree hitch](test-reviews/clinic-east-cover.md)
