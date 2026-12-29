@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit the spare tyres to the fuel station rack and batch both rows](model-reviews/fuel-station.md#spare-tyre-rack)
 - [x] [Connect the bakery cup to its hanger and reduce the rim and handle geometry](model-reviews/bakery-whole-building-20261227.md#suspended-cup)
 - [x] [Fit fabric and metal finishes to the three rotating wash brushes](model-reviews/car-wash-whole-building-20261227.md#textile-rollers)
 - [x] [Reuse motorhome roof and window meshes across fleet instances](test-reviews/motorhome-mesh-reuse.md)

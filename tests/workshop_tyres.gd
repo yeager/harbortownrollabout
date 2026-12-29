@@ -14,6 +14,9 @@ func check() -> void:
 	game._on_vehicle_selected(game.QUATTRO)
 	game.start_button.pressed.emit()
 	game.set_process(false)
+	if not rack_supported(game):
+		fail("Each spare tyre must touch both rails")
+		return
 	game.weather.season_setting = 4
 	game.weather.weather_setting = 3
 	game.weather.tick(160)
@@ -254,4 +257,36 @@ func check_fitted_tyres_label(game: Node, key: String) -> bool:
 			return false
 	TranslationServer.set_locale(previous_locale)
 	game._refresh_status()
+	return true
+
+func rack_supported(game: Node) -> bool:
+	var tyres := game.find_child("Tyre casings", true, false) as MultiMeshInstance3D
+	var frame := game.find_child("Tyre rack frame", true, false) as MultiMeshInstance3D
+	if not tyres or not frame or tyres.multimesh.instance_count != 12 or frame.multimesh.instance_count != 8:
+		return false
+	var vertices := tyres.multimesh.mesh.get_faces()
+	if vertices.size() != 720 * 3:
+		return false
+	# Dummy rendering returns identity for every MultiMesh transform.
+	if DisplayServer.get_name() == "headless":
+		return true
+	for i in 12:
+		var pose := tyres.global_transform * tyres.multimesh.get_instance_transform(i)
+		var contacts := 0
+		for j in 8:
+			var beam := frame.global_transform * frame.multimesh.get_instance_transform(j)
+			var bounds := beam * frame.multimesh.mesh.get_aabb()
+			if bounds.size.x < 1.0:
+				continue
+			var touching := false
+			for vertex in vertices:
+				var point := pose * vertex
+				if bounds.grow(-.0001).has_point(point):
+					return false
+				if bounds.grow(.0001).has_point(point):
+					touching = true
+			if touching:
+				contacts += 1
+		if contacts != 2:
+			return false
 	return true

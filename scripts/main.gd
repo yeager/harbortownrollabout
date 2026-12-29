@@ -6890,6 +6890,35 @@ func _build_road_network() -> void:
 	_batch_world_boxes("Central kerb", kerbs, kerb_finish)
 	_batch_world_boxes("Central road paint", paint, marking_finish)
 
+func _rack_tyre_mesh() -> ArrayMesh:
+	# Closed cross-section from the bead across the shoulder and back through the liner.
+	var profile := PackedVector2Array([
+		Vector2(-.071,.19), Vector2(-.105,.25), Vector2(-.101,.317),
+		Vector2(-.082,.34), Vector2(.082,.34), Vector2(.101,.317),
+		Vector2(.105,.25), Vector2(.071,.19), Vector2(.054,.19),
+		Vector2(.075,.31), Vector2(-.075,.31), Vector2(-.054,.19)
+	])
+	const STEPS := 30
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for step in STEPS + 1:
+		var angle := TAU * step / STEPS
+		var radial := Vector3(0, cos(angle), sin(angle))
+		for j in profile.size():
+			var point := profile[j]
+			var tangent := ((point - profile[j - 1]).normalized()
+				+ (profile[(j + 1) % profile.size()] - point).normalized()).normalized()
+			surface.set_normal(radial * tangent.x - Vector3.RIGHT * tangent.y)
+			surface.set_uv(Vector2(float(step) / STEPS, float(j) / profile.size()))
+			surface.add_vertex(Vector3.RIGHT * point.x + radial * point.y)
+			if step > 0:
+				var a := (step - 1) * profile.size() + j
+				var b := (step - 1) * profile.size() + (j + 1) % profile.size()
+				for index in [a, b, a + profile.size(), b, b + profile.size(), a + profile.size()]:
+					surface.add_index(index)
+	return surface.commit()
+
+
 func _batch_world_boxes(label: String, boxes: Array[Transform3D], finish: Material, size := Vector3.ONE) -> void:
 	var box := BoxMesh.new()
 	box.size = size
@@ -17093,27 +17122,23 @@ func _build_new_blocks() -> void:
 	var tyre_sign := _road_sign_text(tyre_post,"Tyre service",Vector3(0,2.55,.11),.0045,Color("#edf7f7"))
 	_size_world_sign(tyre_sign,2.55)
 	var tyre_rack := STATION_DROP + Vector3(5.3,0,3.8)
-	var rack_finish := Color("#344d4d")
+	var rack_frame: Array[Transform3D] = []
 	for x in [-.97,.97]:
 		for z in [-.31,.31]:
-			_make_box("Tyre rack upright",Vector3(.065,1.94,.065),tyre_rack+Vector3(x,.97,z),rack_finish)
+			rack_frame.append(Transform3D(Basis.from_scale(Vector3(.065,1.94,.065)), tyre_rack + Vector3(x,.97,z)))
 	var rubber := _material(Color("#171a1b"),.91,false,"rubber")
-	var casing := TorusMesh.new()
-	casing.inner_radius = .19
-	casing.outer_radius = .34
-	casing.rings = 32
-	casing.ring_segments = 12
+	var tyres: Array[Transform3D] = []
+	# Rest on the inside corners of the two rails, three tread segments from bottom centre.
+	var centre_height := .035 + .34 * cos(PI / 5)
+	var rail_offset := .0425 + .34 * sin(PI / 5)
 	for shelf in [.17,1.04]:
-		for z in [-.24,.24]:
-			_make_box("Tyre rack beam",Vector3(2,.07,.085),tyre_rack+Vector3(0,shelf,z),rack_finish)
+		for z in [-rail_offset, rail_offset]:
+			rack_frame.append(Transform3D(Basis.from_scale(Vector3(2,.07,.085)), tyre_rack + Vector3(0,shelf,z)))
 		for slot in 6:
-			var tyre := MeshInstance3D.new()
-			tyre.name = "Tyre casing"
-			tyre.mesh = casing
-			tyre.material_override = rubber
-			tyre.rotation.z = PI*.5
-			tyre.position = tyre_rack+Vector3(-.76+slot*.30,shelf+.30,0)
-			add_child(tyre)
+			var centre := tyre_rack + Vector3(-.75 + slot * .30, shelf + centre_height, 0)
+			tyres.append(Transform3D(Basis.IDENTITY, centre))
+	_batch_world_boxes("Tyre rack frame", rack_frame, _material(Color("#344d4d")))
+	_batch_world_mesh("Tyre casings", tyres, _rack_tyre_mesh(), rubber)
 	var crossings: Array = street_signals.EAST_CROSSINGS.duplicate()
 	for x in street_signals.CENTRAL_BOULEVARD_CROSSINGS:
 		crossings.append(Vector3(x,0,0))
