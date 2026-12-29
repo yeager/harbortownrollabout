@@ -85,3 +85,18 @@ Separate Linux llvmpipe Compatibility launches at 960 × 760 saved the compariso
 | Snow | 3184 | 3162 | 54.98 | 54.50 |
 
 The mixed differences below half a millisecond do not establish an FPS improvement.
+
+## Garden fences
+
+[Street views of 12, 14, 16 and 18, original left and revised right](../verification/villa-fences.jpg). The [Magnus timber fence](https://outl1.se/trastaket-200x100-cm-vit-magnus) informed the spacing and proportions. Each lot now has nine grounded posts supporting six sections. Rails meet the pickets from behind. Each fence uses one MultiMesh. Collision spans and entrance widths are unchanged. The change addresses construction detail only. The four whole-building ratings remain 55/100.
+
+Pinned Godot NG 26443087b on Linux llvmpipe Compatibility at 900 × 720. In each paused street view the original and revised assemblies alternated in ABBA BAAB order with five settling and twelve measured frames per block.
+
+| Villa | Original draws | Revised draws | Original mean ms/frame | Revised mean ms/frame |
+|---|---:|---:|---:|---:|
+| 12 | 1989 | 1917 | 95.56 | 97.78 |
+| 14 | 1309 | 1227 | 59.92 | 55.13 |
+| 16 | 1403 | 1303 | 71.98 | 70.80 |
+| 18 | 1108 | 1026 | 62.45 | 63.07 |
+
+All views needed fewer draws. Frame times moved in both directions, so this does not establish an FPS improvement.

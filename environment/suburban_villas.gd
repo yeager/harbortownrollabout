@@ -533,11 +533,11 @@ class WindowBatch:
 			at + Vector3.DOWN * size.y * .50 + out * .07))
 
 	func install(lot: Node3D, trim: Material, glass: Material, stone: Material) -> void:
-		_group(lot, "Window frames", frames, trim)
-		_group(lot, "Window panes", panes, glass)
-		_group(lot, "Window sills", sills, stone)
+		install_boxes(lot, "Window frames", frames, trim)
+		install_boxes(lot, "Window panes", panes, glass)
+		install_boxes(lot, "Window sills", sills, stone)
 
-	func _group(lot: Node3D, title: String, parts: Array[Transform3D], finish: Material) -> void:
+	static func install_boxes(lot: Node3D, title: String, parts: Array[Transform3D], finish: Material) -> void:
 		var unit := BoxMesh.new()
 		unit.size = Vector3.ONE
 		unit.material = finish
@@ -600,18 +600,33 @@ func _grounds(lot: Node3D, index: int) -> void:
 	var fence_paint: Color = [TRIM, Color("#b48d58"), Color("#66786a"), Color("#c4b5a6")][index]
 	var picket_width: float = [.093, .115, .078, .135][index]
 	var picket_height: float = [.73, .80, .87, .75][index]
-	# Gaps in front of the driveway and path leave both open to the street.
+	var fence: Array[Transform3D] = []
+	# Keep every board inside the existing collision spans and leave both entrances open.
+	const POST := .14
 	for span in [Vector2(-8.1, -2.60), Vector2(-.70, 3.30), Vector2(7.32, 8.45)]:
-		var count := ceili((span.y - span.x) / .30)
-		for i in count:
-			var x := lerpf(span.x, span.y, float(i) / count)
-			_box(lot, "Garden picket", Vector3(picket_width, picket_height + .035 * (i % 3), .06), Vector3(x, .53, 8.42), fence_paint)
-		for y in [.36, .71]:
-			_box(lot, "Garden fence rail", Vector3(span.y - span.x, .067, .076), Vector3(span.x + (span.y - span.x) * .5, y, 8.39), fence_paint)
+		var bays := ceili((span.y - span.x - POST) / 2.0)
+		var pitch: float = (span.y - span.x - POST) / bays
+		var clear := pitch - POST
+		var count := ceili(clear / .30)
+		var step := clear / count
+		var height := picket_height + .26
+		for bay in bays + 1:
+			var post_x: float = span.x + POST * .5 + bay * pitch
+			fence.append(Transform3D(Basis.from_scale(Vector3(POST, height, POST)), Vector3(post_x, height * .5, 8.42)))
+			if bay == bays:
+				break
+			var start := post_x + POST * .5
+			for i in count:
+				var at := Vector3(start + (i + .5) * step, .53, 8.43)
+				fence.append(Transform3D(Basis.from_scale(Vector3(picket_width, picket_height, .06)), at))
+			for y in [.36, .71]:
+				var at := Vector3(start + clear * .5, y, 8.37)
+				fence.append(Transform3D(Basis.from_scale(Vector3(clear, .067, .06)), at))
 		for i in ceili((span.y - span.x) / .37):
 			var x: float = span.x + .16 + .37 * i
 			_bulb(lot.to_global(Vector3(x, .70 - .06 * sin(i * .63), 8.48)), _house_light(index, i))
 		world.roadside_solids.append(AABB(lot.to_global(Vector3(span.x, -.45, 8.34)), Vector3(span.y - span.x, 1.55, .16)))
+	WindowBatch.install_boxes(lot, "Garden fence", fence, world._material(fence_paint))
 	_mailbox(lot, index)
 	var bed_widths := [Vector2(2.60, 1.87), Vector2(2.17, 2.80), Vector2(2.98, 2.44), Vector2(2.28, 1.66)][index] as Vector2
 	var flowers: Array = [

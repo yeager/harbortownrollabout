@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Support the four villa fences with posts, batch the timber and test entrance clearance](model-reviews/villa-timber.md#garden-fences)
 - [x] [Separate metal, plastic and rubber finishes on all ten everyday cars](model-reviews/road-fleet.md#everyday-trim-materials)
 - [x] [Correct mirrored lettering and blue strips on road IDs 67–75 and verify both ends](model-reviews/road-fleet.md#everyday-registration-plates)
 - [x] [Reduce touring grille and wheel geometry and compare 36 camera angles in both orders](model-reviews/north-fleet.md#touring-grille-and-wheel-batches)

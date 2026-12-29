@@ -8,6 +8,21 @@ func _part(group: MultiMesh, index: int) -> Transform3D:
 		return group.get_meta("source_transforms")[index]
 	return group.get_instance_transform(index)
 
+func _check_fence(fence: MultiMesh) -> void:
+	var spans := [Vector2(-8.1, -2.60), Vector2(-.70, 3.30), Vector2(7.32, 8.45)]
+	var posts := [0, 0, 0]
+	for i in fence.instance_count:
+		var bounds := _part(fence, i) * fence.mesh.get_aabb()
+		assert(bounds.position.z >= 8.339 and bounds.end.z <= 8.501)
+		var inside := false
+		for j in spans.size():
+			if bounds.position.x >= spans[j].x - .001 and bounds.end.x <= spans[j].y + .001:
+				inside = true
+				if is_zero_approx(bounds.position.y):
+					posts[j] += 1
+		assert(inside, "Fence obstructs an entrance or extends beyond the lot")
+	assert(posts == [4, 3, 2])
+
 func check_villas() -> void:
 	var scene := preload("res://main.tscn")
 	var game = scene.instantiate()
@@ -103,6 +118,7 @@ func check_villas() -> void:
 			printerr("Missing villa entrance at house ", number)
 			quit(1)
 			return
+		_check_fence((lot.get_node("Garden fence") as MultiMeshInstance3D).multimesh)
 		var wall := lot.get_node("Painted timber walls") as MeshInstance3D
 		var boards := wall.material_override as ShaderMaterial
 		assert(boards and boards.shader == preload("res://environment/villa_boards.gdshader"))
