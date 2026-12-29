@@ -41,7 +41,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Wheel loader | 75 | 75 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Enamel and steel](model-reviews/district-fleet.md#wheel-loader-finishes) |
 | Farm tractor | 75 | 75 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 21](model-reviews/district-fleet.md) |
 | Food truck | 70 | 70 | 70 | 60 | 65 | 70 | **60/100** | 40 | [Shutter and doors](model-reviews/district-fleet.md#closed-food-truck) |
-| Ride-on mower | 70 | 70 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Orange covers](model-reviews/district-fleet.md#ride-on-mower-enamel) |
+| Ride-on mower | 75 | 70 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Guard clearance](model-reviews/district-fleet.md#mower-guard-clearance) |
 | Garbage truck | 65 | 65 | 70 | 55 | 60 | 65 | **55/100** | 45 | [Wheel hardware](model-reviews/district-fleet.md#refuse-truck-wheel-hardware) |
 | Shopping trike | 75 | 65 | 70 | 55 | 75 | 65 | **55/100** | 45 | [Shell and glazing](model-reviews/district-fleet.md#shopping-trike-shell-and-glazing) |
 | Pickup truck | 65 | 65 | 65 | 55 | 55 | 70 | **55/100** | 45 | [Road ID 26](model-reviews/district-fleet.md) |

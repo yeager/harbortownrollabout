@@ -37,7 +37,38 @@ func check_rider_fit(game) -> bool:
 
 	return true
 
+func check_wheel_clearance() -> void:
+	var model := preload("res://vehicles/ride_on_mower.glb").instantiate()
+	var tyres := model.find_children("All terrain tire*", "MeshInstance3D", true, false)
+	var guards := model.find_children("Wheel arch*", "MeshInstance3D", true, false)
+	assert(tyres.size() == 4 and guards.size() == 2)
+	var volumes := PackedFloat64Array()
+	for guard: MeshInstance3D in guards:
+		var triangles := guard.mesh.get_faces()
+		var volume := 0.0
+		for i in range(0, triangles.size(), 3):
+			volume += triangles[i].dot(triangles[i + 1].cross(triangles[i + 2])) / 6.0
+		volumes.append(volume)
+	# Mirroring the guard must preserve winding for backface culling.
+	assert(absf(volumes[0]) > .009 and absf(volumes[0] - volumes[1]) < .0001)
+	for tyre: MeshInstance3D in tyres:
+		var wheel := tyre.transform * tyre.get_aabb()
+		var centre := Vector2(wheel.get_center().y, wheel.get_center().z)
+		var radius := maxf(wheel.size.y, wheel.size.z) * .5
+		for board: MeshInstance3D in model.find_children("Footboard*", "MeshInstance3D", true, false):
+			assert(not wheel.grow(.01).intersects(board.transform * board.get_aabb()))
+		# Check the full swept tread circle even between the guard stations.
+		for guard: MeshInstance3D in guards:
+			var faces: PackedVector3Array = guard.transform * guard.mesh.get_faces()
+			for i in faces.size():
+				var a := faces[i]
+				var b := faces[i - 2 if i % 3 == 2 else i + 1]
+				var closest := Geometry2D.get_closest_point_to_segment(centre, Vector2(a.y, a.z), Vector2(b.y, b.z))
+				assert(centre.distance_to(closest) > radius + .01)
+	model.free()
+
 func check_perimeter() -> void:
+	check_wheel_clearance()
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	game._on_vehicle_selected(game.MOWER)

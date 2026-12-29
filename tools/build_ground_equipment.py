@@ -50,6 +50,47 @@ def rod(name,a,b,r,mat):
     a,b = Vector(a),Vector(b)
     return disc(name,(a+b)/2,r,(a-b).length,mat,b-a)
 
+def mower_guard(side):
+    # Longitudinal stations give the pressed guard a narrow nose and a rear flare.
+    # Each row specifies distance, inner edge, outer edge and crown height.
+    stations = [
+        (-.274, .281, .399, .531), (-.259, .266, .423, .549),
+        (-.196, .252, .457, .575), (-.084, .249, .471, .593),
+        (.094, .243, .474, .604), (.243, .229, .482, .625),
+        (.355, .218, .506, .642), (.476, .219, .526, .635),
+        (.582, .245, .531, .614), (.673, .299, .525, .581),
+        (.737, .376, .509, .535), (.747, .398, .494, .521),
+    ]
+    section = [(0, -.048), (0, -.017), (.055, -.006), (.24, 0),
+               (.78, -.003), (.94, -.014), (1, -.036), (1, -.067),
+               (.96, -.074), (.90, -.070), (.85, -.042), (.15, -.038)]
+    vertices = [(side * (inner + (outer-inner)*u), y, z+dz)
+                for y, inner, outer, z in stations for u, dz in section]
+    width = len(section)
+    faces = []
+    for row in range(len(stations)-1):
+        for col in range(width):
+            a = row*width + col
+            b = row*width + (col+1)%width
+            faces.append((a, b, b+width, a+width))
+    faces.extend([tuple(reversed(range(width))), tuple(range(len(vertices)-width, len(vertices)))])
+    mesh = bpy.data.meshes.new("Rolled mower guard")
+    mesh.from_pydata(vertices, [], faces)
+    mesh.materials.append(paint)
+    obj = bpy.data.objects.new("Wheel arch", mesh)
+    bpy.context.collection.objects.link(obj)
+    bpy.ops.object.select_all(action="DESELECT")
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.normals_make_consistent(inside=False)
+    bpy.ops.uv.smart_project(island_margin=.017)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    for face in mesh.polygons:
+        face.use_smooth = len(face.vertices) == 4
+
+
 def mower_tire(x,y):
     # A closed tire section with radiused shoulders and a shallow centre channel.
     profile = [
@@ -184,15 +225,15 @@ for side in (-1,1):
     box("Mower headlight lens",(x-side*.032,-1.349,.213),(.064,.017,.037),lamp_glass,.006)
     box("Front amber indicator",(x+side*.043,-1.349,.213),(.049,.017,.037),amber_glass,.006)
 for side in (-1,1):
-    box("Wheel arch",(side*.37,.1,.57),(.30,.92,.17),paint,.08)
-    box("Footboard",(side*.28,-.39,.36),(.30,.58,.07),frame)
+    mower_guard(side)
+    box("Footboard",(side*.212,-.39,.39),(.22,.58,.12),frame,.014)
     box("Footboard tread plate",(side*.175,-.302,.458),(.228,.465,.020),rubber,.007)
     for row in range(7):
         box("Footboard grip rib",(side*.175,-.494+row*.062,.471),
             (.183,.026,.012),frame,.005)
     for y in (-.501,-.109):
         disc("Footboard recessed fastener",(side*.282,y,.472),.012,.008,steel)
-        box("Footboard carrier",(side*.294,y,.329),(.25,.069,.042),frame,.009)
+        box("Footboard carrier",(side*.236,y,.329),(.168,.069,.042),frame,.009)
     for y in (-.43,.58):
         x=side*.43
         mower_tire(x,y)
@@ -281,7 +322,12 @@ box("Seat back",(0,.395,.92),(.49,.10,.37),seat,.047).rotation_euler.x=-.15
 for x in (-.204,.204):
     box("Backrest mounting lug",(x,.392,.724),(.054,.059,.102),frame,.011)
     disc("Backrest mounting pin",(x*1.14,.399,.739),.018,.019,steel,(1,0,0))
-box("Column cover",(0,-.54,.54),(.24,.24,.38),paint,.065).rotation_euler.x=-.16
+cover = box("Column cover",(0,-.54,.526),(.192,.204,.328),paint,.036)
+for vertex in cover.data.vertices:
+    if vertex.co.z > 0:
+        vertex.co.x *= .72
+        vertex.co.y *= .75
+cover.rotation_euler.x = -.16
 rod("Column",(0,-.56,.55),(0,-.39,.94),.029,frame)
 wheel_center = Vector((0,-.39,.94))
 wheel_tilt = -.36

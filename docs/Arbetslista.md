@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Clear the mower tyres, reshape both guards and taper the steering column cover](model-reviews/district-fleet.md#mower-guard-clearance).
 - [x] [Match mower covers and vinyl and check both drivers and the seven-pass meadow route](model-reviews/district-fleet.md#ride-on-mower-enamel).
 - [x] [Close the food truck shutter gap and distinguish the rear doors from their seals](model-reviews/district-fleet.md#closed-food-truck).
 - [x] [Remove repeating freezer paint bands and compare 72 driving positions](model-reviews/mixed-fleet.md#freezer-enamel-mapping).
