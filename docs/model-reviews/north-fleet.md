@@ -332,4 +332,10 @@ Assisted work checked the tape normals and alternating colors, 301 flow frames a
 
 Godot NG 26443087b on Linux Compatibility, llvmpipe. Direct GLB comparisons returned 349, 134 and 406 draws for both variants. Roof triangles rose from 564 to 1,396. The other 200 meshes retained identical index and attribute payloads. The replacement triangles had nonzero area. No FPS gain claimed.
 
-Fresh scene import and steering_rake passed. In a [daylight drive](../verification/vintage-canvas-drive.jpg) with seed 74 and held throttle, road ID 44 moved 3.899 m over 180 manual steps at 60 Hz. The roof leaves the rear lantern and bench visible. Two white traffic vehicles appear to overlap at the intersection. Check their actual bounds before diagnosing a collision. Material and detail estimates rise to 60 and 70. The low tub sides, slab seats and limited driving checks leave overall confidence at 55.
+Fresh scene import and steering_rake passed. In a [daylight drive](../verification/vintage-canvas-drive.jpg) with seed 74 and held throttle, road ID 44 moved 3.899 m over 180 manual steps at 60 Hz. The roof leaves the rear lantern and bench visible. The [overhead replay](#touring-intersection) resolves the apparent traffic overlap. Material and detail estimates rise to 60 and 70. The low tub sides, slab seats and limited driving checks leave overall confidence at 55.
+
+### Touring intersection
+
+Compare the [rear camera](../verification/vintage-canvas-drive.jpg) and [overhead camera](../verification/touring-overhead.jpg) after 180 fixed steps at 60 Hz. Both runs moved the vintage car 3.899 m. The two white vehicles turn past one another with a visible gap.
+
+Run [touring_intersection.gd](../../tests/touring_intersection.gd) with pinned Godot NG 26443087b, headless and fresh XDG paths. At the photographed step, projecting visible MeshInstance3D vertices onto the second vehicle's lateral axis separated the two intervals by 0.602 m. This is a lower bound on separation for the sampled geometry. The projection uses mesh vertices before shader deformation. Across 360 steps, none of 68,400 automated traffic pair checks exceeded 1 mm of footprint overlap. The pair count excludes the player and parked cars. No driving logic changed.
