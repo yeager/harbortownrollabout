@@ -26,7 +26,7 @@ func assemblies(model:Node) -> Array[Node]:
 	var found:Array[Node]=[]
 	for node in model.find_children('*','Node3D',true,false):
 		var label:=String(node.name)
-		if label in ["Marking platform equipment", "Stowed suction pipes and side guards", "Door bolt circle", "Jetting hose coil", "Suction hose ribs"]:
+		if label in ["Spray carriage hardware", "Marking platform equipment", "Stowed suction pipes and side guards", "Door bolt circle", "Jetting hose coil", "Suction hose ribs"]:
 			found.append(node)
 		if label=='Formed commercial frame' or label=='Supported rear wheel bodywork' or label=='Supported vacuum equipment lockers' or label.begins_with('Supported body subframe ') or label.begins_with('Curved vacuum tank saddle '):found.append(node)
 	return found
@@ -60,7 +60,14 @@ func verify() -> void:
 			assert(carriage.get_node("Paint nozzle").layers == 1)
 			assert(carriage.get_node("Gauge wheel axle/Gauge wheel pivot").is_in_group("yard_wheels"))
 			var hardware := carriage.get_node("Spray carriage hardware") as MeshInstance3D
-			assert(hardware.get_meta("fixed_source_meshes") >= 6)
+			assert(hardware.get_meta("fixed_source_meshes") >= 20)
+			var tyre := carriage.get_node("Gauge wheel axle/Gauge wheel pivot/Gauge wheel") as MeshInstance3D
+			var faces: PackedVector3Array = tyre.global_transform.affine_inverse() * hardware.global_transform * hardware.mesh.get_faces()
+			var cylinder := tyre.mesh as CylinderMesh
+			for i in range(0, faces.size(), 3):
+				assert(not preload("res://tests/helpers/tyre_clearance.gd").intersects(
+					faces.slice(i, i + 3), cylinder.top_radius, cylinder.height * .5, .005),
+					"Spray hardware overlaps the gauge tyre")
 			assert(not deck.get_aabb().has_point(deck.to_local(carriage.global_position)))
 			if not cold_only:
 				assert(deck.mesh.has_meta("fixed_vehicle_lods"))

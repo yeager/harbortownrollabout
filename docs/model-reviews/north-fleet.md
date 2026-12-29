@@ -215,3 +215,13 @@ The blue [Clean S sewer cleaning truck](https://www.clean-s.jp/car/) informed th
 Using the crop bounds from the enamel review above, pixels with any channel at 255 fell from 23,782 to 2,209 on the rear and from 25,243 to 238 on the side. The counts include nearby hardware. Near-white counts held at 2,105 and 230 respectively. The intermediate lighter blue left 19,282 clipped pixels on the side in a slightly different camera position.
 
 [Day and night city views](../verification/vacuum-satin-city.jpg) retain the separate straps and side pipe. All six vacuum tests and the menu drive passed. Two isolated 960 × 760 Linux llvmpipe comparisons used four moving views, five settling frames and twelve measured frames per block. ABBA BAAB throughput rose from 20.48 to 21.35 FPS and BAAB ABBA from 23.38 to 25.05 FPS. Each finish had 192 frames per run. All eight final RGB frames matched their repeats. Close-up mean time rose slightly in the reverse run (52.41 to 52.78 ms). These results cover the fixture only.
+
+## Marking carriage fork
+
+The [striping machine reference](https://en.hardmanuh.cz/linelazer-iv-3900/) shows the relationship between the side spray equipment and rolling support. The twin fork is an original fit to the existing gauge wheel. In the [comparison](../verification/marker-fork.jpg), the previous single block on the left extended 51.5 mm into the tyre width and ended 50 mm above the axle. The two steel cheeks on the right reach the hub through brass pins. A bridge joins the cheeks to the yellow shield. The nozzles have separate collars.
+
+The assembly check clips every fixed carriage triangle against the tyre cylinder with a 5 mm margin. The nozzle remains the job origin and the gauge wheel retains its independent rolling pivot. Cold and cached builds matched. Detail rises to 70. The plain deck and sharp supply bends still limit material and likeness, leaving the provisional minimum at 55.
+
+Pinned Linux Compatibility on llvmpipe with eight workers, 960 × 760, ABBA BAAB, four settling and eight timed frames per block. In sheet order draw calls changed from 501 to 495, 139 to 133, 134 to 128 and 479 to 470. Mean frame times in ms changed from 76.88 to 75.97, 43.97 to 48.83, 36.95 to 37.92 and 58.78 to 57.29. The full model gained 576 base triangles. No overall FPS gain was established.
+
+[Level asphalt views](../verification/marker-fork-road.jpg) show the wheel on the road. At truck position (−218, −0.02, 2.35) the gauge tyre can still sink into the raised sidewalk because the carriage follows the chassis. The crosswalk, centerline and parking jobs passed at a 40 cm offset. The picture-menu drive passed.

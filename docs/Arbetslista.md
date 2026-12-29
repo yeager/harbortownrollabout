@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Clear the marking truck gauge tyre and support both hub ends](model-reviews/north-fleet.md#marking-carriage-fork).
+- [ ] Check marking carriage height across the curb at x = −218 and z = 2.35 without moving the paint guide sideways.
 - [x] [Share work truck steering rims and reject slower distance simplification](test-reviews/work-rim.md).
 - [x] [Model the four-axle mobile vacuum waste truck and demonstrate street docking in Sickla Udde](model-reviews/mobile-waste.md).
 - [x] [Recover highlights on the vacuum truck barrel and dished ends](model-reviews/north-fleet.md#satin-tank-paint).

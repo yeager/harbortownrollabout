@@ -2628,20 +2628,9 @@ func build_marking_truck(parent: Node3D) -> void:
 	var arm := _pivot(parent, "Spray carriage slide", rail_origin)
 	_box(arm, "Slide beam", Vector3(.89,.095,.15), Vector3(.36,0,0), STEEL)
 	var carriage := _pivot(arm, "Spray head carriage", Vector3(.74,0,0))
-	_box(carriage, "Carriage casting", Vector3(.31,.14,.42), Vector3.ZERO, FRAME)
-	_box(carriage, "Height adjustment bracket", Vector3(.14,.28,.13), Vector3(0,-.17,0), STEEL)
-	_box(carriage, "Spray shield", Vector3(.42,.095,.58), Vector3(0,-.24,0), YELLOW)
-	for x in [-.12,.12]:
-		_cylinder(carriage, "Paint nozzle", .043,.17,Vector3(x,-.38,-.13), STEEL)
-		_cylinder(carriage, "Glass bead dispenser", .049,.16,Vector3(x,-.38,.13), Color("#b19866"))
-		_shaft(carriage, "Paint feed line", Vector3(x,-.025,-.11),Vector3(x,-.31,-.13),.016,TIRE)
-		_shaft(carriage, "Bead feed line", Vector3(x,-.02,.09),Vector3(x,-.31,.13),.018,Color("#687957"))
-	_box(carriage, "Gauge wheel fork", Vector3(.16,.30,.095), Vector3(.21,-.35,.20), STEEL)
-	# The nozzle is the gameplay origin. Batch only trim fixed to the sliding carriage.
-	var trim: Array[MeshInstance3D] = []
-	trim.assign(carriage.find_children("*", "MeshInstance3D", false, false))
-	trim.erase(carriage.get_node("Paint nozzle"))
-	_group_rigid_trim(carriage, trim, "Spray carriage hardware")
+	# Keep the spray origin independent of the cached carriage and rolling tyre.
+	_cylinder(carriage, "Paint nozzle", .043,.17,Vector3(-.12,-.38,-.13), STEEL)
+	preload("res://vehicles/marking_platform.gd").new().build_carriage(self, carriage)
 	var gauge_axle := _pivot(carriage, "Gauge wheel axle", Vector3(.28,-.55,.20))
 	gauge_axle.rotate_y(PI)
 	var gauge_wheel := _pivot(gauge_axle, "Gauge wheel pivot", Vector3.ZERO)
