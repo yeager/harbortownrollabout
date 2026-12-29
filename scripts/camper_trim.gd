@@ -56,16 +56,21 @@ static func fit(model: Node3D) -> void:
 			_strip(st, side, 1.154, -2.15, y - .125, .46, .25, ALLOY)
 			_strip(st, side, 1.155, -2.13, y - .105, .42, .21, GRAPHITE)
 			for i in 8:
-				_strip(st, side, 1.157, -2.13, y - .096 + i * .025, .42, .013, ALLOY)
+				# The lower edge projects 9 mm from the dark vent recess.
+				var low: float = y - .096 + i * .025
+				st.set_normal(Vector3(side * .013, .009, 0).normalized())
+				st.set_color(ALLOY)
+				for corner in ([0, 1, 2, 0, 2, 3] if side > 0 else [0, 2, 1, 0, 3, 2]):
+					var top: bool = corner >= 2
+					st.add_vertex(Vector3(side * (1.155 if top else 1.164),
+							low + (.013 if top else 0.0), -2.13 if corner in [0, 3] else -1.71))
 	st.index()
 	var trim := seals.pop_back() as MeshInstance3D
 	trim.name = "Coach window seals and vent trim"
 	trim.transform = Transform3D.IDENTITY
 	trim.mesh = st.commit()
-	var finish := StandardMaterial3D.new()
-	finish.vertex_color_use_as_albedo = true
-	finish.vertex_color_is_srgb = true
-	finish.roughness = .52
+	var finish := ShaderMaterial.new()
+	finish.shader = preload("res://environment/camper_trim.gdshader")
 	trim.material_override = finish
 	for seal in seals:
 		seal.free()

@@ -174,3 +174,13 @@ Road ID 50 passed the menu driving test, including active cushion materials, gra
 The material costs more when the seat fills the screen. These samples establish no general gameplay FPS gain or Windows result.
 
 [City comparisons](../verification/quad-saddle-city.jpg) show the seated driver from three angles in daylight and at night. The rear shell stays unchanged and the seam remains visible behind the rider.
+
+## Motorhome glazing and vents
+
+[Daylight comparison](../verification/camper-reflections.jpg) and [opposite side in low light](../verification/camper-dusk.jpg) put the previous model on the left. The [side photograph](https://commons.wikimedia.org/wiki/File%3AAdria_Matrix_670_SL_%2801%29.jpg) and [additional vehicle gallery](https://campercenterrotterdam.nl/camper-kopen/details/kampeerauto/1045560-adria-matrix-m-670-sl-160-pk-lengtebedden.html/) informed the smoked glazing and light metal vent surrounds. Both motorhomes use the existing Portland Landing Pad panorama by Greg Zaal, Poly Haven, CC0. The reflection follows the camera and dims with the surface lighting. It cannot show passing game traffic. All six insulated windows remain opaque.
+
+Each of the four vents has eight sloping blades with a 9 mm projection. Vertex colors separate satin alloy from graphite seals in one surface. The shared motorhome retains 49,184 base triangles. Four daylight views on pinned Linux llvmpipe Compatibility retained 101, 260, 511 and 468 draw calls. Mean frame times in ms were 29.61 to 27.61, 23.51 to 22.17, 27.47 to 27.42 and 17.49 to 17.67. Short static samples with timing spikes cannot establish a driving FPS gain.
+
+Material response rises from 55 to 60 on both entries. The standalone motorhome remains at 55 overall because the cab transition is too round. The combination reaches 60 provisionally. The caravan shell still needs separate work.
+
+Both gallery driving tests passed, including the blade counts and glass texture checks. The campsite test verified approach, parked alignment, payment and receipt with a maximum articulation of 18.76 degrees.

@@ -28941,6 +28941,7 @@ func _build_road_model(index: int) -> Node3D:
 		if not camper_glazing:
 			camper_glazing = ShaderMaterial.new()
 			camper_glazing.shader = preload("res://environment/camper_glazing.gdshader")
+			camper_glazing.set_shader_parameter("skyline", preload("res://environment/portland_landing_pad.exr"))
 		for pane: MeshInstance3D in model.find_children("Living area window*", "MeshInstance3D", true, false):
 			if not pane.name.contains("gasket"):
 				pane.material_override = camper_glazing

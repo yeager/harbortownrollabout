@@ -1,19 +1,21 @@
 shader_type spatial;
 
-// Living-area windows sit on opaque insulation. Keep them in the opaque pass.
-varying float height;
-varying float reflected_elevation;
+// Opaque insulated panes use the same panoramic light source as the city bus.
+uniform sampler2D skyline : source_color, filter_linear, repeat_enable;
+varying vec3 reflection;
 
 void vertex() {
-	height = VERTEX.y;
 	vec3 incident = normalize((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
 	vec3 normal = normalize(MODELVIEW_NORMAL_MATRIX * NORMAL);
-	reflected_elevation = (INV_VIEW_MATRIX * vec4(reflect(incident, normal), 0.0)).y;
+	reflection = mat3(INV_VIEW_MATRIX) * reflect(incident, normal);
 }
 
 void fragment() {
-	float sky = smoothstep(-0.45, 0.18, reflected_elevation + height * 0.55);
-	ALBEDO = mix(vec3(0.032, 0.063, 0.080), vec3(0.115, 0.21, 0.27), sky);
+	vec3 ray = normalize(reflection);
+	vec2 uv = vec2(atan(ray.x, -ray.z) / TAU + 0.5, acos(clamp(ray.y, -1.0, 1.0)) / PI);
+	vec3 light = texture(skyline, uv).rgb;
+	float edge = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+	ALBEDO = vec3(0.055, 0.105, 0.132) + light / (1.0 + light) * (0.50 + 0.32 * edge * edge);
 	METALLIC = 0.22;
 	ROUGHNESS = 0.17;
 }

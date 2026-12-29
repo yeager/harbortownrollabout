@@ -36,6 +36,20 @@ func check_camper_lamps(game) -> bool:
 	var trim := game.vehicle_model.find_child("Coach window seals and vent trim", true, false) as MeshInstance3D
 	if trim == null or trim.mesh.get_surface_count() != 1 or trim.get_aabb().size.x < 2.31:
 		return false
+	if game.camper_glazing.get_shader_parameter("skyline") != preload("res://environment/portland_landing_pad.exr"):
+		return false
+	var finish := trim.get_active_material(0) as ShaderMaterial
+	if not finish or finish.shader != preload("res://environment/camper_trim.gdshader"):
+		return false
+	var trim_faces := trim.mesh.get_faces()
+	var blades := Vector2i.ZERO
+	for i in range(0, trim_faces.size(), 3):
+		var normal := (trim_faces[i + 2] - trim_faces[i]).cross(trim_faces[i + 1] - trim_faces[i]).normalized()
+		if normal.y > .55 and normal.y < .59 and absf(normal.x) > .8:
+			blades[0 if normal.x < 0 else 1] += 1
+	# Two triangles per blade, eight blades per vent, two vents per side.
+	if blades != Vector2i(32, 32):
+		return false
 	var windows := 0
 	for pane: MeshInstance3D in game.vehicle_model.find_children("Living area window*", "MeshInstance3D", true, false):
 		if not pane.name.contains("gasket"):
