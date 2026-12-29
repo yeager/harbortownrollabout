@@ -13,6 +13,22 @@ func mesh_cost(mesh: MeshInstance3D) -> Dictionary:
 		triangles += count / 3
 	return {"surfaces": mesh.mesh.get_surface_count(), "triangles": triangles}
 
+func check_gable_finish(gable: MeshInstance3D, wall: MeshInstance3D, direction: int) -> void:
+	assert(gable.material_override == wall.material_override)
+	var top := gable.mesh.surface_get_arrays(0)
+	var base := wall.mesh.surface_get_arrays(0)
+	var matched := 0
+	for i in 3:
+		assert(absf(top[Mesh.ARRAY_TANGENT][4 * i + 2] + direction) < .001)
+		var point: Vector3 = gable.position + top[Mesh.ARRAY_VERTEX][i]
+		for j in base[Mesh.ARRAY_VERTEX].size():
+			if base[Mesh.ARRAY_NORMAL][j].x * direction < .99:
+				continue
+			if point.distance_to(wall.position + base[Mesh.ARRAY_VERTEX][j]) < .001:
+				assert(top[Mesh.ARRAY_TEX_UV][i].distance_to(base[Mesh.ARRAY_TEX_UV][j]) < .001)
+				matched += 1
+	assert(matched == 2, "Both eaves must meet the side wall without a plaster seam")
+
 func check_tiled_roof(roof: MeshInstance3D) -> void:
 	assert(mesh_cost(roof).surfaces == 1 and mesh_cost(roof).triangles == 36)
 	var finish := roof.mesh.surface_get_material(0) as StandardMaterial3D
@@ -93,6 +109,9 @@ func run() -> void:
 		if core.position.z != -38 or not is_equal_approx(core.position.y, 2.35): continue
 		var shell := core.transform * core.get_aabb()
 		assert(absf(shell.position.x - wall_edge) < .0001, "Party walls must meet")
+		var plaster := core.get_active_material(0) as StandardMaterial3D
+		assert(plaster.albedo_texture and plaster.normal_enabled and plaster.normal_texture and plaster.roughness_texture)
+		assert(not plaster.detail_enabled and not plaster.uv2_triplanar)
 		wall_edge = shell.end.x
 		wall_count += 1
 	assert(wall_count == 5 and absf(wall_edge + 17.75) < .0001)
@@ -102,6 +121,7 @@ func run() -> void:
 		var points := gable.mesh.get_faces()
 		assert(points.size() == 3)
 		var direction := -1 if gable.position.x < -31.2 else 1
+		check_gable_finish(gable, game.townhouse_shells[0 if direction < 0 else -1], direction)
 		assert(absf(gable.position.x + 31.2 - direction*13.45) < .0001)
 		assert((points[2]-points[0]).cross(points[1]-points[0]).x * direction > 0)
 	var townhouses = infill.get_node("Townhouse details")

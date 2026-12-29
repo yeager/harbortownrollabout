@@ -62,3 +62,24 @@ Godot NG 26443087b on Linux Compatibility, eight llvmpipe workers at 960 × 760.
 | Yard entrance through fence | 73.20 | 77.73 | 750 |
 
 The close yard view regressed. Five lower means in static views do not establish an overall gameplay FPS gain.
+
+## Continuous plaster
+
+The [Björnsonsgatan 147 exterior in Bromma](https://www.notar.se/kopa-bostad/objekt/5L22J00RHR09ADBN) informed the uninterrupted painted wall areas and contrast with window surrounds. It is a finish reference only. The [six paired city views](../verification/townhouse-plaster.jpg) show the flat paint on the left and the new surface on the right. The two close views show the green entrance and the rust gable.
+
+The five houses use the existing mineral albedo and fine-grain normal and roughness maps. A 1.15 color multiplier compensates for the gray mineral texture. Each gable shares the finish of the corresponding end house. The tangent follows the direction of increasing U on that side of the box. V continues above the eaves at the same scale as the 5.1 m wall. The test compares UVs at both joins on both gables. All 61 occluders fit inside their shells and the access test retained clearance for 39 destinations.
+
+Material response rises to 60 on all five homes. Overall scores remain 55 because the repeated elevation, plain foundations and identical window spacing still limit architectural likeness. A small dark mark on the exposed roof ridge remains visible in the close gable view.
+
+Linux Compatibility on pinned Godot NG 26443087b with eight llvmpipe workers at 960 × 760. Three ABBA rounds per view, four settling and six timed frames per block, 36 timed frames per finish. Only the seven material overrides changed in the paused city. The control used the original colors and roughness on the same geometry including the newly assigned gable UVs.
+
+| View | Flat ms | Plaster ms | Draws in both |
+| --- | ---: | ---: | ---: |
+| West yard | 115.19 | 106.12 | 4125 |
+| Street | 74.40 | 71.12 | 4521 |
+| Summer night | 52.15 | 52.79 | 924 |
+| Winter night | 100.13 | 98.18 | 1003 |
+| Street entrance | 113.82 | 109.25 | 10748 |
+| West gable | 81.95 | 84.19 | 2565 |
+
+The close gable and summer night views were slower. The mixed timings do not establish a driving FPS improvement.

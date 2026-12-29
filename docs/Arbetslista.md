@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Align mineral plaster across five townhouse shells and both exposed gables](model-reviews/townhouses.md#continuous-plaster).
 - [x] [Fit ten townhouse doors and remove concealed trim faces across the five homes](model-reviews/townhouses.md#entrance-hardware).
 - [x] [Fit steel post shoes, beam saddles and glazing bars at the north pavilion](model-reviews/north-pavilion.md#post-and-roof-joints).
 - [x] [Limit distant delivery van details and check both sides at four distances](test-reviews/delivery-van-stalls.md#distant-detail-range).

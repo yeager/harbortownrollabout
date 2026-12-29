@@ -16828,6 +16828,19 @@ func _make_tree(pos: Vector3, scale_factor: float, species := "", planting_heigh
 	trunks.append(Vector3(pos.x, 0.19 * tree.scale.x, pos.z))
 	tree_count += 1
 
+func _townhouse_plaster(paint: Color) -> StandardMaterial3D:
+	# Compensate for the mineral map's average gray so the street palette stays legible.
+	var finish := _material(paint * Color(1.15, 1.15, 1.15), .92, false, "mineral")
+	finish.albedo_texture = finish.detail_albedo
+	finish.normal_texture = finish.detail_normal
+	finish.normal_enabled = true
+	finish.normal_scale = .65
+	finish.detail_enabled = false
+	finish.uv2_triplanar = false
+	finish.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	finish.uv1_scale = Vector3(12, 12, 1)
+	return finish
+
 func _build_new_blocks() -> void:
 	var centers := PackedVector3Array()
 	for i in 5:
@@ -16837,7 +16850,9 @@ func _build_new_blocks() -> void:
 		var end := -1 if i == 0 else (1 if i == 4 else 0)
 		var width := 5.4 if end == 0 else 5.35
 		var center := p - Vector3.RIGHT * end * .025
-		townhouse_shells.append(_make_box("Townhouse", Vector3(width, 5.1, 7), center + Vector3.UP * 2.35, paint))
+		var plaster := _townhouse_plaster(paint)
+		townhouse_shells.append(_make_box("Townhouse", Vector3(width, 5.1, 7),
+				center + Vector3.UP * 2.35, paint, false, self, plaster))
 		building_bounds.append(AABB(center + Vector3(-width*.5, -1, -3.5), Vector3(width, 8, 7)))
 		centers.append(p)
 		if end != 0:
@@ -16846,12 +16861,18 @@ func _build_new_blocks() -> void:
 			var face := SurfaceTool.new()
 			face.begin(Mesh.PRIMITIVE_TRIANGLES)
 			face.set_normal(Vector3.RIGHT * end)
+			# Continue the BoxMesh side face across the eaves, including its tangent.
+			var corner := Vector2(1.0 / 3.0, 0) if end > 0 else Vector2(0, .5)
+			face.set_tangent(Plane(Vector3.FORWARD * end, 1))
+			face.set_uv(corner + Vector2(1.0 / 3.0, 0))
 			face.add_vertex(Vector3(0, 0, -3.5 * end))
+			face.set_uv(corner)
 			face.add_vertex(Vector3(0, 0, 3.5 * end))
+			face.set_uv(corner + Vector2(1.0 / 6.0, -1.53 / 10.2))
 			face.add_vertex(Vector3(0, 1.53, 0))
 			attic.mesh = face.commit()
 			attic.position = p + Vector3(2.65 * end, 4.9, 0)
-			attic.material_override = _material(paint)
+			attic.material_override = plaster
 			add_child(attic)
 		address_signs.register(p+Vector3(0,2.38,3.54),Vector2(p.x,0),true)
 	city_infill.build_townhouse_details(centers)
