@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Move all four ladder truck outrigger covers clear of the lockers and uncover the rear reflectors](model-reviews/north-fleet.md#ladder-truck-outrigger-covers).
 - [x] [Compare linden alpha testing and leaf triangulation on two junction drive orders](test-reviews/junction-tree-lod.md#linden-leaves-at-the-junction).
 - [x] [Replace ten rear heater bars with a continuous fastback grid and verify visibility through occupied glazing](model-reviews/early-fleet.md#fastback-rear-window-heater).
 - [x] [Fit fastback mirrors and side mouldings and check glass, headlamp and fuel cap clearance](model-reviews/early-fleet.md#fastback-mirrors-and-side-mouldings).

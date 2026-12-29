@@ -523,11 +523,13 @@ def build():
         for y in (-1.03, 3.38):
             part("Stowed outrigger jack", (side * 1.02, y, .94), (.29, .24, .57), PAINT_RED)
             part("Outrigger foot", (side * 1.03, y, .64), (.33, .29, .065), DARK)
-            part("Outrigger cover gasket", (side * 1.175, y, .958), (.028, .345, .395), DARK, .012)
-            part("Outrigger cover", (side * 1.194, y, .958), (.036, .318, .368), PAINT_RED, .012)
-            part("Outrigger cover reflector", (side * 1.214, y, .875), (.012, .246, .067), PAINT_YELLOW, .005)
-            part("Outrigger cover recessed latch", (side * 1.212, y, 1.04), (.014, .098, .045), DARK, .008)
-            part("Outrigger cover latch grip", (side * 1.218, y, 1.04), (.012, .065, .017), METAL, .003)
+            # Keep the gasket above the foot and below the shutter guide.
+            apron = .054 if y > 0 else 0.0
+            part("Outrigger cover gasket", (side * (1.175 + apron), y, .838), (.028, .345, .310), DARK, .012)
+            part("Outrigger cover", (side * (1.194 + apron), y, .838), (.036, .318, .284), PAINT_RED, .012)
+            part("Outrigger cover reflector", (side * (1.214 + apron), y, .765), (.012, .246, .067), PAINT_YELLOW, .005)
+            part("Outrigger cover recessed latch", (side * (1.212 + apron), y, .900), (.014, .098, .045), DARK, .005)
+            part("Outrigger cover latch grip", (side * (1.218 + apron), y, .900), (.012, .065, .017), METAL, .003)
         for axle_y in (-2.58, 1.62, 2.69):
             axle_label = "Front" if axle_y < 0 else "Rear"
             # The arc clears the tyre at full radius and stays inside the mirror width.
