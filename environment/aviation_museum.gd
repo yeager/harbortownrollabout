@@ -76,7 +76,7 @@ func build(town: Node3D) -> void:
 	for side in [-1,1]:
 		_wall("Entrance wing", Vector3(wing_width, 4.4, SIDE_FRONT_Z - WING_FRONT_Z),
 			Vector3(side * wing_center_x, 2.2, (SIDE_FRONT_Z + WING_FRONT_Z) * .5), navy)
-		_box("Clerestory backing", Vector3(wing_width, 2.82, .26),
+		_opaque_panel("Clerestory backing", Vector3(wing_width, 2.82, .26),
 			Vector3(side * wing_center_x, 5.78, SIDE_FRONT_Z - .13), zinc)
 		for x in [5.8, 9.55, 13.3, 17.05]:
 			_box("Clerestory frame", Vector3(3.46,2.15,.40), Vector3(side*x,6.1,-8.71), zinc)
@@ -89,7 +89,7 @@ func build(town: Node3D) -> void:
 	_box("Entrance marquee", Vector3(10.6,.27,2.55), Vector3(0,4.07,-9.65), copper)
 	_box("Marquee lettering panel", Vector3(10.35,1.05,.15), Vector3(0,4.62,-10.87), navy)
 	_sign("Aviation museum", Vector3(0,4.61,-10.98), .018, 9.6)
-	_box("Roof", Vector3(42,ROOF_THICKNESS,26.75), Vector3(0,ROOF_CENTER_Y,4.18), zinc)
+	_opaque_panel("Roof", Vector3(42,ROOF_THICKNESS,26.75), Vector3(0,ROOF_CENTER_Y,4.18), zinc)
 	var strip: StandardMaterial3D = city._material(Color("#fff0d1"), .55, true)
 	for z in ROOF_BEAM_Z:
 		_box("Roof beam %.2f" % z, Vector3(40.5,.38,.30), Vector3(0,ROOF_BEAM_HEIGHT,z), navy)
@@ -445,8 +445,13 @@ func _add_exhibit_bounds(plane: Node3D, bounds: AABB) -> void:
 	exhibit_bounds_owners[city.building_bounds.size()] = plane.name
 	city.building_bounds.append(bounds)
 
-func _wall(title: String, size: Vector3, at: Vector3, tint: Color) -> void:
+func _opaque_panel(title: String, size: Vector3, at: Vector3, tint: Color) -> MeshInstance3D:
 	var piece := _box(title,size,at,tint)
+	city.building_occluder_cores.append(piece)
+	return piece
+
+func _wall(title: String, size: Vector3, at: Vector3, tint: Color) -> void:
+	var piece := _opaque_panel(title,size,at,tint)
 	city.building_bounds.append(piece.global_transform * piece.get_aabb())
 
 func _floor(title: String, size: Vector3, at: Vector3, tint: Color) -> MeshInstance3D:

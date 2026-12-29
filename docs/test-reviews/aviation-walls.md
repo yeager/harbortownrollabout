@@ -1,0 +1,28 @@
+# Aviation museum visibility
+
+The opaque walls, entrance wings, header, fascia, two clerestory backings and roof register ten boxes with the existing building occlusion system. The door remains open. No aircraft, glass, sign, pedestrian or parking surface serves as an occluder. The building test checks the panel count, materials, entrance clearance, empty hall volume and every corner of the inset occluders. The museum scenario covers ten exhibits and walking access.
+
+## Frontage sweep
+
+Pinned Linux Godot NG 26443087b, Compatibility, 960 × 760 Xvfb, Mesa llvmpipe with eight workers on CPUs 0–7 and 16–23. Pause the daylight city, hide the UI and alternate only the ten museum occluders. Use a 55 degree vertical field of view and 95 m far plane. Settle 24 frames at local (-30, 3, -22), then advance x by 1.25 m across 49 frames ending at 30 m. Aim at (x + 5, 1.8, -8).
+
+The first enabled block hit a 231 ms stall. Including cold frames the trial averaged 26.74 FPS enabled and 32.36 disabled. Repeat in a fresh process with one complete pass per state before measurement. A is disabled and B enabled.
+
+| Order | A FPS | B FPS |
+| --- | ---: | ---: |
+| BAAB | 27.40 | 30.70 |
+| ABBA | 25.42 | 28.86 |
+
+Across 196 warm frames per state, average submissions fell from 754 to 573 and throughput rose from 26.37 to 29.75 FPS. Twelve of 18 paired captures were RGB identical. Six differed only in a narrow strip of distant water, also changing between repetitions in the same state. Ten additional pairs looking through the entrance, around the hall and toward exterior walls and roof were RGB identical.
+
+## Driving camera
+
+Use seed 74 and road ID 29, daylight, adaptive resolution off, held throttle and a fixed 60 Hz simulation. At each of 64 positions, alternate draw order AB, BA, BA, AB. Allow one settling frame per state and time the next rendered frame. The simulation does not advance between A and B. These timings isolate rendering and exclude simulation time.
+
+An eastbound approach from (-414, 37.35) at five ticks per sample entered the tram reservation and stopped at x = -391.72. The museum was peripheral. The render rates were effectively unchanged at 16.73 and 16.69 FPS. All ten image pairs matched.
+
+At x = −365.5, heading south from z = 39.5 into visitor parking, the same protocol at two ticks per sample gave 18.78 and 18.72 FPS with identical average draw counts. **Discard both rapid-toggle timings for attribution.** The occlusion structure rebuilds asynchronously and a single settling frame did not demonstrate that the requested state was active. The paired views still check visual stability. The parking images differed by one channel level over distant water.
+
+For a settled comparison, record the vehicle transform, camera transform and field of view at each of 49 successive positions on the visitor approach, two simulation ticks per position. Replay these poses with the city held fixed, the same 80 m far plane and 24 settling frames per block. Warm both states over the route and then record BAAB.
+
+The [parking approach](../verification/aviation-parking.jpg) covered z = 39.51 to 43.68. Settled draw counts fell from 1,956 to 1,750 and primitives from 244,540 to 209,539. Across 98 frames per state, rendering went from 18.22 to 18.54 FPS. The small timing difference is within run variation. Only the distant water strip varied in the 18 paired captures. The stronger result is specific to the [side-facing frontage sweep](../verification/aviation-frontage.jpg). Neither route measures hardware GPU or Windows performance.

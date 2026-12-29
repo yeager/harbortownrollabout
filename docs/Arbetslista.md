@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Cull hidden aviation exhibits behind solid museum panels](test-reviews/aviation-walls.md)
 - [x] [Clear the heavy recovery boom and fit flanged winch drums](model-reviews/south-fleet.md#recovery-winches)
 - [x] [Fit cruiser saddle piping and separate the alloy and chrome finishes](model-reviews/south-fleet.md#cruiser-saddle-and-alloy)
 - [x] [Fit tapered sleeves and steering hands to cruiser and moped grips](model-reviews/south-fleet.md#cruiser-grip-and-cuff)
