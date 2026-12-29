@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Measure distant parked shadows from four townhouse views](test-reviews/townhouse-shadow-cost.md).
+- [ ] Verify a camera-depth bound for parked shadows during turns and open-road drives under low sun.
 - [x] [Close the townhouse ridge notch and fit street canopies and a continuous plinth](model-reviews/townhouses.md#street-canopies-and-ridge).
 - [x] [Align mineral plaster across five townhouse shells and both exposed gables](model-reviews/townhouses.md#continuous-plaster).
 - [x] [Fit ten townhouse doors and remove concealed trim faces across the five homes](model-reviews/townhouses.md#entrance-hardware).
