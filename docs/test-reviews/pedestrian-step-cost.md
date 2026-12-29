@@ -14,3 +14,22 @@ Median CPU savings were small and p95 was mixed. Headless results establish no r
 Separate fixed daylight drives at 60 simulation steps per second produced identical player, camera, pedestrian, traffic and tram state digests over 1,210 steps. Compatibility llvmpipe RGB captures at 960 × 760 matched exactly at steps 40, 180, 360, 600, 900 and 1209 counting from zero.
 
 Passed pedestrian_crosswalk_broadphase (36,720 cases), pedestrian_parked_grid, neighbour_crossing (two green crossings and 277 red wait frames), pedestrian_aid_wheels and wheelchair_meeting.
+
+## Parked vehicle candidates
+
+Baseline bc70d506, AMD Linux with pinned NG 26443087b. Read the cached cell directly when no parked vehicle is tilted. A missing cell uses the grid’s unbounded list. Concatenate only when both lists are needed. The list is never edited during traversal.
+
+Seed 74, CPUs 0–7 and 16–23, fresh user directories. Record twenty walkers for 300 simulated steps after ten warmup steps at 60 Hz. Replay at 0.4 m clearance against the final parked layout. For the mixed set, add 32 local points per parked vehicle. Rotate the first vehicle around X for the second pass. Median microseconds over eight batches per implementation in repeated ABBA BAAB order. Graphics checks ran on separate cores.
+
+| Points | Tilt in radians | Hits per batch | Original µs | Revised µs |
+|---|---:|---:|---:|---:|
+| 6000 | 0 | 0 | 5276.5 | 4661 |
+| 6000 | 0.18 | 0 | 6076.5 | 5544 |
+| 8464 | 0 | 1932 | 8701.5 | 7685.5 |
+| 8464 | 0.18 | 1932 | 11446 | 10400 |
+
+The lookup alone took 9–12% less time. Two 1200-step drives alternated the implementations in opposite orders after ten warmup steps. The complete pedestrian phase took 789.969 vs 785.390 ms and 413.493 vs 413.470 ms over 600 calls each. Substantial run-to-run variation and a negligible second difference preclude a general frame rate claim. Both drives covered 128.81 m with matching traffic, pedestrian and rail traces.
+
+The parked grid matched full scans on 29,524 queries and 2,970 dynamic cases. The 36,720 crosswalk checks and container walking test passed.
+
+Separate uninstrumented daytime drives on llvmpipe Compatibility at 900 × 720 matched the trajectory hash across 1,210 steps. All RGB pixels matched at steps 40, 180, 360, 600, 900 and 1209.

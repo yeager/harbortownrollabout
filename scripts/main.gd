@@ -20008,8 +20008,15 @@ func _near_parked_vehicle(p: Vector3, margin: float, bounds: Array[Rect2] = [], 
 		return true
 	var point := Vector2(p.x, p.z)
 	var use_bounds := not bounds.is_empty() and margin <= .4
-	var slots = grid.get(_walking_obstacle_cell(p), []) + grid.get("unbounded", []) \
-		if use_bounds and not grid.is_empty() else range(parked_cars.size())
+	var slots: Array
+	if use_bounds and not grid.is_empty():
+		# A missing cell only needs the tilted vehicles. Reuse either list when possible.
+		var tilted: Array = grid["unbounded"]
+		slots = grid.get(_walking_obstacle_cell(p), tilted)
+		if not tilted.is_empty() and not is_same(slots, tilted):
+			slots = slots + tilted
+	else:
+		slots = range(parked_cars.size())
 	for i: int in slots:
 		if use_bounds and bounds[i].has_area() and not bounds[i].has_point(point):
 			continue
