@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Replace the stretching pump ram with a sliding rod and check deployment, trim and retraction](model-reviews/north-fleet.md#pump-lift-ram)
 - [x] [Open the concrete hose bore and verify round flow against the rising slab](model-reviews/north-fleet.md#concrete-pump-outlet)
 - [x] [Reduce submitted rim geometry on five work trucks and compare moving wheels](test-reviews/carrier-rim-lod.md)
 - [x] [Fit guarded marking guns to the cached carriage and verify the spray origin after loading](model-reviews/north-fleet.md#spray-guns)

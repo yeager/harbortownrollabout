@@ -3,6 +3,23 @@ extends SceneTree
 func _initialize() -> void:
 	check.call_deferred()
 
+func check_ram(rig) -> void:
+	var barrel := rig.cylinder as MeshInstance3D
+	var rod := rig.piston as MeshInstance3D
+	var half_barrel := Vector3.UP * (barrel.mesh as CylinderMesh).height * .5
+	var half_rod := Vector3.UP * (rod.mesh as CylinderMesh).height * .5
+	var base := barrel.transform * -half_barrel
+	var head := rod.transform * half_rod
+	var mouth := barrel.transform * half_barrel
+	var hidden := rod.transform * -half_rod
+	assert(base.distance_to(Vector3(-.26,.20,.63)) < .001)
+	assert(head.distance_to(rig.piston_pin.position) < .001)
+	assert(head.distance_to(rig.joints[0].transform * Vector3(-.26,1.38,1.27)) < .001)
+	assert(absf(base.distance_to(mouth) - .98) < .001)
+	assert(absf(head.distance_to(hidden) - .78) < .001)
+	assert(Geometry3D.get_closest_point_to_segment(hidden, base, mouth).distance_to(hidden) < .001)
+	assert(mouth.distance_to(hidden) > .20 and head.distance_to(mouth) > .26)
+
 func check() -> void:
 	var game = preload("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -34,6 +51,7 @@ func check() -> void:
 		game.pump_boom.active = deploy
 		for step in 150:
 			game.pump_boom.advance(1.0 / 60.0, 0.0, Vector4.ZERO)
+			check_ram(game.pump_boom)
 			for support in game.pump_boom.supports:
 				if support.position.z > 0:
 					var pad := support.get_node("Jack pad") as MeshInstance3D
@@ -53,6 +71,11 @@ func check() -> void:
 			assert(is_equal_approx(rig.joints[0].rotation.x, .035))
 			rig.slew = 0.0
 			rig.advance(.1, 0.0, Vector4(-1, 0, 0, 0))
+			assert(rig.hose.global_transform.is_equal_approx(steady))
+			for trim in [-.16, .16, 0.0]:
+				rig.trim.x = trim
+				rig.advance(0.0, 0.0, Vector4.ZERO)
+				check_ram(rig)
 			assert(rig.hose.global_transform.is_equal_approx(steady))
 	if not game.route_arrows[0].visible or game.route_arrows[0].position.z <= game.ambulance.position.z \
 			or game.turn_preview.text != tr("Reverse") or not game.turn_preview.visible:

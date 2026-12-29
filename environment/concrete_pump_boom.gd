@@ -1,5 +1,9 @@
 extends RefCounted
 
+const RAM_BASE := Vector3(-.26,.20,.63)
+const ROD_ANCHOR := Vector3(-.26,1.38,1.27)
+const BARREL_LENGTH := .98
+const ROD_LENGTH := .78
 const POUR_BAY_SLEW := .14
 
 var active := false
@@ -63,11 +67,8 @@ func advance(delta: float, swing: float, adjustments: Vector4) -> void:
 		joints[index].rotation.x = lerpf(folded[index], 0.0, deployment) + trim[index]
 		bend += joints[index].rotation.x
 	hose.rotation.x = lerpf(PI*.5,0.0,smoothstep(.87,1.0,progress)) - bend
-	var base := Vector3(-.26,.20,.63)
-	var head := joints[0].transform * Vector3(-.26,1.38,1.27)
-	var gland := base.lerp(head,.62)
-	_fit_ram(cylinder,base,gland)
-	_fit_ram(piston,gland,head)
+	var head := joints[0].transform * ROD_ANCHOR
+	pose_ram(cylinder, piston, head)
 	piston_pin.position = head
 
 func _position_supports() -> void:
@@ -80,8 +81,9 @@ func _position_supports() -> void:
 		support.get_node("Swivel foot").position.y = .101 + .26 * (1.0 - jacks)
 		support.get_node("Jack pad").position.y = .0375 + .26 * (1.0 - jacks)
 
-func _fit_ram(part: MeshInstance3D, base: Vector3, head: Vector3) -> void:
-	var span := head - base
-	part.position = (base + head) * .5
-	part.basis = Basis(Quaternion(Vector3.UP, span.normalized()))
-	part.scale.y = span.length() / (part.mesh as CylinderMesh).height
+static func pose_ram(barrel: MeshInstance3D, rod: MeshInstance3D, head: Vector3) -> void:
+	# Both parts keep their length. The hidden portion of the rod slides inside the barrel.
+	var axis := (head - RAM_BASE).normalized()
+	var orientation := Basis(Quaternion(Vector3.UP, axis))
+	barrel.transform = Transform3D(orientation, RAM_BASE + axis * (BARREL_LENGTH * .5))
+	rod.transform = Transform3D(orientation, head - axis * (ROD_LENGTH * .5))

@@ -2240,14 +2240,24 @@ func build_pump_truck(parent: Node3D) -> void:
 		bend += joint.rotation.x
 		previous_joint = joint
 		previous_origin = start
-	var ram_base := Vector3(-.26,.20,.63)
+	const Pump = preload("res://environment/concrete_pump_boom.gd")
 	var first_hinge := turret.get_node("Boom hinge 1") as Node3D
-	var ram_pin := first_hinge.transform * Vector3(-.26,1.38,1.27)
-	var gland := ram_base.lerp(ram_pin,.62)
+	var ram_pin := first_hinge.transform * Pump.ROD_ANCHOR
 	var bracket := _box(turret, "Lift cylinder mounting bracket", Vector3(.38,.28,.66), Vector3(-.16,.11,.39), FRAME)
-	_shaft(turret, "Boom lift cylinder", ram_base, gland,.106, STEEL)
-	_shaft(turret, "Boom lift piston", gland, ram_pin,.061, STEEL)
-	var pin := _cylinder(turret, "Lift cylinder pin", .128,.12, ram_base, FRAME, Vector3.RIGHT)
+	var barrel := _cylinder(turret, "Boom lift cylinder", .106, Pump.BARREL_LENGTH, Vector3.ZERO, RED)
+	barrel.material_override = enamel
+	var rod := _cylinder(turret, "Boom lift piston", .061, Pump.ROD_LENGTH, Vector3.ZERO, STEEL)
+	var chrome := pipe_steel.duplicate() as StandardMaterial3D
+	chrome.albedo_color = Color("#d8e1e6")
+	chrome.roughness = .24
+	rod.material_override = chrome
+	# Both ends stay buried inside the barrel and clevis pin.
+	var shaft := rod.mesh.duplicate() as CylinderMesh
+	shaft.cap_bottom = false
+	shaft.cap_top = false
+	rod.mesh = shaft
+	Pump.pose_ram(barrel, rod, ram_pin)
+	var pin := _cylinder(turret, "Lift cylinder pin", .128,.12, Pump.RAM_BASE, FRAME, Vector3.RIGHT)
 	_cylinder(turret, "Lift piston pin", .10,.29,ram_pin,FRAME,Vector3.RIGHT)
 	bracket.material_override = bearing.material_override
 	var fixed: Array[MeshInstance3D] = [bearing, bracket, pin]
