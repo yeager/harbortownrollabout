@@ -58,6 +58,10 @@ static func schedule(parent: Node, game: Node) -> void:
 		var guide := car.find_child("Continuous headlamp Y light guide", true, false) as MeshInstance3D
 		if guide:
 			street.sample_surface(guide, Vector3(-1.25, 0, -3), preload("res://scripts/turn_indicators.gd").new().amber)
+	var kebab_van := game.get_node_or_null("KebabVan")
+	if kebab_van:
+		street.sample_surface(kebab_van.find_child("Cab backrest insert", true, false) as MeshInstance3D)
+	street.sample_surface(game.get_node_or_null("Surveyed city infill/north_pavilion/Infill pavilion glass") as MeshInstance3D)
 	var library := game.get_node_or_null("Biblioteket")
 	if library:
 		for part in ["Upper glazing", "Granite lintel"]:
