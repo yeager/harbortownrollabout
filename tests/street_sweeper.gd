@@ -327,6 +327,10 @@ func check_player_job(game: Node3D, sweeper: Node3D) -> bool:
 		return false
 	var coins: int = game.wallet
 	var points: int = game.delivery_points
+	var zone := game.mission_marker.get_node("ArrivalZone") as MeshInstance3D
+	assert(zone.is_visible_in_tree() and is_equal_approx(zone.scale.x, .65))
+	assert(zone.mesh.get_faces().size() / 3 <= 1024)
+	assert(not game.mission_marker.get_node("Mission beacon").visible)
 	var receipt := "Leaves cleared."
 	var receipts: int = game.phone.delivery_receipts.count(receipt)
 	var previous := 0

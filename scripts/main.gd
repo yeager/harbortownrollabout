@@ -33078,6 +33078,8 @@ func _build_target_marker() -> void:
 	add_child(mission_marker)
 	var ring := MeshInstance3D.new()
 	var torus := TorusMesh.new()
+	# Preserve the circular outline and simplify only the thin tube cross-section.
+	torus.ring_segments = 8
 	torus.inner_radius = .946
 	torus.outer_radius = 1.0
 	ring.mesh = torus
@@ -34383,6 +34385,8 @@ func _update_mission_marker() -> void:
 		taxi_roof_diffuser.emission_enabled = mode == "playing" and not free_drive and taxi_leg % 2 == 0
 	_update_bus_board()
 	if not is_instance_valid(mission_marker): return
+	# The beacon would cover the leaf pile and pass through the gutter brushes.
+	mission_marker.get_node("Mission beacon").visible = vehicle_index != SWEEPER
 	# The paving marker starts at the machine itself. Keep long translated
 	# directions above the canopy and restore world sizing for other jobs.
 	var marker_label: Label3D = mission_marker.get_node("MissionLabel")

@@ -9,6 +9,7 @@ func has_task(game, source: String) -> bool:
 		return false
 	game.phone._show_action_rows(game.phone._active_jobs())
 	var row := game.phone.action_rows.get_child(0).get_child(1) as Label
+	assert(game.mission_marker.get_node("Mission beacon").is_visible_in_tree())
 	var caption := game.mission_marker.get_node("MissionLabel") as Label3D
 	return row.can_auto_translate() and row.tr(row.text) == tr(source) \
 		and caption.text == tr(source) and game.mission_label.text == tr(source)
