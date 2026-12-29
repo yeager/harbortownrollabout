@@ -176,13 +176,21 @@ func _update_belts() -> void:
 	var length := circuit.get_baked_length()
 	for side in belts.size():
 		offsets[side] = fposmod(offsets[side], length)
-		var x := -track_center if side == 0 else track_center
+	# Both belts follow the same path when their phases match.
+	var paired := belts.size() == 2 and offsets.x == offsets.y
+	var right := belts[1].multimesh if paired else null
+	var lateral := Vector3.RIGHT * track_center
+	for side in (1 if paired else belts.size()):
+		var shift := -lateral if side == 0 else lateral
+		var phase := offsets[side]
 		var multimesh := belts[side].multimesh
-		for index in shoe_count:
-			var along := fposmod(index * length / shoe_count + offsets[side], length)
+		for index: int in shoe_count:
+			var along := fposmod(index * length / shoe_count + phase, length)
 			var position := circuit.sample_baked(along)
 			var before := circuit.sample_baked(fposmod(along - .045, length))
 			var after := circuit.sample_baked(fposmod(along + .045, length))
 			var back := after.direction_to(before)
 			var orientation := Basis(Vector3.RIGHT, back.cross(Vector3.RIGHT), back)
-			multimesh.set_instance_transform(index, Transform3D(orientation, position + Vector3.RIGHT * x))
+			multimesh.set_instance_transform(index, Transform3D(orientation, position + shift))
+			if paired:
+				right.set_instance_transform(index, Transform3D(orientation, position + lateral))
