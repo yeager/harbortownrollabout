@@ -237,3 +237,11 @@ The driven truck samples one height beneath the rest axle after bridge alignment
 [Driving, parked and re-entered](../verification/marker-parked.jpg) in the playable city. Before this follow-up, getting out at (−218, −0.02, 2.35) dropped the hub from 175 mm to 90 mm above world zero. All three states now give (−216.18, 0.175, 6.09). The parked copy samples the surface when placed or returned to the depot. There is no parked per-frame update.
 
 The road marking test switches seats at the curb and on level asphalt, checks the visible axle within 1 mm and completes the three painting jobs. Fleet parking passed. A separate pinned Linux headless check cleared traffic, saved at x = −218, reset slide height and resumed through menu mode. Slide heights were 660, 745 and 745 mm at z = 0, 1.4 and 2.35 respectively, matching the saved poses before another drive tick. The existing 180 mm upward travel limit still applies.
+
+## Marking pressure gauges
+
+[Same cameras, previous left and revised right](../verification/marker-dials.jpg). The [Bourdon dial reference](https://ancor.com.my/Pressure-Gauges.php) informed the pale face, steel rim and black scale. Each gauge has nine long divisions and sixteen subdivisions on a 270 degree arc. Shared flat marks replace seven cylindrical bars per gauge. The bezels and faces now have 24 sides. Lower grips near the middle leave the dials clearer from the seat. The pointers remain static and the scales have no numeric calibration. Detail stays at 70 pending work on the plumbing.
+
+The complete fixture dropped from 111,874 to 111,718 triangles with unchanged draw counts across four cameras. Cold and cached assembly checks and all three road marking tasks passed on pinned Godot NG 26443087b.
+
+Two Linux llvmpipe runs reversed the order of four eight-frame blocks per variant per view. Mean frame times in ms (old to new) were 56.8 to 63.2 and 57.7 to 58.3 head-on, 43.9 to 50.9 and 28.2 to 28.8 oblique, 62.6 to 62.5 and 58.1 to 58.1 above the controls, 66.2 to 66.0 and 48.3 to 52.7 wide. Close-ups were slower. This is a visual change with no demonstrated FPS gain.

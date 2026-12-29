@@ -67,20 +67,32 @@ func build(builder, parent: Node3D) -> void:
 	_tube(Vector3(-.44, 1.27, 2.08), Vector3(-.44, 1.96, 2.08), .052, steel)
 	_box("Regulator cabinet", Vector3(-.44, 2.045, 2.08), Vector3(.56, .26, .18), teal, .023)
 	_box("Switch shelf", Vector3(-.44, 1.94, 2.23), Vector3(.56, .048, .17), steel)
+	var major_tick := QuadMesh.new()
+	major_tick.size = Vector2(.004, .012)
+	var minor_tick := QuadMesh.new()
+	minor_tick.size = Vector2(.002, .006)
 	for side in [-1, 1]:
 		var dial := Vector3(-.44 + side*.132, 2.061, 2.17)
-		_tube(dial, dial + Vector3.BACK*.024, .077, steel)
-		_tube(dial + Vector3.BACK*.024, dial + Vector3.BACK*.029, .064, enamel)
+		_tube(dial, dial + Vector3.BACK*.024, .077, steel, 24)
+		_tube(dial + Vector3.BACK*.024, dial + Vector3.BACK*.029, .064, enamel, 24)
 		_tube(dial + Vector3.BACK*.032, dial + Vector3(side*.026,.041,.032), .005, rubber)
 		_tube(dial + Vector3.BACK*.028, dial + Vector3.BACK*.039, .011, rubber)
-		for tick in 7:
-			var angle := (tick - 3) * .63
+		# Printed scale on the enamel face, below the raised pointer.
+		for tick in 25:
+			var angle := (tick - 12) * PI / 16.0
 			var edge := Vector3(sin(angle), cos(angle), 0)
-			_tube(dial + edge*.048 + Vector3.BACK*.032, dial + edge*.057 + Vector3.BACK*.032, .003, rubber)
-		var stem := Vector3(-.44 + side*.058, 1.964, 2.254)
+			var ink := major_tick if tick % 3 == 0 else minor_tick
+			var mark := MeshInstance3D.new()
+			mark.mesh = ink
+			mark.material_override = rubber
+			mark.position = dial + edge * (.058 - ink.size.y * .5) + Vector3.BACK * .0295
+			mark.rotation.z = -angle
+			root.add_child(mark)
+			parts.append(mark)
+		var stem := Vector3(-.44 + side*.034, 1.964, 2.254)
 		_tube(stem, stem + Vector3.UP*.021, .034, rubber)
-		_tube(stem, stem + Vector3.UP*.076, .012, steel)
-		_tube(stem + Vector3.UP*.071, stem + Vector3.UP*.106, .029, yellow)
+		_tube(stem, stem + Vector3.UP*.055, .012, steel)
+		_tube(stem + Vector3.UP*.050, stem + Vector3.UP*.085, .029, yellow)
 	Fixed.build_lod_cached(root, parts, GROUP, KEY)
 	# Use existing mesh UVs to avoid three texture projections per sample.
 	for surface in [steel, rubber, teal, yellow, enamel]:
@@ -137,13 +149,13 @@ func _box(label: String, at: Vector3, size: Vector3, finish: Material, radius :=
 	parts.append(part)
 	return part
 
-func _tube(a: Vector3, b: Vector3, radius: float, finish: Material) -> void:
+func _tube(a: Vector3, b: Vector3, radius: float, finish: Material, segments := 0) -> void:
 	var part: MeshInstance3D = yard._cylinder(root, "Plumbing", radius, a.distance_to(b), (a + b) * .5, Color.WHITE, b - a)
 	# Narrow fittings need fewer facets than the tanks. Never edit the shared yard cylinder.
 	if radius < .10:
 		if not fittings.has(part.mesh):
 			var fitting := part.mesh.duplicate() as CylinderMesh
-			fitting.radial_segments = 8 if radius < .05 else 12
+			fitting.radial_segments = segments if segments else (8 if radius < .05 else 12)
 			fittings[part.mesh] = fitting
 		part.mesh = fittings[part.mesh]
 	part.material_override = finish
