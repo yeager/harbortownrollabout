@@ -1,6 +1,8 @@
 """Check selectable vehicle ratings, assembled scene scores and review links."""
 import json
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -10,6 +12,11 @@ def constant(file, key):
     source = (ROOT / "scripts" / file).read_text(encoding="utf-8")
     value = source.split(f"const {key} := ", 1)[1]
     return json.JSONDecoder().raw_decode(value.replace(",\n]", "\n]"))[0]
+
+
+def report_range(group, scores):
+    lowest = min(scores)
+    print(f"{group} range {lowest}–{max(scores)} out of 100, {scores.count(lowest)} at the minimum.")
 
 
 def check_scene_ratings(ledger):
@@ -49,10 +56,24 @@ def check_scene_ratings(ledger):
             headings = re.findall(r"^#+ (.+)$", review.read_text(encoding="utf-8"), re.MULTILINE)
             if anchor not in {re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-") for h in headings}:
                 raise ValueError(f"Missing review section {link}")
+    report_range("Assembled subjects", [min(axes) for axes in subjects.values()])
     print(f"Checked {len(subjects)} assembled subjects, inventory scores and review links.")
 
 
+def check_mesh_register():
+    generated = subprocess.check_output(
+        [sys.executable, ROOT / "tools/model_register.py"], cwd=ROOT, encoding="utf-8"
+    )
+    if generated != (ROOT / "docs/ModelRegister.md").read_text(encoding="utf-8"):
+        raise ValueError(
+            "Stale mesh register. Stage new mesh sources and run "
+            "python3 tools/model_register.py > docs/ModelRegister.md"
+        )
+    print("Checked tracked mesh sources and geometry counts against the register.")
+
+
 def check():
+    check_mesh_register()
     names = constant("vehicle_labels.gd", "ROAD_NAMES")
     # The menu includes the bus route in the public label.
     main = (ROOT / "scripts/main.gd").read_text(encoding="utf-8")
@@ -87,6 +108,7 @@ def check():
     for slot, ((name, identity), row) in enumerate(zip(expected, rows), 1):
         if row[:3] != [str(slot), name, identity] or not row[3].startswith(f"[Provisional {scores[name]}/100]"):
             raise ValueError(f"Check slot {slot} for {name} ({identity})")
+    report_range("Gallery", list(scores.values()))
     print(f"Checked {len(rows)} gallery identities, six-axis minima, gaps and indexed scores.")
 
 

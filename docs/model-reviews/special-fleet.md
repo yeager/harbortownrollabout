@@ -18,7 +18,7 @@ The first inspection omitted the instanced belts. Both revised angles include th
 
 ## Coverage
 
-Run `python3 tools/check_gallery_ratings.py` from the project root to verify slot order, labels, stable identities, minima, gaps and indexed ratings. The 96 provisional vehicle ratings span 45–65. Twelve entries share the lowest rating. The check verifies ledger consistency only. Separate buildings, people, props and variants remain under review.
+Run `python3 tools/check_gallery_ratings.py` from the project root to verify slot order, labels, stable identities, minima, gaps and indexed ratings. The checker reports the current score ranges and counts at the minimum for each group. It also compares the [mesh register](../ModelRegister.md) with tracked source files. Visual quality still needs manual review. Separate buildings, people, props and variants remain under review.
 
 ## Motorboat console and engine cover
 

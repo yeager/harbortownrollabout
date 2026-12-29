@@ -1,6 +1,6 @@
 # Runtime mesh source register
 
-260 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
+269 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
 
 ## Characters (25)
 
@@ -32,7 +32,7 @@
 | [UpperSleeve.obj](<../characters/UpperSleeve.obj>) | 768 | — | — |
 | [commuter.glb](<../characters/commuter.glb>) | 24,472 | 1 | 3 |
 
-## Environment (104)
+## Environment (105)
 
 | Source | Triangles | Materials | Images |
 | --- | ---: | ---: | ---: |
@@ -40,6 +40,7 @@
 | [atlas_rail.obj](<../environment/atlas_rail.obj>) | 664 | — | — |
 | [atlas_slab.obj](<../environment/atlas_slab.obj>) | 20 | — | — |
 | [bageri.glb](<../environment/bageri.glb>) | 38,080 | 28 | 0 |
+| [bakery_bracket.glb](<../environment/bakery_bracket.glb>) | 60 | 1 | 0 |
 | [barnvagn.glb](<../environment/barnvagn.glb>) | 28,636 | 10 | 0 |
 | [bibliotek.glb](<../environment/bibliotek.glb>) | 59,668 | 20 | 0 |
 | [boule_scoreboard.glb](<../environment/boule_scoreboard.glb>) | 182 | 4 | 1 |
@@ -141,13 +142,13 @@
 | [wash_hall.glb](<../environment/wash_hall.glb>) | 11,980 | 3 | 0 |
 | [wash_tower.glb](<../environment/wash_tower.glb>) | 2,004 | 4 | 0 |
 
-## Vehicles (131)
+## Vehicles (139)
 
 | Source | Triangles | Materials | Images |
 | --- | ---: | ---: | ---: |
 | [PatrolOutboard.glb](<../vehicles/PatrolOutboard.glb>) | 2,380 | 5 | 0 |
 | [PatrolRadar.glb](<../vehicles/PatrolRadar.glb>) | 4,400 | 5 | 0 |
-| [a_traktor.glb](<../vehicles/a_traktor.glb>) | 129,478 | 38 | 2 |
+| [a_traktor.glb](<../vehicles/a_traktor.glb>) | 118,218 | 38 | 2 |
 | [adrio_matrex.glb](<../vehicles/adrio_matrex.glb>) | 50,086 | 17 | 0 |
 | [aircraft_tug.glb](<../vehicles/aircraft_tug.glb>) | 20,304 | 7 | 0 |
 | [airstrim_globetour.glb](<../vehicles/airstrim_globetour.glb>) | 44,588 | 12 | 0 |
@@ -162,18 +163,20 @@
 | [baler_tractor_hub.glb](<../vehicles/baler_tractor_hub.glb>) | 512 | 1 | 0 |
 | [baler_tractor_rear_fender.glb](<../vehicles/baler_tractor_rear_fender.glb>) | 68 | 1 | 0 |
 | [bargare.glb](<../vehicles/bargare.glb>) | 167,252 | 29 | 0 |
-| [bentli_continentale.glb](<../vehicles/bentli_continentale.glb>) | 40,176 | 21 | 0 |
+| [bentli_continentale.glb](<../vehicles/bentli_continentale.glb>) | 39,848 | 21 | 0 |
 | [brandbil.glb](<../vehicles/brandbil.glb>) | 164,978 | 28 | 0 |
 | [bulldozer.glb](<../vehicles/bulldozer.glb>) | 188,192 | 15 | 0 |
 | [chevray_g20.glb](<../vehicles/chevray_g20.glb>) | 54,066 | 17 | 1 |
 | [citron_brygga.glb](<../vehicles/citron_brygga.glb>) | 13,436 | 6 | 0 |
 | [city_bus.glb](<../vehicles/city_bus.glb>) | 82,806 | 52 | 0 |
+| [city_bus_tyre.glb](<../vehicles/city_bus_tyre.glb>) | 1,280 | 1 | 0 |
 | [classic_estate.glb](<../vehicles/classic_estate.glb>) | 55,177 | 16 | 0 |
-| [classic_fastback.glb](<../vehicles/classic_fastback.glb>) | 70,218 | 21 | 0 |
+| [classic_estate_mirror.glb](<../vehicles/classic_estate_mirror.glb>) | 336 | 2 | 0 |
+| [classic_fastback.glb](<../vehicles/classic_fastback.glb>) | 67,850 | 23 | 0 |
 | [classic_moped.glb](<../vehicles/classic_moped.glb>) | 103,953 | 16 | 0 |
-| [compact_convertible.glb](<../vehicles/compact_convertible.glb>) | 223,844 | 21 | 0 |
+| [compact_convertible.glb](<../vehicles/compact_convertible.glb>) | 198,280 | 20 | 0 |
 | [crawler_excavator.glb](<../vehicles/crawler_excavator.glb>) | 93,932 | 19 | 0 |
-| [dam_pickup.glb](<../vehicles/dam_pickup.glb>) | 86,950 | 20 | 0 |
+| [dam_pickup.glb](<../vehicles/dam_pickup.glb>) | 86,766 | 21 | 0 |
 | [dassa_dunge.glb](<../vehicles/dassa_dunge.glb>) | 12,468 | 6 | 0 |
 | [doctor_suv.glb](<../vehicles/doctor_suv.glb>) | 184,709 | 38 | 0 |
 | [electric_kick_scooter.glb](<../vehicles/electric_kick_scooter.glb>) | 38,692 | 11 | 0 |
@@ -190,19 +193,19 @@
 | [forestry_harvester_hood.glb](<../vehicles/forestry_harvester_hood.glb>) | 388 | 1 | 0 |
 | [forestry_harvester_tandem_guard.glb](<../vehicles/forestry_harvester_tandem_guard.glb>) | 100 | 1 | 0 |
 | [golf_cart.glb](<../vehicles/golf_cart.glb>) | 8,688 | 6 | 0 |
-| [gullwing.glb](<../vehicles/gullwing.glb>) | 43,906 | 14 | 0 |
+| [gullwing.glb](<../vehicles/gullwing.glb>) | 31,780 | 18 | 0 |
 | [harly.glb](<../vehicles/harly.glb>) | 47,276 | 11 | 0 |
 | [heavy_recovery.glb](<../vehicles/heavy_recovery.glb>) | 158,280 | 20 | 0 |
 | [hooklift_container.glb](<../vehicles/hooklift_container.glb>) | 10,520 | 5 | 0 |
 | [hooklift_truck.glb](<../vehicles/hooklift_truck.glb>) | 124,728 | 23 | 0 |
 | [ice_cream_van.glb](<../vehicles/ice_cream_van.glb>) | 142,460 | 25 | 0 |
 | [ice_resurfacer.glb](<../vehicles/ice_resurfacer.glb>) | 16,716 | 1 | 1 |
-| [ladder_truck.glb](<../vehicles/ladder_truck.glb>) | 153,958 | 17 | 0 |
+| [ladder_truck.glb](<../vehicles/ladder_truck.glb>) | 153,190 | 17 | 0 |
 | [lotten.glb](<../vehicles/lotten.glb>) | 155,682 | 17 | 0 |
 | [luxury_suv.glb](<../vehicles/luxury_suv.glb>) | 90,382 | 41 | 0 |
 | [merloo_p256.glb](<../vehicles/merloo_p256.glb>) | 70,768 | 13 | 0 |
 | [merseda_maybar.glb](<../vehicles/merseda_maybar.glb>) | 63,396 | 19 | 2 |
-| [monster_truck.glb](<../vehicles/monster_truck.glb>) | 104,616 | 16 | 0 |
+| [monster_truck.glb](<../vehicles/monster_truck.glb>) | 81,600 | 16 | 0 |
 | [motorboat.glb](<../vehicles/motorboat.glb>) | 29,986 | 13 | 0 |
 | [multum.glb](<../vehicles/multum.glb>) | 127,322 | 22 | 1 |
 | [nissla_juni.glb](<../vehicles/nissla_juni.glb>) | 13,116 | 6 | 0 |
@@ -213,7 +216,7 @@
 | [police_suv.glb](<../vehicles/police_suv.glb>) | 162,694 | 27 | 0 |
 | [polisbil.glb](<../vehicles/polisbil.glb>) | 108,154 | 39 | 0 |
 | [polishelikopter.glb](<../vehicles/polishelikopter.glb>) | 49,580 | 10 | 0 |
-| [porsje_911_turbo86.glb](<../vehicles/porsje_911_turbo86.glb>) | 55,148 | 22 | 0 |
+| [porsje_911_turbo86.glb](<../vehicles/porsje_911_turbo86.glb>) | 55,134 | 22 | 0 |
 | [porsje_917.glb](<../vehicles/porsje_917.glb>) | 205,860 | 54 | 5 |
 | [raggarbil.glb](<../vehicles/raggarbil.glb>) | 45,092 | 13 | 0 |
 | [rally_coupe.glb](<../vehicles/rally_coupe.glb>) | 180,020 | 21 | 2 |
@@ -224,7 +227,7 @@
 | [rescue_hovercraft_rudder.glb](<../vehicles/rescue_hovercraft_rudder.glb>) | 56 | 1 | 0 |
 | [rescue_rim.glb](<../vehicles/rescue_rim.glb>) | 512 | 1 | 0 |
 | [rescue_tire.glb](<../vehicles/rescue_tire.glb>) | 572 | 1 | 0 |
-| [ride_on_mower.glb](<../vehicles/ride_on_mower.glb>) | 141,514 | 15 | 0 |
+| [ride_on_mower.glb](<../vehicles/ride_on_mower.glb>) | 141,482 | 15 | 0 |
 | [road_rail_bumper.glb](<../vehicles/road_rail_bumper.glb>) | 236 | 1 | 0 |
 | [road_rail_cab.glb](<../vehicles/road_rail_cab.glb>) | 892 | 1 | 0 |
 | [road_rail_guide.glb](<../vehicles/road_rail_guide.glb>) | 668 | 1 | 0 |
@@ -237,8 +240,9 @@
 | [snow_groomer_engine.glb](<../vehicles/snow_groomer_engine.glb>) | 492 | 1 | 0 |
 | [snow_groomer_louvre.glb](<../vehicles/snow_groomer_louvre.glb>) | 68 | 1 | 0 |
 | [snow_groomer_tiller_hood.glb](<../vehicles/snow_groomer_tiller_hood.glb>) | 156 | 1 | 0 |
-| [snowmobile.glb](<../vehicles/snowmobile.glb>) | 47,908 | 14 | 0 |
-| [sport_sedan.glb](<../vehicles/sport_sedan.glb>) | 76,171 | 21 | 0 |
+| [snowmobile.glb](<../vehicles/snowmobile.glb>) | 46,844 | 16 | 0 |
+| [snowmobile_bogie.glb](<../vehicles/snowmobile_bogie.glb>) | 612 | 1 | 0 |
+| [sport_sedan.glb](<../vehicles/sport_sedan.glb>) | 74,223 | 22 | 0 |
 | [sprintera_kebab.glb](<../vehicles/sprintera_kebab.glb>) | 57,854 | 18 | 2 |
 | [sweeper_beacon.glb](<../vehicles/sweeper_beacon.glb>) | 768 | 1 | 0 |
 | [tandem_roller.glb](<../vehicles/tandem_roller.glb>) | 45,861 | 19 | 0 |
@@ -247,18 +251,23 @@
 | [telehandler_hood.glb](<../vehicles/telehandler_hood.glb>) | 388 | 1 | 0 |
 | [teslo_sybertrak.glb](<../vehicles/teslo_sybertrak.glb>) | 84,644 | 25 | 2 |
 | [tipper.glb](<../vehicles/tipper.glb>) | 127,348 | 28 | 1 |
+| [tipper_corner.glb](<../vehicles/tipper_corner.glb>) | 352 | 1 | 0 |
+| [tipper_grille.glb](<../vehicles/tipper_grille.glb>) | 340 | 1 | 0 |
+| [tipper_lamp.glb](<../vehicles/tipper_lamp.glb>) | 428 | 1 | 0 |
+| [tipper_tread.glb](<../vehicles/tipper_tread.glb>) | 268 | 1 | 0 |
 | [toya_ylva.glb](<../vehicles/toya_ylva.glb>) | 12,336 | 6 | 0 |
 | [track_coupe.glb](<../vehicles/track_coupe.glb>) | 125,445 | 21 | 0 |
 | [track_tamper_bank.glb](<../vehicles/track_tamper_bank.glb>) | 212 | 1 | 0 |
 | [track_tamper_cab.glb](<../vehicles/track_tamper_cab.glb>) | 892 | 1 | 0 |
 | [track_tamper_engine.glb](<../vehicles/track_tamper_engine.glb>) | 516 | 1 | 0 |
 | [track_tamper_hoses.glb](<../vehicles/track_tamper_hoses.glb>) | 312 | 1 | 0 |
+| [tracked_roof.obj](<../vehicles/tracked_roof.obj>) | 284 | — | — |
 | [tractor_snow_blade.glb](<../vehicles/tractor_snow_blade.glb>) | 92,144 | 7 | 2 |
 | [traffic_suv_blue.glb](<../vehicles/traffic_suv_blue.glb>) | 95,728 | 45 | 0 |
 | [traffic_suv_silver.glb](<../vehicles/traffic_suv_silver.glb>) | 96,366 | 45 | 0 |
-| [tram_cab.glb](<../vehicles/tram_cab.glb>) | 11,863 | 5 | 0 |
+| [tram_cab.glb](<../vehicles/tram_cab.glb>) | 8,815 | 5 | 0 |
 | [tram_centre_bogie.glb](<../vehicles/tram_centre_bogie.glb>) | 18,564 | 4 | 0 |
-| [tram_full_length.glb](<../vehicles/tram_full_length.glb>) | 161,610 | 40 | 0 |
+| [tram_full_length.glb](<../vehicles/tram_full_length.glb>) | 149,530 | 40 | 0 |
 | [tram_saloon.glb](<../vehicles/tram_saloon.glb>) | 71,120 | 17 | 1 |
 | [tree_spade_cab.glb](<../vehicles/tree_spade_cab.glb>) | 388 | 1 | 0 |
 | [tree_spade_reservoir.glb](<../vehicles/tree_spade_reservoir.glb>) | 116 | 1 | 0 |

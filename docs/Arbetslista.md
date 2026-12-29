@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Refresh the mesh register](ModelRegister.md) with nine missing sources and 14 revised triangle counts. Check for drift and report the lowest provisional ratings with `python3 tools/check_gallery_ratings.py`.
 - [x] [Turn front wheels when traffic reverses around a junction bend](test-reviews/traffic-wheel-roll-20261226.md#reverse-steering-at-junctions)
 - [x] [Reduce parked collision snapshot time across 77 vehicles and verify unchanged movement and screenshots](test-reviews/traffic-lane-scan-20261227.md#parking-snapshots-for-77-vehicles)
 - [x] [Fit 16 open steel awning braces across eight bakeries and verify canopy contact, street access and day/night views](model-reviews/bakery-whole-building-20261227.md#awning-supports)
