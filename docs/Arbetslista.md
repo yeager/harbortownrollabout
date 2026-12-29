@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Close the mini hatchback headlamp gap and check turn signal clearance](model-reviews/hood-joins.md#mini-hatchback-reflector)
 - [x] [Reduce street furniture lookup cost and test 1,755 cell ranges](test-reviews/traffic-lane-scan-20261227.md#street-furniture-cell-ranges)
 - [x] [Review six street trim pairs and reject the slower brake shader](model-reviews/road-fleet.md#remaining-street-trim-checks)
 - [x] [Roll ten hoods over the front wheel arches and close the footwell overlap](model-reviews/hood-joins.md)

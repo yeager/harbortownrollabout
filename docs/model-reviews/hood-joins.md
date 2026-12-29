@@ -24,3 +24,9 @@ The editable and reimported object totals matched. Tire counts apply to each of 
 | 75 | 2444 | 8620 | 216 | 40 | 880 | 512 | 416 | 64 |
 
 Pinned Linux Godot NG 26443087b passed everyday_cars and everyday_traffic in the active checkout. Both driver fits passed. Moving and parked overlap were zero with 16,000 bridge contact samples. The final runs logged no errors or warnings. Graphical checks used Xvfb and software OpenGL.
+
+## Mini hatchback reflector
+
+[Before and after](../verification/mini-reflector.jpg) with revised random and wireframe checks inset. The [round lamp reference](https://eurowagens.com/daytime-running-light-drl-led-right-renault-twingo-mk3-14-17/) informed the recessed metal surround. The old thin ring exposed an orange crescent beside the lens from above. The new faceted lip covers it and leaves room below centre for the [street indicator](../verification/mini-street.jpg). The flat central lens and prominent black housing still limit realism. Road ID 67 remains at a provisional 55.
+
+Bob and Blender regenerated all ten cars. Only ID 67 changed in GLB form. Its 20 by 5 surround retains the previous triangle count and materials. The register is unchanged. Blender game checks passed for source and imported GLB with the existing seam and closed fitting warnings above. Godot NG 26443087b passed everyday_cars including the centre and four corner contact samples per indicator. Linux Compatibility captures used llvmpipe. No frame rate claim.

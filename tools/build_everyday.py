@@ -471,7 +471,18 @@ def build(i,label,l,b,w,r,h,n,t):
             R=.139 if i!=9 else .096
             trim.rod((X,Y,Z+.09),(X,Y,Z-.056),R+.034,TYRE,20)
             head.rod((X,Y,Z-.043),(X,Y,Z-.07),R,white,20)
-            trim.ring((X,Y,Z-.068),(0,0,1),R,.012,STEEL,20,5)
+            if i == 1:
+                # Deep stamped surround, with a larger opening below the
+                # optical axis to clear the inset turn signal.
+                profile = [(.155,.052),(.155,.075),(.144,.084),(.114,.074),(.114,.060)]
+                start = len(trim.faces)
+                trim.loft([[(X+r*cos(k*pi/10),Y+r*sin(k*pi/10)-(.030 if r < .12 else 0),Z-d)
+                            for r,d in profile] for k in range(20)],STEEL,closed=True)
+                for k in range(20):
+                    facet = ('bdcad3','dbe3eb','ced9de','e4e9ec')[k%4]
+                    trim.colours[start+k*5:start+k*5+5] = [TYRE,LIGHT,facet,DARK,STEEL]
+            else:
+                trim.ring((X,Y,Z-.068),(0,0,1),R,.012,STEEL,20,5)
         if i==4:
             strip(head,s,-1,[(.735,.56,.303),(.763,.571,.354)],white)
         if i==6:
