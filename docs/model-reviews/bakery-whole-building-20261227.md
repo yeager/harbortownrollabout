@@ -249,3 +249,13 @@ Pause the city, disable processing and hide the HUD. Aim at the central chimney 
 | Night (6, −4, 12) | 253 / 248 | 87.31 / 87.48 |
 
 The second daytime view slowed in both orders. The largest RGB channel differences were 17, 2 and 3 respectively. Keep the existing six materials. These software-rendered timings do not establish hardware or Windows performance.
+
+## Awning supports
+
+[Day and night city captures, original left](../verification/bakery-braces.jpg). The two solid blocks stopped midway beneath each awning. The [angled steel bracket photograph](https://www.etsy.com/listing/4477637519/heavy-duty-angled-awning-brackets-thick) informed the open triangular web. The new profile follows the existing fabric slope and matches the graphite mounting plates. The profile is original and sized for the game.
+
+Rebuild with `blender -b --python-exit-code 1 --python tools/build_bakery_bracket.py` using Bob 1.3.1 and Blender 5.3.1. Bob reported one watertight component with a single opening. All 16 arms share the imported mesh. Each has 60 triangles instead of 188, saving 2,048 full-detail triangles across eight bakeries. The mesh checks verify 2.5 mm of plate overlap and contact over a metre apart on the canopy underside with less than 3 mm penetration. Both the western pedestrian access and vehicle contact release scenarios passed.
+
+Pinned Linux Compatibility on llvmpipe at 900 × 720, paused core bakery with 95 m far plane, 55° camera, ABBA BAAB, five settling frames and sixteen measured per block. Mean ms per frame were 100.50 → 97.24 close, 93.46 → 94.56 from the street and 81.20 → 85.49 at night. Draws stayed at 2,462, 792 and 105 respectively. No consistent FPS improvement. The change improves support geometry but leaves the repetitive lower walls and overall scores unchanged.
+
+A separate trial grouping 104 original stripes, plates, bolts and brackets into 32 MultiMesh nodes was discarded. Both daytime views slowed in both orders (close 98.28 → 103.96 and 97.51 → 111.47 ms, street 107.14 → 111.73 and 102.32 → 108.66 ms). The two daylight image pairs matched. The night pair differed by up to 11 channel levels.

@@ -1,0 +1,5 @@
+# Side profile in metres, relative to the backplate centre.
+# The sloped bearing edge follows the underside of the 0.12 radian canopy.
+_outline=[(-1.053,.001),(-1.053,.034),(-.037,.156),(-.023,.146),(-.022,.114),(-.021,-.113),(-.058,-.113),(-.699,.044),(-1.041,-.005)]
+_open=[(-.059,-.070),(-.059,.104),(-.067,.111),(-.553,.053),(-.553,.046),(-.067,-.072)]
+Brace=extrude2d(_outline,-.028,.028,holes=[_open]) | rot(90,0,90) | mat("Graphite steel",color=(.055,.065,.074),roughness=.52)

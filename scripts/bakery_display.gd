@@ -11,6 +11,7 @@ var backing := ShaderMaterial.new()
 var siding := ShaderMaterial.new()
 var glazing := ShaderMaterial.new()
 var brickwork: ArrayMesh
+var awning_brace: Mesh
 var trim_rows: MultiMesh
 var metal_rows: MultiMesh
 var upper_panes: MultiMesh
@@ -35,6 +36,18 @@ func install(home: Node3D) -> void:
 	if not brickwork:
 		brickwork = _brick_mesh(chimney.mesh)
 	chimney.mesh = brickwork
+	if not awning_brace:
+		var frame := preload("res://environment/bakery_bracket.glb").instantiate()
+		awning_brace = (frame.find_child("Brace", true, false) as MeshInstance3D).mesh
+		frame.free()
+	var plates := home.find_children("Awning mounting plate*", "MeshInstance3D", true, false)
+	for arm: MeshInstance3D in home.find_children("Awning bracket*", "MeshInstance3D", true, false):
+		for plate: MeshInstance3D in plates:
+			if is_equal_approx(arm.position.x, plate.position.x):
+				arm.position = plate.position
+				arm.mesh = awning_brace
+				arm.material_override = plate.get_active_material(0)
+				break
 	_install_roof(home)
 	_install_door(home)
 	_install_upper_windows(home)

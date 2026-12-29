@@ -41,6 +41,7 @@ func run() -> void:
 		var stack := bakery.find_child("Staggered chimney brickwork", true, false) as MeshInstance3D
 		var original_stack := stack.mesh
 		display.install(bakery)
+		check_braces(bakery, display.awning_brace)
 		assert(stack.mesh == display.brickwork)
 		assert(stack.mesh.get_faces() == original_stack.get_faces())
 		# Inspect the serialized index buffers because surface_get_lods is not script-bound.
@@ -132,3 +133,27 @@ func run() -> void:
 			assert(is_equal_approx(material.get_shader_parameter("night"),value))
 	print("Both shelf meshes preserve the full triangle stream and share daylight transitions.")
 	quit()
+
+func check_braces(bakery: Node3D, shared: Mesh) -> void:
+	var arms := bakery.find_children("Awning bracket*", "MeshInstance3D", true, false)
+	var canopy := bakery.find_child("Bakery awning", true, false) as MeshInstance3D
+	var plates := bakery.find_children("Awning mounting plate*", "MeshInstance3D", true, false)
+	assert(arms.size() == 2 and plates.size() == 2)
+	assert(shared.get_faces().size() == 60 * 3)
+	for plate: MeshInstance3D in plates:
+		var arm := (arms[0] if arms[0].position.x == plate.position.x else arms[1]) as MeshInstance3D
+		assert(arm.position == plate.position and arm.mesh == shared)
+		assert(arm.get_active_material(0) == plate.get_active_material(0))
+		var overlap := plate.get_aabb().end.z - arm.get_aabb().position.z
+		assert(overlap > 0 and overlap < .003)
+		var contacts := AABB()
+		var first := true
+		for point in shared.get_faces():
+			var local := canopy.to_local(arm.to_global(point))
+			var inset := local.y - canopy.get_aabb().position.y
+			assert(inset < .003)
+			if inset >= 0:
+				assert(canopy.get_aabb().has_point(local))
+				contacts = AABB(local, Vector3.ZERO) if first else contacts.expand(local)
+				first = false
+		assert(contacts.size.z > 1.0, "Both ends must seat under the canopy")
