@@ -173,3 +173,23 @@ The seed 74 headless update_phase_profile drive used CPUs 0–7 and 16–23, ten
 | BAAB ABBA | 2895 → 2882 | 5208 → 5009 | 1934.138 → 1912.843 |
 
 Separate Compatibility runs with llvmpipe matched the full 1,210-step movement trace and all RGB pixels at steps 40, 180, 360, 600, 900 and 1209. CPU and memory pressure varied substantially. Keep the original loop because neither the query timings nor traffic totals show a consistent saving. Revisit only if profiling shows repeated box calculations dominate long approaches.
+
+## Parking snapshots for 77 vehicles
+
+Baseline 77c81353, AMD Linux with pinned Godot NG 26443087b. The traffic, tram and collision queries need fresh bounds because parked cars can move and change visibility. Allocate a new array at fleet size, walk the typed car array directly, fill the visible prefix in fleet order and trim it. Append the grounded container last when requested. No snapshot survives into the next call as mutable shared storage.
+
+Run tests/parked_snapshot_cost.gd headless via tools/run_godot_scenario.py with fresh XDG paths and CPUs 0–7 and 16–23. The reference reproduces the previous inline transform and append loop. Each run uses ABBA BAAB with 2,000 calls per block. The test moves, rotates and hides each car, checks empty, alternating and full layouts, checks that earlier snapshots stay unchanged and moves the grounded container to two locations.
+
+| Run | Reference median µs | Revised median µs |
+| --- | ---: | ---: |
+| 1 | 9.850 | 9.092 |
+| 2 | 9.573 | 8.886 |
+| 3 | 10.160 | 8.967 |
+
+The median of the twelve block means per version went from 9.850 to 8.967 µs. This saves about 0.88 µs per snapshot. No whole-frame or Windows speedup is established.
+
+[Six daytime checkpoints](../verification/parked-snapshot-drive.jpg) from two independent Compatibility drives using Xvfb, llvmpipe, eight workers, seed 74, traffic color offset zero and held throttle at 60 simulation steps per second. Player, traffic, avenue and pedestrian movement matched over 1,210 steps. All RGB pixels matched at steps 40, 180, 360, 600, 900 and 1209.
+
+### Other junction trials
+
+Keep the existing junction query. On the same baseline, skipping two inner samples with a 2.5 m inset matched all 65,536 seed 14791 gap and blocker checks (3,055 finite) but won only ten of twenty 15,664-query rounds. Median batch times were 83.612 and 83.710 ms. Using the approach grid for overlap membership did not reduce total traffic time in either seed 74 drive order. Removing the separate approach check alone saved 0.75% and 0.02%. Keeping a temporary non-intersecting driver slot instead of removing and reinserting it matched the same 65,536 queries, movement trace and six images. Traffic totals fell by only 0.14% and 0.51% while p95 rose from 1.812 to 1.841 and 1.746 to 1.757 ms. None of these trials ship.

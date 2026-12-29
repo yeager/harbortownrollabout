@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Reduce parked collision snapshot time across 77 vehicles and verify unchanged movement and screenshots](test-reviews/traffic-lane-scan-20261227.md#parking-snapshots-for-77-vehicles)
 - [x] [Fit 16 open steel awning braces across eight bakeries and verify canopy contact, street access and day/night views](model-reviews/bakery-whole-building-20261227.md#awning-supports)
 - [x] [Reject the single-surface chimney palette after both test orders slowed the distant daytime view](model-reviews/bakery-whole-building-20261227.md#rejected-single-surface-chimney-palette)
 - [x] Published [0.3.12](https://github.com/yeager/harbortownrollabout/releases/tag/v0.3.12) from b7385377 after [native package checks](https://github.com/yeager/harbortownrollabout/actions/runs/52546535676). Verified GitHub SHA-256 digests for all six downloads and SHA256SUMS before and after publication. All packaged game data matched across platforms. Local exports had the same 4,939 paths but differed in 251 generated files. No Windows performance claim.

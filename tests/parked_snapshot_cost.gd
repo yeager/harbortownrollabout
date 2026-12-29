@@ -1,12 +1,13 @@
 extends SceneTree
 
 class Probe extends "res://scripts/main.gd":
-	func reference() -> Array[AABB]:
+	func reference(include_ground_container := true) -> Array[AABB]:
 		var bounds: Array[AABB] = []
 		for i in parked_cars.size():
-			if parked_cars[i].visible:
-				bounds.append(_parked_bounds(i))
-		if container_jobs.on_ground():
+			var car := parked_cars[i]
+			if car.visible:
+				bounds.append(car.transform * parked_local_bounds[i])
+		if include_ground_container and container_jobs.on_ground():
 			bounds.append(container_jobs.ground_bounds())
 		return bounds
 
@@ -25,6 +26,21 @@ class Probe extends "res://scripts/main.gd":
 			assert(reference() == _visible_parked_bounds())
 			car.transform = start
 			car.visible = shown
+		assert(earlier == original and earlier == _visible_parked_bounds())
+		var visibility: Array[bool] = []
+		for car in parked_cars:
+			visibility.append(car.visible)
+			car.hide()
+		assert(_visible_parked_bounds(false).is_empty())
+		for i in parked_cars.size():
+			parked_cars[i].visible = i % 2 == 0
+		assert(reference(false) == _visible_parked_bounds(false))
+		for car in parked_cars:
+			car.show()
+		assert(_visible_parked_bounds(false).size() == parked_cars.size())
+		assert(reference(false) == _visible_parked_bounds(false))
+		for i in parked_cars.size():
+			parked_cars[i].visible = visibility[i]
 		assert(earlier == original and earlier == _visible_parked_bounds())
 		container_jobs.restore_checkpoint(self, "done")
 		assert(container_jobs.on_ground())

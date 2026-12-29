@@ -23608,10 +23608,16 @@ func _parked_vehicle_in(zone: AABB) -> bool:
 
 func _visible_parked_bounds(include_ground_container := true) -> Array[AABB]:
 	var bounds: Array[AABB] = []
-	for i in parked_cars.size():
-		var car := parked_cars[i]
+	# Reserve the fleet once, then compact visible entries in parking order.
+	bounds.resize(parked_cars.size())
+	var count := 0
+	var slot := -1
+	for car in parked_cars:
+		slot += 1
 		if car.visible:
-			bounds.append(car.transform * parked_local_bounds[i])
+			bounds[count] = car.transform * parked_local_bounds[slot]
+			count += 1
+	bounds.resize(count)
 	# A grounded container occupies the road like a parked vehicle. Share
 	# one snapshot across junction queues, trams and vehicle sweeps.
 	if include_ground_container and container_jobs.on_ground():
