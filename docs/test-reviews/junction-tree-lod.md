@@ -42,3 +42,19 @@ At a 65° field of view, isolated renders matched pixel for pixel at 6, 12, 16 a
 | Six triangles, BA AB AB BA | 300.54 → 286.64 | 289.85 → 279.45 | 387.69 → 368.94 | 46/72 | +5.08 to +22.58 |
 
 Vehicle positions and speeds matched within every pair. Both geometry runs saved a median 47,424 primitives and zero draws per pair. The reverse run had substantial unrelated CPU load. Its isolated capture check overlapped startup but finished before the first timed pair. The control changed from 184 to 301 ms across runs. Keep the shader unchanged and repeat the geometry test under stable load before shipping. The reverse result alone cannot establish a repeatable FPS gain.
+
+## Paired orders at each position
+
+Starting from 3e17f234, use the same Linux software route above. Compare both orders at each of the 72 positions before advancing the simulation. Use ABBA at positions 0 and 3 modulo four, BAAB otherwise. A uses the original mesh and B uses the intermediate fans. Swap all 36 meshes, settle one frame and measure the next. Position and speed matched across all four observations per position. Resample 18 blocks of four positions as above, keeping both orders together for the combined estimate.
+
+| Order | Mean ms, A → B | Faster pairs | 95% interval for mean ms saved |
+|---|---:|---:|---:|
+| AB | 197.32 → 187.86 | 45/72 | 2.49 to 18.70 |
+| BA | 195.26 → 183.47 | 51/72 | 4.67 to 19.84 |
+| Combined | 196.29 → 185.66 | 96/144 | 4.78 to 18.55 |
+
+Throughput across timed frames rose from 5.095 to 5.386 FPS (+5.7%). The 95th percentile improved from 360.65 to 342.57 ms, but the median worsened from 138.68 to 145.66 ms. Background load still varied substantially. These are interleaved rendered frames at sampled positions, not continuous gameplay FPS. Median paired savings were 47,424 primitives and zero draws.
+
+[Four junction comparisons](../verification/linden-cross.jpg) show the baseline at left. Full-frame differences above ten RGB levels affected 565, 572, 791 and 989 pixels at samples 0, 24, 48 and 71. The foliage outline held. Keep the extra level for the measured throughput gain and revisit median cost on hardware.
+
+The linden import extends the existing surface importer. Its reimported mesh matched the candidate across all four surface dictionaries excluding material objects. The six-distance crops matched the earlier sheet byte for byte, with identical RGB through 20 m. Run tests/linden_detail.gd after import to check that each original perimeter edge occurs in a closed eight-point loop in the new fans.

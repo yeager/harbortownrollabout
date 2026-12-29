@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Preserve linden leaf outlines at intermediate distances and measure both orders at every junction position](test-reviews/junction-tree-lod.md#paired-orders-at-each-position).
+- [ ] Check the linden median frame time on hardware under stable load.
 - [x] [Raise the grand tourer shoulders and roof and check both drivers](model-reviews/east-fleet.md#grand-tourer-roof-and-shoulders).
 - [x] [Fit the grand tourer roof to the window surrounds](model-reviews/east-fleet.md#grand-tourer-roof-width).
 - [x] [Blend the four grand tourer pillar ends into the roof](model-reviews/east-fleet.md#grand-tourer-pillars).
