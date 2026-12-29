@@ -8,6 +8,8 @@ const CHILD_SEAT_HIP_Y := 2.365 - CHILD_SEAT_DROP
 static func build(city: Node3D, cab: Node3D, chassis: Node3D, seat_drop := 0.0) -> void:
 	fit_wheel_hardware(chassis)
 	fit_grille(chassis)
+	if chassis.scene_file_path == "res://vehicles/tipper.glb":
+		fit_tipper_corners(chassis)
 	var rubber := Color("#343639")
 	var vinyl := Color("#333b41")
 	for side in [-1, 1]:
@@ -75,6 +77,20 @@ static func add_speed_readout(city: Node3D, cab: Node3D) -> Label3D:
 
 
 static var grille_vanes: Mesh
+static var tipper_corners: Mesh
+
+
+static func fit_tipper_corners(chassis: Node3D) -> void:
+	var shell := chassis.find_child("Cab pressed lower shell", true, false) as MeshInstance3D
+	if not tipper_corners:
+		var source := preload("res://vehicles/tipper_corner.glb").instantiate()
+		tipper_corners = source.find_child("Corners", true, false).mesh
+		source.free()
+	var corners := MeshInstance3D.new()
+	corners.name = "Tipper corner deflectors"
+	corners.mesh = tipper_corners
+	corners.material_override = shell.get_active_material(0)
+	shell.get_parent().add_child(corners)
 
 
 static func fit_grille(chassis: Node3D) -> void:

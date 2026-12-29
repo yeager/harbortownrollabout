@@ -1,0 +1,3 @@
+# The folded inner return sits inside the pressed panel. Leave the outer slot open.
+def section(h,x,d) = (h,[(x,-3.947),(x,-3.975-d),(x+.012,-3.988-d),(.972,-3.989-d),(1.044,-3.972-d),(1.107,-3.936-d),(1.153,-3.884-d),(1.168,-3.847-d),(1.154,-3.845-d),(1.138,-3.879-d),(1.096,-3.923-d),(1.039,-3.955-d),(.971,-3.970-d),(x+.023,-3.970-d),(x+.022,-3.947)])
+Corners = loft([section(1.47,.875,.002),section(1.49,.847,.015),section(1.54,.831,.022),section(1.86,.799,.034),section(1.94,.802,.023),section(1.975,.827,.006)],segs=15,align=false) | mirror(x) | smooth(angle=38) | mat("Petrol blue cab enamel",color=(.027,.22,.28),metallic=.08,roughness=.34)

@@ -49,7 +49,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Compact MPV | 75 | 70 | 75 | 60 | 70 | 70 | **60/100** | 40 | [Headlamp glass](model-reviews/civic-fleet.md#compact-mpv-headlamp-glass) |
 | Classic saloon | 70 | 65 | 75 | 60 | 65 | 70 | **60/100** | 40 | [Headlamp glass](model-reviews/civic-fleet.md#classic-saloon-headlamp-glass) |
 | Family estate | 75 | 65 | 65 | 60 | 65 | 70 | **60/100** | 40 | [Rear lights](model-reviews/civic-fleet.md#family-estate-rear-lights) |
-| Tipper truck | 65 | 70 | 70 | 60 | 55 | 65 | **55/100** | 45 | [Wipers](model-reviews/civic-fleet.md#tipper-wipers) |
+| Tipper truck | 65 | 70 | 70 | 60 | 60 | 65 | **60/100** | 40 | [Cab corners](model-reviews/civic-fleet.md#tipper-cab-corners) |
 | Bulldozer | 65 | 70 | 70 | 60 | 60 | 65 | **60/100** | 40 | [Cab and enamel](model-reviews/civic-fleet.md#bulldozer-cab-and-enamel) |
 | Gullwing coupe | 65 | 60 | 65 | 55 | 55 | 70 | **55/100** | 45 | [Road ID 33](model-reviews/civic-fleet.md) |
 | Asphalt paver | 75 | 80 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Hopper wear](model-reviews/civic-fleet.md#asphalt-paver-hopper) |
@@ -222,7 +222,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 29 | Compact MPV | Road ID 28 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 30 | Classic saloon | Road ID 29 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 31 | Family estate | Road ID 30 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 32 | Tipper truck | Road ID 31 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 32 | Tipper truck | Road ID 31 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 33 | Bulldozer | Road ID 32 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 34 | Gullwing coupe | Road ID 33 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 35 | Asphalt paver | Road ID 34 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |

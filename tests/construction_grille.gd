@@ -7,6 +7,24 @@ func _initialize() -> void:
 	for scene in [preload("res://vehicles/tipper.glb"), preload("res://vehicles/heavy_recovery.glb")]:
 		var truck: Node3D = scene.instantiate()
 		var recess := truck.find_child("Recessed grille", true, false) as MeshInstance3D
+		if scene.resource_path == "res://vehicles/tipper.glb":
+			Cab.fit_tipper_corners(truck)
+			var panel := truck.find_child("Tipper corner deflectors", true, false) as MeshInstance3D
+			var shell := truck.find_child("Cab pressed lower shell", true, false) as MeshInstance3D
+			assert(panel.get_active_material(0) == shell.get_active_material(0))
+			var surface := TriangleMesh.new()
+			assert(surface.create_from_faces(shell.transform * shell.mesh.get_faces()))
+			for side in [-1, 1]:
+				var inside := false
+				var outside := false
+				for point in panel.mesh.get_faces():
+					if point.x * side < .79 or point.x * side > .92:
+						continue
+					var hit := surface.intersect_ray(point + Vector3.BACK, Vector3.FORWARD)
+					assert(not hit.is_empty())
+					inside = inside or point.z < hit.position.z - .005
+					outside = outside or point.z > hit.position.z + .025
+				assert(inside and outside)
 		var backing := recess.transform * recess.get_aabb()
 		var original := truck.find_children("Grille bar*", "MeshInstance3D", true, false)
 		assert(original.size() == 5)

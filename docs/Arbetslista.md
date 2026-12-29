@@ -1,7 +1,8 @@
 # Arbetslista för Full rulle i Sjöstaden
 
 - [x] [Fit two working blades to the player tipper and sample the curved screen through 129 poses](model-reviews/civic-fleet.md#tipper-wipers).
-- [ ] Review the flat tipper cab front against a three-axle reference.
+- [x] [Shape the tipper cab corners against a three-axle reference](model-reviews/civic-fleet.md#tipper-cab-corners).
+- [ ] Review the tipper bumper steps and rectangular headlamp surrounds.
 - [x] [Preserve linden leaf outlines at intermediate distances and measure both orders at every junction position](test-reviews/junction-tree-lod.md#paired-orders-at-each-position).
 - [ ] Check the linden median frame time on hardware under stable load.
 - [x] [Raise the grand tourer shoulders and roof and check both drivers](model-reviews/east-fleet.md#grand-tourer-roof-and-shoulders).
