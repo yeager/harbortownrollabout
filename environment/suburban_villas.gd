@@ -107,6 +107,8 @@ func _build_lot(index: int) -> void:
 	var roof: Color = ROOFING[index]
 	var wall_center := Vector3(-1.65, wall_height * .5 + .25, -depth * .5)
 	_box(lot, "Stone foundation", Vector3(width + .10, .33, depth + .10), wall_center * Vector3(1, 0, 1) + Vector3.UP * .165, Color("#90908b"))
+	# Keep horizontal seams in the filtered board shader. Raised strips flicker
+	# as the underside of each course becomes narrower than one screen pixel.
 	var first_lap: float = [100.0, 100.0, .49, 3.31][index]
 	var course := .19 if index == 2 else .23
 	var boards := ShaderMaterial.new()
@@ -130,13 +132,6 @@ func _build_lot(index: int) -> void:
 		var cladding_x: float = -1.65 + side * width * .5
 		if index == 0:
 			_batch_villa12_battens(lot, side, width, depth, wall_height, pitch, siding)
-		elif index in [2, 3]:
-			var rows := floori((eave - first_lap) / course)
-			_weatherboard_laps(lot, "Side laps %d" % side, rows, course,
-				Vector3(cladding_x, first_lap, -depth * .50), Vector3(.033, .032, depth - .06), siding)
-			if side == 1:
-				_weatherboard_laps(lot, "Front laps", rows, course,
-					Vector3(-1.65, first_lap, .007), Vector3(width - .20, .032, .031), siding)
 		var window_at := Vector3(cladding_x, 2.07, -depth * .73)
 		_side_window(lot, window_at, side, Vector2(1.38, 1.16))
 		if two_storeys:
@@ -281,25 +276,6 @@ func _fit_chimney(lot: Node3D, index: int, width: float, depth: float, eave: flo
 	_box(lot, "Chimney cap", Vector3(.84, .094, .75), base + Vector3.UP * 1.04, Color("#625c55"))
 	for flue_x in ([-.17, .17] if index == 3 else [0.0]):
 		_box(lot, "Chimney flue", Vector3(.24, .15, .25), base + Vector3(flue_x, 1.14, 0), Color("#383532"))
-
-func _weatherboard_laps(lot: Node3D, label: String, rows: int, course: float,
-		start: Vector3, size: Vector3, siding: Color) -> void:
-	var strip := BoxMesh.new()
-	strip.size = size
-	strip.material = world._material(siding.darkened(.09))
-	var laps := MultiMesh.new()
-	laps.transform_format = MultiMesh.TRANSFORM_3D
-	laps.mesh = strip
-	laps.instance_count = rows
-	var offsets: Array[Transform3D] = []
-	for row in rows:
-		offsets.append(Transform3D(Basis.IDENTITY, Vector3.UP * course * row))
-	WindowBatch._set_parts(laps, offsets)
-	var panel := MultiMeshInstance3D.new()
-	panel.name = label
-	panel.position = start
-	panel.multimesh = laps
-	lot.add_child(panel)
 
 func _batch_villa12_battens(lot: Node3D, side: int, width: float, depth: float, wall_height: float, pitch: float, siding: Color) -> void:
 	var surface := SurfaceTool.new()

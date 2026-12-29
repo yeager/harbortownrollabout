@@ -1,7 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
 - [x] [Wrap Villa 18’s siding transition and frame nine openings](model-reviews/villa-timber.md#villa-18-trim)
-- [ ] Investigate broken dark lines on Villa 18’s sunlit horizontal siding in motion.
+- [x] [Remove broken dark lines from the sunlit siding on Villas 16 and 18](model-reviews/villa-timber.md#horizontal-siding-in-motion)
 - [x] [Fit balcony posts, lower rails and winter lights to Villa 14](model-reviews/villa-timber.md#villa-14-balcony)
 - [x] [Reuse parked vehicle candidates for pedestrian clearance and check tilted vehicles](test-reviews/pedestrian-step-cost.md#parked-vehicle-candidates)
 - [x] [Vary villa room light and blinds and verify front and rear glazing on all four houses](model-reviews/villa-timber.md#room-light-and-blinds)
