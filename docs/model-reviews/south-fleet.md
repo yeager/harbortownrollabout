@@ -96,3 +96,9 @@ The [open bed photograph](https://www.edmunds.com/car-news/2024-tesla-cybertruck
 Pinned Linux Godot NG Compatibility on llvmpipe with eight workers, directional shadows and 960 × 760 output. Each isolated camera moved 14 mm per frame in ABBA BAAB order with four settling and twelve measured frames per block. Mean ms changed from 62.30 to 62.46 over the bed, 44.78 to 38.88 at the rear quarter, 54.27 to 42.71 at the wheel and 44.61 to 42.88 at the front quarter. Draw counts remained 441, 962, 393 and 608. The studio lacks the street panorama, so the steel appears very dark at some angles. These results do not establish city or Windows FPS.
 
 [Street views](../verification/ev-street.jpg) show the steel and graphite separation. A star overlaps the rear view. The gallery drive passed and all four wheels cleared the body at 384 steering and rolling poses. Material 55 → 60 brings overall quality to **60/100**. Side reflections remain broad and the driver sits low behind the wheel.
+
+## Electric pickup driving position
+
+[Axel and Alma](../verification/ev-driver.jpg) show the former torso and camera placement on the left and the revised fit on the right. Both columns use the revised legs. The [driver photograph](https://celebmafia.com/jojo-siwa-and-girlfriend-dakayla-wilson-hit-starbucks-in-brand-new-tesla-cybertruck-11-08-2024-4329936/) informed the sightline. The in-game seat and glass determine the actual fit.
+
+The previous eye height of 1.476 m barely cleared the 1.456 m rim. Axel now sits at roughly 1.60 m eye height and Alma at 1.56 m. The gallery test checks seat and floor contact, windscreen clearance, grips and camera alignment for each driver. The speed label still extends beyond the right edge in the narrow Linux software captures. Overall score remains 60/100.

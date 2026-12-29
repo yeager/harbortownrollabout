@@ -19550,7 +19550,14 @@ func _build_depot() -> void:
 		racing_legs.rotation.x = -PORSJE_917_DRIVER_RECLINE
 		racing_legs.position = racing_hip - racing_legs.basis * racing_hip
 	_build_driving_legs(road_driver, "Maybar driver legs", Vector3(.16,.76,-.38), Vector3(.15,.412,-.59))
-	_build_driving_legs(road_driver, "Sybertrak driver legs", Vector3(.16,.76,-.40), Vector3(.15,.420,-.73))
+	# Keep both soles on the pickup floor and the toes just behind the pedals.
+	var shoe := preload("res://characters/Trainer.obj").get_aabb()
+	for alma in [false, true]:
+		var stature := PICKUP_ALMA_SCALE if alma else PICKUP_AXEL_SCALE
+		var ankle_y := .64 + (.65 - PICKUP_HIP.y) / stature + .045 - shoe.position.y
+		var ankle_z := (-1.38 - PICKUP_HIP.z) / stature + .05 - shoe.position.z
+		_build_driving_legs(road_driver, "Alma Sybertrak legs" if alma else "Sybertrak driver legs",
+			Vector3(.16,.76,-.36), Vector3(.14,ankle_y,ankle_z))
 	_build_driving_legs(road_driver, "Jip driver legs", Vector3(.16,.76,-.38), Vector3(.15,.529,-.62))
 	_build_driving_legs(road_driver, "G-20 driver legs", Vector3(.16,.76,-.38), Vector3(.15,.15,-.63))
 	_build_track_coupe_legs(road_driver, "Track coupe Axel legs", .57)
@@ -22584,10 +22591,13 @@ func _fit_occupant_glazing(model: Node3D, pane_pattern: String, finish_prefix: S
 				glass.albedo_color = Color(.18, .28, .33, .33)
 				pane.set_surface_override_material(surface, glass)
 
+const PICKUP_HIP := Vector3(-.46, .8501, -.858)
+const PICKUP_AXEL_SCALE := .74
+const PICKUP_ALMA_SCALE := .70
+
 const PLAYER_DRIVER_HEADS := {
 	MAYBAR: Vector3(-.385, 1.316, -.442),
 	HEAVY_RECOVERY: Vector3(-.56,2.65,-3.49),
-	SYBERTRAK: Vector3(-.46, 1.467, -.86),
 	CHEVRAY_G20: Vector3(-.48, 1.807, -1.056),
 	FOORD_T: Vector3(.28, 1.65, -.17),
 	AVENTARO: Vector3(-.341, .932, .055),
@@ -34070,7 +34080,7 @@ func _frame_camera(delta: float, snap_to_car: bool) -> void:
 				camera.global_position = road_driver.get_node("Face").to_global(Vector3(0,.0139,-.1073)) + ambulance.global_basis.x * .42
 				pitch = -1.65
 			SYBERTRAK:
-				camera.global_position = ambulance.to_global(Vector3(-.46, 1.505, -.899))
+				camera.global_position = road_driver.get_node("Face").to_global(Vector3(0,.0139,-.1073))
 				pitch = -1.35
 				curb_yaw = -.31
 			_:
@@ -40279,7 +40289,10 @@ func _refresh_ui() -> void:
 			road_driver.scale = Vector3.ONE * .50
 		if vehicle_index in [CLASSIC_ESTATE, SPORT_SEDAN, DAM_PICKUP]:
 			road_driver.scale = Vector3.ONE * .59
-		if vehicle_index in [WILLIS_JIP, SYBERTRAK]:
+		if vehicle_index == SYBERTRAK:
+			road_driver.scale = Vector3.ONE * (PICKUP_ALMA_SCALE if play_as_alma else PICKUP_AXEL_SCALE)
+			road_driver.position = PICKUP_HIP - Vector3.UP * .64 * road_driver.scale.y
+		if vehicle_index == WILLIS_JIP:
 			road_driver.scale = Vector3.ONE * .62
 		if vehicle_index in [FAMILY_ESTATE, CHEVRAY_G20]:
 			road_driver.scale = Vector3.ONE * .56
@@ -40399,7 +40412,8 @@ func _refresh_ui() -> void:
 		road_driver.get_node("917 Axel legs").visible = vehicle_index == PORSJE_917 and not play_as_alma
 		road_driver.get_node("917 Alma legs").visible = vehicle_index == PORSJE_917 and play_as_alma
 		road_driver.get_node("Maybar driver legs").visible = vehicle_index == MAYBAR
-		road_driver.get_node("Sybertrak driver legs").visible = vehicle_index == SYBERTRAK
+		road_driver.get_node("Sybertrak driver legs").visible = vehicle_index == SYBERTRAK and not play_as_alma
+		road_driver.get_node("Alma Sybertrak legs").visible = vehicle_index == SYBERTRAK and play_as_alma
 		road_driver.get_node("Peterbild Axel legs").visible = vehicle_index == PETERBILD and not play_as_alma
 		road_driver.get_node("Peterbild Alma legs").visible = vehicle_index == PETERBILD and play_as_alma
 		road_driver.get_node("Ladder Axel legs").visible = vehicle_index == LADDER_TRUCK and not play_as_alma

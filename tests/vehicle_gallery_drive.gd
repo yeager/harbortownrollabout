@@ -1881,9 +1881,16 @@ func check_driving(game) -> void:
 			for alma in [false, true]:
 				game.play_as_alma = alma
 				game._refresh_ui()
+				if index == game.SYBERTRAK:
+					game._apply_player_appearance()
+					game._refresh_ui()
+					check_electric_pickup_seat(game, alma)
 				var driver_scale: float = game.road_driver.scale.y
 				var character := "Alma" if alma else "Axel"
 				game.camera_button.pressed.emit()
+				if index == game.SYBERTRAK:
+					var eyes: Vector3 = game.road_driver.get_node("Face").to_global(Vector3(0,.0139,-.1073))
+					assert(game.camera.global_position.distance_to(eyes) < .005)
 				if not game.cockpit_view or game.road_driver.is_visible_in_tree():
 					printerr("Driver camera must hide the seated player on ", tile.text, " for ", character)
 					quit(1)
@@ -1973,6 +1980,8 @@ func check_driving(game) -> void:
 							quit(1)
 							return
 			game.play_as_alma = previous_alma
+			if index == game.SYBERTRAK:
+				game._apply_player_appearance()
 			game._refresh_ui()
 		if index == game.GULLWING:
 			var parked: Node3D = game.parked_cars[index]
@@ -2664,3 +2673,39 @@ func _check_pickup_bodywork() -> bool:
 		printerr("A-tractor bodywork regression. Satin ", satin, ", fitted seams ", fitted, ", bonnet triangles ", triangles)
 		return false
 	return true
+
+func check_electric_pickup_seat(game, alma: bool) -> void:
+	var driver: Node3D = game.road_driver
+	var inverse: Transform3D = game.ambulance.global_transform.affine_inverse()
+	var eye := driver.get_node("Face").to_global(Vector3(0,.0139,-.1073)) as Vector3
+	assert((inverse * eye).y > 1.55)
+	var legs := driver.get_node("Alma Sybertrak legs" if alma else "Sybertrak driver legs")
+	assert(legs.visible)
+	for label in ["Left boot", "Right boot"]:
+		var boot := legs.get_node(label) as MeshInstance3D
+		var bounds := inverse * boot.global_transform * boot.get_aabb()
+		assert(absf(bounds.position.y - .65) < .001 and absf(bounds.position.z + 1.38) < .001)
+	var hip := driver.get_node("TrouserSeat") as MeshInstance3D
+	assert(absf((inverse * hip.global_transform * hip.get_aabb()).position.y - .8501) < .001)
+	var glass := game.vehicle_model.find_child("Large raked windshield", true, false) as MeshInstance3D
+	var faces := glass.mesh.get_faces()
+	var local := inverse * glass.global_transform
+	for label in ["Face", "Hair", "SummerCap"]:
+		var part := driver.find_child(label, true, false) as MeshInstance3D
+		if not part or not part.visible:
+			continue
+		var bounds := inverse * part.global_transform * part.get_aabb()
+		assert(bounds.end.z < -.65)
+		var hits := 0
+		for i in range(0, faces.size(), 3):
+			var hit = Geometry3D.ray_intersects_triangle(bounds.position, Vector3.UP,
+				local * faces[i], local * faces[i+1], local * faces[i+2])
+			if hit != null:
+				assert(hit.y > bounds.end.y + .025)
+				hits += 1
+		assert(hits > 0)
+	var arms: Array = driver.get_meta("arms")
+	for i in 2:
+		var hand: Node3D = arms[i].get_node("Hand")
+		var grip: Vector3 = game.cabin_wheel.to_global(Vector3.RIGHT * game.grip_radius * (-1 if i == 0 else 1))
+		assert(hand.to_global(game.PALM_GRIP).distance_to(grip) < .005)
