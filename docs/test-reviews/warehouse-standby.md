@@ -32,3 +32,28 @@ Only the standby chassis warranted a further trial. The cargo box and other chil
 A second launch reached the same position and counters. In a paused scene, the existing immutable display helper combined 236 eligible meshes into 16 surfaces in 51.53 ms. Switch layers between original and combined versions in ABBA BAAB order. Each block settled for five frames and timed twelve. Original blocks averaged 112.72 ms with a median of 118.28 ms. Combined blocks averaged 111.35 ms with a median of 115.15 ms. Individual block times ranged from 88.58 to 125.76 ms. The timing difference is small relative to the spread. No continuous-drive frame rate or Windows improvement is established.
 
 [Street comparison](../verification/warehouse-standby.jpg), top row original and combined. Bottom row hides the chassis entirely and shows the absolute difference against the original. Both comparisons matched at every RGB pixel before image resizing. The combined version still submitted 47 draws for the chassis and increased total primitives by 5,394. Leave the game unchanged. The next candidate is conservative occlusion along the sightline to the warehouse. First establish which solid surfaces obscure the chassis and where it becomes visible on approach. One frame does not justify a distance cutoff.
+
+## West clinic sightline
+
+At frame 120 the line from the chase camera to the truck intersects Atlasgården at approximately (-475, 5.52, 14.81). Enabling its closed plaster core reduced submissions from 4,220 draws and 624,593 primitives to 3,476 and 528,222. Hiding the standby chassis then saved zero additional draws. All three PNGs matched byte for byte.
+
+When building occlusion is active, use this one home by default. Keep the 18 cm inset, camera guard and optional all-home experiment. Leave the gable, windows and balconies out of the box.
+
+### Driving comparison
+
+Base 7c7ac357 and the single-core change, pinned Godot NG 26443087b, Linux Xvfb Compatibility, Mesa llvmpipe with eight workers, 960 × 600 actual viewport. Each launch used separate profile directories and the same warmed shader cache seed. Both variants used the station_frame_times.gd harness from e81db90c with changes confined to the unused draw breakdown. Run with the following arguments after the engine separator.
+
+```
+--vehicle=45 --west-clinic --view-130 --no-adaptive-graphics --daylight --no-radio --fixed-traffic-paint --drive --frames=150 --warm-equipment --engine-times --draw-scheduler --update-scheduler --min-drive-progress=15
+```
+
+| Run | Mean ms | p95 ms | Mean draws | Mean primitives |
+|---|---:|---:|---:|---:|
+| Original A1 | 119.20 | 148.50 | 4005 | 679748 |
+| Core B1 | 106.47 | 124.01 | 3384 | 607691 |
+| Core B2 | 101.13 | 124.25 | 3383 | 607621 |
+| Original A2 | 112.98 | 141.34 | 4007 | 680107 |
+
+[Frame samples](atlas-west.csv) show 15.5% fewer draws and 10.6% lower mean frame time. All runs had identical final RGB images, player path checksum 4250739209 and traffic trajectory checksum 2178687816. These software renderer timings apply only to this route. Hardware GPU and Windows performance remain unmeasured.
+
+The building_occlusion scenario checked 124 registered occluders and registration of the remaining ten optional homes. The stockholm_occlusion_core scenario verified the opaque triangles at three rotations. In graphical building_occlusion runs, each of 42 views per site matched byte for byte with the blocker disabled, enabled and disabled again. The --atlas-views draw totals were 55,506 / 33,918 / 55,526. The --ward-views control produced 51,110 / 46,760 / 51,110.

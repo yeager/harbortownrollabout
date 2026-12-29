@@ -9037,6 +9037,9 @@ func _build_waterfront() -> void:
 	for x: float in [-468,-378]:
 		for z: float in [-24,17]:
 			var home := preload("res://environment/stockholm_apartment.gd").new()
+			if x == -468 and z == 17:
+				# This solid facade screens the warehouse from the west clinic road.
+				warehouse_screen_home = home
 			home.build(4,z>0,Color("#d7ab76") if z>0 else Color("#bb8878"),historic_windows)
 			home.position = Vector3(x,0,z)
 			home.rotation.y = PI if z<0 else 0.0
@@ -14425,6 +14428,7 @@ var building_occlusion_requested := false
 var solid_core_camera_guard: Node
 var station_sign_cores: Array[MeshInstance3D] = []
 var building_occluder_cores: Array[MeshInstance3D] = []
+var warehouse_screen_home: Node3D
 var townhouse_shells: Array[MeshInstance3D] = []
 
 func _apply_building_occlusion() -> void:
@@ -14443,11 +14447,13 @@ func _apply_building_occlusion() -> void:
 	if is_instance_valid(reverse_feed):
 		_sync_reverse_occlusion()
 
-func _add_stockholm_occluders() -> int:
+func _add_stockholm_occluders(all_homes := true) -> int:
 	# Candidate coverage: only the verified closed box, never the gable AABB.
 	var count := 0
 	for home in get_children():
 		if home.get_script() != preload("res://environment/stockholm_apartment.gd"):
+			continue
+		if not all_homes and home != warehouse_screen_home:
 			continue
 		if home.get_node_or_null("Stockholm core occluder") != null:
 			continue
@@ -14588,10 +14594,7 @@ func _add_building_occluders() -> int:
 		core.core_bounds = AABB(core.position - shape.size * .5, shape.size)
 		police_facade.add_child(core)
 		count += 1
-	if "--stockholm-occluders" in OS.get_cmdline_user_args():
-		count += _add_stockholm_occluders()
-	else:
-		_refresh_core_guard()
+	count += _add_stockholm_occluders("--stockholm-occluders" in OS.get_cmdline_user_args())
 	return count
 
 

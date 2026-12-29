@@ -5,8 +5,9 @@ func _initialize() -> void:
 	verify.call_deferred()
 
 func verify() -> void:
-	if "--ward-views" in OS.get_cmdline_user_args():
-		await compare_ward_views()
+	var atlas := "--atlas-views" in OS.get_cmdline_user_args()
+	if atlas or "--ward-views" in OS.get_cmdline_user_args():
+		await compare_views(atlas)
 		return
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -249,7 +250,11 @@ func verify() -> void:
 				assert(shell.end.z < 3, "Leave the terrace clear")
 			plaster_count += 1
 	assert(plaster_count == 6)
-	assert(clinics.size() == clinic_count and count == plaster_count + instances.size() + school_cores.size() + row.size() + clinics.size() + police.size() + boxes.size())
+	var defaults: Array[Node] = game.find_children("Stockholm core occluder", "OccluderInstance3D", true, false)
+	assert(defaults.size() == 1 and defaults[0].get_parent() == game.warehouse_screen_home)
+	assert(game.warehouse_screen_home.position == Vector3(-468, 0, 17))
+	assert(defaults[0] in game.solid_core_camera_guard.cores)
+	assert(clinics.size() == clinic_count and count == defaults.size() + plaster_count + instances.size() + school_cores.size() + row.size() + clinics.size() + police.size() + boxes.size())
 	for item: OccluderInstance3D in clinics + police:
 		var facade := item.get_parent() as MeshInstance3D
 		assert(item in game.solid_core_camera_guard.cores)
@@ -299,7 +304,7 @@ func verify() -> void:
 		if home.get_script() == preload("res://environment/stockholm_apartment.gd"):
 			homes += 1
 	assert(homes == 11, "Actual city Stockholm coverage changed")
-	assert(game._add_stockholm_occluders() == homes)
+	assert(game._add_stockholm_occluders() == homes - defaults.size())
 	assert(game._add_stockholm_occluders() == 0, "Registration must be idempotent")
 	assert(game.solid_core_camera_guard.cores.size() == homes + school_cores.size() + clinics.size() + police.size() + row.size() + 1)
 	var stockholm: Array[Node] = game.find_children("Stockholm core occluder", "OccluderInstance3D", true, false)
@@ -312,8 +317,8 @@ func verify() -> void:
 	print("Stockholm candidate: all 11 actual city houses covered, idempotent, conservative bounds")
 	game._finish_quit(false)
 
-# Run on desktop Compatibility with -- --ward-views and a fresh user profile.
-func compare_ward_views() -> void:
+# Run on desktop Compatibility with -- --ward-views or --atlas-views and a fresh user profile.
+func compare_views(atlas: bool) -> void:
 	var game = preload("res://main.tscn").instantiate()
 	root.add_child(game)
 	while not is_instance_valid(game.start_button) or not game.start_button.is_inside_tree():
@@ -326,8 +331,11 @@ func compare_ward_views() -> void:
 	game.time_mode = 0
 	game._update_daylight(0)
 	game.process_mode = Node.PROCESS_MODE_DISABLED
-	var ward := game.get_node("Harbor Town hospital") as Node3D
-	var core := ward.get_node("Ward facade behind vestibule/Ward occluder") as SolidCore
+	var building := game.get_node("Harbor Town hospital") as Node3D
+	var core := building.get_node("Ward facade behind vestibule/Ward occluder") as SolidCore
+	if atlas:
+		building = game.warehouse_screen_home
+		core = building.get_node("Stockholm core occluder") as SolidCore
 	var guard = game.solid_core_camera_guard
 	var camera := Camera3D.new()
 	root.add_child(camera)
@@ -337,7 +345,7 @@ func compare_ward_views() -> void:
 	camera.global_position = core.global_position
 	guard.refresh()
 	assert(not root.use_occlusion_culling)
-	camera.global_position = ward.to_global(Vector3(0, 2, 6))
+	camera.global_position = building.to_global(Vector3(0, 2, 8) if atlas else Vector3(0, 2, 6))
 	guard.refresh()
 	assert(root.use_occlusion_culling)
 	var views: Array[Vector3] = []
@@ -351,7 +359,7 @@ func compare_ward_views() -> void:
 		core.set_enabled(enabled)
 		game.time_mode = 0
 		game._update_daylight(0)
-		camera.look_at_from_position(ward.to_global(views[0]), ward.to_global(Vector3(views[0].x * .35, 3, 0)))
+		camera.look_at_from_position(building.to_global(views[0]), building.to_global(Vector3(views[0].x * .35, 3, 0)))
 		guard.refresh()
 		for frame in 16:
 			await RenderingServer.frame_post_draw
@@ -361,7 +369,7 @@ func compare_ward_views() -> void:
 			var aim := Vector3(eye.x * .35, 3, 0) if i < 36 else Vector3(0, 3, -7)
 			game.time_mode = 1 if i >= 39 else 0
 			game._update_daylight(0)
-			camera.look_at_from_position(ward.to_global(eye), ward.to_global(aim))
+			camera.look_at_from_position(building.to_global(eye), building.to_global(aim))
 			guard.refresh()
 			await RenderingServer.frame_post_draw
 			var pixels := root.get_texture().get_image().get_data()
@@ -369,10 +377,10 @@ func compare_ward_views() -> void:
 			if totals.is_empty():
 				reference.append(pixels)
 			elif reference[i] != pixels:
-				printerr("Ward coverage changed pixels at ", eye)
+				printerr(building.name, " coverage changed pixels at ", eye)
 				game._finish_quit(false, 1)
 				return
 		totals.append(calls)
-	print("Ward views matched across ", views.size(), " positions. Draws off, on, restored ", totals)
+	print(building.name, " views matched across ", views.size(), " positions. Draws off, on, restored ", totals)
 	assert(totals[1] < mini(totals[0], totals[2]))
 	game._finish_quit(false)
