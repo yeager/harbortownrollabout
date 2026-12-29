@@ -1,7 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
 - [x] [Review six street trim pairs and reject the slower brake shader](model-reviews/road-fleet.md#remaining-street-trim-checks)
-- [ ] Investigate the triangular marks at everyday car hood and fender seams in the grille crops.
+- [x] [Roll ten hoods over the front wheel arches and close the footwell overlap](model-reviews/hood-joins.md)
 - [x] [Group amphibious wheels by drive side and refine the rescue cockpit](model-reviews/amphibious-rescue-20261226.md#cockpit-and-paddle-wheels)
 - [x] [Align hovercraft controls, shape the seats and map the skirt](model-reviews/rescue-hovercraft-20261226.md#cockpit-and-skirt)
 - [x] [Clear municipal steps from steering tires and the pump locker](model-reviews/municipal-cabs.md#entry-step-clearance)

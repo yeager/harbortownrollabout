@@ -143,7 +143,7 @@ def build(i,label,l,b,w,r,h,n,t):
     # Close the open sides and toe end between the floor pan and the sills.
     for side in (-1, 1):
         trim.box((side*.603,deck+.099,-.56),(.038,.216,.502),DARK)
-    trim.box((0,deck+.099,-.797),(1.17,.216,.036),DARK)
+    trim.box((0,deck+.099,-.801),(1.17,.216,.036),DARK)
     trim.box((0,deck+.084,.24),(1.386,.137,1.164),TRIM,.036)
     for s in (-1,1):
         # Both Bob pressings retain the negative space swept by the tyres.
@@ -158,22 +158,18 @@ def build(i,label,l,b,w,r,h,n,t):
                 (width,h-.145),(width+.008,Y-.108),(width-.013,Y-.051),
                 (w-.046,Y+.007),(w-.103,Y+.019),(w-.14,Y-.012)]]
         paint.loft([waist(z) for z in stations],white)
-        # Rolled metal above the wheel opening joins the sides to the hood and boot.
-        for sign,top,end in [(-1,n,a),(1,t,d)]:
-            haunch = []
-            for j in range(8):
-                v=j/7
-                z=(end-sign*.026)*(1-v)+sign*(max(abs(end)+.071,l-.257))*v
-                Y=belt(end)*(1-v)+top*v+.035*sin(pi*v)
-                width=w+bulge(z)-(.066+sweep*.206)*v**3
-                low=max(2*r-.017,Y-.247)
-                # Keep the low nose below the next shoulder edge on the hybrid.
-                if label == "Ylva" and sign < 0:
-                    low = min(low, Y-.149)
-                haunch.append([(s*x,hi,z) for x,hi in
-                               [(w-.178,low-.021),(width-.009,low),(width+.003,Y-.129),
-                                (width-.012,Y-.078),(width-.071,Y-.036),(w-.187,Y-.042)]])
-            paint.loft(haunch,white)
+        # Only the rear haunch needs a separate pressing.
+        haunch = []
+        for j in range(8):
+            v=j/7
+            z=(d-.026)*(1-v)+max(d+.071,l-.257)*v
+            Y=belt(d)*(1-v)+t*v+.035*sin(pi*v)
+            width=w+bulge(z)-(.066+sweep*.206)*v**3
+            low=max(2*r-.017,Y-.247)
+            haunch.append([(s*x,hi,z) for x,hi in
+                           [(w-.178,low-.021),(width-.009,low),(width+.003,Y-.129),
+                            (width-.012,Y-.078),(width-.071,Y-.036),(w-.187,Y-.042)]])
+        paint.loft(haunch,white)
         trim.loft([[(s*(w+dx),belt(z)+dy,z) for dx,dy in
                     [(-.1,.014),(-.057,.002),(-.05,.024),(-.088,.045)]]
                    for z in [a+.011]+stations[1:-1]+[d-.012]],DARK)
@@ -351,6 +347,16 @@ def build(i,label,l,b,w,r,h,n,t):
                 (high-.137,nose),(high-.077,nose-.038),(high-.028,nose-.091),
                 (high+.003,nose-gap*.38),(high+(back-high)*.64+.025,nose-gap*.7),
                 (back,Z),(back-.09,Z-.004),(high-.092,nose-.088),(.338,nose-.105)]])
+            if sign < 0 and abs(k) == 10:
+                # Return the bumper lip into the cheek instead of ending flush.
+                for j in (0, 10, 11):
+                    x0, height, depth = rings[-1][j]
+                    rings[-1][j] = (x0, height, depth+.026)
+                # Roll the outer hood edge down over the side pressing. Extend the
+                # underside farther than the crown so the join stays closed.
+                for j, drop in enumerate((.016, .036, .024, .083, .046), start=6):
+                    _, height, depth = rings[-1][j]
+                    rings[-1][j] = (p*(w-.004), height-drop, depth)
             lower.append([(X*.984,V,sign*(nose+z)) for V,z in
                          [(.238,-.067),(.26,-.021),(.312,.014),(.377,.008),(.412,-.044),(.37,-.085)]])
         paint.loft(rings,white)
