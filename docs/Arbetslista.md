@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fade eight exterior shopping centre lamps with dusk and preserve indoor lighting](model-reviews/shopping-centre.md#exterior-daylight)
 - [x] [Fit angle-dependent glazing and frosted markings to both shopping centre entrances](model-reviews/shopping-centre.md#entrance-glass)
 - [x] [Seat books and cartons on the boards and cull stock hidden behind shelf backs](model-reviews/shopping-centre.md#shop-racks)
 - [x] [Add illustrated wraps to all 48 shop tins without extra draw calls](model-reviews/shop-tins.md#printed-wraps)

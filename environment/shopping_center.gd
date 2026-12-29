@@ -38,6 +38,9 @@ var entrances: Array[Entrance] = []
 var glass: StandardMaterial3D
 var entry_glass := ShaderMaterial.new()
 var opal: StandardMaterial3D
+var exterior_opal: StandardMaterial3D
+var canopy_lights: Array[SpotLight3D] = []
+var parking_lights: Array[OmniLight3D] = []
 var masonry: ShaderMaterial
 var timber: StandardMaterial3D
 var sign_wash_lights: Array[SpotLight3D] = []
@@ -53,6 +56,7 @@ func build(town: Node3D) -> void:
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	entry_glass.shader = preload("res://environment/mall_entry.gdshader")
 	opal = city._material(Color("#fff0d4"),.42,true)
+	exterior_opal = opal.duplicate() as StandardMaterial3D
 	sign_wash_diffuser = city._material(Color("#e1ccae"),.46,true).duplicate() as StandardMaterial3D
 	sign_wash_diffuser.emission_energy_multiplier = 0.0
 	masonry = ShaderMaterial.new()
@@ -254,6 +258,13 @@ func update_lights(night: float) -> void:
 		return
 	rendered_sign_glow = glow
 	sign_wash_diffuser.emission_energy_multiplier = glow * .85
+	exterior_opal.emission_energy_multiplier = glow * opal.emission_energy_multiplier
+	for light in canopy_lights:
+		light.light_energy = glow * 1.15
+		light.visible = glow > 0.0
+	for light in parking_lights:
+		light.light_energy = glow
+		light.visible = glow > 0.0
 	for light in sign_wash_lights:
 		light.light_energy = glow * 1.35
 		light.visible = glow > 0.0
@@ -271,7 +282,7 @@ func _canopy_details(side: float) -> void:
 		var at := Vector3(x,3.347,soffit_z)
 		_box("Flush canopy luminaire trim",Vector3(.76,.022,.28),at,INK)
 		var diffuser := _box("Canopy opal diffuser",Vector3(.66,.016,.19),at-Vector3.UP*.009,WHITE)
-		diffuser.material_override = opal
+		diffuser.material_override = exterior_opal
 		var light := SpotLight3D.new()
 		light.position = at-Vector3.UP*.04
 		light.rotation.x = -PI*.5
@@ -279,6 +290,7 @@ func _canopy_details(side: float) -> void:
 		light.light_energy = 1.15
 		light.spot_range = 5.2
 		light.spot_angle = 40.0
+		canopy_lights.append(light)
 		light.distance_fade_enabled = true
 		light.distance_fade_begin = 28.0
 		add_child(light)
@@ -462,8 +474,8 @@ func _parking() -> void:
 	for x in [-10.2,10.2]:
 		_wall("Parking light pole",Vector3(.14,4.60,.14),Vector3(x,2.38,21.5),INK)
 		_box("Parking luminaire arm",Vector3(.15,.12,1.09),Vector3(x,4.67,21.09),INK)
-		_luminaire(Vector3(x,4.56,20.71),.44)
-		_light(Vector3(x,4.38,20.71),12.0,1.0)
+		_luminaire(Vector3(x,4.56,20.71),.44, exterior_opal)
+		parking_lights.append(_light(Vector3(x,4.38,20.71),12.0,1.0))
 	_box("Parking signpost",Vector3(.075,1.85,.075),Vector3(13.45,1.055,21.52),INK)
 	_box("Parking sign plate",Vector3(.59,.66,.07),Vector3(13.45,1.72,21.52),Color("#276da3"))
 	_sign("P",Vector3(13.45,1.72,21.562),1.0,.48,.010)
@@ -562,7 +574,7 @@ func _toy_display(z: float) -> void:
 	display.position = Vector3(7.0,.791,z-1.98)
 	display.build_table_display(city)
 
-func _light(at: Vector3, reach: float, energy: float) -> void:
+func _light(at: Vector3, reach: float, energy: float) -> OmniLight3D:
 	var light := OmniLight3D.new()
 	add_child(light)
 	light.position = at
@@ -571,10 +583,11 @@ func _light(at: Vector3, reach: float, energy: float) -> void:
 	light.omni_range = reach
 	light.distance_fade_enabled = true
 	light.distance_fade_begin = 28.0
+	return light
 
-func _luminaire(at: Vector3, width := 1.80) -> void:
+func _luminaire(at: Vector3, width := 1.80, diffuser: Material = null) -> void:
 	_box("Luminaire housing",Vector3(width+.08,.11,.26),at+Vector3.UP*.055,INK)
-	_box("Opal luminaire diffuser",Vector3(width,.042,.19),at,WHITE).material_override = opal
+	_box("Opal luminaire diffuser",Vector3(width,.042,.19),at,WHITE).material_override = diffuser if diffuser else opal
 
 func _sign(title: String, at: Vector3, side: float, width: float, pixel: float) -> Label3D:
 	var label: Label3D = city._road_sign_text(self,title,at,pixel,WHITE)

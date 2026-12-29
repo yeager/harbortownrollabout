@@ -99,3 +99,11 @@ The on/off/off/on run measured 18.41 → 20.09 FPS, the off/on/on/off run 17.54 
 The four moving panes and four sidelights use one shared material. Marks at 0.95 and 1.45 m stay in local coordinates and have a rougher finish than the surrounding glass. Opacity increases at grazing angles. Four separate stripe boxes were removed. The shopping centre test verified the panes, independent automatic doors, indoor contacts and parking. Material rises to 60. The fictional symmetrical layout and simplified entrance still limit reference likeness and overall quality to 55. The storefront glass remains unchanged.
 
 Pinned Godot NG 26443087b on Linux llvmpipe, Compatibility, 960 × 760, paused simulation, 45 m far plane. Four alternating blocks per variant used four settling and six measured frames. In image order, draws fell by 8, 5, 10, 4, 6 and 5. Mean frame times in ms changed from 48.84 to 45.45, 58.77 to 56.03, 57.63 to 57.65, 56.83 to 56.23, 64.10 to 61.08 and 52.26 to 53.14. These fixed views establish no general FPS improvement.
+
+## Exterior daylight
+
+[Before left and after right](../verification/mall-daylight.jpg). Six canopy spots and two parking lamps previously ran at full power in daylight. Their diffusers now use a separate material from the indoor lights. The exterior fixtures fade with the sign lighting at dusk. The two night comparisons matched exactly in RGB. The change addresses daytime glare and leaves the architectural likeness score unchanged.
+
+Linux Godot NG 26443087b, Compatibility, eight llvmpipe workers, 960 × 760, paused simulation and 45 m far plane. Four six-frame blocks per variant after four settling frames per switch measured 62.31 → 54.06, 62.61 → 56.53, 54.14 → 46.94 and 75.66 → 69.02 ms for the four daylight views in image order.
+
+A daylight camera approached from local (0, 1.6, 24) towards (0, 1.6, 12) in 25 cm steps looking at (0, 2, 9). After a warm traversal, four passes in revised/original/original/revised order each settled for twelve frames then measured 49. Mean draws stayed at 2,443 and primitives at 74,448. Median frame time fell from 66.55 to 63.83 ms. Throughput rose from 14.92 to 15.20 FPS. This small result covers one Linux software camera path only.

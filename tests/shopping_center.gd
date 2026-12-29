@@ -12,6 +12,23 @@ func verify() -> void:
 	game.set_process(false)
 	game._change_seat()
 	var mall = game.shopping_center
+	assert(mall.canopy_lights.size() == 6 and mall.parking_lights.size() == 2)
+	assert(mall.exterior_opal != mall.opal)
+	var indoor_energy: float = mall.opal.emission_energy_multiplier
+	var outdoor_diffusers := 0
+	for part: MeshInstance3D in mall.find_children("*", "MeshInstance3D", true, false):
+		if part.material_override == mall.exterior_opal:
+			assert(absf(part.position.z) > mall.WALL_Z)
+			outdoor_diffusers += 1
+	assert(outdoor_diffusers == 8)
+	for night in [0.0, .44, 1.0, 0.0]:
+		mall.update_lights(night)
+		var factor := smoothstep(.10, .78, night)
+		assert(is_equal_approx(mall.exterior_opal.emission_energy_multiplier, indoor_energy * factor))
+		assert(is_equal_approx(mall.opal.emission_energy_multiplier, indoor_energy))
+		for lamp in mall.canopy_lights + mall.parking_lights:
+			assert(lamp.visible == (factor > 0.0))
+			assert(is_equal_approx(lamp.light_energy, factor * (1.15 if lamp is SpotLight3D else 1.0)))
 	var fixed_glass := 0
 	var moving_glass := 0
 	for pane: MeshInstance3D in mall.find_children("*", "MeshInstance3D", true, false):
