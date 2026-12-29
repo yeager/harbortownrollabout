@@ -6,6 +6,17 @@ const SolidCore := preload("res://scripts/solid_core_occluder.gd")
 var cores: Array[Node] = []
 var requested_enabled := false
 
+# Rebuilt with the static city list. The local test still decides clearance
+# for rotated walls, large near planes and cameras close to a shell.
+var standard_bounds: Array[AABB] = []
+
+func prepare_static_bounds() -> void:
+	standard_bounds.clear()
+	for item in cores:
+		var core := item as SolidCore
+		var home := core.get_parent() as Node3D
+		standard_bounds.append((home.global_transform * core.core_bounds.grow(1.0)).grow(.01))
+
 func _ready() -> void:
 	process_priority = 200
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -19,7 +30,11 @@ func refresh_viewport(viewport: Viewport) -> void:
 	if requested_enabled and camera != null:
 		var eye := camera.global_position
 		var clearance := maxf(1.0, camera.near * 2.0)
-		for item in cores:
+		var prepared := clearance == 1.0 and standard_bounds.size() == cores.size()
+		for i in cores.size():
+			if prepared and not standard_bounds[i].has_point(eye):
+				continue
+			var item := cores[i]
 			if not is_instance_valid(item):
 				continue
 			var core := item as SolidCore

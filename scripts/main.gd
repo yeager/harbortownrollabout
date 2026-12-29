@@ -14483,6 +14483,7 @@ func _refresh_core_guard() -> void:
 	solid_core_camera_guard.cores.append_array(find_children("Clinic occluder", "OccluderInstance3D", true, false))
 	solid_core_camera_guard.cores.append_array(find_children("Police station occluder", "OccluderInstance3D", true, false))
 	solid_core_camera_guard.cores.append_array(find_children("Townhouse occluder*", "OccluderInstance3D", true, false))
+	solid_core_camera_guard.prepare_static_bounds()
 	solid_core_camera_guard.requested_enabled = building_occlusion_requested
 
 func _add_townhouse_occluders() -> int:

@@ -250,6 +250,14 @@ func verify() -> void:
 				assert(shell.end.z < 3, "Leave the terrace clear")
 			plaster_count += 1
 	assert(plaster_count == 6)
+	var guard = game.solid_core_camera_guard
+	assert(guard.standard_bounds.size() == guard.cores.size())
+	for i in guard.cores.size():
+		var core := guard.cores[i] as SolidCore
+		var home := core.get_parent() as Node3D
+		for corner in 8:
+			var local := core.core_bounds.grow(1.0).get_endpoint(corner)
+			assert(guard.standard_bounds[i].has_point(home.to_global(local)))
 	var defaults: Array[Node] = game.find_children("Stockholm core occluder", "OccluderInstance3D", true, false)
 	var expected_sites := [Vector3(-468,0,-24), Vector3(-468,0,17), Vector3(-378,0,-24), Vector3(-378,0,17)]
 	var workshops := [Vector2(-36,-66), Vector2(-16,-72), Vector2(17,-70), Vector2(36,-66)]

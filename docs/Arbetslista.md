@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Check camera clearance against prepared static bounds before querying building nodes](test-reviews/solid-core-camera.md#static-world-bounds)
 - [x] [Compare seven apartment sites and verify hidden geometry behind the four workshop courtyards](test-reviews/workshop-courtyards.md)
 - [x] [Verify the northwest clinic apartment across 42 views and two timed paths](test-reviews/clinic-north.md)
 - [x] [Support the telehandler dashboard and check the lower triangle count against spoke contact and hand positions](model-reviews/telehandler-20261224.md#dashboard-and-steering-rim)

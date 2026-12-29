@@ -17,12 +17,18 @@ func verify() -> void:
 	var guard := preload("res://scripts/solid_core_camera_guard.gd").new()
 	root.add_child(guard)
 	guard.cores.append(item)
+	guard.prepare_static_bounds()
 	guard.requested_enabled = true
 	for position in [Vector3.ZERO,Vector3(7.5,2,0),Vector3(0,8.8,0)]:
 		camera.global_position = home.to_global(position)
 		guard.refresh()
 		assert(not root.use_occlusion_culling,"Inside/near shell must bypass viewport coverage")
 		assert(item.visible,"Camera movement must not rebuild individual blockers")
+	# The world box admits this point, but it is outside the rotated wall.
+	camera.global_position = home.to_global(Vector3(8.5,2,0))
+	assert(guard.standard_bounds[0].has_point(camera.global_position))
+	guard.refresh()
+	assert(root.use_occlusion_culling)
 	camera.global_position = home.to_global(Vector3(10,2,0))
 	guard.refresh()
 	assert(root.use_occlusion_culling)
