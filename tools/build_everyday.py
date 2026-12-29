@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 from math import pi, cos, sin
 import bpy
+from mathutils import Vector, geometry
 sys.path.insert(0,str(Path(__file__).parent))
 from specialist_parts import attach, Vehicle, bob_parts, Batch, pivot, finish, save, ROOT, DARK, LIGHT, TYRE, TRIM, STEEL
 
@@ -24,16 +25,35 @@ keys = ['fait_pinna','renaud_tindra','toya_ylva','voksmark_glimt','pejo_tour',
         'skova_otta','volva_sal','nissla_juni','dassa_dunge','citron_brygga']
 parts = bob_parts("everyday")
 white = 'ffffff'
-def pinna_plate(trim, sign, plate):
-    """Continuous sans strokes for the original AHT 005 segment masks, in mm."""
+def registration_plate(trim, sign, plate, index):
+    """Continuous sans strokes for the original AHT registrations, in mm."""
     def point(x, y, depth):
         return (sign*(centre+x)*.001, .557+y*.001, sign*(plate+depth))
 
     def solid(path):
         trim.loft([[point(x, y, z) for x,y in path] for z in depths], DARK)
 
+    def countered(*loops):
+        # Close both faces around the holes without covering the plate beneath.
+        # Rotate only the tessellation input so horizontal strokes do not share scan lines.
+        rings = [[Vector((10*x-y, x+10*y)) for x,y in ring] for ring in loops]
+        caps = geometry.tessellate_polygon(rings)
+        vertices = [v for ring in rings for v in ring]
+        for a,b,c in caps:
+            assert (vertices[b]-vertices[a]).cross(vertices[c]-vertices[a]) != 0
+        points = [p for ring in loops for p in ring]
+        n = len(points)
+        faces = caps + [tuple(i+n for i in face) for face in caps]
+        start = 0
+        for ring in loops:
+            for i in range(len(ring)):
+                a, b = start+i, start+(i+1)%len(ring)
+                faces.append((a,b,b+n,a+n))
+            start += len(ring)
+        trim.add([point(x,y,z) for z in depths for x,y in points], faces, DARK)
+
     depths = (.0105, .0155)
-    for letter,centre in zip("AHT005", (-160,-94,-28,68,134,200)):
+    for letter,centre in zip(f"AHT0{index}5", (-160,-94,-28,68,134,200)):
         if letter == "A":
             outline = [(-28,-37),(-8,37),(8,37),(28,-37),(14,-37),(10,-20),
                        (-10,-20),(-14,-37),(-7,-8),(0,19),(7,-8)]
@@ -54,6 +74,37 @@ def pinna_plate(trim, sign, plate):
             trim.loft([[point(s*x,s*y,depths[k]) for (x,y),k in
                         [(a,0),(a,1),(b,1),(b,0)]]
                        for s in (1,-1) for a,b in zip(outer,inner)], DARK, closed=True)
+        elif letter == "1":
+            solid([(-18,20),(-2,37),(10,37),(10,-24),(22,-24),(22,-37),
+                   (-20,-37),(-20,-24),(-4,-24),(-4,17),(-18,4)])
+        elif letter == "2":
+            solid([(-25,15),(-22,27),(-12,37),(11,37),(23,27),(25,12),(20,1),
+                   (-10,-24),(25,-24),(25,-37),(-25,-37),(-25,-23),(9,9),
+                   (11,18),(6,24),(-6,24),(-12,15)])
+        elif letter == "3":
+            solid([(-24,37),(23,37),(23,24),(7,7),(18,3),(25,-7),(25,-23),
+                   (12,-37),(-12,-37),(-24,-26),(-26,-15),(-13,-15),(-7,-24),
+                   (6,-24),(12,-18),(12,-10),(6,-5),(-8,-5),(-8,7),(8,24),(-24,24)])
+        elif letter == "4":
+            countered([(3,37),(18,37),(18,-9),(26,-9),(26,-22),(18,-22),
+                       (18,-37),(5,-37),(5,-22),(-26,-22),(-26,-9)],
+                      [(-12,-9),(5,-9),(5,17)])
+        elif letter in "69":
+            # The two bowls are half-turns of each other.
+            s = 1 if letter == "6" else -1
+            outer = [(19,37),(-6,4),(12,4),(25,-8),(25,-25),(13,-37),
+                     (-12,-37),(-25,-24),(-25,-7),(-19,7),(2,37)]
+            inner = [(-12,-13),(-12,-20),(-7,-25),(7,-25),(12,-20),
+                     (12,-13),(7,-8),(-7,-8)]
+            countered(*[[(s*x,s*y) for x,y in loop] for loop in (outer, inner)])
+        elif letter == "7":
+            solid([(-24,37),(25,37),(25,24),(-5,-37),(-20,-37),(10,24),(-24,24)])
+        elif letter == "8":
+            outer = [(-13,37),(13,37),(24,26),(24,10),(16,1),(25,-8),
+                     (25,-26),(14,-37),(-14,-37),(-25,-26),(-25,-8),(-16,1),
+                     (-24,10),(-24,26)]
+            inner = [(-11,20),(-11,13),(-6,7),(6,7),(11,13),(11,20),(6,25),(-6,25)]
+            countered(outer, inner, [(-x,-y) for x,y in inner])
         else:
             solid([(23,37),(-21,37),(-23,-4),(5,-4),(12,-10),(12,-19),
                    (6,-25),(-7,-25),(-13,-18),(-26,-18),(-22,-29),(-11,-37),
@@ -273,12 +324,12 @@ def build(i,label,l,b,w,r,h,n,t):
     trim.box((0,seat+.24,1.31),(1.341,.697,.19),DARK,.08)
     for s in (-1,1):
         trim.box((s*.459,seat+.61,1.312),(.304,.152,.135),TRIM,.058)
-    # Record the front plate strokes before unwrapping so the fittings UVs stay stable.
+    # Record the front plate strip before unwrapping so the fittings UVs stay stable.
     plate_offsets = {}
     def plate_box(center, size, colour):
         first = len(trim.vertices)
         trim.box(center, size, colour)
-        if label == "Pinna" and center[2] < 0:
+        if center[2] < 0:
             for index in range(first, len(trim.vertices)):
                 plate_offsets[index] = -2 * center[0]
 
@@ -310,14 +361,7 @@ def build(i,label,l,b,w,r,h,n,t):
         trim.box((0,.557,sign*plate),(.505,.111,.025),'f4f3e7',.011)
         plate_box((-.225,.558,sign*(plate+.017)),(.042,.104,.012),'24518d')
         trim.box((0,.334,sign*(l+.014)),(.963,.032,.022),LIGHT)
-        if label == "Pinna":
-            pinna_plate(trim, sign, plate)
-            continue
-        for k in range(6):
-            X=(k-2.5)*.064+.017
-            for j,(dx,dy) in enumerate([(0,.027),(.019,.013),(.019,-.013),(0,-.027),(-.019,-.013),(-.019,.013),(0,0)]):
-                if not (0x77,0x76,0x78,0x3f,(0x3f,6,91,79,102,109,125,7,127,111)[i],0x6d)[k] & 1<<j: continue
-                plate_box((X+dx,.557+dy,sign*(plate+.013)),(.028 if dx==0 else .008,.006 if dx==0 else .016,.005),DARK)
+        registration_plate(trim, sign, plate, i)
     # Bands follow the actual rounded fascias on both ends. Coordinates give
     # lateral station, centre height and lens thickness at each station.
     def strip(batch,side,sign,stations,colour,depth=.027):
@@ -453,7 +497,7 @@ def build(i,label,l,b,w,r,h,n,t):
         mat.diffuse_color=c
         batch.build(name,car.root,mat,smooth=True)
     fittings = trim.build('Fittings',car.root,car.paint,smooth=True)
-    # Translate each stroke and the blue strip without flipping normals or winding.
+    # Translate the blue strip without flipping normals or winding.
     if plate_offsets:
         for index, dx in plate_offsets.items():
             fittings.data.vertices[index].co.x += dx

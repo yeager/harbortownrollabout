@@ -154,3 +154,11 @@ Run tools/everyday_wheel_cost.gd with -- --trim and repeat with -- --trim --reve
 The first run used a temporary standalone version of the same trim loop. The reverse run used the checked-in tool. Earlier material override trials had one slight regression at 27 m in reverse order (27.13 to 27.26 ms), so distant gains remain uncertain. These are isolated Linux measurements without evidence of higher city or Windows FPS.
 
 [Daylight street comparison](../verification/everyday-trim-city.jpg), original left, revised right, road IDs 70, 72, 74 and 75. The grille slats lose the uniform bright stripe and the sill protection has a softer highlight. Material estimates for these four rise from 55 to 60. ID 74 remains limited by detail and likeness. Keep the estimates for the other six pending street close-ups. The blue strip appears on the right of these four front plates. The generator currently corrects only ID 66.
+
+## Everyday registration plates
+
+Road IDs 67–75 now use continuous raised characters with the blue strip on the viewer’s left at both ends. The fictional registrations follow the spacing and contrast of the [Swedish plate photo](https://commons.wikimedia.org/wiki/File:Swedish_license_plate_2019.jpg) and [European plate examples](https://www.plaques24.fr/blog/plaque-immatriculation-par-pays-tableau/). The characters are stylized.
+
+[Both ends of all ten cars](../verification/everyday-plates.jpg) were checked in pinned Godot NG on Linux software OpenGL, with ID 66 as the unchanged control. Plate lettering and strip triangles passed area and paired-edge checks. Other fittings retained their positions, normals and colors. The nine exports use 728 fewer triangles combined. No frame rate or overall score change is claimed.
+
+The everyday car and traffic tests passed with zero moving or parked overlap and 16,000 bridge contact samples.
