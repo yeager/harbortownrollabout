@@ -4144,3 +4144,6 @@ msgstr "Reflets plans sur l’eau"
 
 msgid "Portrait focus"
 msgstr "Mise au point sur le visage"
+
+msgid "Vacuum waste truck"
+msgstr "Camion aspirateur de déchets"

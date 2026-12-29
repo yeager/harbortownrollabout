@@ -4058,3 +4058,6 @@ msgstr ""
 
 msgid "Portrait focus"
 msgstr ""
+
+msgid "Vacuum waste truck"
+msgstr ""

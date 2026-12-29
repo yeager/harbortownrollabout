@@ -109,6 +109,31 @@ func run() -> void:
 		throttle.keycode = KEY_W
 		Input.parse_input_event(throttle)
 		assert(model.cart.speed > 0)
+		assert(model.collector == null)
+		event = InputEventKey.new()
+		event.keycode = KEY_5
+		event.pressed = true
+		root.push_input(event)
+		await capture("collection")
+		var truck = model.collector
+		assert(truck and truck.visible and not model.cart.visible)
+		assert(not model.is_physics_processing())
+		var wheels := 0
+		for wheel in get_nodes_in_group("yard_wheels"):
+			if truck.is_ancestor_of(wheel):
+				wheels += 1
+				assert(is_equal_approx(truck.to_local(wheel.global_position).y, .5))
+		assert(wheels == 8)
+		var intake := truck.get_node("Waste suction boom/Telescoping intake") as Node3D
+		var socket := truck.get_node("Street coupling") as Node3D
+		truck.dock()
+		assert(is_equal_approx(truck.to_local(intake.global_position).y, 1.18))
+		truck.stroke.custom_step(2.5)
+		assert(intake.global_position.distance_to(socket.to_global(Vector3.UP*.1)) < .0001)
+		model.show_overview()
+		assert(not truck.visible)
+		model.show_collection()
+		assert(model.collector == truck and truck.visible)
 		event = InputEventKey.new()
 		event.keycode = KEY_ESCAPE
 		event.pressed = true

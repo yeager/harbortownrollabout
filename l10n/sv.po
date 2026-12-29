@@ -4059,3 +4059,6 @@ msgstr "Plana vattenreflektioner"
 
 msgid "Portrait focus"
 msgstr "Porträttfokus"
+
+msgid "Vacuum waste truck"
+msgstr "Sopsugbil"

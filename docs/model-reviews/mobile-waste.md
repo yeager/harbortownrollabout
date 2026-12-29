@@ -1,0 +1,9 @@
+# Mobile vacuum waste truck
+
+Open Sickla Udde and select **5** to replay the 2.4-second docking stroke. Drag to orbit and scroll to zoom. This district demonstration loads on first use and hides during walking and driving. It leaves the playable drain truck, garbage route, road IDs and saved games unchanged.
+
+[Six district views](../verification/mobile-waste.jpg) show the four-axle arrangement from the supplied side and front photographs. The first supplied photograph informed the curved overhead pipe, corrugated sleeve and coupling. The [Envac collection vehicle photograph](https://www.mynewsdesk.com/se/envac/pressreleases/envac-scandinavia-ab-blir-ny-entreprenoer-i-stockholm-foer-insamling-av-hushaallsavfall-med-mobil-sopsug-980557) provided an additional comparison for the enclosed machinery. See the [district project](https://www.envacgroup.com/se/projekt/hammarby-sjostad/) for context. Street placement is illustrative. The side graphic depicts buildings connected to a collection main. It uses no copied artwork or branding.
+
+Provisional 60/100. Shape 75, detail 70, color 75, material 60, reference likeness 65 and integration 65. The roof tube and three rear axles give the intended silhouette. The shared cab is shorter than the reference and the panels need more variation in finish. The intake moves vertically over a fixed socket. Side reach, driving and waste transfer are outside this model demonstration.
+
+The pinned Linux Compatibility renderer used 421–443 total draw calls across the six district views on llvmpipe. These include the district and interface. The body, boom and moving shoe use separate cached geometry with LODs. No gameplay FPS improvement is claimed. The headless Sickla Udde menu test covered two visits, eight wheel centers, the 1.18 m stowed lip, the 0.10 m landing height, hiding and reuse. All six localization catalogs passed.

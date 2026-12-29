@@ -4125,3 +4125,6 @@ msgstr "Veden tasoheijastukset"
 
 msgid "Portrait focus"
 msgstr "Muotokuvan tarkennus"
+
+msgid "Vacuum waste truck"
+msgstr "Imujäteauto"

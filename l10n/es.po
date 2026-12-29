@@ -4136,3 +4136,6 @@ msgstr "Reflejos planos en el agua"
 
 msgid "Portrait focus"
 msgstr "Enfoque de retrato"
+
+msgid "Vacuum waste truck"
+msgstr "Camión de recogida neumática"

@@ -4146,3 +4146,6 @@ msgstr "Planare Wasserreflexionen"
 
 msgid "Portrait focus"
 msgstr "Porträtfokus"
+
+msgid "Vacuum waste truck"
+msgstr "Abfallsaugwagen"

@@ -13,6 +13,7 @@ const MAX_PITCH := deg_to_rad(87.0)
 
 @onready var camera: Camera3D = $Camera3D
 var cart
+var collector: Node3D
 var walker: CharacterBody2D
 var distance := 0.0
 
@@ -29,19 +30,36 @@ func _ready() -> void:
 	show_overview()
 
 func show_overview() -> void:
+	if collector: collector.hide()
 	if cart: cart.park()
 	set_physics_process(false)
 	camera.fov = 58
 	_frame(CENTRE, Vector3(-97, 225, 129))
 
 func show_entrance() -> void:
+	if collector: collector.hide()
 	if cart: cart.park()
 	set_physics_process(false)
 	camera.fov = 70
 	# The outward normal of the long street wall points north-east.
 	_frame(ENTRANCE, Vector3(7.85, -4.4, -12.0))
 
+func show_collection() -> void:
+	if cart: cart.park()
+	set_physics_process(false)
+	if not collector:
+		collector = load("res://vehicles/mobile_waste_truck.gd").new()
+		collector.name = "Mobile waste truck"
+		collector.position = Vector3(0,.006,-10.55)
+		collector.rotation.y = atan2(56.77,38.56)
+		add_child(collector)
+	collector.show()
+	collector.dock()
+	camera.fov = 54
+	_frame(collector.to_global(Vector3(0,1.88,.42)), collector.basis * Vector3(-7.6,2.2,7.7))
+
 func show_cart() -> void:
+	if collector: collector.hide()
 	if not cart:
 		cart = load("res://environment/sickla_cart.gd").new()
 		add_child(cart)
@@ -51,6 +69,7 @@ func show_cart() -> void:
 	set_physics_process(true)
 
 func show_on_foot() -> void:
+	if collector: collector.hide()
 	if cart: cart.park()
 	if not walker:
 		# The district uses a level walking plane. Map world X/Z to physics X/Y.
@@ -139,6 +158,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_2: show_entrance()
 			KEY_3: show_on_foot()
 			KEY_4: show_cart()
+			KEY_5: show_collection()
 			KEY_EQUAL, KEY_PLUS, KEY_KP_ADD: _zoom(.84)
 			KEY_MINUS, KEY_KP_SUBTRACT: _zoom(1.0 / .84)
 			KEY_ESCAPE: _request_close()
@@ -172,10 +192,13 @@ func _process(delta: float) -> void:
 func _build_overlay() -> void:
 	var hud := CanvasLayer.new()
 	add_child(hud)
-	var controls := HBoxContainer.new()
+	var controls := HFlowContainer.new()
+	controls.anchor_right = 1.0
+	controls.offset_right = -80
 	hud.add_child(controls)
-	controls.position = Vector2(16, 16)
-	controls.add_theme_constant_override("separation", 8)
+	controls.offset_left = 16
+	controls.offset_top = 16
+	controls.add_theme_constant_override("h_separation", 8)
 	var background := StyleBoxFlat.new()
 	background.bg_color = Color("#10242fe8")
 	background.set_corner_radius_all(10)
@@ -188,6 +211,7 @@ func _build_overlay() -> void:
 		"2   Sickla Kanalgata 28": show_entrance,
 		"3   " + tr("On foot"): show_on_foot,
 		"4   " + tr("Golf cart"): show_cart,
+		"5   " + tr("Vacuum waste truck"): show_collection,
 	}
 	for title: String in destinations:
 		var button := Button.new()
