@@ -1,12 +1,14 @@
 extends RefCounted
 ## Profiles follow tools/build_shopper.py in Godot coordinates.
 
+static var basket: ArrayMesh
 static var shell: StandardMaterial3D
 static var seal: ArrayMesh
 static var arches: Dictionary[int, ArrayMesh] = {}
 
 
 static func fit(model: Node3D) -> void:
+	_fit_basket(model)
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		if not part.mesh or part.mesh.get_surface_count() != 1:
 			continue
@@ -121,3 +123,44 @@ static func _arch(side: int) -> ArrayMesh:
 static func _face(surface: SurfaceTool, a: int, b: int, c: int, d: int) -> void:
 	for index in [a,b,c,a,c,d]:
 		surface.add_index(index)
+
+
+static func _fit_basket(model: Node3D) -> void:
+	var rods: Array[MeshInstance3D] = []
+	var rims: Array[MeshInstance3D] = []
+	for part: MeshInstance3D in model.find_children("Basket *", "MeshInstance3D", true, false):
+		match String(part.name).get_slice("_", 0):
+			"Basket wire", "Basket rear wire", "Basket front upright", "Basket side reinforcement":
+				rods.append(part)
+			"Basket rim":
+				rims.append(part)
+	if rods.size() != 28 or rims.size() != 2:
+		return
+	if not basket:
+		var zinc := StandardMaterial3D.new()
+		zinc.resource_name = "Satin galvanized wire"
+		zinc.albedo_color = Color("#bfc6ca")
+		zinc.metallic = .78
+		zinc.roughness = .39
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		surface.set_material(zinc)
+		# Each imported rod runs along local Y, with its ends buried in the rails.
+		var tube := CylinderMesh.new()
+		tube.radial_segments = 10
+		tube.rings = 0
+		for rod in rods:
+			var size := rod.get_aabb().size
+			tube.top_radius = size.x * .5
+			tube.bottom_radius = size.x * .5
+			tube.height = size.y
+			surface.append_from(tube, 0, rod.transform)
+		basket = surface.commit()
+	for rail in rims:
+		rail.set_surface_override_material(0, basket.surface_get_material(0))
+	var frame := rods.pop_back() as MeshInstance3D
+	frame.name = "Basket lattice"
+	frame.transform = Transform3D.IDENTITY
+	frame.mesh = basket
+	for rod in rods:
+		rod.free()

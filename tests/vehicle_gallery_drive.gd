@@ -2054,6 +2054,18 @@ func check_driver_display(game: Node, displacement: Vector3, direction: String) 
 
 
 func check_shopper_body(model: Node3D) -> bool:
+	var lattice := model.find_child("Basket lattice", true, false) as MeshInstance3D
+	var rails := model.find_children("Basket rim*", "MeshInstance3D", true, false)
+	if not lattice or rails.size() != 2 or lattice.mesh.get_surface_count() != 1:
+		return false
+	if lattice.mesh.get_faces().size() != 28 * 40 * 3:
+		return false
+	var bounds := lattice.get_aabb()
+	if bounds.size.distance_to(Vector3(.684, .174, .640)) > .002 or bounds.position.distance_to(Vector3(-.342, .548, -1.125)) > .002:
+		return false
+	for rail in rails:
+		if not rail.get_active_material(0) or rail.get_active_material(0) != lattice.get_active_material(0):
+			return false
 	var seal := model.find_child("Continuous windscreen seal", true, false) as MeshInstance3D
 	var screen := model.find_child("Wraparound windscreen", true, false) as MeshInstance3D
 	var bonnet := model.find_child("Tilting wedge front", true, false) as MeshInstance3D

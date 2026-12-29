@@ -43,7 +43,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Food truck | 70 | 70 | 70 | 60 | 65 | 70 | **60/100** | 40 | [Shutter and doors](model-reviews/district-fleet.md#closed-food-truck) |
 | Ride-on mower | 75 | 70 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Guard clearance](model-reviews/district-fleet.md#mower-guard-clearance) |
 | Garbage truck | 65 | 65 | 70 | 60 | 60 | 65 | **60/100** | 40 | [Compactor enamel](model-reviews/district-fleet.md#compactor-enamel) |
-| Shopping trike | 75 | 65 | 70 | 55 | 75 | 65 | **55/100** | 45 | [Shell and glazing](model-reviews/district-fleet.md#shopping-trike-shell-and-glazing) |
+| Shopping trike | 75 | 65 | 70 | 55 | 75 | 65 | **55/100** | 45 | [Basket and shell](model-reviews/district-fleet.md#shopping-trike-basket) |
 | Pickup truck | 65 | 65 | 65 | 55 | 55 | 70 | **55/100** | 45 | [Road ID 26](model-reviews/district-fleet.md) |
 | Rally coupe | 65 | 65 | 70 | 60 | 60 | 65 | **60/100** | 40 | [Paint and controls](model-reviews/district-fleet.md#rally-coupe-paint-and-controls) |
 | Compact MPV | 75 | 70 | 75 | 60 | 70 | 70 | **60/100** | 40 | [Headlamp glass](model-reviews/civic-fleet.md#compact-mpv-headlamp-glass) |

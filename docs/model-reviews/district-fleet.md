@@ -157,3 +157,13 @@ Blender 5.3.1 checked the procedural study and the assembled GLB separately. The
 Linux Godot NG 26443087b Compatibility on llvmpipe, eight workers at 960 × 760. Five stationary city cameras with twelve settling frames per view, ABBA BAAB, three settling and six timed frames per block. Mean ms in image order changed from 79.35 to 78.87, 114.47 to 115.56, 55.39 to 55.79, 89.96 to 87.59 and 102.07 to 98.28. Draw and primitive counts matched at each first pair. Other verification overlapped the run. No driving FPS or Windows claim.
 
 The Compatibility startup test sampled the compactor once among 13 approach surfaces and left no warm-up viewport. This checks coverage, not first-use latency.
+
+## Shopping trike basket
+
+[Five paired views](../verification/shopping-trike-basket.jpg) show the previous [shell and glazing](#shopping-trike-shell-and-glazing) on the left and the revised carrier on the right. The [Auctionet photographs](https://auctionet.com/sv/3697163-norsjo-shopper-norsjo-mekaniska-ab-forshaga-1970-tal/images) show the open rear carrier behind the black seat. The satin zinc finish is an interpretation. Its cooler highlights separate the wire from the feet under side lighting. The difference is slight at chase distance. Keep the provisional 55/100 pending work on seat edges and the bright red shell in direct light.
+
+Blender 5.3.1 found positive volumes and manifold edges on all 46 basket parts in both the generated source and the delivered GLB after welding at 1 µm. Bob inspected the GLB. The runtime lattice preserves the axes and lengths of 28 rods, using ten sides per rod and one shared surface. The two curved rims retain their profiles. The 1,120 triangles have 1,680 paired edges after welding at 1 µm. The gallery test checks the bounds, triangle count and shared finish. Driving, reversing, shop actions and parked re-entry passed.
+
+Godot NG 26443087b on Linux Compatibility with llvmpipe at 960 × 760 saved 54 draws in each isolated view. Four warm-up and twelve timed frames per block in ABBA BAAB order gave mean times of 23.42 → 23.48, 20.28 → 17.13, 35.95 → 37.46, 55.53 → 52.55 and 62.35 → 60.43 ms from top to bottom. Timing was mixed.
+
+At the busy junction a turning car delayed the trike before it drove forward. With seed 74 and the chase camera, 72 paired poses matched in position and speed. Each pair alternated order in an AB BA BA AB cycle with one settling frame and one timed frame per variant. All pairs saved draws (median 54) and primitives (median 528). Four captures differed only around the basket. Mean render time went from 184.08 to 185.95 ms, with a four-pair block bootstrap 95% interval for time saved of −5.15 to +1.37 ms. No demonstrated FPS gain or hardware GPU or Windows result.

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Batch the shopping trike basket and compare its rail finish and junction draw cost](model-reviews/district-fleet.md#shopping-trike-basket).
 - [x] [Shade the compactor and hopper cheeks and check the collection route and mud overlay](model-reviews/district-fleet.md#compactor-enamel).
 - [x] [Clear the mower tyres, reshape both guards and taper the steering column cover](model-reviews/district-fleet.md#mower-guard-clearance).
 - [x] [Match mower covers and vinyl and check both drivers and the seven-pass meadow route](model-reviews/district-fleet.md#ride-on-mower-enamel).
