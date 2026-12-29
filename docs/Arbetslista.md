@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Verify four shared perforated treads and 105 instanced chassis parts in 31 groups on each construction mixer.
 - [x] [Fit folded metal trim to 96 upper bakery windows](model-reviews/bakery-whole-building-20261227.md#folded-window-flashings)
 - [x] [Paint both tracked carrier cabins and roofs olive green](model-reviews/tracked-carrier.md#olive-green)
 - [x] [Stop district physics and drain engine playback on standalone exit](model-reviews/tracked-carrier.md#district-shutdown)
