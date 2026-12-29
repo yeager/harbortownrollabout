@@ -19,7 +19,7 @@ func _ready() -> void:
 		unit = Node3D.new()
 		unit.name = "Tractor" if front else "PassengerCabinPivot"
 		add_child(unit)
-		var key := "rescue/v1/" + str(front)
+		var key := "rescue/v2/" + str(front)
 		_contact(-1.84 if front else 1.84)
 		if Fixed.restore_lod_cached(unit, "Shell", key):
 			continue
@@ -33,6 +33,12 @@ func _ready() -> void:
 			_pin(Vector3(0,1.005,0), .09,.03, STEEL, Vector3.UP)
 		Fixed.build_lod_cached(unit, parts, "Shell", key)
 		parts.clear()
+		# The batcher collects opaque surfaces. Enable glass once the shared mesh exists.
+		var glass: StandardMaterial3D = finishes[GLASS]
+		glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		glass.albedo_color = Color(.105,.205,.26,.56)
+		glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+		finishes.erase(GLASS)
 
 	unit = self
 	for side in [-1,1]:
@@ -164,7 +170,7 @@ func _cabin(z: float, front: bool) -> void:
 	_box(Vector3(0,.69,z),Vector3(1.13,.53,2.77),RUBBER,.11)
 	_box(Vector3(0,.794,z),Vector3(1.86,.13,2.99),RUBBER,.05)
 	_box(Vector3(0,1.10,z),Vector3(1.81,.56,2.98),PAINT,.10)
-	_box(Vector3(0,1.79,z+(.085 if front else 0.0)),Vector3(1.77,.99,2.73 if front else 2.90),PAINT,.085)
+	_open_cabin(z,front)
 	# Bob exports Z up.
 	_piece(preload("res://vehicles/tracked_roof.obj"),Vector3(0,2.29,z),WHITE).rotation.x = -PI*.5
 	_box(Vector3(0,2.215,z),Vector3(1.82,.044,2.91),RUBBER,.018)
@@ -173,20 +179,17 @@ func _cabin(z: float, front: bool) -> void:
 		_box(Vector3(.919*side,.89,z),Vector3(.035,.058,2.95),STEEL)
 		for i in 3:
 			var at := z+(i-1)*.91
-			_box(Vector3(.887*side,1.78,at),Vector3(.025,.69,.79),RUBBER,.012)
-			_box(Vector3(.903*side,1.78,at),Vector3(.015,.605,.703),GLASS)
+			_window(Vector3(side*.889,1.78,at),Vector2(.703,.605),Vector3(0,side*PI*.5,0))
 			_box(Vector3(.913*side,1.995,at),Vector3(.009,.029,.70),STEEL)
 			if not front or i == 0:
 				_box(Vector3(.914*side,1.30,at+.28),Vector3(.045,.054,.17),RUBBER,.019)
-				for edge in [-1,1]:
+				for edge: int in [-1,1]:
 					_box(Vector3(.908*side,1.135,at+edge*.43),Vector3(.02,.48,.012),RUBBER)
 		for i in 3:
 			_box(Vector3(side*.82,1.08,z+1.50),Vector3(.12,.065,.045),AMBER if i == 0 else Color("#861519")).position.y -= i*.078
-		_box(Vector3(side*.41,1.77,z+1.451),Vector3(.66,.62,.042),RUBBER,.02)
-		_box(Vector3(side*.41,1.77,z+1.477),Vector3(.59,.55,.013),GLASS)
+		_window(Vector3(side*.41,1.77,z+1.452),Vector2(.59,.55),Vector3.ZERO)
 		if not front:
-			_box(Vector3(side*.418,1.78,z-1.459),Vector3(.66,.62,.042),RUBBER,.02)
-			_box(Vector3(side*.418,1.78,z-1.485),Vector3(.59,.55,.013),GLASS)
+			_window(Vector3(side*.41,1.77,z-1.452),Vector2(.59,.55),Vector3(0,PI,0))
 		if front:
 			for i in 8:
 				_box(Vector3(.91*side,1.025,z+.65+i*.075),Vector3(.019,.15,.043),RUBBER)
@@ -199,11 +202,10 @@ func _cabin(z: float, front: bool) -> void:
 		_box(Vector3(0,1.30,z+1.51),Vector3(.20,.045,.06),RUBBER)
 		_box(Vector3(0,2.382,z),Vector3(.74,.054,.83),STEEL,.024)
 		return
-	_box(Vector3(0,1.755,z-1.333),Vector3(1.76,.94,.17),PAINT,.064).rotation.x = .18
+
 	for side in [-1,1]:
 		var p := Vector3(side*.404,1.774,z-1.426)
-		_box(p,Vector3(.792,.794,.043),RUBBER,.02).rotation.x = .18
-		_box(p+Vector3.FORWARD*.026,Vector3(.732,.731,.019),GLASS).rotation.x = .18
+		_window(p+Vector3.FORWARD*.02,Vector2(.732,.731),Vector3(-.18,PI,0))
 		_box(p+Vector3(0,-.191,-.085),Vector3(.57,.027,.02),RUBBER)
 		_box(p+Vector3(.106,-.315,-.107),Vector3(.021,.30,.02),RUBBER).rotation = Vector3(.18,0,.68)
 		var lamp := Vector3(.657*side,1.132,z-1.494)
@@ -217,3 +219,54 @@ func _cabin(z: float, front: bool) -> void:
 	_box(Vector3(0,2.385,z-.91),Vector3(.98,.044,.20),RUBBER)
 	for side in [-1,1]:
 		_box(Vector3(side*.27,2.459,z-.91),Vector3(.42,.114,.18),AMBER,.045)
+
+func _window(center: Vector3, size: Vector2, angles: Vector3) -> void:
+	var basis := Basis.from_euler(angles)
+	var pane := QuadMesh.new()
+	pane.size = size
+	_piece(pane,center,GLASS).basis = basis
+	for edge: int in [-1,1]:
+		var sill := center + basis.y * edge * (size.y*.5+.016)
+		var post := center + basis.x * edge * (size.x*.5+.016)
+		_box(sill,Vector3(size.x+.068,.035,.046),RUBBER).basis = basis
+		_box(post,Vector3(.035,size.y,.046),RUBBER).basis = basis
+
+func _open_cabin(z: float, front: bool) -> void:
+	_box(Vector3(0,1.377,z),Vector3(1.68,.04,2.78),RUBBER)
+	for side in [-1,1]:
+		var x: float = side*.84
+		for h in [1.385,2.139]:
+			_box(Vector3(x,h,z),Vector3(.096,.128,2.88),PAINT)
+		for j in [-1,1]:
+			_box(Vector3(x,1.78,z+j*.455),Vector3(.092,.71,.154),PAINT)
+		_box(Vector3(x,1.78,z+1.365),Vector3(.096,.71,.15),PAINT)
+		_box(Vector3(x,1.78,z-1.365),Vector3(.096,.71,.15),PAINT)
+		for row in 3:
+			var seat := Vector3(side*.424,1.439,z+(row-1)*.84)
+			_box(seat,Vector3(.55,.105,.51),Color("#36434a"),.045)
+			_box(seat+Vector3(0,.188,.243),Vector3(.53,.43,.105),Color("#36434a"),.05).rotation.x = .12
+			_box(seat+Vector3(0,.476,.274),Vector3(.31,.16,.12),RUBBER,.048)
+	for end in [-1,1]:
+		var at: float = z+end*1.41
+		if front and end == -1:
+			for j in [-1,0,1]:
+				_box(Vector3(j*.824,1.77,at),Vector3(.105 if j else .045,.90,.115),PAINT).rotation.x = .18
+			_box(Vector3(0,2.185,at+.07),Vector3(1.74,.083,.15),PAINT)
+			_box(Vector3(0,1.381,at-.056),Vector3(1.75,.081,.13),PAINT)
+			_box(Vector3(0,1.47,at+.145),Vector3(1.54,.18,.247),RUBBER,.05)
+			var hub := Vector3(-.424,1.661,at+.39)
+			var axis := Vector3(0,.60,.80)
+			var rim := TorusMesh.new()
+			rim.rings = 24
+			rim.ring_segments = 6
+			rim.inner_radius = .152
+			rim.outer_radius = .184
+			_piece(rim,hub,RUBBER).quaternion = Quaternion(Vector3.UP,axis)
+			_box(hub,Vector3(.326,.031,.042),STEEL)
+			_pin(hub-axis*.118,.033,.24,RUBBER,axis)
+			_pin(hub,.056,.055,RUBBER,axis)
+			continue
+		for h in [1.398,2.124]:
+			_box(Vector3(0,h,at),Vector3(1.78,.168,.083),PAINT)
+		for j in [-1,0,1]:
+			_box(Vector3(j*.803,1.77,at),Vector3(.17,.61,.082),PAINT)

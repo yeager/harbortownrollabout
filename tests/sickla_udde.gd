@@ -147,6 +147,13 @@ func run() -> void:
 			var shell = rescue.get_node(section + "/Shell")
 			assert(absf(shell.get_aabb().position.y) < .001)
 			assert(shell.mesh.has_meta("fixed_vehicle_lods"))
+			var panes := 0
+			for surface in shell.mesh.get_surface_count():
+				var finish := shell.get_active_material(surface) as StandardMaterial3D
+				if finish.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA:
+					assert(finish.albedo_color.a > 0 and finish.albedo_color.a < 1)
+					panes += int(shell.mesh.surface_get_arrays(surface)[Mesh.ARRAY_INDEX].size() / 6)
+			assert(panes == 10)
 		for angle in [-18,0,18]:
 			rescue._steer(deg_to_rad(angle))
 			for i in 2:
