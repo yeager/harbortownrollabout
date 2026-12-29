@@ -50,13 +50,18 @@ func check_camper_lamps(game) -> bool:
 	# Two triangles per blade, eight blades per vent, two vents per side.
 	if blades != Vector2i(32, 32):
 		return false
-	var windows := 0
-	for pane: MeshInstance3D in game.vehicle_model.find_children("Living area window*", "MeshInstance3D", true, false):
-		if not pane.name.contains("gasket"):
-			windows += 1
-			if pane.get_active_material(0) != game.camper_glazing:
-				return false
-	if windows != 6 or (hitch != null) != (game.vehicle_index == game.AIRSTRIM):
+	var glass := game.vehicle_model.find_child("Living area and overcab glass", true, false) as MeshInstance3D
+	if not glass or glass.mesh.get_surface_count() != 1 or glass.get_active_material(0) != game.camper_glazing:
+		return false
+	# Check the actual glazing in each opening after combining the seven panes.
+	var panes := {}
+	for point: Vector3 in glass.mesh.get_faces():
+		if point.y > 2.4:
+			panes["roof"] = true
+		elif absf(point.x) > 1.15:
+			var bay := 0 if point.z > 0 else (1 if point.z > -2.0 else 2)
+			panes[Vector2i(int(signf(point.x)), bay)] = true
+	if panes.size() != 7 or (hitch != null) != (game.vehicle_index == game.AIRSTRIM):
 		return false
 	for side in [-1, 1]:
 		signals.advance(side, 0, true)

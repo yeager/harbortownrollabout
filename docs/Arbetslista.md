@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Bridge the motorhome cab ledge and fit a panoramic roof](model-reviews/east-fleet.md#motorhome-roof-transition)
 - [x] [Angle the motorhome vent blades and reflect the panorama in insulated glass](model-reviews/east-fleet.md#motorhome-glazing-and-vents)
 - [x] [Skip unchanged pump poses during a steady pour](test-reviews/pump-steady.md)
 - [x] [Stow parked timber supports and check rear pad clearance](model-reviews/north-fleet.md#parked-timber-supports)

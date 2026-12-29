@@ -37,6 +37,79 @@ static func _surround(st: SurfaceTool, side: int, bounds: AABB) -> void:
 			st.add_vertex(Vector3(side * (1.155 if j < 2 else 1.105), v.y, v.x))
 
 
+# Sections from the windscreen header to the roof unit, in model metres.
+# Each row sets longitudinal position, crown height and half width.
+const CROWN := [
+	Vector3(2.28, 2.18, .835), Vector3(2.245, 2.292, .927),
+	Vector3(2.18, 2.385, .982), Vector3(2.09, 2.46, 1.01),
+	Vector3(2.055, 2.49, 1.014), Vector3(1.84, 2.659, 1.04),
+	Vector3(1.63, 2.794, 1.07), Vector3(1.48, 2.862, 1.092),
+	Vector3(1.44, 2.875, 1.096), Vector3(1.29, 2.91, 1.11),
+	Vector3(1.07, 2.918, 1.12), Vector3(.69, 2.89, 1.12),
+]
+
+
+static func _cap_row(section: Vector3) -> PackedVector3Array:
+	var z := section.x
+	var h := section.y
+	var w := section.z
+	var drop := minf(.18, (h - 2.1) * .75)
+	var row := PackedVector3Array()
+	for side in [-1, 1]:
+		var half := PackedVector3Array([
+			Vector3(side * minf(w - .05, .96), 2.055, z),
+			Vector3(side * w, h - drop, z),
+			Vector3(side * (w - .04), h - drop * .48, z),
+			Vector3(side * (w - .11), h - drop * .22, z),
+			Vector3(side * .68, h - .018, z),
+			Vector3(side * .64, h - .016, z),
+		])
+		if side > 0:
+			half.reverse()
+		row.append_array(half)
+	return row
+
+
+static func _fit_cap(st: SurfaceTool, model: Node3D) -> void:
+	var pane := SurfaceTool.new()
+	pane.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rows: Array[PackedVector3Array] = []
+	for section in CROWN:
+		rows.append(_cap_row(section))
+	for i in range(1, rows.size()):
+		for column in range(rows[i].size() - 1):
+			var window := column == 5 and i in [5, 6, 7]
+			var seal := column in [4, 5, 6] and i >= 4 and i <= 8
+			var surface := pane if window else st
+			if not window:
+				st.set_color(GRAPHITE if seal else Color.WHITE)
+			for index in [0, 1, 2, 0, 2, 3]:
+				var r := i if index in [1, 2] else i - 1
+				var c := column if index < 2 else column + 1
+				var across := rows[r][mini(c + 1, 11)] - rows[r][maxi(c - 1, 0)]
+				var slope := rows[mini(r + 1, rows.size() - 1)][c] - rows[maxi(r - 1, 0)][c]
+				surface.set_normal(across.cross(slope).normalized())
+				surface.add_vertex(rows[r][c])
+	# Keep the six bevelled window faces, but submit all opaque glass together.
+	var glass := MeshInstance3D.new()
+	glass.name = "Living area and overcab glass"
+	for side: MeshInstance3D in model.find_children("Living area window*", "MeshInstance3D", true, false):
+		if side.name.contains("gasket"):
+			continue
+		var arrays := side.mesh.surface_get_arrays(0)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var basis := side.transform.basis.inverse().transposed()
+		for index in arrays[Mesh.ARRAY_INDEX]:
+			pane.set_normal((basis * normals[index]).normalized())
+			pane.add_vertex(side.transform * vertices[index])
+		glass.material_override = side.material_override
+		side.free()
+	pane.index()
+	glass.mesh = pane.commit()
+	model.add_child(glass)
+
+
 static func fit(model: Node3D) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -64,6 +137,7 @@ static func fit(model: Node3D) -> void:
 					var top: bool = corner >= 2
 					st.add_vertex(Vector3(side * (1.155 if top else 1.164),
 							low + (.013 if top else 0.0), -2.13 if corner in [0, 3] else -1.71))
+	_fit_cap(st, model)
 	st.index()
 	var trim := seals.pop_back() as MeshInstance3D
 	trim.name = "Coach window seals and vent trim"

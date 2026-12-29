@@ -184,3 +184,11 @@ Each of the four vents has eight sloping blades with a 9 mm projection. Vertex c
 Material response rises from 55 to 60 on both entries. The standalone motorhome remains at 55 overall because the cab transition is too round. The combination reaches 60 provisionally. The caravan shell still needs separate work.
 
 Both gallery driving tests passed, including the blade counts and glass texture checks. The campsite test verified approach, parked alignment, payment and receipt with a maximum articulation of 18.76 degrees.
+
+## Motorhome roof transition
+
+[Front and profile comparisons](../verification/motorhome-crown.jpg) and [both sides](../verification/motorhome-sides.jpg) show the previous model on the left. The [panoramic roof reference](https://www.peterrobertsmotorhomes.co.uk/new-adria-matrix-670-sl) and [side photograph](https://commons.wikimedia.org/wiki/File%3AAdria_Matrix_670_SL_%2801%29.jpg) guided the sloped fairing. It bridges the ledge above the windscreen and supports the forward edge of the roof unit. The exterior glass is opaque. The original insulated shell remains beneath it. The standalone silhouette rises to 65 and likeness to 60. Both entries now score 60 overall. The short bonnet and plain rear wall still limit the resemblance.
+
+The fairing shares the trim surface. The six side panes and roof glass share a second surface. All 462 trim and 1,134 glass triangles agreed with their vertex normals. Both configurations passed the gallery driving and seven-opening checks. The campsite task passed with a maximum articulation of 18.76 degrees.
+
+Pinned Linux Compatibility on llvmpipe against 435efdbb, four eight-frame samples per variant per view in ABBA BAAB order. Base triangles rose from 49,184 to 49,426. Draw calls fell from 1089 to 1064, 159 to 155, 482 to 469 and 951 to 933. Mean frame times in ms were 50.51 to 56.06, 26.10 to 25.50, 27.81 to 29.00 and 19.03 to 18.76. The close overhead view slowed down. These studio samples establish no gameplay FPS gain.
