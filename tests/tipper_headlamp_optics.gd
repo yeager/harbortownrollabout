@@ -14,6 +14,18 @@ func run() -> void:
 		var passive = game.vehicle_model.find_children("Tipper headlamp*", "MeshInstance3D", true, false)
 		assert(lenses.size() == 2 and passive.size() == 8)
 		assert(game.headlights.size() == 2)
+		if index == game.TIPPER:
+			var pods = game.vehicle_model.find_children("Tipper headlamp housing*", "MeshInstance3D", true, false)
+			assert(pods.size() == 2 and pods[0].mesh == pods[1].mesh)
+			var casing := TriangleMesh.new()
+			assert(casing.create_from_faces(pods[0].mesh.get_faces()))
+			# Check the full lens opening and keep the backing behind each reflector.
+			for optic: Vector2 in [Vector2(.09, .062), Vector2(-.095, .052)]:
+				for step in 32:
+					var offset := Vector2.RIGHT.rotated(TAU * step / 32.) * optic.y
+					var origin := Vector3(offset.x, optic.x + offset.y, .15)
+					var hit := casing.intersect_ray(origin, Vector3.FORWARD)
+					assert(not hit.is_empty() and hit.position.z < .009 and hit.position.z > 0.)
 		for night in [false, true]:
 			game.time_mode = 1 if night else 0
 			game._update_daylight(0)

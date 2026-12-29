@@ -10,6 +10,7 @@ static func build(city: Node3D, cab: Node3D, chassis: Node3D, seat_drop := 0.0) 
 	fit_grille(chassis)
 	if chassis.scene_file_path == "res://vehicles/tipper.glb":
 		fit_tipper_corners(chassis)
+		fit_tipper_lamps(chassis)
 	var rubber := Color("#343639")
 	var vinyl := Color("#333b41")
 	for side in [-1, 1]:
@@ -78,6 +79,18 @@ static func add_speed_readout(city: Node3D, cab: Node3D) -> Label3D:
 
 static var grille_vanes: Mesh
 static var tipper_corners: Mesh
+static var tipper_lamp: Mesh
+
+
+static func fit_tipper_lamps(chassis: Node3D) -> void:
+	if not tipper_lamp:
+		var source := preload("res://vehicles/tipper_lamp.glb").instantiate()
+		tipper_lamp = source.find_child("Housing", true, false).mesh
+		source.free()
+	for casing: MeshInstance3D in chassis.find_children("Tipper headlamp housing*", "MeshInstance3D", true, false):
+		var finish := casing.get_active_material(0)
+		casing.mesh = tipper_lamp
+		casing.material_override = finish
 
 
 static func fit_tipper_corners(chassis: Node3D) -> void:

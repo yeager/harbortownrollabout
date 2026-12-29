@@ -207,3 +207,23 @@ The [three-axle 6×4 tipper](https://www.ceneo.pl/139807741) provides a closer w
 Rebuild with Bob 1.3.1 on PATH and Blender 5.3.1 using `blender -b --factory-startup --python-exit-code 1 -P tools/build_tipper_corner.py`. Bob found two closed components in a single 352-triangle mesh. The isolated Blender source check flagged the separate left piece. Both pieces attach to the same cab. Blender intersection tests found 29 and 31 triangle pairs with the pressed shell and none with other truck parts. Mounted source and reimported GLB checks passed with two and three split-vertex or ground warnings respectively. Reviewed wire and random-color views of both.
 
 Godot NG 26443087b passed construction_grille, tipper_headlamp_optics and the tipper gallery drive. Both corners share one mesh and use the shell finish. The isolated Linux llvmpipe trial at 960 × 760 with directional shadows added two to four draws across five views. Mean milliseconds changed from 50.43 to 51.73 head-on, 33.40 to 35.71 at the front corner, 28.88 to 29.24 on approach, 18.39 to 17.99 side-on and 20.04 to 19.00 distant. No speedup established. The final city run verified the shared mesh attachment after fixing a scene ownership warning.
+
+## Tipper headlamp housings
+
+The [P-series housing](https://www.swedishtruckpartsshop.co.uk/s9558-headlamp-housing-rh-p-series-1214-p.asp) and [CF fog lamp frame](https://lamiro24.com/en/spare-parts-for-daf-cf-trucks-spares-body-parts-accessories/6047-daf-cf-2006-rh-fog-lamp-frame-1650261-1660612-1683724.html) are component references. The game keeps its own vertical twin-round layout. [Isolated comparison](../verification/tipper-pods.jpg) shows the former rectangular housings at left and the tapered profile at right. The upper shoulders still show facets close up. Keep the 60/100 minimum.
+
+Run `blender -b --factory-startup --python-exit-code 1 -P tools/build_tipper_lamp.py` with Bob 1.3.1 on PATH. The shared housing uses 428 triangles per side instead of 832. Blender 5.3.1 game QA returned zero errors and three source and two delivery warnings including n-gons, split vertices and placement above ground. Reviewed wire and random-color views of both. The first design showed triangular shading across the face. The revised mesh uses flat front normals and 4 mm deeper wells. Both reimported housings intersected only the cab and retaining rims. The former housings also intersected the reflector backs.
+
+Pinned Godot NG 26443087b passed tipper_headlamp_optics with 32 aperture rays per lens radius and both truck lighting cycles. The tipper gallery drive passed. The replacement is fitted to the tipper chassis only. The original GLB remains unchanged.
+
+Linux Compatibility llvmpipe, eight workers at 960 × 760 with directional shadows. Both trucks used the same grille and deflectors. Each of eight blocks settled four frames and timed twelve. Compare ABBA BAAB and BAAB ABBA. Mean milliseconds follow.
+
+| View | Old | New | Old reversed | New reversed | Draws saved |
+|---|---:|---:|---:|---:|---:|
+| Lens | 42.05 | 42.80 | 52.97 | 44.60 | 3 |
+| Corner | 33.18 | 36.04 | 27.15 | 29.21 | 4 |
+| Approach | 39.50 | 40.52 | 31.56 | 31.15 | 7 |
+| Side | 36.88 | 36.98 | 31.91 | 29.95 | 4 |
+| Distant | 58.88 | 60.42 | 58.20 | 59.21 | 6 |
+
+The corner and distant views were slower in both orders. The other three changed direction. Retain the visual and clearance correction without claiming an FPS improvement.
