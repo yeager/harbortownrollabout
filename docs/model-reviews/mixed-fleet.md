@@ -252,3 +252,24 @@ The [fleet photographs](https://www.mercedes-benz.se/vans/technology/e-mobility/
 Blender 5.3.1 checked the editable source and reimport. Only the six door streams changed in the GLB and triangle positions match. All 840 door triangles and 316 freezer body triangles have nonzero UV area. The existing cab unwrap has 32 triangles with UV area near zero, the largest under 0.8 cm² in model space. Check those cuts before increasing normal strength. Gallery driving with UV and normal map assertions and the continuous three-stop route passed.
 
 Linux Godot NG 26443087b Compatibility, llvmpipe eight workers, 960 × 760, daylight seed 74. Swapped old and new meshes and finishes at 72 identical chase camera driving positions with four simulated steps between positions, alternating AB BA BA AB, one settling frame and one timed frame. Mean render time went from 98.26 to 99.12 ms and p95 from 118.72 to 126.86 ms. Median draw and primitive deltas were zero. Four-frame block bootstrap 95% interval for mean time saved was −2.10 to +0.41 ms. No demonstrated driving speedup. Inspected frames 0, 24, 48 and 71.
+
+## Snowmobile skis
+
+The [C&A Pro trail ski photograph](https://www.kimpex.com/en-us/products/snowmobile/skis-accessories/skis/ca-pro-ski-xpt-ski-xtreme-performance-trail) informed the raised nose and curved loop. The original cobalt design retains the 170 mm width and steering pivots. A tapered keel reaches the model ground plane under each spindle. The old straight section sat 32 mm above it. The continuous polymer shell and dark oval grip replace four blue blocks and four bright metal cylinders per side. [Original left, revised right](../verification/snowmobile-skis.jpg). Raise provisional material response and class likeness to 60. The shoulder crease, shallow grille and simple suspension mounts still limit realism.
+
+[Axel and Alma at opposite steering locks](../verification/snowmobile-ski-locks.jpg) show the player model at ±33° with the ground snow parameter set to zero and one. The graphical snowmobile_tread test covered 67 steering angles per ski with a 0.1 mm ground tolerance, centreline clearance and 4,096 belt positions. The Snowmobile gallery drive passed. These checks cover model coordinates and steering, without measuring grip in snow.
+
+Rebuilt with Blender 5.3.1 from tools/build_snowmobile.py. The previous editable file lacked some later generator work. Bob measured 3,008 → 1,944 ski and loop triangles, 16 → 4 closed meshes and unchanged measurements elsewhere in the GLB. The Blender game profile passed on all meshes in the rebuilt source and reimported export with 97 and 191 warnings respectively. The source retains polygonal end caps and the GLB has split vertices.
+
+### Ski rendering cost
+
+Godot NG 26443087b on Linux, llvmpipe Compatibility at 960 × 760 with shadows. The isolated camera advanced 32 mm per frame. Moving cases also advanced the belt 41 mm and oscillated steering. Both variants used the same roller radius and tread. Each view used four settling and 24 timed frames per block, 96 timed frames per variant. Original A and revision B ran in ABBA BAAB order and then BAAB ABBA. Distances below are lateral camera offsets.
+
+| View | First mean ms A → B | Reverse mean ms A → B | Reverse p95 ms A → B | Last frame draws A → B |
+|---|---:|---:|---:|---:|
+| Steering 1.35 m | 101.94 → 95.33 | 64.14 → 58.69 | 76.14 → 71.70 | 392 → 376 |
+| Steering 6 m | 60.35 → 49.77 | 33.51 → 32.16 | 40.36 → 40.81 | 564 → 516 |
+| Parked 3 m | 48.56 → 40.66 | 45.85 → 43.58 | 55.56 → 50.89 | 416 → 387 |
+| Parked 14 m | 15.95 → 18.88 | 25.25 → 22.64 | 32.14 → 29.28 | 564 → 516 |
+
+Mean frame time improved in both steering views in both orders. The distant parked result reversed. Load varied and the close view included a 497 ms original frame and a 284 ms revised frame across the two runs. These are isolated software timings, with no inference about city FPS, hardware graphics or Windows.

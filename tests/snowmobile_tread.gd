@@ -14,13 +14,45 @@ func check() -> void:
 	root.add_child(model)
 	var tracks := preload("res://vehicles/bulldozer_tracks.gd").new()
 	tracks.fit_snowmobile(model)
-	var passed := check_clearance(tracks) and check_rollers(model)
+	var passed := check_clearance(tracks) and check_rollers(model) and check_skis(model)
 	if passed:
-		print("PASS: 4096 snowmobile tread positions around the belt")
+		print("PASS: 4096 snowmobile tread positions and 67 steering angles per ski")
 	else:
-		printerr("Snowmobile belt or roller geometry failed")
+		printerr("Snowmobile belt, roller or ski geometry failed")
 	model.free()
 	quit(0 if passed else 1)
+
+
+func check_skis(model: Node3D) -> bool:
+	var joints := model.find_children("SkiPivot*", "Node3D", true, false)
+	if joints.size() != 2:
+		return false
+	for joint: Node3D in joints:
+		var blades := joint.find_children("Upturned runner*", "MeshInstance3D", false, false)
+		var loops := joint.find_children("Ski grab loop*", "MeshInstance3D", false, false)
+		if blades.size() != 1 or loops.size() != 1:
+			return false
+		var blade := blades[0] as MeshInstance3D
+		var grip := loops[0] as MeshInstance3D
+		var vertices := blade.mesh.get_faces()
+		var handle := grip.mesh.get_faces()
+		if vertices.is_empty() or handle.is_empty() or (vertices.size() + handle.size()) > 3000:
+			return false
+		# Check the actual mesh at both locks and through the full steering range.
+		var rest := joint.transform
+		for degrees in range(-33, 34):
+			joint.rotation.y = deg_to_rad(degrees)
+			var to_model := model.global_transform.affine_inverse() * blade.global_transform
+			var ground := INF
+			for vertex in vertices:
+				var point := to_model * vertex
+				ground = minf(ground, point.y)
+				if point.x * signf(rest.origin.x) < .02:
+					return false
+			if absf(ground) > .0001:
+				return false
+		joint.transform = rest
+	return true
 
 
 func check_rollers(model: Node3D) -> bool:

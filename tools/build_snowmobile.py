@@ -1,7 +1,7 @@
 """Blue trail snowmobile, with an articulated-looking front suspension."""
 import sys
 from pathlib import Path
-from math import atan2, cos, sin, pi
+from math import cos, sin, pi
 import bpy
 from mathutils import Vector
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -206,18 +206,55 @@ for face in saddle.data.polygons:
     elif segment in (3,12):
         face.material_index = 2
 bars = pivot("HandlebarPivot", (0,-.36,1.18))
+ski_blue = material("Cobalt ski polymer", (.018, .095, .54), 0, .39)
+loop_finish = material("Graphite grab loop", (.025, .036, .045), 0, .56)
+
+
+def trail_ski(joint):
+    # Local stations relative to the steering spindle. The keel reaches the
+    # ground under the spindle and fades into the upturned nose and tail.
+    stations = [
+        (-.760, .128, .028, .000), (-.753, .112, .047, .002),
+        (-.738, .089, .062, .004), (-.712, .057, .074, .008),
+        (-.675, .026, .082, .012), (-.630, .004, .085, .018),
+        (-.565, -.014, .085, .025), (-.48, -.023, .085, .030),
+        (-.39, -.025, .085, .033), (.20, -.025, .085, .033),
+        (.265, -.021, .084, .027), (.315, -.012, .080, .018),
+        (.36, .006, .073, .009), (.388, .026, .057, .003),
+        (.396, .034, .042, .000),
+    ]
+    rings = []
+    for y, z, width, keel in stations:
+        half = [
+            (.13, -.022 - keel), (.26, -.022), (.83, -.022),
+            (.97, -.017), (1, -.008), (1, .011), (.94, .017),
+            (.82, .017), (.70, .007), (.47, .007), (.34, .019), (.27, .025),
+        ]
+        section = half + [(-x, h) for x, h in reversed(half)]
+        rings.append([(x * width, y, z + h) for x, h in section])
+    profile_loft("Upturned runner", rings, ski_blue, joint, unwrap=True)
+
+    # Sweep an oval grip from the nose back into the central reinforcing rib.
+    path = [Vector((0, y, z)) for y, z in [
+        (-.735, .098), (-.72, .130), (-.699, .159), (-.671, .181),
+        (-.64, .195), (-.607, .200), (-.574, .198), (-.54, .188),
+        (-.508, .169), (-.48, .142), (-.442, .095), (-.38, .011),
+        (-.37, -.006),
+    ]]
+    rings = []
+    for i, point in enumerate(path):
+        tangent = (path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]).normalized()
+        normal = Vector((0, -tangent.z, tangent.y))
+        rings.append([point + Vector((.018 * cos(a), 0, 0)) + normal * (.014 * sin(a))
+                      for a in (pi * j / 5 for j in range(10))])
+    profile_loft("Ski grab loop", rings, loop_finish, joint, unwrap=True)
+
+
 for side in [-1,1]:
     running_board(side)
     x = side*.51
     ski = pivot("SkiPivotLeft" if side < 0 else "SkiPivotRight", (x,-.82,.08))
-    for y,z,y2,z2 in [(-1.57,.20,-1.45,.085),(-1.45,.085,-1.28,.055),(-1.28,.055,-.51,.055),(-.51,.055,-.43,.09)]:
-        part=cube("Upturned runner",(x,(y+y2)/2,(z+z2)/2),(.17,((y2-y)**2+(z2-z)**2)**.5+.02,.046),blue,.018,root)
-        part.rotation_euler.x=atan2(z2-z,y2-y)
-        attach(part, ski)
-    # The grab loop arches back from the raised tip and turns with the runner.
-    loop_points = [(-1.55,.18),(-1.48,.25),(-1.39,.28),(-1.31,.24),(-1.18,.08)]
-    for (y,z),(next_y,next_z) in zip(loop_points,loop_points[1:]):
-        attach(beam("Ski grab loop",(x,y,z),(x,next_y,next_z),.016,METAL), ski)
+    trail_ski(ski)
     beam("Steering spindle",(x,-.82,.08),(x,-.75,.46),.035,METAL)
     for y in [-.95,-.45]:
         beam("Wishbone",(side*.21,y,.38),(x,-.75,.23),.022,blue)

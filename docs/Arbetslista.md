@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Replace segmented snowmobile skis and check ground contact through both steering locks](model-reviews/mixed-fleet.md#snowmobile-skis).
 - [x] [Avoid redundant ladder updates during the café flip and verify re-aiming after chassis displacement](test-reviews/ladder-flip.md).
 - [x] [Repair ladder truck UVs and overlapping faces and check enamel, shutters and tyres with both drivers](model-reviews/north-fleet.md#ladder-truck-finishes).
 - [x] [Move all four ladder truck outrigger covers clear of the lockers and uncover the rear reflectors](model-reviews/north-fleet.md#ladder-truck-outrigger-covers).
