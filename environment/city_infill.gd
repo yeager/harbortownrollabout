@@ -1038,6 +1038,25 @@ func _clay_pot() -> ArrayMesh:
 	pot.generate_tangents()
 	return pot.commit()
 
+func _basil_leaf() -> ArrayMesh:
+	# The midrib arches above the margins and bends down toward the tip.
+	var blade := SurfaceTool.new()
+	blade.begin(Mesh.PRIMITIVE_TRIANGLES)
+	blade.set_color(Color("#638431"))
+	blade.add_vertex(Vector3.ZERO)
+	for section in [Vector3(.23, .10, .19), Vector3(.51, .14, .28), Vector3(.78, .09, .20)]:
+		for side in [-1, 0, 1]:
+			var midrib: bool = side == 0
+			blade.set_color(Color("#a3bc52") if midrib else Color("#437032"))
+			blade.add_vertex(Vector3(section.x, section.y - absf(side)*.077, section.z*side))
+	blade.set_color(Color("#719d39"))
+	blade.add_vertex(Vector3(1, -.06, 0))
+	for index in [0,1,2, 0,2,3, 1,4,2, 2,4,5, 2,5,3, 3,5,6,
+			4,7,5, 5,7,8, 5,8,6, 6,8,9, 7,10,8, 8,10,9]:
+		blade.add_index(index)
+	blade.generate_normals()
+	return blade.commit()
+
 func _seedlings(lot: Lot, bench: Vector3, p: Dictionary) -> void:
 	var clay := material("herb garden clay", "#ba6848", .86, "mineral")
 	var shape := _clay_pot()
@@ -1048,9 +1067,11 @@ func _seedlings(lot: Lot, bench: Vector3, p: Dictionary) -> void:
 	soil.radial_segments = 16
 	soil.rings = 0
 	soil.cap_bottom = false
-	var blade := SphereMesh.new()
-	blade.radial_segments = 6
-	blade.rings = 2
+	var blade := _basil_leaf()
+	var basil := material("basil leaves", "#91a17d", .78, "")
+	basil.vertex_color_use_as_albedo = true
+	basil.vertex_color_is_srgb = true
+	basil.cull_mode = BaseMaterial3D.CULL_DISABLED
 	for pot in 5:
 		var base := bench + Vector3(-.65+pot*.32, .05, 0)
 		lot.add(clay, shape, Transform3D(Basis.IDENTITY, base), "seedling pot")
@@ -1058,13 +1079,14 @@ func _seedlings(lot: Lot, bench: Vector3, p: Dictionary) -> void:
 		var stem := base + Vector3.UP*.145
 		var height := .09 + .022 * ((pot*3)%5)
 		lot.box(p.leaf, stem + Vector3.UP * height*.5, Vector3(.009, height, .009), "herb stem")
-		for level in 3:
-			var joint := stem + Vector3.UP * height * (.38 + level*.3)
+		var pairs := 2 + floori(((pot*3)%5) * .5)
+		for level in pairs:
+			var growth := float(level) / (pairs - 1)
+			var joint := stem + Vector3.UP * height * lerpf(.38, .98, growth)
 			for side in 2:
-				var tilt := Basis(Vector3.UP, pot*1.3 + level*PI*.5 + side*PI) * Basis(Vector3.BACK, .42 + level*.19)
-				var length := .105 - level*.018
-				lot.add(p.leaf, blade, Transform3D(tilt.scaled_local(Vector3(length, .013, length*.56)),
-						joint + tilt.x * length*.43), "herb leaf")
+				var tilt := Basis(Vector3.UP, pot*1.3 + level*PI*.5 + side*PI) * Basis(Vector3.BACK, .24 + growth*.48)
+				var length := lerpf(.095, .052, growth) * (.93 if side == 0 else 1.0)
+				lot.add(basil, blade, Transform3D(tilt.scaled_local(Vector3.ONE*length), joint), "herb leaf")
 
 func _gap_garden(lot: Lot, p: Dictionary, reading: bool) -> void:
 	# Existing tree centre is (0,5). Route is offset beyond its trunk/low branches.

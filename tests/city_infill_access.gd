@@ -291,7 +291,10 @@ func run() -> void:
 		if site.id == "western_herb_garden":
 			var pots := plot.get_node("Infill herb garden clay") as MeshInstance3D
 			var herb_parts: Dictionary = plot.get_meta("semantic_parts")
-			assert(herb_parts["pot soil"] == 5 and herb_parts["herb stem"] == 5 and herb_parts["herb leaf"] == 30)
+			assert(herb_parts["pot soil"] == 5 and herb_parts["herb stem"] == 5 and herb_parts["herb leaf"] == 28)
+			var basil := plot.get_node("Infill basil leaves") as MeshInstance3D
+			assert(mesh_cost(basil).triangles == 28 * 12)
+			var blades: PackedVector3Array = basil.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 			var soil := plot.get_node("Infill garden soil") as MeshInstance3D
 			var foliage := plot.get_node("Infill garden leaves") as MeshInstance3D
 			var dirt: PackedVector3Array = soil.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
@@ -309,6 +312,12 @@ func run() -> void:
 						top = maxf(top, v.y)
 				assert(is_equal_approx(surface, 1.187) and surface < pots.get_aabb().end.y)
 				assert(root_y <= surface and top > pots.get_aabb().end.y)
+				var joints := 0
+				for point in blades:
+					if absf(point.x - pos.x) < .001 and absf(point.z - pos.z) < .001:
+						assert(point.y > surface and point.y <= top)
+						joints += 1
+				assert(joints == [4, 6, 4, 8, 6][i], "Each basil leaf must meet its stem")
 			var rims: PackedVector3Array = pots.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 			for pot in 5:
 				var bottom := INF

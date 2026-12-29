@@ -37,3 +37,13 @@ Linux Compatibility, 960 × 760, eight llvmpipe workers against ec9d3dd2. With s
 | Dim | 44 → 33 | 11.68 → 9.78 |
 
 City comparison used three ABBA passes, four settling and twelve timed frames per block. The first planting version with triplanar gravel regressed in both city views. Final overview averaged 54.22 → 50.66 ms and close-up 57.74 → 58.98 ms. City timings varied considerably. The isolated gains do not establish citywide or Windows performance.
+
+## Folded basil leaves
+
+[Original left and revised right](../verification/basil-leaves.jpg). The [basil seedling reference](https://www.gardeninginsteps.com/article/when-to-start-basil-seeds-indoors-in-5-simple-steps) and RHS guide above informed the opposite pairs and narrowing upper growth. Each folded blade arches along its midrib and dips at the tip. Five seedlings now carry four, six, four, eight and six leaves. The access test checks contact between every leaf and its stem, pot placement and soil height.
+
+Godot NG 26443087b reports 36 submitted triangles per original sphere and 12 per folded leaf. Total leaf triangles fell from 1,080 to 336. The thin blades share a two-sided material separate from the closed planter shapes. This adds three scene draws per tested view.
+
+The paused Linux Compatibility comparison against 9c98f9b3 used llvmpipe at 960 × 760. Three ABBA rounds per view, four settling and twelve measured frames per block. The camera aimed at local (−.36, 1.27, −2.2) from offsets (3, .1, 3), (.38, .31, .76) and (.1, .18, .52). The third view used midnight lighting.
+
+Mean frame times changed from 67.73 to 69.55 ms, 71.78 to 72.84 ms and 76.84 to 76.08 ms. Both daylight views slowed slightly. No FPS gain established. Revised herb garden score 60/100. Shape 65, detail 65, color 65, material 60, likeness 60 and integration 65. The large planter foliage remains simplified and the blades lack secondary veins.
