@@ -94,3 +94,9 @@ Linux Godot NG 26443087b Compatibility, 960 × 760, eight llvmpipe workers, agai
 | Florist | 17.98 → 15.67 | 18.01 → 16.11 | 24.35 → 20.40 |
 
 Equal weighting gives 17.28 → 15.35 ms across these isolated views. This measures the combined revision. City driving, townhouse timing and Windows performance remain unverified.
+
+## Display drivetrains
+
+[Original left and revised right](../verification/workshop-gears.jpg). The [Solé Dutch city bike](https://www.solebicycles.com/products/the-dutch-step-through) and Gazelle reference above guided the relative sprocket sizes. Both static display bicycles now have a 170 mm front chainring and a 76 mm rear sprocket with two tangent chain runs. Round bars terminate inside textured rubber grips. The access test checks both disc radii in the drive plane, all four grips and tyre contact. Revised score 60/100. Shape 65, detail 65, color 60, material 60, likeness 60 and integration 70. The saddles remain rectangular and the solid discs omit teeth.
+
+Isolated workshop on pinned Linux Compatibility, eight llvmpipe workers at 960 × 760. Separate ABBA launches against d2e0a7ed, two blocks of five settling and ten measured frames per view. Camera offsets from (3.1, .8, 10.5) were (0, .06, 1.34), (.88, .52, 1.08) and (−1, .35, 2.5) with dimmer lighting in the last. Draws stayed at 54, 44 and 57. Mean ms changed from 23.54 to 20.51, 22.68 to 18.94 and 19.96 to 18.73. The added grips increase geometry, so these short runs alone cannot attribute a speedup to the changes. Ground and city surroundings are excluded.

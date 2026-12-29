@@ -141,7 +141,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [North clay](model-reviews/infill-shops.md) | 65 | 60 | 70 | 55 | 60 | 65 | **55/100** |
 | [North cream](model-reviews/infill-shops.md) | 65 | 60 | 60 | 55 | 55 | 70 | **55/100** |
 | [West workshop](model-reviews/infill-shops.md) | 60 | 60 | 60 | 55 | 55 | 70 | **55/100** |
-| [Workshop display bicycles](model-reviews/infill-shops.md#rubber-and-wheel-hardware) | 65 | 60 | 60 | 55 | 55 | 70 | **55/100** |
+| [Workshop display bicycles](model-reviews/infill-shops.md#display-drivetrains) | 65 | 65 | 60 | 60 | 60 | 70 | **60/100** |
 | [Aircraft towing tractor](model-reviews/aircraft-tug.md) | 80 | 75 | 80 | 65 | 70 | 70 | **65/100** |
 | [Clinic](model-reviews/clinic-whole-building-20261227.md#plaster-and-trim) | 65 | 60 | 65 | 55 | 55 | 70 | **55/100** |
 | [Harbor Fuel station](model-reviews/fuel-station.md#shop-glazing) | 65 | 65 | 70 | 60 | 55 | 70 | **55/100** |

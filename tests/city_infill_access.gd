@@ -257,7 +257,17 @@ func run() -> void:
 	assert(rubber.metallic == 0 and rubber.roughness >= .8)
 	assert(rubber.normal_enabled and rubber.normal_texture != null and rubber.roughness_texture != null)
 	var vertices: PackedVector3Array = tyres.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	assert(display["handlebar grip"] == 4)
+	var bike_metal := workshop.get_node("Infill graphite steel") as MeshInstance3D
+	var drive_points: PackedVector3Array = bike_metal.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	for z in [9.5, 10.5]:
+		for gear in [Vector3(2.54, .595, .038), Vector3(2.98, .545, .085)]:
+			var rim_points := 0
+			for point in drive_points:
+				if absf(point.z - (z + .076 + .135*.07)) > .0001: continue
+				if absf(Vector2(point.x - gear.x, point.y - gear.y).length() - gear.z) < .0001:
+					rim_points += 1
+			assert(rim_points >= 10, "Check display sprocket radius and chain alignment")
 		for x in [2.54, 3.66]:
 			var contact := INF
 			for v in vertices:

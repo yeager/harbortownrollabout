@@ -865,14 +865,26 @@ func _bicycle(lot: Lot, at: Vector3, p: Dictionary) -> void:
 	lot.box(p.rubber, saddle, Vector3(.25, .055, .15), "bicycle saddle")
 	var bar := head + Vector3(-.055, .14, 0)
 	_bike_tube(lot, head, bar, .018, p.steel, "handlebar stem")
-	lot.box(p.steel, bar, Vector3(.03, .03, .52), "handlebar")
+	_bike_tube(lot, bar - Vector3.BACK*.16, bar + Vector3.BACK*.16, .012, p.steel, "handlebar")
+	for side in [-1, 1]:
+		var grip := axle.scaled_local(Vector3(.85, .8, .85))
+		lot.add(p.rubber, hub, Transform3D(grip, bar + Vector3.BACK*side*.206), "handlebar grip")
 	lot.box(p.steel, crank, Vector3(.042, .042, .21), "pedal axle")
-	for lift in [-.025, .025]:
-		var chain_offset := Vector3(0, lift, .076)
-		_bike_tube(lot, rear + chain_offset, crank + chain_offset, .006, p.steel, "drive chain")
+	# Common external tangents keep both chain runs seated on unequal gears.
+	const REAR_RADIUS := .038
+	const FRONT_RADIUS := .085
+	var drive := Vector3.BACK*.076
+	var axis := crank - rear
+	var slope := (REAR_RADIUS - FRONT_RADIUS) / axis.length()
+	var along := axis.normalized()
+	for side in [-1, 1]:
+		var radial: Vector3 = along*slope + Vector3.BACK.cross(along)*side*sqrt(1.0 - slope*slope)
+		_bike_tube(lot, rear + drive + radial*REAR_RADIUS, crank + drive + radial*FRONT_RADIUS,
+				.006, p.steel, "drive chain")
 	for joint in [rear, crank]:
-		var disc := axle.scaled_local(Vector3(1.2, .18, 1.2))
-		lot.add(p.steel, hub, Transform3D(disc, joint + Vector3(0, 0, .076)), "drive hub")
+		var scale := (REAR_RADIUS if joint == rear else FRONT_RADIUS) / hub.top_radius
+		var disc := axle.scaled_local(Vector3(scale, .14, scale))
+		lot.add(p.steel, hub, Transform3D(disc, joint + drive), "drive hub")
 	var foot := at + Vector3(-.32, .013, -.16)
 	_bike_tube(lot, crank, foot, .012, p.steel, "kickstand")
 	lot.box(p.steel, foot, Vector3(.052, .026, .033), "kickstand shoe")
