@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Revise classic sports car enamel and verify parked, repainted and restored finishes](model-reviews/east-fleet.md#classic-sports-car-enamel).
+- [ ] Check classic sports car roof glazing and front tyre clearance at both steering locks.
 - [x] [Compare junction box calculations inside and outside the route loop](test-reviews/traffic-lane-scan-20261227.md#junction-box-dimensions-in-the-route-loop).
 - [x] [Vary the timber cut faces, filter drying checks and verify log delivery](model-reviews/north-fleet.md#timber-drying-checks).
 - [x] [Compare granite, plain stone and a grain cutoff in two isolated render orders](model-reviews/central-kerbs.md#isolated-grain-cost).

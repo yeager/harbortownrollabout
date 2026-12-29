@@ -71,3 +71,13 @@ Linux llvmpipe Compatibility, isolated model at 960 × 760 with directional shad
 | Front quarter | 18.83 → 18.05 | 22.41 → 21.57 | 493 → 275 |
 | Grille | 28.86 → 27.86 | 34.73 → 32.94 | 569 → 359 |
 | Opposite corner | 31.16 → 30.96 | 36.81 → 35.86 | 595 → 388 |
+
+## Classic sports car enamel
+
+The [rear three-quarter photograph](https://rennlist.com/forums/market/1352871) shows solid red bodywork with a narrow reflection along the shoulder and dark spoiler trim. [Five views, original left](../verification/classic-sports-enamel.jpg) show the reduced metallic shading below the shoulder. The import keeps the factory red and maps fine normal and roughness variation through the existing UVs. Metallic falls from 0.22 to zero and roughness from 0.33 to 0.255. The values are visual estimates. Material rises from 55 to 60 and the provisional rating to 60/100. The squared bumpers, narrow arches and overbright front lenses remain visible.
+
+Godot NG 26443087b compared nine painted surfaces against the previous import. All preserved base color, face culling and filter settings. Another 224 surfaces retained base color, culling, metallic, roughness and normal enablement. The paint_workshop test covered the player, dirt coat and parked copy, repainting and factory restoration.
+
+Linux Compatibility with eight llvmpipe workers at 960 × 760 alternated the original and revised imports in ABBA BAAB order. Each block settled for four frames then timed twelve. Draws and primitives matched in all five views. Mean milliseconds in sheet order were 48.67 → 47.50, 49.17 → 55.84, 60.55 → 58.16, 46.68 → 36.39 and 30.74 → 33.55. Concurrent CPU load varied. No FPS gain is established. Anisotropic filtering slowed all five views in a separate trial. Culling the eight closed panels changed one to seven high-contrast pixels per view and gave mixed times. Keep the original mip filter and two-sided rendering, including the open roof.
+
+[Street views](../verification/classic-sports-street.jpg) show Axel with factory paint and Alma with a blue workshop finish at opposite steering locks. Check the front tyre clearance and the apparently open roof glazing in a future geometry pass.
