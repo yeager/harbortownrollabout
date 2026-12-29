@@ -135,9 +135,11 @@ def build(i,label,l,b,w,r,h,n,t):
                 wheel.rod((-.087,0,0),(.085,0,0),radius*.565,DARK,24)
                 wheel.ring((.091,0,0),(1,0,0),radius*.532,.016,LIGHT,24,5)
                 spokes = 10 if i in (5,6) else 5+i%4
+                # Keep the thick spoke roots behind the 116 mm hub face.
+                root_x = .088 if i in (5,6) else .082
                 for k in range(spokes):
                     angle = 2*pi*k/spokes + (.128*(-1)**k if i == 6 else 0)
-                    wheel.rod((.088,0,0),(.094,radius*.533*cos(angle),radius*.533*sin(angle)),
+                    wheel.rod((root_x,0,0),(.094,radius*.533*cos(angle),radius*.533*sin(angle)),
                               .018 if i in (5,6) else .029,STEEL if i in (2,7,8) else LIGHT,6)
                 wheel.rod((.076,0,0),(.116,0,0),.068,STEEL,12)
                 obj=wheel.build('Tire and alloy',spin,car.paint,smooth=True)
