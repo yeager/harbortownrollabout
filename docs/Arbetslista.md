@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Avoid repeated dashboard speed formatting](test-reviews/dash-reading.md)
 - [x] [Keep electric pickup speed units visible for both drivers](model-reviews/south-fleet.md#speed-display-follow-up)
 - [x] [Fit both electric pickup drivers and align their cockpit views](model-reviews/south-fleet.md#electric-pickup-driving-position)
 - [x] [Texture the electric pickup liner and cladding and cull closed backfaces](model-reviews/south-fleet.md#electric-pickup-cladding)

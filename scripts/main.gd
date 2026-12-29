@@ -176,6 +176,7 @@ var police_screen_clock: Label3D
 var police_screen_heading: Label3D
 var police_screen_needle: Node3D
 var dash_speed: Label3D
+var dash_kmh := -1
 var continentale_cluster_speed: Label3D
 var vovlo_speed_needle: Node3D
 var shopper_boarding := false
@@ -3145,6 +3146,7 @@ func _notification(what: int) -> void:
 		return
 	if what == NOTIFICATION_TRANSLATION_CHANGED:
 		displayed_launch_rpm = -INF
+		dash_kmh = -1
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_instance_valid(renderer_choices):
 		if evening_parade.hunting:
 			evening_parade.refresh_signs(self)
@@ -30513,6 +30515,7 @@ func _load_vehicle_model() -> void:
 		mud_finish.set_shader_parameter("dirt",vehicle_dirt[vehicle_index])
 	dash_direction = null
 	dash_speed = null
+	dash_kmh = -1
 	continentale_cluster_speed = null
 	tractor_speed_pointer = null
 	tractor_rev_pointer = null
@@ -41318,11 +41321,13 @@ func _refresh_status() -> void:
 			speed_needle.rotation.z = lerpf(deg_to_rad(126), deg_to_rad(-126), clampf(current_speed * .036, 0.0, 1.0))
 			var diesel_load := .18 + .44 * clampf(current_speed * .036, 0.0, 1.0) + .25 * road_engine_load
 			engine_needle.rotation.z = lerpf(deg_to_rad(126), deg_to_rad(-126), clampf(diesel_load, 0.0, 1.0))
-		var reading := tr("%d km/h") % roundi(current_speed * 3.6)
-		if continentale_cluster_speed and continentale_cluster_speed.text != reading:
-			continentale_cluster_speed.text = reading
-			_fit_world_sign(continentale_cluster_speed)
-		if dash_speed.text != reading:
+		var kmh := roundi(current_speed * 3.6)
+		if dash_kmh != kmh:
+			dash_kmh = kmh
+			var reading := tr("%d km/h") % kmh
+			if continentale_cluster_speed:
+				continentale_cluster_speed.text = reading
+				_fit_world_sign(continentale_cluster_speed)
 			dash_speed.text = reading
 			if dash_speed.has_meta("available_width"):
 				_fit_world_sign(dash_speed)
