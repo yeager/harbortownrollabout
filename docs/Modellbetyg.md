@@ -54,7 +54,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Gullwing coupe | 65 | 60 | 65 | 55 | 55 | 70 | **55/100** | 45 | [Road ID 33](model-reviews/civic-fleet.md) |
 | Asphalt paver | 75 | 80 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Hopper wear](model-reviews/civic-fleet.md#asphalt-paver-hopper) |
 | Concrete mixer | 70 | 65 | 70 | 60 | 60 | 75 | **60/100** | 40 | [Projectors](model-reviews/civic-fleet.md#cab-grilles-and-mixer-projectors) |
-| Ladder truck | 70 | 70 | 75 | 55 | 60 | 70 | **55/100** | 45 | [Locker clearance](model-reviews/north-fleet.md#ladder-truck-outrigger-covers) |
+| Ladder truck | 70 | 70 | 75 | 60 | 60 | 70 | **60/100** | 40 | [Ladder finishes](model-reviews/north-fleet.md#ladder-truck-finishes) |
 | Road marking truck | 65 | 65 | 65 | 55 | 55 | 60 | **55/100** | 45 | [Operator station](model-reviews/north-fleet.md#road-marking-operator-station) |
 | Vacuum truck | 70 | 60 | 65 | 55 | 60 | 60 | **55/100** | 45 | [Hose storage and enamel](model-reviews/north-fleet.md#vacuum-tank-and-hose-storage) |
 | Timber truck | 70 | 60 | 70 | 55 | 60 | 70 | **55/100** | 45 | [Stack contact and grain](model-reviews/north-fleet.md#timber-load) |
@@ -225,7 +225,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 34 | Gullwing coupe | Road ID 33 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 35 | Asphalt paver | Road ID 34 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 36 | Concrete mixer | Road ID 35 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 37 | Ladder truck | Road ID 36 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 37 | Ladder truck | Road ID 36 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 38 | Road milling machine | Road ID 37 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 39 | Road marking truck | Road ID 38 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 40 | Vacuum truck | Road ID 39 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
