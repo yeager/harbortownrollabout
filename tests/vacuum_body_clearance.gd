@@ -19,7 +19,9 @@ func verify() -> void:
 	assert(door.get_node("Hose reel spindle/Jetting hose coil").get_meta("fixed_source_meshes") == 8)
 	assert(model.get_node("Suction boom pivot/Suction hose drop/Suction hose ribs").get_meta("fixed_source_meshes") == 12)
 	var enamel := model.get_node("Vacuum tank").material_override as StandardMaterial3D
-	assert(enamel.clearcoat_enabled and enamel == door.get_node("Rear tank door").get_surface_override_material(1))
+	assert(not enamel.clearcoat_enabled and is_equal_approx(enamel.roughness, .54))
+	assert(enamel.albedo_color.is_equal_approx(Color("#557583")))
+	assert(enamel == door.get_node("Rear tank door").get_surface_override_material(1))
 	assert(enamel == model.get_node("Dished front tank head").get_surface_override_material(1))
 	var tank:=model.get_node('Vacuum tank') as MeshInstance3D
 	var tank_mesh:=tank.mesh as CylinderMesh
