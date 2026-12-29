@@ -60,7 +60,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Timber truck | 70 | 60 | 70 | 60 | 60 | 70 | **60/100** | 40 | [Timber drying checks](model-reviews/north-fleet.md#timber-drying-checks) |
 | Concrete pump truck | 65 | 65 | 65 | 55 | 55 | 75 | **55/100** | 45 | [Pump cabinet](model-reviews/north-fleet.md#pump-cabinet) |
 | Street sweeper | 70 | 70 | 70 | 55 | 65 | 65 | **55/100** | 45 | [Road ID 43](model-reviews/north-fleet.md) |
-| Vintage car | 70 | 65 | 75 | 55 | 60 | 55 | **55/100** | 45 | [Road ID 44](model-reviews/north-fleet.md) |
+| Vintage car | 70 | 70 | 75 | 60 | 60 | 55 | **55/100** | 45 | [Touring canvas](model-reviews/north-fleet.md#touring-canvas) |
 | Supercar | 70 | 70 | 70 | 60 | 65 | 60 | **60/100** | 40 | [Track supercar](model-reviews/north-fleet.md#track-supercar) |
 | Classic sports car | 65 | 65 | 75 | 60 | 60 | 65 | **60/100** | 40 | [Classic sports car enamel](model-reviews/east-fleet.md#classic-sports-car-enamel) |
 | Off-road vehicle | 70 | 70 | 65 | 60 | 65 | 60 | **60/100** | 40 | [Road ID 47](model-reviews/east-fleet.md#off-road-wheels) |

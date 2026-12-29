@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Replace the vintage car roof bars with folded canvas and verify the imported car](model-reviews/north-fleet.md#touring-canvas)
+- [ ] Check the two white traffic vehicles at the intersection in the [vintage car drive](verification/vintage-canvas-drive.jpg) for actual body overlap.
 - [x] [Reuse curved street grid cells and verify road heights across 54,454 points](test-reviews/traffic-lane-scan-20261227.md#curved-street-heights)
 - [x] [Align hovercraft foam with travel and check drift, reverse and shoreline clearance](model-reviews/site-machines.md#hovercraft-wake)
 - [x] [Fit the training lifebuoy to the stretcher and verify recovery and checkpoint visibility](model-reviews/amphibious-lifebuoy.md)

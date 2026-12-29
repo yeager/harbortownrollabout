@@ -190,7 +190,7 @@
 | [farm_tractor.glb](<../vehicles/farm_tractor.glb>) | 163,192 | 17 | 2 |
 | [food_truck.glb](<../vehicles/food_truck.glb>) | 109,003 | 21 | 0 |
 | [food_truck_road.glb](<../vehicles/food_truck_road.glb>) | 106,232 | 27 | 0 |
-| [foord_t.glb](<../vehicles/foord_t.glb>) | 60,357 | 18 | 0 |
+| [foord_t.glb](<../vehicles/foord_t.glb>) | 61,189 | 19 | 0 |
 | [forestry_feed_teeth.glb](<../vehicles/forestry_feed_teeth.glb>) | 920 | 1 | 0 |
 | [forestry_harvester_hood.glb](<../vehicles/forestry_harvester_hood.glb>) | 388 | 1 | 0 |
 | [forestry_harvester_tandem_guard.glb](<../vehicles/forestry_harvester_tandem_guard.glb>) | 100 | 1 | 0 |

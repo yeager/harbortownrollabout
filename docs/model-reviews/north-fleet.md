@@ -325,3 +325,11 @@ Linux Godot NG 26443087b, Compatibility, eight llvmpipe workers, 960 × 760. One
 Final Compatibility draws dropped to 752, 670, 187 and 874. Static times under concurrent load were 64.88 → 70.04, 83.71 → 96.54, 49.22 → 46.06 and 74.09 → 79.18 ms. A 12 m moving camera arc with ten settling frames and 96 timed frames per block averaged 40.73 → 44.01 ms in ABBA BAAB order and 36.31 → 34.38 ms in reverse order. No reliable FPS gain. [Forward+ comparison](../verification/pump-cabinet-forward.jpg) used software Vulkan and retained the same draw counts as its baseline. Mobile and Windows were untested.
 
 Assisted work checked the tape normals and alternating colors, 301 flow frames and log delivery. The seed 2 pump trip reached full fill with one receipt and 20 coins. Cold and warm carrier assemblies matched. The overall estimate stays at 55 because the folded silhouette and finishes elsewhere on the truck still need work.
+
+### Touring canvas
+
+[Earlier and revised roof](../verification/vintage-canvas.jpg) in matching rear, side and full views. The [1912 touring car photograph](https://www.oldcarsweekly.com/features/car-of-the-week-1912-ford-model-t) and the 1913 reference in row 44 guide the period silhouette. The straps, hinge locations and crease spacing are interpretations. Three tapered folds now wrap around the rear bench. Rough charcoal canvas replaces metallic trim. Leather straps, brass snaps and hinge bosses use existing finishes. This is a fixed folded roof.
+
+Godot NG 26443087b on Linux Compatibility, llvmpipe. Direct GLB comparisons returned 349, 134 and 406 draws for both variants. Roof triangles rose from 564 to 1,396. The other 200 meshes retained identical index and attribute payloads. The replacement triangles had nonzero area. No FPS gain claimed.
+
+Fresh scene import and steering_rake passed. In a [daylight drive](../verification/vintage-canvas-drive.jpg) with seed 74 and held throttle, road ID 44 moved 3.899 m over 180 manual steps at 60 Hz. The roof leaves the rear lantern and bench visible. Two white traffic vehicles appear to overlap at the intersection. Check their actual bounds before diagnosing a collision. Material and detail estimates rise to 60 and 70. The low tub sides, slab seats and limited driving checks leave overall confidence at 55.
