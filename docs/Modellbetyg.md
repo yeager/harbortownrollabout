@@ -149,13 +149,13 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Harbor Town hospital](model-reviews/hospital-ward.md) | 65 | 65 | 65 | 60 | 55 | 70 | **55/100** |
 | [Western clinics (six sites)](model-reviews/clinic-whole-building-20261227.md#western-clinic-approaches) | 65 | 60 | 65 | 55 | 55 | 65 | **55/100** |
 | [Bakery](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) | 70 | 60 | 70 | 55 | 55 | 60 | **55/100** |
-| [Western bakery at x = −490](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) | 70 | 55 | 70 | 55 | 55 | 60 | **55/100** |
-| [Western bakery at x = −448](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) | 70 | 55 | 70 | 55 | 55 | 60 | **55/100** |
-| [Western bakery at x = −400](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) | 70 | 55 | 65 | 55 | 55 | 55 | **55/100** |
-| [Western bakery at x = −358](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) | 70 | 55 | 65 | 55 | 55 | 55 | **55/100** |
-| [Western bakery at x = −220](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) | 70 | 55 | 70 | 55 | 55 | 60 | **55/100** |
-| [Western bakery at x = −178](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) | 70 | 55 | 70 | 55 | 55 | 60 | **55/100** |
-| [Western bakery at x = −88](model-reviews/bakery-whole-building-20261227.md#eight-whole-buildings) | 70 | 55 | 65 | 55 | 55 | 55 | **55/100** |
+| [Western bakery at x = −490](model-reviews/bakery-whole-building-20261227.md#folded-window-flashings) | 70 | 60 | 70 | 55 | 55 | 60 | **55/100** |
+| [Western bakery at x = −448](model-reviews/bakery-whole-building-20261227.md#folded-window-flashings) | 70 | 60 | 70 | 55 | 55 | 60 | **55/100** |
+| [Western bakery at x = −400](model-reviews/bakery-whole-building-20261227.md#folded-window-flashings) | 70 | 60 | 65 | 55 | 55 | 55 | **55/100** |
+| [Western bakery at x = −358](model-reviews/bakery-whole-building-20261227.md#folded-window-flashings) | 70 | 60 | 65 | 55 | 55 | 55 | **55/100** |
+| [Western bakery at x = −220](model-reviews/bakery-whole-building-20261227.md#folded-window-flashings) | 70 | 60 | 70 | 55 | 55 | 60 | **55/100** |
+| [Western bakery at x = −178](model-reviews/bakery-whole-building-20261227.md#folded-window-flashings) | 70 | 60 | 70 | 55 | 55 | 60 | **55/100** |
+| [Western bakery at x = −88](model-reviews/bakery-whole-building-20261227.md#folded-window-flashings) | 70 | 60 | 65 | 55 | 55 | 55 | **55/100** |
 | [Fire Station](model-reviews/fire-station-whole-building-20261227.md#mineral-roof) | 65 | 55 | 70 | 55 | 60 | 70 | **55/100** |
 | [Station grocery bays](model-reviews/fuel-station.md#grocery-bays) | 65 | 60 | 65 | 55 | 60 | 65 | **55/100** |
 | [Shop street display tins](model-reviews/shop-tins.md#printed-wraps) | 70 | 65 | 65 | 60 | 60 | 75 | **60/100** |

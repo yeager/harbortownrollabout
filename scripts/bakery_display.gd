@@ -12,6 +12,7 @@ var siding := ShaderMaterial.new()
 var glazing := ShaderMaterial.new()
 var brickwork: ArrayMesh
 var trim_rows: MultiMesh
+var metal_rows: MultiMesh
 var upper_panes: MultiMesh
 
 func _init() -> void:
@@ -178,6 +179,7 @@ func _install_upper_windows(home: Node3D) -> void:
 			surface.append_from(block, 0, frame.transform * fit)
 		surface.set_material(home.find_child("Upper window surround", true, false).get_active_material(0))
 		trim_rows = _instances(surface.commit(), 4)
+		metal_rows = _instances(_flashings(block), 4)
 		var lite := BoxMesh.new()
 		lite.size = panes[0].get_aabb().size
 		upper_panes = _instances(lite, 4 * panes.size())
@@ -186,6 +188,7 @@ func _install_upper_windows(home: Node3D) -> void:
 			var facing := Basis(Vector3.UP, i * PI * .5)
 			var row := Transform3D(facing, facing.z * (.70 if i % 2 else 0.0))
 			trim_rows.set_instance_transform(i, row)
+			metal_rows.set_instance_transform(i, row)
 			for j in panes.size():
 				upper_panes.set_instance_transform(i * panes.size() + j, row * panes[j].transform)
 	for frame in frames:
@@ -196,11 +199,43 @@ func _install_upper_windows(home: Node3D) -> void:
 	trim.name = "Bakery upper trim"
 	trim.multimesh = trim_rows
 	parent.add_child(trim)
+	var metal := MultiMeshInstance3D.new()
+	metal.name = "Bakery upper window flashings"
+	metal.multimesh = metal_rows
+	parent.add_child(metal)
 	var windows := MultiMeshInstance3D.new()
 	windows.name = "Bakery upper glazing"
 	windows.multimesh = upper_panes
 	windows.material_override = glazing
 	parent.add_child(windows)
+
+# One row of folded sheet metal follows the same four transforms as the timber.
+func _flashings(block: BoxMesh) -> ArrayMesh:
+	var sheet := SurfaceTool.new()
+	sheet.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var steel := StandardMaterial3D.new()
+	steel.albedo_color = Color("#838985")
+	steel.roughness = .47
+	steel.metallic = .24
+	sheet.set_material(steel)
+	for x: float in [-4.08,0.0,4.08]:
+		for sill: bool in [true,false]:
+			# Timber sill top at 3.8955 m, surround top at 5.465 m.
+			var height := 3.900 if sill else 5.471
+			var width := 1.82 if sill else 1.75
+			var depth := .31 if sill else .20
+			var front := 5.936 if sill else 5.825
+			var slope := Basis(Vector3.RIGHT,deg_to_rad(5.0) if sill else .14)
+			var center := Vector3(x,height,front-depth*.5)
+			var plate := Vector3(width,.015,depth)
+			sheet.append_from(block,0,Transform3D(slope*Basis.from_scale(plate),center))
+			var lip := center+slope.z*(depth*.5-.004)-Vector3.UP*.014
+			sheet.append_from(block,0,Transform3D(Basis.from_scale(Vector3(width,.042,.016)),lip))
+			for side: int in [-1,1]:
+				var end := center+Vector3(side*(width*.5-.008),.014,0)
+				var fold := Vector3(.016,.039,depth-.014)
+				sheet.append_from(block,0,Transform3D(slope*Basis.from_scale(fold),end))
+	return sheet.commit()
 
 func _instances(mesh: Mesh, count: int) -> MultiMesh:
 	var result := MultiMesh.new()

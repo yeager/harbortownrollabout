@@ -217,3 +217,13 @@ The [projecting café sign reference](https://hypebeast.com/2018/10/maison-kitsu
 [Day and night street views](../verification/bakery-cup-city.jpg) show the handle against the striped awning. The arm can still obscure part of the wordmark from some angles. A paused city camera traversed 14 m at a 7 m offset in eight 36-frame passes, alternating the two assemblies in ABBA BAAB order. Mean times were 195.08 and 177.56 ms. The first baseline pass took 282.81 ms and the last two passes of either version were near 149 ms. Given the strong drift, only the geometry reduction and isolated timing improvement are established. The overall bakery rating remains 55 pending wider work on the building.
 
 The bakery access, display and delivery receipt layout tests passed, including all seven locales for receipt persistence.
+
+## Folded window flashings
+
+[Before and after](../verification/bakery-metal.jpg) with the old model on the left. The central shop had metalwork on the entrance side only. At the checks over the wooden sill and surround, the lower and upper sheets cleared their supports by approximately 15 and 34 mm. The lower sheet now follows the five-degree sill. The plates overlap their supports by at most 3 mm at the six test points. Folded edges, raised ends and a muted grey finish follow the [RainTec sill photographs](https://www.raintec.nl/aluminium-waterslagen/).
+
+One shared MultiMesh repeats the same 24-piece row on the four sides of each bakery. The graphical display test compares row transforms against all four timber frames. The access test reached all seven western doors and the contact release test passed.
+
+Isolated 960 × 760 Linux Compatibility llvmpipe comparison, Godot NG 26443087b. Four blocks per state per view, four settling and twelve measured frames per block. The two central front views changed from 46 to 35 and 58 to 43 draws, averaging 43.11 → 40.69 and 35.69 → 36.70 ms. Side and rear views previously without metalwork added one draw each, averaging 38.61 → 37.86 and 33.18 → 32.60 ms. No consistent FPS change.
+
+[Daylight city views](../verification/bakery-metal-sites.jpg) show the eight fronts in table order followed by the corresponding backs. Leaves partly screen the core rear. All eight sites reference the same metal mesh. The seven western detail scores rise from 55 to 60 for the fitted head and sill profiles on twelve windows per building. Plain lower rear walls and repetitive finishes still limit the overall ratings to 55.

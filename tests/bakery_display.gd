@@ -79,6 +79,19 @@ func run() -> void:
 				assert(actual[vertex].distance_to(fittings[index][vertex]) < .00001)
 		var frames := bakery.find_child("Bakery upper trim", true, false) as MultiMeshInstance3D
 		var glass := bakery.find_child("Bakery upper glazing", true, false) as MultiMeshInstance3D
+		var flashing := bakery.find_child("Bakery upper window flashings",true,false) as MultiMeshInstance3D
+		assert(flashing.multimesh == display.metal_rows and flashing.multimesh.instance_count == 4)
+		var folds := flashing.multimesh.mesh.get_faces()
+		assert(folds.size() == 24*36)
+		for x: float in [-4.08,0.0,4.08]:
+			# Check the underside just inside the front of the wooden support.
+			for point in [Vector3(x,3.8955,5.756), Vector3(x,5.465,5.720)]:
+				var bottom := INF
+				for k in range(0,folds.size(),3):
+					var hit = Geometry3D.segment_intersects_triangle(point-Vector3.UP*.01,
+						point+Vector3.UP*.05,folds[k],folds[k+1],folds[k+2])
+					if hit != null: bottom = minf(bottom,hit.y)
+				assert(bottom <= point.y and bottom >= point.y-.003)
 		assert(frames.multimesh == display.trim_rows and frames.multimesh.instance_count == 4)
 		assert(glass.multimesh == display.upper_panes and glass.multimesh.instance_count == 12)
 		assert(glass.material_override == display.glazing)
@@ -88,6 +101,7 @@ func run() -> void:
 		if DisplayServer.get_name() != "headless":
 			for i in 4:
 				var row := frames.multimesh.get_instance_transform(i)
+				assert(flashing.multimesh.get_instance_transform(i).is_equal_approx(row))
 				var outward: Vector3 = [Vector3.BACK, Vector3.RIGHT, Vector3.FORWARD, Vector3.LEFT][i]
 				assert(row.basis.z.is_equal_approx(outward))
 				var face := 6.35 if i % 2 else 5.65

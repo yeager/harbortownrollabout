@@ -14764,7 +14764,6 @@ func _build_building(center: Vector3, size: Vector3, _color: Color, sign_text: S
 		apron.material_override = sidewalk_finish
 		apron.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_build_bakery_scraper_grate(model)
-		_build_bakery_window_flashings(model)
 		_build_bakery_entry_light(model)
 		_build_bakery_cup(model)
 
@@ -14882,33 +14881,6 @@ func _build_bakery_scraper_grate(bakery: Node3D) -> void:
 	cross_bar.size = Vector3(1.415,.012,.008)
 	cross_bar.material = steel
 	_add_tower_facade_batch(grate, "Transverse crossbars", cross_bar, cross_bars)
-
-func _build_bakery_window_flashings(bakery: Node3D) -> void:
-	var trim := Node3D.new()
-	trim.name = "Bakery upper window flashings"
-	bakery.add_child(trim)
-	var paint := Color("#a5a598")
-	var painted_steel := _material(paint, .47)
-	painted_steel.metallic = .24
-	for x in [-4.08, 0.0, 4.08]:
-		for height in [3.916, 5.506]:
-			var is_sill: bool = height < 4.0
-			var width := 1.82 if is_sill else 1.75
-			var depth := .31 if is_sill else .20
-			var front := 5.936 if is_sill else 5.825
-			var slope := .10 if is_sill else .14
-			var flashing := _make_box("Sloped window flashing", Vector3(width,.015,depth),
-				Vector3(x,height,front-depth*.5), paint, false, trim)
-			flashing.rotation.x = slope
-			flashing.material_override = painted_steel
-			var lip_y: float = height - sin(slope) * depth * .5 - .014
-			_make_box("Folded window drip edge", Vector3(width,.042,.016),
-				Vector3(x,lip_y,front-.004), paint, false, trim).material_override = painted_steel
-			for side in [-1, 1]:
-				var end_dam := _make_box("Flashing turned end", Vector3(.016,.039,depth-.014),
-					Vector3(x+side*(width*.5-.008),height+.014,front-depth*.5), paint, false, trim)
-				end_dam.rotation.x = slope
-				end_dam.material_override = painted_steel
 
 func _build_bakery_entry_light(bakery: Node3D) -> void:
 	var fixture := Node3D.new()
