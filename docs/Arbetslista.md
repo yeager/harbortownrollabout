@@ -1,7 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
 - [x] [Clear grand tourer front tyres and seat the three lower intakes](model-reviews/east-fleet.md#grand-tourer-wheel-wells-and-intakes).
-- [ ] Measure the grand tourer front indicator offsets against the bumper and inspect their mounting.
+- [x] [Seat the grand tourer indicators and check both flash cycles and 48 mounting samples](model-reviews/east-fleet.md#grand-tourer-indicators).
 - [x] [Revise classic sports car enamel and verify parked, repainted and restored finishes](model-reviews/east-fleet.md#classic-sports-car-enamel).
 - [x] [Clear the front tyres at both locks and check the classic sports car roof seam](model-reviews/east-fleet.md#front-wheel-wells-and-roof-seam).
 - [x] [Compare junction box calculations inside and outside the route loop](test-reviews/traffic-lane-scan-20261227.md#junction-box-dimensions-in-the-route-loop).

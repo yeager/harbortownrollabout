@@ -99,3 +99,13 @@ Run `blender -b --factory-startup --python-exit-code 1 -P tools/check_turbo_clea
 Bob reported 40,176 triangles in each raw grand tourer GLB. This count excludes Godot additions. Blender 5.3.1 game checks found three detached intake parts in the source after the wheel repair. An intermediate deeper lattice introduced coplanar faces. The final source and reimport passed with zero errors and 75 and 253 warnings respectively, including n-gons in the source and split vertices after import. Reviewed wire and random-color views from four directions.
 
 [Street views](../verification/tourer-clearance.jpg) show the original at left and the revised car at right. Godot NG 26443087b confirmed both 33° locks with Axel and Alma on Linux Compatibility. The filtered vehicle_gallery_drive passed starting, steering, braking and reversing. The amber front indicators appear to project beyond the bumper. The shoulder and reference likeness still limit the rating to 55/100. No frame-rate change was measured.
+
+## Grand tourer indicators
+
+The [bumper marker reference](https://www.ebay.com/itm/297173224994) shows a compact amber strip. The game uses a simpler rectangular flashing lens. The former front pair sat at model x = ±0.783 m, y = 0.485 m, above the bumper and beyond the receding sides of the nose. The new pair is centred at ±0.610 m beside the grille. Rear lenses now sit lower on the straight part of the bumper.
+
+The original failed the new tourer_indicators test at x = 0.751 m. Both flash cycles now pass. Twelve samples per lens check at least 2 mm of mounting depth and 2 mm of exposed lens at the actual body or bumper triangles. The grand tourer vehicle_gallery_drive passed. Shape and reference likeness still limit the rating to 55/100.
+
+On AMD Linux with pinned Godot NG 26443087b, the model-specific mounts skip the generic mesh scan. On CPU 6, after two warmup rounds, twenty alternating pairs of thirty fits on the imported vehicle took a median 829.5 µs per fit before and 340.9 µs after. All twenty pairs improved. The timer excludes node cleanup and controller creation. This is setup work and provides no evidence of improved driving FPS.
+
+[Front, oblique and rear views](../verification/tourer-indicators.jpg) compare previous mounts at left with new mounts at right. A discarded capture changed the model without refreshing the seated pose, leaving the driver above the roof. Selecting the vehicle before starting and refreshing the pose put the top centre of the driver hair bounds 105 mm below the roof in the recorded frame.

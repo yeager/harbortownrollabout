@@ -44,6 +44,14 @@ const LENS_FITS := {
 }
 
 func fit(actor: Node3D, model: Node3D, bounds: AABB) -> void:
+	if model.scene_file_path.ends_with("/bentli_continentale.glb"):
+		# The outer corners recede sharply. Seat the front lenses beside the grille.
+		for sx in [-1, 1]:
+			var front := Vector3(sx * .61, .512, 2.426)
+			var side := -1 if actor.to_local(model.to_global(front)).x < 0 else 1
+			_add_lamp(model, front, Vector3(.144, .033, .018), side)
+			_add_lamp(model, Vector3(sx * .70, .455, -2.483), Vector3(.158, .036, .018), side)
+		return
 	if model.scene_file_path.ends_with("/foord_t.glb"):
 		# Keep the single rear lantern clear. Fit the retrofit pair to the chassis ends.
 		for sx in [-1, 1]:
