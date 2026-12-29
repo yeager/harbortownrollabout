@@ -240,6 +240,8 @@ func check_pickup_layout(game) -> void:
 			var previous := 0.0
 			for i in actions.size():
 				var rect := actions[i].get_global_rect()
+				if game.song_card.visible:
+					assert(not rect.intersects(game.song_card.get_global_rect()))
 				assert(actions[i].visible and parked[i] == rect)
 				assert(rect.position.y >= previous and root.get_visible_rect().encloses(rect))
 				assert(rect.end.y <= root.get_visible_rect().size.y - game.driving_controls.PEDAL_OFFSET.y)
@@ -250,7 +252,13 @@ func check_pickup_layout(game) -> void:
 				previous = rect.end.y
 			game.speed = 0.0
 			game._refresh_status()
-	var cab_top: float = game.flash_button.offset_top
+	var cab_rect: Rect2 = game.flash_button.get_global_rect()
 	game._toggle_camera_view()
-	assert(not game.cockpit_view and game.flash_button.offset_top < cab_top)
+	assert(not game.cockpit_view and not game.pickup_dashboard_layout)
+	var exterior: Rect2 = game.flash_button.get_global_rect()
+	assert(exterior != cab_rect)
+	game._toggle_camera_view()
+	assert(game.flash_button.get_global_rect() == cab_rect)
+	game._toggle_camera_view()
+	assert(game.flash_button.get_global_rect() == exterior)
 	print("Pickup monitor clear at four sizes with normal and large text")

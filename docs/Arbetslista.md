@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Keep pickup actions clear of the reversing display and radio card](test-reviews/pickup-controls.md)
+- [ ] Keep the keyboard guide clear of the lower pickup monitor corner.
 - [x] [Check camera clearance against prepared static bounds before querying building nodes](test-reviews/solid-core-camera.md#static-world-bounds)
 - [x] [Compare seven apartment sites and verify hidden geometry behind the four workshop courtyards](test-reviews/workshop-courtyards.md)
 - [x] [Verify the northwest clinic apartment across 42 views and two timed paths](test-reviews/clinic-north.md)

@@ -35214,14 +35214,15 @@ func _build_ui() -> void:
 			control.offset_top = utility_offsets[control].x + shift
 			control.offset_bottom = utility_offsets[control].y + shift
 		if pickup_dashboard_layout:
-			# Reserve the right side of the windscreen for the in-cab monitor.
-			# Pack the three regular actions above the pedals even before reversing.
-			var bottom := view.y * .5 - driving_controls.PEDAL_OFFSET.y - 8.0
+			# Keep the action stack above the pickup display in both drive directions.
+			var bottom := view.y * .015 # Anchored at half height, above the screen at 53%.
 			for action: Button in [seat_button, horn_button, flash_button]:
 				var height := maxf(48.0, action.get_combined_minimum_size().y)
 				action.offset_top = bottom - height
 				action.offset_bottom = bottom
-				bottom -= height + 8.0
+				bottom -= height + 4.0
+			if song_card.visible and song_card.get_rect().intersects(flash_button.get_rect()):
+				song_card.position.x = flash_button.position.x - song_card.size.x - 12.0
 	dashboard_layout_changed.connect(align_below_header)
 	var ui_viewport := get_viewport()
 	ui_viewport.size_changed.connect(align_below_header)
