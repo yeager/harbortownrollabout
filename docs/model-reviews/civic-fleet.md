@@ -183,3 +183,11 @@ The same wear pattern repeats on all four plates and the wing rims still need a 
 Linux Godot NG 26443087b Compatibility on llvmpipe with eight workers, isolated model at 960 × 760, ABBA BAAB per view, four settling and twelve timed frames per block. Original to final mean ms/frame in picture order was 29.89 to 29.02, 32.72 to 32.50, 55.88 to 52.00, 31.62 to 31.98 and 42.48 to 41.08. Draw and primitive counts matched. These results do not establish gameplay FPS. Back-face culling on the new finishes changed 3, 0, 0, 1 and 2 pixels respectively against the two-sided trial.
 
 The paving job checked the shared liner material, packed channels, mipmaps, centre and rim response and wing enamel. It completed 25 m, both roller passes and save restoration. The graphical track transform test also passed.
+
+## Paving instructions
+
+The world marker started inside the paver canopy at a height of 2.1 m and displayed the entire translated instruction on one line. The exterior marker now wraps above the canopy at 4.65 m with fixed screen sizing at a given field of view. The arrival ring stays on the ground. The floating instruction can leave the frame when inspecting the hopper close up. The upper-left HUD still carries the task.
+
+![Cropped chase views for both stages in German, English, Spanish, Finnish, French, Norwegian Bokmål and Swedish](../verification/paving-prompts.jpg)
+
+Linux Godot NG 26443087b Compatibility at 960 × 760. The second column stages the roller prompt by advancing the laid length to 25 m and moving the camera and vehicle to the next marker. Both instructions fit above the canopy in all seven languages. Switching the marker to the bus restored world sizing, 0.012 pixel size, 500 width, wrapping off and 2.1 m height. The separate paving job test drove the route, checked both instructions and verified the cockpit and checkpoint behaviour.

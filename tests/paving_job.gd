@@ -202,6 +202,10 @@ func verify() -> void:
 	if game.free_drive or site.stage() != 0 or not game.vehicle_model.find_child("Floating screed",true,false):
 		fail("The asphalt paver did not start at the paving job")
 		return
+	var prompt := game.mission_marker.get_node("MissionLabel") as Label3D
+	assert(prompt.fixed_size and prompt.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART)
+	assert(prompt.position.y > 4.0 and prompt.width * prompt.pixel_size <= .61)
+	assert(prompt.text == game.tr(site.TASKS[0]).to_upper())
 	var liners := game.vehicle_model.find_children("Hopper floor wear liner*", "MeshInstance3D", true, false) as Array[Node]
 	assert(liners.size() == 4)
 	var steel: StandardMaterial3D = liners[0].get_active_material(0)
@@ -470,6 +474,8 @@ func verify() -> void:
 	if site.stage() != 1:
 		fail("Driving did not finish laying the asphalt strip")
 		return
+	prompt = game.mission_marker.get_node("MissionLabel") as Label3D
+	assert(prompt.fixed_size and prompt.text == game.tr(site.TASKS[1]).to_upper())
 	var conveyor_flight := game.paver_conveyor[0] as Node3D
 	var stopped_flight := conveyor_flight.position
 	game._process(1.0/60)

@@ -34056,6 +34056,15 @@ func _update_mission_marker() -> void:
 		taxi_roof_diffuser.emission_enabled = mode == "playing" and not free_drive and taxi_leg % 2 == 0
 	_update_bus_board()
 	if not is_instance_valid(mission_marker): return
+	# The paving marker starts at the machine itself. Keep long translated
+	# directions above the canopy and restore world sizing for other jobs.
+	var marker_label: Label3D = mission_marker.get_node("MissionLabel")
+	var paving_prompt := vehicle_index == PAVER
+	if marker_label.fixed_size != paving_prompt:
+		marker_label.fixed_size = paving_prompt
+		marker_label.pixel_size = .00075 if paving_prompt else .012
+		marker_label.width = 800.0 if paving_prompt else 500.0
+		marker_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if paving_prompt else TextServer.AUTOWRAP_OFF
 	var maybar_guest_waiting := vehicle_index == MAYBAR and not free_drive \
 		and mission_index in [0, MAYBAR_CHAUFFEUR_TASKS.size()]
 	if maybar_guest_waiting:
@@ -34356,8 +34365,7 @@ func _update_mission_marker() -> void:
 			var stop := _taxi_stop() if vehicle_index == TAXI else _mission_stop()
 			side = _stop_pavement(stop) - _stop_curb(stop)
 		curb_bay.rotation.y = atan2(side.x,side.z)
-	var marker_label: Label3D = mission_marker.get_node("MissionLabel")
-	marker_label.position.y = 2.1
+	marker_label.position.y = 4.65 if paving_prompt else 2.1
 	marker_label.visible = not (vehicle_index == PAVER and cockpit_view)
 	if _electric_charge_active():
 		zone.hide()

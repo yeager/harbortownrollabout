@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Wrap paving directions above the canopy and check both stages in seven languages](model-reviews/civic-fleet.md#paving-instructions).
 - [x] [Bake directional wear into asphalt paver liners and verify the paving job](model-reviews/civic-fleet.md#asphalt-paver-hopper).
 - [x] [Share aligned bulldozer and paver belt samples while preserving independent turning](test-reviews/track-shoe-sampling.md).
 - [x] [Clarify bulldozer glazing and check painted panels in the construction bay](model-reviews/civic-fleet.md#bulldozer-cab-and-enamel).
