@@ -40,3 +40,20 @@ Godot NG 26443087b passed amphibious_rescue_job including wheel radius within 5 
 | Basin | 37.53 → 32.87 | 1079 → 1043 | 216777 → 220737 |
 
 All views traded fewer draws for more primitives. Basin baseline blocks ranged from 28.61 to 46.87 ms. Timing was too variable to infer a gameplay FPS improvement. No Windows measurements.
+
+## Cockpit and paddle wheels
+
+The [eight-wheel rescue reference](https://www.argoadventure.com/2025-argo-aurora-950-xt-sar-8x8_p_102737.html) and class references above guided the open rescue layout. The dished hull now carries projected normal and roughness detail. Both seats have rounded cushions, inclined backs and side bolsters. The console has a pedestal and the canopy has rolled edges. The console still lacks instruments and switches. Materials rise to 60 for a provisional minimum of 60/100.
+
+![Original left and revised right](../verification/amphibious-banks.jpg)
+
+Each side uses one tire and one rim MultiMesh. Each bank rotates by its own path length. The Linux Godot NG 26443087b amphibious rescue scenario passed headless and under Xvfb Compatibility. The dummy renderer returns identity on instance readback, so the graphical run additionally checked all 16 transforms after turning. Workplace selection passed all 16 activities.
+
+The four matching isolated views went from 79/50/71/73 to 55/47/47/49 draw calls. A separate 900×720 llvmpipe studio comparison used a shadowed sun, camera at (4,4.1,-6) aimed at (0,1.1,0), 39 degree field of view, and 40 mm of wheel travel per frame. Each run warmed up for 20 frames and timed 80. The orders were ABBAAB and BAABBA.
+
+| Version | Mean frame time per run (ms) | Median (ms) | Draws |
+| --- | --- | --- | --- |
+| A, 2d9f3047 | 23.50, 28.99, 25.55, 26.19, 22.24, 26.08 | 25.81 | 70 |
+| B, revised | 23.98, 25.96, 21.74, 24.57, 22.77, 27.07 | 24.28 | 46 |
+
+The timings overlap. This isolated comparison cannot establish a full-city or Windows FPS improvement.

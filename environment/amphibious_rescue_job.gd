@@ -17,7 +17,7 @@ var boarding: Node3D
 var operator: Node3D
 var steering: Node3D
 var grips: Array[Node3D] = []
-var wheels: Array[Node3D] = []
+var banks: Array[Model.WheelBank] = []
 var marker: Node3D
 var carried_marker: Node3D
 var wake: MultiMeshInstance3D
@@ -82,7 +82,7 @@ void fragment() {
 	var parts: Dictionary = Model.new().build(machine,yard)
 	boarding = parts.boarding
 	steering = parts.steering
-	wheels.assign(parts.wheels)
+	banks.assign(parts.banks)
 	grips.assign([parts.grip_left,parts.grip_right])
 	var seat: Node3D = parts.seat
 	operator = city._add_workplace_driver(machine, VEHICLE, seat)
@@ -263,10 +263,8 @@ func advance(keys: Vector2, delta: float) -> void:
 		_update_pose()
 		actual += travel
 	if actual != 0:
-		for wheel: Node3D in wheels:
-			# The fixed axles steer by driving the outside paddles farther.
-			var path := actual + wheel.position.x * (yaw - initial_yaw)
-			wheel.rotate_object_local(Vector3.RIGHT,-path/float(wheel.get_meta("radius",.48)))
+		for bank in banks:
+			bank.roll(actual + bank.x * (yaw - initial_yaw))
 		city.replace_building_bound(machine_bound,machine.global_transform * HULL)
 	_pose_controls()
 	var moving_water := machine.position.x > 3 and absf(actual) > .001

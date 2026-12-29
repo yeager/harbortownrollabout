@@ -18,7 +18,7 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	hull.name = "Dished watertight hull"
 	hull.mesh = original.mesh
 	hull.position = Vector3(0,.85,0)
-	hull.material_override = yard.city._material(ORANGE,.44)
+	hull.material_override = yard._cover_enamel(ORANGE,.44)
 	machine.add_child(hull)
 	source.free()
 	# Upper rim, conspicuity tape and the reinforced bow.
@@ -46,11 +46,12 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 		yard._shaft(machine,"Rear diagonal brace",Vector3(side*.94,1.37,1.72),Vector3(side*.88,2.44,1.12),.040,DARK)
 	for z in [-1.54,1.82]:
 		yard._shaft(machine,"Roll crossbar",Vector3(-.88,2.48,z),Vector3(.88,2.48,z),.052,DARK)
-	yard._box(machine,"Cab sun canopy",Vector3(1.94,.09,1.37),Vector3(0,2.51,-.99),ORANGE)
+	var canopy: MeshInstance3D = yard._box(machine,"Cab sun canopy",Vector3(1.94,.09,1.37),Vector3(0,2.51,-.99),ORANGE)
+	yard._round_lift_panel(canopy,.04)
 	for side in [-1,1]:
 		yard._box(machine,"Work lamp housing",Vector3(.22,.15,.15),Vector3(side*.64,2.45,-1.72),DARK)
 		yard._box(machine,"Work lamp glass",Vector3(.17,.11,.025),Vector3(side*.64,2.45,-1.80),Color("#e9dfbc"))
-	yard._cylinder(machine,"Beacon base",.095,.055,Vector3(.77,2.59,-.48),DARK,Vector3.UP)
+	yard._cylinder(machine,"Beacon base",.095,.055,Vector3(.77,2.58,-.48),DARK,Vector3.UP)
 	yard._cylinder(machine,"Amber beacon",.075,.14,Vector3(.77,2.67,-.48),YELLOW,Vector3.UP)
 	var glass: StandardMaterial3D = yard.city._material(GLASS,.16)
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -60,17 +61,25 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	screen.material_override = glass
 	yard._shaft(machine,"Wiper arm",Vector3(-.30,1.57,-1.72),Vector3(.03,2.02,-1.64),.018,DARK)
 	yard._shaft(machine,"Wiper blade",Vector3(-.20,2.02,-1.66),Vector3(.26,2.02,-1.66),.022,RUBBER)
-	yard._box(machine,"Driver seat",Vector3(.52,.14,.54),Vector3(-.48,1.36,-.92),RUBBER)
-	yard._box(machine,"Driver backrest",Vector3(.52,.46,.13),Vector3(-.48,1.59,-.67),RUBBER)
-	yard._box(machine,"Crew seat",Vector3(.52,.14,.54),Vector3(.48,1.36,-.92),RUBBER)
-	yard._box(machine,"Crew backrest",Vector3(.52,.46,.13),Vector3(.48,1.59,-.67),RUBBER)
+	for x in [-.48,.48]:
+		var pad: MeshInstance3D = yard._box(machine,"Seat cushion",Vector3(.52,.14,.54),Vector3(x,1.36,-.92),RUBBER)
+		yard._round_lift_panel(pad,.06)
+		var back: MeshInstance3D = yard._box(machine,"Seat back",Vector3(.52,.46,.13),Vector3(x,1.59,-.65),RUBBER)
+		yard._round_lift_panel(back,.06)
+		back.rotation.x = .12
+		for side in [-1,1]:
+			var bolster: MeshInstance3D = yard._box(machine,"Side bolster",Vector3(.08,.35,.12),Vector3(x+side*.21,1.60,-.71),RUBBER)
+			yard._round_lift_panel(bolster,.038)
+			bolster.rotation.x = back.rotation.x
 	var seat := Marker3D.new()
 	seat.position = Vector3(-.48,1.43,-.92)
 	machine.add_child(seat)
 	var boarding := Marker3D.new()
 	boarding.position = Vector3(-1.68,0,-.92)
 	machine.add_child(boarding)
-	yard._box(machine,"Control console",Vector3(.71,.22,.28),Vector3(-.48,1.55,-1.45),DARK)
+	var console: MeshInstance3D = yard._box(machine,"Control console",Vector3(.71,.22,.28),Vector3(-.48,1.55,-1.45),DARK)
+	yard._round_lift_panel(console,.04)
+	yard._box(machine,"Console mount",Vector3(.42,.16,.22),Vector3(-.48,1.38,-1.45),DARK)
 	var steering: Node3D = yard._pivot(machine,"Steering handlebar",Vector3(-.48,1.73,-1.40))
 	yard._shaft(steering,"Handlebar stem",Vector3(0,-.24,0),Vector3.ZERO,.045,STEEL)
 	yard._shaft(steering,"Handlebar",Vector3(-.33,0,0),Vector3(.33,0,0),.026,STEEL)
@@ -91,24 +100,53 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	yard._box(stretcher,"Stretcher sling",Vector3(.62,.055,1.48),Vector3(0,.005,0),YELLOW)
 	for z in [-.46,.46]:
 		yard._box(stretcher,"Patient strap",Vector3(.66,.035,.075),Vector3(0,.05,z),DARK)
-	var wheels: Array[Node3D] = []
+	var banks: Array[WheelBank] = []
 	for side in [-1,1]:
 		var template := _wheel(yard,side)
-		for z in [-1.60,-.54,.54,1.60]:
-			var wheel := template.duplicate() as Node3D
-			wheel.position = Vector3(side*1.19,.48,z)
-			machine.add_child(wheel)
-			wheels.append(wheel)
+		banks.append(WheelBank.new(machine,template,side))
 		template.free()
 	for part in [machine,steering,stretcher]:
 		_batch_fixed(part)
 	return {"machine":machine,"boarding":boarding,"seat":seat,"steering":steering,
-		"wheels":wheels,"grip_left":grip_left,"grip_right":grip_right,"stretcher":stretcher}
+		"banks":banks,"grip_left":grip_left,"grip_right":grip_right,"stretcher":stretcher}
+
+# The four fixed axles on each side share a drive speed and tread direction.
+class WheelBank:
+	const AXLES := [-1.60,-.54,.54,1.60]
+	const RADIUS := .48
+	var x: float
+	var angle := 0.0
+	var meshes: Array[MultiMesh] = []
+	var offsets: Array[Transform3D] = []
+
+	func _init(machine: Node3D, template: Node3D, side: int) -> void:
+		x = side * 1.19
+		for part: MeshInstance3D in template.get_children():
+			var batch := MultiMeshInstance3D.new()
+			batch.name = "Paddle wheels"
+			var instances := MultiMesh.new()
+			instances.transform_format = MultiMesh.TRANSFORM_3D
+			instances.mesh = part.mesh
+			instances.instance_count = AXLES.size()
+			batch.multimesh = instances
+			batch.material_override = part.material_override
+			meshes.append(instances)
+			offsets.append(part.transform)
+			machine.add_child(batch)
+		roll(0.0)
+
+	func roll(travel: float) -> void:
+		angle = wrapf(angle - travel/RADIUS, -PI, PI)
+		var rotation := Basis(Vector3.RIGHT,angle)
+		for i in meshes.size():
+			var pose := Transform3D(rotation,Vector3.ZERO) * offsets[i]
+			for axle in AXLES.size():
+				pose.origin = Vector3(x,RADIUS,AXLES[axle])
+				meshes[i].set_instance_transform(axle,pose)
 
 func _wheel(yard: Node3D, side: int) -> Node3D:
 	var wheel := Node3D.new()
 	wheel.name = "Paddle wheel"
-	wheel.set_meta("radius",.48)
 	var rubber: StandardMaterial3D = yard.city._material(RUBBER,.8)
 	var alloy: StandardMaterial3D = yard.city._material(STEEL,.39).duplicate()
 	alloy.metallic = .65
