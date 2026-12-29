@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit the gullwing diffuser around both outlets and group rigid trim](model-reviews/civic-fleet.md#gullwing-diffuser).
 - [x] [Repair gullwing trim and UV errors in both the editable model and the exported GLB](model-reviews/civic-fleet.md#gullwing-trim).
 - [x] [Open the gullwing rims and verify caliper clearance through a full revolution](model-reviews/civic-fleet.md#gullwing-wheels).
 - [x] [Fit two working blades to the player tipper and sample the curved screen through 129 poses](model-reviews/civic-fleet.md#tipper-wipers).

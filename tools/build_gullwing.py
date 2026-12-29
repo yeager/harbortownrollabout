@@ -264,9 +264,9 @@ for side in (-1,1):
            .006, reverse_finish, root)
     v.pipe("Rear indicator lens",[(x,rear_y(x,y,lo+.011)+.007,lo+.011) for x,y,lo,_ in tail[1:]],.006,v.PAINT_YELLOW,root)
     fascia("Bright exhaust surround",[(side*x,y,lo,hi) for x,y,lo,hi in
-            ((.47,2.22,.310,.364),(.55,2.21,.290,.379),(.70,2.179,.291,.371),(.757,2.140,.318,.358))],1,chrome,.025,rear_y)
+            ((.47,2.22,.310,.364),(.55,2.21,.290,.379),(.70,2.179,.291,.371),(.757,2.140,.318,.358))],1,chrome,.033,lambda x,y,z: rear_y(x,y,.355)+.011)
     fascia("Exhaust outlet",[(side*x,y,lo,hi) for x,y,lo,hi in
-            ((.515,2.228,.319,.356),(.564,2.216,.313,.366),(.680,2.192,.312,.358),(.72,2.165,.326,.349))],1,v.BLACK,.020,lambda x,y,z: rear_y(x,y,z)+.009)
+            ((.515,2.228,.319,.356),(.564,2.216,.313,.366),(.680,2.192,.312,.358),(.72,2.165,.326,.349))],1,v.BLACK,.020,lambda x,y,z: rear_y(x,y,.355)+.026)
 fascia("High brake lamp surround", [
     (-.183, .980, 1.204, 1.216), (-.153, .985, 1.202, 1.224),
     (0, .992, 1.208, 1.230), (.153, .985, 1.202, 1.224), (.183, .980, 1.204, 1.216),
@@ -275,7 +275,23 @@ fascia("Centre brake lamp", [
     (-.166, .983, 1.208, 1.215), (-.137, .989, 1.206, 1.221),
     (0, .996, 1.212, 1.227), (.137, .989, 1.206, 1.221), (.166, .983, 1.208, 1.215),
 ], 1, v.TAIL_LAMP, .007).location.y += .002
-fascia("Rear diffuser", [(-.47,2.204,.293,.354),(0,2.238,.278,.367),(.47,2.204,.293,.354)],1,v.DARK,.022,rear_y)
+# Wrap the lower valance around both outlets, below the sensor row.
+graphite = v.material("Satin graphite", (.034, .039, .046), .22, .39)
+valance = [(0, .262, .392), (.30, .270, .392), (.43, .273, .416),
+           (.55, .270, .424), (.70, .275, .409), (.76, .296, .397), (.79, .331, .376)]
+fascia("Rear diffuser", [(sign * width, 2.2, low, high) for sign in (-1, 1)
+                         for width, low, high in (reversed(valance[1:]) if sign < 0 else valance)], 1, graphite, .045,
+       lambda x, y, z: rear_y(x, y, max(z, .355)) - .008)
+for x in (-.32, -.13, .13, .32):
+    v.profile_loft("Diffuser strake", [
+        [(u, 2.10, .242), (u, 2.195, .226), (u, 2.267, .278),
+         (u, 2.267, .347), (u, 2.10, .340)]
+        for u in (x - .007, x + .007)
+    ], graphite, root, unwrap=True)
+fascia("Registration recess", [
+    (-.29, 2.25, .495, .562), (-.235, 2.25, .426, .581),
+    (0, 2.25, .416, .586), (.235, 2.25, .426, .581), (.29, 2.25, .495, .562)
+], 1, graphite, .022, rear_y)
 # Set each painted sensor face against the local bumper tangent.
 for x, z in ((-.76, .465), (-.35, .483), (.35, .483), (.76, .465)):
     hit, point, normal, _ = body_surface.ray_cast((x, 4, z), (0, -1, 0))
@@ -316,6 +332,27 @@ bpy.ops.object.convert(target="MESH")
 for part in root.children_recursive:
     if part.type == "MESH" and (part.name in trim or not part.data.uv_layers):
         unwrap_body(part)
+
+
+# Join only rigid groups with one finish. Leave the gauge pointers, lamps,
+# door pivots and rotating components independent for the game.
+for names in (("Instrument graduation",), ("Radiator grille louver",),
+              ("Bonnet extractor slat", "Fender gill bright blade"),
+              ("Rear parking sensor face",), ("Rear parking sensor seal",),
+              ("Rear diffuser", "Diffuser strake", "Registration recess"),
+              ("Bright exhaust surround",), ("Exhaust outlet",)):
+    group = [part for part in root.children if part.name.split(".")[0] in names]
+    assert len(group) > 1 and len({part.active_material for part in group}) == 1
+    bpy.ops.object.select_all(action="DESELECT")
+    # Keep the original islands separate when the meshes share one UV map.
+    columns = math.ceil(math.sqrt(len(group)))
+    for index, part in enumerate(group):
+        tile = Vector((index % columns, index // columns))
+        for loop in part.data.uv_layers.active.data:
+            loop.uv = (loop.uv * .98 + Vector((.01, .01)) + tile) / columns
+        part.select_set(True)
+    bpy.context.view_layer.objects.active = bpy.data.objects[names[0]]
+    bpy.ops.object.join()
 
 
 def wheel_parts():

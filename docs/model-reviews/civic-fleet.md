@@ -17,6 +17,22 @@ The [first sheet](../verification/civic-fleet-0.jpg) and [second sheet](../verif
 
 [Corrected right signal in the city](../verification/paver-indicators.jpg). The previous generic front indicators missed the angled wings. The new front flashes use the imported amber hopper marker meshes. The rear signals sit on the screed face, leaving the red end reflectors intact. The pinned Linux paving test checked each direction, laid 25 metres, completed the roller passes and restored the finished road, reward and receipt.
 
+## Gullwing diffuser
+
+The [rear photograph](https://cdn.rmsothebys.com/6/a/9/2/9/5/6a929512d1473880ab7c4d4c9be005f6b91fe394.webp) from [RM Sotheby's](https://rmsothebys.com/auctions/pa26/lots/r0006-2013-mercedesbenz-sls-amg-coupe/) shows two outlets integrated into the lower bumper. In the [five comparisons](../verification/gullwing-diffuser.jpg), the new right column shows a continuous satin graphite panel, a separate plate surround and bright exhaust rims. The four strakes are a design choice. Across the wheel, trim and diffuser revisions, the exposed brakes, machined spokes and distinct painted, metal and graphite surfaces raise detail to 65, material response and likeness to 60 and the provisional minimum to 60/100. The angular rear corners, plain deck and door recess still need work.
+
+Grouping fixed trim by finish reduced mesh objects from 152 to 115. Separate UV tiles avoid stacking. Triangles increased from 40,828 to 41,008 and file size fell from 1,190,888 to 1,177,656 bytes. Blender 5.3.1 game checks passed on source and reimport with 83 and 125 warnings respectively, including duplicate vertices and hidden faces. Wire and random views were reviewed for both. Split edges still obscure the exported wire view. The gallery drive passed door, wheel, steering, braking and reverse checks.
+
+Pinned Linux Godot NG Compatibility on llvmpipe with shadows, 960 × 760. Each view alternated ABBA BAAB with four settling and twelve measured frames per sample. Draw calls include shadow passes. Concurrent CPU load varied and two views slowed down, so the consistent result is fewer draw calls. City FPS and Windows performance remain unverified.
+
+| View | Draw calls before → after | Mean ms before → after |
+|---|---:|---:|
+| Rear | 404 → 301 | 40.67 → 42.52 |
+| Exhaust | 272 → 202 | 51.04 → 47.01 |
+| Rear quarter | 361 → 278 | 44.70 → 43.01 |
+| Elevated rear | 614 → 474 | 44.63 → 46.84 |
+| Front quarter | 744 → 562 | 47.18 → 43.72 |
+
 ## Gullwing trim
 
 The [Driving Emotions coupe gallery](https://www.drivingemotions.com/2011-mercedes-benz-sls-amg-gullwing-coupe-c-375.htm) provides a side and bumper reference. [Paired Godot views](../verification/gullwing-trim.jpg) show the previous car on the left. The fender vents now extend into the body, the front plate meets the bumper, and both plates have embossed lettering. Sensor faces and the centre brake lamp sit clear of their surrounds. Limiting bevels on the sills, handles and mirrors prevents collapsed faces. The main body and capped trim receive UVs after bevel construction.

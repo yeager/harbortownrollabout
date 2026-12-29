@@ -51,7 +51,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Family estate | 75 | 65 | 65 | 60 | 65 | 70 | **60/100** | 40 | [Rear lights](model-reviews/civic-fleet.md#family-estate-rear-lights) |
 | Tipper truck | 65 | 70 | 70 | 60 | 60 | 65 | **60/100** | 40 | [Cab corners](model-reviews/civic-fleet.md#tipper-cab-corners) |
 | Bulldozer | 65 | 70 | 70 | 60 | 60 | 65 | **60/100** | 40 | [Cab and enamel](model-reviews/civic-fleet.md#bulldozer-cab-and-enamel) |
-| Gullwing coupe | 65 | 60 | 65 | 55 | 55 | 70 | **55/100** | 45 | [Road ID 33](model-reviews/civic-fleet.md) |
+| Gullwing coupe | 65 | 65 | 65 | 60 | 60 | 70 | **60/100** | 40 | [Road ID 33](model-reviews/civic-fleet.md) |
 | Asphalt paver | 75 | 80 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Hopper wear](model-reviews/civic-fleet.md#asphalt-paver-hopper) |
 | Concrete mixer | 70 | 65 | 70 | 60 | 60 | 75 | **60/100** | 40 | [Projectors](model-reviews/civic-fleet.md#cab-grilles-and-mixer-projectors) |
 | Ladder truck | 70 | 70 | 75 | 60 | 60 | 70 | **60/100** | 40 | [Ladder finishes](model-reviews/north-fleet.md#ladder-truck-finishes) |
@@ -224,7 +224,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 31 | Family estate | Road ID 30 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 32 | Tipper truck | Road ID 31 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 33 | Bulldozer | Road ID 32 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 34 | Gullwing coupe | Road ID 33 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 34 | Gullwing coupe | Road ID 33 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 35 | Asphalt paver | Road ID 34 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 36 | Concrete mixer | Road ID 35 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 37 | Ladder truck | Road ID 36 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
