@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Open the concrete hose bore and verify round flow against the rising slab](model-reviews/north-fleet.md#concrete-pump-outlet)
 - [x] [Reduce submitted rim geometry on five work trucks and compare moving wheels](test-reviews/carrier-rim-lod.md)
 - [x] [Fit guarded marking guns to the cached carriage and verify the spray origin after loading](model-reviews/north-fleet.md#spray-guns)
 - [x] [Keep the paint hose connected through the full 180 mm spray carriage travel](model-reviews/north-fleet.md#spray-carriage-lead)

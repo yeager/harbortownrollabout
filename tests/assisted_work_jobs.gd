@@ -117,6 +117,16 @@ func check() -> void:
 	var balance: int = game.wallet
 	game._help_at_target()
 	game.sound_on = true
+	var sleeve := game.pump_boom.hose.get_node("End hose") as MeshInstance3D
+	var stream := game.construction_site.pump_stream as MeshInstance3D
+	var flow := stream.mesh as CylinderMesh
+	assert(flow.top_radius < .055 and flow.bottom_radius <= flow.top_radius)
+	var lip := false
+	for vertex in sleeve.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		var point: Vector3 = sleeve.transform * vertex
+		assert(Vector2(point.x, point.z).length() >= .0549)
+		if is_equal_approx(point.y, -1.25): lip = true
+	assert(lip)
 	var pump_audio = game.vehicle_audio
 	var poured := 0
 	var lifted := false
@@ -139,6 +149,10 @@ func check() -> void:
 		if pump_audio.boom_hydraulics and pump_audio.boom_hydraulics.playing:
 			assert(pump_audio.boom_hydraulics.global_position.is_equal_approx(game.pump_boom.cylinder.global_position))
 		if flowing:
+			var outlet: Vector3 = game.pump_boom.hose.to_global(Vector3.DOWN * 1.25)
+			assert(stream.to_global(Vector3.UP * .5).distance_to(outlet) < .001)
+			var slab: MeshInstance3D = game.construction_site.pump_slab
+			assert(absf(stream.to_global(Vector3.DOWN * .5).y - slab.to_global(Vector3.UP * .135).y) < .001)
 			assert(pump_audio.concrete_flow.global_position.is_equal_approx(game.construction_site.pump_stream.global_position))
 			poured += 1
 			if poured == 40:

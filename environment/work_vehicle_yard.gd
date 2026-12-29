@@ -76,6 +76,7 @@ var cylinder_meshes: Dictionary[Vector2, CylinderMesh] = {}
 var outrigger_stripes: Dictionary[int, ArrayMesh] = {}
 var box_finishes: Dictionary[Color, StandardMaterial3D] = {}
 var cylinder_finishes: Dictionary[Color, StandardMaterial3D] = {}
+var end_hose_mesh: ArrayMesh
 var mudguard_mesh: ArrayMesh
 var milling_lane: Node3D
 var milled_surface: MeshInstance3D
@@ -2228,6 +2229,10 @@ func build_pump_truck(parent: Node3D) -> void:
 				if not pipe_meshes.has(child.mesh):
 					var tube := child.mesh.duplicate() as CylinderMesh
 					tube.radial_segments = 12
+					# Both saddle ends sit inside the beam and delivery pipe.
+					if child.name.begins_with("Pipe saddle"):
+						tube.cap_top = false
+						tube.cap_bottom = false
 					pipe_meshes[child.mesh] = tube
 				child.mesh = pipe_meshes[child.mesh]
 		_group_pump_parts(joint)
@@ -2250,7 +2255,17 @@ func build_pump_truck(parent: Node3D) -> void:
 	var hose_mount: Vector3 = joints.back() - previous_origin + Vector3.RIGHT * .20
 	var hose := _pivot(previous_joint, "End hose pivot", hose_mount)
 	hose.rotation.x = PI * .5 - bend
-	_shaft(hose, "End hose", Vector3.ZERO, Vector3.DOWN * 1.25, .071, TIRE)
+	# The hose rotates independently of the steel swivel. Its local +Z points down.
+	if not end_hose_mesh:
+		end_hose_mesh = preload("res://vehicles/dished_tank_head.gd").lathe(PackedVector2Array([
+			Vector2(.079,0), Vector2(.079,.15), Vector2(.071,.17),
+			Vector2(.071,1.245), Vector2(.067,1.25), Vector2(.055,1.25), Vector2(.055,0)]))
+	var sleeve := MeshInstance3D.new()
+	sleeve.name = "End hose"
+	sleeve.mesh = end_hose_mesh
+	sleeve.material_override = city._material(TIRE, .86)
+	sleeve.rotation.x = PI * .5
+	hose.add_child(sleeve)
 
 func build_snow_blower(parent: Node3D) -> void:
 	var orange := Color("#df761e")

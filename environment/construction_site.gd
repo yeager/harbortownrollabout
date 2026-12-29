@@ -115,6 +115,16 @@ func build(town: Node3D, road_edge_z: float) -> void:
 	city.building_bounds.append(AABB())
 	_update_delivery(0)
 
+static func _pump_flow_mesh() -> CylinderMesh:
+	var flow := CylinderMesh.new()
+	flow.top_radius = .050
+	flow.bottom_radius = .046
+	flow.height = 1.0
+	flow.radial_segments = 12
+	flow.rings = 0
+	flow.cap_bottom = false
+	return flow
+
 func _build_pump_station() -> void:
 	var local_pad := PUMP_PAD - SITE
 	var local_form := PUMP_FORM - SITE
@@ -123,7 +133,11 @@ func _build_pump_station() -> void:
 		_box("Pump form side",Vector3(.075,.35,1.30),local_form+Vector3(side*.65,.155,0),FORM)
 		_box("Pump form end",Vector3(1.38,.35,.075),local_form+Vector3(0,.155,side*.65),FORM)
 	pump_slab = _box("Pumped concrete", Vector3(1.22,.27,1.22),local_form,Color("#85827b"))
-	pump_stream = _box("Pump hose concrete stream", Vector3(.10,1,.10),Vector3.ZERO,Color("#85827b"))
+	pump_stream = MeshInstance3D.new()
+	pump_stream.name = "Pump hose concrete stream"
+	pump_stream.mesh = _pump_flow_mesh()
+	pump_stream.material_override = pump_slab.material_override
+	add_child(pump_stream)
 	pump_mixer = Mixer.new()
 	pump_mixer.name = "Pump supply mixer"
 	add_child(pump_mixer)
