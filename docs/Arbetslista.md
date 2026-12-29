@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Keep close birch leaves intact and reduce distant midsummer pole triangles by 60%](test-reviews/midsummer-lod.md).
 - [x] [Measure street tree geometry at the junction and reject an inconclusive detail reduction](test-reviews/junction-tree-lod.md).
 - [x] [Fit compact MPV lamp flutes directly to the curved glass](model-reviews/civic-fleet.md#compact-mpv-headlamp-glass).
 - [x] [Measure saloon lamp draw reductions at 72 driving positions](model-reviews/civic-fleet.md#saloon-driving-comparison).

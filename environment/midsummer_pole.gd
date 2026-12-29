@@ -1,5 +1,14 @@
 extends Node3D
 
+# Each half folds toward the midrib. The shallow notches break up the edge.
+const LEAF_EDGE := [Vector2(.16,.70), Vector2(.34,1.0), Vector2(.42,.80),
+	Vector2(.49,.92), Vector2(.61,.64), Vector2(.67,.72), Vector2(.81,.35)]
+
+# SurfaceTool.index retains one index per emitted vertex in emission order.
+var half_indices := (LEAF_EDGE.size() + 1) * 3
+
+var leaf_offsets := PackedInt32Array()
+var vertex_count := 0
 var foliage := SurfaceTool.new()
 var rng := RandomNumberGenerator.new()
 var obstacle: AABB
@@ -56,10 +65,39 @@ func add_foliage(finish: StandardMaterial3D) -> MeshInstance3D:
 	foliage.generate_normals()
 	foliage.index()
 	var leaves := MeshInstance3D.new()
-	leaves.mesh = foliage.commit()
+	var arrays := foliage.commit_to_arrays()
+	var full: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {0.032: _distant_indices(full)})
+	leaves.mesh = mesh
+	leaf_offsets.clear()
+	vertex_count = 0
 	leaves.material_override = finish
 	add_child(leaves)
 	return leaves
+
+func _distant_indices(full: PackedInt32Array) -> PackedInt32Array:
+	var distant := PackedInt32Array()
+	var cursor := 0
+	# Keep flowers, stems and ribbons. Trace the broadest points of each
+	# folded leaf half with three triangles, preserving its raised midrib.
+	for offset in leaf_offsets:
+		if offset > cursor:
+			distant.append_array(full.slice(cursor, offset))
+		for half_index in 2:
+			var start := offset + half_index * half_indices
+			var first := 1 - half_index
+			var last := half_index
+			var previous := full[start + first]
+			for facet in [1, 5, LEAF_EDGE.size()]:
+				var next := full[start + facet * 3 + last]
+				distant.append(previous if half_index else next)
+				distant.append(next if half_index else previous)
+				distant.append(full[start + facet * 3 + 2])
+				previous = next
+		cursor = offset + 2 * half_indices
+	distant.append_array(full.slice(cursor))
+	return distant
 
 func move_wreaths(time: float, wind_angle: float) -> void:
 	if not visible or (time == wreath_wind_time and wind_angle == wreath_wind_angle):
@@ -112,11 +150,9 @@ func sprigs(a: Vector3,b: Vector3,radius: float) -> void:
 				var edge := out.cross(ray)*.013
 				diamond(tip,tip+ray*.027+edge,tip+ray*.046,tip+ray*.027-edge,petal)
 
-# Each half folds toward the midrib. The shallow notches break up the edge.
-const LEAF_EDGE := [Vector2(.16,.70), Vector2(.34,1.0), Vector2(.42,.80),
-	Vector2(.49,.92), Vector2(.61,.64), Vector2(.67,.72), Vector2(.81,.35)]
-
 func birch_leaf(base: Vector3, tip: Vector3, wing: Vector3, tint: Color) -> void:
+	leaf_offsets.append(vertex_count)
+	vertex_count += 2 * half_indices
 	var fold := (tip-base).cross(wing).normalized() * wing.length()*.24
 	var midrib := base.lerp(tip,.44) + fold
 	for side: float in [-1,1]:
@@ -135,6 +171,7 @@ func leaf_facet(a: Vector3,b: Vector3,ridge: Vector3,tint: Color,side: float) ->
 	foliage.add_vertex(ridge)
 
 func diamond(a: Vector3,b: Vector3,c: Vector3,d: Vector3,tint: Color) -> void:
+	vertex_count += 6
 	for vertex in [a,b,c,a,c,d]:
 		foliage.set_color(tint)
 		foliage.add_vertex(vertex)
