@@ -190,9 +190,9 @@ func _build_vehicle() -> void:
 	chassis.material_override = _body_finish(dark,.70,-.14,.085,.23)
 	_box("Cab floor", Vector3(1.26,.14,1.25), Vector3(0,.54,-.58), dark)
 	var roof := _build_rounded_shell("Cab roof", -.58, [
-		Vector4(.570,.565,.084,1.974), Vector4(.627,.622,.107,1.988),
-		Vector4(.653,.645,.123,2.024), Vector4(.643,.641,.119,2.072),
-		Vector4(.601,.604,.097,2.101),
+		Vector4(.570,.565,.120,1.974), Vector4(.627,.622,.154,1.988),
+		Vector4(.653,.645,.175,2.024), Vector4(.625,.600,.171,2.072),
+		Vector4(.570,.550,.148,2.101),
 	], white)
 	roof.material_override = world._material(white,.40,false,"paint")
 	_box("Cab rear bulkhead", Vector3(1.22,1.43,.09), Vector3(0,1.29,.035), dark)
@@ -218,15 +218,21 @@ func _build_vehicle() -> void:
 		_box("Door sill", Vector3(.065,.13,1.20), Vector3(x,.66,-.56), dark)
 		_box("Door rail", Vector3(.054,.048,1.15), Vector3(x,1.08,-.56), dark)
 		_box("Door pull", Vector3(.065,.038,.16), Vector3(x,1.13,-.21), metal)
-		_box("Mirror mount", Vector3(.19,.035,.038), Vector3(x*1.10,1.73,-1.08), dark)
-		_box("Mirror", Vector3(.11,.20,.07), Vector3(x*1.29,1.69,-1.08), dark)
+		var pillar_z := _windscreen_point(.596, (1.73 - .641) / 1.335).z
+		_box("Mirror mount", Vector3(.19,.035,.038), Vector3(x*1.10,1.73,pillar_z), dark)
+		_box("Mirror", Vector3(.11,.20,.07), Vector3(x*1.29,1.69,pillar_z), dark)
 		_build_worklight(side,dark,metal)
 		_build_tail_lamp(side,rubber)
-		_box("Front indicator housing", Vector3(.104,.066,.032), Vector3(x*.934,.725,-1.159), rubber)
-		_box("Front amber indicator %s" % side, Vector3(.084,.049,.015), Vector3(x*.934,.725,-1.180), Color("#e8a82e"))
-		_box("Municipal stripe", Vector3(.015,.14,1.30), Vector3(side*.69,1.33,.83), teal)
+		var lamp_z := _windscreen_point(.596, (.725 - .641) / 1.335).z - .035
+		_box("Front indicator housing", Vector3(.104,.066,.032), Vector3(x*.934,.725,lamp_z), rubber)
+		_box("Front amber indicator %s" % side, Vector3(.084,.049,.015), Vector3(x*.934,.725,lamp_z - .021), Color("#e8a82e"))
+		# Follow the hopper taper and stop before its rounded rear corners.
+		var stripe := _box("Municipal stripe", Vector3(.008,.14,.98), Vector3(side*.679,1.33,.833), teal)
+		stripe.rotation.z = side * atan2(.025, .410)
 		for vent in range(5):
-			_box("Cooling slot", Vector3(.016,.022,.28), Vector3(side*.69,1.16+vent*.028,1.28), dark)
+			var y := 1.15 + vent * .027
+			var reach := .685 - absf(y - 1.176) * (.025 / .410 if y >= 1.176 else .020 / .073)
+			_box("Cooling slot", Vector3(.018,.021,.28), Vector3(side*(reach + .004),y,1.17), dark)
 		_build_lower_service_panel(side, dark, rubber, metal)
 		for z in [-.71, 1.04]:
 			_build_wheel_arch(side,z,dark)
@@ -331,7 +337,7 @@ func _build_rounded_shell(label: String, center_z: float, stations: Array[Vector
 	return shell
 
 func _windscreen_point(x: float, height: float) -> Vector3:
-	return Vector3(x,lerpf(.641,1.976,height),-1.228 + .086 * pow(x / .596,2) + .075 * height)
+	return Vector3(x,lerpf(.641,1.976,height),-1.228 + .130 * pow(x / .596,2) + .075 * height)
 
 func _build_panoramic_glazing(tint: Color, dark: Color, rubber: Color) -> StandardMaterial3D:
 	const COLUMNS := 16
@@ -870,25 +876,25 @@ func _build_hopper(white: Color, dark: Color, metal: Color) -> void:
 		pin.rotation.z = PI * .5
 	var seal := Color("#363d40")
 	var hopper := _build_rounded_shell("Tapered collection hopper", .833, [
-		Vector4(.472,.490,.060,.780), Vector4(.512,.535,.073,.812),
-		Vector4(.665,.714,.100,1.103), Vector4(.685,.729,.102,1.176),
-		Vector4(.685,.729,.102,1.586), Vector4(.676,.723,.106,1.670),
-		Vector4(.660,.709,.096,1.692),
+		Vector4(.472,.490,.090,.780), Vector4(.512,.535,.120,.812),
+		Vector4(.665,.714,.180,1.103), Vector4(.685,.729,.205,1.176),
+		Vector4(.660,.715,.215,1.586), Vector4(.630,.700,.225,1.670),
+		Vector4(.610,.690,.210,1.692),
 	], white)
 	hopper.material_override = _body_finish(white,.46,.78,1.13,.53)
 	_build_rounded_shell("Hopper lid perimeter seal", .833, [
-		Vector4(.660,.710,.104,1.686), Vector4(.671,.718,.108,1.696),
-		Vector4(.672,.720,.110,1.708),
+		Vector4(.610,.690,.215,1.686), Vector4(.620,.700,.220,1.696),
+		Vector4(.628,.708,.220,1.708),
 	], seal)
 	var lid := _build_rounded_shell("Hopper lid", .833, [
-		Vector4(.670,.722,.110,1.705), Vector4(.686,.737,.118,1.716),
-		Vector4(.690,.740,.119,1.747), Vector4(.668,.722,.106,1.778),
-		Vector4(.627,.688,.096,1.792),
+		Vector4(.625,.707,.220,1.705), Vector4(.645,.725,.226,1.716),
+		Vector4(.650,.727,.228,1.747), Vector4(.630,.710,.218,1.778),
+		Vector4(.600,.680,.200,1.792),
 	], white)
 	lid.material_override = world._material(white,.41,false,"paint")
 
 	var gasket := _build_rounded_shell("Discharge door gasket", 0.0, [
-		Vector4(.618,.272,.059,0.0), Vector4(.618,.272,.059,.027),
+		Vector4(.540,.248,.082,-.109), Vector4(.618,.272,.059,0.0), Vector4(.618,.272,.059,.027),
 	], seal)
 	gasket.position = Vector3(0,1.390,1.548)
 	gasket.rotation.x = PI * .5
@@ -910,7 +916,7 @@ func _build_hopper(white: Color, dark: Color, metal: Color) -> void:
 
 func _build_hopper_hardware(side: int, dark: Color, metal: Color) -> void:
 	var x := .438 * side
-	_box("Hatch hinge fixed leaf", Vector3(.149,.067,.030), Vector3(x,1.663,1.571), dark)
+	_box("Hatch hinge fixed leaf", Vector3(.149,.067,.116), Vector3(x,1.663,1.552), dark)
 	_box("Hatch hinge moving leaf", Vector3(.107,.061,.033), Vector3(x,1.609,1.607), metal)
 	for offset in [-.054, .0, .054]:
 		var pin := _cylinder("Hatch hinge knuckle", .024,.024,.047,

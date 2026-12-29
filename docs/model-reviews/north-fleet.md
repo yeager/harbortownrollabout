@@ -368,3 +368,9 @@ For the four fixed views, warm up four frames and measure ten frames per batch. 
 | Distant | 691 / 455 | 98860 / 94446 | 18.58 / 17.16 | 17.68 / 16.44 |
 
 The close radiator showed slightly sharper corners, and its reverse-order timing rose 0.30 ms. The wheel view improved in both runs. The [street turn](../verification/touring-turn.jpg) covered 0.929 m in 45 fixed steps with the cabin wheel turned. All four spoke meshes remained visible at identity transforms under rotating wheel parents. The extended touring_intersection test also passed with 68,400 traffic pair checks. The model score remains 60/100.
+
+## Sweeper cab and hopper
+
+Road ID 43 retains the local rounded roof, deeper windscreen and tapered hopper. Compare the panoramic cab and curved collector with the [CityCat photograph](https://commons.wikimedia.org/wiki/File%3ABucher_CityCat_2020_in_Moscow.JPG) and [Bucher listings](https://www.agropool.ch/de/search/?a=7870&q=bucher). The mirrors and indicators follow the pillars. The stripe and vents follow the taper. The gasket now extends into the hopper and the fixed hinge leaves reach farther into the shell.
+
+[Six matched views](../verification/sweeper-cab-fit.jpg) show main at f1da8963 on the left and the revision on the right. The driver clears the roof. Pinned Linux Compatibility software captures establish appearance only. Street sweeper checks covered gasket and stripe contact, steering and the twelve piles. The pedestrian scenario passed 128 checks and the picture-menu driving scenario passed for the sweeper. Material quality remains the limiting score at 55.

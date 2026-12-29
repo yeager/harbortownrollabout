@@ -3,6 +3,31 @@ extends SceneTree
 func _initialize() -> void:
 	verify.call_deferred()
 
+func _hits_shell(faces: PackedVector3Array, start: Vector3, end: Vector3) -> bool:
+	for i in range(0, faces.size(), 3):
+		if Geometry3D.segment_intersects_triangle(start, end, faces[i], faces[i+1], faces[i+2]) != null:
+			return true
+	return false
+
+func _check_hopper(vehicle: Node3D) -> void:
+	var hopper := vehicle.get_node("Tapered collection hopper") as MeshInstance3D
+	var faces := hopper.mesh.get_faces()
+	var gasket := vehicle.get_node("Discharge door gasket") as MeshInstance3D
+	var seat := gasket.mesh.get_aabb().position.y
+	var checks := 0
+	for point in gasket.mesh.get_faces():
+		if is_equal_approx(point.y, seat):
+			var start := gasket.transform * point
+			assert(_hits_shell(faces, start, start + Vector3.BACK * .2), "Hatch gasket misses the hopper")
+			checks += 1
+	assert(checks > 0)
+	var stripe := vehicle.get_node("Municipal stripe") as MeshInstance3D
+	var half := stripe.mesh.get_aabb().size * .5
+	for y in [-half.y, half.y]:
+		for z in [-half.z, half.z]:
+			var edge := stripe.transform * Vector3(0, y, z)
+			assert(_hits_shell(faces, edge - Vector3.RIGHT * half.x, edge + Vector3.RIGHT * half.x))
+
 func verify() -> void:
 	var game = preload("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -10,6 +35,7 @@ func verify() -> void:
 		await process_frame
 	game.set_process(false)
 	var sweeper = game.street_sweeper
+	_check_hopper(sweeper.vehicle)
 	var beacon := sweeper.vehicle.get_node("Amber beacon") as MeshInstance3D
 	if beacon == null or not beacon.mesh.get_aabb().size.is_equal_approx(Vector3(.18,.13,.18)):
 		fail("The imported sweeper beacon must retain its modeled dimensions")
