@@ -62,3 +62,15 @@ The round baler job passed steering, collection, ejection, reward, restore and r
 | Pickup | 19.03 → 18.02 | 87 → 87 | 52,074 → 39,114 |
 
 All four short samples had lower mean frame times. Timing varies with background load. These measurements do not establish Windows or hardware GPU performance.
+
+## Rear gate reflectors
+
+The [HELLA 002 020 trailer reflector](https://www.hella.com/soe/en/Products/Product-detail-4957/?pid=3431) informed the upright triangle, dark backing and red lens. The game uses a glossy opaque finish without optical retroreflection. Keep the 55/100 material score for the full assembly.
+
+Run `bob eval --strict tools/baler_reflector.pipe --out vehicles/baler_reflector.glb` with Bob 1.3.1. Inspection of the exported mesh found 50 triangles, no open edges and no non-manifold edges. The original 116-triangle trial used more corner segments. Both plates share the rib finish, and both lenses share a second finish. Each lens seats 1 mm into its plate. The rear face lies 315.5 mm behind the hinge along local Z. Moving the ribs from 340 to 331.5 mm closes the previous 7 mm gap and seats them by 1.5 mm. Shorter ribs clear the new plates and the top rib stays below the curved shoulder.
+
+The first temporary motion probe compared transformed positions with Godot's default tolerance. At this map location the world-to-gate round trip introduced up to 0.0123 mm of position error. The regression uses a 0.1 mm tolerance and checks orientation separately at 61 hinge angles from 0 to −0.6 radians.
+
+[Inspection views, original left](../verification/baler-rear-gate.jpg) on Linux Godot NG 26443087b with llvmpipe at 960 × 760. Alternate the old and new implementations in one scene, four warmup frames and ten measured frames per block, four blocks per implementation and camera. With the far plane at 45 m the original and revised gate used the same draw counts (183 closed, 191 close, 187 open). Mean frame times in ms were 26.27 → 26.39, 28.73 → 34.22 and 23.99 → 24.74. The close inspection view places the camera 0.67 m from one reflector. Disabling lens shadows reduced draw calls but the close view still took 33.97 ms against 29.62. Moving the cover to the end of the scene tree also failed to recover the difference. Discard both trials.
+
+Using the regular 58° driving camera at (0, 4.2, 8) looking toward (0, 1.3, −1) with the normal far plane, the lower gate falls mostly outside the image. Closed, orbit at 0.55 radians and raised views measured 37.17 → 36.62, 31.15 → 32.08 and 36.10 → 37.02 ms respectively. Draw counts remained 485, 310 and 485. These fixed views show no consistent performance gain and do not measure Windows performance. The round baler job passed driving, steering, collection, ejection, reward, restore and reset checks.

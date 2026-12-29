@@ -1,0 +1,2 @@
+# Rounded trailer reflector, metres. The mounting plane is local Y = 0.
+Reflector = extrude2d([(-.09,-.052),(.09,-.052),(0,.104)],.014) | bevel(vertical,.016,segs=2) | bevel(top_rim,.003,segs=1) | smooth(angle=38) | rot(90,0,0) | mat("Red reflector",color=(.68,.012,.007),roughness=.24)

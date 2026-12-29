@@ -148,11 +148,28 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	# The rear door pivots at the top of the bale chamber.
 	var gate: Node3D = yard._pivot(baler, "Rear gate hinge", Vector3(0,2.18,5.45))
 	_add_cover(gate, yard, preload("res://vehicles/round_baler_cover.glb"), Vector3(0,-.63,.20), Vector3(.98,.77,.14), ORANGE)
+	# The flat rear face is at .20 + .825 * .14. Stay below its rounded shoulder.
+	const FACE := .3155
 	for i in 4:
-		yard._box(gate, "Rear reinforcing rib", Vector3(1.42,.035,.035), Vector3(0,-.96+i*.24,.34), FRAME)
+		yard._box(gate, "Rear reinforcing rib", Vector3(1.22,.035,.035), Vector3(0,-.96+i*.21,FACE+.016), FRAME)
+	var reflector := preload("res://vehicles/baler_reflector.glb").instantiate()
+	var plate := reflector.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	var lens_finish: StandardMaterial3D = yard.city._material(Color("#ce1422"), .22)
 	for side in [-1, 1]:
-		yard._box(gate, "Rear reflector", Vector3(.21,.14,.04), Vector3(side*.82,-.91,.33), Color("#bb3822"))
+		var mount := Vector3(side*.72,-.91,FACE-.001)
+		var backing := MeshInstance3D.new()
+		backing.mesh = plate.mesh
+		backing.material_override = yard.box_finishes[FRAME]
+		backing.position = mount
+		gate.add_child(backing)
+		var lens := MeshInstance3D.new()
+		lens.mesh = plate.mesh
+		lens.material_override = lens_finish
+		lens.scale = Vector3(.84,.84,.65)
+		lens.position = mount + Vector3.BACK*.013
+		gate.add_child(lens)
 		yard._cylinder(baler, "Gate hinge pin", .095, .14, Vector3(side*1.05,2.18,5.45), STEEL, Vector3.RIGHT)
+	reflector.free()
 	for part in [tractor, baler, pickup, gate]:
 		_batch_fixed(part)
 	return {"tractor":tractor, "baler":baler, "boarding":boarding, "seat":seat, "wheel":wheel,

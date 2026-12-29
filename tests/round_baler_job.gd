@@ -13,6 +13,28 @@ func run() -> void:
 	var job = game.baler_job
 	assert(job.driving and not game.walker.visible)
 	assert(job.pose_allowed(job.machine.transform))
+	# The cover, dark hardware and lenses each use one surface on the moving gate.
+	var gate_parts := job.gate.find_children("*", "MeshInstance3D", false, false) as Array
+	assert(gate_parts.size() == 3)
+	var lens_count := 0
+	for part: MeshInstance3D in gate_parts:
+		assert(part.mesh.get_surface_count() == 1)
+		if part.material_override.albedo_color != Color("#ce1422"):
+			continue
+		var bounds := part.transform * part.get_aabb()
+		assert(absf(bounds.get_center().x) < .001 and bounds.size.x > 1.57)
+		assert(bounds.position.z > .326 and bounds.position.z < .329)
+		assert(bounds.end.z < .34 and bounds.end.z > .335)
+		assert(part.material_override.roughness < .3)
+		var rest := part.transform
+		for step in 61:
+			job.gate.rotation.x = -.01 * step
+			var relative: Transform3D = job.gate.global_transform.affine_inverse() * part.global_transform
+			assert(relative.basis.is_equal_approx(rest.basis))
+			assert(relative.origin.distance_to(rest.origin) < .0001)
+		job.gate.rotation.x = 0.0
+		lens_count += 1
+	assert(lens_count == 1)
 	var hubs: Array[Node] = job.machine.find_children("Tractor hub", "MeshInstance3D", true, false)
 	assert(hubs.size() == 4)
 	for angle in [-.5, .5, 0.0]:
