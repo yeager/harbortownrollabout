@@ -17,6 +17,14 @@ The [first sheet](../verification/civic-fleet-0.jpg) and [second sheet](../verif
 
 [Corrected right signal in the city](../verification/paver-indicators.jpg). The previous generic front indicators missed the angled wings. The new front flashes use the imported amber hopper marker meshes. The rear signals sit on the screed face, leaving the red end reflectors intact. The pinned Linux paving test checked each direction, laid 25 metres, completed the roller passes and restored the finished road, reward and receipt.
 
+## Gullwing trim
+
+The [Driving Emotions coupe gallery](https://www.drivingemotions.com/2011-mercedes-benz-sls-amg-gullwing-coupe-c-375.htm) provides a side and bumper reference. [Paired Godot views](../verification/gullwing-trim.jpg) show the previous car on the left. The fender vents now extend into the body, the front plate meets the bumper, and both plates have embossed lettering. Sensor faces and the centre brake lamp sit clear of their surrounds. Limiting bevels on the sills, handles and mirrors prevents collapsed faces. The main body and capped trim receive UVs after bevel construction.
+
+Blender 5.3.1 game checks went from 96 errors on the previous GLB to zero on the new source and reimport. Warnings remain on both (124 and 169 respectively), including coincident vertices and complex polygons. Source and reimport random material and wire views were reviewed. Exported wire edges remain difficult to distinguish. File size grew from 1,048,912 to 1,190,888 bytes. The pinned gallery drive passed door, wheel, steering, braking and reverse checks.
+
+Five matching Linux llvmpipe Compatibility close-ups used shadows at 960 × 760, ABBA BAAB with four settling and twelve measured frames per sample. Draw calls were unchanged. Mean milliseconds per frame changed from 40.62 to 39.42 at the vent, 39.98 to 40.95 at the mirror, 43.56 to 38.32 at the grille, 26.23 to 24.30 at the rear and 29.66 to 27.67 at the brake lamp. One run cannot establish a general performance improvement. The plain rear panel and shallow side recess still limit the 55/100 rating.
+
 ## Gullwing wheels
 
 The [wheel photographs from RM Sotheby's](https://rmsothebys.com/auctions/pa26/lots/r0006-2013-mercedesbenz-sls-amg-coupe/) show the bright spoke faces and visible brakes. The [before and after views](../verification/gullwing-wheels.jpg) show the revised coupe on the right. Open tyre and rim profiles expose the rotor and fixed red caliper. The fictional design retains paired spokes and a plain rotor. The wheels still lack lug recesses and drilled discs. Road ID 33 stays at 55/100 pending work on the doors, pillars and rear fascia.

@@ -8,6 +8,7 @@ from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_vehicles as v
+from build_camping_models import unwrap_body
 
 ROOT = Path(__file__).resolve().parents[1]
 v.clear_scene()
@@ -22,7 +23,7 @@ reverse_finish = v.material("Reverse lamp clear", (.68, .73, .77), .14, .25)
 
 
 def box(name, pos, size, mat, bevel=.012, parent=root):
-    obj = v.cube(name, pos, size, mat, bevel, parent)
+    obj = v.cube(name, pos, size, mat, min(bevel, .45 * min(size)), parent)
     obj.matrix_parent_inverse = Matrix.Identity(4)
     return obj
 
@@ -198,7 +199,7 @@ def fascia(name, stations, direction, finish, depth=.022, fit=None):
         [(x,face_y(x,y,low)-direction*depth,low),(x,face_y(x,y,low),low),
          (x,face_y(x,y,high),high),(x,face_y(x,y,high)-direction*depth,high)]
         for x,y,low,high in stations
-    ], finish, root)
+    ], finish, root, unwrap=True)
 
 
 bpy.context.view_layer.update()
@@ -246,7 +247,7 @@ for side in (-1,1):
     fascia("Outer brake cooling intake", [(side*x,y,lo,hi) for x,y,lo,hi in
            ((.639,-2.261,.371,.455),(.726,-2.233,.356,.469),(.805,-2.178,.389,.455))], -1,v.BLACK,.04)
     panel("Fender gill",[(side*.939,-.805,.683),(side*.934,-.548,.699),(side*.930,-.530,.464),
-                        (side*.935,-.674,.475)],(-side*.024,0,0),v.BLACK)
+                        (side*.935,-.674,.475)],(-side*.075,0,0),v.BLACK)
     for z in (.527,.607):
         v.pipe("Fender gill bright blade", [(side*.947,-.756,z),(side*.947,-.506,z+.008)],.009,chrome,root)
     bonnet_vent = [(side*.39,-.778,.952),(side*.55,-.774,.929),(side*.523,-.536,.935),(side*.375,-.556,.951)]
@@ -273,7 +274,7 @@ fascia("High brake lamp surround", [
 fascia("Centre brake lamp", [
     (-.166, .983, 1.208, 1.215), (-.137, .989, 1.206, 1.221),
     (0, .996, 1.212, 1.227), (.137, .989, 1.206, 1.221), (.166, .983, 1.208, 1.215),
-], 1, v.TAIL_LAMP, .007)
+], 1, v.TAIL_LAMP, .007).location.y += .002
 fascia("Rear diffuser", [(-.47,2.204,.293,.354),(0,2.238,.278,.367),(.47,2.204,.293,.354)],1,v.DARK,.022,rear_y)
 # Set each painted sensor face against the local bumper tangent.
 for x, z in ((-.76, .465), (-.35, .483), (.35, .483), (.76, .465)):
@@ -282,22 +283,42 @@ for x, z in ((-.76, .465), (-.35, .483), (.35, .483), (.76, .465)):
         raise ValueError(f"Rear parking sensor misses bumper at {x}, {z}")
     for name, radius, depth, offset, finish in (
         ("Rear parking sensor seal", .012, .003, .0015, v.DARK),
-        ("Rear parking sensor face", .0095, .002, .003, silver),
+        ("Rear parking sensor face", .0095, .002, .0037, silver),
     ):
         sensor = v.cylinder(name, point + normal * offset, radius, depth, finish,
                             axis_x=False, vertices=20, root=root, bevel_segments=0)
         sensor.rotation_euler = normal.to_track_quat("Z", "Y").to_euler()
 box("Rear number plate",(0,2.258,.493),(.405,.028,.108),v.PAINT_WHITE,.010)
-box("Front number plate",(0,-2.326,.348),(.405,.024,.087),v.PAINT_WHITE,.008)
+box("Front number plate",(0,-2.314,.348),(.405,.048,.087),v.PAINT_WHITE,.008)
 for label, direction, y, z in (("Front", -1, -2.340, .328), ("Rear", 1, 2.274, .470)):
     number = v.text_obj(label+" registration number", "AXL 197", (0,y,z),
                         .054, v.BLACK, root=root, flat=True)
     number.rotation_euler = (math.pi/2,0,math.pi if direction > 0 else 0)
+    relief = number.modifiers.new("Embossed lettering", "SOLIDIFY")
+    relief.thickness = .0035
+    bpy.ops.object.modifier_apply(modifier=relief.name)
+    unwrap_body(number)
     xs = [vertex.co.x for vertex in number.data.vertices]
     number.location.x = direction * (min(xs)+max(xs))*.5
 
+# Cutouts and capped trim need fresh UV islands after the shapes are final.
+bpy.ops.object.select_all(action="DESELECT")
+bpy.context.view_layer.objects.active = body
+body.select_set(True)
+bpy.ops.object.modifier_apply(modifier="Controlled body edge highlights")
+unwrap_body(body)
+bpy.ops.object.select_all(action="DESELECT")
+trim = [part.name for part in root.children_recursive if part.type == "CURVE"]
+for name in trim:
+    bpy.data.objects[name].select_set(True)
+bpy.context.view_layer.objects.active = bpy.data.objects[trim[0]]
+bpy.ops.object.convert(target="MESH")
+for part in root.children_recursive:
+    if part.type == "MESH" and (part.name in trim or not part.data.uv_layers):
+        unwrap_body(part)
+
+
 def wheel_parts():
-    from build_camping_models import unwrap_body
     import subprocess
     import tempfile
 
