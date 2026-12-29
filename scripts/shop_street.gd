@@ -157,11 +157,7 @@ func _ready() -> void:
 			part("Counter",Vector3(x,.48,47.8),Vector3(5.7,1,1),color,true)
 			part("Worktop",Vector3(x,1.02,47.8),Vector3(5.9,.10,1.1),cream)
 		if i not in [2,3,5]:
-			for shelf in [1.55,2.18]:
-				part("Display shelf",Vector3(x,shelf,49.1),Vector3(6,.09,.45),cream)
-				for jar in 8:
-					var tint:=Color.from_hsv(fmod(.08*i+.105*jar,1),.52,.86)
-					part("Display tin",Vector3(x-2.5+.7*jar,shelf+.19,49.08),Vector3(.32,.3,.26),tint)
+			_stock_tins(i, x, cream)
 
 		if i == 1:
 			_kiosk(x)
@@ -937,6 +933,40 @@ func _pizzeria(x: float) -> void:
 	opening.rotation.x = PI/2
 	part("Oven hearth",Vector3(x+1.85,1.23,47.91),Vector3(1.6,.15,.78),walnut)
 
+func _stock_tins(index: int, x: float, cream: Color) -> void:
+	var bodies: Array[Transform3D] = []
+	var lids: Array[Transform3D] = []
+	var colors := PackedColorArray()
+	for shelf in [1.55, 2.18]:
+		part("Display shelf", Vector3(x, shelf, 49.135), Vector3(6, .09, .45), cream)
+		for jar in 8:
+			var base := Vector3(x + (jar - 3.5) * .70, shelf + .045, 49.08)
+			bodies.append(Transform3D(Basis.IDENTITY, base + Vector3.UP * .135))
+			lids.append(Transform3D(Basis.IDENTITY, base + Vector3.UP * .285))
+			colors.append(Color.from_hsv(fmod(.08 * index + .105 * jar, 1), .52, .86))
+	# Keep each store independent so its rear wall can cull both shelves.
+	var tin := CylinderMesh.new()
+	tin.radial_segments = 16
+	tin.rings = 0
+	tin.top_radius = .121
+	tin.bottom_radius = .121
+	tin.height = .27
+	tin.cap_bottom = false
+	tin.cap_top = false
+	_stamp_meshes("Display tins %d" % index, tin, bodies, colors)
+	var lid := CylinderMesh.new()
+	lid.radial_segments = 16
+	lid.rings = 0
+	lid.top_radius = .123
+	lid.bottom_radius = .127
+	lid.height = .03
+	var metal := StandardMaterial3D.new()
+	metal.albedo_color = Color("#c2c8ce")
+	metal.metallic = .72
+	metal.roughness = .32
+	lid.material = metal
+	_stamp_meshes("Tin lids %d" % index, lid, lids, PackedColorArray())
+
 func _grocery(x: float) -> void:
 	var wood := Color("#a67647")
 	var dark := Color("#2d4d3c")
@@ -967,7 +997,7 @@ func _grocery(x: float) -> void:
 		produce.material_override = get_parent()._material([Color("#a54035"),Color("#95ac55"),Color("#df8a34")][crate])
 		add_child(produce)
 	part("Checkout screen",Vector3(x+1.8,1.35,47.72),Vector3(.56,.38,.11),dark)
-	var checkout := _lettering("CHECKOUT",Vector3(x+1.8,2.55,49.20),.0058,ivory)
+	var checkout := _lettering("CHECKOUT",Vector3(x+1.8,2.95,49.35),.0058,ivory)
 	get_parent()._size_world_sign(checkout, 3.3)
 	for carton in 5:
 		var cx := x-2.2+carton*.29

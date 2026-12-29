@@ -7,6 +7,20 @@ func check() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	var sign_shop = game.shops
+	for shop in [0, 1, 4]:
+		var tins: MultiMesh = sign_shop.get_node("Display tins %d" % shop).multimesh
+		var lids: MultiMesh = sign_shop.get_node("Tin lids %d" % shop).multimesh
+		assert(tins.instance_count == 16 and lids.instance_count == 16)
+		# The dummy renderer returns identity for every MultiMesh transform.
+		if DisplayServer.get_name() == "headless":
+			continue
+		for i in tins.instance_count:
+			var body := tins.get_instance_transform(i) * tins.mesh.get_aabb()
+			var lid := lids.get_instance_transform(i) * lids.mesh.get_aabb()
+			assert(is_equal_approx(body.position.y, 1.595 if i < 8 else 2.225))
+			assert(is_equal_approx(body.end.y, lid.position.y))
+			assert(lid.position.x < body.position.x and lid.end.x > body.end.x)
+			assert(lid.position.z < body.position.z and lid.end.z > body.end.z)
 	for interval in [2.9,.8]:
 		sign_shop.advance_grill_sign(interval)
 		if sign_shop.grill_neon_light.visible != (interval < 1):
