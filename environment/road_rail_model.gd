@@ -54,7 +54,7 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	cab.name = "Rounded lower cab"
 	cab.mesh = cab_src.mesh
 	cab.position = Vector3(0,1.58,-2.55)
-	cab.material_override = yard.city._material(PAINT,.42)
+	cab.material_override = yard._cover_enamel(PAINT,.42)
 	truck.add_child(cab)
 	cab_scene.free()
 	var bumper_scene := preload("res://vehicles/road_rail_bumper.glb").instantiate()
@@ -62,32 +62,39 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	bumper_scene.free()
 	var front_bumper: MeshInstance3D = yard._box(truck, "Front bumper", Vector3(2.27,.23,.22), Vector3(0,.96,-3.48), FRAME)
 	front_bumper.mesh = bumper_mesh
-	yard._box(truck, "Radiator grille", Vector3(1.23,.43,.045), Vector3(0,1.58,-3.48), FRAME)
+	yard._box(truck, "Radiator grille", Vector3(1.23,.43,.088), Vector3(0,1.58,-3.39), FRAME)
 	for i in 4:
-		yard._box(truck, "Grille slat", Vector3(1.14,.026,.055), Vector3(0,1.42+i*.10,-3.51), STEEL)
+		yard._box(truck, "Grille slat", Vector3(1.14,.026,.055), Vector3(0,1.42+i*.10,-3.435), STEEL)
 	for side in [-1,1]:
-		yard._box(truck, "Headlight", Vector3(.36,.25,.07), Vector3(side*.88,1.48,-3.49), Color("#e7e4c7"))
+		yard._box(truck, "Headlight bezel", Vector3(.397,.259,.12), Vector3(side*.86,1.48,-3.38), FRAME)
+		yard._box(truck, "Headlight", Vector3(.284,.168,.03), Vector3(side*.821,1.48,-3.445), Color("#e7e4c7"))
+		yard._box(truck, "Indicator", Vector3(.053,.169,.028), Vector3(side*1.004,1.48,-3.445), Color("#e99522"))
 		yard._box(truck, "Door handle", Vector3(.09,.06,.22), Vector3(side*1.12,1.85,-2.05), FRAME)
 		for z in [-3.34,-1.75]:
 			yard._box(truck, "Cab pillar", Vector3(.095,1.24,.095), Vector3(side*1.04,2.38,z), PAINT)
 		yard._shaft(truck, "Mirror arm", Vector3(side*1.05,2.68,-3.30), Vector3(side*1.37,2.65,-3.38), .034, FRAME)
-		yard._box(truck, "Mirror", Vector3(.12,.43,.25), Vector3(side*1.37,2.44,-3.38), FRAME)
+		yard._box(truck, "Mirror", Vector3(.12,.43,.19), Vector3(side*1.37,2.44,-3.38), FRAME)
+		yard._box(truck, "Mirror face", Vector3(.099,.386,.017), Vector3(side*1.37,2.44,-3.282), STEEL)
 	var roof_scene := preload("res://vehicles/tree_spade_cab.glb").instantiate()
 	var roof_source := roof_scene.find_children("*","MeshInstance3D",true,false)[0] as MeshInstance3D
 	var roof := MeshInstance3D.new()
 	roof.name = "Rounded cab roof"
 	roof.mesh = roof_source.mesh
 	roof.position = Vector3(0,3.04,-2.55)
-	roof.material_override = yard.city._material(PAINT,.42)
+	roof.material_override = cab.material_override
 	truck.add_child(roof)
 	roof_scene.free()
 	var glass: StandardMaterial3D = yard.city._material(GLASS,.16)
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	glass.cull_mode = BaseMaterial3D.CULL_BACK
 	for side in [-1,1]:
+		yard._box(truck, "Door header", Vector3(.066,.107,1.55), Vector3(side*1.055,2.888,-2.55), RUBBER)
+		yard._box(truck, "Door sill", Vector3(.085,.075,1.545), Vector3(side*1.046,1.897,-2.55), RUBBER)
 		var pane: MeshInstance3D = yard._box(truck, "Door glazing", Vector3(.018,.97,1.48), Vector3(side*1.055,2.37,-2.55), GLASS)
 		pane.material_override = glass
 	for z in [-3.34,-1.75]:
+		yard._box(truck, "Glass header", Vector3(2.02,.105,.065), Vector3(0,2.892,z), RUBBER)
+		yard._box(truck, "Glass sill", Vector3(2.02,.078,.092), Vector3(0,1.906,z), RUBBER)
 		var pane: MeshInstance3D = yard._box(truck, "Cab glazing", Vector3(2.00,1.00,.018), Vector3(0,2.38,z), GLASS)
 		pane.material_override = glass
 	yard._box(truck, "Dashboard", Vector3(1.72,.23,.25), Vector3(0,1.91,-3.17), FRAME)
@@ -97,9 +104,12 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	for side in [-1,1]:
 		yard._shaft(truck, "Wiper arm", Vector3(side*.53,1.94,-3.365), Vector3(side*.31,2.38,-3.365), .016, FRAME)
 		yard._shaft(truck, "Wiper blade", Vector3(side*.31-.24,2.38,-3.38), Vector3(side*.31+.24,2.38,-3.38), .019, RUBBER)
+		for y in [1.63,2.42]:
+			yard._shaft(truck, "Grab rail foot", Vector3(side*1.02,y,-1.85), Vector3(side*1.14,y,-1.85), .026, STEEL)
 		yard._shaft(truck, "Cab grab rail", Vector3(side*1.14,1.63,-1.85), Vector3(side*1.14,2.42,-1.85), .028, STEEL)
-	yard._cylinder(truck, "Beacon base", .12,.075,Vector3(.74,3.20,-2.01),FRAME,Vector3.UP)
-	yard._cylinder(truck, "Amber beacon", .095,.18,Vector3(.74,3.31,-2.01),Color("#e99522"),Vector3.UP)
+	yard._cylinder(truck, "Beacon base", .12,.086,Vector3(.74,3.192,-2.01),FRAME,Vector3.UP)
+	var beacon: MeshInstance3D = yard._cylinder(truck, "Amber beacon", .095,.18,Vector3(.74,3.31,-2.01),Color("#e99522"),Vector3.UP)
+	beacon.material_override = yard.box_finishes[Color("#e99522")]
 	var seat := Marker3D.new()
 	seat.position = Vector3(-.46,1.76,-2.27)
 	truck.add_child(seat)
@@ -147,8 +157,6 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	yard._box(truck,"Equipment chest",Vector3(1.06,.52,.80),Vector3(0,1.61,.12),FRAME)
 	for i in 5:
 		yard._box(truck,"Bed grip",Vector3(1.25,.025,.04),Vector3(0,1.37,.72+i*.24),FRAME)
-	yard._cylinder(truck,"Beacon base",.13,.07,Vector3(.72,3.20,-2.02),FRAME,Vector3.UP)
-	yard._cylinder(truck,"Beacon",.10,.18,Vector3(.72,3.32,-2.02),Color("#e99522"),Vector3.UP)
 	var rail_wheels: Array[Node3D] = []
 	var guide_parts: Array[MeshInstance3D] = [
 		_guide_part(preload("res://vehicles/road_rail_guide.glb"), "Machined guide wheel", STEEL, .72, .32),

@@ -1,5 +1,7 @@
 extends SceneTree
 
+const Model = preload("res://environment/road_rail_model.gd")
+
 func _initialize() -> void: run.call_deferred()
 
 func run() -> void:
@@ -10,6 +12,7 @@ func run() -> void:
 	game.workplace_activities.select(game,"road_rail")
 	game._start_game()
 	var job = game.road_rail_job
+	_check_cab(job.machine.get_node("Road-rail chassis"))
 	assert(job.driving and job.pose_allowed(job.machine.transform))
 	for frame in 12: job.advance(Vector2.RIGHT,.05)
 	assert(absf(job.steering_angle) > .4)
@@ -66,3 +69,32 @@ func run() -> void:
 	assert(job.stage == 0 and not job.rail_requested)
 	print("ROAD_RAIL_JOB_PASS deployment track inspection restore reset")
 	game._finish_quit(false)
+
+func _check_cab(chassis: Node3D) -> void:
+	# Probe the assembled surfaces after the fixed parts have been merged.
+	var beacon_hits := 0
+	var header_hits := 0
+	var grille_rear := -INF
+	var shell_front := INF
+	for part: MeshInstance3D in chassis.find_children("*", "MeshInstance3D", false, false):
+		var finish := part.material_override as StandardMaterial3D
+		if not finish:
+			continue
+		var faces := part.mesh.get_faces()
+		for i in range(0, faces.size(), 3):
+			var a := part.transform * faces[i]
+			var b := part.transform * faces[i+1]
+			var c := part.transform * faces[i+2]
+			if Geometry3D.segment_intersects_triangle(Vector3(.763,3.54,-2.015), Vector3(.763,3.245,-2.015), a,b,c) != null:
+				beacon_hits += 1
+			if Geometry3D.segment_intersects_triangle(Vector3(.33,2.90,-3.6), Vector3(.33,2.90,-3.2), a,b,c) != null:
+				header_hits += 1
+			var hit = Geometry3D.segment_intersects_triangle(Vector3(.27,1.56,-3.65), Vector3(.27,1.56,-3.1), a,b,c)
+			if hit != null:
+				if finish.albedo_color == Model.FRAME:
+					grille_rear = maxf(grille_rear, hit.z)
+				if finish.albedo_color == Model.PAINT:
+					shell_front = minf(shell_front, hit.z)
+	assert(beacon_hits == 1, "The beacon must have a single top surface")
+	assert(header_hits == 2, "The windscreen must meet the roof seal")
+	assert(is_finite(grille_rear) and is_finite(shell_front) and grille_rear >= shell_front)

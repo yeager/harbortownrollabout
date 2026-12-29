@@ -11,6 +11,9 @@ const GLASS := Color(.30,.48,.52,.35)
 
 func build(root: Node3D, yard: Node3D) -> Dictionary:
 	root.name = "Track tamping machine"
+	var enamel: StandardMaterial3D = yard._cover_enamel(YELLOW, .44)
+	enamel.metallic = .08
+	finishes[YELLOW] = enamel
 	var machine: Node3D = yard._pivot(root,"Rail chassis",Vector3.ZERO)
 	# Side girders leave the central tamping unit open to the ballast.
 	for side in [-1,1]:
@@ -56,16 +59,25 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	for side in [-1,1]:
 		for z in [-3.97,-2.25]:
 			yard._shaft(machine,"Cab pillar",Vector3(side*1.13,1.87,z),Vector3(side*1.16,3.15,z),.052,DARK)
+		yard._box(machine,"Door header",Vector3(.079,.078,1.68),Vector3(side*1.15,3.122,-3.11),DARK)
+		yard._box(machine,"Door sill",Vector3(.089,.087,1.684),Vector3(side*1.137,1.906,-3.11),DARK)
+		yard._shaft(machine,"Mirror bracket",Vector3(side*1.15,2.94,-3.97),Vector3(side*1.359,2.91,-4.063),.023,DARK)
+		yard._box(machine,"Mirror housing",Vector3(.139,.364,.099),Vector3(side*1.359,2.741,-4.063),RUBBER)
+		yard._box(machine,"Mirror face",Vector3(.113,.329,.016),Vector3(side*1.359,2.741,-4.009),STEEL)
 		var pane: MeshInstance3D = yard._box(machine,"Door glazing",Vector3(.018,1.21,1.62),Vector3(side*1.15,2.52,-3.11),GLASS)
 		pane.material_override = glass
-		yard._box(machine,"Door handle",Vector3(.07,.06,.22),Vector3(side*1.20,2.01,-2.47),STEEL)
+		yard._box(machine,"Door handle",Vector3(.07,.06,.22),Vector3(side*1.186,2.01,-2.47),STEEL)
 		yard._box(machine,"Cab step",Vector3(.40,.08,.71),Vector3(side*1.23,1.18,-3.04),STEEL)
 		for z in [-2.77,-3.31]:
 			yard._box(machine,"Step hanger",Vector3(.06,.68,.05),Vector3(side*1.25,.84,z),DARK)
 		for height in [.50,.84]:
 			yard._box(machine,"Boarding tread",Vector3(.22,.045,.62),Vector3(side*1.30,height,-3.04),STEEL)
+		for y in [1.92,2.78]:
+			yard._shaft(machine,"Grab rail foot",Vector3(side*1.14,y,-2.265),Vector3(side*1.24,y,-2.31),.026,STEEL)
 		yard._shaft(machine,"Grab rail",Vector3(side*1.24,1.92,-2.31),Vector3(side*1.24,2.78,-2.31),.029,STEEL)
 	for z in [-3.98,-2.24]:
+		yard._box(machine,"Glass header",Vector3(2.266,.076,.083),Vector3(0,3.123,z),DARK)
+		yard._box(machine,"Glass sill",Vector3(2.216,.094,.105),Vector3(0,1.906,z),DARK)
 		var pane: MeshInstance3D = yard._box(machine,"Windscreen",Vector3(2.23,1.22,.018),Vector3(0,2.52,z),GLASS)
 		pane.material_override = glass
 	yard._shaft(machine,"Wiper arm",Vector3(-.43,1.93,-4.00),Vector3(.08,2.53,-4.00),.018,DARK)
@@ -73,6 +85,8 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	for x in [-.82,.82]:
 		yard._box(machine,"Headlight housing",Vector3(.30,.19,.12),Vector3(x,1.65,-4.05),DARK)
 		yard._box(machine,"Headlight lens",Vector3(.24,.14,.026),Vector3(x,1.65,-4.12),Color("#e9e3c5"))
+	yard._box(machine,"Seat pedestal",Vector3(.32,.095,.34),Vector3(-.42,1.898,-2.92),DARK)
+	yard._box(machine,"Console pedestal",Vector3(.45,.11,.21),Vector3(-.42,1.93,-3.75),DARK)
 	yard._box(machine,"Seat cushion",Vector3(.53,.14,.54),Vector3(-.42,1.99,-2.92),RUBBER)
 	yard._box(machine,"Seat back",Vector3(.53,.52,.13),Vector3(-.42,2.25,-2.65),RUBBER)
 	var seat := Marker3D.new()
@@ -123,7 +137,7 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 		yard._shaft(machine,"Service handrail",Vector3(side*1.14,1.30,1.55),Vector3(side*1.14,2.22,1.55),.035,STEEL)
 		yard._shaft(machine,"Service handrail",Vector3(side*1.14,2.22,1.55),Vector3(side*1.14,2.22,3.85),.035,STEEL)
 		yard._shaft(machine,"Service handrail",Vector3(side*1.14,2.22,3.85),Vector3(side*1.14,1.30,3.85),.035,STEEL)
-	yard._cylinder(machine,"Exhaust",.075,.85,Vector3(.72,2.66,3.20),DARK,Vector3.UP)
+	yard._exhaust(machine, .075, .85, Vector3(.72,2.66,3.20), DARK)
 	yard._cylinder(machine,"Beacon base",.12,.07,Vector3(.88,3.34,-2.36),DARK,Vector3.UP)
 	yard._cylinder(machine,"Beacon",.09,.17,Vector3(.88,3.45,-2.36),Color("#e99522"),Vector3.UP)
 	var hose_scene := preload("res://vehicles/track_tamper_hoses.glb").instantiate()
