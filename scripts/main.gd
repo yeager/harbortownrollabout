@@ -664,6 +664,7 @@ var mill_tracks: Array[Node] = []
 var mill_drum: Node3D
 var mill_conveyor: Node3D
 var mill_discharge: Timer
+var road_marker_slide: Node3D
 var road_marker_nozzle: Node3D
 var road_marker_spray: MeshInstance3D
 var crosswalk_bar: Node3D
@@ -4710,6 +4711,8 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		_align_model_to_bridge(ambulance, vehicle_model, wheelbase, player_wheels)
 		if vehicle_index == LADDER_TRUCK and bridge_jump_left <= 0.0:
 			_fit_ladder_wheel_contact(player_wheels)
+		if road_marker_slide:
+			work_vehicle_yard.fit_marking_slide(road_marker_slide, bridge_jump_left <= 0.0)
 	if semitrailer:
 		semitrailer.advance()
 
@@ -20895,6 +20898,8 @@ func _change_seat() -> void:
 		_load_vehicle_model()
 		if next == LADDER_TRUCK:
 			_fit_ladder_wheel_contact(player_wheels)
+		if road_marker_slide:
+			work_vehicle_yard.fit_marking_slide(road_marker_slide, bridge_jump_left <= 0.0)
 		_update_siren()
 		listener.reparent(ambulance, false)
 		listener.transform = Transform3D(Basis.IDENTITY, Vector3.UP*1.3)
@@ -31282,6 +31287,7 @@ func _load_vehicle_model() -> void:
 	if vehicle_index == CONTAINER_TRUCK:
 		dash_speed = vehicle_model.get_node("Container instrument panel/Container dashboard speed")
 	road_marker_nozzle = vehicle_model.find_child("Paint nozzle", true, false) if vehicle_index == ROAD_MARKER else null
+	road_marker_slide = vehicle_model.get_node("Spray carriage slide") if road_marker_nozzle else null
 	road_marker_spray = work_vehicle_yard.fit_paint_spray(road_marker_nozzle) if road_marker_nozzle else null
 	crosswalk_bar = work_vehicle_yard.fit_crosswalk_bar(vehicle_model) if road_marker_nozzle else null
 	vacuum_hose = vehicle_model.find_child("Suction hose drop", true, false) if vehicle_index == VACUUM_TRUCK else null

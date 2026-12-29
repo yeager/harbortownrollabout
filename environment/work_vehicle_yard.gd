@@ -2616,6 +2616,24 @@ func _build_milling_track(pod: WorkBeltLoop, side: float) -> void:
 		pod.support_rollers.append(roller)
 	pod.advance(0.0)
 
+const MARKING_SLIDE := Vector3(.80,.66,3.54)
+const SPRAY_HEAD := Vector3(.74,0,0)
+const GAUGE_AXLE := Vector3(.28,-.55,.20)
+const GAUGE_RADIUS := .11
+const SLIDE_TRAVEL := .18
+
+func fit_marking_slide(arm: Node3D, grounded: bool) -> void:
+	# Measure from the rest pose so consecutive ticks cannot accumulate lift.
+	var frame := (arm.get_parent() as Node3D).global_transform
+	var lift := 0.0
+	if grounded:
+		var hub := frame * (MARKING_SLIDE + SPRAY_HEAD + GAUGE_AXLE)
+		var ground: float = city._surface_height(hub.x, hub.z)
+		lift = clampf((ground + GAUGE_RADIUS - hub.y) / frame.basis.y.y, 0.0, SLIDE_TRAVEL)
+	var height := MARKING_SLIDE.y + lift
+	if not is_equal_approx(arm.position.y, height):
+		arm.position.y = height
+
 func build_marking_truck(parent: Node3D) -> void:
 	_carrier(parent, YELLOW,[-3.07,1.53,2.65],3.87,true)
 	_build_work_truck_cockpit(parent)
@@ -2623,21 +2641,21 @@ func build_marking_truck(parent: Node3D) -> void:
 	var body_deck:=_box(parent,"Marking platform",Vector3(2.25,.16,5.48),Vector3(0,1.15,1.11),FRAME)
 	preload("res://vehicles/formed_work_frame.gd").support_deck(self,parent,body_deck)
 	preload("res://vehicles/marking_platform.gd").new().build(self, parent)
-	var rail_origin := Vector3(.80,.66,3.54)
-	_box(parent, "Guide rail housing", Vector3(.90,.20,.25), rail_origin-Vector3.RIGHT*.32, FRAME)
-	var arm := _pivot(parent, "Spray carriage slide", rail_origin)
+	_box(parent, "Guide rail housing", Vector3(.90,.20 + SLIDE_TRAVEL,.25),
+		MARKING_SLIDE + Vector3(-.32, SLIDE_TRAVEL*.5, 0), FRAME)
+	var arm := _pivot(parent, "Spray carriage slide", MARKING_SLIDE)
 	_box(arm, "Slide beam", Vector3(.89,.095,.15), Vector3(.36,0,0), STEEL)
-	var carriage := _pivot(arm, "Spray head carriage", Vector3(.74,0,0))
+	var carriage := _pivot(arm, "Spray head carriage", SPRAY_HEAD)
 	# Keep the spray origin independent of the cached carriage and rolling tyre.
 	_cylinder(carriage, "Paint nozzle", .043,.17,Vector3(-.12,-.38,-.13), STEEL)
 	preload("res://vehicles/marking_platform.gd").new().build_carriage(self, carriage)
-	var gauge_axle := _pivot(carriage, "Gauge wheel axle", Vector3(.28,-.55,.20))
+	var gauge_axle := _pivot(carriage, "Gauge wheel axle", GAUGE_AXLE)
 	gauge_axle.rotate_y(PI)
 	var gauge_wheel := _pivot(gauge_axle, "Gauge wheel pivot", Vector3.ZERO)
-	gauge_wheel.set_meta("radius", .11)
+	gauge_wheel.set_meta("radius", GAUGE_RADIUS)
 	gauge_wheel.set_meta("equipment_wheel", true)
 	gauge_wheel.add_to_group("yard_wheels")
-	_cylinder(gauge_wheel, "Gauge wheel", .11,.083,Vector3.ZERO,TIRE,Vector3.RIGHT)
+	_cylinder(gauge_wheel, "Gauge wheel", GAUGE_RADIUS,.083,Vector3.ZERO,TIRE,Vector3.RIGHT)
 	_cylinder(gauge_wheel, "Gauge wheel hub", .065,.096,Vector3.ZERO,STEEL,Vector3.RIGHT)
 	_shaft(arm, "Flexible paint hose", Vector3(.09,.02,-.24), Vector3(.70,-.06,-.12),.027,TIRE)
 

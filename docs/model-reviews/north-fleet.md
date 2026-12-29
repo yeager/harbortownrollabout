@@ -225,3 +225,9 @@ The assembly check clips every fixed carriage triangle against the tyre cylinder
 Pinned Linux Compatibility on llvmpipe with eight workers, 960 × 760, ABBA BAAB, four settling and eight timed frames per block. In sheet order draw calls changed from 501 to 495, 139 to 133, 134 to 128 and 479 to 470. Mean frame times in ms changed from 76.88 to 75.97, 43.97 to 48.83, 36.95 to 37.92 and 58.78 to 57.29. The full model gained 576 base triangles. No overall FPS gain was established.
 
 [Level asphalt views](../verification/marker-fork-road.jpg) show the wheel on the road. At truck position (−218, −0.02, 2.35) the gauge tyre can still sink into the raised sidewalk because the carriage follows the chassis. The crosswalk, centerline and parking jobs passed at a 40 cm offset. The picture-menu drive passed.
+
+## Marking carriage curb contact
+
+[Before and after at the same city cameras](../verification/marker-curb.jpg). With the truck at (−218, −0.02, 2.35) and zero yaw, the outboard wheel crosses onto a surface 85 mm higher than the chassis road. Its hub now rises from 90 to 175 mm above world zero, leaving the 110 mm radius tyre on the sidewalk. The slide, spray nozzle and fork move together inside a taller guide housing. The [fork reference](#marking-carriage-fork) informed the layout. Travel is a gameplay approximation.
+
+The driven truck samples one height beneath the rest axle after bridge alignment. Lift is capped at 180 mm and resets in the air. This covers raised surfaces at the hub center, without simulating the leading edge of the tyre, downward suspension or parked vehicles. The road marking regression visits asphalt, the curb twice and asphalt again. Contact stayed within 1 mm and the local paint guide stayed within 0.1 mm horizontally. Crosswalk, centerline and parking jobs, cold and cached assemblies and the filtered gallery drive passed on pinned Linux Godot NG. No FPS or rating change claimed.

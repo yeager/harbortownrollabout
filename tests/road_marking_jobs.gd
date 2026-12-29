@@ -51,6 +51,17 @@ func check() -> void:
 	var balance: int = game.wallet
 	var points: int = game.delivery_points
 	var nozzle: Vector3 = game.vehicle_model.to_local(game.road_marker_nozzle.global_position)
+	# The chassis stays level here while the outboard gauge wheel crosses a curb.
+	var axle := game.road_marker_slide.get_node("Spray head carriage/Gauge wheel axle") as Node3D
+	for z in [0.0, 2.35, 2.35, 0.0]:
+		game.ambulance.transform = Transform3D(Basis.IDENTITY, Vector3(-218, game._surface_height(-218, z), z))
+		game._drive(1.0 / 60.0)
+		var hub := axle.global_position
+		var ground: float = game._surface_height(hub.x, hub.z)
+		assert(absf(hub.y - .11 - ground) < .001)
+		var current: Vector3 = game.vehicle_model.to_local(game.road_marker_nozzle.global_position)
+		assert(absf(current.x - nozzle.x) < .0001 and absf(current.z - nozzle.z) < .0001)
+		assert(absf(current.y - nozzle.y - (.085 if z > 0 else 0.0)) < .001)
 	if not paint(game, yard.CROSSWALK_START, Vector3.RIGHT, game.crosswalk_bar.position,
 			func() -> bool: return yard.crosswalk_length >= yard.CROSSWALK_LENGTH):
 		printerr("Could not finish the crosswalk with a small offset from the guide: ", game.ambulance.position)
