@@ -377,7 +377,45 @@ func check_landing() -> void:
 	assert(game.medical_flight_readouts[0].text == game.tr("%d km/h") % 0)
 	assert(game.medical_flight_readouts[1].text == "0 m")
 	print("Both flight displays matched route motion. The medical display showed zero speed and height on the helipad.")
+	_check_autonomous_landing(game, aircraft)
 	game._finish_quit(false)
+
+func _check_autonomous_landing(game: Node3D, aircraft: Node3D) -> void:
+	# Test both doors even though ordinary walking starts at street level.
+	assert(aircraft.MODEL.resource_path not in game.VEHICLE_SCENES_ALL)
+	game._change_seat()
+	assert(game._player_actor() == game.walker)
+	for side in [-1, 1]:
+		var door := aircraft.to_global(Vector3(side * 1.65, 0, 1.0))
+		game.walker.global_position = door
+		game._change_seat()
+		assert(game._player_actor() == game.walker)
+		assert(game.walker.global_position.is_equal_approx(door))
+		assert(game.listener.get_parent() == game.walker)
+	var waiting: Vector3 = game.walker.global_position
+	game._update_patrol(aircraft.LIFTOFF_AT - aircraft.TOUCHDOWN_AT)
+	assert(aircraft.position.is_equal_approx(game.HOSPITAL_HELIPAD))
+	game._update_patrol(3.0)
+	assert(aircraft.position.y > game.HOSPITAL_HELIPAD.y + 1.0)
+	assert(game.walker.global_position.is_equal_approx(waiting))
+	assert(game._player_actor() == game.walker)
+	print("Neither medical helicopter door accepted boarding and the player stayed behind at liftoff.")
+	# At the two transitions between forward and vertical flight, altitude
+	# should keep changing with no pause or step in vertical speed.
+	var descent_start: float = aircraft.TOUCHDOWN_AT - aircraft.SEGMENT_SECONDS[2]
+	var climb_end: float = aircraft.LIFTOFF_AT + aircraft.SEGMENT_SECONDS[4]
+	for transition in [descent_start, climb_end]:
+		aircraft.flight_seconds = transition - .01
+		aircraft.advance(0.0)
+		var before := aircraft.position.y
+		aircraft.advance(.01)
+		var middle := aircraft.position.y
+		aircraft.advance(.01)
+		var after := aircraft.position.y
+		var direction := -1.0 if transition == descent_start else 1.0
+		assert(direction * (middle - before) > .005 and direction * (after - middle) > .005)
+		assert(absf((middle - before) - (after - middle)) < .0002)
+	print("Medical approach and climb kept continuous vertical speed over the hospital.")
 
 func _check_plant(game: Node3D, pad: Vector3) -> void:
 	var units := game.find_children("Hospital roof plant *", "Node3D", true, false)

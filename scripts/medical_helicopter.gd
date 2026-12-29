@@ -9,6 +9,9 @@ const SEGMENT_SECONDS := [20.0, 14.0, 12.0, 15.0, 11.0, 16.0, 18.0, 18.0]
 const CYCLE_SECONDS := 124.0
 const TOUCHDOWN_AT := 46.0
 const LIFTOFF_AT := 61.0
+# Vertical velocities (m/s) at the two waypoints directly over the roof.
+const DESCENT_SPEED := -1.0
+const CLIMB_SPEED := 1.4
 
 var pad: Vector3
 var waypoints: Array[Vector3]
@@ -100,7 +103,16 @@ func advance(delta: float, street_loss_db := 0.0) -> void:
 	# Speed is the derivative of the same smoothstep used for the flight path.
 	var travel := toward - from
 	horizontal_speed = Vector2(travel.x, travel.z).length() * 6.0 * progress * (1.0 - progress) / SEGMENT_SECONDS[phase]
-	position = from.lerp(toward, smoothstep(0.0, 1.0, progress))
+	var location := from.lerp(toward, smoothstep(0.0, 1.0, progress))
+	# Match the vertical tangent across each transition from forward flight
+	# to the landing column. Keep zero velocity at touchdown and liftoff.
+	if phase == 1 or phase == 4:
+		var end_speed := DESCENT_SPEED if phase == 1 else CLIMB_SPEED
+		location.y += end_speed * SEGMENT_SECONDS[phase] * progress * progress * (progress - 1.0)
+	elif phase == 2 or phase == 5:
+		var start_speed := DESCENT_SPEED if phase == 2 else CLIMB_SPEED
+		location.y += start_speed * SEGMENT_SECONDS[phase] * progress * (1.0 - progress) * (1.0 - progress)
+	position = location
 	var beam := 0.0
 	if phase == 2:
 		beam = smoothstep(.04, .28, progress)
@@ -117,8 +129,7 @@ func advance(delta: float, street_loss_db := 0.0) -> void:
 	if beacon_finish:
 		var pulse := maxf(0.0, cos(TAU * flight_seconds))
 		beacon_finish.emission_energy_multiplier = 0.05 + 2.95 * pow(pulse, 5.0)
-	var track := toward - from
-	var heading := LANDING_YAW if is_zero_approx(Vector2(track.x, track.z).length_squared()) else atan2(track.x, track.z)
+	var heading := LANDING_YAW if is_zero_approx(Vector2(travel.x, travel.z).length_squared()) else atan2(travel.x, travel.z)
 	rotation.y = rotate_toward(rotation.y, heading, delta * .45)
 	var rotor_rate := 28.0
 	if phase == 3:
