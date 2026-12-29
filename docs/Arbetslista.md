@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Reuse curved street grid cells and verify road heights across 54,454 points](test-reviews/traffic-lane-scan-20261227.md#curved-street-heights)
 - [x] [Align hovercraft foam with travel and check drift, reverse and shoreline clearance](model-reviews/site-machines.md#hovercraft-wake)
 - [x] [Fit the training lifebuoy to the stretcher and verify recovery and checkpoint visibility](model-reviews/amphibious-lifebuoy.md)
 - [x] [Fit a concentric hovercraft fan guard and verify rotor and rudder clearance](model-reviews/site-machines.md#hovercraft-fan-guard)

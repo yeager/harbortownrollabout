@@ -44,6 +44,7 @@ const LANE_HALF_WIDTH := 1.65
 const CURVED_ROAD_TOP := -.023
 const CURVED_WALK_TOP := .065
 var street_axis := Curve3D.new()
+const NO_FOOTPRINTS := []
 const CURVED_STREET_CELL_SIZE := 8.0
 var curved_road_footprints: Dictionary[Vector2i, Array] = {}
 var curved_walk_footprints: Dictionary[Vector2i, Array] = {}
@@ -539,7 +540,11 @@ func _index_curved_footprint(grid: Dictionary[Vector2i, Array], footprint: Packe
 
 func on_curved_walkway(point: Vector2) -> bool:
 	var cell := Vector2i((point / CURVED_STREET_CELL_SIZE).floor())
-	for footprint: PackedVector2Array in curved_walk_footprints.get(cell, []):
+	return _inside_curved_walk(point, cell)
+
+
+func _inside_curved_walk(point: Vector2, cell: Vector2i) -> bool:
+	for footprint: PackedVector2Array in curved_walk_footprints.get(cell, NO_FOOTPRINTS):
 		if Geometry2D.is_point_in_polygon(point, footprint):
 			return true
 	return false
@@ -548,11 +553,11 @@ func on_curved_walkway(point: Vector2) -> bool:
 func curved_street_height(point: Vector2, height: float) -> float:
 	if not height < CURVED_WALK_TOP:
 		return height
-	if on_curved_walkway(point):
+	var cell := Vector2i((point / CURVED_STREET_CELL_SIZE).floor())
+	if _inside_curved_walk(point, cell):
 		return CURVED_WALK_TOP
 	if height < CURVED_ROAD_TOP:
-		var cell := Vector2i((point / CURVED_STREET_CELL_SIZE).floor())
-		for footprint: PackedVector2Array in curved_road_footprints.get(cell, []):
+		for footprint: PackedVector2Array in curved_road_footprints.get(cell, NO_FOOTPRINTS):
 			if Geometry2D.is_point_in_polygon(point, footprint):
 				return CURVED_ROAD_TOP
 	return height

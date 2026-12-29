@@ -193,3 +193,20 @@ The median of the twelve block means per version went from 9.850 to 8.967 µs. T
 ### Other junction trials
 
 Keep the existing junction query. On the same baseline, skipping two inner samples with a 2.5 m inset matched all 65,536 seed 14791 gap and blocker checks (3,055 finite) but won only ten of twenty 15,664-query rounds. Median batch times were 83.612 and 83.710 ms. Using the approach grid for overlap membership did not reduce total traffic time in either seed 74 drive order. Removing the separate approach check alone saved 0.75% and 0.02%. Keeping a temporary non-intersecting driver slot instead of removing and reinserting it matched the same 65,536 queries, movement trace and six images. Traffic totals fell by only 0.14% and 0.51% while p95 rose from 1.812 to 1.841 and 1.746 to 1.757 ms. None of these trials ship.
+
+## Curved street heights
+
+Baseline 11657a14, Godot NG 26443087b, AMD Linux, CPUs 0–7 and 16–23. Reuse the same 8 m grid cell for walkway and road polygons. Use a constant empty array for missing cells. Walkways retain priority and higher surfaces still win.
+
+A temporary probe kept the old methods alongside the candidate. Seed 74, fresh XDG paths. Compare walkway membership and exact heights at incoming levels −0.2, 0 and 0.2 m. All 54,454 points matched. Time only the height loop at −0.2 m, alternating ABBA BAAB ABBA. Median of six batches per implementation.
+
+| Input | Points | Raised | Before ms | After ms |
+| --- | ---: | ---: | ---: | ---: |
+| All indexed road and walkway vertices including duplicates plus 30,000 random points within ±220 m X and ±160 m Z | 33,884 | 4,040 | 14.971 | 12.3535 |
+| Player and 16 city vehicle positions over 1,210 drive steps | 20,570 | 1,583 | 8.130 | 6.747 |
+
+The drive replay took 17% less CPU time in this lookup alone. Actual surface queries can skip this path. No frame rate or Windows improvement established. Both tram_signals and traffic_network_contacts passed.
+
+A separate packed vehicle origin list was again inconclusive with the current lane filter. Over 600 calls per variant in each seed 74 drive, traffic totals changed from 1158.583 to 1150.098 ms and from 1343.130 to 1344.661 ms in reverse order. Keep the existing transform list alone.
+
+Separate daytime Compatibility drives on Xvfb and llvmpipe with traffic colour offset zero and held throttle at 60 Hz matched player transforms and all city vehicle transforms, distances and speeds byte for byte. All RGB pixels matched at steps 40, 180, 360, 600, 900 and 1209.
