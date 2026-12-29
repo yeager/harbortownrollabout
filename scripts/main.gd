@@ -18130,6 +18130,12 @@ func _update_walker_cuffs(fabric: StandardMaterial3D) -> void:
 				var tab := attachment.find_child("CuffAdjustmentTab", true, false) as MeshInstance3D
 				tab.material_override = _material(fabric.albedo_color.darkened(.29), .88, false, "avatar_jacket_twill")
 
+func _build_everyday_legs(figure: Node3D, pose_name: String, stature: float) -> void:
+	# The floor in tools/build_everyday.py is 377 mm below the seat anchor.
+	var sole := preload("res://characters/Trainer.obj").get_aabb().position.y
+	var ankle_y := .66 - .377 / stature + .045 - sole
+	_build_driving_legs(figure, pose_name, Vector3(.149,.789,-.367), Vector3(.095,ankle_y,-.56))
+
 func _build_driving_legs(figure: Node3D, pose_name: String, right_knee: Vector3, right_ankle: Vector3) -> void:
 	var riding_legs := Node3D.new()
 	riding_legs.name = pose_name
@@ -19655,7 +19661,8 @@ func _build_depot() -> void:
 			Vector3(.18, .72, -.48), Vector3(.16, ankle_y, -.83))
 	_build_driving_legs(road_driver, "CarLegs",Vector3(.16,.77,-.35),Vector3(.15,.40,-.55))
 	_build_driving_legs(road_driver, "Golf cart legs", Vector3(.149,.789,-.367), Vector3(.154,.352,-.626))
-	_build_driving_legs(road_driver, "Everyday driver legs", Vector3(.149,.789,-.367), Vector3(.154,.352,-.56))
+	_build_everyday_legs(road_driver, "Everyday driver legs", 1.0)
+	_build_everyday_legs(road_driver, "Alma everyday legs", .88)
 	_build_driving_legs(road_driver, "Passaro driver legs", Vector3(.16,.77,-.35), Vector3(.15,.26,-.55))
 	_build_driving_legs(road_driver, "Taxi driver legs", Vector3(.16,.76,-.62), Vector3(.15,.31,-.77))
 	var boot_sole_offset := .045 - preload("res://characters/Trainer.obj").get_aabb().position.y
@@ -22223,7 +22230,7 @@ func _fit_everyday_traffic(model: Node3D, id: int) -> void:
 	person.scale = Vector3.ONE
 	var seat := model.find_child("Operator seat",true,false) as Node3D
 	person.position = model.to_local(seat.global_position) - Vector3.UP*.66
-	_build_driving_legs(person, "Seated legs", Vector3(.149,.789,-.367), Vector3(.154,.352,-.56))
+	_build_everyday_legs(person, "Seated legs", 1.0)
 	person.get_node("Seated legs").show()
 	_add_gripping_hands(person)
 	var arms: Array = person.get_meta("arms")
@@ -40522,7 +40529,8 @@ func _refresh_ui() -> void:
 		road_driver.get_node("AlmaMonsterLegs").visible = vehicle_index == MONSTER_TRUCK and play_as_alma
 		road_driver.get_node("Taxi driver legs").visible = vehicle_index == TAXI
 		road_driver.get_node("Golf cart legs").visible = vehicle_index == GOLF_CART
-		road_driver.get_node("Everyday driver legs").visible = vehicle_index in EVERYDAY
+		road_driver.get_node("Everyday driver legs").visible = vehicle_index in EVERYDAY and not play_as_alma
+		road_driver.get_node("Alma everyday legs").visible = vehicle_index in EVERYDAY and play_as_alma
 		if vehicle_index in BENCH_AND_CAR_DRIVERS:
 			road_driver.scale = Vector3.ONE * (.88 if play_as_alma else 1.0)
 			road_driver.position = everyday_seat - Vector3.UP * .66 * road_driver.scale.y

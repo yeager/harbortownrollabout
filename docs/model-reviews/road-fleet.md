@@ -120,3 +120,18 @@ Bob 1.3.1 and Blender 5.3.1 rebuilt the eight affected cars. Reopening the edita
 An experimental [brake disc](https://www.carid.com/centric/product-mpn-120-40036.html) effect increased mean frame times across all four views in the second shader trial. A vertex-only trial gave inconsistent timings. Both were discarded. The shipped correction changes the mesh and keeps the original shader.
 
 The moving comparison switched the 40 wheel meshes between the c92e8694 imports and current imports on the same cars. Linux llvmpipe Compatibility, Godot NG 26443087b, eight workers, 960 × 760. ABBA BAAB, six settling frames then 36 samples per block. At camera offsets 2.5, 11, 27 and 6 m (last in low light), draws held at 55, 152, 252 and 94. Mean ms changed from 41.12 to 38.20, 41.85 to 42.52, 46.95 to 42.30 and 33.36 to 32.21. P95 changed from 52.28 to 49.19, 49.59 to 51.58, 68.69 to 52.15 and 41.35 to 46.72. Mixed results and high variability preclude a general performance claim.
+
+## Everyday footwell clearance
+
+[Low-angle comparison](../verification/everyday-footwell.png), old pose on the left. The [Motor-Fan pedal photograph](https://car.motor-fan.jp/article/10009332) illustrates shoe placement inside the footwell. Dimensions come from the game mesh generator, not the photograph. The floor is 1.185 m wide and 377 mm below the seat. The original full-scale soles sat 30 mm below it, and the outer shoe crossed the lateral edge. Raising the feet alone still left a visible shoe under the sill. The new ankles use the trainer mesh bounds and driver scale, with 190 mm between centres. The knees and hip remain fixed.
+
+Bob 1.3.1 and Blender 5.3.1 rebuilt road IDs 66–75 with closed footwell sides and toe boards. Only the Fittings mesh buffers changed, adding 36 triangles per car without a new surface. The pinned engine passed everyday_cars for both player poses and everyday_traffic for all ten drivers, including sole height and lateral clearance checks. The traffic run recorded zero moving and parked overlap and 16,000 bridge contacts. Three low-angle crops show the previously exposed shoe and the corrected enclosure. No rating increase from this isolated fix.
+
+The performance investigation used ten occupied cars at 5, 11, 27 and 14 m lateral offsets, the last in low light. Pinned Linux Compatibility, Mesa llvmpipe, 960 × 760, directional shadows, moving camera, 10 warmup and 24 timed frames per pass, ABBA BAAB. Each cell gives baseline and candidate mean milliseconds per frame over 96 samples each.
+
+| Experiment | 5 m | 11 m | 27 m | 14 m |
+| --- | --- | --- | --- | --- |
+| Limit lower body to 8 m | 30.34 / 27.64 | 37.19 / 37.67 | 36.83 / 37.55 | 30.71 / 33.00 |
+| Disable occupant shadows | 34.33 / 34.37 | 34.35 / 33.70 | 39.12 / 42.42 | 34.46 / 32.68 |
+
+Neither experiment shipped. Lower draw counts did not yield consistent frame time gains. The 5 m range control had identical draw counts and pixels, so its timing difference illustrates noise. No Windows or GPU performance claim.

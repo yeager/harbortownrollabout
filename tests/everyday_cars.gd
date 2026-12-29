@@ -104,6 +104,14 @@ func run() -> void:
 			var seat: Node3D = game.vehicle_model.find_child("Operator seat",true,false)
 			var hip := driver.to_global(Vector3.UP*.66)
 			check(hip.distance_to(seat.global_position)<.001, ["seat",id])
+			if id in game.EVERYDAY:
+				var legs := driver.get_node("Alma everyday legs" if alma else "Everyday driver legs") as Node3D
+				for side in ["Left boot", "Right boot"]:
+					var boot := legs.get_node(side) as MeshInstance3D
+					var sole := (body.global_transform.affine_inverse() * boot.global_transform * boot.get_aabb()).position.y
+					check(boot.is_visible_in_tree() and absf(sole - body.to_local(seat.global_position).y + .377) < .001, ["floor", id, alma, side, sole])
+					var footprint := body.global_transform.affine_inverse() * boot.global_transform * boot.get_aabb()
+					check(footprint.position.x > -.5925 and footprint.end.x < .5925 and footprint.position.z > -.815, ["footwell", id, alma, side])
 			var crown := 0.0
 			var head := Vector3.ZERO
 			for mesh: MeshInstance3D in driver.find_children("*","MeshInstance3D",true,false):

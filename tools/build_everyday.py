@@ -89,6 +89,10 @@ def build(i,label,l,b,w,r,h,n,t):
     seat = .507+lift
     deck = seat-.377
     trim.box((0,deck-.024,0),(1.185,.048,1.63),DARK,.078)
+    # Close the open sides and toe end between the floor pan and the sills.
+    for side in (-1, 1):
+        trim.box((side*.603,deck+.099,-.56),(.038,.216,.502),DARK)
+    trim.box((0,deck+.099,-.797),(1.17,.216,.036),DARK)
     trim.box((0,deck+.084,.24),(1.386,.137,1.164),TRIM,.036)
     for s in (-1,1):
         # Both Bob pressings retain the negative space swept by the tyres.

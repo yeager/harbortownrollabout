@@ -27,6 +27,12 @@ func run() -> void:
 		metres[id] = 0.0
 		car.review_id = id
 		car.previous = car.actor.position
+		var seat: Node3D = car.model.find_child("Operator seat",true,false)
+		for side in ["Left boot", "Right boot"]:
+			var boot: MeshInstance3D = car.model.get_node("TrafficOccupants/Driver/Seated legs/" + side)
+			var bounds := seat.global_transform.affine_inverse() * boot.global_transform * boot.get_aabb()
+			assert(absf(bounds.position.y + .377) < .001)
+			assert(bounds.position.x > -.1875 and bounds.end.x < .9975 and bounds.position.z > -.912)
 
 		var panel: MeshInstance3D = car.model.find_child("Everyday enamel",true,false)
 		coats[panel.material_override.albedo_color] = true
