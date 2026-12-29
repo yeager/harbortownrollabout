@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Limit distant delivery van details and check both sides at four distances](test-reviews/delivery-van-stalls.md#distant-detail-range).
 - [x] [Identify both remaining avenue stalls and reject duplicate van signage after eight drives](test-reviews/delivery-van-stalls.md).
 - [x] [Prepare pavilion glass and van upholstery during startup and compare four avenue drives](test-reviews/pavilion-warmup.md).
 - [x] [Fit the A-tractor body seams, simplify the bonnet outline and verify the menu image](model-reviews/mixed-fleet.md#a-tractor-bodywork).

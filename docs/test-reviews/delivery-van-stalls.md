@@ -27,3 +27,15 @@ Same pinned Linux Compatibility setup, script arguments and isolated profiles as
 Across 600 frames per version the combined target frames averaged 363.07 → 131.30 ms per drive. Frames over 150 ms fell from eight to zero and p99 fell from 159.33 to 100.04 ms. However, pooled throughput fell from 15.89 to 14.83 FPS. Both series favored A on throughput. Equipment preparation averaged 4.610 → 5.125 seconds. Preparation plus the measured drive averaged 14.05 → 15.24 seconds.
 
 Rejected for default use. Run-to-run variation prevents attributing the entire slowdown to the samples. The test gives no hardware GPU or Windows estimate. Keep the two stalls open. A different approach could test reusing existing shaded sign programs while retaining the original lettering, illumination and viewing distance.
+
+## Distant detail range
+
+A separate test limits rendering of 30 small fittings, two emblems and four labels on the parked delivery van. The engine applies a 116 m end distance and 6 m hysteresis margin. The colored side panels and body remain. This avoids submitting the markings on this approach without adding work to the splash. A closer approach can still trigger first-use compilation.
+
+[Side checks](../verification/van-range.jpg) show the revised van at 6 m above paired crops at 126 and 160 m. Each pair shows full detail followed by limited detail. At 1920 × 1080 with a 65° field of view, both sides matched exactly at 6 and 105 m. At 126 m the two sides changed by 14 and 15 pixels. At 160 m each changed by nine. The distant lettering disappears, which may be more apparent when zooming. The close model is unchanged and receives no rating increase.
+
+[Four drives](van-range.csv) followed the pavilion protocol. A1 used 6f73fcb2. A2 restored the original unrestricted distances before warmup. B1 and B2 used the new limits. All four matched both path checksums and the final RGB image. Average draw calls dropped from 3919.33 to 3910.39. Mean frame times in run order were 68.28, 99.27, 91.25 and 109.05 ms. The two controls varied substantially, including game update times of 5.20 and 7.68 ms. These drives do not establish an average FPS improvement.
+
+At the final viewpoint, toggling only the limits within one scene gave 4546 → 4510 draw calls and 472405 → 472045 primitives with identical RGB. Sixteen blocks in ABBA BAAB BAAB ABBA order used five settling and fifteen timed frames each. Mean render times were 95.26 → 93.86 ms. Block variation exceeded the difference. Retain the submission reduction and recheck close first appearances on hardware.
+
+The fleet parking checks passed, and the lettering test verified both sides across all seven locales and the 36 limited parts.

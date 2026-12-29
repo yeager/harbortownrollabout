@@ -24,6 +24,17 @@ func run() -> void:
 	}
 	var fields: Array[Node] = van.find_children("Delivery livery field*", "MeshInstance3D", true, false)
 	assert(fields.size() == 2)
+	for field: MeshInstance3D in fields:
+		assert(is_zero_approx(field.visibility_range_end))
+	var limited := 0
+	var emblems := 0
+	for part: GeometryInstance3D in van.find_children("*", "GeometryInstance3D", true, false):
+		if part is Sprite3D:
+			emblems += 1
+		if part is Sprite3D or part is Label3D or part.visibility_range_end > 0.0:
+			assert(part.visibility_range_end == 116.0 and part.visibility_range_end_margin == 6.0)
+			limited += 1
+	assert(emblems == 2 and limited == 36)
 	for lettering: Label3D in van.titles + van.slogans:
 		var matching := fields.filter(func(field: MeshInstance3D) -> bool:
 			var bounds: AABB = (van.global_transform.affine_inverse() * field.global_transform) * field.get_aabb()
