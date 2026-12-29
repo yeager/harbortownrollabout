@@ -240,6 +240,7 @@ var apartment_lights: Array[StandardMaterial3D] = []
 var quay_stair_light: StandardMaterial3D
 var city_env: Environment
 var camper_glazing: ShaderMaterial
+var _saloon_grille: MultiMesh
 var _pickup_finishes := {}
 var rally_coupe_glazing: ShaderMaterial
 var moored_windscreen: StandardMaterial3D
@@ -28908,6 +28909,39 @@ func _instantiate_road_model(index: int) -> Node3D:
 		work_vehicle_yard._warning_beacon(model, Vector3(.31, 1.66, -.70))
 	return model
 
+
+func _fit_saloon_grille(model: Node3D) -> void:
+	var blades := model.find_children("Radiator chrome blade*", "MeshInstance3D", true, false)
+	if blades.size() != 21:
+		return
+	if not _saloon_grille:
+		var blade := blades[0] as MeshInstance3D
+		var chrome := blade.get_active_material(0).duplicate() as StandardMaterial3D
+		chrome.cull_mode = BaseMaterial3D.CULL_BACK
+		chrome.roughness = .17
+		chrome.metallic = .61
+		chrome.albedo_color = Color("#e6ebf0")
+		var mesh := blade.mesh.duplicate() as ArrayMesh
+		mesh.surface_set_material(0, chrome)
+		_saloon_grille = MultiMesh.new()
+		_saloon_grille.transform_format = MultiMesh.TRANSFORM_3D
+		_saloon_grille.mesh = mesh
+		_saloon_grille.instance_count = blades.size()
+		for i in blades.size():
+			var part := blades[i] as MeshInstance3D
+			# Match the flat backing so the blade tips stay outside it.
+			var pose := Transform3D(Basis.IDENTITY, part.position)
+			pose.origin.y = .694
+			pose.basis.z *= .55
+			pose.basis.y *= .388 / mesh.get_aabb().size.y
+			_saloon_grille.set_instance_transform(i, pose)
+	var grille := MultiMeshInstance3D.new()
+	grille.name = "Saloon radiator blades"
+	grille.multimesh = _saloon_grille
+	blades[0].get_parent().add_child(grille)
+	for part in blades:
+		part.hide()
+
 func _fit_pickup_surfaces(model: Node3D) -> void:
 	# Only closed opaque shells. Keep the steel maps, lamp lenses and upholstery intact.
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
@@ -29040,6 +29074,8 @@ func _build_road_model(index: int) -> Node3D:
 			camper_glazing = ShaderMaterial.new()
 			camper_glazing.shader = preload("res://environment/camper_glazing.gdshader")
 			camper_glazing.set_shader_parameter("skyline", preload("res://environment/portland_landing_pad.exr"))
+	if index == MAYBAR:
+		_fit_saloon_grille(model)
 	if index == SYBERTRAK:
 		_fit_pickup_surfaces(model)
 	if index == CHEVRAY_G20:

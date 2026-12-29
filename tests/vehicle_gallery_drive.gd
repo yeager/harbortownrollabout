@@ -800,6 +800,22 @@ func check_driving(game) -> void:
 				printerr("Pickup clear shields must stay separate from the light emitters")
 				quit(1)
 				return
+		if index == game.MAYBAR:
+			var grille := game.vehicle_model.find_child("Saloon radiator blades", true, false) as MultiMeshInstance3D
+			var parked_grille := game.parked_cars[index].find_child("Saloon radiator blades", true, false) as MultiMeshInstance3D
+			var backing := game.vehicle_model.find_child("Grille dark recessed face", true, false) as MeshInstance3D
+			if not grille or not backing or not parked_grille or parked_grille.multimesh != grille.multimesh or grille.multimesh.instance_count != 21:
+				printerr("Missing saloon radiator assembly")
+				quit(1)
+				return
+			var panel := backing.transform * backing.get_aabb()
+			# The headless dummy renderer returns identity for all instance transforms.
+			for i in (0 if DisplayServer.get_name() == "headless" else 21):
+				var bounds := grille.multimesh.get_instance_transform(i) * grille.multimesh.mesh.get_aabb()
+				if bounds.end.z <= panel.end.z or bounds.position.z >= panel.end.z or absf(bounds.get_center().y - panel.get_center().y) > .001 or absf(bounds.size.y - panel.size.y) > .01:
+					printerr("Saloon radiator blade must meet the backing along its full height ", bounds, panel)
+					quit(1)
+					return
 		if index == game.SYBERTRAK and not check_pickup_reverse_camera(game):
 			quit(1)
 			return

@@ -106,3 +106,11 @@ The previous eye height of 1.476 m barely cleared the 1.456 m rim. Axel now sits
 ### Speed display follow-up
 
 The speed label now occupies the driver side of the central display. The reverse feed keeps its original center. The existing sign fitter limits text to 195 mm when the reading changes. [Six cockpit crops](../verification/ev-speed.jpg) show Axel on the left and Alma on the right at 0, 36 and 125 km/h in the 960 × 760 Linux Compatibility view. Each crop reaches the right edge of the frame. The units are now fully visible. These checks cover the default cockpit angle.
+
+## Luxury saloon grille
+
+[The reference close-up](https://www.autobics.com/wp-content/uploads/2022/12/2023-Mercedes-Maybach-S-Class-Haute-Voiture-Grill.jpg) shows continuous bright vertical ribs against dark recesses. The old ribs tipped through the backing at their upper ends. [Four paired views](../verification/saloon-grille.jpg) show the original on the left. The right uses one shared array of 21 vertical blades with 11 mm depth and a brighter polished finish. The first darker trial lost contrast and full-depth blades obscured too much of the backing from the side.
+
+Material rises from 55 to 60. The rectangular surround, simplified lamps and squared shoulders still limit likeness. Provisional minimum 60/100.
+
+Pinned Linux Compatibility on llvmpipe at 960 × 760, four alternating blocks per variant and view, four warm-up frames then twelve moving frames per block. Including shadows the isolated views saved 40 draw calls each. Mean milliseconds changed from 37.39 to 35.54, 28.31 to 25.62, 30.21 to 26.79 and 31.35 to 32.90. Timing was mixed and excludes city traffic.

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit and batch the luxury saloon grille](model-reviews/south-fleet.md#luxury-saloon-grille)
 - [x] [Avoid repeated dashboard speed formatting](test-reviews/dash-reading.md)
 - [x] [Keep electric pickup speed units visible for both drivers](model-reviews/south-fleet.md#speed-display-follow-up)
 - [x] [Fit both electric pickup drivers and align their cockpit views](model-reviews/south-fleet.md#electric-pickup-driving-position)
