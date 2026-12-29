@@ -6812,6 +6812,10 @@ func _build_road_network() -> void:
 	const PAINT_Y := -.011
 	const CROSS_STREET_ZEBRA := 6.35
 	var paint: Array[Transform3D] = []
+	var kerbs: Array[Transform3D] = []
+	var kerb_body := StaticBody3D.new()
+	kerb_body.name = "Central kerb collisions"
+	add_child(kerb_body)
 	marking_finish = _noise_material(Color("#ededed"), Color.WHITE, 2.3, .12)
 	marking_finish.set_shader_parameter("road_paint", true)
 	road_finish = _noise_material(Color("#111213"), Color("#27292b"), 4.0, .15)
@@ -6837,18 +6841,26 @@ func _build_road_network() -> void:
 				direction * (walk_start + walk_length / 2) + edge * side * (ROAD_HALF + CENTRAL_SIDEWALK_WIDTH * .5) + Vector3.DOWN * 0.07, Color("#aaa899"), true)
 			walk.material_override = sidewalk_finish
 			var kerb_end := end_distance - ROAD_HALF if direction.x == 0 else end_distance
-			var length := kerb_end - start_distance
-			var middle: Vector3 = direction * (start_distance + length / 2)
-			_make_box("Kerb", direction.abs() * length + edge.abs() * 0.22 + Vector3.UP * 0.18,
-				middle + edge * side * 4.91, Color("#ddd6ba"), true)
-			var stripe_spans: Array[Vector2]
+			# Road and pavement are level here. Leave the full crossing
+			# approach clear in both the visible edging and its collision.
+			var edge_spans: Array[Vector2]
 			if direction.x != 0.0:
-				stripe_spans = [Vector2(start_distance, 10.55), Vector2(13.45, kerb_end)]
+				edge_spans = [Vector2(start_distance, 10.55), Vector2(13.45, kerb_end)]
 			else:
-				stripe_spans = [Vector2(CROSS_STREET_ZEBRA + 1.2, kerb_end)]
-			for span in stripe_spans:
+				edge_spans = [Vector2(CROSS_STREET_ZEBRA + 1.45, kerb_end)]
+			for span in edge_spans:
+				var size: Vector3 = direction.abs() * (span.y - span.x) + edge.abs() * .22 + Vector3.UP * .18
+				var middle: Vector3 = direction * ((span.x + span.y) * .5)
+				var center: Vector3 = middle + edge * side * (ROAD_HALF + .11)
+				kerbs.append(Transform3D(Basis.from_scale(size), center))
+				var shape := CollisionShape3D.new()
+				var box := BoxShape3D.new()
+				box.size = size
+				shape.shape = box
+				shape.position = center
+				kerb_body.add_child(shape)
 				var border_size: Vector3 = direction.abs() * (span.y - span.x) + edge.abs() * .12 + Vector3.UP * .008
-				var border_position: Vector3 = direction * ((span.x + span.y) * .5) + edge * side * (ROAD_HALF - .18)
+				var border_position: Vector3 = middle + edge * side * (ROAD_HALF - .18)
 				border_position.y = PAINT_Y
 				paint.append(Transform3D(Basis.from_scale(border_size), border_position))
 		const DASH_LENGTH := 3.0
@@ -6862,6 +6874,7 @@ func _build_road_network() -> void:
 	for z in [-CROSS_STREET_ZEBRA, CROSS_STREET_ZEBRA]:
 		for x in range(-4, 5):
 			paint.append(Transform3D(Basis.from_scale(Vector3(.50, .008, 2.1)), Vector3(x, PAINT_Y, z)))
+	_batch_world_boxes("Central kerb", kerbs, _material(Color("#ddd6ba")))
 	_batch_world_boxes("Central road paint", paint, marking_finish)
 
 func _batch_world_boxes(label: String, boxes: Array[Transform3D], finish: Material, size := Vector3.ONE) -> void:

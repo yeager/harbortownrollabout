@@ -48,6 +48,8 @@ func check_geometry(game) -> void:
 	if marks_checked == 0:
 		fail("Expected road paint at Stationsallén")
 		return
+	if not check_central_kerbs(game):
+		return
 	# The dummy renderer does not retain MultiMesh instance transforms.
 	if DisplayServer.get_name() != "headless" and not check_zebra_heights(game):
 		return
@@ -371,4 +373,46 @@ func check_zebra_heights(game: Node3D) -> bool:
 		fail("No grouped zebra stripes found")
 		return false
 	print("Zebra paint follows the surface at ", checked, " samples")
+	return true
+
+func check_central_kerbs(game: Node3D) -> bool:
+	var body := game.get_node("Central kerb collisions") as StaticBody3D
+	var spans: Array[AABB] = []
+	for shape: CollisionShape3D in body.get_children():
+		var size := (shape.shape as BoxShape3D).size
+		spans.append(shape.global_transform * AABB(-size * .5, size))
+	if spans.size() != 12:
+		fail("Expected twelve raised central kerb sections")
+		return false
+	if DisplayServer.get_name() != "headless":
+		var unmatched := spans.duplicate()
+		for batch: MultiMeshInstance3D in game.find_children("Central kerb*", "MultiMeshInstance3D", false, false):
+			for i in batch.multimesh.instance_count:
+				var pose := batch.global_transform * batch.multimesh.get_instance_transform(i)
+				var bounds := pose * batch.multimesh.mesh.get_aabb()
+				var match_index := unmatched.find_custom(func(span: AABB): return span.is_equal_approx(bounds))
+				if match_index == -1:
+					fail("Kerb mesh lacks matching collision at " + str(bounds))
+					return false
+				unmatched.remove_at(match_index)
+		if not unmatched.is_empty():
+			fail("Invisible kerb collision at " + str(unmatched.front()))
+			return false
+	var space := game.get_world_3d().direct_space_state
+	for direction: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+		var crossing := 12.0 if direction.x != 0.0 else 6.35
+		for side: float in [-1, 1]:
+			var center := direction * crossing + direction.cross(Vector3.UP) * side * 4.91
+			for offset: float in [-1.25, 0, 1.25, 2.0]:
+				var point := center + direction * offset
+				var ray := PhysicsRayQueryParameters3D.create(point + Vector3.UP * .12, point)
+				var hit := space.intersect_ray(ray)
+				if offset == 2.0:
+					if hit.get("collider") != body:
+						fail("Missing raised kerb beyond the crossing at " + str(point))
+						return false
+				elif not hit.is_empty():
+					fail("Raised obstacle across zebra approach at " + str(point))
+					return false
+	print("Verified eight level zebra approaches and their adjacent raised kerbs.")
 	return true
