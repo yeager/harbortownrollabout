@@ -7040,11 +7040,35 @@ func _build_shopping_arcade() -> void:
 		var seat := preload("res://environment/arcade_bench.glb").instantiate() as Node3D
 		seat.position = bench
 		arcade.add_child(seat)
-	_make_box("Main entrance header", Vector3(4.85,.21,.23), Vector3(0,3.05,5.65), frame, false, arcade)
+	var entrance := preload("res://environment/city_infill.gd").Lot.new()
+	entrance.name = "Arcade entrance"
+	arcade.add_child(entrance)
+	var trim := _material(frame, .37)
+	trim.resource_name = "entrance trim"
+	trim.metallic = .38
+	var glass := _material(Color(.40,.64,.70,.34), .14)
+	glass.resource_name = "sidelights"
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var pane := QuadMesh.new()
+	pane.size = Vector2(1.04, 2.80)
+	var film := _material(Color("#e8eee4"), .55)
+	film.resource_name = "glass markings"
+	film.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var decal := QuadMesh.new()
+	decal.size = Vector2(.095,.036)
+	entrance.box(trim, Vector3(0,3.098,5.65), Vector3(4.85,.306,.23), "Header")
 	for x in [-2.30,-1.18,1.18,2.30]:
-		_make_box("Entrance jamb", Vector3(.085,2.95,.15), Vector3(x,1.48,5.65), frame, false, arcade)
+		entrance.box(trim, Vector3(x,1.472,5.65), Vector3(.085,2.946,.23), "Jamb")
 	for x in [-1.74,1.74]:
-		_make_box("Entrance glass sidelight", Vector3(1.02,2.75,.11), Vector3(x,1.54,5.69), Color("#648890"), false, arcade)
+		entrance.box(trim, Vector3(x,.0745,5.65), Vector3(1.035,.151,.23), "Sill")
+		entrance.add(glass, pane, Transform3D(Basis.IDENTITY, Vector3(x,1.5475,5.69)), "Sidelight")
+		for height in [.96, 1.48]:
+			for i in 7:
+				entrance.add(film, decal, Transform3D(Basis.IDENTITY, Vector3(x + (i - 3) * .14,height,5.692)), "Decal")
+	entrance.finish()
+	for label in ["Infill sidelights", "Infill glass markings"]:
+		entrance.get_node(label).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_make_box("Recessed entrance mat", Vector3(2.20,.025,1.15), Vector3(0,.006,5.36), Color("#4c5654"), false, arcade)
 	_make_box("Entrance sign beam", Vector3(6.7,.67,.34), Vector3(0,3.60,9.43), Color("#203940"), false, arcade)
 	var sign := _station_sign("Glasgården", Vector3(0,3.61,9.62), .0069, Color("#f0eee0"), 0, arcade)
@@ -7147,13 +7171,20 @@ func _build_shopping_ground_floor(arcade: Node3D, brick: Color, frame: Color, ma
 		light.light_energy = .83
 		light.position = Vector3(0,3.07,z)
 		arcade.add_child(light)
-	var joint := Color("#a49b91")
+	var interior := preload("res://environment/city_infill.gd").Lot.new()
+	interior.name = "Arcade hall finishes"
+	arcade.add_child(interior)
+	var joint := _material(Color("#a49b91"))
+	joint.resource_name = "floor joints"
+	var timber := _material(wood.lightened(.10))
+	timber.resource_name = "timber slats"
 	for x in [-2.4,-1.2,0.0,1.2,2.4]:
-		_make_box("Longitudinal floor joint", Vector3(.012,.002,14.18), Vector3(x,.0005,-1.7), joint, false, arcade)
-	for row in range(12):
-		_make_box("Transverse floor joint", Vector3(6.7,.002,.012), Vector3(0,.0007,-8.25+row*1.2), joint, false, arcade)
-	for index in range(27):
-		_make_box("Entrance hall timber slat", Vector3(.084,2.64,.12), Vector3(-2.51+index*.192,1.56,-8.59), wood.lightened(.10), false, arcade)
+		interior.box(joint, Vector3(x,.0005,-1.7), Vector3(.012,.002,14.18), "Longitudinal joint")
+	for row in 12:
+		interior.box(joint, Vector3(0,.0007,-8.25+row*1.2), Vector3(6.7,.002,.012), "Transverse joint")
+	for index in 27:
+		interior.box(timber, Vector3(-2.51+index*.192,1.56,-8.59), Vector3(.084,2.64,.12), "Timber slat")
+	interior.finish()
 	_make_roadside_solid("Hall bench", Vector3(3.2,.43,.65), Vector3(0,.22,-7.65), wood, true, arcade)
 
 func _build_west_district() -> Array[Transform3D]:

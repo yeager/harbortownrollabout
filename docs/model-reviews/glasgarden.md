@@ -2,9 +2,9 @@
 
 [Original left and revised right](../verification/glasgarden.jpg). The rows show the street, rear, midnight approach and entrance. This arcade is separate from the larger shopping centre. [Atrium Ljungberg’s Sickla Galleria entrance](https://www.al.se/press/nyheter/2026/nya-butiksetableringar-starker-sicklas-utbud/) provided a local comparison for wide glazed shop bays, brick colour, projecting canopy and contrasting lettering. Glasgården is fictional.
 
-The 3 cm horizontal opening under the upper storey exposed daylight along the rear and sides. The revised shell meets the walls at 3.25 m while keeping its roof height. Five rear windows now break up the blank wall. Four shopfronts and five upper front bays share their finish with the rear windows. Each bay has a continuous surround and evenly spaced divisions. The upper panes have stable blind heights and occupancy. The central sliding entrance remains independent.
+The 3 cm horizontal opening under the upper storey exposed daylight along the rear and sides. The revised shell meets the walls at 3.25 m while keeping its roof height. Five rear windows now break up the blank wall. Four shopfronts and five upper front bays share their finish with the rear windows. Each bay has a continuous surround and evenly spaced divisions. The upper panes have stable blind heights and occupancy. The central passage remains open.
 
-Provisional **55/100**. Shape 60 for the recessed arcade and continuous canopy. Detail 60 for the recessed displays, glazing, downpipes, benches and lamps. Colour 65 for legible lettering and warm and cool contrasts. Material 55 for continuous brick courses with recessed mortar, limited by opaque glazing with simulated reflections. Likeness 55 for the broad entrance rhythm with simplified sides. In-game 65 for clear wayfinding and walkable entrances. The shopping test checks both automatic entrances, twelve parking spaces, all fourteen bays, front clearance and the wall joint.
+Initial provisional **55/100**. Shape 60 for the recessed arcade and continuous canopy. Detail 60 for the recessed displays, glazing, downpipes, benches and lamps. Colour 65 for legible lettering and warm and cool contrasts. Material 55 for continuous brick courses with recessed mortar, limited by opaque glazing with simulated reflections. Likeness 55 for the broad entrance rhythm with simplified sides. In-game 65 for clear wayfinding and walkable entrances. The shopping test checks both automatic entrances, twelve parking spaces, all fourteen bays, front clearance and the wall joint.
 
 ## Rendering
 
@@ -160,3 +160,24 @@ The revised street warmup uses the parked Supercar guide and the indicator mater
 Preparation averaged 135 ms longer. Both runs reduced the first flash, library and trailer frame times. Police frame timing varied. The main benefit is fewer first-use stalls. All measured frames still exceeded 33.33 ms under llvmpipe.
 
 The equipment test verified the four live meshes, finishes and light placement once each, with zero remaining warmup viewports. The 1280 × 720 menu matched the previous hopper run in RGB. The Supercar gallery driving and indicator test passed.
+
+## Framed sidelights
+
+[Before and after](../verification/glasgarden-sidelights.jpg). The rows show the night approach, daytime threshold and view from inside. The [ASSA ABLOY slim framed system](https://www.assaabloyentrance.com/global/en/solutions/products/automatic-doors/sliding-doors/sliding-door-systems/slim-doors/assa-abloy-sl500-se) informed the continuous metal surround. [ADS window film](https://www.adswindowfilms.co.uk/window-films/manifestation-film/) illustrates paired rows of markings. The passage remains open. The separate shopping centre has automatic doors.
+
+The old opaque blocks ended 165 mm above ground. Each new pane overlaps a sill, two jambs and the header. Deeper jambs meet the brick frontage and the header reaches the upper floor. The two translucent panes and markings are visible inside and outside. The existing collision barriers remain in place. The portal uses three meshes. The 27 timber slats and 17 floor joints use two more.
+
+Provisional **55/100**. Shape 60, detail 65 for the joined frames and markings, colour 65, material 60 for the transparent sidelights and metal finish, likeness 55 because side elevations and display glass are still simplified, integration 65. The dim markings against bright paving need another contrast review.
+
+Separate launches on pinned Godot NG 26443087b with Linux llvmpipe at 960 × 760, seed 74 and 52 m far plane. Compare 73955391 with this revision using six warm frames and twelve measured frames per camera. Some captures overlapped other local work. These are inspection samples with variable city draws, insufficient for an FPS claim.
+
+| Camera | Draw calls | Mean ms |
+| --- | ---: | ---: |
+| Street | 929 → 835 | 63.41 → 57.09 |
+| Rear | 1384 → 1294 | 66.91 → 70.24 |
+| Night street | 483 → 437 | 63.18 → 67.34 |
+| Night entrance | 312 → 254 | 60.56 → 57.96 |
+| Day entrance | 658 → 553 | 57.88 → 59.16 |
+| Inside looking out | 6453 → 6477 | 165.91 → 124.00 |
+
+The shopping centre and building occlusion scenarios passed. The portal checks cover pane bounds, transparency, trim clearance, floor continuity and batched element counts.

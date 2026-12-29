@@ -155,6 +155,27 @@ func verify() -> void:
 	var upper := arcade.get_node("Arcade upper storey") as MeshInstance3D
 	var rear := arcade.get_node("Arcade rear wall") as MeshInstance3D
 	assert(upper.material_override is ShaderMaterial and upper.material_override == rear.material_override)
+	var portal := arcade.get_node("Arcade entrance") as Node3D
+	var portal_parts: Dictionary = portal.get_meta("semantic_parts")
+	assert(portal.get_child_count() == 3)
+	assert(portal_parts["Jamb"] == 4 and portal_parts["Sill"] == 2 and portal_parts["Decal"] == 28)
+	var panels := portal.get_node("Infill sidelights") as MeshInstance3D
+	var tint := panels.mesh.surface_get_material(0) as StandardMaterial3D
+	assert(tint.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and tint.albedo_color.a < .5)
+	assert(tint.cull_mode == BaseMaterial3D.CULL_DISABLED)
+	assert(panels.mesh.get_faces().size() == 12)
+	for point in panels.mesh.get_faces():
+		assert(absf(point.x) >= 1.219 and absf(point.x) <= 2.261)
+		assert(point.y > .14 and point.y < 2.95)
+	var surround := portal.get_node("Infill entrance trim") as MeshInstance3D
+	assert(surround.get_aabb().end.y >= (upper.transform * upper.get_aabb()).position.y)
+	assert(surround.get_aabb().position.z < 5.54)
+	for point in surround.mesh.get_faces():
+		assert(point.y >= 2.944 or absf(point.x) > 1.13)
+	var hall := arcade.get_node("Arcade hall finishes") as Node3D
+	var details: Dictionary = hall.get_meta("semantic_parts")
+	assert(hall.get_child_count() == 2 and details["Timber slat"] == 27)
+	assert(details["Longitudinal joint"] == 5 and details["Transverse joint"] == 12)
 	var metal := arcade.get_node("Arcade metalwork")
 	var fittings: Dictionary = metal.get_meta("semantic_parts")
 	assert(metal.get_child_count() == 1 and fittings["Bearing plate"] == 6)
