@@ -335,8 +335,21 @@ func run() -> void:
 	var pavilion = infill.get_node("north_pavilion")
 	var shelter: Dictionary = pavilion.get_meta("semantic_parts")
 	var supports := pavilion.get_node("Infill graphite steel") as MeshInstance3D
-	assert(is_equal_approx(supports.get_aabb().position.y, .265), "Bench feet must reach paving")
+	assert(is_equal_approx(supports.get_aabb().position.y, .265), "Pavilion steelwork must start at paving height")
 	assert(shelter["pavilion beam"] == 2 and shelter["pavilion windscreen"] == 3)
+	for fitting in ["post base plate", "post shoe", "beam socket", "beam saddle", "windscreen mullion"]:
+		assert(shelter[fitting] == 4)
+	var fittings: PackedVector3Array = supports.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for x in [-3.9, 3.9]:
+		for z in [-2.5, 2.5]:
+			var plate := Vector3(x + .13, .265, z + .13)
+			var saddle := Vector3(x + .16, 2.825, z + .12)
+			assert(Array(fittings).any(func(v): return v.distance_to(plate) < .001))
+			assert(Array(fittings).any(func(v): return v.distance_to(saddle) < .001))
+	var cap := pavilion.get_node("Infill standing seam roof") as MeshInstance3D
+	assert(cap.get_aabb().size.is_equal_approx(Vector3(8.7, .04, 6.1)))
+	assert(is_equal_approx(cap.get_aabb().position.y, 3.29))
+	assert(mesh_cost(cap).triangles == 12 and mesh_cost(supports).surfaces == 1)
 	var screen := pavilion.get_node("Infill pavilion glass") as MeshInstance3D
 	assert(mesh_cost(screen).triangles == 6)
 	var screen_finish := screen.mesh.surface_get_material(0) as ShaderMaterial

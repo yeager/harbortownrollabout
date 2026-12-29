@@ -4,7 +4,7 @@
 
 The previous 7.8 m windscreen was an opaque glowing slab. Three clear panels now meet at mullions between a sill and a beam. Two bands of dots make the screen visible from both approaches. A second beam supports the front joist ends. The rear collision wall and open front remain in place. The service courtyard still uses its separate illuminated entrance glass. A first trial broke that shared dependency and was discarded.
 
-A mirrored one-panel test against white with no lighting exposed different transmission at normal incidence. The front and rear centre pixels measured 196 and 64 out of 255. Using the absolute view angle yielded 196 from both directions in the lit trial. The unshaded trial produced matching RGB (218, 232, 236) from both sides. The visual approximation lacks reflected scenery. The roof edge and posts still need hardware. Provisional **55/100**.
+A mirrored one-panel test against white with no lighting exposed different transmission at normal incidence. The front and rear centre pixels measured 196 and 64 out of 255. Using the absolute view angle yielded 196 from both directions in the lit trial. The unshaded trial produced matching RGB (218, 232, 236) from both sides. The visual approximation lacks reflected scenery. The initial 55/100 review identified missing roof edge and post hardware. See the [revised joints](#post-and-roof-joints).
 
 ## Young oak
 
@@ -59,3 +59,22 @@ The four young oaks now use five lobed leaves on each shared stem. The existing 
 In daylight, the finer leaf clusters and broken shadow read at walking distance. Some gaps remain and the five blades share a plane. Likeness and minimum score rise to **60/100**. A ten-card trial left larger gaps and failed to improve any of the three isolated views versus the previous single leaves. It also changed subsequent seeded branching. Keep twelve cards per shoot.
 
 Same Linux software renderer, views and sampling as the crown review. Isolated median block means in ms changed from 3.79 to 3.92, 11.96 to 12.78 close and 11.88 to 12.16 wide. The paused city changed from 44.67 to 43.80 at walking distance and 32.67 to 33.17 close. Draw counts remained 2,070 and 2,415. This visual change adds no geometry and demonstrates no general speed gain.
+
+## Post and roof joints
+
+The [Geomere shelter photograph](https://www.mmcite.com/upload/2248-ge-geomere-steel-glass-bus-shelter-07-gallery-large-1024x0.jpg) from [mmcité](https://www.mmcite.com/en/geomere) shows a thin projecting roof edge and narrow steel framing around the glass. The [in-game comparison](../verification/north-pavilion-joints.jpg) pairs the previous lot on the left with the new one on the right, from the front and back by day, then on summer and winter nights.
+
+The timber soffit sits below a 40 mm roof cap with a 50 mm projection. Each post sits in a graphite shoe on a 260 mm square plate. The beam saddles meet the front and rear beams. The glazing bars now meet the sill at 350 mm above the lot origin. An initial steelwork check caught the old lower ends extending 65 mm beneath the paving. After correction the access test verified all four plate and saddle locations, the glass wall and the open entrance. All 39 existing destinations retained two metres of clearance.
+
+Detail and reference likeness rise from 55 to 60. The slim cap and steel screen frame bring the shelter closer to the reference, while the exposed timber beams, opaque roof and simplified unreflective glass limit the comparison. The provisional overall rating is **60/100**. The design adds 204 triangles to the procedural lot (5,562 to 5,766). The steel hardware shares the bench batch. Box surfaces reuse the residential materials and UVs.
+
+Godot NG 26443087b on Linux Compatibility with eight llvmpipe workers at 960 × 760. The paused city swapped only the pavilion lot against 98e0f7a3. Three ABBA rounds per view, four settling and twelve timed frames per block gave 72 timed frames per version per view.
+
+| View | Original ms | Revised ms | Draws in both |
+| --- | ---: | ---: | ---: |
+| Front daylight | 29.70 | 28.91 | 101 |
+| Rear daylight | 41.30 | 39.28 | 605 |
+| Summer night | 22.98 | 25.00 | 36 |
+| Winter night | 37.70 | 38.50 | 304 |
+
+Night views cost more time and day views cost less. No general FPS gain is established.

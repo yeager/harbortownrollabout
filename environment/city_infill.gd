@@ -311,7 +311,7 @@ func build(city: Node3D) -> void:
 		elif site.kind == "rain":
 			_rain_garden(lot, palette)
 		else:
-			_pavilion_garden(lot, palette)
+			_pavilion_garden(lot, home_palette)
 		if site.kind in ["rain", "pavilion"]:
 			for x in [-5.7, 5.7]: _young_tree(lot, Vector3(x, 0, -5.7), palette, city)
 		lot.finish()
@@ -599,23 +599,23 @@ func _rain_garden(lot: Lot, p: Dictionary) -> void:
 
 func _pavilion_garden(lot: Lot, p: Dictionary) -> void:
 	# An open-sided timber park shelter. Glazing is on the rear wall, not across access.
-	# All shelter boards are boxes. Use their UVs instead of three texture projections.
-	p = p.duplicate()
-	p.wood = p.wood.duplicate()
-	p.wood.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1
-	p.wood.uv2_triplanar = false
-	p.roof = p.roof.duplicate()
-	p.roof.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1
-	p.roof.uv2_triplanar = false
+	# Share the residential UV finishes for box-shaped framing and hardware.
 	lot.paths.append(Rect2(-4.6, -3.4, 9.2, 6.8))
 	lot.paths.append(Rect2(-.9, 3.4, 1.8, 4.6))
+	# The shoes stand on the 265 mm deck. Keep the existing walking clearance.
 	for x in [-3.9, 3.9]:
 		for z in [-2.5, 2.5]:
-			lot.box(p.wood, Vector3(x, 1.72, z), Vector3(.16, 3.05, .16), "pavilion post")
+			lot.box(p.steel, Vector3(x, .28, z), Vector3(.26, .03, .26), "post base plate")
+			lot.box(p.steel, Vector3(x, .40, z), Vector3(.18, .21, .18), "post shoe")
+			lot.box(p.wood, Vector3(x, 1.645, z), Vector3(.16, 2.33, .16), "pavilion post")
+			lot.box(p.steel, Vector3(x, 2.74, z), Vector3(.18, .14, .18), "beam socket")
+			lot.box(p.steel, Vector3(x, 2.81, z), Vector3(.32, .03, .24), "beam saddle")
 			lot.obstacle(Vector3(x, 1.72, z), Vector3(.18, 3.1, .18))
-	lot.box(p.roof, Vector3(0, 3.26, 0), Vector3(8.7, .22, 6.1), "pavilion roof")
+	# Project the folded edge beyond the soffit without enlarging the footprint.
+	lot.box(p.wood, Vector3(0, 3.22, 0), Vector3(8.60, .14, 6.00), "pavilion roof")
+	lot.box(p.roof, Vector3(0, 3.31, 0), Vector3(8.70, .04, 6.10), "roof edge cap")
 	for x in [-3.1, -1.55, 0.0, 1.55, 3.1]:
-		lot.box(p.wood, Vector3(x, 3.1, 0), Vector3(.10, .25, 5.7), "pavilion roof joist")
+		lot.box(p.wood, Vector3(x, 3.08, 0), Vector3(.10, .14, 5.7), "pavilion roof joist")
 	for z in [-2.5, 2.5]:
 		lot.box(p.wood, Vector3(0, 2.91, z), Vector3(8.16, .20, .22), "pavilion beam")
 	screen.resource_name = "pavilion glass"
@@ -624,10 +624,10 @@ func _pavilion_garden(lot: Lot, p: Dictionary) -> void:
 	panel.size = Vector2(2.6, 2.5)
 	for x in [-2.6, 0.0, 2.6]:
 		lot.add(screen, panel, Transform3D(Basis.IDENTITY, Vector3(x, 1.60, -2.58)), "pavilion windscreen")
-	lot.box(p.wood, Vector3(0, .35, -2.58), Vector3(7.8, .10, .12), "windscreen sill")
+	lot.box(p.steel, Vector3(0, .35, -2.58), Vector3(7.8, .10, .12), "windscreen sill")
 	lot.obstacle(Vector3(0, 1.60, -2.58), Vector3(7.8, 2.5, .09))
 	for x in [-3.9, -1.3, 1.3, 3.9]:
-		lot.box(p.wood, Vector3(x, 1.60, -2.58), Vector3(.08, 2.8, .12), "windscreen mullion")
+		lot.box(p.steel, Vector3(x, 1.675, -2.58), Vector3(.065, 2.65, .13), "windscreen mullion")
 	_bench(lot, Vector3(-2.2, .145, -.8), p)
 	_bench(lot, Vector3(2.2, .145, -.8), p)
 	for side in [-1, 1]:
