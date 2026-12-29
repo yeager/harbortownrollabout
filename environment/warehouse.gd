@@ -981,18 +981,42 @@ func _forklift_counterweight(machine: Node3D, color: Color) -> void:
 		var low_b := Vector3(b.x*.95,.555,1.08+b.y*.96)
 		var high_a := Vector3(a.x,1.045,1.08+a.y)
 		var high_b := Vector3(b.x,1.045,1.08+b.y)
-		for point in [low_a,low_b,high_b,low_a,high_b,high_a, Vector3(0,1.045,1.08),high_a,high_b,
-				Vector3(0,.555,1.08),low_b,low_a]:
+		# Project each face in metres, including the short curved corner facets.
+		var along := (b - a).normalized()
+		for point in [low_a, low_b, high_b, low_a, high_b, high_a]:
+			surface.set_uv(Vector2(Vector2(point.x, point.z).dot(along), -point.y))
+			surface.add_vertex(point)
+		for point in [Vector3(0,1.045,1.08), high_a, high_b, Vector3(0,.555,1.08), low_b, low_a]:
+			surface.set_uv(Vector2(point.x, point.z))
 			surface.add_vertex(point)
 	surface.generate_normals()
+	surface.generate_tangents()
 	var weight := MeshInstance3D.new()
 	weight.name = "Rounded counterweight"
 	weight.mesh = surface.commit()
-	weight.material_override = city._material(color,.58)
+	const Finish := preload("res://art/surfaces/model_finish.gd")
+	var paint: StandardMaterial3D = city._material(color, .46)
+	Finish.apply_microfinish(paint, "paint")
+	paint.normal_texture = paint.detail_normal
+	paint.normal_enabled = true
+	paint.normal_scale = .32
+	paint.uv1_scale = Vector3(3,3,1)
+	weight.material_override = paint
 	machine.add_child(weight)
 	_box("Rear grille inset", Vector3(.66,.219,.035), Vector3(0,.807,1.37), TRIM, machine)
-	for row in range(5):
-		_box("Rear cooling louvre", Vector3(.59,.015,.022), Vector3(0,.736+row*.034,1.394), Color("#5a6162"), machine)
+	var grille := preload("res://environment/city_infill.gd").Lot.new()
+	grille.name = "Counterweight grille"
+	machine.add_child(grille)
+	var alloy: StandardMaterial3D = city._material(Color("#414849"), .65)
+	alloy.metallic = .64
+	var blade := BoxMesh.new()
+	blade.size = Vector3(.58,.009,.033)
+	for row in 5:
+		grille.add(alloy, blade, Transform3D(Basis(Vector3.RIGHT, .34),
+			Vector3(0,.739+row*.034,1.399)), "Cooling vane")
+	for side in [-1,1]:
+		grille.box(alloy, Vector3(side*.292,.807,1.399), Vector3(.012,.19,.031), "Vane rail")
+	grille.finish()
 	for side in [-1,1]:
 		var lamp := _node("Rear combination lamp", Vector3(side*.421,.86,1.367), machine)
 		lamp.rotation.y = -PI*.5

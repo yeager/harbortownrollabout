@@ -84,7 +84,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Motorboat | 60 | 55 | 65 | 60 | 55 | 60 | **55/100** | 45 | [Hull finish](model-reviews/special-fleet.md#motorboat-gelcoat) |
 | Combine harvester | 70 | 70 | 70 | 55 | 65 | 65 | **55/100** | 45 | [Slot 70](model-reviews/special-fleet.md) |
 | Mobile crane | 60 | 70 | 65 | 55 | 55 | 60 | **55/100** | 45 | [Carrier controls and glazing](model-reviews/special-fleet.md#carrier-controls-and-glazing) |
-| Warehouse forklift | 65 | 65 | 70 | 55 | 60 | 60 | **55/100** | 45 | [Operator station](model-reviews/special-fleet.md#warehouse-forklift-operator-station) |
+| Warehouse forklift | 65 | 65 | 70 | 60 | 60 | 60 | **60/100** | 40 | [Counterweight and grille](model-reviews/special-fleet.md#forklift-counterweight) |
 | Ice resurfacer | 75 | 75 | 75 | 60 | 70 | 65 | **60/100** | 40 | [Slot 73](model-reviews/special-fleet.md) |
 | Emergency doctor SUV | 75 | 70 | 75 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 61](model-reviews/emergency-fleet.md) |
 | Armoured police vehicle | 75 | 75 | 70 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 62](model-reviews/emergency-fleet.md) |
@@ -265,7 +265,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 69 | Motorboat | Extra 3 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 70 | Combine harvester | Site `combine` | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 71 | Mobile crane | Site `mobile_crane` | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 72 | Warehouse forklift | Site `warehouse_forklift` | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 72 | Warehouse forklift | Site `warehouse_forklift` | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 73 | Ice resurfacer | Site `ice_resurfacer` | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 74 | Road grader | Site `road_grader` | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 75 | Telescopic handler | Site `telescopic_handler` | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |

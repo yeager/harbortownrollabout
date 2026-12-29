@@ -1,5 +1,26 @@
 extends SceneTree
 
+func check_counterweight(machine: Node3D) -> void:
+	var weight := machine.get_node("Rounded counterweight") as MeshInstance3D
+	var paint := weight.material_override as StandardMaterial3D
+	assert(paint.normal_enabled and paint.normal_texture and paint.roughness_texture)
+	var data := weight.mesh.surface_get_arrays(0)
+	var uv: PackedVector2Array = data[Mesh.ARRAY_TEX_UV]
+	assert(uv.size() == 120 and data[Mesh.ARRAY_TANGENT].size() == uv.size() * 4)
+	for i in range(0, uv.size(), 3):
+		assert(absf((uv[i+1] - uv[i]).cross(uv[i+2] - uv[i])) > .00001)
+	var grille := machine.get_node("Counterweight grille")
+	var parts: Dictionary = grille.get_meta("semantic_parts")
+	assert(parts["Cooling vane"] == 5 and parts["Vane rail"] == 2)
+	assert(grille.get_child_count() == 1)
+	var fins := grille.get_child(0) as MeshInstance3D
+	assert(fins.mesh.surface_get_material(0).metallic > .5)
+	var inset := machine.get_node("Rear grille inset") as MeshInstance3D
+	var frame := inset.transform * inset.get_aabb()
+	assert(frame.intersects(fins.get_aabb()))
+	assert(fins.get_aabb().end.z <= 1.417)
+
+
 func _initialize() -> void:
 	verify.call_deferred()
 
@@ -75,6 +96,7 @@ func verify() -> void:
 	for station in stations:
 		check_operator_station(station.get_parent())
 		check_forklift_guard(station.get_parent())
+		check_counterweight(station.get_parent())
 	var roof_vehicle: Node3D = warehouse.loader
 	var driver := roof_vehicle.get_node("ForkliftCrew/Driver") as Node3D
 	var machine_space := roof_vehicle.global_transform.affine_inverse()

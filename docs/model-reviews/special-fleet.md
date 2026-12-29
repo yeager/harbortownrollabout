@@ -195,3 +195,11 @@ The [Regulator side view](https://www.motorandkeel.com/boat-guide/2021-regulator
 Pure white RGB pixels across the four complete 960 × 760 marina frames fell from 73,270 to 44,006 before JPEG conversion. This includes the background and other bright fittings. The count measures lost highlight range only approximately. Draw counts remained 522, 1,069, 1,636 and 1,910 respectively. All six isolated comparisons held at 162 draws. Linux Godot NG 26443087b Compatibility, llvmpipe. No FPS claim. The helm fit scenario checked both skippers and verified the other hull colors remained unchanged.
 
 Material response rises provisionally from 55 to 60. The side still looks flat in shade and the engine cover remains very bright. Detail and likeness remain at 55 because the fittings and seating layout still differ from the reference.
+
+## Forklift counterweight
+
+[Original left and revised right](../verification/forklift-counterweight.jpg). The [rear view of a diesel forklift](https://www.hd-xitesolution.com/material_handling/palletTruckView/355) informed the contrast between painted ballast and recessed cooling hardware. The slat spacing, round lights and unbranded proportions are game design choices.
+
+Both counterweights now have mapped paint roughness and fine normal grain. Five angled metal vanes and two supporting rails share a single mesh per grille. The first bright alloy trial lost separation between vanes in direct light. The final finish is darker and rougher with a shallower angle. Material rises to 60. The simplified lower chassis, wheel finish and generic rear lamps still limit realism.
+
+The loading test checks both machines for usable UV triangles, tangents, paint maps and rail contact with the inset. Paused Godot NG 26443087b on Linux llvmpipe at 960 × 760 used four alternating twelve-frame blocks per variant after four settling frames per switch. The comparison reused the unchanged counterweight shape with its previous flat material and five separate bars. Draw counts fell by 12, 8, 12 and 8. Mean frame times in ms changed from 87.13 to 91.90, 44.16 to 40.93, 90.22 to 87.18 and 58.96 to 57.61. The working close-up regressed. No general FPS improvement is established.

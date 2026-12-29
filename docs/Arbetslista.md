@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Map both forklift counterweights and fit angled cooling vanes](model-reviews/special-fleet.md#forklift-counterweight)
 - [x] [Replace opaque warehouse window panels with recessed framed glass](model-reviews/warehouse-exterior.md#clerestory-windows)
 - [x] [Close the warehouse lintel gaps and cull stock behind the walls and roof](model-reviews/warehouse-exterior.md)
 - [x] [Fade eight exterior shopping centre lamps with dusk and preserve indoor lighting](model-reviews/shopping-centre.md#exterior-daylight)
