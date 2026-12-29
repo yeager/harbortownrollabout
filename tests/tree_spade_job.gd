@@ -11,6 +11,7 @@ func run() -> void:
 	game._start_game()
 	var job = game.tree_spade_job
 	assert(job.driving and job.pose_allowed(job.machine.transform))
+	_check_cab(job.machine.get_node("Truck chassis"))
 	assert(job.nearest_target() == 1)
 	for i in 3:
 		assert(job.trees[i].position.is_equal_approx(job.SOURCES[i] + Vector3.DOWN * job.PLANT_DEPTH))
@@ -104,3 +105,27 @@ func _check_motion(job: Node3D, index: int, frame: int, before: Vector3, point: 
 		else:
 			var head: Vector3 = job.to_local(job.carrier.global_position)
 			assert(Vector2(head.x-point.x,head.z-point.z).length() < .001)
+
+func _check_cab(chassis: Node3D) -> void:
+	var roof := chassis.get_node("Rounded cab roof") as MeshInstance3D
+	var finish := roof.material_override as StandardMaterial3D
+	assert(finish.uv1_triplanar and finish.normal_enabled and finish.roughness_texture)
+	# Probe the rear wall, the former slit at each door and the front header.
+	var targets := [Vector3(.32,1.54,-1.76), Vector3(-1.05,1.30,-2.62),
+		Vector3(1.05,1.30,-2.62), Vector3(.32,2.904,-3.34)]
+	for point: Vector3 in targets:
+		var offset := Vector3.RIGHT * .16 if absf(point.x) > 1.0 else Vector3.BACK * .15
+		var found := false
+		for part: MeshInstance3D in chassis.find_children("*", "MeshInstance3D", false, false):
+			var material := part.material_override as StandardMaterial3D
+			if not material or material.albedo_color != finish.albedo_color:
+				continue
+			var faces := part.mesh.get_faces()
+			for i in range(0, faces.size(), 3):
+				if Geometry3D.segment_intersects_triangle(point-offset, point+offset, part.transform * faces[i],
+						part.transform * faces[i+1], part.transform * faces[i+2]) != null:
+					found = true
+					break
+			if found:
+				break
+		assert(found, "Open cab panel at " + str(point))

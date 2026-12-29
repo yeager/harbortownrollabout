@@ -17,7 +17,9 @@ func run() -> void:
 		if not part is MeshInstance3D: continue
 		var finish := part.material_override as StandardMaterial3D
 		if not finish or finish.albedo_color != job.Model.PAINT: continue
-		if part.name == "Rounded cab roof": continue
+		if part.name == "Rounded cab roof":
+			assert(finish.uv1_triplanar and finish.normal_enabled and finish.roughness_texture)
+			continue
 		assert(finish.normal_enabled and finish.normal_texture)
 		assert(finish.albedo_texture and finish.roughness_texture and finish.metallic == 0)
 		var bounds: AABB = part.get_aabb()

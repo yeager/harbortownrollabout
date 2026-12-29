@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Seal municipal truck cabs and batch steering spokes](model-reviews/municipal-cabs.md)
 - [x] [Fit the road-rail truck and tamper cabs and check the merged beacon and grille geometry](model-reviews/rail-cabs.md)
 - [x] [Cache upper-body rest poses and arm membership and compare six daytime captures](test-reviews/pedestrian-step-cost.md#upper-body-registration)
 - [x] [Project enamel on five covers and open the harvester, tractor and groomer exhausts](model-reviews/machine-enamel.md)
