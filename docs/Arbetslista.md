@@ -2,7 +2,8 @@
 
 - [x] [Raise the grand tourer shoulders and roof and check both drivers](model-reviews/east-fleet.md#grand-tourer-roof-and-shoulders).
 - [x] [Fit the grand tourer roof to the window surrounds](model-reviews/east-fleet.md#grand-tourer-roof-width).
-- [ ] Blend the raised grand tourer pillar ends into the roof.
+- [x] [Blend the four grand tourer pillar ends into the roof](model-reviews/east-fleet.md#grand-tourer-pillars).
+- [ ] Review the narrow rear pillars and distant grand tourer LOD cost.
 - [x] [Clear grand tourer front tyres and seat the three lower intakes](model-reviews/east-fleet.md#grand-tourer-wheel-wells-and-intakes).
 - [x] [Seat the grand tourer indicators and check both flash cycles and 48 mounting samples](model-reviews/east-fleet.md#grand-tourer-indicators).
 - [x] [Revise classic sports car enamel and verify parked, repainted and restored finishes](model-reviews/east-fleet.md#classic-sports-car-enamel).

@@ -1620,7 +1620,7 @@ def continentale_window_trim(m, canopy):
 
         v.pipe(name, points, radius, finish, m.root, closed=closed)
         strip = bpy.data.objects[name]
-        strip.data.bevel_resolution = 2 if closed or inner_finish is not None else 0
+        strip.data.bevel_resolution = 2 if closed else int(inner_finish is not None)
         bpy.ops.object.select_all(action="DESELECT")
         strip.select_set(True)
         bpy.context.view_layer.objects.active = strip
@@ -1639,6 +1639,19 @@ def continentale_window_trim(m, canopy):
                     face.material_index = 1
             topology.to_mesh(mesh)
             topology.free()
+        if finish == m.paint:
+            # Flatten the pillar across the glazing normal. Ease the cap
+            # beneath the painted crown before the rail ends.
+            for vertex in strip.data.vertices:
+                hit, surface, normal, _ = canopy.closest_point_on_mesh(vertex.co)
+                if not hit:
+                    raise ValueError(f"{name} misses canopy")
+                distance = (vertex.co - surface).dot(normal)
+                run = vertex.co.y + .44 if inner_finish is not None else .54 - vertex.co.y
+                t = min(1., max(0., run / .22))
+                recess = radius * .55 * t * t * (3 - 2 * t)
+                vertex.co -= normal * (.63 * distance + recess)
+            strip.data.update()
         unwrap_body(strip)
         raise_glass(strip)
         return points

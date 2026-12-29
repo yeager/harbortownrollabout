@@ -129,3 +129,21 @@ On each reimported GLB, intersect the upper surround edges with transverse plane
 Bob counted 40,176 triangles in both versions. Blender 5.3.1 source and delivery checks returned zero errors and 75 and 253 warnings respectively. Reviewed wire and random-color views. Both tyres cleared 67 angles, all 73 bars remained seated and Godot NG 26443087b passed tourer_indicators and the grand tourer gallery drive.
 
 With the same Linux llvmpipe setup and alternating test order as the shoulder check, mean frame times in milliseconds changed from 37.92 to 37.07 overhead, 45.31 to 47.97 oblique, 28.22 to 30.90 side, 35.83 to 35.60 front and 20.29 to 19.66 distant. Draw counts held. No consistent speedup.
+
+## Grand tourer pillars
+
+The [2005 coupe rear quarter](https://www.privatecollectionmotors.com/used-vehicle-2005-bentley-continental-gt-gt-c-325/) has a smooth transition from the side glazing to the roof. [Godot comparisons](../verification/tourer-pillars.jpg) show the old raised tubes on the left and the flatter pillars on the right. The rear pillars still look narrow. Keep the minimum at 60/100.
+
+The new pillar test in tools/check_turbo_clearance.py failed on the previous GLB and passed on the replacement. Across the centre band from −240 to +230 mm longitudinally, the outermost points of the four ends were 34–47 mm proud and now sit 1.7–2.4 mm beneath the crown. The steering and intake checks passed. Blender 5.3.1 source and delivery QA had zero errors and 75 and 253 warnings. Reviewed wire and random-color views. Godot NG 26443087b passed tourer_indicators and the grand tourer gallery drive.
+
+Bob counted 40,176 triangles before and 39,848 after. The Linux llvmpipe setup above ran ABBA BAAB and then BAAB ABBA. Mean frame times in ms for the two runs follow.
+
+| View | Old | New | Old reversed | New reversed |
+| --- | ---: | ---: | ---: | ---: |
+| Overhead | 31.44 | 32.48 | 41.51 | 43.67 |
+| Front quarter | 46.40 | 47.80 | 45.54 | 42.30 |
+| Rear quarter | 45.05 | 46.01 | 46.27 | 44.23 |
+| Front | 36.32 | 37.29 | 38.65 | 39.22 |
+| Distant | 28.88 | 33.58 | 30.51 | 32.34 |
+
+Draw counts held. Distant primitives rose from 55,496 to 55,864 and three views were slower in both orders. The machine was busy and the gallery check overlapped the start of the second run. Retain the visual correction and investigate distant detail separately. No speedup established.

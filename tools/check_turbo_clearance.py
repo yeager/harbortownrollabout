@@ -37,6 +37,7 @@ def check_car(path, carpet_name):
     print(f"{path.stem} cleared the shell and carpet at 67 angles on both sides.")
     if path.stem == "bentli_continentale":
         check_intakes(objects)
+        check_pillar_ends(objects)
         return
 
     # The glass and paint share an upper seam. Only the bottom and end caps are open.
@@ -50,6 +51,23 @@ def check_car(path, carpet_name):
             assert max((canopy.matrix_world @ v.co).z for v in edge.verts) < .83, "Open upper canopy"
     mesh.free()
     print("Upper canopy seam closed.")
+
+
+def check_pillar_ends(objects):
+    canopy = objects["Curved roof and glazing"]
+    for side in ("left", "right"):
+        for location in ("windscreen", "rear quarter"):
+            pillar = objects[f"Continentale {location} pillar {side}"]
+            transform = canopy.matrix_world.inverted() @ pillar.matrix_world
+            offsets = []
+            for vertex in pillar.data.vertices:
+                point = transform @ vertex.co
+                if -.24 < point.y < .23:
+                    hit, surface, normal, _ = canopy.closest_point_on_mesh(point)
+                    assert hit
+                    offsets.append((point - surface).dot(normal))
+            assert offsets and -.01 < max(offsets) < 0, f"Unseated {pillar.name}"
+    print("All four pillar ends tuck beneath the crown.")
 
 
 def check_intakes(objects):
