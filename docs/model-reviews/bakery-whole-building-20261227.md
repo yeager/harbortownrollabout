@@ -207,3 +207,13 @@ Use the [west approach](../test-reviews/supercar-city.md#warehouse-glazing-and-t
 | A2 | 76.91 | 78.30 | 87.89 | 13.00 | 731179 | 58.35 |
 
 All 150 positions, graphics settings, focus and both movement checksums matched. Draw counts varied between runs including controls. Final images matched within each variant and differed at 26 of 576,000 pixels between variants. The reduction of about 21,600 primitives per frame and the isolated gains justify retaining the shared distance mesh. The paused views and continuous runs were mixed. There is no demonstrated gain in sustained city FPS or Windows performance.
+
+## Suspended cup
+
+The [projecting café sign reference](https://hypebeast.com/2018/10/maison-kitsune-seoul-flagship-korean-capsule) informed the dark silhouette against timber. The central bakery uses teal enamel with a cream lip and saucer. The support bar now enters the coffee by 30 mm. Previously its end floated 290 mm above the surface and part of the handle showed through the inside of the bowl. Raising the coffee and shortening the liner conceals the inside of the handle. The seven western sites have no projecting cup.
+
+[Four isolated views](../verification/bakery-cup-study.jpg) show the previous model on the left. The bracket and cup now use 1,744 triangles instead of 11,096. The rim and handle have independent segment budgets and two hidden caps were removed. Pinned Linux Godot NG Compatibility on llvmpipe at 960 × 760 with directional shadows, four eight-frame samples per variant per view in ABBA BAAB order. Mean ms changed from 19.50 to 13.66, 11.12 to 7.11, 7.63 to 6.45 and 8.20 to 5.79. Draw counts remained 39, 16, 16 and 18.
+
+[Day and night street views](../verification/bakery-cup-city.jpg) show the handle against the striped awning. The arm can still obscure part of the wordmark from some angles. A paused city camera traversed 14 m at a 7 m offset in eight 36-frame passes, alternating the two assemblies in ABBA BAAB order. Mean times were 195.08 and 177.56 ms. The first baseline pass took 282.81 ms and the last two passes of either version were near 149 ms. Given the strong drift, only the geometry reduction and isolated timing improvement are established. The overall bakery rating remains 55 pending wider work on the building.
+
+The bakery access, display and delivery receipt layout tests passed, including all seven locales for receipt persistence.

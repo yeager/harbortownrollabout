@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Connect the bakery cup to its hanger and reduce the rim and handle geometry](model-reviews/bakery-whole-building-20261227.md#suspended-cup)
 - [x] [Fit fabric and metal finishes to the three rotating wash brushes](model-reviews/car-wash-whole-building-20261227.md#textile-rollers)
 - [x] [Reuse motorhome roof and window meshes across fleet instances](test-reviews/motorhome-mesh-reuse.md)
 - [x] [Bridge the motorhome cab ledge and fit a panoramic roof](model-reviews/east-fleet.md#motorhome-roof-transition)

@@ -15988,7 +15988,7 @@ func _localize_building_sign(model: Node3D) -> void:
 
 func _build_bakery_cup(model: Node3D) -> void:
 	var bracket := _make_box("Bakery sign arm",Vector3(.12,.15,2.8),Vector3(0,5.86,7.15),Color("#414544"),false,model)
-	_make_box("Hanging rod",Vector3(.06,1.64,.06),Vector3(0,-.82,1.31),Color("#414544"),false,bracket)
+	_make_box("Hanging rod",Vector3(.06,1.72,.06),Vector3(0,-.86,1.31),Color("#414544"),false,bracket)
 	var cup := MeshInstance3D.new()
 	cup.name = "Hanging coffee cup"
 	var bowl := CylinderMesh.new()
@@ -15996,8 +15996,13 @@ func _build_bakery_cup(model: Node3D) -> void:
 	bowl.bottom_radius = .34
 	bowl.height = .76
 	bowl.cap_top = false
+	# The saucer covers the base. Keep only the visible glazed wall.
+	bowl.cap_bottom = false
+	bowl.radial_segments = 40
+	bowl.rings = 0
 	var porcelain := _material(Color("#ffeed1"),.23)
-	bowl.material = porcelain
+	var enamel := _material(Color("#155958"), .27)
+	bowl.material = enamel
 	cup.mesh = bowl
 	bracket.add_child(cup)
 	cup.position = Vector3(0,-2.05,1.31)
@@ -16006,6 +16011,8 @@ func _build_bakery_cup(model: Node3D) -> void:
 	var lip := TorusMesh.new()
 	lip.inner_radius = .520
 	lip.outer_radius = .550
+	lip.rings = 40
+	lip.ring_segments = 8
 	lip.material = porcelain
 	rim.mesh = lip
 	rim.position.y = .375
@@ -16016,35 +16023,46 @@ func _build_bakery_cup(model: Node3D) -> void:
 	var liner := CylinderMesh.new()
 	liner.cap_top = false
 	liner.cap_bottom = false
+	liner.radial_segments = 40
+	liner.rings = 0
 	liner.top_radius = .520
-	liner.bottom_radius = .435
-	liner.height = .29
+	liner.bottom_radius = .492
+	liner.height = .08
 	liner.material = inside
 	var lining := MeshInstance3D.new()
 	lining.mesh = liner
-	lining.position.y = .23
+	lining.position.y = .335
 	cup.add_child(lining)
 
 	var coffee := CylinderMesh.new()
-	coffee.top_radius = .446
-	coffee.bottom_radius = .437
+	# The face meets the lining just above the handle and embeds the rod.
+	coffee.radial_segments = 40
+	coffee.rings = 0
+	coffee.cap_bottom = false
+	coffee.top_radius = .501
+	coffee.bottom_radius = .495
 	coffee.height = .024
 	coffee.material = _material(Color("#422a1e"), .48)
 	var filling := MeshInstance3D.new()
+	filling.name = "Coffee surface"
 	filling.mesh = coffee
-	filling.position.y = .092
+	filling.position.y = .301
 	cup.add_child(filling)
 	var handle := MeshInstance3D.new()
 	var loop_mesh := TorusMesh.new()
 	loop_mesh.inner_radius = .19
 	loop_mesh.outer_radius = .29
-	loop_mesh.material = porcelain
+	loop_mesh.rings = 32
+	loop_mesh.ring_segments = 10
+	loop_mesh.material = enamel
 	handle.mesh = loop_mesh
 	cup.add_child(handle)
 	handle.rotation.x = PI*.5
 	handle.position = Vector3(.54,.01,0)
 	var saucer := MeshInstance3D.new()
 	var dish := CylinderMesh.new()
+	dish.radial_segments = 40
+	dish.rings = 0
 	dish.top_radius = .66
 	dish.bottom_radius = .51
 	dish.height = .10

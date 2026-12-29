@@ -31,6 +31,18 @@ func run() -> void:
 			quit(1)
 			return
 		if home.name == "Bageriet":
+			var arm := home.get_node("Bakery sign arm") as MeshInstance3D
+			var rod := arm.get_node("Hanging rod") as MeshInstance3D
+			var cup := arm.get_node("Hanging coffee cup") as MeshInstance3D
+			var coffee := cup.get_node("Coffee surface") as MeshInstance3D
+			var surface := cup.transform * coffee.transform * coffee.get_aabb()
+			var hanger := rod.transform * rod.get_aabb()
+			assert(hanger.intersects(surface), "Suspension rod stops above the coffee")
+			assert(arm.get_aabb().intersects(hanger), "Suspension rod detached from arm")
+			var triangles := cup.mesh.get_faces().size() / 3
+			for piece: MeshInstance3D in cup.get_children():
+				triangles += piece.mesh.get_faces().size() / 3
+			assert(triangles < 2000, "Check the cup rim and handle subdivisions")
 			for i in 12:
 				var p: Vector3 = home.to_global(Vector3(0,-.02,6.99 + i*.075))
 				if absf(game._foot_height(p.x,p.z)-p.y) > .001 or not game._on_foot_clear(p):
