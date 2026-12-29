@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Resolve the drive screenshot differences and compare 244 model imports](test-reviews/traffic-lane-scan-20261227.md#model-cache-comparison)
 - [x] [Share surface grid calculations and measure support lookups in both orders](test-reviews/traffic-lane-scan-20261227.md#shared-surface-grid)
 - [x] [Close the mini hatchback headlamp gap and check turn signal clearance](model-reviews/hood-joins.md#mini-hatchback-reflector)
 - [x] [Reduce street furniture lookup cost and test 1,755 cell ranges](test-reviews/traffic-lane-scan-20261227.md#street-furniture-cell-ranges)

@@ -244,3 +244,15 @@ Pinned AMD Linux headless setup as above. With concurrent load varying, alternat
 Median query time fell 2.4–3.3%. These figures cover CPU support lookup only. Rendered FPS and Windows performance remain unmeasured.
 
 The strike candidate, junction route, pedestrian parked grid and traffic network contact scenarios passed. [Repeated daylight comparison](../verification/shared-grid.jpg) under the same drive conditions as above showed equal motion traces over all 1,210 steps. At 960 × 760 the first three pairs differed by 4, 27 and 157 pixels respectively, repeating the earlier pattern. The last three frames matched exactly. The source of the small visual differences remains unresolved.
+
+## Model cache comparison
+
+The earlier 4, 27 and 157 pixel discrepancies are resolved. At 3f8e753e the two working directories used the same game scripts but differed in the imported vintage car scene. The active cache still recorded an older GLB source. With the new grid code held constant, replacing just the active foord_t import with a fresh Godot NG 26443087b build reproduced all six comparison frames exactly. The location of the differences near the bus was misleading. The experiment identifies the asset responsible, without isolating the rendering mechanism.
+
+Run `python3 tools/check_model_imports.py` before visual tests. Use `--compare /path/to/other/project` to check two identical asset sets before a code-only comparison. Python 3.11 or later reads Godot's source and destination MD5 records. A mismatch flags a need to inspect or rebuild the cache. It does not imply a visual defect. The command checks binary identity and can flag equivalent reimports. It does not cover external textures, shader changes, post-import script versions or other dependencies.
+
+The remaining 27 cases were 26 mismatched scene records and one missing school bus record. Fresh local imports used current GLBs and unchanged import settings. An intermediate import generated texture UID fallback warnings on four vehicles. Including the existing texture sidecars during reimport resolved those warnings. The 28 refreshed scenes instantiated without warnings. Mesh counts and index counts matched the previous set after the vintage correction. No source artwork or generated cache files were committed.
+
+Both workspaces passed all 244 GLB checks across vehicles, environment and characters. The CLI tests cover edited source and scene bytes, missing files and independently valid but different caches. The school material check passed on 18 surfaces. The touring intersection test checked 68,400 traffic pairs and measured a 0.602 m projected gap at step 180.
+
+The final 1,210-step drive matched the earlier comparison trace and all six RGB captures exactly on Linux Compatibility with llvmpipe. No performance inference was made from these captures.
