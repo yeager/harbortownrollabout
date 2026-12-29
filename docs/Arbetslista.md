@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Compare junction box calculations inside and outside the route loop](test-reviews/traffic-lane-scan-20261227.md#junction-box-dimensions-in-the-route-loop).
 - [x] [Vary the timber cut faces, filter drying checks and verify log delivery](model-reviews/north-fleet.md#timber-drying-checks).
 - [x] [Compare granite, plain stone and a grain cutoff in two isolated render orders](model-reviews/central-kerbs.md#isolated-grain-cost).
 - [x] [Keep lane filtering active on blocked approaches until the queue reaches the stopping threshold](test-reviews/traffic-lane-scan-20261227.md#lane-filtering-on-a-blocked-approach).

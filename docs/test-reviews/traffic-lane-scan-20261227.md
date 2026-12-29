@@ -158,3 +158,18 @@ Both medians fell by 11 µs. Total time and p95 were mixed under concurrent CPU 
 Separate daylight runs used seed 74, colour offset zero, held throttle and 1,210 fixed steps in Compatibility on llvmpipe. Of 19,360 driver updates, 1,405 reported a queue blocker and 103 met the stopping threshold. In the other 1,302 cases the lane filter skipped 22,289 calls to _moving_vehicle_gap. Player, road traffic, pedestrian and avenue car traces matched. After four settling frames, all six 960 × 760 RGB images matched exactly at [steps 40, 180, 360, 600, 900 and 1209](../verification/blocked-approach.jpg). Both versions show a dark spike near the pavement in step 900. Its cause remains unverified.
 
 The traffic_projection, junction_queue and junction_bumper_release scenarios passed. The depot outlet cleared after the outside cruiser reversed. The vintage car rebounded 0.851 m with zero measured traffic penetration.
+
+## Junction box dimensions in the route loop
+
+Tested against ce126f15 on AMD Linux with Godot NG 26443087b. The trial moved zone.get_center() and zone.size * .5 out of the route sampling loop. This saves repeated calculations when the same zone needs multiple steps, but also computes dimensions when wrapping disables skips or the first chord enters immediately.
+
+Seed 14791 produced 65,536 identical gap and blocker results, including 2,576 finite gaps. The cases covered city routes and sixteen synthetic curves with displaced starts, varying bake intervals, wrapping and a long fallback. The junction_route_steps regression passed. In 20 alternating paired rounds of 15,664 approach queries each, the candidate won 12 rounds. The median paired saving was 1.90% but the separate medians were 145.544 ms original and 145.835 ms candidate.
+
+The seed 74 headless update_phase_profile drive used CPUs 0–7 and 16–23, ten warmup steps and 1,200 measured steps split evenly. Both orders matched the 128.81 m drive and traffic, pedestrian and rail traces.
+
+| Order | Traffic median µs old → trial | p95 µs old → trial | Total ms old → trial |
+|---|---:|---:|---:|
+| ABBA BAAB | 1958 → 1956 | 2744 → 2716 | 1218.457 → 1223.562 |
+| BAAB ABBA | 2895 → 2882 | 5208 → 5009 | 1934.138 → 1912.843 |
+
+Separate Compatibility runs with llvmpipe matched the full 1,210-step movement trace and all RGB pixels at steps 40, 180, 360, 600, 900 and 1209. CPU and memory pressure varied substantially. Keep the original loop because neither the query timings nor traffic totals show a consistent saving. Revisit only if profiling shows repeated box calculations dominate long approaches.
