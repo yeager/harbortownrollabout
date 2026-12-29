@@ -145,3 +145,13 @@ Four views were faster and four slower. The daylight close-up was the largest re
 From the normal start, repeat the saloon comparison method with only the MPV lower lamps switched. Matched speed and position within each of 72 pairs as the MPV travelled from X −4.90 to 4.33 m. All four chase-camera screenshot pairs matched exactly. Draws fell by 14–25 (median 20), with 360 fewer median primitives per pair. Mean time was 198.95 → 198.68 ms, p95 241.30 → 238.26 ms. Only 34 of 72 pairs were faster. The rendering work decreased without a reliable frame rate gain.
 
 A longer daylight lens close-up with reversed starting order, BAAB ABBA then ABBA BAAB, ten timed frames per block, produced 112.25 → 116.22 ms and 3,416 → 3,406 draws. The close-up cost remains a tradeoff for the improved glass appearance. No Windows measurements were made.
+
+## Family estate rear lights
+
+The [outer lamp assembly photograph](https://www.ebay.de/itm/165656049869) shows a ruby outer shell around separate optical bands. In Blender the four inner and outer housings used graphite trim in both FamilyEstate.blend and the exported family_estate.glb. Each side has 3,230 inner and 876 outer triangles. The import now assigns a single nonmetallic dark red finish with 0.19 roughness to those four housings. The shell stays unlit when the brake strips illuminate. The liftgate gap, clear reverse strips and amber indicators remain distinct.
+
+![Original at left and revised at right in daylight, close daylight, low light and braking](../verification/estate-rear-lights.jpg)
+
+Godot NG 26443087b on Linux llvmpipe at 960 × 760 used the game's rear light functions in an isolated comparison with reduced sun and ambient energy for the night simulation. Draws and primitives matched within each pair (1,500 and 295,060 wide, 1,152 and 282,100 close). This does not establish an FPS gain. The estate wheel test checks all four housings share the unlit finish under braking alongside the existing nine lens and wheel checks.
+
+Material response rises from 55 to 60 for a provisional **60/100**. The shallow housing, limited internal reflector detail and clipped white paint highlights still need work.

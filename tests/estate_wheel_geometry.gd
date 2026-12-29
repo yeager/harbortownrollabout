@@ -8,6 +8,18 @@ func verify() -> void:
 	var model = preload("res://vehicles/family_estate.glb").instantiate()
 	root.add_child(model)
 	_check_finishes(model)
+	var brake: StandardMaterial3D = game._brake_lens(model)
+	assert(brake != null and brake.has_meta("position_lamp"))
+	game._set_rear_lights(brake, true)
+	var housings := model.find_children("Wrapped tail lamp housing*", "MeshInstance3D", true, false)
+	assert(housings.size() == 4)
+	var surround: StandardMaterial3D = housings[0].get_active_material(0)
+	assert(surround.resource_name == "Ruby rear lamp surround" and not surround.emission_enabled)
+	assert(surround.albedo_color.to_html(false) == "70101e" and surround.metallic == 0.0)
+	for housing in housings:
+		assert(housing.get_active_material(0) == surround)
+	assert(brake.emission_energy_multiplier > 2.0)
+	game._set_rear_lights(brake, false)
 	var wheels: Array[Node3D] = game._rig_wheels(model)
 	assert(wheels.size() == 4)
 	var original: Array = []
