@@ -120,7 +120,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 
 | Subject and source review | S | D | C | M | L | I | Quality |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Komodo dragon](model-reviews/komodo.md) | 65 | 55 | 60 | 55 | 55 | 60 | **55/100** |
+| [Komodo dragon](model-reviews/komodo.md#jaw-harness-and-gait) | 65 | 65 | 60 | 60 | 60 | 60 | **60/100** |
 | [Townhouse 1](model-reviews/townhouses.md#street-canopies-and-ridge) | 65 | 60 | 65 | 60 | 60 | 60 | **60/100** |
 | [Townhouse 2](model-reviews/townhouses.md#street-canopies-and-ridge) | 65 | 60 | 65 | 60 | 60 | 60 | **60/100** |
 | [Townhouse 3](model-reviews/townhouses.md#street-canopies-and-ridge) | 65 | 60 | 65 | 60 | 60 | 60 | **60/100** |

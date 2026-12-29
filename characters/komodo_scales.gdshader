@@ -20,11 +20,13 @@ void vertex() {
 }
 void fragment() {
 	vec2 p = UV * vec2(72.0, 38.0);
+	// Derivatives must be taken before the discontinuous row stagger.
+	float detail = 1.0-smoothstep(0.22,0.65,length(fwidth(p)));
 	p.x += mod(floor(p.y), 2.0) * 0.5;
 	float grain = fract(sin(dot(floor(p), vec2(17.23, 64.51))) * 4375.83);
-	float scale = (1.0-smoothstep(0.31, 0.50, length(fract(p)-0.5)));
-	float detail = 1.0-smoothstep(0.22,0.65,length(fwidth(p)));
+	float radius = length(fract(p) - vec2(.45 + .1*grain, .54 - .08*grain));
+	float scale = 1.0 - smoothstep(.22 + .1*grain, .49, radius);
 	vec3 colour = mix(vec3(.18,.15,.09), vec3(.134,.119,.087), smoothstep(-.85,.15,facing_up));
 	ALBEDO = colour * mix(1.0,.65+scale*(.42+grain*.36),detail);
-	ROUGHNESS = .88;
+	ROUGHNESS = .9 - detail * scale * (.08 + .16*grain);
 }

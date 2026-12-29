@@ -43,10 +43,13 @@ func rod(parent: Node3D, a: Vector3, b: Vector3, r1: float, r2: float, finish: M
 	stick(part,a,b)
 	return part
 
-func update_lead() -> void:
+func update_lead(above_back := false) -> void:
 	var a := to_local(hand.global_position)
 	var b := collar_ring.position
 	var sag := .32 * (1.0 - smoothstep(.65, 1.35, a.distance_to(b)))
+	if above_back:
+		# For 4t(1-t), limiting the end slope keeps the lead above the harness.
+		sag = minf(sag, maxf(0.0, a.y - b.y) * .25)
 	var prev := a
 	for i in lead.size():
 		var t := float(i+1)/lead.size()
