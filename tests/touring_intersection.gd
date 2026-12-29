@@ -31,6 +31,14 @@ func check() -> void:
 	await game._start_game()
 	game.time_mode = 0
 	game.mouse_gas = true
+	var spokes: Array = game.vehicle_model.find_children("Radial spokes*", "MeshInstance3D", true, false)
+	var wheel_poses: Dictionary[Node3D, Basis] = {}
+	for part: MeshInstance3D in spokes:
+		var wheel := part.get_parent() as Node3D
+		assert(wheel.name.begins_with("Rolling wheel"))
+		assert(part.transform.is_equal_approx(Transform3D.IDENTITY))
+		wheel_poses[wheel] = wheel.basis
+	assert(spokes.size() == 4 and wheel_poses.size() == 4)
 	var pairs := 0
 	for step in 360:
 		game._process(1.0 / 60.0)
@@ -43,6 +51,9 @@ func check() -> void:
 					b.actor.transform, Vector2(b.width, b.length))
 				assert(depth <= .001, "Traffic pair %d/%d at step %d overlaps by %f" % [i, j, step, depth])
 				pairs += 1
+		if step == 44:
+			for wheel: Node3D in wheel_poses:
+				assert(not wheel.basis.is_equal_approx(wheel_poses[wheel]))
 		if step == 179:
 			assert(game.vehicle_index == game.FOORD_T)
 			var first: Node3D = cars[0].actor

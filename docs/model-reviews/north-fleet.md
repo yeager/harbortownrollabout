@@ -347,3 +347,24 @@ Run [touring_intersection.gd](../../tests/touring_intersection.gd) with pinned G
 [Axel and Alma](../verification/touring-drivers.jpg) after 180 fixed steps with a fresh Godot NG 26443087b import. Both pairs of boots sat within 2.3 mm of the floor. The touring_intersection test passed all 68,400 traffic comparisons. The benches support both poses in the exterior views. The low sides, simple backs and lack of visible stitching still limit likeness. Provisional S/D/C/M/L/I now 75/75/75/60/65/60. Integration draws on the imported driver views, steering check and intersection replay. Overall 60/100.
 
 Linux Compatibility on llvmpipe with shadows. Alternate original and revised GLBs in ABBA BAAB order. Four warmup and ten measured frames per batch. Mean milliseconds per frame in image order changed from 53.15 to 51.73, 43.30 to 45.04 and 39.23 to 41.12. Draw counts remained 904, 361 and 406. The revised full-car view was slower in this sample. No FPS gain established.
+
+### Touring grille and wheel batches
+
+Baseline dbe8d969. Use the [1913 touring car photograph](https://www.handh.co.uk/auction/lot/lot-14---1913-ford-model-t-tourer/?lot=40009&sd=1) to check the radiator outline and wheel layout. [Original above and revised below](../verification/touring-batches.jpg). Keep all 30 ribs together under the body and twelve spokes together under each of four independent wheel pivots. Use an eight-sided beveled profile with closed ends for each bar. This takes 28 triangles per piece instead of 188. All new faces had positive area and aligned normals. All unrelated indexed geometry and attribute streams matched. The full model fell from 61,189 to 48,709 triangles. Source GLB size fell by 656,612 bytes and the local imported scene by 526,682 bytes.
+
+Fresh pinned Godot NG 26443087b imports, Xvfb Linux Compatibility, llvmpipe with eight workers and directional shadows. Compare original A with candidate B in ABBA BAAB order and reverse the order in a fresh launch. For each orbit, place the camera 2 m above the target at a horizontal radius of 6 m, discard four initial angles, then sample every 10 degrees. Allow one frame to settle and time the next. Four passes per variant give 144 measured frames each. Draw counts include shadows.
+
+Grouping alone reduced average draws from 500 to 323 but produced inconsistent mean frame times. Original versus grouped was 22.73 versus 24.31 ms, then 24.54 versus 23.74 ms in reverse order. Discard that version.
+
+With the simpler profiles, mean frame time fell from 27.80 to 24.29 ms and from 22.92 to 21.07 ms in reverse order. The revised car was faster at 34 and 33 of the 36 angles respectively. The 95th percentile fell from 38.85 to 32.99 ms and from 29.65 to 26.64 ms. This measures an isolated car on a Linux software renderer. City FPS, physical GPU and Windows performance remain unverified.
+
+For the four fixed views, warm up four frames and measure ten frames per batch. Mean milliseconds per frame, 40 frames per version per view per launch. Import LOD selection and culling can change primitive totals.
+
+| View | Draws A / B | Primitives A / B | First A / B | Reverse A / B |
+| --- | ---: | ---: | ---: | ---: |
+| Radiator | 402 / 268 | 119088 / 98828 | 43.32 / 41.37 | 53.91 / 54.21 |
+| Wheel | 244 / 150 | 67540 / 53456 | 23.39 / 21.42 | 31.05 / 28.97 |
+| Whole car | 819 / 533 | 199064 / 175518 | 32.38 / 28.55 | 43.87 / 43.81 |
+| Distant | 691 / 455 | 98860 / 94446 | 18.58 / 17.16 | 17.68 / 16.44 |
+
+The close radiator showed slightly sharper corners, and its reverse-order timing rose 0.30 ms. The wheel view improved in both runs. The [street turn](../verification/touring-turn.jpg) covered 0.929 m in 45 fixed steps with the cabin wheel turned. All four spoke meshes remained visible at identity transforms under rotating wheel parents. The extended touring_intersection test also passed with 68,400 traffic pair checks. The model score remains 60/100.

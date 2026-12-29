@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Reduce touring grille and wheel geometry and compare 36 camera angles in both orders](model-reviews/north-fleet.md#touring-grille-and-wheel-batches)
 - [x] [Shape both vintage car benches and check Axel and Alma in the imported vehicle](model-reviews/north-fleet.md#touring-benches)
 - [x] [Replace the vintage car roof bars with folded canvas and verify the imported car](model-reviews/north-fleet.md#touring-canvas)
 - [x] [Verify separation of the two white traffic vehicles in the vintage car drive](model-reviews/north-fleet.md#touring-intersection)
