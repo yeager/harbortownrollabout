@@ -24,6 +24,7 @@ var bulb_finishes: Array[StandardMaterial3D] = []
 var roof_finishes: Array[ShaderMaterial] = []
 var bulb_positions: Array[PackedVector3Array] = [[], [], [], []]
 var entry_lights: Array[OmniLight3D] = []
+var spruce_finish := ShaderMaterial.new()
 var rendered_snow := INF
 var rendered_dusk := INF
 var rendered_decoration := INF
@@ -34,6 +35,7 @@ var flower_colors := PackedColorArray()
 func build(city: Node3D) -> void:
 	name = "SuburbanVillas"
 	world = city
+	spruce_finish.shader = preload("res://environment/garden_spruce.gdshader")
 	winter_trim.name = "Winter decorations"
 	flower_heads.name = "Flower heads"
 	add_child(winter_trim)
@@ -73,6 +75,7 @@ func update_lights(winter: bool, night: float, snow_cover := 0.0) -> void:
 		flower_heads.visible = not winter
 	if snow_cover != rendered_snow:
 		rendered_snow = snow_cover
+		spruce_finish.set_shader_parameter("snow_cover", snow_cover)
 		for finish in roof_finishes:
 			finish.set_shader_parameter("snow_cover", snow_cover)
 	# A season switch can happen without any change in daylight.
@@ -819,10 +822,8 @@ func _yard_spruce(at: Vector3, index: int) -> void:
 	var crown := SurfaceTool.new()
 	crown.begin(Mesh.PRIMITIVE_TRIANGLES)
 	crown.set_smooth_group(-1)
-	var finish: StandardMaterial3D = world._material(Color.WHITE, .93)
-	finish.vertex_color_use_as_albedo = true
-	finish.cull_mode = BaseMaterial3D.CULL_DISABLED
-	crown.set_material(finish)
+	crown.set_material(spruce_finish)
+	crown.set_uv(Vector2(-1, 0))
 	# Taper the leader through the crown. The first branches start above grade.
 	crown.set_color(Color("#79553c"))
 	for i in 8:
@@ -854,9 +855,11 @@ func _yard_spruce(at: Vector3, index: int) -> void:
 				var outer := point - axis * length * .10 + wing * .12 - Vector3.UP * .06
 				crown.set_color(shade.darkened(.13 if side < 0 else .04))
 				for vertex: Vector3 in [root, ridge, inner, ridge, notch, inner, inner, notch, fork]:
+					crown.set_uv(Vector2(vertex.dot(axis), vertex.dot(across)))
 					crown.add_vertex(vertex)
 				crown.set_color(shade.lightened(.045))
 				for vertex: Vector3 in [ridge, point, outer, ridge, outer, notch]:
+					crown.set_uv(Vector2(vertex.dot(axis), vertex.dot(across)))
 					crown.add_vertex(vertex)
 			if row % 2 == 0:
 				_bulb(at + point, _house_light(index, (row >> 1) + arm))

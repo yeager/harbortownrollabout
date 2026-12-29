@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Filter spruce needle detail and verify snow accumulation and thaw in four gardens](model-reviews/villa-timber.md#spruce-needles-and-snow)
 - [x] [Replace four cone-shaped garden spruces and check all 128 winter bulbs](model-reviews/villa-timber.md#garden-spruces)
 - [x] [Wrap Villa 18’s siding transition and frame nine openings](model-reviews/villa-timber.md#villa-18-trim)
 - [x] [Remove broken dark lines from the sunlit siding on Villas 16 and 18](model-reviews/villa-timber.md#horizontal-siding-in-motion)

@@ -140,3 +140,13 @@ Each tree has eight staggered tiers of eight forked branches. Vertex colours var
 Provisional scores for the shared garden model are shape 70, detail 60, colour 65, material 55, likeness 60 and in-game fit 70. Overall **55/100**. The silhouettes are more varied, but the folded foliage still reads as broad facets at close range. Needle texture and snow resting on the branches are missing.
 
 Pinned Godot NG 26443087b on Linux Compatibility with llvmpipe at 900 × 720 reported 8–19 fewer whole-view draw calls across the eight comparisons. No frame rate claim. The villa scenario checked the height and footprint, nondegenerate faces, single surface and all 128 bulb attachments. Driveway and seasonal checks passed.
+
+## Spruce needles and snow
+
+Compare the [Norway spruce reference](https://plants.ces.ncsu.edu/plants/picea-abies/) and [spruce branch photographs](https://kwiatyzdaleka.pl/686-swierk-sadzenie-i-pielegnacja-w-otwartym-terenie-uprawa-swierka-z-nasion.html). Each half of a bough now has texture coordinates in metres. Short tapered strokes vary albedo and roughness and fade as their spacing approaches a pixel. An earlier continuous pattern produced stripes in close views. The shader uses the visible face orientation to keep branch undersides clear, excludes the trunk and reduces snow towards the thin edges. The first snow trial left too little green visible at 85% cover.
+
+[Close views](../verification/spruce-needles.jpg) compare the previous flat finish, dry needles and snow. [All four gardens](../verification/spruce-snow.jpg) show the previous finish at 85% ground snow, new finish at 42% and 85%, and the 85% night view. Snow is a material effect. It does not change the outline or bend branches.
+
+Pinned Godot NG 26443087b on Linux Compatibility with llvmpipe at 900 × 720. The paused capture harness set ground snow explicitly and varied the villa snow input through the daylight update. Compare the old and new finish on the same tree, including zero cover before and after the cycle. The test scenario also changes snow while daylight remains fixed, checks trunk UV exclusion, and verifies all 128 bulb attachments.
+
+Draw counts matched across all 20 pairs. Each of the four thawed RGB images matched its initial zero-cover view exactly. No frame rate claim. The material score rises from 55 to 60 for the seasonal response and detail, bringing the overall score to **60/100**. The folded surfaces remain visible at close range.

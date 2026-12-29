@@ -69,8 +69,13 @@ func _check_spruces(villas: Node3D) -> void:
 			continue
 		count += 1
 		assert(boughs.mesh.get_surface_count() == 1)
+		assert(boughs.get_active_material(0) == villas.spruce_finish)
+		var coords: PackedVector2Array = boughs.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
 		var vertices: PackedVector3Array = boughs.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 		assert(vertices.size() <= 2100)
+		assert(coords.size() == vertices.size())
+		for i in coords.size():
+			assert((coords[i].x < 0.0) == (i < 24), "Only trunk vertices should exclude snow")
 		var extent := boughs.mesh.get_aabb()
 		assert(extent.size.y > 2.85 and extent.size.y < 3.30)
 		assert(is_equal_approx(vertices[2].y, extent.end.y))
@@ -343,6 +348,10 @@ func check_villas() -> void:
 		printerr("The gardens did not switch to winter evening decorations")
 		quit(1)
 		return
+	assert(is_equal_approx(villas.spruce_finish.get_shader_parameter("snow_cover"), .85))
+	villas.update_lights(true, 1.0, .35)
+	assert(is_equal_approx(villas.spruce_finish.get_shader_parameter("snow_cover"), .35))
+	villas.update_lights(true, 1.0, .85)
 	if villas.roof_finishes.size() != 4:
 		printerr("Expected one roof finish per villa")
 		quit(1)
@@ -362,6 +371,7 @@ func check_villas() -> void:
 	game.weather.snow = 0.0
 	game._update_daylight(0)
 	assert(game.ward_glass.get_shader_parameter("night") < .12)
+	assert(is_zero_approx(villas.spruce_finish.get_shader_parameter("snow_cover")))
 	if not is_zero_approx(villas.window_glass.emission_energy_multiplier) or villas.winter_trim.visible or not villas.flower_heads.visible:
 		printerr("The gardens did not switch back to summer")
 		quit(1)
