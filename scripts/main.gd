@@ -14302,6 +14302,7 @@ func _refresh_core_guard() -> void:
 		solid_core_camera_guard.name = "Solid core camera guard"
 		add_child(solid_core_camera_guard)
 	solid_core_camera_guard.cores = find_children("Stockholm core occluder", "OccluderInstance3D", true, false)
+	solid_core_camera_guard.cores.append_array(find_children("School occluder*", "OccluderInstance3D", true, false))
 	solid_core_camera_guard.cores.append_array(find_children("Ward occluder", "OccluderInstance3D", true, false))
 	solid_core_camera_guard.cores.append_array(find_children("Clinic occluder", "OccluderInstance3D", true, false))
 	solid_core_camera_guard.cores.append_array(find_children("Police station occluder", "OccluderInstance3D", true, false))
@@ -14373,6 +14374,23 @@ func _add_building_occluders() -> int:
 			core.position.z = -1.44
 			core.core_bounds = AABB(core.position - shape.size * .5, shape.size)
 			clinic.add_child(core)
+			count += 1
+	# School window recesses cut 294 mm into the masonry. Keep the two
+	# stepped volumes inside the narrowest bays, clear of the gables.
+	var school := find_child("Sjöstadsskolan", true, false) as MeshInstance3D
+	if school:
+		for bounds: AABB in [
+			AABB(Vector3(-10.55, .10, -2.55), Vector3(21.10, 4.8, 5.10)),
+			AABB(Vector3(-6.90, 4.90, -3.05), Vector3(13.80, 1.6, 6.10)),
+		]:
+			var core := preload("res://scripts/solid_core_occluder.gd").new()
+			core.name = "School occluder base" if bounds.position.y < 1.0 else "School occluder upper"
+			core.core_bounds = bounds
+			var shape := BoxOccluder3D.new()
+			shape.size = bounds.size
+			core.occluder = shape
+			core.position = bounds.get_center()
+			school.add_child(core)
 			count += 1
 	# The collision box also spans the glass vestibule. Use only the opaque wall behind it.
 	var ward := get_node_or_null("Harbor Town hospital/Ward facade behind vestibule") as MeshInstance3D

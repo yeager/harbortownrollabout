@@ -101,6 +101,33 @@ func verify() -> void:
 					covered = true
 					break
 			assert(covered, "Attic coverage must stay below the roof")
+	var school := game.find_child("Sjöstadsskolan", true, false) as MeshInstance3D
+	var school_cores := school.find_children("School occluder*", "OccluderInstance3D", false, false)
+	assert(school_cores.size() == 2)
+	# The two storeys have different widths. Sample each masonry bay
+	# through its window recesses, including the narrower gable wings.
+	var masonry := TriangleMesh.new()
+	var built := masonry.create_from_faces(school.mesh.get_faces())
+	assert(built)
+	for item: SolidCore in school_cores:
+		assert(item in game.solid_core_camera_guard.cores)
+		var bounds := item.core_bounds
+		assert(bounds.get_center().is_equal_approx(item.position))
+		assert(bounds.size.is_equal_approx(item.occluder.size))
+		var upper := bounds.end.y > 5.0
+		assert(bounds.position.y >= 0 and bounds.end.y <= 6.6)
+		assert(maxf(absf(bounds.position.x), absf(bounds.end.x)) <= (6.95 if upper else 10.70))
+		assert(maxf(absf(bounds.position.z), absf(bounds.end.z)) <= (3.20 if upper else 2.70))
+		for x in [-10.5, -10., -8., -6.7, -5.7, -4.3, -2.7, -.9, .9, 2.7, 4.3, 5.7, 6.7, 8., 10., 10.5]:
+			if x < bounds.position.x or x > bounds.end.x:
+				continue
+			for height in [bounds.position.y + .03, 1.93, item.position.y, 4.03, 4.32, bounds.end.y - .03]:
+				if height < bounds.position.y or height > bounds.end.y:
+					continue
+				for side in [-1, 1]:
+					var origin := Vector3(x, height, side * 6.0)
+					var hit := masonry.intersect_ray(origin, Vector3.FORWARD * side)
+					assert(not hit.is_empty() and hit.position.z * side > bounds.size.z * .5 + item.position.z * side)
 	var clinics := game.find_children("Clinic occluder", "OccluderInstance3D", true, false) as Array
 	var clinic_count := 7 if "--no-clinic-occluders" not in OS.get_cmdline_user_args() else 0
 	var police := game.find_children("Police station occluder", "OccluderInstance3D", true, false) as Array
@@ -121,7 +148,7 @@ func verify() -> void:
 				solids.erase(solid)
 				break
 	assert(boxes.size() == 5 and solids.is_empty())
-	assert(clinics.size() == clinic_count and count == instances.size() + row.size() + clinics.size() + police.size() + boxes.size())
+	assert(clinics.size() == clinic_count and count == instances.size() + school_cores.size() + row.size() + clinics.size() + police.size() + boxes.size())
 	for item: OccluderInstance3D in clinics + police:
 		var facade := item.get_parent() as MeshInstance3D
 		assert(item in game.solid_core_camera_guard.cores)
@@ -173,7 +200,7 @@ func verify() -> void:
 	assert(homes == 11, "Actual city Stockholm coverage changed")
 	assert(game._add_stockholm_occluders() == homes)
 	assert(game._add_stockholm_occluders() == 0, "Registration must be idempotent")
-	assert(game.solid_core_camera_guard.cores.size() == homes + clinics.size() + police.size() + row.size() + 1)
+	assert(game.solid_core_camera_guard.cores.size() == homes + school_cores.size() + clinics.size() + police.size() + row.size() + 1)
 	var stockholm: Array[Node] = game.find_children("Stockholm core occluder", "OccluderInstance3D", true, false)
 	assert(stockholm.size() == homes)
 	for item: OccluderInstance3D in stockholm:
