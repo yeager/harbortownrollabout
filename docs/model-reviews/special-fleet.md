@@ -149,3 +149,21 @@ The pinned Linux Compatibility renderer used llvmpipe at 960 × 760 in the pause
 | Overhead | 4076 → 4014 | 218.47 → 200.17 |
 | Both trains | 7264 → 7208 | 303.70 → 311.15 |
 | Return service | 7472 → 7416 | 253.45 → 250.30 |
+
+## Tram roof ventilation
+
+The [Konvekta tram HVAC unit](https://www.konvekta.de/produkte/hvac-thermomanagement-systeme-fuer-schienenfahrzeuge/tram.html) informed the angled vents and circular fan guards. The placement between two louvre banks is an interpretation. [Matched Godot views](../verification/tram-roof-vents.jpg) show the original on the left. The two metal finishes still lack weathering and the cab remains angular. The overall tram estimate stays at 55/100.
+
+Bob 1.3.1 generates the folded section and guard components. Build the bogie with Blender using `tools/build_tram_saloon.py -- --full-length-bogie`, then run `tools/build_tram_length_study.py`. The active model is the study export installed as `vehicles/tram_full_length.glb`. Both ends retain two single-surface equipment meshes each. Per end, triangle count fell from 5,452 to 2,460. The file shrank from 5,704,836 to 5,380,584 bytes. All 285 node names and parent relationships match. Outside the roof equipment and mounts, a binary comparison found only UV rounding differences up to 5.97e-8 in the geometry streams.
+
+Blender game QA passed the two end roofs separately, including the supporting rounded roofs. Each had 55 source warnings and five reimport warnings for coincident vertices, internal faces and height above the origin. Repacking each finish eliminated the two original overlap warnings per end. Wire and random material views were reviewed for both source and export. The full-length startup test checks both services, roof seating, two batches and a 2,500-triangle equipment budget per end.
+
+Pinned Godot NG Compatibility on Linux llvmpipe at 960 × 760 with directional shadows. Five isolated comparisons used ABBA BAAB, four settling and twelve timed frames per sample. Draw counts matched in every view. The distant view submitted 448 more primitives with automatic LOD despite the smaller source mesh. No inference about city-wide FPS or Windows performance follows from this test.
+
+| View | Draws | Mean ms before → after |
+|---|---:|---:|
+| Overhead | 233 | 62.21 → 66.79 |
+| Oblique | 111 | 49.91 → 47.55 |
+| Opposite end | 56 | 39.51 → 38.85 |
+| Car and joint | 299 | 57.78 → 55.73 |
+| Distant | 469 | 64.14 → 61.30 |

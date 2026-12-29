@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Replace tram roof bars with folded louvres and guarded fan openings](model-reviews/special-fleet.md#tram-roof-ventilation).
 - [x] [Share the tram roof collector and verify carbon strip heights on both services](model-reviews/special-fleet.md#tram-roof-collector).
 - [x] [Fit the gullwing diffuser around both outlets and group rigid trim](model-reviews/civic-fleet.md#gullwing-diffuser).
 - [x] [Repair gullwing trim and UV errors in both the editable model and the exported GLB](model-reviews/civic-fleet.md#gullwing-trim).

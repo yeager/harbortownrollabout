@@ -2,11 +2,14 @@
 import math
 from pathlib import Path
 import sys
+import subprocess
+import tempfile
 
 import bpy
 from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from build_camping_models import unwrap_body
 from build_vehicles import clear_scene, cube, material
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,6 +33,34 @@ WINDOW_HEAD_RISE = .35
 ROOF_TOP = 2.70 + ROOF_RISE
 
 
+def ventilation_profiles():
+    profiles = {}
+    with tempfile.TemporaryDirectory() as work:
+        path = Path(work) / "vent.glb"
+        subprocess.run(["bob", "eval", "--strict", "--scene",
+                        str(Path(__file__).with_name("tram_roof_vent.pipe")), "--out", str(path)], check=True)
+        bpy.ops.import_scene.gltf(filepath=str(path))
+    for key in ("Vane", "Inlet", "Collar", "Hub", "Rib"):
+        obj = bpy.data.objects[key]
+        obj.data.transform(obj.matrix_world)
+        obj.data.materials.clear()
+        obj.data.materials.append(vent_insert if key == "Inlet" else roof_equipment)
+        unwrap_body(obj)
+        profiles[key] = obj.data
+        bpy.data.objects.remove(obj, do_unlink=True)
+    return profiles
+
+
+profiles = ventilation_profiles()
+
+
+def vent_part(key, x, y, height, angle=0):
+    part = bpy.data.objects.new("Roof ventilation " + key, profiles[key].copy())
+    bpy.context.collection.objects.link(part)
+    part.location = (x, y, ROOF_TOP + height)
+    part.rotation_euler.z = angle
+
+
 def build_roof_equipment(section):
     """Positions follow CAF's side elevation, with estimated widths."""
     if section == 1:
@@ -51,8 +82,13 @@ def build_roof_equipment(section):
         cube("Roof ventilation grille bed", (x, y, ROOF_TOP + .178),
              (.48, 1.72, .024), vent_insert, .006)
         for vane in range(12):
-            cube("Roof ventilation louvre", (x, y + (vane - 5.5) * .133, ROOF_TOP + .194),
-                 (.448, .057, .018), roof_equipment, .007)
+            vent_part("Vane", x, y + (vane - 5.5) * .133, .190, math.pi if sign < 0 else 0)
+    # The guards fit inside the strip between the two louvre banks.
+    for offset in (-.43, .43):
+        for key in ("Inlet", "Collar", "Hub"):
+            vent_part(key, 0, y + offset, .177)
+        for rib in range(8):
+            vent_part("Rib", 0, y + offset, .177, rib * math.tau / 8)
     cube("Roof electrical service cover", (0, sign * 11.55, ROOF_TOP + .035),
          (1.52, 1.75, .088), roof_equipment, .036)
 
@@ -192,6 +228,7 @@ for section in sections:
         batch = matching[0]
         bpy.context.view_layer.objects.active = batch
         bpy.ops.object.join()
+        unwrap_body(batch)
         batch.name = "Roof equipment" if finish == roof_equipment else "Roof grilles and mounts"
 
 bpy.ops.export_scene.gltf(filepath=str(OUT / "tram_length_study.glb"), export_format="GLB",

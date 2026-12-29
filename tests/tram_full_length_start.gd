@@ -125,6 +125,17 @@ func verify() -> void:
 				push_error("A35 has the wrong roof profile or ceiling fixtures")
 				quit(1)
 				return
+			if i != 1:
+				var roof_triangles := 0
+				for pattern in ["Roof equipment*", "Roof grilles and mounts*"]:
+					var pieces := car.find_children(pattern, "MeshInstance3D", false, false)
+					assert(pieces.size() == 1, "Each end car needs two rigid roof batches")
+					var part := pieces[0] as MeshInstance3D
+					assert(part.mesh.get_surface_count() == 1)
+					var bounds := part.transform * part.get_aabb()
+					assert(bounds.position.y <= 3.34 and bounds.end.y > 3.52)
+					roof_triangles += part.mesh.surface_get_array_index_len(0) / 3
+				assert(roof_triangles > 0 and roof_triangles <= 2500)
 			var liner_bottom := (liner.transform * liner.get_aabb()).position.y
 			for pole: MeshInstance3D in poles:
 				if absf((pole.transform * pole.get_aabb()).end.y - liner_bottom) > .02:
