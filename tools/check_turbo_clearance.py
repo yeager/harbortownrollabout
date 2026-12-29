@@ -16,15 +16,12 @@ def tree(obj, transform):
     )
 
 
-def main():
-    if not bpy.app.background:
-        raise RuntimeError("Run this check in a separate background Blender process.")
-    path = Path(__file__).resolve().parents[1] / "vehicles/porsje_911_turbo86.glb"
+def check_car(path, carpet_name):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=str(path))
     objects = bpy.data.objects
     shell = objects["Pressed coupe body"]
-    carpet = objects["Turbo carpet floor"]
+    carpet = objects[carpet_name]
     obstacles = [(obj.name, tree(obj, obj.matrix_world)) for obj in (shell, carpet)]
     tyres = [obj for obj in objects if obj.name.startswith("Road tire") and obj.matrix_world.translation.y < 0]
     assert len(tyres) == 2
@@ -37,6 +34,11 @@ def main():
             for name, obstacle in obstacles:
                 assert not wheel.overlap(obstacle), f"{tyre.name} hits {name} at {degrees} degrees"
 
+    print(f"{path.stem} cleared the shell and carpet at 67 angles on both sides.")
+    if path.stem == "bentli_continentale":
+        check_intakes(objects)
+        return
+
     # The glass and paint share an upper seam. Only the bottom and end caps are open.
     canopy = objects["Curved roof and glazing"]
     mesh = bmesh.new()
@@ -47,7 +49,34 @@ def main():
         if not edge.is_manifold:
             assert max((canopy.matrix_world @ v.co).z for v in edge.verts) < .83, "Open upper canopy"
     mesh.free()
-    print("Both front tyres cleared the shell and carpet at 67 angles. Upper canopy seam closed.")
+    print("Upper canopy seam closed.")
+
+
+def check_intakes(objects):
+    def surface(obj):
+        return tree(obj, obj.matrix_world)
+
+    bumper = surface(objects["Front bumper"])
+    backings = []
+    for suffix in ("", ".001", ".002"):
+        bezel = surface(objects["Lower intake satin bezel" + suffix])
+        backing = surface(objects["Lower intake dark backing" + suffix])
+        assert bezel.overlap(bumper) and bezel.overlap(backing), f"Detached intake {suffix}"
+        backings.append(backing)
+    bars = [obj for obj in objects if obj.name.startswith("Lower intake clipped diamond bar")]
+    assert len(bars) == 73
+    for bar in bars:
+        lattice = surface(bar)
+        assert any(lattice.overlap(back) for back in backings), f"Detached {bar.name}"
+    print("All three lower intakes meet the bumper and all 73 bars meet their backing.")
+
+
+def main():
+    if not bpy.app.background:
+        raise RuntimeError("Run this check in a separate background Blender process.")
+    vehicles = Path(__file__).resolve().parents[1] / "vehicles"
+    check_car(vehicles / "porsje_911_turbo86.glb", "Turbo carpet floor")
+    check_car(vehicles / "bentli_continentale.glb", "Continentale carpet floor")
 
 
 if __name__ == "__main__":

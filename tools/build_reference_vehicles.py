@@ -1065,19 +1065,20 @@ def continentale_lower_intakes(model):
         edge = [(-half_width+.027,-height*.5),(half_width-.027,-height*.5),
                 (half_width,-height*.15),(half_width-.012,height*.25),
                 (half_width-.040,height*.5),(-half_width+.026,height*.5),
-                (-half_width,height*.18),(-half_width,-height*.20)]
+                (-half_width,height*.18),(-half_width,-height*.25)]
 
         def position(x,z,depth):
-            return (center+x,face_y(center+x)+depth,.360+z)
+            # Fit each grille to the bumper tangent so the bars seat evenly.
+            return (center+x,face_y(center)+.184*center*x+depth,.360+z)
 
         v.profile_loft("Lower intake satin bezel", [
             [position(x,z,depth) for x,z in edge]
-            for depth in (.007,-.008)
+            for depth in (.039,-.008)
         ],v.METAL,model.root,unwrap=True)
         inlet = [(x*.955,z*.80) for x,z in edge]
         v.profile_loft("Lower intake dark backing", [
             [position(x,z,depth) for x,z in inlet]
-            for depth in (-.010,-.017)
+            for depth in (-.003,-.017)
         ],v.DARK,model.root,unwrap=True)
         for direction in (-1,1):
             slope = direction*.76
@@ -1091,10 +1092,14 @@ def continentale_lower_intakes(model):
                 if len(hits)!=2:
                     continue
                 left,right = sorted(hits)
+                # Keep the bar end caps inside the perimeter of the backing.
+                inset = min(.0025, (right-left)*.15)
+                left += inset
+                right -= inset
                 depth = -.025-direction*.002
                 v.profile_loft("Lower intake clipped diamond bar", [
                     [position(x+slope*across,slope*x+intercept-across,depth+offset)
-                     for across,offset in ((-.0017,-.002),(.0017,-.002),(.0017,.002),(-.0017,.002))]
+                     for across,offset in ((-.0017,-.002),(.0017,-.002),(.0017,.014),(-.0017,.014))]
                     for x in (left,(left+right)*.5,right)
                 ],dark_mesh,model.root,unwrap=True)
 
@@ -1716,7 +1721,7 @@ def coupe(turbo):
         for station in (-axle,axle):
             radius=.309 if turbo else .355
             # Allow the inner tyre shoulder to sweep inward at 33 degrees of lock.
-            depth = .80 if turbo and station < 0 else .49
+            depth = (.80 if turbo else .86) if station < 0 else .49
             bpy.ops.mesh.primitive_cylinder_add(vertices=40,radius=radius+.028,depth=depth,
                                                location=(side*x,station,radius),rotation=(0,math.pi/2,0))
             cutter=bpy.context.object
