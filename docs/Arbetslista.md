@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Replace overlapping aviation museum windows with eight shaded bays](model-reviews/aviation-windows.md)
 - [x] [Cull hidden aviation exhibits behind solid museum panels](test-reviews/aviation-walls.md)
 - [x] [Clear the heavy recovery boom and fit flanged winch drums](model-reviews/south-fleet.md#recovery-winches)
 - [x] [Fit cruiser saddle piping and separate the alloy and chrome finishes](model-reviews/south-fleet.md#cruiser-saddle-and-alloy)

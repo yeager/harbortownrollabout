@@ -10,6 +10,16 @@ func verify() -> void:
 	game.set_process(false)
 	game.set_physics_process(false)
 	var museum: Node3D = game.get_node("AviationMuseum")
+	var windows: Array[MeshInstance3D] = []
+	for child in museum.get_children():
+		if child is MeshInstance3D and child.material_override is ShaderMaterial \
+				and child.material_override.shader == preload("res://environment/aviation_windows.gdshader"):
+			windows.append(child)
+	assert(windows.size() == 8)
+	for bay in windows:
+		assert(bay.material_override == windows[0].material_override)
+		assert(bay.mesh.get_aabb().size.is_equal_approx(Vector3(3.46, 2.15, .40)))
+		assert(bay.position.z < -8.7 and absf(bay.position.x) > 4.53)
 	for lane_x in [7.0, 10.5, 13.0, 14.0]:
 		for step in range(16):
 			var sample := museum.to_global(Vector3(lane_x, 0, -17.7 + step * .50))

@@ -73,16 +73,16 @@ func build(town: Node3D) -> void:
 	_wall("Hangar east wall", side_wall_size, Vector3(SIDE_WALL_X, 5.05, side_wall_z), zinc)
 	_wall("Hangar back wall", Vector3(2.0 * SIDE_WALL_X - WALL_THICKNESS, 10.1, WALL_THICKNESS),
 		Vector3(0, 5.05, BACK_WALL_Z), cream)
+	var window_material := ShaderMaterial.new()
+	window_material.shader = preload("res://environment/aviation_windows.gdshader")
 	for side in [-1,1]:
 		_wall("Entrance wing", Vector3(wing_width, 4.4, SIDE_FRONT_Z - WING_FRONT_Z),
 			Vector3(side * wing_center_x, 2.2, (SIDE_FRONT_Z + WING_FRONT_Z) * .5), navy)
 		_opaque_panel("Clerestory backing", Vector3(wing_width, 2.82, .26),
 			Vector3(side * wing_center_x, 5.78, SIDE_FRONT_Z - .13), zinc)
 		for x in [5.8, 9.55, 13.3, 17.05]:
-			_box("Clerestory frame", Vector3(3.46,2.15,.40), Vector3(side*x,6.1,-8.71), zinc)
-			var pane := _box("Clerestory glazing", Vector3(3.17,1.85,.42), Vector3(side*x,6.1,-8.73), Color("#739cad"))
-			pane.material_override = city._material(Color("#739cad"), .28, true)
-			_box("Clerestory mullion", Vector3(.085,1.87,.44), Vector3(side*x,6.1,-8.75), zinc)
+			var bay := _box("Clerestory bay", Vector3(3.46, 2.15, .40), Vector3(side*x, 6.1, -8.74), zinc)
+			bay.material_override = window_material
 	_wall("Hangar fascia", Vector3(outside_x * 2.0, 2.95, FASCIA_DEPTH),
 		Vector3(0, 8.67, FASCIA_Z), zinc)
 	_wall("Entrance header", Vector3(5.6,3.15,.38), Vector3(0,5.58,-8.7), navy)
