@@ -575,7 +575,25 @@ func _garden_palette(p: Dictionary) -> Dictionary:
 	garden.small_bloom = bloom
 	return garden
 
-func _sedge_clump() -> ArrayMesh:
+func _sedge_spike() -> ArrayMesh:
+	# Two tapered ends share a broad lower ring. Use the existing two-sided batch.
+	var spike := SurfaceTool.new()
+	spike.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 4:
+		spike.set_color(Color("#b37b32"))
+		spike.add_vertex(Vector3(cos(i*PI*.5), -.32, sin(i*PI*.5)))
+	spike.set_color(Color("#644321"))
+	spike.add_vertex(Vector3.DOWN)
+	spike.set_color(Color("#eac477"))
+	spike.add_vertex(Vector3.UP)
+	for i in 4:
+		var next := (i+1)%4
+		for index in [4, next, i, 5, i, next]:
+			spike.add_index(index)
+	spike.generate_normals()
+	return spike.commit()
+
+func _sedge_clump(profile: int) -> ArrayMesh:
 	# Two triangles to the bend and one to the tip. Shade the roots in the mesh.
 	var blades := SurfaceTool.new()
 	blades.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -583,13 +601,17 @@ func _sedge_clump() -> ArrayMesh:
 		var angle := i * 2.399963
 		var out := Vector3(cos(angle), 0, sin(angle))
 		var across := out.cross(Vector3.UP)
-		var reach := .14 + .23 * (i % 5) / 4.0
+		var rank := i % 5
+		if profile == 1: rank = (i*3) % 5
+		if profile == 2: rank = (i*2) % 5
+		var reach := .14 + .23 * rank / 4.0
 		var base := out * .055
-		var bend := out * reach * .48 + Vector3.UP * (.52 - reach * .57)
+		var bend := out * reach * (.40 + profile*.08) + Vector3.UP * (.52 - reach * .57)
 		var tip := out * reach + Vector3.UP * (.82 - reach * 1.53)
 		var tint := Color("#486b49").lerp(Color("#8a9d48"), (i % 4) / 3.0)
-		var vertices := [base - across*.022, base + across*.022,
-				bend - across*.028, bend + across*.028, tip]
+		var width := across * (.011 + .003 * ((i + profile) % 4))
+		var vertices := [base - width, base + width,
+				bend - width*.81, bend + width*.81, tip]
 		for index in [0, 2, 1, 1, 2, 3, 2, 4, 3]:
 			blades.set_color(tint.darkened(.58) if index < 2 else tint)
 			blades.add_vertex(vertices[index])
@@ -607,17 +629,8 @@ func _rain_garden(lot: Lot, p: Dictionary) -> void:
 	var sedge := material("rain sedge", "#ffffff", .87, "")
 	sedge.vertex_color_use_as_albedo = true
 	sedge.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var clump := _sedge_clump()
-	var seed := SphereMesh.new()
-	seed.radial_segments = 5
-	seed.rings = 1
-	var arrays := seed.surface_get_arrays(0)
-	var colors := PackedColorArray()
-	colors.resize(arrays[Mesh.ARRAY_VERTEX].size())
-	colors.fill(Color("#bc8d45"))
-	arrays[Mesh.ARRAY_COLOR] = colors
-	var head := ArrayMesh.new()
-	head.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var clumps := [_sedge_clump(0), _sedge_clump(1), _sedge_clump(2)]
+	var head := _sedge_spike()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3187
 	lot.paths.append(Rect2(-.9, -7, 1.8, 12.8))
@@ -638,14 +651,16 @@ func _rain_garden(lot: Lot, p: Dictionary) -> void:
 			var spread := rng.randf_range(.84, 1.30)
 			var basis := Basis(Vector3.UP, rng.randf_range(0, TAU)).scaled_local(Vector3(spread, height, spread))
 			var pose := Transform3D(basis, at + Vector3(root.x, .25, root.y))
-			lot.add(sedge, clump, pose, "rain sedge clump")
+			lot.add(sedge, clumps[(attempt + roots.size()) % 3], pose, "rain sedge clump")
 			if roots.size() % 3 == 0:
 				# The three tallest blades carry golden seed heads at their tips.
 				for blade in [0, 5, 10]:
 					var angle: float = blade * 2.399963
-					var tip := Vector3(.14*cos(angle), .606, .14*sin(angle))
-					lot.add(sedge, head, Transform3D(Basis.IDENTITY.scaled(Vector3(.065, .135, .065)),
-							pose * tip), "sedge seed head")
+					var radial := Vector3(cos(angle), 0, sin(angle))
+					var tip := pose * (radial*.14 + Vector3.UP*(.82 - .14*1.53))
+					var lean := Basis((basis * radial).normalized().cross(Vector3.UP), -.32)
+					var scale := Vector3(.024, .061 + blade*.001, .024)
+					lot.add(sedge, head, Transform3D(lean.scaled_local(scale), tip), "sedge seed head")
 		_bench(lot, Vector3(side * 4.4, -.12, 4.6), p)
 	# Four low stepping stones flank the open accessible central path.
 	for row in 4:

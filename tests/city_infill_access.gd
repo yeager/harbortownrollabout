@@ -343,7 +343,7 @@ func run() -> void:
 			var plants := plot.get_node("Infill rain sedge") as MeshInstance3D
 			assert(plot.get_meta("semantic_parts")["rain sedge clump"] == 72)
 			assert(plot.get_meta("semantic_parts")["sedge seed head"] == 72)
-			assert(mesh_cost(plants).triangles <= 4600)
+			assert(mesh_cost(plants).triangles == 72 * (14 * 3 + 8))
 			for vertex in plants.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
 				assert(absf(absf(vertex.x) - 4.4) <= 2.1 and absf(vertex.z + 1) <= 3.35)
 				# Include the seed head above the highest blade.
