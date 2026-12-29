@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit the training lifebuoy to the stretcher and verify recovery and checkpoint visibility](model-reviews/amphibious-lifebuoy.md)
 - [x] [Fit a concentric hovercraft fan guard and verify rotor and rudder clearance](model-reviews/site-machines.md#hovercraft-fan-guard)
 - [x] [Keep the sweeper pickup visible and reduce shared mission ring geometry](test-reviews/sweeper-marker.md)
 - [x] [Shape autumn leaves and combine each six-leaf service pile into one mesh](model-reviews/sweeper-birch.md)

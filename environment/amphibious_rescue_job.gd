@@ -75,8 +75,7 @@ void fragment() {
 	add_child(marker)
 	marker.position = TARGET
 	_make_marker(marker,yard)
-	carried_marker = Node3D.new()
-	_make_marker(carried_marker,yard)
+	carried_marker = marker.duplicate() as Node3D
 	machine = Node3D.new()
 	add_child(machine)
 	machine.position = HOME
@@ -90,7 +89,10 @@ void fragment() {
 	_pose_controls()
 	operator.hide()
 	machine.add_child(carried_marker)
-	carried_marker.position = Vector3(.65,1.03,1.15)
+	# Lay the recovered ring on the sling between the two straps.
+	var stretcher := parts.machine.get_node("Rescue stretcher") as Node3D
+	var ring := carried_marker.get_node("Life ring") as MeshInstance3D
+	carried_marker.position = stretcher.position + Vector3.UP * (.0325 - ring.get_aabb().position.y)
 	carried_marker.hide()
 	machine.rotation.y = HOME_YAW
 	yaw = HOME_YAW
@@ -109,19 +111,15 @@ void fragment() {
 	_update_pose()
 
 func _make_marker(parent: Node3D, yard: Node3D) -> void:
-	# A bright floating rescue ring with four reflective bands.
-	var ring := TorusMesh.new()
-	ring.inner_radius = .29
-	ring.outer_radius = .45
-	var mesh := MeshInstance3D.new()
-	mesh.mesh = ring
-	mesh.material_override = city._material(Color("#ed642d"),.75)
-	parent.add_child(mesh)
-	for i in 4:
-		var angle := TAU*i/4
-		var band: MeshInstance3D = yard._box(parent,"Reflective band",Vector3(.16,.16,.22),Vector3(cos(angle)*.37,0,sin(angle)*.37),Color("#eee9d9"))
-		band.rotation.y = -angle
-	yard._cylinder(parent,"Marker light",.055,.16,Vector3(0,.10,0),Color("#f9ba35"),Vector3.UP)
+	# Reuse the marina ring and grab line without the shore post and cradle.
+	var stand := preload("res://environment/marina_lifebuoy.tscn").instantiate()
+	var ring := stand.get_node("Life ring") as MeshInstance3D
+	stand.remove_child(ring)
+	stand.free()
+	ring.transform = Transform3D.IDENTITY
+	parent.add_child(ring)
+	# Seat the training light on the tube, leaving the center open.
+	yard._cylinder(parent, "Marker light", .045, .11, Vector3(.295,.125,0), Color("#f9ba35"), Vector3.UP)
 
 func _make_wake() -> void:
 	wake = MultiMeshInstance3D.new()

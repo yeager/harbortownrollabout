@@ -12,6 +12,19 @@ func run() -> void:
 	var job = game.amphibious_rescue_job
 	assert(job.driving and job.pose_allowed(job.machine.transform))
 	assert(job.wheels.size() == 8)
+	var floating := job.marker.get_node("Life ring") as MeshInstance3D
+	var recovered := job.carried_marker.get_node("Life ring") as MeshInstance3D
+	assert(floating.mesh == recovered.mesh)
+	assert(floating.get_node("Grab line").mesh == recovered.get_node("Grab line").mesh)
+	assert(floating.mesh.material.roughness_texture != null)
+	var sling := job.machine.get_node("Rescue hull chassis/Rescue stretcher/Stretcher sling") as MeshInstance3D
+	var contact := recovered.to_global(Vector3.UP * recovered.get_aabb().position.y)
+	var support := sling.to_global(Vector3.UP * sling.get_aabb().end.y)
+	assert(contact.distance_to(support) < .001)
+	var line := recovered.get_node("Grab line") as MeshInstance3D
+	assert(line.get_aabb().end.z <= .46 - .075 * .5)
+	assert(line.get_aabb().position.z >= -.46 + .075 * .5)
+	assert(job.marker.visible and not job.carried_marker.visible)
 	for wheel in job.wheels:
 		assert(wheel.get_child_count() == 2)
 		var radius := 0.0
@@ -35,6 +48,7 @@ func run() -> void:
 	assert(job.carrying and not job.marker.visible and job.carried_marker.visible)
 	var saved: Dictionary = job.checkpoint()
 	assert(job.leave(true) and job.restore(saved) and job.carrying and job.driving)
+	assert(job.carried_marker.visible and not job.marker.visible)
 	for frame in 320:
 		if job.machine.position.x < -7.5: break
 		job.advance(Vector2(0,1),.05)
