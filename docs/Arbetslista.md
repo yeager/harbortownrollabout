@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Clear the western pavement by 36 cm, verify parked cars from lot-space mesh vertices and check the estate enamel against its imported finish. All six crossings, the Dax route and all 77 road selections plus three special activities passed on pinned Linux Godot NG.
 - [x] Verify four shared perforated treads and 105 instanced chassis parts in 31 groups on each construction mixer.
 - [x] [Fit folded metal trim to 96 upper bakery windows](model-reviews/bakery-whole-building-20261227.md#folded-window-flashings)
 - [x] [Paint both tracked carrier cabins and roofs olive green](model-reviews/tracked-carrier.md#olive-green)

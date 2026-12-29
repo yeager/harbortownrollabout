@@ -225,7 +225,22 @@ func check_route(game) -> bool:
 		paving.append(AABB(Vector3(bounds.position.x,-1,bounds.position.z), Vector3(bounds.size.x,2,bounds.size.z)))
 	for index: int in [game.MULTUM, game.GULLWING]:
 		var car: Node3D = game.parked_cars[index]
-		var bounds: AABB = dax.global_transform.affine_inverse() * car.global_transform * game._model_bounds(car, car)
+		# A rotated mesh box can project well beyond grouped curved trim.
+		# Measure the installed geometry in lot space before checking its corners.
+		var bounds := AABB()
+		var measured := false
+		for part: MeshInstance3D in car.find_children("*", "MeshInstance3D", true, false):
+			if not part.mesh:
+				continue
+			var to_lot: Transform3D = dax.global_transform.affine_inverse() * part.global_transform
+			for surface in part.mesh.get_surface_count():
+				var vertices: PackedVector3Array = part.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+				for point in to_lot * vertices:
+					bounds = bounds.expand(point) if measured else AABB(point, Vector3.ZERO)
+					measured = true
+		if not measured:
+			printerr("No parking geometry for ", game.VEHICLE_NAMES_ALL[index])
+			return false
 		for x in [bounds.position.x, bounds.end.x]:
 			for z in [bounds.position.z, bounds.end.z]:
 				var corner := Vector3(x, 0, z)

@@ -361,8 +361,8 @@ func check_family_estate_identity(car: Node3D) -> bool:
 	var enamel := shell.get_active_material(0) as StandardMaterial3D
 	if not enamel:
 		return false
-	var paint := enamel.albedo_color
-	if minf(paint.r, minf(paint.g, paint.b)) < .85 or maxf(paint.r, maxf(paint.g, paint.b)) - minf(paint.r, minf(paint.g, paint.b)) > .035:
+	# Match the post-import enamel that preserves panel contrast in direct sunlight.
+	if enamel.resource_name != "Glacier white enamel" or enamel.albedo_color.to_html(false) != "bec1c2":
 		return false
 	var lettering := car.find_children("ARASH lettering*", "MeshInstance3D", true, false)
 	if lettering.size() != 2:

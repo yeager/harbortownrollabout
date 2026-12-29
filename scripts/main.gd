@@ -19037,6 +19037,8 @@ func _build_road_signs() -> void:
 			var x: float = zone[0] + direction * 6
 			if zone[0] == -101 and direction == -1:
 				x = WashHall.SITE.x + WashHall.APRON_WIDTH * .5 + .5 # Keep the footing on the verge.
+			if zone[0] == -443 and direction == -1:
+				x -= .5 # Leave 36 cm between the footing and the west edge of the footpath.
 			var z := 8.03 * float(direction)
 			_speed_sign(Vector3(x,_surface_height(x,z),z), -direction * PI*.5, zone[1])
 	var post_position := FleetParking.ICE_SIGN
