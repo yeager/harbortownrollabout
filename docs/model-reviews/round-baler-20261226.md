@@ -130,3 +130,21 @@ On pinned Godot NG 26443087b with Linux llvmpipe at 960 × 760, switch between 6
 These short samples show mixed frame times. No overall speedup or Windows result is established.
 
 The round baler job and workplace selection tests passed, including lamp bounds, steering, collection, ejection, restore and reset.
+
+## Fluted glass and grille louvers
+
+The [replacement tractor glass lens](https://www.bb-customcircuits.com/product-page/cha-1513b-01-new-replacement-glass-headlight-fluted-lens-models-using-5-lens) describes fluted glass. The [Sparex S.75936 grille](https://farmingparts.com/products/front-grille-s-75936) illustrates horizontal louvers. The flute spacing and slat angle are artistic choices for this generic tractor.
+
+[Front, close and oblique views with 2ad07583 on the left](../verification/baler-fluted-glass.jpg). Each rim now has 32 segments. A shared 128 × 128 normal map fades the ribs at the bezel and uses mipmaps for distant views. The six slats have a thinner edge and tilt down towards the front. The grille still uses the original solid backing.
+
+Repeat the preceding test in both orders. Each comparison kept the same draw count and added 160 rendered primitives. Timings are mean milliseconds per frame on Linux software OpenGL.
+
+| View | New first, old → new | Old first, old → new |
+| --- | ---: | ---: |
+| Front | 38.78 → 42.39 | 43.07 → 41.95 |
+| Close | 74.86 → 74.95 | 56.46 → 57.87 |
+| Oblique | 51.15 → 52.53 | 34.27 → 38.16 |
+
+The oblique inspection slowed in both orders. These results do not establish hardware or Windows performance.
+
+Rear and orbit views used 145 draws per frame throughout. The first comparison (40 timed frames per version per view) gave 31.01 → 34.16 and 24.03 → 25.87 ms. The two rear image pairs were pixel-identical. Reversing the starting order and doubling to 80 timed frames per version gave 28.56 → 28.56 and 29.99 → 30.14 ms. The round baler job, workplace selection and rating register checks passed. The test now checks the normal map, tangent and UV counts and paired mesh triangle budget.

@@ -17,7 +17,13 @@ func run() -> void:
 	var lamps := job.machine.get_node("Tractor/Sealed beam pair") as MeshInstance3D
 	assert(lamps.mesh.get_surface_count() == 1)
 	assert(lamps.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	var lens_vertices: PackedVector3Array = lamps.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var lens_finish := lamps.material_override as StandardMaterial3D
+	assert(lens_finish.normal_enabled and lens_finish.normal_texture != null)
+	var lens_data := lamps.mesh.surface_get_arrays(0)
+	var lens_vertices: PackedVector3Array = lens_data[Mesh.ARRAY_VERTEX]
+	assert(lens_data[Mesh.ARRAY_TEX_UV].size() == lens_vertices.size())
+	assert(lens_data[Mesh.ARRAY_TANGENT].size() == 4 * lens_vertices.size())
+	assert(lens_data[Mesh.ARRAY_INDEX].size() == 320 * 3)
 	for side in [-1, 1]:
 		var lens := AABB(Vector3(side * .30, 1.33, -2.245), Vector3.ZERO)
 		for point in lens_vertices:

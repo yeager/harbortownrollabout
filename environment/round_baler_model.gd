@@ -29,7 +29,9 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	yard._round_lift_panel(grille, .033)
 	yard._box(tractor, "Radiator screen", Vector3(.35,.34,.018), Vector3(0,1.30,-2.247), RUBBER)
 	for row in 6:
-		yard._box(tractor, "Grille slat", Vector3(.36,.021,.027), Vector3(0,1.16+.056*row,-2.259), FRAME)
+		var slat: MeshInstance3D = yard._box(tractor, "Grille slat",
+			Vector3(.36,.009,.032), Vector3(0,1.16+.056*row,-2.259), FRAME)
+		slat.rotation.x = deg_to_rad(-26.0)
 	_add_headlamps(tractor)
 	var fender_scene := preload("res://vehicles/baler_tractor_rear_fender.glb").instantiate()
 	var fender_mesh := (fender_scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
@@ -182,14 +184,31 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	return {"tractor":tractor, "baler":baler, "boarding":boarding, "seat":seat, "wheel":wheel,
 		"knuckles":knuckles, "wheels":wheels, "pickup":pickup, "gate":gate}
 
+static var lens_normals: ImageTexture
+
+static func _fluted_glass() -> ImageTexture:
+	if lens_normals == null:
+		# Fade the vertical glass ribs before the bezel. Mips smooth distant highlights.
+		const SIZE := 128
+		var image := Image.create_empty(SIZE, SIZE, false, Image.FORMAT_RGB8)
+		for y in SIZE:
+			for x in SIZE:
+				var uv := (Vector2(x, y) + Vector2(.5, .5)) / SIZE - Vector2(.5, .5)
+				var slope := .16 * sin(uv.x * TAU * 20.0) * (1.0 - smoothstep(.34, .385, uv.length()))
+				image.set_pixel(x, y, Color(.5 + slope, .5, .5 + sqrt(.25 - slope * slope)))
+		image.generate_mipmaps()
+		lens_normals = ImageTexture.create_from_image(image)
+	return lens_normals
+
 func _add_headlamps(tractor: Node3D) -> void:
 	# Two sealed beams share one surface. Seat the rubber boots inside the grille.
-	const SEGMENTS := 16
+	const SEGMENTS := 32
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for side in [-1, 1]:
 		var center := Vector3(side * .30, 1.33, -2.245)
 		var base: int = 0 if side < 0 else 1 + SEGMENTS * 3
+		surface.set_uv(Vector2(.5, .5))
 		surface.set_color(Color("#fff9df"))
 		surface.set_normal(Vector3.FORWARD)
 		surface.add_vertex(center + Vector3.FORWARD * .049)
@@ -198,6 +217,7 @@ func _add_headlamps(tractor: Node3D) -> void:
 			var depth: float = [.034, .039, -.004][ring]
 			for i in SEGMENTS:
 				var radial := Vector3.RIGHT.rotated(Vector3.BACK, TAU * i / SEGMENTS)
+				surface.set_uv(Vector2(.5, .5) + Vector2(radial.x, radial.y) * (radius / .2))
 				surface.set_color([Color("#b9c9cf"), FRAME, RUBBER][ring])
 				surface.set_normal(Vector3.FORWARD.lerp(radial, [.36, .55, .98][ring]).normalized())
 				surface.add_vertex(center + radial * radius + Vector3.FORWARD * depth)
@@ -210,6 +230,7 @@ func _add_headlamps(tractor: Node3D) -> void:
 				else:
 					for index in [a - SEGMENTS, a, b, a - SEGMENTS, b, b - SEGMENTS]:
 						surface.add_index(index)
+	surface.generate_tangents()
 	var lamps := MeshInstance3D.new()
 	lamps.name = "Sealed beam pair"
 	# The solid grille behind the lenses already casts the nose shadow.
@@ -218,6 +239,9 @@ func _add_headlamps(tractor: Node3D) -> void:
 	var finish := StandardMaterial3D.new()
 	finish.vertex_color_use_as_albedo = true
 	finish.vertex_color_is_srgb = true
+	finish.normal_enabled = true
+	finish.normal_texture = _fluted_glass()
+	finish.normal_scale = .65
 	finish.roughness = .24
 	lamps.material_override = finish
 	tractor.add_child(lamps)
