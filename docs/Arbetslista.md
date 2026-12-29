@@ -4,7 +4,8 @@
 - [x] [Identify the apparent pavement spike and round the Komodo dragon tail](model-reviews/komodo.md).
 - [x] [Fit the Komodo harness, reshape the jaw and toes and verify lead and stride](model-reviews/komodo.md#jaw-harness-and-gait).
 - [x] [Clear the raised kerbs across eight central zebra approaches and check foot placement](model-reviews/central-kerbs.md).
-- [ ] Review tactile paving, stone joints and end profiles at the central crossings.
+- [x] [Fit granite joints and weather response to the central kerbs](model-reviews/central-kerbs.md#granite-finish).
+- [ ] Recheck kerb shader cost under stable load and review tactile paving and bevels at the central crossings.
 - [x] [Raise the pickup intake above the bonnet and verify grille, marker visibility and paint restoration](model-reviews/district-fleet.md#pickup-intake).
 - [x] [Replace segmented snowmobile skis and check ground contact through both steering locks](model-reviews/mixed-fleet.md#snowmobile-skis).
 - [x] [Avoid redundant ladder updates during the café flip and verify re-aiming after chassis displacement](test-reviews/ladder-flip.md).

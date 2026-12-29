@@ -6874,7 +6874,10 @@ func _build_road_network() -> void:
 	for z in [-CROSS_STREET_ZEBRA, CROSS_STREET_ZEBRA]:
 		for x in range(-4, 5):
 			paint.append(Transform3D(Basis.from_scale(Vector3(.50, .008, 2.1)), Vector3(x, PAINT_Y, z)))
-	_batch_world_boxes("Central kerb", kerbs, _material(Color("#ddd6ba")))
+	var kerb_finish := ShaderMaterial.new()
+	kerb_finish.shader = preload("res://environment/central_kerb.gdshader")
+	ground_finishes.append(kerb_finish)
+	_batch_world_boxes("Central kerb", kerbs, kerb_finish)
 	_batch_world_boxes("Central road paint", paint, marking_finish)
 
 func _batch_world_boxes(label: String, boxes: Array[Transform3D], finish: Material, size := Vector3.ONE) -> void:
