@@ -2146,6 +2146,10 @@ func check_van_front(model: Node3D) -> bool:
 		if part in hatches and (finish.metallic > .01 or finish.roughness < .39):
 			return false
 		if part in hatches:
+			if finish.detail_enabled or not finish.normal_enabled or not finish.normal_texture:
+				return false
+			if not (part.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_TEX_UV):
+				return false
 			# Both door faces need separate normals from the rounded rim.
 			var sides := [false, false]
 			for normal: Vector3 in part.mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]:

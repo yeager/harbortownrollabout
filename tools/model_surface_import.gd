@@ -83,10 +83,19 @@ func _apply_van_finish(mesh: MeshInstance3D, surface: int, source: StandardMater
 			finish.metallic = 0.0
 			finish.roughness = .40
 			finish.metallic_specular = .32
+			# Sample the unwrapped enamel once without a repeating colour overlay.
+			finish.detail_enabled = false
+			finish.uv2_triplanar = false
+			finish.normal_enabled = true
+			finish.normal_texture = preload("res://art/surfaces/fine_grain_normal.png")
+			finish.normal_scale = .24
+			finish.roughness_texture = preload("res://art/surfaces/fine_grain_rm.png")
+			finish.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+			finish.uv1_scale = Vector3.ONE * 18.0
 		else:
 			finish.albedo_color = Color("#222628")
-		if not finish.detail_enabled:
-			apply_finish(finish)
+			if not finish.detail_enabled:
+				apply_finish(finish)
 		finishes[label] = finish
 	mesh.mesh.surface_set_material(surface, finishes[label])
 

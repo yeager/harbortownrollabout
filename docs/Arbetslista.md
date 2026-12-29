@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Remove repeating freezer paint bands and compare 72 driving positions](model-reviews/mixed-fleet.md#freezer-enamel-mapping).
 - [x] [Remove diagonal reflections from all six freezer doors](model-reviews/mixed-fleet.md#freezer-door-normals).
 - [x] [Separate freezer enamel and tyre rubber from the ice cream van artwork and seals](model-reviews/mixed-fleet.md#ice-cream-van-enamel).
 - [x] [Wrap paving directions above the canopy and check both stages in seven languages](model-reviews/civic-fleet.md#paving-instructions).

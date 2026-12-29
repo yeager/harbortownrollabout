@@ -306,7 +306,7 @@ for side in (-1,1):
         hatch = v.profile_loft("Freezer hatch", [
             rounded_hatch_outline(s*x, y, 1.56, .514, .553, .091)
             for x in (1.076, 1.102)
-        ], blue, root)
+        ], blue, root, unwrap=True)
         # Keep the sheet faces flat while smoothing around the rounded rim.
         for face in hatch.data.polygons:
             face.use_smooth = len(face.vertices) == 4

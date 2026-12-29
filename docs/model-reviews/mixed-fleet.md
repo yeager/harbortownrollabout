@@ -242,3 +242,13 @@ Following the [side panel reference](https://commons.wikimedia.org/wiki/File%3AH
 ![Same daylight camera before above and after below](../verification/freezer-door-normals.jpg)
 
 Blender 5.3.1 found six closed positive-volume doors in each asset after welding at one micron. The gallery test now checks both normal directions and rejects tilted rim normals. Driving and all three delivery stops passed. Repeating the five isolated views above gave mean frame times within 0.4 ms of the previous version in every view. No speedup claimed. Keep 60/100 pending work on visible repeating paint grain and the abrupt cab transition.
+
+## Freezer enamel mapping
+
+The [fleet photographs](https://www.mercedes-benz.se/vans/technology/e-mobility/foretag-och-kunder/hemglass.html) informed the continuous light blue finish. Removing the repeating colour layer brightens the panels. The normal and roughness maps now use UVs directly. In the daylight JPEG at x 349–379 and y 350–420, green channel standard deviation fell from 3.65 to 0.58. The finish is still quite uniform and the cab transition abrupt. Keep the provisional rating at 60/100.
+
+![Daylight crop before above and after below](../verification/freezer-enamel-uv.jpg)
+
+Blender 5.3.1 checked the editable source and reimport. Only the six door streams changed in the GLB and triangle positions match. All 840 door triangles and 316 freezer body triangles have nonzero UV area. The existing cab unwrap has 32 triangles with UV area near zero, the largest under 0.8 cm² in model space. Check those cuts before increasing normal strength. Gallery driving with UV and normal map assertions and the continuous three-stop route passed.
+
+Linux Godot NG 26443087b Compatibility, llvmpipe eight workers, 960 × 760, daylight seed 74. Swapped old and new meshes and finishes at 72 identical chase camera driving positions with four simulated steps between positions, alternating AB BA BA AB, one settling frame and one timed frame. Mean render time went from 98.26 to 99.12 ms and p95 from 118.72 to 126.86 ms. Median draw and primitive deltas were zero. Four-frame block bootstrap 95% interval for mean time saved was −2.10 to +0.41 ms. No demonstrated driving speedup. Inspected frames 0, 24, 48 and 71.
