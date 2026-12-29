@@ -19,6 +19,18 @@ func check_harly() -> void:
 		game._start_game()
 		game.set_process(false)
 		var model: Node3D = game.vehicle_model
+		var seat := model.find_child("Saddle leather", true, false) as MeshInstance3D
+		var piping := seat.get_node("Saddle piping") as MeshInstance3D
+		var parked := game.parked_cars[index].find_child("Saddle piping", true, false) as MeshInstance3D
+		assert(parked.mesh == piping.mesh and piping.visibility_range_end == 12.0)
+		assert(piping.get_aabb().size.z >= seat.get_aabb().size.z - .01)
+		assert(seat.get_active_material(0).detail_normal != null)
+		var tire := model.find_child("Road tire", true, false) as MeshInstance3D
+		var dry := tire.get_active_material(0)
+		game._show_mud(true)
+		assert(tire.get_active_material(0).next_pass == game.mud_finish)
+		game._show_mud(false)
+		assert(tire.get_active_material(0) == dry)
 		if not game.moped_pose.is_visible_in_tree() or game.road_driver.get_node("AlmaPortrait").visible != choose_alma or game.player_wheels.size() != 2:
 			printerr("Expected the chosen character and two working wheels")
 			quit(1)

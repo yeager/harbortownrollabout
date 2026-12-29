@@ -240,6 +240,7 @@ var apartment_lights: Array[StandardMaterial3D] = []
 var quay_stair_light: StandardMaterial3D
 var city_env: Environment
 var camper_glazing: ShaderMaterial
+var _cruiser_surfaces := preload("res://vehicles/cruiser_finishes.gd").new()
 var _trailer_seams: Array[MultiMesh] = []
 var _saloon_grille: MultiMesh
 var _pickup_finishes := {}
@@ -29113,6 +29114,8 @@ func _build_road_model(index: int) -> Node3D:
 			camper_glazing.set_shader_parameter("skyline", preload("res://environment/portland_landing_pad.exr"))
 	if index == PETERBILD:
 		_fit_trailer_seams(model)
+	if index == HARLY:
+		_cruiser_surfaces.fit(model)
 	if index == MAYBAR:
 		_fit_saloon_grille(model)
 	if index == SYBERTRAK:

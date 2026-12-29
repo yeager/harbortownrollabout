@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit cruiser saddle piping and separate the alloy and chrome finishes](model-reviews/south-fleet.md#cruiser-saddle-and-alloy)
 - [x] [Fit tapered sleeves and steering hands to cruiser and moped grips](model-reviews/south-fleet.md#cruiser-grip-and-cuff)
 - [x] [Revise trailer silver and batch its side seams](model-reviews/east-fleet.md#long-nose-truck-trailer)
 - [x] [Fit and batch the luxury saloon grille](model-reviews/south-fleet.md#luxury-saloon-grille)
