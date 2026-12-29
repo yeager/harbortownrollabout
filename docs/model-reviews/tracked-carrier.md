@@ -31,3 +31,11 @@ The four belts now submit up to two complete buffers per tick. The two cabins sh
 Pinned Godot NG 26443087b on Linux Compatibility with llvmpipe. Each of five alternating blocks per version updated both cabins 4,096 times using a sinusoidal travel and turn sequence with reversals. Median block means fell from 28.56 to 2.03 microseconds per update and from 31.78 to 2.27 on repeat. These are CPU submission timings. Whole-game FPS was not measured.
 
 Run `godot-4.8 --rendering-method gl_compatibility --script res://tests/rescue_belt.gd` with a graphical display. All 1,024 phase pairs matched individual transforms. RGB frames 0, 90, 145, 219 and 309 in the [district drive](#district-driving) matched the previous implementation exactly. Both menu round trips passed. Immediate shutdown of the standalone replay sometimes reported a pending tractor diesel playback resource. Exiting 750 ms after parking was clean. Audio code was unchanged.
+
+## District shutdown
+
+Escape in the standalone district used to quit while the audio server still held the engine playback. With the engine running and simulation time frozen, all three headless runs per vehicle reported a retained WAV. Closing the carrier before loading the cart also left physics running and attempted to move an absent walker.
+
+The district now disables physics before parking either vehicle. Standalone exit uses the main game's real-time drain interval (at least 400 ms). The embedded view returns to the menu immediately. Arbitrary external scripts calling SceneTree.quit directly bypass this handler.
+
+Run `godot-4.8 --headless --verbose --script res://tests/sickla_audio_close.gd` and repeat with `-- --cart`. On pinned Linux Godot NG all six headless repeats and one graphical run per vehicle using llvmpipe and Dummy audio released playback before shutdown. The menu test also closed a moving carrier before opening the cart or walker and completed two full district visits. Physical audio devices and Windows remain untested.

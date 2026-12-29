@@ -204,13 +204,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_ESCAPE: _request_close()
 
 func _request_close() -> void:
+	# A final physics tick must not fall through to an uninitialized walker.
+	set_physics_process(false)
 	_park_carrier()
-	if cart:
-		set_physics_process(false)
-		cart.park()
+	if cart: cart.park()
 	get_viewport().set_input_as_handled()
-	if get_tree().current_scene == self:
-		get_tree().quit()
+	var tree := get_tree()
+	if tree.current_scene == self:
+		# Standalone Escape bypasses the main game's real-time audio drain.
+		var drain := maxf(.4, AudioServer.get_output_latency() + AudioServer.get_time_to_next_mix())
+		tree.create_timer(drain,true,false,true).timeout.connect(tree.quit)
+		queue_free()
 	else:
 		close_requested.emit()
 

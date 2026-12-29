@@ -52,6 +52,19 @@ func run() -> void:
 		if control is Button and control.text == "Sickla Udde":
 			button = control
 	assert(button and button.is_visible_in_tree())
+	# Closing the carrier first used to leave physics active with no walker.
+	button.pressed.emit()
+	await capture("carrier_first")
+	var first = game.get_node("DistrictView").get_child(0).get_child(0).get_child(0)
+	first.show_carrier()
+	await physics_frame
+	assert(not first.cart and not first.walker)
+	assert(first.carrier_drive.drive(1,0,1.0/60))
+	assert(first.carrier_drive.motor.playing)
+	first._request_close()
+	assert(not first.is_physics_processing() and not first.carrier_drive.motor.playing)
+	await capture("carrier_closed")
+	assert(not game.has_node("DistrictView") and game.ui.visible)
 	for cycle in 2:
 		if cycle == 0:
 			button.pressed.emit()
