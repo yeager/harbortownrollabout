@@ -135,3 +135,22 @@ The performance investigation used ten occupied cars at 5, 11, 27 and 14 m later
 | Disable occupant shadows | 34.33 / 34.37 | 34.35 / 33.70 | 39.12 / 42.42 | 34.46 / 32.68 |
 
 Neither experiment shipped. Lower draw counts did not yield consistent frame time gains. The 5 m range control had identical draw counts and pixels, so its timing difference illustrates noise. No Windows or GPU performance claim.
+
+## Everyday trim materials
+
+The [Panda Cross press photo](https://www.media.stellantis.com/fr-fr/fiat/press/fiat-panda-cross-la-premiere-de-son-espece) shows the contrast between protective plastic, bright inserts and painted panels. Compare the individual body references in [everyday cars](everyday-cars.md). [All ten imports](../verification/everyday-trim.jpg) in road ID order, old on the left of each pair. The previous fittings material assigned metallic 0.11 and roughness 0.46 to everything. Keep the original albedo and one surface. Read the five packed palette colours from the existing geometry in the vertex shader. Use roughness 0.79 for rubber, 0.62 for dark mouldings, 0.32 for satin metal and 0.26 for bright trim. These are artistic estimates. Some interior parts share exterior colours. This pass does not add surface grain or change geometry.
+
+Use fresh imports of the ten everyday GLBs after changing the shared post-import script. The original mesh material remains available to the wheel benchmark. Verify the active override and all five colour tags before and after the mud test in everyday_cars. With pinned Godot NG 26443087b the two driver selections passed. The everyday_traffic scenario recorded all ten steering, zero moving and parked overlap, and 16,000 bridge contact samples.
+
+Run tools/everyday_wheel_cost.gd with -- --trim and repeat with -- --trim --reverse. Ten occupied cars, a moving camera, wheels turning, shadows, Linux Compatibility under Xvfb with eight llvmpipe workers. A uses the original mesh material and B the imported trim. ABBA BAAB then BAAB ABBA. Eight warmup frames and 24 timed frames per batch. Each entry gives mean milliseconds per frame over 96 samples for each version.
+
+| Camera offset | Draws A and B | A / B | Reverse A / B |
+| --- | ---: | ---: | ---: |
+| 5 m | 87 | 31.12 / 26.70 | 35.93 / 32.10 |
+| 11 m | 245 | 32.61 / 29.92 | 31.74 / 29.31 |
+| 27 m | 401 | 35.68 / 35.31 | 26.91 / 23.60 |
+| 14 m low light | 232 | 26.18 / 24.74 | 28.82 / 27.89 |
+
+The first run used a temporary standalone version of the same trim loop. The reverse run used the checked-in tool. Earlier material override trials had one slight regression at 27 m in reverse order (27.13 to 27.26 ms), so distant gains remain uncertain. These are isolated Linux measurements without evidence of higher city or Windows FPS.
+
+[Daylight street comparison](../verification/everyday-trim-city.jpg), original left, revised right, road IDs 70, 72, 74 and 75. The grille slats lose the uniform bright stripe and the sill protection has a softer highlight. Material estimates for these four rise from 55 to 60. ID 74 remains limited by detail and likeness. Keep the estimates for the other six pending street close-ups. The blue strip appears on the right of these four front plates. The generator currently corrects only ID 66.

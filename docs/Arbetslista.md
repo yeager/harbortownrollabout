@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Separate metal, plastic and rubber finishes on all ten everyday cars](model-reviews/road-fleet.md#everyday-trim-materials)
+- [ ] Correct mirrored front plate lettering and blue strips on road IDs 67–75 and verify both ends.
 - [x] [Reduce touring grille and wheel geometry and compare 36 camera angles in both orders](model-reviews/north-fleet.md#touring-grille-and-wheel-batches)
 - [x] [Shape both vintage car benches and check Axel and Alma in the imported vehicle](model-reviews/north-fleet.md#touring-benches)
 - [x] [Replace the vintage car roof bars with folded canvas and verify the imported car](model-reviews/north-fleet.md#touring-canvas)

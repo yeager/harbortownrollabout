@@ -90,11 +90,13 @@ func run() -> void:
 			if not alma and id in game.EVERYDAY:
 				check_lenses(game.vehicle_model, id)
 				check_wheels(game.vehicle_model, id)
+				check_trim(game.vehicle_model, id)
 				game._show_mud(true)
 				for wheel: MeshInstance3D in game.vehicle_model.find_children("Tire and alloy*", "MeshInstance3D", true, false):
 					check(wheel.get_active_material(0).next_pass == game.mud_finish, ["dirty wheel", id])
 				game._show_mud(false)
 				check_wheels(game.vehicle_model, id)
+				check_trim(game.vehicle_model, id)
 			check(game.vehicle_index == id and tile.button_pressed, ["menu",id])
 			check(game.player_wheels.size()==4 and game.front_knuckles.size()==2, ["wheels",id])
 			var driver: Node3D = game.road_driver
@@ -200,3 +202,19 @@ func check_wheels(model: Node3D, id: int) -> void:
 			regions[colour.r8] = true
 		check(regions.has(2) and regions.has(3) and regions.has(57) and regions.has(150),
 				["barrel, rubber, steel and alloy", id, regions])
+
+func check_trim(model: Node3D, id: int) -> void:
+	var fittings := model.find_child("Fittings", true, false) as MeshInstance3D
+	check(fittings != null and fittings.mesh.get_surface_count() == 1, ["trim batch", id])
+	if not fittings:
+		return
+	var finish := fittings.get_active_material(0) as ShaderMaterial
+	check(finish and finish.shader == preload("res://art/surfaces/everyday_trim.gdshader"),
+			["trim finish", id])
+	var colours: PackedColorArray = fittings.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+	var palette := {}
+	for colour in colours:
+		palette[Vector3i(colour.r8, colour.g8, colour.b8)] = true
+	for code in [Vector3i(2, 4, 7), Vector3i(3, 5, 7), Vector3i(9, 14, 22),
+			Vector3i(57, 73, 83), Vector3i(150, 173, 188)]:
+		check(palette.has(code), ["missing trim colour", id, code])
