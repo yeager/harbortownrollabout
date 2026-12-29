@@ -105,7 +105,7 @@ func build(builder, parent: Node3D) -> void:
 
 func build_carriage(builder, carriage: Node3D) -> void:
 	const LABEL := "Spray carriage hardware"
-	const CACHE := "marking-carriage/v2"
+	const CACHE := "marking-carriage/v3"
 	if Fixed.restore_lod_cached(carriage, LABEL, CACHE):
 		return
 	yard = builder
@@ -126,7 +126,14 @@ func build_carriage(builder, carriage: Node3D) -> void:
 		for side in [-1, 1]:
 			_box("Tip guard", Vector3(x + side*.026,-.449,-.13),
 				Vector3(.011,.046,.023), yellow).rotation.z = side*.34
-		_tube(Vector3(x,-.46,.13), Vector3(x,-.30,.13), .049, brass, 10)
+		# Rear bead valves spread reflective beads behind the paint tips.
+		_tube(Vector3(x,-.305,.13), Vector3(x,-.363,.13), .041, steel, 10)
+		_tube(Vector3(x,-.363,.13), Vector3(x,-.374,.13), .036, rubber, 8, false)
+		_tube(Vector3(x,-.374,.13), Vector3(x,-.403,.13), .031, brass, 6, false)
+		_tube(Vector3(x,-.403,.13), Vector3(x,-.433,.13), .017, steel, 8, false)
+		_box("Diffuser clamp", Vector3(x,-.411,.111), Vector3(.021,.042,.014), steel)
+		_box("Bead diffuser", Vector3(x,-.448,.135),
+			Vector3(.084,.006,.061), steel).rotation.x = .55
 		_tube(Vector3(x,-.025,-.11), Vector3(x,-.31,-.13), .016, rubber, 6, false, false)
 		_tube(Vector3(x,-.02,.09), Vector3(x,-.31,.13), .018, rubber, 6, false, false)
 		for z in [-.13,.13]:

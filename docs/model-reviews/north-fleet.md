@@ -382,3 +382,9 @@ Compare the white equipment panels in the [City Cat reference](https://www.ricar
 [Matched daytime views](../verification/sweeper-enamel.jpg) show 267205d7 on the left and the revised paint on the right. In the 960 × 760 lid capture, the 500 × 480 crop starting at (230, 180) had 211,482 pixels with at least one RGB channel at 255 before and 23,045 after. This is a joint material comparison. It does not isolate the effect of UVs alone.
 
 Pinned 26443087b on Linux Compatibility with llvmpipe reported identical draws in each pair of six views (3160, 884, 1524, 1602, 666, 811). No frame-rate inference follows. The street sweeper scenario checks the UVs against every panel vertex, normal and roughness texture presence, steering, traffic and the twelve piles. Material score rises from 55 to 60. The sunlit hopper side and wheel centres still lose highlight detail.
+
+## Rear bead dispensers
+
+[Four comparisons, original left and revised right](../verification/marker-beads.jpg). The [pneumatic bead gun reference](https://shop.stramat.com/it/9473/kamber-p-90-st-pistola-pneumatica-per-perline) informed the separate valve, nozzle and diffuser. These are simplified fittings with a steel body, rubber seal, brass flats and angled plate. The two rear units are visual only. The front paint origin remains unchanged. The shared cab still limits whole-truck likeness to 55.
+
+On Linux Godot NG 26443087b Compatibility with llvmpipe the complete fixture grew from 109,326 to 109,506 triangles. Four 900 × 720 views kept 391, 60, 122 and 478 draws respectively. Alternating the two builds in ABBA BAAB order with four warmup frames and eight timed frames per block gave mean frame times of 50.00 → 49.66, 25.79 → 24.33, 52.71 → 47.27 and 55.54 → 50.95 ms. These isolated views do not establish a driving FPS gain. Cold and cached carrier assembly, wheel clearance, road marking jobs and milling checkpoint recovery passed.

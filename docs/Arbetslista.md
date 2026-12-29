@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Replace the marking truck’s rear cylinders with bead dispensers](model-reviews/north-fleet.md#rear-bead-dispensers)
 - [x] [Cull the warehouse behind Atlasgården and compare four West Clinic drives](test-reviews/warehouse-standby.md#west-clinic-sightline)
 - [x] [Trace 208 hidden draws to the warehouse standby truck](test-reviews/warehouse-standby.md)
 - [x] [Remove hidden book backs and verify 49 paired views](model-reviews/library-whole-building-20261227.md#book-backs)
