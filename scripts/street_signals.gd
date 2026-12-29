@@ -1,5 +1,6 @@
 extends Node3D
 
+const SurfaceGrid := preload("res://scripts/surface_grid.gd")
 const StaticMeshInstances := preload("res://scripts/static_mesh_instances.gd")
 
 # The main junction clears before the north/south traffic and pedestrians get green.
@@ -533,7 +534,6 @@ func remove_breakable_supports(obstacles: Array[AABB]) -> void:
 
 
 func _strike_slots(nearby: AABB) -> Array:
-	var world := get_parent()
 	var sizes := Vector2i(breakable_masts.size(), breakable_furniture.size())
 	if sizes != strike_index_sizes:
 		strike_fixtures = breakable_masts + breakable_furniture
@@ -546,19 +546,19 @@ func _strike_slots(nearby: AABB) -> Array:
 			for support: AABB in parts:
 				footprint = footprint.merge(support)
 			footprints.append(footprint)
-		strike_grid = world._build_walking_obstacle_grid(footprints, 0.0)
+		strike_grid = get_parent()._build_walking_obstacle_grid(footprints, 0.0)
 		strike_candidates.clear()
 		strike_index_sizes = sizes
 	# Only cache grid membership. Broken state and precise bounds change independently.
 	if nearby.size.x <= 0 or nearby.size.z <= 0:
 		return range(strike_fixtures.size())
-	var cells: Rect2i = world._walking_obstacle_cells(nearby, 0.0)
+	var cells: Rect2i = SurfaceGrid.cells(nearby, 0.0)
 	if strike_candidates.has(cells):
 		return strike_candidates[cells]
 	if strike_candidates.size() >= 512:
 		strike_candidates.clear()
 	var area := Rect2(Vector2(nearby.position.x, nearby.position.z), Vector2(nearby.size.x, nearby.size.z))
-	var result: Array = world._obstacle_slots_in_area(area, strike_grid, strike_fixtures.size(), strike_fixtures.size())
+	var result: Array = get_parent()._obstacle_slots_in_area(area, strike_grid, strike_fixtures.size(), strike_fixtures.size())
 	strike_candidates[cells] = result
 	return result
 

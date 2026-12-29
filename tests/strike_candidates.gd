@@ -79,4 +79,4 @@ func check_cell_boundaries(game) -> void:
 					var low: Vector2i = game._walking_obstacle_cell(expanded.position)
 					var high: Vector2i = game._walking_obstacle_cell(expanded.end)
 					var expected := Rect2i(low, high - low + Vector2i.ONE)
-					assert(game._walking_obstacle_cells(bounds,margin) == expected)
+					assert(game.SurfaceGrid.cells(bounds, margin) == expected)

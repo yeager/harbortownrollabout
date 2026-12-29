@@ -227,3 +227,20 @@ The average of the two launch medians fell from 32.820 to 31.064 ms per 20,000 q
 The regression test compares 1,755 cell ranges with the original point helper at positive and negative boundaries including degenerate boxes and expanded margins. The exhaustive support comparison, fixture addition and breakage, pedestrian_parked_grid and traffic_network_contacts passed.
 
 [Daylight drive comparison](../verification/support-cell-drive.jpg), baseline left and revised right. Seed 74, palette offset zero, held throttle, 1,210 updates at 60 Hz with six Xvfb Compatibility captures on llvmpipe. Player and camera transforms, speed, road and tram vehicle transforms and motion state, pedestrian transforms and upper-body poses produced identical traces. At steps 40, 180 and 360 the 960 × 760 frames differed at 4, 27 and 157 pixels respectively around distant vehicle details, including the bus display. The source of those pixel differences was not isolated. Steps 600, 900 and 1209 matched exactly.
+
+## Shared surface grid
+
+Base 05a489ff. A single-support shortcut combined with a dictionary get slowed the same 20,000-query workload from 30.800 / 30.712 to 35.363 / 34.808 ms (ABBA). Flattening supports into per-cell batches gave inconsistent results (BAAB 31.323 / 32.696 / 37.092 / 36.151 ms) and would retain extra arrays. Neither change shipped.
+
+The chosen change moves the unchanged cell calculation to a shared static function. A hit no longer needs to find the parent node and dispatch a method on it. Grid creation and reindexing use the same calculation. Cache misses still use the parent for grid access.
+
+Pinned AMD Linux headless setup as above. With concurrent load varying, alternate copies of the old and new standing support and slot functions inside each process, sharing a warmed index. The old path calls the original parent helper. Check equality on all 400 queries before timing. Discard the first four batches in each process. Each batch returned 59,300 supports.
+
+| Order | Batches per version | Old median ms | New median ms | Faster four-batch groups |
+|---|---:|---:|---:|---:|
+| BAAB | 48 | 32.638 | 31.5715 | 19/24 |
+| ABBA | 22 | 30.845 | 30.1015 | 10/11 |
+
+Median query time fell 2.4–3.3%. These figures cover CPU support lookup only. Rendered FPS and Windows performance remain unmeasured.
+
+The strike candidate, junction route, pedestrian parked grid and traffic network contact scenarios passed. [Repeated daylight comparison](../verification/shared-grid.jpg) under the same drive conditions as above showed equal motion traces over all 1,210 steps. At 960 × 760 the first three pairs differed by 4, 27 and 157 pixels respectively, repeating the earlier pattern. The last three frames matched exactly. The source of the small visual differences remains unresolved.

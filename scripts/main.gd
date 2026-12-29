@@ -1,5 +1,6 @@
 extends Node3D
 
+const SurfaceGrid := preload("res://scripts/surface_grid.gd")
 const L10n := preload("res://l10n/localization.gd")
 const Hospital := preload("res://environment/hospital.gd")
 const RotorMotion := preload("res://scripts/rotor_motion.gd")
@@ -158,7 +159,7 @@ var indexed_pier_count := -1
 var scooter_walk_surfaces: Array[AABB] = []
 var scooter_walk_grid: Dictionary[Vector2i, Array] = {}
 var driving_surfaces: Array[AABB] = []
-const SURFACE_GRID_SIZE := 16.0
+const SURFACE_GRID_SIZE := SurfaceGrid.CELL_SIZE
 const ROAD_HEIGHT_CELL_SIZE := 8.0
 const SURFACE_SEAM_TOLERANCE := .0001
 var surface_grid: Dictionary[Vector2i, Array] = {}
@@ -20062,7 +20063,7 @@ func _feet_supported(p: Vector3) -> bool:
 func _build_walking_obstacle_grid(bounds: Array[AABB], margin: float) -> Dictionary[Vector2i, Array]:
 	var grid: Dictionary[Vector2i, Array] = {}
 	for index in bounds.size():
-		var cells := _walking_obstacle_cells(bounds[index], margin)
+		var cells := SurfaceGrid.cells(bounds[index], margin)
 		for x in range(cells.position.x, cells.end.x):
 			for z in range(cells.position.y, cells.end.y):
 				var cell := Vector2i(x, z)
@@ -20074,18 +20075,10 @@ func _build_walking_obstacle_grid(bounds: Array[AABB], margin: float) -> Diction
 func _walking_obstacle_cell(point: Vector3) -> Vector2i:
 	return Vector2i(floori(point.x / SURFACE_GRID_SIZE), floori(point.z / SURFACE_GRID_SIZE))
 
-func _walking_obstacle_cells(bounds: AABB, margin: float) -> Rect2i:
-	var expanded := bounds if margin == 0.0 else bounds.grow(margin)
-	var start := expanded.position
-	var finish := expanded.end
-	var low := Vector2i(floori(start.x / SURFACE_GRID_SIZE), floori(start.z / SURFACE_GRID_SIZE))
-	var high := Vector2i(floori(finish.x / SURFACE_GRID_SIZE), floori(finish.z / SURFACE_GRID_SIZE))
-	return Rect2i(low, high - low + Vector2i.ONE)
-
 func _reindex_walking_obstacle(index: int, before: AABB, after: AABB, margin: float,
 		grid: Dictionary[Vector2i, Array]) -> void:
-	var old_cells := _walking_obstacle_cells(before, margin)
-	var new_cells := _walking_obstacle_cells(after, margin)
+	var old_cells := SurfaceGrid.cells(before, margin)
+	var new_cells := SurfaceGrid.cells(after, margin)
 	if old_cells == new_cells:
 		return
 	for x in range(old_cells.position.x, old_cells.end.x):
