@@ -123,6 +123,8 @@ func _blocks(at: Vector3) -> void:
 
 func _box(label: String, at: Vector3, size: Vector3, color: Color, solid := false) -> MeshInstance3D:
 	var part: MeshInstance3D = world._make_box(label, size, at, color, false, self)
+	if label in ["Insulated party wall", "Back wall"]:
+		world.building_occluder_cores.append(part)
 	if solid:
 		world.building_bounds.append(AABB(to_global(at) - size * .5, size))
 	return part

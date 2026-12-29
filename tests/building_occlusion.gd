@@ -12,13 +12,22 @@ func verify() -> void:
 	root.add_child(game)
 	game._start_game()
 	game.set_process(false)
-	assert(game.building_occluder_cores.size() == 36, "Twenty-one city cores, thirteen hangar walls and two roof sheets")
+	assert(game.building_occluder_cores.size() == 57, "36 existing cores and 21 shop walls")
 	var renamed := 0
 	var arcade := game.get_node("Glasgarden") as Node3D
 	var arcade_panels := 0
+	var shop_walls := 0
 	var hangar := 0
 	var wings := 0
 	for core: MeshInstance3D in game.building_occluder_cores:
+		if core.get_parent() in [game.shops, game.shops.toy_store]:
+			var wall := core.mesh as BoxMesh
+			assert(wall and wall.size.y >= 3.4 - .001)
+			assert(is_equal_approx(wall.size.x, .18) or is_equal_approx(wall.size.z, .18))
+			var paint := core.get_active_material(0) as BaseMaterial3D
+			assert(paint and paint.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
+			shop_walls += 1
+			continue
 		if core.get_parent() == arcade:
 			var finish := core.get_active_material(0) as ShaderMaterial
 			assert(finish and "ALPHA" not in finish.shader.code and "discard" not in finish.shader.code)
@@ -41,6 +50,7 @@ func verify() -> void:
 			hangar += 1
 			continue
 		if String(core.name) not in ["Townhouse", "Tower core", "Station shell", "School building", "Shop back wall", "Paint booth side wall"]: renamed += 1
+	assert(shop_walls == 21)
 	assert(arcade_panels == 6)
 	assert(hangar == 13 and wings == 8)
 	assert(renamed == 9, "Exercise generated sibling names rather than only the first matching node")
@@ -48,7 +58,7 @@ func verify() -> void:
 	var instances: Array[Node] = game.find_children("Building occluder*", "OccluderInstance3D", true, false)
 	var signs := 4 if "--station-sign-occluders" in OS.get_cmdline_user_args() else 0
 	assert(game.station_sign_cores.size() == signs)
-	assert(instances.size() == 44 + signs)
+	assert(instances.size() == 44 + shop_walls + signs)
 	var hospital := game.get_node("Harbor Town hospital") as Node3D
 	var ward := hospital.get_node("Ward facade behind vestibule") as MeshInstance3D
 	var blocker := ward.get_node("Ward occluder") as SolidCore

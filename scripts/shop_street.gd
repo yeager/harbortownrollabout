@@ -99,6 +99,8 @@ func storefront_x(index: int) -> float:
 func part(label: String, pos: Vector3, size: Vector3, color: Color, solid := false) -> MeshInstance3D:
 	var game=get_parent()
 	var mesh: MeshInstance3D=game._make_box(label,size,pos,color,false,self)
+	if label in ["Party wall", "Rear wall"]:
+		game.building_occluder_cores.append(mesh)
 	if solid: game.building_bounds.append(AABB(pos-size*.5,size))
 	return mesh
 

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Cull hidden interiors behind 21 solid shop walls and verify storefront visibility](test-reviews/shop-walls.md)
 - [x] [Refine pressure scales and clear the control grips on the marking truck](model-reviews/north-fleet.md#marking-pressure-gauges)
 - [x] [Keep gauge wheel contact when leaving, re-entering and restoring the marking truck](model-reviews/north-fleet.md#parked-marking-truck).
 - [x] [Clear the marking truck gauge tyre and support both hub ends](model-reviews/north-fleet.md#marking-carriage-fork).
