@@ -14274,6 +14274,24 @@ func _apply_boat_waves(wake_bounds: Rect2) -> void:
 	else:
 		police_patrol_marker.rotation = Vector3.ZERO
 
+func _build_school_bus_bay(courtyard_edge: float) -> void:
+	# Leave the pickup forecourt and cross-street address sign clear.
+	var centre := Vector3(149.5, -.03, 13.25)
+	var bay_length := 19.5 - courtyard_edge
+	_make_driving_surface("School bus bay", Vector3(5, .18, bay_length),
+		Vector3(centre.x, centre.y - .09, courtyard_edge + bay_length * .5), Color("#686963"))
+	for side in [-1, 1]:
+		var edge := _make_box("Bus bay edge", Vector3(.10,.004,11.5),
+			centre + Vector3(side * 1.86,.002,0), Color("#e7e5cd"))
+		edge.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var bus := preload("res://vehicles/school_bus.glb").instantiate() as Node3D
+	bus.name = "SchoolBus"
+	bus.position = centre
+	add_child(bus)
+	parked_displays.append(bus)
+	var bounds := bus.global_transform * _model_bounds(bus, bus)
+	building_bounds.append(bounds.expand(Vector3(bounds.position.x, -1, bounds.position.z)))
+
 func _build_school_waiting_benches(school: Node3D) -> void:
 	# Reuse the two-material timber-and-steel seat beside the pickup forecourt.
 	var source := preload("res://environment/arcade_bench.glb").instantiate() as Node3D
@@ -14620,6 +14638,7 @@ func _build_city_blocks() -> void:
 	_fit_school_entrance_soffit(school)
 	_light_school_entrance(school)
 	_build_school_waiting_benches(school)
+	_build_school_bus_bay(courtyard_edge)
 	for stop in BUS_STOPS:
 		var plate := preload("res://environment/bus_flag.glb").instantiate() as Node3D
 		plate.position = _stop_pavement(stop) + Vector3.RIGHT * .9

@@ -1,0 +1,2 @@
+# Conventional engine cover, high at the windshield and sloping down to the grille.
+Hood = box(1.48,1.94,.76) | bevel(vertical,.19,5) | bevel(rim,.12,4) | smooth(45) | mat("Yellow enamel",color=(1,.46,.008),roughness=.38)

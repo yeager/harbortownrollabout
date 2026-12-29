@@ -1,6 +1,6 @@
 # Runtime mesh source register
 
-271 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
+272 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
 
 ## Characters (25)
 
@@ -142,7 +142,7 @@
 | [wash_hall.glb](<../environment/wash_hall.glb>) | 11,980 | 3 | 0 |
 | [wash_tower.glb](<../environment/wash_tower.glb>) | 2,004 | 4 | 0 |
 
-## Vehicles (141)
+## Vehicles (142)
 
 | Source | Triangles | Materials | Images |
 | --- | ---: | ---: | ---: |
@@ -236,6 +236,7 @@
 | [road_roller.glb](<../vehicles/road_roller.glb>) | 61,124 | 20 | 0 |
 | [round_baler_cover.glb](<../vehicles/round_baler_cover.glb>) | 500 | 1 | 0 |
 | [sandcat.glb](<../vehicles/sandcat.glb>) | 77,694 | 12 | 0 |
+| [school_bus.glb](<../vehicles/school_bus.glb>) | 11,440 | 8 | 0 |
 | [shopping_trike.glb](<../vehicles/shopping_trike.glb>) | 153,726 | 24 | 1 |
 | [skova_otta.glb](<../vehicles/skova_otta.glb>) | 12,260 | 6 | 0 |
 | [snow_groomer_blade_wing.glb](<../vehicles/snow_groomer_blade_wing.glb>) | 52 | 1 | 0 |

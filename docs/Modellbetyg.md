@@ -120,6 +120,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 
 | Subject and source review | S | D | C | M | L | I | Quality |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Yellow school bus](model-reviews/school-bus.md) | 70 | 65 | 75 | 60 | 60 | 65 | **60/100** |
 | [Sweepable autumn leaves](model-reviews/sweeper-birch.md#blade-veins) | 70 | 65 | 70 | 60 | 60 | 70 | **60/100** |
 | [Amphibious training lifebuoy](model-reviews/amphibious-lifebuoy.md) | 75 | 65 | 75 | 65 | 70 | 65 | **65/100** |
 | [Tracked rescue carrier](model-reviews/tracked-carrier.md#district-driving) | 65 | 70 | 70 | 60 | 60 | 65 | **60/100** |
