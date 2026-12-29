@@ -138,18 +138,12 @@ func build(town: Node3D) -> void:
 		for end in [-1,1]:
 			_box("Folded corner flashing", Vector3(.102,6.68,.22),
 				Vector3(side*13.145,3.9,end*9.89), TRIM, self)
-		_wall(Vector3(INNER_EDGE - LOADING_OPENING_EDGE, 7.3, END_WALL_THICKNESS),
-			Vector3(side * (INNER_EDGE + LOADING_OPENING_EDGE) * .5, 3.65, -10))
-		_box("Clerestory glazing", Vector3(2.65,.79,.06), Vector3(side*10.8,5.65,-10.15),
-			Color("#527887"), self)
+		_clerestory(side, LOADING_OPENING_EDGE, INNER_EDGE, END_WALL_THICKNESS)
 		for z in [-9.85,-5,0,5,9.8]:
 			_box("Portal frame column", Vector3(.27,7.4,.29), Vector3(side*12.82,3.7,z), TRIM, self)
 			var rafter := _box("Portal frame rafter", Vector3(13.2,.28,.28),
 				Vector3(side*6.5,7.76,z), TRIM, self)
 			rafter.rotation.z = -side * .106
-		for x in range(1,13):
-			_box("Gable seam", Vector3(.038,2.43,.052),
-				Vector3(side*x,6.08,-10.15), TRIM, self)
 	const CENTER_HALF_WIDTH := 2.6
 	_wall(Vector3(2.0 * CENTER_HALF_WIDTH,7.3,END_WALL_THICKNESS), Vector3(0,3.65,-10))
 	for z in [-10.0,10.0]:
@@ -461,6 +455,46 @@ func _build_roof_drainage(side: int) -> void:
 		for y in [1.05,3.1,5.25]:
 			_box("Downpipe wall bracket", Vector3(.23,.075,.19), Vector3(side*13.18,y,z), lip, self)
 		_box("Downpipe shoe", Vector3(.22,.14,.15), Vector3(side*13.29,.34,z), finish, self)
+
+func _clerestory(side: int, inner: float, outer: float, depth: float) -> void:
+	const Lot := preload("res://environment/city_infill.gd").Lot
+	const LOW := 5.255
+	const HIGH := 6.045
+	const LEFT := 9.475
+	const RIGHT := 12.125
+	# Keep the original continuous collision envelope, including the fixed glazing.
+	var bounds := AABB(Vector3(inner if side > 0 else -outer, 0, -10 - depth * .5),
+		Vector3(outer - inner, 7.3, depth))
+	city.building_bounds.append(global_transform * bounds)
+	for span in [Rect2(inner, 0, outer-inner, LOW), Rect2(inner, HIGH, outer-inner, 7.3-HIGH),
+			Rect2(inner, LOW, LEFT-inner, HIGH-LOW), Rect2(RIGHT, LOW, outer-RIGHT, HIGH-LOW)]:
+		var middle: Vector2 = span.get_center()
+		var wall := _box("Window surround", Vector3(span.size.x, span.size.y, depth),
+			Vector3(side * middle.x, middle.y, -10), CLADDING, self)
+		city.building_occluder_cores.append(wall)
+	var pane := _box("Clerestory glazing", Vector3(RIGHT-LEFT, HIGH-LOW, .024),
+		Vector3(side * 10.8, 5.65, -10), Color("#527887"), self)
+	var glass: StandardMaterial3D = city._material(Color(.47, .67, .72, .38), .16)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	pane.material_override = glass
+	pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var frame := Lot.new()
+	frame.name = "Warehouse window trim"
+	add_child(frame, true)
+	var metal: StandardMaterial3D = city._material(TRIM, .39)
+	metal.metallic = .42
+	for y in [LOW, HIGH]:
+		frame.box(metal, Vector3(side * 10.8, y, -10), Vector3(2.73,.08,.29), "Rail")
+	for offset in [-1.325, -.64, 0, .64, 1.325]:
+		frame.box(metal, Vector3(side * 10.8 + offset, 5.65, -10), Vector3(.062,.71,.26), "Mullion")
+	for x in range(1, 13):
+		if x < LEFT:
+			frame.box(metal, Vector3(side*x,6.08,-10.15), Vector3(.038,2.43,.052), "Gable seam")
+		else:
+			for run in [Vector2(4.865, LOW-.04), Vector2(HIGH+.04, 7.295)]:
+				frame.box(metal, Vector3(side*x,(run.x+run.y)*.5,-10.15),
+					Vector3(.038,run.y-run.x,.052), "Split seam")
+	frame.finish()
 
 func _wall(size: Vector3, center: Vector3) -> void:
 	var wall := _box("Insulated warehouse wall", size, center, CLADDING, self)

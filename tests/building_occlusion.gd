@@ -12,13 +12,35 @@ func verify() -> void:
 	root.add_child(game)
 	game._start_game()
 	game.set_process(false)
-	assert(game.building_occluder_cores.size() == 71, "61 existing cores plus ten warehouse panels")
+	assert(game.building_occluder_cores.size() == 77, "61 existing cores plus sixteen warehouse panels")
 	var renamed := 0
 	var arcade := game.get_node("Glasgarden") as Node3D
 	var arcade_panels := 0
 	var shop_walls := 0
 	var rack_backs := 0
 	var warehouse_walls := 0
+	var windows := 0
+	for part in game.warehouse.get_children():
+		if not (part is MeshInstance3D and part.mesh is BoxMesh):
+			continue
+		if not part.mesh.size.is_equal_approx(Vector3(2.65,.79,.024)):
+			continue
+		assert(part.material_override.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA)
+		assert(part.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		assert(part not in game.building_occluder_cores)
+		var opening: AABB = (part.transform * part.get_aabb()).grow(-.001)
+		for core: MeshInstance3D in game.building_occluder_cores:
+			if core.get_parent() == game.warehouse:
+				assert(not opening.intersects(core.transform * core.get_aabb()))
+		var envelope: AABB = game.warehouse.global_transform * AABB(
+			Vector3(9.1 if part.position.x > 0 else -12.88, 0, -10.125), Vector3(3.78,7.3,.25))
+		var matches := 0
+		for box: AABB in game.building_bounds:
+			if box.is_equal_approx(envelope):
+				matches += 1
+		assert(matches == 1)
+		windows += 1
+	assert(windows == 2)
 	var warehouse_roofs := 0
 	var lintels := 0
 	var hangar := 0
@@ -77,7 +99,7 @@ func verify() -> void:
 		if String(core.name) not in ["Townhouse", "Tower core", "Station shell", "School building", "Shop back wall", "Paint booth side wall"]: renamed += 1
 	assert(shop_walls == 21)
 	assert(rack_backs == 4)
-	assert(warehouse_walls == 8 and warehouse_roofs == 2 and lintels == 2)
+	assert(warehouse_walls == 14 and warehouse_roofs == 2 and lintels == 2)
 	assert(arcade_panels == 6)
 	assert(hangar == 13 and wings == 8)
 	assert(renamed == 9, "Exercise generated sibling names rather than only the first matching node")
