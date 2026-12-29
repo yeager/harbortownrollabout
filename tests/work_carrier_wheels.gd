@@ -27,6 +27,7 @@ func verify() -> void:
 				assert(absf(width-.135)<.00005 and absf(radius-.5)<.00005,'Tyre envelope width=%s radius=%s pose=%s'%[width,radius,tire.transform])
 				for part:MeshInstance3D in wheel.get_children():
 					assert(part.layers==1 and part.visible and part.get_active_material(0)!=null)
+					assert(is_equal_approx(part.lod_bias, .65 if part.name == "Pressed rim" else 1.0))
 					var key:=str(steer)+'/'+str(side)+'/'+String(part.name)
 					if shared.has(key):assert(shared[key]==part.mesh,'Repeated wheels must share imported resources')
 					else:shared[key]=part.mesh

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Reduce submitted rim geometry on five work trucks and compare moving wheels](test-reviews/carrier-rim-lod.md)
 - [x] [Fit guarded marking guns to the cached carriage and verify the spray origin after loading](model-reviews/north-fleet.md#spray-guns)
 - [x] [Keep the paint hose connected through the full 180 mm spray carriage travel](model-reviews/north-fleet.md#spray-carriage-lead)
 - [x] [Connect the marking truck paint feed with curved bends and remove buried cap faces](model-reviews/north-fleet.md#paint-feed)

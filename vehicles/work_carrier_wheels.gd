@@ -10,6 +10,9 @@ static func populate(wheel:Node3D,side:float,steer:bool) -> void:
 	for entry:Dictionary in cached[key]:
 		var part:=MeshInstance3D.new()
 		part.name=entry.label
+		# Use the imported rim simplification earlier, preserving tyre and fastener detail.
+		if part.name == "Pressed rim":
+			part.lod_bias = .65
 		part.mesh=entry.mesh
 		part.transform=entry.pose
 		part.cast_shadow=entry.shadow
