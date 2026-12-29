@@ -6,7 +6,32 @@ func _initialize() -> void:
 	var yard := preload("res://environment/work_vehicle_yard.gd").new()
 	yard.city = preload("res://tools/site_model_views.gd").Studio.new()
 	var vehicle := Node3D.new()
-	var machine: Node3D = model.build(vehicle, yard).machine
+	var rig := model.build(vehicle, yard)
+	var machine: Node3D = rig.machine
+	var guard := machine.get_node("Fixed fan guard") as MeshInstance3D
+	var bounds := guard.transform * guard.get_aabb()
+	assert(guard.mesh == model._fan_guard())
+	assert(guard.mesh.get_surface_count() == 1 and guard.mesh.get_faces().size() <= 4096 * 3)
+	var duct := machine.get_node("Fan shroud") as MeshInstance3D
+	var aft := (duct.transform * duct.get_aabb()).end.z
+	assert(bounds.position.z <= aft and bounds.end.z > aft)
+	var rotor := machine.get_node("Thrust fan") as Node3D
+	var blade_end := -INF
+	# Rotation about local Z leaves every blade and hub vertex at its original depth.
+	for part: MeshInstance3D in rotor.find_children("*", "MeshInstance3D", true, false):
+		blade_end = maxf(blade_end, (rotor.transform * part.transform * part.get_aabb()).end.z)
+	var rudder_start := INF
+	var rudders: Array = rig.rudders
+	assert(rudders.size() == 2)
+	for rudder: Node3D in rudders:
+		for step in range(-50, 51):
+			rudder.rotation.y = step * .01
+			for part: MeshInstance3D in rudder.find_children("*", "MeshInstance3D", true, false):
+				for point in part.mesh.get_faces():
+					rudder_start = minf(rudder_start, (rudder.transform * part.transform * point).z)
+	print("Fan guard gaps in metres ", bounds.position.z - blade_end, " / ", rudder_start - bounds.end.z)
+	assert(is_finite(blade_end) and blade_end < bounds.position.z)
+	assert(is_finite(rudder_start) and rudder_start > bounds.end.z)
 	var hull := machine.get_node("Composite hull") as MeshInstance3D
 	var skirt_node := machine.get_node("Inflatable skirt") as MeshInstance3D
 	var skirt := skirt_node.mesh

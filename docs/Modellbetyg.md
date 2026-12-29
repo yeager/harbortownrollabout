@@ -101,7 +101,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Road-rail maintenance truck | 65 | 60 | 60 | 55 | 55 | 75 | **55/100** | 45 | [Guide gear and deployment](model-reviews/road-rail-20261226.md) |
 | Track tamping machine | 65 | 60 | 60 | 55 | 55 | 75 | **55/100** | 45 | [Wheel profile and clearance](model-reviews/track-tamper-20261226.md) |
 | Amphibious rescue vehicle | 70 | 60 | 70 | 55 | 65 | 75 | **55/100** | 45 | [Views and class references](model-reviews/site-machines.md) |
-| Rescue hovercraft | 70 | 60 | 75 | 55 | 65 | 75 | **55/100** | 45 | [Views and class references](model-reviews/site-machines.md) |
+| Rescue hovercraft | 70 | 65 | 75 | 55 | 65 | 75 | **55/100** | 45 | [Fan guard](model-reviews/site-machines.md#hovercraft-fan-guard) |
 | City hatchback | 70 | 55 | 70 | 55 | 60 | 75 | **55/100** | 45 | [Road ID 66](model-reviews/road-fleet.md#everyday-wheel-materials) |
 | Mini hatchback | 65 | 55 | 75 | 55 | 55 | 75 | **55/100** | 45 | [Road ID 67](model-reviews/road-fleet.md#everyday-wheel-materials) |
 | Hybrid hatchback | 60 | 55 | 70 | 55 | 55 | 75 | **55/100** | 45 | [Road ID 68](model-reviews/road-fleet.md#everyday-wheel-materials) |

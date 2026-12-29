@@ -10,7 +10,7 @@ To reproduce the views, set SITE_VIEW_OUT to an absolute directory and run the p
 
 - [Amphibious rescue](amphibious-rescue-20261226.md). The eight wheels and stretcher agree with the Aurora layout. The tubular cage reads clearly, but the open rear and single-color windshield surround still look unfinished. See the [revised tire faces](amphibious-rescue-20261226.md#paddle-wheels).
 - [Forestry harvester](forestry-harvester-20261226.md). Eight wheels, paired arches and the articulated boom follow the dimension drawing. The head now has serrated feed rollers. Hydraulic routing remains sparse and the lime hood loses contrast.
-- [Rescue hovercraft](rescue-hovercraft-20261226.md). The duct and paired rudders suit the rescue class. The new skirt closes the hull gap. The open cockpit still needs formed seats, fan protection detail and more convincing rubber.
+- [Rescue hovercraft](rescue-hovercraft-20261226.md). The duct and paired rudders suit the rescue class. The new skirt closes the hull gap. The open cockpit still needs formed seats and more convincing rubber.
 - [Road-rail truck](road-rail-20261226.md). Baseline before the linked guide gear revision. The guide wheels distinguish the conversion, but the support arms and open bed lack the hydraulic and mounting details seen on Harsco attachments. Pale cab highlights flatten the roof and windscreen surround.
 
 ## Agricultural, winter and rail machines
@@ -62,3 +62,15 @@ Linux llvmpipe Compatibility, 960 × 760, paused city with 45 m far clip. Each c
 | Telescopic handler | 76.40 → 85.02 | 74.95 → 77.24 | 78.05 → 78.59 |
 
 The large right-turn difference did not repeat, but all three handler views were slower on the repeat. This change addresses missing geometry. Timing varied across runs and does not establish a moving-game FPS improvement or native Windows performance.
+
+## Hovercraft fan guard
+
+[Original left and revision right](../verification/hovercraft-guard.jpg). The [Hoverguard reference](https://hovertechnics.com/Rescue%20Light%20Hovercraft/rescue-hoverguard-700.php) provides the craft context. The [wire guard example](https://hzcthardware.en.made-in-china.com/product/AERrUkeCRJYH/China-Axial-Fan-Cover-Fan-Guard-Fan-Mesh-Fan-Grill-Manufacturer-Wire-Mesh-Guards-Industrial-Fan-Cover.html) informs the concentric wire pattern. This is a visual approximation for the game.
+
+The original twelve spokes crossed at a point and the perimeter hoop floated behind the duct. The revised outer hoop seats into the aft lip by 2 mm. Six inner hoops join the radial supports and a tapered center plate covers their ends. All use one cached steel mesh independent of the rotor and steering. The new guard has 4,096 triangles including the spokes, the same count formerly spent on the outer hoop alone. Assembled triangles fell from 10,864 to 10,096. Detail rises from 60 to 65. The rubber skirt and plain seat finishes still limit the overall estimate to 55.
+
+The assembly check measured 48 mm minimum axial spacing to the rotating hub and blades. Both rudders, including their spindles, retained at least 9.7 mm across 101 sampled angles from −0.50 to +0.50 radians. The skirt remained closed with 152 lip points inside the hull. The rescue job completed pickup, return, reward, restore and reset.
+
+Pinned Godot NG 26443087b on Linux Compatibility, eight llvmpipe workers, directional shadows, 960 × 760. The four views submitted 27,964 → 25,660, 43,120 → 40,048, 37,380 → 34,308 and 53,592 → 49,752 primitives. Draw counts remained 48, 68, 57 and 88. The moving trial used a 5 m camera arc, turning rudders and spinning blades, six warm-up frames and 48 timed frames per block.
+
+Mean frame time went from 21.26 to 21.84 ms in ABBA BAAB order and 25.05 to 24.07 ms with order reversed. No reliable FPS gain or Windows conclusion.

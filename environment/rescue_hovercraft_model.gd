@@ -103,19 +103,14 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	fan_scene.free()
 	var blades: MeshInstance3D = yard._box(fan,"Swept fan blades",Vector3(1.64,1.64,.18),Vector3.ZERO,DARK)
 	blades.mesh = fan_mesh
-	# Fixed wire guard on the aft side of the rotor.
-	for i in 12:
-		var a := TAU*i/12
-		yard._shaft(machine,"Fan guard spoke",Vector3(0,1.73,1.80),Vector3(cos(a)*.88,1.73+sin(a)*.88,1.80),.012,STEEL)
-	var guard_ring := MeshInstance3D.new()
-	var torus_guard := TorusMesh.new()
-	torus_guard.inner_radius = .86
-	torus_guard.outer_radius = .88
-	guard_ring.mesh = torus_guard
-	guard_ring.rotation.x = PI/2
-	guard_ring.position = Vector3(0,1.73,1.80)
-	guard_ring.material_override = yard.city._material(STEEL)
-	machine.add_child(guard_ring)
+	var guard := MeshInstance3D.new()
+	guard.name = "Fixed fan guard"
+	guard.mesh = _fan_guard()
+	guard.position = duct.position + Vector3.BACK * .195
+	var guard_finish := yard.city._material(STEEL, .39) as StandardMaterial3D
+	guard_finish.metallic = .62
+	guard.material_override = guard_finish
+	machine.add_child(guard)
 	var rudder_scene := preload("res://vehicles/rescue_hovercraft_rudder.glb").instantiate()
 	var rudder_mesh := (rudder_scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
 	rudder_scene.free()
@@ -130,6 +125,43 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 		_batch_fixed(part)
 	return {"machine":machine,"boarding":boarding,"seat":seat,"steering":steering,
 		"fan":fan,"rudders":rudders,"grip_left":grip_left,"grip_right":grip_right}
+
+static var _guard_mesh: ArrayMesh
+
+static func _fan_guard() -> ArrayMesh:
+	if _guard_mesh:
+		return _guard_mesh
+	# All dimensions are local to the aft shroud face. Keep the guard independent of the rotor.
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 7:
+		var hoop := TorusMesh.new()
+		var radius := .15 + .12 * i
+		var wire := .014 if i == 6 else .006
+		hoop.inner_radius = radius - wire
+		hoop.outer_radius = radius + wire
+		hoop.rings = 16 + 8 * i
+		hoop.ring_segments = 8 if i == 6 else 6
+		var depth := .012 if i == 6 else .032
+		surface.append_from(hoop, 0, Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3.BACK * depth))
+	var spoke := CylinderMesh.new()
+	spoke.top_radius = .010
+	spoke.bottom_radius = .010
+	spoke.height = .80
+	spoke.radial_segments = 8
+	spoke.rings = 0
+	for i in 12:
+		var spin := Basis(Vector3.BACK, TAU * i / 12)
+		surface.append_from(spoke, 0, Transform3D(spin, spin * Vector3(0,.47,.018)))
+	var cap := CylinderMesh.new()
+	cap.top_radius = .093
+	cap.bottom_radius = .105
+	cap.height = .028
+	cap.radial_segments = 24
+	cap.rings = 0
+	surface.append_from(cap, 0, Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3.BACK * .020))
+	_guard_mesh = surface.commit()
+	return _guard_mesh
 
 func _skirt_path() -> PackedVector3Array:
 	var controls := PackedVector3Array([Vector3(-.29,0,-2.35),Vector3(.29,0,-2.35),
