@@ -2645,6 +2645,49 @@ const GAUGE_AXLE := Vector3(.28,-.55,.20)
 const GAUGE_RADIUS := .11
 const SLIDE_TRAVEL := .18
 
+const FEED_PORT := Vector3(.89, .70, 3.30)
+const HEAD_PORT := SPRAY_HEAD + Vector3(0, 0, -.18)
+const LEAD_SPAN := MARKING_SLIDE.x + HEAD_PORT.x - FEED_PORT.x
+
+func _fit_paint_lead(arm: Node3D) -> void:
+	# Keep the inlet on the chassis and lift the outlet with the carriage.
+	var hose := arm.get_node("Flexible paint hose") as MeshInstance3D
+	var inlet := FEED_PORT - arm.position
+	var frame := Basis.IDENTITY
+	frame.x.y = (HEAD_PORT.y - inlet.y) / LEAD_SPAN
+	hose.transform = Transform3D(frame, inlet)
+
+func _build_paint_lead(arm: Node3D) -> void:
+	const STEPS := 8
+	const SIDES := 6
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var end := Vector3(LEAD_SPAN, 0, MARKING_SLIDE.z + HEAD_PORT.z - FEED_PORT.z)
+	var first := Vector3(0, -.215, 0)
+	var last := Vector3(LEAD_SPAN, -.085, -.12)
+	for ring in STEPS + 1:
+		var t := float(ring) / STEPS
+		var point := Vector3.ZERO.bezier_interpolate(first, last, end, t)
+		var tangent := Vector3.ZERO.bezier_derivative(first, last, end, t).normalized()
+		var across := tangent.cross(Vector3.BACK).normalized()
+		for edge in SIDES:
+			var angle := TAU * edge / SIDES
+			var normal := across * cos(angle) + tangent.cross(across) * sin(angle)
+			surface.set_normal(normal)
+			surface.add_vertex(point + normal * .027)
+			if ring > 0:
+				var base := (ring - 1) * SIDES
+				var a := base + edge
+				var b := base + (edge + 1) % SIDES
+				for index in [a, a + SIDES, b, b, a + SIDES, b + SIDES]:
+					surface.add_index(index)
+	var hose := MeshInstance3D.new()
+	hose.name = "Flexible paint hose"
+	hose.mesh = surface.commit()
+	hose.material_override = city._material(TIRE, .88)
+	arm.add_child(hose)
+	_fit_paint_lead(arm)
+
 func fit_marking_slide(arm: Node3D, grounded: bool) -> void:
 	# Measure from the rest pose so consecutive ticks cannot accumulate lift.
 	var frame := (arm.get_parent() as Node3D).global_transform
@@ -2656,6 +2699,7 @@ func fit_marking_slide(arm: Node3D, grounded: bool) -> void:
 	var height := MARKING_SLIDE.y + lift
 	if not is_equal_approx(arm.position.y, height):
 		arm.position.y = height
+		_fit_paint_lead(arm)
 
 func build_marking_truck(parent: Node3D) -> void:
 	_carrier(parent, YELLOW,[-3.07,1.53,2.65],3.87,true)
@@ -2680,7 +2724,7 @@ func build_marking_truck(parent: Node3D) -> void:
 	gauge_wheel.add_to_group("yard_wheels")
 	_cylinder(gauge_wheel, "Gauge wheel", GAUGE_RADIUS,.083,Vector3.ZERO,TIRE,Vector3.RIGHT)
 	_cylinder(gauge_wheel, "Gauge wheel hub", .065,.096,Vector3.ZERO,STEEL,Vector3.RIGHT)
-	_shaft(arm, "Flexible paint hose", Vector3(.09,.02,-.24), Vector3(.70,-.06,-.12),.027,TIRE)
+	_build_paint_lead(arm)
 
 func _build_lift_seats(parent: Node3D) -> void:
 	var cloth: StandardMaterial3D = city._material(Color("#555b62"), .97, false, "weave")

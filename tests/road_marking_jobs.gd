@@ -41,6 +41,22 @@ func paint(game, start: Vector3, direction: Vector3, tool: Vector3, finished: Ca
 	Input.action_release("ui_up")
 	return finished.call() and progress_seen
 
+func check_lead(arm: Node3D) -> void:
+	var hose := arm.get_node("Flexible paint hose") as MeshInstance3D
+	var vertices: PackedVector3Array = hose.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var inlet := Vector3.ZERO
+	var outlet := Vector3.ZERO
+	for i in 6:
+		inlet += arm.transform * (hose.transform * vertices[i])
+		outlet += hose.transform * vertices[vertices.size() - 6 + i]
+	assert((inlet / 6).distance_to(Vector3(.89, .70, 3.30)) < .001)
+	assert((outlet / 6).distance_to(Vector3(.74, 0, -.18)) < .001)
+	for vertex in vertices:
+		var point := hose.transform * vertex
+		# Stay above the shield near the spray head and behind the rear mudguard.
+		assert(point.x < .53 or point.y > -.1925)
+		assert(point.x > .36 or point.z + arm.position.z > 3.212)
+
 func check() -> void:
 	var game = preload("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -53,10 +69,15 @@ func check() -> void:
 	var nozzle: Vector3 = game.vehicle_model.to_local(game.road_marker_nozzle.global_position)
 	# The chassis stays level here while the outboard gauge wheel crosses a curb.
 	var axle := game.road_marker_slide.get_node("Spray head carriage/Gauge wheel axle") as Node3D
+	for mm in range(181):
+		game.road_marker_slide.position.y = yard.MARKING_SLIDE.y + mm * .001
+		yard._fit_paint_lead(game.road_marker_slide)
+		check_lead(game.road_marker_slide)
 	for z in [0.0, 2.35, 2.35, 0.0]:
 		game.ambulance.transform = Transform3D(Basis.IDENTITY, Vector3(-218, game._surface_height(-218, z), z))
 		game._drive(1.0 / 60.0)
 		var hub := axle.global_position
+		check_lead(game.road_marker_slide)
 		var ground: float = game._surface_height(hub.x, hub.z)
 		assert(absf(hub.y - .11 - ground) < .001)
 		var current: Vector3 = game.vehicle_model.to_local(game.road_marker_nozzle.global_position)
@@ -70,6 +91,7 @@ func check() -> void:
 		var expected: Vector3 = game.road_marker_slide.get_node(axle_path).global_position
 		await game._change_seat()
 		assert(game.walker.visible and game.parked_marker_slide.is_visible_in_tree())
+		check_lead(game.parked_marker_slide)
 		assert(expected.distance_to(game.parked_marker_slide.get_node(axle_path).global_position) < .001)
 		await game._change_seat()
 		assert(not game.walker.visible and game.vehicle_index == game.ROAD_MARKER)
