@@ -25,7 +25,10 @@ func run() -> void:
 		var model:=Node3D.new();model.name=variant[0];fixture.add_child(model)
 		var axles:Array[float]=[]
 		for axle in variant[2]:axles.append(float(axle))
-		builder._carrier(model,variant[1],axles,float(variant[3]),true,2 if variant[0]=='pump' else 1)
+		if variant[0] == "marking" and builder.has_method("_build_marking_carrier"):
+			builder._build_marking_carrier(model)
+		else:
+			builder._carrier(model,variant[1],axles,float(variant[3]),true,2 if variant[0]=='pump' else 1)
 		builder._build_work_truck_cockpit(model)
 		if builder.has_method("_fit_lift_instruments"):builder._fit_lift_instruments(model,true)
 		var copy:=model.duplicate() as Node3D

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Shape the marking truck grille and align cab inspection with the game](model-reviews/north-fleet.md#marking-truck-grille)
 - [x] [Replace the marking truck’s rear cylinders with bead dispensers](model-reviews/north-fleet.md#rear-bead-dispensers)
 - [x] [Cull the warehouse behind Atlasgården and compare four West Clinic drives](test-reviews/warehouse-standby.md#west-clinic-sightline)
 - [x] [Trace 208 hidden draws to the warehouse standby truck](test-reviews/warehouse-standby.md)

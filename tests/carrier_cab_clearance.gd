@@ -18,7 +18,10 @@ func verify() -> void:
 		var model:=Node3D.new();fixture.add_child(model)
 		var axles:Array[float]=[]
 		for axle in variant[1]:axles.append(float(axle))
-		builder._carrier(model,Color('#406b87'),axles,float(variant[2]),true,2 if variant[0]=='pump' else 1)
+		if variant[0] == "marking" and builder.has_method("_build_marking_carrier"):
+			builder._build_marking_carrier(model)
+		else:
+			builder._carrier(model,Color('#406b87'),axles,float(variant[2]),true,2 if variant[0]=='pump' else 1)
 		builder._build_work_truck_cockpit(model)
 		var surfaces:Array=[]
 		var cab:=model.get_node('Glazed cab')

@@ -388,3 +388,13 @@ Pinned 26443087b on Linux Compatibility with llvmpipe reported identical draws i
 [Four comparisons, original left and revised right](../verification/marker-beads.jpg). The [pneumatic bead gun reference](https://shop.stramat.com/it/9473/kamber-p-90-st-pistola-pneumatica-per-perline) informed the separate valve, nozzle and diffuser. These are simplified fittings with a steel body, rubber seal, brass flats and angled plate. The two rear units are visual only. The front paint origin remains unchanged. The shared cab still limits whole-truck likeness to 55.
 
 On Linux Godot NG 26443087b Compatibility with llvmpipe the complete fixture grew from 109,326 to 109,506 triangles. Four 960 × 760 views kept 391, 60, 122 and 478 draws respectively. Alternating the two builds in ABBA BAAB order with four warmup frames and eight timed frames per block gave mean frame times of 50.00 → 49.66, 25.79 → 24.33, 52.71 → 47.27 and 55.54 → 50.95 ms. These isolated views do not establish a driving FPS gain. Cold and cached carrier assembly, wheel clearance, road marking jobs and milling checkpoint recovery passed.
+
+## Marking truck grille
+
+[Original left and revised right](../verification/marker-grille.jpg). Compare [truck-mounted marking equipment](https://www.eastwardtraffic.com/product/en/Product-20250806-105733.html) and the [cold paint carrier](https://commons.wikimedia.org/wiki/File%3ADY-TMAL_cold_paint_road_marking_truck.jpg). The intake now narrows at its base and four separate bars turn back toward the lamps. The outline is a design approximation. The cab doors, roof and axle proportions still differ from the references. Retain 55 for likeness.
+
+Applying the timber cab deformation added 12,340 fixture triangles with little visible change at driving distance. The grille revision adds 352 including retained source meshes, from 109,506 to 109,858. Draw counts remained 339, 314, 348 and 329. The cab export tool and wheel test now use the same marking carrier builder as the game.
+
+Linux Compatibility on pinned Godot NG 26443087b, llvmpipe at 960 × 760. Alternating separate trucks in ABBA BAAB order with four warmup frames and eight timed frames gave means of 46.50 → 50.83, 35.95 → 37.04, 43.55 → 45.84 and 42.61 → 44.94 ms. Swapping only the combined fixed mesh on one truck in BAAB ABBA order with 16 timed frames gave 44.63 → 41.80, 41.26 → 40.72, 46.32 → 46.01 and 42.25 → 41.23 ms. Timing direction reversed throughout. No reliable FPS change. All eight captures matched after restoring the inherited carrier signature.
+
+The final runs passed 184 steering poses, cached assembly and LOD checks, cab fit, lighting, all three marking tasks and four GLB review exports.

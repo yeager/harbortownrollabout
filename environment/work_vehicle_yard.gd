@@ -1165,11 +1165,40 @@ func _form_carrier_panel(part: MeshInstance3D, radius: float, crown := 0.0, tape
 	formed_carrier_meshes[key] = formed
 	part.mesh = formed
 
+func _fit_marking_grille(cab: Node3D) -> void:
+	# Return the intake shoulders toward the lamps while keeping the lower corners clear.
+	var surround := cab.get_node("Recessed grille") as MeshInstance3D
+	var sections: Array[PackedVector3Array] = []
+	for x: float in [-.714, -.68, -.59, -.43, .43, .59, .68, .714]:
+		var lift := smoothstep(.44, .73, absf(x))
+		sections.append(_lift_well_section(1.014, 1.112 - .043*lift,
+				.211 + .115*lift, .539 - .019*lift, x))
+	_fit_lift_section_mesh(surround, sections)
+	surround.rotation.y = PI*.5
+	for slot in 4:
+		var slat := cab.get_node("Grille slat" if slot == 0 else "Grille slat %d" % slot) as MeshInstance3D
+		var span := .512 + slot*.043
+		sections.clear()
+		for x: float in [-span, -span+.065, -.4, .4, span-.065, span]:
+			var lift := smoothstep(.44, .73, absf(x))
+			var y := .257 + slot*.072 + lift*.025
+			var face := 1.134 - lift*.043
+			sections.append(_lift_well_section(face-.039, face, y-.014, y+.014, x))
+		_fit_lift_section_mesh(slat, sections)
+		slat.rotation.y = PI*.5
+
 func _carrier(parent: Node3D, tint: Color, axles: Array[float], rear: float, has_interior := false, steering_axles := 1, lift_front := false, softened_cab := false) -> void:
+	_assemble_carrier(parent, tint, axles, rear, has_interior, steering_axles, lift_front, softened_cab)
+
+func _assemble_carrier(parent: Node3D, tint: Color, axles: Array[float], rear: float,
+		has_interior: bool, steering_axles: int, lift_front: bool, softened_cab: bool,
+		marking_front := false) -> void:
 	_cab(parent, -3.5, .82, 2.32, 2.03, tint, .24, has_interior, has_interior)
 	if has_interior and not lift_front:
 		var cab := parent.get_node("Glazed cab")
 		_fit_lift_glazing(cab,tint)
+		if marking_front:
+			_fit_marking_grille(cab)
 		var roof:=cab.get_node("Roof cap") as MeshInstance3D
 		roof.position=Vector3.ZERO
 		roof.mesh=preload("res://vehicles/carrier_roof.gd").build(softened_cab)
@@ -2812,8 +2841,11 @@ func fit_marking_slide(arm: Node3D, grounded: bool) -> void:
 		arm.position.y = height
 		_fit_paint_lead(arm)
 
+func _build_marking_carrier(parent: Node3D) -> void:
+	_assemble_carrier(parent, YELLOW, [-3.07, 1.53, 2.65], 3.87, true, 1, false, false, true)
+
 func build_marking_truck(parent: Node3D) -> void:
-	_carrier(parent, YELLOW,[-3.07,1.53,2.65],3.87,true)
+	_build_marking_carrier(parent)
 	_build_work_truck_cockpit(parent)
 	_fit_lift_instruments(parent,true)
 	var body_deck:=_box(parent,"Marking platform",Vector3(2.25,.16,5.48),Vector3(0,1.15,1.11),FRAME)
