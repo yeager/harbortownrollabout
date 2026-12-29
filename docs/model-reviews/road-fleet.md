@@ -162,3 +162,24 @@ Road IDs 67–75 now use continuous raised characters with the blue strip on the
 [Both ends of all ten cars](../verification/everyday-plates.jpg) were checked in pinned Godot NG on Linux software OpenGL, with ID 66 as the unchanged control. Plate lettering and strip triangles passed area and paired-edge checks. Other fittings retained their positions, normals and colors. The nine exports use 728 fewer triangles combined. No frame rate or overall score change is claimed.
 
 The everyday car and traffic tests passed with zero moving or parked overlap and 16,000 bridge contact samples.
+
+## Remaining street trim checks
+
+[Street pairs](../verification/everyday-trim-six.jpg) and [grille crops](../verification/everyday-grille-six.jpg) show 66, 67, 68, 69, 71 and 73 from top to bottom. Left uses the uniform fittings finish, right the current imported material. Only that override changes. The [Panda Cross photos](https://motorgiga.com/fiat/panda/fotos/fotos-fiat-panda-cross-suv-todocamino-2014/367164) and [class references](everyday-cars.md) informed the review.
+
+The grille inserts have more subdued highlights than the bright badge and lens surrounds. The difference is slight on the four hatchbacks. The estate's slats and the crossover's dark arch trim read more clearly as separate finishes. This completes the earlier trim review. Material estimates move to 60 on the same basis as 70, 72, 74 and 75. Only 71 and 73 rise overall. The hatchbacks still lack modeled detail. Small triangular marks remain near the front fender seams across both versions. Check their geometry before revising the bodywork.
+
+Pinned Linux Godot NG 26443087b passed everyday_cars, everyday_traffic, everyday_hubs and everyday_tread on the retained version. Both drivers passed fit checks. Traffic reported zero moving and parked overlap and 16,000 bridge contact samples.
+
+### Rejected brake track
+
+A procedural annulus behind the spokes used the [wheel photo](https://www.motor-talk.de/forum/bremskloetze-falsch-montiert-t8292465.html) as reference. The first shader included scoring. The second used squared radii of 81 and 138 mm, a single filtered edge distance and no scoring. Both kept the original geometry. The moving camera setup above compared the current shader against each candidate using the same ten cars and 144 timed samples per state per view. Each pair below gives mean ms/frame for current and candidate.
+
+| View | Scored | Simplified | Simplified reversed order | Draws |
+| --- | --- | --- | --- | --- |
+| 2.5 m | 40.54 / 42.65 | 43.62 / 45.24 | 41.07 / 40.33 | 55 |
+| 11 m | 51.68 / 54.83 | 44.70 / 50.41 | 46.49 / 48.07 | 152 |
+| 27 m | 47.83 / 55.12 | 42.56 / 45.43 | 58.54 / 53.69 | 252 |
+| 6 m low light | 41.37 / 37.91 | 44.02 / 45.50 | 39.96 / 39.02 | 94 |
+
+Draw counts matched but all three 11 m comparisons regressed on llvmpipe. Neither shader shipped. A future trial should avoid adding per-fragment work across all wheels or supply new native GPU evidence.
