@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Limit 88 fine dispenser fittings by distance and compare moving day and night views](model-reviews/fuel-station.md#dispenser-hardware-distance)
 - [x] [Replace eight blank pump screens with a shared card insertion graphic](model-reviews/fuel-station.md#card-reader-display)
 - [x] [Distinguish the fuel shop entrance from its display windows in daylight and at night](model-reviews/fuel-station.md#shop-glazing)
 - [x] [Fit a dual-screen checkout and clear the sightline from the pavement](model-reviews/fuel-station.md#checkout)

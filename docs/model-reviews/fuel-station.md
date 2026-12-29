@@ -130,3 +130,20 @@ All eight readers share a single 170 × 44 mm quad and mipmapped texture. A thic
 Shape 65, detail 70, colour 70, material 60, reference fidelity 60 and game fit 65. Provisional **60/100** for the terminals. The visible instruction connects the display to the card slot. The flat panel lacks lens reflections, the housing is square and the compact keypad still differs from the 16-key reference. The overall station remains at 55.
 
 The pinned Linux Compatibility run on llvmpipe checked all eight screen orientations, shared mesh, gasket margins and the seven-language price and grade checks.
+
+## Dispenser hardware distance
+
+This trial extends the nozzle detail rule to the four panel screws, lock barrel, lock insert, keyway and four steel slot guides on each of eight dispenser faces. All 88 parts use a 13 m end distance and 1 m margin. The opening, keypad, display, louvres and price labels remain visible. The graphical pump test checked all eight groups and prices across seven languages.
+
+[Day](../verification/dispenser-day.jpg) and [night](../verification/dispenser-night.jpg) comparisons show unlimited range on the left. Both close views matched pixel for pixel. At camera X offsets of 11, 15 and 18 m, respectively, 4, 135 and 75 pixels changed by day and 4, 54 and 30 by night at 960 × 760. The two distant views lose the fine silver edges and dark locks. The near dispenser at 11 m retains its details.
+
+Pinned Linux Godot NG Compatibility on llvmpipe with eight workers. Pause the daytime city, hide the UI and aim a 52° camera with 55 m far plane at the first payment keypad. Move from offset (−16, 1, −5) to (−16, 1, 3) in 24 frames after five settling frames. A disables the new ranges and B enables them. Warm up one sweep per variant. The first ABBA BAAB run gave 60.33 → 56.22 ms by day. Reversing both order and travel at night gave 50.86 → 53.33 ms.
+
+The repeat used identical travel in both light settings, with ABBA BAAB followed by BAAB ABBA after warm-up. Eight measured sweeps per variant per light setting gave the following results.
+
+| Light | Mean draws A → B | Mean ms A → B | Median sweep ms A → B |
+| --- | --- | --- | --- |
+| Day | 2,726 → 2,550 | 51.24 → 52.40 | 51.96 → 53.38 |
+| Night | 1,882 → 1,750 | 55.84 → 51.06 | 56.00 → 49.72 |
+
+Keep the 6.5–7.0% reduction in submissions on this route. Both timing comparisons reversed between runs, so a frame rate gain remains unproven. The rating is unchanged.

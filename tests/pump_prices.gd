@@ -278,6 +278,12 @@ func _check_keypads(game: Node3D) -> void:
 		assert(is_equal_approx(frame.position.z - panel.position.z, .0005))
 		assert(frame.encloses(AABB(panel.position + Vector3.BACK * .001, panel.size)))
 		assert(reader.mesh == keys)
+		var hardware := reader.get_parent().get_node("Dispenser fine fittings")
+		assert(hardware.get_child_count() == 11)
+		for fitting: MeshInstance3D in hardware.get_children():
+			assert(fitting.visibility_range_end == 13.0 and fitting.visibility_range_end_margin == 1.0)
+		assert(screen.visibility_range_end == 0.0 and reader.visibility_range_end == 0.0)
+		assert(reader.get_parent().get_node("Card opening").visibility_range_end == 0.0)
 		var membrane := reader.get_parent().get_node("Payment keypad membrane") as MeshInstance3D
 		var backing := membrane.transform * membrane.get_aabb()
 		var pad := reader.transform * keys.get_aabb()

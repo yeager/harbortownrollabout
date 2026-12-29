@@ -7665,7 +7665,7 @@ func _tube_between(parent: Node3D, start: Vector3, end: Vector3, radius: float,
 	parent.add_child(part)
 	return part
 
-func _build_pump_card_reader(face: Node3D, graphite: Color, keys: ArrayMesh, display: QuadMesh,
+func _build_pump_card_reader(face: Node3D, hardware: Node3D, graphite: Color, keys: ArrayMesh, display: QuadMesh,
 		rubber: StandardMaterial3D, steel: StandardMaterial3D) -> void:
 	_make_box("Card reader",Vector3(.23,.29,.036),Vector3(.18,.91,-.35),graphite,false,face)
 	_make_box("Reader screen gasket",Vector3(.184,.057,.016),Vector3(.18,1.022,-.373),
@@ -7682,10 +7682,10 @@ func _build_pump_card_reader(face: Node3D, graphite: Color, keys: ArrayMesh, dis
 		graphite,false,face).material_override = rubber
 	for side in [-1,1]:
 		var grip := _make_box("Card slot guide rail",Vector3(.158,.008,.027),
-			Vector3(.18,.792+side*.012,-.376),graphite,false,face)
+			Vector3(.18,.792+side*.012,-.376),graphite,false,hardware)
 		grip.material_override = steel
 		var end := _make_box("Card slot end",Vector3(.010,.016,.027),
-			Vector3(.18+side*.074,.792,-.376),graphite,false,face)
+			Vector3(.18+side*.074,.792,-.376),graphite,false,hardware)
 		end.material_override = steel
 	_make_box("Card opening",Vector3(.137,.016,.004),Vector3(.18,.792,-.369),Color("#101619"),false,face)
 	var keypad := MeshInstance3D.new()
@@ -7894,6 +7894,9 @@ func _add_pump_nozzle(face: Node3D, hose_mesh: Mesh, grip: StandardMaterial3D, r
 	_make_box("Trigger latch", Vector3(.030,.021,.022), latch, steel.albedo_color, false, lever)
 	_tube_between(lever, tip.lerp(guard,.54) - Vector3.RIGHT*.014,
 		tip.lerp(guard,.54) + Vector3.RIGHT*.014, .009, steel)
+	_limit_pump_fittings(detail)
+
+func _limit_pump_fittings(detail: Node3D) -> void:
 	for fitting: MeshInstance3D in detail.find_children("*", "MeshInstance3D", true, false):
 		fitting.visibility_range_end = 13.0
 		fitting.visibility_range_end_margin = 1.0
@@ -8225,10 +8228,14 @@ func _build_petrol_station(center: Vector3) -> void:
 				sill.material_override = steel
 				_make_box("Lower access panel gasket",Vector3(.718,.304,.012),Vector3(0,.585,-.337),graphite,false,face).material_override = rubber
 				_make_box("Lower access panel",Vector3(.692,.284,.018),Vector3(0,.585,-.345),gold,false,face).material_override = gold_enamel
+				# Keep the card opening, screen, prices and ventilation visible from the street.
+				var hardware := Node3D.new()
+				hardware.name = "Dispenser fine fittings"
+				face.add_child(hardware)
 				for fastener_x in [-.315,.315]:
 					for fastener_y in [.46,.70]:
 						var fixing := Vector3(fastener_x,fastener_y,-.352)
-						_tube_between(face, fixing, fixing + Vector3.FORWARD*.005, .011, steel)
+						_tube_between(hardware, fixing, fixing + Vector3.FORWARD*.005, .011, steel)
 				var lcd_ink := Color("#203230")
 				_make_box("Meter bezel",Vector3(.66,.42,.035),Vector3(0,1.30,-.354),graphite,false,face)
 				var surround := Node3D.new()
@@ -8260,9 +8267,9 @@ func _build_petrol_station(center: Vector3) -> void:
 				var fuel_label := _station_sign(fuel_name,Vector3(-.19,.855,-.363),.00068,cream,PI,face)
 				_size_world_sign(fuel_label, .23)
 				var latch := Vector3(.23,.61,-.352)
-				_tube_between(face, latch, latch + Vector3.FORWARD*.014, .030, steel)
-				_tube_between(face, latch + Vector3.FORWARD*.013, latch + Vector3.FORWARD*.016, .020, rubber)
-				_make_box("Service lock keyway",Vector3(.005,.023,.004),latch+Vector3.FORWARD*.017,graphite,false,face)
+				_tube_between(hardware, latch, latch + Vector3.FORWARD*.014, .030, steel)
+				_tube_between(hardware, latch + Vector3.FORWARD*.013, latch + Vector3.FORWARD*.016, .020, rubber)
+				_make_box("Service lock keyway",Vector3(.005,.023,.004),latch+Vector3.FORWARD*.017,graphite,false,hardware)
 				_make_box("Service grille backing",Vector3(.212,.153,.009),
 					Vector3(-.165,.593,-.356),graphite,false,face)
 				for slot in 5:
@@ -8270,7 +8277,8 @@ func _build_petrol_station(center: Vector3) -> void:
 						Vector3(-.165,.647-slot*.027,-.365),gold,false,face)
 					vane.rotation.x = .27
 					vane.material_override = gold_enamel
-				_build_pump_card_reader(face, graphite, keys, card_display, rubber, steel)
+				_build_pump_card_reader(face, hardware, graphite, keys, card_display, rubber, steel)
+				_limit_pump_fittings(hardware)
 				var rack_x := .865 if face_yaw == 0 else -.865
 				var door_center := Vector3(rack_x,.565,-.337)
 				_make_box("Hose cabinet seam",Vector3(.85,.345,.009),door_center,graphite,false,face)
