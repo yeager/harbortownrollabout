@@ -139,3 +139,22 @@ Fresh XDG directories per run, affinity 0–7 and 16–23. A temporary subclass 
 The traffic phase took 2.0% and 2.3% less total time. A separate 490-step drive captured 7,389 actual city queue calls with copies of their obstacle arrays. Every answer and blocker matched on replay. Three ABBA BAAB cycles yielded median full-batch times of 151.91 ms before and 138.93 ms after, a reduction of 8.5%. These are CPU measurements. They do not establish rendered FPS or Windows performance.
 
 Two separate graphical drives switched the city query between the old and new implementations for all 1,210 steps. Seed 74, daylight, traffic colour offset zero, held throttle, 60 Hz simulation, Xvfb Compatibility and eight llvmpipe workers with the same initial Mesa cache. Both traces of player, camera, road vehicles and pedestrians matched. After six settling frames at each checkpoint, [steps 40, 180, 360, 600, 900 and 1209](../verification/junction-turn-scan.jpg) matched exactly in all RGB channels at 960 × 760.
+
+## Lane filtering on a blocked approach
+
+Baseline 28c463ee, pinned Godot NG 26443087b on AMD Linux. A vehicle needs to identify a blocker outside its lane only when the junction gap is at most 0.1 m. Move that existing condition ahead of the obstacle loop. Braking still uses the full queue gap at every distance. The lane bound rejects only vehicles whose forward gap is infinite. At the stopping threshold the original obstacle order, overlap checks and cycle recovery are unchanged.
+
+An alternative searched the obstacle array for the first matching blocker and handled ties before filtering. The six RGB captures and movement trace matched, but traffic totals varied by +0.8% and −2.2% and the extra indexing added complexity. Retain the simpler threshold check.
+
+The headless update_phase_profile drive used seed 74, fresh XDG paths, CPUs 0–7 and 16–23, ten warmup steps and 1,200 timed steps at 60 Hz. A temporary subclass alternated original and revised traffic methods. Each row has 600 samples per method. Both runs matched the 128.81 m drive and traffic, pedestrian and rail digests.
+
+| Order | Traffic median µs old → new | p95 µs old → new | Total ms old → new |
+|---|---:|---:|---:|
+| ABBA BAAB | 2788 → 2777 | 4034 → 3998 | 1688.040 → 1682.476 |
+| BAAB ABBA | 3135 → 3124 | 4139 → 4195 | 1859.322 → 1861.052 |
+
+Both medians fell by 11 µs. Total time and p95 were mixed under concurrent CPU load. These measurements establish no reliable frame-rate gain.
+
+Separate daylight runs used seed 74, colour offset zero, held throttle and 1,210 fixed steps in Compatibility on llvmpipe. Of 19,360 driver updates, 1,405 reported a queue blocker and 103 met the stopping threshold. In the other 1,302 cases the lane filter skipped 22,289 calls to _moving_vehicle_gap. Player, road traffic, pedestrian and avenue car traces matched. After four settling frames, all six 960 × 760 RGB images matched exactly at [steps 40, 180, 360, 600, 900 and 1209](../verification/blocked-approach.jpg). Both versions show a dark spike near the pavement in step 900. Its cause remains unverified.
+
+The traffic_projection, junction_queue and junction_bumper_release scenarios passed. The depot outlet cleared after the outside cruiser reversed. The vintage car rebounded 0.851 m with zero measured traffic penetration.

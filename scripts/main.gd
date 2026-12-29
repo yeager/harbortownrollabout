@@ -23969,7 +23969,9 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 		var blocking_actor: Node3D
 		var blocking_gap := INF
 		var actor_half := Vector2(half_width, reach)
-		var needs_blocker := not queue_blocker.is_empty()
+		# Only a stopped queue can form a blocking cycle. Keep the lane
+		# filter active while the driver still has room to approach the exit.
+		var needs_blocker := queue_gap <= .1 and not queue_blocker.is_empty()
 		var right := pose.basis.x
 		var back := pose.basis.z
 		var side_limit := half_width + right.length() * max_span + .001
@@ -23995,7 +23997,7 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 			if gap < 8.0 and other.tractor and pose.basis.z.dot(other_pose.basis.z) > .8 and float(other.speed) < float(item.cruise) - .5:
 				if street_signals.red_clearance(other_pose.origin, -other_pose.basis.z, other_half.y) > 1.5:
 					tractor_gap = minf(tractor_gap, gap)
-			if needs_blocker and queue_gap <= .1 and queue_gap + 1.0 < blocking_gap:
+			if needs_blocker and queue_gap + 1.0 < blocking_gap:
 				var other_bounds := junction_obstacles[first_vehicle + obstacle]
 				if other_bounds == queue_blocker[0]:
 					blocking_actor = other_actor if float(other.speed) < .1 else null
