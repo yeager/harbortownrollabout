@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit continuous trike seat piping, unwrap the mudguards and compare paint and upholstery](model-reviews/district-fleet.md#shopping-trike-upholstery).
 - [x] [Batch the shopping trike basket and compare its rail finish and junction draw cost](model-reviews/district-fleet.md#shopping-trike-basket).
 - [x] [Shade the compactor and hopper cheeks and check the collection route and mud overlay](model-reviews/district-fleet.md#compactor-enamel).
 - [x] [Clear the mower tyres, reshape both guards and taper the steering column cover](model-reviews/district-fleet.md#mower-guard-clearance).

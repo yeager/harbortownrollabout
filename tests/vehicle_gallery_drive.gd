@@ -2054,6 +2054,25 @@ func check_driver_display(game: Node, displacement: Vector3, direction: String) 
 
 
 func check_shopper_body(model: Node3D) -> bool:
+	var piping := model.find_child("Continuous seat piping", true, false) as MeshInstance3D
+	var back := model.find_child("Upright seat back", true, false) as MeshInstance3D
+	var cushion := model.find_child("Seat cushion", true, false) as MeshInstance3D
+	if not piping or not back or not cushion or piping.mesh.get_faces().size() != 448 * 3:
+		return false
+	var vinyl := back.get_active_material(0) as StandardMaterial3D
+	if not vinyl or not vinyl.normal_enabled or not vinyl.roughness_texture or cushion.get_active_material(0) != vinyl:
+		return false
+	if cushion.get_active_material(1) != piping.get_active_material(0):
+		return false
+	# A shortcut across the seat can still produce a closed mesh. Check the seam length too.
+	var points: PackedVector3Array = piping.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var length := 0.0
+	for i in range(0, points.size(), 8):
+		var current := (points[i]+points[i+4])*.5
+		var previous := (points[i-8]+points[i-4])*.5
+		length += current.distance_to(previous)
+	if absf(length - 2.05745) > .001:
+		return false
 	var lattice := model.find_child("Basket lattice", true, false) as MeshInstance3D
 	var rails := model.find_children("Basket rim*", "MeshInstance3D", true, false)
 	if not lattice or rails.size() != 2 or lattice.mesh.get_surface_count() != 1:
@@ -2092,6 +2111,9 @@ func check_shopper_body(model: Node3D) -> bool:
 	if arches.size() != 2:
 		return false
 	for arch: MeshInstance3D in arches:
+		var arrays := arch.mesh.surface_get_arrays(0)
+		if not arrays[Mesh.ARRAY_TEX_UV] or not arrays[Mesh.ARRAY_TANGENT]:
+			return false
 		if arch.mesh.get_faces().size() > 1500 * 3 or arch.get_active_material(0) != bonnet.get_active_material(0):
 			return false
 		var tires := model.find_children("Performance tire*", "MeshInstance3D", true, false)

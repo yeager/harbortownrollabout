@@ -43,7 +43,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Food truck | 70 | 70 | 70 | 60 | 65 | 70 | **60/100** | 40 | [Shutter and doors](model-reviews/district-fleet.md#closed-food-truck) |
 | Ride-on mower | 75 | 70 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Guard clearance](model-reviews/district-fleet.md#mower-guard-clearance) |
 | Garbage truck | 65 | 65 | 70 | 60 | 60 | 65 | **60/100** | 40 | [Compactor enamel](model-reviews/district-fleet.md#compactor-enamel) |
-| Shopping trike | 75 | 65 | 70 | 55 | 75 | 65 | **55/100** | 45 | [Basket and shell](model-reviews/district-fleet.md#shopping-trike-basket) |
+| Shopping trike | 75 | 65 | 70 | 60 | 75 | 65 | **60/100** | 40 | [Upholstery and paint](model-reviews/district-fleet.md#shopping-trike-upholstery) |
 | Pickup truck | 65 | 65 | 65 | 55 | 55 | 70 | **55/100** | 45 | [Road ID 26](model-reviews/district-fleet.md) |
 | Rally coupe | 65 | 65 | 70 | 60 | 60 | 65 | **60/100** | 40 | [Paint and controls](model-reviews/district-fleet.md#rally-coupe-paint-and-controls) |
 | Compact MPV | 75 | 70 | 75 | 60 | 70 | 70 | **60/100** | 40 | [Headlamp glass](model-reviews/civic-fleet.md#compact-mpv-headlamp-glass) |
@@ -214,7 +214,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 23 | Food truck | Road ID 22 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 24 | Ride-on mower | Road ID 23 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 25 | Garbage truck | Road ID 24 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 26 | Shopping trike | Road ID 25 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 26 | Shopping trike | Road ID 25 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 27 | Pickup truck | Road ID 26 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 28 | Rally coupe | Road ID 27 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 29 | Compact MPV | Road ID 28 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
