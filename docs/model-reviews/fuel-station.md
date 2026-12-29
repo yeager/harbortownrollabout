@@ -112,3 +112,11 @@ On the east side all four enabled passes (83–88 ms) beat all four disabled pas
 The 17 checkout pieces share the grocery batch, replacing three individually submitted boxes. This adds 168 triangles at close range. The checkout now shares the stock's 24 m visibility range and skips shadow casting. No frame rate gain is claimed. The screens show static bars, and the closed shop remains inaccessible. Shared matte finishes and simple silhouettes still limit the station to 55/100.
 
 Pinned Linux Godot NG Compatibility on llvmpipe passed the graphical pump price test. It checks floor contact, cabinet and pedestal support, both displays and their screen graphics, the original 134 grocery pieces, eight pump displays and 24 nozzle prices across seven languages.
+
+## Shop glazing
+
+The [ToughGlaze entrance examples](https://www.toughglaze.com/a-guide-to-safety-markings-manifestations-on-glass-doors) informed the two rows of pale dots on the fixed entrance. The [six comparisons](../verification/fuel-glazing.jpg) show the former material on the left in daylight and at night. The glass now becomes less transparent at grazing angles. The three poster windows share one material without marks. The door uses the same shader with rougher 58 mm marks at 1.02 and 1.52 m above ground. The checkout and groceries remain visible. There is no second pass or new geometry. This is an angle-dependent tint, without a reflected image of the street.
+
+The graphical pump test verified the four panes, both material settings, disabled shadow casting and single passes on pinned Linux Godot NG Compatibility with llvmpipe. All six revised views matched byte for byte after making the door setting explicit. The headless shopping centre test passed for both shared-shader entrances. No FPS change was measured.
+
+Material 55 → 60 for the distinct clear and ceramic finishes alongside mineral walls and steel pump hardware. The uniform interior finishes and limited reflection detail remain visible. Shape 65, detail 65, colour 70, likeness 55 and game fit 70 leave the overall rating at **55/100**.

@@ -8301,14 +8301,16 @@ func _build_petrol_station(center: Vector3) -> void:
 	_make_box("Shop tile floor",Vector3(12,.12,4.4),kiosk+Vector3.UP*.06,Color("#aca89b"))
 	_make_box("Shop ceiling",Vector3(12,.15,4.4),kiosk+Vector3.UP*3.02,cream)
 	_make_box("Window header",Vector3(12,.52,.2),kiosk+Vector3(0,2.75,-2.11),cream).material_override = stucco
-	var glazing := _material(Color(.56,.75,.79,.20),.16)
-	glazing.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var glazing := ShaderMaterial.new()
+	glazing.shader = preload("res://environment/mall_entry.gdshader")
+	glazing.set_shader_parameter("safety_marks", false)
 	for span: Vector2 in [Vector2(-6,-4.95),Vector2(-2.65,-2.35),Vector2(-.05,.55),Vector2(1.69,2.25),Vector2(4.55,6)]:
 		_make_box("Facade pier",Vector3(span.y-span.x,2.51,.2),kiosk+Vector3(span.x+span.y,2.51,-4.22)*.5,cream).material_override = stucco
 	for x in [-3.8,-1.2,3.4]:
 		_make_box("Spandrel",Vector3(2.3,.95,.20),kiosk+Vector3(x,.475,-2.11),cream).material_override = stucco
 		var pane := _make_box("Shop glazing",Vector3(2.30,1.55,.025),kiosk+Vector3(x,1.73,-2.12),cream)
 		pane.material_override = glazing
+		pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var shopfront := preload("res://environment/station_front.glb").instantiate() as Node3D
 	shopfront.position = kiosk
 	add_child(shopfront)
@@ -8371,7 +8373,11 @@ func _build_petrol_station(center: Vector3) -> void:
 	add_child(shelves)
 	_add_entry_light(kiosk+Vector3(3.1,2.87,-.70),Vector3(1.9,.04,.18),3.6)
 	var door_glass := _make_box("Door glazing",Vector3(1.08,2.08,.03),kiosk+Vector3(1.12,1.47,-2.18),cream)
-	door_glass.material_override = glazing
+	var entrance_glass := ShaderMaterial.new()
+	entrance_glass.shader = glazing.shader
+	entrance_glass.set_shader_parameter("safety_marks", true)
+	door_glass.material_override = entrance_glass
+	door_glass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var awning_scene := preload("res://environment/station_entrance_awning.glb").instantiate()
 	var awning_mesh := (awning_scene.find_children("*","MeshInstance3D",true,false)[0] as MeshInstance3D).mesh
 	awning_scene.free()

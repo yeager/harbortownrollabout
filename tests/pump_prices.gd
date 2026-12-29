@@ -174,6 +174,24 @@ func _check_shop(game: Node3D) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	_check_service_wall(game)
+	var windows := 0
+	var doors := 0
+	for pane in game.get_children():
+		if not pane is MeshInstance3D or pane.position.distance_to(shelves.position) > 6.0:
+			continue
+		var glass := pane.material_override as ShaderMaterial
+		if not glass or glass.shader != preload("res://environment/mall_entry.gdshader"):
+			continue
+		assert(pane.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		assert(glass.next_pass == null)
+		if pane.mesh.size.is_equal_approx(Vector3(1.08,2.08,.03)):
+			assert(glass.get_shader_parameter("safety_marks") == true)
+			doors += 1
+		else:
+			assert(pane.mesh.size.is_equal_approx(Vector3(2.30,1.55,.025)))
+			assert(glass.get_shader_parameter("safety_marks") == false)
+			windows += 1
+	assert(doors == 1 and windows == 3)
 	var floor_mesh := game.get_node("Shop tile floor") as MeshInstance3D
 	var floor_box := shelves.global_transform.affine_inverse() * floor_mesh.global_transform * floor_mesh.get_aabb()
 	var boards: Array[AABB] = []
