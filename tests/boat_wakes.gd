@@ -177,6 +177,26 @@ func verify() -> void:
 	assert(parked.position.y > parked_rest.y + .025)
 	assert(Vector2(parked.position.x, parked.position.z) == Vector2(parked_rest.x, parked_rest.z))
 	assert(game.launch_mooring_lines[0].visible)
+	var cleats := game.get_node("Motorboat landing cleats") as MultiMeshInstance3D
+	assert(cleats.multimesh.instance_count == 2 and game.launch_mooring_lines.size() == 2)
+	var casting := cleats.multimesh.mesh
+	var faces := casting.get_faces()
+	for index in 2:
+		var fitting: Transform3D = game._landing_cleat_pose(game.LAUNCH_CLEATS[index])
+		# The dummy renderer returns identity for all instance transforms.
+		if RenderingServer.get_rendering_device() != null or DisplayServer.get_name() != "headless":
+			assert(fitting.is_equal_approx(cleats.global_transform * cleats.multimesh.get_instance_transform(index)))
+		var extent := fitting * casting.get_aabb()
+		assert(absf(extent.position.y) < .001 and extent.size.z > .34)
+		var rope_node: MeshInstance3D = game.launch_mooring_lines[index]
+		var tip := fitting.affine_inverse() * rope_node.to_global(Vector3.UP * .5)
+		var contact := false
+		for j in range(0, faces.size(), 3):
+			if Geometry3D.segment_intersects_triangle(tip + Vector3.UP * .02, tip - Vector3.UP * .02,
+					faces[j], faces[j + 1], faces[j + 2]) != null:
+				contact = true
+				break
+		assert(contact)
 	# Drive each playable boat past the passenger ship at the same clock instant.
 	var moored: Node3D = game.south_moored_vessels[1].boat
 	var quay_eyes := game.find_children("Mooring rope eye", "MeshInstance3D", true, false) as Array[Node]

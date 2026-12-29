@@ -1677,6 +1677,7 @@ var wake_crest_active := false
 var hull_contact := AudioStreamPlayer3D.new()
 var launch_shift := AudioStreamPlayer3D.new()
 var launch_wash := AudioStreamPlayer3D.new()
+const LAUNCH_CLEATS := [Vector3(80.67,.09,45.08), Vector3(80.67,.09,46.92)]
 const LAUNCH_BERTH := Vector3(79,-.94,46)
 const POLICE_HULL_BOW_Z := -6.60
 const POLICE_HULL_STERN_Z := 5.90
@@ -12783,6 +12784,9 @@ func _add_launch_console_grab_rail(model: Node3D) -> void:
 		_add_moored_round_fitting(model, "Grab rail mounting flange %.3f" % z, foot + Vector3.LEFT * .009,
 			foot + Vector3.LEFT * .036, .029, steel)
 
+func _landing_cleat_pose(anchor: Vector3) -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, PI / 2).scaled(Vector3.ONE * 1.45), Vector3(anchor.x, 0, anchor.z))
+
 func _build_marina(rail_metal: Material) -> void:
 	parked_launch.name = "ParkedMotorboat"
 	add_child(parked_launch)
@@ -12879,18 +12883,24 @@ func _build_marina(rail_metal: Material) -> void:
 	launch_rope.height = 1.0
 	launch_rope.radial_segments = 8
 	launch_rope.material = _material(Color("#dfc89e"), .91)
-	for z in [45.08, 46.92]:
-		var mount := _make_box("Motorboat landing mooring plate", Vector3(.13,.03,.19),
-			Vector3(80.67,.016,z), Color("#515b5e"))
-		mount.material_override = rail_metal
-		var cleat := _make_box("Motorboat landing mooring cleat", Vector3(.07,.05,.24),
-			Vector3(0,.05,0), Color("#515b5e"), false, mount)
-		cleat.material_override = rail_metal
+	# Reuse the cast horns, supports and fasteners in the GLB's local frame.
+	var casting := SurfaceTool.new()
+	casting.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var cleat_foot := launch_model.find_child("Bow cleat mounting foot", true, false) as MeshInstance3D
+	var cleat_base := cleat_foot.position + Vector3.UP * cleat_foot.mesh.get_aabb().position.y
+	for part: MeshInstance3D in launch_model.find_children("*cleat*", "MeshInstance3D", true, false):
+		if part.name == "Bow cleat bedding seal":
+			continue
+		casting.append_from(part.mesh, 0, part.transform.translated(-cleat_base))
+	var placements: Array[Transform3D] = []
+	for anchor in LAUNCH_CLEATS:
+		placements.append(_landing_cleat_pose(anchor))
 		var line := MeshInstance3D.new()
 		line.name = "Motorboat mooring line"
 		line.mesh = launch_rope
 		add_child(line, true)
 		launch_mooring_lines.append(line)
+	_batch_world_mesh("Motorboat landing cleats", placements, casting.commit(), rail_metal)
 	ferry = (load("res://vehicles/lotten.glb") as PackedScene).instantiate()
 	add_child(ferry)
 	_batch_lotten_static()
@@ -14135,7 +14145,7 @@ func _update_moorings(delta: float) -> void:
 		line.visible = launch_is_moored
 		if update_launch_lines:
 			var start := launch_pose * (Vector3(0,.576,-1.805) if index == 0 else Vector3(.81,.61,1.92))
-			var end := Vector3(80.67,.09,45.08 if index == 0 else 46.92)
+			var end: Vector3 = LAUNCH_CLEATS[index]
 			var axis := end - start
 			line.transform = Transform3D(Basis(Quaternion(Vector3.UP, axis.normalized())).scaled_local(
 				Vector3(1,axis.length(),1)), (start+end)*.5)
