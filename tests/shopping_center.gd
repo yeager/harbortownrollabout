@@ -126,22 +126,32 @@ func verify() -> void:
 	assert(oak_surfaces == 1)
 	var windows := arcade.get_node("Arcade windows")
 	var parts: Dictionary = windows.get_meta("semantic_parts")
-	assert(parts["bay rail"] == 28 and parts["bay jamb"] == 28 and parts["bay mullion"] == 42)
-	assert(parts["jamb return"] == 28 and parts["rail return"] == 28)
+	assert(parts["bay rail"] == 52 and parts["bay jamb"] == 52 and parts["bay mullion"] == 78)
+	assert(parts["jamb return"] == 52 and parts["rail return"] == 52)
 	var trim := windows.get_node("Infill arcade frames") as MeshInstance3D
-	assert(trim.mesh.get_faces().size() == 14 * 11 * 6)
+	assert(trim.mesh.get_faces().size() == 26 * 11 * 6)
 	var glass := windows.get_node("Infill arcade glass") as MeshInstance3D
 	assert(glass.mesh.surface_get_material(0) == game.city_infill.arcade_glass)
 	var display := game.city_infill.arcade_glass.get_shader_parameter("display_art") as Texture2D
 	assert(display and display.get_size() == Vector2(768, 448))
 	assert(display.get_image().has_mipmaps(), "Street views need filtered display textures")
 	var data := glass.mesh.surface_get_arrays(0)
+	assert(windows.get_child_count() == 2 and parts["bay glass"] == 26)
+	assert(trim.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	assert(glass.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	var side_corners := Vector2i.ZERO
 	var rear_corners := 0
 	var shop_corners := 0
 	for i in data[Mesh.ARRAY_VERTEX].size():
 		var vertex: Vector3 = data[Mesh.ARRAY_VERTEX][i]
 		var normal: Vector3 = data[Mesh.ARRAY_NORMAL][i]
 		var pane: Vector2 = data[Mesh.ARRAY_TEX_UV2][i]
+		if absf(vertex.x) > 12.0:
+			assert(normal.x * signf(vertex.x) > .99 and pane.x > .01)
+			assert(vertex.z > -8.0 and vertex.z < 4.5 and vertex.y > 2.0 and vertex.y < 6.26)
+			assert(absf(absf(vertex.x) - (12.115 if vertex.y < 3.25 else 12.11)) < .001)
+			side_corners[0 if vertex.x < 0 else 1] += 1
+			continue
 		assert((pane.x < .01) == (vertex.y < 3.25 and vertex.z > 0), "Only street displays use the artwork")
 		if vertex.z < 0:
 			assert(normal.z < -.99 and vertex.z < -8.90)
@@ -151,7 +161,8 @@ func verify() -> void:
 			if vertex.y < 3.25:
 				assert(absf(vertex.x) > 2.26, "Display crosses the sliding entrance")
 				shop_corners += 1
-	assert(rear_corners == 20 and shop_corners == 16 and data[Mesh.ARRAY_VERTEX].size() == 56)
+	assert(rear_corners == 20 and shop_corners == 16 and data[Mesh.ARRAY_VERTEX].size() == 104)
+	assert(side_corners == Vector2i(24, 24))
 	var upper := arcade.get_node("Arcade upper storey") as MeshInstance3D
 	var rear := arcade.get_node("Arcade rear wall") as MeshInstance3D
 	assert(upper.material_override is ShaderMaterial and upper.material_override == rear.material_override)

@@ -118,33 +118,44 @@ func build_arcade_windows(arcade: Node3D, frame: Material) -> void:
 		var x := (i - 2) * 4.5
 		# Stop below the parapet and leave the centre entrance free.
 		_arcade_bay(facade, strip, frame, Vector3(x, 5.19, 5.55), Vector2(4.05, 2.10), 1 + i % 4)
-		_arcade_bay(facade, strip, frame, Vector3(x, 5.28, -8.95), Vector2(3.35, 1.48), 1 + (i + 2) % 4, -1)
+		_arcade_bay(facade, strip, frame, Vector3(x, 5.28, -8.95), Vector2(3.35, 1.48), 1 + (i + 2) % 4, Basis(Vector3.UP, PI))
 		if i != 2:
 			_arcade_bay(facade, strip, frame, Vector3(x, 1.53, 5.59), Vector2(4.2, 2.52), 0)
+	# Keep the lower lights above the display shelves and clear of the corner pipes.
+	for side in [-1, 1]:
+		var outward := Basis(Vector3.UP, side * PI * .5)
+		for i in 3:
+			var z := -6.2 + i * 4.5
+			_arcade_bay(facade, strip, frame, Vector3(side * 12.05, 5.19, z),
+					Vector2(3.35, 2.10), 1 + (i + side + 1) % 4, outward)
+			_arcade_bay(facade, strip, frame, Vector3(side * 12.055, 2.45, z),
+					Vector2(3.35, .92), 1 + (i + side + 3) % 4, outward)
 	facade.finish()
+	# The continuous brick shell behind the shallow windows casts the building shadow.
+	for part: MeshInstance3D in facade.get_children():
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-func _arcade_bay(facade: Lot, strip: QuadMesh, frame: Material, center: Vector3, size: Vector2, state: int, side := 1) -> void:
+func _arcade_bay(facade: Lot, strip: QuadMesh, frame: Material, center: Vector3, size: Vector2, state: int, facing := Basis.IDENTITY) -> void:
 	var opening := size - Vector2(.16, .16)
-	var facing := Basis(Vector3.UP, PI) if side < 0 else Basis.IDENTITY
 	# Keep the opaque wall behind the glass. Only draw the exposed frame strips.
 	var front := center + facing.z * .06
 	for end in [-1, 1]:
-		var jamb := Basis(Vector3.UP, end * PI * .5)
-		var rail := Basis(Vector3.RIGHT, -end * PI * .5)
+		var jamb := facing * Basis(Vector3.UP, end * PI * .5)
+		var rail := facing * Basis(Vector3.RIGHT, -end * PI * .5)
 		var middle := front - facing.z * .055
 		facade.add(frame, strip, Transform3D(jamb.scaled_local(Vector3(.11, size.y, 1)),
-				middle + Vector3.RIGHT * end * size.x * .5), "jamb return")
+				middle + facing.x * end * size.x * .5), "jamb return")
 		facade.add(frame, strip, Transform3D(rail.scaled_local(Vector3(size.x, .11, 1)),
 				middle + Vector3.UP * end * size.y * .5), "rail return")
 		facade.add(frame, strip, Transform3D(facing.scaled_local(Vector3(size.x, .08, 1)),
 				front + Vector3.UP * end * (size.y - .08) * .5), "bay rail")
 		facade.add(frame, strip, Transform3D(facing.scaled_local(Vector3(.08, opening.y, 1)),
-				front + Vector3.RIGHT * end * (size.x - .08) * .5), "bay jamb")
+				front + facing.x * end * (size.x - .08) * .5), "bay jamb")
 	facade.add(arcade_glass, panes[state], Transform3D(facing.scaled_local(Vector3(opening.x, opening.y, 1)),
 			front), "bay glass")
 	for bar in [-1, 0, 1]:
 		facade.add(frame, strip, Transform3D(facing.scaled_local(Vector3(.066, opening.y, 1)),
-				front + Vector3(bar * opening.x * .25, 0, side * .01)), "bay mullion")
+				front + facing * Vector3(bar * opening.x * .25, 0, .01)), "bay mullion")
 
 # One six-by-four tile repeat. Preserve the box tangents on the upper face
 # and sample a flat patch on the cut edges, soffits and ridge.

@@ -181,3 +181,22 @@ Separate launches on pinned Godot NG 26443087b with Linux llvmpipe at 960 × 760
 | Inside looking out | 6453 → 6477 | 165.91 → 124.00 |
 
 The shopping centre and building occlusion scenarios passed. The portal checks cover pane bounds, transparency, trim clearance, floor continuity and batched element counts.
+
+## Side windows
+
+[Before and after](../verification/glasgarden-alley.jpg). The two daylight alley views look from the street towards the rear, the night views in the opposite direction. The final rows show the street and rear. The [Marcusplatsen 1B photograph in Sickla](https://www.al.se/omraden/stockholm/sickla/marcusplatsen-1b-423-kvm/) informed the rhythm of divided industrial glazing and brick piers. The fictional arcade uses three upper bays above three smaller high windows on each side. The high sills clear the shop shelves. The last frame ends at local Z 4.475 m, clear of the pipe at 5 m.
+
+Provisional **60/100**. Likeness rises from 55 to 60 because both former blank ends now repeat the local industrial window spacing and dark divisions. Shape 60, detail 65, colour 65, material 60 and integration 65 remain unchanged. The glazing still simulates reflections, the frames have no individual cast shadows and the shop interior remains simplified.
+
+All 26 bays share two meshes. The added 288 triangles stay out of shadow passes along with the previous 336. The opaque shell casts the shadow. The shopping and building occlusion scenarios passed, including outward normals, display artwork placement, both side elevations and all six arcade occluders.
+
+Compare b50afb20 and the new windows in one paused city on pinned Godot NG 26443087b Linux Compatibility, eight llvmpipe workers, seed 74, 960 × 760, far plane 52 m. Toggle in BAAB ABBA order with eight settling and eight measured frames per block. A is the original. The first inspection cameras entered neighbouring buildings. The final alley cameras use local X ±13.45 m and height 3.8 m. Mean frame time rose in the alleys despite fewer draw calls. No overall FPS or Windows conclusion follows.
+
+| View | Draws old → new | Mean ms old → new |
+| --- | ---: | ---: |
+| East day | 801 → 797 | 78.20 → 80.06 |
+| West day | 1071 → 1067 | 74.12 → 79.67 |
+| East night | 1028 → 1026 | 75.00 → 77.89 |
+| West night | 1133 → 1129 | 71.91 → 73.56 |
+| Street | 839 → 837 | 62.18 → 59.13 |
+| Rear | 1329 → 1327 | 71.84 → 71.36 |
