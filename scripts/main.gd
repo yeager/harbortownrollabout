@@ -14428,6 +14428,7 @@ var solid_core_camera_guard: Node
 var station_sign_cores: Array[MeshInstance3D] = []
 var building_occluder_cores: Array[MeshInstance3D] = []
 var clinic_road_homes: Array[Node3D] = []
+var workshop_homes: Array[Node3D] = []
 var townhouse_shells: Array[MeshInstance3D] = []
 
 func _apply_building_occlusion() -> void:
@@ -14452,7 +14453,7 @@ func _add_stockholm_occluders(all_homes := true) -> int:
 	for home in get_children():
 		if home.get_script() != preload("res://environment/stockholm_apartment.gd"):
 			continue
-		if not all_homes and home not in clinic_road_homes:
+		if not all_homes and home not in clinic_road_homes and home not in workshop_homes:
 			continue
 		if home.get_node_or_null("Stockholm core occluder") != null:
 			continue
@@ -17420,6 +17421,7 @@ func _build_workshop_street_courtyards() -> void:
 		var site: Vector3 = block[0]
 		site.y = _surface_height(site.x, site.z)
 		var home := preload("res://environment/stockholm_apartment.gd").new()
+		workshop_homes.append(home)
 		home.build(block[2], block[2] == 4, block[1], glass)
 		home.position = site
 		add_child(home, true)

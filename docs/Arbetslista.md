@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Compare seven apartment sites and verify hidden geometry behind the four workshop courtyards](test-reviews/workshop-courtyards.md)
 - [x] [Verify the northwest clinic apartment across 42 views and two timed paths](test-reviews/clinic-north.md)
 - [x] [Support the telehandler dashboard and check the lower triangle count against spoke contact and hand positions](model-reviews/telehandler-20261224.md#dashboard-and-steering-rim)
 - [x] [Support the telehandler seat and verify driver fit and cab rendering](model-reviews/telehandler-20261224.md#suspended-operator-seat)

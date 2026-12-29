@@ -5,7 +5,7 @@ func _initialize() -> void:
 	verify.call_deferred()
 
 func verify() -> void:
-	for flag in ["--west-north-views", "--ward-views", "--atlas-views", "--east-north-views", "--east-south-views"]:
+	for flag in ["--workshop-views", "--west-north-views", "--ward-views", "--atlas-views", "--east-north-views", "--east-south-views"]:
 		if flag in OS.get_cmdline_user_args():
 			await compare_views(flag)
 			return
@@ -252,12 +252,18 @@ func verify() -> void:
 	assert(plaster_count == 6)
 	var defaults: Array[Node] = game.find_children("Stockholm core occluder", "OccluderInstance3D", true, false)
 	var expected_sites := [Vector3(-468,0,-24), Vector3(-468,0,17), Vector3(-378,0,-24), Vector3(-378,0,17)]
-	assert(defaults.size() == expected_sites.size())
+	var workshops := [Vector2(-36,-66), Vector2(-16,-72), Vector2(17,-70), Vector2(36,-66)]
+	assert(defaults.size() == expected_sites.size() + workshops.size())
 	for core in defaults:
+		if core.get_parent() in game.workshop_homes:
+			var site: Vector3 = core.get_parent().position
+			workshops.erase(Vector2(site.x, site.z))
+			assert(core in game.solid_core_camera_guard.cores)
+			continue
 		assert(core.get_parent() in game.clinic_road_homes)
 		assert(core in game.solid_core_camera_guard.cores)
 		expected_sites.erase(core.get_parent().position)
-	assert(expected_sites.is_empty())
+	assert(expected_sites.is_empty() and workshops.is_empty())
 	assert(clinics.size() == clinic_count and count == defaults.size() + plaster_count + instances.size() + school_cores.size() + row.size() + clinics.size() + police.size() + boxes.size())
 	for item: OccluderInstance3D in clinics + police:
 		var facade := item.get_parent() as MeshInstance3D
@@ -338,7 +344,11 @@ func compare_views(flag: String) -> void:
 	var building := game.get_node("Harbor Town hospital") as Node3D
 	var core := building.get_node("Ward facade behind vestibule/Ward occluder") as SolidCore
 	var atlas := flag != "--ward-views"
-	if atlas:
+	var workshop := flag == "--workshop-views"
+	if workshop:
+		building = game.workshop_homes[0]
+		core = building.get_node("Stockholm core occluder") as SolidCore
+	elif atlas:
 		var site := Vector3(-468,0,-24 if flag == "--west-north-views" else 17)
 		if flag.begins_with("--east"):
 			site = Vector3(-378,0,-24 if flag == "--east-north-views" else 17)
@@ -364,13 +374,25 @@ func compare_views(flag: String) -> void:
 		views.append(Vector3(-26 + i * 1.25, 3, 11))
 	views.append_array([Vector3(0,2,6), Vector3(-9.3,1.8,2), Vector3(2,23,-7),
 		Vector3(-29,4,-14), Vector3(30,4,-6), Vector3(1,6,-31)])
+	if workshop:
+		views.clear()
+		for home in game.workshop_homes:
+			for i in 12:
+				views.append(home.position + Vector3(-14 + i * 2.5, 3, -13))
 	var reference: Array[PackedByteArray] = []
 	var totals: Array[int] = []
 	for enabled in [false, true, false]:
-		core.set_enabled(enabled)
+		if workshop:
+			for home in game.workshop_homes:
+				home.get_node("Stockholm core occluder").set_enabled(enabled)
+		else:
+			core.set_enabled(enabled)
 		game.time_mode = 0
 		game._update_daylight(0)
-		camera.look_at_from_position(building.to_global(views[0]), building.to_global(Vector3(views[0].x * .35, 3, 0)))
+		if workshop:
+			camera.look_at_from_position(views[0], building.position + Vector3.UP * 3)
+		else:
+			camera.look_at_from_position(building.to_global(views[0]), building.to_global(Vector3(views[0].x * .35, 3, 0)))
 		guard.refresh()
 		for frame in 16:
 			await RenderingServer.frame_post_draw
@@ -380,7 +402,11 @@ func compare_views(flag: String) -> void:
 			var aim := Vector3(eye.x * .35, 3, 0) if i < 36 else Vector3(0, 3, -7)
 			game.time_mode = 1 if i >= 39 else 0
 			game._update_daylight(0)
-			camera.look_at_from_position(building.to_global(eye), building.to_global(aim))
+			if workshop:
+				var home: Node3D = game.workshop_homes[i / 12]
+				camera.look_at_from_position(eye, home.position + Vector3.UP * 3)
+			else:
+				camera.look_at_from_position(building.to_global(eye), building.to_global(aim))
 			guard.refresh()
 			await RenderingServer.frame_post_draw
 			var pixels := root.get_texture().get_image().get_data()
