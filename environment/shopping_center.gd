@@ -519,13 +519,14 @@ func _shelves(side: float,z: float,accent: Color) -> void:
 	var colors: Array[Color] = [Color("#cf814c"),TEAL,Color("#6f80a9"),Color("#cba44f"),Color("#a55661")]
 	for x in [9.5,13.4]:
 		var center := Vector3(side*x,0,z-.46)
-		_wall("Shop shelving back",Vector3(.13,1.82,5.15),center+Vector3.UP*.92,accent)
+		var backing := _wall("Shop shelving back",Vector3(.13,1.82,5.15),center+Vector3.UP*.92,accent)
+		city.building_occluder_cores.append(backing)
 		for tier in 4:
 			var y := .32+tier*.40
 			_box("Shop shelf",Vector3(.75,.064,5.15),center+Vector3(-side*.28,y,0),WOOD)
 			for item in 9:
 				var tint := colors[(item+2*tier)%colors.size()]
-				var at := center+Vector3(-side*.37,y+.038,-2.22+item*.54)
+				var at := center+Vector3(-side*.37,y+.032,-2.22+item*.54)
 				if side < 0:
 					_book(at, tint, .18+.032*((item+tier*2)%4), .074+.020*((item+tier)%3))
 					_book(at+Vector3.BACK*.13, colors[(item+1)%colors.size()], .22+.029*(item%4), .091)

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Seat books and cartons on the boards and cull stock hidden behind shelf backs](model-reviews/shopping-centre.md#shop-racks)
 - [x] [Add illustrated wraps to all 48 shop tins without extra draw calls](model-reviews/shop-tins.md#printed-wraps)
 - [x] [Fit and batch café, kiosk and grocery tins and clear the checkout sign](model-reviews/shop-tins.md)
 - [x] [Cull hidden interiors behind 21 solid shop walls and verify storefront visibility](test-reviews/shop-walls.md)

@@ -12,6 +12,21 @@ func verify() -> void:
 	game.set_process(false)
 	game._change_seat()
 	var mall = game.shopping_center
+	var rack_contacts := [0, 0, 0, 0]
+	for part in mall.get_children():
+		if not (part is MeshInstance3D and part.mesh is BoxMesh):
+			continue
+		var size: Vector3 = part.mesh.size
+		var carton := is_equal_approx(size.x, .28) and is_equal_approx(size.z, .31)
+		var spine := is_equal_approx(size.x, .029) and size.y >= .17
+		if not (carton or spine):
+			continue
+		var base: float = part.position.y - size.y * .5
+		var tier := roundi((base - .352) / .40)
+		assert(is_equal_approx(base, .352 + tier * .40))
+		rack_contacts[tier] += 1
+	for count in rack_contacts:
+		assert(count == 2 * (18 + 9))
 	# Both entrance boards rest on the canopy lip. The lettering must face
 	# outward beyond the lip to stay visible from the pedestrian approach.
 	var boards := {}

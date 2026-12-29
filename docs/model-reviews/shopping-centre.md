@@ -79,3 +79,15 @@ Across the two 150-frame runs per variant, frames above 150 ms fell from 20 to 1
 Preparation averaged 750 ms longer while measured driving averaged 440 ms shorter. The sum of those two phases increased by 310 ms. Keep this tradeoff visible when reviewing startup. The benefit is fewer interruptions during the drive. The traffic and player checksums matched the avenue trial. Every sampled world position, draw count and primitive count matched, as did the final RGB captures.
 
 The graphical equipment test verified the live meshes, finishes and lighting, one sample per part and no leftover warmup viewports. The 1280 × 720 menu matched the prior indicator test exactly. One separate splash run took 78.97 seconds to reach the menu on the software renderer. This is a startup observation, not a paired measurement.
+
+## Shop racks
+
+[Book aisle with shelf occlusion](../verification/mall-racks.jpg). The [book display reference](https://elyerromenu.com/b/the-story-shop) informed the review of spine color, height and shelf contact. All 144 hardbacks and 72 cartons previously floated 6 mm above the boards. Their bases now meet all sixteen shelf tops. The plain title bands, empty carton panels and repeating layout still limit detail. Shopping centre quality stays at 55.
+
+The December 14 whole-mall native instance trial removed only six median driving draws. A new per-rack trial combined 864 stock parts into 42 meshes. The moving book aisle average dropped from 1,519 to 357 draws but submitted more primitives. Mean frame time changed from 41.73 to 47.53 ms and from 52.71 to 49.88 ms with reversed order. The grouping was discarded.
+
+The retained version uses only the four opaque shelf backs for additional occlusion. Every box stays inside its 13 cm thick backing. The stock meshes and independent culling remain intact.
+
+Pinned Godot NG 26443087b, Linux Mesa llvmpipe with eight workers, Compatibility at 960 × 760, paused simulation, 55 degree field of view, 45 m far plane. The camera travels 4.8 m from mall local (−6.3, 1.52, −7.45) in 10 cm steps facing (−9.1, 1.12, same z). Both variants use the corrected stock height. After a warm traversal, each of four passes settles for twelve frames then measures 49 frames. Captures every sixth frame are saved outside the timer.
+
+The on/off/off/on run measured 18.41 → 20.09 FPS, the off/on/on/off run 17.54 → 21.97 FPS. Both averaged 1,519 → 1,224 draws and approximately 140,053 → 122,200 primitives. All 36 paired captures matched in RGB. The second baseline varied from 43.14 to 70.86 ms per pass, so timing magnitude is uncertain. This test covers a moving aisle camera on software rendering only. The mall gameplay and building containment tests passed.
