@@ -36,6 +36,7 @@ var city: Node3D
 var opaque_panels: Array[AABB] = []
 var entrances: Array[Entrance] = []
 var glass: StandardMaterial3D
+var entry_glass := ShaderMaterial.new()
 var opal: StandardMaterial3D
 var masonry: ShaderMaterial
 var timber: StandardMaterial3D
@@ -50,6 +51,7 @@ func build(town: Node3D) -> void:
 	city.add_child(self)
 	glass = city._material(Color(.58,.78,.79,.27),.18)
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	entry_glass.shader = preload("res://environment/mall_entry.gdshader")
 	opal = city._material(Color("#fff0d4"),.42,true)
 	sign_wash_diffuser = city._material(Color("#e1ccae"),.46,true).duplicate() as StandardMaterial3D
 	sign_wash_diffuser.emission_energy_multiplier = 0.0
@@ -290,7 +292,7 @@ func _entrance(side: float) -> void:
 	entrances.append(door)
 	for x in [-1.88,1.88]:
 		var pane := _wall("Fixed entrance sidelight",Vector3(.91,2.74,.048),Vector3(x,1.40,side*WALL_Z),STONE)
-		pane.material_override = glass
+		pane.material_override = entry_glass
 		pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for x in [-2.34,-1.43,1.43,2.34]:
 		_box("Aluminium entrance jamb",Vector3(.072,2.81,.16),Vector3(x,1.43,side*WALL_Z),INK)
@@ -302,7 +304,7 @@ func _entrance(side: float) -> void:
 		door.frame.add_child(leaf)
 		door.leaves.append(leaf)
 		var pane: MeshInstance3D = city._make_box("Clear moving door glass",Vector3(1.33,2.49,.044),Vector3(0,1.40,0),WHITE,false,leaf)
-		pane.material_override = glass
+		pane.material_override = entry_glass
 		pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for x in [-.685,.685]:
 			city._make_box("Moving door stile",Vector3(.053,2.68,.085),Vector3(x,1.40,0),INK,false,leaf)
@@ -311,7 +313,6 @@ func _entrance(side: float) -> void:
 		for x in [-.48,.48]:
 			city._make_box("Sliding leaf hanger bracket %s" % x,Vector3(.12,.046,.048),
 				Vector3(x,2.744,0),Color("#8b9a98"),false,leaf)
-		city._make_box("Glass safety band",Vector3(1.32,.047,.052),Vector3(0,1.35,0),WHITE,false,leaf)
 		door.obstacles.append(city.building_bounds.size())
 		city.building_bounds.append(AABB())
 	_pose_entrance(door)

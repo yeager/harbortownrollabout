@@ -12,6 +12,20 @@ func verify() -> void:
 	game.set_process(false)
 	game._change_seat()
 	var mall = game.shopping_center
+	var fixed_glass := 0
+	var moving_glass := 0
+	for pane: MeshInstance3D in mall.find_children("*", "MeshInstance3D", true, false):
+		if pane.material_override != mall.entry_glass:
+			continue
+		assert(pane.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		assert(is_equal_approx(pane.position.y, 1.40))
+		if pane.get_parent() == mall:
+			fixed_glass += 1
+		else:
+			assert(pane.get_parent() in mall.entrances[0].leaves or pane.get_parent() in mall.entrances[1].leaves)
+			moving_glass += 1
+	assert(fixed_glass == 4 and moving_glass == 4)
+	assert(mall.find_children("Glass safety band*", "MeshInstance3D", true, false).is_empty())
 	var rack_contacts := [0, 0, 0, 0]
 	for part in mall.get_children():
 		if not (part is MeshInstance3D and part.mesh is BoxMesh):

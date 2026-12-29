@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit angle-dependent glazing and frosted markings to both shopping centre entrances](model-reviews/shopping-centre.md#entrance-glass)
 - [x] [Seat books and cartons on the boards and cull stock hidden behind shelf backs](model-reviews/shopping-centre.md#shop-racks)
 - [x] [Add illustrated wraps to all 48 shop tins without extra draw calls](model-reviews/shop-tins.md#printed-wraps)
 - [x] [Fit and batch café, kiosk and grocery tins and clear the checkout sign](model-reviews/shop-tins.md)
