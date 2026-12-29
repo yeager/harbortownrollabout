@@ -1042,6 +1042,15 @@ func check_driving(game) -> void:
 				quit(1)
 				return
 		if index == game.HUNTSMAN:
+			var hardware := {"Block tread lug*": 72, "Radial spoke*": 20, "Raised footboard traction rib*": 14}
+			for pattern in hardware:
+				var copies: Array = game.vehicle_model.find_children(pattern, "MeshInstance3D", true, false)
+				assert(copies.size() == hardware[pattern])
+				for part: MeshInstance3D in copies:
+					assert(part.mesh == copies[0].mesh)
+					assert(part.is_visible_in_tree())
+					if pattern != "Raised footboard traction rib*":
+						assert(part.get_parent() in game.player_wheels)
 			var bar: Node3D = game.cabin_wheel
 			if not bar or bar.basis.is_equal_approx(game.cabin_wheel_rest_basis) \
 					or bar.find_children("ATV control grip*", "MeshInstance3D", false, false).size() != 2:

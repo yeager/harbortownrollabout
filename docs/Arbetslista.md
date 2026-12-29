@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Share identical quad hardware on import and reject slower runtime grouping](test-reviews/quad-hardware.md).
 - [x] [Add longitudinal oak grain to the arcade and school waiting benches](model-reviews/arcade-bench.md#oak-boards).
 - [x] [Shade the school plaster beneath the limestone and verify the pickup views](model-reviews/school-whole-building-20261227.md#plaster-and-limestone).
 - [x] [Skip unchanged motorboat instrument updates and limit distant gauge details](test-reviews/launch-dials.md).
