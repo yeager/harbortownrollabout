@@ -941,6 +941,18 @@ func _pivot(parent: Node3D, label: String, at: Vector3) -> Node3D:
 	parent.add_child(part)
 	return part
 
+# Project the finish in panel space, including the compressed baler gate.
+# Keep the original enamel colour and avoid repeating bands on broad covers.
+func _cover_enamel(tint: Color, roughness: float, panel_scale := Vector3.ONE) -> StandardMaterial3D:
+	var finish: StandardMaterial3D = city._material(tint, roughness)
+	finish.uv1_triplanar = true
+	finish.uv1_scale = panel_scale.abs() * 5.0
+	finish.normal_enabled = true
+	finish.normal_texture = preload("res://art/surfaces/fine_grain_normal.png")
+	finish.normal_scale = .42
+	preload("res://art/surfaces/model_finish.gd").apply_microfinish(finish, "paint")
+	return finish
+
 func _box(parent: Node3D, label: String, size: Vector3, at: Vector3, tint: Color) -> MeshInstance3D:
 	if not box_meshes.has(size):
 		var mesh := BoxMesh.new()
@@ -979,6 +991,39 @@ func _cylinder(parent: Node3D, label: String, radius: float, length: float, at: 
 	part.quaternion = Quaternion(Vector3.UP, axis.normalized())
 	parent.add_child(part)
 	return part
+
+func _exhaust(parent: Node3D, radius: float, length: float, at: Vector3, tint: Color) -> void:
+	# Keep the yard's shared cylinder intact. Revolve a rolled lip and a recessed
+	# bore into one mesh so the stack can still join the fixed metal batch.
+	var part := _cylinder(parent, "Exhaust", radius, length, at, tint)
+	var top := length * .5
+	var profile := [
+		Vector2(radius, -top), Vector2(radius, top - .012),
+		Vector2(radius + .003, top - .009), Vector2(radius + .003, top - .003),
+		Vector2(radius, top), Vector2(radius - .006, top),
+		Vector2(radius - .008, top - .004), Vector2(radius - .008, top - radius * 2.5),
+	]
+	const SIDES := 24
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in SIDES:
+		var a := TAU * i / SIDES
+		var b := TAU * ((i + 1) % SIDES) / SIDES
+		var left := Vector3(cos(a), 0, sin(a))
+		var right := Vector3(cos(b), 0, sin(b))
+		for row in range(1, profile.size()):
+			var start: Vector2 = profile[row - 1]
+			var end: Vector2 = profile[row]
+			var slope := end - start
+			for corner in [0, 1, 2, 0, 2, 3]:
+				var axis := right if corner == 1 or corner == 2 else left
+				var point := start if corner < 2 else end
+				surface.set_normal((axis * slope.y - Vector3.UP * slope.x).normalized())
+				surface.set_uv(Vector2(float(i + int(axis == right)) / SIDES, point.y))
+				surface.add_vertex(axis * point.x + Vector3.UP * point.y)
+	surface.index()
+	surface.generate_tangents()
+	part.mesh = surface.commit()
 
 func _shaft(parent: Node3D, label: String, start: Vector3, end: Vector3, radius: float, tint: Color) -> void:
 	_cylinder(parent, label, radius, start.distance_to(end), (start + end)*.5, tint, end-start)

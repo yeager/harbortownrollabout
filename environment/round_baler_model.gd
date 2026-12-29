@@ -42,7 +42,7 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 		var guard: MeshInstance3D = yard._box(tractor, "Rear mudguard", Vector3(.49,.12,1.48), Vector3(side*.91,1.63,.88), GREEN)
 		guard.mesh = fender_mesh
 		yard._box(tractor, "Rear lamp", Vector3(.18,.13,.07), Vector3(side*.91,1.70,1.60), Color("#b83b27"))
-	yard._cylinder(tractor, "Exhaust", .055, .95, Vector3(.40,2.01,-1.09), FRAME, Vector3.UP)
+	yard._exhaust(tractor, .055, .95, Vector3(.40,2.01,-1.09), FRAME)
 	yard._cylinder(tractor, "Exhaust silencer", .085, .35, Vector3(.40,1.84,-1.09), FRAME, Vector3.UP)
 	yard._box(tractor, "Cab floor", Vector3(1.48,.13,1.66), Vector3(0,1.06,.47), FRAME)
 	var roof: MeshInstance3D = yard._box(tractor, "Cab roof", Vector3(1.66,.15,1.83), Vector3(0,2.83,.47), GREEN)
@@ -252,7 +252,7 @@ func _add_cover(parent: Node3D, yard: Node3D, scene: PackedScene, at: Vector3, s
 	var cover := MeshInstance3D.new()
 	cover.name = "Bob rounded enclosure"
 	cover.mesh = original.mesh
-	cover.material_override = yard.city._material(tint, .43)
+	cover.material_override = yard._cover_enamel(tint, .43, scale_value)
 	cover.position = at
 	cover.scale = scale_value
 	parent.add_child(cover)

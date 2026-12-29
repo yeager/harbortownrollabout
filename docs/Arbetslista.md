@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Project enamel on five covers and open the harvester, tractor and groomer exhausts](model-reviews/machine-enamel.md)
 - [x] [Map roughness on three sweeper panels and measure daytime highlight clipping](model-reviews/north-fleet.md#sweeper-enamel)
 - [x] [Smooth hospital approach and departure and verify neither helicopter door allows boarding](test-reviews/hospital-flight-cycle.md)
 - [x] [Park a conventional yellow school bus in a marked school bay and verify both aisles](model-reviews/school-bus.md)

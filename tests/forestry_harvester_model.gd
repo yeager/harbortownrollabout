@@ -10,6 +10,7 @@ func run() -> void:
 	root.add_child(game)
 	while not is_instance_valid(game.start_button): await process_frame
 	game.set_process(false)
+	_check_stack(game.work_vehicle_yard)
 	var machine := Node3D.new()
 	game.add_child(machine)
 	var parts: Dictionary = Model.new().build(machine, game.work_vehicle_yard)
@@ -52,3 +53,24 @@ func run() -> void:
 	assert(machine.find_child("Rounded engine enclosure", true, false) is MeshInstance3D)
 	print("FORESTRY_HARVESTER_MODEL_PASS eight wheels bogies articulation crane head Bob enclosure")
 	game._finish_quit(false)
+
+func _check_stack(yard: Node3D) -> void:
+	var fixture := Node3D.new()
+	yard._exhaust(fixture, .075, .90, Vector3.ZERO, Color.BLACK)
+	var stack := fixture.get_node("Exhaust") as MeshInstance3D
+	var faces := stack.mesh.get_faces()
+	var rim := false
+	var bore := false
+	for i in range(0, faces.size(), 3):
+		var a := faces[i]
+		var b := faces[i+1]
+		var c := faces[i+2]
+		assert((c-a).cross(b-a).length_squared() > 1e-12)
+		assert(Geometry3D.segment_intersects_triangle(Vector3(0,.5,0), Vector3(0,.3,0), a,b,c) == null)
+		if Geometry3D.segment_intersects_triangle(Vector3(.071,1.0,.002), Vector3(.071,.20,.002), a,b,c) != null:
+			rim = true
+		if Geometry3D.segment_intersects_triangle(Vector3(0,.36,.002), Vector3(.070,.36,.002), a,b,c) != null:
+			bore = true
+	assert(rim, "Missing exhaust lip")
+	assert(bore, "Missing exhaust inner wall")
+	fixture.free()

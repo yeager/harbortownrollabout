@@ -60,7 +60,7 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	var hood := MeshInstance3D.new()
 	hood.name = "Rounded engine enclosure"
 	hood.mesh = hood_mesh.mesh
-	hood.material_override = yard.city._material(PAINT, .43)
+	hood.material_override = yard._cover_enamel(PAINT, .43)
 	hood.position = Vector3(0,1.87,1.75)
 	rear.add_child(hood)
 	hood_source.free()
@@ -69,7 +69,7 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 			for row in 3:
 				yard._box(rear, "Cooling louvre", Vector3(.018,.038,.18), Vector3(side*.918,1.70+row*.19,.76+slot*.28), FRAME)
 		yard._box(rear, "Rear lamp", Vector3(.22,.15,.08), Vector3(side*.64,1.42,3.46), Color("#b83c26"))
-	yard._cylinder(rear, "Exhaust", .075, .90, Vector3(.64,2.52,2.53), FRAME)
+	yard._exhaust(rear, .075, .90, Vector3(.64,2.52,2.53), FRAME)
 	yard._box(rear, "Rear radiator grille", Vector3(1.38,.68,.045), Vector3(0,1.87,3.035), FRAME)
 	for slat in 9:
 		var x := -.60 + slat * .15

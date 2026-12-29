@@ -13,6 +13,14 @@ func run() -> void:
 	var job = game.baler_job
 	assert(job.driving and not game.walker.visible)
 	assert(job.pose_allowed(job.machine.transform))
+	# The tractor, press and gate project one finish at the same physical density.
+	var covers: Array[Node] = job.machine.find_children("Bob rounded enclosure", "MeshInstance3D", true, false)
+	assert(covers.size() == 3)
+	for cover: MeshInstance3D in covers:
+		var enamel := cover.material_override as StandardMaterial3D
+		assert(enamel.uv1_triplanar and not enamel.detail_enabled)
+		assert(enamel.normal_enabled and enamel.normal_texture and enamel.roughness_texture)
+		assert((enamel.uv1_scale / cover.scale.abs()).is_equal_approx(Vector3.ONE * 5.0))
 	# Each lamp sits inside the grille perimeter and overlaps its front plane.
 	var lamps := job.machine.get_node("Tractor/Sealed beam pair") as MeshInstance3D
 	assert(lamps.mesh.get_surface_count() == 1)

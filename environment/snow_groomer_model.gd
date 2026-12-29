@@ -70,7 +70,7 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	hood.name = "Engine enclosure"
 	hood.mesh = src.mesh
 	hood.position = Vector3(0,1.73,1.04)
-	hood.material_override = yard.city._material(PAINT,.42)
+	hood.material_override = yard._cover_enamel(PAINT,.42)
 	machine.add_child(hood)
 	scene.free()
 	var vent_scene := preload("res://vehicles/snow_groomer_louvre.glb").instantiate()
@@ -83,7 +83,7 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 			if side < 0:
 				lip.rotation.y = PI
 		yard._box(machine,"Rear lamp",Vector3(.31,.15,.06),Vector3(side*.74,1.53,2.16),Color("#b63b29"))
-	yard._cylinder(machine,"Exhaust stack",.07,.75,Vector3(.78,2.22,1.59),DARK,Vector3.UP)
+	yard._exhaust(machine, .07, .75, Vector3(.78,2.22,1.59), DARK)
 	# Two independent steel track belts and five road wheels per side.
 	var wheels: Array[Node3D] = []
 	var tracks: Array[MultiMeshInstance3D] = []
