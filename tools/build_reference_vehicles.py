@@ -1641,6 +1641,7 @@ def continentale_window_trim(m, canopy):
             topology.free()
         unwrap_body(strip)
         raise_glass(strip)
+        return points
 
     def raise_glass(part):
         # Lift the coupe crown and its fitted trim together about the belt line.
@@ -1649,7 +1650,7 @@ def continentale_window_trim(m, canopy):
         part.data.update()
 
     for side, label in ((-1, "left"), (1, "right")):
-        fit(f"Continentale window surround {label}", side, contour, .007, bright, True)
+        surround = fit(f"Continentale window surround {label}", side, contour, .007, bright, True)
         fit(f"Continentale windscreen pillar {label}", side,
             [(.778, .746), (.707, .859), (.623, .999), (.542, 1.126), (.475, 1.220)],
             .024, m.paint, inner_finish=lining)
@@ -1658,6 +1659,22 @@ def continentale_window_trim(m, canopy):
             .031, m.paint)
         fit(f"Continentale glass junction seal {label}", side,
             [(.279, .759), (.241, .975), (.210, 1.176)], .008, rubber)
+    # Slide the two paint boundaries of each 13-point loft row along the
+    # existing glazing slope to the fitted upper rail. Mirror the right rail.
+    vertices = canopy.data.vertices
+    for row in range(0, len(vertices), 13):
+        y = vertices[row].co.y
+        if not -.45 < y < .54:
+            continue
+        a, b = next((a, b) for a, b in zip(surround, surround[1:]) if a.y <= y < b.y)
+        width = a.lerp(b, (y - a.y) / (b.y - a.y)).x
+        for edge, outer in ((3, 2), (9, 10)):
+            start = vertices[row + edge].co
+            end = vertices[row + outer].co
+            fraction = (width - abs(start.x)) / (abs(end.x) - abs(start.x))
+            if not 0 < fraction < 1:
+                raise ValueError(f"Roof rail outside the glazing slope at {y:.3f}")
+            vertices[row + edge].co = start.lerp(end, fraction)
     raise_glass(canopy)
 
 

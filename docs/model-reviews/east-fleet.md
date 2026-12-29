@@ -119,3 +119,13 @@ Blender 5.3.1 game checks passed the generated source and independently reimport
 Compatibility on Linux llvmpipe with eight workers, 960 × 760 and shadows alternated old and new imports in ABBA BAAB order. Four settling frames preceded twelve measured frames per block. Mean milliseconds changed from 32.82 to 34.80 rear, 30.37 to 27.17 front, 20.40 to 20.16 side, 24.13 to 27.07 head-on and 15.97 to 15.76 distant. The side view added one draw while other draw counts held. No consistent speedup.
 
 Bob counted 40,176 triangles in each GLB. [Street views](../verification/tourer-roof-street.jpg) show Axel and Alma with opposite steering locks. At the top centre of the hair bounds the vertical gaps to the roof measured 217 and 240 mm. From the side the light through the upper glazing makes the painted roof look narrow. Recheck the extent of the roof panel against a view from above.
+
+## Grand tourer roof width
+
+The [overhead coupe drawing](https://dimensionsguide.s3.amazonaws.com/10-TRANSPORT/SPORTS-CARS/BENTLEY-CONTINENTAL-GT/Dimensions-Transport-Sports-Cars-Bentley-Continental-GT.jpg) shows the painted roof following the window surrounds. It depicts a later generation, so only the relationship between panels informed the change. [Godot close-ups](../verification/tourer-roof-width.jpg) show the previous car on the left. The raised ends of the pillars still look like separate tubes. Keep the minimum at 60/100.
+
+On each reimported GLB, intersect the upper surround edges with transverse planes at the 16 painted loft rows. Compare the innermost absolute lateral coordinate with the outer paint edge on each side. The previous 11.6–80.9 mm exposed glass strip is gone. Paint now extends 7.0–7.5 mm under the trim in plan at all 32 points.
+
+Bob counted 40,176 triangles in both versions. Blender 5.3.1 source and delivery checks returned zero errors and 75 and 253 warnings respectively. Reviewed wire and random-color views. Both tyres cleared 67 angles, all 73 bars remained seated and Godot NG 26443087b passed tourer_indicators and the grand tourer gallery drive.
+
+With the same Linux llvmpipe setup and alternating test order as the shoulder check, mean frame times in milliseconds changed from 37.92 to 37.07 overhead, 45.31 to 47.97 oblique, 28.22 to 30.90 side, 35.83 to 35.60 front and 20.29 to 19.66 distant. Draw counts held. No consistent speedup.
