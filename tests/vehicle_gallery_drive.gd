@@ -2145,6 +2145,16 @@ func check_van_front(model: Node3D) -> bool:
 			return false
 		if part in hatches and (finish.metallic > .01 or finish.roughness < .39):
 			return false
+		if part in hatches:
+			# Both door faces need separate normals from the rounded rim.
+			var sides := [false, false]
+			for normal: Vector3 in part.mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]:
+				if absf(normal.x) > .999:
+					sides[int(normal.x > 0)] = true
+				elif absf(normal.x) > .01:
+					return false
+			if false in sides:
+				return false
 	var cab := model.find_child("Pressed steel bonnet*", true, false) as MeshInstance3D
 	var bumper := model.find_child("Front bumper", true, false) as MeshInstance3D
 	if not cab or not bumper or model.find_child("Grille louvre*", true, false):

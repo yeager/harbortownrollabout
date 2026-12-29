@@ -303,10 +303,13 @@ for side in (-1,1):
         fixed_parts = set(root.children)
         trim = rounded_hatch_outline(s*1.101, y, 1.56, .510, .550, .090)
         v.pipe("Rounded aluminium hatch frame", trim + trim[:1], .011, v.METAL, root)
-        v.profile_loft("Freezer hatch", [
+        hatch = v.profile_loft("Freezer hatch", [
             rounded_hatch_outline(s*x, y, 1.56, .514, .553, .091)
             for x in (1.076, 1.102)
         ], blue, root)
+        # Keep the sheet faces flat while smoothing around the rounded rim.
+        for face in hatch.data.polygons:
+            face.use_smooth = len(face.vertices) == 4
         latch_y = y+.37
         box("Freezer latch surround",(s*1.107,latch_y,1.56),(.019,.123,.181),v.METAL,.010)
         box("Freezer latch recess",(s*1.118,latch_y,1.577),(.010,.083,.112),v.DARK,.008)

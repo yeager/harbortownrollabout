@@ -225,7 +225,7 @@ These held views do not establish moving FPS. Material response rises provisiona
 
 ## Ice cream van enamel
 
-The [Swedish freezer van photograph](https://www.svd.se/a/95e3668f-7e83-3ab0-87cc-9edb1600684a/hemglass-i-sverige-far-ny-agare) informed the deeper blue and dark rubber. A dielectric finish softens the bright cyan highlights. The porthole artwork, gaskets and wipers retain their original finishes. Materials rise from 55 to 60, limiting the overall score to 60/100. Broad diagonal highlights still cross the flat hatch faces in town. Check bevel normals next.
+The [Swedish freezer van photograph](https://www.svd.se/a/95e3668f-7e83-3ab0-87cc-9edb1600684a/hemglass-i-sverige-far-ny-agare) informed the deeper blue and dark rubber. A dielectric finish softens the bright cyan highlights. The porthole artwork, gaskets and wipers retain their original finishes. Materials rise from 55 to 60, limiting the overall score to 60/100. The follow-up below addresses the diagonal reflections on the hatch faces.
 
 ![Original left and revised right under matching lights](../verification/ice-cream-enamel.jpg)
 
@@ -234,3 +234,11 @@ Blender 5.3.1 found positive volumes and no nonmanifold edges after a one-micron
 Pinned Godot NG 26443087b on Linux, Compatibility llvmpipe, eight workers at 960 × 760. Original and revised imports with front trim alternated ABBA BAAB per view, four warmup and twelve timed frames per block. Mean milliseconds in image order fell from 40.21 to 34.74, 36.20 to 26.52, 40.20 to 37.09, 65.15 to 56.59 and 45.96 to 39.60. Draw and primitive counts matched. Other tests overlapped part of the run. These isolated software timings do not establish gameplay or Windows performance.
 
 Checked the spawned van in daylight. The filtered vehicle gallery drive passed with hatch and tyre material checks. The continuous ice cream route verified all three customers, payouts and chime.
+
+## Freezer door normals
+
+Following the [side panel reference](https://commons.wikimedia.org/wiki/File%3AHemglass_september_2016_bild_2.jpg), the six flat door faces now shade independently of their curved edges. Rim smoothing had tilted corner normals by about 46 degrees. The stored Blender source uses different topology and already has flat centre faces. The procedural builder now keeps both end caps flat. Only the six regenerated door meshes went into the GLB to avoid unrelated UV and index changes. The other 484 mesh streams match byte for byte. All six sets of triangle positions match before and after.
+
+![Same daylight camera before above and after below](../verification/freezer-door-normals.jpg)
+
+Blender 5.3.1 found six closed positive-volume doors in each asset after welding at one micron. The gallery test now checks both normal directions and rejects tilted rim normals. Driving and all three delivery stops passed. Repeating the five isolated views above gave mean frame times within 0.4 ms of the previous version in every view. No speedup claimed. Keep 60/100 pending work on visible repeating paint grain and the abrupt cab transition.
