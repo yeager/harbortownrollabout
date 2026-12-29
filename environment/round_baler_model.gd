@@ -30,13 +30,13 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	yard._box(tractor, "Radiator screen", Vector3(.35,.34,.018), Vector3(0,1.30,-2.247), RUBBER)
 	for row in 6:
 		yard._box(tractor, "Grille slat", Vector3(.36,.021,.027), Vector3(0,1.16+.056*row,-2.259), FRAME)
+	_add_headlamps(tractor)
 	var fender_scene := preload("res://vehicles/baler_tractor_rear_fender.glb").instantiate()
 	var fender_mesh := (fender_scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
 	fender_scene.free()
 	for side in [-1, 1]:
 		for i in 6:
 			yard._box(tractor, "Bonnet cooling vent", Vector3(.012,.035,.15), Vector3(side*.512,1.32,-1.93+i*.20), FRAME)
-		yard._box(tractor, "Headlamp", Vector3(.19,.13,.048), Vector3(side*.30,1.33,-2.25), Color("#e8e4c9"))
 		var guard: MeshInstance3D = yard._box(tractor, "Rear mudguard", Vector3(.49,.12,1.48), Vector3(side*.91,1.63,.88), GREEN)
 		guard.mesh = fender_mesh
 		yard._box(tractor, "Rear lamp", Vector3(.18,.13,.07), Vector3(side*.91,1.70,1.60), Color("#b83b27"))
@@ -181,6 +181,46 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 		_batch_fixed(part)
 	return {"tractor":tractor, "baler":baler, "boarding":boarding, "seat":seat, "wheel":wheel,
 		"knuckles":knuckles, "wheels":wheels, "pickup":pickup, "gate":gate}
+
+func _add_headlamps(tractor: Node3D) -> void:
+	# Two sealed beams share one surface. Seat the rubber boots inside the grille.
+	const SEGMENTS := 16
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for side in [-1, 1]:
+		var center := Vector3(side * .30, 1.33, -2.245)
+		var base: int = 0 if side < 0 else 1 + SEGMENTS * 3
+		surface.set_color(Color("#fff9df"))
+		surface.set_normal(Vector3.FORWARD)
+		surface.add_vertex(center + Vector3.FORWARD * .049)
+		for ring in 3:
+			var radius: float = [.077, .091, .099][ring]
+			var depth: float = [.034, .039, -.004][ring]
+			for i in SEGMENTS:
+				var radial := Vector3.RIGHT.rotated(Vector3.BACK, TAU * i / SEGMENTS)
+				surface.set_color([Color("#b9c9cf"), FRAME, RUBBER][ring])
+				surface.set_normal(Vector3.FORWARD.lerp(radial, [.36, .55, .98][ring]).normalized())
+				surface.add_vertex(center + radial * radius + Vector3.FORWARD * depth)
+				var a: int = base + 1 + ring * SEGMENTS + i
+				var b: int = base + 1 + ring * SEGMENTS + (i + 1) % SEGMENTS
+				if ring == 0:
+					surface.add_index(base)
+					surface.add_index(a)
+					surface.add_index(b)
+				else:
+					for index in [a - SEGMENTS, a, b, a - SEGMENTS, b, b - SEGMENTS]:
+						surface.add_index(index)
+	var lamps := MeshInstance3D.new()
+	lamps.name = "Sealed beam pair"
+	# The solid grille behind the lenses already casts the nose shadow.
+	lamps.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	lamps.mesh = surface.commit()
+	var finish := StandardMaterial3D.new()
+	finish.vertex_color_use_as_albedo = true
+	finish.vertex_color_is_srgb = true
+	finish.roughness = .24
+	lamps.material_override = finish
+	tractor.add_child(lamps)
 
 func _add_cover(parent: Node3D, yard: Node3D, scene: PackedScene, at: Vector3, scale_value: Vector3, tint: Color) -> void:
 	var source := scene.instantiate()

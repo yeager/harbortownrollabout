@@ -112,3 +112,21 @@ The [final assembly](../verification/baler-chevron-tread.jpg) uses a shadow-only
 The driving camera used 1,312 fewer rendered primitives in both orders. Frame times varied with order. No overall FPS or Windows conclusion follows. Repeating the construction test with shadow proxies gave 2.821 → 2.286 ms median and 3.064 → 2.417 ms p95. The prior 3.077 → 2.516 ms comparison used full tread shadows.
 
 The final round baler and workplace selection regressions passed, including profile resume and returning to road vehicles. Single extra front and front-wheel inspection samples measured 78.71 → 75.83 and 111.20 → 116.22 ms. The latter close-up remains a performance concern.
+
+## Sealed beam headlamps
+
+The previous flat cream rectangles had no housing or curved lens. The [164089AS tractor sealed beam assembly](https://www.disenparts.com/12-volt-sealed-beam-headlight-assembly-164089as.html) informed the circular lens and dark perimeter. The generic tractor retains its own grille layout. Bob 1.3.1 checked the bonnet source in strict mode. The game keeps the existing bonnet asset. The paired lamp geometry is procedural in the tractor script.
+
+[Before and after, old on the left](../verification/baler-sealed-beams.jpg). The 198 mm housings overlap the front panel by 4.5 mm and share one 160-triangle surface with vertex colours. The grille casts the nose shadow. The lenses have no independent shadow or beam projection. The close view still shows faceting around the perimeter and lacks fluted glass. Keep the overall rating provisional.
+
+On pinned Godot NG 26443087b with Linux llvmpipe at 960 × 760, switch between 6a4afa96 and the new tractor in the same round baler session, seed 74, new/old/old/new. Warm four frames and measure ten per block.
+
+| View | Draws old → new | Additional primitives | Mean ms old → new |
+| --- | ---: | ---: | ---: |
+| Front | 271 → 270 | 112 | 31.46 → 30.09 |
+| Close | 283 → 282 | 112 | 46.90 → 48.62 |
+| Oblique | 156 → 154 | 88 | 31.06 → 30.37 |
+
+These short samples show mixed frame times. No overall speedup or Windows result is established.
+
+The round baler job and workplace selection tests passed, including lamp bounds, steering, collection, ejection, restore and reset.

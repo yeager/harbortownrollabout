@@ -13,6 +13,19 @@ func run() -> void:
 	var job = game.baler_job
 	assert(job.driving and not game.walker.visible)
 	assert(job.pose_allowed(job.machine.transform))
+	# Each lamp sits inside the grille perimeter and overlaps its front plane.
+	var lamps := job.machine.get_node("Tractor/Sealed beam pair") as MeshInstance3D
+	assert(lamps.mesh.get_surface_count() == 1)
+	assert(lamps.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	var lens_vertices: PackedVector3Array = lamps.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for side in [-1, 1]:
+		var lens := AABB(Vector3(side * .30, 1.33, -2.245), Vector3.ZERO)
+		for point in lens_vertices:
+			if point.x * side > 0:
+				lens = lens.expand(point)
+		assert(lens.size.x > .19 and lens.size.y > .19)
+		assert(lens.position.x > -.41 and lens.end.x < .41)
+		assert(lens.position.z < -2.29 and lens.end.z > -2.2455)
 	# The cover, dark hardware and lenses each use one surface on the moving gate.
 	var gate_parts := job.gate.find_children("*", "MeshInstance3D", false, false) as Array
 	assert(gate_parts.size() == 3)

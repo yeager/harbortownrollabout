@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Replace flat baler tractor lamps with paired sealed beams and verify their fit and draw calls](model-reviews/round-baler-20261226.md#sealed-beam-headlamps)
 - [x] [Cull standing barley in 16 patches and measure the moving combine and full-field trade-off](test-reviews/harvest-debris.md#standing-barley-visibility)
 - [x] [Render stubble and straw only for cut barley sections and verify the moving combine](test-reviews/harvest-debris.md)
 - [x] [Fit directional tread to the baler tractor, share six tyre meshes in three pairs and check ground contact](model-reviews/round-baler-20261226.md#chevron-tread-and-shared-wheel-meshes)
