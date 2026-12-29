@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Mount three shop pulls on stiles and fit lower door plates](model-reviews/infill-shops.md#entrance-hardware)
 - [x] [Cull hidden scenery behind three shop buildings](test-reviews/infill-wall-visibility.md)
 - [x] [Fit workshop bicycle gearing and rubber grips](model-reviews/infill-shops.md#display-drivetrains)
 - [x] [Vary rain garden planting and simplify seed spikes](model-reviews/garden-furniture.md#tapered-sedge-spikes)

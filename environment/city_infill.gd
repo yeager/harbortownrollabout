@@ -516,7 +516,12 @@ func _home(lot: Lot, floors: int, plaster: Material, p: Dictionary) -> void:
 	lot.box(p.steel, Vector3(0, 1.45, 4.57), Vector3(1.05, 2.4, .11), "shop door")
 	lot.add(apartment_glass, panes[0], Transform3D(Basis.from_scale(Vector3(.83, 1.86, 1)),
 			Vector3(0, 1.57, 4.628)), "door glass")
-	lot.box(p.frame, Vector3(.34, 1.32, 4.66), Vector3(.04, .35, .08), "door pull")
+	# Anchor the pull in the 110 mm stile, clear of the pane and surround.
+	_tube(lot, Vector3(.47, 1.025, 4.704), Vector3(.47, 1.615, 4.704), .017, p.frame, "door pull")
+	for y in [1.08, 1.56]:
+		lot.box(p.frame, Vector3(.47, y, 4.664), Vector3(.028, .038, .080), "pull bracket")
+	lot.add(p.roof, QuadMesh.new(), Transform3D(Basis.from_scale(Vector3(.975, .255, 1)),
+			Vector3(0, .456, 4.628)), "door kick plate")
 	lot.box(p.roof, Vector3(0, 2.83, 5.02), Vector3(7.7, .12, 1.5), "shop canopy")
 	lot.box(p.roof, Vector3(0, 2.98, 5.80), Vector3(7.7, .62, .08), "sign fascia")
 	# Low parapet, with open metal rails around the top-floor terrace.

@@ -100,3 +100,17 @@ Equal weighting gives 17.28 → 15.35 ms across these isolated views. This measu
 [Original left and revised right](../verification/workshop-gears.jpg). The [Solé Dutch city bike](https://www.solebicycles.com/products/the-dutch-step-through) and Gazelle reference above guided the relative sprocket sizes. Both static display bicycles now have a 170 mm front chainring and a 76 mm rear sprocket with two tangent chain runs. Round bars terminate inside textured rubber grips. The access test checks both disc radii in the drive plane, all four grips and tyre contact. Revised score 60/100. Shape 65, detail 65, color 60, material 60, likeness 60 and integration 70. The saddles remain rectangular and the solid discs omit teeth.
 
 Isolated workshop on pinned Linux Compatibility, eight llvmpipe workers at 960 × 760. Separate ABBA launches against d2e0a7ed, two blocks of five settling and ten measured frames per view. Camera offsets from (3.1, .8, 10.5) were (0, .06, 1.34), (.88, .52, 1.08) and (−1, .35, 2.5) with dimmer lighting in the last. Draws stayed at 54, 44 and 57. Mean ms changed from 23.54 to 20.51, 22.68 to 18.94 and 19.96 to 18.73. The added grips increase geometry, so these short runs alone cannot attribute a speedup to the changes. Ground and city surroundings are excluded.
+
+## Entrance hardware
+
+[Original left and revised right](../verification/infill-door-pulls.jpg) at West Workshop. The [commercial door reference](https://www.doorclosersusa.com/Custom-Commercial-Storefront-Doors-s/34354.htm) informed the vertical pull and contrasting bottom plate. The rectangular block on the pane is replaced by a 34 mm round pull mounted on two brackets on the 110 mm stile. Its inner edge clears the metal by 62 mm. The plate below the glass uses the darker existing canopy finish after a pale version washed out in sunlight. North Cream and North Clay use the same fitting. All three detail scores rise to 65. Overall ratings stay at 55 because the glass still lacks interior depth and the finishes lack wear.
+
+Isolated comparisons against 4d509b67 used the separate ABBA launches above, with camera offsets (0, .12, 2.35), (1.48, .13, .69) and (−1, .35, 4.8) relative to local (0, 1.42, 4.62). The last view used dim light.
+
+| Mean ms per frame | Front | Oblique | Dim |
+| --- | ---: | ---: | ---: |
+| West Workshop | 26.46 → 22.97 | 20.72 → 18.96 | 26.49 → 27.98 |
+| North Cream | 22.97 → 23.72 | 17.47 → 17.20 | 25.81 → 25.94 |
+| North Clay | 25.75 → 24.04 | 20.39 → 17.10 | 32.99 → 25.27 |
+
+Draw counts stayed at 50, 31 and 52. Timings are mixed. The access test checks both bracket contacts and pull placement at all three shops.

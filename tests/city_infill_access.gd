@@ -225,6 +225,18 @@ func run() -> void:
 		assert(parts.get("steel transom", 0) == steel_bays)
 		assert(parts.get("timber transom", 0) == (2 if site.id == "north_cream" else 0))
 		assert(parts.sidelight == 2 and parts["shop door"] == 1)
+		assert(parts["door pull"] == 1 and parts["pull bracket"] == 2 and parts["door kick plate"] == 1)
+		var surround := home.get_node("Infill window trim") as MeshInstance3D
+		var door_hardware: PackedVector3Array = surround.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var grip_points := 0
+		for point in door_hardware:
+			if point.z < 4.68 or point.z > 4.73 or point.y > 1.65 or point.y < 1.0: continue
+			assert(point.x > .415 and point.x < .525, "Pull must clear glass and stay on stile")
+			if point.z > 4.705:
+				grip_points += 1
+		assert(grip_points > 0)
+		for y in [1.08, 1.56]:
+			assert(Array(door_hardware).any(func(v): return v.distance_to(Vector3(.456, y-.019, 4.624)) < .001))
 		assert(parts["balcony door"] == (site.floors - 2) * 2 + 1)
 		assert(parts["terrace return"] == 6)
 		assert(parts["window sill"] + parts["balcony door"] == site.floors * 10 - 1, "No sill through doors")
