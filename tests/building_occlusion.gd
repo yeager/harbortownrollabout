@@ -12,8 +12,11 @@ func verify() -> void:
 	root.add_child(game)
 	game._start_game()
 	game.set_process(false)
-	assert(game.building_occluder_cores.size() == 77, "61 existing cores plus sixteen warehouse panels")
+	assert(game.building_occluder_cores.size() == 80, "77 existing cores plus both fuel shop ends and the ceiling")
 	var renamed := 0
+	var ceiling := game.get_node("Shop ceiling") as MeshInstance3D
+	var ends := [-1, 1]
+	assert(ceiling in game.building_occluder_cores and ceiling.mesh.size.is_equal_approx(Vector3(12,.15,4.4)))
 	var arcade := game.get_node("Glasgarden") as Node3D
 	var arcade_panels := 0
 	var shop_walls := 0
@@ -46,6 +49,14 @@ func verify() -> void:
 	var hangar := 0
 	var wings := 0
 	for core: MeshInstance3D in game.building_occluder_cores:
+		if core == ceiling or (core.mesh is BoxMesh and core.mesh.size.is_equal_approx(Vector3(.18,3.2,4.4))):
+			assert(core.is_visible_in_tree() and core.get_active_material(0).transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
+			if core != ceiling:
+				var offset := core.global_position - ceiling.global_position
+				var side := signi(roundi(offset.x))
+				assert(side in ends and offset.distance_to(Vector3(5.91 * side,-1.42,0)) < .001)
+				ends.erase(side)
+			continue
 		if core.get_parent() == game.warehouse:
 			assert(core.mesh is BoxMesh and core.is_visible_in_tree())
 			assert(core.get_active_material(0).transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
@@ -97,6 +108,7 @@ func verify() -> void:
 			hangar += 1
 			continue
 		if String(core.name) not in ["Townhouse", "Tower core", "Station shell", "School building", "Shop back wall", "Paint booth side wall"]: renamed += 1
+	assert(ends.is_empty())
 	assert(shop_walls == 21)
 	assert(rack_backs == 4)
 	assert(warehouse_walls == 14 and warehouse_roofs == 2 and lintels == 2)
@@ -107,7 +119,7 @@ func verify() -> void:
 	var instances: Array[Node] = game.find_children("Building occluder*", "OccluderInstance3D", true, false)
 	var signs := 4 if "--station-sign-occluders" in OS.get_cmdline_user_args() else 0
 	assert(game.station_sign_cores.size() == signs)
-	assert(instances.size() == 44 + shop_walls + rack_backs + warehouse_walls + warehouse_roofs + signs)
+	assert(instances.size() == 47 + shop_walls + rack_backs + warehouse_walls + warehouse_roofs + signs)
 	var hospital := game.get_node("Harbor Town hospital") as Node3D
 	var ward := hospital.get_node("Ward facade behind vestibule") as MeshInstance3D
 	var blocker := ward.get_node("Ward occluder") as SolidCore

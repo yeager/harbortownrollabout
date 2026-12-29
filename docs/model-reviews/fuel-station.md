@@ -85,3 +85,22 @@ The [two-tier rack reference](https://www.ubuy.co.in/product/NFY3589Q0-two-tier-
 Two MultiMeshes replace 20 individual parts. Rack geometry falls from 9,312 to 8,736 triangles including the frame. The pinned Linux Compatibility renderer used llvmpipe at 960 × 760 with directional shadows. Four eight-frame samples per variant in ABBA BAAB order gave 65 → 23, 40 → 12, 40 → 12 and 42 → 17 draw calls in the isolated views. Mean frame times in ms were 21.52 → 21.17, 18.68 → 20.30, 29.50 → 26.50 and 26.82 → 27.98. Two views slowed down. The improvement is in draw submissions and geometry count. No city FPS gain is established.
 
 The workshop tyre test passed headless and graphically, including traction, swapping and persistence. The graphical run also checked all 24 tyre-to-rail contacts within 0.1 mm.
+
+## Shop wall occlusion
+
+The shop's two solid ends and ceiling now use the same inset occluders as its back wall. The end panels are 90 mm thick inside 180 mm walls. The ceiling core is 75 mm thick. All three stop 180 mm short of the panel edges. The entrance, glazing and canopy remain outside these volumes. Building occlusion checked the opaque finishes, both end offsets, the registered ceiling and containment across 107 occluders.
+
+The comparison used pinned Godot NG on Linux, Compatibility with llvmpipe at 960 × 760. Pause the daytime city with UI hidden and leave existing occlusion enabled. Use the shop centre at (−133, 1.5, 23). For each 28-frame sweep, move the camera 12 m along Z at Y = 2.5 from Z = 17 to 29. Aim at the centre with a Z offset interpolated from −1.5 to +1.5. Warm up five frames per pass. Toggle only the three extra boxes in ABBA BAAB order with A disabled.
+
+The east trial used temporary boxes at X = −123 with the default Camera3D lens and far plane. Average draw calls fell from 30,924 to 24,488 (20.8%). Mean frame time fell from 678 to 614 ms but the first baseline was 901 ms and the last was 542 ms. The median of pass means changed from 634 to 620 ms. All six RGB pairs matched exactly.
+
+The west sweep at X = −143 used the registered boxes with a 75 m far plane and 52° field of view. Average submissions fell from 2,296 to 1,962, but the first baseline was 183 ms. Median pass time increased from 49.18 to 51.20 ms. The [six paired checks](../verification/kiosk-occlusion.jpg) cover three eastern angles, the western approach, roof and shopfront. Full-resolution RGB matched exactly in all six.
+
+The final run used the registered boxes, 75 m and 52° on both sides. One full A and B sweep per side preceded the timed ABBA BAAB sequence. Six further RGB comparisons matched exactly.
+
+| Camera side | Mean draws A → B | Mean ms A → B | FPS A → B |
+| --- | --- | --- | --- |
+| East | 4,362 → 3,327 | 109.57 → 85.70 | 9.13 → 11.67 |
+| West | 2,243 → 1,962 | 46.88 → 45.11 | 21.33 → 22.17 |
+
+On the east side all four enabled passes (83–88 ms) beat all four disabled passes (105–119 ms). West timings overlap and the earlier median went the other way. Only the east approach showed a clear local timing benefit. These camera tests exclude gameplay simulation and do not establish hardware GPU or Windows results.

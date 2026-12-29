@@ -41586,7 +41586,7 @@ func _make_box(label: String, size: Vector3, pos: Vector3, color: Color, collisi
 	mesh_instance.material_override = shared_finish if shared_finish != null else _material(color)
 	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	parent.add_child(mesh_instance)
-	if label in ["Townhouse", "Tower core", "Station shell", "School building", "Shop back wall", "Paint booth side wall",
+	if label in ["Townhouse", "Tower core", "Station shell", "School building", "Shop back wall", "Shop end wall", "Shop ceiling", "Paint booth side wall",
 			"Arcade upper storey", "Arcade rear wall", "Arcade side wall", "Arcade glazed frontage"]:
 		building_occluder_cores.append(mesh_instance)
 	if collision:
