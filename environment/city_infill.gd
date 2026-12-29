@@ -932,6 +932,11 @@ func _young_tree(lot: Lot, at: Vector3, p: Dictionary, city: Node3D) -> void:
 	city.canopy_camera_bounds.append(AABB(ground + Vector3(-1.85, 2.65, -1.85), Vector3(3.7, 2.4, 3.7)))
 
 func _courtyard_homes(lot: Lot, p: Dictionary) -> void:
+	var metal := ShaderMaterial.new()
+	metal.resource_name = "standing seam roof"
+	metal.shader = preload("res://environment/hangar_roof.gdshader")
+	metal.set_shader_parameter("zinc", Color("#465c5a"))
+	metal.set_shader_parameter("lining", Color("#cec9b8"))
 	for side in [-1, 1]:
 		var center := Vector3(side*4.15, 0, -1.6)
 		var siding := ShaderMaterial.new()
@@ -955,7 +960,12 @@ func _courtyard_homes(lot: Lot, p: Dictionary) -> void:
 		var pitch := atan2(1.3, 2.4)
 		for roof_side in [-1, 1]:
 			var pose := Transform3D(Basis(Vector3.BACK, -roof_side*pitch).scaled_local(Vector3(2.93, .13, 7.15)), center + Vector3(roof_side*1.25, 6.60, 0))
-			lot.add(p.roof, lot.unit_box, pose, "pitched metal roof")
+			lot.add(metal, lot.unit_box, pose, "pitched metal roof")
+			for end in [-1, 1]:
+				var trim := Transform3D(Basis(Vector3.BACK, -roof_side*pitch).scaled_local(Vector3(2.93, .185, .065)),
+						center + Vector3(roof_side*1.25, 6.565, end*3.604))
+				lot.add(p.frame, lot.unit_box, trim, "courtyard bargeboard")
+		lot.box(p.steel, center + Vector3.UP*7.30, Vector3(.20, .09, 7.16), "courtyard ridge cap")
 		for y in [1.70, 4.65]:
 			for z in [-1.6, 1.6]:
 				for face in [-1, 1]:
@@ -972,12 +982,12 @@ func _courtyard_homes(lot: Lot, p: Dictionary) -> void:
 		lot.add(apartment_glass, panes[0], Transform3D(Basis.from_scale(Vector3(.78, 1.50, 1)),
 				door + Vector3(0, .21, .055)), "courtyard door glazing")
 		lot.box(p.frame, door + Vector3(.31, -.10, .08), Vector3(.04, .30, .08), "courtyard door handle")
-		lot.box(p.roof, center + Vector3(-.85, 2.82, 3.70), Vector3(1.5, .10, 1.0), "courtyard entrance canopy")
+		lot.box(p.steel, center + Vector3(-.85, 2.82, 3.70), Vector3(1.5, .10, 1.0), "courtyard entrance canopy")
 		# Follow the outer edge of the pitched roof and the canopy lip.
 		Winter.string(lot, PackedVector3Array([
-			center + Vector3(-2.50, 5.92, 3.60),
-			center + Vector3(0, 7.27, 3.60),
-			center + Vector3(2.50, 5.92, 3.60),
+			center + Vector3(-2.50, 5.92, 3.68),
+			center + Vector3(0, 7.27, 3.68),
+			center + Vector3(2.50, 5.92, 3.68),
 		]), 1 if side < 0 else 0)
 		Winter.string(lot, PackedVector3Array([
 			center + Vector3(-1.59, 2.84, 4.22),

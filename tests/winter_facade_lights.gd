@@ -23,6 +23,11 @@ func run() -> void:
 	assert(winter.groups[winter.hosts.find(courtyard)].get_child_count() == 3)
 	# Check the finished geometry, including the folded paper behind each star.
 	var yard_group: Node3D = winter.groups[winter.hosts.find(courtyard)]
+	for part: MeshInstance3D in yard_group.get_children():
+		if part.mesh.surface_get_material(0) == winter.bulb_finish:
+			for vertex: Vector3 in part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+				if vertex.y > 5.5:
+					assert(vertex.z > -1.60 + 3.604 + .065 * .5, "Bulb intersects courtyard bargeboard")
 	var panes := {}
 	for part: MeshInstance3D in yard_group.get_children():
 		if part.mesh.surface_get_material(0) != winter.paper_finish:

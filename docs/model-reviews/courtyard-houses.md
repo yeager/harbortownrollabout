@@ -22,3 +22,11 @@ The headless city access test passed for 39 destinations and 28 paths. Winter fa
 The courtyard now shares the shop materials that use mesh UVs for roof, steel, sandstone and trim. The timber board shader is unchanged. The extra window brings the isolated lot from 5,404 to 5,454 triangles. Long surfaces can stretch detail grain.
 
 Compared with 41b41f1e on Linux Godot NG 26443087b Compatibility, eight llvmpipe workers at 960 × 760 with ambient fill. Four ABBA rounds per view, five settling frames and ten measured frames per block. Mean ms changed from 8.66 to 8.10 in front daylight, 7.00 to 6.61 in rear daylight and 7.53 to 6.82 in dim rear lighting. Draw counts remained 48, 41 and 37. These timings apply only to the isolated courtyard. Access checks verified the rear glass corners and winter checks passed for all 22 hosts.
+
+## Standing seams
+
+[Front and rear comparison, original left](../verification/courtyard-roofs.jpg). The narrow ribs in the [Plannja roof reference](https://www.plannja.no/konsument/produkter/b%C3%A5ndtekking) guided the transition from mottled sheets to parallel seams on both pitches. Both houses share a graphite version of the hangar roof shader, with steel ridge caps and cream bargeboards. The winter cable moved 80 mm outward. Each house now scores 60/100 for the complete exterior. Shape 65, detail 65, color 65, material 60, likeness 60 and integration 65. The seams affect shading only. Gutters are still missing.
+
+The isolated test above used offsets (5, 9, 14), (−8, 5, −16) and (3, 1, −14), ten timed frames per block and four ABBA rounds. The roof and trim raised lot geometry from 5,454 to 5,574 triangles. Mean frame times changed from 10.07 to 9.72, 8.31 to 8.55 and 9.93 to 9.92 ms. Draw counts changed from 49, 36 and 37 to 49, 37 and 38. Results are mixed. The isolated test excludes seasonal decorations and ground surfaces.
+
+[Winter daylight and night](../verification/courtyard-roof-winter.jpg) show the finished decks and gable lights. The access test covers all 96 roof vertices, including overhangs. The seasonal test checks bulb clearance from the trim and passed across 22 hosts.

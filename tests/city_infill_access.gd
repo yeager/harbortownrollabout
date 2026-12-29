@@ -340,6 +340,11 @@ func run() -> void:
 	for index in infill.lots.size():
 		if infill.SITES[index].kind != "courtyard": continue
 		var lot = infill.lots[index]
+		var details: Dictionary = lot.get_meta("semantic_parts")
+		assert(details["courtyard bargeboard"] == 8 and details["courtyard ridge cap"] == 2)
+		var slopes := lot.get_node("Infill standing seam roof") as MeshInstance3D
+		assert(slopes.mesh.surface_get_material(0).shader == preload("res://environment/hangar_roof.gdshader"))
+		assert(mesh_cost(slopes).triangles == 48)
 		var glazing := lot.get_node("Infill apartment panes") as MeshInstance3D
 		var panes: Array = glazing.mesh.surface_get_arrays(0)
 		var side_corners := 0
@@ -355,14 +360,17 @@ func run() -> void:
 			side_corners += 1
 		assert(side_corners == 16 * 4 and mesh_cost(glazing).triangles == 58)
 		assert(rear_upper == Vector2i(4, 8), "One green and two ochre upper rear windows")
-		for mesh: MeshInstance3D in lot.find_children("*", "MeshInstance3D", true, false):
-			if mesh.mesh.surface_get_material(0).resource_name != "standing seam roof": continue
-			for vertex: Vector3 in mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
-				for bounds: AABB in lot.buildings:
-					if Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z).has_point(Vector2(vertex.x, vertex.z)):
-						assert(vertex.y <= bounds.end.y + .001, "Courtyard roof extends above building collision envelope")
-						roof_samples += 1
-	assert(roof_samples > 0)
+		# Include the overhanging eaves and gable ends in the height check.
+		for vertex: Vector3 in slopes.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			var matches := 0
+			for bounds: AABB in lot.buildings:
+				var footprint := Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z)
+				if footprint.grow(.30).has_point(Vector2(vertex.x, vertex.z)):
+					assert(vertex.y <= bounds.end.y + .001, "Courtyard roof extends above building collision envelope")
+					matches += 1
+			assert(matches == 1)
+			roof_samples += 1
+	assert(roof_samples == 96)
 	var chart = game.find_child("TownMapChart", true, false)
 	assert(chart != null and chart.stops.size() >= 29)
 	var destinations: Array[Vector3] = []

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit courtyard roof seams, ridge caps and gable trim](model-reviews/courtyard-houses.md#standing-seams)
 - [x] [Fit folded siding to the museum entrance and fascia](model-reviews/aviation-windows.md#folded-siding)
 - [x] [Replace overlapping aviation museum windows with eight shaded bays](model-reviews/aviation-windows.md)
 - [x] [Cull hidden aviation exhibits behind solid museum panels](test-reviews/aviation-walls.md)
