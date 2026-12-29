@@ -1260,6 +1260,38 @@ func check_driving(game) -> void:
 					quit(1)
 					return
 		if index == game.VOVLO_434:
+			var glass := game.projector_finish as StandardMaterial3D
+			if not glass or not glass.albedo_texture or not glass.emission_texture \
+					or glass.emission_operator != BaseMaterial3D.EMISSION_OP_MULTIPLY:
+				printerr("Classic saloon glass must modulate both daylight and headlamp emission")
+				quit(1)
+				return
+			if game.vehicle_model.find_child("Vertical headlamp flute*", true, false):
+				printerr("Classic saloon headlamp ribs must share the emitting lens")
+				quit(1)
+				return
+			for lens: MeshInstance3D in game.vehicle_model.find_children("Headlight lens*", "MeshInstance3D", true, false):
+				var ridges := {}
+				var lens_bounds := lens.get_aabb()
+				var vertices: PackedVector3Array = lens.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+				for point: Vector3 in vertices:
+					if point.z > lens_bounds.end.z - .0001:
+						ridges[roundi(point.x * 10000)] = true
+				var levels := preload("res://scripts/native_mesh_lods.gd").decode(lens.mesh, 0)
+				if levels.size() != 4 or lens.mesh.surface_get_array_index_len(0) > 302 * 3:
+					printerr("Classic saloon glass lost its distance levels or exceeded the lens triangle budget")
+					quit(1)
+					return
+				for indices: PackedInt32Array in levels.values():
+					for vertex in indices:
+						if vertices[vertex].z > lens_bounds.end.z - .0001:
+							printerr("Distant saloon lens still references a raised flute")
+							quit(1)
+							return
+				if ridges.size() != 19 or lens.mesh.get_surface_count() != 1 or lens.get_active_material(0) != game.projector_finish:
+					printerr("Expected nineteen raised flutes per illuminated saloon lens")
+					quit(1)
+					return
 			if game.cabin_wheel == null or game.cabin_wheel.basis.is_equal_approx(game.cabin_wheel_rest_basis):
 				printerr("The Vovlo 434 cabin wheel must turn while steering")
 				quit(1)

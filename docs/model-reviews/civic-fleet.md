@@ -89,3 +89,26 @@ Linux llvmpipe Compatibility at 960 × 760 with shadows. ABBA BAAB against 3d845
 | Oblique | 29.36 → 28.67 | 747 → 739 | 36.45 → 36.43 | 1145 → 1123 |
 | Whole vehicle | 22.50 → 22.39 | 944 → 932 | 25.56 → 25.92 | 1233 → 1205 |
 | Front in low sun intensity | 31.47 → 30.71 | 867 → 859 | 37.62 → 37.55 | 1314 → 1292 |
+
+## Classic saloon headlamp glass
+
+[Volvo’s 343 archive](https://www.volvocars.com/pt/cars/legacy-models/343/) and the [three-door reference](https://commons.wikimedia.org/wiki/File%3AVolvo_343_%286380200313%29.jpg) informed the orange body, rectangular lamp proportions and pale face beside the amber corner. The rib profile is an approximation. [Original left, revised right](../verification/saloon-headlamps.jpg).
+
+The previous lamps used 38 independent bevelled bars that remained dark across the lit glass. At Godot import each lens now carries 19 shallow prisms in the same emitting surface. Each prism starts 0.2 mm inside the lens and rises 1.2 mm above it. A uniform material washed out the rib detail. Two small colour and emission gradients now distinguish the face from the ridges. The projected light keeps the same colour and power. The optical ring still looks dark at night. Wheel arch contrast and small tail clusters remain open issues. Material response rises provisionally from 55 to 60, setting the minimum at 60/100.
+
+Base geometry falls from 165,663 to 158,747 triangles. Lenses and ribs account for 7,520 → 604. At the coarsest level the same parts fall from 480 to 24. Verified all four original distance thresholds and corresponding indexed lens positions within 0.01 mm for both lamps. The local imported scene shrank from 4,980,848 to 4,700,489 bytes. Source GLB and Blender generator unchanged. The gallery drive checked both lenses, shared lighting, geometry budget, driver clearance, steering, braking and reversing.
+
+Pinned NG 26443087b on Linux Compatibility, llvmpipe 960 × 760. In the paused city compare the original lens meshes, separate bars and original emission with the combined glass. After 14 settling frames per view, alternate ABBA BAAB with three settling and five measured frames per block. The following times cover rendering at fixed cameras, excluding the swaps.
+
+View | Draw calls | Mean ms
+--- | --- | ---
+Lens, day | 3,251 → 3,213 | 93.45 → 86.74
+Lens, night | 1,877 → 1,839 | 97.19 → 94.91
+Front, day | 2,812 → 2,736 | 78.27 → 77.57
+Front, night | 2,440 → 2,364 | 80.38 → 80.04
+Quarter, day | 2,502 → 2,407 | 67.79 → 65.58
+Quarter, night | 1,930 → 1,854 | 75.46 → 71.54
+Across road, day | 1,903 → 1,827 | 48.62 → 48.27
+Across road, night | 1,094 → 1,056 | 47.98 → 45.41
+
+Draw counts were stable in every block. The smallest timing differences may be noise. This does not measure moving FPS or Windows performance.
