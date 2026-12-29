@@ -239,6 +239,7 @@ var apartment_lights: Array[StandardMaterial3D] = []
 var quay_stair_light: StandardMaterial3D
 var city_env: Environment
 var camper_glazing: ShaderMaterial
+var _pickup_finishes := {}
 var rally_coupe_glazing: ShaderMaterial
 var moored_windscreen: StandardMaterial3D
 var porsje_glazing: ShaderMaterial
@@ -28895,6 +28896,25 @@ func _instantiate_road_model(index: int) -> Node3D:
 		work_vehicle_yard._warning_beacon(model, Vector3(.31, 1.66, -.70))
 	return model
 
+func _fit_pickup_surfaces(model: Node3D) -> void:
+	# Only closed opaque shells. Keep the steel maps, lamp lenses and upholstery intact.
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		if not part.mesh or part.mesh.get_surface_count() != 1:
+			continue
+		var source := part.get_active_material(0) as StandardMaterial3D
+		if not source or source.resource_name not in ["Textured graphite cladding", "Dark bed liner",
+				"Brushed equipment metal", "Satin wheel and driveline metal", "Tire rubber"]:
+			continue
+		if not _pickup_finishes.has(source):
+			var finish := source.duplicate() as StandardMaterial3D
+			finish.cull_mode = BaseMaterial3D.CULL_BACK
+			if source.resource_name in ["Textured graphite cladding", "Dark bed liner"]:
+				finish.metallic = 0.0
+				finish.roughness = .86 if source.resource_name == "Dark bed liner" else .70
+				preload("res://art/surfaces/model_finish.gd").apply(finish, "rubber")
+			_pickup_finishes[source] = finish
+		part.material_override = _pickup_finishes[source]
+
 func _build_road_model(index: int) -> Node3D:
 	if index == CONTAINER_TRUCK:
 		var truck := Node3D.new()
@@ -29008,6 +29028,8 @@ func _build_road_model(index: int) -> Node3D:
 			camper_glazing = ShaderMaterial.new()
 			camper_glazing.shader = preload("res://environment/camper_glazing.gdshader")
 			camper_glazing.set_shader_parameter("skyline", preload("res://environment/portland_landing_pad.exr"))
+	if index == SYBERTRAK:
+		_fit_pickup_surfaces(model)
 	if index == CHEVRAY_G20:
 		preload("res://scripts/camper_trim.gd").fit_van(model, camper_glazing)
 	if index in [MATREX, AIRSTRIM]:

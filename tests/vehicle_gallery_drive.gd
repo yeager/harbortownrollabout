@@ -682,6 +682,16 @@ func check_driving(game) -> void:
 				printerr("The driver must sit behind the steering wheel. Driver ", driver, " wheel ", steering_column)
 				quit(1)
 				return
+		if index == game.SYBERTRAK:
+			for pattern in ["Bed pan", "Continuous folded arch cladding*"]:
+				var panels: Array[Node] = game.vehicle_model.find_children(pattern, "MeshInstance3D", true, false)
+				assert(panels.size() == (1 if pattern == "Bed pan" else 4))
+				for panel: MeshInstance3D in panels:
+					var polymer := panel.get_active_material(0) as StandardMaterial3D
+					assert(polymer.cull_mode == BaseMaterial3D.CULL_BACK and polymer.metallic == 0.0)
+					assert(polymer.detail_enabled and polymer.detail_normal and polymer.roughness_texture)
+			var steel_side := game.vehicle_model.find_child("Cut stainless side panel*", true, false) as MeshInstance3D
+			assert(steel_side.get_active_material(0) == steel_side.mesh.surface_get_material(0))
 		if index == game.SYBERTRAK and game.ambulance.to_local(game.cabin_wheel.global_position).x >= 0.0:
 			printerr("The pickup steering wheel must be on the vehicle's left side")
 			quit(1)
