@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Compare sweeper vent and wheel hardware batches in six views and retain the existing renderer](test-reviews/sweeper-vent-draws.md)
 - [x] [Fit the sweeper trim and hatch to the rounded cab and hopper](model-reviews/north-fleet.md#sweeper-cab-and-hopper)
 - [x] [Add filtered veins to the loose leaves and service piles and inspect wet pavement](model-reviews/sweeper-birch.md#blade-veins)
 - [x] [Filter spruce needle detail and verify snow accumulation and thaw in four gardens](model-reviews/villa-timber.md#spruce-needles-and-snow)
