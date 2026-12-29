@@ -222,3 +222,15 @@ Rear bench | 1,480 → 1,455 | 98.68 → 91.73
 Front quarter | 4,111 → 4,086 | 84.93 → 84.67
 
 These held views do not establish moving FPS. Material response rises provisionally from 55 to 60, giving an overall 60/100. The instrument still lacks lettering and a moving needle. The flat sides and bright headlamp faces remain visible.
+
+## Ice cream van enamel
+
+The [Swedish freezer van photograph](https://www.svd.se/a/95e3668f-7e83-3ab0-87cc-9edb1600684a/hemglass-i-sverige-far-ny-agare) informed the deeper blue and dark rubber. A dielectric finish softens the bright cyan highlights. The porthole artwork, gaskets and wipers retain their original finishes. Materials rise from 55 to 60, limiting the overall score to 60/100. Broad diagonal highlights still cross the flat hatch faces in town. Check bevel normals next.
+
+![Original left and revised right under matching lights](../verification/ice-cream-enamel.jpg)
+
+Blender 5.3.1 found positive volumes and no nonmanifold edges after a one-micron weld on the cab, freezer body, six hatches and four tyres in both the editable source and delivered GLB. Only those closed surfaces gained backface culling. Triplanar detail remains because exported hatches lack UVs.
+
+Pinned Godot NG 26443087b on Linux, Compatibility llvmpipe, eight workers at 960 × 760. Original and revised imports with front trim alternated ABBA BAAB per view, four warmup and twelve timed frames per block. Mean milliseconds in image order fell from 40.21 to 34.74, 36.20 to 26.52, 40.20 to 37.09, 65.15 to 56.59 and 45.96 to 39.60. Draw and primitive counts matched. Other tests overlapped part of the run. These isolated software timings do not establish gameplay or Windows performance.
+
+Checked the spawned van in daylight. The filtered vehicle gallery drive passed with hatch and tyre material checks. The continuous ice cream route verified all three customers, payouts and chime.

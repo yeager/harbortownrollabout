@@ -32,7 +32,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | City bus 74 | 75 | 75 | 75 | 60 | 70 | 70 | **60/100** | 40 | [Enamel](model-reviews/early-fleet.md#city-bus-enamel-and-indicators) |
 | Snowmobile | 60 | 60 | 60 | 55 | 55 | 60 | **55/100** | 45 | [Rollers](model-reviews/mixed-fleet.md#snowmobile-rollers) |
 | Track coupe | 80 | 80 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Road ID 13](model-reviews/mixed-fleet.md) |
-| Ice cream van | 65 | 70 | 75 | 55 | 65 | 75 | **55/100** | 45 | [Bonnet fit and optics](model-reviews/mixed-fleet.md#ice-cream-van-front) |
+| Ice cream van | 65 | 70 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Freezer enamel](model-reviews/mixed-fleet.md#ice-cream-van-enamel) |
 | Small convertible | 70 | 65 | 70 | 60 | 65 | 70 | **60/100** | 40 | [Soft top](model-reviews/mixed-fleet.md#small-convertible-soft-top) |
 | Moped | 75 | 80 | 75 | 60 | 65 | 65 | **60/100** | 40 | [Road ID 16](model-reviews/mixed-fleet.md) |
 | Monster truck | 75 | 75 | 80 | 60 | 70 | 70 | **60/100** | 40 | [Tyre wear](model-reviews/mixed-fleet.md#monster-truck-tyres) |
@@ -203,7 +203,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 12 | Snowmobile | Road ID 11 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 13 | Police SUV | Road ID 12 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 14 | Track coupe | Road ID 13 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 15 | Ice cream van | Road ID 14 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 15 | Ice cream van | Road ID 14 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 16 | Small convertible | Road ID 15 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 17 | Moped | Road ID 16 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 18 | Monster truck | Road ID 17 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |

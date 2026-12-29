@@ -20,6 +20,8 @@ func _post_import(scene: Node) -> Object:
 	var meshes := scene.find_children("*", "MeshInstance3D", true, false)
 	var masonry_finishes: Dictionary[String, ShaderMaterial] = {}
 	var porsje_instrument_finishes: Dictionary[String, StandardMaterial3D] = {}
+	var is_freezer := get_source_file().get_file() == "ice_cream_van.glb"
+	var van_finishes: Dictionary[String, StandardMaterial3D] = {}
 	var is_loader := get_source_file().get_file() == "wheel_loader.glb"
 	var is_porsje_917 := get_source_file().get_file() == "porsje_917.glb"
 	if scene is MeshInstance3D:
@@ -30,6 +32,8 @@ func _post_import(scene: Node) -> Object:
 			mesh.lod_bias = .65
 		for i in mesh.mesh.get_surface_count():
 			var mat := mesh.get_active_material(i) as StandardMaterial3D
+			if is_freezer and mat:
+				_apply_van_finish(mesh, i, mat, van_finishes)
 			if is_loader and mat and not mat.roughness_texture:
 				_apply_loader_finish(mat)
 			if is_porsje_917:
@@ -60,6 +64,31 @@ func _post_import(scene: Node) -> Object:
 			elif mat and not mat.detail_enabled and not mat.albedo_texture:
 				apply_finish(mat)
 	return scene
+
+func _apply_van_finish(mesh: MeshInstance3D, surface: int, source: StandardMaterial3D,
+		finishes: Dictionary[String, StandardMaterial3D]) -> void:
+	# The original finishes also cover the candy artwork, seals and wipers.
+	var label := source.resource_name
+	var tyre := label == "Tire rubber" and mesh.name.begins_with("Däck")
+	var panel := label == "Glacier blue enamel" and (mesh.name == "Freezer body"
+			or mesh.name.begins_with("Freezer hatch") or mesh.name == "Pressed steel bonnet and cab")
+	if not tyre and not panel:
+		return
+	if not finishes.has(label):
+		var finish := source.duplicate() as StandardMaterial3D
+		finish.resource_name = label
+		finish.cull_mode = BaseMaterial3D.CULL_BACK
+		if panel:
+			finish.albedo_color = Color("#247fc5")
+			finish.metallic = 0.0
+			finish.roughness = .40
+			finish.metallic_specular = .32
+		else:
+			finish.albedo_color = Color("#222628")
+		if not finish.detail_enabled:
+			apply_finish(finish)
+		finishes[label] = finish
+	mesh.mesh.surface_set_material(surface, finishes[label])
 
 func _apply_porsje_instrument_finish(mesh: MeshInstance3D, surface: int, source: StandardMaterial3D,
 		finishes: Dictionary[String, StandardMaterial3D]) -> void:

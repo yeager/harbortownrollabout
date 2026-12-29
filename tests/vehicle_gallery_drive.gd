@@ -2135,6 +2135,16 @@ func check_food_truck_hinges(model: Node3D) -> bool:
 
 
 func check_van_front(model: Node3D) -> bool:
+	var tyres := model.find_children("Däck*", "MeshInstance3D", true, false)
+	var hatches := model.find_children("Freezer hatch*", "MeshInstance3D", true, false)
+	if tyres.size() != 4 or hatches.size() != 6:
+		return false
+	for part: MeshInstance3D in tyres + hatches:
+		var finish := part.mesh.surface_get_material(0) as StandardMaterial3D
+		if not finish or finish.cull_mode != BaseMaterial3D.CULL_BACK or not finish.roughness_texture:
+			return false
+		if part in hatches and (finish.metallic > .01 or finish.roughness < .39):
+			return false
 	var cab := model.find_child("Pressed steel bonnet*", true, false) as MeshInstance3D
 	var bumper := model.find_child("Front bumper", true, false) as MeshInstance3D
 	if not cab or not bumper or model.find_child("Grille louvre*", true, false):

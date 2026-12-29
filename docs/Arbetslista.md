@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Separate freezer enamel and tyre rubber from the ice cream van artwork and seals](model-reviews/mixed-fleet.md#ice-cream-van-enamel).
 - [x] [Wrap paving directions above the canopy and check both stages in seven languages](model-reviews/civic-fleet.md#paving-instructions).
 - [x] [Bake directional wear into asphalt paver liners and verify the paving job](model-reviews/civic-fleet.md#asphalt-paver-hopper).
 - [x] [Share aligned bulldozer and paver belt samples while preserving independent turning](test-reviews/track-shoe-sampling.md).
