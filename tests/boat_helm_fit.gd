@@ -12,6 +12,12 @@ func run() -> void:
 	for part: MeshInstance3D in game.launch.find_children("Gauge tick*", "MeshInstance3D", true, false):
 		assert(part.visibility_range_end >= 12.0)
 	assert(game.outboard.find_child("Outboard cowling", true, false).get_active_material(0) is ShaderMaterial)
+	for label in ["Forward casting deck", "Bow locker lid"]:
+		var panel := game.launch.find_child(label, true, false) as MeshInstance3D
+		var grip := panel.material_override as ShaderMaterial
+		assert(grip and grip.shader == preload("res://environment/motorboat_deck.gdshader"))
+		assert(grip.get_shader_parameter("half_size").is_equal_approx(panel.get_aabb().size * .5))
+		assert(panel.get_aabb().get_center().is_zero_approx())
 	var shells := 0
 	var shared_panel: ShaderMaterial
 	for part: MeshInstance3D in game.launch.find_children("Backrest*", "MeshInstance3D", true, false):

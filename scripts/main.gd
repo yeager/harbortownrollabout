@@ -12700,9 +12700,12 @@ func _build_marina(rail_metal: Material) -> void:
 	var nonskid := ShaderMaterial.new()
 	nonskid.shader = preload("res://environment/motorboat_deck.gdshader")
 	nonskid.set_shader_parameter("gelcoat", deck_finish.albedo_color)
+	nonskid.set_shader_parameter("half_size", deck.get_aabb().size * .5)
 	deck.material_override = nonskid
 	var locker := launch_model.find_child("Bow locker lid", true, false) as MeshInstance3D
-	locker.material_override = nonskid
+	var lid_finish := nonskid.duplicate() as ShaderMaterial
+	lid_finish.set_shader_parameter("half_size", locker.get_aabb().size * .5)
+	locker.material_override = lid_finish
 	var screen := launch_model.find_child("Spray screen", true, false) as MeshInstance3D
 	var launch_glazing := ShaderMaterial.new()
 	launch_glazing.shader = preload("res://environment/motorboat_windscreen.gdshader")
