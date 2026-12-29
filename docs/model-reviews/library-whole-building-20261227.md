@@ -229,3 +229,22 @@ Linux Godot NG 26443087b Compatibility, llvmpipe with eight workers at 960 × 76
 | Close dim | 68 | 31.30 → 31.87 | 30.67 → 31.65 |
 
 The dim close-up was slower. These isolated results do not establish city FPS or Windows performance.
+
+## Book backs
+
+Base 60a2164a. The four opaque display recesses close the view from behind the books. Retain all visible page blocks, cloth and illustrations and omit the rear quad on each of the 88 bindings and 16 inset paper blocks. The shared display drops from 1,504 to 1,296 triangles, saving 208 per library at full detail. This is a geometry change only. The visual assessment above stands.
+
+Two trial index sets at native LOD edge length .05 were discarded. Removing prints as well as paper blocks saved 800 triangles but removed visible labels. Keeping the prints and dropping inset paper saved 336 triangles. That version matched 12 initial views, then changed 81 pixels by over 12 channel levels in one steep view. Neither index set ships.
+
+The retained version matched every RGB pixel in 24 isolated daylight pairs at offsets 2, 7, 14, 22, 36 and 55 m along two view vectors with model detail thresholds 1 and 4. [City checks at seven libraries](../verification/library-book-backs.jpg) compare front, elevated oblique and rear views. All 21 pairs matched at 960 × 760. Primitive counts fell by 208–624 per frame including extra passes. Foliage partly obscures the first location. The approach scenario checks backing coverage, shelf fit, face direction and the new index counts across 616 volumes.
+
+Pinned Linux Godot NG 26443087b on llvmpipe Compatibility. All 244 GLB cache records matched between projects. Repeating the four isolated timing views above in ABBA BAAB order gave these median block times, in ms.
+
+| View | Original | Revised |
+|---|---:|---:|
+| Close | 28.68 | 30.66 |
+| Oblique | 38.64 | 38.01 |
+| Distant dim | 22.37 | 22.01 |
+| Close dim | 27.37 | 30.54 |
+
+All four timed captures matched byte for byte with unchanged draws and 208 fewer primitives each. Both close views timed slower. The smaller mesh is retained for its verified geometry reduction. These timings do not establish an FPS improvement.

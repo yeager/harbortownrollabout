@@ -189,8 +189,9 @@ func _book_part(surface: SurfaceTool, shape: Array, center: Vector3, size: Vecto
 	var print_layer := vertices.size() == 4
 	for i in indices:
 		var normal := normals[i]
-		# Shelf contact hides the binding base. The page block meets the cover at +Z.
-		if (normal.y < -.9 and not pages) or (pages and normal.z > .9):
+		# The shelf hides the binding base. The opaque recess hides all rear faces.
+		# Each inset paper block also meets its cover at +Z.
+		if normal.z < -.9 or (normal.y < -.9 and not pages) or (pages and normal.z > .9):
 			continue
 		var point := vertices[i]
 		var uv := Vector2(point.x, point.y)

@@ -60,21 +60,24 @@ func verify() -> void:
 		var paper_faces := 0
 		var exposed_tops := 0
 		for vertex in arrays[Mesh.ARRAY_INDEX]:
+			assert(normals[vertex].z > -.9)
 			if sizes[vertex].x < 0:
 				paper_faces += 1
 			elif sizes[vertex].y > .10 and normals[vertex].y > .9:
 				exposed_tops += 1
-		assert(paper_faces == 16 * 10 * 3 and exposed_tops == 72 * 6)
+		assert(paper_faces == 16 * 8 * 3 and exposed_tops == 72 * 6)
 		var points := display.transform * display.mesh.get_faces()
 		var shelves := model.find_children("Display shelf*", "MeshInstance3D", true, false)
-		assert(shelves.size() == 8 and points.size() == 1504 * 3)
+		assert(shelves.size() == 8 and points.size() == 1296 * 3)
+		var recesses := model.find_children("Recess behind display*", "MeshInstance3D", true, false)
+		assert(recesses.size() == 4)
 		var cursor := 0
 		for shelf: MeshInstance3D in shelves:
 			var bounds := shelf.transform * shelf.get_aabb()
 			var occupied: Array[AABB] = []
 			for book in 11:
 				# Nine spines with labels and two illustrated covers per shelf.
-				var count := (14 if book < 9 else 31) * 3
+				var count := (12 if book < 9 else 27) * 3
 				var volume := AABB(points[cursor], Vector3.ZERO)
 				for index in range(cursor, cursor + count):
 					volume = volume.expand(points[index])
@@ -83,6 +86,15 @@ func verify() -> void:
 				assert(volume.position.x > bounds.position.x and volume.end.x < bounds.end.x)
 				assert(volume.position.z > bounds.position.z and volume.end.z < bounds.end.z)
 				assert(volume.end.z < 6.640 and volume.size.y < .45)
+				var backed := false
+				for recess: MeshInstance3D in recesses:
+					var panel := recess.transform * recess.get_aabb()
+					if panel.end.z <= volume.position.z and panel.position.x <= volume.position.x \
+							and panel.end.x >= volume.end.x and panel.position.y <= volume.position.y \
+							and panel.end.y >= volume.end.y:
+						backed = true
+						break
+				assert(backed)
 				for other in occupied:
 					assert(not volume.intersects(other))
 				occupied.append(volume)
