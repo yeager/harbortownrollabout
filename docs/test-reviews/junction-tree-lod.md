@@ -58,3 +58,13 @@ Throughput across timed frames rose from 5.095 to 5.386 FPS (+5.7%). The 95th pe
 [Four junction comparisons](../verification/linden-cross.jpg) show the baseline at left. Full-frame differences above ten RGB levels affected 565, 572, 791 and 989 pixels at samples 0, 24, 48 and 71. The foliage outline held. Keep the extra level for the measured throughput gain and revisit median cost on hardware.
 
 The linden import extends the existing surface importer. Its reimported mesh matched the candidate across all four surface dictionaries excluding material objects. The six-distance crops matched the earlier sheet byte for byte, with identical RGB through 20 m. Run tests/linden_detail.gd after import to check that each original perimeter edge occurs in a closed eight-point loop in the new fans.
+
+## Spruce shoots
+
+On 2ce1d45f the library view at (6, 3.28, 15), far plane 40 m, submitted 1,225,273 primitives. Hiding street trees dropped that to 336,917. Hiding just the 29 visible spruce crown nodes gave 863,513. Restoring them recovered the baseline.
+
+The new .026 index level keeps the drooping spray outlines visible in the [Norway spruce reference](https://plants.ces.ncsu.edu/plants/picea-abies/) and follows the atlas in build_environment.py. It simplifies central ridges within each material while preserving long curved spines. It uses 52,896 of the original 72,352 triangles per crown, adding 578,640 shared index bytes. Existing coarser levels, shadow settings and bias remain intact. An earlier attempt reversed winding and darkened the foliage. The spruce_detail scenario checks winding and directed UV boundaries on both surfaces.
+
+[Distance pairs](../verification/spruce-distance.png) show original left and revised right. At 65 degrees the isolated tree matched RGB exactly at 6, 12 and 16 m. At 20, 26 and 31 m subtle shading changes remained with 38,912 fewer submitted primitives per view including shadows. The library and 9 m street captures also matched exactly. At 19 m 3,839 pixels changed. The 9 m mean increased slightly from 184.88 to 185.87 ms.
+
+[Drive pairs](../verification/spruce-cross.jpg) show steps 0, 24, 48 and 71. Linux llvmpipe Compatibility, Godot NG 26443087b, 960 × 760, eight workers, seed 74. At each of 72 positions we swapped crown meshes in both orders with one settling and one measured frame per sample. Vehicle positions and speeds matched. Mean milliseconds fell from 259.108 to 249.271 in one order and 261.658 to 245.177 in reverse. Across 144 pairs, 92 improved, mean fell 260.383 to 247.224 and p95 fell 361.182 to 330.649. Median savings were 77,824 primitives and zero draws. These interleaved samples measure software rendering only. Hardware GPU, Windows and continuous driving performance remain open.

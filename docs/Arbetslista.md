@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Preserve spruce outlines while reducing intermediate geometry on the junction drive](test-reviews/junction-tree-lod.md#spruce-shoots)
 - [x] [Skip relief calculations on flat brick walls and compare four city views in both orders](test-reviews/flat-mortar.md)
 - [x] [Fit twelve framed bays to Glasgården’s side walls and inspect both alleys by day and night](model-reviews/glasgarden.md#side-windows)
 - [x] [Fit Glasgården entrance glazing to the frame, mark both panes and batch the lobby trim](model-reviews/glasgarden.md#framed-sidelights)
