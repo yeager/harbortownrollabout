@@ -96,7 +96,7 @@ func _prepare_panes() -> void:
 	if not panes.is_empty(): return
 	apartment_glass.resource_name = "apartment panes"
 	apartment_glass.shader = preload("res://environment/infill_pane.gdshader")
-	for state in [Vector2(0, 1), Vector2(.27, 0), Vector2(.12, .85), Vector2(.05, 0), Vector2(.48, .55)]:
+	for state in [Vector2(0, 1), Vector2(.27, 0), Vector2(.12, .85), Vector2(.05, 0), Vector2(.48, .55), Vector2(-1, 1)]:
 		var arrays := QuadMesh.new().surface_get_arrays(0)
 		arrays[Mesh.ARRAY_TEX_UV2] = PackedVector2Array([state, state, state, state])
 		var pane := ArrayMesh.new()
@@ -511,10 +511,10 @@ func _home(lot: Lot, floors: int, plaster: Material, p: Dictionary) -> void:
 	for side in [-1, 1]:
 		var center := Vector3(side * .91, 1.49, 4.54)
 		lot.box(p.frame, center, Vector3(.77, 2.32, .08), "sidelight frame")
-		lot.add(apartment_glass, panes[0], Transform3D(Basis.from_scale(Vector3(.63, 2.17, 1)),
+		lot.add(apartment_glass, panes[5], Transform3D(Basis.from_scale(Vector3(.63, 2.17, 1)),
 				center + Vector3(0, 0, .043)), "sidelight")
 	lot.box(p.steel, Vector3(0, 1.45, 4.57), Vector3(1.05, 2.4, .11), "shop door")
-	lot.add(apartment_glass, panes[0], Transform3D(Basis.from_scale(Vector3(.83, 1.86, 1)),
+	lot.add(apartment_glass, panes[5], Transform3D(Basis.from_scale(Vector3(.83, 1.86, 1)),
 			Vector3(0, 1.57, 4.628)), "door glass")
 	# Anchor the pull in the 110 mm stile, clear of the pane and surround.
 	_tube(lot, Vector3(.47, 1.025, 4.704), Vector3(.47, 1.615, 4.704), .017, p.frame, "door pull")

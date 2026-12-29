@@ -114,3 +114,20 @@ Isolated comparisons against 4d509b67 used the separate ABBA launches above, wit
 | North Clay | 25.75 → 24.04 | 20.39 → 17.10 | 32.99 → 25.27 |
 
 Draw counts stayed at 50, 31 and 52. Timings are mixed. The access test checks both bracket contacts and pull placement at all three shops.
+
+## Entrance glass
+
+[Before left and after right](../verification/shop-entry-glass.jpg) shows West Workshop, North Cream and North Clay. The [Sanergies glazing examples](https://films.sanergies.fr/films-de-securite-w1.html) informed two rows of markings. The supplied Venue photograph guided warm interior lighting. A shallow projected partition moves relative to the marks as the camera passes. It approximates depth without adding rooms, light nodes or surfaces. Negative blind height in UV2 selects the entrance treatment. The test checks all twelve marked vertices per shop against the door and sidelight positions.
+
+Material rises to 60 for all three. North Clay reaches 60 overall. North Cream and West Workshop retain 55 for likeness because the upper facades still look too similar. The daylight reflection remains a sky gradient.
+
+The initial fragment overlay slowed all three workshop views. The revision projects partition coordinates per vertex and skips blind shading on marked panes. Same isolated launch procedure and camera positions as the hardware test, against 24e4dd41.
+
+| Mean ms per frame | Front | Oblique | Dim |
+| --- | ---: | ---: | ---: |
+| West Workshop | 27.75 → 26.11 | 21.92 → 21.39 | 29.05 → 30.98 |
+| North Cream | 23.62 → 24.20 | 16.79 → 16.66 | 26.56 → 26.06 |
+| North Clay | 23.91 → 30.53 | 18.16 → 22.74 | 28.81 → 31.70 |
+| North Clay reverse order | 23.94 → 23.61 | 18.50 → 18.31 | 26.12 → 25.44 |
+
+The first workshop launch overlapped the prior experiment. Draw counts remained 50, 31 and 52. The North Clay regression did not repeat in reverse order. No reliable speed change established.

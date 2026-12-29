@@ -138,9 +138,9 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Young oak](model-reviews/north-pavilion.md#young-oak) | 60 | 60 | 65 | 60 | 60 | 70 | **60/100** |
 | [Green courtyard house](model-reviews/courtyard-houses.md#standing-seams) | 65 | 65 | 65 | 60 | 60 | 65 | **60/100** |
 | [Ochre courtyard house](model-reviews/courtyard-houses.md#standing-seams) | 65 | 65 | 65 | 60 | 60 | 65 | **60/100** |
-| [North clay](model-reviews/infill-shops.md#entrance-hardware) | 65 | 65 | 70 | 55 | 60 | 65 | **55/100** |
-| [North cream](model-reviews/infill-shops.md#entrance-hardware) | 65 | 65 | 60 | 55 | 55 | 70 | **55/100** |
-| [West workshop](model-reviews/infill-shops.md#entrance-hardware) | 60 | 65 | 60 | 55 | 55 | 70 | **55/100** |
+| [North clay](model-reviews/infill-shops.md#entrance-glass) | 65 | 65 | 70 | 60 | 60 | 65 | **60/100** |
+| [North cream](model-reviews/infill-shops.md#entrance-glass) | 65 | 65 | 60 | 60 | 55 | 70 | **55/100** |
+| [West workshop](model-reviews/infill-shops.md#entrance-glass) | 60 | 65 | 60 | 60 | 55 | 70 | **55/100** |
 | [Workshop display bicycles](model-reviews/infill-shops.md#display-drivetrains) | 65 | 65 | 60 | 60 | 60 | 70 | **60/100** |
 | [Aircraft towing tractor](model-reviews/aircraft-tug.md) | 80 | 75 | 80 | 65 | 70 | 70 | **65/100** |
 | [Clinic](model-reviews/clinic-whole-building-20261227.md#plaster-and-trim) | 65 | 60 | 65 | 55 | 55 | 70 | **55/100** |

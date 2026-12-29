@@ -247,6 +247,13 @@ func run() -> void:
 		assert(Array(occupancy).any(func(state): return state.y > .99))
 		# Check actual pane corners at each slab and the single recessed terrace.
 		var corners: PackedVector3Array = pane.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var marked := 0
+		for i in corners.size():
+			var v := corners[i]
+			var entrance := absf(v.x) < 1.3 and v.z > 4.55 and v.y < 2.6
+			assert((occupancy[i].x < 0) == entrance, "Mark only the door and its sidelights")
+			if entrance: marked += 1
+		assert(marked == 12)
 		for level in range(1, site.floors):
 			var terrace: bool = level == site.floors - 1
 			var deck := 3.65 + 3.0 * (level - 1) + (.08 if terrace else 0.0)
