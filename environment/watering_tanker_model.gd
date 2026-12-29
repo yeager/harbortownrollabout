@@ -20,12 +20,6 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 		yard._box(truck, "Side tank", Vector3(.46,.51,1.30), Vector3(side*.86,.78,-.56), STEEL)
 		for z in [-1.0,-.12]:
 			yard._box(truck, "Tank strap", Vector3(.48,.53,.055), Vector3(side*.86,.78,z), FRAME)
-		# Keep the entire step behind the tyre even at full steering lock.
-		yard._box(truck, "Cab step", Vector3(.42,.075,.30), Vector3(side*1.04,.72,-1.77), STEEL)
-		yard._box(truck, "Step bracket", Vector3(.08,.38,.26), Vector3(side*.90,.93,-1.77), FRAME)
-		for rib in 4:
-			yard._box(truck, "Step grip", Vector3(.23,.015,.025),
-				Vector3(side*1.09,.76,-1.875+rib*.07), RUBBER)
 		var guard: MeshInstance3D = yard._box(truck, "Rear mudguard", Vector3(.55,.14,3.35), Vector3(side*.94,1.52,1.58), FRAME)
 		guard.mesh = guard_mesh
 		yard._box(truck, "Rear mudflap", Vector3(.49,.53,.055), Vector3(side*.94,.60,3.24), RUBBER)
@@ -59,8 +53,8 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	yard._cylinder(truck, "Filler cap", .27,.055,Vector3(0,3.10,.38),STEEL,Vector3.UP)
 	for side in [-1,1]:
 		# Side service locker and delivery hose.
-		yard._box(truck, "Pump locker", Vector3(.37,.47,.86), Vector3(side*.99,.88,-1.15), PAINT)
-		yard._box(truck, "Locker latch", Vector3(.045,.065,.16), Vector3(side*1.19,.92,-1.15), FRAME)
+		yard._box(truck, "Pump locker", Vector3(.37,.47,.62), Vector3(side*.99,.88,-.99), PAINT)
+		yard._box(truck, "Locker latch", Vector3(.045,.065,.16), Vector3(side*1.19,.92,-.99), FRAME)
 		yard._shaft(truck, "Water pipe", Vector3(side*.78,.89,-.60), Vector3(side*.78,.89,3.36), .075, STEEL)
 		for z in [-.25,1.1,2.45]:
 			yard._box(truck, "Pipe bracket", Vector3(.25,.13,.09), Vector3(side*.80,.91,z), FRAME)

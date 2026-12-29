@@ -21,6 +21,14 @@ static func build(truck: Node3D, yard: Node3D, paint: Color) -> Dictionary:
 	for i in 4:
 		yard._box(truck, "Grille slat", Vector3(1.14,.026,.055), Vector3(0,1.42+i*.10,-3.51), STEEL)
 	for side in [-1,1]:
+		# Mount the tread behind the steering envelope, between the tyre and side tank.
+		yard._box(truck, "Cab step", Vector3(.43,.11,.48), Vector3(side*1.03,.72,-1.65), STEEL)
+		for z in [-1.83,-1.47]:
+			yard._box(truck, "Step outrigger", Vector3(.42,.075,.065), Vector3(side*.73,.89,z), FRAME)
+			yard._box(truck, "Step support", Vector3(.065,.16,.065), Vector3(side*.91,.84,z), FRAME)
+		for rib in 6:
+			yard._box(truck, "Step grip", Vector3(.23,.015,.025),
+				Vector3(side*1.09,.782,-1.85+rib*.08), RUBBER)
 		yard._box(truck, "Headlight bezel", Vector3(.393,.266,.084), Vector3(side*.857,1.48,-3.483), FRAME)
 		yard._box(truck, "Headlight", Vector3(.275,.17,.028), Vector3(side*.821,1.48,-3.532), Color("#e7e4c7"))
 		yard._box(truck, "Indicator", Vector3(.052,.17,.026), Vector3(side*1.004,1.48,-3.532), AMBER)

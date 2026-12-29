@@ -26,7 +26,7 @@ func run() -> void:
 		assert(bounds.end.y > 2.92 and bounds.position.y < 1.1)
 		painted += 1
 	assert(painted == 1)
-	_check_steps(job, chassis)
+	preload("res://tests/municipal_steps.gd").check(job, chassis)
 	assert(job.wheels.size() == 6)
 	for first in [0,3]:
 		var front: Node3D = job.wheels[first]
@@ -123,28 +123,3 @@ func _check_stream(job: Node3D) -> void:
 			assert(along > -.001, "Water behind barrel")
 			reach = maxf(reach,along)
 		assert(reach > 5.0)
-
-func _check_steps(job: Node3D, chassis: Node3D) -> void:
-	# Find the outer edge of each steel tread in the merged truck geometry.
-	var step_front := [INF, INF]
-	for part in chassis.get_children():
-		if not part is MeshInstance3D: continue
-		var finish := part.material_override as StandardMaterial3D
-		if not finish or finish.albedo_color != job.Model.STEEL: continue
-		for point: Vector3 in part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
-			var p: Vector3 = part.transform * point
-			if absf(p.x) < 1.20 or p.y > .80 or p.y < .65 or p.z > -1.5: continue
-			var index := 0 if p.x < 0 else 1
-			step_front[index] = minf(step_front[index],p.z)
-	for side in 2:
-		assert(is_finite(step_front[side]))
-		var wheel: Node3D = job.wheels[side*3]
-		var knuckle: Node3D = wheel.get_parent()
-		for part: MeshInstance3D in wheel.get_children():
-			for point: Vector3 in part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
-				var p: Vector3 = part.transform * point
-				# At any wheel rotation, the radial distance bounds longitudinal reach.
-				var radius := Vector2(p.y,p.z).length()
-				assert(knuckle.position.y + radius < 1.11)
-				# The vertex distance bounds rearward travel for every steering angle.
-				assert(knuckle.position.z + p.length() + .045 < step_front[side])

@@ -27,9 +27,6 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 		yard._box(truck, "Side tank", Vector3(.46,.51,1.30), Vector3(side*.86,.78,-.56), STEEL)
 		for z in [-1.0,-.12]:
 			yard._box(truck, "Tank strap", Vector3(.48,.53,.055), Vector3(side*.86,.78,z), FRAME)
-		yard._box(truck, "Cab step", Vector3(.43,.11,.46), Vector3(side*1.03,.72,-2.89), STEEL)
-		for z in [-3.06,-2.72]:
-			yard._box(truck, "Step support", Vector3(.059,.43,.055), Vector3(side*.958,.94,z), STEEL)
 		yard._box(truck, "Rear mudguard", Vector3(.55,.12,2.65), Vector3(side*.94,1.25,1.42), FRAME)
 		yard._box(truck, "Rear mudflap", Vector3(.49,.53,.055), Vector3(side*.94,.88,2.73), RUBBER)
 		yard._box(truck, "Tail light", Vector3(.35,.18,.07), Vector3(side*.94,1.17,2.77), Color("#b93b2e"))
@@ -63,7 +60,6 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 		for z in [.26,1.55,2.70]:
 			yard._box(truck,"Line clamp",Vector3(.22,.085,.065),Vector3(x+side*.18,1.33,z),STEEL)
 	for side in [-1,1]:
-		yard._box(truck,"Step support",Vector3(.09,.4,.32),Vector3(side*.98,.92,-2.89),FRAME)
 		yard._box(truck,"Fender mount",Vector3(.4,.36,.15),Vector3(side*.68,1.03,1.44),FRAME)
 		yard._box(truck,"Lift mast",Vector3(.17,1.18,.18),Vector3(side*.48,1.34,3.03),FRAME)
 	var carrier: Node3D = yard._pivot(truck, "Spade carrier", CARRIER_REST)

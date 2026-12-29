@@ -19,9 +19,6 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 		yard._box(truck, "Side tank", Vector3(.46,.51,1.30), Vector3(side*.86,.78,-.56), STEEL)
 		for z in [-1.0,-.12]:
 			yard._box(truck, "Tank strap", Vector3(.48,.53,.055), Vector3(side*.86,.78,z), FRAME)
-		yard._box(truck, "Cab step", Vector3(.43,.11,.54), Vector3(side*1.03,.72,-1.62), STEEL)
-		for z in [-1.83,-1.43]:
-			yard._box(truck, "Step support", Vector3(.06,.43,.055), Vector3(side*.92,.94,z), STEEL)
 		yard._box(truck, "Rear mudguard", Vector3(.55,.14,3.35), Vector3(side*.94,1.52,1.58), FRAME)
 		yard._box(truck, "Rear mudflap", Vector3(.49,.53,.055), Vector3(side*.94,.60,3.24), RUBBER)
 		yard._box(truck, "Tail light", Vector3(.35,.18,.07), Vector3(side*.94,.96,3.31), Color("#b93b2e"))

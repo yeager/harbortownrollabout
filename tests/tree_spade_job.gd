@@ -11,7 +11,9 @@ func run() -> void:
 	game._start_game()
 	var job = game.tree_spade_job
 	assert(job.driving and job.pose_allowed(job.machine.transform))
-	_check_cab(job.machine.get_node("Truck chassis"))
+	var chassis: Node3D = job.machine.get_node("Truck chassis")
+	_check_cab(chassis)
+	preload("res://tests/municipal_steps.gd").check(job, chassis)
 	assert(job.nearest_target() == 1)
 	for i in 3:
 		assert(job.trees[i].position.is_equal_approx(job.SOURCES[i] + Vector3.DOWN * job.PLANT_DEPTH))

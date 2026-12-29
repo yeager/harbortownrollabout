@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Clear municipal steps from steering tires and the pump locker](model-reviews/municipal-cabs.md#entry-step-clearance)
 - [x] [Clear the wood chipper front wheels and close the cab](model-reviews/wood-chipper-20261226.md#cab-clearance)
 - [x] [Seal municipal truck cabs and batch steering spokes](model-reviews/municipal-cabs.md)
 - [x] [Fit the road-rail truck and tamper cabs and check the merged beacon and grille geometry](model-reviews/rail-cabs.md)
