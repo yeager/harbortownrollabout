@@ -20075,9 +20075,11 @@ func _walking_obstacle_cell(point: Vector3) -> Vector2i:
 	return Vector2i(floori(point.x / SURFACE_GRID_SIZE), floori(point.z / SURFACE_GRID_SIZE))
 
 func _walking_obstacle_cells(bounds: AABB, margin: float) -> Rect2i:
-	var expanded := bounds.grow(margin)
-	var low := _walking_obstacle_cell(expanded.position)
-	var high := _walking_obstacle_cell(expanded.end)
+	var expanded := bounds if margin == 0.0 else bounds.grow(margin)
+	var start := expanded.position
+	var finish := expanded.end
+	var low := Vector2i(floori(start.x / SURFACE_GRID_SIZE), floori(start.z / SURFACE_GRID_SIZE))
+	var high := Vector2i(floori(finish.x / SURFACE_GRID_SIZE), floori(finish.z / SURFACE_GRID_SIZE))
 	return Rect2i(low, high - low + Vector2i.ONE)
 
 func _reindex_walking_obstacle(index: int, before: AABB, after: AABB, margin: float,

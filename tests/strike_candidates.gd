@@ -7,6 +7,7 @@ func check() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	game.set_process(false)
+	check_cell_boundaries(game)
 	var signals = game.street_signals
 	var areas: Array[AABB] = []
 	for mast: Dictionary in signals.breakable_masts.slice(0, 40):
@@ -65,3 +66,17 @@ func original_supports(signals: Node3D, area: AABB) -> Array[AABB]:
 			if area.intersects(support):
 				supports.append(support)
 	return supports
+
+func check_cell_boundaries(game) -> void:
+	var size: float = game.SURFACE_GRID_SIZE
+	for cell in range(-32,33):
+		for epsilon in [-.0001, 0.0, .0001]:
+			var corner := Vector3(cell*size + epsilon, 1, -cell*size - epsilon)
+			for extent in [Vector3.ZERO, Vector3(size,2,size), Vector3(6,8,20)]:
+				var bounds := AABB(corner,extent)
+				for margin in [0.0, .2, 1.5]:
+					var expanded := bounds.grow(margin)
+					var low: Vector2i = game._walking_obstacle_cell(expanded.position)
+					var high: Vector2i = game._walking_obstacle_cell(expanded.end)
+					var expected := Rect2i(low, high - low + Vector2i.ONE)
+					assert(game._walking_obstacle_cells(bounds,margin) == expected)

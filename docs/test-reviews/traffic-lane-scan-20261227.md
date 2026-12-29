@@ -210,3 +210,20 @@ The drive replay took 17% less CPU time in this lookup alone. Actual surface que
 A separate packed vehicle origin list was again inconclusive with the current lane filter. Over 600 calls per variant in each seed 74 drive, traffic totals changed from 1158.583 to 1150.098 ms and from 1343.130 to 1344.661 ms in reverse order. Keep the existing transform list alone.
 
 Separate daytime Compatibility drives on Xvfb and llvmpipe with traffic colour offset zero and held throttle at 60 Hz matched player transforms and all city vehicle transforms, distances and speeds byte for byte. All RGB pixels matched at steps 40, 180, 360, 600, 900 and 1209.
+
+## Street furniture cell ranges
+
+Base 8db475f4. The zero-margin strike lookup used to grow an AABB by zero and dispatch two point lookups. Calculate both inclusive cell limits directly and preserve the original AABB expansion for nonzero margins. The strike index, fixture order, precise intersection and live broken flags stay unchanged.
+
+Pinned Godot NG 26443087b on AMD Linux, headless, CPUs 0–7 and 16–23, fresh XDG paths. Use the first 40 mast centers and the ten query positions per center from tests/strike_candidates.gd. Repeat those 400 queries 50 times per batch, summing standing_supports_near result sizes. Discard one warmup batch per launch and take the median of eleven batches. Each batch returned 59,300 supports. A is the previous helper and B is the direct calculation.
+
+| Run order | First launch ms | Second launch ms |
+| --- | ---: | ---: |
+| AB | 32.534 | 31.657 |
+| BA | 30.471 | 33.106 |
+
+The average of the two launch medians fell from 32.820 to 31.064 ms per 20,000 queries. This measures the support lookup alone. It does not demonstrate a rendered FPS or Windows improvement.
+
+The regression test compares 1,755 cell ranges with the original point helper at positive and negative boundaries including degenerate boxes and expanded margins. The exhaustive support comparison, fixture addition and breakage, pedestrian_parked_grid and traffic_network_contacts passed.
+
+[Daylight drive comparison](../verification/support-cell-drive.jpg), baseline left and revised right. Seed 74, palette offset zero, held throttle, 1,210 updates at 60 Hz with six Xvfb Compatibility captures on llvmpipe. Player and camera transforms, speed, road and tram vehicle transforms and motion state, pedestrian transforms and upper-body poses produced identical traces. At steps 40, 180 and 360 the 960 × 760 frames differed at 4, 27 and 157 pixels respectively around distant vehicle details, including the bus display. The source of those pixel differences was not isolated. Steps 600, 900 and 1209 matched exactly.
