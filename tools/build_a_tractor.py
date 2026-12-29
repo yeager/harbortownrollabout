@@ -12,7 +12,7 @@ from build_vehicles import (clear_scene, cube, cylinder, material, mesh_from_rin
 
 clear_scene()
 # Smooth sheet metal needs no triplanar grain from the surface importer.
-bodywork = material("White satin bodywork",(.89,.91,.87),.12,.42)
+bodywork = material("White satin bodywork",(.57,.59,.56),0,.36)
 wheel_finish = material("Satin silver wheel finish",(.51,.54,.56),.67,.31)
 root=bpy.data.objects.new("White A-traktor",None)
 bpy.context.collection.objects.link(root)
@@ -78,7 +78,7 @@ for y in [-1.45,1.39]:
                 hit,point,_,_ = shell.ray_cast((side*2,arch_y,arch_z),(-side,0,0))
                 if not hit:
                     raise ValueError("Pressed wheel arch misses the fender")
-                taper = min(1,step/3,(38-step)/3)
+                taper = max(.56, min(1, step/3, (38-step)/3))
                 section.append((point.x+side*(offset*taper-.004*(1-taper)),arch_y,arch_z))
             arch_sections.append(section)
         profile_loft("Pressed wheel arch lip",arch_sections,bodywork,root)
@@ -187,7 +187,7 @@ window_cutters = []
 def glazed_panel(name, outline, seal_radius, axis, limits):
     panel(name,outline,glass)
     if seal_radius is not None:
-        pipe(name+" rubber seal",outline+outline[:1],seal_radius,RUBBER,root)
+        pipe(name+" rubber seal",outline,seal_radius,RUBBER,root,closed=True)
     center = sum((Vector(point) for point in outline),Vector())/len(outline)
     sections = []
     for limit in limits:
@@ -310,7 +310,7 @@ def headlamp(side):
     bulb = cylinder("Headlamp halogen capsule",(x,-2.337,.73),.010,.016,
                      bulb_finish,False,24,root)
     bulb.rotation_euler.x = math.pi/2
-    box("Headlight lens",(x,-2.371,.73),(.345,.010,.161),headlamp_glass,.004)
+    box("Headlight lens",(x,-2.3695,.73),(.345,.013,.161),headlamp_glass,.004)
 
     # The central pattern is broken into three zones in the molded glass.
     ribs = []
@@ -335,14 +335,19 @@ mirror_glass = material("A-tractor mirror glass",(.42,.51,.56),.93,.11)
 panel_gap = material("A-tractor panel gap",(.17,.18,.18),0,.7)
 for side in [-1,1]:
     for edge_y, sill_y in ((-.94,-.81),(.393,.365)):
-        rod("Door upper seam",(side*.828,edge_y,.914),
-            (side*.891,edge_y,.748),.004,panel_gap)
-        rod("Door lower seam",(side*.891,edge_y,.748),
-            (side*.891,sill_y,.437),.004,panel_gap)
+        # Follow the rolled shoulder instead of burying the top of the gap.
+        points = []
+        for z in (.915,.906,.896,.881,.825,.779,.762,.752,.744,.732):
+            hit, point, _, _ = shell.ray_cast((side*2,edge_y,z),(-side,0,0))
+            if not hit:
+                raise ValueError("Door reveal misses the pressed shoulder")
+            points.append((point.x+side*.0015,edge_y,z))
+        pipe("Door upper seam",points,.004,panel_gap,root)
+        rod("Door lower seam",points[-1],(side*.891,sill_y,.437),.004,panel_gap)
     rod("Door sill seam",(side*.891,-.81,.437),(side*.891,.365,.437),.004,panel_gap)
     box("Door handle gasket",(side*.856,.236,.858),(.020,.188,.050),RUBBER,.011)
     box("Door handle grip",(side*.872,.236,.862),(.024,.151,.027),DARK,.007)
-    rod("Door lock cylinder",(side*.870,.302,.825),(side*.884,.302,.825),.011,METAL)
+    rod("Door lock cylinder",(side*.847,.302,.825),(side*.884,.302,.825),.011,METAL)
     for start_y, end_y in ((-1.025,-.901),(-.883,.364),(.382,.825)):
         box("Bodyside moulding",(side*.889,(start_y+end_y)/2,.55),
             (.032,end_y-start_y,.055),RUBBER,.012)
@@ -356,7 +361,7 @@ for side in [-1,1]:
     box("Mirror glass seal",(side*1.024,-.704,1.064),(.190,.016,.118),RUBBER,.018)
     box("Mirror glass",(side*1.024,-.694,1.064),(.170,.010,.099),mirror_glass,.014)
     for label,z,height,finish,inset,depth in (
-        ("Tail light gasket",.70,.354,RUBBER,0,.010),
+        ("Tail light gasket",.70,.354,RUBBER,.002,.010),
         ("Tail light housing",.70,.338,DARK,.005,.021),
         ("Rear lamp brake lens",.802,.114,RED_LAMP,.013,.036),
         ("Reversing lens",.706,.058,PAINT_WHITE,.013,.036),
@@ -421,7 +426,7 @@ for side in (-1,1):
     ],bodywork,root)
     # The cap covers the inner edge and returns down the bed wall.
     profile_loft("Bed rail protective cap", [
-        [(side*x,y,z+rise) for x,z in (
+        [(side*x,y+.002,z+rise+.001) for x,z in (
             (.734,.992),(.730,.997),(.735,1.025),(.746,1.053),
             (.753,1.061),(.779,1.061),(.784,1.057),(.782,1.050),
             (.751,1.049),(.741,1.021),(.738,.996),
@@ -461,7 +466,7 @@ for side in (-1,1):
             previous,next_station = stations[index-1],stations[index+1]
             rib.rotation_euler.z = math.atan2(next_station[1]-previous[1],
                                              next_station[0]-previous[0])*side
-    box("Tailgate hinge",(side*.47,2.195,.631),(.112,.027,.040),METAL,.006)
+    box("Tailgate hinge",(side*.47,2.197,.631),(.112,.027,.040),METAL,.006)
     for bed_y in (1.081,1.960):
         box("Cargo anchor mounting plate",(side*.694,bed_y,.839),(.018,.082,.061),DARK,.005)
         anchor = ((side*.684,bed_y-.024,.853),(side*.651,bed_y-.019,.825),
@@ -473,15 +478,15 @@ fuel_door_outline = []
 fuel_door_corners = ((1.652,.726),(1.666,.711),(1.788,.711),(1.802,.725),
                      (1.802,.814),(1.788,.829),(1.666,.829),(1.652,.814))
 for start,end in zip(fuel_door_corners,fuel_door_corners[1:]+fuel_door_corners[:1]):
-    for step in range(12):
-        fraction = step/12
+    for step in range(4):
+        fraction = step/4
         y,z = Vector(start).lerp(Vector(end),fraction)
         hit,point,_,_ = shell.ray_cast((2,y,z),(-1,0,0))
         if not hit:
             raise ValueError("Fuel filler door misses the rear quarter")
         fuel_door_outline.append((point.x+.003,y,z))
-pipe("Fuel filler door seam",fuel_door_outline+fuel_door_outline[:1],
-     .0024,panel_gap,root)
+pipe("Fuel filler door seam",fuel_door_outline,
+     .0024,panel_gap,root,closed=True)
 rod("Antenna rubber foot",(-.795,1.977,1.059),(-.795,1.981,1.083),.017,RUBBER)
 rod("Antenna mast lower",(-.795,1.981,1.083),(-.800,2.014,1.325),.005,DARK)
 rod("Antenna mast upper",(-.800,2.014,1.325),(-.806,2.049,1.587),.0033,METAL)
@@ -500,7 +505,7 @@ pocket.operation = "DIFFERENCE"
 pocket.object = handle_cutter
 bpy.ops.object.modifier_apply(modifier=pocket.name)
 bpy.data.objects.remove(handle_cutter,do_unlink=True)
-box("Tailgate handle pocket liner",(0,2.188,.861),(.204,.017,.048),RUBBER,.009)
+box("Tailgate handle pocket liner",(0,2.190,.861),(.204,.017,.048),RUBBER,.009)
 box("Tailgate handle grip",(0,2.202,.869),(.155,.016,.021),DARK,.005)
 box("Rear registration holder",(0,2.197,.73),(.456,.025,.124),DARK,.008)
 plate_print = material("Printed registration AXL 30A",(.89,.91,.87),.12,.42)
@@ -699,7 +704,7 @@ for index in range(-7,8):
     box("Recessed grille vane",(x,y,.73),(.014,.048,.172),grille_vane,.004)
 # Stand the sign off the cab glass on two rubber-backed brackets.
 for x in (-.34,-.12):
-    box("LGF rubber mounting pad",(x,.882,1.13),(.043,.038,.066),RUBBER,.007)
+    box("LGF rubber mounting pad",(x,.882,1.13),(.043,.042,.066),RUBBER,.007)
     box("LGF mounting bracket",(x,.910,1.13),(.026,.054,.043),METAL,.004)
 
 triangle_outline = [(0,.22),(.22,-.15),(-.22,-.15)]
@@ -729,14 +734,26 @@ for index,corner in enumerate(bonnet_corners):
 bonnet_seam = []
 body_surface = shell.evaluated_get(bpy.context.evaluated_depsgraph_get())
 for start,end in zip(bonnet_outline,bonnet_outline[1:]+bonnet_outline[:1]):
+    segment = []
     samples = max(1,math.ceil((end-start).length/.010))
-    for step in range(samples):
+    for step in range(samples+1):
         x,y = start.lerp(end,step/samples)
         hit,point,_,_ = body_surface.ray_cast((x,y,3),(0,0,-1))
         if not hit:
             raise ValueError(f"Bonnet seam misses body at {x:.3f}, {y:.3f}")
-        bonnet_seam.append((x,y,point.z+.0014))
-pipe("Bonnet shut line",bonnet_seam+bonnet_seam[:1],.0018,panel_gap,root)
+        segment.append(Vector((x,y,point.z+.0014)))
+    # Keep the original corners and follow the bonnet within 0.15 mm.
+    first = 0
+    while first < samples:
+        last = samples
+        while last > first+1 and any(
+            (segment[i] - segment[first].lerp(segment[last], (i-first)/(last-first))).length > .00015
+            for i in range(first+1, last)
+        ):
+            last -= 1
+        bonnet_seam.append(segment[first])
+        first = last
+pipe("Bonnet shut line",bonnet_seam,.0018,panel_gap,root,closed=True)
 # The short drainage slots sit between the bonnet and the windscreen seal.
 for slot in range(-9,10):
     x = slot*.029
@@ -980,6 +997,20 @@ for side in (-1, 1):
     headrest.rotation_euler.x = back.rotation_euler.x
 for part in set(root.children) - existing_cabin_parts:
     part.location.z -= .250
+
+# Keep closed seals seamless and unwrap the capped tow hitch after beveling.
+bpy.ops.object.select_all(action="DESELECT")
+for part in root.children_recursive:
+    if part.type == "CURVE":
+        if part.name in {"Bonnet shut line", "Fuel filler door seam"}:
+            part.data.bevel_resolution = 1
+        part.select_set(True)
+        bpy.context.view_layer.objects.active = part
+bpy.ops.object.convert(target="MESH")
+for part in root.children_recursive:
+    if part.name.startswith(("Swan neck tow hitch", "Door upper seam")):
+        for layer in list(part.data.uv_layers):
+            part.data.uv_layers.remove(layer)
 
 uv_parts = [part for part in root.children_recursive
             if part.type == "MESH" and (part == shell or not part.data.uv_layers)]

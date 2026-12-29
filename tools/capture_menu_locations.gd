@@ -127,7 +127,7 @@ func capture() -> void:
 			await process_frame
 		await RenderingServer.frame_post_draw
 		var img := root.get_texture().get_image()
-		if index in [7, 8, 13, 15, 17, 45, 60]:
+		if index in [7, 8, 13, 15, 17, 18, 45, 60]:
 			assert(img.save_png(out.path_join("vehicle-%02d-high.png" % index)) == OK)
 		assert(img.get_used_rect().has_area())
 		var size := img.get_size()

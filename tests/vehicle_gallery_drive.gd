@@ -1072,6 +1072,9 @@ func check_driving(game) -> void:
 						quit(1)
 						return
 		if index == game.A_TRACTOR:
+			if not _check_pickup_bodywork():
+				quit(1)
+				return
 			if game.player_wheels.size() != 4:
 				printerr("The A-tractor needs four rolling wheels")
 				quit(1)
@@ -2442,4 +2445,23 @@ func check_belt_roll(tracks: RefCounted, before: Vector2, direction: float, vehi
 		if shift*direction <= .0001:
 			printerr("Incorrect belt direction on ",vehicle," at belt ",side)
 			return false
+	return true
+
+
+func _check_pickup_bodywork() -> bool:
+	# Inspect the imported mesh before runtime batching and player paint overrides.
+	var pickup := (load("res://vehicles/a_traktor.glb") as PackedScene).instantiate()
+	var shell := pickup.find_child("Pressed steel body", true, false) as MeshInstance3D
+	var bonnet := pickup.find_child("Bonnet shut line", true, false) as MeshInstance3D
+	var seams := pickup.find_children("Door upper seam*", "MeshInstance3D", true, false)
+	var finish := shell.get_active_material(0) as StandardMaterial3D if shell else null
+	var satin := finish != null and is_zero_approx(finish.metallic) and is_equal_approx(finish.roughness, .36)
+	var fitted := seams.size() == 4
+	for seam: MeshInstance3D in seams:
+		fitted = fitted and seam.get_aabb().size.y > .18
+	var triangles := bonnet.mesh.get_faces().size() / 3 if bonnet else 0
+	pickup.free()
+	if not satin or not fitted or triangles < 1 or triangles > 900:
+		printerr("A-tractor bodywork regression. Satin ", satin, ", fitted seams ", fitted, ", bonnet triangles ", triangles)
+		return false
 	return true

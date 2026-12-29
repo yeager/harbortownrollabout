@@ -10,7 +10,7 @@ The [snowmobile through convertible](../verification/mixed-fleet-0.jpg) and [mop
 | 15 | [Compact convertible](<https://commons.wikimedia.org/wiki/File%3AMini_F57_LCI_Convertible_Cooper_S_Pepper_White_%2813%29.jpg>) | Short stance, circular front lamps and bright surrounds. The rear upper edge looks thin with little folded fabric. The reference shows the roof raised. |
 | 16 | [Step-through moped](<https://commons.wikimedia.org/wiki/File%3AHFH808N_1975_Puch_MV50_Moped.jpg>) | Well separated spokes, engine and luggage rack. Rider elbows look stiff and the helmet lacks trim. The reference has different storage equipment. |
 | 17 | [Horned monster truck](<https://commons.wikimedia.org/wiki/File%3AEl_Toro_Loco_Monster_Truck_2026.jpg>) | Suspension, side art and chevron tyres give a strong silhouette. Horns and arches look thin and the rubber has little colour variation. |
-| 18 | [Converted pickup](<https://commons.wikimedia.org/wiki/File%3AVolvo_740_A-traktor.jpg>) | Credible bed and warning triangle. The cab rear is long relative to the reference and the white doors lose their contours. |
+| 18 | [Converted pickup](<https://commons.wikimedia.org/wiki/File%3AVolvo_740_A-traktor.jpg>) | Credible bed and warning triangle. The cab rear remains long. See the [revised panel fit and paint](#a-tractor-bodywork). |
 | 19 | [Cruiser](<https://commons.wikimedia.org/wiki/File%3ACadillac_Series_62_Convertible%2C_1960_%286980080238%29.jpg>) and [fin detail](<https://commons.wikimedia.org/wiki/File%3A1960_Cadillac_Convertible.jpg>) | Recognisable long body and paired lights. The game car has slab sides, a thin canopy and little definition between fins and tail panel. |
 
 ## Coupe indicator correction
@@ -184,3 +184,24 @@ Pinned Godot NG on Linux llvmpipe Compatibility at 960 × 760 with shadows. Each
 Reversing the block order to BAAB ABBA reproduced the improvement. The same three mean times changed from 28.16 to 24.02 ms, 47.76 to 46.26 ms and 31.50 to 24.14 ms. The tyre test checks that all four imported wheels retain a dark base, varying vertex colours, UVs and direct normal and roughness textures. The monster course passed forward and reverse travel, jumps, twelve checkpoints and saved prize restoration.
 
 The [street capture](../verification/monster-city.png) keeps both horns and the tyres inside the 2:1 crop. Only atlas slot 17 changed. The picture menu test passed starting, steering, braking and reversing.
+
+## A-tractor bodywork
+
+The [white conversion](https://commons.wikimedia.org/wiki/File%3AVolvo_740_A-traktor.jpg) guides the finish. The [red Klaravik conversion](https://www.klaravik.se/auktion/produkt/1242240-a-traktor-volvo-740/) shows how the dark side strip separates the door from the sill. The [paired views](../verification/tractor-bodywork.jpg) show the original on the left and the revision on the right. The [street capture](../verification/tractor-city.png) supplies menu tile 18.
+
+Four upper door seams now follow the shoulder. The locks reach the curved panels, and the rear warning plate sits on a thicker rubber pad. Satin paint uses linear RGB (0.57, 0.59, 0.56), zero metallic and 0.36 roughness. The shaded door and roof transition is clearer. Direct light still clips the bonnet, the cab is long and the finish lacks fine variation. Material response rises from 55 to 60, limiting the provisional overall rating to 60/100.
+
+Blender game QA found no errors in the rebuilt source or GLB. Split vertices and n-gon warnings remain. Closing and simplifying the bonnet outline leaves 732 triangles in that seam. The GLB drops from 129,478 to 118,218 triangles with the same 523 node names and 38 material names.
+
+Godot NG 26443087b, Linux Compatibility, eight llvmpipe workers, 960 × 760 with directional shadows. Each view alternated original and revised models in ABBA BAAB order. Each block used four warm-up frames and twelve timed frames, giving 48 timed frames per model per view.
+
+| Mean frame time | Original (ms) | Revised (ms) |
+| --- | ---: | ---: |
+| Front | 27.61 | 26.34 |
+| Rear | 24.02 | 24.28 |
+| Door | 27.32 | 26.46 |
+| Dim front | 28.27 | 27.49 |
+
+Draw counts were unchanged. A separate normal and roughness map trial cost an extra 1.57–3.56 ms across these views, so the imported paint retains scalar parameters. These isolated results cannot establish city driving FPS or Windows performance.
+
+The focused gallery drive passed movement, steering, braking, reverse and imported body checks. Two early exits reported an audio resource leak. Verbose output identified star_pickup.wav playback. The final normal run exited cleanly, but the intermittent shutdown issue remains open. A pixel comparison against the previous atlas confined changes to the 256 × 128 tile at (0, 384).
