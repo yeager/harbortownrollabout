@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Reject the single-surface chimney palette after both test orders slowed the distant daytime view](model-reviews/bakery-whole-building-20261227.md#rejected-single-surface-chimney-palette)
 - [x] Published [0.3.12](https://github.com/yeager/harbortownrollabout/releases/tag/v0.3.12) from b7385377 after [native package checks](https://github.com/yeager/harbortownrollabout/actions/runs/52546535676). Verified GitHub SHA-256 digests for all six downloads and SHA256SUMS before and after publication. All packaged game data matched across platforms. Local exports had the same 4,939 paths but differed in 251 generated files. No Windows performance claim.
 - [x] Keep opposing left turns clear at the central junction. Two of three baseline recovery runs stalled. All four corrected runs delivered twice and restored the wallet. The new mirrored regression failed on the old logic.
 - [x] Clear the western pavement by 36 cm, verify parked cars from lot-space mesh vertices and check the estate enamel against its imported finish. All six crossings, the Dax route and all 77 road selections plus three special activities passed on pinned Linux Godot NG.

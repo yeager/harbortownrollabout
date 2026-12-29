@@ -233,3 +233,19 @@ Isolated 960 × 760 Linux Compatibility llvmpipe comparison, Godot NG 26443087b.
 The trial extended the box to a ridge 18 cm below the gable. The paused daylight camera swept from local x −12 to +12 m in 0.5 m steps at y 4.5, z −13, looking toward (x + 1, 6.6, 0) with a 55° field of view and 70 m far plane. Each of eight blocks had 24 warm-up frames and 49 measured frames.
 
 Across 196 Linux software-rendered frames per variant, mean draws fell from 12,147.3 to 12,145.9 and primitives from 1,615,241 to 1,609,920. Mean frame time rose from 277.29 to 309.20 ms. Both test orders were slower (3.89 to 3.37 and 3.36 to 3.11 FPS). Seventeen of eighteen paired captures matched exactly. The last pair differed by one pixel. Concurrent build activity near the end limits timing conclusions. Keep the existing box. Revisit only with a different visibility workload or hardware evidence.
+
+## Rejected single-surface chimney palette
+
+[Paired game captures](../verification/bakery-brick-palette.png) show the original on the left. The trial merged six finishes using a second UV channel for palette indices. It retained the 7,920 near triangles, 792 distant triangles, six color and roughness pairs, primary UVs and three imported texture maps. An earlier untextured version lost the mineral grain and was rejected before city measurements.
+
+On pinned Linux Godot NG with llvmpipe the isolated chimney went from six draws to one. The first close view improved from 14.41 to 11.27 ms in Compatibility and from 20.29 to 16.15 ms in Forward+. That saving did not carry over to the city.
+
+Pause the city, disable processing and hide the HUD. Aim at the central chimney bounds center with a 55° camera, 95 m far plane and 900 × 720 Compatibility viewport. Swap all eight stacks together. Run ABBA BAAB and the reverse, settling five frames and timing sixteen per block. Each state has 128 measured frames per view.
+
+| Camera offset from chimney | Draws before / trial | Mean frame ms before / trial |
+| --- | ---: | ---: |
+| Day (3, 1, 5) | 1886 / 1876 | 140.00 / 140.64 |
+| Day (−10, −5, −16) | 5016 / 5006 | 112.57 / 118.78 |
+| Night (6, −4, 12) | 253 / 248 | 87.31 / 87.48 |
+
+The second daytime view slowed in both orders. The largest RGB channel differences were 17, 2 and 3 respectively. Keep the existing six materials. These software-rendered timings do not establish hardware or Windows performance.
