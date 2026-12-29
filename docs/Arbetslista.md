@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Add longitudinal oak grain to the arcade and school waiting benches](model-reviews/arcade-bench.md#oak-boards).
 - [x] [Shade the school plaster beneath the limestone and verify the pickup views](model-reviews/school-whole-building-20261227.md#plaster-and-limestone).
 - [x] [Skip unchanged motorboat instrument updates and limit distant gauge details](test-reviews/launch-dials.md).
 - [x] [Recover motorboat hull shading in bright light and verify the stripe color](model-reviews/special-fleet.md#motorboat-gelcoat).

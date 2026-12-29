@@ -59,6 +59,25 @@ func verify() -> void:
 		assert(is_equal_approx(bounds.end.x, mall.FACADE_HALF_WIDTH))
 		assert(bounds.end.y >= 5.155 and is_equal_approx(bounds.position.y, 4.81))
 	var arcade := game.get_node("Glasgarden") as Node3D
+	var benches := arcade.find_children("Arcade timber and steel*", "MeshInstance3D", true, false)
+	var waiting := game.find_child("School courtyard waiting benches", true, false) as MultiMeshInstance3D
+	assert(benches.size() == 2 and waiting.multimesh.instance_count == 2)
+	var shared_seat := waiting.multimesh.mesh
+	assert(shared_seat.get_surface_count() == 2)
+	for bench: MeshInstance3D in benches:
+		assert(bench.mesh == shared_seat)
+	var oak := preload("res://environment/bench_oak.tres")
+	assert(oak.get_shader_parameter("grain") == preload("res://art/surfaces/wood.png"))
+	var oak_surfaces := 0
+	for surface in shared_seat.get_surface_count():
+		var finish := shared_seat.surface_get_material(surface)
+		if finish == oak:
+			var tones: PackedColorArray = shared_seat.surface_get_arrays(surface)[Mesh.ARRAY_COLOR]
+			assert(not tones.is_empty() and tones.count(tones[0]) < tones.size())
+			oak_surfaces += 1
+		else:
+			assert(finish is StandardMaterial3D and finish.resource_name == "Petrol")
+	assert(oak_surfaces == 1)
 	var windows := arcade.get_node("Arcade windows")
 	var parts: Dictionary = windows.get_meta("semantic_parts")
 	assert(parts["bay rail"] == 28 and parts["bay jamb"] == 28 and parts["bay mullion"] == 42)
