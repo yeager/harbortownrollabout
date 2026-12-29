@@ -709,8 +709,9 @@ def make_ambulance():
             serpent.append((.025*(.55+.45*t)*math.sin(2.8*math.pi*t),-.085+.173*t))
         side_decal("Vårdsymbolens orm",[(u-.005,v) for u,v in serpent]+
                    [(u+.005,v) for u,v in reversed(serpent)],1.118,PAINT_WHITE)
+        # Unit IDs are printed vinyl on the patient compartment.
         number=text_obj("Enhetsnummer på vårdmodul","3 26-9310",
-                        (side*1.116,1.05,2.449),.121,PAINT_GREEN,-side,root)
+                        (side*1.116,1.05,2.449),.121,PAINT_GREEN,-side,root,flat=True)
         extents=[v.co.x for v in number.data.vertices]
         number.location.y-=side*(min(extents)+max(extents))*.5
         label = text_obj("Ambulansdekal","AMBULANS",(side*1.123,1.54,1.58),.185,side_lettering,-side,root)
@@ -1005,8 +1006,8 @@ def make_ambulance():
         obj.parent=root
         return obj
 
-    def rear_text(name,body,x,y,z,size,finish):
-        obj=text_obj(name,body,(0,y,z),size,finish,root=root)
+    def rear_text(name,body,x,y,z,size,finish, *, flat=False):
+        obj=text_obj(name,body,(0,y,z),size,finish,root=root,flat=flat)
         xs=[v.co.x for v in obj.data.vertices]
         obj.scale.z=.08
         obj.location.x=x+(min(xs)+max(xs))/2
@@ -1067,7 +1068,7 @@ def make_ambulance():
         for i in range(4):
             rear_panel("FlashBlue_Rear",side*.884+(i-1.5)*.063,3.113,2.45,.045,.056,.010,BLUE_LAMP)
     rear_text("Bakre ambulansmärkning","AMBULANS",0,3.115,1.52,.255,POLICE_BLUE)
-    rear_text("Enhetsnummer bak","3 26-9310",0,3.106,2.405,.128,PAINT_GREEN)
+    rear_text("Enhetsnummer bak","3 26-9310",0,3.106,2.405,.128,PAINT_GREEN,flat=True)
     rear_panel("Infällt dörrgrepp",-.117,3.124,1.355,.142,.085,.024,seal)
     for x in (-.155,-.069):
         box("Låsspakens infästning",(x,3.134,1.359),(.024,.027,.034),seal,.006)
@@ -1078,8 +1079,11 @@ def make_ambulance():
     plate_finish = material("Tryckt registreringsskylt AXL 310", (.89,.91,.87), .18, .34)
     plate_nodes = plate_finish.node_tree.nodes
     artwork = plate_nodes.new("ShaderNodeTexImage")
-    artwork.image = bpy.data.images.load(os.path.join(SOURCE_DIR, "ambulance_front_plate.png"),
-                                         check_existing=True)
+    plate_path = os.path.join(SOURCE_DIR, "ambulance_front_plate.png")
+    if not os.path.isfile(plate_path):
+        plate_path = os.path.join(OUT_DIR, "ambulance_ambulance_front_plate.png")
+    artwork.image = bpy.data.images.load(plate_path, check_existing=True)
+    artwork.image.name = "ambulance_front_plate.png"
     artwork.image.pack()
     plate_shader = next(node for node in plate_nodes if node.type == "BSDF_PRINCIPLED")
     plate_finish.node_tree.links.new(artwork.outputs["Color"], plate_shader.inputs["Base Color"])

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Flatten three ambulance unit numbers and verify 52,359 fewer source triangles](model-reviews/emergency-fleet.md#ambulance-unit-numbers)
 - [x] [Refresh the mesh register](ModelRegister.md) with nine missing sources and 14 revised triangle counts. Check for drift and report the lowest provisional ratings with `python3 tools/check_gallery_ratings.py`.
 - [x] [Turn front wheels when traffic reverses around a junction bend](test-reviews/traffic-wheel-roll-20261226.md#reverse-steering-at-junctions)
 - [x] [Reduce parked collision snapshot time across 77 vehicles and verify unchanged movement and screenshots](test-reviews/traffic-lane-scan-20261227.md#parking-snapshots-for-77-vehicles)

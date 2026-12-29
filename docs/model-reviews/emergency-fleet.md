@@ -62,3 +62,23 @@ Pinned Godot NG on Linux llvmpipe Compatibility, 1280 × 720, held city view, 45
 | 24° | 2807.50 → 2676.50 | 84.67 → 84.36 |
 
 The bridge jump test checks both travel directions, contact within 12 mm of the surface on approach and landing, hidden shading while airborne and cleanup on vehicle change. The station, gallery drive and seven-locale scenarios passed. The refreshed portrait changed only tile 60. The provisional rating remains 60/100.
+
+## Ambulance unit numbers
+
+Use printed markings on the patient compartment, following the [Stockholm ambulance photograph](https://commons.wikimedia.org/wiki/File:Ambulans.jpg) and [regional vehicle examples](https://www.regionstockholm.se/visuellidentitet/visuell-identitet/visuella-exempel/fordon/). Keep 3 26-9310 on both flanks and the rear. The [comparison](../verification/ambulance-unit-numbers.jpg) shows the original on the left. The flatter digits have a slightly lighter stroke and no raised edges. The wider body and roof issues still limit the rating.
+
+Blender 5.3.1 generated the three flat meshes with tools/build_vehicles.py. The older Ambulans_9310.blend retains the raised lettering for editing. A full export changed unrelated buffers, so only transplant the three number meshes and their node transforms. Compared with e5782f06 all other 585 mesh payloads, 39 materials and embedded plate image match. The builder can also use the tracked plate PNG when the original is absent. A second isolated build using that fallback reproduced the same three replacements. Bob 1.3.1 inspected the exported GLB. Each intentionally open decal has 321 vertices and 311 triangles, down from 17,764 triangles. The GLB fell from 268,746 to 216,387 triangles and from 7,980,124 to 6,790,480 bytes.
+
+On Linux Godot NG 26443087b, tests/ambulance_fittings.gd checked all three flat meshes, patient fittings and 166 exterior parts. The running game retained all three visible number nodes with 933 indices each. Compare the imported scenes in isolation at 900 × 720, 39° vertical field of view, software OpenGL, eight llvmpipe threads, shadowed sunlight. Alternate ABBA BAAB, then invert in a fresh process. Warm four frames and measure twelve per block. Values below are medians of four block means per version per run.
+
+| View | Primitives old / new | First run ms old / new | Reverse order ms old / new |
+| --- | ---: | ---: | ---: |
+| Positive X side | 33,969 / 21,893 | 19.252 / 17.964 | 20.931 / 18.097 |
+| Negative X side | 33,662 / 21,586 | 15.924 / 15.654 | 16.154 / 15.806 |
+| Rear | 97,174 / 81,280 | 34.984 / 32.807 | 32.296 / 30.123 |
+| Rear quarter | 229,035 / 219,002 | 46.751 / 46.912 | 39.933 / 40.419 |
+| Front quarter | 237,223 / 231,630 | 43.634 / 42.714 | 48.095 / 50.842 |
+
+Draw counts stayed equal. All three close views improved in both orders. The wider views show no consistent gain. These isolated measurements cannot establish gameplay FPS or Windows performance.
+
+The [in-game rear quarter](../verification/ambulance-unit-live.png) shows readable rear digits and thinner, partially aliased side digits at a grazing angle. Retain the existing score.

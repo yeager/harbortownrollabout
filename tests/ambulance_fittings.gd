@@ -5,6 +5,12 @@ const Trim = preload("res://scripts/ambulance_trim_batch.gd")
 
 func _initialize() -> void:
 	var model := preload("res://vehicles/ambulance.glb").instantiate()
+	var numbers := model.find_children("Enhetsnummer*", "MeshInstance3D", true, false)
+	assert(numbers.size() == 3)
+	for number: MeshInstance3D in numbers:
+		var size := number.get_aabb().size
+		assert(size.x > .48 and size.z > .08 and size.y < .0001, "Expected flat unit number")
+		assert(number.mesh.surface_get_array_index_len(0) <= 1200, "Unit number exceeds 400 triangles")
 	var count := Trim.build(model)
 	var body := model.get_node("Ambulans | Pickup 9310")
 	var batch := body.get_node(Trim.INTERIOR_NAME) as MeshInstance3D
