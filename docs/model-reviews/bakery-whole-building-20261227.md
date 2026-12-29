@@ -227,3 +227,9 @@ One shared MultiMesh repeats the same 24-piece row on the four sides of each bak
 Isolated 960 × 760 Linux Compatibility llvmpipe comparison, Godot NG 26443087b. Four blocks per state per view, four settling and twelve measured frames per block. The two central front views changed from 46 to 35 and 58 to 43 draws, averaging 43.11 → 40.69 and 35.69 → 36.70 ms. Side and rear views previously without metalwork added one draw each, averaging 38.61 → 37.86 and 33.18 → 32.60 ms. No consistent FPS change.
 
 [Daylight city views](../verification/bakery-metal-sites.jpg) show the eight fronts in table order followed by the corresponding backs. Leaves partly screen the core rear. All eight sites reference the same metal mesh. The seven western detail scores rise from 55 to 60 for the fitted head and sill profiles on twelve windows per building. Plain lower rear walls and repetitive finishes still limit the overall ratings to 55.
+
+## Rejected gabled occluder
+
+The trial extended the box to a ridge 18 cm below the gable. The paused daylight camera swept from local x −12 to +12 m in 0.5 m steps at y 4.5, z −13, looking toward (x + 1, 6.6, 0) with a 55° field of view and 70 m far plane. Each of eight blocks had 24 warm-up frames and 49 measured frames.
+
+Across 196 Linux software-rendered frames per variant, mean draws fell from 12,147.3 to 12,145.9 and primitives from 1,615,241 to 1,609,920. Mean frame time rose from 277.29 to 309.20 ms. Both test orders were slower (3.89 to 3.37 and 3.36 to 3.11 FPS). Seventeen of eighteen paired captures matched exactly. The last pair differed by one pixel. Concurrent build activity near the end limits timing conclusions. Keep the existing box. Revisit only with a different visibility workload or hardware evidence.

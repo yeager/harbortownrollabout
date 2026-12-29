@@ -82,6 +82,30 @@ func _initialize() -> void:
 	gap = signals.junction_queue_gap(route.get_point_position(0), Vector3.RIGHT,
 			2, 4, 1, obstacles, route, 0, false, blocker)
 	assert(is_inf(gap) and blocker.is_empty())
+	# Opposing drivers can both have an empty outlet and collide mid-turn.
+	signals.junction_boxes.clear()
+	signals.junction_approach_boxes.clear()
+	for cell in signals.junction_approach_grid:
+		signals.junction_approach_grid[cell] = [0]
+	signals._add_junction_box(Vector3.ZERO, Vector2(signals.BOULEVARD_STOP_DISTANCE, signals.JUNCTION_STOP_DISTANCE))
+	for side: int in [-1, 1]:
+		var start := Vector3(-20, 0, 2.35) * side
+		var forward := Vector3.RIGHT * side
+		route.clear_points()
+		route.add_point(start)
+		route.add_point(Vector3(2.35, 0, 2.35) * side)
+		route.add_point(Vector3(2.35, 0, -50) * side)
+		obstacles.assign([AABB(Vector3(8, 0, -2.35) * side - Vector3(2, 1, 1), Vector3(4, 2, 2))])
+		gap = signals.junction_queue_gap(start, forward, 2, 4, 1, obstacles, route, 0, false, blocker)
+		assert(absf(gap - 3) < .001 and blocker == obstacles)
+		# Opposite traffic still at its stop line must not cause another deadlock.
+		obstacles[0].position.x = 17 * side - 2
+		gap = signals.junction_queue_gap(start, forward, 2, 4, 1, obstacles, route, 0, false, blocker)
+		assert(is_inf(gap) and blocker.is_empty())
+		# A front bumper just across the line already commits to the turn.
+		obstacles[0].position.x -= .05 * side
+		gap = signals.junction_queue_gap(start, forward, 2, 4, 1, obstacles, route, 0, false, blocker)
+		assert(absf(gap - 3) < .001 and blocker == obstacles)
 	signals.free()
 	print("Junction final chord, displaced start, route and box edits, fallbacks, wrap, turning exits and lookahead passed.")
 	quit()

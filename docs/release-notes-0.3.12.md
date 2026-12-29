@@ -1,6 +1,7 @@
 # Harbortown Rollabout 0.3.12
 
 ## What's new
+- Opposing left turns now wait for the central junction to clear, helping tow trucks complete their deliveries.
 
 - Drive an olive-green tracked rescue carrier in Sickla Udde. Press **6** to select or reset it. Use WASD or the arrow keys to steer, accelerate and reverse. All four tracks move independently as the two cabins turn.
 - Press **5** in Sickla Udde to watch a mobile waste truck connect to a street collection point.

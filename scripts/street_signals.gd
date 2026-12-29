@@ -220,13 +220,18 @@ func junction_queue_gap(pos: Vector3, heading: Vector3, reach: float, length: fl
 			continue
 		var outlet_end: Vector3 = exit_point + exit_heading * (length + 1.0)
 		# Only obstacles near the crossing can touch its entry or outlet segments.
+		# Opposing left turns can meet nose to nose with both exits empty.
+		# At the boulevard, wait behind the line until through traffic clears.
+		# Ignore vehicles stopped exactly on the opposite stop line.
+		var cross_turn := route_length > 0 and zone.get_center().is_zero_approx() and heading.cross(exit_heading).y > .5
+		var interior := zone.grow(-.001)
 		var outlet_vicinity := vicinity.grow(.001)
 		for obstacle in obstacles:
 			if not outlet_vicinity.intersects(obstacle):
 				continue
 			var expanded := obstacle.grow(half_width)
 			var blocks_entry := require_clear and zone.intersects(obstacle) and expanded.intersects_segment(entry_point, exit_point) != null
-			if blocks_entry or expanded.has_point(exit_point) or expanded.intersects_segment(exit_point, outlet_end) != null:
+			if (cross_turn and interior.intersects(obstacle)) or blocks_entry or expanded.has_point(exit_point) or expanded.intersects_segment(exit_point, outlet_end) != null:
 				nearest = maxf(0, approach - reach)
 				blocker.resize(1)
 				blocker[0] = obstacle
