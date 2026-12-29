@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Skip unchanged pump poses during a steady pour](test-reviews/pump-steady.md)
 - [x] [Stow parked timber supports and check rear pad clearance](model-reviews/north-fleet.md#parked-timber-supports)
 - [x] [Clear the rear pump tyres and combine the moving jack stripes](model-reviews/north-fleet.md#rear-jack-clearance)
 - [x] [Fit the concrete pump inlet grate and brace the bars](model-reviews/north-fleet.md#pump-inlet)

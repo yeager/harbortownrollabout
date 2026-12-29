@@ -41,6 +41,19 @@ func check() -> void:
 					assert(foot_bounds.position.z > rear_limit)
 					assert(foot_bounds.position.y >= -.001)
 		assert(game.pump_boom.progress == (1.0 if deploy else 0.0))
+		if deploy:
+			var rig = game.pump_boom
+			var steady: Transform3D = rig.hose.global_transform
+			rig.advance(.1, 0.0, Vector4.ZERO)
+			assert(rig.hose.global_transform.is_equal_approx(steady))
+			rig.slew = .14
+			rig.advance(.1, 0.0, Vector4.ZERO)
+			assert(is_equal_approx(rig.turret.rotation.y, .14))
+			rig.advance(.1, 0.0, Vector4(1, 0, 0, 0))
+			assert(is_equal_approx(rig.joints[0].rotation.x, .035))
+			rig.slew = 0.0
+			rig.advance(.1, 0.0, Vector4(-1, 0, 0, 0))
+			assert(rig.hose.global_transform.is_equal_approx(steady))
 	if not game.route_arrows[0].visible or game.route_arrows[0].position.z <= game.ambulance.position.z \
 			or game.turn_preview.text != tr("Reverse") or not game.turn_preview.visible:
 		printerr("The pump must show reverse guidance out of the bay")

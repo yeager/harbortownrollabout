@@ -14,6 +14,9 @@ var piston: MeshInstance3D
 var piston_pin: Node3D
 var slew := 0.0
 var trim := Vector4.ZERO
+var _posed_progress := -1.0
+var _posed_slew := 0.0
+var _posed_trim := Vector4.ZERO
 
 func _init(model: Node3D) -> void:
 	turret = model.get_node("Pump boom turret")
@@ -44,14 +47,15 @@ func advance(delta: float, swing: float, adjustments: Vector4) -> void:
 			trim[index] = move_toward(trim[index], 0.0, delta * .5)
 	if active or (is_zero_approx(slew) and trim.is_zero_approx()):
 		progress = move_toward(progress, 1.0 if active else 0.0, delta * .42)
-	var reach := smoothstep(0.0, .26, progress)
-	var jacks := smoothstep(.10,.30,progress)
-	for support in supports:
-		var width := 1.8 if support.position.z < 0.0 else 1.67
-		support.position.x = signf(support.position.x) * lerpf(1.10, width, reach)
-		support.get_node("Exposed jack rod").position.y = .245 + .26 * (1.0 - jacks)
-		support.get_node("Swivel foot").position.y = .101 + .26 * (1.0 - jacks)
-		support.get_node("Jack pad").position.y = .0375 + .26 * (1.0 - jacks)
+	# The stream advances independently while the operator holds a steady pose.
+	if progress == _posed_progress and slew == _posed_slew and trim == _posed_trim:
+		return
+	# All jack travel finishes within the first 30 percent of deployment.
+	if minf(progress, .30) != minf(_posed_progress, .30):
+		_position_supports()
+	_posed_progress = progress
+	_posed_slew = slew
+	_posed_trim = trim
 	turret.rotation.y = slew
 	var bend := 0.0
 	for index in 4:
@@ -65,6 +69,16 @@ func advance(delta: float, swing: float, adjustments: Vector4) -> void:
 	_fit_ram(cylinder,base,gland)
 	_fit_ram(piston,gland,head)
 	piston_pin.position = head
+
+func _position_supports() -> void:
+	var reach := smoothstep(0.0, .26, progress)
+	var jacks := smoothstep(.10,.30,progress)
+	for support in supports:
+		var width := 1.8 if support.position.z < 0.0 else 1.67
+		support.position.x = signf(support.position.x) * lerpf(1.10, width, reach)
+		support.get_node("Exposed jack rod").position.y = .245 + .26 * (1.0 - jacks)
+		support.get_node("Swivel foot").position.y = .101 + .26 * (1.0 - jacks)
+		support.get_node("Jack pad").position.y = .0375 + .26 * (1.0 - jacks)
 
 func _fit_ram(part: MeshInstance3D, base: Vector3, head: Vector3) -> void:
 	var span := head - base
