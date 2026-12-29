@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Share work truck steering rims and reject slower distance simplification](test-reviews/work-rim.md).
 - [x] [Model the four-axle mobile vacuum waste truck and demonstrate street docking in Sickla Udde](model-reviews/mobile-waste.md).
 - [x] [Recover highlights on the vacuum truck barrel and dished ends](model-reviews/north-fleet.md#satin-tank-paint).
 - [x] [Measure quad close-up cost and reject slower wheel merges](test-reviews/quad-hardware.md#moving-wheel-merge).

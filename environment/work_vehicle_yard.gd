@@ -2698,6 +2698,16 @@ func _build_lift_seats(parent: Node3D) -> void:
 		_box(seat, "Buckle release button", Vector3(.032,.009,.027), Vector3(-side*.262,.406,.09), RED)
 		_beam(seat, "Buckle stalk", Vector3(-side*.248,.244,.09),Vector3(-side*.262,.347,.09),.020,.021,FRAME)
 
+# Instances rotate their own wheel pivot. The grip geometry stays identical.
+static var _shared_work_rim: TorusMesh
+
+static func _work_steering_rim() -> TorusMesh:
+	if not _shared_work_rim:
+		_shared_work_rim = TorusMesh.new()
+		_shared_work_rim.inner_radius = .150
+		_shared_work_rim.outer_radius = .181
+	return _shared_work_rim
+
 func _build_work_truck_cockpit(parent: Node3D, lift_seats := true, shared_cluster := true) -> void:
 	if lift_seats:
 		_build_lift_seats(parent)
@@ -2714,11 +2724,9 @@ func _build_work_truck_cockpit(parent: Node3D, lift_seats := true, shared_cluste
 		_box(parent, "Instrument cluster", Vector3(.35,.14,.12), Vector3(-.53,1.53,-3.98), GLASS)
 	var wheel := _pivot(parent, "Work truck steering wheel", Vector3(-.53,1.53,-3.70))
 	wheel.rotation.x = .52
-	var rim := TorusMesh.new()
-	rim.inner_radius = .150
-	rim.outer_radius = .181
 	var ring := MeshInstance3D.new()
-	ring.mesh = rim
+	ring.name = "Work truck steering rim"
+	ring.mesh = _work_steering_rim()
 	ring.material_override = city._material(TIRE)
 	wheel.add_child(ring)
 	_box(wheel, "Steering spoke", Vector3(.30,.034,.057), Vector3.ZERO, FRAME)

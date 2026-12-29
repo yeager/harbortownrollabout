@@ -36,7 +36,12 @@ func run() -> void:
 				quit(1)
 				return
 			var rim := wheel as MeshInstance3D
-			if not rim:
+			if rims[index] == "Work truck steering wheel":
+				rim = wheel.get_node("Work truck steering rim") as MeshInstance3D
+				assert(rim.mesh is TorusMesh and is_equal_approx(rim.mesh.outer_radius, .181))
+				assert(is_equal_approx(rim.mesh.inner_radius, .150))
+				assert(rim.mesh == preload("res://environment/work_vehicle_yard.gd")._work_steering_rim())
+			elif not rim:
 				for child in wheel.get_children():
 					if child is MeshInstance3D and child.mesh is TorusMesh:
 						rim = child
