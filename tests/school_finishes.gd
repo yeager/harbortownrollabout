@@ -28,7 +28,12 @@ func _initialize() -> void:
 	assert(surfaces["Blue window glass"] == glass)
 	assert(glass.shader == preload("res://environment/school_glass.gdshader"))
 	assert(is_equal_approx(glass.get_shader_parameter("roughness"), .17))
-	assert(surfaces["Apricot plaster"].roughness > .85)
+	var plaster := surfaces["Apricot plaster"] as ShaderMaterial
+	assert(plaster.shader == preload("res://environment/school_plaster.gdshader"))
+	assert(is_equal_approx(plaster.get_shader_parameter("base_roughness"), .91))
+	assert(plaster.get_shader_parameter("mineral") == preload("res://art/surfaces/mineral.png"))
+	assert(plaster.get_shader_parameter("grain_normal") == preload("res://art/surfaces/fine_grain_normal.png"))
+	assert(plaster.get_shader_parameter("grain_rm") == preload("res://art/surfaces/fine_grain_rm.png"))
 	var copper := surfaces["Verdigris copper"] as ShaderMaterial
 	assert(copper.shader == preload("res://environment/school_copper.gdshader"))
 	assert(is_equal_approx(copper.get_shader_parameter("base_roughness"), .69))

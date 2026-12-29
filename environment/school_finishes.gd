@@ -32,6 +32,16 @@ static func apply(school: Node3D) -> ShaderMaterial:
 		if not source or not PROFILES.has(source.resource_name):
 			continue
 		var profile: Array = PROFILES[source.resource_name]
+		if source.resource_name == "Apricot plaster":
+			var plaster := ShaderMaterial.new()
+			plaster.shader = preload("res://environment/school_plaster.gdshader")
+			plaster.set_shader_parameter("pigment", source.albedo_color)
+			plaster.set_shader_parameter("base_roughness", profile[0])
+			plaster.set_shader_parameter("mineral", source.detail_albedo)
+			plaster.set_shader_parameter("grain_normal", source.detail_normal)
+			plaster.set_shader_parameter("grain_rm", source.roughness_texture)
+			facade.set_surface_override_material(index, plaster)
+			continue
 		if source.resource_name == "Verdigris copper":
 			var copper := ShaderMaterial.new()
 			copper.shader = preload("res://environment/school_copper.gdshader")

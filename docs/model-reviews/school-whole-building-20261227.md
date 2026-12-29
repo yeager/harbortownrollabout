@@ -95,3 +95,20 @@ Linux Godot NG 26443087b Compatibility at 960 × 760 with eight llvmpipe workers
 | Night | 1714 | 92.77 → 90.75 | 92.26 → 90.72 |
 
 The restored controls differed from independent pre-edit captures by less than 0.001 mean absolute levels per 8-bit channel. The entrance close-up cost slightly more. This sample does not establish a general gameplay gain. The school material check verified 18 surfaces and the taxi test completed five fares including the pupil.
+
+## Plaster and limestone
+
+The [City of Stockholm photograph of Katarina södra skola](https://grundskola.stockholm/hitta-grundskola/grundskola/katarina-sodra-skola) informed the contrast between warm render and horizontal trim. The fictional school keeps its own layout and colors. The first experiment duplicated the existing limestone course and showed a regular grain pattern up close. It was discarded.
+
+[Before on the left and after on the right](../verification/school-plaster.jpg). The final wall treatment reuses the mineral, normal and roughness maps assigned by the import script. Each vertical wall samples them in its own plane instead of blending three projections. The finish darkens above the 0.68 m stone base and under the existing limestone ledge on the front and back. The ledge shading is fixed, so direct light cannot erase it. No geometry changed. The entrance sign and illuminated panes remain readable. The plinth transition and rendered wall now have distinct responses at close range. Provisional material score 60, overall 60/100. The limited yard detail and simplified masonry still constrain the result.
+
+[Timing blocks](../verification/school-plaster.csv) used Godot NG 26443087b on Linux Compatibility with eight llvmpipe workers and a paused city at 960 × 760. Set the 55° camera relative to (136,-0.12,17). Alternate original and revised materials in ABBA BAAB order. Allow four settling frames and time six drawn frames per block. Capture after timing.
+
+| View | Eye | Aim | Draws both | Median block ms before → after |
+| --- | --- | --- | ---: | ---: |
+| Front | 2,7,-21 | 0,4,-3 | 1293 | 152.98 → 140.41 |
+| Wing | -9.4,1.65,-6.7 | -9,1.7,-3 | 1239 | 136.13 → 107.56 |
+| Entrance | 2,4.7,-8 | 0,2.7,-4 | 561 | 145.16 → 136.49 |
+| Night | 6,4,-14 | 0,3,-3 | 378 | 173.41 → 150.97 |
+
+The front baseline ranged from 66 to 180 ms. These stationary samples cannot establish a general gameplay or Windows speedup.
