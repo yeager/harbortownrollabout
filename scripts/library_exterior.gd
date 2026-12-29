@@ -159,7 +159,7 @@ func _display_books(model: Node3D) -> ArrayMesh:
 				var height := .273 + .022 * (code % 4)
 				var center := base + Vector3((.57 + .30*(i-9))*scale_x*direction, height*.5, .014)
 				_book_part(surface, solid, center, Vector3(.226*scale_x,height,.036), cloth)
-				_book_part(surface, solid, center - Vector3(0,0,.029), Vector3(.209*scale_x,height-.016,.022), paper)
+				_book_part(surface, solid, center - Vector3(0,0,.029), Vector3(.209*scale_x,height-.016,.022), paper, true)
 				for line in 2:
 					_book_part(surface, print_face, center + Vector3(0,height*.33-.018*line,.019),
 						Vector3((.135-.043*line)*scale_x,.008,1), paper)
@@ -170,22 +170,39 @@ func _display_books(model: Node3D) -> ArrayMesh:
 				var mast := center + Vector3(-.018*direction*scale_x,-.051,.021)
 				for offset in [Vector2(-.031,0), Vector2(.012,.065), Vector2(.012,0)]:
 					surface.set_normal(Vector3.BACK)
+					surface.set_uv(Vector2.ZERO)
+					surface.set_uv2(Vector2.ZERO)
 					surface.set_color(paper)
 					surface.add_vertex(mast + Vector3(offset.x*scale_x,offset.y,0))
 		row += 1
 	surface.index()
-	var finish := StandardMaterial3D.new()
-	finish.vertex_color_use_as_albedo = true
-	finish.vertex_color_is_srgb = true
-	finish.roughness = .73
+	var finish := ShaderMaterial.new()
+	finish.shader = preload("res://environment/book_cloth.gdshader")
+	finish.set_shader_parameter("weave", preload("res://art/surfaces/weave.png"))
 	surface.set_material(finish)
 	return surface.commit()
 
-func _book_part(surface: SurfaceTool, shape: Array, center: Vector3, size: Vector3, tint: Color) -> void:
+func _book_part(surface: SurfaceTool, shape: Array, center: Vector3, size: Vector3, tint: Color, pages := false) -> void:
 	var vertices: PackedVector3Array = shape[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = shape[Mesh.ARRAY_NORMAL]
 	var indices: PackedInt32Array = shape[Mesh.ARRAY_INDEX]
+	var print_layer := vertices.size() == 4
 	for i in indices:
+		var normal := normals[i]
+		# Shelf contact hides the binding base. The page block meets the cover at +Z.
+		if (normal.y < -.9 and not pages) or (pages and normal.z > .9):
+			continue
+		var point := vertices[i]
+		var uv := Vector2(point.x, point.y)
+		var metres := Vector2(size.x, size.y)
+		if absf(normal.x) > .5:
+			uv.x = point.z
+			metres.x = size.z
+		elif absf(normal.y) > .5:
+			uv.y = point.z
+			metres.y = size.z
+		surface.set_uv(uv + Vector2(.5, .5))
+		surface.set_uv2(Vector2.ZERO if print_layer else -metres if pages else metres)
 		surface.set_color(tint)
 		surface.set_normal(normals[i])
 		surface.add_vertex(center + vertices[i] * size)

@@ -210,3 +210,22 @@ Godot NG 26443087b on Linux llvmpipe Compatibility, daylight. Hide one group at 
 Use the same 48 m range and 4 m margin as the library sign for mounting plates and fasteners only. Keep the two inexpensive trim groups intact. Switching the range on, off and back on preserved RGB, draw and primitive counts at every walking viewpoint. The approach test checks the range alongside the existing material and vertex comparisons.
 
 At the driving checkpoint the range reduced draws from 4,499 to 4,497 and submitted primitives from 653,107 to 649,459. The independent baseline and revised PNGs matched byte for byte. Twelve-frame block means with the range enabled, disabled and enabled again were 170.68, 182.09 and 178.82 ms. The spread is too large to infer a gameplay FPS improvement.
+
+## Cloth bindings and paper
+
+[Isolated comparison, original left](../verification/library-bindings.jpg) and [seven city sites, day left and midnight right](../verification/library-binding-sites.jpg). The [Hydestor school library display](https://www.hydestor.co.nz/library-case-study-ruapotaka-school) informed the alternating covers and spines. [Rebound Photo Poems](https://phmuseum.com/submissions/rebound-photo-poems) informed the contrast between the book cloth and paper. No reference artwork was added.
+
+The material uses the existing weave tile at a consistent physical scale across the different spine widths. A darker shoulder and foot give the bindings depth. Exposed paper sits inside the cover outline on top. The shader assigns separate roughness values to the printed details, cloth and paper within one surface. The two UV streams add vertex data. The inset is a shading effect, and the spines remain rectangular. The collection still repeats across the seven libraries. Revised assessment S70 D65 C70 M60 L60 I65, minimum 60, up from 55 for the previous uniform matte material. This score covers the displays only.
+
+Removing 88 bases hidden by shelves and 16 faces inside the covers saves 208 triangles per display, from 1,712 to 1,504. All four shaded views matched pixel for pixel with those faces present and removed. The approach scenario checked the shared material, 72 exposed tops and 16 page blocks per library, glazing clearance, shelf contact and non-overlap across 616 volumes.
+
+Linux Godot NG 26443087b Compatibility, llvmpipe with eight workers at 960 × 760. The same isolated views used ABBA BAAB with four settling and twelve measured frames per block. A is the previous single matte surface, B includes the shader and geometry reduction.
+
+| View | Draws both | Mean ms A → B | Median block ms A → B |
+|---|---:|---:|---:|
+| Close | 59 | 29.13 → 28.29 | 29.51 → 28.89 |
+| Oblique | 122 | 42.98 → 41.84 | 44.21 → 41.26 |
+| Distant dim | 140 | 22.41 → 21.32 | 22.48 → 21.15 |
+| Close dim | 68 | 31.30 → 31.87 | 30.67 → 31.65 |
+
+The dim close-up was slower. These isolated results do not establish city FPS or Windows performance.

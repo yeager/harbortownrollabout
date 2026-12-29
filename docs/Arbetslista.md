@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Shade 616 library books and remove hidden shelf contact faces](model-reviews/library-whole-building-20261227.md#cloth-bindings-and-paper)
 - [x] [Shade both library sign faces and share materials across seven sites](model-reviews/library-book-sign-20261220.md#opal-page-lighting)
 - [x] [Review the library return in daylight and at midnight with brushed steel](model-reviews/library-return-20261219.md#brushed-steel-hood)
 - [x] [Resolve the drive screenshot differences and compare 244 model imports](test-reviews/traffic-lane-scan-20261227.md#model-cache-comparison)

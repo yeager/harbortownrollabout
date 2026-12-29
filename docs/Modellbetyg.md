@@ -167,7 +167,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Car Wash](model-reviews/car-wash-whole-building-20261227.md#textile-rollers) | 70 | 65 | 75 | 60 | 70 | 80 | **60/100** |
 | [Hospital helipad](model-reviews/hospital-ward.md#helipad) | 70 | 65 | 75 | 55 | 65 | 75 | **55/100** |
 | [Library](model-reviews/library-whole-building-20261227.md#copper-roof) | 65 | 60 | 70 | 55 | 60 | 60 | **55/100** |
-| [Library book displays](model-reviews/library-whole-building-20261227.md#book-displays) | 70 | 65 | 70 | 55 | 60 | 65 | **55/100** |
+| [Library book displays](model-reviews/library-whole-building-20261227.md#cloth-bindings-and-paper) | 70 | 65 | 70 | 60 | 60 | 65 | **60/100** |
 | [Western libraries (six sites)](model-reviews/library-whole-building-20261227.md#copper-roof) | 65 | 60 | 65 | 55 | 55 | 60 | **55/100** |
 | [Book return](model-reviews/library-return-20261219.md#brushed-steel-hood) | 75 | 70 | 70 | 60 | 65 | 70 | **60/100** |
 | [Projecting library sign](model-reviews/library-book-sign-20261220.md#opal-page-lighting) | 75 | 65 | 75 | 60 | 60 | 70 | **60/100** |

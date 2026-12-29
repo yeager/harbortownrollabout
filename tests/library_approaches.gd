@@ -51,16 +51,30 @@ func verify() -> void:
 		assert(folds == 30)
 		var display := model.find_child("Book display contents", true, false) as MeshInstance3D
 		assert(display.mesh == exterior.books and display.mesh.get_surface_count() == 1)
+		var binding := display.get_active_material(0) as ShaderMaterial
+		assert(binding and binding.shader == preload("res://environment/book_cloth.gdshader"))
+		assert(binding.get_shader_parameter("weave") == preload("res://art/surfaces/weave.png"))
+		var arrays := display.mesh.surface_get_arrays(0)
+		var sizes: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var paper_faces := 0
+		var exposed_tops := 0
+		for vertex in arrays[Mesh.ARRAY_INDEX]:
+			if sizes[vertex].x < 0:
+				paper_faces += 1
+			elif sizes[vertex].y > .10 and normals[vertex].y > .9:
+				exposed_tops += 1
+		assert(paper_faces == 16 * 10 * 3 and exposed_tops == 72 * 6)
 		var points := display.transform * display.mesh.get_faces()
 		var shelves := model.find_children("Display shelf*", "MeshInstance3D", true, false)
-		assert(shelves.size() == 8 and points.size() == 1712 * 3)
+		assert(shelves.size() == 8 and points.size() == 1504 * 3)
 		var cursor := 0
 		for shelf: MeshInstance3D in shelves:
 			var bounds := shelf.transform * shelf.get_aabb()
 			var occupied: Array[AABB] = []
 			for book in 11:
 				# Nine spines with labels and two illustrated covers per shelf.
-				var count := (16 if book < 9 else 35) * 3
+				var count := (14 if book < 9 else 31) * 3
 				var volume := AABB(points[cursor], Vector3.ZERO)
 				for index in range(cursor, cursor + count):
 					volume = volume.expand(points[index])
