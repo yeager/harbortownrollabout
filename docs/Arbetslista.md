@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Reuse motorhome roof and window meshes across fleet instances](test-reviews/motorhome-mesh-reuse.md)
 - [x] [Bridge the motorhome cab ledge and fit a panoramic roof](model-reviews/east-fleet.md#motorhome-roof-transition)
 - [x] [Angle the motorhome vent blades and reflect the panorama in insulated glass](model-reviews/east-fleet.md#motorhome-glazing-and-vents)
 - [x] [Skip unchanged pump poses during a steady pour](test-reviews/pump-steady.md)

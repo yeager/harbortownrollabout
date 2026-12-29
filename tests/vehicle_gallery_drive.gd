@@ -53,6 +53,13 @@ func check_camper_lamps(game) -> bool:
 	var glass := game.vehicle_model.find_child("Living area and overcab glass", true, false) as MeshInstance3D
 	if not glass or glass.mesh.get_surface_count() != 1 or glass.get_active_material(0) != game.camper_glazing:
 		return false
+	for index in [game.MATREX, game.AIRSTRIM]:
+		var parked: Node3D = game.parked_cars[index]
+		for part: MeshInstance3D in [glass, trim]:
+			var other := parked.find_child(String(part.name), true, false) as MeshInstance3D
+			if not other or other == part or other.mesh != part.mesh:
+				printerr("Expected shared motorhome geometry with separate nodes for ", part.name)
+				return false
 	# Check the actual glazing in each opening after combining the seven panes.
 	var panes := {}
 	for point: Vector3 in glass.mesh.get_faces():

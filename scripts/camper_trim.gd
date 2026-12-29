@@ -3,6 +3,10 @@ extends RefCounted
 const GRAPHITE := Color("292e35")
 const ALLOY := Color("b5b9ba")
 
+# Both motorhomes use the same unmodified coach before the caravan is attached.
+static var _trim_mesh: ArrayMesh
+static var _glass_mesh: ArrayMesh
+
 # Side coordinates are longitudinal position and height, in metres.
 static func _face(st: SurfaceTool, side: int, depth: float, points: Array, tint: Color) -> void:
 	st.set_normal(Vector3(side, 0, 0))
@@ -70,7 +74,7 @@ static func _cap_row(section: Vector3) -> PackedVector3Array:
 	return row
 
 
-static func _fit_cap(st: SurfaceTool, model: Node3D) -> void:
+static func _build_glass(st: SurfaceTool, windows: Array[MeshInstance3D]) -> ArrayMesh:
 	var pane := SurfaceTool.new()
 	pane.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rows: Array[PackedVector3Array] = []
@@ -91,11 +95,7 @@ static func _fit_cap(st: SurfaceTool, model: Node3D) -> void:
 				surface.set_normal(across.cross(slope).normalized())
 				surface.add_vertex(rows[r][c])
 	# Keep the six bevelled window faces, but submit all opaque glass together.
-	var glass := MeshInstance3D.new()
-	glass.name = "Living area and overcab glass"
-	for side: MeshInstance3D in model.find_children("Living area window*", "MeshInstance3D", true, false):
-		if side.name.contains("gasket"):
-			continue
+	for side in windows:
 		var arrays := side.mesh.surface_get_arrays(0)
 		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
@@ -103,17 +103,13 @@ static func _fit_cap(st: SurfaceTool, model: Node3D) -> void:
 		for index in arrays[Mesh.ARRAY_INDEX]:
 			pane.set_normal((basis * normals[index]).normalized())
 			pane.add_vertex(side.transform * vertices[index])
-		glass.material_override = side.material_override
-		side.free()
 	pane.index()
-	glass.mesh = pane.commit()
-	model.add_child(glass)
+	return pane.commit()
 
 
-static func fit(model: Node3D) -> void:
+static func _build_meshes(seals: Array[MeshInstance3D], windows: Array[MeshInstance3D]) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var seals := model.find_children("Living area window gasket*", "MeshInstance3D", true, false)
 	for seal: MeshInstance3D in seals:
 		var bounds := seal.transform * seal.get_aabb()
 		_surround(st, 1 if bounds.get_center().x > 0 else -1, bounds)
@@ -137,12 +133,33 @@ static func fit(model: Node3D) -> void:
 					var top: bool = corner >= 2
 					st.add_vertex(Vector3(side * (1.155 if top else 1.164),
 							low + (.013 if top else 0.0), -2.13 if corner in [0, 3] else -1.71))
-	_fit_cap(st, model)
+	_glass_mesh = _build_glass(st, windows)
 	st.index()
+	_trim_mesh = st.commit()
+
+
+static func fit(model: Node3D, glazing: ShaderMaterial) -> void:
+	var seals: Array[MeshInstance3D] = []
+	var windows: Array[MeshInstance3D] = []
+	for part: MeshInstance3D in model.find_children("Living area window*", "MeshInstance3D", true, false):
+		if part.name.contains("gasket"):
+			seals.append(part)
+		else:
+			windows.append(part)
+	if _trim_mesh == null:
+		_build_meshes(seals, windows)
+	var glass := MeshInstance3D.new()
+	glass.name = "Living area and overcab glass"
+	glass.mesh = _glass_mesh
+	glass.material_override = glazing
+	model.add_child(glass)
+	for window in windows:
+		window.free()
+
 	var trim := seals.pop_back() as MeshInstance3D
 	trim.name = "Coach window seals and vent trim"
 	trim.transform = Transform3D.IDENTITY
-	trim.mesh = st.commit()
+	trim.mesh = _trim_mesh
 	var finish := ShaderMaterial.new()
 	finish.shader = preload("res://environment/camper_trim.gdshader")
 	trim.material_override = finish

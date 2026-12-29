@@ -28942,10 +28942,7 @@ func _build_road_model(index: int) -> Node3D:
 			camper_glazing = ShaderMaterial.new()
 			camper_glazing.shader = preload("res://environment/camper_glazing.gdshader")
 			camper_glazing.set_shader_parameter("skyline", preload("res://environment/portland_landing_pad.exr"))
-		for pane: MeshInstance3D in model.find_children("Living area window*", "MeshInstance3D", true, false):
-			if not pane.name.contains("gasket"):
-				pane.material_override = camper_glazing
-		preload("res://scripts/camper_trim.gd").fit(model)
+		preload("res://scripts/camper_trim.gd").fit(model, camper_glazing)
 		_fit_matrex_instruments(model)
 		_fit_matrex_pedals(model)
 		_tube_between(model, Vector3(.48, 1.386, 2.570), Vector3(.48, 1.322, 2.76),
