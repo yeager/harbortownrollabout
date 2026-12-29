@@ -2,6 +2,34 @@ extends SceneTree
 
 func _initialize() -> void: run.call_deferred()
 
+func check_wake(job) -> void:
+	var home: Transform3D = job.machine.transform
+	var mesh: Mesh = job.wake.mesh
+	var faces := mesh.get_faces()
+	assert(faces.size() == 64 * 3)
+	job.velocity = Vector2.RIGHT * 3
+	job._update_wake()
+	assert(not job.wake.visible)
+	for at in [Vector3(6.7,-.36,0), Vector3(3,-.36,0), Vector3(8,-.36,5)]:
+		job.machine.position = at
+		for i in 64:
+			job.velocity = Vector2.from_angle(i * TAU / 64) * 3
+			job._update_wake()
+			if is_equal_approx(at.x, 6.7):
+				assert(job.wake.visible)
+			if not job.wake.visible:
+				continue
+			assert(job.wake.mesh == mesh)
+			for vertex in faces:
+				var p: Vector3 = job.wake.transform * vertex
+				assert(p.x >= 2.0 - .0001 and p.x <= 11.8 + .0001 and absf(p.z) <= 7.6001)
+				assert(is_equal_approx(p.y, -.45))
+				assert(Vector2(p.x-at.x, p.z-at.z).dot(job.velocity) < 0)
+	job.velocity = Vector2.ZERO
+	job._update_wake()
+	assert(not job.wake.visible)
+	job.machine.transform = home
+
 func run() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -11,6 +39,7 @@ func run() -> void:
 	game._start_game()
 	var job = game.rescue_hovercraft_job
 	assert(job.driving and job.pose_allowed(job.machine.transform))
+	check_wake(job)
 	job.rescue()
 	assert(job.stage == 0)
 	# Fly to each marker using the same inertial controls as the player.

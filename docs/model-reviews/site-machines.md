@@ -74,3 +74,15 @@ The assembly check measured 48 mm minimum axial spacing to the rotating hub and 
 Pinned Godot NG 26443087b on Linux Compatibility, eight llvmpipe workers, directional shadows, 960 × 760. The four views submitted 27,964 → 25,660, 43,120 → 40,048, 37,380 → 34,308 and 53,592 → 49,752 primitives. Draw counts remained 48, 68, 57 and 88. The moving trial used a 5 m camera arc, turning rudders and spinning blades, six warm-up frames and 48 timed frames per block.
 
 Mean frame time went from 21.26 to 21.84 ms in ABBA BAAB order and 25.05 to 24.07 ms with order reversed. No reliable FPS gain or Windows conclusion.
+
+## Hovercraft wake
+
+[Four paired views](../verification/hovercraft-wake.jpg) show the original on the left and revised wake on the right, moving forward, reversing, drifting diagonally and viewed from astern. The [Neoteric flood rescue photographs](https://neoterichovercraft.blogspot.com/2015/05/neoteric-hovercraft-rescues-texas-flood.html) informed the soft edges of the white spray.
+
+Eight hard-edged boxes were attached to the stern even when the craft backed up. A single 64-triangle mesh now carries two widening foam crests with fading vertex alpha. One transform aligns them against velocity. Length depends on speed and available water. A conservative margin can hide the entire effect near the bank. This short trail follows instantaneous velocity and does not retain previous wave positions after a turn.
+
+At three basin positions, the rescue scenario exercised 64 directions each, checking visible vertices against the water bounds and direction of travel. It required a visible wake at every heading in the center and none when stationary or on the apron. Both pickups, return, restore and reset passed.
+
+On pinned Linux Godot NG 26443087b, baseline 22bdce49 and the revision used a single CPU affinity for headless wake updates. The previous inline update was extracted into a function for the comparison. Velocity cycled through 128 directions at 3 m/s while the craft remained at basin X 7. Four 16,000-call blocks per version in ABBA BAAB order averaged 2.146 → 0.495 µs per update. This excludes vehicle physics and rendering.
+
+The 960 × 760 Linux Compatibility captures used llvmpipe with eight workers. The driver clothing color varied across launches. The same four camera poses recorded 32 fewer primitives each, with draw counts unchanged at 120, 120, 120 and 225. No city FPS or Windows claim.

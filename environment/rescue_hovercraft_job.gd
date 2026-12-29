@@ -3,6 +3,8 @@ extends Node3D
 
 const Model := preload("res://environment/rescue_hovercraft_model.gd")
 const SITE := Vector3(-475,.80,90)
+const WATER_CENTER := Vector3(6.9, -.47, 0)
+const WATER_SIZE := Vector2(9.8, 15.2)
 const HOME := Vector3(-6.5,.12,0)
 const HOME_YAW := -PI/2
 const HULL := AABB(Vector3(-1.48,0,-2.6),Vector3(2.96,2.95,5.1))
@@ -21,7 +23,7 @@ var fan: Node3D
 var rudders: Array[Node3D] = []
 var grips: Array[Node3D] = []
 var markers: Array[Node3D] = []
-var wake: MultiMeshInstance3D
+var wake: MeshInstance3D
 var engine_audio: AudioStreamPlayer3D
 var driving := false
 var cab_view := false
@@ -52,9 +54,9 @@ func build(town: Node3D) -> void:
 	yard._box(self,"Basin end curb",Vector3(.25,.27,15),Vector3(11.85,-.32,0),Color("#899493"))
 	var water := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(9.8,15.2)
+	plane.size = WATER_SIZE
 	water.mesh = plane
-	water.position = Vector3(6.9,-.47,0)
+	water.position = WATER_CENTER
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(water)
 	var shader := Shader.new()
@@ -109,21 +111,61 @@ void fragment() {
 	_make_wake()
 
 func _make_wake() -> void:
-	wake = MultiMeshInstance3D.new()
-	var batch := MultiMesh.new()
-	batch.transform_format = MultiMesh.TRANSFORM_3D
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(.10,.012,.65)
+	# Two fading crests share a single surface. Local Z is normalized trail length.
+	wake = MeshInstance3D.new()
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for side in [-1.0, 1.0]:
+		var base := 0 if side < 0 else 9 * 3
+		for row in 9:
+			var t := row / 8.0
+			var center := .83 + t * (1.13 - .38 * t)
+			var spread := .10 + .14 * t
+			for lane in 3:
+				var density := (1.0 - t) * (.48 if row % 3 == 1 else .72)
+				surface.set_color(Color(.82, .96, .97, density if lane == 1 else 0.0))
+				surface.set_normal(Vector3.UP)
+				surface.add_vertex(Vector3(side * center + (lane - 1) * spread, 0, t))
+			if row == 0:
+				continue
+			for lane in 2:
+				var k := base + (row - 1) * 3 + lane
+				for index in [k, k+1, k+3, k+1, k+4, k+3]:
+					surface.add_index(index)
 	var foam := StandardMaterial3D.new()
-	foam.albedo_color = Color(.63,.85,.85,.55)
+	foam.vertex_color_use_as_albedo = true
+	foam.vertex_color_is_srgb = true
 	foam.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mesh.material = foam
-	batch.mesh = mesh
-	batch.instance_count = 8
-	wake.multimesh = batch
+	foam.roughness = .92
+	wake.mesh = surface.commit()
+	wake.material_override = foam
 	wake.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(wake)
 	wake.hide()
+
+func _update_wake() -> void:
+	var speed := velocity.length()
+	if machine.position.x <= WATER_CENTER.x - WATER_SIZE.x * .5 or speed <= .3:
+		wake.hide()
+		return
+	var back := Vector3(-velocity.x, 0, -velocity.y) / speed
+	var across := Vector3(back.z, 0, -back.x)
+	var start := machine.position + back * 1.65
+	start.y = WATER_CENTER.y + .02
+	# Keep both crests inside the water plane, including during sideways drift.
+	var margin := Vector3(WATER_SIZE.x, 0, WATER_SIZE.y) * .5 - across.abs() * 1.82
+	var offset := start - WATER_CENTER
+	if absf(offset.x) >= margin.x or absf(offset.z) >= margin.z:
+		wake.hide()
+		return
+	var trail := minf(2.85, (speed - .3) * 1.1)
+	if absf(back.x) > .00001:
+		trail = minf(trail, (margin.x - signf(back.x) * offset.x) / absf(back.x))
+	if absf(back.z) > .00001:
+		trail = minf(trail, (margin.z - signf(back.z) * offset.z) / absf(back.z))
+	wake.visible = trail > .05
+	if wake.visible:
+		wake.transform = Transform3D(Basis(across, Vector3.UP, back * trail), start)
 
 func can_board() -> bool:
 	return not driving and is_instance_valid(machine) and city.walker.visible and not city.scooter.visible \
@@ -252,17 +294,7 @@ func advance(keys: Vector2, delta: float) -> void:
 	fan.rotate_object_local(Vector3.BACK,delta*(12+absf(throttle)*36))
 	if not machine.transform.is_equal_approx(previous): city.replace_building_bound(machine_bound,machine.global_transform * HULL)
 	_pose_controls()
-	wake.visible = machine.position.x > 2 and velocity.length() > .3
-	if wake.visible:
-		var back := machine.to_global(Vector3(0,0,2.3))
-		wake.global_position = Vector3(back.x,SITE.y-.44,back.z)
-		wake.rotation.y = yaw
-		for i in 8:
-			var side := -1.0 if i < 4 else 1.0
-			var segment := i % 4
-			var offset := Vector3(side*(.55+segment*.24),0,.32+segment*.54)
-			var scale := Basis.from_scale(Vector3(1.0-segment*.16,1,1))
-			wake.multimesh.set_instance_transform(i,Transform3D(Basis(Vector3.UP,side*.40)*scale,offset))
+	_update_wake()
 
 func hint() -> String:
 	if stage == 3: return tr(RECEIPT)
@@ -276,6 +308,7 @@ func checkpoint() -> Dictionary:
 func reset() -> void:
 	if driving and not leave(true): return
 	machine.position = HOME
+	wake.hide()
 	yaw = HOME_YAW
 	machine.rotation.y = yaw
 	stage = 0
