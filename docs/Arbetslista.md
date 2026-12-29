@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Clarify bulldozer glazing and check painted panels in the construction bay](model-reviews/civic-fleet.md#bulldozer-cab-and-enamel).
 - [x] [Reduce wheel loader bonnet clipping and distinguish bucket steel from polished wear edges](model-reviews/district-fleet.md#wheel-loader-finishes).
 - [x] [Separate family estate rear lamp surrounds from graphite trim and verify brake lighting](model-reviews/civic-fleet.md#family-estate-rear-lights).
 - [x] [Check traffic moped geometry at five distances and reject the visible wrist defect](test-reviews/traffic-moped-geometry.md).

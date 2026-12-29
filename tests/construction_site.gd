@@ -515,6 +515,20 @@ func verify() -> void:
 		quit(1)
 		return
 	blade_edges.append_array(corner_bits)
+	var panes := 0
+	for part: MeshInstance3D in game.vehicle_model.find_children("*", "MeshInstance3D", true, false):
+		if part.name.begins_with("Side cab glass") or part.name in ["Rear window", "Windscreen"]:
+			var glass := part.get_active_material(0) as StandardMaterial3D
+			assert(glass.cull_mode == BaseMaterial3D.CULL_BACK)
+			assert(glass.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA)
+			assert(glass.albedo_color.a > .2 and glass.albedo_color.a < .4)
+			panes += 1
+	assert(panes == 4)
+	for label in ["Engine bonnet", "Bonnet top panel", "Rear counterweight"]:
+		var panel := game.vehicle_model.find_child(label, true, false) as MeshInstance3D
+		var paint := panel.get_active_material(0) as StandardMaterial3D
+		assert(paint.metallic == 0.0 and paint.normal_enabled and paint.normal_texture)
+		assert(paint.roughness_texture and paint.roughness_texture_channel == BaseMaterial3D.TEXTURE_CHANNEL_GREEN)
 	var tracks = game.bulldozer_tracks
 	var track_length: float = tracks.circuit.get_baked_length()
 	if tracks.sprockets.size() != 2 or tracks.belts.size() != 2:

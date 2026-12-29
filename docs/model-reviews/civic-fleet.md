@@ -155,3 +155,17 @@ The [outer lamp assembly photograph](https://www.ebay.de/itm/165656049869) shows
 Godot NG 26443087b on Linux llvmpipe at 960 × 760 used the game's rear light functions in an isolated comparison with reduced sun and ambient energy for the night simulation. Draws and primitives matched within each pair (1,500 and 295,060 wide, 1,152 and 282,100 close). This does not establish an FPS gain. The estate wheel test checks all four housings share the unlit finish under braking alongside the existing nine lens and wheel checks.
 
 Material response rises from 55 to 60 for a provisional **60/100**. The shallow housing, limited internal reflector detail and clipped white paint highlights still need work.
+
+## Bulldozer cab and enamel
+
+The [D5 reference](https://thompsontractor.com/new-equipment/machines/dozers/d5-dozer-2/) informed the contrast between the ochre panels and cool cab glazing. Blender 5.3.1 inspection used the procedural build before export and a separate import of the delivered GLB. The bonnet, top panel, counterweight and sampled windows had one UV layer each, with 54 source faces and 108 delivered triangles per part.
+
+The closed window solids now use back-face culling and alpha blending without a depth prepass. That keeps the seat visible from outside and reduces the green cast from inside. The two enamel finishes use dielectric reflectance and the project's grain normal and roughness textures. The worn blade and tracks retain their own materials.
+
+![Original at left and revised at right, including a view from inside](../verification/dozer-finishes.jpg)
+
+![Construction bay, occupied cab and forward view from a manually placed camera](../verification/dozer-town.jpg)
+
+The construction site test checks the four active panes and three enamel panels, track movement, pallet pushing, blade clearance and re-entry. Material response rises from 55 to 60 for a provisional **60/100**. The boxy frame and broad rear panel remain visible. Night reflections and wet glass are unverified.
+
+Godot NG 26443087b on Linux llvmpipe with eight workers, isolated models at 960 × 760, ABBA BAAB per view, four settling and twelve timed frames per block. In picture order draws fell by 12, 13, 8, 4 and 1 with unchanged primitive counts. Mean ms/frame changed from 41.11 to 39.35, 43.40 to 45.66, 41.81 to 43.24, 48.31 to 46.21 and 35.16 to 33.40. Timing was mixed and establishes no gameplay speedup.
