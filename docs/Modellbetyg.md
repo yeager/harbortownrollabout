@@ -41,7 +41,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Wheel loader | 75 | 75 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Enamel and steel](model-reviews/district-fleet.md#wheel-loader-finishes) |
 | Farm tractor | 75 | 75 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 21](model-reviews/district-fleet.md) |
 | Food truck | 70 | 70 | 70 | 60 | 65 | 70 | **60/100** | 40 | [Shutter and doors](model-reviews/district-fleet.md#closed-food-truck) |
-| Ride-on mower | 70 | 70 | 75 | 55 | 65 | 75 | **55/100** | 45 | [Rider fit](model-reviews/district-fleet.md#ride-on-mower-controls) |
+| Ride-on mower | 70 | 70 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Orange covers](model-reviews/district-fleet.md#ride-on-mower-enamel) |
 | Garbage truck | 65 | 65 | 70 | 55 | 60 | 65 | **55/100** | 45 | [Wheel hardware](model-reviews/district-fleet.md#refuse-truck-wheel-hardware) |
 | Shopping trike | 75 | 65 | 70 | 55 | 75 | 65 | **55/100** | 45 | [Shell and glazing](model-reviews/district-fleet.md#shopping-trike-shell-and-glazing) |
 | Pickup truck | 65 | 65 | 65 | 55 | 55 | 70 | **55/100** | 45 | [Road ID 26](model-reviews/district-fleet.md) |
@@ -212,7 +212,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 21 | Wheel loader | Road ID 20 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 22 | Farm tractor | Road ID 21 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 23 | Food truck | Road ID 22 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 24 | Ride-on mower | Road ID 23 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 24 | Ride-on mower | Road ID 23 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 25 | Garbage truck | Road ID 24 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 26 | Shopping trike | Road ID 25 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 27 | Pickup truck | Road ID 26 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |

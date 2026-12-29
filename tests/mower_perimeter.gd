@@ -42,6 +42,13 @@ func check_perimeter() -> void:
 	root.add_child(game)
 	game._on_vehicle_selected(game.MOWER)
 	game._start_game()
+	for part_name in ["Wheel arch", "Engine bonnet", "Bonnet lid", "Seat cushion", "Seat back", "Cutting deck"]:
+		var part := game.vehicle_model.find_child(part_name, true, false) as MeshInstance3D
+		assert(part != null)
+		var finish := part.mesh.surface_get_material(0) as StandardMaterial3D
+		assert(finish and finish.metallic == 0.0 and finish.cull_mode == BaseMaterial3D.CULL_BACK)
+		assert(finish.normal_enabled and finish.normal_texture and finish.roughness_texture)
+		assert(not finish.detail_enabled and part.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_TEX_UV)
 	if not check_rider_fit(game):
 		quit(1)
 		return

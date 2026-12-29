@@ -38,6 +38,7 @@ func _post_import(scene: Node) -> Object:
 	var porsje_instrument_finishes: Dictionary[String, StandardMaterial3D] = {}
 	var is_freezer := get_source_file().get_file() == "ice_cream_van.glb"
 	var van_finishes: Dictionary[String, StandardMaterial3D] = {}
+	var is_mower := get_source_file().get_file() == "ride_on_mower.glb"
 	var is_loader := get_source_file().get_file() == "wheel_loader.glb"
 	var is_porsje_917 := get_source_file().get_file() == "porsje_917.glb"
 	if scene is MeshInstance3D:
@@ -50,6 +51,8 @@ func _post_import(scene: Node) -> Object:
 			var mat := mesh.get_active_material(i) as StandardMaterial3D
 			if is_freezer and mat:
 				_apply_van_finish(mesh, i, mat, van_finishes)
+			if is_mower and mat and _apply_mower_finish(mat):
+				continue
 			if is_loader and mat and not mat.roughness_texture:
 				_apply_loader_finish(mat)
 			if is_porsje_917:
@@ -80,6 +83,32 @@ func _post_import(scene: Node) -> Object:
 			elif mat and not mat.detail_enabled and not mat.albedo_texture:
 				apply_finish(mat)
 	return scene
+
+func _apply_mower_finish(mat: StandardMaterial3D) -> bool:
+	# Use the authored UVs on the closed covers instead of projecting a colour tile.
+	match mat.resource_name:
+		"Tangerine enamel", "Bonnet orange enamel", "Bonnet satin service cover":
+			mat.albedo_color = Color("#d85816")
+			mat.roughness = .46 if mat.resource_name == "Bonnet satin service cover" else .37
+		"Cutting deck powder coat":
+			mat.albedo_color = Color("#c54d13")
+		"Cutting deck rolled edge":
+			mat.albedo_color = Color("#963810")
+		"Seat vinyl":
+			mat.albedo_color = Color("#282b2d")
+			mat.roughness = .55
+		_:
+			return false
+	mat.cull_mode = BaseMaterial3D.CULL_BACK
+	mat.metallic = 0.0
+	mat.metallic_specular = .32
+	mat.normal_enabled = true
+	mat.normal_texture = preload("res://art/surfaces/fine_grain_normal.png")
+	mat.normal_scale = .55 if mat.resource_name == "Seat vinyl" else .22
+	mat.roughness_texture = preload("res://art/surfaces/fine_grain_rm.png")
+	mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+	mat.uv1_scale = Vector3.ONE * 12.0
+	return true
 
 func _fit_closed_kitchen(scene: Node) -> void:
 	var shutter := scene.find_child("Latched service shutter", true, false) as MeshInstance3D
