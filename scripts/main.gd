@@ -1678,6 +1678,7 @@ var hull_contact := AudioStreamPlayer3D.new()
 var launch_shift := AudioStreamPlayer3D.new()
 var launch_wash := AudioStreamPlayer3D.new()
 const LAUNCH_CLEATS := [Vector3(80.67,.09,45.08), Vector3(80.67,.09,46.92)]
+const LAUNCH_GELCOAT := Color("#c6cbc9")
 const LAUNCH_BERTH := Vector3(79,-.94,46)
 const POLICE_HULL_BOW_Z := -6.60
 const POLICE_HULL_STERN_Z := 5.90
@@ -12722,10 +12723,9 @@ func _finish_launch_shells(model: Node3D) -> void:
 			shell.set_surface_override_material(0, backrest)
 	for label in ["Centre console", "Outboard cowling"]:
 		var part := model.find_child(label, true, false) as MeshInstance3D
-		var original := part.get_active_material(0) as BaseMaterial3D
 		var finish := ShaderMaterial.new()
 		finish.shader = preload("res://environment/motorboat_shell.gdshader")
-		finish.set_shader_parameter("gelcoat", original.albedo_color)
+		finish.set_shader_parameter("gelcoat", LAUNCH_GELCOAT)
 		finish.set_shader_parameter("cowling", label == "Outboard cowling")
 		part.set_surface_override_material(0, finish)
 	# Retain imported mesh LODs. Omit only tiny hardware at distance.
@@ -12810,18 +12810,20 @@ func _build_marina(rail_metal: Material) -> void:
 		var is_stripe := original.resource_name == "Waterline blue stripe"
 		# Leave highlight headroom on the sun-facing gelcoat and inner bow.
 		if not is_stripe:
-			finish.albedo_color = Color("#c6cbc9")
+			finish.albedo_color = LAUNCH_GELCOAT
 		finish.metallic = 0.0
 		finish.roughness = .38 if is_stripe else .30
 		finish.clearcoat_enabled = true
 		finish.clearcoat = .28 if is_stripe else .56
 		finish.clearcoat_roughness = .36 if is_stripe else .24
 		launch_hull.set_surface_override_material(surface, finish)
+		if not is_stripe:
+			for bench: MeshInstance3D in launch_model.find_children("Bench locker*", "MeshInstance3D", true, false):
+				bench.set_surface_override_material(0, finish)
 	var deck := launch_model.find_child("Forward casting deck", true, false) as MeshInstance3D
-	var deck_finish := deck.get_active_material(0) as BaseMaterial3D
 	var nonskid := ShaderMaterial.new()
 	nonskid.shader = preload("res://environment/motorboat_deck.gdshader")
-	nonskid.set_shader_parameter("gelcoat", deck_finish.albedo_color)
+	nonskid.set_shader_parameter("gelcoat", LAUNCH_GELCOAT)
 	nonskid.set_shader_parameter("half_size", deck.get_aabb().size * .5)
 	deck.material_override = nonskid
 	var locker := launch_model.find_child("Bow locker lid", true, false) as MeshInstance3D

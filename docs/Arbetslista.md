@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Match motorboat console, deck, lockers and cowling to the hull finish and compare six views](model-reviews/special-fleet.md#motorboat-finish-consistency)
 - [x] [Fit the motorboat stern cleats to the hull taper and verify both lines during wakes](model-reviews/special-fleet.md#motorboat-stern-cleats)
 - [x] [Seat both motorboat landing cleats on the pier and check the mooring lines](model-reviews/special-fleet.md#motorboat-landing-cleats)
 - [x] [Preserve spruce outlines while reducing intermediate geometry on the junction drive](test-reviews/junction-tree-lod.md#spruce-shoots)

@@ -219,3 +219,13 @@ The boat_wakes scenario passed headless and with Xvfb. Both runs check seating a
 On Linux Godot NG 26443087b Compatibility, llvmpipe, seed 74 and 38 degree field of view, aim at launch-local (.842,.58,1.92) from offsets (.53,.19,.32) and (.06,.43,-.45). After nine frames in each view in modes 0 and 2, draws fell from 183, 285, 217 and 210 to 160, 273, 193 and 184. This is a close-up draw comparison only. The batch also keeps screw geometry beyond the original 12 m screw cutoff.
 
 The graphical boat_wakes test caught a displaced rope during development. After correction both headless and graphical tests confirmed eight points beneath the feet against the imported hull within 1 mm, plus rope contact while the civilian boat moved under wake action during police boat use. The graphical run also checked the actual three instance transforms. Boat helm fit passed for both skippers.
+
+## Motorboat finish consistency
+
+[Berth comparison](../verification/motorboat-finish.jpg) with the previous finish on the left. The [Regulator console and foredeck](https://www.regulatormarine.com/boats/28/) show pale mouldings with visible edge shading. The bench locker bases now share the hull's nonmetallic clearcoat. The console, cowling, casting deck and hatch rim use its ivory tint while retaining their individual grip, hatch and stripe shaders.
+
+Linux Godot NG 26443087b Compatibility, llvmpipe, seed 74, paused city, 40 degree lens. In each of time modes 0 and 2, compare from (1.7,1.9,3.8) towards (0,.56,1.9), then use the overhead and bow positions from the gelcoat review. Switch original, revised, revised, original with four settling and two sampled frames per block. The original uses the GLB albedos on the four shaders and imported materials on both bench lockers.
+
+Across the three 960 × 760 daylight frames the pure-white RGB count fell from 72,122 to 48,034 before JPEG encoding. The largest reduction came from the stern view (43,067 to 24,194). These whole-frame counts include unrelated highlights. The other three views held at 833, 1 and 124. Draw counts remained 500, 478, 1030, 308, 331 and 739. No FPS claim. The helm scenario checks all six surfaces and both skippers.
+
+Detail rises to 60 for the fitted tapered cleats, four fasteners per foot and visible engine cover transitions. The cowling remains faceted and its top still clips. Likeness stays at 55 given the different seating and absent canopy compared with row 69.

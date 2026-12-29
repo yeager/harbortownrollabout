@@ -37,10 +37,18 @@ func run() -> void:
 		if base.resource_name == "Ivory gelcoat":
 			assert(finish != base and finish.clearcoat_enabled)
 			assert(finish.albedo_color.is_equal_approx(Color("#c6cbc9")))
+			var benches := game.launch.find_children("Bench locker*", "MeshInstance3D", true, false) as Array[Node]
+			assert(benches.size() == 2)
+			for bench: MeshInstance3D in benches:
+				assert(bench.get_active_material(0) == finish)
 			ivory_found = true
 		else:
 			assert(finish.albedo_color == base.albedo_color)
 	assert(ivory_found)
+	for label in ["Centre console", "Outboard cowling", "Forward casting deck", "Bow locker lid"]:
+		var piece := game.launch.find_child(label, true, false) as MeshInstance3D
+		var paint := piece.get_active_material(0) as ShaderMaterial
+		assert(paint.get_shader_parameter("gelcoat").is_equal_approx(game.LAUNCH_GELCOAT))
 	for label in ["Forward casting deck", "Bow locker lid"]:
 		var panel := game.launch.find_child(label, true, false) as MeshInstance3D
 		var grip := panel.material_override as ShaderMaterial

@@ -81,7 +81,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Cruiser motorcycle | 70 | 70 | 70 | 60 | 60 | 60 | **60/100** | 40 | [Grip and cuff](model-reviews/south-fleet.md#cruiser-grip-and-cuff) and [saddle](model-reviews/south-fleet.md#cruiser-saddle-and-alloy) |
 | Tracked excavator | 75 | 75 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Slot 67](model-reviews/special-fleet.md) |
 | Tram | 70 | 75 | 75 | 60 | 65 | 70 | **60/100** | 40 | [Slot 68](model-reviews/special-fleet.md) |
-| Motorboat | 60 | 55 | 65 | 60 | 55 | 60 | **55/100** | 45 | [Hull finish](model-reviews/special-fleet.md#motorboat-gelcoat) |
+| Motorboat | 60 | 60 | 65 | 60 | 55 | 60 | **55/100** | 45 | [Fittings and finish](model-reviews/special-fleet.md#motorboat-finish-consistency) |
 | Combine harvester | 70 | 70 | 70 | 55 | 65 | 65 | **55/100** | 45 | [Slot 70](model-reviews/special-fleet.md) |
 | Mobile crane | 60 | 70 | 65 | 55 | 55 | 60 | **55/100** | 45 | [Carrier controls and glazing](model-reviews/special-fleet.md#carrier-controls-and-glazing) |
 | Warehouse forklift | 65 | 65 | 70 | 60 | 60 | 60 | **60/100** | 40 | [Counterweight and grille](model-reviews/special-fleet.md#forklift-counterweight) |
