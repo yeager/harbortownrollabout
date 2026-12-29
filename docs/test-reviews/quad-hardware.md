@@ -34,3 +34,20 @@ Toggle source and group visibility on the same imported geometry. Run 0 uses ori
 Use the imported quad alone on the same path with wheel spin, no steering and a shadow-casting directional light rotated (-42,30,0) degrees. Skip two complete warm-up passes and five settling frames per block. Record eight 36-frame blocks in ABBA BAAB order and reverse the order in a second process. No screenshots during this measurement.
 
 The [first isolated run](../verification/quad-isolated.csv) and [reverse](../verification/quad-isolated-reverse.csv) both reduced mean draws from 829 to 573. Throughput fell from 27.23 to 26.72 and 30.54 to 28.61 FPS. Do not retry this runtime grouping without a new reason.
+
+## Moving wheel merge
+
+At 5009ffe8, a second [seat](../model-reviews/east-fleet.md#quad-saddle) close-up run confirmed the software rendering cost. Median times across eight blocks of 16 frames went from 34.54 to 43.27 ms in bright light and 42.14 to 50.50 ms in dim light. A Lambert variant with vertex grain coordinates and linear seam ramps changed the edges and gave mixed close-up times (28.60 to 28.58 ms and 29.02 to 29.17 ms in a separate process). Keep the original finish.
+
+Turning off shadow casting on 106 detail meshes changed 2,867 to 6,941 pixels per view by over 15 RGB levels in at least one channel. Keep those shadows.
+
+A separate trial used parked_vehicle_batch.build with local coordinates and explicit selections on each moving wheel (18 lugs and five spokes) and the body (14 ribs). Unlike the earlier MultiMesh experiment, this produced five ArrayMesh nodes with nine surfaces. The [six paired views](../verification/quad-merge.jpg) show original on the left and merged on the right. Only one pixel across all six pairs differed by over 15 levels.
+
+The [moving samples](../verification/quad-merge.csv) used Godot NG 26443087b, Compatibility, Linux llvmpipe, eight workers and 960 × 760. Each block settled for eight frames before measuring 36 frames from a 43-degree camera sweeping from −0.65 to 2.75 radians at radii 2.1 to 5.1 m. Wheels rolled one turn with front steering up to 0.38 radians. The isolated ATV stood over a plane under one shadowed directional light.
+
+| Order (B merged) | Original FPS | Merged FPS | Original median ms | Merged median ms |
+| --- | ---: | ---: | ---: | ---: |
+| ABBA BAAB | 26.80 | 26.01 | 36.06 | 38.78 |
+| BAAB ABBA | 28.27 | 27.19 | 35.28 | 36.55 |
+
+Average draws fell from 657 to 456 while primitives rose from 133,615 to 137,044. Both orders lost throughput. Reject the merge pending new evidence such as a hardware profile identifying submission as the bottleneck. No Windows or full-city speedup was measured.

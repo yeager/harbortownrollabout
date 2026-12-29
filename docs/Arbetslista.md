@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Measure quad close-up cost and reject slower wheel merges](test-reviews/quad-hardware.md#moving-wheel-merge).
 - [x] [Fit matching vinyl to the quad saddle and passenger cushion](model-reviews/east-fleet.md#quad-saddle).
 - [x] [Share identical quad hardware on import and reject slower runtime grouping](test-reviews/quad-hardware.md).
 - [x] [Add longitudinal oak grain to the arcade and school waiting benches](model-reviews/arcade-bench.md#oak-boards).
