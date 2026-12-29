@@ -30888,11 +30888,12 @@ func _load_vehicle_model() -> void:
 			reverse_monitor.global_transform = Transform3D(facing, screen_center + facing.z * .028)
 			dash_speed = Label3D.new()
 			dash_speed.font_size = 56
-			dash_speed.pixel_size = .00135
+			dash_speed.pixel_size = .00078
 			dash_speed.outline_size = 0
 			dash_speed.modulate = Color("#def4f7")
 			vehicle_model.add_child(dash_speed)
-			dash_speed.global_transform = reverse_monitor.global_transform.translated_local(Vector3(0, 0, .002))
+			dash_speed.global_transform = reverse_monitor.global_transform.translated_local(Vector3(-.12, .042, .002))
+			_size_world_sign(dash_speed, .195)
 	if vehicle_index == LADDER_TRUCK:
 		reverse_camera_lens = vehicle_model.find_child("Rear camera optical glass", true, false) as MeshInstance3D
 		if reverse_camera_lens:

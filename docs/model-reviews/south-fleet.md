@@ -102,3 +102,7 @@ Pinned Linux Godot NG Compatibility on llvmpipe with eight workers, directional 
 [Axel and Alma](../verification/ev-driver.jpg) show the former torso and camera placement on the left and the revised fit on the right. Both columns use the revised legs. The [driver photograph](https://celebmafia.com/jojo-siwa-and-girlfriend-dakayla-wilson-hit-starbucks-in-brand-new-tesla-cybertruck-11-08-2024-4329936/) informed the sightline. The in-game seat and glass determine the actual fit.
 
 The previous eye height of 1.476 m barely cleared the 1.456 m rim. Axel now sits at roughly 1.60 m eye height and Alma at 1.56 m. The gallery test checks seat and floor contact, windscreen clearance, grips and camera alignment for each driver. The speed label still extends beyond the right edge in the narrow Linux software captures. Overall score remains 60/100.
+
+### Speed display follow-up
+
+The speed label now occupies the driver side of the central display. The reverse feed keeps its original center. The existing sign fitter limits text to 195 mm when the reading changes. [Six cockpit crops](../verification/ev-speed.jpg) show Axel on the left and Alma on the right at 0, 36 and 125 km/h in the 960 × 760 Linux Compatibility view. Each crop reaches the right edge of the frame. The units are now fully visible. These checks cover the default cockpit angle.

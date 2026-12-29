@@ -1891,6 +1891,12 @@ func check_driving(game) -> void:
 				if index == game.SYBERTRAK:
 					var eyes: Vector3 = game.road_driver.get_node("Face").to_global(Vector3(0,.0139,-.1073))
 					assert(game.camera.global_position.distance_to(eyes) < .005)
+					var display: Label3D = game.dash_speed
+					for edge in [-.0975, .0975]:
+						var point: Vector3 = game.camera.to_local(display.to_global(Vector3(edge, 0, 0)))
+						# Test the 960 × 760 cockpit even on a square headless viewport.
+						var half_height := -point.z * tan(deg_to_rad(game.camera.fov * .5))
+						assert(absf(point.x) < half_height * 960.0 / 760.0 and absf(point.y) < half_height)
 				if not game.cockpit_view or game.road_driver.is_visible_in_tree():
 					printerr("Driver camera must hide the seated player on ", tile.text, " for ", character)
 					quit(1)

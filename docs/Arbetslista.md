@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Keep electric pickup speed units visible for both drivers](model-reviews/south-fleet.md#speed-display-follow-up)
 - [x] [Fit both electric pickup drivers and align their cockpit views](model-reviews/south-fleet.md#electric-pickup-driving-position)
 - [x] [Texture the electric pickup liner and cladding and cull closed backfaces](model-reviews/south-fleet.md#electric-pickup-cladding)
 - [x] [Fit camper van privacy glass and brushed alloy wheels and cull closed backfaces](model-reviews/east-fleet.md#camper-van-glazing-and-alloy)
