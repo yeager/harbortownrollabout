@@ -211,3 +211,13 @@ Pinned Linux Godot NG Compatibility with llvmpipe, eight workers at 960 × 760. 
 The isolated results do not establish city or Windows FPS. Material 55 → 60 brings the provisional overall rating to **60/100**. The shallow nose, thin windscreen surround and simplified hubs remain visible.
 
 [Street views](../verification/van-street.jpg) show the assembled van. A star overlay obscures part of the rear doors in the second capture. The isolated views show both panes unobstructed.
+
+## Long-nose truck trailer
+
+The [dry van side view](https://www.tecequipment.com/inventory/150103460268/) informed the contrast between the light panels, narrow seams and reflective edge. [Four paired views](../verification/trailer-silver.jpg) compare the old left column with the new right column. The original sunlit wall clipped to white. The revised silver enamel separates the doors from their hardware and keeps the side seams visible. The illuminated front panel at pixel (250, 380) in the third 960 × 760 view reads (175, 183, 186). The sleeper still needs more finish variation. Material 55 to 60, provisional minimum 60.
+
+All 58 original strips had matching position and normal arrays. Two shared batches follow the articulated trailer. Each side keeps 29 original local placements and uses a rectangular section in the original bounds. This gives up the small end bevels. Keeping the original rounded profiles in batches increased close-up frame time in the first trial. The first lighter enamel trial still clipped in the sun.
+
+Linux Compatibility llvmpipe with shadows, 960 × 760, four alternating blocks per variant per view, four warm-up frames then twelve moving frames each. The studio comparison used separate material instances for the candidate to keep the control unchanged. Draw calls fell from 331 to 238, 804 to 692, 408 to 396 and 1004 to 838. Mean milliseconds changed from 45.22 to 44.10, 31.83 to 32.53, 55.14 to 53.51 and 50.42 to 47.63. These isolated results do not establish city FPS.
+
+The saved enamel reproduced all four candidate RGB frames exactly. The focused cab, semitrailer and gallery tests passed, including the shared seam banks on the parked and driven truck.

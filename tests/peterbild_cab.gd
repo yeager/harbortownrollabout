@@ -12,6 +12,15 @@ func run() -> void:
 		game._on_vehicle_selected(index)
 		await game._start_game()
 		game.set_process(false)
+		for model: Node3D in [game.vehicle_model, game.parked_cars[index]]:
+			var hitch := model.find_child("Trailer articulation", true, false)
+			var banks := hitch.find_children("Trailer seam bank*", "MultiMeshInstance3D", false, false)
+			assert(banks.size() == 2)
+			for bank: MultiMeshInstance3D in banks:
+				assert(bank.multimesh.instance_count == 29)
+				assert(bank.multimesh in game._trailer_seams)
+			for seam: MeshInstance3D in hitch.find_children("Pressed side seam*", "MeshInstance3D", false, false):
+				assert(not seam.visible)
 		for alma in [false, true]:
 			game._select_player_profile(alma, false)
 			var cushion = game.vehicle_model.find_child("Peterbild seat cushion", true, false)

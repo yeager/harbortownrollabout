@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Revise trailer silver and batch its side seams](model-reviews/east-fleet.md#long-nose-truck-trailer)
 - [x] [Fit and batch the luxury saloon grille](model-reviews/south-fleet.md#luxury-saloon-grille)
 - [x] [Avoid repeated dashboard speed formatting](test-reviews/dash-reading.md)
 - [x] [Keep electric pickup speed units visible for both drivers](model-reviews/south-fleet.md#speed-display-follow-up)

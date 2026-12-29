@@ -240,6 +240,7 @@ var apartment_lights: Array[StandardMaterial3D] = []
 var quay_stair_light: StandardMaterial3D
 var city_env: Environment
 var camper_glazing: ShaderMaterial
+var _trailer_seams: Array[MultiMesh] = []
 var _saloon_grille: MultiMesh
 var _pickup_finishes := {}
 var rally_coupe_glazing: ShaderMaterial
@@ -28910,6 +28911,42 @@ func _instantiate_road_model(index: int) -> Node3D:
 	return model
 
 
+func _fit_trailer_seams(model: Node3D) -> void:
+	var hitch := model.find_child("Trailer articulation", true, false)
+	if not hitch:
+		return
+	var seams := hitch.find_children("Pressed side seam*", "MeshInstance3D", false, false)
+	if seams.size() != 58:
+		return
+	if _trailer_seams.is_empty():
+		var sample := seams[0] as MeshInstance3D
+		var satin := sample.get_active_material(0).duplicate() as StandardMaterial3D
+		satin.cull_mode = BaseMaterial3D.CULL_BACK
+		satin.albedo_color = Color("#c6cbcf")
+		satin.metallic = .48
+		satin.roughness = .42
+		var mesh := BoxMesh.new()
+		mesh.size = sample.get_aabb().size
+		mesh.material = satin
+		for side in [-1, 1]:
+			var batch := MultiMesh.new()
+			batch.transform_format = MultiMesh.TRANSFORM_3D
+			batch.mesh = mesh
+			batch.instance_count = 29
+			var index := 0
+			for seam: MeshInstance3D in seams:
+				if seam.position.x * side > 0:
+					batch.set_instance_transform(index, seam.transform)
+					index += 1
+			_trailer_seams.append(batch)
+	for batch in _trailer_seams:
+		var strip := MultiMeshInstance3D.new()
+		strip.name = "Trailer seam bank"
+		strip.multimesh = batch
+		hitch.add_child(strip, true)
+	for seam in seams:
+		seam.hide()
+
 func _fit_saloon_grille(model: Node3D) -> void:
 	var blades := model.find_children("Radiator chrome blade*", "MeshInstance3D", true, false)
 	if blades.size() != 21:
@@ -29074,6 +29111,8 @@ func _build_road_model(index: int) -> Node3D:
 			camper_glazing = ShaderMaterial.new()
 			camper_glazing.shader = preload("res://environment/camper_glazing.gdshader")
 			camper_glazing.set_shader_parameter("skyline", preload("res://environment/portland_landing_pad.exr"))
+	if index == PETERBILD:
+		_fit_trailer_seams(model)
 	if index == MAYBAR:
 		_fit_saloon_grille(model)
 	if index == SYBERTRAK:

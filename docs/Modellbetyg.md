@@ -67,7 +67,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Grand tourer | 65 | 65 | 70 | 60 | 60 | 60 | **60/100** | 40 | [Roof and shoulders](model-reviews/east-fleet.md#grand-tourer-roof-and-shoulders) |
 | Motorhome | 65 | 65 | 65 | 60 | 60 | 65 | **60/100** | 40 | [Road ID 49](model-reviews/east-fleet.md#motorhome-roof-transition) |
 | All-terrain vehicle | 65 | 70 | 60 | 60 | 60 | 70 | **60/100** | 40 | [Quad saddle](model-reviews/east-fleet.md#quad-saddle) |
-| Long-nose truck | 75 | 70 | 70 | 55 | 65 | 65 | **55/100** | 45 | [Road ID 51](model-reviews/east-fleet.md) |
+| Long-nose truck | 75 | 70 | 70 | 60 | 65 | 65 | **60/100** | 40 | [Trailer finish](model-reviews/east-fleet.md#long-nose-truck-trailer) |
 | Motorhome with caravan | 65 | 65 | 70 | 60 | 60 | 65 | **60/100** | 40 | [Road ID 52](model-reviews/east-fleet.md#motorhome-roof-transition) |
 | Camper van | 65 | 60 | 70 | 60 | 60 | 70 | **60/100** | 40 | [Glazing and alloy](model-reviews/east-fleet.md#camper-van-glazing-and-alloy) |
 | Electric pickup | 75 | 65 | 65 | 60 | 70 | 70 | **60/100** | 40 | [Cladding](model-reviews/south-fleet.md#electric-pickup-cladding) |
@@ -245,7 +245,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 49 | Grand tourer | Road ID 48 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 50 | Motorhome | Road ID 49 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 51 | All-terrain vehicle | Road ID 50 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 52 | Long-nose truck | Road ID 51 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 52 | Long-nose truck | Road ID 51 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 53 | Motorhome with caravan | Road ID 52 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 54 | Camper van | Road ID 53 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 55 | Electric pickup | Road ID 54 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
