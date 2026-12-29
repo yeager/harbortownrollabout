@@ -91,6 +91,23 @@ func verify() -> void:
 	var stroller_bounds: AABB = game._model_bounds(stroller, stroller)
 	stroller.free()
 	for service: Array in [train.sections, train.return_sections]:
+		var collector := service[1].get_node("Roof pantograph") as MeshInstance3D
+		assert(collector.mesh == train.sections[1].get_node("Roof pantograph").mesh)
+		assert(collector.mesh.get_surface_count() == 3)
+		var bounds_roof := collector.get_aabb()
+		assert(absf(bounds_roof.position.y - 3.34) < .005)
+		assert(absf(bounds_roof.end.y - 4.19) < .001)
+		var contacts := collector.mesh.surface_get_arrays(1)[Mesh.ARRAY_VERTEX] as PackedVector3Array
+		for strip_z in [2.401, 2.499]:
+			for x in [-.59, .59]:
+				for offset in [-.0225, .0225]:
+					var corner := Vector3(x, 4.19, strip_z + offset)
+					var found := false
+					for vertex in contacts:
+						if vertex.is_equal_approx(corner):
+							found = true
+							break
+					assert(found, "Both carbon strips must reach the contact wire")
 		var bay := service[1].get_node("Stroller bay") as MeshInstance3D
 		var bay_bounds := bay.transform * bay.get_aabb()
 		if bay_bounds.size.x < stroller_bounds.size.x or bay_bounds.size.z < stroller_bounds.size.z \

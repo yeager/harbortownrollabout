@@ -132,3 +132,20 @@ Linux Godot NG 26443087b Compatibility on eight llvmpipe workers at 960 × 760, 
 Draw counts fell in every view. Rounded geometry and larger group bounds increased submitted primitives. Frame times moved in both directions by less than a millisecond. No general FPS gain is established.
 
 Warehouse loading, unloading, workplace selection and resume passed. Both saved jobs restored a carried pallet and completed with one receipt each.
+
+## Tram roof collector
+
+The [igus rail application photo](https://www.igus.pt/ramos-industriais/industria-ferroviaria/areas-de-aplicacao) shows the bearing assembly and insulated supports. The [paired city views](../verification/tram-collector.jpg) compare the old arrangement on the left with the new one on the right. Cylindrical pivots connect the painted arms and ribbed porcelain supports separate the base plates. The dark carbon strips have a rougher finish than the coated steel. The guide horns turn down below the strip tops. The cab shape, roof ventilation detail and broader body materials still limit the tram to 55/100.
+
+Both full-length trains share one rigid mesh with three surfaces in place of 17 separate boxes per train. The shorter roof uses its own geometry. Each generated mesh has 868 triangles versus 204 on the original collector. Blender game checks on both Godot exports reported zero errors and three warnings per mesh. The roof-relative height is intentional. Primitive UVs repeat because the finishes use uniform colors. Coincident vertices remain at surface seams. Wire and random material views were reviewed for both heights.
+
+The startup test checks the shared mesh, base height, highest point and all eight strip corners on both trains. The 4.19 m contact surface is measured in car space. This does not verify wire alignment through every curve.
+
+The pinned Linux Compatibility renderer used llvmpipe at 960 × 760 in the paused city with a 45 m camera range. Both versions ran in the same scene in ABBA BAAB order, four settling and twelve timed frames per sample. Draw counts include shadow passes. Concurrent CPU load varied. Three views improved and one slowed down, so these results do not establish a driving FPS gain or Windows performance.
+
+| View | Draws before → after | Mean ms before → after |
+|---|---:|---:|
+| Side close-up | 2937 → 2909 | 178.03 → 168.83 |
+| Overhead | 4076 → 4014 | 218.47 → 200.17 |
+| Both trains | 7264 → 7208 | 303.70 → 311.15 |
+| Return service | 7472 → 7416 | 253.45 → 250.30 |

@@ -1168,40 +1168,81 @@ func _ready() -> void:
 		# Pad the merged box against rounding at its far edges.
 		platform_crossing_pairs.append(platform_crossing_bounds[-2].merge(platform_crossing_bounds[-1]).grow(.001))
 
+var _collector_meshes := {}
+
 func _fit_pantograph(world: Node3D, car: Node3D, full_length := false) -> void:
-	# CAF's side elevation places the raised shoe above the inner bogie.
+	var rise := 0.0
+	if full_length:
+		var roof := car.find_child("Rounded roof*", false, false) as MeshInstance3D
+		if roof != null:
+			rise = (roof.transform * roof.get_aabb()).end.y - 2.70
+	var key := Vector2(float(full_length), rise)
+	if not _collector_meshes.has(key):
+		_collector_meshes[key] = _collector_mesh(world, full_length, rise)
+	var collector := MeshInstance3D.new()
+	collector.name = "Roof pantograph"
+	collector.mesh = _collector_meshes[key]
+	car.add_child(collector)
+
+
+func _collector_box(surface: SurfaceTool, size: Vector3, center: Vector3, axes := Basis.IDENTITY) -> void:
+	var box := BoxMesh.new()
+	box.size = size
+	surface.append_from(box, 0, Transform3D(axes, center))
+
+
+func _collector_arm(surface: SurfaceTool, a: Vector3, b: Vector3, width: float, height: float) -> void:
+	_collector_box(surface, Vector3(width, height, a.distance_to(b) + .015),
+			(a + b) * .5, Basis.looking_at(a.direction_to(b)))
+
+
+func _collector_mesh(world: Node3D, full_length: bool, rise: float) -> ArrayMesh:
+	# The shoe stays at wire height on both roof profiles.
 	var tray_z := 1.66 if full_length else .25
 	var heel_z := tray_z + .42
 	var elbow_z := .60 if full_length else -.54
 	var shoe_z := 2.45 if full_length else 0.0
-	var roof_rise := 0.0
-	if full_length:
-		var roof := car.find_child("Rounded roof*", false, false) as MeshInstance3D
-		if roof != null:
-			roof_rise = (roof.transform * roof.get_aabb()).end.y - 2.70
-	var elbow_y := 3.53 + roof_rise * .5
-	var steel := Color("#384448")
-	world._make_box("Pantograph mounting tray", Vector3(1.05, .075, 1.26), Vector3(0, 2.735 + roof_rise, tray_z), steel, false, car)
-	for mount_x in [-.37, .37]:
-		for mount_z in [tray_z - .40, tray_z + .40]:
-			world._make_box("Pantograph insulated mounting foot", Vector3(.21, .095, .23),
-				Vector3(mount_x, 2.805 + roof_rise, mount_z), Color("#c2bba7"), false, car)
-	world._make_box("Pantograph hinge bed", Vector3(.94, .07, 1.05),
-		Vector3(0, 2.88 + roof_rise, tray_z), steel, false, car)
-	beam(Vector3(-.40, elbow_y, elbow_z), Vector3(.40, elbow_y, elbow_z), .095, .095, steel.lightened(.17), car)
-	beam(Vector3(-.43, 4.13, shoe_z), Vector3(.43, 4.13, shoe_z), .065, .065, steel.lightened(.17), car)
-	for side in [-1,1]:
-		var heel := Vector3(side * .33, 2.87 + roof_rise, heel_z)
-		var elbow := Vector3(side * .28, elbow_y, elbow_z)
-		var crown := Vector3(side*.39,4.13,shoe_z)
-		beam(heel,elbow,.065,.083,steel,car)
-		beam(elbow,crown,.048,.065,steel,car)
-	world._make_box("Contact shoe carrier", Vector3(1.22, .047, .17), Vector3(0, 4.145, shoe_z), steel, false, car)
-	for z in [-.049, .049]:
-		var strip_name := "Carbon contact strip front" if z < 0 else "Carbon contact strip rear"
-		world._make_box(strip_name, Vector3(1.18, .024, .045), Vector3(0, 4.178, shoe_z + z), Color("#262a2a"), false, car)
+	var elbow_y := 3.53 + rise * .5
+	var steel: StandardMaterial3D = world._material(Color("#465358"), .38)
+	steel.metallic = .58
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_material(steel)
+	_collector_box(surface, Vector3(1.05, .075, 1.26), Vector3(0, 2.735 + rise, tray_z))
+	_collector_box(surface, Vector3(.94, .07, 1.05), Vector3(0, 2.88 + rise, tray_z))
+	_collector_box(surface, Vector3(1.22, .047, .17), Vector3(0, 4.145, shoe_z))
+	var pin := CylinderMesh.new()
+	pin.radial_segments = 12
+	pin.rings = 0
+	pin.top_radius = .062
+	pin.bottom_radius = .062
+	pin.height = .80
+	var axle := Basis(Vector3.BACK, PI / 2)
+	surface.append_from(pin, 0, Transform3D(axle, Vector3(0, elbow_y, elbow_z)))
+	surface.append_from(pin, 0, Transform3D(axle, Vector3(0, 2.90 + rise, heel_z)))
 	for side in [-1, 1]:
-		beam(Vector3(side * .59, 4.174, shoe_z), Vector3(side * .75, 4.08, shoe_z), .037, .051, steel, car)
+		var heel := Vector3(side * .33, 2.90 + rise, heel_z)
+		var elbow := Vector3(side * .28, elbow_y, elbow_z)
+		var crown := Vector3(side * .39, 4.13, shoe_z)
+		_collector_arm(surface, heel, elbow, .065, .083)
+		_collector_arm(surface, elbow, crown, .048, .065)
+		_collector_arm(surface, Vector3(side * .59, 4.157, shoe_z),
+				Vector3(side * .75, 4.08, shoe_z), .037, .051)
+	var mesh := surface.commit()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_material(world._material(Color("#262a2a"), .78))
+	for z in [-.049, .049]:
+		_collector_box(surface, Vector3(1.18, .024, .045), Vector3(0, 4.178, shoe_z + z))
+	surface.commit(mesh)
+	var ceramic: StandardMaterial3D = world._material(Color("#c2bba7"), .26)
+	var foot := _contact_insulator_mesh(ceramic)
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_material(ceramic)
+	for x in [-.37, .37]:
+		for z in [tray_z - .40, tray_z + .40]:
+			var center := Vector3(x, 2.809 + rise, z)
+			surface.append_from(foot, 0, Transform3D(Basis.IDENTITY.scaled(Vector3(1.4, .52, 1.4)), center))
+	return surface.commit(mesh)
 
 
 func _fit_tail_lenses(cab: Node3D) -> void:
