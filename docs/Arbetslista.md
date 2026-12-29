@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Reduce small cylinder geometry and inspect 18 views across six work trucks](test-reviews/carrier-small-cylinders.md)
 - [x] [Fit pump cabinet louvres and paddle pulls and reduce Compatibility draw calls](model-reviews/north-fleet.md#pump-cabinet)
 - [x] [Replace the stretching pump ram with a sliding rod and check deployment, trim and retraction](model-reviews/north-fleet.md#pump-lift-ram)
 - [x] [Open the concrete hose bore and verify round flow against the rising slab](model-reviews/north-fleet.md#concrete-pump-outlet)

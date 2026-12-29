@@ -964,7 +964,8 @@ func _cylinder(parent: Node3D, label: String, radius: float, length: float, at: 
 		mesh.top_radius = radius
 		mesh.bottom_radius = radius
 		mesh.height = length
-		mesh.radial_segments = 24
+		# At 32 mm radius, 16 sides deviate from a circle by at most 0.62 mm.
+		mesh.radial_segments = 16 if radius <= .032 else 24
 		# Straight sides need no length subdivisions; cap/radial detail is retained.
 		mesh.rings = 0
 		cylinder_meshes[dimensions] = mesh
