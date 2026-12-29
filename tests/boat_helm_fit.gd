@@ -12,6 +12,18 @@ func run() -> void:
 	for part: MeshInstance3D in game.launch.find_children("Gauge tick*", "MeshInstance3D", true, false):
 		assert(part.visibility_range_end >= 12.0)
 	assert(game.outboard.find_child("Outboard cowling", true, false).get_active_material(0) is ShaderMaterial)
+	var hull := game.launch.find_child("Open V hull", true, false) as MeshInstance3D
+	var ivory_found := false
+	for surface in hull.mesh.get_surface_count():
+		var base := hull.mesh.surface_get_material(surface) as StandardMaterial3D
+		var finish := hull.get_active_material(surface) as StandardMaterial3D
+		if base.resource_name == "Ivory gelcoat":
+			assert(finish != base and finish.clearcoat_enabled)
+			assert(finish.albedo_color.is_equal_approx(Color("#c6cbc9")))
+			ivory_found = true
+		else:
+			assert(finish.albedo_color == base.albedo_color)
+	assert(ivory_found)
 	for label in ["Forward casting deck", "Bow locker lid"]:
 		var panel := game.launch.find_child(label, true, false) as MeshInstance3D
 		var grip := panel.material_override as ShaderMaterial

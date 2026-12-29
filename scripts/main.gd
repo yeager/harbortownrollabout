@@ -12689,6 +12689,9 @@ func _build_marina(rail_metal: Material) -> void:
 			continue
 		var finish := original.duplicate() as StandardMaterial3D
 		var is_stripe := original.resource_name == "Waterline blue stripe"
+		# Leave highlight headroom on the sun-facing gelcoat and inner bow.
+		if not is_stripe:
+			finish.albedo_color = Color("#c6cbc9")
 		finish.metallic = 0.0
 		finish.roughness = .38 if is_stripe else .30
 		finish.clearcoat_enabled = true

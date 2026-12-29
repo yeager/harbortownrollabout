@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Recover motorboat hull shading in bright light and verify the stripe color](model-reviews/special-fleet.md#motorboat-gelcoat).
 - [x] [Keep the bow locker visible in sunlight with separate non-slip panels](model-reviews/special-fleet.md#motorboat-bow-grip).
 - [x] [Cull hidden geometry behind the school and compare both pass orders](test-reviews/school-occlusion.md).
 - [x] [Clear the tram windscreen and mount indicators on the curved nose](model-reviews/special-fleet.md#tram-cab-clearance).

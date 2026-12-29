@@ -81,7 +81,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Cruiser motorcycle | 70 | 65 | 70 | 55 | 60 | 60 | **55/100** | 45 | [Road ID 65](model-reviews/south-fleet.md) |
 | Tracked excavator | 75 | 75 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Slot 67](model-reviews/special-fleet.md) |
 | Tram | 70 | 75 | 75 | 60 | 65 | 70 | **60/100** | 40 | [Slot 68](model-reviews/special-fleet.md) |
-| Motorboat | 60 | 55 | 65 | 55 | 55 | 60 | **55/100** | 45 | [Bench panels](model-reviews/special-fleet.md#motorboat-bench-panels) |
+| Motorboat | 60 | 55 | 65 | 60 | 55 | 60 | **55/100** | 45 | [Hull finish](model-reviews/special-fleet.md#motorboat-gelcoat) |
 | Combine harvester | 70 | 70 | 70 | 55 | 65 | 65 | **55/100** | 45 | [Slot 70](model-reviews/special-fleet.md) |
 | Mobile crane | 60 | 70 | 65 | 55 | 55 | 60 | **55/100** | 45 | [Carrier controls and glazing](model-reviews/special-fleet.md#carrier-controls-and-glazing) |
 | Warehouse forklift | 65 | 65 | 70 | 55 | 60 | 60 | **55/100** | 45 | [Operator station](model-reviews/special-fleet.md#warehouse-forklift-operator-station) |

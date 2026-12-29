@@ -185,3 +185,13 @@ Linux llvmpipe Compatibility, pinned engine, fixed city cameras, six settling fr
 [Before on the left and after on the right](../verification/motorboat-grip.jpg). The first pair shows the live berth. The other two show the isolated GLB under strong and weak light. The hatch outline is clearer in direct sunlight. The white hull still clips, so the overall score stays at 55.
 
 On Linux Godot NG 26443087b Compatibility with llvmpipe the berth close-up held at 365 draws. The city run stopped under memory pressure after that angle. Three isolated angles at two light levels held at 32, 162 and 45 draws each across both materials. No timing conclusion. The imported shell audit and helm fit test passed, including the two panel dimensions and both skippers.
+
+## Motorboat gelcoat
+
+The [Regulator side view](https://www.motorandkeel.com/boat-guide/2021-regulator-offshore-37-specs-tr35485) and the Century photo in row 69 show pale topsides with a distinct lower edge. The runtime ivory surface uses #c6cbc9 to retain shading in bright light. The stripe, lower hull, imported asset and clearcoat settings are unchanged.
+
+[Original left, revised right](../verification/motorboat-gelcoat.jpg). The isolated broadside is followed by overhead and bow views at the berth in time modes 0 and 2. Compare with a 40° camera at local (3,5,-4) and (2.6,1.2,-4.1), aimed at (0,0.6,0.4) and (0,0.45,-1). The pier blocked the in-city broadside in both modes, so those frames are excluded.
+
+Pure white RGB pixels across the four complete 960 × 760 marina frames fell from 73,270 to 44,006 before JPEG conversion. This includes the background and other bright fittings. The count measures lost highlight range only approximately. Draw counts remained 522, 1,069, 1,636 and 1,910 respectively. All six isolated comparisons held at 162 draws. Linux Godot NG 26443087b Compatibility, llvmpipe. No FPS claim. The helm fit scenario checked both skippers and verified the other hull colors remained unchanged.
+
+Material response rises provisionally from 55 to 60. The side still looks flat in shade and the engine cover remains very bright. Detail and likeness remain at 55 because the fittings and seating layout still differ from the reference.
