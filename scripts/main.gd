@@ -7665,12 +7665,18 @@ func _tube_between(parent: Node3D, start: Vector3, end: Vector3, radius: float,
 	parent.add_child(part)
 	return part
 
-func _build_pump_card_reader(face: Node3D, graphite: Color, keys: ArrayMesh,
+func _build_pump_card_reader(face: Node3D, graphite: Color, keys: ArrayMesh, display: QuadMesh,
 		rubber: StandardMaterial3D, steel: StandardMaterial3D) -> void:
 	_make_box("Card reader",Vector3(.23,.29,.036),Vector3(.18,.91,-.35),graphite,false,face)
-	_make_box("Reader screen gasket",Vector3(.184,.057,.009),Vector3(.18,1.022,-.370),
+	_make_box("Reader screen gasket",Vector3(.184,.057,.016),Vector3(.18,1.022,-.373),
 		graphite,false,face).material_override = rubber
-	_make_box("Reader screen",Vector3(.17,.044,.009),Vector3(.18,1.022,-.377),Color("#90bba5"),false,face)
+	var screen := MeshInstance3D.new()
+	screen.name = "Reader screen"
+	screen.mesh = display
+	screen.rotation.y = PI
+	screen.position = Vector3(.18,1.022,-.3815)
+	screen.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	face.add_child(screen)
 	_make_box("Reader screen sun hood",Vector3(.197,.017,.041),Vector3(.18,1.058,-.382),graphite,false,face)
 	_make_box("Payment keypad membrane",Vector3(.181,.161,.006),Vector3(.18,.911,-.37),
 		graphite,false,face).material_override = rubber
@@ -8072,6 +8078,12 @@ func _build_petrol_station(center: Vector3) -> void:
 	var enamel := _material(cream, .32, false, "paint")
 	var gold_enamel := _material(gold, .34, false, "paint")
 	var keys := preload("res://environment/pump_keys.gd").build()
+	var lcd := StandardMaterial3D.new()
+	lcd.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	lcd.albedo_texture = preload("res://environment/pump_card.svg")
+	var card_display := QuadMesh.new()
+	card_display.size = Vector2(.17,.044)
+	card_display.material = lcd
 	var hoses := [_pump_hose_with_sag(.055), _pump_hose_with_sag(-.04), _pump_hose_with_sag(0)]
 	var grip_finishes := {
 		"D": _material(Color("#303338"), .42),
@@ -8258,7 +8270,7 @@ func _build_petrol_station(center: Vector3) -> void:
 						Vector3(-.165,.647-slot*.027,-.365),gold,false,face)
 					vane.rotation.x = .27
 					vane.material_override = gold_enamel
-				_build_pump_card_reader(face, graphite, keys, rubber, steel)
+				_build_pump_card_reader(face, graphite, keys, card_display, rubber, steel)
 				var rack_x := .865 if face_yaw == 0 else -.865
 				var door_center := Vector3(rack_x,.565,-.337)
 				_make_box("Hose cabinet seam",Vector3(.85,.345,.009),door_center,graphite,false,face)

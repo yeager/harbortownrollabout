@@ -264,7 +264,19 @@ func _check_keypads(game: Node3D) -> void:
 	var keys: Mesh = readers[0].mesh
 	assert(keys.get_surface_count() == 1 and keys.get_faces().size() == 120 * 3)
 	assert(keys.surface_get_material(0).albedo_texture == preload("res://environment/pump_keys.svg"))
+	var display := readers[0].get_parent().get_node("Reader screen").mesh as QuadMesh
+	assert(display.size.is_equal_approx(Vector2(.17,.044)))
+	assert(display.material.albedo_texture == preload("res://environment/pump_card.svg"))
+	assert(display.material.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED)
 	for reader: MeshInstance3D in readers:
+		var screen := reader.get_parent().get_node("Reader screen") as MeshInstance3D
+		var seal := reader.get_parent().get_node("Reader screen gasket") as MeshInstance3D
+		assert(screen.mesh == display and screen.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		assert(screen.basis.z.is_equal_approx(Vector3.FORWARD))
+		var frame := seal.transform * seal.get_aabb()
+		var panel := screen.transform * screen.get_aabb()
+		assert(is_equal_approx(frame.position.z - panel.position.z, .0005))
+		assert(frame.encloses(AABB(panel.position + Vector3.BACK * .001, panel.size)))
 		assert(reader.mesh == keys)
 		var membrane := reader.get_parent().get_node("Payment keypad membrane") as MeshInstance3D
 		var backing := membrane.transform * membrane.get_aabb()

@@ -176,7 +176,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Villa 16](model-reviews/villa-timber.md#standing-seam-roof) | 70 | 60 | 70 | 55 | 60 | 65 | **55/100** |
 | [Villa 18](model-reviews/villa-timber.md#tile-courses) | 65 | 60 | 65 | 55 | 55 | 65 | **55/100** |
 | [Venue](model-reviews/venue-whole-building-20261227.md#stair-side-terrace) | 65 | 65 | 70 | 55 | 55 | 70 | **55/100** |
-| [Pump payment terminals (eight)](model-reviews/fuel-station.md#payment-terminals) | 65 | 65 | 70 | 60 | 55 | 65 | **55/100** |
+| [Pump payment terminals (eight)](model-reviews/fuel-station.md#card-reader-display) | 65 | 70 | 70 | 60 | 60 | 65 | **60/100** |
 | [Quay railings](model-reviews/quay-rail.md) | 70 | 75 | 65 | 65 | 60 | 70 | **60/100** |
 | [Recovery trolley](model-reviews/fuel-station.md#recovery-trolley) | 70 | 65 | 70 | 60 | 60 | 70 | **60/100** |
 | [Fuel nozzles (24)](model-reviews/fuel-station.md#nozzles) | 70 | 70 | 75 | 60 | 65 | 75 | **60/100** |

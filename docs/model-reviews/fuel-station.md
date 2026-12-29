@@ -120,3 +120,13 @@ The [ToughGlaze entrance examples](https://www.toughglaze.com/a-guide-to-safety-
 The graphical pump test verified the four panes, both material settings, disabled shadow casting and single passes on pinned Linux Godot NG Compatibility with llvmpipe. All six revised views matched byte for byte after making the door setting explicit. The headless shopping centre test passed for both shared-shader entrances. No FPS change was measured.
 
 Material 55 → 60 for the distinct clear and ceramic finishes alongside mineral walls and steel pump hardware. The uniform interior finishes and limited reflection detail remain visible. Shape 65, detail 65, colour 70, likeness 55 and game fit 70 leave the overall rating at **55/100**.
+
+## Card reader display
+
+The [outdoor terminal reference](https://bestawards.co.nz/industrial-design/non-consumer/invenco-group-ltd/g6-300-outdoor-payment-terminal/) shows how the illuminated interface stands out from the dark housing. The [six comparisons](../verification/fuel-card.jpg) show the former blank screen on the left. The new [original card and arrow](../../environment/pump_card.svg) point to the existing slot without adding text. The green background stays readable under the hood from the front and at an angle. The screen is a static prop and never requests real payment.
+
+All eight readers share a single 170 × 44 mm quad and mipmapped texture. A thicker gasket supports the face with a 0.5 mm rendering offset. This replaces 96 screen triangles with 16 and removes screen shadow casting. No FPS measurement was made.
+
+Shape 65, detail 70, colour 70, material 60, reference fidelity 60 and game fit 65. Provisional **60/100** for the terminals. The visible instruction connects the display to the card slot. The flat panel lacks lens reflections, the housing is square and the compact keypad still differs from the 16-key reference. The overall station remains at 55.
+
+The pinned Linux Compatibility run on llvmpipe checked all eight screen orientations, shared mesh, gasket margins and the seven-language price and grade checks.
