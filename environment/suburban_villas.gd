@@ -121,8 +121,9 @@ func _build_lot(index: int) -> void:
 	world.building_bounds.append(house_bounds)
 	var eave := wall_height + .25
 	var roof_finish := _roof(lot, index, width, depth, eave, pitch, siding, roof, boards)
-	for side in [-1, 1]:
-		_box(lot, "Painted corner board", Vector3(.14, wall_height, .12), Vector3(-1.65 + side * (width * .5 - .05), wall_height * .5 + .25, .058), TRIM)
+	if index != 3:
+		for side in [-1, 1]:
+			_box(lot, "Painted corner board", Vector3(.14, wall_height, .12), Vector3(-1.65 + side * (width * .5 - .05), wall_height * .5 + .25, .058), TRIM)
 	if index != 2:
 		_fit_chimney(lot, index, width, depth, eave, pitch)
 	for side in [-1, 1]:
@@ -163,7 +164,8 @@ func _build_lot(index: int) -> void:
 			for side in [-1, 1]:
 				_box(lot, "Painted shutter", Vector3(.28, 1.30, .08), Vector3(window.x + side * .98, window.y, .091), Color("#77909a"))
 	if two_storeys:
-		_box(lot, "Storey band", Vector3(width, .085, .116), Vector3(-1.65, 3.13, .055), siding.darkened(.12))
+		if index == 1:
+			_box(lot, "Storey band", Vector3(width, .085, .116), Vector3(-1.65, 3.13, .055), siding.darkened(.12))
 		for window_x in ([-1.65, 1.0] if index == 1 else [-4.18, .96]):
 			var size := Vector2(1.32, 1.24) if index == 1 else Vector2(1.91, 1.38)
 			windows.add(Vector3(window_x, 4.34, .06), size)
@@ -177,6 +179,8 @@ func _build_lot(index: int) -> void:
 		windows.add(Vector3(x, 1.86, rear_z), lower, -1)
 		if two_storeys:
 			windows.add(Vector3(x, 4.34, rear_z), Vector2(1.32, 1.24), -1)
+	if index == 3:
+		_villa18_trim(lot, width, depth, wall_height, first_lap, windows)
 	windows.install(lot, world._material(TRIM), world.ward_glass, world._material(Color("#b2aaa0")), index)
 	if index == 1:
 		_box(lot, "Balcony door frame", Vector3(1.18, 1.82, .13), Vector3(-4.06, 4.47, .06), TRIM)
@@ -563,6 +567,26 @@ class WindowBatch:
 		panel.name = title
 		panel.multimesh = group
 		lot.add_child(panel)
+
+func _villa18_trim(lot: Node3D, width: float, depth: float, height: float, joint: float, windows: WindowBatch) -> void:
+	var parts: Array[Transform3D] = []
+	# Wrap the change of board direction, stopping the belt at each corner.
+	for side in [-1, 1]:
+		var x: float = -1.65 + side * width * .5
+		var z: float = (side - 1) * depth * .5
+		var front := Vector3(-1.65, joint, z + side * .023)
+		var flank := Vector3(x + side * .023, joint, -depth * .5)
+		parts.append(Transform3D(Basis.from_scale(Vector3(width - .24, .16, .055)), front))
+		parts.append(Transform3D(Basis.from_scale(Vector3(.055, .16, depth - .24)), flank))
+		for end in [0.0, -depth]:
+			var corner := Vector3(x - side * .025, .25 + height * .5, end + (.025 if end < 0 else -.025))
+			parts.append(Transform3D(Basis.from_scale(Vector3(.19, height, .19)), corner))
+	# Project a painted surround behind each white sash without covering the sill.
+	for pane in windows.panes:
+		var size := Vector3(pane.basis.x.length() + .33, pane.basis.y.length() + .30, .036)
+		var at := pane.origin - pane.basis.z * .096 + Vector3.UP * .06
+		parts.append(Transform3D(Basis.from_scale(size), at))
+	WindowBatch.install_boxes(lot, "Sage timber trim", parts, world._material(Color("#75877c"), .67))
 
 func _balcony_rail(lot: Node3D, index: int) -> void:
 	var parts: Array[Transform3D] = []

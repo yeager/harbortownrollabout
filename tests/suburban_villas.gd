@@ -42,6 +42,25 @@ func _check_balcony(lot: Node3D) -> void:
 			boards += 1
 	assert(posts == 5 and boards == 30)
 
+func _check_villa18_trim(group: MultiMesh, panes: MultiMesh, joint: float) -> void:
+	assert(group.instance_count == 8 + panes.instance_count)
+	var belts := 0
+	var corners := 0
+	for i in 8:
+		var part := _part(group, i) * group.mesh.get_aabb()
+		if part.size.y > 5.0:
+			corners += 1
+		else:
+			assert(is_equal_approx(part.get_center().y, joint))
+			belts += 1
+	assert(belts == 4 and corners == 4)
+	for i in panes.instance_count:
+		var pane := _part(panes, i)
+		var surround := _part(group, i + 8)
+		assert(is_equal_approx(pane.origin.x, surround.origin.x))
+		assert(surround.basis.x.length() > pane.basis.x.length())
+		assert((pane.origin - surround.origin).dot(pane.basis.z) > surround.basis.z.length() * .5)
+
 func check_villas() -> void:
 	var scene := preload("res://main.tscn")
 	var game = scene.instantiate()
@@ -156,6 +175,9 @@ func check_villas() -> void:
 				var at := panel.transform * _part(panel.multimesh, row)
 				assert(is_equal_approx(at.origin.y, first + step * row))
 		var panes := (lot.get_node("Window panes") as MultiMeshInstance3D).multimesh
+		if number == 18:
+			var trim := lot.get_node("Sage timber trim") as MultiMeshInstance3D
+			_check_villa18_trim(trim.multimesh, panes, boards.get_shader_parameter("first_lap"))
 		var frames := (lot.get_node("Window frames") as MultiMeshInstance3D).multimesh
 		var sills := (lot.get_node("Window sills") as MultiMeshInstance3D).multimesh
 		if number == 16:
