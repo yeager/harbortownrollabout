@@ -168,7 +168,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Projecting library sign](model-reviews/library-whole-building-20261227.md#rear-windows-and-street-fittings) | 75 | 65 | 75 | 55 | 60 | 70 | **55/100** |
 | [Library side steps](model-reviews/library-whole-building-20261227.md#rear-windows-and-street-fittings) | 75 | 65 | 70 | 60 | 70 | 60 | **60/100** |
 | [Police Station](model-reviews/police-station-whole-building-20261227.md#office-glazing-28-december-2026) | 65 | 55 | 65 | 55 | 60 | 70 | **55/100** |
-| [Aviation museum frontage](model-reviews/aviation-windows.md) | 65 | 60 | 65 | 60 | 55 | 70 | **55/100** |
+| [Aviation museum frontage](model-reviews/aviation-windows.md#folded-siding) | 65 | 65 | 70 | 60 | 60 | 70 | **60/100** |
 | [Space Museum](model-reviews/space-museum-whole-building-20261227.md#exterior-visitor-route) | 60 | 55 | 65 | 55 | 55 | 75 | **55/100** |
 | [Museum downpipe shoes](model-reviews/space-museum-whole-building-20261227.md#downpipe-shoes) | 70 | 65 | 65 | 60 | 65 | 70 | **60/100** |
 | [School](model-reviews/school-whole-building-20261227.md#plaster-and-limestone) | 70 | 65 | 70 | 60 | 60 | 60 | **60/100** |

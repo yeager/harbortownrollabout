@@ -73,18 +73,19 @@ func build(town: Node3D) -> void:
 	_wall("Hangar east wall", side_wall_size, Vector3(SIDE_WALL_X, 5.05, side_wall_z), zinc)
 	_wall("Hangar back wall", Vector3(2.0 * SIDE_WALL_X - WALL_THICKNESS, 10.1, WALL_THICKNESS),
 		Vector3(0, 5.05, BACK_WALL_Z), cream)
+	var wing_finish := _siding(Color("#416789"), 16)
 	var window_material := ShaderMaterial.new()
 	window_material.shader = preload("res://environment/aviation_windows.gdshader")
 	for side in [-1,1]:
 		_wall("Entrance wing", Vector3(wing_width, 4.4, SIDE_FRONT_Z - WING_FRONT_Z),
-			Vector3(side * wing_center_x, 2.2, (SIDE_FRONT_Z + WING_FRONT_Z) * .5), navy)
+			Vector3(side * wing_center_x, 2.2, (SIDE_FRONT_Z + WING_FRONT_Z) * .5), navy, wing_finish)
 		_opaque_panel("Clerestory backing", Vector3(wing_width, 2.82, .26),
 			Vector3(side * wing_center_x, 5.78, SIDE_FRONT_Z - .13), zinc)
 		for x in [5.8, 9.55, 13.3, 17.05]:
 			var bay := _box("Clerestory bay", Vector3(3.46, 2.15, .40), Vector3(side*x, 6.1, -8.74), zinc)
 			bay.material_override = window_material
 	_wall("Hangar fascia", Vector3(outside_x * 2.0, 2.95, FASCIA_DEPTH),
-		Vector3(0, 8.67, FASCIA_Z), zinc)
+		Vector3(0, 8.67, FASCIA_Z), zinc, _siding(Color("#adbcc5"), 37))
 	_wall("Entrance header", Vector3(5.6,3.15,.38), Vector3(0,5.58,-8.7), navy)
 	_box("Entrance marquee", Vector3(10.6,.27,2.55), Vector3(0,4.07,-9.65), copper)
 	_box("Marquee lettering panel", Vector3(10.35,1.05,.15), Vector3(0,4.62,-10.87), navy)
@@ -450,8 +451,19 @@ func _opaque_panel(title: String, size: Vector3, at: Vector3, tint: Color) -> Me
 	city.building_occluder_cores.append(piece)
 	return piece
 
-func _wall(title: String, size: Vector3, at: Vector3, tint: Color) -> void:
+func _siding(coating: Color, panels: int) -> StandardMaterial3D:
+	var finish := StandardMaterial3D.new()
+	finish.albedo_texture = preload("res://environment/aviation_siding.svg")
+	finish.albedo_color = coating
+	finish.uv1_scale.x = panels
+	finish.roughness = .46
+	finish.metallic = .16
+	return finish
+
+func _wall(title: String, size: Vector3, at: Vector3, tint: Color, finish: Material = null) -> void:
 	var piece := _opaque_panel(title,size,at,tint)
+	if finish != null:
+		piece.material_override = finish
 	city.building_bounds.append(piece.global_transform * piece.get_aabb())
 
 func _floor(title: String, size: Vector3, at: Vector3, tint: Color) -> MeshInstance3D:
