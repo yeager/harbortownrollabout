@@ -9,3 +9,9 @@ The northern sweeps move from local x −12 to +48 relative to North Cream, at y
 [West Workshop sweep](../verification/workshop-rear-sweep.jpg) moves from x −12 to +12 at y 3 and z −10 aiming at (x + 1, 3, 0). Mean draws fell from 6,268.4 to 3,620.4 and primitives from 721,007 to 474,501. Across 196 frames per state, mean frame time fell from 136.47 to 104.08 ms, equivalent to 7.33 → 9.61 FPS. Both orders improved (6.89 → 8.94 and 7.83 → 10.38 FPS). Seven of nine camera positions matched exactly across both pairs. At frames 0 and 42 the first pair differed by five and nine pixels respectively around a distant tram. Inspection showed no missing wall or terrace. This is a local software rendering result, with no Windows or hardware benchmark.
 
 The headless building test compares all eight corners of each expanded box with the merged plaster vertices and checks for opaque materials and clear upper terraces. All 123 occluders passed.
+
+## Courtyard trial
+
+Rejected two additional boxes inset 18 cm inside the timber houses at western_courtyard_homes. The street camera moved from local x −12 to +12 in half-metre steps at y 2.1 and z −9, looking toward x + 1 at z 0. Nine paired street views matched pixel for pixel in both orders.
+
+Over 196 frames per state on Linux llvmpipe, mean draws fell from 1,475 to 1,291 and primitives from 251,928 to 227,844. Mean frame time rose from 60.11 to 66.96 ms and median from 57.54 to 66.77 ms. Both orders slowed down (16.42 to 15.37 FPS and 16.85 to 14.53 FPS). Keep the existing plaster boxes and leave the timber houses unchanged.
