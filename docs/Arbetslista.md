@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Align hovercraft controls, shape the seats and map the skirt](model-reviews/rescue-hovercraft-20261226.md#cockpit-and-skirt)
 - [x] [Clear municipal steps from steering tires and the pump locker](model-reviews/municipal-cabs.md#entry-step-clearance)
 - [x] [Clear the wood chipper front wheels and close the cab](model-reviews/wood-chipper-20261226.md#cab-clearance)
 - [x] [Seal municipal truck cabs and batch steering spokes](model-reviews/municipal-cabs.md)

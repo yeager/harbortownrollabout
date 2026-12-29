@@ -34,7 +34,14 @@ func _initialize() -> void:
 	assert(is_finite(rudder_start) and rudder_start > bounds.end.z)
 	var hull := machine.get_node("Composite hull") as MeshInstance3D
 	var skirt_node := machine.get_node("Inflatable skirt") as MeshInstance3D
+	assert(rig.steering.basis.z.y > .7 and rig.steering.basis.z.z > .6)
+	for part in [hull, duct, skirt_node]:
+		var finish := part.material_override as StandardMaterial3D
+		assert(finish.normal_enabled and finish.normal_texture and finish.roughness_texture)
 	var skirt := skirt_node.mesh
+	var arrays := skirt.surface_get_arrays(0)
+	assert(arrays[Mesh.ARRAY_TEX_UV].size() == arrays[Mesh.ARRAY_VERTEX].size())
+	assert(arrays[Mesh.ARRAY_TANGENT].size() == arrays[Mesh.ARRAY_VERTEX].size()*4)
 	var shell := hull.mesh.generate_triangle_mesh()
 	var lip := {}
 	var edges := {}

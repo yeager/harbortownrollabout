@@ -17,7 +17,7 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	hull.name = "Composite hull"
 	hull.mesh = original.mesh
 	hull.position = Vector3(0,.70,0)
-	hull.material_override = yard.city._material(ORANGE,.44)
+	hull.material_override = yard._cover_enamel(ORANGE,.44)
 	machine.add_child(hull)
 	source.free()
 	# Inflated skirt around the full perimeter with replaceable fingers.
@@ -26,6 +26,10 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	skirt.name = "Inflatable skirt"
 	skirt.mesh = _skirt_mesh(path)
 	var rubber: StandardMaterial3D = yard.city._material(SKIRT,.94).duplicate()
+	rubber.normal_enabled = true
+	rubber.normal_texture = preload("res://art/surfaces/fine_grain_normal.png")
+	rubber.normal_scale = .32
+	preload("res://art/surfaces/model_finish.gd").apply_microfinish(rubber,"rubber")
 	rubber.cull_mode = BaseMaterial3D.CULL_DISABLED
 	skirt.material_override = rubber
 	machine.add_child(skirt)
@@ -45,15 +49,29 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	# Open cockpit with paired seats.
 	for x in [-.45,.45]:
 		yard._box(machine,"Seat pedestal",Vector3(.39,.14,.40),Vector3(x,.99,-.92),DARK)
-		yard._box(machine,"Seat cushion",Vector3(.54,.13,.51),Vector3(x,1.10,-.92),SKIRT)
-		yard._box(machine,"Seat back",Vector3(.54,.46,.12),Vector3(x,1.32,-.69),SKIRT)
+		var cushion: MeshInstance3D = yard._box(machine,"Seat cushion",Vector3(.54,.13,.51),Vector3(x,1.10,-.92),SKIRT)
+		yard._round_lift_panel(cushion,.054)
+		var back: MeshInstance3D = yard._box(machine,"Seat back",Vector3(.54,.46,.12),Vector3(x,1.32,-.66),SKIRT)
+		yard._round_lift_panel(back,.055)
+		back.rotation.x = .14
+		for side in [-1,1]:
+			var bolster: MeshInstance3D = yard._box(machine,"Side bolster",Vector3(.085,.35,.12),Vector3(x+side*.22,1.33,-.722),SKIRT)
+			yard._round_lift_panel(bolster,.04)
+			bolster.rotation.x = back.rotation.x
 	var seat := Marker3D.new()
 	seat.position = Vector3(-.45,1.17,-.92)
 	machine.add_child(seat)
 	var boarding := Marker3D.new()
 	boarding.position = Vector3(-1.68,0,-.92)
 	machine.add_child(boarding)
-	yard._box(machine,"Instrument console",Vector3(.85,.28,.31),Vector3(-.45,1.18,-1.52),DARK)
+	var console: MeshInstance3D = yard._box(machine,"Instrument console",Vector3(.85,.30,.31),Vector3(-.45,1.09,-1.52),DARK)
+	yard._round_lift_panel(console,.035)
+	for x in [-.73,-.17]:
+		yard._cylinder(machine,"Gauge bezel",.068,.022,Vector3(x,1.246,-1.48),STEEL)
+		var dial: MeshInstance3D = yard._cylinder(machine,"Gauge face",.057,.006,Vector3(x,1.259,-1.48),DARK)
+		dial.material_override = console.material_override
+		var needle: MeshInstance3D = yard._box(machine,"Gauge needle",Vector3(.008,.004,.046),Vector3(x,1.264,-1.50),YELLOW)
+		needle.rotation.y = .34 if x < -.45 else -.34
 	var glass: StandardMaterial3D = yard.city._material(GLASS,.16)
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	glass.cull_mode = BaseMaterial3D.CULL_BACK
@@ -63,7 +81,7 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	for side in [-1,1]:
 		yard._shaft(machine,"Windscreen frame",Vector3(side*.91,1.02,-1.83),Vector3(side*.91,1.46,-1.71),.029,DARK)
 	var steering: Node3D = yard._pivot(machine,"Steering wheel",Vector3(-.45,1.40,-1.37))
-	steering.rotation.x = .85
+	steering.rotation.x = -.85
 	var rim := MeshInstance3D.new()
 	var torus := TorusMesh.new()
 	torus.inner_radius = .14
@@ -72,7 +90,7 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	torus.ring_segments = 8
 	rim.mesh = torus
 	rim.rotation.x = PI/2
-	rim.material_override = yard.city._material(SKIRT)
+	rim.material_override = yard.city._material(DARK,.58)
 	steering.add_child(rim)
 	var grip_left := Marker3D.new()
 	var grip_right := Marker3D.new()
@@ -83,13 +101,16 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	for i in 3:
 		var a := TAU*i/3
 		yard._shaft(steering,"Steering spoke",Vector3.ZERO,Vector3(cos(a)*.15,sin(a)*.15,0),.018,DARK)
-	yard._shaft(machine,"Steering column",Vector3(-.45,1.12,-1.55),steering.position,.037,STEEL)
+	for part in steering.get_children():
+		if part is MeshInstance3D:
+			part.material_override = rim.material_override
+	yard._shaft(machine,"Steering column",steering.position - steering.basis.z*.32,steering.position,.037,STEEL)
 	# Ducted thrust fan and protected intake.
 	yard._box(machine,"Fan engine bed",Vector3(1.28,.17,.88),Vector3(0,.98,1.34),DARK)
 	var duct := MeshInstance3D.new()
 	duct.name = "Fan shroud"
 	duct.mesh = _duct_mesh(.98,.85,.39)
-	var duct_finish: StandardMaterial3D = yard.city._material(ORANGE,.44).duplicate()
+	var duct_finish: StandardMaterial3D = yard._cover_enamel(ORANGE,.44).duplicate()
 	duct_finish.cull_mode = BaseMaterial3D.CULL_DISABLED
 	duct.material_override = duct_finish
 	duct.position = Vector3(0,1.73,1.58)
@@ -220,9 +241,14 @@ func _skirt_mesh(path: PackedVector3Array) -> ArrayMesh:
 		surface.set_smooth_group(((i+1) >> 1) % 2)
 		for j in rings[i].size():
 			var k := (j+1)%rings[i].size()
-			for p in [rings[i][j],rings[next][j],rings[i][k],rings[i][k],rings[next][j],rings[next][k]]:
-				surface.add_vertex(p)
+			# Duplicate seam UVs so the normal map wraps around the skirt.
+			for corner in [0,1,2,2,1,3]:
+				var u: int = corner & 1
+				var v: int = corner >> 1
+				surface.set_uv(Vector2((i+u)*.25,(j+v)*.25))
+				surface.add_vertex(rings[next if u else i][k if v else j])
 	surface.generate_normals()
+	surface.generate_tangents()
 	surface.index()
 	return surface.commit()
 

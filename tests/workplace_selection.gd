@@ -104,7 +104,23 @@ func verify_driver(game, job, key: String) -> void:
 			match key:
 				"snow_groomer":
 					target = job.controls[index].get_meta("grip_target").global_position
-				"amphibious_rescue", "road_rail", "track_tamper", "rescue_hovercraft":
+				"tree_spade", "watering_tanker", "wood_chipper", "rescue_hovercraft":
+					var wheel: Node3D = job.steering if key == "rescue_hovercraft" else job.wheel
+					var parts := wheel.find_children("*", "MeshInstance3D", false, false)
+					assert(parts.size() == 1)
+					var rim: MeshInstance3D = parts[0]
+					var vertices := rim.mesh.get_faces()
+					for radius in [.14, .18]:
+						var found := false
+						for vertex in vertices:
+							if (rim.transform * vertex).distance_to(Vector3.RIGHT * side * radius) < .001:
+								found = true
+								break
+						assert(found, key + " missing rim at hand position")
+					target = wheel.to_global(Vector3.RIGHT * side * .16)
+					if key == "rescue_hovercraft":
+						assert(target.distance_to(job.grips[index].global_position) < .001)
+				"amphibious_rescue", "road_rail", "track_tamper":
 					target = job.grips[index].global_position
 				_:
 					var wheel: Node3D = job.steering_wheel if key == "road_grader" else job.wheel
