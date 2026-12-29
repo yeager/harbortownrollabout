@@ -20,6 +20,7 @@ func _post_import(scene: Node) -> Object:
 	var meshes := scene.find_children("*", "MeshInstance3D", true, false)
 	var masonry_finishes: Dictionary[String, ShaderMaterial] = {}
 	var porsje_instrument_finishes: Dictionary[String, StandardMaterial3D] = {}
+	var is_loader := get_source_file().get_file() == "wheel_loader.glb"
 	var is_porsje_917 := get_source_file().get_file() == "porsje_917.glb"
 	if scene is MeshInstance3D:
 		meshes.append(scene)
@@ -29,6 +30,8 @@ func _post_import(scene: Node) -> Object:
 			mesh.lod_bias = .65
 		for i in mesh.mesh.get_surface_count():
 			var mat := mesh.get_active_material(i) as StandardMaterial3D
+			if is_loader and mat and not mat.roughness_texture:
+				_apply_loader_finish(mat)
 			if is_porsje_917:
 				if mat and mat.resource_name in ["917 warm white fibreglass", "917 fern green enamel", "917 flank racing paint"]:
 					# Preserve the exported coat when the GLTF importer omits it.
@@ -108,3 +111,27 @@ func apply_finish(mat: StandardMaterial3D) -> void:
 				continue
 			Surface.apply(mat, finish)
 			return
+
+func _apply_loader_finish(mat: StandardMaterial3D) -> void:
+	# The loader panels and wear parts have their own unwrapped UV islands.
+	var painted := mat.resource_name == "Volvo construction yellow"
+	var polished := mat.resource_name == "Polished cutting edge"
+	if not painted and not polished and mat.resource_name != "Bucket gunmetal":
+		return
+	if painted:
+		mat.albedo_color = Color("#cf8b10")
+		mat.metallic = 0.0
+		mat.roughness = .46
+		mat.metallic_specular = .32
+		mat.normal_texture = preload("res://art/surfaces/fine_grain_normal.png")
+		mat.roughness_texture = preload("res://art/surfaces/fine_grain_rm.png")
+	else:
+		mat.roughness = .34 if polished else .62
+		mat.normal_texture = preload("res://art/surfaces/machined_normal.png")
+		mat.roughness_texture = preload("res://art/surfaces/machined_rm.png")
+		mat.metallic_texture = mat.roughness_texture
+		mat.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE
+	mat.normal_enabled = true
+	mat.normal_scale = .24 if painted or polished else .52
+	mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+	mat.uv1_scale = Vector3.ONE * (18.0 if painted else 9.0)

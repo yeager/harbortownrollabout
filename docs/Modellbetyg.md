@@ -38,7 +38,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Monster truck | 75 | 75 | 80 | 60 | 70 | 70 | **60/100** | 40 | [Tyre wear](model-reviews/mixed-fleet.md#monster-truck-tyres) |
 | A-tractor | 70 | 65 | 65 | 60 | 65 | 70 | **60/100** | 40 | [Road ID 18](model-reviews/mixed-fleet.md#a-tractor-bodywork) |
 | Classic cruiser | 65 | 65 | 65 | 60 | 60 | 65 | **60/100** | 40 | [Dashboard](model-reviews/mixed-fleet.md#classic-cruiser-dashboard) |
-| Wheel loader | 75 | 75 | 75 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 20](model-reviews/district-fleet.md) |
+| Wheel loader | 75 | 75 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Enamel and steel](model-reviews/district-fleet.md#wheel-loader-finishes) |
 | Farm tractor | 75 | 75 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 21](model-reviews/district-fleet.md) |
 | Food truck | 70 | 70 | 70 | 55 | 65 | 70 | **55/100** | 45 | [Rear hinges](model-reviews/district-fleet.md#food-truck-rear-hinges) |
 | Ride-on mower | 70 | 70 | 75 | 55 | 65 | 75 | **55/100** | 45 | [Rider fit](model-reviews/district-fleet.md#ride-on-mower-controls) |
@@ -209,7 +209,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 18 | Monster truck | Road ID 17 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 19 | A-tractor | Road ID 18 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 20 | Classic cruiser | Road ID 19 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 21 | Wheel loader | Road ID 20 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 21 | Wheel loader | Road ID 20 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 22 | Farm tractor | Road ID 21 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 23 | Food truck | Road ID 22 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 24 | Ride-on mower | Road ID 23 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |

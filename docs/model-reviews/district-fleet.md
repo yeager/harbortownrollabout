@@ -107,3 +107,13 @@ Five gauge needles and two buckle buttons shared the body material. The new impo
 Material response rises provisionally from 55 to 60, bringing the minimum to 60. The spoiler still sits high, and the wheel faces remain too bright in direct sun.
 
 Final comparison on Linux with pinned NG 26443087b, Compatibility llvmpipe at 960 × 760. Swap the original and new body finishes on the same paused city car in ABBA BAAB order. Four settling frames and five timed frames per block. In sheet order, mean frame times in ms were 78.66 → 81.80, 144.22 → 142.26, 72.71 → 74.84 and 84.77 → 82.08. Draw counts matched at 2,514, 8,554, 1,908 and 2,005. Mixed timing gives no evidence of a driving FPS improvement. The buckle pair uses the earlier mapped trial with the same cabin material.
+
+## Wheel loader finishes
+
+The [loader auction photograph](https://www.rebelauction.com/events/listing/15583/2023-volvo-l90h-wheel-loader) shows warm yellow bodywork with a darker bucket and bright worn edges. Blender inspection of wheel_loader.blend and wheel_loader.glb confirmed UV layers on the painted panels, bucket and wear parts. The loader import uses the existing fine grain normal and roughness maps on dielectric enamel. Machined steel maps vary normal, roughness and metallic response on the bucket and wear edges. The edge remains smoother than the shell. The seven chrome surfaces retain their original finish.
+
+![Original at left and revised at right, front, rear, bucket, bonnet and hydraulic assembly](../verification/loader-finishes.jpg)
+
+The full 960 × 760 bonnet view had 122,362 pixels with red and green at 255 and blue below 128. The first enamel trial left 38,264 and the final one left 201. This measures clipping under one light, not calibrated paint colour. Material response rises from 55 to 60 for a provisional **60/100**. The bucket still lacks directional wear along the teeth and the bonnet needs a wet-weather comparison.
+
+Godot NG 26443087b on Linux llvmpipe with eight workers, isolated imported model against the previous import, ABBA BAAB per view, four settling and twelve timed frames per block. In picture order mean ms/frame changed from 32.60 to 30.66, 37.15 to 34.28, 41.01 to 38.29, 64.00 to 51.05 and 47.10 to 47.28. Draw and primitive counts matched within each pair. These isolated timings do not establish gameplay FPS. The gravel mission checked the active materials, tangents, texture channels, pickup, reload, unloading and payment.

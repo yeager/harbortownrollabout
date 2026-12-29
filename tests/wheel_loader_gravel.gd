@@ -12,6 +12,7 @@ func run() -> void:
 	game._on_vehicle_selected(game.WHEEL_LOADER)
 	game._start_game()
 	game.set_process(false)
+	check_loader_finishes(game.vehicle_model)
 	var sand: Node3D = game.excavation_sand
 	var initial: int = sand.remaining
 	var coins: int = game.wallet
@@ -33,6 +34,7 @@ func run() -> void:
 	root.add_child(game)
 	game._resume_road_checkpoint()
 	game.set_process(false)
+	check_loader_finishes(game.vehicle_model)
 	sand = game.excavation_sand
 	assert(sand.loader_carrying and sand.remaining == initial - 1 and game.loader_gravel.visible)
 	assert(not sand.cargo.visible and game.wallet == coins and not game.loader_contact.playing)
@@ -129,3 +131,24 @@ func carry_to_deck(game: Node) -> void:
 	game.speed = 0.0
 	game._refresh_status()
 	assert(game._loader_gravel_ready())
+
+func check_loader_finishes(model: Node3D) -> void:
+	var finishes := {}
+	for label in ["Sloped engine bonnet", "Rolled bucket shell", "Bolt-on cutting edge segment", "Tilt piston"]:
+		var part := model.find_child(label, true, false) as MeshInstance3D
+		assert(part != null, label)
+		var mat := part.get_active_material(0) as StandardMaterial3D
+		finishes[label] = mat
+		if label == "Tilt piston":
+			assert(mat.metallic > .9 and mat.roughness < .2)
+			continue
+		var format: int = (part.mesh as ArrayMesh).surface_get_format(0)
+		assert(format & Mesh.ARRAY_FORMAT_TEX_UV and format & Mesh.ARRAY_FORMAT_TANGENT)
+		assert(mat.normal_enabled and mat.normal_texture and mat.roughness_texture)
+		assert(mat.roughness_texture_channel == BaseMaterial3D.TEXTURE_CHANNEL_GREEN)
+		if label == "Sloped engine bonnet":
+			assert(mat.metallic == 0.0 and not mat.metallic_texture)
+		else:
+			assert(mat.metallic_texture == mat.roughness_texture)
+			assert(mat.metallic_texture_channel == BaseMaterial3D.TEXTURE_CHANNEL_BLUE)
+	assert(finishes["Rolled bucket shell"].roughness > finishes["Bolt-on cutting edge segment"].roughness)
