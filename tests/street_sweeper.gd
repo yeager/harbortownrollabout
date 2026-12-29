@@ -97,6 +97,16 @@ func verify() -> void:
 	game.vehicle_audio.update(game, .1)
 	assert(motor.playing)
 	assert(sweeper.debris.size() == 44 and sweeper.job_leaves.size() == 12)
+	var leaf_finish := sweeper.debris[0].material_override as ShaderMaterial
+	assert(leaf_finish.shader == preload("res://environment/birch_leaf.gdshader"))
+	for leaf: MeshInstance3D in sweeper.debris + sweeper.job_leaves:
+		var coords: PackedVector2Array = leaf.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
+		assert(coords.size() == leaf.mesh.get_faces().size())
+		for base in range(0, coords.size(), 36):
+			assert(coords[base].is_equal_approx(Vector2(.005, 0)))
+			assert(coords[base + 16].is_equal_approx(Vector2(.50, 0)))
+			for stem in range(30, 36):
+				assert(coords[base + stem].x < -.32)
 	for pile: MeshInstance3D in sweeper.job_leaves:
 		assert(pile.mesh.get_surface_count() == 1 and pile.get_child_count() == 0)
 		assert(pile.mesh.get_faces().size() == 6 * 12 * 3)

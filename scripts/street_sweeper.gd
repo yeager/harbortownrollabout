@@ -68,11 +68,8 @@ func _ready() -> void:
 	route.add_point(route.get_point_position(0))
 	var random := RandomNumberGenerator.new()
 	random.seed = 318
-	var finish := StandardMaterial3D.new()
-	finish.vertex_color_use_as_albedo = true
-	finish.vertex_color_is_srgb = true
-	finish.roughness = .86
-	finish.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var finish := ShaderMaterial.new()
+	finish.shader = preload("res://environment/birch_leaf.gdshader")
 	for z in [ROAD_Z, WALK_Z]:
 		for i in range(22):
 			var point := Vector3(-398.0 + i * 2.1, 0, z + random.randf_range(-.67, .67))
@@ -120,13 +117,16 @@ func _append_leaf(surface: SurfaceTool, offset: Vector3, length: float, shade: f
 	var tint := Color("#a44818").lerp(Color("#e49b26"), shade)
 	for i in EDGE.size():
 		surface.set_color(tint.lightened(.14 if i < 5 else .04))
+		surface.set_uv(Vector2(.005, 0))
 		surface.add_vertex(pose * Vector3(.005,0,0))
 		for j in [i, (i + 1) % EDGE.size()]:
 			surface.set_color(tint.darkened(.22 if j % 3 == 0 else .04 if i < 5 else .13))
+			surface.set_uv(Vector2(EDGE[j].x, EDGE[j].z))
 			surface.add_vertex(pose * EDGE[j])
 	surface.set_color(Color("#754521"))
 	for point in [Vector3(-.50,.02,-.012), Vector3(-.30,.025,-.018), Vector3(-.30,.025,.018),
 			Vector3(-.50,.02,-.012), Vector3(-.30,.025,.018), Vector3(-.50,.02,.012)]:
+		surface.set_uv(Vector2(-.5, 0))
 		surface.add_vertex(pose * point)
 
 func _box(label: String, size: Vector3, at: Vector3, tint: Color, parent: Node3D = null) -> MeshInstance3D:
