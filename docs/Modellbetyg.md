@@ -55,7 +55,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Asphalt paver | 75 | 80 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Hopper wear](model-reviews/civic-fleet.md#asphalt-paver-hopper) |
 | Concrete mixer | 70 | 65 | 70 | 60 | 60 | 75 | **60/100** | 40 | [Projectors](model-reviews/civic-fleet.md#cab-grilles-and-mixer-projectors) |
 | Ladder truck | 70 | 70 | 75 | 60 | 60 | 70 | **60/100** | 40 | [Ladder finishes](model-reviews/north-fleet.md#ladder-truck-finishes) |
-| Road marking truck | 65 | 70 | 65 | 55 | 55 | 60 | **55/100** | 45 | [Carriage fork](model-reviews/north-fleet.md#marking-carriage-fork) |
+| Road marking truck | 65 | 70 | 65 | 60 | 55 | 60 | **55/100** | 45 | [Paint vessels](model-reviews/north-fleet.md#paint-vessels) |
 | Vacuum truck | 70 | 60 | 65 | 60 | 60 | 60 | **60/100** | 40 | [Satin tank paint](model-reviews/north-fleet.md#satin-tank-paint) |
 | Timber truck | 70 | 60 | 70 | 60 | 60 | 70 | **60/100** | 40 | [Timber drying checks](model-reviews/north-fleet.md#timber-drying-checks) |
 | Concrete pump truck | 65 | 65 | 65 | 55 | 55 | 75 | **55/100** | 45 | [Rear jack clearance](model-reviews/north-fleet.md#rear-jack-clearance) |

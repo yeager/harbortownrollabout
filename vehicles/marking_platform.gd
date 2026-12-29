@@ -4,7 +4,7 @@ extends RefCounted
 const Fixed = preload("res://scripts/fixed_vehicle_assembly.gd")
 const RoundedPanel = preload("res://vehicles/rounded_vehicle_panel.gd")
 const GROUP := "Marking platform equipment"
-const KEY := "marking-platform/v2"
+const KEY := "marking-platform/v3"
 
 var yard
 var root: Node3D
@@ -20,7 +20,7 @@ func build(builder, parent: Node3D) -> void:
 	var rubber := _finish("#252c33", .81)
 	var teal := _finish("#347270", .39)
 	var yellow := _finish("#e7a921", .45)
-	var enamel := _finish("#d1dada", .32)
+	var enamel := _finish("#aaaead", .41)
 	_box("Generator", Vector3(0, 1.75, -.60), Vector3(1.86, 1.04, 1.53), teal, .065)
 	for side in [-1, 1]:
 		var x: float = side * .60
