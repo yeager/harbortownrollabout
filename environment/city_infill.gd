@@ -15,6 +15,7 @@ const SITES := [
 	{"id": "Venue", "at": Vector3(-117.5, -.2, -64.8), "kind": "salon", "front": -55.6, "approach_x": 3.24},
 ]
 var lots: Array[Node3D] = []
+var plaster_cores: Dictionary[Node3D, Array] = {}
 var signs: Array[Label3D] = []
 var glass: StandardMaterial3D
 var screen := ShaderMaterial.new()
@@ -454,6 +455,24 @@ func _plaster_shell(lot: Lot, plaster: Material, center: Vector3, size: Vector3,
 	var shell := ArrayMesh.new()
 	shell.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	lot.add(plaster, shell, Transform3D(Basis.IDENTITY, center), label)
+	# Store each solid separately so the recessed terrace remains visible.
+	if not plaster_cores.has(lot):
+		plaster_cores[lot] = []
+	plaster_cores[lot].append(AABB(center - size*.5, size).grow(-.18))
+
+func add_plaster_occluders() -> int:
+	var count := 0
+	for lot in plaster_cores:
+		for bounds: AABB in plaster_cores[lot]:
+			var shape := BoxOccluder3D.new()
+			shape.size = bounds.size
+			var core := OccluderInstance3D.new()
+			core.name = "Plaster shell occluder"
+			core.occluder = shape
+			core.position = bounds.get_center()
+			lot.add_child(core, true)
+			count += 1
+	return count
 
 func _home(lot: Lot, floors: int, plaster: Material, p: Dictionary) -> void:
 	var height := 3.4 + (floors - 1) * 3.0

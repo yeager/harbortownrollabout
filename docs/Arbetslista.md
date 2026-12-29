@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Cull hidden scenery behind three shop buildings](test-reviews/infill-wall-visibility.md)
 - [x] [Fit workshop bicycle gearing and rubber grips](model-reviews/infill-shops.md#display-drivetrains)
 - [x] [Vary rain garden planting and simplify seed spikes](model-reviews/garden-furniture.md#tapered-sedge-spikes)
 - [x] [Fit a glazed door and recess the reading garden books](model-reviews/garden-furniture.md#glazed-book-cabinet)

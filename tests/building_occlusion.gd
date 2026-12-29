@@ -230,7 +230,26 @@ func verify() -> void:
 				solids.erase(solid)
 				break
 	assert(boxes.size() == 5 and solids.is_empty())
-	assert(clinics.size() == clinic_count and count == instances.size() + school_cores.size() + row.size() + clinics.size() + police.size() + boxes.size())
+	var plaster_count := 0
+	for site: Dictionary in game.city_infill.SITES:
+		if site.kind != "home": continue
+		var lot: Node3D = game.city_infill.get_node(site.id)
+		var plaster := lot.get_node("Infill plaster " + site.id) as MeshInstance3D
+		assert(plaster.is_visible_in_tree() and plaster.get_active_material(0).transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
+		var corners: PackedVector3Array = plaster.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var blocks := lot.find_children("Plaster shell occluder*", "OccluderInstance3D", false, false)
+		assert(blocks.size() == 2)
+		for block: OccluderInstance3D in blocks:
+			var size: Vector3 = block.occluder.size
+			var shell := (block.transform * AABB(-size*.5, size)).grow(.18)
+			for i in 8:
+				var corner := shell.get_endpoint(i)
+				assert(Array(corners).any(func(v): return v.distance_to(corner) < .001))
+			if shell.position.y > 1:
+				assert(shell.end.z < 3, "Leave the terrace clear")
+			plaster_count += 1
+	assert(plaster_count == 6)
+	assert(clinics.size() == clinic_count and count == plaster_count + instances.size() + school_cores.size() + row.size() + clinics.size() + police.size() + boxes.size())
 	for item: OccluderInstance3D in clinics + police:
 		var facade := item.get_parent() as MeshInstance3D
 		assert(item in game.solid_core_camera_guard.cores)
