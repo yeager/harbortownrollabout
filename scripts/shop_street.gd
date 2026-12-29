@@ -953,7 +953,12 @@ func _stock_tins(index: int, x: float, cream: Color) -> void:
 	tin.height = .27
 	tin.cap_bottom = false
 	tin.cap_top = false
-	_stamp_meshes("Display tins %d" % index, tin, bodies, colors)
+	var stock := _stamp_meshes("Display tins %d" % index, tin, bodies, colors)
+	var paper := stock.material_override as StandardMaterial3D
+	paper.albedo_texture = preload("res://art/surfaces/tin_print.svg")
+	# Cylinder walls occupy the upper half of the UV layout. Face one motif per shop.
+	paper.uv1_scale = Vector3(1, 2, 1)
+	paper.uv1_offset.x = (-1.0 if index == 0 else (1.0 if index == 4 else 0.0)) / 3.0
 	var lid := CylinderMesh.new()
 	lid.radial_segments = 16
 	lid.rings = 0

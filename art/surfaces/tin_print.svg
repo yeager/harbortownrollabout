@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="272" viewBox="0 0 768 272">
+  <rect width="768" height="272" fill="white"/>
+  <g fill="#233041">
+    <path d="M0 10h768v7H0zm0 12h768v2H0zm0 226h768v2H0zm0 7h768v7H0z"/>
+    <g fill="none" stroke="#233041">
+      <path d="M0 36h768M0 236h768" stroke-width="4" stroke-dasharray="4 8"/>
+      <g stroke-width="4">
+        <ellipse cx="128" cy="136" rx="76" ry="86"/>
+        <ellipse cx="384" cy="136" rx="76" ry="86"/>
+        <ellipse cx="640" cy="136" rx="76" ry="86"/>
+      </g>
+    </g>
+    <!-- Cocoa beans, leaf sprig and orchard fruit -->
+    <g transform="rotate(32 128 136)">
+      <ellipse cx="105" cy="132" rx="24" ry="43"/>
+      <ellipse cx="158" cy="147" rx="23" ry="39"/>
+      <path d="M106 96c-21 29 18 42-3 72m56-54c-19 24 16 39-2 65" fill="none" stroke="white" stroke-width="5"/>
+    </g>
+    <path d="M379 190q-3-54 21-91" fill="none" stroke="#233041" stroke-width="6"/>
+    <path d="M389 130q-7-40 41-53-4 44-41 53m-6 28q-48-9-46-56 46 12 46 56m-2 15q13-42 57-40-16 43-57 40"/>
+    <path d="M640 119c-56-29-53 40-23 67 10 8 16-2 23-2s15 10 24 2c29-27 32-96-24-67m0-14q-35 2-38-26 30-2 38 26m-3 13q1-29 21-41l5 8q-17 9-19 33"/>
+    <path d="M613 135q-7 12 2 25" fill="none" stroke="white" stroke-width="6" stroke-linecap="round"/>
+    <path d="M0 122l9 14-9 14-9-14zm256 0 9 14-9 14-9-14zm256 0 9 14-9 14-9-14zm256 0 9 14-9 14-9-14z"/>
+  </g>
+</svg>

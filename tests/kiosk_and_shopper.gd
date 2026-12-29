@@ -8,7 +8,12 @@ func check() -> void:
 	root.add_child(game)
 	var sign_shop = game.shops
 	for shop in [0, 1, 4]:
-		var tins: MultiMesh = sign_shop.get_node("Display tins %d" % shop).multimesh
+		var display: MultiMeshInstance3D = sign_shop.get_node("Display tins %d" % shop)
+		var tins := display.multimesh
+		var paper := display.material_override as StandardMaterial3D
+		assert(paper.vertex_color_use_as_albedo and paper.albedo_texture == preload("res://art/surfaces/tin_print.svg"))
+		assert(is_equal_approx(paper.uv1_scale.y, 2.0))
+		assert(is_equal_approx(paper.uv1_offset.x * 3.0, {0: -1.0, 1: 0.0, 4: 1.0}[shop]))
 		var lids: MultiMesh = sign_shop.get_node("Tin lids %d" % shop).multimesh
 		assert(tins.instance_count == 16 and lids.instance_count == 16)
 		# The dummy renderer returns identity for every MultiMesh transform.
