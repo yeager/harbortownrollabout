@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Reuse the graphite finish on seven telehandler cab shafts and verify frame 48](test-reviews/clinic-oak.md#telehandler-cab-finish)
 - [x] [Prepare the oak before driving and compare eight eastern clinic runs](test-reviews/clinic-oak.md)
 - [x] [Prepare the telehandler cover before the eastern drive and trace the remaining tree hitch](test-reviews/clinic-east-cover.md)
 - [x] [Verify both eastern apartment cores on the clinic road](test-reviews/clinic-east.md)

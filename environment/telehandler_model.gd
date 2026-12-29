@@ -103,7 +103,8 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 			yard._box(cab, "Step grip", Vector3(.24,.018,.035), Vector3(side*.55,.704,-.07+tread*.14), STEEL)
 		yard._box(root, "Front work lamp", Vector3(.22,.15,.07), Vector3(side*.61,1.04,-2.30), Color("#f1ead4"))
 	_batch_fixed(root, yard)
-	_batch_fixed(cab, yard)
+	# All seven cab shafts share the same graphite finish. Keep the uniform tint.
+	_batch_fixed(cab)
 	_batch_fixed(boom, yard)
 	_batch_fixed(forks, yard)
 	pose_rams(boom, rams)

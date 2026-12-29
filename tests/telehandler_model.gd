@@ -18,6 +18,23 @@ func verify() -> void:
 		printerr("Telehandler wheels or Bob engine cover missing")
 		quit(1)
 		return
+	var cab := machine.get_node("Operator cab") as Node3D
+	var graphite: StandardMaterial3D = game.work_vehicle_yard.cylinder_finishes[Model.FRAME]
+	var shaft_count := 0
+	var source_vertices := 0
+	var batch_vertices := 0
+	for part: MeshInstance3D in cab.find_children("*", "MeshInstance3D", false, false):
+		if part.material_override != graphite:
+			continue
+		if part.mesh is CylinderMesh:
+			assert(not part.visible)
+			shaft_count += 1
+			source_vertices += part.mesh.get_faces().size()
+		elif part.visible:
+			assert(not graphite.vertex_color_use_as_albedo)
+			assert(part.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR] == null)
+			batch_vertices += part.mesh.get_faces().size()
+	assert(shaft_count == 7 and source_vertices == batch_vertices)
 	var hood := machine.get_node("Rounded engine cover") as MeshInstance3D
 	var enamel := hood.material_override as StandardMaterial3D
 	var arrays := hood.mesh.surface_get_arrays(0)
