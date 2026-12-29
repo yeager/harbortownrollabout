@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Round the outboard shoulder and test the imported silhouette in three projections](model-reviews/special-fleet.md#outboard-shoulder)
 - [x] [Smooth the outboard cover and verify exported normals and four berth views](model-reviews/special-fleet.md#outboard-cover-shading)
 - [x] [Match motorboat console, deck, lockers and cowling to the hull finish and compare six views](model-reviews/special-fleet.md#motorboat-finish-consistency)
 - [x] [Fit the motorboat stern cleats to the hull taper and verify both lines during wakes](model-reviews/special-fleet.md#motorboat-stern-cleats)

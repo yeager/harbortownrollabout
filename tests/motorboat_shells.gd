@@ -14,7 +14,24 @@ func _initialize() -> void:
 		if by_position.has(point):
 			assert(by_position[point].dot(normals[i]) > .999, "Hard normal seam across the cowling UV islands")
 		by_position[point] = normals[i]
-	assert(by_position.size() == 216 and positions.size() < 400)
+	assert(positions.size() < 400)
+	# Measure the shoulder in front and side projections, including the flat crown.
+	for axis in [Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+		var extent: Dictionary[float, float] = {}
+		for point: Vector3 in by_position:
+			if point.y > .71:
+				extent[point.y] = maxf(extent.get(point.y, -INF), point.dot(axis))
+		var heights := extent.keys()
+		heights.sort()
+		assert(heights.size() > 2)
+		var slope := 0.0
+		for i in range(1, heights.size()):
+			var low: float = heights[i - 1]
+			var high: float = heights[i]
+			var angle := atan2(extent[low] - extent[high], high - low)
+			assert(absf(angle - slope) < deg_to_rad(23.0))
+			slope = angle
+		assert(absf(PI / 2 - slope) < deg_to_rad(23.0))
 	print("Cowling vertices ", positions.size(), " at ", by_position.size(), " positions")
 	var closed := 0
 	var open := 0
