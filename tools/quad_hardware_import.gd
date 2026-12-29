@@ -21,4 +21,12 @@ func _post_import(scene: Node) -> Object:
 					and first.surface_get_format(0) == mesh.surface_get_format(0) \
 					and levels == lods and arrays == mesh.surface_get_arrays(0):
 				part.mesh = first
+	# The saddle shares its source material with the metal trim. Replace only the cushions.
+	for label in ["Padded two-up seat", "Passenger backrest cushion"]:
+		var cushion := scene.find_child(label, true, false) as MeshInstance3D
+		var vinyl := ShaderMaterial.new()
+		vinyl.shader = preload("res://vehicles/quad_vinyl.gdshader")
+		vinyl.set_shader_parameter("grain", preload("res://art/surfaces/rubber.png"))
+		vinyl.set_shader_parameter("backrest", label == "Passenger backrest cushion")
+		cushion.set_surface_override_material(0, vinyl)
 	return scene

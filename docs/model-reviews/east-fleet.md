@@ -155,3 +155,22 @@ At the 14 m camera the right windscreen pillar alone drew 488 primitives at norm
 Instead, retain the two immutable reflector meshes across fits. The first fit still constructs them. The updated tourer_indicators test checks that two cars share geometry but have independent material overrides, then exercises both flash cycles and 48 mounting points. It passed along with the grand tourer gallery drive on Godot NG 26443087b.
 
 Headless Linux timings cover only tourer_front.fit on fresh instances. Eight blocks in ABBA BAAB order and a second run in reverse each dropped the first fit per block and measured 88 fits per version. Median time fell from 2.352 to 0.939 ms and from 7.173 to 4.510 ms under varying load. The reflector surface arrays matched byte for byte. Five paired 960 × 760 Linux llvmpipe views of the fitted car matched exactly in RGB. This reduces repeated setup cost only. No sustained frame rate or Windows result is established.
+
+## Quad saddle
+
+The [two-up seat cover reference](https://www.ebay.com/itm/155135579129) shows dark panels with contrasting seams. In the [paired views](../verification/quad-saddle.jpg), the original saddle on the left reflects light like the frame trim. The replacement on the right uses nonmetallic vinyl with a rougher insert and orange piping on both cushions. The molded shell stays dark. Material and provisional overall scores rise from 55 to 60. The seat still lacks the reference's contoured padding and ribs.
+
+Road ID 50 passed the menu driving test, including active cushion materials, grain texture, backing, steering and braking. Isolated Godot NG 26443087b Compatibility results below use Linux llvmpipe at 960 × 760. Each time is the median of four six-frame means per finish in ABBA BAAB order with four settling frames per block.
+
+| Light and view | Draws each | Original ms | Vinyl ms |
+| --- | ---: | ---: | ---: |
+| Bright front quarter | 1540 | 55.78 | 52.64 |
+| Bright close | 1342 | 37.49 | 46.92 |
+| Bright rear | 376 | 35.27 | 33.81 |
+| Dim front quarter | 1540 | 56.95 | 54.60 |
+| Dim close | 1342 | 44.31 | 50.61 |
+| Dim rear | 376 | 35.88 | 35.89 |
+
+The material costs more when the seat fills the screen. These samples establish no general gameplay FPS gain or Windows result.
+
+[City comparisons](../verification/quad-saddle-city.jpg) show the seated driver from three angles in daylight and at night. The rear shell stays unchanged and the seam remains visible behind the rider.

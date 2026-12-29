@@ -1051,6 +1051,15 @@ func check_driving(game) -> void:
 					assert(part.is_visible_in_tree())
 					if pattern != "Raised footboard traction rib*":
 						assert(part.get_parent() in game.player_wheels)
+			for label in ["Padded two-up seat", "Passenger backrest cushion"]:
+				var cushion := game.vehicle_model.find_child(label, true, false) as MeshInstance3D
+				assert(cushion)
+				var vinyl := cushion.get_active_material(0) as ShaderMaterial
+				assert(vinyl and vinyl.shader == preload("res://vehicles/quad_vinyl.gdshader"))
+				assert(vinyl.get_shader_parameter("grain") == preload("res://art/surfaces/rubber.png"))
+				assert(vinyl.get_shader_parameter("backrest") == (label == "Passenger backrest cushion"))
+			var backing := game.vehicle_model.find_child("Passenger backrest molded backing", true, false) as MeshInstance3D
+			assert(backing and backing.get_active_material(0) is StandardMaterial3D)
 			var bar: Node3D = game.cabin_wheel
 			if not bar or bar.basis.is_equal_approx(game.cabin_wheel_rest_basis) \
 					or bar.find_children("ATV control grip*", "MeshInstance3D", false, false).size() != 2:
