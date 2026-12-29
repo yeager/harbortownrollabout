@@ -145,6 +145,19 @@ func verify() -> void:
 		assert(panes_in_bays == 12)
 		var chute := model.find_child("Book return mounting plate", true, false) as MeshInstance3D
 		var sign_board := model.find_child("Library blade sign", true, false) as MeshInstance3D
+		assert(game.library_steel and chute.get_active_material(0) == game.library_steel)
+		assert(game.library_pages and game.library_pages.shader == preload("res://environment/library_pages.gdshader"))
+		var page_count := 0
+		for surface in sign_board.mesh.get_surface_count():
+			var source := sign_board.mesh.surface_get_material(surface)
+			if source.resource_name == "Warm opal":
+				assert(sign_board.get_active_material(surface) == game.library_pages)
+				assert(game.library_pages.get_shader_parameter("opal") == source.albedo_color)
+				assert(game.library_pages.get_shader_parameter("glow") == source.emission)
+				page_count += 1
+			else:
+				assert(sign_board.get_active_material(surface) == source)
+		assert(page_count == 1)
 		var local: Transform3D = model.global_transform.affine_inverse()
 		var chute_bounds := local * chute.global_transform * chute.get_aabb()
 		var sign_bounds := local * sign_board.global_transform * sign_board.get_aabb()

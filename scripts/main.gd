@@ -202,6 +202,8 @@ var traffic_running_lenses: Array[StandardMaterial3D] = []
 var mixer_side_marker_finish: StandardMaterial3D
 var library_portal_meshes: Array[Mesh] = []
 var library_fastener_finish: BaseMaterial3D
+var library_steel: ShaderMaterial
+var library_pages: ShaderMaterial
 var library_exterior := preload("res://scripts/library_exterior.gd").new()
 var library_paving: ShaderMaterial
 var bakery_display := preload("res://scripts/bakery_display.gd").new()
@@ -15155,17 +15157,28 @@ func _build_library_frontage(library: Node3D) -> void:
 	for index in plate.mesh.get_surface_count():
 		var original := plate.mesh.surface_get_material(index) as StandardMaterial3D
 		if original.resource_name == "Patinated brass":
-			var steel := ShaderMaterial.new()
-			steel.shader = preload("res://environment/return_steel.gdshader")
-			steel.set_shader_parameter("brushing", preload("res://art/surfaces/brushed.png"))
-			steel.set_shader_parameter("machining", preload("res://art/surfaces/machined_rm.png"))
-			steel.set_shader_parameter("grain_normal", preload("res://art/surfaces/machined_normal.png"))
-			plate.set_surface_override_material(index, steel)
+			if not library_steel:
+				library_steel = ShaderMaterial.new()
+				library_steel.shader = preload("res://environment/return_steel.gdshader")
+				library_steel.set_shader_parameter("brushing", preload("res://art/surfaces/brushed.png"))
+				library_steel.set_shader_parameter("machining", preload("res://art/surfaces/machined_rm.png"))
+				library_steel.set_shader_parameter("grain_normal", preload("res://art/surfaces/machined_normal.png"))
+			plate.set_surface_override_material(index, library_steel)
 			break
 	var sign := preload("res://environment/library_book_sign.glb").instantiate() as Node3D
 	sign.position = Vector3(3.15, 3.64, 6.35)
 	library.add_child(sign)
 	for part: MeshInstance3D in sign.find_children("*", "MeshInstance3D", true, false):
+		for index in part.mesh.get_surface_count():
+			var opal := part.mesh.surface_get_material(index) as StandardMaterial3D
+			if opal.resource_name == "Warm opal":
+				if not library_pages:
+					library_pages = ShaderMaterial.new()
+					library_pages.shader = preload("res://environment/library_pages.gdshader")
+					library_pages.set_shader_parameter("opal", opal.albedo_color)
+					library_pages.set_shader_parameter("glow", opal.emission)
+				part.set_surface_override_material(index, library_pages)
+				break
 		part.visibility_range_end = 48.0
 		part.visibility_range_end_margin = 4.0
 
