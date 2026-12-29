@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit the motorboat stern cleats to the hull taper and verify both lines during wakes](model-reviews/special-fleet.md#motorboat-stern-cleats)
 - [x] [Seat both motorboat landing cleats on the pier and check the mooring lines](model-reviews/special-fleet.md#motorboat-landing-cleats)
 - [x] [Preserve spruce outlines while reducing intermediate geometry on the junction drive](test-reviews/junction-tree-lod.md#spruce-shoots)
 - [x] [Skip relief calculations on flat brick walls and compare four city views in both orders](test-reviews/flat-mortar.md)

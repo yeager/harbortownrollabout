@@ -1723,6 +1723,7 @@ var outboard: Node3D
 var launch_propeller: Node3D
 var launch_stern_lens: MeshInstance3D
 var reflected_launch_pose := Transform3D(Basis.IDENTITY, Vector3.INF)
+var launch_line_starts: Array[Vector3] = []
 var launch_mooring_lines: Array[MeshInstance3D] = []
 var rendered_launch_mooring_pose := Transform3D(Basis.IDENTITY, Vector3.INF)
 var launch_wake_idle := false
@@ -12784,6 +12785,13 @@ func _add_launch_console_grab_rail(model: Node3D) -> void:
 		_add_moored_round_fitting(model, "Grab rail mounting flange %.3f" % z, foot + Vector3.LEFT * .009,
 			foot + Vector3.LEFT * .036, .029, steel)
 
+# Centre each foot between the inner and outer lips of the last hull segment.
+func _stern_cleat_pose(side: float) -> Transform3D:
+	var along := Vector3(-side * .07 * .945, -.02, .67).normalized()
+	var normal := Vector3(0, .67, .02).normalized()
+	var base := Vector3(side * .87 * .945, .52, 2.12) - along * .20
+	return Transform3D(Basis(along, normal, along.cross(normal)), base)
+
 func _landing_cleat_pose(anchor: Vector3) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, PI / 2).scaled(Vector3.ONE * 1.45), Vector3(anchor.x, 0, anchor.z))
 
@@ -12892,6 +12900,22 @@ func _build_marina(rail_metal: Material) -> void:
 		if part.name == "Bow cleat bedding seal":
 			continue
 		casting.append_from(part.mesh, 0, part.transform.translated(-cleat_base))
+		part.hide()
+	for old_part: MeshInstance3D in launch_model.find_children("Cleat *", "MeshInstance3D", true, false):
+		old_part.hide()
+	var cleat_instances := MultiMesh.new()
+	cleat_instances.transform_format = MultiMesh.TRANSFORM_3D
+	cleat_instances.mesh = casting.commit()
+	cleat_instances.instance_count = 3
+	cleat_instances.set_instance_transform(0, launch_model.transform * Transform3D(Basis.IDENTITY, cleat_base))
+	cleat_instances.set_instance_transform(1, _stern_cleat_pose(1))
+	cleat_instances.set_instance_transform(2, _stern_cleat_pose(-1))
+	var launch_fittings := MultiMeshInstance3D.new()
+	launch_fittings.name = "Launch cleats"
+	launch_fittings.multimesh = cleat_instances
+	launch_fittings.material_override = cleat_foot.get_active_material(0)
+	launch.add_child(launch_fittings)
+	launch_line_starts = [launch_model.transform * (cleat_base + Vector3.UP * .0615), _stern_cleat_pose(1) * (Vector3.UP * .0615)]
 	var placements: Array[Transform3D] = []
 	for anchor in LAUNCH_CLEATS:
 		placements.append(_landing_cleat_pose(anchor))
@@ -12900,7 +12924,7 @@ func _build_marina(rail_metal: Material) -> void:
 		line.mesh = launch_rope
 		add_child(line, true)
 		launch_mooring_lines.append(line)
-	_batch_world_mesh("Motorboat landing cleats", placements, casting.commit(), rail_metal)
+	_batch_world_mesh("Motorboat landing cleats", placements, cleat_instances.mesh, rail_metal)
 	ferry = (load("res://vehicles/lotten.glb") as PackedScene).instantiate()
 	add_child(ferry)
 	_batch_lotten_static()
@@ -14144,7 +14168,7 @@ func _update_moorings(delta: float) -> void:
 		var line := launch_mooring_lines[index]
 		line.visible = launch_is_moored
 		if update_launch_lines:
-			var start := launch_pose * (Vector3(0,.576,-1.805) if index == 0 else Vector3(.81,.61,1.92))
+			var start := launch_pose * launch_line_starts[index]
 			var end: Vector3 = LAUNCH_CLEATS[index]
 			var axis := end - start
 			line.transform = Transform3D(Basis(Quaternion(Vector3.UP, axis.normalized())).scaled_local(

@@ -180,6 +180,28 @@ func verify() -> void:
 	var cleats := game.get_node("Motorboat landing cleats") as MultiMeshInstance3D
 	assert(cleats.multimesh.instance_count == 2 and game.launch_mooring_lines.size() == 2)
 	var casting := cleats.multimesh.mesh
+	var aboard := parked.get_node("Launch cleats") as MultiMeshInstance3D
+	# Independently check against the bow casting and the starboard gunwale in boat space.
+	assert(game.launch_line_starts[0].distance_to(Vector3(0, .570, -1.805)) < .002)
+	assert(game.launch_line_starts[1].distance_to(Vector3(.842, .587, 1.923)) < .002)
+	assert(aboard.multimesh.mesh == casting and aboard.multimesh.instance_count == 3)
+	var hull := parked.find_child("Open V hull", true, false) as MeshInstance3D
+	var hull_faces := hull.mesh.get_faces()
+	var to_hull := hull.global_transform.affine_inverse() * parked.global_transform
+	for side in [1, -1]:
+		var pose: Transform3D = game._stern_cleat_pose(side)
+		if DisplayServer.get_name() != "headless":
+			assert(pose.is_equal_approx(aboard.multimesh.get_instance_transform(1 if side == 1 else 2)))
+		for x in [-.075, .075]:
+			for z in [-.027, .027]:
+				var sample: Vector3 = to_hull * (pose * Vector3(x, 0, z))
+				var seated := false
+				for j in range(0, hull_faces.size(), 3):
+					if Geometry3D.segment_intersects_triangle(sample + Vector3.UP * .001, sample - Vector3.UP * .001,
+							hull_faces[j], hull_faces[j + 1], hull_faces[j + 2]) != null:
+						seated = true
+						break
+				assert(seated)
 	var faces := casting.get_faces()
 	for index in 2:
 		var fitting: Transform3D = game._landing_cleat_pose(game.LAUNCH_CLEATS[index])
@@ -189,6 +211,10 @@ func verify() -> void:
 		var extent := fitting * casting.get_aabb()
 		assert(absf(extent.position.y) < .001 and extent.size.z > .34)
 		var rope_node: MeshInstance3D = game.launch_mooring_lines[index]
+		assert(rope_node.to_global(Vector3.DOWN * .5).distance_to(parked.to_global(game.launch_line_starts[index])) < .001)
+		if DisplayServer.get_name() != "headless":
+			var horn := aboard.multimesh.get_instance_transform(index) * (Vector3.UP * .0615)
+			assert(horn.distance_to(game.launch_line_starts[index]) < .001)
 		var tip := fitting.affine_inverse() * rope_node.to_global(Vector3.UP * .5)
 		var contact := false
 		for j in range(0, faces.size(), 3):

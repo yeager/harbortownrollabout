@@ -211,3 +211,11 @@ The loading test checks both machines for usable UV triangles, tangents, paint m
 With the city paused at seed 74, Linux Godot NG 26443087b Compatibility on llvmpipe, 38 degree field of view, compare each anchor from 450 mm east and 190 mm up relative to a target 65 mm above the deck, offset along Z by +250 mm then −250 mm. Draw counts after nine frames in modes 0 and 2 changed from 158, 193, 169 and 284 to 156, 191, 166 and 281. The curved fittings add triangles. This does not establish a frame rate gain.
 
 The boat_wakes scenario passed headless and with Xvfb. Both runs check seating and test actual mesh triangles near each rope endpoint. Only the graphical run verifies the MultiMesh transforms because the dummy renderer returns identity.
+
+## Motorboat stern cleats
+
+[Original left and revised right](../verification/motorboat-stern.jpg). The [gunwale photo](https://marinesource.com/boat/tracker-pro-guide-v-16-wt-2026-garner-25e9c5009-for-sale) shows a narrow fitting aligned with the rail. The original 101 mm plates overhung the sloping inner lip. The runtime now shares the bow casting with both stern positions. The 67 mm feet follow the taper and pitch of the final 670 mm hull segment. The standalone GLB retains its old aft fittings. The overhead view still loses highlight detail and the line lacks a hitch, so the overall rating remains 55.
+
+On Linux Godot NG 26443087b Compatibility, llvmpipe, seed 74 and 38 degree field of view, aim at launch-local (.842,.58,1.92) from offsets (.53,.19,.32) and (.06,.43,-.45). After nine frames in each view in modes 0 and 2, draws fell from 183, 285, 217 and 210 to 160, 273, 193 and 184. This is a close-up draw comparison only. The batch also keeps screw geometry beyond the original 12 m screw cutoff.
+
+The graphical boat_wakes test caught a displaced rope during development. After correction both headless and graphical tests confirmed eight points beneath the feet against the imported hull within 1 mm, plus rope contact while the civilian boat moved under wake action during police boat use. The graphical run also checked the actual three instance transforms. Boat helm fit passed for both skippers.
