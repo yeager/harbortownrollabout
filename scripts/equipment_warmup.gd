@@ -87,6 +87,10 @@ static func schedule(parent: Node, game: Node) -> void:
 	var foundation := game.get_node_or_null("Quay stair foundation") as MeshInstance3D
 	if foundation and foundation.material_override:
 		street.sample_material(foundation.material_override, Vector3(1.25, 0, -3))
+	# The eastern approach first sees the telehandler cover outside the spot beam.
+	if game.telehandler_job and game.telehandler_job.machine:
+		var cover := game.telehandler_job.machine.get_node_or_null("Rounded engine cover") as MeshInstance3D
+		street.sample_surface(cover)
 	var van := game.get_node_or_null("Polisstationen/PoliceVehicleYard/PoliceMinibus")
 	if van:
 		# Sample the illuminated yard with and without the nearby spot beam.

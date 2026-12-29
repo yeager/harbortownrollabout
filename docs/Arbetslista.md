@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Prepare the telehandler cover before the eastern drive and trace the remaining tree hitch](test-reviews/clinic-east-cover.md)
 - [x] [Verify both eastern apartment cores on the clinic road](test-reviews/clinic-east.md)
 - [x] [Shape the marking truck grille and align cab inspection with the game](model-reviews/north-fleet.md#marking-truck-grille)
 - [x] [Replace the marking truck’s rear cylinders with bead dispensers](model-reviews/north-fleet.md#rear-bead-dispensers)
