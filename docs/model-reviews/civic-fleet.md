@@ -17,6 +17,22 @@ The [first sheet](../verification/civic-fleet-0.jpg) and [second sheet](../verif
 
 [Corrected right signal in the city](../verification/paver-indicators.jpg). The previous generic front indicators missed the angled wings. The new front flashes use the imported amber hopper marker meshes. The rear signals sit on the screed face, leaving the red end reflectors intact. The pinned Linux paving test checked each direction, laid 25 metres, completed the roller passes and restored the finished road, reward and receipt.
 
+## Gullwing wheels
+
+The [wheel photographs from RM Sotheby's](https://rmsothebys.com/auctions/pa26/lots/r0006-2013-mercedesbenz-sls-amg-coupe/) show the bright spoke faces and visible brakes. The [before and after views](../verification/gullwing-wheels.jpg) show the revised coupe on the right. Open tyre and rim profiles expose the rotor and fixed red caliper. The fictional design retains paired spokes and a plain rotor. The wheels still lack lug recesses and drilled discs. Road ID 33 stays at 55/100 pending work on the doors, pillars and rear fascia.
+
+Bob generated the axial sections and slotted caliper. Blender joined ten tapered branches per wheel. The GLB shrank from 1,335,236 to 1,048,912 bytes. Blender 5.3.1 game checks reported 40 source errors and 96 on reimport, down from 140 on the previous GLB under the same checks. None named the new road wheel components. Body UVs and degenerate trim remain. Random material and wire views were reviewed for both files, though split edges obscure the exported wire view. Triangle intersection checks on the GLB found no contact between the caliper and spinning hub, spokes, barrel or disc at five-degree intervals on all four wheels. The gallery drive checked wheel and knuckle attachments, door poses, steering, braking and reverse.
+
+Pinned Godot NG on Linux llvmpipe, Compatibility, 960 × 760 with shadows. Each run alternated models in ABBA BAAB order or its inverse, with four settling frames and twelve timed frames per sample. Draw calls fell by 36 to 97 per view. Mean frame times in milliseconds follow. Close views can cost more despite fewer submissions. These isolated views establish no city-wide or Windows FPS gain.
+
+| View | Original A | Revised A | Original B | Revised B |
+|---|---:|---:|---:|---:|
+| Wheel | 16.91 | 16.10 | 15.53 | 19.95 |
+| Angled wheel | 17.71 | 19.05 | 19.29 | 21.59 |
+| Side | 13.43 | 13.34 | 8.61 | 8.99 |
+| Front quarter | 24.74 | 21.27 | 12.99 | 12.74 |
+| Rear quarter | 19.44 | 18.20 | 9.28 | 8.93 |
+
 ## Gullwing roof
 
 Road ID 33 rose provisionally from 45 to 55/100 against the two side photographs above. The [paired views](../verification/gullwing-roof.jpg) show the original on the left and revision on the right under identical directional light. The hinged panels now follow the central crown at ten stations. Sharper normals at the return edges remove dark wedges from the roof and the side view. The [daylight drive](../verification/gullwing-city.jpg) shows a more neutral silver with stronger reflections. The lower door recess, angular pillars and plain rear fascia still limit likeness.

@@ -296,21 +296,75 @@ for label, direction, y, z in (("Front", -1, -2.340, .328), ("Rear", 1, 2.274, .
     xs = [vertex.co.x for vertex in number.data.vertices]
     number.location.x = direction * (min(xs)+max(xs))*.5
 
-for side in (-1,1):
+def wheel_parts():
+    from build_camping_models import unwrap_body
+    import subprocess
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as work:
+        path = Path(work) / "wheel.glb"
+        subprocess.run(["bob", "eval", "--strict", "--scene",
+                        str(Path(__file__).with_name("gullwing_wheel.pipe")), "--out", str(path)], check=True)
+        bpy.ops.import_scene.gltf(filepath=str(path))
+    alloy = v.material("Machined alloy", (.69, .72, .76), .62, .25)
+    steel = v.material("Brake steel", (.22, .225, .23), .72, .46)
+    lacquer = v.material("Caliper lacquer", (.52, .022, .011), .16, .29)
+    parts = []
+    for key, name, finish in (
+        ("Tyre", "Performance tire", v.RUBBER),
+        ("Barrel", "Alloy wheel barrel", alloy),
+        ("Disc", "Brake disc", steel),
+        ("Hub", "Wheel hub", alloy),
+        ("Caliper", "Red brake caliper", lacquer),
+    ):
+        part = bpy.data.objects[key]
+        part.data.transform(part.matrix_world)
+        part.data.materials.clear()
+        part.data.materials.append(finish)
+        unwrap_body(part)
+        parts.append((name, part.data))
+        bpy.data.objects.remove(part, do_unlink=True)
+
+    # Taper the polished front land of each branch into its barrel seat.
+    branches = []
+    for spoke in range(5):
+        for side in (-1, 1):
+            rings = []
+            for radius, spread, width, depth in ((.058, .17, .009, .131),
+                                                  (.14, .18, .015, .118),
+                                                  (.259, .235, .012, .132)):
+                angle = spoke * math.tau / 5 + side * spread
+                radial = Vector((math.cos(angle), math.sin(angle), 0))
+                tangent = Vector((-radial.y, radial.x, 0))
+                rings.append([radius * radial + x * tangent + Vector((0, 0, depth + z))
+                              for x, z in ((-width, -.029), (width, -.029), (width, -.005),
+                                           (width - .004, 0), (.004 - width, 0), (-width, -.005))])
+            branches.append(v.profile_loft("Branch", rings, alloy, root, unwrap=True))
+    bpy.ops.object.select_all(action="DESELECT")
+    for branch in branches:
+        branch.select_set(True)
+    bpy.context.view_layer.objects.active = branches[0]
+    bpy.ops.object.join()
+    spokes = bpy.context.object
+    spokes.data.set_sharp_from_angle(angle=math.radians(32))
+    unwrap_body(spokes)
+    parts.append(("Alloy wheel forked spokes", spokes.data))
+    bpy.data.objects.remove(spokes, do_unlink=True)
+    return parts
+
+
+parts = wheel_parts()
+for side in (-1, 1):
     for axle in (-1.42, 1.26):
-        x, z = side*.819, .345
-        v.cylinder("Performance tire", (x,axle,z), .345,.238,v.RUBBER,True,56,root)
-        v.cylinder("Alloy wheel barrel", (side*.924,axle,z),.270,.068,v.DARK,True,56,root)
-        v.pipe("Alloy wheel outer rim", [(side*.948,axle+.269*math.cos(a),z+.269*math.sin(a))
-               for a in (math.tau*n/56 for n in range(57))],.010,chrome,root)
-        v.cylinder("Wheel hub", (side*.947,axle,z),.071,.026,chrome,True,32,root)
-        v.cylinder("Brake disc", (side*.917,axle,z),.208,.020,chrome,True,48,root)
-        for spoke in range(5):
-            for branch in (-1,1):
-                a = spoke*math.tau/5
-                v.pipe("Alloy wheel forked spoke",[(side*.955,axle+r*math.cos(a+branch*spread),
-                        z+r*math.sin(a+branch*spread)) for r,spread in ((.052,.06),(.14,.15),(.258,.23))],
-                       .014,chrome,root)
+        for name, data in parts:
+            obj = bpy.data.objects.new(name, data)
+            bpy.context.collection.objects.link(obj)
+            obj.parent = root
+            obj.location = (side * .819, axle, .345)
+            obj.rotation_euler = (0, side * math.pi / 2, 0)
+            if name == "Red brake caliper":
+                obj.rotation_euler = (Matrix.Rotation(side * math.pi / 2, 4, 'Y') @
+                                      Matrix.Rotation(math.pi / 2, 4, 'Z')).to_euler()
 
 v.export_vehicle(root, "gullwing.glb")
 bpy.context.preferences.filepaths.save_version = 0

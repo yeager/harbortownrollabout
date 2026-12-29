@@ -769,6 +769,16 @@ func check_driving(game) -> void:
 				printerr("Gullwing coupe must have four rotating wheels and two steering joints")
 				quit(1)
 				return
+			for wheel: Node3D in game.player_wheels:
+				for pattern: String in ["Alloy wheel forked spokes*", "Alloy wheel barrel*", "Brake disc*", "Wheel hub*"]:
+					if wheel.find_children(pattern, "MeshInstance3D", false, false).size() != 1:
+						printerr("Gullwing wheel must rotate with exactly one ", pattern)
+						quit(1)
+						return
+				if wheel.get_parent().find_children("Red brake caliper*", "MeshInstance3D", false, false).size() != 1:
+					printerr("Gullwing caliper must follow the knuckle without spinning")
+					quit(1)
+					return
 		if index == game.BULLDOZER:
 			Input.action_press("ui_right")
 			for frame in 25:

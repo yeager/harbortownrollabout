@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Open the gullwing rims and verify caliper clearance through a full revolution](model-reviews/civic-fleet.md#gullwing-wheels).
 - [x] [Fit two working blades to the player tipper and sample the curved screen through 129 poses](model-reviews/civic-fleet.md#tipper-wipers).
 - [x] [Shape the tipper cab corners against a three-axle reference](model-reviews/civic-fleet.md#tipper-cab-corners).
 - [x] [Shape the tipper headlamp surrounds and clear the reflector backs](model-reviews/civic-fleet.md#tipper-headlamp-housings).
