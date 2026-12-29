@@ -71,7 +71,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Motorhome with caravan | 65 | 65 | 70 | 60 | 60 | 65 | **60/100** | 40 | [Road ID 52](model-reviews/east-fleet.md#motorhome-roof-transition) |
 | Camper van | 65 | 60 | 70 | 60 | 60 | 70 | **60/100** | 40 | [Glazing and alloy](model-reviews/east-fleet.md#camper-van-glazing-and-alloy) |
 | Electric pickup | 75 | 65 | 65 | 60 | 70 | 70 | **60/100** | 40 | [Cladding](model-reviews/south-fleet.md#electric-pickup-cladding) |
-| Heavy recovery truck | 70 | 70 | 75 | 55 | 65 | 70 | **55/100** | 45 | [Road ID 55](model-reviews/south-fleet.md) |
+| Heavy recovery truck | 70 | 70 | 75 | 60 | 65 | 70 | **60/100** | 40 | [Recovery winches](model-reviews/south-fleet.md#recovery-winches) |
 | Racing sports car | 80 | 75 | 70 | 60 | 75 | 70 | **60/100** | 40 | [Road ID 56](model-reviews/south-fleet.md) |
 | Luxury saloon | 65 | 65 | 75 | 60 | 60 | 70 | **60/100** | 40 | [Radiator blades](model-reviews/south-fleet.md#luxury-saloon-grille) |
 | Bucket truck | 65 | 65 | 65 | 55 | 55 | 65 | **55/100** | 45 | [Cab and grille](model-reviews/south-fleet.md#bucket-truck-cab-and-grille) |
@@ -249,7 +249,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 53 | Motorhome with caravan | Road ID 52 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 54 | Camper van | Road ID 53 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 55 | Electric pickup | Road ID 54 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 56 | Heavy recovery truck | Road ID 55 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 56 | Heavy recovery truck | Road ID 55 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 57 | Racing sports car | Road ID 56 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 58 | Luxury saloon | Road ID 57 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 59 | Bucket truck | Road ID 58 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | [Historical bucket-truck score](#kranbil-med-arbetskorg) |

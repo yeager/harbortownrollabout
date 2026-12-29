@@ -240,6 +240,7 @@ var apartment_lights: Array[StandardMaterial3D] = []
 var quay_stair_light: StandardMaterial3D
 var city_env: Environment
 var camper_glazing: ShaderMaterial
+var _recovery_drums := preload("res://vehicles/recovery_drums.gd").new()
 var _cruiser_surfaces := preload("res://vehicles/cruiser_finishes.gd").new()
 var _trailer_seams: Array[MultiMesh] = []
 var _saloon_grille: MultiMesh
@@ -29100,6 +29101,7 @@ func _build_road_model(index: int) -> Node3D:
 			cab.position.z = .75
 		elif index == HEAVY_RECOVERY:
 			cab.position.z = .60
+			_recovery_drums.fit(model)
 		model.add_child(cab)
 		preload("res://vehicles/construction_truck_cab.gd").build(self, cab, model,
 			preload("res://vehicles/construction_truck_cab.gd").CHILD_SEAT_DROP)

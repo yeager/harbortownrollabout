@@ -36,6 +36,23 @@ func check_recovery() -> void:
 	assert(game.player_wheels.size()==8)
 	assert(game.front_knuckles.size()==4)
 	assert(game.vehicle_index==55)
+	var winding: Mesh
+	for model: Node3D in [game.vehicle_model, game.parked_cars[game.HEAVY_RECOVERY]]:
+		var drums := model.find_children("Recovery winch drum*", "MeshInstance3D", true, false)
+		var boom := model.find_child("Main recovery boom", true, false) as MeshInstance3D
+		var local := model.global_transform.affine_inverse()
+		var beam := local * boom.global_transform * boom.get_aabb()
+		assert(drums.size() == 2)
+		for drum: MeshInstance3D in drums:
+			var bounds := local * drum.global_transform * drum.get_aabb()
+			assert(not bounds.intersects(beam))
+			assert(absf(absf(bounds.get_center().x) + bounds.size.x * .5 - .72) < .001)
+			var coil := drum.get_node("Wire and retaining flanges") as MeshInstance3D
+			assert(coil.mesh.get_faces().size() <= 1800 * 3)
+			assert(winding == null or winding == coil.mesh)
+			winding = coil.mesh
+		for disc: MeshInstance3D in model.find_children("Wound recovery wire*", "MeshInstance3D", true, false):
+			assert(not disc.visible)
 	assert(game._vehicle_payload()==0)
 	print("Heavy home: ",game.ambulance.position," size: ",game.player_half_size)
 	var home: AABB = game.ambulance.global_transform*game._model_bounds(game.ambulance,game.vehicle_model)
