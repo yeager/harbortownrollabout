@@ -66,4 +66,20 @@ func run() -> void:
 			assert(body.visible == (name == who))
 			assert((body.process_mode == Node.PROCESS_MODE_DISABLED) == (name != who))
 		print(who, " local head ", head, " walking rig ", outfit)
+	# Exercise late portrait attachment and refitting even with an empty profile.
+	game._animate_steps(actor, 0.0, 1.0 / 60.0)
+	var gait = actor.get_meta("gait")
+	var count: int = gait.upper_body.size()
+	var portrait := Node3D.new()
+	actor.add_child(portrait)
+	for height in [1.50, 1.62, 1.50]:
+		var rest := Vector3(0, height, -.009)
+		portrait.position = rest
+		gait.register_body_part(portrait)
+		assert(gait.upper_body.size() == count + 1)
+		gait.hip_hinge(.24)
+		assert(not portrait.position.is_equal_approx(rest))
+		gait.hip_hinge(0.0)
+		assert(portrait.position.is_equal_approx(rest))
+	print("Repeated portrait fits preserved a single attachment and the latest rest pose.")
 	game._finish_quit(false)

@@ -33,3 +33,20 @@ The lookup alone took 9–12% less time. Two 1200-step drives alternated the imp
 The parked grid matched full scans on 29,524 queries and 2,970 dynamic cases. The 36,720 crosswalk checks and container walking test passed.
 
 Separate uninstrumented daytime drives on llvmpipe Compatibility at 900 × 720 matched the trajectory hash across 1,210 steps. All RGB pixels matched at steps 40, 180, 360, 600, 900 and 1209.
+
+## Upper-body registration
+
+On f5d7daf2 the walking and seated pose loops looked up rest positions by node and searched the arm list for every upper-body part. Register the node, its rest position and arm membership together when the gait is created. Refitting a local portrait updates its existing rest position. The node order and pose equations stay unchanged.
+
+A temporary copy of walking_gait.gd retained both loops and switched all actors together before each process step. The AMD Linux headless run used pinned 26443087b on CPUs 0–7 and 16–23, seed 74 and separate XDG profiles. Each order repeated over 1,200 measured updates at 1/60 s after ten warmup steps. A is the previous loop and B uses indexed arrays. The probe covered the entire pedestrian phase. Times below are milliseconds for 600 samples per variant.
+
+| Order | Median A/B | p95 A/B | Total A/B |
+| --- | --- | --- | --- |
+| ABBA BAAB | 1.443 / 1.408 | 1.923 / 1.947 | 839.081 / 823.344 |
+| BAAB ABBA | 1.460 / 1.421 | 1.843 / 1.816 | 858.476 / 837.972 |
+
+Both drives covered 128.81 m. The traces of 16 vehicles, pedestrian roots and upper-body transforms matched, as did the separate tram traces. Median pedestrian time fell by 2.4–2.7%. The p95 change varied by order. These timings do not establish an overall FPS improvement or Windows performance.
+
+Player gait, 270 grip equivalence states and local portrait checks passed. The fresh profiles had no private avatars. A synthetic portrait was registered and refitted at three heights, with a seated hinge and return to the latest rest position after each fit.
+
+Separate uninstrumented daytime runs on llvmpipe Compatibility matched the 1,210-step trace including upper-body transforms. All 960 × 760 RGB pixels matched at steps 40, 180, 360, 600, 900 and 1209.

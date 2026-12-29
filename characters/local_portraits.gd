@@ -40,7 +40,7 @@ func fit(figure: Node3D, alma: bool) -> void:
 		portrait.scale = Vector3.ONE * size
 		portrait.position = Vector3(0, 1.794 - size * mesh.get_aabb().end.y, .0 if alma else -.009)
 		if figure.has_meta("gait"):
-			figure.get_meta("gait").upper_body[portrait] = portrait.position
+			figure.get_meta("gait").register_body_part(portrait)
 	figure.get_node("Face").visible = not active
 	figure.get_node("Hair").visible = not active
 	figure.get_node("AxelPortrait").visible = not active and not alma

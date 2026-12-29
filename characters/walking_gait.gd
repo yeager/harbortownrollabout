@@ -45,7 +45,9 @@ var pelvis: Node3D
 var jacket: Node3D
 var legs: Array
 var arms: Array
-var upper_body: Dictionary = {}
+var upper_body: Array[Node3D] = []
+var rest_positions: Array[Vector3] = []
+var arm_parts: Array[bool] = []
 var upright_bases: Dictionary = {}
 var knees: Array[Skeleton3D] = []
 var shoes: Array[Node3D] = []
@@ -60,7 +62,7 @@ func _init(person: Node3D, initial_phase: float, terrain := Callable()) -> void:
 	arms = person.get_meta("arms")
 	for child in person.get_children():
 		if child is Node3D and child.position.y > 0.6 and child not in legs:
-			upper_body[child] = child.position
+			register_body_part(child)
 	for hip: Node3D in legs:
 		var cloth: MeshInstance3D = hip.get_child(0)
 		if not trousers:
@@ -78,6 +80,15 @@ func _init(person: Node3D, initial_phase: float, terrain := Callable()) -> void:
 		elbows.append(_create_joint(sleeve, UPPER_ARM, "UpperArm", "Forearm"))
 		palms.append(hand)
 		palm_rest.append(hand.transform)
+
+func register_body_part(part: Node3D) -> void:
+	var index := upper_body.find(part)
+	if index < 0:
+		upper_body.append(part)
+		rest_positions.append(part.position)
+		arm_parts.append(part in arms)
+	else:
+		rest_positions[index] = part.position
 
 func _create_joint(cloth: MeshInstance3D, length: float, upper: String, lower: String, support_knee := false) -> Skeleton3D:
 	var rig := Skeleton3D.new()
@@ -334,9 +345,10 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 	var head_lean := Basis(Vector3.BACK, shoulder_roll * .28) * Basis(Vector3.RIGHT, body_pitch * .36)
 	var body_offset := Vector3(lateral_shift, hip_y - HIP_HEIGHT, 0)
 	var shoulders := Basis(Vector3.UP, shoulder_yaw)
-	for child: Node3D in upper_body:
-		var rest: Vector3 = upper_body[child]
-		var is_arm := child in arms
+	for index in upper_body.size():
+		var child := upper_body[index]
+		var rest := rest_positions[index]
+		var is_arm := arm_parts[index]
 		if is_arm:
 			rest = shoulders * rest
 		if child != pelvis and leans:
@@ -470,10 +482,11 @@ func _align_cuff(index: int, knee_bend: float) -> void:
 func hip_hinge(angle: float, side_roll := 0.0, seated := 0.0) -> void:
 	var hinge := Basis(Vector3.BACK, side_roll) * Basis(Vector3.RIGHT, angle)
 	var pivot := Vector3.UP * HIP_HEIGHT
-	for part: Node3D in upper_body:
-		var rest: Vector3 = upper_body[part]
+	for index in upper_body.size():
+		var part := upper_body[index]
+		var rest := rest_positions[index]
 		part.position = pivot + hinge * (rest - pivot)
-		if part in arms:
+		if arm_parts[index]:
 			part.position.x = lerpf(rest.x, signf(rest.x)*.22, seated)
 		elif part != pelvis:
 			if not upright_bases.has(part):
