@@ -5,7 +5,7 @@ func _initialize() -> void:
 	verify.call_deferred()
 
 func verify() -> void:
-	for flag in ["--ward-views", "--atlas-views", "--east-north-views", "--east-south-views"]:
+	for flag in ["--west-north-views", "--ward-views", "--atlas-views", "--east-north-views", "--east-south-views"]:
 		if flag in OS.get_cmdline_user_args():
 			await compare_views(flag)
 			return
@@ -251,7 +251,7 @@ func verify() -> void:
 			plaster_count += 1
 	assert(plaster_count == 6)
 	var defaults: Array[Node] = game.find_children("Stockholm core occluder", "OccluderInstance3D", true, false)
-	var expected_sites := [Vector3(-468,0,17), Vector3(-378,0,-24), Vector3(-378,0,17)]
+	var expected_sites := [Vector3(-468,0,-24), Vector3(-468,0,17), Vector3(-378,0,-24), Vector3(-378,0,17)]
 	assert(defaults.size() == expected_sites.size())
 	for core in defaults:
 		assert(core.get_parent() in game.clinic_road_homes)
@@ -339,7 +339,7 @@ func compare_views(flag: String) -> void:
 	var core := building.get_node("Ward facade behind vestibule/Ward occluder") as SolidCore
 	var atlas := flag != "--ward-views"
 	if atlas:
-		var site := Vector3(-468,0,17)
+		var site := Vector3(-468,0,-24 if flag == "--west-north-views" else 17)
 		if flag.begins_with("--east"):
 			site = Vector3(-378,0,-24 if flag == "--east-north-views" else 17)
 		for home in game.clinic_road_homes:

@@ -9037,10 +9037,8 @@ func _build_waterfront() -> void:
 	for x: float in [-468,-378]:
 		for z: float in [-24,17]:
 			var home := preload("res://environment/stockholm_apartment.gd").new()
-			# The south facade screens the warehouse. Both eastern homes
-			# screen the next block along the clinic road.
-			if z == 17 or x == -378:
-				clinic_road_homes.append(home)
+			# Both sides of the clinic road screen the next block.
+			clinic_road_homes.append(home)
 			home.build(4,z>0,Color("#d7ab76") if z>0 else Color("#bb8878"),historic_windows)
 			home.position = Vector3(x,0,z)
 			home.rotation.y = PI if z<0 else 0.0
