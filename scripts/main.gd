@@ -371,6 +371,8 @@ const SHOPPER_WIPER_SEGMENTS := [
 	[Vector2(-.09,.65), Vector2(-.33,.85)] # Upper rubber strip
 ]
 var shopper_wiper_parts: Array[MeshInstance3D] = []
+const TipperWipers := preload("res://vehicles/tipper_wipers.gd")
+var tipper_wipers: TipperWipers
 var wiper_phase := 0.0
 var cockpit_look := Vector2.ZERO
 var orbit_angle := 0.0
@@ -26531,10 +26533,12 @@ func _advance_wipers(delta: float) -> void:
 		if next_phase != paving.large_wiper_phase:
 			paving.large_wiper_phase = next_phase
 			paving.large_wiper.rotation.z = .64 * (1.0 - cos(next_phase))
-	if wiper_pivots.is_empty() and shopper_wiper_parts.is_empty(): return
+	if wiper_pivots.is_empty() and shopper_wiper_parts.is_empty() and not tipper_wipers: return
 	if precipitation < .06 and is_zero_approx(wiper_phase): return
 	wiper_phase = _next_wiper_phase(wiper_phase,precipitation,delta)
 	var sweep_progress := 1.0 - cos(wiper_phase)
+	if tipper_wipers:
+		tipper_wipers.pose(sweep_progress * .5)
 	var sweep := .64 * sweep_progress
 	for i in wiper_pivots.size():
 		var motion := wiper_sweeps[i]
@@ -30182,6 +30186,7 @@ func _load_vehicle_model() -> void:
 	wiper_pivots.clear()
 	wiper_sweeps.clear()
 	shopper_wiper_parts.clear()
+	tipper_wipers = null
 	wiper_phase = 0.0
 	cockpit_view = false
 	cockpit_look = Vector2.ZERO
@@ -30462,6 +30467,9 @@ func _load_vehicle_model() -> void:
 			arms[index].reparent(pivot)
 			blades[index].reparent(pivot)
 			_register_wiper(pivot, Vector3.BACK, .70)
+	if vehicle_index == TIPPER:
+		tipper_wipers = TipperWipers.new()
+		tipper_wipers.fit(self, vehicle_model)
 	if vehicle_index == MIXER_TRUCK:
 		for pivot: Node3D in vehicle_model.find_children("Mixer wiper pivot*", "Node3D", true, false):
 			_register_wiper(pivot, Vector3(0,-.10,1))

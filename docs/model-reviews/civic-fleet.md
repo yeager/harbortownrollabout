@@ -191,3 +191,11 @@ The world marker started inside the paver canopy at a height of 2.1 m and displa
 ![Cropped chase views for both stages in German, English, Spanish, Finnish, French, Norwegian Bokmål and Swedish](../verification/paving-prompts.jpg)
 
 Linux Godot NG 26443087b Compatibility at 960 × 760. The second column stages the roller prompt by advancing the laid length to 25 m and moving the camera and vehicle to the next marker. Both instructions fit above the canopy in all seven languages. Switching the marker to the bus restored world sizing, 0.012 pixel size, 500 width, wrapping off and 2.1 m height. The separate paving job test drove the route, checked both instructions and verified the cockpit and checkpoint behaviour.
+
+## Tipper wipers
+
+The [2012 tipper front quarter](https://msmcommercials.com/products/2012-scania-r440-8x4-tipper) informed the paired dark wipers low on the windscreen. [Three game views](../verification/tipper-wipers.jpg) show the player truck’s parked blades at left and full sweep at right. The captures use the precipitation input to the wiper controller in daylight with clear visibility.
+
+The delivered pane differs from the analytic Blender profile. At selection, sample 33 positions for each of seven points per blade against the actual pane. Six rubber sections follow that curvature. Interpolate the samples during precipitation, then park the arms and skip dry updates. This adds 16 mesh instances to the selected tipper. Traffic and unselected trucks are unchanged. No frame rate gain is claimed.
+
+The first four-section trial intersected the glass. On pinned Godot NG 26443087b the final tests/tipper_wipers.gd sampled triangle vertices and centres in 129 poses. All blade samples stayed over the glass with no sampled penetration. Each section had a sample within 5 mm of the pane. Both arms and blades swept and returned to rest. The tipper gallery drive passed. Detail rises from 65 to 70. The flat cab and different axle configuration still limit reference likeness and the minimum to 55/100.
