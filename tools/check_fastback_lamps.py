@@ -93,11 +93,35 @@ def check_trim(parts, body):
     print("Both mirrors meet their mounts and clear the glass. Side strips follow the shell.")
 
 
+def check_heater(parts, cabin):
+    import bmesh
+
+    heaters = [p for p in parts if p.name.startswith("Saav rear window heater")]
+    assert len(heaters) == 1
+    grid = heaters[0]
+    assert len(grid.data.materials) == 1 and len(grid.data.polygons) <= 320
+    mesh = bmesh.new()
+    mesh.from_mesh(grid.data)
+    bmesh.ops.remove_doubles(mesh, verts=list(mesh.verts), dist=.000001)
+    assert all(e.is_manifold and e.is_contiguous for e in mesh.edges)
+    assert mesh.calc_volume(signed=True) > 0
+    # Seven openings separate eight connected traces.
+    assert len(mesh.verts)-len(mesh.edges)+len(mesh.faces) == 2-2*7
+    local = cabin.matrix_world.inverted() @ grid.matrix_world
+    for v in mesh.verts:
+        p = local @ v.co
+        hit, q, normal, _ = cabin.closest_point_on_mesh(p)
+        assert hit and .0014 < (p-q).dot(normal) < .0036, (p, q, normal)
+    print("Heater clearance verified at", len(mesh.verts), "vertices.")
+    mesh.free()
+
+
 def check():
     asset = Path(__file__).resolve().parents[1] / "vehicles/classic_fastback.glb"
     bpy.ops.import_scene.gltf(filepath=str(asset))
     parts = bpy.context.selected_objects
     check_roof(next(part for part in parts if part.name == "Cabin"))
+    check_heater(parts, next(part for part in parts if part.name == "Cabin"))
     body = next(part for part in parts if part.name == "Painted bodyshell")
     check_door_gaps(parts, body)
     check_trim(parts, body)

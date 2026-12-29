@@ -698,13 +698,39 @@ def build(key, length, width, axles, color, belt, cabin):
                    .066,.033,.014,METAL,.005)
         pull.rotation_euler = gasket.rotation_euler
         heater = material("Saav rear glass heater",(.34,.16,.069),.20,.54)
+        # A continuous printed grid follows the tapered glass. Share the junctions
+        # so the horizontal traces do not overlap the two supply rails.
+        columns = (.065,.069,.931,.935)
+        levels = [.138]
         for row in range(8):
             t = .161 + row*.095
-            bar("Saav rear window heater line",rear_glass_point(.067,t),
-                rear_glass_point(.933,t),.0035,heater)
-        for u in (.067,.933):
-            bar("Saav rear window heater busbar",rear_glass_point(u,.138),
-                rear_glass_point(u,.85),.005,heater)
+            levels.extend((t-.003,t+.003))
+        levels.append(.85)
+        grid = []
+        quads = []
+        for lift in (.0015,.0035):
+            for t in levels:
+                for u in columns:
+                    pane = rear_glass_point(u,t) - Vector((0,.003,.005))
+                    grid.append(pane + hatch_normal*lift)
+        layer = len(grid)//2
+        cells = {(i,j) for i in range(len(levels)-1) for j in range(3)
+                 if j != 1 or i%2}
+        for i,j in sorted(cells):
+            k = 4*i+j
+            loop = (k+4,k+5,k+1,k)
+            quads.append(loop)
+            quads.append(tuple(v+layer for v in reversed(loop)))
+            for n, neighbour in enumerate(((i+1,j),(i,j+1),(i-1,j),(i,j-1))):
+                if neighbour not in cells:
+                    a,b = loop[n],loop[(n+1)%4]
+                    quads.append((b,a,a+layer,b+layer))
+        grid_mesh = bpy.data.meshes.new("Rear glass heater")
+        grid_mesh.from_pydata(grid,[],quads)
+        grid_mesh.materials.append(heater)
+        grid_obj = bpy.data.objects.new("Saav rear window heater",grid_mesh)
+        bpy.context.collection.objects.link(grid_obj)
+        grid_obj.parent = root
     mesh=bpy.data.meshes.new("Cabin panels");mesh.from_pydata(verts,[],faces);mesh.update()
     cabin_obj=bpy.data.objects.new("Cabin",mesh);bpy.context.collection.objects.link(cabin_obj);cabin_obj.parent=root
     for mat in cabin_materials: mesh.materials.append(mat)

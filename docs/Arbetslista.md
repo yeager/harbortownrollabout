@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Replace ten rear heater bars with a continuous fastback grid and verify visibility through occupied glazing](model-reviews/early-fleet.md#fastback-rear-window-heater).
 - [x] [Fit fastback mirrors and side mouldings and check glass, headlamp and fuel cap clearance](model-reviews/early-fleet.md#fastback-mirrors-and-side-mouldings).
 - [x] [Skip redundant tangent samples on horizontal track runs and verify the end transitions](test-reviews/track-shoe-sampling.md#horizontal-runs).
 - [x] [Fit continuous trike seat piping, unwrap the mudguards and compare paint and upholstery](model-reviews/district-fleet.md#shopping-trike-upholstery).
