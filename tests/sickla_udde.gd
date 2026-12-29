@@ -141,11 +141,19 @@ func run() -> void:
 		root.push_input(event)
 		await capture("carrier")
 		var rescue = model.carrier
-		assert(rescue.visible and not truck.visible and not model.is_physics_processing())
+		assert(rescue.visible and not truck.visible and model.is_physics_processing())
 		rescue.turn.kill()
 		for section in ["Tractor", "PassengerCabinPivot"]:
 			var shell = rescue.get_node(section + "/Shell")
-			assert(absf(shell.get_aabb().position.y) < .001)
+			assert(absf(shell.get_aabb().position.y-.010) < .001)
+			var belt = rescue.get_node(section + "/Belts")
+			var low := INF
+			assert(belt.multimesh.instance_count == 96)
+			# The dummy renderer returns identity for MultiMesh transforms.
+			for j in belt.COUNT:
+				var tread: Transform3D = belt.poses[j*belt.STEPS + belt.phases[0]]
+				low = minf(low,(tread*belt.multimesh.mesh.get_aabb()).position.y)
+			assert(absf(low) < .001)
 			assert(shell.mesh.has_meta("fixed_vehicle_lods"))
 			var panes := 0
 			for surface in shell.mesh.get_surface_count():
@@ -161,7 +169,35 @@ func run() -> void:
 				var rod = rescue.rams[i*2+1]
 				assert((sleeve.transform*(Vector3.UP*.5)).distance_to(rod.transform*(Vector3.DOWN*.5)) < .001)
 				assert(rod.basis.y.length() > .2)
+		model.show_carrier()
+		rescue.turn.kill()
+		var drive = model.carrier_drive
+		var track = rescue.get_node("Tractor/Belts")
+		var trailer = rescue.get_node("PassengerCabinPivot/Belts")
+		var carrier_start: Vector3 = rescue.position
+		var tick := 1.0/60
+		for i in 90:
+			assert(drive.drive(1,0,tick))
+		assert(carrier_start.distance_to(rescue.position) > 2.8)
+		assert(track.travel.x == track.travel.y and track.travel == trailer.travel)
+		for i in 45:
+			assert(drive.drive(1,1,tick))
+		assert(drive.bend > .3 and track.travel.x != track.travel.y)
+		assert(track.travel != trailer.travel)
+		var blocked := false
+		for i in 240:
+			var before: Vector2 = track.travel
+			if not drive.drive(1,0,tick):
+				blocked = true
+				assert(before == track.travel and drive.speed == 0)
+				break
+		assert(blocked)
+		var stop: Vector3 = rescue.position
+		for i in 90:
+			drive.drive(-1,0,tick)
+		assert(drive.speed < 0 and stop.distance_to(rescue.position) > 1)
 		model.show_collection()
+		assert(not drive.motor.playing and drive.speed == 0)
 		assert(not rescue.visible and truck.visible)
 		model.show_carrier()
 		assert(model.carrier == rescue and not truck.visible)

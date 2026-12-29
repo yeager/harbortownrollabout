@@ -2,7 +2,7 @@
 
 Open Sickla Udde and press **6** to replay the steering demonstration. Drag to orbit and scroll to zoom. The red rescue livery is an original interpretation. The model uses the [BV 206 rescue exercise photographs](https://www.hasicovo.cz/cs/zpravy/hasici-cvicili-se-specialnim-pasovym-vozidlem) for the twin cabin layout and [published dimensions](https://hagglunds.bv206.co.uk/hagglunds-bv206-specifications/) for approximate scale. The mirrors and roof light extend beyond the nominal body envelope.
 
-[Four Godot views](../verification/tracked-carrier.jpg) show the split windscreen, four belts, rear access and articulated chassis. Bob 1.3.1 generated the roof with `bob eval --out vehicles/tracked_roof.obj tools/tracked_carrier.pipe`. Blender 5.3.1 measured 1.84 × 2.92 × 0.16 m with no non-manifold edges. Godot assembles and caches two independent meshes with distance LODs. Two telescoping cylinders follow the rear unit. The viewer loads the model on demand. No driving, moving belts or rescue mission yet.
+[Four Godot views](../verification/tracked-carrier.jpg) show the split windscreen, four belts, rear access and articulated chassis. Bob 1.3.1 generated the roof with `bob eval --out vehicles/tracked_roof.obj tools/tracked_carrier.pipe`. Blender 5.3.1 measured 1.84 × 2.92 × 0.16 m with no non-manifold edges. Godot assembles and caches two independent meshes with distance LODs. Two telescoping cylinders follow the rear unit. The viewer loads the model on demand. The first version had no driving or moving belts.
 
 Pinned Godot NG 26443087b on Linux llvmpipe recorded 93, 93, 93 and 158 draw calls including the district and interface. The district menu test passed twice, checking ground height, cylinder continuity at −18°, 0° and +18°, reuse and visibility. Six localization catalogs passed.
 
@@ -10,6 +10,16 @@ Initial 55/100. Shape 65, detail 65, color 70, material 55, likeness 60 and inte
 
 ## Cabin glazing
 
-[Before and after](../verification/carrier-glass.jpg). The split windscreen and dark frames follow the [rescue exercise reference](https://www.hasicovo.cz/cs/zpravy/hasici-cvicili-se-specialnim-pasovym-vozidlem). Each cabin now has ten single-sheet tinted panes in open frames. The dashboard, wheel, twelve seats and headrests are visible through them. Seating is illustrative. Detail rises to 70 and materials to 60. Integration stays at 55 because this remains a stationary display with fixed tracks.
+[Before and after](../verification/carrier-glass.jpg). The split windscreen and dark frames follow the [rescue exercise reference](https://www.hasicovo.cz/cs/zpravy/hasici-cvicili-se-specialnim-pasovym-vozidlem). Each cabin now has ten single-sheet tinted panes in open frames. The dashboard, wheel, twelve seats and headrests are visible through them. Seating is illustrative. Detail rises to 70 and materials to 60. Integration stayed at 55 in the stationary version.
 
 Across four matched district cameras on pinned Linux llvmpipe the extra upholstery finish added two draws. Four blocks of eight timed frames per version per view gave means of 58.64 → 61.89 ms at the windscreen, 67.37 → 64.91 ms from the side, 52.77 → 50.56 ms behind and 61.65 → 57.94 ms overhead. Mixed timing, especially at close range. The menu test checks both cabins for twenty transparent quads over two visits.
+
+## District driving
+
+Select **6** in Sickla Udde. Use W/S or up/down for forward and reverse, A/D or left/right to steer. Release the controls to brake. Selecting **6** again resets the vehicle. The first driving input interrupts the steering demonstration. The chase camera stays behind the carrier when reversing. The motor reuses the fleet's Firing Order tractor diesel through the Engines bus.
+
+[Keyboard replay](../verification/carrier-drive.jpg) on pinned Linux Godot NG with llvmpipe. Over 310 fixed 60 Hz input steps the carrier accelerated to 5.2 m/s, turned right, stopped at the street edge and reversed at 2.4 m/s. The district menu test checks straight travel, differential belt travel, the blocked stop, reversing more than a metre and engine shutdown on switching vehicles. The road uses a rectangular footprint per section. This is a level district drive with no traffic or rescue mission.
+
+Four belts each have 48 moving cleats with 32 phase steps per pitch. Each cabin uses one MultiMesh. Graphical readback of all 32 phases found 2.8 mm penetration at tilted corners before correcting their height. The lowest tread then stayed within 0.001 mm of local ground for all four belts. The road wheels are rotationally symmetric and remain static. No FPS gain is claimed.
+
+Integration rises to 65 for driving, steering and track motion. The weakest axes are now material and reference likeness at 60. The operator seat remains empty and the cabin layout is approximate.

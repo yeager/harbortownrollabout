@@ -14,6 +14,7 @@ const MAX_PITCH := deg_to_rad(87.0)
 @onready var camera: Camera3D = $Camera3D
 var cart
 var carrier: Node3D
+var carrier_drive
 var collector: Node3D
 var walker: CharacterBody2D
 var distance := 0.0
@@ -31,7 +32,7 @@ func _ready() -> void:
 	show_overview()
 
 func show_overview() -> void:
-	if carrier: carrier.hide()
+	_park_carrier()
 	if collector: collector.hide()
 	if cart: cart.park()
 	set_physics_process(false)
@@ -39,13 +40,18 @@ func show_overview() -> void:
 	_frame(CENTRE, Vector3(-97, 225, 129))
 
 func show_entrance() -> void:
-	if carrier: carrier.hide()
+	_park_carrier()
 	if collector: collector.hide()
 	if cart: cart.park()
 	set_physics_process(false)
 	camera.fov = 70
 	# The outward normal of the long street wall points north-east.
 	_frame(ENTRANCE, Vector3(7.85, -4.4, -12.0))
+
+func _park_carrier() -> void:
+	if carrier:
+		carrier_drive.park()
+		carrier.hide()
 
 func show_carrier() -> void:
 	if collector: collector.hide()
@@ -54,16 +60,17 @@ func show_carrier() -> void:
 	if not carrier:
 		carrier = load("res://vehicles/tracked_carrier.gd").new()
 		carrier.name = "Tracked rescue carrier"
-		carrier.position = Vector3(0,.006,-10.55)
-		carrier.rotation.y = atan2(56.77,38.56)
 		add_child(carrier)
+		carrier_drive = load("res://environment/sickla_carrier_drive.gd").new()
+		carrier.add_child(carrier_drive)
 	carrier.show()
-	carrier.articulate()
+	carrier_drive.reset()
+	set_physics_process(true)
 	camera.fov = 49
 	_frame(carrier.to_global(Vector3(0,1.22,0)), carrier.basis * Vector3(-5.65,2.1,-5.7))
 
 func show_collection() -> void:
-	if carrier: carrier.hide()
+	_park_carrier()
 	if cart: cart.park()
 	set_physics_process(false)
 	if not collector:
@@ -78,7 +85,7 @@ func show_collection() -> void:
 	_frame(collector.to_global(Vector3(0,1.88,.42)), collector.basis * Vector3(-7.6,2.2,7.7))
 
 func show_cart() -> void:
-	if carrier: carrier.hide()
+	_park_carrier()
 	if collector: collector.hide()
 	if not cart:
 		cart = load("res://environment/sickla_cart.gd").new()
@@ -89,7 +96,7 @@ func show_cart() -> void:
 	set_physics_process(true)
 
 func show_on_foot() -> void:
-	if carrier: carrier.hide()
+	_park_carrier()
 	if collector: collector.hide()
 	if cart: cart.park()
 	if not walker:
@@ -118,6 +125,17 @@ func _physics_process(delta: float) -> void:
 	var forward := int(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)) \
 		- int(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN))
 	var side := int(Input.is_key_pressed(KEY_D)) - int(Input.is_key_pressed(KEY_A))
+	if carrier and carrier.visible:
+		if carrier_drive.drive(forward,clampf(side-turn,-1,1),delta):
+			var target := carrier.position + Vector3.UP*1.23
+			# Orbit at a fixed radius so reversing or taking over from the
+			# front inspection view never sends the camera through a cabin.
+			var offset := camera.position-target
+			var weight := 1.0-exp(-delta*5.0)
+			var yaw := lerp_angle(atan2(offset.x,offset.z),carrier_drive.heading,weight)
+			var height := lerpf(offset.y,4.35,weight)
+			_frame(target,Vector3(0,height,7.65).rotated(Vector3.UP,yaw))
+		return
 	if cart and cart.visible:
 		cart.drive(forward, clampf(side - turn, -1, 1), delta)
 		cart.view(camera)
@@ -186,6 +204,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_ESCAPE: _request_close()
 
 func _request_close() -> void:
+	_park_carrier()
 	if cart:
 		set_physics_process(false)
 		cart.park()

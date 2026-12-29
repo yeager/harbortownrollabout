@@ -120,7 +120,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 
 | Subject and source review | S | D | C | M | L | I | Quality |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Tracked rescue carrier](model-reviews/tracked-carrier.md#cabin-glazing) | 65 | 70 | 70 | 60 | 60 | 55 | **55/100** |
+| [Tracked rescue carrier](model-reviews/tracked-carrier.md#district-driving) | 65 | 70 | 70 | 60 | 60 | 65 | **60/100** |
 | [Mobile vacuum waste truck](model-reviews/mobile-waste.md) | 75 | 70 | 75 | 60 | 65 | 65 | **60/100** |
 | [Central zebra approaches](model-reviews/central-kerbs.md) | 65 | 60 | 70 | 65 | 60 | 70 | **60/100** |
 | [Komodo dragon](model-reviews/komodo.md#jaw-harness-and-gait) | 65 | 65 | 60 | 60 | 60 | 60 | **60/100** |

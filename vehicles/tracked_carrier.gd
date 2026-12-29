@@ -2,6 +2,7 @@ extends Node3D
 ## Rescue carrier. Both units use the coupling pin as their origin, nose toward -Z.
 const Fixed = preload("res://scripts/fixed_vehicle_assembly.gd")
 const RoundedPanel = preload("res://vehicles/rounded_vehicle_panel.gd")
+const Belt = preload("res://vehicles/rescue_belt.gd")
 const PAINT := Color("#bc3022")
 const RUBBER := Color("#191e22")
 const STEEL := Color("#69747a")
@@ -19,8 +20,12 @@ func _ready() -> void:
 		unit = Node3D.new()
 		unit.name = "Tractor" if front else "PassengerCabinPivot"
 		add_child(unit)
-		var key := "rescue/v2/" + str(front)
-		_contact(-1.84 if front else 1.84)
+		var key := "rescue/v3/" + str(front)
+		var belt := Belt.new()
+		belt.name = "Belts"
+		belt.position.z = -1.84 if front else 1.84
+		unit.add_child(belt)
+		_contact(belt.position.z)
 		if Fixed.restore_lod_cached(unit, "Shell", key):
 			continue
 		var z := -1.84 if front else 1.84
@@ -142,17 +147,7 @@ func _track(x: float, z: float) -> void:
 		_pin(hub+Vector3.RIGHT*side*.267,.094,.035,RUBBER)
 		_pin(hub+Vector3.RIGHT*side*.289,.052,.025,STEEL)
 	# Tangent runs and curved returns share one belt profile. Local +Y points out.
-	var path: Array[Vector2] = []
-	for i in 18:
-		path.append(Vector2(-1.225+2.45*i/18,.64))
-	for i in 9:
-		var angle := PI*.5 - (PI-.29)*i/8
-		path.append(Vector2(1.225,.413)+Vector2.from_angle(angle)*.227)
-	for i in 12:
-		path.append(Vector2(.735-1.47*i/11,.039))
-	for i in 9:
-		var angle := -PI*.5-.29-(PI-.29)*i/8
-		path.append(Vector2(-1.225,.413)+Vector2.from_angle(angle)*.227)
+	var path := Belt.profile()
 	for i in path.size():
 		var a := path[i]
 		var b := path[(i+1)%path.size()]
@@ -160,11 +155,6 @@ func _track(x: float, z: float) -> void:
 		var angle := -(b-a).angle()
 		var p := Vector3(x,mid.y,z+mid.x)
 		_box(p,Vector3(.60,.058,a.distance_to(b)+.014),RUBBER).rotation.x = angle
-		var count := ceili(a.distance_to(b)/.145)
-		for j in count:
-			var at := a.lerp(b,(j+.5)/count)
-			var offset := Vector3.UP.rotated(Vector3.RIGHT,angle)*.033
-			_box(Vector3(x,at.y,z+at.x)+offset,Vector3(.62,.012,.048),Color("#34393c")).rotation.x = angle
 
 func _cabin(z: float, front: bool) -> void:
 	_box(Vector3(0,.69,z),Vector3(1.13,.53,2.77),RUBBER,.11)
