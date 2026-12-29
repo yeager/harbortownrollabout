@@ -57,7 +57,9 @@ func verify() -> void:
 				if material.metallic > 0:
 					assert(material.metallic_texture)
 			var carriage := cold.get_node("Spray carriage slide/Spray head carriage") as Node3D
-			assert(carriage.get_node("Paint nozzle").layers == 1)
+			var origin := carriage.get_node("Paint nozzle") as Node3D
+			assert(origin.position.is_equal_approx(Vector3(-.12,-.38,-.13)))
+			assert(not origin is GeometryInstance3D)
 			assert(carriage.get_node("Gauge wheel axle/Gauge wheel pivot").is_in_group("yard_wheels"))
 			var hardware := carriage.get_node("Spray carriage hardware") as MeshInstance3D
 			assert(hardware.get_meta("fixed_source_meshes") >= 20)

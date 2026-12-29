@@ -2714,7 +2714,7 @@ func build_marking_truck(parent: Node3D) -> void:
 	_box(arm, "Slide beam", Vector3(.89,.095,.15), Vector3(.36,0,0), STEEL)
 	var carriage := _pivot(arm, "Spray head carriage", SPRAY_HEAD)
 	# Keep the spray origin independent of the cached carriage and rolling tyre.
-	_cylinder(carriage, "Paint nozzle", .043,.17,Vector3(-.12,-.38,-.13), STEEL)
+	_pivot(carriage, "Paint nozzle", Vector3(-.12,-.38,-.13))
 	preload("res://vehicles/marking_platform.gd").new().build_carriage(self, carriage)
 	var gauge_axle := _pivot(carriage, "Gauge wheel axle", GAUGE_AXLE)
 	gauge_axle.rotate_y(PI)
@@ -2806,7 +2806,7 @@ func _build_work_truck_cockpit(parent: Node3D, lift_seats := true, shared_cluste
 	_box(wheel, "Steering spoke", Vector3(.30,.034,.057), Vector3.ZERO, FRAME)
 	_shaft(parent, "Steering column", wheel.position, Vector3(-.53,1.34,-4.00), .038, FRAME)
 
-func fit_paint_spray(nozzle: MeshInstance3D) -> MeshInstance3D:
+func fit_paint_spray(nozzle: Node3D) -> MeshInstance3D:
 	var cone := CylinderMesh.new()
 	cone.radial_segments = 8
 	cone.top_radius = .008
@@ -2821,7 +2821,7 @@ func fit_paint_spray(nozzle: MeshInstance3D) -> MeshInstance3D:
 	stream.mesh = cone
 	stream.material_override = paint
 	stream.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	stream.position.y = nozzle.get_aabb().position.y - cone.height*.5
+	stream.position.y = -.085 - cone.height * .5
 	stream.hide()
 	nozzle.add_child(stream)
 	return stream

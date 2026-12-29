@@ -105,7 +105,7 @@ func build(builder, parent: Node3D) -> void:
 
 func build_carriage(builder, carriage: Node3D) -> void:
 	const LABEL := "Spray carriage hardware"
-	const CACHE := "marking-carriage/v1"
+	const CACHE := "marking-carriage/v2"
 	if Fixed.restore_lod_cached(carriage, LABEL, CACHE):
 		return
 	yard = builder
@@ -117,13 +117,20 @@ func build_carriage(builder, carriage: Node3D) -> void:
 	_box("Carriage casting", Vector3.ZERO, Vector3(.31,.14,.42), rubber, .025)
 	_box("Height bracket", Vector3(0,-.17,0), Vector3(.14,.28,.13), steel)
 	_box("Spray shield", Vector3(0,-.24,0), Vector3(.42,.095,.58), yellow, .014)
-	_tube(Vector3(.12,-.465,-.13), Vector3(.12,-.295,-.13), .043, steel)
 	for x in [-.12,.12]:
-		_tube(Vector3(x,-.46,.13), Vector3(x,-.30,.13), .049, brass)
-		_tube(Vector3(x,-.025,-.11), Vector3(x,-.31,-.13), .016, rubber)
-		_tube(Vector3(x,-.02,.09), Vector3(x,-.31,.13), .018, rubber)
+		# Twin front guns with wrench flats and a fork guarding each spray tip.
+		_tube(Vector3(x,-.304,-.13), Vector3(x,-.38,-.13), .044, steel, 10)
+		_tube(Vector3(x,-.38,-.13), Vector3(x,-.405,-.13), .036, brass, 6, false)
+		_tube(Vector3(x,-.405,-.13), Vector3(x,-.441,-.13), .023, rubber, 8, false)
+		_tube(Vector3(x,-.441,-.13), Vector3(x,-.465,-.13), .013, brass, 6, false)
+		for side in [-1, 1]:
+			_box("Tip guard", Vector3(x + side*.026,-.449,-.13),
+				Vector3(.011,.046,.023), yellow).rotation.z = side*.34
+		_tube(Vector3(x,-.46,.13), Vector3(x,-.30,.13), .049, brass, 10)
+		_tube(Vector3(x,-.025,-.11), Vector3(x,-.31,-.13), .016, rubber, 6, false, false)
+		_tube(Vector3(x,-.02,.09), Vector3(x,-.31,.13), .018, rubber, 6, false, false)
 		for z in [-.13,.13]:
-			_tube(Vector3(x,-.307,z), Vector3(x,-.286,z), .038, steel)
+			_tube(Vector3(x,-.307,z), Vector3(x,-.286,z), .038, steel, 8, false, false)
 	# The tyre spans x=.2385 to .3215. Both cheeks sit outside the rotating hub.
 	_box("Fork bridge", Vector3(.27,-.264,.20), Vector3(.19,.047,.085), steel, .008)
 	for x in [.21,.35]:
@@ -189,15 +196,16 @@ func _box(label: String, at: Vector3, size: Vector3, finish: Material, radius :=
 	parts.append(part)
 	return part
 
-func _tube(a: Vector3, b: Vector3, radius: float, finish: Material, segments := 0, cap_start := true) -> void:
+func _tube(a: Vector3, b: Vector3, radius: float, finish: Material, segments := 0, cap_start := true, cap_end := true) -> void:
 	var part: MeshInstance3D = yard._cylinder(root, "Plumbing", radius, a.distance_to(b), (a + b) * .5, Color.WHITE, b - a)
 	# Narrow fittings need fewer facets than the tanks. Never edit the shared yard cylinder.
-	if radius < .10 or not cap_start:
-		var key := [part.mesh, segments, cap_start]
+	if radius < .10 or not cap_start or not cap_end:
+		var key := [part.mesh, segments, cap_start, cap_end]
 		if not fittings.has(key):
 			var fitting := part.mesh.duplicate() as CylinderMesh
 			fitting.radial_segments = segments if segments else (8 if radius < .05 else 12)
 			fitting.cap_bottom = cap_start
+			fitting.cap_top = cap_end
 			fittings[key] = fitting
 		part.mesh = fittings[key]
 	part.material_override = finish

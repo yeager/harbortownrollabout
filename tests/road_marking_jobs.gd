@@ -67,6 +67,9 @@ func check() -> void:
 	var balance: int = game.wallet
 	var points: int = game.delivery_points
 	var nozzle: Vector3 = game.vehicle_model.to_local(game.road_marker_nozzle.global_position)
+	var spray: MeshInstance3D = game.road_marker_spray
+	var tip := spray.position.y + spray.get_aabb().end.y
+	assert(spray.get_parent() == game.road_marker_nozzle and is_equal_approx(tip, -.085))
 	# The chassis stays level here while the outboard gauge wheel crosses a curb.
 	var axle := game.road_marker_slide.get_node("Spray head carriage/Gauge wheel axle") as Node3D
 	for mm in range(181):
