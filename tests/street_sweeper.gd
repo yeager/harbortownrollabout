@@ -104,6 +104,16 @@ func verify() -> void:
 	var rustle: AudioStreamPlayer3D = game.vehicle_audio.leaf_rustle
 	assert(rustle.playing and rustle.global_position.is_equal_approx(loose.global_position))
 	assert(not loose.visible and rustle.pitch_scale > 1.2)
+	loose.show()
+	var alternate: Array[Node3D] = []
+	sweeper.sweep_leaves(alternate)
+	assert(loose.visible, "No brush may reuse the previous contact")
+	alternate.append(sweeper.brushes[1])
+	sweeper.sweep_leaves(alternate)
+	assert(loose.visible, "The opposite brush must miss this leaf")
+	alternate[0] = sweeper.brushes[0]
+	sweeper.sweep_leaves(alternate)
+	assert(not loose.visible, "Replacing a brush must refresh its contact")
 	game._toggle_pause()
 	assert(not rustle.playing)
 	loose.global_transform = saved_leaf

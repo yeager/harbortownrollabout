@@ -17,6 +17,7 @@ var vehicle := Node3D.new()
 var route := Curve3D.new()
 var wheels: Array[Node3D] = []
 var brushes: Array[Node3D] = []
+var _brush_contacts: Array[Vector3] = []
 var debris: Array[MeshInstance3D] = []
 var job_leaves: Array[MeshInstance3D] = []
 var job_cleared := 0
@@ -945,12 +946,20 @@ func _pose_patrol_steering(target: float, delta: float) -> void:
 		world._fit_driver_arm(shoulder, patrol_wheel.to_global(radial))
 
 func sweep_leaves(active_brushes: Array[Node3D]) -> void:
+	# Rebuild the contact list on the first visible leaf, including after a vehicle swap.
+	var sampled := false
 	for leaf in debris:
 		if leaf.visible:
-			for brush in active_brushes:
-				if leaf.global_position.distance_squared_to(brush.global_position - Vector3.UP * BRUSH_GROUND_OFFSET) < BRUSH_RADIUS * BRUSH_RADIUS:
+			if not sampled:
+				_brush_contacts.resize(active_brushes.size())
+				for i in active_brushes.size():
+					_brush_contacts[i] = active_brushes[i].global_position - Vector3.UP * BRUSH_GROUND_OFFSET
+				sampled = true
+			var point := leaf.global_position
+			for contact in _brush_contacts:
+				if point.distance_squared_to(contact) < BRUSH_RADIUS * BRUSH_RADIUS:
 					leaf.hide()
-					world.vehicle_audio.sweep_leaf(world, leaf.global_position, false)
+					world.vehicle_audio.sweep_leaf(world, point, false)
 					break
 
 func sweep_job(active_brushes: Array[Node3D]) -> bool:
