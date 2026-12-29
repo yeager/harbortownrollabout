@@ -128,6 +128,7 @@ func build(town: Node3D) -> void:
 		var roof := _box("Pitched metal roof", Vector3(13.42,.24,20.65),
 			Vector3(side*6.54,7.95,0), TRIM, self)
 		roof.rotation.z = -side * .106
+		city.building_occluder_cores.append(roof)
 		_build_roof_drainage(side)
 		_box("Precast concrete plinth", Vector3(.10,.56,19.94),
 			Vector3(side*13.15,.28,0), Color("#858b88"), self)
@@ -149,7 +150,8 @@ func build(town: Node3D) -> void:
 		for x in range(1,13):
 			_box("Gable seam", Vector3(.038,2.43,.052),
 				Vector3(side*x,6.08,-10.15), TRIM, self)
-	_wall(Vector3(5.2,7.3,.25), Vector3(0,3.65,-10))
+	const CENTER_HALF_WIDTH := 2.6
+	_wall(Vector3(2.0 * CENTER_HALF_WIDTH,7.3,END_WALL_THICKNESS), Vector3(0,3.65,-10))
 	for z in [-10.0,10.0]:
 		var gable := MeshInstance3D.new()
 		# Each triangular end closes the space between the wall and the roof.
@@ -168,7 +170,9 @@ func build(town: Node3D) -> void:
 	city._size_world_sign(sign_label, 7.55)
 	var dock_hardware := city._material(Color("#919d9f"),.44) as StandardMaterial3D
 	for x in [-5.4,5.4]:
-		_wall(Vector3(5.6,2.72,.25), Vector3(x,5.94,-10))
+		# Span to the outer pier without narrowing the opening under the lintel.
+		_wall(Vector3(LOADING_OPENING_EDGE - CENTER_HALF_WIDTH, 2.72, END_WALL_THICKNESS),
+			Vector3(signf(x) * (LOADING_OPENING_EDGE + CENTER_HALF_WIDTH) * .5, 5.94, -10))
 		var number := "1" if x < 0 else "2"
 		_box("Dock number backplate "+number,Vector3(.68,.65,.045),Vector3(x,5.19,-10.145),TRIM,self)
 		for corner in [Vector2(-1,-1),Vector2(-1,1),Vector2(1,-1),Vector2(1,1)]:
@@ -460,6 +464,7 @@ func _build_roof_drainage(side: int) -> void:
 
 func _wall(size: Vector3, center: Vector3) -> void:
 	var wall := _box("Insulated warehouse wall", size, center, CLADDING, self)
+	city.building_occluder_cores.append(wall)
 	city.building_bounds.append(wall.global_transform * wall.get_aabb())
 
 func _box(label: String, size: Vector3, center: Vector3, color: Color, parent: Node3D) -> MeshInstance3D:
