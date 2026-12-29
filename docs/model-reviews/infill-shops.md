@@ -131,3 +131,11 @@ The initial fragment overlay slowed all three workshop views. The revision proje
 | North Clay reverse order | 23.94 → 23.61 | 18.50 → 18.31 | 26.12 → 25.44 |
 
 The first workshop launch overlapped the prior experiment. Draw counts remained 50, 31 and 52. The North Clay regression did not repeat in reverse order. No reliable speed change established.
+
+## Upper floor frames
+
+[Before left and after right](../verification/shop-upper.jpg). The supplied Venue photo informed the dark framing around lit apartments. The [HG7 project](https://architizer.com/projects/hg7/) provides district context for contrasting neighboring facades. The two fictional buildings keep their footprints. North Cream carries its warm cafe timber onto the apartment windows and balcony doors. West Workshop uses graphite steel with three horizontal transoms replacing the central bars in the wide windows. North Clay retains pale trim. The access test samples a finished frame corner on all three buildings and checks transom counts.
+
+Likeness rises to 60 for both revised buildings, bringing each to 60/100. Rear window spacing and balcony dimensions still repeat. The two finishes reuse existing batches.
+
+Separate ABBA launches against 10b190ab used the isolated Linux software procedure above. Offsets from local (0, 6.35, 3.8) were (0, −2, 10), (5, 2, 6) and (−3, −2, 9) with dim lighting last. Draws stayed at 42. Mean ms changed from 16.94 to 14.73, 22.49 to 21.92 and 17.73 to 18.61 for the workshop. The cafe measured 14.68 to 15.19, 20.63 to 21.18 and 15.72 to 16.04. No consistent speedup.

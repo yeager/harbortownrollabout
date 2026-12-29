@@ -224,6 +224,13 @@ func run() -> void:
 		assert(parts.get("steel glazing bar", 0) == 2 * steel_bays)
 		assert(parts.get("steel transom", 0) == steel_bays)
 		assert(parts.get("timber transom", 0) == (2 if site.id == "north_cream" else 0))
+		assert(parts.get("apartment transom", 0) == (3 if site.id == "west_workshop" else 0))
+		var joinery := "window trim"
+		if site.id == "north_cream": joinery = "warm timber"
+		if site.id == "west_workshop": joinery = "graphite steel"
+		var frames := home.get_node("Infill " + joinery) as MeshInstance3D
+		var frame_points: PackedVector3Array = frames.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		assert(Array(frame_points).any(func(v): return v.distance_to(Vector3(1.225, 5.96, 4.56)) < .001))
 		assert(parts.sidelight == 2 and parts["shop door"] == 1)
 		assert(parts["door pull"] == 1 and parts["pull bracket"] == 2 and parts["door kick plate"] == 1)
 		var surround := home.get_node("Infill window trim") as MeshInstance3D

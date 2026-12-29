@@ -420,6 +420,8 @@ func _window(lot: Lot, at: Vector3, angle: float, p: Dictionary, wide := false) 
 		for side in [-1, 1]:
 			lot.box(finish, at + Vector3(side * (width-.15)/6, 0, .16), Vector3(.045, 1.57, .04), "steel glazing bar")
 		lot.box(finish, at + Vector3(0, .36, .16), Vector3(width-.13, .045, .045), "steel transom")
+	elif wide and at.y > 3 and lot.name == &"west_workshop":
+		lot.box(finish, at + Vector3(0, .44, .16), Vector3(width-.13, .055, .045), "apartment transom")
 	elif cafe:
 		lot.box(finish, at + Vector3(0, .48, .16), Vector3(width-.13, .075, .045), "timber transom")
 	else:
@@ -487,25 +489,31 @@ func _home(lot: Lot, floors: int, plaster: Material, p: Dictionary) -> void:
 	for x in [-3.8, 0.0, 3.8]:
 		if x != 0: _window(lot, Vector3(x, 1.70, 4.42), 0, p, true)
 		_window(lot, Vector3(x, 1.70, -4.42), PI, p)
+	# Continue each storefront's joinery onto the residential floors.
+	var upper := p.duplicate()
+	if lot.name == &"north_cream":
+		upper.frame = p.wood
+	elif lot.name == &"west_workshop":
+		upper.frame = p.steel
 	for level in range(1, floors):
 		var y := 1.70 + 3.4 + (level - 1) * 3.0
 		var front := 2.82 if level == floors - 1 else 4.42
 		for x in [-3.5, 0.0, 3.5]:
 			if level == floors - 1 and x == 0:
-				_balcony_door(lot, Vector3(x, setback_base + .33, front), p)
+				_balcony_door(lot, Vector3(x, setback_base + .33, front), upper)
 			elif level < floors - 1 and x != 0:
-				_balcony_door(lot, Vector3(x, y - 1.45, front), p)
+				_balcony_door(lot, Vector3(x, y - 1.45, front), upper)
 			else:
-				_window(lot, Vector3(x, y, front), 0, p, true)
-			_window(lot, Vector3(x, y, -4.42), PI, p)
+				_window(lot, Vector3(x, y, front), 0, upper, true)
+			_window(lot, Vector3(x, y, -4.42), PI, upper)
 		if level != floors - 1:
-			for x in [-3.5, 3.5]: _balcony(lot, Vector3(x, y - 1.53, 4.45), p)
+			for x in [-3.5, 3.5]: _balcony(lot, Vector3(x, y - 1.53, 4.45), upper)
 	for side in [-1, 1]:
 		for level in floors:
 			var x: float = side * (5.27 if level == floors - 1 else 5.82)
 			var y := 1.70 if level == 0 else 5.10 + (level - 1) * 3.0
 			for z in [-2.5, .8]:
-				_window(lot, Vector3(x, y, z), side * PI * .5, p)
+				_window(lot, Vector3(x, y, z), side * PI * .5, upper if level > 0 else p)
 	# Recess the entrance and carry the shop glazing down to the threshold.
 	lot.box(p.stone, Vector3(0, 1.47, 4.44), Vector3(2.7, 2.45, .16), "entrance surround")
 	for side in [-1, 1]:
