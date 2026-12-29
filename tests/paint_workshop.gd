@@ -81,7 +81,7 @@ func _check() -> void:
 	assert(game.parked_paint_surfaces["bentli_continentale"][0].paint.albedo_color == red)
 	game._choose_workshop_paint(0)
 	assert(game.paint_surfaces[0].paint.albedo_color == original)
-	for index: int in [game.AVENTARO, game.TURBO_86, game.SPORT_SEDAN, game.QUATTRO, game.CLASSIC_ESTATE, game.CLASSIC_FASTBACK, game.ELECTRIC_SEDAN]:
+	for index: int in [game.AVENTARO, game.TURBO_86, game.CLASSIC_CRUISER, game.SPORT_SEDAN, game.QUATTRO, game.CLASSIC_ESTATE, game.CLASSIC_FASTBACK, game.ELECTRIC_SEDAN]:
 		game.mode = "menu"
 		game._on_vehicle_selected(index)
 		game.start_button.pressed.emit()
@@ -105,6 +105,18 @@ func _check() -> void:
 		game.paint_choices.get_child(4).pressed.emit()
 		assert(paint.albedo_color == blue and paint.roughness == roughness and paint.metallic == metallic)
 		assert(game.parked_paint_surfaces[model][0].paint.albedo_color == blue)
+		if index == game.CLASSIC_CRUISER:
+			for car: Node3D in [game.vehicle_model, game.parked_cars[index]]:
+				var dash := car.find_child("Padded dashboard", true, false) as MeshInstance3D
+				var trim := car.find_child("Cruiser door pleated insert", true, false) as MeshInstance3D
+				assert(dash.get_active_material(0) == trim.get_active_material(0))
+				assert(dash.get_active_material(0).resource_name == "Saddle door vinyl")
+				var dial := car.find_child("Horizontal speedometer", true, false) as MeshInstance3D
+				var marks := car.find_child("Printed speedometer scale", true, false) as MeshInstance3D
+				assert(marks.mesh.get_faces().size() == 13 * 6)
+				assert(marks.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+				var gap := (dial.transform * dial.get_aabb()).position.z - (marks.transform * marks.get_aabb()).end.z
+				assert(gap > 0 and gap < .0005)
 		if index == game.QUATTRO:
 			for car: Node3D in [game.vehicle_model, game.parked_cars[index]]:
 				var buckles := car.find_children("Rear seat buckle release*", "MeshInstance3D", true, false)

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Keep cruiser dash vinyl separate from body paint and consolidate the speedometer scale](model-reviews/mixed-fleet.md#classic-cruiser-dashboard).
 - [x] [Separate rally coupe cabin controls from workshop paint and refine the enamel](model-reviews/district-fleet.md#rally-coupe-paint-and-controls).
 - [x] [Measure distant parked shadows from four townhouse views](test-reviews/townhouse-shadow-cost.md).
 - [x] [Reject per-frame parked shadow switching after moving-camera and low-sun comparisons](test-reviews/townhouse-shadow-cost.md#moving-camera-and-low-sun).

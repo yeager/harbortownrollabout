@@ -205,3 +205,20 @@ Godot NG 26443087b, Linux Compatibility, eight llvmpipe workers, 960 × 760 with
 Draw counts were unchanged. A separate normal and roughness map trial cost an extra 1.57–3.56 ms across these views, so the imported paint retains scalar parameters. These isolated results cannot establish city driving FPS or Windows performance.
 
 The focused gallery drive passed movement, steering, braking, reverse and imported body checks. Two early exits reported an audio resource leak. Verbose output identified star_pickup.wav playback. The final normal run exited cleanly, but the intermittent shutdown issue remains open. A pixel comparison against the previous atlas confined changes to the 256 × 128 tile at (0, 384).
+
+## Classic cruiser dashboard
+
+The [1959 Series 62 interior](https://www.automotiverestorations.com/1959-cadillac-series-62-convertible) pairs the dashboard with the upholstery and uses bright trim across the instruments. The game hardtop now uses its own saddle door vinyl on the padded dashboard, leaving the painted lower panel and polished fascia in place. The [comparison sheet](../verification/cruiser-dashboard.jpg) shows original left and revised right. The first row isolates the dial so the wheel cannot hide any graduations. The remaining rows show the running city.
+
+At Godot import, replace 13 bevelled bars ending 1 mm away from the face with one printed scale at a 0.4 mm depth offset. Keep all five major and eight minor marks. The scale uses 26 triangles instead of 2,444 and casts no separate shadows. The full import drops from 45,092 to 42,674 base triangles and from 1,445,159 to 1,346,720 bytes locally. The source GLB and Blender generator are unchanged. The paint workshop test checks the vinyl after a blue repaint on both parked and active cars, the dial gap and the triangle count. The gallery drive and driver clearance checks passed.
+
+On pinned NG 26443087b Linux llvmpipe Compatibility at 960 × 760, restore the original bars and dashboard material in the same paused city car. Alternate ABBA BAAB with three settling and five measured frames per block. The temporary probe reported ownership warnings reparenting the old scene's bars. They were present in the baseline renders. The production gallery drive had no such warnings.
+
+View | Draw calls | Mean ms
+--- | --- | ---
+Instrument close-up behind wheel | 1,418 → 1,396 | 69.83 → 68.21
+Driver | 1,312 → 1,286 | 93.42 → 89.42
+Rear bench | 1,480 → 1,455 | 98.68 → 91.73
+Front quarter | 4,111 → 4,086 | 84.93 → 84.67
+
+These held views do not establish moving FPS. Material response rises provisionally from 55 to 60, giving an overall 60/100. The instrument still lacks lettering and a moving needle. The flat sides and bright headlamp faces remain visible.
