@@ -241,3 +241,13 @@ Linux Godot NG 26443087b Compatibility on llvmpipe, seed 74, paused city at (-21
 | Deck | 101.59 → 96.66 | 98.33 → 91.23 | 1485 / 1574 |
 
 The first run overlapped a headless test during startup. An intermediate reverse pass gave 97.62 → 103.61 ms on the deck. Its other camera targets did not match. A wall obstructed the original wide view. These results support a cheaper locker close-up but do not establish a gameplay FPS gain.
+
+## Fastback mirrors and side mouldings
+
+The [green side view](https://commons.wikimedia.org/wiki/File%3ASAAB96-green.jpg) and [1974 listing](https://www.carandclassic.com/auctions/1974-saab-96-v4-nMKkm8) informed the long dark side strip, bright rolled edges and chrome mirror on a thin stalk. The [paired views](../verification/fastback-mirrors.jpg) show the previous car on the left. The [city views](../verification/fastback-mouldings.jpg) show the fitted parts with occupants. The mirror has a recessed silvered surface and rubber lip. It does not render a live rear view. The shape and sizes are estimates. Likeness rises from 55 to 60. The angular wings, abrupt tail and wheel proportions still limit the comparison.
+
+A first trial put the stem through the glass and overwrote the longitudinal lamp offset. The city view exposed another issue where the strip crossed the fuel cap. The final seven sections share one mesh with two finishes. The exported [geometry test](../../tools/check_fastback_lamps.py) checks the mounts, glass, cap clearance, trim projection and front lens positions alongside the door, roof and carrier checks. The other 170 mesh nodes retain their positions and transforms.
+
+Blender 5.3.1 game checks passed on source and GLB reimport. Split vertices, unused slots and existing UV overlap warnings remain. Bob reports open material boundaries on the separate primitives. Welding at 1 µm in Blender confirmed closed positive-volume mirror assemblies, mounts and moulding on source and delivery. Each mirror housing falls from 564 to 428 triangles. The side moulding adds 1,472 triangles.
+
+Gallery driving, auxiliary high beams and workshop repaint and restoration passed. Godot NG 26443087b on Linux Compatibility with llvmpipe at 960 × 760 compared the two imported models in ABBA BAAB order. Four settling and twelve timed frames per block gave means of 33.30 → 35.59, 32.91 → 34.85, 44.47 → 48.64, 39.31 → 38.25 and 34.40 → 34.35 ms in image order. The first two views added six draws and the close-ups added four. This revision costs rendering work. These isolated views cannot establish driving or Windows performance.

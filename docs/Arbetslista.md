@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit fastback mirrors and side mouldings and check glass, headlamp and fuel cap clearance](model-reviews/early-fleet.md#fastback-mirrors-and-side-mouldings).
 - [x] [Skip redundant tangent samples on horizontal track runs and verify the end transitions](test-reviews/track-shoe-sampling.md#horizontal-runs).
 - [x] [Fit continuous trike seat piping, unwrap the mudguards and compare paint and upholstery](model-reviews/district-fleet.md#shopping-trike-upholstery).
 - [x] [Batch the shopping trike basket and compare its rail finish and junction draw cost](model-reviews/district-fleet.md#shopping-trike-basket).

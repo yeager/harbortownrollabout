@@ -55,6 +55,44 @@ def check_door_gaps(parts, body):
     print("Both matte door gaps straddle the body surface.")
 
 
+def check_trim(parts, body):
+    from mathutils.bvhtree import BVHTree
+
+    def tree(obj, material=None):
+        vertices = [obj.matrix_world @ v.co for v in obj.data.vertices]
+        faces = [f.vertices[:] for f in obj.data.polygons
+                 if material is None or f.material_index == material]
+        return BVHTree.FromPolygons(vertices, faces)
+
+    def pair(prefix):
+        items = [obj for obj in parts if obj.name.startswith(prefix)]
+        assert len(items) == 2, prefix
+        return sorted(items, key=lambda obj: (obj.matrix_world @ obj.data.vertices[0].co).x)
+
+    for lens in pair("Headlamp lens"):
+        assert max((lens.matrix_world @ v.co).y for v in lens.data.vertices) < -2.114
+    for base, stem, mirror in zip(pair("Mirror door gasket"), pair("Mirror angled stalk"),
+                                  pair("Fastback wing mirror")):
+        assert tree(body).overlap(tree(base)), base.name
+        assert tree(stem).overlap(tree(base)), stem.name
+        assert tree(stem).overlap(tree(mirror, 0)), mirror.name
+        assert not tree(stem).overlap(tree(mirror, 2)), mirror.name
+    strip = next(obj for obj in parts if obj.name == "Fastback side moulding")
+    for cap in (obj for obj in parts if obj.name.startswith("Saav fuel cap")):
+        assert not tree(strip).overlap(tree(cap)), cap.name
+    assert len(strip.data.materials) == 2
+    assert len(strip.data.polygons) < 1600
+    local = body.matrix_world.inverted() @ strip.matrix_world
+    for face in strip.data.polygons:
+        if face.material_index != 1:
+            continue
+        p = local @ face.center
+        side = 1 if p.x > 0 else -1
+        hit, q, _, _ = body.ray_cast((side*1.1, p.y, p.z), (-side, 0, 0))
+        assert hit and .005 < side*(p.x-q.x) < .015, (p, q)
+    print("Both mirrors meet their mounts and clear the glass. Side strips follow the shell.")
+
+
 def check():
     asset = Path(__file__).resolve().parents[1] / "vehicles/classic_fastback.glb"
     bpy.ops.import_scene.gltf(filepath=str(asset))
@@ -62,6 +100,7 @@ def check():
     check_roof(next(part for part in parts if part.name == "Cabin"))
     body = next(part for part in parts if part.name == "Painted bodyshell")
     check_door_gaps(parts, body)
+    check_trim(parts, body)
     lamps = [part for part in parts if part.name.startswith("Rear combination lamp housing")]
     assert len(lamps) == 2, "Expected two rear housings"
     sides = set()

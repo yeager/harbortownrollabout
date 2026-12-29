@@ -27,7 +27,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Recovery truck | 75 | 75 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Rail and lockers](model-reviews/early-fleet.md#recovery-truck-enamel) |
 | Sports sedan | 70 | 70 | 75 | 60 | 65 | 70 | **60/100** | 40 | [Red enamel](model-reviews/early-fleet.md#sports-sedan-enamel) |
 | Classic estate | 65 | 65 | 70 | 60 | 60 | 70 | **60/100** | 40 | [Enamel](model-reviews/early-fleet.md#classic-estate-enamel) |
-| Classic fastback | 65 | 65 | 65 | 60 | 55 | 65 | **55/100** | 45 | [Paint](model-reviews/early-fleet.md#solid-enamel) |
+| Classic fastback | 65 | 65 | 65 | 60 | 60 | 65 | **60/100** | 40 | [Mirrors and side trim](model-reviews/early-fleet.md#fastback-mirrors-and-side-mouldings) |
 | Electric sedan | 70 | 60 | 65 | 60 | 65 | 70 | **60/100** | 40 | [Paint](model-reviews/early-fleet.md#solid-enamel) |
 | City bus 74 | 75 | 75 | 75 | 60 | 70 | 70 | **60/100** | 40 | [Enamel](model-reviews/early-fleet.md#city-bus-enamel-and-indicators) |
 | Snowmobile | 60 | 60 | 60 | 55 | 55 | 60 | **55/100** | 45 | [Rollers](model-reviews/mixed-fleet.md#snowmobile-rollers) |
@@ -197,7 +197,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 6 | Recovery truck | Road ID 5 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 7 | Sports sedan | Road ID 6 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 8 | Classic estate | Road ID 7 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 9 | Classic fastback | Road ID 8 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 9 | Classic fastback | Road ID 8 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 10 | Electric sedan | Road ID 9 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 11 | City bus 74 | Road ID 10 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | [Historical bus score](#stadsbuss-74) |
 | 12 | Snowmobile | Road ID 11 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |

@@ -1019,6 +1019,8 @@ def build(key, length, width, axles, color, belt, cabin):
             ],gutter_finish,root,unwrap=True)
     estate_sill_finish = material("Estate satin rocker trim", (.043,.048,.048), .12,.62) if key == "classic_estate" else None
     if key == "classic_fastback":
+        mouldings = []
+        mirror_glass = material("Fastback silvered glass", (.44,.53,.58), .83, .14)
         door_gap = material("Saav recessed panel gap", (.014,.017,.016), 0, .94)
     elif key == "sport_sedan":
         door_gap = material("Sports sedan panel gap", (.014,.014,.016), 0, .94)
@@ -1049,12 +1051,57 @@ def build(key, length, width, axles, color, belt, cabin):
             box("Mirror glass",side*(width+.108),mount_y+.062,belt+.15,.159,.009,.077,METAL,.004)
         elif key == "classic_fastback":
             mount_y = cabin[1][0] - .07
-            box("Mirror door gasket",side*.761,mount_y,.929,.048,.108,.089,RUBBER,.012)
-            bar("Mirror angled stalk",(side*.780,mount_y,.937),
-                (side*.862,mount_y-.009,.999),.036,DARK)
-            box("Mirror shell",side*.884,mount_y-.024,1.014,.183,.113,.112,DARK,.032)
-            box("Mirror glass seal",side*.884,mount_y+.034,1.014,.158,.014,.089,RUBBER,.016)
-            box("Mirror glass",side*.884,mount_y+.044,1.014,.140,.011,.075,METAL,.012)
+            box("Mirror door gasket",side*.752,mount_y,.913,.062,.098,.058,RUBBER,.012)
+            # A narrow chromed stem enters the underside of a shallow pressed housing.
+            bar("Mirror angled stalk",(side*.772,mount_y,.917),
+                (side*.862,mount_y-.023,.997),.019,METAL)
+            sections = [(-.042,.040,.026),(-.035,.068,.041),(-.020,.086,.051),
+                        (.006,.090,.053),(.012,.088,.052),(.014,.083,.047),
+                        (.010,.080,.045),(.008,.077,.042),(.009,.044,.024)]
+            def mirror_ring(depth, width, height):
+                ring = []
+                for i in range(24):
+                    angle = math.tau*i/24
+                    c, s = math.cos(angle), math.sin(angle)
+                    u = width*math.copysign(abs(c)**.61,c)
+                    v = height*math.copysign(abs(s)**.61,s)
+                    ring.append((side*(.895+u),mount_y+depth+.20*u,1.034+v+.04*u))
+                return ring
+            mirror = profile_loft("Fastback wing mirror",
+                                  [mirror_ring(*section) for section in sections],METAL,root,unwrap=True)
+            mirror.data.materials.append(RUBBER)
+            mirror.data.materials.append(mirror_glass)
+            for face in mirror.data.polygons[:-2]:
+                ring = face.index // 24
+                if ring >= 7:
+                    face.material_index = 2
+                elif ring >= 5:
+                    face.material_index = 1
+            mirror.data.polygons[-1].material_index = 2
+
+            # Leave breaks at the door edges and around the fuel cap.
+            rear_trim = [(.630,1.865)] if side < 0 else [(.630,1.51),(1.65,1.865)]
+            for start, stop in [(-1.695,-.664),(-.648,.611),*rear_trim]:
+                rings = []
+                steps = math.ceil((stop-start)/.06)
+                for i in range(steps+1):
+                    y = start+(stop-start)*i/steps
+                    radius = .72 if i in (0,steps) else 1.0
+                    ring = []
+                    for depth, height in [(-.003,-.012),(.007,-.012),(.011,-.008),
+                                          (.011,.008),(.007,.012),(-.003,.012)]:
+                        z = .716+height*radius
+                        hit, point, _, _ = body.ray_cast((side*1.1,y,z),(-side,0,0))
+                        if not hit:
+                            raise ValueError(f"Side moulding misses panel at {y}, {z}")
+                        ring.append((point.x+side*depth*radius,y,z))
+                    rings.append(ring)
+                strip = profile_loft("Fastback side moulding",rings,METAL,root,unwrap=True)
+                mouldings.append(strip)
+                strip.data.materials.append(RUBBER)
+                for face in strip.data.polygons[:-2]:
+                    if face.index % 6 == 2:
+                        face.material_index = 1
         elif key == "electric_sedan":
             mount_y = cabin[1][0] - .082
             box("Teslo mirror mounting seal",side*.853,mount_y,.971,
@@ -1872,6 +1919,12 @@ def build(key, length, width, axles, color, belt, cabin):
             box("Rear plate lamp housing",x,end+.019,.617,.083,.034,.027,DARK,.005)
             box("Rear plate lamp diffuser",x,end+.040,.607,.066,.012,.010,plate_lens,.002)
     if key == "classic_fastback":
+        # Keep the seven disconnected lengths in two shared material surfaces.
+        bpy.ops.object.select_all(action="DESELECT")
+        for strip in mouldings:
+            strip.select_set(True)
+        bpy.context.view_layer.objects.active = mouldings[0]
+        bpy.ops.object.join()
         badge_height = .582
         box("Saav rear badge bezel", 0, end+.007, badge_height,
             .221, .023, .048, METAL, .005)
