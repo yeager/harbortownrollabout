@@ -23,6 +23,25 @@ func _check_fence(fence: MultiMesh) -> void:
 		assert(inside, "Fence obstructs an entrance or extends beyond the lot")
 	assert(posts == [4, 3, 2])
 
+func _check_balcony(lot: Node3D) -> void:
+	var slab := lot.get_node("Balcony slab") as MeshInstance3D
+	var deck := slab.transform * slab.get_aabb()
+	var rails := (lot.get_node("Balcony railing") as MultiMeshInstance3D).multimesh
+	var posts := 0
+	var boards := 0
+	for i in rails.instance_count:
+		var part := _part(rails, i) * rails.mesh.get_aabb()
+		assert(part.position.y >= deck.end.y - .001)
+		if is_equal_approx(part.position.y, deck.end.y):
+			assert(deck.grow(.001).has_point(part.get_center() - Vector3.UP * part.size.y * .5))
+			assert(is_equal_approx(part.end.y, deck.end.y + .98))
+			posts += 1
+		elif part.size.y > .5:
+			assert(is_equal_approx(part.position.y, deck.end.y + .15))
+			assert(is_equal_approx(part.end.y, deck.end.y + .98))
+			boards += 1
+	assert(posts == 5 and boards == 30)
+
 func check_villas() -> void:
 	var scene := preload("res://main.tscn")
 	var game = scene.instantiate()
@@ -118,6 +137,8 @@ func check_villas() -> void:
 			printerr("Missing villa entrance at house ", number)
 			quit(1)
 			return
+		if number == 14:
+			_check_balcony(lot)
 		_check_fence((lot.get_node("Garden fence") as MultiMeshInstance3D).multimesh)
 		var wall := lot.get_node("Painted timber walls") as MeshInstance3D
 		var boards := wall.material_override as ShaderMaterial

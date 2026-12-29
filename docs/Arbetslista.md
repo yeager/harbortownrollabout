@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit balcony posts, lower rails and winter lights to Villa 14](model-reviews/villa-timber.md#villa-14-balcony)
 - [x] [Reuse parked vehicle candidates for pedestrian clearance and check tilted vehicles](test-reviews/pedestrian-step-cost.md#parked-vehicle-candidates)
 - [x] [Vary villa room light and blinds and verify front and rear glazing on all four houses](model-reviews/villa-timber.md#room-light-and-blinds)
 - [x] [Support the four villa fences with posts, batch the timber and test entrance clearance](model-reviews/villa-timber.md#garden-fences)

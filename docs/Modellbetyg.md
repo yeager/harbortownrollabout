@@ -176,7 +176,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Museum downpipe shoes](model-reviews/space-museum-whole-building-20261227.md#downpipe-shoes) | 70 | 65 | 65 | 60 | 65 | 70 | **60/100** |
 | [School](model-reviews/school-whole-building-20261227.md#plaster-and-limestone) | 70 | 65 | 70 | 60 | 60 | 60 | **60/100** |
 | [Villa 12](model-reviews/villa-timber.md#room-light-and-blinds) | 70 | 60 | 75 | 60 | 65 | 70 | **60/100** |
-| [Villa 14](model-reviews/villa-timber.md#room-light-and-blinds) | 65 | 60 | 70 | 60 | 55 | 65 | **55/100** |
+| [Villa 14](model-reviews/villa-timber.md#villa-14-balcony) | 65 | 65 | 70 | 60 | 55 | 65 | **55/100** |
 | [Villa 16](model-reviews/villa-timber.md#room-light-and-blinds) | 70 | 60 | 70 | 60 | 60 | 65 | **60/100** |
 | [Villa 18](model-reviews/villa-timber.md#room-light-and-blinds) | 65 | 60 | 65 | 60 | 55 | 65 | **55/100** |
 | [Venue](model-reviews/venue-whole-building-20261227.md#stair-side-terrace) | 65 | 65 | 70 | 55 | 55 | 70 | **55/100** |
@@ -317,7 +317,7 @@ Code-built architecture also needs its own inventory and ratings. Confirmed sour
 | Code-built villa | S | D | C | M | L | I | Provisional overall | Review status |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | [Villa 12](model-reviews/villa-timber.md#room-light-and-blinds) | 70 | 60 | 75 | 60 | 65 | 70 | **60/100** | White trim and vertical boards frame a plain rear garden. |
-| [Villa 14](model-reviews/villa-timber.md#room-light-and-blinds) | 65 | 60 | 70 | 60 | 55 | 65 | **55/100** | The hips now separate the courses. Rear trim remains sparse. |
+| [Villa 14](model-reviews/villa-timber.md#villa-14-balcony) | 65 | 65 | 70 | 60 | 55 | 65 | **55/100** | The hips now separate the courses. Rear trim remains sparse. |
 | [Villa 16](model-reviews/villa-timber.md#room-light-and-blinds) | 70 | 60 | 70 | 60 | 60 | 65 | **60/100** | Strong mono-pitch silhouette and a projecting bay. Plain rear openings. |
 | [Villa 18](model-reviews/villa-timber.md#room-light-and-blinds) | 65 | 60 | 65 | 60 | 55 | 65 | **55/100** | Two cladding directions define the floors. Pale trim loses contrast. |
 

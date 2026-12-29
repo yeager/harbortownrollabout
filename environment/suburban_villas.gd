@@ -182,14 +182,7 @@ func _build_lot(index: int) -> void:
 		_box(lot, "Balcony door frame", Vector3(1.18, 1.82, .13), Vector3(-4.06, 4.47, .06), TRIM)
 		_box(lot, "Balcony door glazing", Vector3(.94, 1.53, .035), Vector3(-4.06, 4.53, .132), Color.WHITE).material_override = window_glass
 		_box(lot, "Balcony slab", Vector3(3.16, .18, 1.02), Vector3(-4.06, 3.48, .50), Color("#827463"))
-		Winter.string(lot,PackedVector3Array([Vector3(-5.62,4.40,.15),Vector3(-5.62,4.40,1.02),Vector3(-2.50,4.40,1.02),Vector3(-2.50,4.40,.15)]),index)
-		_box(lot, "Balcony handrail", Vector3(3.16, .09, .09), Vector3(-4.06, 4.41, .97), TRIM)
-		for i in 13:
-			_box(lot, "Balcony baluster", Vector3(.047, .89, .047), Vector3(-5.57 + i * .25, 3.94, .97), TRIM)
-		for end in [-1, 1]:
-			_box(lot, "Balcony side railing", Vector3(.09, .09, .91), Vector3(-4.06 + end * 1.53, 4.41, .50), TRIM)
-			for i in 3:
-				_box(lot, "Balcony side baluster", Vector3(.047, .89, .047), Vector3(-4.06 + end * 1.53, 3.94, .24 + i * .23), TRIM)
+		_balcony_rail(lot, index)
 	var door_x := -1.65
 	_box(lot, "Front door frame", Vector3(1.31, 2.26, .16), Vector3(door_x, 1.39, .06), TRIM)
 	var entrance := preload("res://environment/villa_door.glb").instantiate()
@@ -570,6 +563,41 @@ class WindowBatch:
 		panel.name = title
 		panel.multimesh = group
 		lot.add_child(panel)
+
+func _balcony_rail(lot: Node3D, index: int) -> void:
+	var parts: Array[Transform3D] = []
+	# Centre the posts on the slab rim. The cap projects 10 mm on either side.
+	const CENTRE := -4.06
+	const HALF := 1.52
+	const FRONT := .95
+	const WALL := .09
+	const DECK := 3.57
+	const TOP := 4.55
+	var post := Basis.from_scale(Vector3(.10, TOP - DECK, .10))
+	for offset in [-HALF, 0.0, HALF]:
+		parts.append(Transform3D(post, Vector3(CENTRE + offset, (TOP + DECK) * .5, FRONT)))
+	parts.append(Transform3D(Basis.from_scale(Vector3(3.16, .07, .12)), Vector3(CENTRE, TOP + .035, FRONT)))
+	for side in [-1, 1]:
+		var x: float = CENTRE + side * HALF
+		parts.append(Transform3D(post, Vector3(x, (TOP + DECK) * .5, WALL)))
+		parts.append(Transform3D(Basis.from_scale(Vector3(.12, .07, FRONT - .06)), Vector3(x, TOP + .035, (FRONT - .06) * .5)))
+		_rail_panel(parts, Vector3(CENTRE + side * HALF * .5, DECK, FRONT), HALF - .10, 10, false)
+		_rail_panel(parts, Vector3(x, DECK, (FRONT + WALL) * .5), FRONT - WALL - .10, 5, true)
+	WindowBatch.install_boxes(lot, "Balcony railing", parts, world._material(TRIM))
+	Winter.string(lot, PackedVector3Array([
+		Vector3(CENTRE - 1.59, TOP + .03, .15), Vector3(CENTRE - 1.59, TOP + .03, FRONT + .07),
+		Vector3(CENTRE + 1.59, TOP + .03, FRONT + .07), Vector3(CENTRE + 1.59, TOP + .03, .15)
+	]), index)
+
+func _rail_panel(parts: Array[Transform3D], at: Vector3, span: float, count: int, side: bool) -> void:
+	var axis := Vector3.BACK if side else Vector3.RIGHT
+	var rail := Vector3(.06, .07, span) if side else Vector3(span, .07, .06)
+	parts.append(Transform3D(Basis.from_scale(rail), at + Vector3.UP * .115))
+	var board := Basis.from_scale(Vector3(.036, .83, .064) if side else Vector3(.064, .83, .036))
+	var gap := (span - count * .064) / (count + 1)
+	for i in count:
+		var offset := (i - (count - 1) * .5) * (.064 + gap)
+		parts.append(Transform3D(board, at + axis * offset + Vector3.UP * .565))
 
 func _grounds(lot: Node3D, index: int) -> void:
 	var drive_x := DRIVEWAY_OFFSET
