@@ -2143,21 +2143,61 @@ func _group_pump_parts(scope: Node3D) -> void:
 	preload("res://scripts/fixed_vehicle_assembly.gd").build(scope, parts, "Fixed pump parts")
 
 
+func _cabinet_tape() -> ArrayMesh:
+	# Two triangles per patch, with the six millimetre breaks between patches.
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for stripe in 10:
+		var color := RED if stripe % 2 else WHITE
+		var center := -.9 + stripe * .2
+		for corner in [Vector2(-1,1), Vector2(1,1), Vector2(1,-1), Vector2(-1,1), Vector2(1,-1), Vector2(-1,-1)]:
+			surface.set_color(color)
+			surface.set_normal(Vector3.RIGHT)
+			surface.add_vertex(Vector3(0, corner.y * .026, center - corner.x * .097))
+	return surface.commit()
+
 func _build_pump_cabinet(parent: Node3D) -> void:
 	var cabinet := _pivot(parent, "Pump service bay", Vector3(0, 1.59, 1.9))
-	var enamel := Color("#b9c9cc")
+	var enamel := Color("#a4b7bc")
 	var shell := _box(cabinet, "Hydraulic cabinet", Vector3(1.82,.70,2.2), Vector3.ZERO, enamel)
 	_round_lift_panel(shell,.064)
+	# Compatibility can batch the doors with the shell and skip two texture samples.
+	var paint := shell.material_override as StandardMaterial3D
+	if RenderingServer.get_current_rendering_method() == "forward_plus":
+		paint = StandardMaterial3D.new()
+		paint.albedo_color = enamel
+		paint.roughness = .43
+		const Finish = preload("res://art/surfaces/model_finish.gd")
+		Finish.apply_microfinish(paint, "paint")
+		paint.normal_texture = paint.detail_normal
+		paint.normal_enabled = true
+		paint.normal_scale = .26
+		paint.uv1_scale = Vector3(3,3,1)
+	var tape := _cabinet_tape()
+	var film := StandardMaterial3D.new()
+	film.vertex_color_use_as_albedo = true
+	film.vertex_color_is_srgb = true
+	film.roughness = .39
 	for side in [-1,1]:
 		for z in [-.51,.51]:
 			_box(cabinet,"Door seal",Vector3(.022,.52,.985),Vector3(side*.91,0,z),FRAME)
-			_box(cabinet,"Access panel",Vector3(.026,.49,.95),Vector3(side*.93,0,z),enamel)
-			_box(cabinet,"Recessed latch",Vector3(.025,.11,.08),Vector3(side*.947,0,signf(z)*.13),FRAME)
+			var panel := _box(cabinet,"Access panel",Vector3(.026,.49,.95),Vector3(side*.93,0,z),enamel)
+			panel.material_override = paint
+			var latch_z := signf(z)*.13
+			_box(cabinet,"Recessed latch",Vector3(.025,.11,.08),Vector3(side*.947,0,latch_z),FRAME)
+			_box(cabinet,"Paddle pull",Vector3(.012,.053,.058),Vector3(side*.96,.014,latch_z),enamel).rotation.z = side*.16
 		for row in 5:
-			_box(cabinet,"Cooling slot",Vector3(.014,.028,.54),Vector3(side*.945,.15-row*.072,-.56),FRAME)
-		for stripe in 10:
-			_box(cabinet,"Visibility strip",Vector3(.016,.052,.194),
-					Vector3(side*.905,-.283,-.9+stripe*.2),RED if stripe%2 else WHITE)
+			var height := .15 - row*.072
+			_box(cabinet,"Cooling slot",Vector3(.014,.034,.54),Vector3(side*.945,height,-.56),FRAME)
+			var slat := _box(cabinet,"Vent hood",Vector3(.038,.009,.56),Vector3(side*.96,height+.018,-.56),enamel)
+			slat.rotation.z = -side*.36
+		var strip := MeshInstance3D.new()
+		strip.name = "Visibility strip"
+		strip.mesh = tape
+		strip.material_override = film
+		strip.position = Vector3(side*.913,-.283,0)
+		strip.rotation.z = PI if side < 0 else 0.0
+		cabinet.add_child(strip,true)
 	_group_pump_parts(cabinet)
 
 

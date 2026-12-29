@@ -3,6 +3,29 @@ extends SceneTree
 func _initialize() -> void:
 	check.call_deferred()
 
+func check_cabinet(mesh: ArrayMesh) -> void:
+	var mapped := RenderingServer.get_current_rendering_method() == "forward_plus"
+	assert(mesh.get_surface_count() == (4 if mapped else 3))
+	var panels := false
+	var patches := [0, 0]
+	for index in mesh.get_surface_count():
+		var material := mesh.surface_get_material(index) as StandardMaterial3D
+		var arrays := mesh.surface_get_arrays(index)
+		if material.normal_enabled and material.normal_texture and material.roughness_texture:
+			assert(arrays[Mesh.ARRAY_TANGENT] != null)
+			panels = true
+		if not material.vertex_color_use_as_albedo:
+			continue
+		for i in range(0, arrays[Mesh.ARRAY_VERTEX].size(), 6):
+			var point: Vector3 = arrays[Mesh.ARRAY_VERTEX][i]
+			var normal: Vector3 = arrays[Mesh.ARRAY_NORMAL][i]
+			assert(normal.x * point.x > .91)
+			var color: Color = arrays[Mesh.ARRAY_COLOR][i]
+			var side := int(point.x > 0)
+			assert((color.g > .5) == (patches[side] % 2 == 0))
+			patches[side] += 1
+	assert(panels == mapped and patches == [10, 10])
+
 func check_ram(rig) -> void:
 	var barrel := rig.cylinder as MeshInstance3D
 	var rod := rig.piston as MeshInstance3D
@@ -32,7 +55,7 @@ func check() -> void:
 		assert(is_equal_approx(joint.get_node("Box section").material_override.roughness, .38))
 	assert(game.pump_boom.turret.get_node("Fixed turret base").get_meta("fixed_source_meshes") == 3)
 	assert(game.pump_boom.cylinder.layers and game.pump_boom.piston.layers and game.pump_boom.piston_pin.layers)
-	assert(game.vehicle_model.get_node("Pump service bay/Fixed pump parts").mesh.get_surface_count() == 4)
+	check_cabinet(game.vehicle_model.get_node("Pump service bay/Fixed pump parts").mesh)
 	assert(game.vehicle_model.get_node("Rear concrete inlet/Fixed pump parts").mesh.get_surface_count() == 2)
 	var guards := game.vehicle_model.get_node("Supported rear wheel bodywork/Rear bodywork grouped finishes") as MeshInstance3D
 	var rear_limit := (guards.transform * guards.get_aabb()).end.z
