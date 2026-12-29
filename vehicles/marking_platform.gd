@@ -4,7 +4,7 @@ extends RefCounted
 const Fixed = preload("res://scripts/fixed_vehicle_assembly.gd")
 const RoundedPanel = preload("res://vehicles/rounded_vehicle_panel.gd")
 const GROUP := "Marking platform equipment"
-const KEY := "marking-platform/v3"
+const KEY := "marking-platform/v4"
 
 var yard
 var root: Node3D
@@ -32,11 +32,11 @@ func build(builder, parent: Node3D) -> void:
 		_box("Access door", Vector3(side * .937, 1.77, -.13), Vector3(.025, .72, .46), teal)
 		_box("Recessed pull", Vector3(side * .953, 1.78, -.21), Vector3(.013, .15, .043), rubber)
 		# Circular collars follow the tank wall without protruding square corners.
-		_tube(Vector3(x, 1.23, 1.10), Vector3(x, 2.50, 1.10), .48, enamel)
+		_tube(Vector3(x, 1.23, 1.10), Vector3(x, 2.50, 1.10), .48, enamel, 24, false)
 		for height in [1.29, 2.36]:
 			_tube(Vector3(x, height - .04, 1.10), Vector3(x, height + .04, 1.10), .492, steel)
-		_tube(Vector3(x, 2.50, 1.10), Vector3(x, 2.53, 1.10), .302, rubber)
-		_tube(Vector3(x, 2.53, 1.10), Vector3(x, 2.59, 1.10), .29, steel)
+		_tube(Vector3(x, 2.50, 1.10), Vector3(x, 2.53, 1.10), .302, rubber, 24, false)
+		_tube(Vector3(x, 2.53, 1.10), Vector3(x, 2.59, 1.10), .29, steel, 24, false)
 		for dz in [-.09, .09]:
 			_box("Handle foot", Vector3(x, 2.62, 1.10 + dz), Vector3(.029, .06, .029), rubber)
 		_box("Filler handle", Vector3(x, 2.66, 1.10), Vector3(.034, .028, .212), rubber)
@@ -53,10 +53,9 @@ func build(builder, parent: Node3D) -> void:
 		_box("Side board", Vector3(rail, 1.31, -.65), Vector3(.058, .16, 1.88), yellow)
 	_tube(Vector3(-.64, 1.54, 1.80), Vector3(.75, 1.54, 1.80), .045, steel)
 	# Drop through a deck gland, then route aft to the flexible carriage lead.
-	_tube(Vector3(.73, 1.54, 1.80), Vector3(.73, 1.32, 1.80), .038, rubber)
-	_tube(Vector3(.73, 1.32, 1.80), Vector3(.73, 1.32, 3.32), .038, rubber)
-	_tube(Vector3(.73, 1.32, 3.32), Vector3(.89, 1.32, 3.32), .038, rubber)
-	_tube(Vector3(.89, 1.35, 3.32), Vector3(.89, 1.24, 3.32), .071, steel)
+	_paint_feed(rubber)
+	_tube(Vector3(.73, 1.505, 1.80), Vector3(.73, 1.54, 1.80), .052, steel)
+	_tube(Vector3(.89, 1.315, 3.32), Vector3(.89, 1.24, 3.32), .071, steel)
 	_tube(Vector3(.89, 1.25, 3.32), Vector3(.89, .68, 3.30), .038, rubber)
 	_box("Pedestal foot", Vector3(-.44, 1.26, 2.85), Vector3(.38, .06, .38), steel)
 	_tube(Vector3(-.44, 1.29, 2.85), Vector3(-.44, 1.59, 2.85), .084, steel)
@@ -73,8 +72,8 @@ func build(builder, parent: Node3D) -> void:
 	minor_tick.size = Vector2(.002, .006)
 	for side in [-1, 1]:
 		var dial := Vector3(-.44 + side*.132, 2.061, 2.17)
-		_tube(dial, dial + Vector3.BACK*.024, .077, steel, 24)
-		_tube(dial + Vector3.BACK*.024, dial + Vector3.BACK*.029, .064, enamel, 24)
+		_tube(dial, dial + Vector3.BACK*.024, .077, steel, 24, false)
+		_tube(dial + Vector3.BACK*.024, dial + Vector3.BACK*.029, .064, enamel, 24, false)
 		_tube(dial + Vector3.BACK*.032, dial + Vector3(side*.026,.041,.032), .005, rubber)
 		_tube(dial + Vector3.BACK*.028, dial + Vector3.BACK*.039, .011, rubber)
 		# Printed scale on the enamel face, below the raised pointer.
@@ -134,6 +133,47 @@ func build_carriage(builder, carriage: Node3D) -> void:
 		_box("Safety stripe", Vector3(x,-.345,.20), Vector3(.030,.061,.068), yellow)
 	Fixed.build_lod_cached(root, parts, LABEL, CACHE)
 
+func _paint_feed(rubber: Material) -> void:
+	# Two quarter bends in the vertical plane between the header and deck gland.
+	const SIDES := 8
+	const STEPS := 3
+	const BEND := .105
+	var start := Vector3(.73, 1.515, 1.80)
+	var end := Vector3(.89, 1.305, 3.32)
+	var along := (end - start).slide(Vector3.UP).normalized()
+	var axis := along.cross(Vector3.UP)
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var length := 0.0
+	var previous := start
+	for ring in 2 * (STEPS + 1):
+		var angle := (ring % (STEPS + 1)) * PI * .5 / STEPS
+		if ring > STEPS:
+			angle = PI * .5 - angle
+		var offset := (Vector3.DOWN * sin(angle) + along * (1.0 - cos(angle))) * BEND
+		var center := start + offset if ring <= STEPS else end - offset
+		length += previous.distance_to(center)
+		previous = center
+		var tangent := Vector3.DOWN * cos(angle) + along * sin(angle)
+		for edge in SIDES + 1:
+			var phase := TAU * edge / SIDES
+			var normal := axis * cos(phase) + tangent.cross(axis) * sin(phase)
+			surface.set_normal(normal)
+			surface.set_uv(Vector2(float(edge) / SIDES, length / (.038 * TAU)))
+			surface.add_vertex(center + normal * .038)
+			if ring > 0 and edge < SIDES:
+				var a := (ring - 1) * (SIDES + 1) + edge
+				var b := a + SIDES + 1
+				for index in [a, b, a + 1, a + 1, b, b + 1]:
+					surface.add_index(index)
+	surface.generate_tangents()
+	var hose := MeshInstance3D.new()
+	hose.name = "Paint feed"
+	hose.mesh = surface.commit()
+	hose.material_override = rubber
+	root.add_child(hose)
+	parts.append(hose)
+
 func _finish(color: String, roughness: float, metallic := 0.0) -> StandardMaterial3D:
 	var finish := StandardMaterial3D.new()
 	finish.albedo_color = Color(color)
@@ -149,14 +189,16 @@ func _box(label: String, at: Vector3, size: Vector3, finish: Material, radius :=
 	parts.append(part)
 	return part
 
-func _tube(a: Vector3, b: Vector3, radius: float, finish: Material, segments := 0) -> void:
+func _tube(a: Vector3, b: Vector3, radius: float, finish: Material, segments := 0, cap_start := true) -> void:
 	var part: MeshInstance3D = yard._cylinder(root, "Plumbing", radius, a.distance_to(b), (a + b) * .5, Color.WHITE, b - a)
 	# Narrow fittings need fewer facets than the tanks. Never edit the shared yard cylinder.
-	if radius < .10:
-		if not fittings.has(part.mesh):
+	if radius < .10 or not cap_start:
+		var key := [part.mesh, segments, cap_start]
+		if not fittings.has(key):
 			var fitting := part.mesh.duplicate() as CylinderMesh
 			fitting.radial_segments = segments if segments else (8 if radius < .05 else 12)
-			fittings[part.mesh] = fitting
-		part.mesh = fittings[part.mesh]
+			fitting.cap_bottom = cap_start
+			fittings[key] = fitting
+		part.mesh = fittings[key]
 	part.material_override = finish
 	parts.append(part)

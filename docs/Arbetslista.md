@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Connect the marking truck paint feed with curved bends and remove buried cap faces](model-reviews/north-fleet.md#paint-feed)
 - [x] [Close the footwells and fit both player and traffic shoes in ten everyday cars](model-reviews/road-fleet.md#everyday-footwell-clearance)
 - [x] [Recess protruding spokes on eight everyday vehicles and inspect all ten hub designs](model-reviews/road-fleet.md#everyday-hub-clearance)
 - [x] [Fit a three-bow canopy to the motorboat and verify both skippers, cameras and bridges](model-reviews/special-fleet.md#motorboat-sunshade)
