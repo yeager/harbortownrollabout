@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit compact MPV lamp flutes directly to the curved glass](model-reviews/civic-fleet.md#compact-mpv-headlamp-glass).
+- [x] [Measure saloon lamp draw reductions at 72 driving positions](model-reviews/civic-fleet.md#saloon-driving-comparison).
 - [x] [Mould the classic saloon headlamp flutes into the illuminated lenses and preserve distance levels](model-reviews/civic-fleet.md#classic-saloon-headlamp-glass).
 - [x] [Keep cruiser dash vinyl separate from body paint and consolidate the speedometer scale](model-reviews/mixed-fleet.md#classic-cruiser-dashboard).
 - [x] [Separate rally coupe cabin controls from workshop paint and refine the enamel](model-reviews/district-fleet.md#rally-coupe-paint-and-controls).

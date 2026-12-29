@@ -112,3 +112,36 @@ Across road, day | 1,903 → 1,827 | 48.62 → 48.27
 Across road, night | 1,094 → 1,056 | 47.98 → 45.41
 
 Draw counts were stable in every block. The smallest timing differences may be noise. This does not measure moving FPS or Windows performance.
+
+### Saloon driving comparison
+
+Pinned Linux NG 26443087b on llvmpipe Compatibility, 960 × 760, eight workers, isolated XDG paths and a warm shader cache. Seed 74, daylight, adaptive resolution disabled, hidden UI and normal chase camera. Apply throttle for 200 simulation updates at 60 Hz. After 18 rendered frames, sample 72 positions spaced four simulation steps apart. Alternate the original and revised player lamps at each position in AB, BA, BA, AB order, leaving other vehicles unchanged. Allow one draw to settle then time one draw. Exclude simulation and swaps. The car brakes and accelerates among traffic at a junction, starting near X −4.89 and ending at 5.51 m.
+
+Position and speed matched within all pairs. Draws fell by 69–79 (median 76), primitives by 1,080–2,036 (median 1,672). Original and revised mean render times were 159.74 and 162.31 ms, p95 188.62 and 185.41 ms. Only 39 pairs were faster. The first two captured pairs differed in one or two pixels, the last two matched. Unrelated local work overlapped some samples. The draw reduction holds during movement but a frame rate gain remains unproven.
+
+## Compact MPV headlamp glass
+
+The [front view in The Autopian](https://www.theautopian.com/how-driving-the-ugliest-car-in-the-world-helped-me-discover-the-masterpieces-real-flaws/) shows a pale circular lamp with a defined rim beside the amber indicator. The five flute positions follow the game asset. Sampling the old tube vertices against the lens triangles found the outermost tubes entirely ahead of the glass at the sampled points, by 0.11–3.83 mm.
+
+The [comparison sheet](../verification/compact-mpv-lamps.jpg) shows original left and revised right. The lower pair now shares two 128 × 128 mipmapped textures projected onto the existing domes at Godot import. One tints the daylight glass. The other softens the transition from the lit centre to the darker rim. The upper and fog lamps retain their authored materials. The textures approximate the flutes without reproducing optical refraction.
+
+Both maps resolve five dark bands across the centre. The original lens triangles and all five distance index streams matched exactly. Removing ten tubes reduces the lower pair from 2,552 to 792 base triangles and from 144 to 24 at the coarsest level. The complete car drops from 127,322 to 125,562 triangles. The local imported scene shrank by 19,437 bytes. The gallery test passed including lighting, steering and braking. The thick front bumper and plain rear pillars remain. Material response rises provisionally from 55 to 60, setting the minimum at 60/100.
+
+Using the same stationary setup and ABBA BAAB timing method as for the saloon, the MPV gave these results.
+
+View | Draw calls | Mean ms
+--- | --- | ---
+Lens, day | 3,373 → 3,363 | 112.11 → 131.28
+Lens, night | 1,845 → 1,835 | 104.36 → 107.53
+Front, day | 2,727 → 2,707 | 88.70 → 89.50
+Front, night | 2,373 → 2,353 | 105.50 → 99.90
+Quarter, day | 2,653 → 2,630 | 82.75 → 80.60
+Quarter, night | 2,000 → 1,980 | 91.04 → 89.88
+Across road, day | 1,996 → 1,976 | 64.98 → 71.92
+Across road, night | 1,138 → 1,128 | 67.43 → 66.71
+
+Four views were faster and four slower. The daylight close-up was the largest regression. The first movement probe inherited the photo setup at X −218 and stopped near Z −15.06. Exclude that run from driving comparisons.
+
+From the normal start, repeat the saloon comparison method with only the MPV lower lamps switched. Matched speed and position within each of 72 pairs as the MPV travelled from X −4.90 to 4.33 m. All four chase-camera screenshot pairs matched exactly. Draws fell by 14–25 (median 20), with 360 fewer median primitives per pair. Mean time was 198.95 → 198.68 ms, p95 241.30 → 238.26 ms. Only 34 of 72 pairs were faster. The rendering work decreased without a reliable frame rate gain.
+
+A longer daylight lens close-up with reversed starting order, BAAB ABBA then ABBA BAAB, ten timed frames per block, produced 112.25 → 116.22 ms and 3,416 → 3,406 draws. The close-up cost remains a tradeoff for the improved glass appearance. No Windows measurements were made.

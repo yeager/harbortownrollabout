@@ -1250,6 +1250,18 @@ func check_driving(game) -> void:
 					quit(1)
 					return
 		if index == game.MULTUM:
+			var optics := game.projector_finish as StandardMaterial3D
+			if not optics or not optics.albedo_texture or not optics.emission_texture \
+					or optics.emission_operator != BaseMaterial3D.EMISSION_OP_MULTIPLY \
+					or game.vehicle_model.find_child("Lower headlamp optical flute*", true, false):
+				printerr("Compact MPV must shade its lower lamp flutes on the curved lens")
+				quit(1)
+				return
+			for lens: MeshInstance3D in game.vehicle_model.find_children("Lower headlight lens*", "MeshInstance3D", true, false):
+				if lens.get_active_material(0) != optics or preload("res://scripts/native_mesh_lods.gd").decode(lens.mesh, 0).size() != 5:
+					printerr("Compact MPV lower lamp lost its light or distance levels")
+					quit(1)
+					return
 			if game.player_wheels.size() != 4 or game.front_knuckles.size() != 2:
 				printerr("Multum must have four wheel pivots and two steering knuckles")
 				quit(1)
