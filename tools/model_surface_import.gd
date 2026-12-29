@@ -16,7 +16,23 @@ const FINISHES := {
 	"paint": ["enamel", "lacquer", "paint", "rear bumper anthracite", "ceramic white", "gloss black", "traffic car", "rescue red"]
 }
 
+# Only the travelling truck has a permanently latched shutter.
+const ENCLOSED_KITCHEN := [
+	"Cast iron griddle", "Cheddar centre", "Clear prep worktop",
+	"Draped cheddar", "Faucet aerator", "Faucet lever",
+	"Faucet mounting collar", "Gooseneck faucet", "Griddle cabinet",
+	"Pan contents", "Prep counter front", "Prep counter rear",
+	"Recessed wash bowl", "Seared burger patty", "Seasoning tin",
+	"Shelf brace", "Sink bottom", "Sink strainer",
+	"Spatula grip", "Spatula hook", "Spatula shank",
+	"Spice shelf", "Tin label", "Tin lid",
+	"Turner blade", "Utensil rail", "Utensil rail mount",
+	"Worktop end return", "Brushed steel splashback", "Pass shelf",
+]
+
 func _post_import(scene: Node) -> Object:
+	if get_source_file().get_file() == "food_truck_road.glb":
+		_fit_closed_kitchen(scene)
 	var meshes := scene.find_children("*", "MeshInstance3D", true, false)
 	var masonry_finishes: Dictionary[String, ShaderMaterial] = {}
 	var porsje_instrument_finishes: Dictionary[String, StandardMaterial3D] = {}
@@ -64,6 +80,40 @@ func _post_import(scene: Node) -> Object:
 			elif mat and not mat.detail_enabled and not mat.albedo_texture:
 				apply_finish(mat)
 	return scene
+
+func _fit_closed_kitchen(scene: Node) -> void:
+	var shutter := scene.find_child("Latched service shutter", true, false) as MeshInstance3D
+	if not shutter:
+		return
+	# Bridge the inset body and the projecting shutter, including the gap above the plinth.
+	var backing := MeshInstance3D.new()
+	backing.name = "Recessed shutter frame"
+	var box := BoxMesh.new()
+	box.size = Vector3(.118, 1.695, 3.914)
+	var rubber := StandardMaterial3D.new()
+	rubber.albedo_color = Color("#171b1c")
+	rubber.roughness = .82
+	box.material = rubber
+	backing.mesh = box
+	backing.position = Vector3(1.129, 1.9925, -1.19)
+	shutter.get_parent().add_child(backing)
+	backing.owner = scene
+	var enamel := StandardMaterial3D.new()
+	enamel.resource_name = "Satin charcoal"
+	enamel.albedo_color = Color("#41484e")
+	enamel.roughness = .46
+	enamel.metallic_specular = .32
+	enamel.normal_enabled = true
+	enamel.normal_texture = preload("res://art/surfaces/fine_grain_normal.png")
+	enamel.normal_scale = .24
+	enamel.roughness_texture = preload("res://art/surfaces/fine_grain_rm.png")
+	enamel.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+	enamel.uv1_scale = Vector3.ONE * 18.0
+	for part: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+		if str(part.name).get_slice("_", 0) in ENCLOSED_KITCHEN and part.get_child_count() == 0:
+			part.free()
+		elif part == shutter or part.name.begins_with("Rear access door"):
+			part.mesh.surface_set_material(0, enamel)
 
 func _apply_van_finish(mesh: MeshInstance3D, surface: int, source: StandardMaterial3D,
 		finishes: Dictionary[String, StandardMaterial3D]) -> void:

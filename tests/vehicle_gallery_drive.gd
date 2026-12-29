@@ -1048,6 +1048,10 @@ func check_driving(game) -> void:
 			return
 		if index == game.FOOD_TRUCK:
 			for truck: Node3D in [game.vehicle_model, game.parked_cars[index]]:
+				if not check_food_truck_closure(truck):
+					printerr("The road kitchen needs a sealed shutter and clear rear door edges")
+					quit(1)
+					return
 				if not check_food_truck_hinges(truck):
 					printerr("Food truck hinge brackets must meet the body and door skins")
 					quit(1)
@@ -2099,6 +2103,21 @@ func check_shopper_body(model: Node3D) -> bool:
 			return false
 	return true
 
+
+func check_food_truck_closure(model: Node3D) -> bool:
+	var frame := model.find_child("Recessed shutter frame", true, false) as MeshInstance3D
+	var panel := model.find_child("Latched service shutter", true, false) as MeshInstance3D
+	var plinth := model.find_child("Kitchen plinth", true, false) as MeshInstance3D
+	if not frame or not panel or not plinth or model.find_child("Gooseneck faucet", true, false):
+		return false
+	var bounds := frame.transform * frame.get_aabb()
+	if not bounds.intersects(panel.transform * panel.get_aabb()) or not bounds.intersects(plinth.transform * plinth.get_aabb()):
+		return false
+	for skin: MeshInstance3D in [panel] + model.find_children("Rear access door*", "MeshInstance3D", true, false):
+		var finish := skin.get_active_material(0) as StandardMaterial3D
+		if not finish or not finish.normal_enabled or not finish.roughness_texture or finish.metallic > .01:
+			return false
+	return true
 
 func check_food_truck_hinges(model: Node3D) -> bool:
 	var hinges := model.find_children("Rear strap hinge*", "MeshInstance3D", true, false)

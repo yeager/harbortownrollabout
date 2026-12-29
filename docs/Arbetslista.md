@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Close the food truck shutter gap and distinguish the rear doors from their seals](model-reviews/district-fleet.md#closed-food-truck).
 - [x] [Remove repeating freezer paint bands and compare 72 driving positions](model-reviews/mixed-fleet.md#freezer-enamel-mapping).
 - [x] [Remove diagonal reflections from all six freezer doors](model-reviews/mixed-fleet.md#freezer-door-normals).
 - [x] [Separate freezer enamel and tyre rubber from the ice cream van artwork and seals](model-reviews/mixed-fleet.md#ice-cream-van-enamel).

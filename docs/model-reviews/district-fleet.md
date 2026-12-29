@@ -117,3 +117,17 @@ The [loader auction photograph](https://www.rebelauction.com/events/listing/1558
 The full 960 × 760 bonnet view had 122,362 pixels with red and green at 255 and blue below 128. The first enamel trial left 38,264 and the final one left 201. This measures clipping under one light, not calibrated paint colour. Material response rises from 55 to 60 for a provisional **60/100**. The bucket still lacks directional wear along the teeth and the bonnet needs a wet-weather comparison.
 
 Godot NG 26443087b on Linux llvmpipe with eight workers, isolated imported model against the previous import, ABBA BAAB per view, four settling and twelve timed frames per block. In picture order mean ms/frame changed from 32.60 to 30.66, 37.15 to 34.28, 41.01 to 38.29, 64.00 to 51.05 and 47.10 to 47.28. Draw and primitive counts matched within each pair. These isolated timings do not establish gameplay FPS. The gravel mission checked the active materials, tangents, texture channels, pickup, reload, unloading and payment.
+
+## Closed food truck
+
+The [black catering truck](https://www.kleinanzeigen.de/s-anzeige/foodtruck-vw-crafter-verkaufsaufbau-verkaufsfahrzeug/2574543396-276-16924) and [burger truck](https://commons.wikimedia.org/wiki/File%3AAioli_Burger_Food_Truck.jpg) informed the satin finish and contrast with the graphics. The dark seal now separates two individually readable rear doors. The shutter and doors use fine normal and roughness maps on their existing UVs. Material response and overall provisional rating rise from 55 to 60. The metal fittings still look dull in shade.
+
+![Original left and revised right under matching light](../verification/food-truck-shutter.jpg)
+
+Blender 5.3.1 inspection covered the source, road export and separate kiosk. Both road doors and the shutter are closed positive-volume meshes after a one-micron weld. The cab still has four nonmanifold edges in the source and road export. The importer skips 52 fixed kitchen meshes (10,476 triangles) only on the closed road truck. The open kiosk keeps its own geometry. The first removal trial showed kitchen parts through a 45 mm gap above the plinth in three of twelve views. A recessed frame now overlaps the shutter and plinth. The local imported road scene went from 3,220,425 to 2,902,680 bytes. The gallery test checks the closure, finish and hinges on the parked and driven versions.
+
+Godot NG 26443087b on Linux Compatibility, llvmpipe eight workers, 960 × 760. Five isolated views in image order, ABBA BAAB with four settling and twelve timed frames per block. Mean ms changed from 30.21 to 23.06, 49.57 to 36.15, 39.93 to 33.85, 57.65 to 34.88 and 74.11 to 48.46. These are isolated software renders.
+
+Restoring the 52 interior meshes behind the revised shutter gave identical RGB in all 12 orbit views (30° spacing, three camera heights, alternating low and high sun). The targeted gallery drive and kiosk and shopper scenarios passed.
+
+For the moving comparison, restore the previous finishes and kitchen and hide the frame on the active truck for the baseline. Seed 74, daylight, four 1/60 s steps between 72 paired poses, alternating AB BA BA AB with one settling frame and one timed frame. Positions and speeds matched. The revised truck saved a median 102 draws and 12,144 primitives. Mean render time went from 119.25 to 118.13 ms and p95 from 142.84 to 139.69 ms. The 95% bootstrap interval for mean time saved in four-pose blocks spans −2.23 to +4.27 ms. No reliable gameplay FPS gain. The four captured differences stayed within the truck silhouette.
