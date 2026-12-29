@@ -130,3 +130,13 @@ One 17-part MultiMesh replaces three boxes, adding 168 triangles. Whole-view dra
 [Eight comparisons](../verification/villa-lap-views.jpg) show the original left and revised right on Villa 18 then Villa 16. The existing shader supplies colour, roughness and normal variation at each course, including on the wall heads. Compare [horizontal timber cladding](https://www.monter.no/trelast/kledning/liggende-kledning). The old strips doubled the seams at close range. Removing them sacrifices physical projection at grazing angles and saves 75 boxes, 900 triangles and six MultiMesh nodes. Scores unchanged.
 
 Pinned Godot NG 26443087b on Linux llvmpipe Compatibility at 900 × 720, paused daylight, ABBA per view, four settling and eight measured frames per block. Draws fell by 5–8 per view. Mean frame time fell in five views and rose in three, with other tests running on separate cores during part of the trial. No consistent FPS result. The revised villa scenario checks the shader origin, spacing and continuity across both wall heads instead of the removed strips. Route, driveway and seasonal checks passed.
+
+## Garden spruces
+
+[Four gardens in street order](../verification/villa-spruces.jpg). Each row compares the previous and revised tree in daylight, then the same pair on a winter night. Reference material includes the [Norway spruce description and photographs from NC State Extension](https://plants.ces.ncsu.edu/plants/picea-abies/) and a [young potted spruce](https://www.ebay.com/itm/274287504367). The procedural model uses layered, downward-sloping branches and a tapering crown with uneven tips. The four stacked cones had no individual branch silhouette.
+
+Each tree has eight staggered tiers of eight forked branches. Vertex colours vary by height and branch without advancing the simulation random number generator. The trunk and boughs share one double-sided surface, 648 triangles per tree. This adds geometry compared with the four low-sided cones and trunk but replaces five mesh instances with one. The separate town-square spruce is unchanged.
+
+Provisional scores for the shared garden model are shape 70, detail 60, colour 65, material 55, likeness 60 and in-game fit 70. Overall **55/100**. The silhouettes are more varied, but the folded foliage still reads as broad facets at close range. Needle texture and snow resting on the branches are missing.
+
+Pinned Godot NG 26443087b on Linux Compatibility with llvmpipe at 900 × 720 reported 8–19 fewer whole-view draw calls across the eight comparisons. No frame rate claim. The villa scenario checked the height and footprint, nondegenerate faces, single surface and all 128 bulb attachments. Driveway and seasonal checks passed.

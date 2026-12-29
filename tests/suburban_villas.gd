@@ -61,6 +61,35 @@ func _check_villa18_trim(group: MultiMesh, panes: MultiMesh, joint: float) -> vo
 		assert(surround.basis.x.length() > pane.basis.x.length())
 		assert((pane.origin - surround.origin).dot(pane.basis.z) > surround.basis.z.length() * .5)
 
+func _check_spruces(villas: Node3D) -> void:
+	var count := 0
+	for tree in villas.get_children():
+		var boughs := tree.get_node_or_null("Spruce boughs") as MeshInstance3D
+		if not boughs:
+			continue
+		count += 1
+		assert(boughs.mesh.get_surface_count() == 1)
+		var vertices: PackedVector3Array = boughs.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		assert(vertices.size() <= 2100)
+		var extent := boughs.mesh.get_aabb()
+		assert(extent.size.y > 2.85 and extent.size.y < 3.30)
+		assert(is_equal_approx(vertices[2].y, extent.end.y))
+		var tips := {}
+		for i in range(0, vertices.size(), 3):
+			var a := vertices[i]
+			assert((vertices[i + 1] - a).cross(vertices[i + 2] - a).length() > .00001)
+			for k in 3:
+				var point := vertices[i + k]
+				assert(point.y >= 0.0 and Vector2(point.x, point.z).length() <= 1.03)
+				tips[boughs.to_global(point)] = true
+		var lights := 0
+		for positions: PackedVector3Array in villas.bulb_positions:
+			for bulb in positions:
+				if tips.has(bulb):
+					lights += 1
+		assert(lights == 32, "Every garden spruce needs 32 bulbs attached to branch tips")
+	assert(count == 4)
+
 func check_villas() -> void:
 	var scene := preload("res://main.tscn")
 	var game = scene.instantiate()
@@ -149,6 +178,7 @@ func check_villas() -> void:
 		assert(absf(drive.position.x - walk.position.x) < .001 and absf(drive.end.x - walk.end.x) < .001)
 		assert(absf(walk.end.z - (game.tram.NORTH - game.TRAM_AVENUE_HALF)) < .001)
 		assert(walk.end.y < .03 and game._surface_height(walk.position.x - .10, walk.get_center().z) > .06)
+	_check_spruces(villas)
 	var paints: Array[Color] = []
 	for number in [12, 14, 16, 18]:
 		var lot := game.suburban_villas.get_node_or_null("Villa %d" % number) as Node3D

@@ -815,23 +815,56 @@ func _yard_spruce(at: Vector3, index: int) -> void:
 	tree.name = "Garden spruce"
 	tree.position = at
 	add_child(tree)
-	_box(tree, "Trunk", Vector3(.18, 1.0, .18), Vector3.UP * .47, Color("#74513a"))
-	var height := 2.45 + .18 * index
-	for i in 4:
-		var tier := CylinderMesh.new()
-		tier.top_radius = 0
-		tier.bottom_radius = 1.03 - i * .19
-		tier.height = height * .53
-		tier.radial_segments = 16
-		var bough := MeshInstance3D.new()
-		bough.mesh = tier
-		bough.position.y = .90 + i * height * .178
-		bough.material_override = world._material(Color("#315745").lightened(i * .024))
-		tree.add_child(bough)
-		for bulb in 8:
-			var angle := bulb * TAU / 8.0 + i * .36
-			var radius := tier.bottom_radius * .96
-			_bulb(at + Vector3(radius * cos(angle), bough.position.y - tier.height * .43, radius * sin(angle)), _house_light(index, i + bulb))
+	var height := 2.858 + .144 * index
+	var crown := SurfaceTool.new()
+	crown.begin(Mesh.PRIMITIVE_TRIANGLES)
+	crown.set_smooth_group(-1)
+	var finish: StandardMaterial3D = world._material(Color.WHITE, .93)
+	finish.vertex_color_use_as_albedo = true
+	finish.cull_mode = BaseMaterial3D.CULL_DISABLED
+	crown.set_material(finish)
+	# Taper the leader through the crown. The first branches start above grade.
+	crown.set_color(Color("#79553c"))
+	for i in 8:
+		var a := Vector3.RIGHT.rotated(Vector3.UP, TAU * i / 8.0)
+		var b := Vector3.RIGHT.rotated(Vector3.UP, TAU * (i + 1) / 8.0)
+		var tip := Vector3.UP * height
+		for point: Vector3 in [a * .093, b * .093, tip]:
+			crown.add_vertex(point)
+	# Offset successive whorls without consuming simulation randomness.
+	for row in 8:
+		var rise := row / 7.0
+		var reach := lerpf(1.02, .25, rise)
+		var base := lerpf(.76, height, rise)
+		for arm in 8:
+			var phase := float(arm * 7 + row * 17 + index * 23)
+			var angle := arm * TAU / 8.0 + row * .39 + index * .57 + .055 * sin(phase)
+			var axis := Vector3(cos(angle), 0, sin(angle))
+			var across := axis.cross(Vector3.UP)
+			var length := reach * (.93 + .07 * cos(phase * 2.1))
+			var root := Vector3.UP * base
+			var ridge := root + axis * length * .53 - Vector3.UP * (.19 + .025 * sin(phase))
+			var point := root + axis * length - Vector3.UP * (.28 + .11 * length + .05 * cos(phase))
+			var shade := Color("#234935").lerp(Color("#558057"), .12 + .49 * rise + .09 * sin(phase))
+			for side in [-1, 1]:
+				var wing: Vector3 = across * side * length
+				var inner := root + axis * length * .45 + wing * .27 - Vector3.UP * .32
+				var fork := ridge + axis * length * .28 + wing * .29 - Vector3.UP * .22
+				var notch := ridge + axis * length * .14 + wing * .17 - Vector3.UP * .13
+				var outer := point - axis * length * .10 + wing * .12 - Vector3.UP * .06
+				crown.set_color(shade.darkened(.13 if side < 0 else .04))
+				for vertex: Vector3 in [root, ridge, inner, ridge, notch, inner, inner, notch, fork]:
+					crown.add_vertex(vertex)
+				crown.set_color(shade.lightened(.045))
+				for vertex: Vector3 in [ridge, point, outer, ridge, outer, notch]:
+					crown.add_vertex(vertex)
+			if row % 2 == 0:
+				_bulb(at + point, _house_light(index, (row >> 1) + arm))
+	crown.generate_normals()
+	var boughs := MeshInstance3D.new()
+	boughs.name = "Spruce boughs"
+	boughs.mesh = crown.commit()
+	tree.add_child(boughs)
 
 func _park_car(lot: Node3D, scene: PackedScene, at: Vector3) -> void:
 	var car := scene.instantiate() as Node3D
