@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Measure street tree geometry at the junction and reject an inconclusive detail reduction](test-reviews/junction-tree-lod.md).
 - [x] [Fit compact MPV lamp flutes directly to the curved glass](model-reviews/civic-fleet.md#compact-mpv-headlamp-glass).
 - [x] [Measure saloon lamp draw reductions at 72 driving positions](model-reviews/civic-fleet.md#saloon-driving-comparison).
 - [x] [Mould the classic saloon headlamp flutes into the illuminated lenses and preserve distance levels](model-reviews/civic-fleet.md#classic-saloon-headlamp-glass).
