@@ -46,6 +46,11 @@ func build(city) -> void:
 	west = hall.find_child("West roller",true,false)
 	east = hall.find_child("East roller",true,false)
 	crown = hall.find_child("Crown roller",true,false)
+	var textile := ShaderMaterial.new()
+	textile.shader = preload("res://environment/wash_textile.gdshader")
+	textile.set_shader_parameter("weave", preload("res://art/surfaces/weave.png"))
+	for roller: MeshInstance3D in hall.find_children("*roller textile", "MeshInstance3D", true, false):
+		roller.material_override = textile
 	var half_lot: float = 24.0-city.ROAD_HALF-2.8
 	city._make_driving_surface("Wash apron",Vector3(APRON_WIDTH,.12,half_lot*2),
 		SITE+Vector3.DOWN*.08,Color.WHITE).material_override = city.road_finish

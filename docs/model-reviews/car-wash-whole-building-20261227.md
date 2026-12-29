@@ -61,3 +61,15 @@ Repeat with seed 74, camera offsets relative to the site plus 3.1 m vertically. 
 ![Original on left and revised on right, both portals and unobstructed west glazing in daylight and at night](../verification/wash-coating.jpg)
 
 The close side views improved while portal results varied. These short software-rendered Linux observations cannot predict city driving, GPU or Windows performance.
+
+## Textile rollers
+
+[City comparison](../verification/wash-roller-city.jpg) and [isolated rollers](../verification/wash-roller-study.jpg) put the previous finish on the left. The supplied striped tunnel photographs and [Carwash Point tunnel](https://www.carwashpoint-iserlohn.de/waschstrase/) informed the visible fabric bands. The existing weave tile follows each rotating brush through its UVs. One sample controls fiber shade and roughness. The grey spindle receives a separate metallic response within the same surface. All three rollers share one material. No new geometry or texture asset was introduced.
+
+All three imported roller meshes have closed, consistently paired edges, positive signed volume and no inward vertex normals relative to their faces. The opaque finish now culls back faces. Linux Godot NG Compatibility on llvmpipe, 960 × 760, four alternating eight-frame samples per variant per view. Mean frame times in ms changed from 36.34 to 25.41 at the side brush, 16.54 to 16.68 at middle distance, 27.28 to 16.44 below the overhead brush and 16.65 to 16.75 across the assembly. Draw counts remained 6, 8, 4 and 10 respectively.
+
+The material estimate rises from 55 to 60, making the provisional site score 60/100. The coarse stepped profile still lacks overlapping fabric strips and visible bending against a vehicle.
+
+In the full city scene the camera approached a stationary fire truck through the portal from 11 to 3 m while the retracted brushes rotated. Four 60-frame passes per variant in ABBA BAAB order averaged 116.24 to 115.47 ms with a 64 m far plane. Individual passes varied from 107.81 to 126.26 ms. This setup isolates an approach without mist or moving traffic and establishes no reliable game-wide FPS gain.
+
+The pinned wash hall test passed with zero failures, including topology checks on both unique drum meshes. The audio test passed at −17.95 dBFS peak.

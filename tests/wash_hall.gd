@@ -10,6 +10,21 @@ func verify(ok: bool, detail: String):
 		printerr(detail)
 		errors += 1
 
+func check_roller(mesh: Mesh) -> void:
+	# The textile shader culls back faces. UV splits must still meet in space.
+	var faces := mesh.get_faces()
+	var edges := {}
+	var volume := 0.0
+	for i in range(0, faces.size(), 3):
+		volume += faces[i].dot(faces[i+2].cross(faces[i+1])) / 6.0
+		for j in 3:
+			var a := faces[i+j]
+			var b := faces[i+(j+1)%3]
+			var key := [a,b] if a < b else [b,a]
+			edges[key] = edges.get(key, 0) + (1 if a < b else -1)
+	verify(volume > 0 and edges.values().all(func(n): return n == 0), "Open or reversed wash roller")
+
+
 func run():
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -19,6 +34,17 @@ func run():
 	game.free_drive = true
 	var bay: Vector3 = game.wash_center
 	var wash = game.wash_hall
+	var rollers := (wash.hall as Node3D).find_children("*roller textile", "MeshInstance3D", true, false)
+	verify(rollers.size() == 3, "Expected two side brushes and a crown brush")
+	var checked := {}
+	for roller: MeshInstance3D in rollers:
+		var fabric := roller.material_override as ShaderMaterial
+		verify(fabric and fabric.shader == preload("res://environment/wash_textile.gdshader")
+				and fabric.get_shader_parameter("weave") == preload("res://art/surfaces/weave.png"),
+				"Missing roller textile finish")
+		if not checked.has(roller.mesh):
+			check_roller(roller.mesh)
+			checked[roller.mesh] = true
 	var shell := wash.hall.find_child("Hall and guide rails", true, false) as MeshInstance3D
 	var coating := shell.get_active_material(0) as StandardMaterial3D
 	verify(coating != shell.mesh.surface_get_material(0) and coating.vertex_color_use_as_albedo,

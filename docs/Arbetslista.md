@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit fabric and metal finishes to the three rotating wash brushes](model-reviews/car-wash-whole-building-20261227.md#textile-rollers)
 - [x] [Reuse motorhome roof and window meshes across fleet instances](test-reviews/motorhome-mesh-reuse.md)
 - [x] [Bridge the motorhome cab ledge and fit a panoramic roof](model-reviews/east-fleet.md#motorhome-roof-transition)
 - [x] [Angle the motorhome vent blades and reflect the panorama in insulated glass](model-reviews/east-fleet.md#motorhome-glazing-and-vents)
