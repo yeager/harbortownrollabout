@@ -29,8 +29,31 @@ func check_gable_finish(gable: MeshInstance3D, wall: MeshInstance3D, direction: 
 				matched += 1
 	assert(matched == 2, "Both eaves must meet the side wall without a plaster seam")
 
+func check_row_shelter(row: Node3D) -> void:
+	var metal := row.get_node("Infill painted metal") as MeshInstance3D
+	var faces := metal.mesh.get_faces()
+	for house in 5:
+		var x := -42.0 + house * 5.4
+		for offset in [-.45, 0.0, .45]:
+			var heights := PackedFloat32Array()
+			for depth in [3.7, 4.3]:
+				var origin := Vector3(x + offset, 0, -38 - depth)
+				var height := INF
+				for i in range(0, faces.size(), 3):
+					var hit = Geometry3D.ray_intersects_triangle(origin, Vector3.UP, faces[i], faces[i+1], faces[i+2])
+					if hit != null:
+						height = minf(height, hit.y)
+				assert(height > 2.3 and height < 2.5, "Maintain headroom across the door")
+				heights.append(height)
+			assert(heights[0] > heights[1] + .04, "Drain toward the street")
+	var brick := row.get_node("Infill chimney brick") as MeshInstance3D
+	var plinth := brick.mesh.get_faces()
+	for end in [-1, 1]:
+		var corner := Vector3(-31.2 + end * 13.485, .42, -41.535)
+		assert(Array(plinth).any(func(v): return v.distance_to(corner) < .001))
+
 func check_tiled_roof(roof: MeshInstance3D) -> void:
-	assert(mesh_cost(roof).surfaces == 1 and mesh_cost(roof).triangles == 36)
+	assert(mesh_cost(roof).surfaces == 1 and mesh_cost(roof).triangles == 52)
 	var finish := roof.mesh.surface_get_material(0) as StandardMaterial3D
 	assert(finish.albedo_texture.get_image().has_mipmaps())
 	assert(finish.normal_enabled and finish.normal_texture.get_image().has_mipmaps())
@@ -38,15 +61,26 @@ func check_tiled_roof(roof: MeshInstance3D) -> void:
 	var corners := [{}, {}]
 	for i in arrays[Mesh.ARRAY_VERTEX].size():
 		var normal: Vector3 = arrays[Mesh.ARRAY_NORMAL][i]
-		if normal.y < .8 or absf(normal.z) < .3:
-			continue
 		var point: Vector3 = arrays[Mesh.ARRAY_VERTEX][i]
+		# Exclude the two short folded edges of the ridge cap.
+		if normal.y < .8 or absf(normal.z) < .3 or absf(absf(point.z + 38.0) - .15) < .001:
+			continue
 		var uv: Vector2 = arrays[Mesh.ARRAY_TEX_UV][i]
 		# Four courses per vertical repeat. Both eaves must end at course twelve.
 		assert(is_equal_approx(uv.y, 3.0 if point.y < 5.65 else 0.0))
 		assert(is_equal_approx(uv.x, 15.0) or is_zero_approx(uv.x))
 		corners[int(normal.z > 0)][uv] = true
 	assert(corners[0].size() == 4 and corners[1].size() == 4)
+	# The cap must close the former notch at each exposed slope end.
+	var faces := roof.mesh.get_faces()
+	for end in [-1, 1]:
+		var start := Vector3(-31.2 + end * 14, 6.48, -38)
+		var sealed := false
+		for i in range(0, faces.size(), 3):
+			var hit = Geometry3D.ray_intersects_triangle(start, Vector3.LEFT * end, faces[i], faces[i+1], faces[i+2])
+			if hit != null and (hit.x + 31.2) * end > 13.58:
+				sealed = true
+		assert(sealed)
 
 func check_oak_bark(mesh: MeshInstance3D) -> void:
 	var arrays := mesh.mesh.surface_get_arrays(0)
@@ -126,8 +160,11 @@ func run() -> void:
 		assert((points[2]-points[0]).cross(points[1]-points[0]).x * direction > 0)
 	var townhouses = infill.get_node("Townhouse details")
 	check_tiled_roof(townhouses.get_node("Infill clay roofs"))
+	check_row_shelter(townhouses)
 	var trim: Dictionary = townhouses.get_meta("semantic_parts")
 	assert(trim["roof slope"] == 2 and trim.ridge == 1 and trim.gutter == 2)
+	assert(trim["brick plinth"] == 1 and trim["entrance canopy"] == 5)
+	assert(trim["canopy bracket"] == 10 and trim["canopy drip edge"] == 5)
 	assert(trim.chimney == 5 and trim["chimney cap"] == 5)
 	assert(trim.entrance == 10 and trim["door pane"] == 10)
 	assert(trim["window pane"] == 48 and trim.mullion == 48 and trim.sill == 48)

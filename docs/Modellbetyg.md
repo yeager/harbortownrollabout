@@ -120,11 +120,11 @@ These are conservative **visual review estimates**, not measured geometric simil
 
 | Subject and source review | S | D | C | M | L | I | Quality |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Townhouse 1](model-reviews/townhouses.md#continuous-plaster) | 65 | 60 | 65 | 60 | 55 | 60 | **55/100** |
-| [Townhouse 2](model-reviews/townhouses.md#continuous-plaster) | 65 | 60 | 65 | 60 | 55 | 60 | **55/100** |
-| [Townhouse 3](model-reviews/townhouses.md#continuous-plaster) | 65 | 60 | 65 | 60 | 55 | 60 | **55/100** |
-| [Townhouse 4](model-reviews/townhouses.md#continuous-plaster) | 65 | 60 | 65 | 60 | 55 | 60 | **55/100** |
-| [Townhouse 5](model-reviews/townhouses.md#continuous-plaster) | 65 | 60 | 65 | 60 | 55 | 60 | **55/100** |
+| [Townhouse 1](model-reviews/townhouses.md#street-canopies-and-ridge) | 65 | 60 | 65 | 60 | 60 | 60 | **60/100** |
+| [Townhouse 2](model-reviews/townhouses.md#street-canopies-and-ridge) | 65 | 60 | 65 | 60 | 60 | 60 | **60/100** |
+| [Townhouse 3](model-reviews/townhouses.md#street-canopies-and-ridge) | 65 | 60 | 65 | 60 | 60 | 60 | **60/100** |
+| [Townhouse 4](model-reviews/townhouses.md#street-canopies-and-ridge) | 65 | 60 | 65 | 60 | 60 | 60 | **60/100** |
+| [Townhouse 5](model-reviews/townhouses.md#street-canopies-and-ridge) | 65 | 60 | 65 | 60 | 60 | 60 | **60/100** |
 | [Glasgården arcade](model-reviews/glasgarden.md) | 60 | 60 | 65 | 55 | 55 | 65 | **55/100** |
 | [Shopping centre](model-reviews/shopping-centre.md) | 65 | 60 | 65 | 55 | 55 | 65 | **55/100** |
 | [Reading garden](model-reviews/garden-furniture.md) | 65 | 55 | 65 | 55 | 55 | 65 | **55/100** |

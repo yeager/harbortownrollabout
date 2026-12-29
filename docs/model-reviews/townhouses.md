@@ -83,3 +83,24 @@ Linux Compatibility on pinned Godot NG 26443087b with eight llvmpipe workers at 
 | West gable | 81.95 | 84.19 | 2565 |
 
 The close gable and summer night views were slower. The mixed timings do not establish a driving FPS improvement.
+
+## Street canopies and ridge
+
+The [Vällingbyvägen 73 exterior](https://www.hemnet.se/salda/radhus-5rum-vallingby-centrum-stockholms-kommun-vallingbyvagen-73-5386410307777176993) provides Stockholm row-house context. The [Byggahus entrance roof discussion and photographs](https://www.byggahus.se/forum/threads/aterskapa-entretak-pa-40-50-tals-trahus-bilder-och-tips-efterlyses.337049/page-2) informed the shallow projecting roof and narrow paired supports. The dark brick-colored plinth is an original choice that visually connects the five units and separates plaster from the pavement. It shares the chimney finish and lacks individual brick joints.
+
+[Six comparisons](../verification/townhouse-shelter.jpg) show the previous design on the left. The five street entrances have a shallow fall toward the street and a folded drip edge. The opposite entrances remain clear of the yard signs. A first rectangular cap closed the opening above the gable but cast a square shadow. The [final ridge close-up](../verification/townhouse-ridge.jpg) shows the outer strips following the roof slope with a small central flat and a 6 mm end projection. A thin shadow remains under the lip. Reference likeness rises from 55 to 60 on all five homes for the more distinct entrance and foundation treatment. The shared window spacing and simplified materials still limit overall quality to **60/100**.
+
+The access test probes the cap at both ends, checks both plinth corners and measures overhead clearance and drainage direction at three lateral positions per door. All 39 destination clearances and 61 occluder bounds passed. The detail geometry increased from 2,412 to 2,680 triangles while retaining five material batches.
+
+Linux Compatibility, pinned Godot NG 26443087b, eight llvmpipe workers at 960 × 760. Three ABBA rounds swapped only the detail group against 2e624e9d in a paused city. Each block settled for four frames and timed six, giving 36 frames per variant per view.
+
+| View | Original ms | Revised ms | Draws before → after |
+| --- | ---: | ---: | ---: |
+| Yard | 141.23 | 135.02 | 2979 → 2979 |
+| Street | 97.79 | 85.80 | 4506 → 4506 |
+| Summer night | 54.83 | 52.68 | 924 → 924 |
+| Winter night | 84.71 | 83.98 | 1003 → 1003 |
+| Street entrance | 116.99 | 134.02 | 10377 → 10377 |
+| West ridge | 81.04 | 73.11 | 2276 → 2277 |
+
+The close entrance was slower and the ridge view added a draw. These mixed static timings do not establish a driving FPS improvement.

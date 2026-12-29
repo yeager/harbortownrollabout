@@ -150,7 +150,21 @@ func _arcade_bay(facade: Lot, strip: QuadMesh, frame: Material, center: Vector3,
 func _row_roof_part(size: Vector3, tiled: bool) -> ArrayMesh:
 	var box := BoxMesh.new()
 	box.size = size
+	if not tiled:
+		box.subdivide_depth = 2
 	var arrays := box.surface_get_arrays(0)
+	# Bend the two outer strips of the ridge over the slopes. The central
+	# strip stays level. Keep the end faces vertical and the X tangents intact.
+	if not tiled:
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		for index in points.size():
+			var z := points[index].z
+			points[index].y -= maxf(absf(z) - size.z / 6.0, 0.0) * tan(.42)
+			if absf(normals[index].y) > .99:
+				normals[index] = normals[index].rotated(Vector3.RIGHT, signf(z) * (.42 if absf(z) > size.z / 4.0 else .12))
+		arrays[Mesh.ARRAY_VERTEX] = points
+		arrays[Mesh.ARRAY_NORMAL] = normals
 	var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
 	for index in uv.size():
 		var vertex: Vector3 = arrays[Mesh.ARRAY_VERTEX][index]
@@ -198,9 +212,25 @@ func build_townhouse_details(centers: PackedVector3Array) -> void:
 		var slope := Basis(Vector3.UP, PI if side > 0 else 0.0) * Basis(Vector3.RIGHT, -.42)
 		row.add(clay, roof, Transform3D(slope, middle+Vector3(0, 5.65, side*1.83)), "roof slope")
 		row.box(metal, middle+Vector3(0, 4.81, side*3.71), Vector3(width, .11, .13), "gutter")
-	row.add(clay, _row_roof_part(Vector3(width, .11, .21), false), Transform3D(Basis.IDENTITY, middle+Vector3.UP*6.57), "ridge")
+	# Cover the gap under the cut slope ends. Project beyond both fascia faces
+	# to avoid coplanar clay end caps at the ridge.
+	var ridge := _row_roof_part(Vector3(width + .012, .18, .30), false)
+	row.add(clay, ridge, Transform3D(Basis.IDENTITY, middle + Vector3.UP * 6.525), "ridge")
+	# The continuous plinth sits behind the projecting door casings on both sides.
+	row.box(masonry, middle + Vector3.UP * .15, Vector3(width - .18, .54, 7.07), "brick plinth")
 	for i in centers.size():
 		var p := centers[i]
+		# Street canopies fall away from the wall. Keep the yard address plates clear.
+		var pitch := Basis(Vector3.RIGHT, -.08)
+		row.add(metal, row.unit_box, Transform3D(pitch.scaled_local(Vector3(1.54, .075, .92)),
+				p + Vector3(0, 2.45, -3.94)), "entrance canopy")
+		row.box(metal, p + Vector3(0, 2.39, -4.40), Vector3(1.56, .13, .035), "canopy drip edge")
+		for side in [-1, 1]:
+			var foot := p + Vector3(.61 * side, 2.08, -3.49)
+			var tip := p + Vector3(.61 * side, 2.41, -4.19)
+			var brace := Basis(Quaternion(Vector3.UP, foot.direction_to(tip)))
+			row.add(metal, row.unit_box, Transform3D(brace.scaled_local(Vector3(.045, foot.distance_to(tip), .045)),
+					(foot + tip) * .5), "canopy bracket")
 		var stack := p + Vector3(1.6, 6.1, -.9)
 		row.box(masonry, stack, Vector3(.64, 1.7, .68), "chimney")
 		row.box(metal, stack+Vector3.UP*.86, Vector3(.74, .10, .78), "chimney cap")

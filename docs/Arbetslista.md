@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Close the townhouse ridge notch and fit street canopies and a continuous plinth](model-reviews/townhouses.md#street-canopies-and-ridge).
 - [x] [Align mineral plaster across five townhouse shells and both exposed gables](model-reviews/townhouses.md#continuous-plaster).
 - [x] [Fit ten townhouse doors and remove concealed trim faces across the five homes](model-reviews/townhouses.md#entrance-hardware).
 - [x] [Fit steel post shoes, beam saddles and glazing bars at the north pavilion](model-reviews/north-pavilion.md#post-and-roof-joints).
