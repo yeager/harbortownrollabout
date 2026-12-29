@@ -189,12 +189,11 @@ func _build_vehicle() -> void:
 	var chassis := _box("Chassis", Vector3(1.12,.28,2.38), Vector3(0,.39,.1), dark)
 	chassis.material_override = _body_finish(dark,.70,-.14,.085,.23)
 	_box("Cab floor", Vector3(1.26,.14,1.25), Vector3(0,.54,-.58), dark)
-	var roof := _build_rounded_shell("Cab roof", -.58, [
+	_build_rounded_shell("Cab roof", -.58, [
 		Vector4(.570,.565,.120,1.974), Vector4(.627,.622,.154,1.988),
 		Vector4(.653,.645,.175,2.024), Vector4(.625,.600,.171,2.072),
 		Vector4(.570,.550,.148,2.101),
-	], white)
-	roof.material_override = world._material(white,.40,false,"paint")
+	], white, .44)
 	_box("Cab rear bulkhead", Vector3(1.22,1.43,.09), Vector3(0,1.29,.035), dark)
 	_box("Seat cushion", Vector3(.43,.11,.39), Vector3(0,.89,-.27), dark)
 	_box("Seat back", Vector3(.43,.51,.09), Vector3(0,1.13,-.09), dark)
@@ -300,7 +299,7 @@ func _build_vehicle() -> void:
 		brushes.append(brush)
 
 func _build_rounded_shell(label: String, center_z: float, stations: Array[Vector4],
-		tint: Color) -> MeshInstance3D:
+		tint: Color, enamel_roughness := -1.0) -> MeshInstance3D:
 	var rings: Array[PackedVector3Array] = []
 	for section in stations:
 		var ring := PackedVector3Array()
@@ -331,8 +330,25 @@ func _build_rounded_shell(label: String, center_z: float, stations: Array[Vector
 	surface.index()
 	var shell := MeshInstance3D.new()
 	shell.name = label
-	shell.mesh = surface.commit()
-	shell.material_override = world._material(tint,.52)
+	if enamel_roughness >= 0.0:
+		# The detail normal uses UV2 triplanar projection, but roughness reads UV1.
+		# All three panels are built face-up before the hatch rotates into place.
+		# Leave headroom for sunlit highlights on the broad white caps.
+		var finish: StandardMaterial3D = world._material(tint.darkened(.075), enamel_roughness, false, "paint")
+		var arrays := surface.commit_to_arrays()
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var uv := PackedVector2Array()
+		uv.resize(points.size())
+		for i in points.size():
+			uv[i] = Vector2(points[i].x, points[i].z) * finish.uv2_scale.x
+		arrays[Mesh.ARRAY_TEX_UV] = uv
+		var panel := ArrayMesh.new()
+		panel.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		shell.mesh = panel
+		shell.material_override = finish
+	else:
+		shell.mesh = surface.commit()
+		shell.material_override = world._material(tint,.52)
 	vehicle.add_child(shell)
 	return shell
 
@@ -886,12 +902,11 @@ func _build_hopper(white: Color, dark: Color, metal: Color) -> void:
 		Vector4(.610,.690,.215,1.686), Vector4(.620,.700,.220,1.696),
 		Vector4(.628,.708,.220,1.708),
 	], seal)
-	var lid := _build_rounded_shell("Hopper lid", .833, [
+	_build_rounded_shell("Hopper lid", .833, [
 		Vector4(.625,.707,.220,1.705), Vector4(.645,.725,.226,1.716),
 		Vector4(.650,.727,.228,1.747), Vector4(.630,.710,.218,1.778),
 		Vector4(.600,.680,.200,1.792),
-	], white)
-	lid.material_override = world._material(white,.41,false,"paint")
+	], white, .45)
 
 	var gasket := _build_rounded_shell("Discharge door gasket", 0.0, [
 		Vector4(.540,.248,.082,-.109), Vector4(.618,.272,.059,0.0), Vector4(.618,.272,.059,.027),
@@ -901,10 +916,9 @@ func _build_hopper(white: Color, dark: Color, metal: Color) -> void:
 	var hatch := _build_rounded_shell("Rear discharge hatch", 0.0, [
 		Vector4(.585,.235,.047,.0), Vector4(.600,.250,.058,.013),
 		Vector4(.589,.242,.052,.034), Vector4(.565,.220,.041,.045),
-	], white)
+	], white, .48)
 	hatch.position = Vector3(0,1.390,1.573)
 	hatch.rotation.x = PI * .5
-	hatch.material_override = world._material(white,.48,false,"paint")
 	_box("Rear splash flap", Vector3(1.15,.122,.025), Vector3(0,1.171,1.603), dark).rotation.x = -.20
 	var splash_clamp := _box("Splash flap clamping rail", Vector3(1.156,.027,.021),Vector3(0,1.221,1.620),metal)
 	for index in 6:

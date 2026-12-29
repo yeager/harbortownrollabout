@@ -9,6 +9,20 @@ func _hits_shell(faces: PackedVector3Array, start: Vector3, end: Vector3) -> boo
 			return true
 	return false
 
+func _check_enamel(vehicle: Node3D) -> void:
+	for label in ["Cab roof", "Hopper lid", "Rear discharge hatch"]:
+		var panel := vehicle.get_node(label) as MeshInstance3D
+		var paint := panel.material_override as StandardMaterial3D
+		assert(paint.roughness_texture and paint.detail_normal)
+		assert(paint.roughness_texture_channel == BaseMaterial3D.TEXTURE_CHANNEL_GREEN)
+		var arrays := panel.mesh.surface_get_arrays(0)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		assert(uv.size() == points.size() and uv.size() > 0)
+		for i in points.size():
+			var projected := Vector2(points[i].x, points[i].z) * paint.uv2_scale.x
+			assert(uv[i].is_equal_approx(projected), label + " roughness must follow the paint grain")
+
 func _check_hopper(vehicle: Node3D) -> void:
 	var hopper := vehicle.get_node("Tapered collection hopper") as MeshInstance3D
 	var faces := hopper.mesh.get_faces()
@@ -36,6 +50,7 @@ func verify() -> void:
 	game.set_process(false)
 	var sweeper = game.street_sweeper
 	_check_hopper(sweeper.vehicle)
+	_check_enamel(sweeper.vehicle)
 	var beacon := sweeper.vehicle.get_node("Amber beacon") as MeshInstance3D
 	if beacon == null or not beacon.mesh.get_aabb().size.is_equal_approx(Vector3(.18,.13,.18)):
 		fail("The imported sweeper beacon must retain its modeled dimensions")

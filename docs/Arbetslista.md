@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Map roughness on three sweeper panels and measure daytime highlight clipping](model-reviews/north-fleet.md#sweeper-enamel)
 - [x] [Smooth hospital approach and departure and verify neither helicopter door allows boarding](test-reviews/hospital-flight-cycle.md)
 - [x] [Park a conventional yellow school bus in a marked school bay and verify both aisles](model-reviews/school-bus.md)
 - [x] [Compare sweeper vent and wheel hardware batches in six views and retain the existing renderer](test-reviews/sweeper-vent-draws.md)
