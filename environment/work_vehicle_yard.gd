@@ -2151,6 +2151,26 @@ func _build_pump_cabinet(parent: Node3D) -> void:
 	_group_pump_parts(cabinet)
 
 
+func _build_inlet_grate(hopper: Node3D) -> void:
+	var steel := StandardMaterial3D.new()
+	steel.albedo_color = Color("#84939a")
+	steel.metallic = .48
+	steel.roughness = .46
+	_box(hopper, "Hopper basin", Vector3(1.55,.18,.96), Vector3.ZERO, FRAME)
+	for side in [-1,1]:
+		var cheek := _box(hopper, "Hopper cheek", Vector3(.10,.34,.79), Vector3(side*.72,.22,0), STEEL)
+		cheek.rotation.z = -side*.24
+		_box(hopper, "Hopper lip", Vector3(1.59,.34,.09), Vector3(0,.22,side*.44), STEEL)
+		_box(hopper, "Edge cap", Vector3(.13,.04,.79), Vector3(side*.76,.39,0), STEEL)
+		_box(hopper, "Grate brace", Vector3(1.43,.04,.032), Vector3(0,.319,side*.21), FRAME)
+	for x in range(-5,6):
+		_box(hopper, "Inlet grating", Vector3(.023,.055,.82), Vector3(x*.126,.366,0), FRAME)
+	for part in hopper.find_children("*", "MeshInstance3D", false, false):
+		if part.material_override == box_finishes[STEEL]:
+			part.material_override = steel
+	_group_pump_parts(hopper)
+
+
 func build_pump_truck(parent: Node3D) -> void:
 	_carrier(parent, WHITE,[-3.1,-.72,1.62,2.85],4.45,true,2)
 	_build_work_truck_cockpit(parent)
@@ -2161,13 +2181,7 @@ func build_pump_truck(parent: Node3D) -> void:
 	_outriggers(parent,-1.56,1.8,true)
 	_outriggers(parent,3.08,1.67,true)
 	var hopper := _pivot(parent,"Rear concrete inlet",Vector3(0,1.31,4.02))
-	_box(hopper,"Hopper basin",Vector3(1.55,.18,.96),Vector3.ZERO,FRAME)
-	for side in [-1,1]:
-		_box(hopper,"Hopper cheek",Vector3(.12,.34,.92),Vector3(side*.72,.22,0),STEEL)
-		_box(hopper,"Hopper lip",Vector3(1.49,.33,.09),Vector3(0,.22,side*.44),STEEL)
-	for x in range(-5,6):
-		_box(hopper,"Inlet grating",Vector3(.023,.055,.86),Vector3(x*.126,.38,0),FRAME)
-	_group_pump_parts(hopper)
+	_build_inlet_grate(hopper)
 	var turret := _pivot(parent,"Pump boom turret",Vector3(0,1.41,-1.26))
 	var enamel := city._material(RED, .38) as StandardMaterial3D
 	var pipe_steel := city._material(STEEL, .43) as StandardMaterial3D

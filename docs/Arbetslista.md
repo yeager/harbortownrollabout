@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit the concrete pump inlet grate and brace the bars](model-reviews/north-fleet.md#pump-inlet)
 - [x] [Map both forklift counterweights and fit angled cooling vanes](model-reviews/special-fleet.md#forklift-counterweight)
 - [x] [Replace opaque warehouse window panels with recessed framed glass](model-reviews/warehouse-exterior.md#clerestory-windows)
 - [x] [Close the warehouse lintel gaps and cull stock behind the walls and roof](model-reviews/warehouse-exterior.md)
