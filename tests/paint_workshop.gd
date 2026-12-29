@@ -81,7 +81,7 @@ func _check() -> void:
 	assert(game.parked_paint_surfaces["bentli_continentale"][0].paint.albedo_color == red)
 	game._choose_workshop_paint(0)
 	assert(game.paint_surfaces[0].paint.albedo_color == original)
-	for index: int in [game.AVENTARO, game.TURBO_86, game.SPORT_SEDAN, game.CLASSIC_ESTATE, game.CLASSIC_FASTBACK, game.ELECTRIC_SEDAN]:
+	for index: int in [game.AVENTARO, game.TURBO_86, game.SPORT_SEDAN, game.QUATTRO, game.CLASSIC_ESTATE, game.CLASSIC_FASTBACK, game.ELECTRIC_SEDAN]:
 		game.mode = "menu"
 		game._on_vehicle_selected(index)
 		game.start_button.pressed.emit()
@@ -89,12 +89,15 @@ func _check() -> void:
 		var model: String = game._paint_model_name()
 		var paint: StandardMaterial3D = game.paint_surfaces[0].paint
 		var factory: Color = paint.albedo_color
-		if index in [game.SPORT_SEDAN, game.CLASSIC_ESTATE, game.CLASSIC_FASTBACK, game.ELECTRIC_SEDAN]:
+		if index in [game.SPORT_SEDAN, game.QUATTRO, game.CLASSIC_ESTATE, game.CLASSIC_FASTBACK, game.ELECTRIC_SEDAN]:
 			for finish: StandardMaterial3D in [paint, game.paint_surfaces[0].coat, game.parked_paint_surfaces[model][0].paint]:
 				assert(finish.metallic == 0.0 and not finish.detail_enabled)
-				assert(finish.normal_enabled and finish.normal_texture and finish.roughness_texture)
+				if index != game.QUATTRO:
+					assert(finish.normal_enabled and finish.normal_texture and finish.roughness_texture)
 				assert(finish.albedo_color == factory)
-				if index in [game.SPORT_SEDAN, game.CLASSIC_ESTATE]:
+				if index == game.QUATTRO:
+					assert(is_equal_approx(finish.roughness, .255) and is_equal_approx(finish.metallic_specular, .48))
+				elif index in [game.SPORT_SEDAN, game.CLASSIC_ESTATE]:
 					assert(is_equal_approx(finish.roughness, .255) and is_equal_approx(finish.normal_scale, .52))
 		var roughness := paint.roughness
 		var metallic := paint.metallic
@@ -102,6 +105,20 @@ func _check() -> void:
 		game.paint_choices.get_child(4).pressed.emit()
 		assert(paint.albedo_color == blue and paint.roughness == roughness and paint.metallic == metallic)
 		assert(game.parked_paint_surfaces[model][0].paint.albedo_color == blue)
+		if index == game.QUATTRO:
+			for car: Node3D in [game.vehicle_model, game.parked_cars[index]]:
+				var buckles := car.find_children("Rear seat buckle release*", "MeshInstance3D", true, false)
+				assert(buckles.size() == 2)
+				var needles := car.find_children("Gauge needle*", "MeshInstance3D", true, false)
+				assert(needles.size() == 5)
+				for control: MeshInstance3D in buckles + needles:
+					var red_part := control.get_active_material(0) as StandardMaterial3D
+					if car == game.vehicle_model and control in needles:
+						assert(red_part == game.quattro_gauge_needle)
+					else:
+						assert(red_part.resource_name == "Cabin control red")
+					assert(red_part.next_pass == null)
+					assert(red_part.albedo_color.r > red_part.albedo_color.b)
 		game.paint_button.pressed.emit()
 		game.paint_choices.get_child(0).pressed.emit()
 		assert(paint.albedo_color == factory and not game.saved_vehicle_paint.has(model))

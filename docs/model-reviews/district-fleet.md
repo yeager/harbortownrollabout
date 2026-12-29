@@ -95,3 +95,15 @@ Linux llvmpipe Compatibility with directional shadows, 960 × 760, ABBA BAAB, fo
 | Front quarter | 34.24 → 31.77 | 38.86 → 35.86 | 1534 → 1520 |
 | Windshield | 46.00 → 41.29 | 52.40 → 46.58 | 1225 → 1216 |
 | Rear quarter | 35.15 → 33.13 | 40.51 → 37.84 | 1534 → 1520 |
+
+## Rally coupe paint and controls
+
+The [1984 coupe photographs](https://www.canepa.com/photo-gallery/1984-audi-sport-quattro6822/) show continuous red paint with fine highlights along the shoulder. The [comparison](../verification/rally-enamel.jpg) shows original and revised paint, followed by the same rear buckle with red and blue bodywork on the imported vehicle. Thirteen panels now use solid nonmetallic paint. Lowering the factory colour multiplier to .8225 and increasing roughness from .23 to .255 gives a darker shaded flank and a softer highlight. This is a visual approximation. The original UVs are untouched.
+
+The standard glossy grain looked coarse across the door. Increasing UV frequency fourfold and reducing normal strength from .52 to .14 improved the appearance, but all four mean frame times rose on Linux llvmpipe. With linear mipmaps instead of anisotropic filtering the two door views still rose from 77.83 to 82.84 and 86.03 to 89.64 ms. Keep the existing shader without extra maps for this vehicle.
+
+Five gauge needles and two buckle buttons shared the body material. The new importer isolates those red controls before workshop tinting and mud assignment. The player dashboard retains its illuminated needles. The workshop test verifies both parked and active controls while repainting blue, then restores factory paint. The gallery drive passed. Compared with the prior import, all mesh arrays and transforms matched, with 180,020 base triangles. The other 747 surfaces retained their base colour, roughness, metallic and normal texture. No Blender geometry or source asset changed.
+
+Material response rises provisionally from 55 to 60, bringing the minimum to 60. The spoiler still sits high, and the wheel faces remain too bright in direct sun.
+
+Final comparison on Linux with pinned NG 26443087b, Compatibility llvmpipe at 960 × 760. Swap the original and new body finishes on the same paused city car in ABBA BAAB order. Four settling frames and five timed frames per block. In sheet order, mean frame times in ms were 78.66 → 81.80, 144.22 → 142.26, 72.71 → 74.84 and 84.77 → 82.08. Draw counts matched at 2,514, 8,554, 1,908 and 2,005. Mixed timing gives no evidence of a driving FPS improvement. The buckle pair uses the earlier mapped trial with the same cabin material.
