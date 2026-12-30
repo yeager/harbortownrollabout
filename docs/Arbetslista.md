@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Keep both combine operators’ boots on the moving brake pedals](model-reviews/special-fleet.md#combine-brake-pedals)
 - [x] [Fit the combine operator’s right hand over the drive lever](model-reviews/special-fleet.md#combine-drive-lever)
 - [x] [Reuse combine arm poses while the controls are steady](test-reviews/combine-steady-controls.md)
 - [x] [Fit combine steering fingers to the rim for both drivers](model-reviews/special-fleet.md#combine-steering-hand)

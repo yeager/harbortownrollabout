@@ -269,3 +269,11 @@ On Linux Godot NG 26443087b the original grip reached 15.94 mm inside the nomina
 [Combine control reference](https://world-agritech.com/2023/07/19/claas-launches-five-walker-evion/) and [Linux Compatibility comparison](../verification/combine-lever-hand.jpg), original left, revised right. The operator now rests the right palm over the front edge of the cap and follows lever rotation. The wrist offset stays in hand space, keeping the cuff behind the fingers.
 
 On pinned Godot NG 26443087b, compare both profiles at −0.24, 0 and +0.24 radians. For each hand vertex take the maximum signed distance to the convex cap's outward triangle planes. The deepest sampled penetration dropped from 30.32 mm to 0.46 mm. The measurement covers vertices and does not guarantee clearance everywhere between them. The harvest delivery scenario now checks the wrist, grip position and cap penetration through profile selection, acceleration, braking and reverse. Boarding and delivery passed.
+
+## Combine brake pedals
+
+[TRION cab reference](https://e-farm.com/en/used-farm-machinery/combine-harvesters/claas/trion-540/9rdtxqv/) for context. The pedal spacing and angles fit the fictional vehicle and both game profiles. [Linux Compatibility footwell views](../verification/combine-brake-pedals.jpg) show Axel above Alma, released on the left and pressed on the right.
+
+The old floor check allowed stationary boots and a descending pedal below the floor. The new linkage shares the heel pivot with the shoe. The shin fits the middle of the stroke. In harvest_delivery the closest sole vertex over each pad must lie within 2 mm of its top surface. Check both profiles, intermediate travel for Alma, steering column clearance, stationary heels and pad vertices above the floor. The restore scenario also passed on Godot NG 26443087b.
+
+Linux headless control microbenchmark against a2637a43 with detached nodes, 40 alternating batches per version of 10,000 calls after warmup. Median and p95 in microseconds fell from 0.563/0.602 to 0.377/0.409 with steady brakes. Switching every eight calls at 0.035 radians per step increased cost from 0.596/0.650 to 1.366/1.455 including boot motion. Two short-range linkage meshes cast no shadows. Full frame time and Windows performance remain unmeasured.

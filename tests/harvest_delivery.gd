@@ -245,7 +245,10 @@ func run() -> void:
 	game._apply_player_appearance()
 	game._change_seat()
 	assert(farm.operator.get_node("AlmaPortrait").visible)
-	assert_operator_pose(game, farm)
+	for braking in [true, false]:
+		for step in 4:
+			farm._update_cab_controls(0., braking, .065)
+			assert_operator_pose(game, farm)
 	game._change_seat()
 	game.play_as_alma = false
 	game._apply_player_appearance()
@@ -341,7 +344,7 @@ func run() -> void:
 		game._walk(1.0/60)
 	game.mouse_brake = false
 	for pedal in farm.brake_pedals:
-		assert(pedal.rotation.x < -.2)
+		assert(pedal.rotation.x > .2)
 	assert(is_zero_approx(farm.drive_lever.rotation.x))
 	assert_operator_pose(game, farm)
 	for frame in 50:
@@ -509,8 +512,25 @@ func assert_operator_pose(game: Node3D, farm: Node3D) -> void:
 	assert(absf(nearest) < .001, "The driving hand must touch the lever without sinking through it")
 	for boot_name in ["Left boot", "Right boot"]:
 		var boot := driver.get_node("Combine driving legs").get_node(boot_name) as MeshInstance3D
-		var sole := boot.to_global(Vector3.UP * boot.get_aabb().position.y)
-		assert(absf(farm.combine.to_local(sole).y - 2.20) < .003)
+		var heel := boot.to_global(Vector3(0, boot.get_aabb().position.y, .10))
+		assert(absf(farm.combine.to_local(heel).y - 2.20) < .003)
+		var pad := farm.brake_pedals[0].get_child(0) as MeshInstance3D
+		if farm.combine.to_local(pad.global_position).x * boot.position.x < 0:
+			pad = farm.brake_pedals[1].get_child(0)
+		var bounds := pad.get_aabb()
+		var column := farm.combine.find_child("Cab steering column base", true, false) as MeshInstance3D
+		for part: MeshInstance3D in [boot, pad]:
+			var local := column.global_transform.affine_inverse() * part.global_transform
+			assert(not column.get_aabb().intersects(local * part.get_aabb()))
+		var contact := INF
+		var relative := pad.global_transform.affine_inverse() * boot.global_transform
+		for vertex in boot.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			var point: Vector3 = relative * vertex
+			if absf(point.x) < .04 and absf(point.z) < .035:
+				contact = minf(contact, (point.y - bounds.end.y) * pad.global_basis.y.length())
+		assert(absf(contact) < .002, "%s pedal clearance %f" % [boot_name, contact])
+		for vertex in pad.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			assert(farm.combine.to_local(pad.to_global(vertex)).y >= 2.199)
 
 func _assert_crop_visibility(farm: Node3D) -> void:
 	var per_row: int = farm.BARLEY_SLOTS_PER_ROW

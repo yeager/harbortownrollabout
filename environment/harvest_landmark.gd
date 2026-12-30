@@ -60,6 +60,9 @@ var steering_wheel_angle := 0.0
 var operator: Node3D
 var lever_grip: MeshInstance3D
 var drive_lever: Node3D
+const HEEL := Vector3(0, 2.20, -2.202)
+const PEDAL_PITCH := .46
+var boots: Array[MeshInstance3D] = []
 var brake_pedals: Array[Node3D] = []
 var monitor_speed: Label3D
 var monitor_load: Label3D
@@ -273,11 +276,14 @@ func _seat_operator() -> void:
 	if old_pose:
 		operator.remove_child(old_pose)
 		old_pose.queue_free()
-	var sole := preload("res://characters/Trainer.obj").get_aabb().position.y
-	var ankle_y := (2.20 - operator.position.y) / size + .045 - sole
+	# Fit the shin to the ankle halfway through the stroke.
+	var ankle := (HEEL - operator.position) / size + Vector3(.14 / size, .099, -.05).rotated(Vector3.RIGHT, PEDAL_PITCH - .13)
 	city._build_driving_legs(operator, "Combine driving legs",
-		Vector3(.18,.69,-.32), Vector3(.18, ankle_y, -.30))
-	operator.get_node("Combine driving legs").show()
+		Vector3(ankle.x,.69,-.39), ankle)
+	var legs := operator.get_node("Combine driving legs")
+	legs.show()
+	boots.assign([legs.get_node("Left boot"), legs.get_node("Right boot")])
+	_pose_boots(brake_pedals[0].rotation.x)
 	_pose_operator_hands()
 	operator.show()
 
@@ -317,14 +323,34 @@ func _mount_cab_controls(model: Node3D) -> void:
 		var hinge := Node3D.new()
 		hinge.name = "Cab brake pedal hinge"
 		model.add_child(hinge, true)
-		hinge.global_position = pedal.global_position + model.global_basis * Vector3(0,.01,.037)
-		pedal.reparent(hinge)
+		hinge.position = Vector3(signf(pedal.position.x) * .14, HEEL.y, -HEEL.z)
+		pedal.reparent(hinge, false)
+		pedal.scale.y = .5
+		pedal.rotation.x = -PEDAL_PITCH
+		pedal.position = Vector3(0, -.009, .143).rotated(Vector3.RIGHT, -PEDAL_PITCH)
+		var link: MeshInstance3D = city._make_box("Brake pedal arm", Vector3(.034,.009,.112),
+			Vector3(0,-.007,.056).rotated(Vector3.RIGHT, -PEDAL_PITCH), Color("45494b"), false, hinge)
+		link.rotation.x = -PEDAL_PITCH
+		link.visibility_range_end = 10.0
+		link.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		brake_pedals.append(hinge)
+
+func _pose_boots(stroke: float) -> void:
+	var pitch := PEDAL_PITCH - stroke
+	var heel := (HEEL - operator.position) / operator.scale.x
+	for boot in boots:
+		boot.rotation.x = pitch
+		boot.position = heel + Vector3(signf(boot.position.x) * .14 / operator.scale.x, .0539, -.10).rotated(Vector3.RIGHT, pitch)
 
 func _update_cab_controls(throttle: float, braking: bool, max_step: float) -> void:
 	drive_lever.rotation.x = move_toward(drive_lever.rotation.x, throttle * .24, max_step)
+	var previous := brake_pedals[0].rotation.x
+	var stroke := move_toward(previous, .26 if braking else 0.0, max_step)
+	if is_equal_approx(previous, stroke):
+		return
 	for pedal in brake_pedals:
-		pedal.rotation.x = move_toward(pedal.rotation.x, -.26 if braking else 0.0, max_step)
+		pedal.rotation.x = stroke
+	_pose_boots(stroke)
 
 func _add_cab_monitor(model: Node3D) -> void:
 	var mount := Node3D.new()
