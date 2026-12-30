@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Add five local radio songs and verify rotation across all seven languages](radio-additions-20261230.md)
 - [x] [Give the ambulance intake walls a shared buff brick finish](model-reviews/hospital-ward.md#intake-brickwork)
 - [x] [Cull hidden geometry behind the hospital ambulance bay walls and roof](test-reviews/hospital-intake.md)
 - [x] [Cull hidden geometry along the Dax drive-through and verify the open pickup window](test-reviews/dax-wall-occlusion.md)

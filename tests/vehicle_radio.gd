@@ -9,7 +9,7 @@ var previous := ""
 var deadline := 0
 var phase := "locale"
 const LOCALES := ["sv", "fr", "de", "es", "fi", "nb", "en"]
-const MINIMUM_LOCAL_SONGS := {"sv": 21, "fr": 6, "de": 6, "es": 6, "fi": 6, "nb": 6, "en": 21}
+const MINIMUM_LOCAL_SONGS := {"sv": 21, "fr": 7, "de": 7, "es": 7, "fi": 7, "nb": 7, "en": 21}
 
 func _initialize() -> void:
 	call_deferred("start")

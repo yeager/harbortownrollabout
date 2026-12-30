@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dqxd63xkbyluf"
+path="res://.godot/imported/Der gelbe Bus (DE).mp3-00483e73567739700c63e26bea9e3dbb.mp3str"
+
+[deps]
+
+source_file="res://audio/radio/Der gelbe Bus (DE).mp3"
+dest_files=["res://.godot/imported/Der gelbe Bus (DE).mp3-00483e73567739700c63e26bea9e3dbb.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

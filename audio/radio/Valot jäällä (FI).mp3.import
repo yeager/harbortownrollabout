@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://vvjs4eucqa0w"
+path="res://.godot/imported/Valot jäällä (FI).mp3-19e7d52ad781bd633012b3ad4bd929ee.mp3str"
+
+[deps]
+
+source_file="res://audio/radio/Valot jäällä (FI).mp3"
+dest_files=["res://.godot/imported/Valot jäällä (FI).mp3-19e7d52ad781bd633012b3ad4bd929ee.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

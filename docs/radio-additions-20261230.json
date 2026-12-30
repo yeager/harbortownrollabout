@@ -1,0 +1,52 @@
+[
+  {
+    "id": "c782b56e-7310-42aa-a28a-e2e5dc8c1db1",
+    "lang": "DE",
+    "title": "Der gelbe Bus",
+    "lyrics": "[Verse 1]\nMorgens um sieben, die Straßen noch leer,\nvom Hafen her tönt schon ein Tuten.\nDer gelbe Bus kommt um die Ecke daher,\ndie Fähre braucht noch fünf Minuten.\n\n[Chorus]\nBlink, blink, der gelbe Bus,\nein Winken und ein Abschiedsgruß.\nPlatz am Fenster, Platz für zwei,\ndie ganze Stadt zieht an uns vorbei.\n\n[Verse 2]\nAm Kanal steht ein Kran auf nur einem Bein,\nein Spatz fährt mit auf dem Spiegel.\nWir zählen die Boote, erst groß und dann klein,\nund plötzlich hat der Spatz wieder Flügel.\n\n[Chorus]\nBlink, blink, der gelbe Bus,\nein Winken und ein Abschiedsgruß.\nPlatz am Fenster, Platz für zwei,\ndie ganze Stadt zieht an uns vorbei.\n\n[Bridge]\nWer sieht zuerst das Schuldach dort?\nIch seh nur Möwen, schon sind sie fort!\nDie Tür zischt leise, der Bus steht still,\nwer morgen wieder mitfahren will?\n\n[Chorus]\nBlink, blink, der gelbe Bus,\nein Winken und ein Abschiedsgruß.\nPlatz am Fenster, Platz für zwei,\ndie ganze Stadt zieht an uns vorbei.",
+    "lufs": -16.26,
+    "true_peak_dbtp": -3.76,
+    "wav_sha256": "630fe9daa3b67116cd97f7028a569a8a8f1bb3153661091a95fa441acd94f79a",
+    "mp3_sha256": "c471b209afce28be68f529a52f4ff04678100d870a54e75bc595d982a82fe02a"
+  },
+  {
+    "id": "b564808a-7c9f-47b1-9d2b-7a98145458e6",
+    "lang": "ES",
+    "title": "La vuelta del tranvía",
+    "lyrics": "[Verse 1]\nPor el canal va la bicicleta,\nrueda despacio, cruza la avenida.\nSuena su timbre, tin-tin, qué fiesta,\ny el tranvía contesta desde la esquina.\n\n[Verse 2]\nDobla la vía junto a los puestos,\nlleva mandarinas y un ramo de flores.\nTin-tin, responde, ya estamos cerca,\nla bici se ríe, le siguen los remos.\n\n[Chorus]\nLa vuelta del tranvía,\npor la orilla va y va.\nTin-tin dice la bici,\ntan-tan le contestará.\nLa vuelta del tranvía,\nqué bonito es saludar.\nPor el canal, por el canal,\n¡todos juntos a pasear!\n\n[Bridge]\n¿Quién llegó primero? No sé, me confundí,\niba la bici delante, o el tranvía detrás de mí.\nPero al doblar la curva, los dos se oyen igual,\nun timbre hace la pregunta, otro responde al pasar.\n\n[Final Chorus]\nLa vuelta del tranvía,\npor la orilla va y va.\nTin-tin dice la bici,\ntan-tan le contestará.\nLa vuelta del tranvía,\nqué bonito es saludar.\nPor el canal, por el canal,\n¡todos juntos a pasear!\nLa vuelta del tranvía,\n¡hasta pronto, tin-tin-tan!",
+    "lufs": -16.24,
+    "true_peak_dbtp": -4.5,
+    "wav_sha256": "cfcba7f0c27bd4f9bca1c1c46a18b0e5b830116718755fc1f94e6f5b3b336516",
+    "mp3_sha256": "e9eef53bf0ff4e5226b146c68fab38109bd2393af61fbbce51a9d1aa976f7c9a"
+  },
+  {
+    "id": "981620bf-9867-441b-a9fd-99a7d0990ff5",
+    "lang": "FR",
+    "title": "Le bal des balayeuses",
+    "lyrics": "[Verse 1]\nAu port, le jour entrouvre ses volets,\nLes balayeuses arrivent, cols bien boutonnés.\nLeurs balais font des ronds sur les pavés mouillés,\nUn goéland les regarde, tout prêt à s’inviter.\n\n[Chorus]\nLe bal des balayeuses, tournez, tournez,\nLe bal des balayeuses, venez chanter.\nDu quai jusqu’au marché, les voilà lancées,\nLe bal des balayeuses, quelle matinée!\n\n[Verse 2]\nMadame Rose mène la petite parade,\nMonsieur Luc fait trois pas, puis perd sa dérobade.\nUn marin bat la mesure avec son vieux chapeau,\nEt le boulanger rit, farine sur le dos.\n\n[Chorus]\nLe bal des balayeuses, tournez, tournez,\nLe bal des balayeuses, venez chanter.\nDu quai jusqu’au marché, les voilà lancées,\nLe bal des balayeuses, quelle matinée!\n\n[Bridge]\nLe soleil monte, on reprend le chemin,\nUn dernier petit tour, un salut de la main.\nQui les voit passer garde un air léger,\nEt demain à l’aube, on pourra recommencer.\n\n[Final Chorus]\nLe bal des balayeuses, tournez, tournez,\nLe bal des balayeuses, venez chanter.\nDu quai jusqu’au marché, les voilà lancées,\nLe bal des balayeuses, quelle matinée!\nLe bal des balayeuses, tournez, tournez,\nLe bal des balayeuses, on va s’en aller.\nBalais sur l’épaule, sourires partagés,\nLe bal des balayeuses, à demain, le quai!\n\n[Outro]\nÀ demain, le quai!",
+    "lufs": -16.25,
+    "true_peak_dbtp": -3.84,
+    "wav_sha256": "b5ada2434db098356256867f20b984a6eedbbcd6e2dc92f0e44de47d5340166b",
+    "mp3_sha256": "211d7b70f364fa0b66c1392b89158c9abae3a807c0d23af4b7f030c6cc35f969"
+  },
+  {
+    "id": "1ab5642e-9bac-4d73-83a7-5c6b32d33386",
+    "lang": "FI",
+    "title": "Valot jäällä",
+    "lyrics": "[Verse 1]\nAamun pakkasessa koneet hiljenee\nUusi sileä pinta rantaan piirtynee\nLuistimet jo odottaa, narut kiinni vaan\nSataman puolella me nauretaan\n\n[Chorus]\nValot jäällä, valot jäällä\nSatama ne peilaa näin\nValot jäällä, valot jäällä\nPyörähdä ja jää mun viereen päin\n\n[Verse 2]\nPunainen ja kultainen käy veden pintaan\nKaveri tekee kaaren, melkein ympyrän\nPipo vinossa mä huudan, vielä yksi kierros\nKoko porukka nyt mukaan, vauhti sopii meille\n\n[Chorus]\nValot jäällä, valot jäällä\nSatama ne peilaa näin\nValot jäällä, valot jäällä\nPyörähdä ja jää mun viereen päin\n\n[Bridge]\nJos kaadun, nauran ensin\nNostan hanskat ilmaan\nTämä pieni talvi-ilta\nMahtuu meidän mukaan\n\n[Final Chorus]\nValot jäällä, valot jäällä\nSatama ne peilaa näin\nValot jäällä, valot jäällä\nPyörähdä ja jää mun viereen päin\nValot jäällä, valot jäällä\nVielä yksi kierros näin\nValot jäällä, valot jäällä\nKotiin lähden hymy päin\n\n[Outro]\nValot jäällä\nValot jäällä",
+    "lufs": -16.25,
+    "true_peak_dbtp": -3.98,
+    "wav_sha256": "baa523bdfea0a5e61e3af11fb2870aa63a4e419c3a9b5ffc887e724d85fcf93f",
+    "mp3_sha256": "a7633b4a25b83e5bb9a11df7320eccbbaa93282606a1134faffa002b9aba6b32"
+  },
+  {
+    "id": "b6a087ca-dc0d-4856-99f4-c88cc171d547",
+    "lang": "NB",
+    "title": "Under broa",
+    "lyrics": "[Verse 1]\nVi ruller langs fjorden, jeg teller hver båt\nPappa sier: «Snart kommer brua vår»\nSå løfter den gamle ferga sin røst\nOg lyden slår rundt oss, fra steinvegg til kyst\n\n[Chorus]\nUnder broa, én, to, tre\nHører vi hornet komme tilbake\nUnder broa, bli med nå\nTell hvor mange ekko vi kan få\n\n[Verse 2]\nJeg holder opp fingrene, ser utover vann\nEt ekko kom tilbake så klart som det kan\n«Var det fire?» spør jeg, «eller kanskje fem?»\nPappa ler og sier: «Vi teller helt hjem»\n\n[Chorus]\nUnder broa, én, to, tre\nHører vi hornet komme tilbake\nUnder broa, bli med nå\nTell hvor mange ekko vi kan få\n\n[Bridge]\nFørst var det ett, så kom det to\nVi teller videre, rolig og god\nNår fjorden svarer, roper jeg høyt\n«En gang til!» og ler så fornøyd\n\n[Final Chorus]\nUnder broa, én, to, tre\nHører vi hornet komme tilbake\nUnder broa, bli med nå\nTell hvor mange ekko vi kan få\nUnder broa, én, to, tre\nHele bilen teller med på vei\nUnder broa, snart forbi\nEt siste ekko, så er vi fri\n\n[Outro]\nEt siste ekko, så er vi fri",
+    "lufs": -16.25,
+    "true_peak_dbtp": -4.63,
+    "wav_sha256": "fca5bb0844381d40e17ab9aecd53cf3b42602cd1d8e74475978e3c4fb5c442dd",
+    "mp3_sha256": "12933bd3b44c3d4e85196b18e02d04a36970e7fcb46be64245dcb310a114f814"
+  }
+]

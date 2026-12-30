@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://c3l3y11sxmqi5"
+path="res://.godot/imported/La vuelta del tranvía (ES).mp3-e42901ae56cce137bb9e4820bbb31d42.mp3str"
+
+[deps]
+
+source_file="res://audio/radio/La vuelta del tranvía (ES).mp3"
+dest_files=["res://.godot/imported/La vuelta del tranvía (ES).mp3-e42901ae56cce137bb9e4820bbb31d42.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
