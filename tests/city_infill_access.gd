@@ -402,6 +402,15 @@ func run() -> void:
 		var lot = infill.lots[index]
 		var details: Dictionary = lot.get_meta("semantic_parts")
 		assert(details["courtyard bargeboard"] == 8 and details["courtyard ridge cap"] == 2)
+		var court_trim := lot.get_node("Infill window trim") as MeshInstance3D
+		var court_paint := court_trim.mesh.surface_get_material(0) as StandardMaterial3D
+		assert(court_paint.detail_albedo == preload("res://art/surfaces/paint.png"))
+		assert(court_paint.detail_uv_layer == BaseMaterial3D.DETAIL_UV_1 and not court_paint.uv2_triplanar)
+		var sill_corners := 0
+		for normal: Vector3 in court_trim.mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]:
+			if absf(normal.y - cos(deg_to_rad(10))) < .001:
+				sill_corners += 1
+		assert(sill_corners == 4 * details["window sill"], "Each courtyard sill needs a pitched top")
 		var slopes := lot.get_node("Infill standing seam roof") as MeshInstance3D
 		assert(slopes.mesh.surface_get_material(0).shader == preload("res://environment/hangar_roof.gdshader"))
 		assert(mesh_cost(slopes).triangles == 48)

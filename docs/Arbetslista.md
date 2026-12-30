@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Replace mineral trim on 27 courtyard windows and slope the sills](model-reviews/courtyard-houses.md#painted-courtyard-windows)
 - [x] [Verify courtyard visibility and moving-camera timing alongside the villa regression](test-reviews/courtyard-coverage.md)
 - [x] [Cull hidden scenery behind four solid villas and verify 16 views](test-reviews/villa-coverage.md)
 - [x] [Fit Villa 14 rear windows with painted casings and sloped drip caps](model-reviews/villa-timber.md#villa-14-garden-windows)

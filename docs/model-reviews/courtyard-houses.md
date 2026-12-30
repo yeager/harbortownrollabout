@@ -30,3 +30,11 @@ Compared with 41b41f1e on Linux Godot NG 26443087b Compatibility, eight llvmpipe
 The isolated test above used offsets (5, 9, 14), (−8, 5, −16) and (3, 1, −14), ten timed frames per block and four ABBA rounds. The roof and trim raised lot geometry from 5,454 to 5,574 triangles. Mean frame times changed from 10.07 to 9.72, 8.31 to 8.55 and 9.93 to 9.92 ms. Draw counts changed from 49, 36 and 37 to 49, 37 and 38. Results are mixed. The isolated test excludes seasonal decorations and ground surfaces.
 
 [Winter daylight and night](../verification/courtyard-roof-winter.jpg) show the finished decks and gable lights. The access test covers all 96 roof vertices, including overhangs. The seasonal test checks bulb clearance from the trim and passed across 22 hosts.
+
+## Painted courtyard windows
+
+[Mockfjärds side-hung timber window](https://mockfjards.se/fonster/trafonster/prima-sidohangt) guided the pale painted surround, inset sash and projecting sill. Both courtyard houses previously used sandstone surrounds and mineral-textured frames. Their 27 openings now share the trim paint with the corner boards and bargeboards. The sill falls outward ten degrees and projects about 9 cm past the mullion. The foundation retains its sandstone finish.
+
+[Before on the left and after on the right](../verification/courtyard-paint.jpg). The access scenario checks the paint map and counts pitched sill tops in the merged mesh. Building occlusion and seasonal facade checks passed. Both exteriors remain at 60/100 pending further work on detailing and likeness, including missing gutters.
+
+The first paint pass used triplanar mapping and took longer in all four views. The retained version uses the box atlas with two repeats per broad face. Isolated Linux Compatibility test on Godot NG 26443087b with eight llvmpipe workers, four alternating ABBA and BAAB blocks per view, five settling frames and 24 timed frames per sample. Mean frame times in image order changed from 21.85 to 22.24, 22.77 to 22.36, 16.15 to 15.59 and 21.77 to 22.17 ms. Geometry stayed at 5,574 triangles. The mixed timings do not establish an FPS improvement.

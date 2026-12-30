@@ -416,7 +416,8 @@ func build(city: Node3D) -> void:
 func _window(lot: Lot, at: Vector3, angle: float, p: Dictionary, wide := false) -> void:
 	var rotation := Basis(Vector3.UP, angle)
 	var width := 2.45 if wide else 1.35
-	lot.box(p.stone, at, Vector3(width + .25, 1.94, .16), "window surround", angle)
+	var courtyard := lot.name == &"western_courtyard_homes"
+	lot.box(p.frame if courtyard else p.stone, at, Vector3(width + .25, 1.94, .16), "window surround", angle)
 	var display := at.y < 3 and at.z > 4
 	var workshop := display and lot.name == &"west_workshop"
 	var cafe := display and lot.name == &"north_cream"
@@ -438,7 +439,12 @@ func _window(lot: Lot, at: Vector3, angle: float, p: Dictionary, wide := false) 
 		lot.box(finish, at + Vector3(0, .48, .16), Vector3(width-.13, .075, .045), "timber transom")
 	else:
 		lot.box(finish, at + rotation * Vector3(0, 0, .16), Vector3(.055, 1.57, .04), "window mullion", angle)
-	lot.box(p.stone, at + rotation * Vector3(0, -.99, .05), Vector3(width + .35, .10, .29), "window sill", angle)
+	if courtyard:
+		var fall := rotation * Basis(Vector3.RIGHT, deg_to_rad(10))
+		lot.add(p.frame, lot.unit_box, Transform3D(fall.scaled_local(Vector3(width + .35, .038, .28)),
+				at + rotation * Vector3(0, -.97, .13)), "window sill")
+	else:
+		lot.box(p.stone, at + rotation * Vector3(0, -.99, .05), Vector3(width + .35, .10, .29), "window sill", angle)
 
 func _balcony_door(lot: Lot, base: Vector3, p: Dictionary) -> void:
 	# Two sliding leaves share the room lighting and meet at the centre stile.
@@ -1002,7 +1008,12 @@ func _young_tree(lot: Lot, at: Vector3, p: Dictionary, city: Node3D) -> void:
 	city.trunks.append(Vector3(ground.x, .14, ground.z))
 	city.canopy_camera_bounds.append(AABB(ground + Vector3(-1.85, 2.65, -1.85), Vector3(3.7, 2.4, 3.7)))
 
-func _courtyard_homes(lot: Lot, p: Dictionary) -> void:
+func _courtyard_homes(lot: Lot, palette: Dictionary) -> void:
+	var p := palette.duplicate()
+	p.frame = material("window trim", "#e5e3d3", .65, "paint")
+	p.frame.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1
+	p.frame.uv2_triplanar = false
+	p.frame.uv1_scale = Vector3(6, 4, 1)
 	var metal := ShaderMaterial.new()
 	metal.resource_name = "standing seam roof"
 	metal.shader = preload("res://environment/hangar_roof.gdshader")
