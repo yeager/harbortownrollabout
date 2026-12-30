@@ -248,3 +248,22 @@ Pinned Linux Godot NG 26443087b on llvmpipe Compatibility. All 244 GLB cache rec
 | Close dim | 27.37 | 30.54 |
 
 All four timed captures matched byte for byte with unchanged draws and 208 fewer primitives each. Both close views timed slower. The smaller mesh is retained for its verified geometry reduction. These timings do not establish an FPS improvement.
+
+## Rejected shelf batching
+
+At c14c0110, hiding the library 47 m from the rear Venue camera removed 148 draws. This separate test changes only display shelves at the seven libraries. The imported meshes have two widths with four identical copies apiece. The trial reused those two meshes, their existing distance levels and all eight transforms in two shared MultiMeshes. It left the original nodes on layer zero for walking bounds and fitting the books. A duplicate of the original oak material culled back faces on the solid shelves without changing the door finish.
+
+The first trial retained two-sided oak. It saved draws but three of the six isolated camera positions ran slower. In the final trial the camera alternated between the original and the grouped, backface-culled shelves in ABBA BAAB order. Each block settled for four frames before timing twelve. The table gives median block times on pinned Godot NG 26443087b with Linux llvmpipe Compatibility and a 960 × 760 viewport. [Matched crops](../verification/library-shelves.jpg) show the original on the left.
+
+| Camera | Original draws | Revised draws | Original ms | Revised ms | Changed pixels |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Outer shelf | 59 | 58 | 32.19 | 31.42 | 0 |
+| Inner shelf | 122 | 116 | 42.92 | 43.17 | 0 |
+| Whole front, dim | 140 | 134 | 20.23 | 20.35 | 0 |
+| Outer shelf, dim | 68 | 66 | 32.91 | 33.53 | 1 |
+| 30 m | 140 | 134 | 5.85 | 6.55 | 0 |
+| Oblique 54 m | 140 | 134 | 4.74 | 4.97 | 4 |
+
+[City pairs](../verification/library-shelves-city.jpg) switch all 56 original shelves against the 14 new groups. At the seven library approaches the draw savings were 16, 12, 14, 12, 16, 12 and 14. Between 1 and 75 pixels changed per image, mostly along thin shelf edges. The first shot is obstructed by a tree. The additional close view of that library saved 11 draws, with 49 pixels changing by at most three levels per channel. From behind Venue the same switch reduced 693 draws to 687 and 177,366 primitives to 176,946 with identical RGB output.
+
+The library approaches scenario passed both headless and graphically. The graphical run also matched all 56 instance transforms and meshes against the original shelves. Five of six isolated views had higher median frame times in the final run. Several differences were small relative to block variation, and the draw savings did not yield a consistent timing improvement. Reject both variants and retain the original shelves and visual scores. This is Linux software rendering only. Revisit only with new evidence such as a GPU profile showing a submission bottleneck.
