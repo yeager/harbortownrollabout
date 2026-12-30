@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Register camera blockers by group and verify the restaurant upper floor](test-reviews/quay-coverage.md)
 - [x] [Fit the sawmill doors to the ground and shade the corrugated walls](test-reviews/sawmill-coverage.md#sawmill-doors-and-cladding)
 - [x] [Verify sawmill occlusion and repair stockpile spacing and cut faces](test-reviews/sawmill-coverage.md)
 - [x] [Cull hidden scenery behind the Kornvik production hall and check six views](test-reviews/brewery-coverage.md)

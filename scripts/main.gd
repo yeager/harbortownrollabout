@@ -14477,16 +14477,11 @@ func _refresh_core_guard() -> void:
 		solid_core_camera_guard = preload("res://scripts/solid_core_camera_guard.gd").new()
 		solid_core_camera_guard.name = "Solid core camera guard"
 		add_child(solid_core_camera_guard)
-	solid_core_camera_guard.cores = find_children("Stockholm core occluder", "OccluderInstance3D", true, false)
-	solid_core_camera_guard.cores.append_array(find_children("School occluder*", "OccluderInstance3D", true, false))
-	solid_core_camera_guard.cores.append_array(find_children("Ward occluder", "OccluderInstance3D", true, false))
-	solid_core_camera_guard.cores.append_array(find_children("Clinic occluder", "OccluderInstance3D", true, false))
-	solid_core_camera_guard.cores.append_array(find_children("Police station occluder", "OccluderInstance3D", true, false))
-	solid_core_camera_guard.cores.append_array(find_children("Townhouse occluder*", "OccluderInstance3D", true, false))
-	solid_core_camera_guard.cores.append_array(suburban_villas.find_children("Villa occluder", "OccluderInstance3D", true, false))
-	solid_core_camera_guard.cores.append_array(city_infill.find_children("Courtyard occluder*", "OccluderInstance3D", true, false))
-	solid_core_camera_guard.cores.append_array(find_children("Brewery occluder", "OccluderInstance3D", true, false))
-	solid_core_camera_guard.cores.append_array(find_children("Sawmill occluder", "OccluderInstance3D", true, false))
+	# Only solid cores need the entry guard. Keep other loaded worlds separate.
+	solid_core_camera_guard.cores.clear()
+	for candidate in get_tree().get_nodes_in_group(&"solid_camera_cores"):
+		if is_ancestor_of(candidate):
+			solid_core_camera_guard.cores.append(candidate)
 	solid_core_camera_guard.prepare_static_bounds()
 	solid_core_camera_guard.requested_enabled = building_occlusion_requested
 
@@ -14534,7 +14529,10 @@ func _add_building_occluders() -> int:
 	_add_solid_box_core(hall, hall.get_aabb(), "Brewery occluder")
 	var mill := get_node("Work vehicle yard/Sawmill/Sawmill hall") as MeshInstance3D
 	_add_solid_box_core(mill, mill.get_aabb(), "Sawmill occluder")
-	count += 2
+	# Keep the glazed dining room and roof lantern outside the opaque volume.
+	var upper := get_node("Kajrestaurangen/Timber upper floor") as MeshInstance3D
+	_add_solid_box_core(upper, upper.get_aabb(), "Quay restaurant occluder")
+	count += 3
 	# The villa windows sit on solid box walls. Leave the roof and porch clear.
 	for wall: MeshInstance3D in suburban_villas.find_children("Painted timber walls", "MeshInstance3D", true, false):
 		_add_solid_box_core(wall, wall.get_aabb(), "Villa occluder")
