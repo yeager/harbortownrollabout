@@ -722,17 +722,19 @@ func _build_roof_plant(world: Node3D) -> void:
 			seams.append(cap.transform.translated_local(Vector3(x, .048, 0)))
 		_plant_batch(unit, "Standing seams", Vector3(.026, .035, 4.80), sheet, seams)
 		var panels: Array[Transform3D] = []
-		var latches: Array[Transform3D] = []
-		var hinges: Array[Transform3D] = []
+		var hardware: Array[Transform3D] = []
 		for index in 3:
 			var z := (index - 1) * 1.46
 			panels.append(Transform3D(Basis.IDENTITY, Vector3(side * 1.602, .90, z)))
-			latches.append(Transform3D(Basis.IDENTITY, Vector3(side * 1.644, .91, z + .48)))
+			hardware.append(Transform3D(Basis.from_scale(Vector3(.032, .20, .09)), Vector3(side * 1.635, .91, z + .48)))
+			# Bridge the two feet with a raised grip inside the roof clearance.
+			for height in [.835, .985]:
+				hardware.append(Transform3D(Basis.from_scale(Vector3(.048, .023, .030)), Vector3(side * 1.669, height, z + .48)))
+			hardware.append(Transform3D(Basis.from_scale(Vector3(.020, .174, .030)), Vector3(side * 1.698, .91, z + .48)))
 			for y in [.52, 1.28]:
-				hinges.append(Transform3D(Basis.IDENTITY, Vector3(side * 1.614, y, z - .68)))
+				hardware.append(Transform3D(Basis.from_scale(Vector3(.052, .13, .12)), Vector3(side * 1.614, y, z - .68)))
 		_plant_batch(unit, "Access doors", Vector3(.045, 1.08, 1.37), sheet, panels)
-		_plant_batch(unit, "Door latches", Vector3(.055, .20, .09), steel, latches)
-		_plant_batch(unit, "Door hinges", Vector3(.052, .13, .12), steel, hinges)
+		_plant_batch(unit, "Door hardware", Vector3.ONE, steel, hardware)
 		var vents: Array[Transform3D] = []
 		var slats: Array[Transform3D] = []
 		for face in [0.0, PI]:

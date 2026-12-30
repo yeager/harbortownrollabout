@@ -426,8 +426,20 @@ func _check_plant(game: Node3D, pad: Vector3) -> void:
 		assert(absf(unit.global_position.x - pad.x) - 1.71 > 8.4)
 		var blades := unit.get_node("Weather blades") as MultiMeshInstance3D
 		assert(blades.multimesh.instance_count == 32)
+		var hardware := unit.get_node("Door hardware") as MultiMeshInstance3D
+		assert(hardware.multimesh.instance_count == 18)
 		if DisplayServer.get_name() == "headless":
 			continue
+		for door in 3:
+			var start := door * 6
+			var batch := hardware.multimesh
+			var box := batch.mesh.get_aabb()
+			var plate := batch.get_instance_transform(start) * box
+			var grip := batch.get_instance_transform(start + 3) * box
+			assert(not plate.grow(.035).intersects(grip))
+			for foot in [1, 2]:
+				var support := batch.get_instance_transform(start + foot) * box
+				assert(support.intersects(plate) and support.intersects(grip))
 		var forward := 0
 		for group: MultiMeshInstance3D in unit.find_children("*", "MultiMeshInstance3D", false, false):
 			var batch := group.multimesh
