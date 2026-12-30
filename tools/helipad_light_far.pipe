@@ -1,0 +1,2 @@
+Base = revolve([(.145,0),(.145,.015),(.064,.062)],12) | mat("Safety yellow",color=(.83,.38,.018),roughness=.39)
+Lens = revolve([(.057,.062),(.034,.097)],8) | mat("Green diffuser",color=(.025,.42,.18),roughness=.31)

@@ -150,3 +150,26 @@ Only the hardware batch has a 65 m range with a 3 m margin. This saves one draw 
 [Original left and revised right](../verification/hospital-hardware-distance.jpg). Isolated pair at 86652896 versus the range limit, Godot NG 26443087b, Linux Compatibility llvmpipe with eight workers, 960 × 760, vertical FOV 58°. Five close views and three of four distant views matched exactly. The last distant view changed 11 pixels, maximum channel difference 122/255. The last four camera offsets relative to the east unit centre in metres were (35, −9, 32), (−65, −9, 20), (0, 48, 55) and (70, −9, −45). Draws fell from 16 to 15, 15, 14 and 14. With ABBA BAAB order, four settling and twelve timed frames per block, median block means in ms were 3.17/3.76/3.81/3.77 before and 3.75/3.80/3.88/3.20 after. This is a geometry reduction with no demonstrated FPS gain.
 
 Rejected combining doors, seams and cap as scaled instances. Draws dropped from eight to six per visible unit, but median time increased at eight of nine positions in the reverse run. A static mesh trial saved the same draws while changing some color channels by up to 76 levels versus two for instances. Neither combination shipped.
+
+## Deck finish and distant lights
+
+[Christchurch Hospital](https://www.aluminium-offshore.com/2019/01/10/xe-enhanced-safetytm-helideck-in-new-zealand/) informed the parallel deck joints and drainage treatment. The [Imamura General Hospital photograph](https://www.e-resident.jp/hospitalsearch/319/junior/program/284) provided a second comparison of how the landing symbol reads from above. The game keeps its own circular footprint and the [existing red H](#helipad). The 840 mm panel spacing and drainage band are artistic choices. The two wear bands follow the medical helicopter’s 1.08 m skid offsets after the landing yaw. Fine aggregate, joints and wear vary roughness and color. The band is shaded into the deck and has no physical depth. The material axis rises from 55 to 60, giving **60/100** overall. The repeated finish and lack of drain geometry limit close views.
+
+A 1024² packed texture trial cost more in five of six views. The final shader keeps the markings procedural. No additional texture or paint overlay is loaded.
+
+The detailed [Bob perimeter fixture](helipad-light.md) remains in use up close. At 16 m from the centre of the light batch a simpler Bob model retains the 290 mm footprint, 97 mm height, shared yellow finish and green emission. Rebuild with `bob eval --strict --scene tools/helipad_light_far.pipe --out environment/helipad_light_far.glb`. Bob 1.3.1 found two closed parts with no non-manifold edges. The twelve fixtures use 1,152 source triangles at distance instead of 13,536 before engine LOD. Two independent visibility ranges drew both batches at exactly 16 m. A visibility parent now selects only one batch. Moving the camera in both directions yielded three fixture draws at 15.999 m and two at 16.000 and 16.001 m.
+
+[City captures](../verification/helipad-grip.jpg) show the empty deck, landed aircraft, wet skid contact and night lighting. Pinned Godot NG 26443087b passed graphical and headless medical flight checks, including the two skids, repeated approach, departure, rotor audio, displays and boarding exclusion. Hospital handoff and doctor car scenarios passed.
+
+Isolated deck on Linux Compatibility, eight llvmpipe workers at 960 × 760, excluding windsock fabric. Each pass used four settling frames and 32 measured frames per block. Values are the median of four block means in ms/frame for each variant, comparing b74ca651 with the final version. The second pass reversed both view and variant order.
+
+| View | Draws | ABBA BAAB | BAAB ABBA |
+| --- | ---: | ---: | ---: |
+| Overhead | 15 → 14 | 4.85 → 4.69 | 4.87 → 2.75 |
+| Approach | 15 → 14 | 4.75 → 4.14 | 6.00 → 3.35 |
+| Distant snow | 15 → 14 | 2.49 → 2.05 | 5.23 → 4.34 |
+| Reduced sunlight | 15 → 14 | 5.53 → 5.15 | 5.27 → 4.50 |
+| Wet centre | 14 → 14 | 7.49 → 7.01 | 7.89 → 7.33 |
+| Perimeter | 12 → 12 | 7.13 → 7.76 | 8.10 → 7.51 |
+
+Five views improved in both passes. The perimeter result changed sign. Timing varied substantially between runs. This isolates the deck and lights and cannot establish city-wide, hardware GPU or Windows performance.

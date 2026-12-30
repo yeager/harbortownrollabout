@@ -18,6 +18,19 @@ func check_landing() -> void:
 	assert(deck.mesh.get_faces().size() == 192 * 3)
 	var lamps := game.find_child("Helipad perimeter lights", true, false) as MultiMeshInstance3D
 	assert(lamps.multimesh.instance_count == 12)
+	var distant := game.find_child("Distant helipad lights", true, false) as MultiMeshInstance3D
+	assert(lamps.get_node(lamps.visibility_parent) == distant)
+	assert(distant.visibility_range_begin == 16.0 and distant.multimesh.instance_count == 12)
+	for i in 12:
+		assert(lamps.multimesh.get_instance_transform(i).is_equal_approx(distant.multimesh.get_instance_transform(i)))
+	var detailed := lamps.multimesh.mesh
+	var simplified := distant.multimesh.mesh
+	assert(detailed.get_aabb().is_equal_approx(simplified.get_aabb()))
+	assert(simplified.get_surface_count() == 2 and simplified.get_faces().size() <= 96 * 3)
+	var faces := []
+	for i in simplified.get_surface_count():
+		faces.append(simplified.surface_get_material(i))
+	assert(detailed.surface_get_material(0) in faces and detailed.surface_get_material(1) in faces)
 	var patrol: Node3D = game.helicopter
 	var patrol_mesh: AABB = game._model_bounds(patrol, patrol)
 	var medical_mesh: AABB = game._model_bounds(aircraft, aircraft)

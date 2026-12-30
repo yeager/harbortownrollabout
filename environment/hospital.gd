@@ -777,16 +777,29 @@ func _build_helipad(world: Node3D) -> void:
 	lamp.emission_energy_multiplier = 1.5
 	var fixture := preload("res://environment/helipad_light.glb").instantiate()
 	var light_mesh := (fixture.find_child("Base", true, false) as MeshInstance3D).mesh.duplicate() as Mesh
+	var plate: Material
 	fixture.free()
 	for surface in light_mesh.get_surface_count():
 		if light_mesh.surface_get_material(surface).resource_name == "Green diffuser":
 			light_mesh.surface_set_material(surface, lamp)
+		elif light_mesh.surface_get_material(surface).resource_name == "Safety yellow":
+			plate = light_mesh.surface_get_material(surface)
 	var poses: Array[Transform3D] = []
 	for index in 12:
 		var angle := TAU * index / 12
 		var pos := center + Vector3(cos(angle) * 8.11, 0, sin(angle) * 8.11)
 		poses.append(Transform3D(Basis.IDENTITY, pos))
-	_mesh_batch("Helipad perimeter lights", light_mesh, Vector3.ZERO, poses)
+	# Switch the entire ring together. Both meshes have the same bounds and lamp centres.
+	var near_lights := _mesh_batch("Helipad perimeter lights", light_mesh, Vector3.ZERO, poses)
+	var distant := preload("res://environment/helipad_light_far.glb").instantiate()
+	var simplified := ArrayMesh.new()
+	for part: MeshInstance3D in distant.find_children("*", "MeshInstance3D", true, false):
+		simplified.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, part.mesh.surface_get_arrays(0))
+		simplified.surface_set_material(simplified.get_surface_count() - 1, lamp if part.name == "Lens" else plate)
+	distant.free()
+	var far_lights := _mesh_batch("Distant helipad lights", simplified, Vector3.ZERO, poses)
+	far_lights.visibility_range_begin = 16.0
+	near_lights.visibility_parent = near_lights.get_path_to(far_lights)
 	var mast_foot := Vector3(-11.55, 10.145, -16.7)
 	world._make_box("Rooftop windsock mast foot", Vector3(.34, .09, .34),
 		mast_foot + Vector3.UP * .045, METAL, false, self)

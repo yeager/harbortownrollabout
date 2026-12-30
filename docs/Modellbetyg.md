@@ -178,7 +178,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Shop street display tins](model-reviews/shop-tins.md#printed-wraps) | 70 | 65 | 65 | 60 | 60 | 75 | **60/100** |
 | [Hospital roof equipment (two units)](model-reviews/hospital-ward.md#roof-equipment) | 65 | 60 | 65 | 55 | 55 | 75 | **55/100** |
 | [Car Wash](model-reviews/car-wash-whole-building-20261227.md#textile-rollers) | 70 | 65 | 75 | 60 | 70 | 80 | **60/100** |
-| [Hospital helipad](model-reviews/hospital-ward.md#helipad) | 70 | 65 | 75 | 55 | 65 | 75 | **55/100** |
+| [Hospital helipad](model-reviews/hospital-ward.md#deck-finish-and-distant-lights) | 70 | 65 | 75 | 60 | 65 | 75 | **60/100** |
 | [Library](model-reviews/library-whole-building-20261227.md#copper-roof) | 65 | 60 | 70 | 55 | 60 | 60 | **55/100** |
 | [Library book displays](model-reviews/library-whole-building-20261227.md#cloth-bindings-and-paper) | 70 | 65 | 70 | 60 | 60 | 65 | **60/100** |
 | [Western libraries (six sites)](model-reviews/library-whole-building-20261227.md#copper-roof) | 65 | 60 | 65 | 55 | 55 | 60 | **55/100** |
