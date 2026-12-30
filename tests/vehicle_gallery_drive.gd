@@ -1291,8 +1291,15 @@ func check_driving(game) -> void:
 					quit(1)
 					return
 				var cloth := canvas.get_active_material(0) as StandardMaterial3D
+				if not cloth or not cloth.detail_enabled or cloth.detail_uv_layer != BaseMaterial3D.DETAIL_UV_2 \
+						or not cloth.detail_albedo or not canvas.mesh.shadow_mesh \
+						or not (canvas.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_TEX_UV2) \
+						or not (canvas.mesh.surface_get_format(0) & Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES):
+					printerr("Check convertible roof binding and shadow mesh encoding")
+					quit(1)
+					return
 				var bounds := canvas.transform * canvas.get_aabb()
-				if not cloth or not cloth.normal_texture or not cloth.normal_enabled or not cloth.roughness_texture or cloth.metallic > .01 \
+				if not cloth.normal_texture or not cloth.normal_enabled or not cloth.roughness_texture or cloth.metallic > .01 \
 						or bounds.size.x < 1.48 or bounds.position.z > -1.53 or bounds.end.z > -1.12 \
 						or bounds.end.y < 1.13 or bounds.end.y > 1.22:
 					printerr("Check the folded canvas material and rear deck fit ", bounds)

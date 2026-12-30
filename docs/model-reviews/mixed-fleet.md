@@ -137,7 +137,7 @@ Build with Bob 1.3.1 on PATH and Blender 5.3.1 using `blender -b --factory-start
 
 ![Left shows the old rolls and right shows the folded canvas](../verification/convertible-folds.jpg)
 
-The original cloth had no weave maps. A triplanar test increased mean frame times in all three views. The final material uses the roof UVs for a woven normal and fine roughness texture. The material score rises from 55 to 60. The corners still need more irregular compression and the soft top lacks stitched edge binding.
+The original cloth had no weave maps. A triplanar test increased mean frame times in all three views. The final material uses the roof UVs for a woven normal and fine roughness texture. The material score rises from 55 to 60. The corners still need more irregular compression. See the [subsequent edge binding review](#convertible-roof-binding).
 
 Linux Godot NG 26443087b Compatibility on llvmpipe at 960 × 760. The paused game swapped only the roof, flag and upholstery groups in ABBA BAAB order. Each block used four settling and ten measured frames. These are 40 samples per variant per view. The whole car view slowed down despite two fewer draw calls. The comparison does not establish a gameplay speedup.
 
@@ -148,6 +148,32 @@ Linux Godot NG 26443087b Compatibility on llvmpipe at 960 × 760. The paused gam
 | Whole car | 85.29 | 91.47 | 908 → 906 |
 
 The [rear-quarter menu capture](../verification/convertible-city.png) changed only tile 15. The gallery drive checked the new canvas on the playable and parked models and passed starting, steering, braking and reversing.
+
+## Convertible roof binding
+
+[Robbins' guide to top bindings](https://robbinsautotop.com/bindings) describes matching cloth tape on the exposed edges. The [open-car brochure view](https://live.minicdn.ca/Public/pdf/MINI_F57_CA_EN.pdf#page=4) provides a silhouette reference. A [rear photograph](https://commons.wikimedia.org/wiki/File:The_rearview_of_BMW_MINI_COOPER_S_CONVERTIBLE_%28F57%29.jpg) shows the roof raised. The two rows of thread and the stitch spacing are design choices for the game.
+
+Bob 1.3.1 evaluated the [folded shell](../../tools/convertible_roof.pipe) as watertight. The new [importer](../../tools/convertible_import.gd) follows the outer 713–744 mm sections with a mipmapped 16 × 128 tape pattern. The second UV set uses an 8 mm repeat along the car's length. Stitches stretch around steep returns. The existing normal and roughness maps keep their original UV channel. This adds texture sampling without a new geometry pass.
+
+The first version changed position encoding and lost the roof shadow on the boot. Restoring compressed attributes brought the shadow back. Comparing the 47 imported meshes with c2fb8b2a showed identical transforms, full-detail indices, reduced indices and shadow geometry. Repacking the roof changed vertex positions by at most 0.025 mm, with small rounding differences in normals, tangents and weave UVs. The roof retains 620 triangles and four reduced levels of 310, 154, 76 and 52 triangles. The gallery drive checked both the parked and driven roof, including compression, shadow mesh, weave, binding and fit.
+
+![Original and bound roof, rear and close views with the driving camera crop below](../verification/convertible-binding.jpg)
+
+### Driving distance
+
+Use the [station replay](../test-reviews/sedan-station-route.md#controlled-replay) with road ID 15 and segments ending at 250 and 310. The first experiment reduced the original roof's detail bias from 1 to 0.35. All six captures differed by 657–717 pixels, including 98–103 pixels with a channel change over 10 and peaks up to 198/255. Keep the original bias. The second experiment swaps only the plain and bound canvas meshes, reversing the sequence in a fresh process. See the [measured blocks](../test-reviews/convertible-binding.csv). Each arrow reads plain → bound.
+
+| Order | End step | Mean wall ms | Median block ms | Mean GPU ms | Mean draws |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Forward | 250 | 33.635 → 31.922 | 35.115 → 31.363 | 22.384 → 20.989 | 9,708.3 → 9,710.6 |
+| Forward | 310 | 34.149 → 32.124 | 34.254 → 32.019 | 18.443 → 19.616 | 8,616.8 → 8,620.1 |
+| Forward | all | 33.892 → 32.023 | 34.754 → 32.019 | 20.414 → 20.303 | 9,162.6 → 9,165.3 |
+| Reverse | 250 | 29.859 → 27.046 | 31.690 → 26.541 | 16.136 → 15.169 | 9,710.6 → 9,708.3 |
+| Reverse | 310 | 30.203 → 29.036 | 31.646 → 29.362 | 14.517 → 14.472 | 8,620.1 → 8,616.8 |
+| Reverse | all | 30.031 → 28.041 | 31.646 → 27.969 | 15.326 → 14.820 | 9,165.3 → 9,162.6 |
+| Both | all | 31.961 → 30.032 | 33.003 → 29.468 | 17.870 → 17.561 | 9,163.9 → 9,163.9 |
+
+Both orders retained focus across 1,024 measured frames in total and matched the original transform digest. The revised mesh was faster in 11 of 16 adjacent comparisons. At matching warmup offsets all changes stayed within the 84 × 14 roof region. The maximum difference per colour channel was 3/255. The isolated whole-car Radeon median was 1.282 → 1.285 ms. The two close corners measured 12.398 → 12.421 and 5.763 → 7.210 ms. Each isolated view retained its draw and primitive counts. The extra sampling has a possible close-up cost. The route figures include unrelated city work and variable system load. Keep the visual change without attributing a general speedup or raising the 60/100 minimum.
 
 ## Convertible rear reflectors
 

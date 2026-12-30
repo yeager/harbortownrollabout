@@ -558,7 +558,7 @@
 - [x] [Seat the shopping trike windscreen seal and simplify both rolled mudguards](model-reviews/district-fleet.md#shopping-trike-shell-and-glazing).
 - [x] [Replace the small convertible’s overhanging strips with a folded canvas roof](model-reviews/mixed-fleet.md#small-convertible-soft-top).
 - [x] [Fit 18 reflector ribs to the convertible lenses and check detail levels at three distances](model-reviews/mixed-fleet.md#convertible-rear-reflectors).
-- [ ] Review the roof binding and profile the small convertible at driving distance.
+- [x] [Fit the convertible roof binding and profile it at driving distance](model-reviews/mixed-fleet.md#convertible-roof-binding).
 - [x] [Seat food truck hinges on both rear doors and reduce work behind opaque panels](model-reviews/district-fleet.md#food-truck-rear-hinges).
 - [x] [Fit the ice cream van grille and lamps to the bonnet and verify both service routes](model-reviews/mixed-fleet.md#ice-cream-van-front).
 - [x] [Fit and verify shared rim hardware on four construction chassis](model-reviews/civic-fleet.md#construction-truck-wheel-hardware).
