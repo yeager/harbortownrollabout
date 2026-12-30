@@ -1193,12 +1193,16 @@ func advance(keys: Vector2, delta: float) -> void:
 		city._save_checkpoint()
 		return
 	# A shorter visual lock than the real hydraulic steering suits digital controls.
+	var previous_angle := steering_wheel_angle
+	var previous_lever := drive_lever.rotation.x
 	var steering := clampf(keys.x, -1.0, 1.0)
 	_set_steering_wheel_angle(move_toward(steering_wheel_angle, steering * CAB_LOCK, delta * 8.0))
 	var throttle := clampf(-keys.y, -1.0, 1.0)
 	var braking := absf(drive_speed) > .05 and throttle * drive_speed < 0.0
 	_update_cab_controls(0.0 if braking else throttle, braking, delta * 2.1)
-	_pose_operator_hands()
+	# Both hands and controls move with the cab. Seating always refits both arms.
+	if previous_angle != steering_wheel_angle or previous_lever != drive_lever.rotation.x:
+		_pose_operator_hands()
 	drive_speed = move_toward(drive_speed, -keys.y * (3.4 if keys.y < 0 else 1.65), delta * 5.2)
 	combine.rotate_y(-keys.x * delta * .91 * signf(drive_speed))
 	var movement := -combine.basis.z * drive_speed * delta

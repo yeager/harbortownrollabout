@@ -331,6 +331,7 @@ func run() -> void:
 	assert(farm.drive_speed > 0.0, "Combine must accelerate from the gas button")
 	assert(game.mission_label.text == farm.hint())
 	assert(farm.drive_lever.rotation.x > .2)
+	assert_operator_pose(game, farm)
 	game._update_camera(.016)
 	assert(game.listener.global_position.distance_to(farm.combine.to_global(farm.driver_eye())) < .002)
 	assert(game._listener_velocity().is_equal_approx(-farm.combine.global_basis.z * farm.drive_speed))
@@ -342,9 +343,11 @@ func run() -> void:
 	for pedal in farm.brake_pedals:
 		assert(pedal.rotation.x < -.2)
 	assert(is_zero_approx(farm.drive_lever.rotation.x))
+	assert_operator_pose(game, farm)
 	for frame in 50:
 		farm.advance(Vector2.DOWN, 1.0/60)
 	assert(farm.drive_lever.rotation.x < -.2)
+	assert_operator_pose(game, farm)
 	for pedal in farm.brake_pedals:
 		assert(is_zero_approx(pedal.rotation.x))
 	farm.combine.transform = starting_pose

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Reuse combine arm poses while the controls are steady](test-reviews/combine-steady-controls.md)
 - [x] [Fit combine steering fingers to the rim for both drivers](model-reviews/special-fleet.md#combine-steering-hand)
 - [x] [Align the combine steering wheel to its shaft and verify both operators](model-reviews/special-fleet.md#combine-steering-column)
 - [x] [Narrow steering contact checks before filtering breakable posts](test-reviews/driving-support-filter.md#steering)
