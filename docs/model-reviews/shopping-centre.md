@@ -113,3 +113,18 @@ A daylight camera approached from local (0, 1.6, 24) towards (0, 1.6, 12) in 25 
 The [SL500 SE slim door](https://www.assaabloyentrance.com/global/en/solutions/products/automatic-doors/sliding-doors/sliding-door-systems/slim-doors/assa-abloy-sl500-se) provides a framed sliding entrance reference. Dimensions follow the game's existing opening and travel. The closed stiles now meet across the previous 17 mm gap. Reducing the jamb depth from 160 to 82 mm replaces 32.5 mm of overlap with 6.5 mm clearance. Hangers now reach 4 mm into the housing across the former 22 mm air gap.
 
 [Original left and revised right](../verification/mall-closing.jpg) shows exterior and interior crops in daylight and at night on Linux Compatibility, Godot NG 26443087b. The shopping centre scenario checked both entrances, their moving frames and walker passage. No new mesh instances or changes to walking bounds. The fictional facade layout still limits reference similarity to 55/100.
+
+## Fixed entrance hardware
+
+Each entrance now uses one threshold mesh and three overhead meshes for 33 fixed boxes. The two entrances stay independent. The shopping centre test checks all 396 triangles per entrance by count, component counts, door clearances and walking through both sides.
+
+[Original left and grouped right](../verification/mall-fixed-trim.jpg). Linux Godot NG 26443087b Compatibility on eight llvmpipe threads, 960 × 760, paused simulation, 52 m far plane. Switch between the original boxes and grouped meshes in the same scene. Mean absolute RGB differences were below 0.0013 per channel on a 0–255 scale. Each measurement averages ten frames. Run one used five settling frames and ABBA BAAB order. Run two used fifteen settling frames and BAAB ABBA BAAB order. A is original.
+
+| View | Draws | Run one median ms | Run two median ms |
+|---|---:|---:|---:|
+| Exterior day | 2431 → 2299 | 62.17 → 59.96 | 73.38 → 70.95 |
+| Interior night | 769 → 706 | 48.14 → 49.39 | 82.72 → 82.54 |
+| Threshold day | 2518 → 2395 | 38.59 → 38.80 | 64.75 → 63.96 |
+| Operator night | 725 → 688 | 45.32 → 45.44 | 83.17 → 83.98 |
+
+The daytime approach improved in both runs. The overhead close-up slowed slightly. Absolute times varied substantially between runs. This supports fewer draws across the four views and no general FPS or Windows claim.

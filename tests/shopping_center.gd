@@ -31,6 +31,20 @@ func verify() -> void:
 			assert(is_equal_approx(lamp.light_energy, factor * (1.15 if lamp is SpotLight3D else 1.0)))
 	var fixed_glass := 0
 	var moving_glass := 0
+	for prefix in ["Threshold", "Operator"]:
+		var groups: Array[Node] = mall.find_children(prefix + " trim *", "Node3D", false, false)
+		assert(groups.size() == 2)
+		for group in groups:
+			var counts: Dictionary = group.get_meta("semantic_parts")
+			var triangles := 0
+			for mesh: MeshInstance3D in group.get_children():
+				triangles += mesh.mesh.get_faces().size() / 3
+			if prefix == "Threshold":
+				assert(group.get_child_count() == 1 and triangles == 12 * 12)
+				assert(counts["Threshold traction rib"] == 9 and counts["Bevelled threshold shoulder"] == 2)
+			else:
+				assert(group.get_child_count() == 3 and triangles == 21 * 12)
+				assert(counts["Aluminium door suspension track"] == 2 and counts["Cover captive screw"] == 4)
 	for pane: MeshInstance3D in mall.find_children("*", "MeshInstance3D", true, false):
 		if pane.material_override != mall.entry_glass:
 			continue

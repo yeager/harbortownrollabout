@@ -331,48 +331,52 @@ func _entrance(side: float) -> void:
 
 func _entrance_threshold(side: float) -> void:
 	var centre_z := side * WALL_Z
-	var aluminium := Color("#82908e")
+	var threshold := Lot.new()
+	threshold.name = "Threshold trim %s" % side
+	add_child(threshold)
+	var aluminium: StandardMaterial3D = city._material(Color("#82908e"))
 	_box("Recessed threshold gasket",Vector3(4.72,.016,.344),Vector3(0,.006,centre_z),INK)
-	_box("Aluminium door threshold",Vector3(4.68,.016,.318),Vector3(0,.011,centre_z),aluminium)
+	threshold.box(aluminium, Vector3(0,.011,centre_z), Vector3(4.68,.016,.318), "Aluminium door threshold")
 	for edge in [-1,1]:
-		var shoulder := _box("Bevelled threshold shoulder",Vector3(4.68,.012,.042),
-			Vector3(0,.012,centre_z+edge*.163),aluminium)
-		shoulder.rotation.x = edge * deg_to_rad(13.0)
+		var basis := Basis(Vector3.RIGHT, edge * deg_to_rad(13.0)).scaled_local(Vector3(4.68,.012,.042))
+		threshold.add(aluminium, threshold.unit_box, Transform3D(basis, Vector3(0,.012,centre_z+edge*.163)),
+			"Bevelled threshold shoulder")
 	for rib in range(-4,5):
-		_box("Threshold traction rib",Vector3(4.64,.006,.009),Vector3(0,.020,centre_z+rib*.029),aluminium)
+		threshold.box(aluminium, Vector3(0,.020,centre_z+rib*.029), Vector3(4.64,.006,.009), "Threshold traction rib")
+	threshold.finish()
 
 func _door_operator(side: float) -> void:
 	var head_z := side*WALL_Z
-	var aluminium := Color("#899a98")
-	var cover := Color("#526664")
+	var operator := Lot.new()
+	operator.name = "Operator trim %s" % side
+	add_child(operator)
+	var aluminium: StandardMaterial3D = city._material(Color("#899a98"))
+	var dark: StandardMaterial3D = city._material(INK)
+	var cover: StandardMaterial3D = city._material(Color("#526664"))
 	var transom := _box("Glazed entrance overlight",Vector3(4.62,.290,.046),
 		Vector3(0,3.187,head_z),WHITE)
 	transom.material_override = glass
 	transom.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_box("Overlight top channel",Vector3(4.73,.037,.092),Vector3(0,3.323,head_z),INK)
+	operator.box(dark, Vector3(0,3.323,head_z), Vector3(4.73,.037,.092), "Overlight top channel")
 	for x in [-2.32,0.0,2.32]:
-		_box("Overlight mullion %s" % x,Vector3(.048,.287,.086),Vector3(x,3.178,head_z),INK)
-	_box("Automatic door motor housing",Vector3(5.42,.248,.322),Vector3(0,2.913,head_z),INK)
+		operator.box(dark, Vector3(x,3.178,head_z), Vector3(.048,.287,.086), "Overlight mullion")
+	operator.box(dark, Vector3(0,2.913,head_z), Vector3(5.42,.248,.322), "Automatic door motor housing")
 	for face in [-1.0,1.0]:
 		var surface: float = head_z+face*.162
-		_box("Removable door operator cover",Vector3(5.33,.174,.022),
-			Vector3(0,2.925,surface),cover)
+		operator.box(cover, Vector3(0,2.925,surface), Vector3(5.33,.174,.022), "Removable door operator cover")
 		for y in [2.83,3.019]:
-			_box("Folded operator cover lip",Vector3(5.38,.022,.03),
-				Vector3(0,y,surface),aluminium)
+			operator.box(aluminium, Vector3(0,y,surface), Vector3(5.38,.022,.03), "Folded operator cover lip")
 		for x in [-2.57,2.57]:
-			_box("Cover captive screw",Vector3(.034,.034,.009),
-				Vector3(x,2.924,surface+face*.013),aluminium)
-		_box("Motion sensor housing",Vector3(.288,.098,.085),
-			Vector3(0,2.815,head_z+face*.188),INK)
+			operator.box(aluminium, Vector3(x,2.924,surface+face*.013), Vector3(.034,.034,.009), "Cover captive screw")
+		operator.box(dark, Vector3(0,2.815,head_z+face*.188), Vector3(.288,.098,.085), "Motion sensor housing")
 		var lens := _box("Smoked sensor window",Vector3(.218,.045,.009),
 			Vector3(0,2.808,head_z+face*.233),Color("#102b2e"))
 		lens.material_override = city._material(Color("#102b2e"),.24)
 	for x in [-2.704,2.704]:
-		_box("Door operator end cap",Vector3(.036,.246,.321),Vector3(x,2.912,head_z),cover)
+		operator.box(cover, Vector3(x,2.912,head_z), Vector3(.036,.246,.321), "Door operator end cap")
 	for flange in [-.041,.041]:
-		_box("Aluminium door suspension track",Vector3(5.40,.032,.021),
-			Vector3(0,2.776,head_z-side*.09+flange),aluminium)
+		operator.box(aluminium, Vector3(0,2.776,head_z-side*.09+flange), Vector3(5.40,.032,.021), "Aluminium door suspension track")
+	operator.finish()
 
 func advance(delta: float) -> void:
 	if not city.walker.visible:
