@@ -1,8 +1,8 @@
 # Runtime mesh source register
 
-292 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
+293 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
 
-## Characters (31)
+## Characters (32)
 
 | Source | Triangles | Materials | Images |
 | --- | ---: | ---: | ---: |
@@ -27,6 +27,7 @@
 | [QuayBlueFace.obj](<../characters/QuayBlueFace.obj>) | 9,360 | — | — |
 | [QuayGreenFace.obj](<../characters/QuayGreenFace.obj>) | 9,360 | — | — |
 | [QuayRustFace.obj](<../characters/QuayRustFace.obj>) | 9,360 | — | — |
+| [QuestSock.obj](<../characters/QuestSock.obj>) | 1,000 | — | — |
 | [RelaxedHand.obj](<../characters/RelaxedHand.obj>) | 3,032 | — | — |
 | [ResidentBob.obj](<../characters/ResidentBob.obj>) | 3,168 | — | — |
 | [ResidentCrop.obj](<../characters/ResidentCrop.obj>) | 3,072 | — | — |

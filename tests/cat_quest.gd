@@ -3,6 +3,21 @@ extends SceneTree
 func _initialize() -> void:
 	call_deferred("check_quest")
 
+func check_grip(game) -> void:
+	var hand := game.lost_shoe.get_parent() as MeshInstance3D
+	assert(hand.mesh == preload("res://characters/GrippingHand.obj"))
+	var shoe := game.lost_shoe.get_child(0) as MeshInstance3D
+	var pose: Transform3D = game.lost_shoe.transform * shoe.transform
+	assert(pose.basis.get_scale().is_equal_approx(Vector3.ONE))
+	var loop := game.lost_shoe.get_node("Heel loop") as MeshInstance3D
+	var ring := loop.mesh as TorusMesh
+	var radius := (ring.inner_radius + ring.outer_radius) * .5
+	var strap: Transform3D = game.lost_shoe.transform * loop.transform
+	assert((strap * (Vector3.RIGHT * radius)).is_equal_approx(game.PALM_GRIP))
+	var anchor := pose.affine_inverse() * (strap * (Vector3.LEFT * radius))
+	assert(shoe.get_aabb().has_point(anchor))
+
+
 func check_quest() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -91,6 +106,7 @@ func check_quest() -> void:
 	assert(game.shoe_trail.is_visible_in_tree())
 	game.walker.position = game.lost_shoe.position
 	game._update_shoe_quest(0)
+	check_grip(game)
 	assert(game.trainer_sound.playing and game.trainer_sound.stream == preload("res://audio/trainer_pickup.wav"))
 	game._save_checkpoint()
 	game.queue_free()
@@ -108,10 +124,13 @@ func check_quest() -> void:
 		printerr("Lost the shoe from the player's hand during restart")
 		quit(1)
 		return
+	check_grip(game)
 	game.walker.position = game.shoe_owner.position
 	assert(not game.trainer_sound.playing)
 	game._update_shoe_quest(0)
 	assert(game.trainer_sound.playing and game.trainer_sound.stream == preload("res://audio/trainer_return.wav"))
+	assert(not game.socked_foot.visible and not game.lost_shoe.visible)
+	assert(game.lost_shoe.get_parent().mesh == preload("res://characters/RelaxedHand.obj"))
 	game.trainer_sound.stop()
 	game._update_shoe_quest(0)
 	assert(not game.trainer_sound.playing)

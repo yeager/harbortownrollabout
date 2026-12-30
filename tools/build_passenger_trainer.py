@@ -106,7 +106,23 @@ def bake():
     dy, dx = np.gradient(relief + grain * .018)
     normal = np.stack((-dx, dy, np.full_like(dx, 3)), axis=-1)
     normal /= np.linalg.norm(normal, axis=-1, keepdims=True)
-    maps = {"canvas": color + grain[..., None],
+    # Keep the missing shoe recognisable when it lies on the pavement.
+    # Reuse the passenger normals and rubber finish across both colourways.
+    red = color.copy()
+    for source, target in [
+        ([79, 74, 73], [184, 28, 43]),
+        ([96, 93, 89], [232, 223, 201]),
+        ([102, 110, 110], [200, 39, 49]),
+        ([48, 44, 43], [125, 19, 28]),
+        ([153, 145, 132], [218, 210, 192]),
+        ([70, 67, 63], [125, 28, 42]),
+    ]:
+        red[np.all(color == source, axis=-1)] = target
+    collar = np.hypot(x / 39, (z - 39) / 55)
+    red[(y > 22) & (collar < 1.15)] = [120, 21, 33]
+    inside = (y > 22) & (collar < 1)
+    red[inside] = [32, 23, 28] + 21 * collar[inside, None] ** 3
+    maps = {"red": red + grain[..., None], "canvas": color + grain[..., None],
             "normal": (normal + 1) * 127.5, "roughness": rough + grain}
     for name, pixels in maps.items():
         image = Image.fromarray(pixels.clip(0, 255).astype("uint8"))

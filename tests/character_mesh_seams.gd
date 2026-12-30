@@ -7,10 +7,21 @@ func _initialize() -> void:
 		if not filename.ends_with(".obj"):
 			continue
 		var mesh := load("res://characters/" + filename) as Mesh
-		var faces := mesh.get_faces()
+		# get_faces() snaps some positions to a grid. Use the actual render buffers.
+		var faces := PackedVector3Array()
+		for surface in mesh.get_surface_count():
+			var arrays := mesh.surface_get_arrays(surface)
+			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			if arrays[Mesh.ARRAY_INDEX] == null:
+				faces.append_array(vertices)
+			else:
+				for index in arrays[Mesh.ARRAY_INDEX]:
+					faces.append(vertices[index])
 		assert(not faces.is_empty(), filename)
 		var edges := {}
 		for i in range(0, faces.size(), 3):
+			var normal := (faces[i+1] - faces[i]).cross(faces[i+2] - faces[i])
+			assert(normal.length_squared() > 0.0, filename + " has a collapsed triangle")
 			for j in 3:
 				var a := faces[i + j]
 				var b := faces[i + (j + 1) % 3]

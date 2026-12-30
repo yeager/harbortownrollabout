@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit 17 street pairs, correct the missing shoe and sock heights, and verify pickup, checkpoint grip and return](model-reviews/pedestrian-footwear.md).
 - [x] [Fit single-material canvas trainers to both trams and compare rendering work at three distances](model-reviews/tram-passengers.md#passenger-trainers).
 - [x] [Close the nail and trainer seams after Godot import and check 23 character meshes](model-reviews/tram-passengers.md#imported-hands-and-trainers).
 - [x] [Rest all 36 tram passenger hands on thighs and remove hidden platform stud bases](model-reviews/tram-passengers.md).

@@ -367,6 +367,7 @@ var shoe_hint: Button
 var shoe_trail := Node3D.new()
 var cat_legs: Array[Node3D] = []
 var cat_stride := 0.0
+const LOST_SHOE_CARRY_SCALE := .56
 var lost_shoe := Node3D.new()
 var trainer_sound := AudioStreamPlayer3D.new()
 var returned_trainer: Node3D
@@ -24861,50 +24862,30 @@ func _build_pedestrians() -> void:
 			mark.scale = Vector3(.12,.018,.092) if heel else Vector3(.21,.018,.115)
 			mark.position = Vector3(x-(.16 if heel else 0.0),_foot_height(x,z)+.016,z)
 			shoe_trail.add_child(mark)
-	var shoe_curve := SphereMesh.new()
-	shoe_curve.radius = .5
-	shoe_curve.height = 1.0
-	shoe_curve.radial_segments = 24
-	shoe_curve.rings = 12
-	for layer in [
-		["Rubber sole",Vector3(.24,.066,.47),Vector3(0,.033,0),Color.IVORY,"rubber"],
-		["Toe box",Vector3(.224,.13,.38),Vector3(0,.095,-.041),Color.CRIMSON,"denim_fabric_04"],
-		["Heel counter",Vector3(.206,.19,.245),Vector3(0,.122,.098),Color.CRIMSON,"denim_fabric_04"],
-		["Padded collar",Vector3(.164,.025,.154),Vector3(0,.206,.111),Color("#76263c"),"cotton_jersey"],
-		["Shoe opening",Vector3(.118,.018,.109),Vector3(0,.217,.115),Color("#332c36"),"cotton_jersey"]
-	]:
-		var piece := MeshInstance3D.new()
-		piece.name = layer[0]
-		piece.mesh = shoe_curve
-		piece.scale = layer[1]
-		piece.position = layer[2]
-		piece.material_override = _material(layer[3], .88, false, layer[4])
-		lost_shoe.add_child(piece)
-	var tongue := _make_box("Tongue",Vector3(.097,.021,.16),Vector3(0,.167,-.016),Color("#ad2541"),false,lost_shoe)
-	tongue.material_override = _material(Color("#ad2541"), .9, false, "denim_fabric_04")
-	tongue.rotation.x = -.35
-	for row in 3:
-		for side: float in [-1,1]:
-			var lace := _make_box("Lace",Vector3(.10,.010,.013),Vector3(0,.164+row*.012,-.066+row*.034),Color.IVORY,false,lost_shoe)
-			lace.rotation.y = side*.30
+	# Keep the pavement clue oversized, then use the gait's ankle pivot when worn.
+	var clue := MeshInstance3D.new()
+	clue.mesh = preload("res://characters/PassengerTrainer.obj")
+	clue.material_override = preload("res://characters/red_trainer.tres")
+	clue.scale = Vector3.ONE / LOST_SHOE_CARRY_SCALE
+	clue.position.y = -clue.get_aabb().position.y * clue.scale.y
+	lost_shoe.add_child(clue)
 	for leg: Node3D in shoe_owner.get_meta("legs"):
 		var ankle := leg.get_child(1) as MeshInstance3D
 		ankle.mesh = null
-		var trainer := lost_shoe.duplicate() as Node3D
-		trainer.position = Vector3(0,-.075,-.035)
-		trainer.scale = Vector3.ONE * .56
+		var trainer := MeshInstance3D.new()
+		trainer.mesh = clue.mesh
+		trainer.material_override = clue.material_override
 		ankle.add_child(trainer)
 		if leg.position.x > 0:
 			returned_trainer = trainer
 			returned_trainer.hide()
 			socked_foot = MeshInstance3D.new()
-			socked_foot.mesh = shoe_curve
-			socked_foot.scale = Vector3(.111,.098,.215)
-			socked_foot.position = Vector3(0,-.026,-.031)
-			socked_foot.material_override = _material(Color("#e8d8aa"),.95, false, "cotton_jersey")
+			socked_foot.mesh = preload("res://characters/QuestSock.obj")
+			socked_foot.position.y = -Gait.SOLE_HEIGHT - socked_foot.get_aabb().position.y
+			socked_foot.material_override = _material(Color("#e8d8aa"), .95, false, "cotton_jersey")
 			ankle.add_child(socked_foot)
 	lost_shoe.hide()
-	_make_walker("Cat owner", -18, -6.8, 1, Color("#76984b"), Color("#36485b"), true)
+	_make_walker("Cat owner", -18, -6.8, 1, Color("#76984b"), Color("#36485b"), true, STREET_TRAINER)
 	cat_owner = walker_data.pop_back().actor
 	add_child(lost_cat)
 	cat_meow.bus = &"Traffic and radio"
@@ -24962,9 +24943,9 @@ func _build_pedestrians() -> void:
 	tail.rotation.x = .33
 	var tail_tip: MeshInstance3D = fur_patch.call("Tail tip",Vector3(.063,.115,.07),Vector3(0,.478,.292),Color("#9e5531"))
 	tail_tip.rotation.x = .33
-	_make_walker("Child",12,6.42,1,Color("#568f86"),Color("#404c59"), true)
+	_make_walker("Child",12,6.42,1,Color("#568f86"),Color("#404c59"), true, STREET_TRAINER)
 	walker_data.back().actor.scale = Vector3.ONE*.72
-	_make_walker("Parent",10.9,6.42,1,Color("#876681"),Color("#424850"), true)
+	_make_walker("Parent",10.9,6.42,1,Color("#876681"),Color("#424850"), true, STREET_TRAINER)
 	walker_data.back().speed = walker_data[-2].speed
 	var shopper_hand: MeshInstance3D = walker_data.back().actor.get_meta("arms")[1].get_child(1)
 	shopper_hand.mesh = preload("res://characters/GrippingHand.obj")
@@ -25010,12 +24991,12 @@ func _build_pedestrians() -> void:
 	neighbour.queue_honk = false
 	traffic_data.append(neighbour)
 	_place_traffic(neighbour)
-	_make_walker("JoggingNeighbour", -31.0, -6.32, 1.0, Color("#344e63"), Color("#4c514a"), true)
-	_make_walker("WalkingNeighbour", 31.0, 6.32, -1.0, Color("#9a5836"), Color("#33424a"), true)
+	_make_walker("JoggingNeighbour", -31.0, -6.32, 1.0, Color("#344e63"), Color("#4c514a"), true, STREET_TRAINER)
+	_make_walker("WalkingNeighbour", 31.0, 6.32, -1.0, Color("#9a5836"), Color("#33424a"), true, STREET_TRAINER)
 	shepherd = preload("res://characters/shepherd.gd").new()
 	_attach_pet(shepherd)
 
-	_make_walker("ParkVisitor", -18.0, 6.42, 1.0, Color("#d1a33f"), Color("#38474a"), true)
+	_make_walker("ParkVisitor", -18.0, 6.42, 1.0, Color("#d1a33f"), Color("#38474a"), true, STREET_TRAINER)
 	komodo = preload("res://characters/komodo.gd").new()
 	_attach_pet(komodo)
 	komodo.hide()
@@ -25049,7 +25030,7 @@ func _build_pedestrians() -> void:
 
 
 
-	_make_walker("Neighbour with pushchair",-26,-6.7,1,Color("#87633f"),Color("#465662"), true)
+	_make_walker("Neighbour with pushchair",-26,-6.7,1,Color("#87633f"),Color("#465662"), true, STREET_TRAINER)
 	_equip_walker(preload("res://environment/barnvagn.glb"),.97,Vector2(-43,-16),Vector3(.205,.948,-.32))
 	_make_walker("Neighbour with rollator",22,7.0,-1,Color("#567375"),Color("#51495b"))
 	_equip_walker(preload("res://environment/rullator.glb"),.61,Vector2(12,40),Vector3(.26,.90,-.36))
@@ -25061,10 +25042,10 @@ func _build_pedestrians() -> void:
 	walker_data.back().speed = 1.15
 	preload("res://characters/santa_costume.gd").dress(santa, _material(Color("#ae2030"),.94,false,"cotton_jersey"), _material(Color("#fff2df"),.98,false,"cotton_jersey"), _material(Color("#332621")), _material(Color("#edb346")))
 	santa.hide()
-	_make_walker("CrossingNeighbour",-12,-6.32,1,Color("#bb703d"),Color("#465663"), true)
+	_make_walker("CrossingNeighbour",-12,-6.32,1,Color("#bb703d"),Color("#465663"), true, STREET_TRAINER)
 	crossing_pedestrian = walker_data.pop_back().actor
 	# Cross the boulevard at the marked east-side tram junction.
-	_make_walker("Tram crossing jogger",tram.EAST-10.8,street_signals.ZEBRA_OFFSET,1,Color("#589598"),Color("#4b4e59"), true)
+	_make_walker("Tram crossing jogger",tram.EAST-10.8,street_signals.ZEBRA_OFFSET,1,Color("#589598"),Color("#4b4e59"), true, STREET_TRAINER)
 	walker_data.back().stretch = Vector2(tram.EAST-10.8,tram.EAST+10.8)
 	walker_data.back().speed = 3.6
 	for i in 5:
@@ -25074,7 +25055,7 @@ func _build_pedestrians() -> void:
 			if i%3==0: pavement_z = tram.NORTH+9.8
 			if i%3==2: pavement_z = tram.SOUTH-9.8
 		var coat: Color = [Color("#874e46"),Color("#547184"),Color("#81733e")][i%3]
-		_make_walker("West resident %d" % i, start_x+27+i*4, pavement_z, 1 if i%2==0 else -1, coat, Color("#404757"), true)
+		_make_walker("West resident %d" % i, start_x+27+i*4, pavement_z, 1 if i%2==0 else -1, coat, Color("#404757"), true, STREET_TRAINER)
 		var resident: Dictionary = walker_data.back()
 		resident.stretch = Vector2(start_x+9,start_x+81)
 		resident.workshop_driveway = (is_equal_approx(pavement_z, 6.7) or is_equal_approx(pavement_z, STATION_AVENUE_Z-6.7)) and STATION_DROP.x > resident.stretch.x and STATION_DROP.x < resident.stretch.y
@@ -25099,7 +25080,7 @@ func _build_pedestrians() -> void:
 				actor.free()
 		if resident.is_empty():
 			var coat: Color = [Color("#446e84"), Color("#8c5946"), Color("#63815d")][i]
-			_make_walker(label, x, z, 1, coat, Color("#414753"), true)
+			_make_walker(label, x, z, 1, coat, Color("#414753"), true, STREET_TRAINER)
 			resident = walker_data.back()
 			const QUAY_FACES := [preload("res://characters/QuayBlueFace.obj"),
 					preload("res://characters/QuayRustFace.obj"), preload("res://characters/QuayGreenFace.obj")]
@@ -26279,7 +26260,10 @@ const AvatarDetails = preload("res://characters/avatar_details.gd")
 var smile_corner_mesh: SphereMesh
 var resident_mouth_finishes := {}
 
-func _make_walker(label: String, start_x: float, lane_z: float, direction: float, shirt: Color, trousers: Color, shared_head := false) -> void:
+const STREET_TRAINER := preload("res://characters/passenger_trainer.tres")
+
+func _make_walker(label: String, start_x: float, lane_z: float, direction: float, shirt: Color, trousers: Color,
+		shared_head := false, trainer: Material = null) -> void:
 	var person := Node3D.new()
 	person.name = label
 	person.position = Vector3(start_x, 0.04, lane_z)
@@ -26441,15 +26425,19 @@ func _make_walker(label: String, start_x: float, lane_z: float, direction: float
 		leg.material_override = _material(trousers, 0.94, false, "denim_fabric_04")
 		leg_pivot.add_child(leg)
 		var shoe := MeshInstance3D.new()
-		shoe.mesh = preload("res://characters/Trainer.obj")
 		shoe.position = Vector3(0,-.695,-.025)
-		for surface in shoe.mesh.get_surface_count():
-			if shoe.mesh.surface_get_name(surface) == "Canvas":
-				shoe.set_surface_override_material(surface, _material(Color("#514b49"), .92, false, "denim_fabric_04"))
-			elif shoe.mesh.surface_get_name(surface) == "Midsole":
-				shoe.set_surface_override_material(surface, _material(Color("#8c8580"), .86, false, "rubber"))
-			else:
-				shoe.set_surface_override_material(surface, _material(Color("#353332"), .84, false, "rubber"))
+		if trainer:
+			shoe.mesh = preload("res://characters/PassengerTrainer.obj")
+			shoe.material_override = trainer
+		else:
+			shoe.mesh = preload("res://characters/Trainer.obj")
+			for surface in shoe.mesh.get_surface_count():
+				if shoe.mesh.surface_get_name(surface) == "Canvas":
+					shoe.set_surface_override_material(surface, _material(Color("#514b49"), .92, false, "denim_fabric_04"))
+				elif shoe.mesh.surface_get_name(surface) == "Midsole":
+					shoe.set_surface_override_material(surface, _material(Color("#8c8580"), .86, false, "rubber"))
+				else:
+					shoe.set_surface_override_material(surface, _material(Color("#353332"), .84, false, "rubber"))
 		leg_pivot.add_child(shoe)
 		if is_avatar:
 			AvatarDetails.add_trainer_details(shoe, Color("#879aa1"))
@@ -26544,11 +26532,27 @@ func _say(speaker: Node3D, phrase: String, clip: String) -> void:
 	greeting_timer = maxf(7.5, bubble_time)
 
 func _hold_lost_shoe() -> void:
-	var hand: Node3D = walker.get_meta("arms")[1].get_child(1)
-	lost_shoe.reparent(hand, false)
-	lost_shoe.scale = Vector3.ONE * .56
-	lost_shoe.rotation.x = -.85
-	lost_shoe.position = Vector3(.035,-.105,-.08)
+	var hand: MeshInstance3D = walker.get_meta("arms")[1].get_child(1)
+	hand.mesh = preload("res://characters/GrippingHand.obj")
+	if lost_shoe.get_parent() != hand:
+		lost_shoe.reparent(hand, false)
+	lost_shoe.scale = Vector3.ONE * LOST_SHOE_CARRY_SCALE
+	# Hang the heel from a fabric loop pulled up through the curled fingers.
+	lost_shoe.rotation.x = -1.32
+	lost_shoe.position = Vector3(-.018, -.18, -.012) - lost_shoe.basis * lost_shoe.get_child(0).position
+	if not lost_shoe.has_node("Heel loop"):
+		var ring := TorusMesh.new()
+		ring.inner_radius = .039
+		ring.outer_radius = .051
+		ring.rings = 24
+		ring.ring_segments = 8
+		var strap := MeshInstance3D.new()
+		strap.name = "Heel loop"
+		strap.mesh = ring
+		strap.material_override = _material(Color("#be2531"), .89, false, "cotton_jersey")
+		lost_shoe.add_child(strap)
+		var grip := Transform3D(Basis(Vector3.BACK, PI * .5), PALM_GRIP + Vector3.DOWN * .045)
+		strap.transform = lost_shoe.transform.affine_inverse() * grip
 
 func _update_shoe_quest(delta: float) -> void:
 	if not walker.visible or shops.inside >= 0 or shoe_quest == FootQuest.FINISHED:
@@ -26588,6 +26592,9 @@ func _update_shoe_quest(delta: float) -> void:
 		FootQuest.RETURNING:
 			if distance < 2.3:
 				shoe_quest = FootQuest.FINISHED
+				var palm := lost_shoe.get_parent() as MeshInstance3D
+				if palm and medical_bag.get_parent() != palm:
+					palm.mesh = preload("res://characters/RelaxedHand.obj")
 				lost_shoe.hide()
 				socked_foot.hide()
 				returned_trainer.show()
@@ -35045,7 +35052,7 @@ func _update_mission_marker() -> void:
 		bag_position = PALM_GRIP - Vector3.UP*.226
 	if medical_bag.get_parent() != carrier:
 		var previous_palm := medical_bag.get_parent() as MeshInstance3D
-		if previous_palm:
+		if previous_palm and not (lost_shoe.visible and lost_shoe.get_parent() == previous_palm):
 			previous_palm.mesh = preload("res://characters/RelaxedHand.obj")
 		medical_bag.reparent(carrier,false)
 		if medical_bag.visible:
