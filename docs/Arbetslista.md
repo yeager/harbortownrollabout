@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Seat the three-axle hooklift hub flanges and reshape axle caps](model-reviews/south-fleet.md#carrier-axle-hubs)
 - [x] [Improve high cab hooklift paint and verify delivery persistence](model-reviews/civic-fleet.md#high-cab-hooklift-enamel)
 - [x] [Cull hidden outer tyre faces on the high-cab hooklift](model-reviews/civic-fleet.md#hooklift-outer-tyres)
 - [x] [Cull hidden tyre and trim faces on the armoured police vehicle](model-reviews/emergency-fleet.md#armoured-vehicle-hidden-faces)

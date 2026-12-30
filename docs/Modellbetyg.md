@@ -76,7 +76,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Luxury saloon | 65 | 65 | 75 | 60 | 60 | 70 | **60/100** | 40 | [Radiator blades](model-reviews/south-fleet.md#luxury-saloon-grille) |
 | Bucket truck | 65 | 65 | 65 | 55 | 55 | 65 | **55/100** | 45 | [Cab and grille](model-reviews/south-fleet.md#bucket-truck-cab-and-grille) |
 | Hooklift truck | 65 | 60 | 70 | 60 | 60 | 65 | **60/100** | 40 | [Cab enamel and delivery](model-reviews/civic-fleet.md#high-cab-hooklift-enamel) |
-| Three-axle hooklift truck | 70 | 65 | 70 | 55 | 60 | 65 | **55/100** | 45 | [Wheel hardware](model-reviews/south-fleet.md#three-axle-carrier-rims) and [cab glazing](model-reviews/south-fleet.md#three-axle-cab-glazing) |
+| Three-axle hooklift truck | 70 | 65 | 70 | 60 | 60 | 65 | **60/100** | 40 | [Axle hubs](model-reviews/south-fleet.md#carrier-axle-hubs) and [cab glazing](model-reviews/south-fleet.md#three-axle-cab-glazing) |
 | Articulated dumper | 80 | 75 | 70 | 60 | 75 | 80 | **60/100** | 40 | [Road ID 64](model-reviews/south-fleet.md) |
 | Cruiser motorcycle | 70 | 70 | 70 | 60 | 60 | 60 | **60/100** | 40 | [Grip and cuff](model-reviews/south-fleet.md#cruiser-grip-and-cuff) and [saddle](model-reviews/south-fleet.md#cruiser-saddle-and-alloy) |
 | Tracked excavator | 75 | 75 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Slot 67](model-reviews/special-fleet.md) |
@@ -266,7 +266,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 61 | Police motorcycle | Road ID 60 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 62 | Emergency doctor SUV | Road ID 61 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | [Historical doctor-SUV score](#akutläkarbil-volva-ht-9) |
 | 63 | Armoured police vehicle | Road ID 62 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 64 | Three-axle hooklift truck | Road ID 63 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | [Historical hooklift score](#containerlastbil-med-krokväxlare) |
+| 64 | Three-axle hooklift truck | Road ID 63 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | [Historical hooklift score](#containerlastbil-med-krokväxlare) |
 | 65 | Articulated dumper | Road ID 64 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 66 | Cruiser motorcycle | Road ID 65 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 67 | Tracked excavator | Extra 1 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |

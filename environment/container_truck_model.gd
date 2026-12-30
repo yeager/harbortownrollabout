@@ -44,7 +44,13 @@ func _fit_container_wheel(wheel: Node3D, side: float, dual: bool) -> void:
 	rim.name = "Dished ten-stud steel wheel"
 	rim.mesh = container_rim_mesh
 	rim.rotation.y = PI if side > 0 else 0.0
-	rim.material_override = city._material(Color("#959fa4"), .48)
+	var steel: StandardMaterial3D = city._material(Color("#878781"), .58)
+	steel.metallic = .35
+	# Draw broad outer faces before the inner twins and chassis in Compatibility.
+	var early := RenderingServer.get_current_rendering_method() == "gl_compatibility"
+	rim.material_override = steel.duplicate() if early and dual else steel
+	if early:
+		rim.material_override.render_priority = -1
 	outer.add_child(rim)
 	var tire_offsets := [0.0, side * .265] if dual else [0.0]
 	for offset: float in tire_offsets:
@@ -53,6 +59,8 @@ func _fit_container_wheel(wheel: Node3D, side: float, dual: bool) -> void:
 		tire.mesh = container_tire_mesh
 		tire.position.x = offset
 		tire.material_override = city._material(Color("#242629"), .93, false, "rubber")
+		if early and offset == 0.0:
+			tire.material_override.render_priority = -1
 		outer.add_child(tire)
 	if dual:
 		var inner_rim := MeshInstance3D.new()
@@ -60,12 +68,16 @@ func _fit_container_wheel(wheel: Node3D, side: float, dual: bool) -> void:
 		inner_rim.mesh = container_rim_mesh
 		inner_rim.position.x = side * .265
 		inner_rim.rotation.y = 0.0 if side > 0 else PI
-		inner_rim.material_override = rim.material_override
+		inner_rim.material_override = steel
 		outer.add_child(inner_rim)
 		_cylinder(outer, "Dual wheel spacer", .087, .265, Vector3(side * .1325, 0, 0), FRAME, Vector3.RIGHT)
-	_cylinder(outer, "Hub flange", .131, .043, Vector3(-side * .045, 0, 0), STEEL, Vector3.RIGHT)
-	_cylinder(outer, "Drive axle cap" if dual else "Steering axle dust cap", .094 if dual else .067,
-		.095 if dual else .058, Vector3(-side * (.089 if dual else .066), 0, 0), FRAME, Vector3.RIGHT)
+	if not axle_hubs.has(dual):
+		axle_hubs[dual] = _build_axle_hub(dual)
+	var hub := MeshInstance3D.new()
+	hub.name = "Drive axle cap" if dual else "Steering axle dust cap"
+	hub.mesh = axle_hubs[dual]
+	hub.rotation.y = rim.rotation.y
+	outer.add_child(hub)
 	if not rim_hardware:
 		rim_hardware = _build_rim_hardware()
 	var trim := MeshInstance3D.new()
@@ -76,6 +88,43 @@ func _fit_container_wheel(wheel: Node3D, side: float, dual: bool) -> void:
 	outer.add_child(trim)
 
 static var rim_hardware: ArrayMesh
+static var axle_hubs: Dictionary[bool, ArrayMesh] = {}
+
+static func _build_axle_hub(dual: bool) -> ArrayMesh:
+	const Rings = preload("res://scripts/refuse_wheel_trim.gd")
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_smooth_group(-1)
+	# Seat the flange through the dish at 14 mm. The lug bases start at 64 mm.
+	surface.set_color(Color("#888780"))
+	Rings.append_ring(surface, Vector3.ZERO, 24, [Vector2(.009,.131),
+		Vector2(.059,.131), Vector2(.066,.124), Vector2(.066,0)])
+	surface.set_color(Color("#404449"))
+	if dual:
+		# Stay inside the lug circle's 95 mm inner radius.
+		Rings.append_ring(surface, Vector3.ZERO, 16, [Vector2(.064,.091),
+			Vector2(.078,.081), Vector2(.117,.075),
+			Vector2(.122,.083), Vector2(.132,.083), Vector2(.136,.078),
+			Vector2(.136,0)])
+		surface.set_color(Color("#89857c"))
+		for i in 8:
+			var angle := TAU * i / 8
+			Rings.append_ring(surface, Vector3(0,cos(angle),sin(angle)) * .062, 6,
+				[Vector2(.135,.009), Vector2(.144,.009), Vector2(.144,0)])
+	else:
+		Rings.append_ring(surface, Vector3.ZERO, 16, [Vector2(.064,.067),
+			Vector2(.073,.067), Vector2(.089,.057),
+			Vector2(.096,.045), Vector2(.098,0)])
+	var finish := StandardMaterial3D.new()
+	finish.vertex_color_use_as_albedo = true
+	finish.vertex_color_is_srgb = true
+	finish.metallic = .48
+	finish.roughness = .58
+	surface.set_material(finish)
+	surface.generate_normals()
+	surface.index()
+	return surface.commit()
+
 
 static func _build_rim_hardware() -> ArrayMesh:
 	const Rings = preload("res://scripts/refuse_wheel_trim.gd")

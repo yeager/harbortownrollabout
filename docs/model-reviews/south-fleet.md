@@ -154,3 +154,24 @@ The [hydraulic winch reference](https://extrailauto.com/products/warrior-yp9-200
 The 32-sided trial slowed both close views. The final 24-sided profile uses 1,728 triangles per winding including its flanges. Under pinned Linux Compatibility on llvmpipe at 960 × 760 with shadows, four alternating blocks per variant and view used four settling and twelve moving frames each. Draw calls fell from 199 to 151, 1,306 to 1,258, 96 to 70 and 1,329 to 1,257. Mean milliseconds changed from 55.66 to 52.73, 52.87 to 57.70, 45.72 to 44.62 and 70.85 to 69.10. The full truck view slowed. No gameplay FPS gain established.
 
 The heavy recovery scenario checked both parked and driven drums, bus and truck deliveries, checkpoint completion, and both receipts and rewards after reopening.
+
+## Carrier axle hubs
+
+Road ID 63. [In-game comparison](../verification/carrier-axle-hubs.jpg), original left, revision right. The [three-axle hooklift photo](https://www.klaravik.se/auktion/produkt/lastbil-3-axlad-lastvaxlare/) shows a darker wheel centre and less uniform highlights than the previous flat discs. The eight inner drive fasteners are a design choice. The ten outer wheel nuts remain separate from this circle.
+
+The flange started 23.5 mm out from the wheel centre plane, leaving a 9.5 mm gap to the 14 mm dish face. Its new base starts at 9 mm. Each of the two shared profiles combines a flange with a front dust cap or rear drive hub. The dish has a warmer, rougher steel finish. Raise materials and overall from 55 to 60. Remaining limitations include simulated ventilation holes and clean, uniformly coloured sidewalls.
+
+Pinned Godot NG 26443087b on Linux Compatibility with llvmpipe. Draws in four paused yard pairs fell from 743 to 731, 2978 to 2966, 3781 to 3777 and 1648 to 1640. The whole truck view added 1,072 visible primitives, down from 2,208 in the discarded detailed version. Six isolated views saved 3–16 draws with directional shadows. Four 12-frame blocks per variant suggested a rear close-up slowdown from 30.82 to 35.31 ms, with substantial drift.
+
+Repeating with 18 warmup frames per view and 16 adjacent pairs of six measured frames per variant (two settling frames, ABBA BAAB repeated four times) still gave a median paired penalty of 0.96 ms rear and 1.64 ms front. Draw the opaque outer rims and tyres first in Compatibility so they occlude the inner twins. The table shows median paired changes in ms/frame versus the original truck. Negative values are faster. The first test applied priority overrides in the fixture. The second used the final builder in reverse comparison order.
+
+| Camera | Early draw trial | Final builder | Final draws before → after |
+|---|---:|---:|---:|
+| Rear wheel | −2.36 | −2.17 | 212 → 205 |
+| Front wheel | −0.52 | −0.72 | 191 → 188 |
+| Front quarter | −0.10 | +0.48 | 595 → 583 |
+| Side | +1.10 | −1.04 | 582 → 570 |
+
+Both close-ups improved in both orders. The wider views changed direction. This does not establish a city or Windows FPS improvement.
+
+The fixed parts, route, jobs, traffic, clearance and mechanism scenarios passed. The fixed parts check accounts for six merged flanges and verifies hub dimensions, shared meshes and alignment on all six wheels.
