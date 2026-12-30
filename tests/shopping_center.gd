@@ -104,6 +104,21 @@ func verify() -> void:
 	var folds: Node = mall.get_node("Roof folds")
 	assert(folds.get_child_count() == 1 and folds.get_meta("semantic_parts")["Folded roof seam"] == 33)
 	for side: float in [-1, 1]:
+		var hardware: Node = mall.get_node("North canopy hardware" if side < 0 else "South canopy hardware")
+		var fittings: Dictionary = hardware.get_meta("semantic_parts")
+		assert(hardware.get_child_count() == 1 and fittings["Canopy tie rod"] == 2)
+		assert(fittings["Wall anchor plate"] == 2 and fittings["Canopy shoe"] == 2)
+		assert(fittings["Flush canopy luminaire trim"] == 3 and fittings["Sign wash light housing"] == 2)
+		var mesh: Mesh = hardware.get_child(0).mesh
+		assert(mesh.get_surface_count() == 1 and mesh.get_aabb().position.y > 3.3)
+		var vertices: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		for x: float in [-3.17, 3.17]:
+			for anchor: Vector3 in [Vector3(x,4.9,side*9.26), Vector3(x,3.73,side*11.06)]:
+				var rim := 0
+				for point in vertices:
+					if absf(point.distance_to(anchor) - .032) < .001:
+						rim += 1
+				assert(rim >= 8)
 		var wall: Node = mall.get_node("West clerestory" if side < 0 else "East clerestory")
 		var elements: Dictionary = wall.get_meta("semantic_parts")
 		assert(wall.get_child_count() == 3 and elements["High glass"] == 4)

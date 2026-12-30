@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit and batch the shopping centre canopy supports and check daytime and night views](model-reviews/shopping-centre.md#canopy-suspension).
 - [x] [Replace the two-legged café chairs and check the exported furniture, walking space and rendering cost](model-reviews/shopping-centre.md#cafe-seating).
 - [x] [Vary all seven clinic fronts and compare the new shade and frame meshes in daylight and at night](model-reviews/clinic-whole-building-20261227.md#solar-shading).
 - [x] [Place the local deckhand aboard Lotten, verify the promenade route and compare both detail levels](model-reviews/quay-tripo-standing.md#lotten-upper-deck).

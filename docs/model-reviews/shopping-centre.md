@@ -182,3 +182,26 @@ Linux Godot NG 26443087b Compatibility, 960 × 760, eight llvmpipe workers, 55°
 | East evening | 630 → 576 | 79.26 → 79.20 | 7.15 → 8.68 | 7.00 → 7.76 |
 
 The isolated views took three draws instead of 16–30. Only the east tabletop was consistently faster. Two city views slowed down and the evening difference was negligible. This is a visual improvement with lower draw counts. Overall frame-rate gains and Windows performance remain unverified.
+
+## Canopy suspension
+
+The [hanger rod canopy examples](https://www.mlhcompany.com/all-commercial-products/hanger-rod-canopies) informed the wall plates and sloping stays. Both entrances now have two rods with centre sleeves and fitted shoes. The side trim reaches the folded drip edge. The new hardware and the fifteen existing dark parts share one surface per entrance. The two sign lenses and three soffit diffusers per entrance still respond to daylight independently of the hardware.
+
+The original fictional storefront scored 55 for likeness. The visible attachment to the brick band and the finished corners bring the provisional likeness to 60 against the combined architectural references. This is a design judgement. The repeated glass bays and plain fascia still limit the comparison with Sickla Galleria. The separate café furniture rating is unchanged.
+
+![Original at left and revised at right, including both stays and the underside](../verification/mall-canopy.jpg)
+
+The shopping centre scenario checks each rod rim at its intended upper and lower attachment, single-surface batching, clearance, lighting, both automatic entrances and parking. The sign scenario checks all seven locales.
+
+Linux Godot NG 26443087b Compatibility, Mesa llvmpipe with eight workers, 960 × 760. The paused city used a 27 m far plane. The control restores the original thirty fittings while retaining the same lenses, lights and building. Isolated tests remove the building and city and retain the canopy hardware and light fittings. The reverse pass reverses camera order and swaps A and B. Each view warmed up for six frames and then alternated ABBA BAAB with four settling frames per block. Values are median block means over eight timed frames in the city and forty in isolation. Draw counts use the last frame in each block.
+
+| Camera | City draws | City ms | Isolated ms | Reverse ms |
+| --- | --- | --- | --- | --- |
+| South | 889 → 836 | 52.57 → 50.00 | 2.83 → 2.48 | 1.45 → 1.45 |
+| South stay | 631 → 580 | 72.38 → 72.55 | 2.71 → 3.00 | 1.69 → 1.77 |
+| Soffit | 171 → 147 | 69.81 → 70.65 | 3.40 → 3.70 | 1.84 → 1.82 |
+| North | 601 → 570 | 79.15 → 82.35 | 4.34 → 4.47 | 1.57 → 1.52 |
+| North stay | 937 → 901 | 94.13 → 91.08 | 4.48 → 4.94 | 2.73 → 3.96 |
+| Approach | 247 → 219 | 91.32 → 100.09 | 1.90 → 2.15 | 1.93 → 2.18 |
+
+The entrance batches saved 24–53 draws per city view. Two of six city medians improved. The approach slowed by 8.77 ms in this run and the isolated close-ups also show costs from the extra geometry. An earlier ten-sided rod trial with a different north camera also produced mixed timings. These results establish a submission reduction only. They do not establish an FPS improvement on Linux or Windows.

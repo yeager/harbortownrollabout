@@ -238,14 +238,45 @@ func _facade(side: float) -> void:
 	_box("Canopy timber soffit",Vector3(6.48,.06,2.47),Vector3(0,3.385,side*(WALL_Z+1.05)),WOOD)
 	_box("Entrance signboard",Vector3(6.15,.84,.12),Vector3(0,SIGN_Y,side*SIGN_Z),TEAL)
 	_sign("Shopping centre",Vector3(0,SIGN_Y,side*(SIGN_Z+.07)),side,5.60,.013)
-	_light_entrance_sign(side)
-	_canopy_details(side)
+	_canopy_hardware(side)
 
-func _light_entrance_sign(side: float) -> void:
+func _canopy_hardware(side: float) -> void:
+	var hardware := Lot.new()
+	hardware.name = "North canopy hardware" if side < 0 else "South canopy hardware"
+	add_child(hardware)
+	var metal: StandardMaterial3D = city._material(INK, .42)
+	_light_entrance_sign(side, hardware, metal)
+	_canopy_details(side, hardware, metal)
+	# Keep both stays outside the signboard and the clear entrance below.
+	var rod := CylinderMesh.new()
+	rod.radial_segments = 8
+	rod.rings = 0
+	rod.top_radius = .032
+	rod.bottom_radius = .032
+	rod.height = 1.0
+	# The rod ends lie inside the clevises. Only the wider sleeve needs caps.
+	var sleeve := rod.duplicate() as CylinderMesh
+	rod.cap_bottom = false
+	rod.cap_top = false
+	for x: float in [-3.17, 3.17]:
+		var upper := Vector3(x, 4.9, side * (WALL_Z + .26))
+		var lower := Vector3(x, 3.73, side * (CANOPY_EDGE - .29))
+		hardware.box(metal, upper - Vector3.BACK * side * .064, Vector3(.204,.355,.05), "Wall anchor plate")
+		hardware.box(metal, lower - Vector3.UP * .065, Vector3(.18,.04,.32), "Canopy shoe")
+		for end: Vector3 in [upper, lower]:
+			hardware.box(metal, end, Vector3(.08,.14,.13), "Clevis")
+		var axis := Basis(Quaternion(Vector3.UP, (upper - lower).normalized()))
+		var center := (upper + lower) * .5
+		var length := upper.distance_to(lower)
+		hardware.add(metal, rod, Transform3D(axis.scaled_local(Vector3(1,length,1)), center), "Canopy tie rod")
+		hardware.add(metal, sleeve, Transform3D(axis.scaled_local(Vector3(1.6,.32,1.6)), center), "Turnbuckle sleeve")
+	hardware.finish()
+
+func _light_entrance_sign(side: float, hardware: Lot, metal: Material) -> void:
 	for x in [-1.47, 1.47]:
 		var at := Vector3(x, SIGN_Y + .44, side * (SIGN_Z + .43))
-		_box("Sign light mounting arm", Vector3(.075,.054,.48), at - Vector3.BACK * side * .24, INK)
-		_box("Sign wash light housing", Vector3(.38,.09,.13), at, INK)
+		hardware.box(metal, at - Vector3.BACK * side * .24, Vector3(.075,.054,.48), "Sign light mounting arm")
+		hardware.box(metal, at, Vector3(.38,.09,.13), "Sign wash light housing")
 		_box("Sign wash light lens", Vector3(.32,.014,.095), at + Vector3.DOWN * .046, WHITE).material_override = sign_wash_diffuser
 		var light := SpotLight3D.new()
 		light.name = "Entrance sign wash"
@@ -277,18 +308,16 @@ func update_lights(night: float) -> void:
 		light.light_energy = glow * 1.35
 		light.visible = glow > 0.0
 
-func _canopy_details(side: float) -> void:
+func _canopy_details(side: float, hardware: Lot, metal: Material) -> void:
 	var soffit_z := side*(WALL_Z+1.05)
-	_box("Folded canopy drip edge",Vector3(6.6,.067,.048),
-		Vector3(0,3.405,side*CANOPY_EDGE),INK)
+	hardware.box(metal, Vector3(0,3.405,side*CANOPY_EDGE), Vector3(6.6,.067,.048), "Folded canopy drip edge")
 	for x in [-3.27,3.27]:
-		_box("Canopy side trim",Vector3(.048,.067,2.54),Vector3(x,3.405,soffit_z),INK)
+		hardware.box(metal, Vector3(x,3.405,soffit_z), Vector3(.048,.067,2.56), "Canopy side trim")
 	for x in [-2.4,-1.2,0.0,1.2,2.4]:
-		_box("Timber soffit panel joint",Vector3(.016,.006,2.41),
-			Vector3(x,3.353,soffit_z),INK)
+		hardware.box(metal, Vector3(x,3.353,soffit_z), Vector3(.016,.006,2.41), "Timber soffit panel joint")
 	for x in [-1.76,0.0,1.76]:
 		var at := Vector3(x,3.347,soffit_z)
-		_box("Flush canopy luminaire trim",Vector3(.76,.022,.28),at,INK)
+		hardware.box(metal, at, Vector3(.76,.022,.28), "Flush canopy luminaire trim")
 		var diffuser := _box("Canopy opal diffuser",Vector3(.66,.016,.19),at-Vector3.UP*.009,WHITE)
 		diffuser.material_override = exterior_opal
 		var light := SpotLight3D.new()
