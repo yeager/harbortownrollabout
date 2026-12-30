@@ -7,6 +7,7 @@ const METAL := Color("#677781")
 
 var entries: Array[Dictionary] = []
 var city: Node3D
+var street_panel: BoxMesh
 const DEFAULT_PLAQUE_WIDTH := 1.43
 
 var address_labels: Dictionary[Label3D, Dictionary] = {}
@@ -97,7 +98,8 @@ func _corner(center: Vector2, quadrant: Vector2, avenue: String, side_street: St
 		elif quadrant == Vector2(1, -1):
 			position_2d = center + Vector2(11.5, -9.0)
 		else:
-			position_2d = center + Vector2(13.2, 7.8)
+			# Keep both blades on the verge west of the bakery approach.
+			position_2d = center + Vector2(11.6, 9.35)
 	elif center.is_zero_approx():
 		# Use gaps between the signals, tree crowns and nearby facades.
 		if quadrant == Vector2(-1, 1):
@@ -146,8 +148,20 @@ func _blade(post: Node3D, street: String, at: Vector3, yaw: float) -> void:
 	post.add_child(blade)
 	blade.position = at
 	blade.rotation.y = yaw
-	_box(blade, Vector3(1.77,.24,.05), Vector3.ZERO, INK, 60)
-	_box(blade, Vector3(1.72,.20,.055), Vector3.ZERO, ENAMEL, 60)
+	if not street_panel:
+		var finish := ShaderMaterial.new()
+		finish.shader = preload("res://environment/street_blade.gdshader")
+		finish.set_shader_parameter("ink", INK)
+		finish.set_shader_parameter("enamel", ENAMEL)
+		street_panel = BoxMesh.new()
+		street_panel.size = Vector3(1.77,.24,.055)
+		street_panel.material = finish
+	var panel := MeshInstance3D.new()
+	panel.name = "Street name panel"
+	panel.mesh = street_panel
+	panel.visibility_range_end = 60
+	panel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	blade.add_child(panel)
 	for side in [-1, 1]:
 		_label(blade, street, Vector3(0,0,.032*side), 1.63, .0033, INK, PI if side < 0 else 0.0, 60)
 

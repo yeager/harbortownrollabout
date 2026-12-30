@@ -167,7 +167,8 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Bakery](model-reviews/bakery-whole-building-20261227.md#service-doors-and-kitchen-windows) | 70 | 65 | 70 | 60 | 60 | 60 | **60/100** |
 | [Western bakery at x = −490](model-reviews/bakery-whole-building-20261227.md#service-doors-and-kitchen-windows) | 70 | 65 | 70 | 60 | 60 | 60 | **60/100** |
 | [Western bakery at x = −448](model-reviews/bakery-whole-building-20261227.md#service-doors-and-kitchen-windows) | 70 | 65 | 70 | 60 | 60 | 60 | **60/100** |
-| [Western bakery at x = −400](model-reviews/bakery-whole-building-20261227.md#green-fascia-and-street-approaches) | 70 | 65 | 70 | 60 | 60 | 55 | **55/100** |
+| [Street corner signs](model-reviews/bakery-whole-building-20261227.md#lindgatan-corner-and-enamel-street-signs) | 65 | 60 | 70 | 60 | 60 | 65 | **60/100** |
+| [Western bakery at x = −400](model-reviews/bakery-whole-building-20261227.md#lindgatan-corner-and-enamel-street-signs) | 70 | 65 | 70 | 60 | 60 | 60 | **60/100** |
 | [Western bakery at x = −358](model-reviews/bakery-whole-building-20261227.md#green-fascia-and-street-approaches) | 70 | 65 | 70 | 60 | 60 | 60 | **60/100** |
 | [Western bakery at x = −220](model-reviews/bakery-whole-building-20261227.md#service-doors-and-kitchen-windows) | 70 | 65 | 70 | 60 | 60 | 60 | **60/100** |
 | [Western bakery at x = −178](model-reviews/bakery-whole-building-20261227.md#service-doors-and-kitchen-windows) | 70 | 65 | 70 | 60 | 60 | 60 | **60/100** |
@@ -324,7 +325,7 @@ A pinned-engine current-main scene traversal at `fa456ec1` counted **28 placed r
 
 | Imported building or facility scene | Placed roots | Placement and review status |
 | --- | ---: | --- |
-| [`bageri.glb`](../environment/bageri.glb) | 8 | [Core and seven western bakeries](model-reviews/bakery-whole-building-20261227.md#green-fascia-and-street-approaches) now have seven provisional scores of **60/100**. A street sign limits the site at −400 to **55/100**. |
+| [`bageri.glb`](../environment/bageri.glb) | 8 | [Core and seven western bakeries](model-reviews/bakery-whole-building-20261227.md#lindgatan-corner-and-enamel-street-signs) each have a provisional score of **60/100**. |
 | [`bibliotek.glb`](../environment/bibliotek.glb) | 7 | [Core and six western sites](model-reviews/library-whole-building-20261227.md#copper-roof) provisionally score **55/100**. All now have rear windows, signs and returns. All seven portals share stonework and grilles. |
 | [`vardcentral.glb`](../environment/vardcentral.glb) | 7 | [Core and six western clinics](model-reviews/clinic-whole-building-20261227.md#rear-weather-protection) each score **55/100** provisionally. Material depth and facade fidelity remain limited. |
 | [`polisstation.glb`](../environment/polisstation.glb) | 1 | [Core police station](model-reviews/police-station-whole-building-20261227.md#office-glazing-28-december-2026) scores **55/100** after the office glazing revision. The repeated elevations still limit detail. |

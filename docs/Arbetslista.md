@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Clear the Lindgatan bakery sightline and share a single enamel mesh across 150 street name panels](model-reviews/bakery-whole-building-20261227.md#lindgatan-corner-and-enamel-street-signs).
 - [x] [Improve bakery sign contrast, check sidewalk sightlines and batch shop fittings](model-reviews/bakery-whole-building-20261227.md#green-fascia-and-street-approaches).
 - [x] [Fit service doors and kitchen windows at all eight bakeries and compare rendering order](model-reviews/bakery-whole-building-20261227.md#service-doors-and-kitchen-windows).
 - [x] [Fit raised handles and map the paint on the bucket truck cab](model-reviews/south-fleet.md#bucket-truck-door-pulls-and-painted-panels).

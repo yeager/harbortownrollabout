@@ -87,8 +87,19 @@ func verify() -> void:
 				fail("A street name blade points into the intersection at " + str(key))
 				return
 			blade_directions.append(along_street)
-			for panel: MeshInstance3D in blade.find_children("*", "MeshInstance3D", false, false):
+			var panels := blade.find_children("*", "MeshInstance3D", false, false)
+			if panels.size() != 1 or panels[0].mesh != game.address_signs.street_panel:
+				fail("Street names should share a single enamel panel at " + str(key))
+				return
+			for panel: MeshInstance3D in panels:
 				var world_bounds := panel.global_transform * panel.get_aabb()
+				if at == Vector2(game.tram.WEST, 0) and quadrant == Vector2.ONE:
+					# Sample the bakery lettering from the west sidewalk at eye level.
+					for x in [-413, -409, -407]:
+						for target in [-401, -400, -399]:
+							if world_bounds.intersects_segment(Vector3(x,1.65,6.75), Vector3(target,5.935,10.96)) != null:
+								fail("Street blade hides the bakery name from x=" + str(x))
+								return
 				for building: AABB in game.building_bounds:
 					if world_bounds.intersects(building):
 						fail("A name panel intersects a building at " + str(key))

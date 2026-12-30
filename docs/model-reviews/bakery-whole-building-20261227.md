@@ -317,3 +317,26 @@ The unfilled shadows in this fixture leave the door very dark. The right night v
 [Sidewalk checks](../verification/bakery-fascia-walk.jpg) at y = 1.65 m and z = 6.75 m alternate x offsets of −7 and +7 m from each rotated site in the same order, first day then night. The entrances and names at −358 and −88 read clearly from both directions. The lamps cross some elevated views but leave these walking approaches clear. Both sites reach 60 for integration and overall. At −400 the corner street blade masks the name on the western approach. Leave integration and overall at 55 pending a corner layout review that preserves pedestrian signal visibility. All three now score 70 for color. The repeated design and artificial light limit realism.
 
 The display test passed graphically and headless. All seven locales passed the sign width check. The seven western doors remained reachable. Vehicle contact release and 21 delivery layouts passed. No street furniture or collision geometry moved.
+
+## Lindgatan corner and enamel street signs
+
+[Eight paired city views](../verification/bakery-corner.jpg) show the previous layout on the left of each pair. The signpost at the southeast corner moved from (−406.8, 7.8) to (−408.4, 9.35) on the grass. Its roadside and breakable bounds follow its new position. Three west sidewalk poses now clear the bakery lettering, including the repeated evening view at x = −407. The [four approach crops](../verification/bakery-crossing.jpg) show the street names and signal heads at this crossing. The stopped police car still obscures part of the pole from the south. The bakery at −400 reaches 60 for integration and 60 overall, matching the other seven. The address and tram scenarios checked 75 corners, 18 street names, 76 addresses, all six tram crossings and all eight signal phases. The address test now checks nine lines of sight against each panel here.
+
+[Close and oblique views](../verification/street-panels.jpg) compare the old overlapping plates and new shared enamel mesh. [Stockholm street sign photographs](https://commons.wikimedia.org/wiki/Category:Street_signs_in_Stockholm_(standardized_model)) informed the dark outline and light face. Each of the 150 blades uses a single box. A material draws the rounded inset and the two steel fixing caps on each face. Lettering remains localized independently on each side.
+
+The corner sign assembly scores 65 for shape, 60 for detail, 70 for color, 60 for material, 60 for likeness and 65 for integration. The contrast survives the sampled oblique views. The pole and clamp still have square profiles, the caps have no relief and the generic typeface differs from the reference. The 60 overall is a provisional rating for this repeated design. Only the Lindgatan corner received the full visual approach check.
+
+### Four-post comparison
+
+Godot NG 26443087b, Linux Compatibility, eight llvmpipe workers at 960 × 760. Four posts spaced 16 m apart used the same two names, opposing labels and lighting. Each camera compared the blade builder from de454517 and the new builder in ABBA BAAB order and its inverse. Each block settled for four frames and timed 36. Values are median block means in milliseconds.
+
+| Camera position in metres | Draws | First order | Reverse order |
+| --- | ---: | ---: | ---: |
+| 9, 2, 10 | 33 → 27 | 2.99 → 2.52 | 2.72 → 1.97 |
+| 6, 1.65, 11 | 22 → 18 | 1.89 → 1.63 | 1.95 → 1.42 |
+| 11, 1.65, 5 | 22 → 18 | 1.91 → 1.54 | 1.38 → 1.19 |
+| 0, 1.5, 18 | 44 → 36 | 2.06 → 1.48 | 1.80 → 1.54 |
+| 0, 1.5, 32 | 44 → 36 | 1.21 → 0.98 | 1.51 → 1.31 |
+| 18, 1.5, 0 | 44 → 36 | 2.17 → 1.66 | 1.51 → 1.05 |
+
+An earlier 12-frame fixture had mixed distant results and leaked detached game resources at shutdown. The table uses an isolated host with the same box and sign helpers and clean shutdown. The in-game comparison toggled the prior panels and post position for visual checks only. Neither city-wide nor Windows frame rates can be inferred from this fixture.
