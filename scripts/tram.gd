@@ -786,6 +786,8 @@ func _ready() -> void:
 	studs.height = .012
 	studs.radial_segments = 8
 	studs.rings = 0
+	# The strip covers the entire underside of each stud.
+	studs.cap_bottom = false
 	studs.material = world._material(Color("#f3d67b"))
 	var tactile_pattern := MultiMesh.new()
 	tactile_pattern.transform_format = MultiMesh.TRANSFORM_3D
@@ -1524,9 +1526,23 @@ func _add_saloon_passengers(world: Node3D, saloon: Node3D) -> void:
 					0.0 if bay > 0.0 else PI, floor_y, .15 if window_seat else .09)
 
 
+func _rest_hands_on_lap(rider: Node3D) -> void:
+	for shoulder: Node3D in rider.get_meta("arms"):
+		var side := signf(shoulder.position.x)
+		shoulder.rotation = Vector3.ZERO
+		var sleeve := shoulder.get_child(0) as MeshInstance3D
+		sleeve.mesh = preload("res://characters/TramSleeve.obj")
+		sleeve.position = -shoulder.position
+		sleeve.scale.x = side
+		var hand := shoulder.get_child(1) as MeshInstance3D
+		var palm := Basis(Vector3(0, .92, -.392), Vector3(0, .392, .92), Vector3.RIGHT)
+		hand.basis = Basis.from_scale(Vector3(side, 1, 1)) * Basis(Vector3.UP, .24) * palm.orthonormalized()
+		hand.position = Vector3(side * .147, .816, -.303) - shoulder.position
+
 func _seat_passenger(world: Node3D, passengers: Node3D, cushion: Vector3,
 		yaw: float, floor_y: float, ankle_x: float) -> Node3D:
 	var rider: Node3D = world._add_seated_occupant(passengers, "Tram", Vector3.ZERO, false, false)
+	_rest_hands_on_lap(rider)
 	rider.rotation.y = yaw
 	rider.position = cushion - Vector3.UP * (.64 * rider.scale.y + .012)
 	var shoe_bottom := preload("res://characters/Trainer.obj").get_aabb().position.y

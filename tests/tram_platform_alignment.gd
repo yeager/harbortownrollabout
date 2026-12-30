@@ -13,6 +13,9 @@ func verify() -> void:
 	var shared_frame: Mesh
 	assert(tram.stations.size() == 4)
 	for station: Node3D in tram.stations:
+		var studs := (station.get_node("Raised tactile warning studs") as MultiMeshInstance3D).multimesh
+		var dome := studs.mesh as CylinderMesh
+		assert(dome.cap_top and not dome.cap_bottom)
 		var seat := station.get_node("Bench seat") as MeshInstance3D
 		var frame := station.get_node("Bench frame") as MeshInstance3D
 		assert(frame.position == seat.position and frame.mesh.get_surface_count() == 1)
@@ -41,6 +44,13 @@ func verify() -> void:
 		# The headless dummy renderer returns identity for every MultiMesh transform.
 		if DisplayServer.get_name() == "headless":
 			continue
+		var strip := station.get_node("Tactile strip") as MeshInstance3D
+		var bounds := strip.transform * strip.get_aabb()
+		for i in studs.instance_count:
+			var at := studs.get_instance_transform(i).origin
+			assert(at.y - dome.height * .5 <= bounds.end.y and at.y + dome.height * .5 > bounds.end.y)
+			assert(at.x - dome.bottom_radius >= bounds.position.x and at.x + dome.bottom_radius <= bounds.end.x)
+			assert(at.z - dome.bottom_radius >= bounds.position.z and at.z + dome.bottom_radius <= bounds.end.z)
 		for row in 3:
 			var centre := boards.get_instance_transform(row).origin
 			assert(centre.is_equal_approx(Vector3(3.72, .962 + .098 * row, 0)))

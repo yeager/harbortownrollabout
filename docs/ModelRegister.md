@@ -1,8 +1,8 @@
 # Runtime mesh source register
 
-290 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
+291 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
 
-## Characters (29)
+## Characters (30)
 
 | Source | Triangles | Materials | Images |
 | --- | ---: | ---: | ---: |
@@ -32,6 +32,7 @@
 | [RunningHand.obj](<../characters/RunningHand.obj>) | 1,600 | — | — |
 | [Sleeve.obj](<../characters/Sleeve.obj>) | 4,480 | — | — |
 | [Trainer.obj](<../characters/Trainer.obj>) | 2,944 | — | — |
+| [TramSleeve.obj](<../characters/TramSleeve.obj>) | 1,776 | — | — |
 | [Trouser.obj](<../characters/Trouser.obj>) | 4,224 | — | — |
 | [UpperSleeve.obj](<../characters/UpperSleeve.obj>) | 768 | — | — |
 | [commuter.glb](<../characters/commuter.glb>) | 24,472 | 1 | 3 |

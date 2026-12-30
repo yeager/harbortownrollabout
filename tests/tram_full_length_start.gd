@@ -34,6 +34,36 @@ func display_matches_stop(display: Label3D, destination: String) -> bool:
 	return display.is_visible_in_tree() and display.text == expected and width <= float(display.get_meta("available_width")) + .001
 
 
+func check_resting_hands(rider: Node3D) -> void:
+	var arms: Array = rider.get_meta("arms")
+	assert(arms.size() == 2)
+	var legs := rider.get_node("Tram passenger legs") as Node3D
+	for arm: Node3D in arms:
+		var sleeve := arm.get_child(0) as MeshInstance3D
+		var hand := arm.get_child(1) as MeshInstance3D
+		assert(sleeve.mesh == preload("res://characters/TramSleeve.obj"))
+		var side := signf(arm.position.x)
+		var pose := arm.transform * hand.transform
+		var cuff := (arm.transform * sleeve.transform) * Vector3(.163, .857, -.250)
+		assert(cuff.distance_to(pose * Vector3(0, .060, 0)) < .025)
+		assert(pose.origin.x * side > .1 and pose.basis.x.y > .85 and pose.basis.z.x * side > .9)
+		# Both knees use the same height, but wheel housings change the shins.
+		var trousers := legs.get_child(0 if side < 0 else 2) as MeshInstance3D
+		var faces := trousers.mesh.get_faces()
+		var closest := INF
+		var vertices: PackedVector3Array = hand.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		for v in vertices:
+			var point := pose * v
+			if point.y > .803:
+				continue
+			for i in range(0, faces.size(), 3):
+				var hit = Geometry3D.ray_intersects_triangle(point + Vector3.UP * .04,
+						Vector3.DOWN, faces[i], faces[i + 1], faces[i + 2])
+				if hit != null:
+					closest = minf(closest, point.y - hit.y)
+		assert(closest > -.005 and closest < .002, "Hand misses or penetrates the thigh")
+
+
 func verify() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -176,6 +206,7 @@ func verify() -> void:
 				quit(1)
 				return
 			for rider: Node3D in passengers.get_children():
+				check_resting_hands(rider)
 				var hips := car.to_local(rider.to_global(Vector3(0, .64, 0)))
 				if absf(hips.y - .978) > .005 or absf(hips.x) < .40:
 					push_error("Passenger is out of the seat")

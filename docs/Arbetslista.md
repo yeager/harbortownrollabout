@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Rest all 36 tram passenger hands on thighs and remove hidden platform stud bases](model-reviews/tram-passengers.md).
 - [x] [Seat the tram bench feet on the platform and combine the supports at all four stops](model-reviews/tram-bench-seat-20261219.md#anchored-frame).
 - [x] [Skip tram curve checks beyond the last indexed column and compare ground heights on two drives](test-reviews/road-height-grid-20261227.md#eastern-limit-of-curved-tram-surfaces).
 - [x] [Compare the three local Tripo pedestrians at three distances](model-reviews/quay-tripo-standing.md#street-and-portrait-check).
