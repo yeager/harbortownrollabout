@@ -479,13 +479,34 @@ func assert_operator_pose(game: Node3D, farm: Node3D) -> void:
 	assert(farm.combine.to_local(farm.monitor_speed.global_position).x > driver.position.x)
 	assert(is_equal_approx(driver.position.y + .66 * driver.scale.y, 2.548))
 	var arms: Array = driver.get_meta("arms")
-	var lever_target: Vector3 = farm.lever_grip.to_global(farm.lever_grip.get_aabb().get_center()) + Vector3.UP * .043
+	var lever_target: Vector3 = farm.lever_grip.to_global(Vector3(.020, .042, .040))
 	var rim_target: Vector3 = farm.steering_wheel.to_global(Vector3(.15,.053,.025))
 	for index in 2:
 		var hand: Node3D = arms[index].get_node("Hand")
 		var target := rim_target if index == 0 else lever_target
 		assert(hand.to_global(game.PALM_GRIP).distance_to(target) < .001)
 		assert(arms[index].global_position.distance_to(target) < .74 * driver.scale.y)
+	# For each hand vertex, use the outermost face plane of the convex grip.
+	var cap: MeshInstance3D = farm.lever_grip
+	var faces := cap.mesh.get_faces()
+	var planes: Array[Plane] = []
+	for i in range(0, faces.size(), 3):
+		var face := Plane(faces[i], faces[i + 1], faces[i + 2])
+		if not face.normal.is_zero_approx():
+			planes.append(-face if face.d < 0 else face)
+	var palm := arms[1].get_node("Hand") as MeshInstance3D
+	var cuff := arms[1].get_node("Forearm") as MeshInstance3D
+	var wrist := palm.to_global(Vector3.UP * .060)
+	assert(cuff.to_global(Vector3.DOWN * .325).distance_to(wrist) < .017)
+	var to_cap := cap.global_transform.affine_inverse() * palm.global_transform
+	var nearest := INF
+	for vertex: Vector3 in palm.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		var point := to_cap * vertex
+		var distance := -INF
+		for plane in planes:
+			distance = maxf(distance, plane.distance_to(point))
+		nearest = minf(nearest, distance)
+	assert(absf(nearest) < .001, "The driving hand must touch the lever without sinking through it")
 	for boot_name in ["Left boot", "Right boot"]:
 		var boot := driver.get_node("Combine driving legs").get_node(boot_name) as MeshInstance3D
 		var sole := boot.to_global(Vector3.UP * boot.get_aabb().position.y)

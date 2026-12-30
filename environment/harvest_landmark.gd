@@ -297,7 +297,13 @@ func _pose_operator_hands() -> void:
 	var radial := (local * grip).slide(up).normalized()
 	hand.basis = Basis(radial, up, -radial.cross(up))
 	city._fit_driver_arm(arm, rim, Vector3.UP * .060)
-	city._fit_combine_hand(arms[1], lever_grip.to_global(lever_grip.get_aabb().get_center()) + Vector3.UP * .043)
+	# Rest the palm across the cap with curled fingers over the front lip.
+	var right_arm: Node3D = arms[1]
+	var right_hand := right_arm.get_node("Hand") as MeshInstance3D
+	var lever_local := right_arm.global_basis.orthonormalized().inverse() * lever_grip.global_basis
+	right_hand.basis = lever_local * Basis(Vector3.UP, Vector3.FORWARD, Vector3.LEFT)
+	var target := lever_grip.to_global(Vector3(.020, .042, .040))
+	city._fit_driver_arm(right_arm, target, Vector3.UP * .060)
 
 func _mount_cab_controls(model: Node3D) -> void:
 	drive_lever = Node3D.new()
