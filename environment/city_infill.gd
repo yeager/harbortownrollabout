@@ -377,6 +377,11 @@ func build(city: Node3D) -> void:
 			for index in shell.mesh.get_surface_count():
 				var finish := shell.mesh.surface_get_material(index)
 				match finish.resource_name:
+					"Terrace concrete":
+						var terrace := ShaderMaterial.new()
+						terrace.shader = preload("res://environment/venue_terrace.gdshader")
+						terrace.set_shader_parameter("mineral", preload("res://art/surfaces/mineral.png"))
+						shell.set_surface_override_material(index, terrace)
 					"Nickel":
 						salon_steps.shader = preload("res://environment/venue_steps.gdshader")
 						shell.set_surface_override_material(index, salon_steps)

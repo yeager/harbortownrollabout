@@ -179,3 +179,22 @@ The second trial enabled backface culling on seven opaque facade finishes, inclu
 | Landing | 65.58 → 61.28 | 53.24 → 48.69 |
 
 This reduces some of the terrace cost. A net improvement over the original smaller building remains unproven.
+
+## Terrace finishes
+
+The private street photograph shows a darker stair-side block than the previous almost white terrace. [Doka formwork imagery](https://www.doka.com/hu/news/news/framax-Xlife-plus-video) informed the restrained variation in the concrete. The shader uses the existing mineral texture. No source pixels were copied.
+
+[Street, entrance and rear views](../verification/venue-finishes.jpg) compare the imported finish on the left with the new one on the right, by day and night. The shared mesh includes 40 concrete triangles, 72 rear vent triangles and 192 bicycle spoke triangles. Vertex positions distinguish the fittings above the deck and behind the wall. The Venue scenario checks all three corners of every triangle against those ranges. Recheck them when editing the terrace. The concrete has a darker foot and grain-dependent roughness. The slats and spokes use a satin metal response.
+
+An initial three-texture trial made the doorway surround too dark and increased median frame time in five of six views. The second trial uses one mineral sample. The following table compares the original with that second trial in one paused drive on pinned Godot NG 26443087b under Linux Compatibility with llvmpipe. Each ABBA BAAB block settled for five frames and timed twelve. Values are median block means in milliseconds.
+
+| Camera | Original | Revised | Draws in both |
+| --- | ---: | ---: | ---: |
+| Street day | 48.63 | 49.75 | 192 |
+| Street night | 50.08 | 48.38 | 111 |
+| Entrance day | 58.42 | 56.55 | 161 |
+| Entrance night | 40.63 | 41.04 | 113 |
+| Rear day | 64.71 | 63.74 | 717 |
+| Rear night | 60.01 | 54.71 | 237 |
+
+Results are mixed. No general FPS or Windows conclusion follows. The whole building stays at 55/100 because the standalone silhouette and simplified surroundings still differ from the street photograph.

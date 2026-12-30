@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Separate Venue terrace concrete from vent slats and bicycle spokes on the shared surface](model-reviews/venue-whole-building-20261227.md#terrace-finishes)
 - [x] [Index junction footprints for vehicle overlap checks](test-reviews/traffic-lane-scan-20261227.md#vehicle-overlap-at-junctions)
 - [x] [Fit the rear lamp assemblies and align both indicators on the family hatchback](model-reviews/road-fleet.md#family-hatchback-rear-lamps)
 - [x] [Remove family hatchback rear corner spikes and fit a curved window seal and wiper](model-reviews/road-fleet.md#family-hatchback-rear-window)

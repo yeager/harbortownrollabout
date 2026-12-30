@@ -139,10 +139,29 @@ func _check_landing(arrays: Array) -> void:
 			assert(supported, "Gap in Venue landing at %s" % Vector2(x, z))
 
 func _check_terrace(shell: MeshInstance3D) -> void:
-	for label in ["Linen", "Brass", "Silvered mirror", "Ink", "Opal", "Venue timber", "Terrace concrete"]:
+	for label in ["Linen", "Brass", "Silvered mirror", "Ink", "Opal", "Venue timber"]:
 		assert(shell.get_active_material(surface(shell, label)).cull_mode == BaseMaterial3D.CULL_BACK)
 	assert(shell.get_active_material(surface(shell, "Clear facade")).cull_mode == BaseMaterial3D.CULL_DISABLED)
-	var concrete: PackedVector3Array = shell.mesh.surface_get_arrays(surface(shell, "Terrace concrete"))[Mesh.ARRAY_VERTEX]
+	var slot := surface(shell, "Terrace concrete")
+	assert(shell.mesh.surface_get_material(slot).cull_mode == BaseMaterial3D.CULL_BACK)
+	var terrace := shell.get_active_material(slot) as ShaderMaterial
+	assert(terrace.shader == preload("res://environment/venue_terrace.gdshader"))
+	assert(terrace.shader.code.contains("render_mode cull_back;"))
+	assert(terrace.get_shader_parameter("mineral") is Texture2D)
+	# Flat hardware selection must agree across every triangle.
+	var arrays := shell.mesh.surface_get_arrays(slot)
+	var concrete: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var counts := [0, 0, 0]
+	for i in range(0, indices.size(), 3):
+		var kind := -1
+		for j in 3:
+			var p := concrete[indices[i + j]]
+			var group := 2 if p.y > 3.11 else (1 if p.z < -2.365 and p.y < 2.95 else 0)
+			assert(kind == -1 or kind == group)
+			kind = group
+		counts[kind] += 1
+	assert(counts == [40, 72, 192])
 	var ink: PackedVector3Array = shell.mesh.surface_get_arrays(surface(shell, "Ink"))[Mesh.ARRAY_VERTEX]
 	# The terrace meets the last tread at the same height. A railing must not cross the opening.
 	assert(Array(concrete).any(func(p: Vector3): return p.distance_to(Vector3(-5.7615, 3.10, -2.395)) < .002))
