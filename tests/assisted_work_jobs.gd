@@ -251,13 +251,23 @@ func check() -> void:
 		quit(1)
 		return
 	var lowest_log := INF
+	var pile_contacts := 0
 	for log: MeshInstance3D in logs:
 		var bounds := log.global_transform * log.get_aabb()
+		var finish := log.material_override as ShaderMaterial
+		assert(finish.shader == preload("res://environment/timber_end_grain.gdshader"))
+		assert(is_equal_approx(finish.get_shader_parameter("radius"), log.mesh.top_radius))
+		for other: MeshInstance3D in logs:
+			if other.get_index() >= log.get_index(): continue
+			var gap := log.position.distance_to(other.position) - float(log.mesh.top_radius + other.mesh.top_radius)
+			assert(gap > -.0001, "Sawmill logs interpenetrate")
+			if gap < .0001: pile_contacts += 1
 		lowest_log = minf(lowest_log, bounds.position.y)
 		if hall_min_x - bounds.end.x < .45 or bounds.position.x - loading_edge < .35:
 			printerr("Sawmill logs obstruct the wall or marked delivery lane")
 			quit(1)
 			return
+	assert(pile_contacts == 16, "Six lateral contacts and ten diagonal supports")
 	for index in range(2):
 		var sleeper := sawmill_model.get_node("Log pile sleeper %d" % index) as MeshInstance3D
 		var bounds := sleeper.global_transform * sleeper.get_aabb()

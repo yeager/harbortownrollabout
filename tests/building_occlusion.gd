@@ -5,7 +5,7 @@ func _initialize() -> void:
 	verify.call_deferred()
 
 func verify() -> void:
-	for flag in ["--brewery-views", "--courtyard-views", "--villa-views", "--workshop-views", "--west-north-views", "--ward-views", "--atlas-views", "--east-north-views", "--east-south-views"]:
+	for flag in ["--sawmill-views", "--brewery-views", "--courtyard-views", "--villa-views", "--workshop-views", "--west-north-views", "--ward-views", "--atlas-views", "--east-north-views", "--east-south-views"]:
 		if flag in OS.get_cmdline_user_args():
 			await compare_views(flag)
 			return
@@ -261,12 +261,17 @@ func verify() -> void:
 		assert(item.occluder.size.is_equal_approx(item.core_bounds.size))
 	var courtyard := game.city_infill.get_node("western_courtyard_homes") as Node3D
 	var halls: Array[Node] = game.find_children("Brewery occluder", "OccluderInstance3D", true, false)
-	assert(halls.size() == 1)
+	halls.append_array(game.find_children("Sawmill occluder", "OccluderInstance3D", true, false))
+	assert(halls.size() == 2)
 	for hall_core: SolidCore in halls:
 		var hall := hall_core.get_parent() as MeshInstance3D
 		assert(hall.mesh is BoxMesh and hall.is_visible_in_tree() and hall.layers)
-		assert(hall == game.get_node("Kornvik/Brewery production hall"))
-		assert(hall.get_active_material(0).shader == preload("res://environment/brewery_cladding.gdshader"))
+		if hall_core.name == &"Brewery occluder":
+			assert(hall == game.get_node("Kornvik/Brewery production hall"))
+			assert(hall.get_active_material(0).shader == preload("res://environment/brewery_cladding.gdshader"))
+		else:
+			assert(hall == game.get_node("Work vehicle yard/Sawmill/Sawmill hall"))
+			assert(hall.get_active_material(0).transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
 		assert(hall_core.core_bounds.is_equal_approx(hall.get_aabb().grow(-.18)))
 		assert(hall_core.position.is_equal_approx(hall_core.core_bounds.get_center()))
 		assert(hall_core.occluder.size.is_equal_approx(hall_core.core_bounds.size))
@@ -379,7 +384,7 @@ func compare_views(flag: String) -> void:
 	game.time_mode = 0
 	game._update_daylight(0)
 	game.process_mode = Node.PROCESS_MODE_DISABLED
-	if flag in ["--villa-views", "--courtyard-views", "--brewery-views"]:
+	if flag in ["--villa-views", "--courtyard-views", "--brewery-views", "--sawmill-views"]:
 		await compare_box_cores(game, flag)
 		return
 	var building := game.get_node("Harbor Town hospital") as Node3D
@@ -465,7 +470,17 @@ func compare_views(flag: String) -> void:
 
 func compare_box_cores(game: Node3D, flag: String) -> void:
 	var courtyard := flag == "--courtyard-views"
-	var brewery := flag == "--brewery-views"
+	var industrial := flag in ["--brewery-views", "--sawmill-views"]
+	if flag == "--sawmill-views":
+		# Pausing gameplay leaves shader TIME running on the nearby training pool.
+		var frozen := false
+		for surface in game.amphibious_rescue_job.get_children():
+			if surface is MeshInstance3D and surface.mesh is PlaneMesh:
+				var shader: Shader = surface.material_override.shader
+				assert("TIME" in shader.code)
+				shader.code = shader.code.replace("TIME", "1.0")
+				frozen = true
+		assert(frozen)
 	var camera := Camera3D.new()
 	root.add_child(camera)
 	camera.make_current()
@@ -474,11 +489,11 @@ func compare_box_cores(game: Node3D, flag: String) -> void:
 	var guard = game.solid_core_camera_guard
 	var parent: Node = game.city_infill if courtyard else game.suburban_villas
 	var label := "Courtyard occluder*" if courtyard else "Villa occluder"
-	if brewery:
+	if industrial:
 		parent = game
-		label = "Brewery occluder"
+		label = "Brewery occluder" if flag == "--brewery-views" else "Sawmill occluder"
 	var cores := parent.find_children(label, "OccluderInstance3D", true, false)
-	assert(cores.size() == (1 if brewery else (2 if courtyard else 4)))
+	assert(cores.size() == (1 if industrial else (2 if courtyard else 4)))
 	for core: SolidCore in cores:
 		camera.global_position = core.global_position
 		guard.refresh()
@@ -497,14 +512,14 @@ func compare_box_cores(game: Node3D, flag: String) -> void:
 				var side := signf(core.position.x)
 				offsets = [Vector3(0,0,12), Vector3(10*side,0,-2), Vector3(-4.15*side,0,0),
 					Vector3(0,1,-12), Vector3(8*side,3,7), Vector3(-4.15*side,0,8)]
-			if brewery:
+			if industrial:
 				offsets = [Vector3(0,0,15), Vector3(-19,0,2), Vector3(19,0,-2),
 					Vector3(0,1,-15), Vector3(-17,4,-12), Vector3(17,4,12)]
 			for offset: Vector3 in offsets:
 				camera.look_at_from_position(center + offset, center)
 				guard.refresh()
 				assert(root.use_occlusion_culling)
-				for frame in (16 if index == 0 else 2):
+				for frame in (16 if index == 0 or flag == "--sawmill-views" else 2):
 					await RenderingServer.frame_post_draw
 				var pixels := root.get_texture().get_image().get_data()
 				calls += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)

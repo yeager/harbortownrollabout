@@ -14486,6 +14486,7 @@ func _refresh_core_guard() -> void:
 	solid_core_camera_guard.cores.append_array(suburban_villas.find_children("Villa occluder", "OccluderInstance3D", true, false))
 	solid_core_camera_guard.cores.append_array(city_infill.find_children("Courtyard occluder*", "OccluderInstance3D", true, false))
 	solid_core_camera_guard.cores.append_array(find_children("Brewery occluder", "OccluderInstance3D", true, false))
+	solid_core_camera_guard.cores.append_array(find_children("Sawmill occluder", "OccluderInstance3D", true, false))
 	solid_core_camera_guard.prepare_static_bounds()
 	solid_core_camera_guard.requested_enabled = building_occlusion_requested
 
@@ -14531,7 +14532,9 @@ func _add_building_occluders() -> int:
 	count += _add_townhouse_occluders()
 	var hall := get_node("Kornvik/Brewery production hall") as MeshInstance3D
 	_add_solid_box_core(hall, hall.get_aabb(), "Brewery occluder")
-	count += 1
+	var mill := get_node("Work vehicle yard/Sawmill/Sawmill hall") as MeshInstance3D
+	_add_solid_box_core(mill, mill.get_aabb(), "Sawmill occluder")
+	count += 2
 	# The villa windows sit on solid box walls. Leave the roof and porch clear.
 	for wall: MeshInstance3D in suburban_villas.find_children("Painted timber walls", "MeshInstance3D", true, false):
 		_add_solid_box_core(wall, wall.get_aabb(), "Villa occluder")

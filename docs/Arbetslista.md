@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Verify sawmill occlusion and repair stockpile spacing and cut faces](test-reviews/sawmill-coverage.md)
 - [x] [Cull hidden scenery behind the Kornvik production hall and check six views](test-reviews/brewery-coverage.md)
 - [x] [Group fixed headlamp hardware on five work trucks and verify active lighting](test-reviews/carrier-optic-shadows.md#grouping-fixed-parts)
 - [x] [Seat the pump grating below its rim and remove buried ends](model-reviews/north-fleet.md#grate-clearance)

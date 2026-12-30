@@ -375,6 +375,14 @@ func restore_blower_lane(ground_work) -> void:
 			var row := Transform3D(Basis.IDENTITY, snow.global_position)
 			ground_work.sweep(row, row, Vector3.LEFT*1.10, Vector3.RIGHT*1.10, false)
 
+func _log_finish(radius: float, index: int) -> ShaderMaterial:
+	var wood := ShaderMaterial.new()
+	wood.shader = preload("res://environment/timber_end_grain.gdshader")
+	wood.set_shader_parameter("grain_map", preload("res://art/surfaces/timber_grain.png"))
+	wood.set_shader_parameter("radius", radius)
+	wood.set_shader_parameter("variation", float(index) * 2.4)
+	return wood
+
 func _build_sawmill() -> void:
 	var mill := _pivot(self, "Sawmill", TIMBER_DELIVERY - SITE)
 	var apron_start := WALK_BACK_Z - TIMBER_DELIVERY.z
@@ -404,11 +412,15 @@ func _build_sawmill() -> void:
 		_box(mill, "Log pile sleeper %d" % index, Vector3(2.36,.07,.22),
 			Vector3(3.75,-.005,-.75 + index * 3.5), Color("#84654b"))
 	var pile_bounds := AABB()
+	const RADIUS := .29
 	for layer in range(3):
+		# Adjacent centers form equilateral triangles in cross-section.
+		var height := .03 + RADIUS + layer * RADIUS * sqrt(3.0)
 		for log in range(4-layer):
-			var stock := _cylinder(mill, "Mill log pile", .29, 5.2,
-				Vector3(3.75 + (log-(3.0-layer)*.5)*.57,.32+layer*.47,1), Color("#795237"), Vector3.BACK)
-			stock.material_override = preload("res://environment/bark.tres")
+			var x := 3.75 + (2 * log - (3 - layer)) * RADIUS
+			var stock := _cylinder(mill, "Mill log pile", RADIUS, 5.2,
+				Vector3(x, height, 1), Color("#795237"), Vector3.BACK)
+			stock.material_override = _log_finish(RADIUS, layer * 4 + log)
 			var bounds := stock.global_transform * stock.get_aabb()
 			pile_bounds = bounds if not pile_bounds.has_volume() else pile_bounds.merge(bounds)
 	city.roadside_solids.append(pile_bounds.grow(.05).expand(
@@ -2220,12 +2232,7 @@ func build_timber_truck(parent: Node3D) -> void:
 			var length := 4.65 + float((log+layer*2)%4)*.073
 			var stock := _pivot(parent, "Timber stock %d %d" % [layer, log], Vector3(section.x,section.y,z))
 			var bark := _cylinder(stock, "Bark", section.z, length, Vector3.ZERO, WHITE, Vector3.BACK)
-			var wood := ShaderMaterial.new()
-			wood.shader = preload("res://environment/timber_end_grain.gdshader")
-			wood.set_shader_parameter("grain_map", preload("res://art/surfaces/timber_grain.png"))
-			wood.set_shader_parameter("radius", section.z)
-			wood.set_shader_parameter("variation", float(index) * 2.4)
-			bark.material_override = wood
+			bark.material_override = _log_finish(section.z, index)
 	const Crane = preload("res://environment/timber_crane.gd")
 	_outriggers(parent, 3.70, Crane.WORK_REACH, Crane.STOWED_REACH, Crane.STOWED_LIFT)
 	var crane := _pivot(parent,"Crane slew pivot",Vector3(0,1.32,4.02))
