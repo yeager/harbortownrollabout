@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Group moving A-tractor fasteners by wheel and verify the assembled model and city replay](test-reviews/traffic-tractor-distance.md#rolling-fasteners-on-the-traffic-a-tractor).
 - [x] [Fit four south quay ship lines around the bollards, share the meshes and verify clearance during wake tests](model-reviews/quay-bollard-eyes.md).
 - [x] [Lower the rally coupe spoiler, check the hatch supports on both cars and compare cabin detail ranges](model-reviews/district-fleet.md#rally-coupe-spoiler).
 - [x] [Stop at the highest matching road surface and verify paving, seam heights and driving views](test-reviews/road-height-grid-20261227.md#highest-overlapping-road-surface).

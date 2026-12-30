@@ -23864,6 +23864,9 @@ func _spawn_traffic(scene_path: String, x: float, lane_z: float, direction: floa
 	traffic_data.append({"pedals":pedals,"mass_kg": Mass.for_model(scene_path), "tractor":is_a_tractor, "horn":traffic_horn, "horn_wait":0.0, "queue_honk":false, "actor": actor, "model": model, "direction": direction, "cruise": speed_value, "wheels": _rig_wheels(model), "brake_lens": _brake_lens(model),
 		"speed": speed_value, "length": half_size.y,
 		"width": half_size.x, "render_radius": half_size.length(), "turn_signals": turn_signals})
+	if is_a_tractor:
+		for wheel: Node3D in traffic_data.back().wheels:
+			_batch_tractor_fasteners(wheel)
 	var road_id := VEHICLE_SCENES_ALL.find(scene_path)
 	if road_id in EVERYDAY:
 		var car := traffic_data.back() as Dictionary
@@ -30269,6 +30272,30 @@ func _limit_bicycle_traffic_trim(model: Node3D) -> void:
 				part.visibility_range_end = 25.0
 				part.visibility_range_end_margin = 3.0
 				break
+
+func _batch_tractor_fasteners(wheel: Node3D) -> void:
+	# The GLB exports separate resources for five identical parts of each kind.
+	# Instance them on their own rolling pivot, retaining native LODs and UVs.
+	for prefix in ["Wheel bolt recess", "Wheel lug nut"]:
+		var parts := wheel.find_children(prefix + "*", "MeshInstance3D", false, false)
+		if parts.size() != 5:
+			continue
+		var first: MeshInstance3D = parts[0]
+		var instances := MultiMesh.new()
+		instances.transform_format = MultiMesh.TRANSFORM_3D
+		instances.mesh = first.mesh
+		instances.instance_count = parts.size()
+		for i in parts.size():
+			instances.set_instance_transform(i, parts[i].transform)
+		var ring := MultiMeshInstance3D.new()
+		ring.name = prefix + " circle"
+		ring.multimesh = instances
+		ring.material_override = first.get_active_material(0)
+		ring.visibility_range_end = first.visibility_range_end
+		ring.visibility_range_end_margin = first.visibility_range_end_margin
+		wheel.add_child(ring)
+		for part in parts:
+			part.free()
 
 # Only the traffic copy. Keep the driver, moving wheel spokes, lights and
 # the slow vehicle triangle intact, including in mirrors.

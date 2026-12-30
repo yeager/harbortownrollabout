@@ -14,7 +14,8 @@ func check() -> void:
 		if not entry.get("tractor", false):
 			continue
 		tractor_found = true
-		for prefix: String in ["Gauge graduations", "Bed rib", "Wheel bolt recess", "Wheel lug nut", "Antenna mast ", "Scuttle ventilation slot"]:
+		check_tractor_rings(game, entry)
+		for prefix: String in ["Gauge graduations", "Bed rib", "Antenna mast ", "Scuttle ventilation slot"]:
 			var details: Array = entry.model.find_children(prefix + "*", "MeshInstance3D", true, false)
 			assert(not details.is_empty())
 			var limit := 75.0 if prefix == "Scuttle ventilation slot" else 35.0
@@ -231,6 +232,30 @@ func check() -> void:
 	await check_pickup_layout(game)
 	print("Traffic camera range passed")
 	game._finish_quit(false)
+
+func check_tractor_rings(game, entry: Dictionary) -> void:
+	var source := preload("res://vehicles/a_traktor.glb").instantiate() as Node3D
+	entry.actor.add_child(source)
+	source.transform = entry.model.transform
+	var wheels: Array[Node3D] = game._rig_wheels(source)
+	assert(wheels.size() == 4 and entry.wheels.size() == 4)
+	for i in wheels.size():
+		var wheel: Node3D = entry.wheels[i]
+		for prefix in ["Wheel bolt recess", "Wheel lug nut"]:
+			var parts := wheels[i].find_children(prefix + "*", "MeshInstance3D", false, false)
+			assert(parts.size() == 5 and wheel.find_children(prefix + "*", "MeshInstance3D", false, false).is_empty())
+			var ring := wheel.get_node(prefix + " circle") as MultiMeshInstance3D
+			assert(ring.visibility_range_end == 35.0 and ring.visibility_range_end_margin == 5.0)
+			assert(ring.transform == Transform3D.IDENTITY and ring.multimesh.instance_count == 5)
+			var geometry := ring.multimesh.mesh.surface_get_arrays(0)
+			for j in parts.size():
+				var part: MeshInstance3D = parts[j]
+				assert(part.mesh.surface_get_arrays(0) == geometry)
+				assert(part.get_active_material(0) == ring.material_override)
+				# The dummy renderer returns identity for every MultiMesh transform.
+				if DisplayServer.get_name() != "headless":
+					assert(part.transform.is_equal_approx(ring.multimesh.get_instance_transform(j)))
+	source.free()
 
 func check_rear_occlusion(game) -> void:
 	var quality = game.graphics_quality

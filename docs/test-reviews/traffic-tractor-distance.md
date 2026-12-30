@@ -39,3 +39,22 @@ The original body batch excluded wheels. This follow-up targets 40 rotating lug 
 | Front oblique | 946 | 862 | 30.74 | 28.37 | 12 |
 
 Draw counts dropped about 9% at distance. One side view slowed down and the largest single channel change was 121 in the front oblique view. The camera range, wheel roll (6,720 checks) and junction queue scenarios passed. No city-wide or Windows FPS conclusion follows.
+
+## Rolling fasteners on the traffic A-tractor
+
+The [earlier body trial](traffic-atractor-target-amd-20261219.md) excluded the wheels. The 35 m limit still left 40 individual fastener draws per full pass nearby. A first trial joining the meshes changed the direction of the brushed finish in a close view. The final version retains the source meshes, drawing five graphite recesses and five metal nuts in two MultiMeshes per wheel. The 35 m cutoff and 5 m margin still apply. The player model stays unchanged. The five positions around the centre cap are visible in the [wheel removal reference](https://www.ifixit.com/Guide/1985%2B1986%2B1987%2B1988%2BVolvo%2B740%2BBrake%2BPads%2BReplacement/3850). The material score remains 60.
+
+The comparison uses the assembled traffic model in isolation on Linux, Godot NG 26443087b, Compatibility, eight llvmpipe workers, Xvfb at 960 × 760 and directional shadows. The original parts were attached to the same rolling pivots and visibility switched between versions. Each view ran ABBA BAAB BAAB ABBA. Each block settled for four frames, then rolled the wheels and moved the camera laterally for twelve measured frames. Times are medians of eight block means per version. Pixel counts compare one full frame per version at the same final angle.
+
+| View | Original draws | Revised draws | Original ms | Revised ms | Changed pixels |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Wheel detail | 640 | 600 | 85.54 | 88.61 | 121 |
+| Front oblique | 1171 | 1107 | 82.82 | 83.68 | 4 |
+| Side | 1743 | 1650 | 80.24 | 80.70 | 9 |
+| Rear oblique | 1249 | 1177 | 66.48 | 65.70 | 2 |
+| Opposite side | 1171 | 1107 | 55.29 | 53.75 | 1 |
+| Beyond cutoff | 1213 | 1213 | 47.90 | 49.34 | 0 |
+
+[Front wheel comparison, original left](../verification/traffic-tractor-rings.png). The largest channel difference was 3/255 in this crop and 1/255 or less in every other view. The isolated test reduced draws by 40–93 where the fasteners were visible. Two of those five views were faster. The difference beyond cutoff, with identical draws and pixels, highlights timing variation. No reliable FPS gain or Windows result follows. A trial overlapping other graphical runs encountered swap pressure and was discarded before the standalone run.
+
+Against 839fd01e, seed 74 matched all 1,210 steps of the city replay by transform digest and all pixels at steps 125, 350, 600, 779, 930 and 1209. The camera range scenario compared geometry and materials against a second import and checked all forty local transforms on the graphical renderer. The dummy renderer returns identity for these transforms. Wheel roll passed 6,720 checks and the junction queue scenario passed.
