@@ -56,6 +56,7 @@ func build(game) -> bool:
 	var fixed: PackedVector3Array = []
 	var dynamic: Dictionary = {}
 	for part: MeshInstance3D in owner_ferry.find_children("*","MeshInstance3D",true,false):
+		if part.is_in_group(&"ferry_crew_lod"): continue
 		if part.mesh == null or part.layers == 0 or not _visible_below(part,owner_ferry): continue
 		var group: Node3D = owner_ferry
 		var parent := part.get_parent()
@@ -105,6 +106,7 @@ func build(game) -> bool:
 	return true
 
 func _person_part(part: Node3D) -> bool:
+	if part.is_in_group(&"ferry_crew_body"): return true
 	var current: Node = part.get_parent()
 	while current != owner_ferry and current != null:
 		if current.has_meta("arms") and current.has_meta("legs"): return true

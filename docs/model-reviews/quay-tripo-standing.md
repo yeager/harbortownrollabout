@@ -213,3 +213,25 @@ A separate local Tripo HD 3.5 text generation produced a fictional adult with sw
 After decoding the compressed original, Blender reduced the mesh from 210,566 to 23,162 triangles while protecting the face. The 2K surface maps remain. Raising head roughness and suppressing metallic response reduced a distracting eyebrow highlight. Bob reported closed geometry. The GLB has 15 joints, normalized weights, at most four influences per vertex and no zero-area triangles. Both soles are within 1 mm of the floor.
 
 The pinned Godot NG Compatibility renderer on Linux showed the full body, three head angles and a separate two-elbow flex. Blender reopened the packed project with all three maps. Fingers remain simplified and the face has no animation controls. This is a standalone candidate without city placement or measured frame-rate results.
+
+## Lotten upper deck
+
+The local source launcher can load Models/Deckhand.glb from the optional quay cast. The standing crew member rides on the promenade facing the pier. The shoulder adjustments bring both hands closer to the trousers. His head tilts toward the landing. The private mesh stays outside the packaged game. The optional Street/Deckhand.glb shares the close material and skeleton from 9 m. Both have a 36 m visibility limit with a 2 m margin. Without either file the standard ferry is unchanged. With only the near file the full model remains until the distance limit.
+
+Bob found both surfaces closed. The reduced export has 4,168 triangles, 15 joints, four or fewer weights per vertex and no zero-area faces. It came from the welded Blender rig before the GLB round trip. Decimating the reimported mesh split the UV seams and produced open boundaries, so that version was discarded. Only the near body contributes a 12-triangle walking obstacle. The second render mesh adds no collision.
+
+Run tools/check_quay_routes.gd with the same menu arguments as the local launcher to check boot contact, deck clearance, material sharing and greetings. The full walking scenario also ran with the crew factory installed before adding the main scene to the tree. Both helm directions, stair trips and recovery passed. The ordinary ferry passenger and full walking scenarios passed without private assets.
+
+### Detail comparison
+
+Godot NG 26443087b on Linux, Compatibility, llvmpipe with eight workers, 960 × 760, vertical field of view 39°. The same model used either the full mesh or the reduced mesh after four settling frames. Times are median block means in ms, four blocks per state in ABBA BAAB order. Isolated runs used 50 frames per block and repeated with reversed states and cameras. City blocks used ten frames each. Other local tests overlapped and absolute times varied.
+
+| Range | Isolated | Isolated reversed | City |
+| --- | ---: | ---: | ---: |
+| 10 m | 14.62 → 9.51 | 25.15 → 19.13 | 140.78 → 160.51 |
+| 16.6 m | 14.15 → 8.32 | 14.00 → 10.87 | 112.50 → 124.37 |
+| 24.8 m | 13.42 → 6.97 | 7.91 → 4.78 | 141.00 → 126.08 |
+
+The isolated model took one draw at both levels and showed 22–48% lower frame times. City views each submitted 37,988 fewer primitives at unchanged draw counts. Two city medians increased and one decreased. These comparisons do not establish an overall frame-rate improvement or Windows performance.
+
+Local Review/Lotten.jpg shows the revised arm position, face, deck and pier views. Review/Lotten-distance.jpg includes night lighting, the 42 m cutoff and paired crops from all three ranges. The ochre waterproof fabric and bright sleeve bands read clearly, though sunlight still washes out the forehead. The provisional 60/100 minimum reflects the static pose and missing facial motion. Clothing fidelity is judged against the workwear reference above. The face is fictional.

@@ -18,6 +18,25 @@ func _review() -> void:
 		assert(game.vehicle_index == 2)
 	game.set_process(false)
 	game._change_seat()
+	if FileAccess.file_exists(args[1].path_join("Models/Deckhand.glb")):
+		var crew := game.ferry.get_node("Deckhand") as Node3D
+		var body := crew.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+		var deck := game.ferry.find_child("Promenade deck reference", true, false) as Node3D
+		var floor_y: float = game.ferry.to_local(deck.global_position).y
+		assert(absf(crew.position.y + body.get_aabb().position.y - floor_y) < .001)
+		assert(body.is_in_group(&"ferry_crew_body"))
+		if FileAccess.file_exists(args[1].path_join("Street/Deckhand.glb")):
+			var lod := crew.find_child("Street", true, false) as MeshInstance3D
+			assert(lod and lod.is_in_group(&"ferry_crew_lod"))
+			assert(body.get_node(body.visibility_parent) == lod)
+			assert(lod.mesh.get_faces().size() < body.mesh.get_faces().size())
+			assert(lod.get_active_material(0) == body.get_active_material(0))
+		var nav := preload("res://scripts/ferry_walk.gd").new()
+		assert(nav.build(game))
+		assert(not nav.clear(game, crew.position))
+		assert(nav.clear(game, Vector3(-1.414, floor_y, crew.position.z)))
+		nav.dispose()
+		print("Crew placement and promenade clearance passed")
 	var player: Node3D = game.walker
 	player.position = Vector3(88.85, game._foot_height(88.85, -17), -17)
 	player.rotation.y = 0

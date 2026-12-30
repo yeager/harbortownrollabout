@@ -3,6 +3,49 @@ extends SceneTree
 # Optional local GLBs. Never substitute untested rigs in the playable scene.
 const COATS := ["Blue", "Rust", "Green"]
 
+# The optional local cast may include one crew member on the promenade.
+func _build_deckhand(boat: Node3D, folder: String) -> void:
+	var path := folder.path_join("Models/Deckhand.glb")
+	if not FileAccess.file_exists(path):
+		return
+	var model := _candidate(path, 15)
+	if not model:
+		return
+	var rig := model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	for bone in ["Head", "UpperArm.L", "UpperArm.R", "Forearm.L", "Forearm.R"]:
+		if rig.find_bone(bone) < 0:
+			model.free()
+			return
+	var body := model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	body.add_to_group(&"ferry_crew_body")
+	body.visibility_range_end = 36.0
+	body.visibility_range_end_margin = 2.0
+	var street := folder.path_join("Street/Deckhand.glb")
+	var reduced := _candidate(street, 15) if FileAccess.file_exists(street) else null
+	if reduced:
+		var distant := _attach_street(model, reduced)
+		reduced.free()
+		if distant:
+			distant.visibility_range_end = body.visibility_range_end
+			distant.visibility_range_end_margin = body.visibility_range_end_margin
+			distant.add_to_group(&"ferry_crew_lod")
+	model.name = "Deckhand"
+	var deck := boat.find_child("Promenade deck reference", true, false) as Node3D
+	model.position = Vector3(-.78, boat.to_local(deck.global_position).y - body.get_aabb().position.y, 2.31)
+	model.rotation.y = PI * .5
+	boat.add_child(model)
+	# Relax the exported A-pose, then look down toward the landing.
+	for side in [".L", ".R"]:
+		_turn_joint(rig, "UpperArm" + side, Vector3.BACK, -.135 if side == ".R" else .135)
+		_turn_joint(rig, "Forearm" + side, Vector3.RIGHT, .41)
+	_turn_joint(rig, "Head", Vector3.RIGHT, -.16)
+
+func _turn_joint(rig: Skeleton3D, bone: String, axis: Vector3, angle: float) -> void:
+	var i := rig.find_bone(bone)
+	var local := rig.get_bone_global_rest(i).basis.inverse() * axis
+	rig.set_bone_pose_rotation(i, rig.get_bone_rest(i).basis.get_rotation_quaternion() * Quaternion(local.normalized(), angle))
+
+
 func _initialize() -> void:
 	_review.call_deferred()
 
@@ -91,6 +134,7 @@ func _review() -> void:
 	if args.size() == 2 and args[0] in ["--play", "--menu"] and args[1].is_absolute_path():
 		var live = load("res://main.tscn").instantiate()
 		live.quay_resident_factory = _build_resident.bind(args[1])
+		live.ferry_crew_factory = _build_deckhand.bind(args[1])
 		root.add_child(live)
 		current_scene = live
 		if args[0] == "--menu":

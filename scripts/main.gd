@@ -1939,6 +1939,7 @@ var boule_release := Vector3.ZERO
 var walker_data: Array[Dictionary] = []
 # Optional local review supplies a skinned model before the city is built.
 var quay_resident_factory: Callable
+var ferry_crew_factory: Callable
 var wheelchair_entry: Dictionary
 const CHAIR_ROUTE := Vector2(-42, -18)
 var wheelchair_rider: Node3D
@@ -13169,6 +13170,8 @@ func _build_marina(rail_metal: Material) -> void:
 	_fit_occupant_glazing(ferry, "Continuous tinted glazing", "Light sea-green saloon glass")
 	_fit_ferry_helm()
 	_fit_ferry_saloon()
+	if ferry_crew_factory.is_valid():
+		ferry_crew_factory.call(ferry)
 	ferry_access.build(self)
 	_limit_boat_interior_detail(ferry, ["FerryPassengers", "FerryHelm", "Headrest", "Window seat back", "Window seat cushion"])
 	ferry_engine.stream = vehicle_audio.loop("res://audio/ferry_marine_diesel.wav")
