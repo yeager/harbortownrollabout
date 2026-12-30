@@ -398,3 +398,18 @@ Applying the timber cab deformation added 12,340 fixture triangles with little v
 Linux Compatibility on pinned Godot NG 26443087b, llvmpipe at 960 × 760. Alternating separate trucks in ABBA BAAB order with four warmup frames and eight timed frames gave means of 46.50 → 50.83, 35.95 → 37.04, 43.55 → 45.84 and 42.61 → 44.94 ms. Swapping only the combined fixed mesh on one truck in BAAB ABBA order with 16 timed frames gave 44.63 → 41.80, 41.26 → 40.72, 46.32 → 46.01 and 42.25 → 41.23 ms. Timing direction reversed throughout. No reliable FPS change. All eight captures matched after restoring the inherited carrier signature.
 
 The final runs passed 184 steering poses, cached assembly and LOD checks, cab fit, lighting, all three marking tasks and four GLB review exports.
+
+## Generator vents
+
+[Current left, rejected trial right](../verification/marking-vents.jpg). The fourteen bars angled upwards away from the grille. The proposed pressed hoods slope down to a shorter outer lip, following this [sheet metal louvre reference](https://astratekgroup.ru/koordinatno-probivnoj-raskroj-listovogo-metalla-i-plastika). Flat normals prevent a diagonal highlight across each fold. The dark recess still simulates the interior. This change alone leaves the vehicle score at 55.
+
+Each hood uses six triangles with the hidden rear omitted. The assembled mesh count fell from 109,858 to 109,774 triangles. The experimental assembly test checked all fourteen outward slopes on the merged deck and compared fresh and cached assemblies. It passed along with the marking job scenario on Godot NG 26443087b.
+
+Rejected after two comparisons on Linux Compatibility with eight llvmpipe workers at 900 × 720. ABBA BAAB, four settling frames per block. Both runs retained 62, 402, 44 and 122 draws in image order.
+
+| Measured frames per variant per view | Front ms | Upper ms | Lower ms | Opposite side ms |
+| --- | --- | --- | --- | --- |
+| 32 | 20.51 → 22.47 | 40.68 → 42.55 | 28.51 → 27.55 | 38.52 → 41.22 |
+| 96 | 32.57 → 33.49 | 58.45 → 60.40 | 29.73 → 30.29 | 37.07 → 42.77 |
+
+Absolute times varied between runs. The opposite side regressed in both. The cause remains unproven. Next compare a single baked grille surface with a normal map against the original under a moving camera. Keep the existing geometry and tests until the replacement passes.
