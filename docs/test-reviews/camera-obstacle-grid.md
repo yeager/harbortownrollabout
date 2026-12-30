@@ -18,3 +18,13 @@ For the drive, alternate the original and revised clearance functions in ABBA BA
 Median game script time fell 3.6–3.9%. This excludes rendering and does not establish FPS or Windows performance.
 
 Separate Compatibility drives on llvmpipe produced identical 1,210-step camera, vehicle and pedestrian traces. All [six sampled frames](../verification/camera-obstacle-grid.jpg) matched byte for byte at steps 40, 180, 360, 600, 900 and 1209. The default exterior camera, camera height, wash hall, police station gates, ferry bridge camera height and ferry idle camera scenarios passed. The exterior test covers a moving wall across a negative cell boundary, added obstacles and a camera anchor inside a crown.
+
+## Ferry bridge clearance
+
+At bf9006f9 each bridge-aware query still transformed its endpoints into the local coordinates of all 276 deck and edge beam boxes. Keep construction order and merge every eight consecutive world boxes into one bound at startup. Query the 35 groups with the ray's enclosing box. Each bridge part is unscaled, so a local clearance of c around its box expands any world axis by at most sqrt(3) × c. Round the factor up to 1.74 and add 5 cm for the 4 cm minimum camera retreat. Surviving parts still use the original local segment tests and current near plane.
+
+On pinned Godot NG 26443087b, Linux headless, CPUs 0–7 and 16–23, record 3,517 bridge-aware queries in the ferry idle scenario. Replay identical endpoints and near planes against a full scan and the grouped path. After a warmup per variant, four interleaved runs gave median totals of 243.92 and 18.18 ms respectively. The 11,797 exact comparisons include the recorded rays and ten directed segments per part at near planes of 4, 5 and 30 cm. All matched, with 8,659 shortened views.
+
+Measure the entire camera update during 1,500 wave-driven steps at each landing. Alternate the two functions in ABBA BAAB order and invert it at the second landing. After 20 warmup steps each variant had 740 samples per landing. Median camera update time fell from 95 to 20 microseconds at landing 0 and from 95 to 26 at landing 1. Corresponding p95 values fell from 136 to 27 and 131 to 35 microseconds. These are CPU timings for the ferry camera only.
+
+[Linux Compatibility views](../verification/bridge-camera-groups.jpg) show the two landing and two onboard viewpoints on llvmpipe with the baseline on the left. All four printed camera transforms matched. The independent launches differ in water shading and cabin occupants. The images support a framing comparison only. The ferry bridge height, idle camera and full walking route scenarios passed. The height test now compares against an ordered full scan at three near planes for every deck and beam.

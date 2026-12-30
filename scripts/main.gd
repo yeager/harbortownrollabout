@@ -150,6 +150,8 @@ var west_approaches: Dictionary[Vector2i, Vector4] = {}
 var canopy_camera_bounds: Array[AABB] = []
 var canopy_camera_grid: Dictionary[Vector2i, Array] = {}
 var canopy_camera_count := -1
+const BRIDGE_CAMERA_GROUP_SIZE := 8
+var bridge_camera_groups: Array[AABB] = []
 var bridge_camera_solids: Array[Dictionary] = []
 var gravel_surfaces: Array[AABB] = []
 var grass_surfaces: Array[AABB] = []
@@ -34472,6 +34474,12 @@ func _frame_camera(delta: float, snap_to_car: bool) -> void:
 	camera.look_at(look, Vector3.UP)
 
 func _cache_bridge_camera_solid(part: MeshInstance3D) -> void:
+	# Deck segments and their edge beams are built in road order.
+	var world := part.transform * part.get_aabb()
+	if bridge_camera_solids.size() % BRIDGE_CAMERA_GROUP_SIZE == 0:
+		bridge_camera_groups.append(world)
+	else:
+		bridge_camera_groups[-1] = bridge_camera_groups[-1].merge(world)
 	bridge_camera_solids.append({"transform": part.transform, "inverse": part.transform.affine_inverse(), "bounds": part.get_aabb()})
 
 func _clear_camera_view(anchor: Vector3, desired: Vector3, clip_bridges := false) -> Vector3:
@@ -34491,13 +34499,22 @@ func _clear_camera_view(anchor: Vector3, desired: Vector3, clip_bridges := false
 		if contact != null:
 			desired = anchor + direction * maxf(0.04, anchor.distance_to(contact) - 0.08)
 	if clip_bridges:
-		for solid: Dictionary in bridge_camera_solids:
-			var local_anchor: Vector3 = solid.inverse * anchor
-			var bounds: AABB = solid.bounds.grow(camera.near + .10)
-			var entry = bounds.intersects_segment(local_anchor, solid.inverse * desired)
-			if entry != null and not bounds.has_point(local_anchor):
-				var contact: Vector3 = solid.transform * entry
-				desired = anchor + direction * maxf(.04, anchor.distance_to(contact) - .08)
+		var clearance := camera.near + .10
+		# A rotated unit-scale box expands by at most sqrt(3) times the
+		# local padding per world axis. Include the 4 cm minimum distance.
+		var sweep := AABB(anchor, Vector3.ZERO).expand(desired).grow(clearance * 1.74 + .05)
+		for group in bridge_camera_groups.size():
+			if not bridge_camera_groups[group].intersects(sweep):
+				continue
+			var start := group * BRIDGE_CAMERA_GROUP_SIZE
+			for i in range(start, mini(start + BRIDGE_CAMERA_GROUP_SIZE, bridge_camera_solids.size())):
+				var solid := bridge_camera_solids[i]
+				var local_anchor: Vector3 = solid.inverse * anchor
+				var bounds: AABB = solid.bounds.grow(clearance)
+				var entry = bounds.intersects_segment(local_anchor, solid.inverse * desired)
+				if entry != null and not bounds.has_point(local_anchor):
+					var contact: Vector3 = solid.transform * entry
+					desired = anchor + direction * maxf(.04, anchor.distance_to(contact) - .08)
 	return desired
 
 func _place_taxi_passenger(person: Node3D, stop: int) -> void:
