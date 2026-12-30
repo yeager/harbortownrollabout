@@ -320,3 +320,30 @@ The table reports the completed first pass. Memory pressure was high during over
 The isolated medians were lower for all six views in both orders. Of the five unobstructed city views, two improved and three slowed. These Linux software-rendered samples do not demonstrate an overall FPS gain or predict Windows performance.
 
 The library approaches scenario passed in both headless and graphical modes, including the six western walking routes, clinic checks and geometry counts. The graphical run also checked outward orientation at all 84 windows. The headless dummy renderer returns identity instance transforms and cannot verify that check.
+
+## Western branch fronts
+
+The six addresses used to repeat the same masonry and four lowered shades. The two ochre branches draw on the yellow brick cladding of [Cobe's Tingbjerg Library](https://cobe.dk/projects/tingbjerg-library). The remaining four use fired red, brown and umber variations on the brick library references above. The colours and shade positions are original choices. The warm ochre at −400 and buff at −88 needed a dark outline around the translated name in sun. The other four retain the original white lettering.
+
+Unlike the earlier shared colour and mortar trial, this keeps flat joints and sets clay and mortar together for each site. Each gable matches its wall. The six reading rooms use the six ways of raising two of four roller blinds, with different fabric drops for the other two. Raised blinds leave one glass quad per opening. The upper glass falls from 40 to 24 triangles per branch. This trades the shared mesh for six small address-specific meshes and six masonry materials. Each still uses one glass surface. Doors, signs' translation keys, paths, roof and the core library's palette and shade positions are unchanged.
+
+[Six western branches](../verification/library-branch-fronts.jpg) in increasing world X. Each row shows the previous and revised fronts by day, followed by the same comparison at night.
+
+The branch fronts now differ in both daylight and silhouette of the lit openings after dark. With the new sills and these variations, the western group reaches the core library’s provisional 60 for design fidelity and 70 for colour. The repeated footprint, central portal and shelf arrangement still limit resemblance. The six-axis minimum is **60/100**.
+
+### Paused city measurements
+
+Linux Godot NG 26443087b Compatibility on eight llvmpipe workers at 960 × 760, 52° field of view and 31 m far plane. The original upper glass and imported brick shader alternate with the revised materials and panes in ABBA BAAB order. Each camera warmed for six frames. Four blocks per variant each settled for three frames and measured five. Values are median block means in milliseconds and median draw counts on the last frame of each block. The two pale addresses were measured again with the sign outline. Only the final pairs for those addresses appear below.
+
+| Branch X | Day draws | Day ms | Night draws | Night ms |
+| --- | --- | --- | --- | --- |
+| -400 | 317 → 318 | 81.56 → 79.06 | 203 → 204 | 83.88 → 84.29 |
+| -358 | 274 → 274 | 169.54 → 189.41 | 186 → 186 | 158.53 → 184.21 |
+| -310 | 421 → 421 | 191.72 → 195.55 | 285 → 285 | 173.73 → 181.46 |
+| -268 | 462 → 462 | 204.39 → 199.08 | 332 → 332 | 196.18 → 193.12 |
+| -130 | 2183 → 2183 | 214.33 → 205.62 | 1005 → 1005 | 190.16 → 204.03 |
+| -88 | 262 → 263 | 86.90 → 82.16 | 170 → 171 | 62.45 → 53.97 |
+
+The outline adds one draw per visible pale sign. Draw counts elsewhere were unchanged. Six of twelve median frame times improved, with considerable differences in background CPU load between runs. This does not demonstrate a general speedup or predict Windows performance. The second comparison shell returned 143, but all 32 timed blocks and eight captures were recorded with no script error. Treat it as visual and timing evidence only.
+
+The library approaches scenario passed separately in headless and graphical modes. It checks all six western clay colours and blind patterns, pane bounds and triangle counts, the two outlined signs, navigation and both street orientations. The world sign scenario passed all seven locales. The reference comparison also matched all core upper glass triangle positions.

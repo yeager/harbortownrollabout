@@ -17,6 +17,8 @@ func verify() -> void:
 	var valid := true
 	var exterior = game.library_exterior
 	var library_count := 0
+	var western_clays := {}
+	var blind_layouts := {}
 	var source_library := preload("res://environment/bibliotek.glb").instantiate()
 	var slopes := source_library.find_children("Pitched copper roof*", "MeshInstance3D", true, false)
 	slopes.append(source_library.find_child("Copper ridge cap", true, false))
@@ -154,8 +156,16 @@ func verify() -> void:
 		for pane: MeshInstance3D in panes:
 			assert(pane.layers == 0)
 		var front := model.get_node("Reading room glazing") as MeshInstance3D
-		assert(front.mesh == exterior.reading_room and front.material_override == exterior.glass)
-		assert(front.mesh.get_faces().size() == 120)
+		assert(front.material_override == exterior.glass)
+		var west: bool = model.position.x < 0
+		assert(front.mesh.get_faces().size() == (72 if west else 120))
+		var layout := 0
+		if west:
+			western_clays[brick.get_shader_parameter("clay")] = true
+			var sign_label := model.get_node("Localized venue name") as Label3D
+			var pale := roundi(model.position.x) in [-400, -88]
+			assert((sign_label.outline_size > 0) == pale)
+		panes.sort_custom(func(a: Node3D, b: Node3D): return a.position.x < b.position.x)
 		var face_points := front.transform * front.mesh.get_faces()
 		for pane: MeshInstance3D in panes:
 			var bounds := pane.transform * pane.get_aabb()
@@ -166,7 +176,10 @@ func verify() -> void:
 				assert(absf(point.z - bounds.end.z) < .001)
 				assert(point.y >= bounds.position.y - .001 and point.y <= bounds.end.y + .001)
 				count += 1
-			assert(count == 30)
+			assert(count == 30 or (west and count == 6))
+			layout = layout * 2 + int(count == 30)
+		if west:
+			blind_layouts[layout] = true
 		var groups := model.find_children("Library copperwork*", "MultiMeshInstance3D", false, false)
 		assert(groups.size() == 7)
 		var instances := 0
@@ -231,6 +244,7 @@ func verify() -> void:
 		for path in exterior.members:
 			assert(model.get_node(path).layers == 0)
 	assert(library_count == 7)
+	assert(western_clays.size() == 6 and blind_layouts.size() == 6)
 	for mode in [1, 0]:
 		game.time_mode = mode
 		game._update_daylight(0)

@@ -8,7 +8,16 @@ var windows: Array[MultiMesh] = []
 var pane_mesh: Mesh
 var books: ArrayMesh
 var roof: ArrayMesh
-var reading_room: ArrayMesh
+# Western sites by street X. Drops run left to right in facade space.
+# A fully retracted blind leaves a single uninterrupted quad.
+const BRANCHES := {
+	-400: { "clay": "ad864e", "mortar": "ab9876", "outline": true, "drops": [0., .62, .62, 0.] },
+	-358: { "clay": "774a42", "mortar": "857064", "drops": [.78, .43, 0., 0.] },
+	-310: { "clay": "98644e", "mortar": "ab917a", "drops": [0., .38, 0., .78] },
+	-268: { "clay": "836852", "mortar": "98856d", "drops": [.83, 0., 0., .83] },
+	-130: { "clay": "a05236", "mortar": "94705b", "drops": [0., 0., .52, .94] },
+	-88: { "clay": "ad905f", "mortar": "aa9a81", "outline": true, "drops": [.64, 0., .36, 0.] },
+}
 
 func _init() -> void:
 	glass.shader = preload("res://environment/library_glazing.gdshader")
@@ -28,11 +37,22 @@ func install(model: Node3D, room_glass: ShaderMaterial) -> void:
 	display.mesh = books
 	display.transform = Transform3D.IDENTITY
 	var panes := model.find_children("Upper glazing*", "MeshInstance3D", true, false)
-	if reading_room == null:
-		reading_room = _reading_room(panes)
+	var scheme: Dictionary = BRANCHES.get(roundi(model.position.x), {})
+	if not scheme.is_empty():
+		var masonry := ShaderMaterial.new()
+		masonry.shader = preload("res://environment/library_brick.gdshader")
+		masonry.set_shader_parameter("clay", Color(scheme.clay))
+		masonry.set_shader_parameter("mortar", Color(scheme.mortar))
+		for label in ["Brick library", "Brick gable"]:
+			var part := model.find_child(label, true, false) as MeshInstance3D
+			part.material_override = masonry
+		if scheme.get("outline", false):
+			var sign_label := model.get_node("Localized venue name") as Label3D
+			sign_label.outline_modulate = Color("#30281e")
+			sign_label.outline_size = 9
 	var front := MeshInstance3D.new()
 	front.name = "Reading room glazing"
-	front.mesh = reading_room
+	front.mesh = _reading_room(panes, scheme.get("drops", [.58, .34, .34, .58]))
 	front.position.y = (panes[0] as MeshInstance3D).position.y
 	front.material_override = glass
 	model.add_child(front)
@@ -262,21 +282,26 @@ func _book_part(surface: SurfaceTool, shape: Array, center: Vector3, size: Vecto
 
 # The facade hides the edges and backs. Keep pane height local for the same
 # ceiling gradient as the doors, and bake the blind and bottom rail into strips.
-func _reading_room(panes: Array[Node]) -> ArrayMesh:
+func _reading_room(panes: Array[Node], drops: Array) -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for pane: MeshInstance3D in panes:
+	panes.sort_custom(func(a: Node3D, b: Node3D): return a.position.x < b.position.x)
+	for i in panes.size():
+		var pane := panes[i] as MeshInstance3D
 		var box := pane.get_aabb()
 		var left := pane.position.x + box.position.x
 		var right := pane.position.x + box.end.x
 		var z := pane.position.z + box.end.z
-		var drop := .34 if absf(pane.position.x) < 3.0 else .58
+		var drop: float = drops[i]
 		var rail := box.end.y - drop
 		var heights := [box.end.y, box.end.y - .06, rail, rail - .038, rail - .065, box.position.y]
 		# Red controls the glass tint, green the transmitted room light.
 		var tones := [Color(.53, .42, 0), Color(.22, .71, 0), Color(.30, .65, 0),
 				Color(.96, .13, 0), Color(1, .68, 0), Color.WHITE]
-		for row in 5:
+		if drop == 0.0:
+			heights = [box.end.y, box.position.y]
+			tones = [Color.WHITE, Color.WHITE]
+		for row in heights.size() - 1:
 			for corner in [0, 1, 2, 2, 1, 3]:
 				var level: int = row + (corner >> 1)
 				surface.set_normal(Vector3.BACK)

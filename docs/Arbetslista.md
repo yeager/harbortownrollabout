@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Give each western library a distinct masonry palette and reading room blind layout and compare day and night views](model-reviews/library-whole-building-20261227.md#western-branch-fronts).
 - [x] [Replace solid library window surrounds with jambs, lintels and sloping stone sills at seven sites](model-reviews/library-whole-building-20261227.md#projecting-stone-sills).
 - [x] [Fit and batch the shopping centre canopy supports and check daytime and night views](model-reviews/shopping-centre.md#canopy-suspension).
 - [x] [Replace the two-legged café chairs and check the exported furniture, walking space and rendering cost](model-reviews/shopping-centre.md#cafe-seating).
