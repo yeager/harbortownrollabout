@@ -170,7 +170,8 @@ static func fit_doctor_car_instruments(car: Node3D) -> void:
 	# Keep the dashboard shell, displays and steering visible at every distance.
 	for part: MeshInstance3D in car.find_children("*", "MeshInstance3D", true, false):
 		var label := String(part.name)
-		if label.begins_with("Dashboard vent metallic rim") or label.begins_with("Console closed cup well") \
+		if label.begins_with("Rotor mounting bell") or label == "Static_Rough_cast_brake_caliper" \
+				or label.begins_with("Dashboard vent metallic rim") or label.begins_with("Console closed cup well") \
 				or label.begins_with("Static_Console_") or label in ["Hazard outline",
 				"Static_Matte_air_outlet_plastic", "Static_Centre_control_matte_plastic", "Static_Ivory_control_markings"]:
 			part.visibility_range_end = 18.0

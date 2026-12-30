@@ -113,3 +113,22 @@ Distant draw submissions fell 19–22% including shadow passes. Block times vari
 NG 26443087b on Linux Compatibility. Isolating back-face culling on the original yellow shell changed zero to three pixels in each of 24 exterior views. Four isolated paint comparisons retained 93, 93, 83 and 93 draws. The first wide hospital view had changing background counts and is for visual review only. The headlamp test checks the two safety films, finish inputs and day/night lighting. Doctor seating and the hospital handoff with all three medical responses passed.
 
 Isolated llvmpipe median frame times in ms for four ten-frame batches per version in ABBA BAAB order were 19.95 → 18.19, 30.70 → 34.85, 41.14 → 41.87 and 42.91 → 44.63. Reversing order with eighteen frames per batch gave 37.07 → 26.87, 28.33 → 28.62, 42.46 → 43.75 and 36.30 → 32.54. The door close-up cost slightly more both times. These noisy results establish no general FPS benefit or Windows performance.
+
+## Doctor SUV brake detail
+
+Baseline e0a59173. The four mounting bells and one combined caliper mesh use the existing 18 m visibility range with a 2 m margin. The four steel brake discs, spokes and tyres stay visible. The doctor seating test checks the five range limits, their margins, and the four unrestricted discs.
+
+Rejected three alternatives on pinned Linux NG 26443087b. Culling tyre and graphite wheel back faces slowed three of four isolated views. Removing brake shadows slowed four of six views and changed 1,303 pixels in one close crop. Limiting all nine brake meshes darkened the spaces between spokes, changing up to 265 pixels in the distance.
+
+[Original left and revised right](../verification/doctor-brake-range.png) at 23–26 m. Native pixel crops of 960 × 760 Compatibility frames with directional shadows, eight llvmpipe workers. Four blocks per version in BAAB ABBA order with four settling and twelve measured frames per block, translating the camera by 6 mm per step then returning. Compare the first capture per version. The near control is outside the montage.
+
+| View | Draws before → after | Median ms before → after | Changed pixels |
+| --- | --- | --- | --- |
+| Near control | 193 → 193 | 71.27 → 69.51 | 0 |
+| Front | 219 → 204 | 68.22 → 60.27 | 0 |
+| Side | 146 → 136 | 54.51 → 55.95 | 35 |
+| Front quarter | 190 → 178 | 72.82 → 54.78 | 19 |
+| Opposite side | 219 → 204 | 51.18 → 46.16 | 30 |
+| Rear quarter | 146 → 136 | 68.32 → 62.69 | 42 |
+
+Timings varied across blocks. These isolated draws and frame times do not establish city-wide FPS or Windows performance. The material rating is unchanged.
