@@ -238,22 +238,41 @@ func verify() -> void:
 	var moored: Node3D = game.south_moored_vessels[1].boat
 	var quay_eyes := game.find_children("Mooring rope eye", "MeshInstance3D", true, false) as Array[Node]
 	assert(quay_eyes.size() == 4)
+	var matched := {}
+	var line_count := 0
+	for eye: MeshInstance3D in quay_eyes:
+		assert(eye.mesh == game.quay_eye_mesh and eye.get_parent().mesh == game.quay_bollard_mesh)
+		# The loop must enclose the neck on the back and both sides, below the head.
+		var loop := TriangleMesh.new()
+		assert(loop.create_from_faces(eye.mesh.get_faces()))
+		for radial in [Vector3.LEFT, Vector3.FORWARD, Vector3.BACK]:
+			var inner := loop.intersect_ray(Vector3.ZERO, radial)
+			assert(not inner.is_empty())
+			var radius: float = inner.position.length()
+			assert(radius > .077 and radius < .088, "The loaded eye must clear the iron and stay close to it")
+		var extents := eye.mesh.get_aabb()
+		var nose := loop.intersect_ray(Vector3.RIGHT, Vector3.LEFT)
+		assert(not nose.is_empty() and absf(nose.position.x - .287) < .001)
+		assert(eye.position.y + extents.end.y < .218 and eye.position.y + extents.position.y > .116)
+		assert(eye.material_override.get_shader_parameter("use_laid_out_braid"))
 	for berth: Dictionary in game.south_moored_vessels:
 		for rope: Dictionary in berth.lines:
 			var line: MeshInstance3D = rope.node
+			line_count += 1
 			assert(line.mesh is ArrayMesh)
 			var profile := line.mesh.get_aabb().size
 			assert(profile.x > .085 and is_equal_approx(profile.y, float(rope.length)))
 			var shore: Vector3 = rope.shore
-			var meets_eye := false
 			for eye: MeshInstance3D in quay_eyes:
-				var offset := eye.to_local(shore)
-				var ring := eye.mesh as TorusMesh
-				var radius := (ring.inner_radius + ring.outer_radius) * .5
-				if is_zero_approx(offset.y) and is_equal_approx(Vector2(offset.x, offset.z).length(), radius):
-					meets_eye = true
+				var tip := eye.to_global(Vector3.RIGHT * .255)
+				if tip.distance_to(shore) < .0001:
+					assert(not matched.has(eye))
+					matched[eye] = true
+					var end := line.to_global(Vector3.UP * profile.y * .5)
+					assert(eye.to_local(end).distance_to(Vector3.RIGHT * .255) < .020)
+					assert(eye.to_local(line.global_position).x > .255)
 					break
-			assert(meets_eye, "The shore end must meet the rope eye, clear of the bollard neck.")
+	assert(line_count == 4 and matched.size() == 4, "Each line must meet its own splice facing the vessel")
 	for police in [false, true]:
 		game.launch.transform = Transform3D(Basis.IDENTITY, game.LAUNCH_BERTH)
 		game._select_police_boat(police)

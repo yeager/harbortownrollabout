@@ -1,7 +1,6 @@
 shader_type spatial;
 
 uniform vec4 rope_color : source_color;
-uniform float eye_radius = 0.0;
 uniform bool use_laid_out_braid = false;
 // Local Y of the joint between two straight braid sections.
 uniform float braid_origin = 0.0;
@@ -20,10 +19,6 @@ void fragment() {
 	if (use_laid_out_braid) {
 		across = UV.x * TAU * 6.0;
 		along = UV.y * TAU;
-	} else if (eye_radius > 0.0) {
-		float radius = length(rope_position.xz);
-		across = atan(rope_position.y, radius - eye_radius) * 5.0;
-		along = atan(rope_position.z, rope_position.x) * round(TAU * eye_radius / 0.034);
 	}
 
 	// Opposed helices alternate which strand crosses on top.

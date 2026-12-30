@@ -203,6 +203,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Pump payment terminals (eight)](model-reviews/fuel-station.md#card-reader-display) | 65 | 70 | 70 | 60 | 60 | 65 | **60/100** |
 | [Quay railings](model-reviews/quay-rail.md) | 70 | 75 | 65 | 65 | 60 | 70 | **60/100** |
 | [East quay mooring buoys](model-reviews/buoy-loops.md) | 75 | 70 | 70 | 65 | 65 | 75 | **65/100** |
+| [South quay bollards and ship lines](model-reviews/quay-bollard-eyes.md) | 75 | 70 | 70 | 65 | 65 | 75 | **65/100** |
 | [Marina deck cleats and lines](model-reviews/deck-cleats.md) | 75 | 70 | 70 | 65 | 65 | 75 | **65/100** |
 | [East pontoon cleats and lines](model-reviews/deck-cleats.md#pontoon-ends) | 75 | 70 | 70 | 65 | 65 | 75 | **65/100** |
 | [Motorboat mooring eyes](model-reviews/special-fleet.md#motorboat-mooring-eyes) | 75 | 70 | 70 | 65 | 65 | 75 | **65/100** |

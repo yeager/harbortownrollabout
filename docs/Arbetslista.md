@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit four south quay ship lines around the bollards, share the meshes and verify clearance during wake tests](model-reviews/quay-bollard-eyes.md).
 - [x] [Lower the rally coupe spoiler, check the hatch supports on both cars and compare cabin detail ranges](model-reviews/district-fleet.md#rally-coupe-spoiler).
 - [x] [Stop at the highest matching road surface and verify paving, seam heights and driving views](test-reviews/road-height-grid-20261227.md#highest-overlapping-road-surface).
 - [x] [Fit shared galvanized posts at 75 corners and check panel contact, breakage and five paired views](model-reviews/street-corner-posts.md).

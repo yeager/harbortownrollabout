@@ -10543,6 +10543,12 @@ func _build_quay_tower_lobby(tower: Node3D, roof: Color) -> void:
 	for part: GeometryInstance3D in lobby.find_children("*", "GeometryInstance3D", true, false):
 		part.set_layer_mask_value(TOWER_LOBBY_LAYER, true)
 
+const QUAY_EYE_HEIGHT := .160
+const QUAY_SPLICE_CENTER := .215
+const QUAY_SPLICE_BEND := .040
+var quay_bollard_mesh: ArrayMesh
+var quay_eye_mesh: ArrayMesh
+
 func _build_quay_vessel(origin: Vector3, length: float, color: Color, ferry_style: bool, metal: StandardMaterial3D) -> void:
 	var boat := Node3D.new()
 	boat.name = "Kajens passagerarbåt" if ferry_style else "Kajens arbetsbåt"
@@ -10564,12 +10570,11 @@ func _build_quay_vessel(origin: Vector3, length: float, color: Color, ferry_styl
 	var shore_side := -1.0 if origin.x < SOUTH_BASIN.get_center().x else 1.0
 	var quay_x := 47.72 if shore_side < 0.0 else 87.32
 	var lines: Array[Dictionary] = []
-	const EYE_RADIUS := .098
 	var rope_finish := ShaderMaterial.new()
 	rope_finish.shader = preload("res://environment/quay_rope.gdshader")
 	rope_finish.set_shader_parameter("rope_color", Color("#baa179") if ferry_style else Color("#646459"))
 	var eye_finish := rope_finish.duplicate() as ShaderMaterial
-	eye_finish.set_shader_parameter("eye_radius", EYE_RADIUS)
+	eye_finish.set_shader_parameter("use_laid_out_braid", true)
 	for end in [-1,1]:
 		var z: float = length*.3*end
 		var bollard := Vector3(quay_x,-.05,origin.z+z+end*1.9)
@@ -10581,11 +10586,11 @@ func _build_quay_vessel(origin: Vector3, length: float, color: Color, ferry_styl
 			attachment = Vector3(shore_side*(.84 if end < 0 else 1.10),1.124,
 				-7.65 if end < 0 else 9.0)
 			_build_passenger_mooring_bitt(boat, attachment, metal)
-		var eye_center := bollard + Vector3.UP*.20
+		var eye_center := bollard + Vector3.UP * QUAY_EYE_HEIGHT
 		var toward_boat := origin + attachment - eye_center
 		var pull := Vector2(toward_boat.x, toward_boat.z).normalized()
 		_build_quay_bollard(bollard, eye_finish, berth_number, pull)
-		var shore := eye_center + Vector3(pull.x, 0, pull.y) * EYE_RADIUS
+		var shore := eye_center + Vector3(pull.x, 0, pull.y) * (QUAY_SPLICE_CENTER + QUAY_SPLICE_BEND)
 		var start := origin + attachment
 		var span := shore - start
 		var length_with_overlap := span.length() + .035
@@ -10721,22 +10726,24 @@ func _quay_bollard_profile_mesh(profile: PackedVector2Array) -> ArrayMesh:
 
 
 func _build_quay_bollard(origin: Vector3, rope_finish: Material, berth_number: int, pull: Vector2) -> void:
-	# Heights and radii of the cast flange, tapered neck and overhanging head.
-	var profile := PackedVector2Array([
-		Vector2(0, .165), Vector2(.055, .165), Vector2(.072, .152),
-		Vector2(.072, .107), Vector2(.092, .087), Vector2(.182, .073),
-		Vector2(.218, .075), Vector2(.225, .085), Vector2(.234, .111),
-		Vector2(.247, .133), Vector2(.261, .144), Vector2(.279, .143),
-		Vector2(.293, .134), Vector2(.306, .116), Vector2(.315, .078)
-	])
+	if not quay_bollard_mesh:
+		# Heights and radii of the cast flange, tapered neck and overhanging head.
+		var profile := PackedVector2Array([
+			Vector2(0, .165), Vector2(.055, .165), Vector2(.072, .152),
+			Vector2(.072, .107), Vector2(.092, .087), Vector2(.182, .073),
+			Vector2(.218, .075), Vector2(.225, .085), Vector2(.234, .111),
+			Vector2(.247, .133), Vector2(.261, .144), Vector2(.279, .143),
+			Vector2(.293, .134), Vector2(.306, .116), Vector2(.315, .078)
+		])
+		quay_bollard_mesh = _quay_bollard_profile_mesh(profile)
+		quay_eye_mesh = _quay_bollard_eye()
 	var bollard := MeshInstance3D.new()
 	bollard.name = "Ship mooring bollard"
-	bollard.mesh = _quay_bollard_profile_mesh(profile)
-	const ROPE_EYE_HEIGHT := .20
+	bollard.mesh = quay_bollard_mesh
 	var casting := ShaderMaterial.new()
 	casting.shader = preload("res://environment/drain_cast_iron.gdshader")
 	casting.set_shader_parameter("iron_color", Color("#414746"))
-	casting.set_shader_parameter("rope_contact_height", ROPE_EYE_HEIGHT)
+	casting.set_shader_parameter("rope_contact_height", QUAY_EYE_HEIGHT)
 	casting.set_shader_parameter("rope_pull", pull)
 	bollard.material_override = casting
 	bollard.position = origin
@@ -10754,17 +10761,30 @@ func _build_quay_bollard(origin: Vector3, rope_finish: Material, berth_number: i
 	marking.position.y = .3155
 	marking.rotation.x = -PI / 2.0
 	bollard.add_child(marking)
-	var eye_mesh := TorusMesh.new()
-	eye_mesh.inner_radius = .068
-	eye_mesh.outer_radius = .128
-	eye_mesh.rings = 24
-	eye_mesh.ring_segments = 10
-	eye_mesh.material = rope_finish
 	var eye := MeshInstance3D.new()
 	eye.name = "Mooring rope eye"
-	eye.mesh = eye_mesh
-	eye.position.y = ROPE_EYE_HEIGHT
+	eye.mesh = quay_eye_mesh
+	eye.material_override = rope_finish
+	eye.position.y = QUAY_EYE_HEIGHT
+	eye.rotation.y = -pull.angle()
 	bollard.add_child(eye)
+
+func _quay_bollard_eye() -> ArrayMesh:
+	# Two common tangents join the bend around the iron to the narrower splice.
+	const BEND := .111
+	var tangent := acos((BEND - QUAY_SPLICE_BEND) / QUAY_SPLICE_CENTER)
+	var centers := PackedVector3Array()
+	var normals := PackedVector3Array()
+	for i in 13:
+		var nose := i <= 3
+		var angle := tangent * i / 3.0 if nose else lerpf(tangent, PI, (i - 4) / 8.0)
+		var radial := Vector3(cos(angle), 0, sin(angle))
+		centers.append(Vector3.RIGHT * QUAY_SPLICE_CENTER + radial * QUAY_SPLICE_BEND if nose else radial * BEND)
+		normals.append(radial)
+	for i in range(11, -1, -1):
+		centers.append(centers[i] * Vector3(1, 1, -1))
+		normals.append(normals[i] * Vector3(1, 1, -1))
+	return _braided_eye(null, centers, normals, Vector3.ZERO, .032, 10)
 
 func _add_quay_bollard_anchors(bollard: Node3D) -> void:
 	var steel := _material(Color("#777e7d"), .48)
