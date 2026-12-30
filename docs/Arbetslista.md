@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Cull hidden scenery behind four solid villas and verify 16 views](test-reviews/villa-coverage.md)
 - [x] [Fit Villa 14 rear windows with painted casings and sloped drip caps](model-reviews/villa-timber.md#villa-14-garden-windows)
 - [x] [Separate Villa 18 paint from white trim and orient gable faces outward](model-reviews/villa-timber.md#daylight-paint-and-wall-orientation)
 - [x] [Complete Villa 18 side sashes and batch side glazing on four villas](model-reviews/villa-timber.md#villa-18-side-sashes)

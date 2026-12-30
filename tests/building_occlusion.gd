@@ -5,7 +5,7 @@ func _initialize() -> void:
 	verify.call_deferred()
 
 func verify() -> void:
-	for flag in ["--workshop-views", "--west-north-views", "--ward-views", "--atlas-views", "--east-north-views", "--east-south-views"]:
+	for flag in ["--villa-views", "--workshop-views", "--west-north-views", "--ward-views", "--atlas-views", "--east-north-views", "--east-south-views"]:
 		if flag in OS.get_cmdline_user_args():
 			await compare_views(flag)
 			return
@@ -251,6 +251,14 @@ func verify() -> void:
 			plaster_count += 1
 	assert(plaster_count == 6)
 	var guard = game.solid_core_camera_guard
+	var villas := game.suburban_villas.find_children("Villa occluder", "OccluderInstance3D", true, false) as Array[Node]
+	assert(villas.size() == 4)
+	for item: SolidCore in villas:
+		var wall := item.get_parent() as MeshInstance3D
+		assert(wall.mesh is BoxMesh and item in guard.cores)
+		assert(item.core_bounds.is_equal_approx(wall.get_aabb().grow(-.18)))
+		assert(item.position.is_equal_approx(item.core_bounds.get_center()))
+		assert(item.occluder.size.is_equal_approx(item.core_bounds.size))
 	assert(guard.standard_bounds.size() == guard.cores.size())
 	for i in guard.cores.size():
 		var core := guard.cores[i] as SolidCore
@@ -272,7 +280,7 @@ func verify() -> void:
 		assert(core in game.solid_core_camera_guard.cores)
 		expected_sites.erase(core.get_parent().position)
 	assert(expected_sites.is_empty() and workshops.is_empty())
-	assert(clinics.size() == clinic_count and count == defaults.size() + plaster_count + instances.size() + school_cores.size() + row.size() + clinics.size() + police.size() + boxes.size())
+	assert(clinics.size() == clinic_count and count == defaults.size() + plaster_count + instances.size() + school_cores.size() + row.size() + villas.size() + clinics.size() + police.size() + boxes.size())
 	for item: OccluderInstance3D in clinics + police:
 		var facade := item.get_parent() as MeshInstance3D
 		assert(item in game.solid_core_camera_guard.cores)
@@ -324,7 +332,7 @@ func verify() -> void:
 	assert(homes == 11, "Actual city Stockholm coverage changed")
 	assert(game._add_stockholm_occluders() == homes - defaults.size())
 	assert(game._add_stockholm_occluders() == 0, "Registration must be idempotent")
-	assert(game.solid_core_camera_guard.cores.size() == homes + school_cores.size() + clinics.size() + police.size() + row.size() + 1)
+	assert(game.solid_core_camera_guard.cores.size() == homes + school_cores.size() + clinics.size() + police.size() + row.size() + villas.size() + 1)
 	var stockholm: Array[Node] = game.find_children("Stockholm core occluder", "OccluderInstance3D", true, false)
 	assert(stockholm.size() == homes)
 	for item: OccluderInstance3D in stockholm:
@@ -349,6 +357,9 @@ func compare_views(flag: String) -> void:
 	game.time_mode = 0
 	game._update_daylight(0)
 	game.process_mode = Node.PROCESS_MODE_DISABLED
+	if flag == "--villa-views":
+		await compare_villas(game)
+		return
 	var building := game.get_node("Harbor Town hospital") as Node3D
 	var core := building.get_node("Ward facade behind vestibule/Ward occluder") as SolidCore
 	var atlas := flag != "--ward-views"
@@ -427,5 +438,47 @@ func compare_views(flag: String) -> void:
 				return
 		totals.append(calls)
 	print(building.name, " views matched across ", views.size(), " positions. Draws off, on, restored ", totals)
+	assert(totals[1] < mini(totals[0], totals[2]))
+	game._finish_quit(false)
+
+func compare_villas(game: Node3D) -> void:
+	var camera := Camera3D.new()
+	root.add_child(camera)
+	camera.make_current()
+	camera.fov = 55
+	camera.far = 95
+	var guard = game.solid_core_camera_guard
+	var villas: Array[Node] = game.suburban_villas.find_children("Villa occluder", "OccluderInstance3D", true, false)
+	assert(villas.size() == 4)
+	for core: SolidCore in villas:
+		camera.global_position = core.global_position
+		guard.refresh()
+		assert(not root.use_occlusion_culling)
+	var reference: Array[PackedByteArray] = []
+	var totals: Array[int] = []
+	for enabled in [false, true, false]:
+		for core: SolidCore in villas:
+			core.set_enabled(enabled)
+		var calls := 0
+		var index := 0
+		for core: SolidCore in villas:
+			var center := core.global_position
+			for offset: Vector3 in [Vector3(0,0,14), Vector3(-11,0,2), Vector3(11,0,-2), Vector3(2,1,-14)]:
+				camera.look_at_from_position(center + offset, center)
+				guard.refresh()
+				assert(root.use_occlusion_culling)
+				for frame in (16 if index == 0 else 2):
+					await RenderingServer.frame_post_draw
+				var pixels := root.get_texture().get_image().get_data()
+				calls += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+				if totals.is_empty():
+					reference.append(pixels)
+				elif reference[index] != pixels:
+					printerr("Villa coverage changed pixels at ", center + offset)
+					game._finish_quit(false, 1)
+					return
+				index += 1
+		totals.append(calls)
+	print("Villa views matched across ", reference.size(), " positions. Draws off, on, restored ", totals)
 	assert(totals[1] < mini(totals[0], totals[2]))
 	game._finish_quit(false)

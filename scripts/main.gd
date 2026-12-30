@@ -14483,6 +14483,7 @@ func _refresh_core_guard() -> void:
 	solid_core_camera_guard.cores.append_array(find_children("Clinic occluder", "OccluderInstance3D", true, false))
 	solid_core_camera_guard.cores.append_array(find_children("Police station occluder", "OccluderInstance3D", true, false))
 	solid_core_camera_guard.cores.append_array(find_children("Townhouse occluder*", "OccluderInstance3D", true, false))
+	solid_core_camera_guard.cores.append_array(suburban_villas.find_children("Villa occluder", "OccluderInstance3D", true, false))
 	solid_core_camera_guard.prepare_static_bounds()
 	solid_core_camera_guard.requested_enabled = building_occlusion_requested
 
@@ -14516,6 +14517,18 @@ func _add_building_occluders() -> int:
 		for mesh: MeshInstance3D in find_children(label, "MeshInstance3D", true, false):
 			cores.append(mesh)
 	count += _add_townhouse_occluders()
+	# The villa windows sit on solid box walls. Leave the roof and porch clear.
+	for wall: MeshInstance3D in suburban_villas.find_children("Painted timber walls", "MeshInstance3D", true, false):
+		var bounds := wall.get_aabb().grow(-.18)
+		var shape := BoxOccluder3D.new()
+		shape.size = bounds.size
+		var core := preload("res://scripts/solid_core_occluder.gd").new()
+		core.name = "Villa occluder"
+		core.core_bounds = bounds
+		core.occluder = shape
+		core.position = bounds.get_center()
+		wall.add_child(core)
+		count += 1
 	count += city_infill.add_plaster_occluders()
 	for mesh: MeshInstance3D in cores:
 		if mesh in townhouse_shells:
