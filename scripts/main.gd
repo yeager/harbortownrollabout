@@ -9920,10 +9920,10 @@ func _tower_fin_mesh(finish: Material) -> ArrayMesh:
 		for vertex in [low_a, low_b, high_a, low_b, high_b, high_a]:
 			surface.add_vertex(vertex)
 	for end in [-.5, .5]:
-		for edge in section.size():
+		for edge in range(1, section.size() - 1):
 			var a := section[edge]
-			var b := section[(edge + 1) % section.size()]
-			surface.add_vertex(Vector3(0, end, 0))
+			var b := section[edge + 1]
+			surface.add_vertex(Vector3(section[0].x, end, section[0].y))
 			for point in ([a, b] if end > 0 else [b, a]):
 				surface.add_vertex(Vector3(point.x, end, point.y))
 	surface.generate_normals()

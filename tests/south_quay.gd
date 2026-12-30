@@ -150,6 +150,20 @@ func verify() -> void:
 	assert(game.restaurant_lights.size() == 7)
 	var tower: Node3D = game.get_node("Sjöstadstornet")
 	assert(tower.find_children("*", "MultiMeshInstance3D", false, false).size() == 6)
+	var fin_batch: MultiMesh = tower.get_node("Tower copper fins").multimesh
+	var fin_faces := fin_batch.mesh.get_faces()
+	assert(fin_faces.size() == 28 * 3)
+	for cap_y in [-.5, .5]:
+		var cap_area := 0.0
+		for i in range(0, fin_faces.size(), 3):
+			var a := fin_faces[i]
+			var b := fin_faces[i + 1]
+			var c := fin_faces[i + 2]
+			if a.y == cap_y and b.y == cap_y and c.y == cap_y:
+				var area := (c - a).cross(b - a).y * .5
+				assert(area * cap_y > 0.0)
+				cap_area += absf(area)
+		assert(is_equal_approx(cap_area, .924))
 	var office_windows: MultiMesh = tower.get_node("Tower office glazing").multimesh
 	var office_walls: MultiMesh = tower.get_node("Tower office back walls").multimesh
 	var office_fixtures: MultiMesh = tower.get_node("Tower office fixtures").multimesh
