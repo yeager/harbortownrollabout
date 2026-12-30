@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Reduce distant A-tractor hardware and remove antenna speckles](test-reviews/traffic-tractor-distance.md#wheel-hardware-and-antenna)
 - [x] [Fit pinned sling sockets and compare near and distant crane views](model-reviews/special-fleet.md#crane-sling-sockets)
 - [x] [Seat the crane sling link and check the lifted beam](model-reviews/special-fleet.md#crane-sling-connection)
 - [x] [Fold the pump boom side by side and test beam and pipe clearance](model-reviews/north-fleet.md#pump-transport-fold)

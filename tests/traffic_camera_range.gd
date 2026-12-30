@@ -14,10 +14,10 @@ func check() -> void:
 		if not entry.get("tractor", false):
 			continue
 		tractor_found = true
-		for prefix: String in ["Gauge graduations", "Bed rib", "Wheel lug nut", "Scuttle ventilation slot"]:
+		for prefix: String in ["Gauge graduations", "Bed rib", "Wheel bolt recess", "Wheel lug nut", "Antenna mast ", "Scuttle ventilation slot"]:
 			var details: Array = entry.model.find_children(prefix + "*", "MeshInstance3D", true, false)
 			assert(not details.is_empty())
-			var limit := 35.0 if prefix in ["Gauge graduations", "Bed rib"] else 75.0
+			var limit := 75.0 if prefix == "Scuttle ventilation slot" else 35.0
 			for detail: MeshInstance3D in details:
 				assert(detail.visibility_range_end == limit and detail.visibility_range_end_margin == 5.0)
 		var grille := entry.model.find_child("Recessed grille vane*", true, false) as MeshInstance3D

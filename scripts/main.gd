@@ -29744,7 +29744,7 @@ func _limit_bicycle_traffic_trim(model: Node3D) -> void:
 # Only the traffic copy. Keep the driver, moving wheel spokes, lights and
 # the slow vehicle triangle intact, including in mirrors.
 func _limit_tractor_traffic_trim(model: Node3D) -> void:
-	const TRIM := ["Wheel bolt recess", "Wheel lug nut", "Scuttle ventilation slot",
+	const TRIM := ["Wheel bolt recess", "Wheel lug nut", "Antenna mast ", "Scuttle ventilation slot",
 		"Gauge graduations", "Cargo anchor loop", "Cargo anchor mounting plate",
 		"Bed rib", "Tailgate inner reinforcement rib", "Cab foot mat rib",
 		"Accelerator pedal tread rib", "Brake pedal tread rib", "Clutch pedal tread rib",
@@ -29755,8 +29755,7 @@ func _limit_tractor_traffic_trim(model: Node3D) -> void:
 		var title := String(part.name)
 		for prefix: String in TRIM:
 			if title.begins_with(prefix):
-				var exterior := prefix.begins_with("Wheel") or prefix == "Scuttle ventilation slot"
-				part.visibility_range_end = 75.0 if exterior else 35.0
+				part.visibility_range_end = 75.0 if prefix == "Scuttle ventilation slot" else 35.0
 				part.visibility_range_end_margin = 5.0
 				break
 
