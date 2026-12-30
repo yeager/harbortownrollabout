@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Narrow camera obstacle searches and verify matching camera paths](test-reviews/camera-obstacle-grid.md)
 - [x] [Reject library shelf batching after mixed frame times despite fewer draws](model-reviews/library-whole-building-20261227.md#rejected-shelf-batching)
 - [x] [Limit distant traffic cruiser upholstery and dial detail](test-reviews/traffic-cruiser-distance.md)
 - [x] [Separate Venue terrace concrete from vent slats and bicycle spokes on the shared surface](model-reviews/venue-whole-building-20261227.md#terrace-finishes)

@@ -148,6 +148,8 @@ var walking_obstacle_outlines := {}
 # The vector holds centre X, ramp end distance, landing end distance and rise target.
 var west_approaches: Dictionary[Vector2i, Vector4] = {}
 var canopy_camera_bounds: Array[AABB] = []
+var canopy_camera_grid: Dictionary[Vector2i, Array] = {}
+var canopy_camera_count := -1
 var bridge_camera_solids: Array[Dictionary] = []
 var gravel_surfaces: Array[AABB] = []
 var grass_surfaces: Array[AABB] = []
@@ -2003,6 +2005,8 @@ func _ready() -> void:
 	walking_roadside_count = roadside_solids.size()
 	walking_building_grid = _build_walking_obstacle_grid(building_bounds, WALKING_BUILDING_MARGIN)
 	walking_building_count = building_bounds.size()
+	canopy_camera_grid = _build_walking_obstacle_grid(canopy_camera_bounds, 0.0)
+	canopy_camera_count = canopy_camera_bounds.size()
 	_apply_building_occlusion()
 	_restore_gravel_progress()
 	ground_finishes.append_array([road_finish, marking_finish, sidewalk_finish, soil_finish, quay_finish])
@@ -34472,11 +34476,17 @@ func _cache_bridge_camera_solid(part: MeshInstance3D) -> void:
 
 func _clear_camera_view(anchor: Vector3, desired: Vector3, clip_bridges := false) -> Vector3:
 	var direction := anchor.direction_to(desired)
-	for crown in canopy_camera_bounds:
+	# Contacts shorten the ray in source order. The minimum retreat can
+	# extend a very short ray to 4 cm. Include that and axis-aligned rays.
+	var area := Rect2(Vector2(anchor.x, anchor.z), Vector2.ZERO).expand(Vector2(desired.x, desired.z)).grow(.05)
+	for slot: int in _obstacle_slots_in_area(area, canopy_camera_grid, canopy_camera_bounds.size(), canopy_camera_count):
+		var crown := canopy_camera_bounds[slot]
 		var entry = crown.intersects_segment(anchor, desired)
 		if entry != null and not crown.has_point(anchor):
 			desired = anchor + direction * maxf(.04, anchor.distance_to(entry) - .20)
-	for building in building_bounds:
+	# The walking grid already includes more than the 18 cm wall clearance.
+	for slot: int in _obstacle_slots_in_area(area, walking_building_grid, building_bounds.size(), walking_building_count):
+		var building := building_bounds[slot]
 		var contact = building.grow(0.18).intersects_segment(anchor, desired)
 		if contact != null:
 			desired = anchor + direction * maxf(0.04, anchor.distance_to(contact) - 0.08)

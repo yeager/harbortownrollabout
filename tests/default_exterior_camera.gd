@@ -99,7 +99,30 @@ func run():
 		previous=current
 	game.building_bounds=buildings
 	game.canopy_camera_bounds=canopies
+	check_camera_grid(game)
 	game.free()
 	await process_frame
 	print("Default road elevation, continuous mouse/PgUp input, explicit custom views, pause/preferences and actual cockpit/site modes passed")
 	quit()
+
+func check_camera_grid(game) -> void:
+	# A wall across the cell boundary still clips the camera by its clearance.
+	var start := Vector3(-16.1, 1000, -20)
+	var end := start + Vector3.BACK * 12
+	var slot: int = game.building_bounds.size()
+	assert(slot == game.walking_building_count)
+	assert(game.canopy_camera_bounds.size() == game.canopy_camera_count)
+	var original: AABB = game.building_bounds[0]
+	game.replace_building_bound(0, AABB(Vector3(-15.98, 999, -12), Vector3(1, 2, 1)))
+	assert(game._clear_camera_view(start, end).is_equal_approx(start + Vector3.BACK * 7.74))
+	game.replace_building_bound(0, original)
+	assert(game._clear_camera_view(start, end) == end)
+	# Late additions must remain visible to the query even without reindexing.
+	var crown := AABB(start + Vector3(-1, -1, 4), Vector3(2, 2, 2))
+	game.canopy_camera_bounds.append(crown)
+	assert(game._clear_camera_view(start, end).is_equal_approx(start + Vector3.BACK * 3.8))
+	assert(game._clear_camera_view(crown.get_center(), end) == end)
+	game.building_bounds.append(AABB(start + Vector3(-1, -1, 2), Vector3(2, 2, 1)))
+	assert(game._clear_camera_view(start, end).is_equal_approx(start + Vector3.BACK * 1.74))
+	game.building_bounds.pop_back()
+	game.canopy_camera_bounds.pop_back()
