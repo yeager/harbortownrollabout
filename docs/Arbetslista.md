@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Remove double tint on ten everyday cars and verify traffic and playable glazing](model-reviews/road-fleet.md#everyday-car-glazing)
 - [x] [Remove double tint from the hooklift and heavy recovery cabs](model-reviews/civic-fleet.md#closed-cab-glass)
 - [x] [Enable the heavy recovery cockpit camera and restore it during towing](test-reviews/recovery-camera.md)
 - [x] [Remove double tint on the playable tipper and milling support truck](model-reviews/mill-and-hangar.md#tipper-glass)

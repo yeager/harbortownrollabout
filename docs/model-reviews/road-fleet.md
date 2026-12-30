@@ -183,3 +183,28 @@ A procedural annulus behind the spokes used the [wheel photo](https://www.motor-
 | 6 m low light | 41.37 / 37.91 | 44.02 / 45.50 | 39.96 / 39.02 | 94 |
 
 Draw counts matched but all three 11 m comparisons regressed on llvmpipe. Neither shader shipped. A future trial should avoid adding per-fragment work across all wheels or supply new native GPU evidence.
+
+## Everyday car glazing
+
+[Before and after from both sides](../verification/everyday-glass.jpg) in table order. Each pair shows double-sided then culled glass. The closed lofts already provide the inward and outward faces. Preserve the blue tint and 0.26 alpha with the depth prepass. The [fleet references](everyday-cars.md) and [estate side view](https://commons.wikimedia.org/wiki/File:Skoda_Octavia_IV_Combi_IMG_4248.jpg) informed checks of window contrast and visible pillars. Ratings unchanged.
+
+Bob 1.3.1 and Blender 5.3.1 regenerated the ten cars. Binary mesh buffers matched the originals byte for byte. Removing doubleSided from Safety glazing was the only decoded GLB change. All ten sources and reimported exports passed the Blender game profile. [Random colour and wireframe checks](../verification/everyday-glass-qa.jpg) cover four angles. Retain split vertices for surface attributes and defer the existing hidden opposing fitting faces to a separate geometry pass to preserve the measured baseline.
+
+Export triangles per object, with wheel counts per wheel.
+
+| Model | Enamel | Fittings | Headlight | Reverse | Wheel | Glass | Steering rim | Tail lamp |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| citron_brygga | 2444 | 8620 | 216 | 40 | 880 | 512 | 416 | 64 |
+| dassa_dunge | 2444 | 7816 | 104 | 40 | 860 | 512 | 416 | 104 |
+| fait_pinna | 2444 | 8132 | 88 | 40 | 860 | 512 | 416 | 64 |
+| nissla_juni | 1960 | 8688 | 216 | 40 | 920 | 512 | 416 | 88 |
+| pejo_tour | 3028 | 7076 | 104 | 40 | 860 | 512 | 416 | 184 |
+| renaud_tindra | 2544 | 7988 | 152 | 40 | 880 | 512 | 416 | 88 |
+| skova_otta | 3028 | 6992 | 64 | 40 | 960 | 512 | 416 | 64 |
+| toya_ylva | 2680 | 7368 | 88 | 40 | 900 | 512 | 416 | 88 |
+| voksmark_glimt | 3028 | 6896 | 88 | 40 | 920 | 512 | 416 | 64 |
+| volva_sal | 3028 | 7036 | 104 | 40 | 960 | 512 | 416 | 176 |
+
+Godot NG 26443087b on Linux Compatibility, eight llvmpipe workers at 900 × 720, isolated imports with a moving camera. Each block settled for three frames and measured six. Toggle only the glazing culling mode. ABBA means across ten vehicles fell from 37.53 to 33.07 ms and 34.99 to 29.58 ms by angle. BAAB with reversed model order gave 37.56 to 33.23 and 34.67 to 30.36 ms. All twenty view pairs improved in each run, with unchanged draw counts. These close-ups do not predict full-city or Windows FPS.
+
+The everyday car scenario checks the two faces on four sides for both traffic and player instances. Both driver fits passed. The traffic scenario reported zero moving and parked overlap with 16,000 bridge contact samples.

@@ -10,6 +10,32 @@ func check(ok: bool, message: Variant) -> void:
 		printerr("Failure ", message)
 		failures += 1
 
+func check_glass(model: Node3D, id: int) -> void:
+	var pane := model.find_child("Safety glazing", true, false) as MeshInstance3D
+	var finish := pane.get_active_material(0) as StandardMaterial3D
+	check(finish.cull_mode == BaseMaterial3D.CULL_BACK and finish.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS, ["glass", id])
+	check(is_equal_approx(finish.albedo_color.a, .26), ["glass opacity", id])
+	var centre := pane.get_aabb().get_center() + Vector3(.033,.016,.027)
+	var faces := pane.mesh.get_faces()
+	for axis: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+		var inner := INF
+		var outer := -INF
+		var inward := false
+		var outward := false
+		for i in range(0, faces.size(), 3):
+			var hit = Geometry3D.ray_intersects_triangle(centre, axis, faces[i], faces[i+1], faces[i+2])
+			if hit == null:
+				continue
+			var distance := centre.distance_to(hit)
+			var facing := Plane(faces[i], faces[i+1], faces[i+2]).normal.dot(axis)
+			if distance < inner:
+				inner = distance
+				inward = facing < 0
+			if distance > outer:
+				outer = distance
+				outward = facing > 0
+		check(inward and outward and outer > inner, ["missing glass face", id, axis])
+
 # The exterior must cross the housing at its centre and near all four corners.
 func check_lenses(model: Node3D, id: int) -> void:
 	var frame := model.get_node("Turn indicators")
@@ -74,6 +100,7 @@ func run() -> void:
 		if id not in game.EVERYDAY: continue
 		traffic[id] = item
 		check_wheels(item.model, id)
+		check_glass(item.model, id)
 		check(item.front_axle.size() == 2 and item.wheels.size() == 4, ["traffic wheels",id])
 		print("Traffic ", id," ",item.width," x ",item.length)
 	check(traffic.size()==10, "missing traffic models")
@@ -89,6 +116,7 @@ func run() -> void:
 			game._process(1.0/60)
 			if not alma and id in game.EVERYDAY:
 				check_lenses(game.vehicle_model, id)
+				check_glass(game.vehicle_model, id)
 				check_wheels(game.vehicle_model, id)
 				check_trim(game.vehicle_model, id)
 				game._show_mud(true)

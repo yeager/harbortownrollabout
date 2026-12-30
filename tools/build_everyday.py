@@ -519,7 +519,10 @@ def build(i,label,l,b,w,r,h,n,t):
         for index, dx in plate_offsets.items():
             fittings.data.vertices[index].co.x += dx
         fittings.data.update()
-    glass.build('Safety glazing',car.root,finish('Safety glazing',.06,.128,.26))
+    # Each pane is a closed loft with distinct inward and outward faces.
+    glazing = finish('Safety glazing', .06, .128, .26)
+    glazing.use_backface_culling = True
+    glass.build('Safety glazing', car.root, glazing)
     save(key,'vehicles',car.root)
 
 for i,(label,params) in enumerate(re.findall(r'^(\w+) = cheek\((.+)\)',(ROOT/'tools/everyday.bob').read_text(),re.M)):
