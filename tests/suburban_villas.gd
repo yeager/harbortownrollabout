@@ -282,6 +282,24 @@ func check_villas() -> void:
 			assert(batch.instance_count == straight + (64 if number == 14 else 0))
 			assert(is_equal_approx(batch.mesh.get_aabb().size.z - span / straight, .04))
 			assert(not ridge.material_override.get_shader_parameter("tiled"))
+			var junctions := ridge.get_node_or_null("Three-way hip caps") as MultiMeshInstance3D
+			assert(is_instance_valid(junctions) == (number == 14))
+			if junctions:
+				var pair := junctions.multimesh
+				assert(pair.instance_count == 2 and junctions.material_override == ridge.material_override)
+				assert(junctions.visibility_range_end == ridge.visibility_range_end)
+				assert(pair.mesh.get_aabb().end.y > .167)
+				var normals: PackedVector3Array = pair.mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
+				assert(normals[0].y > .99)
+				assert(batch.instance_count * batch.mesh.get_faces().size() + 2 * pair.mesh.get_faces().size() < 77 * 38 * 3)
+				if DisplayServer.get_name() != "headless":
+					for i in 2:
+						var pose := pair.get_instance_transform(i)
+						var outward := Vector3.BACK if i == 0 else Vector3.FORWARD
+						assert(pose.origin.is_equal_approx(outward * span * .5))
+						assert(pose.basis.z.dot(outward) > .9999)
+			else:
+				assert(batch.mesh.get_faces().size() == 38 * 3)
 			var faces := batch.mesh.get_faces()
 			for i in range(0,60,3):
 				var normal := (faces[i+2]-faces[i]).cross(faces[i+1]-faces[i]).normalized()

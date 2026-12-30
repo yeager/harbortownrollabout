@@ -486,9 +486,11 @@ func _ridge_caps(lot: Node3D, at: Vector3, span: float, roof: ShaderMaterial, hi
 		if i < SEGMENTS:
 			for corner in [0,1,2,2,1,3]:
 				surface.add_index(i * 2 + corner)
-	# Close the two exposed ends with flat faces.
+	# On a hipped roof every narrow end sits under a lip or junction cap.
 	for side: int in [-1,1]:
-		var start := (SEGMENTS + 1) * (2 if side < 0 else 3)
+		if side < 0 and hip != Vector3.ZERO:
+			continue
+		var start := (SEGMENTS + 1) * (2 if side < 0 or hip != Vector3.ZERO else 3)
 		surface.set_normal(Vector3.BACK * side)
 		for i in SEGMENTS + 1:
 			var angle := PI * i / SEGMENTS
@@ -530,6 +532,49 @@ func _ridge_caps(lot: Node3D, at: Vector3, span: float, roof: ShaderMaterial, hi
 	ridge.visibility_range_end = 48.0
 	ridge.visibility_range_end_margin = 5.0
 	lot.add_child(ridge)
+	if hip_count:
+		_hip_junctions(ridge, span, hip)
+
+func _hip_junctions(ridge: MultiMeshInstance3D, span: float, hip: Vector3) -> void:
+	# Round crown with a rolled skirt following the three roof planes.
+	const SIDES := 20
+	const PROFILE := [Vector2(.095,.206), Vector2(.175,.176), Vector2(.239,.114),
+		Vector2(.262,.055), Vector2(.274,.031), Vector2(.268,-.006)]
+	var shell := SurfaceTool.new()
+	shell.begin(Mesh.PRIMITIVE_TRIANGLES)
+	shell.add_vertex(Vector3.UP*.214)
+	for row in PROFILE.size():
+		var ring: Vector2 = PROFILE[row]
+		for i in SIDES:
+			var angle := TAU*i/SIDES
+			var x := ring.x*cos(angle)
+			var z := ring.x*sin(angle)
+			var drop := -hip.y * maxf(absf(x)/hip.x, z/hip.z)
+			var height := ring.y - maxf(0,drop-.058)*smoothstep(.17,.26,ring.x)
+			shell.add_vertex(Vector3(x,height,z))
+			var a := 1 + row*SIDES + i
+			var b := 1 + row*SIDES + (i+1)%SIDES
+			if row == 0:
+				for vertex in [0,a,b]:
+					shell.add_index(vertex)
+			else:
+				for vertex in [a-SIDES,a,b, a-SIDES,b,b-SIDES]:
+					shell.add_index(vertex)
+	shell.generate_normals()
+	var pair := MultiMesh.new()
+	pair.transform_format = MultiMesh.TRANSFORM_3D
+	pair.mesh = shell.commit()
+	pair.instance_count = 2
+	pair.set_instance_transform(0, Transform3D(Basis.IDENTITY, Vector3.BACK*span*.5))
+	pair.set_instance_transform(1, Transform3D(Basis(Vector3.UP,PI), Vector3.FORWARD*span*.5))
+	var caps := MultiMeshInstance3D.new()
+	caps.name = "Three-way hip caps"
+	caps.multimesh = pair
+	caps.material_override = ridge.material_override
+	caps.visibility_range_end = ridge.visibility_range_end
+	caps.visibility_range_end_margin = ridge.visibility_range_end_margin
+	ridge.add_child(caps)
+
 
 func _villa12_roof_courses(panel_size: Vector3) -> ArrayMesh:
 	var surface := SurfaceTool.new()
