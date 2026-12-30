@@ -59,3 +59,28 @@ The first long-distance run ended under memory pressure before the last view. Th
 | Rear night | 4612 → 4569 | 103.97 → 108.19 |
 
 Draw calls fell throughout. Mixed timing under memory pressure does not establish an FPS improvement on the GPU or Windows.
+
+## Roof plant and drainage
+
+The [Systemair rooftop installation](https://www.systemair.com/en-us) informed the overhanging metal lids and modular service panels. The [Takbrunn A roof drain](https://rostfriabrunnar.se/anvandningsomraden/takbrunnar/takbrunn-a/) informed the recessed strainer and flange. The drain size, seven bars and short horizontal offset to each existing downpipe are design choices. There is no flow simulation. The exposed deck uses the mineral roof treatment from the [fire station](fire-station-whole-building-20261227.md#mineral-roof).
+
+[Original left and revised right](../verification/police-roof-plant.jpg). The comparison shows the roof, louvres, wet drain, snow, street view and service hatch. Wetness and snow were set directly on the roof material to isolate the finish. In normal play the surface is registered for the city weather updates. The original slab keeps its 188 triangles and its imported material below the crown.
+
+Bob inspected the two casings and 22 smaller parts in the imported police building. Each had 188 triangles. The casings retain their rounded edges. The 22 other parts had 4,136 full-detail triangles. Their replacements plus the coping, drain strainers, lid seals, catches and flashings use 672 triangles in two surfaces. Runtime checks covered the triangle normals, winding, drain alignment, deck height and registration with the weather system.
+
+The paused city alternated the original and revised roof within one process in ABBA BAAB order. Four settling frames preceded ten measured frames per block. The camera far plane was 28 m. Separate scenarios ran on a different CPU set during part of this comparison. The isolated test showed only the roof and its fittings under a directional light, uncapped, with 60 measured frames per block. The second pass reversed camera and variant order. Values are median block averages in milliseconds on Linux Godot NG 26443087b Compatibility, eight llvmpipe workers at 960 × 760.
+
+| Camera | City draws | City ms | Isolated ms | Reverse ms |
+| --- | --- | --- | --- | --- |
+| Dry roof | 2645 → 2607 | 140.69 → 134.68 | 17.96 → 9.02 | 18.76 → 10.78 |
+| Intake | 3417 → 3392 | 209.29 → 163.84 | 31.87 → 19.54 | 33.63 → 19.84 |
+| Wet drain | 2864 → 2849 | 163.60 → 161.29 | 21.82 → 19.25 | 21.00 → 20.13 |
+| Snow | 3231 → 3193 | 197.43 → 195.79 | 24.25 → 20.02 | 22.06 → 18.12 |
+| Street | 3399 → 3361 | 182.99 → 189.14 | 12.12 → 9.25 | 9.55 → 9.76 |
+| Service hatch | 530 → 508 | 189.62 → 167.02 | 23.81 → 15.22 | 22.46 → 15.36 |
+
+Both orders gave lower isolated frame times in the five elevated views. The street view was mixed in isolation and slower in the city. The strongest repeatable gains came at the intake and service hatch. Small changes in the wet and snowy city views are within the observed timing variation. No general city FPS or Windows claim follows.
+
+The police gate scenario passed headless and graphically, including the patrol motorcycle and minibus. The fire engine scenario passed headless after moving the shared deck function. A separate game update verified wetness and snow cover on both roofs through rain, snow and return to dry conditions.
+
+Provisional detail and material scores rise to 60 for the fitted strainers, casing hardware and textured roofing. The whole station now scores S65 D60 C65 M60 L60 I70, overall **60/100**. The repetitive facade, simplified service hatches and lack of snow accumulation on the lids remain visible limitations.

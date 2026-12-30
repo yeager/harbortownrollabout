@@ -6,9 +6,29 @@ func _initialize() -> void:
 func verify() -> void:
 	var game = preload("res://main.tscn").instantiate()
 	root.add_child(game)
-	game._start_game()
+	await game._start_game()
 	game.set_process(false)
 	var station := game.get_node("Polisstationen") as Node3D
+	var roof := station.get_node("Polisstation/Parapet") as MeshInstance3D
+	var felt := roof.get_active_material(1) as ShaderMaterial
+	assert(felt.shader == preload("res://environment/fire_roof.gdshader") and felt in game.ground_finishes)
+	assert(roof.mesh.get_faces().size() == 188 * 3)
+	var deck := roof.mesh.surface_get_arrays(1)
+	for index in deck[Mesh.ARRAY_INDEX]:
+		assert(absf(deck[Mesh.ARRAY_VERTEX][index].y - roof.get_aabb().end.y) < .001)
+	var fittings := station.get_node("Polisstation/Roof plant fittings and drains") as MeshInstance3D
+	assert(fittings.mesh.get_surface_count() == 2 and fittings.mesh.get_faces().size() == 672 * 3)
+	assert(station.find_children("Roof ventilation *", "MeshInstance3D", true, false).size() == 2)
+	var downpipes := station.find_children("Rear downpipe with outlet elbow*", "MeshInstance3D", true, false)
+	assert(downpipes.size() == 2)
+	for pipe: MeshInstance3D in downpipes:
+		var bounds := pipe.transform * pipe.get_aabb()
+		var grate := Vector3(bounds.get_center().x, roof.position.y + roof.get_aabb().end.y, -4.27)
+		var bars := 0
+		for point in fittings.mesh.get_faces():
+			if absf(point.x - grate.x) < .16 and absf(point.z - grate.z) < .22 and point.y > grate.y + .023:
+				bars += 1
+		assert(bars == 7 * 36)
 	var batches := station.find_children("StationOfficeGlass*", "MultiMeshInstance3D", true, false)
 	var counts: Array[int] = []
 	var profiles := {}

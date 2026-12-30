@@ -190,35 +190,6 @@ static func finish_roof(station: Node3D) -> void:
 		station.add_child(visual)
 	for part in vents: part.free()
 
-static func felt_roof(station: Node3D) -> ShaderMaterial:
-	var roof := station.find_child("Station roof", true, false) as MeshInstance3D
-	var arrays := roof.mesh.surface_get_arrays(0)
-	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-	var crown := roof.get_aabb().end.y
-	var deck := PackedInt32Array()
-	var shell := PackedInt32Array()
-	# Keep the original material on the ceiling, bevels and vertical faces.
-	for i in range(0, indices.size(), 3):
-		var face := indices.slice(i, i + 3)
-		if minf(points[face[0]].y, minf(points[face[1]].y, points[face[2]].y)) >= crown - .001:
-			deck.append_array(face)
-		else:
-			shell.append_array(face)
-	var felt := ShaderMaterial.new()
-	felt.shader = preload("res://environment/fire_roof.gdshader")
-	felt.set_shader_parameter("mineral", preload("res://art/surfaces/mineral.png"))
-	felt.set_shader_parameter("grain_normal", preload("res://art/surfaces/fine_grain_normal.png"))
-	felt.set_shader_parameter("grain_rm", preload("res://art/surfaces/fine_grain_rm.png"))
-	var slab := ArrayMesh.new()
-	for faces in [shell, deck]:
-		arrays[Mesh.ARRAY_INDEX] = faces
-		slab.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	slab.surface_set_material(0, roof.get_active_material(0))
-	slab.surface_set_material(1, felt)
-	roof.mesh = slab
-	return felt
-
 # Model each opening once. Local -Z faces outdoors on both sides so the
 # glass shader can distinguish daylight inside from warm light outside.
 static func _side_windows(station: Node3D, glass: Material) -> void:
