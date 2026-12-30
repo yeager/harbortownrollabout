@@ -12,11 +12,24 @@ func _check_shared_portrait(game) -> void:
 		game._animate_steps(person, 0, 1.0 / 60, false, .17)
 		for label in ["Face", "Hair", "EyelidRims", "Facial features"]:
 			landmarks[variant].append(person.find_child(label, true, false))
-	assert(pair[1].get_meta("gait").upper_body.size() == pair[0].get_meta("gait").upper_body.size() - 3)
+	assert(pair[1].get_meta("gait").upper_body.size() == pair[0].get_meta("gait").upper_body.size() - 5)
+	var face := pair[1].get_node("Face") as Node3D
+	var anchors := {}
+	for ear in pair[0].get_children():
+		if ear is MeshInstance3D and ear.mesh == preload("res://characters/Pinna.obj"):
+			anchors[signf(ear.position.x)] = face.transform.affine_inverse() * ear.transform
+	var ears: Array[Node3D] = []
+	for ear in face.get_children():
+		if ear is MeshInstance3D and ear.mesh == preload("res://characters/Pinna.obj"):
+			ears.append(ear)
+	assert(ears.size() == 2 and ears[0].position.x * ears[1].position.x < 0)
 	for distance in [.02, .06, 0.0, -.02]:
 		for frame in 60:
 			for actor in pair:
 				game._animate_steps(actor, distance, 1.0 / 60, false, .17, frame % 17 > 4)
+			for ear in ears:
+				var fitted: Transform3D = anchors[signf(ear.position.x)]
+				assert(ear.global_transform.is_equal_approx(face.global_transform * fitted))
 			for i in landmarks[0].size():
 				assert(landmarks[0][i].global_transform == landmarks[1][i].global_transform)
 	for actor in pair:

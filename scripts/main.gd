@@ -26363,7 +26363,10 @@ func _make_walker(label: String, start_x: float, lane_z: float, direction: float
 		ear.rotation.x = -.05
 		ear.position = head_origin + Vector3(side * .103, -.007, .010) * face_scale
 		ear.material_override = skin
-		person.add_child(ear)
+		if shared_head:
+			# Preserve the fitted rest pose, including mirrored and nonuniform scales.
+			ear.transform = head.transform.affine_inverse() * ear.transform
+		portrait_parent.add_child(ear)
 	var neck := MeshInstance3D.new()
 	neck.mesh = preload("res://characters/Neck.obj")
 	neck.lod_bias = detail_bias
