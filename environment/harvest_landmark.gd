@@ -34,6 +34,7 @@ var combine: Node3D
 var wheel_pivots: Array[Node]
 var rear_knuckles: Array[Node3D] = []
 var reel_pivot: Node3D
+var pickup_rows: Array[MultiMeshInstance3D] = []
 var barley_wind_materials: Array[ShaderMaterial] = []
 var barley: Array[MultiMesh] = []
 var ears: Array[MultiMesh] = []
@@ -190,9 +191,51 @@ func build(town: Node3D, plant_edge_x: float) -> void:
 		wheel.position = Vector3.UP * wheel.position.y
 		rear_knuckles.append(knuckle)
 	reel_pivot = combine.find_child("Reel rotation pivot", true, false) as Node3D
+	_mount_pickup_rows()
 	bounds_index = city.building_bounds.size()
 	city.building_bounds.append(combine.global_transform * vehicle_bounds)
 	_add_grain_stream()
+
+# A cam keeps the pickup fingers pitched down as the bars orbit the spindle.
+# Share a single imported row across all six bars, retaining the original spacing.
+func _mount_pickup_rows() -> void:
+	var fingers: Array[MeshInstance3D] = []
+	var slots: Dictionary[float, bool] = {}
+	var bars: Array[Node3D] = []
+	for part in reel_pivot.get_children():
+		if part.name.begins_with("Reel tine bar"):
+			bars.append(part)
+		elif part.name.begins_with("Reel tine"):
+			fingers.append(part)
+			slots[part.position.x] = true
+	if bars.size() != 6 or fingers.size() != 90 or slots.size() != 15:
+		return
+	var row := MultiMesh.new()
+	row.transform_format = MultiMesh.TRANSFORM_3D
+	row.mesh = fingers[0].mesh
+	row.instance_count = slots.size()
+	var rake := Basis(Vector3.RIGHT, -.51) * Basis.from_scale(Vector3(.76, .78, .76))
+	var half_length := row.mesh.get_aabb().size.y * .5
+	var index := 0
+	for x: float in slots:
+		var root := Vector3.RIGHT * x
+		row.set_instance_transform(index, Transform3D(rake, root - rake.y * half_length))
+		index += 1
+	for finger in fingers:
+		finger.free()
+	for bar in bars:
+		var pickup := MultiMeshInstance3D.new()
+		pickup.name = "Pickup row"
+		pickup.multimesh = row
+		pickup.position = bar.position
+		reel_pivot.add_child(pickup, true)
+		pickup_rows.append(pickup)
+
+func _advance_reel(angle: float) -> void:
+	reel_pivot.rotate_x(angle)
+	var counter_rotation := reel_pivot.basis.transposed()
+	for row in pickup_rows:
+		row.basis = counter_rotation
 
 func _arrange_cab(model: Node3D) -> void:
 	# The imported model faces +Z. Negative X puts the console on the driver's right.
@@ -1257,7 +1300,7 @@ func advance(keys: Vector2, delta: float) -> void:
 				reaping = true
 				_cut_barley(crop)
 		if reaping:
-			reel_pivot.rotate_x(delta * drive_speed / .349)
+			_advance_reel(delta * drive_speed / .349)
 	if _ready_to_unload():
 		drive_speed = 0.0
 		unload_phase = 1

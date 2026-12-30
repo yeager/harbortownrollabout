@@ -300,6 +300,7 @@ func run() -> void:
 	game._toggle_camera_view()
 	assert(farm.wheel_pivots.size() == 4)
 	assert(farm.reel_pivot != null)
+	_check_pickup_rows(farm)
 	assert(farm.combine.to_local(farm.reel_pivot.global_position).z < -3.4)
 	var coins_before_harvest: int = game.wallet
 	var delivery_message := "Barley delivered to Kornvik."
@@ -653,3 +654,41 @@ func check_dock_lights(game: Node, farm: Node3D) -> bool:
 	game.time_mode = prior_time
 	game._update_daylight(0.0)
 	return true
+
+func _check_pickup_rows(farm: Node3D) -> void:
+	var pivot: Node3D = farm.reel_pivot
+	var initial := pivot.basis
+	assert(farm.pickup_rows.size() == 6)
+	var header := pivot.get_parent()
+	var deck := header.get_node("Header cutting deck") as MeshInstance3D
+	var flight := header.get_node("Feed flight") as MeshInstance3D
+	var floor_y := (deck.transform * deck.get_aabb()).end.y
+	var bounds := flight.transform * flight.get_aabb()
+	var hub := bounds.get_center()
+	var radius := bounds.size.y * .5
+	var geometry: MultiMesh = farm.pickup_rows[0].multimesh
+	assert(geometry.instance_count == 15)
+	var points := PackedVector3Array()
+	if DisplayServer.get_name() != "headless":
+		var slots := {}
+		for i in geometry.instance_count:
+			var pose := geometry.get_instance_transform(i)
+			var tip := pose * (Vector3.UP * geometry.mesh.get_aabb().position.y)
+			assert(tip.y < -.09 and tip.z > .05)
+			slots[tip.x] = true
+		assert(slots.size() == 15)
+		# All fingers share one cross section across the header.
+		for i in 8:
+			points.append(geometry.get_instance_transform(0) * geometry.mesh.get_aabb().get_endpoint(i))
+	for step in 72:
+		farm._advance_reel(TAU / 72.0)
+		for row: MultiMeshInstance3D in farm.pickup_rows:
+			assert(row.multimesh == geometry)
+			var pose := pivot.transform * row.transform
+			assert(pose.basis.is_equal_approx(Basis.IDENTITY))
+			for point in points:
+				var corner := pose * point
+				assert(corner.y > floor_y + .01)
+				assert(Vector2(corner.y - hub.y, corner.z - hub.z).length() > radius + .01)
+	pivot.basis = initial
+	farm._advance_reel(0.0)

@@ -277,3 +277,13 @@ On pinned Godot NG 26443087b, compare both profiles at −0.24, 0 and +0.24 radi
 The old floor check allowed stationary boots and a descending pedal below the floor. The new linkage shares the heel pivot with the shoe. The shin fits the middle of the stroke. In harvest_delivery the closest sole vertex over each pad must lie within 2 mm of its top surface. Check both profiles, intermediate travel for Alma, steering column clearance, stationary heels and pad vertices above the floor. The restore scenario also passed on Godot NG 26443087b.
 
 Linux headless control microbenchmark against a2637a43 with detached nodes, 40 alternating batches per version of 10,000 calls after warmup. Median and p95 in microseconds fell from 0.563/0.602 to 0.377/0.409 with steady brakes. Switching every eight calls at 0.035 radians per step increased cost from 0.596/0.650 to 1.366/1.455 including boot motion. Two short-range linkage meshes cast no shadows. Full frame time and Windows performance remain unmeasured.
+
+## Combine pickup reel
+
+[CLAAS front attachments](https://www.claas.com/caas/v1/media/66224/data/97b7e273d64262638954c52db2f73251#page=8) and the [TRION 530 with CERIO 620](https://www.landwirt.com/en/detail/claas-trion-530-cerio-620-6760350) informed the reel and cutter relationship. The game uses a fixed working pitch as a simplified cam action. The 0.51 radian rake and 116 mm tine length fit this fictional deck.
+
+Previously the 90 fingers pointed towards the spindle, leaving their ends inside the rotating bars. Six rows now follow their respective bars while counter-rotating to keep their tips down. This is a runtime adjustment to the Kornvik combine. Standalone previews of the raw GLB retain the old setup. The visible header deck is green in this build. The side materials still limit the overall score to 55.
+
+[Linux comparison and field views](../verification/combine-pickup-rows.jpg). The isolated model on NG 26443087b with llvmpipe used 330 → 246 visible draws close up and 334 → 250 at both longer distances. Median frame times across four alternating 16-frame batches per version were 18.00 → 18.12, 18.96 → 19.21 and 15.83 → 16.66 ms during concurrent testing. The lower draw count did not establish a frame-time gain.
+
+The graphical check samples six rows every five degrees through one revolution. It checks all fifteen lateral positions and the shared tine section against the deck and auger envelope at those angles. Headless checks cover the row count, orientation, harvest, delivery and restore. The headless renderer does not expose the instance transforms for clearance checks.
