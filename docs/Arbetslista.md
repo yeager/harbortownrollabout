@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Close the tower facade corners and replace per-pane rails with continuous floor runs](model-reviews/tower-curtain-wall.md)
 - [x] [Remove 912 triangles from the tower fins and verify both caps](test-reviews/tower-fin-caps.md)
 - [x] [Finish the tower lobby service wall in pale stone and compare four views](model-reviews/tower-lobby.md)
 - [x] [Verify tower service block occlusion through the lobby and from behind](test-reviews/lobby-coverage.md)

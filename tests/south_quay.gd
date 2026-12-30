@@ -174,7 +174,30 @@ func verify() -> void:
 	assert(office_glass.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA)
 	assert(office_glass.albedo_color.a < .30)
 	var window_profiles: MultiMeshInstance3D = tower.get_node("Tower glazing profiles")
-	assert(window_profiles.multimesh.instance_count == 3300)
+	var profiles := window_profiles.multimesh
+	assert(profiles.instance_count == 1395)
+	# The headless dummy renderer does not retain MultiMesh transforms.
+	if DisplayServer.get_name() != "headless":
+		var bands := 0
+		for i in profiles.instance_count:
+			var band := profiles.get_instance_transform(i)
+			if not is_equal_approx(band.basis.y.length(), .36):
+				continue
+			bands += 1
+			var normal := band.basis.z.normalized()
+			if absf(normal.x) > .5:
+				assert(is_zero_approx(band.origin.z))
+				assert(is_equal_approx(band.basis.x.length(), 15.02))
+			else:
+				assert(is_equal_approx(absf(band.origin.x), 5.5))
+				assert(is_equal_approx(band.basis.x.length(), 10.53))
+			var core_edge := 10.55 if absf(normal.x) > .5 else 7.55
+			assert(band.origin.dot(normal) - band.basis.z.length() * .5 < core_edge)
+			for j in [i - 2, i - 1]:
+				var rail := profiles.get_instance_transform(j)
+				assert(rail.basis.x.is_equal_approx(band.basis.x))
+				assert(is_zero_approx((rail.origin - band.origin).dot(band.basis.x.normalized())))
+		assert(bands == 147)
 	var upper_roof: Node3D = game.get_node("Sjöstadstornet/Tower rooftop upper")
 	var lower_roof: Node3D = game.get_node("Sjöstadstornet/Tower rooftop lower")
 	assert(upper_roof.find_children("Fan grille rim*", "MeshInstance3D", true, false).size() == 2)

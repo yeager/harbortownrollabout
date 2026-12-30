@@ -9863,7 +9863,7 @@ func _build_quay_tower() -> void:
 					var facade_basis := Basis(Vector3.UP,0.0 if side > 0 else PI)
 					_append_tower_pane(batches,office_windows,centre,facade_basis,1.35,lit)
 					var copper_fin: bool = (wing == 0 and bay in [0,1]) or (wing == 1 and bay == 6)
-					_append_tower_window_frame(batches[3],centre,facade_basis,1.53,1.35,
+					_append_tower_window_frame(batches[3],centre,facade_basis,1.53,7 if bay == 0 else 0,
 						not copper_fin, side > 0)
 					if copper_fin:
 						batches[2].append(Transform3D(Basis.from_scale(Vector3(.17,2.53,.19)),Vector3(x-.69,y,side*8.16)))
@@ -9877,10 +9877,19 @@ func _build_quay_tower() -> void:
 				var facade_basis := Basis(Vector3.UP,side*PI*.5)
 				_append_tower_pane(batches,office_windows,centre,facade_basis,1.34,lit)
 				var copper_fin: bool = side < 0 and bay in [0,1,2]
-				_append_tower_window_frame(batches[3],centre,facade_basis,1.52,1.34,
+				_append_tower_window_frame(batches[3],centre,facade_basis,1.52,10 if bay == 0 else 0,
 					not copper_fin, side < 0)
 				if copper_fin:
 					batches[2].append(Transform3D(facade_basis.scaled_local(Vector3(.17,2.53,.19)),Vector3(side*11.16,y,z-.69)))
+	# Close the gaps between perpendicular floor runs and between the wings.
+	for side in [-1, 1]:
+		for wing in 2:
+			var height: float = heights[wing] - 4.9
+			var corner := Basis.from_scale(Vector3(.34, height, .595))
+			var at := Vector3(-10.935 if wing == 0 else 10.935, 4.9 + height * .5, side * 7.8075)
+			batches[3].append(Transform3D(corner, at))
+		var seam := Basis.from_scale(Vector3(.47, heights[0] - 4.9, .57))
+		batches[3].append(Transform3D(seam, Vector3(0, (heights[0] + 4.9) * .5, side * 7.82)))
 	var finishes := [dark_glass,tower_glow,copper,glazing_frame,_material(Color("#424b4d"),.65)]
 	var names := ["Tower dark glazing","Tower office back walls","Tower copper fins",
 		"Tower glazing profiles","Tower office fixtures"]
@@ -9967,12 +9976,18 @@ func _add_tower_facade_batch(tower: Node3D, title: String, mesh: Mesh, transform
 	return facade
 
 func _append_tower_window_frame(profiles: Array, center: Vector3, facade_basis: Basis,
-		pitch: float, pane_width: float, include_mullion: bool, forward: bool) -> void:
+		pitch: float, bay_count: int, include_mullion: bool, forward: bool) -> void:
 	# Local Z points out from the glass on each of the four elevations.
-	for edge in [-1,1]:
-		var rail := Basis.from_scale(Vector3(pane_width,.074,.061))
-		var offset := Vector3(0,edge*1.151,.070)
-		profiles.append(Transform3D(facade_basis*rail,center + facade_basis*offset))
+	if bay_count > 0:
+		# One pair of rails per floor run. Recess the spandrel behind the rails.
+		var width := pitch * bay_count - .18
+		var midpoint := center + facade_basis.x * (1 if forward else -1) * (bay_count - 1) * pitch * .5
+		for edge in [-1, 1]:
+			var rail := Basis.from_scale(Vector3(width,.074,.061))
+			var offset := Vector3(0,edge*1.151,.070)
+			profiles.append(Transform3D(facade_basis*rail,midpoint + facade_basis*offset))
+		var band := Basis.from_scale(Vector3(width, .36, .57))
+		profiles.append(Transform3D(facade_basis * band, midpoint + facade_basis * Vector3(0, 1.355, -.255)))
 	if include_mullion:
 		var stile := Basis.from_scale(Vector3(.105,2.53,.168))
 		var offset := Vector3((-1 if forward else 1)*(pitch*.5-.045),0,.027)
