@@ -27,7 +27,8 @@ var hook := Node3D.new()
 var boom_tip := Marker3D.new()
 var hoist_falls: Array[MeshInstance3D] = []
 var beam_load: Node3D
-var slings: Array[MeshInstance3D] = []
+var slings := Node3D.new()
+var master_link := MeshInstance3D.new()
 var winch: AudioStreamPlayer3D
 var hydraulics: AudioStreamPlayer3D
 var coupling: AudioStreamPlayer3D
@@ -163,6 +164,18 @@ func build(town: Node3D, at: Vector3) -> void:
 	update_carrier_lights(0.0)
 	add_child(hook)
 	_build_hook_block()
+	# The link hangs across the hook bowl, perpendicular to its curved shank.
+	var ring := TorusMesh.new()
+	ring.inner_radius = .058
+	ring.outer_radius = .082
+	ring.rings = 24
+	ring.ring_segments = 8
+	ring.material = city._material(STEEL,.53)
+	master_link.name = "Sling master link"
+	master_link.mesh = ring
+	master_link.rotation.z = PI*.5
+	master_link.position.y = -.174
+	hook.add_child(master_link)
 	for label in ["Running hoist line", "Return hoist line"]:
 		hoist_falls.append(_cylinder(label,Vector3.ZERO,.009,1.0,DARK))
 	beam_load = Node3D.new()
@@ -174,6 +187,7 @@ func build(town: Node3D, at: Vector3) -> void:
 	eye.rings = 24
 	eye.ring_segments = 8
 	eye.material = city._material(STEEL,.66)
+	beam_load.add_child(slings)
 	for x in [-1.21,1.21]:
 		var loop := MeshInstance3D.new()
 		loop.name = "Cast-in lifting eye"
@@ -182,7 +196,9 @@ func build(town: Node3D, at: Vector3) -> void:
 		loop.rotation.x = PI*.5
 		beam_load.add_child(loop)
 		_box("Cast-in anchor plate",Vector3(.171,.025,.113),Vector3(x,.212,0),DARK,beam_load)
-		slings.append(_box("Lifting sling",Vector3(.024,.024,1.0),Vector3.ZERO,GOLD))
+		# The beam stays level at a fixed offset throughout the lift.
+		var sling := _box("Lifting sling",Vector3(.024,.024,1.0),Vector3.ZERO,GOLD,slings)
+		_line(sling,Vector3.UP*.576,Vector3(x,.3005,0))
 	for angle in [PICKUP_ANGLE,DROP_ANGLE]:
 		var station := _at_angle(angle)
 		_box("Lift zone marking",Vector3(3.80,.018,1.26),station+Vector3.UP*.021,Color("#bd9a47"))
@@ -1131,10 +1147,9 @@ func _pose() -> void:
 		fall.basis = Basis(across,direction,across.cross(direction)).scaled_local(Vector3(1,a.distance_to(b),1))
 	beam_load.position = hook.position-Vector3.UP*.82 if attached else \
 		_at_angle(DROP_ANGLE if delivered else PICKUP_ANGLE)+Vector3.UP*.40
-	for i in slings.size():
-		slings[i].visible = attached
-		if attached:
-			_line(slings[i],hook.position-Vector3.UP*.10,beam_load.position+Vector3((-1 if i==0 else 1)*1.21,.285,0))
+	if master_link.visible != attached:
+		master_link.visible = attached
+		slings.visible = attached
 
 func leave() -> void:
 	stop_sounds()

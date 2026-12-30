@@ -208,6 +208,7 @@ func verify() -> void:
 	if not crane.attached:
 		fail("The lowered hook did not latch onto the beam")
 		return
+	check_slings(crane)
 	assert(crane.coupling.playing and crane.coupling.get_parent() == crane.hook)
 	var latch_pitch: float = crane.coupling.pitch_scale
 	var initial_angle: float = crane.swing
@@ -236,6 +237,7 @@ func verify() -> void:
 		fail("The crane responded with the phone open")
 		return
 	hold(game,&"ui_right",221)
+	check_slings(crane)
 	game._update_camera(.016)
 	assert(game.listener.global_position.distance_to(crane.turret.to_global(crane.OPERATOR_EYE)) < .002)
 	assert(game.listener.global_basis.is_equal_approx(game.camera.global_basis))
@@ -274,6 +276,7 @@ func verify() -> void:
 			or game.phone.delivery_receipts.count(crane.HINT_DONE) != 1:
 		fail("Dropping the beam did not award once")
 		return
+	assert(not crane.master_link.visible and not crane.slings.visible)
 	if not crane.global_transform.is_equal_approx(initial_carrier):
 		fail("The carrier moved during the lift")
 		return
@@ -307,3 +310,14 @@ func verify() -> void:
 		return
 	print("Crane pickup, safe swing, phone lockout, drop and saved completion verified.")
 	game._finish_quit(false)
+
+func check_slings(crane) -> void:
+	assert(crane.master_link.visible and crane.slings.visible)
+	assert(crane.slings.get_child_count() == 2)
+	var ring: TorusMesh = crane.master_link.mesh
+	var joint: Vector3 = crane.master_link.global_position - Vector3.UP * (ring.outer_radius + ring.inner_radius) * .5
+	for i in 2:
+		var leg: MeshInstance3D = crane.slings.get_child(i)
+		var eye: Vector3 = crane.beam_load.to_global(Vector3(-1.21 if i == 0 else 1.21, .3005, 0))
+		assert(leg.to_global(Vector3.BACK * .5).distance_to(joint) < .001)
+		assert(leg.to_global(Vector3.FORWARD * .5).distance_to(eye) < .001)
