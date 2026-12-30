@@ -54,4 +54,18 @@ case "$render_thread" in
   safe|separate) ;;
   *) printf 'HARBORTOWN_RENDER_THREAD must be safe or separate\n' >&2; exit 2 ;;
 esac
+# Local source runs can use the private Tripo cast without packaging their files.
+# Explicit command lines (including tests and review scripts) keep their own scene.
+if (( $# == 0 )); then
+  residents="${HARBORTOWN_QUAY_MODELS-$(dirname "$project_root")/Quay-residents}"
+  if [[ "$residents" = /* && -d "$residents" ]]; then
+    complete=true
+    for model in "$residents"/{Models,Street}/{Blue,Rust,Green}-rest.glb; do
+      [[ -s "$model" ]] || complete=false
+    done
+    if [[ "$complete" == true ]]; then
+      set -- --script res://tools/review_quay_residents.gd -- --menu "$residents"
+    fi
+  fi
+fi
 exec taskset -c "$cpu_set" godot-4.8 --path "$project_root" --display-driver x11 --rendering-method gl_compatibility --render-thread "$render_thread" "$@"

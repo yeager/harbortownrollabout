@@ -1,16 +1,21 @@
 extends "res://tools/review_quay_residents.gd"
 
-# Exercise the same opt-in launcher as a local play session.
+# Exercise both direct play and the local source menu.
 func _review() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size() != 2 or args[0] != "--play" or not args[1].is_absolute_path():
-		printerr("Supply --play and the absolute resident folder")
+	if args.size() != 2 or args[0] not in ["--play", "--menu"] or not args[1].is_absolute_path():
+		printerr("Supply --play or --menu and the absolute resident folder")
 		quit(2)
 		return
 	await super._review()
 	var game = current_scene
 	if not game or game.shutting_down:
 		return
+	if args[0] == "--menu":
+		assert(game.start_button.is_visible_in_tree())
+		game._on_vehicle_selected(2)
+		await game._start_game()
+		assert(game.vehicle_index == 2)
 	game.set_process(false)
 	game._change_seat()
 	var player: Node3D = game.walker

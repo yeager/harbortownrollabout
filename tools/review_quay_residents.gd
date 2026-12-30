@@ -88,11 +88,13 @@ func _build_resident(actor: Node3D, i: int, folder: String) -> RefCounted:
 
 func _review() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size() == 2 and args[0] == "--play" and args[1].is_absolute_path():
+	if args.size() == 2 and args[0] in ["--play", "--menu"] and args[1].is_absolute_path():
 		var live = load("res://main.tscn").instantiate()
 		live.quay_resident_factory = _build_resident.bind(args[1])
 		root.add_child(live)
 		current_scene = live
+		if args[0] == "--menu":
+			return
 		await live._start_game()
 		if live.walker_data.filter(func(entry): return entry.has("route_gait")).size() != COATS.size():
 			printerr("Could not install all three quay residents")
