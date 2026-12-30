@@ -44,7 +44,26 @@ func run() -> void:
 		for part: MeshInstance3D in bakery.find_children("Upper window*", "MeshInstance3D", true, false):
 			trim_colors.append(part.get_active_material(0).albedo_color)
 		assert(trim_colors.size() == 9 and trim_colors.count(trim_colors[0]) in [3, 6])
+		var grouped := {}
+		var materials := {}
+		for title in ["Shop window jamb", "Oak bread shelf", "Awning mounting bolt"]:
+			var parts := bakery.find_children(title + "*", "MeshInstance3D", true, false)
+			assert(parts.size() == 4)
+			grouped[title] = PackedVector3Array()
+			materials[title] = parts[0].get_active_material(0)
+			for part: MeshInstance3D in parts:
+				assert(part.get_active_material(0) == materials[title])
+				grouped[title].append_array(bakery.global_transform.affine_inverse() * part.global_transform * part.mesh.get_faces())
 		display.install(bakery)
+		assert(bakery.find_child("Bakery signboard",true,false).material_override == display.fascia)
+		for title in grouped:
+			var batch := bakery.get_node(title + " group") as MeshInstance3D
+			assert(batch.mesh == display.fittings[title])
+			assert(batch.get_active_material(0) == materials[title])
+			var vertices := batch.mesh.get_faces()
+			assert(vertices.size() == grouped[title].size())
+			for i in vertices.size():
+				assert(vertices[i].distance_to(grouped[title][i]) < .00001)
 		check_braces(bakery, display.awning_brace)
 		assert(stack.mesh == display.brickwork)
 		assert(stack.mesh.get_faces() == original_stack.get_faces())
@@ -161,7 +180,7 @@ func run() -> void:
 		bakery.free()
 	for value in [0.0, .45, 1.0, 0.0]:
 		display.set_night(value)
-		for material in [display.crust,display.backing,display.door_glass]:
+		for material in [display.crust,display.backing,display.door_glass,display.fascia]:
 			assert(is_equal_approx(material.get_shader_parameter("night"),value))
 	print("Both shelf meshes preserve the full triangle stream and share daylight transitions.")
 	quit()

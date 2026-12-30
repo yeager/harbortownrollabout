@@ -16267,6 +16267,12 @@ func _localize_building_sign(model: Node3D) -> void:
 	baked.hide()
 	var tint := finish.albedo_color
 	var scale_per_pixel := rect.size.y / 64.0
+	if site == "bageri":
+		tint = Color("#ffedbe")
+		if model.name != "Bageriet":
+			# Leave space below the baseline for descenders inside the gold rule.
+			at.y += .035
+			scale_per_pixel = .0066
 	if site == "vardcentral":
 		_make_box("Clinic entrance board", Vector3(3.9, .52, .15), Vector3(0, 3.42, 7.565), Color("#075055"), false, model)
 		at = Vector3(0, 3.42, 7.65)

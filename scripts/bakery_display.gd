@@ -15,15 +15,20 @@ var awning_brace: Mesh
 var trim_rows: MultiMesh
 var metal_rows: MultiMesh
 var window_panes: MultiMesh
+var fascia := ShaderMaterial.new()
+var fittings: Dictionary[String, ArrayMesh] = {}
 var rear_joinery: ArrayMesh
 
 func _init() -> void:
+	fascia.shader = preload("res://environment/bakery_fascia.gdshader")
 	roof_finish.shader = preload("res://environment/bakery_roof.gdshader")
 	door_glass.shader = preload("res://environment/bakery_door.gdshader")
 	glazing.shader = preload("res://environment/clinic_windows.gdshader")
 	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
 		# Cover the most expensive siding fragments with opaque panes first.
 		glazing.render_priority = -2
+		backing.render_priority = -2
+		door_glass.render_priority = -2
 		siding.render_priority = -1
 	siding.shader = preload("res://environment/fire_station_siding.gdshader")
 	siding.set_shader_parameter("ochre_red", Color("#a43b2c"))
@@ -31,6 +36,7 @@ func _init() -> void:
 	backing.shader = preload("res://environment/bakery_backing.gdshader")
 
 func set_night(night: float) -> void:
+	fascia.set_shader_parameter("night", night)
 	door_glass.set_shader_parameter("night", night)
 	glazing.set_shader_parameter("night", night)
 	crust.set_shader_parameter("night",night)
@@ -53,6 +59,10 @@ func install(home: Node3D) -> void:
 				arm.mesh = awning_brace
 				arm.material_override = plate.get_active_material(0)
 				break
+	var board := home.find_child("Bakery signboard", true, false) as MeshInstance3D
+	board.material_override = fascia
+	for title in ["Shop window jamb", "Oak bread shelf", "Awning mounting bolt"]:
+		_group_fittings(home, title)
 	_install_roof(home)
 	_install_door(home)
 	_install_windows(home)
@@ -73,6 +83,22 @@ func install(home: Node3D) -> void:
 		panel.add_child(display)
 	for loaf in loaves:
 		loaf.free()
+
+func _group_fittings(home: Node3D, title: String) -> void:
+	var parts := home.find_children(title + "*", "MeshInstance3D", true, false)
+	if not fittings.has(title):
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for part: MeshInstance3D in parts:
+			surface.append_from(part.mesh, 0, part.transform)
+		surface.set_material(parts[0].get_active_material(0))
+		fittings[title] = surface.commit()
+	var batch := MeshInstance3D.new()
+	batch.name = title + " group"
+	batch.mesh = fittings[title]
+	home.add_child(batch)
+	for part in parts:
+		part.free()
 
 # The mortar core closes the gaps between brick faces. At distance, omit
 # recessed sides and bevels once their 13 mm depth is below the LOD threshold.

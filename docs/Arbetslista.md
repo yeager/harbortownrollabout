@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Improve bakery sign contrast, check sidewalk sightlines and batch shop fittings](model-reviews/bakery-whole-building-20261227.md#green-fascia-and-street-approaches).
 - [x] [Fit service doors and kitchen windows at all eight bakeries and compare rendering order](model-reviews/bakery-whole-building-20261227.md#service-doors-and-kitchen-windows).
 - [x] [Fit raised handles and map the paint on the bucket truck cab](model-reviews/south-fleet.md#bucket-truck-door-pulls-and-painted-panels).
 - [x] [Open all eight wheel wells and fit the mobile crane service deck](model-reviews/special-fleet.md#carrier-wheel-wells-and-service-deck).

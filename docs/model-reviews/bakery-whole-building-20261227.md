@@ -292,3 +292,28 @@ The service door close-ups rose from 64 to 65 draws and wider views from 68 to 6
 [Day and night city review](../verification/bakery-service-sites.jpg) follows the site order in the eight-building table, two rows per lighting state. The geometry test passed headless and graphically, including all six rows of trim and flashing, 21 panes and the shared rear mesh. All seven western entrances remained reachable and the vehicle contact release scenario passed.
 
 The three newly fitted elevations bring detail to 65, material response and architectural likeness to 60 across all eight sites. The repeated painted panels and simulated interiors still look simplified. The core and four north-side copies reach 60 overall. The rotated shops at x = −400, −358 and −88 retain their 55 for street integration and overall. The shopfront sightlines and lighting around the bend still need separate work.
+
+## Green fascia and street approaches
+
+[Before and after](../verification/bakery-fascia.jpg) shows x = −400, −358 and −88 by day and then night, original on the left. [All eight sites](../verification/bakery-fascia-sites.jpg) follow the earlier table order. The red fascia blended into the shaded siding. The green timber and gold leaf at [The Surrey Larder](https://www.firststopsignsprint.co.uk/projects/shop-signs-reigate-the-surrey-larder) inspired a deep green finish and a narrow gilded border. Warm pale lettering preserves the translations. Western lettering is 16% larger. The first trial let the Swedish lowercase g touch the border, so the final version uses a smaller increase and raises the line by 35 mm. The core retains its shorter line beside the hanging cup.
+
+The three shared fitting meshes group four jambs, four shelves and four bolts by material. Tests compare all 6,480 triangle vertices against the original parts within 0.01 mm for each of two copies. Compatibility draws the opaque door pane and shop backing before the siding. Transparent shop glass is unchanged.
+
+### Isolated display cost
+
+Godot NG 26443087b on Linux Compatibility, eight llvmpipe workers at 960 × 760. Baseline 0968fcba and revised display used the same imported scene, without runtime localization or city lighting. Each test used ABBA BAAB and its inverse with four settling and twelve measured frames per block. Times are median block means in milliseconds.
+
+| Camera | Draws | First order | Reverse order |
+| --- | ---: | ---: | ---: |
+| Shaded right | 69 → 60 | 19.01 → 17.17 | 16.42 → 14.58 |
+| Lit left | 69 → 60 | 16.46 → 14.93 | 15.79 → 14.32 |
+| Shaded right, night | 69 → 60 | 17.87 → 16.84 | 16.27 → 16.68 |
+| Lit left, night | 69 → 60 | 10.45 → 9.34 | 16.13 → 15.62 |
+| Door | 65 → 58 | 18.19 → 15.22 | 23.23 → 20.11 |
+| Bread display | 44 → 41 | 24.53 → 21.13 | 20.66 → 14.59 |
+
+The unfilled shadows in this fixture leave the door very dark. The right night view regressed in reverse order. The results describe isolated software rendering only. City-wide and Windows performance remain unmeasured.
+
+[Sidewalk checks](../verification/bakery-fascia-walk.jpg) at y = 1.65 m and z = 6.75 m alternate x offsets of −7 and +7 m from each rotated site in the same order, first day then night. The entrances and names at −358 and −88 read clearly from both directions. The lamps cross some elevated views but leave these walking approaches clear. Both sites reach 60 for integration and overall. At −400 the corner street blade masks the name on the western approach. Leave integration and overall at 55 pending a corner layout review that preserves pedestrian signal visibility. All three now score 70 for color. The repeated design and artificial light limit realism.
+
+The display test passed graphically and headless. All seven locales passed the sign width check. The seven western doors remained reachable. Vehicle contact release and 21 delivery layouts passed. No street furniture or collision geometry moved.
