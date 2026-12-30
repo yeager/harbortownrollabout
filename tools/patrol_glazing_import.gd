@@ -19,6 +19,7 @@ func _post_import(scene: Node) -> Object:
 	cabin.mesh = _section(source, false)
 	cabin.add_child(rear)
 	rear.owner = scene
+	preload("res://tools/closed_enamel_import.gd").cull_closed_parts(scene)
 	return scene
 
 func _section(source: ArrayMesh, rear: bool) -> ArrayMesh:

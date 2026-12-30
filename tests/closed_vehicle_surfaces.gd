@@ -17,6 +17,9 @@ func _initialize() -> void:
 	_check_enamel_vehicle(preload("res://vehicles/rally_coupe.glb"), 700, 67)
 	_check_enamel_vehicle(preload("res://vehicles/ambulance.glb"), 269, 328)
 	_check_enamel_vehicle(preload("res://vehicles/brandbil.glb"), 642, 67)
+	_check_enamel_vehicle(preload("res://vehicles/polisbil.glb"), 248, 135)
+	_check_enamel_vehicle(preload("res://vehicles/taxi.glb"), 265, 90)
+	_check_enamel_vehicle(preload("res://vehicles/police_minibus.glb"), 297, 71)
 	var total := 0
 	for id in Game.TOURING_CARS + [Game.TUK_TUK, Game.MOTOCROSS, Game.TRAIL_BUGGY, Game.GOLF_CART]:
 		var path: String = Game.VEHICLE_SCENES_ALL[id]
