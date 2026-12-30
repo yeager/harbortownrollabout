@@ -322,3 +322,13 @@ The exported shell retains all 3,150 oriented triangles. Bob reports open bounda
 In the [same isolated Linux setup](../test-reviews/fastback-backfaces.md), the lining alone versus 7fb68c5a took 62.87 → 66.11 ms at the rear wheel, 63.82 → 68.77 ms at the front wheel, 41.98 → 41.97 ms from the side and 40.10 → 40.89 ms from the rear quarter (ABBA BAAB). Draw calls and submitted triangles matched in all four views. City checks gave 246.81 → 244.76, 206.68 → 210.54, 117.48 → 139.14 and 150.55 → 222.05 ms in that order. Each city view had just one 16-frame sample and different background traffic. No city speedup is established.
 
 The longer comparison against 4ecc5d2b includes the rolled wings, inner arches, backface culling and lining together. Over 16 alternating blocks per angle, median ms per frame fell from 79.52 to 70.63, 70.41 to 59.45, 48.59 to 42.90 and 31.56 to 26.41 respectively. This is 11.2–16.3% lower in the isolated Linux software renderer. Windows and hardware rendering remain unmeasured.
+
+## Classic estate cargo trim
+
+The [rear cargo photograph](https://www.route66auctions.com/product/volvo-240-polar-estate-u9-1993/) shows the molded wheel covers below the side windows, inside the luggage compartment. In the [paired views](../verification/estate-cargo-trim.jpg) the original panels on the left extended up to 37 mm through the glass. The revised panels on the right taper inward. They keep the inner floor edge at 688 mm from the centerline and the original height while clearing both panes. The game still has a high load floor and chunky window pillars. The visual rating stays at 60/100.
+
+The tracked historical Blender scene lacks these cargo parts. The [fleet generator](../../tools/build_passenger_fleet.py) reproduced both original trim meshes exactly, but a full regeneration changed 123 unrelated meshes. Only the two revised meshes were transferred to the active GLB. The remaining 187 mesh nodes and total 55,177 triangles are unchanged. Bob found two closed, positive-volume solids with 68 triangles each.
+
+[Blender checks](../../tools/check_estate_cargo.py) found no glass intersections in the regenerated scene or reimported game asset. The smallest sampled horizontal clearance was 15.7 mm. Run the generator in a scratch copy with the classic_estate argument and run the check with the generated scene open. Starting the same check in factory settings tests the delivered GLB.
+
+With [hidden faces skipped](../test-reviews/passenger-backfaces.md) in both versions, isolated ABBA BAAB times in ms were 55.24 → 53.33 and 49.94 → 52.01 near the two rear windows, 32.72 → 32.15 from the side and 34.85 → 36.32 from the rear quarter. The trim correction had mixed timing and unchanged draw counts.

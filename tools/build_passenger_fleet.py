@@ -1012,10 +1012,11 @@ def build(key, length, width, axles, color, belt, cabin):
             box("Estate cargo floor recessed grip",x,2.026,1.051,.105,.047,.009,RUBBER,.003)
             box("Estate cargo floor pull tab",x,2.031,1.057,.069,.021,.009,DARK,.003)
         for side in (-1,1):
+            # Taper the cargo cover inside the sloped glass while retaining the floor overlap.
             profile_loft("Estate inner wheel arch trim", [
                 [(side*x,y,z) for x,z in (
-                    (.688,1.018),(.688,top-.036),(.716,top),(.761,top-.021),
-                    (.801,1.060),(.797,1.018))]
+                    (.688,1.018),(.688,top-.036),(.709,top),(.731,top-.014),
+                    (.747,1.052),(.748,1.018))]
                 for y,top in ((.93,1.079),(1.05,1.134),(1.23,1.161),
                               (1.45,1.155),(1.60,1.113),(1.75,1.074))
             ],side_trim,root,unwrap=True)

@@ -1,6 +1,12 @@
 @tool
 extends "res://tools/solid_enamel_import.gd"
 
+const TWO_SIDED_PAINT := [
+	"White satin bodywork", "Rescue red enamel", "classic_fastback enamel",
+	"classic_estate enamel", "electric_sedan enamel", "sport_sedan enamel", "Body enamel",
+]
+
+
 # A finish can be shared by a closed bolt and an open lining. Keep the
 # original resource for open parts and all repaintable or transparent panels.
 func _post_import(scene: Node) -> Object:
@@ -12,7 +18,7 @@ func _post_import(scene: Node) -> Object:
 			continue
 		var finish := part.get_active_material(0) as StandardMaterial3D
 		if not finish or finish.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED \
-				or finish.cull_mode != BaseMaterial3D.CULL_DISABLED or finish.resource_name in ["White satin bodywork", "Rescue red enamel", "classic_fastback enamel"]:
+				or finish.cull_mode != BaseMaterial3D.CULL_DISABLED or finish.resource_name in TWO_SIDED_PAINT:
 			continue
 		if not _closed_at_all_distances(mesh):
 			continue

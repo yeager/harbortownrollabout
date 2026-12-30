@@ -9,6 +9,10 @@ func _initialize() -> void:
 	_check_enamel_vehicle(preload("res://vehicles/a_traktor.glb"), 459, 71)
 	_check_enamel_vehicle(preload("res://vehicles/bargare.glb"), 402, 125)
 	_check_enamel_vehicle(preload("res://vehicles/classic_fastback.glb"), 124, 59)
+	_check_enamel_vehicle(preload("res://vehicles/classic_estate.glb"), 125, 67)
+	_check_enamel_vehicle(preload("res://vehicles/electric_sedan.glb"), 148, 55)
+	_check_enamel_vehicle(preload("res://vehicles/sport_sedan.glb"), 178, 55)
+	_check_enamel_vehicle(preload("res://vehicles/porsje_911_turbo86.glb"), 121, 111)
 	var total := 0
 	for id in Game.TOURING_CARS + [Game.TUK_TUK, Game.MOTOCROSS, Game.TRAIL_BUGGY, Game.GOLF_CART]:
 		var path: String = Game.VEHICLE_SCENES_ALL[id]
@@ -32,21 +36,31 @@ func _initialize() -> void:
 
 func _check_enamel_vehicle(scene: PackedScene, expected_culled: int, expected_retained: int) -> void:
 	var model := scene.instantiate()
+	var model_name := scene.resource_path.get_file().get_basename()
+	var paint: Array = Game.REPAINTABLE.get(model_name, [])
+	var glass_count := 0
 	var culled := 0
 	var retained := 0
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		for surface in part.mesh.get_surface_count():
 			var material := part.get_active_material(surface) as StandardMaterial3D
 			assert(material)
+			# The coupe already uses single-sided transparent glass on its two-material roof.
+			if model_name == "porsje_911_turbo86" and part.name == &"Curved roof and glazing" and material.resource_name == "Glazing":
+				assert(material.cull_mode == BaseMaterial3D.CULL_BACK)
+				assert(material.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS)
+				glass_count += 1
+				continue
 			if material.cull_mode == BaseMaterial3D.CULL_BACK:
 				assert(material.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
-				assert(material.resource_name not in ["White satin bodywork", "Rescue red enamel", "classic_fastback enamel"])
+				assert(material.resource_name not in paint and material.resource_name != "Rescue red enamel")
 				assert(part.mesh.get_surface_count() == 1)
 				assert(EnamelImport._closed_at_all_distances(part.mesh), String(part.name))
 				culled += 1
 			else:
 				assert(material.cull_mode == BaseMaterial3D.CULL_DISABLED)
 				retained += 1
+	assert(glass_count == (1 if model_name == "porsje_911_turbo86" else 0))
 	assert(culled == expected_culled and retained == expected_retained)
 	model.free()
 	print(scene.resource_path, " surfaces with backface culling ", culled, ", double-sided ", retained)

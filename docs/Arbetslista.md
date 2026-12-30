@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Keep both classic estate cargo panels inside the rear side glass](model-reviews/early-fleet.md#classic-estate-cargo-trim).
+- [x] [Skip hidden faces on 572 closed passenger car surfaces and check the workshop paints](test-reviews/passenger-backfaces.md).
 - [x] [Remove the paint wedge above the fastback front tires and check all four wheel linings](model-reviews/early-fleet.md#fastback-wheel-well-finish).
 - [x] [Verify hidden faces on 124 classic fastback surfaces and compare against the original and revised wheel arches](test-reviews/fastback-backfaces.md).
 - [x] [Shape the classic fastback rear arches from period photos and close the gaps through both wheel wells](model-reviews/early-fleet.md#fastback-wheel-arches).
