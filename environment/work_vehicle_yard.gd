@@ -1617,10 +1617,42 @@ func _lift_wheel_opening_bottom(z: float, axle_z := .45) -> float:
 	var offset := z-axle_z
 	return -.32 + sqrt(maxf(0.0, .588**2-offset**2))
 
-func _fit_lift_wheel_wells(cab: Node3D) -> void:
-	_fit_carrier_wheel_wells(cab)
+func _lift_door_seams(cab: Node3D, panels: Array[PackedVector3Array]) -> void:
+	# Interpolate the actual stamped panel at both edges of each door gap.
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for z in [-.833, .677]:
+		var edges: Array[PackedVector3Array] = []
+		for edge_z: float in [z - .006, z + .006]:
+			var index := 1
+			while panels[index][0].z < edge_z:
+				index += 1
+			var a := panels[index - 1]
+			var b := panels[index]
+			var weight := inverse_lerp(a[0].z, b[0].z, edge_z)
+			var strip := PackedVector3Array()
+			for i in range(1, 6):
+				strip.append(a[i].lerp(b[i], weight) + Vector3.RIGHT * .0035)
+			edges.append(strip)
+		for side in [-1, 1]:
+			var left := edges[0 if side > 0 else 1]
+			var right := edges[1 if side > 0 else 0]
+			for row in 4:
+				for point: Vector3 in [left[row], right[row], left[row+1], left[row+1], right[row], right[row+1]]:
+					point.x *= side
+					surface.set_normal(Vector3.RIGHT * side)
+					surface.add_vertex(point)
+	surface.index()
+	var seams := MeshInstance3D.new()
+	seams.name = "Cab door seams"
+	seams.mesh = surface.commit()
+	seams.material_override = box_finishes[FRAME]
+	cab.add_child(seams)
 
-func _fit_carrier_wheel_wells(cab: Node3D, body_tint := WHITE, axle_z := .45) -> void:
+func _fit_lift_wheel_wells(cab: Node3D) -> void:
+	_lift_door_seams(cab, _fit_carrier_wheel_wells(cab))
+
+func _fit_carrier_wheel_wells(cab: Node3D, body_tint := WHITE, axle_z := .45) -> Array[PackedVector3Array]:
 	# The cab origin is 820 mm above the road. Retain the same floor height
 	# around the pedals and seats while narrowing the slab between the tyres.
 	var stations := PackedFloat32Array([-1.015, axle_z-.61, axle_z-.585])
@@ -1679,6 +1711,7 @@ func _fit_carrier_wheel_wells(cab: Node3D, body_tint := WHITE, axle_z := .45) ->
 		tunnel.material_override = city._material(Color("#424a4d"), .82, false, "rubber")
 		cab.add_child(tunnel)
 		_fit_lift_section_mesh(tunnel, sections)
+	return right_door_sections
 
 func _fit_lift_floor_mats(cab: Node3D) -> void:
 	var rubber: StandardMaterial3D = city._material(Color("#292f33"), .96, false, "rubber")

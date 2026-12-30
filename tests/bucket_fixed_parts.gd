@@ -15,6 +15,16 @@ func verify() -> void:
 	var lockers := model.get_node("Utility lockers/Locker panels and hardware") as MeshInstance3D
 	assert(lockers.get_meta("fixed_source_meshes") == 68 and lockers.mesh.get_surface_count() == 5)
 	var cab := model.get_node("Glazed cab") as Node3D
+	var seams := cab.get_node("Cab door seams") as MeshInstance3D
+	assert(seams.layers == 0, "Door seams must join the fixed cab batch")
+	var faces := seams.mesh.get_faces()
+	assert(faces.size() == 32 * 3)
+	for i in range(0, faces.size(), 3):
+		var a := faces[i]
+		var normal := (faces[i + 2] - a).cross(faces[i + 1] - a)
+		assert(normal.x * a.x > 0, "Door seams must face out on both sides")
+		assert(absf(a.x) > 1.16 and absf(a.x) < 1.18)
+		assert(a.y >= builder._lift_wheel_opening_bottom(a.z) - .001)
 	for slot in [2, 3]:
 		var bar := cab.get_node("Grille slat %d" % slot) as MeshInstance3D
 		var bounds := bar.transform * bar.get_aabb()
