@@ -406,6 +406,7 @@ func _roof(lot: Node3D, index: int, width: float, depth: float, eave: float, pit
 		var front_peak := Vector3(-1.65, eave + peak, -depth * .25)
 		var rear_peak := Vector3(-1.65, eave + peak, -depth * .75)
 		_triangles(lot, "Hipped tile roof", [a,front_peak,b, b,rear_peak,c, b,front_peak,rear_peak, c,rear_peak,d, d,front_peak,a, d,rear_peak,front_peak], finish)
+		_ridge_caps(lot, (front_peak + rear_peak)*.5 - Vector3.UP*.058, depth*.5, finish, b-front_peak)
 		for z in [.45, -depth - .45]:
 			_box(lot, "Hip roof gutter", Vector3(width + .83, .13, .15), Vector3(-1.65, eave - .06, z), TRIM)
 		for x in [left - .40, right + .40]:
@@ -454,10 +455,8 @@ func _roof(lot: Node3D, index: int, width: float, depth: float, eave: float, pit
 			_box(lot, "Eave gutter", Vector3(.14, .13, depth + .8), Vector3(gutter_x, gutter_y, -depth * .5), Color("#575754"))
 			var wall_x: float = -1.65 + side * (width * .50 - .19)
 			_downspout(lot, Vector3(gutter_x, gutter_y - .06, .32), Vector3(wall_x, 0, .12), Color("#575754"))
-	if index in [1,3]:
-		var span := depth*.5 if index == 1 else depth+.96
-		var base := eave + peak - (.058 if index == 1 else .018)
-		_ridge_caps(lot, Vector3(-1.65,base,-depth*.5), span, finish)
+	if index == 3:
+		_ridge_caps(lot, Vector3(-1.65,eave+peak-.018,-depth*.5), depth+.96, finish)
 	for i in 29:
 		var x := lerpf(left - .34, right + .34, i / 28.0)
 		var y := eave + tan(pitch) * (width * .5 - absf(x + 1.65))
@@ -468,7 +467,7 @@ func _roof(lot: Node3D, index: int, width: float, depth: float, eave: float, pit
 		_bulb(lot.to_global(Vector3(x, y - .10, .53)), _house_light(index, i))
 	return finish
 
-func _ridge_caps(lot: Node3D, at: Vector3, span: float, roof: ShaderMaterial) -> void:
+func _ridge_caps(lot: Node3D, at: Vector3, span: float, roof: ShaderMaterial, hip := Vector3.ZERO) -> void:
 	var count := roundi(span / .34)
 	var step := span / count
 	var finish := roof.duplicate() as ShaderMaterial
@@ -502,9 +501,27 @@ func _ridge_caps(lot: Node3D, at: Vector3, span: float, roof: ShaderMaterial) ->
 	var tiles := MultiMesh.new()
 	tiles.transform_format = MultiMesh.TRANSFORM_3D
 	tiles.mesh = surface.commit()
-	tiles.instance_count = count
+	var hip_count := roundi(hip.length() / step)
+	tiles.instance_count = count + 4 * hip_count
 	for i in count:
 		tiles.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3.BACK*((i+.5)*step-span*.5)))
+	if hip_count:
+		# The wider lip points downhill over the next tile on each hip.
+		var slot := count
+		for end: int in [-1,1]:
+			var apex := Vector3.BACK * (end * span * .5)
+			for side: int in [-1,1]:
+				var course := hip * Vector3(side,1,end)
+				# Stop at the inner gutter lip so the gutter cannot pierce the end face.
+				course = course.limit_length(course.length() - .22)
+				var axis := course.normalized()
+				var across := Vector3.UP.cross(axis).normalized()
+				var orientation := Basis(across, axis.cross(across), axis)
+				var scale_z := course.length() / (hip_count * step)
+				for i in hip_count:
+					var center := apex + course * ((i+.5) / hip_count)
+					tiles.set_instance_transform(slot, Transform3D(orientation.scaled_local(Vector3(1,1,scale_z)), center))
+					slot += 1
 	var ridge := MultiMeshInstance3D.new()
 	ridge.name = "Ridge caps"
 	ridge.multimesh = tiles

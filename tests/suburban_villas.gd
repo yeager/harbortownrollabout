@@ -8,6 +8,25 @@ func _part(group: MultiMesh, index: int) -> Transform3D:
 		return group.get_meta("source_transforms")[index]
 	return group.get_instance_transform(index)
 
+func _check_hip_caps(batch: MultiMesh, slot: int) -> void:
+	for end: int in [-1,1]:
+		var apex := Vector3.BACK * (2.2 * end)
+		for side: int in [-1,1]:
+			var corner := Vector3(4.65 * side, -tan(.34)*4.25, 4.85 * end)
+			var direction := apex.direction_to(corner)
+			var previous := apex
+			for i in 16:
+				var tile := batch.get_instance_transform(slot)
+				assert(tile.basis.z.normalized().dot(direction) > .9999)
+				assert(tile.basis.y.y > .95 and tile.basis.determinant() > 0)
+				var half := tile.basis.z * batch.mesh.get_aabb().size.z * .5
+				var overlap := previous - (tile.origin - half)
+				var expected := .02 if i == 0 else .04
+				assert(overlap.distance_to(direction * expected) < .002)
+				previous = tile.origin + half
+				slot += 1
+			assert(previous.distance_to(corner - direction*.20) < .002)
+
 func _check_fence(fence: MultiMesh) -> void:
 	var spans := [Vector2(-8.1, -2.60), Vector2(-.70, 3.30), Vector2(7.32, 8.45)]
 	var posts := [0, 0, 0]
@@ -259,8 +278,9 @@ func check_villas() -> void:
 		if ridge:
 			var batch := ridge.multimesh
 			var span := 4.4 if number == 14 else 8.96
-			assert(batch.instance_count == roundi(span / .34))
-			assert(is_equal_approx(batch.mesh.get_aabb().size.z - span / batch.instance_count, .04))
+			var straight := roundi(span / .34)
+			assert(batch.instance_count == straight + (64 if number == 14 else 0))
+			assert(is_equal_approx(batch.mesh.get_aabb().size.z - span / straight, .04))
 			assert(not ridge.material_override.get_shader_parameter("tiled"))
 			var faces := batch.mesh.get_faces()
 			for i in range(0,60,3):
@@ -269,7 +289,10 @@ func check_villas() -> void:
 			if DisplayServer.get_name() != "headless":
 				var bounds := batch.get_aabb()
 				assert(absf(bounds.get_center().z) < .001)
-				assert(absf(bounds.size.z - span - .04) < .001)
+				if number == 18:
+					assert(absf(bounds.size.z - span - .04) < .001)
+				else:
+					_check_hip_caps(batch, straight)
 		var counts := {12: 5, 14: 8, 16: 4, 18: 9}
 		assert(panes.instance_count == counts[number])
 		assert(panes.mesh is QuadMesh and panes.use_custom_data)
