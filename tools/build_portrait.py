@@ -249,6 +249,10 @@ def build_portrait(root, alma=False, *, hair_only=False, resident_crop=False, re
             blend = blend**2 * (3 - 2*blend)
             fringe = -.035 + .111*front**.8 + .012*part + .004*sin(5*a+.6)
             hairline += blend * (fringe - hairline)
+            # Break up the fringe into unequal tips and taper the back.
+            tips = .006*cos(14*a+.5) + .003*sin(33*a)
+            hairline += blend*(tips - .008*exp(-((cos(a)+.31)/.36)**2))
+            hairline += .007*nape**2 + .0025*sin(23*a)*nape
         z=hairline+(.159-hairline)*t
         fall=(1-t)**2*(1-front**.72) if long_cut else 0
         if resident_bob:
@@ -274,6 +278,9 @@ def build_portrait(root, alma=False, *, hair_only=False, resident_crop=False, re
             strand = max(strand, .0055 + .002 * (1-front) * sin(pi*t)**2)
             if resident_crop:
                 strand += (.006 - strand) * front * edge
+                # Reduce the shelf of exposed hair at the neckline.
+                strand *= 1 - .61 * edge * (1-front)**2
+                strand += .004 * cos(13*sweep) * front * sin(pi*t)**2
         depth = c+(d+strand+.008*fall)*sin(a)
         height = z+.010*t-.094*fall
         if resident_bob:
@@ -310,7 +317,7 @@ def build_portrait(root, alma=False, *, hair_only=False, resident_crop=False, re
         return
     hair = bob = None
     if not alma:
-        rows, columns = 23, 96
+        rows, columns = (15, 96) if resident_crop else (23, 96)
         vertices = [hair_point(row/rows, tau*column/columns)
                     for row in range(rows+1) for column in range(columns)]
         faces = []

@@ -48,3 +48,11 @@ Pinned Godot NG 26443087b on Linux Compatibility with llvmpipe at 960 × 760. Fo
 | 3.42 m | 3.92 → 3.92 | 2.59 → 2.49 |
 
 For the first quay resident, detail and material response rise from 55 to 60 for the shaped ends, strand definition and changing sheen. Overall likeness remains at 55. The front hairline is still abrupt and the face and expression remain stylised. The 300-step driving trace and driver view matched the baseline. The park visitor comparison differed within a small background region. Quay walking, grip equivalence and local portrait checks passed.
+
+## Swept short cut
+
+[Before and after](../verification/resident-crop.jpg) pairs the standard rust and green residents at the quay. The [side-swept fringe](https://therighthairstyles.com/textured-fringe/) and [tapered back](https://uk.pinterest.com/pin/442267625925072947/) informed the uneven tips, changing lock direction and shorter neckline. The map is procedural. Rebuild as in Short hair above and run `python3 tools/bake_cropped_hair.py` for the colour and roughness texture. The smaller shell uses 3,072 triangles, down from 4,608. Bob found no open or non-manifold edges. Blender's triangulated intersection test found no crossings between non-adjacent faces.
+
+On pinned Godot NG 26443087b with Linux llvmpipe Compatibility at 960 × 760, the isolated head retained 11 draws. ABBA BAAB used four settling and 32 measured frames per block with four blocks per version and six views. Only the right profile was consistently faster across both orders (median 6.04 to 5.76 ms and 5.73 to 4.98 ms). The other five views changed direction when reversing view and variant order. No general FPS claim.
+
+The driving frame matched after 300 steps. Nine portrait views checked the quay pair and parent including brows and ear clearance. Standard quay walking, grip and local portrait checks passed. Both residents gain five points for detail and five for material response. Likeness remains 55 given their shared face contours and relatively rigid expressions. These estimates apply to the standard meshes only.

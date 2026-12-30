@@ -61,6 +61,13 @@ func verify() -> void:
 	assert(locks.roughness_texture_channel == BaseMaterial3D.TEXTURE_CHANNEL_ALPHA)
 	for part in resident.find_children("*", "MeshInstance3D", true, false):
 		assert(part.mesh != preload("res://characters/Pinna.obj"))
+	for number in [2, 3]:
+		var short_hair := game.get_node("Quay neighbour %d/Face/Hair" % number) as MeshInstance3D
+		assert(short_hair.mesh == preload("res://characters/ResidentCrop.obj"))
+		var cut := short_hair.material_override as StandardMaterial3D
+		assert(cut.albedo_texture == preload("res://characters/cropped_hair.png"))
+		assert(cut.roughness_texture == cut.albedo_texture)
+		assert(cut.roughness_texture_channel == BaseMaterial3D.TEXTURE_CHANNEL_ALPHA)
 	for neighbour in neighbours:
 		var gait = neighbour.get_meta("gait")
 		for i in 2:

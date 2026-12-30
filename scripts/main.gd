@@ -26343,17 +26343,23 @@ func _make_walker(label: String, start_x: float, lane_z: float, direction: float
 	var hair := MeshInstance3D.new()
 	hair.name = "Hair"
 	var covered_ears := shared_head and variant == 1
-	if covered_ears:
-		hair.mesh = preload("res://characters/ResidentBob.obj")
-		var locks := _material(Color.WHITE, 1.0)
-		locks.albedo_texture = preload("res://characters/resident_hair.png")
-		locks.roughness_texture = locks.albedo_texture
+	var cropped := variant >= 2 and label != "Santa"
+	if covered_ears or cropped:
+		var tint := Color.WHITE
+		var strands := preload("res://characters/resident_hair.png")
+		if cropped:
+			hair.mesh = preload("res://characters/ResidentCrop.obj")
+			strands = preload("res://characters/cropped_hair.png")
+			tint = Color("#b49169") if variant == 2 else Color("#85604a")
+		else:
+			hair.mesh = preload("res://characters/ResidentBob.obj")
+		var locks := _material(tint, 1.0)
+		locks.albedo_texture = strands
+		locks.roughness_texture = strands
 		locks.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_ALPHA
 		hair.material_override = locks
 	else:
 		hair.mesh = preload("res://characters/Bob.obj") if variant == 1 else preload("res://characters/Hair.obj")
-		if variant >= 2 and label != "Santa":
-			hair.mesh = preload("res://characters/ResidentCrop.obj")
 		hair.material_override = _material(hair_colours[variant], .85)
 	hair.transform = features.transform
 	portrait_parent.add_child(hair)

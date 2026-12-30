@@ -25,7 +25,7 @@
 | [Portrait.glb](<../characters/Portrait.glb>) | 4,544 | 7 | 1 |
 | [RelaxedHand.obj](<../characters/RelaxedHand.obj>) | 3,032 | — | — |
 | [ResidentBob.obj](<../characters/ResidentBob.obj>) | 3,168 | — | — |
-| [ResidentCrop.obj](<../characters/ResidentCrop.obj>) | 4,608 | — | — |
+| [ResidentCrop.obj](<../characters/ResidentCrop.obj>) | 3,072 | — | — |
 | [RunningHand.obj](<../characters/RunningHand.obj>) | 1,600 | — | — |
 | [Sleeve.obj](<../characters/Sleeve.obj>) | 4,480 | — | — |
 | [Trainer.obj](<../characters/Trainer.obj>) | 2,944 | — | — |
