@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Narrow steering contact checks before filtering breakable posts](test-reviews/driving-support-filter.md#steering)
 - [x] [Limit breakable support checks to the player sweep while preserving trailer clearance](test-reviews/driving-support-filter.md)
 - [x] [Flatten shopping centre crossing paint and check driver-height visibility](model-reviews/shopping-centre.md#crossing-geometry)
 - [x] [Fit parking lines to weather-responsive asphalt and remove raised paint boxes](model-reviews/shopping-centre.md#parking-bay-paint-and-asphalt)

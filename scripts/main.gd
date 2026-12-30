@@ -4226,19 +4226,18 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 			or roadside_solids.size() < walking_roadside_count
 		if reuse_full_search:
 			shared_obstacles = _road_obstacles(parked_bounds, null, Rect2(), rail_bodies)
-		var turn_obstacles := shared_obstacles.duplicate() if reuse_full_search \
+		var nearby := shared_obstacles if reuse_full_search \
 			else _road_obstacles(parked_bounds, null, turn_area, rail_bodies)
-		if can_break_post:
+		var turn_obstacles: Array[AABB] = []
+		_append_turn_obstacles(turn_obstacles, nearby, turn_center, extent)
+		if can_break_post and not turn_obstacles.is_empty():
 			street_signals.remove_breakable_supports(turn_obstacles)
+		var moving: Array[AABB] = []
 		for item in active_traffic:
-			turn_obstacles.append(_traffic_bounds(item))
+			moving.append(_traffic_bounds(item))
+		_append_turn_obstacles(turn_obstacles, moving, turn_center, extent)
 		var turn_basis := ambulance.basis
-		for obstacle: AABB in turn_obstacles:
-			var end := obstacle.end
-			# The world axes must overlap before the oriented footprint can overlap.
-			if minf(turn_center.x - obstacle.position.x, end.x - turn_center.x) + extent.x <= .00001 \
-					or minf(turn_center.z - obstacle.position.z, end.z - turn_center.z) + extent.y <= .00001:
-				continue
+		for obstacle in turn_obstacles:
 			var turn_overlap := _vehicle_overlap_depth(obstacle, extent, turn_basis)
 			if turn_overlap <= .00001:
 				continue
@@ -23537,6 +23536,15 @@ func _checkpoint_obstacle_overlap_depth(obstacle: AABB, extent: Vector2, orienta
 		return minf(minf(ambulance.position.x - wall.position.x, wall.end.x - ambulance.position.x),
 			minf(ambulance.position.z - wall.position.z, wall.end.z - ambulance.position.z))
 	return _vehicle_overlap_depth(obstacle, extent, orientation)
+
+# Reject separated world axes before checking breakable posts or oriented overlap.
+func _append_turn_obstacles(result: Array[AABB], candidates: Array[AABB], center: Vector3, extent: Vector2) -> void:
+	for obstacle in candidates:
+		var low := obstacle.position
+		var high := obstacle.end
+		if minf(center.x - low.x, high.x - center.x) + extent.x > .00001 \
+				and minf(center.z - low.z, high.z - center.z) + extent.y > .00001:
+			result.append(obstacle)
 
 func _vehicle_overlap_depth(obstacle: AABB, _extent: Vector2, orientation: Basis) -> float:
 	if ambulance.position.y < obstacle.position.y or ambulance.position.y > obstacle.end.y:

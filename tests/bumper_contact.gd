@@ -15,6 +15,16 @@ func check_contact() -> void:
 		return
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
+	# The turn query must preserve repeated hits and leave the trailer's source list intact.
+	var first_hit := AABB(Vector3(-1.999, -1, 0), Vector3.ONE)
+	var second_hit := AABB(Vector3(0, -1, 1.999), Vector3.ONE)
+	var candidates: Array[AABB] = [
+		AABB(Vector3(1, -1, 0), Vector3.ONE), first_hit,
+		AABB(Vector3(0, -1, -2.999995), Vector3.ONE), second_hit, first_hit,
+	]
+	var kept: Array[AABB] = []
+	game._append_turn_obstacles(kept, candidates, Vector3.ZERO, Vector2(1, 2))
+	assert(kept == [first_hit, second_hit, first_hit] and candidates.size() == 5)
 	var crash_setting := game.find_child("AllowCrashes", true, false) as CheckButton
 	if not game.allow_crashes or crash_setting == null or not crash_setting.button_pressed:
 		printerr("A fresh profile must default to breakable traffic signals")
