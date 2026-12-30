@@ -220,7 +220,7 @@ func check_rear_occlusion(game) -> void:
 func check_pickup_layout(game) -> void:
 	var monitor: Sprite3D = game.reverse_monitor
 	var actions: Array[Button] = [game.flash_button, game.horn_button, game.seat_button]
-	for window in [Vector2i(960, 600), Vector2i(1280, 720), Vector2i(800, 600), Vector2i(1600, 720)]:
+	for window in [Vector2i(960, 600), Vector2i(1280, 720), Vector2i(800, 600), Vector2i(1600, 720), Vector2i(1920, 600)]:
 		root.size = window
 		for large in [false, true]:
 			game.large_text = large
@@ -229,6 +229,7 @@ func check_pickup_layout(game) -> void:
 			game._update_camera(0, true)
 			for i in 6:
 				await process_frame
+			var guide: Rect2 = game.driving_footer_margin.get_global_rect()
 			var parked := actions.map(func(button: Button): return button.get_global_rect())
 			game.speed = -1.0
 			game._refresh_status()
@@ -237,6 +238,10 @@ func check_pickup_layout(game) -> void:
 			for corner in [Vector2(-1,-1), Vector2(1,-1), Vector2(1,1), Vector2(-1,1)]:
 				var point: Vector2 = corner * Vector2(game.reverse_feed.size) * monitor.pixel_size * .5
 				screen.append(game.camera.unproject_position(monitor.to_global(Vector3(point.x, point.y, 0))))
+			assert(game.keyboard_hint_grid.visible and guide == game.driving_footer_margin.get_global_rect())
+			assert(guide.position.x >= 142 and root.get_visible_rect().encloses(guide))
+			for point in screen:
+				assert(guide.end.x + 8 <= point.x, "Key guide covers the reversing display")
 			var previous := 0.0
 			for i in actions.size():
 				var rect := actions[i].get_global_rect()
@@ -261,4 +266,4 @@ func check_pickup_layout(game) -> void:
 	assert(game.flash_button.get_global_rect() == cab_rect)
 	game._toggle_camera_view()
 	assert(game.flash_button.get_global_rect() == exterior)
-	print("Pickup monitor clear at four sizes with normal and large text")
+	print("Pickup monitor clear at five sizes with normal and large text")

@@ -21153,16 +21153,22 @@ func _driving_key_entries() -> Array:
 func _layout_keyboard_hint_grid() -> void:
 	if not keyboard_hint_grid.visible:
 		return
-	var viewport_width: float = get_viewport().get_visible_rect().size.x
+	var viewport_size := get_viewport().get_visible_rect().size
+	var viewport_width := viewport_size.x
 	var column_count := 2 if viewport_width < (1200.0 if large_text else 1024.0) else 3
 	var cell_width := 214 if large_text else 190
+	# Reserve the pickup monitor even before reverse engages to keep keys stable.
+	var pickup := cockpit_view and vehicle_index == SYBERTRAK and not walker.visible
+	var right_limit := floorf(viewport_width * .5 + viewport_size.y * .17) if pickup else viewport_width
+	if pickup and right_limit - 142 < 3 * cell_width + 32:
+		column_count = 2
 	var panel_width := column_count * cell_width + (column_count - 1) * 6 + 20
 	keyboard_hint_grid.set_hints(_driving_key_entries(), large_text, column_count)
 	driving_footer_margin.add_theme_constant_override("margin_left", 0)
 	driving_footer_margin.add_theme_constant_override("margin_right", 0)
 	driving_footer_margin.anchor_left = 0.0
 	driving_footer_margin.anchor_right = 0.0
-	driving_footer_margin.offset_left = roundf((viewport_width - panel_width) * 0.5)
+	driving_footer_margin.offset_left = minf(roundf((viewport_width - panel_width) * .5), right_limit - panel_width)
 	driving_footer_margin.offset_right = driving_footer_margin.offset_left + panel_width
 
 func _boat_steering_hint() -> String:
