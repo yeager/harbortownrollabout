@@ -83,7 +83,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Tram | 70 | 75 | 75 | 60 | 65 | 70 | **60/100** | 40 | [Slot 68](model-reviews/special-fleet.md) |
 | Motorboat | 65 | 65 | 65 | 60 | 60 | 60 | **60/100** | 40 | [Three-bow canopy](model-reviews/special-fleet.md#motorboat-sunshade) |
 | Combine harvester | 70 | 70 | 70 | 60 | 65 | 65 | **60/100** | 40 | [Panel enamel](model-reviews/special-fleet.md#combine-panel-enamel) |
-| Mobile crane | 60 | 70 | 65 | 55 | 55 | 60 | **55/100** | 45 | [Carrier controls and glazing](model-reviews/special-fleet.md#carrier-controls-and-glazing) |
+| Mobile crane | 65 | 75 | 65 | 60 | 60 | 60 | **60/100** | 40 | [Wheel wells and deck](model-reviews/special-fleet.md#carrier-wheel-wells-and-service-deck) |
 | Warehouse forklift | 65 | 65 | 70 | 60 | 60 | 60 | **60/100** | 40 | [Counterweight and grille](model-reviews/special-fleet.md#forklift-counterweight) |
 | Ice resurfacer | 75 | 75 | 75 | 60 | 70 | 65 | **60/100** | 40 | [Slot 73](model-reviews/special-fleet.md) |
 | Emergency doctor SUV | 75 | 70 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Body paint](model-reviews/emergency-fleet.md#doctor-suv-paint) |
@@ -282,7 +282,7 @@ All 105 gallery slots have a provisional six-axis review. Links in the final col
 | 68 | Tram | Extra 2 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | [Historical tram score](#tvärbanans-spårvagn) |
 | 69 | Motorboat | Extra 3 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 70 | Combine harvester | Site `combine` | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 71 | Mobile crane | Site `mobile_crane` | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 71 | Mobile crane | Site `mobile_crane` | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 72 | Warehouse forklift | Site `warehouse_forklift` | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 73 | Ice resurfacer | Site `ice_resurfacer` | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 74 | Road grader | Site `road_grader` | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |

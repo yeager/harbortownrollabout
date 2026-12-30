@@ -26,6 +26,40 @@ func hoist_lines_follow(crane) -> bool:
 			return false
 	return true
 
+func check_service_deck(crane: Node3D) -> void:
+	var frame := crane.get_node("Crane carrier") as MeshInstance3D
+	var bounds := frame.transform * frame.get_aabb()
+	assert(bounds.size.is_equal_approx(Vector3(2.74,.61,8.35)))
+	assert(bounds.get_center().is_equal_approx(Vector3(0,.92,0)))
+	var faces := frame.transform * frame.mesh.get_faces()
+	for side in [-1,1]:
+		for axle in [-2.9,-1.47,1.56,2.95]:
+			for dz in [-.36,0.0,.36]:
+				var top := .54 + sqrt(.545*.545-dz*dz)
+				var start := Vector3(side*.88,top,axle+dz)
+				var stop := Vector3(side*1.38,top,axle+dz)
+				for i in range(0,faces.size(),3):
+					assert(Geometry3D.segment_intersects_triangle(start,stop,faces[i],faces[i+1],faces[i+2]) == null)
+	var deck := crane.get_node("Carrier service deck") as MeshInstance3D
+	assert(deck.mesh.get_surface_count() == 3)
+	var doors := {}
+	var bars := {}
+	for surface in 3:
+		var finish := deck.get_active_material(surface) as StandardMaterial3D
+		assert((finish.metallic > .6) == (surface == 2))
+		var points: PackedVector3Array = deck.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+		for point in points:
+			# Below the tread plate, keep clear of both inner wheel arches.
+			if point.y < 1.2:
+				assert(point.z > -.875 and point.z < .965)
+			assert(point.y < 1.4)
+			var side := signf(point.x)
+			if surface == 1:
+				doors[Vector2(side,roundf((point.z-.04)/.59))] = true
+			if point.y > 1.33:
+				bars[Vector2(side,roundf((point.z-.04)/.118))] = true
+	assert(doors.size() == 6 and bars.size() == 30)
+
 func verify() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -33,6 +67,7 @@ func verify() -> void:
 	game.set_physics_process(false)
 	game._start_game()
 	var crane = game.mobile_crane
+	check_service_deck(crane)
 	var shell := crane.get_node("Carrier cab") as Node3D
 	var panes := 0
 	var steel_parts := 0

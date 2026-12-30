@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Open all eight wheel wells and fit the mobile crane service deck](model-reviews/special-fleet.md#carrier-wheel-wells-and-service-deck).
 - [x] [Fit inset windows, tapered vents and the front bumper to the Stainless coupe](model-reviews/city-and-course-vehicles.md#stainless-coupe-glazing-and-bumper).
 - [x] [Fit rear wipers, pillars and recessed reversing lights to road IDs 67, 68 and 74](model-reviews/road-fleet.md#rear-window-fittings)
 - [x] [Reshape golf cart seating, separate surface finishes and cull hidden faces](model-reviews/golf-cart.md#upholstery-and-materials)

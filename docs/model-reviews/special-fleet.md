@@ -307,3 +307,24 @@ The level beam keeps a constant offset from the hook. Building both legs in beam
 [Original left, revised right](../verification/crane-sockets.jpg). The [Monotaro sling connection photos](https://www.monotaro.id/blog/panduan-produk/cara-menyambung-sling-baja-dengan-shackle) informed the transverse pin and paired cheeks. The game uses a simplified fork socket. A 13 mm radius pin bears 26 mm from the centre of each 39 mm inner radius opening. Both round legs and sockets share a single surface. The mobile crane scenario checks the two pin ends per leg and upper contact at pickup and after slew, plus release and persistence. The 55/100 rating remains provisional pending carrier deck and finish improvements.
 
 Automatic simplification still rendered 3,996 primitives in the isolated 9 m view. Beyond 5 m a shared 24-triangle pair retains the line of tension and returns to the original 2,484 scene primitives including shadows. With Godot NG 26443087b on Linux llvmpipe Compatibility, 16 alternating eight-frame batches per angle with four warmup frames per batch gave median block means of 13.69 to 14.80 and 12.59 to 14.18 ms for the two socket close-ups (8 draws each), 9.29 to 9.47 ms for the full beam (14 to 12 draws) and 7.88 to 8.19 ms at distance (21 to 18 draws). This is a detail improvement with a software rendering cost. Game-wide FPS and Windows performance remain unverified.
+
+## Carrier wheel wells and service deck
+
+[Original left and revised right](../verification/crane-service-deck.jpg). The [four-axle carrier from Mentner Krane](https://mentner-krane.de/Autokran_Mobilkran_LTM_1070-4.2) and the [Gyger Levages fleet photos](https://www.gygerlevage.ch/2x-liebherr-ltm-1070-4-2/) informed wheel clearance and the narrow equipment bay between the axle pairs. The locker hardware and step pattern are estimates.
+
+The continuous carrier box cut through the upper tyres. A narrower central frame and a full-width deck above the tread crowns leave all eight wheel wells open. The original roadside bounds still cover the whole vehicle. Shorter locker doors clear the wheel guards. The service step has 15 raised bars per side. Dark cases, painted doors and metal fittings share one mesh with three surfaces in place of 38 separate objects. The turret and its controls stay separate.
+
+Silhouette rises to 65, detail to 75, finish and likeness to 60. The upper body and flat panels still lack the reference's fine edge profiles and surface variation. Overall provisional rating 60/100.
+
+The mobile crane scenario passed headless and graphically, including 24 tyre-clearance samples, all six doors, both sets of grip bars, the stabilizers, pickup, swing, drop and saved completion. The graphical run also checked axle and wheel transforms.
+
+Linux Godot NG 26443087b Compatibility, eight llvmpipe workers at 960 × 760. Alternate the old carrier box and fittings from 93968904 with the revision in the same paused scene. Each view used ABBA BAAB and a second run in reverse order, four warm-up frames and eight timed frames per block. Values are median block means in milliseconds.
+
+| Camera | First run, old → new | Reverse run, old → new |
+| --- | ---: | ---: |
+| Right side | 106.01 → 94.90 | 67.29 → 80.63 |
+| Left side | 76.29 → 82.41 | 55.73 → 62.40 |
+| Whole carrier | 120.10 → 113.32 | 79.59 → 86.84 |
+| Right side in cycle mode | 123.85 → 112.48 | 56.17 → 62.20 |
+
+Each view saved 70 draws and added 1,560 to 1,644 rendered primitives. Other local tests overlapped part of the comparisons and scene totals varied between runs. The left close-up slowed in both orders. The remaining timings reversed direction. No consistent frame-rate gain was established.

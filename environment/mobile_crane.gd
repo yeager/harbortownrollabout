@@ -51,7 +51,10 @@ func build(town: Node3D, at: Vector3) -> void:
 	name = "MobileCrane"
 	position = at
 	city.add_child(self)
-	_solid("Crane carrier",Vector3(2.74,.61,8.35),Vector3(0,.92,0),DARK)
+	# Register the full driving footprint before opening the visible wheel wells.
+	var carrier: MeshInstance3D = city._make_roadside_solid("Crane carrier",Vector3(2.74,.61,8.35),
+		Vector3(0,.92,0),DARK,false,self)
+	carrier.mesh = _carrier_frame()
 	_build_carrier_wheels()
 	var foot_scene := preload("res://environment/crane_foot.glb").instantiate()
 	var foot_mesh := (foot_scene.get_child(0) as MeshInstance3D).mesh
@@ -111,18 +114,7 @@ func build(town: Node3D, at: Vector3) -> void:
 	_box("Front bumper",Vector3(2.77,.23,.22),Vector3(0,.86,-4.16),DARK)
 	_build_carrier_front()
 	_build_carrier_details()
-	for x in [-1.33,1.33]:
-		_box("Carrier deck lip",Vector3(.11,.11,5.7),Vector3(x,1.26,.94),STEEL)
-		var side := signf(x)
-		for z in [-.71,0.0,.71]:
-			_box("Tool locker body",Vector3(.19,.42,.64),Vector3(x,.966,z),DARK)
-			_box("Tool locker door",Vector3(.028,.365,.592),
-				Vector3(side*1.436,.966,z),Color("#535d61"))
-			_box("Locker latch recess",Vector3(.012,.065,.132),Vector3(side*1.453,1.02,z),DARK)
-			_box("Locker recessed pull",Vector3(.014,.024,.088),Vector3(side*1.462,1.023,z),STEEL)
-			for hinge in [-.205,.205]:
-				_box("Locker hinge plate",Vector3(.026,.078,.073),
-					Vector3(side*1.449,.789,z+hinge),Color("#737e80"))
+	_build_carrier_lockers()
 
 	_cylinder("Slew bearing",Vector3(0,1.28,0),.99,.23,DARK)
 	add_child(turret)
@@ -853,6 +845,74 @@ func _carrier_controls(shell: Node3D) -> void:
 		_link("Steering spoke", centre, centre + tilt * direction * .19, .023, STEEL, shell)
 	var cluster := _box("Instrument hood", Vector3(.43,.11,.21), Vector3(-.71,1.63,-3.89), DARK, shell)
 	cluster.mesh = preload("res://vehicles/rounded_vehicle_panel.gd").build(cluster.mesh.size, .04)
+
+func _carrier_frame() -> ArrayMesh:
+	# Local to the original carrier centre at y = .92. The tread shoulders
+	# reach x = ±.89 on the inside and y = 1.09 at the crown.
+	var frame := SurfaceTool.new()
+	frame.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var box := BoxMesh.new()
+	box.size = Vector3(1.70,.49,8.35)
+	frame.append_from(box,0,Transform3D(Basis.IDENTITY,Vector3(0,-.06,0)))
+	box.size = Vector3(2.74,.12,8.35)
+	frame.append_from(box,0,Transform3D(Basis.IDENTITY,Vector3(0,.245,0)))
+	for side: float in [-1.0,1.0]:
+		for span: Vector2 in [Vector2(-4.175,-3.53),Vector2(-.84,.92),Vector2(3.65,4.175)]:
+			box.size = Vector3(.52,.49,span.y-span.x)
+			frame.append_from(box,0,Transform3D(Basis.IDENTITY,Vector3(side*1.11,-.06,(span.x+span.y)*.5)))
+	return frame.commit()
+
+func _build_carrier_lockers() -> void:
+	# The fixed deck sits below the slewing platform. Stop the end doors
+	# short of the inner wheel guards, including the angled guard ends.
+	var cases := SurfaceTool.new()
+	var doors := SurfaceTool.new()
+	var hardware := SurfaceTool.new()
+	for batch: SurfaceTool in [cases, doors, hardware]:
+		batch.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var box := BoxMesh.new()
+	var hinge := CylinderMesh.new()
+	hinge.top_radius = .016
+	hinge.bottom_radius = .016
+	hinge.height = .093
+	hinge.radial_segments = 8
+	hinge.rings = 0
+	for side: float in [-1.0,1.0]:
+		var edge := side*1.33
+		box.size = Vector3(.11,.11,5.7)
+		hardware.append_from(box,0,Transform3D(Basis.IDENTITY,Vector3(edge,1.26,.94)))
+		box.size = Vector3(.34,.042,1.78)
+		hardware.append_from(box,0,Transform3D(Basis.IDENTITY,Vector3(edge,1.303,.04)))
+		# Raised grip bars on the service step.
+		box.size = Vector3(.284,.012,.034)
+		for index in 15:
+			hardware.append_from(box,0,Transform3D(Basis.IDENTITY,Vector3(edge,1.33,.04+(index-7)*.118)))
+		for z: float in [-.55,.04,.63]:
+			box.size = Vector3(.066,.426,.584)
+			cases.append_from(box,0,Transform3D(Basis.IDENTITY,Vector3(side*1.395,.976,z)))
+			box.size = Vector3(.024,.372,.54)
+			doors.append_from(box,0,Transform3D(Basis.IDENTITY,Vector3(side*1.439,.976,z)))
+			box.size = Vector3(.009,.089,.147)
+			cases.append_from(box,0,Transform3D(Basis.IDENTITY,Vector3(side*1.455,1.063,z)))
+			box.size = Vector3(.022,.024,.098)
+			hardware.append_from(box,0,Transform3D(Basis.IDENTITY,Vector3(side*1.47,1.069,z)))
+			box.size = Vector3(.022,.037,.023)
+			hardware.append_from(box,0,Transform3D(Basis.IDENTITY,Vector3(side*1.47,1.04,z)))
+			for offset in [-.177,.177]:
+				var pin := Transform3D(Basis(Vector3.RIGHT,PI*.5),Vector3(side*1.451,.793,z+offset))
+				hardware.append_from(hinge,0,pin)
+	var metal: StandardMaterial3D = city._material(Color("#a9b5b9"),.36)
+	metal.metallic = .72
+	cases.set_material(city._material(DARK,.81))
+	doors.set_material(city._material(Color("#58676e"),.48))
+	hardware.set_material(metal)
+	var lockers := MeshInstance3D.new()
+	lockers.name = "Carrier service deck"
+	var mesh := cases.commit()
+	doors.commit(mesh)
+	hardware.commit(mesh)
+	lockers.mesh = mesh
+	add_child(lockers)
 
 func _build_carrier_cab() -> void:
 	var shell := Node3D.new()
