@@ -43,6 +43,9 @@ func _candidate(path: String, bones: int) -> Node3D:
 
 func _review() -> void:
 	var args := OS.get_cmdline_user_args()
+	var walking := args.size() == 3 and args[2] == "--walk"
+	if walking:
+		args.resize(2)
 	if args.size() != 2 or not args[0].is_absolute_path() or not args[1].is_absolute_path():
 		printerr("Supply absolute paths for the model directory and a new capture directory.")
 		quit(2)
@@ -80,6 +83,12 @@ func _review() -> void:
 	Engine.max_fps = 0
 	for i in residents.size():
 		var model := residents[i]
+		var gait := preload("res://tools/quay_resident_gait.gd").new()
+		if walking and (not gait.setup(model.find_children("*", "Skeleton3D", true, false)[0]) \
+				or not gait.fit_shoes(model.find_children("*", "MeshInstance3D", true, false)[0])):
+			printerr("Unknown walking rig")
+			game._finish_quit(false, 1)
+			return
 		var eye_y: float = [1.555, 1.57, 1.68][i]
 		for view in 4:
 			game.time_mode = int(view >= 2)
@@ -87,6 +96,10 @@ func _review() -> void:
 			var close := view % 2 == 1
 			var target := Vector3(0, eye_y if close else .9, 0)
 			var offset := Vector3(-.25, .02, -.73) if close else Vector3(.43, .23, -3.2)
+			if walking:
+				gait.pose_at(gait.STRIDE * [.025, .275, .525, .775][view])
+				target = Vector3(0, .87, 0)
+				offset = Vector3(-2.87, .49, -1.12)
 			camera.look_at_from_position(model.to_global(target + offset), model.to_global(target))
 			game.solid_core_camera_guard.refresh()
 			for j in 6:

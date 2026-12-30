@@ -43,3 +43,22 @@ A separate harness toggled just the first resident between the production actor 
 | Night face | 468 → 431 | 131.23 → 125.57 | 138.16 → 116.60 |
 
 Both face views, the side and rear improved in both orders. The full-body front views were slower in both orders despite fewer draws. Do not infer city-wide or Windows performance. The [route and integration checks](current-main-person-adapter-audit-20261227.md) still need to cover these rigs, including gait, turns, greetings and contact shadows. The fixed facial expressions lack blinks and speech.
+
+## Straight walk preview
+
+Append `--walk` after the two directories in the graphical command to capture four phases per resident from the land side of the quay. Run the numeric check with the same isolated profile and model directory.
+
+```sh
+XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache" \
+  godot-4.8 --headless --script res://tools/check_quay_gait.gd -- "$models"
+```
+
+The preview solves the knees from hip and ankle positions over a 1.04 m stride. Each foot stays planted for 55% of the cycle. The test samples two cycles at 60 Hz at 1.15, 1.25 and 1.60 m/s. It skins vertices below 16 cm, adds forward travel and measures the maximum displacement from first contact for vertices within 3 cm of the rest floor.
+
+| Model | Original weights | After shoe adjustment |
+| --- | ---: | ---: |
+| Blue | <0.001 mm | <0.001 mm |
+| Rust | 20.14 mm | 0.026 mm |
+| Green | 27.50 mm | 0.027 mm |
+
+The preview transfers shin influence to the foot below 45 mm and fades the adjustment out at 120 mm. The three source files stay unchanged. All nine checks passed with forward knee bends, less than 0.14 mm floor error and at least 104 mm peak clearance per foot. The existing quay walkers scenario also passed separately. The preview keeps shoes level through swing and hands open. Turning, heel roll, stopping, greetings and frame cost in motion remain unverified for gameplay.
