@@ -82,10 +82,10 @@ func run() -> void:
 			assert(actual.size() == fittings[index].size() and not actual.is_empty())
 			for vertex in actual.size():
 				assert(actual[vertex].distance_to(fittings[index][vertex]) < .00001)
-		var frames := bakery.find_child("Bakery upper trim", true, false) as MultiMeshInstance3D
-		var glass := bakery.find_child("Bakery upper glazing", true, false) as MultiMeshInstance3D
-		var flashing := bakery.find_child("Bakery upper window flashings",true,false) as MultiMeshInstance3D
-		assert(flashing.multimesh == display.metal_rows and flashing.multimesh.instance_count == 4)
+		var frames := bakery.find_child("Bakery window trim", true, false) as MultiMeshInstance3D
+		var glass := bakery.find_child("Bakery glazing", true, false) as MultiMeshInstance3D
+		var flashing := bakery.find_child("Bakery window flashings",true,false) as MultiMeshInstance3D
+		assert(flashing.multimesh == display.metal_rows and flashing.multimesh.instance_count == 6)
 		var folds := flashing.multimesh.mesh.get_faces()
 		assert(folds.size() == 24*36)
 		for x: float in [-4.08,0.0,4.08]:
@@ -97,9 +97,26 @@ func run() -> void:
 						point+Vector3.UP*.05,folds[k],folds[k+1],folds[k+2])
 					if hit != null: bottom = minf(bottom,hit.y)
 				assert(bottom <= point.y and bottom >= point.y-.003)
-		assert(frames.multimesh == display.trim_rows and frames.multimesh.instance_count == 4)
-		assert(glass.multimesh == display.upper_panes and glass.multimesh.instance_count == 12)
+		assert(frames.multimesh == display.trim_rows and frames.multimesh.instance_count == 6)
+		assert(glass.multimesh == display.window_panes and glass.multimesh.instance_count == 21)
 		assert(glass.material_override == display.glazing)
+		var service := bakery.find_child("Bakery service entrance",true,false) as MeshInstance3D
+		assert(service.mesh == display.rear_joinery and service.mesh.get_surface_count() == 1)
+		var rear := service.get_aabb()
+		assert(rear.end.z >= -5.65 and rear.position.z > -6.1)
+		assert(rear.position.y <= 0.0 and is_equal_approx(rear.end.y,5.95))
+		for point in service.mesh.get_faces():
+			if absf(point.x) < 6.0: assert(point.y < 3.0)
+		assert(service.get_active_material(0) == frames.multimesh.mesh.surface_get_material(0))
+		if DisplayServer.get_name() != "headless":
+			for i in 3:
+				var at := glass.multimesh.get_instance_transform(18+i)
+				var opening := at * glass.multimesh.mesh.get_aabb()
+				assert(is_equal_approx(opening.get_center().x,(i-1)*4.08))
+				assert(opening.end.y < 2.7 and opening.position.y > 1.3)
+				assert(is_equal_approx(opening.position.z,-5.905))
+				if i == 1:
+					assert(opening.size.x > 1.78, "Both door leaves must share one illuminated pane")
 		assert(frames.multimesh.mesh.get_faces().size() == 9 * 12 * 3)
 		var timber := frames.multimesh.mesh
 		assert(timber.get_surface_count() == 1)
@@ -115,17 +132,17 @@ func run() -> void:
 		assert(glass.multimesh.mesh.get_faces().size() == 12 * 3)
 		# The dummy renderer returns identity for every MultiMesh transform.
 		if DisplayServer.get_name() != "headless":
-			for i in 4:
+			for i in 6:
 				var row := frames.multimesh.get_instance_transform(i)
 				assert(flashing.multimesh.get_instance_transform(i).is_equal_approx(row))
-				var outward: Vector3 = [Vector3.BACK, Vector3.RIGHT, Vector3.FORWARD, Vector3.LEFT][i]
+				var outward: Vector3 = [Vector3.BACK, Vector3.RIGHT, Vector3.FORWARD, Vector3.LEFT, Vector3.RIGHT, Vector3.LEFT][i]
 				assert(row.basis.z.is_equal_approx(outward))
-				var face := 6.35 if i % 2 else 5.65
+				var face := 6.35 if i % 2 or i >= 4 else 5.65
 				for j in 3:
 					var at := glass.multimesh.get_instance_transform(i * 3 + j)
 					assert(at.is_equal_approx(row * original[j]))
 					assert(is_equal_approx(at.origin.dot(outward), face + .086))
-					assert(at.origin.y > 4.0)
+					assert(at.origin.y > 4.0 if i < 4 else is_equal_approx(at.origin.y,2.08))
 		assert(not bakery.find_child("*cladding course*", true, false))
 		for title in ["Timber house shell", "Bakery timber gables"]:
 			var wall := bakery.find_child(title, true, false) as MeshInstance3D

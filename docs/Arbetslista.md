@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit service doors and kitchen windows at all eight bakeries and compare rendering order](model-reviews/bakery-whole-building-20261227.md#service-doors-and-kitchen-windows).
 - [x] [Fit raised handles and map the paint on the bucket truck cab](model-reviews/south-fleet.md#bucket-truck-door-pulls-and-painted-panels).
 - [x] [Open all eight wheel wells and fit the mobile crane service deck](model-reviews/special-fleet.md#carrier-wheel-wells-and-service-deck).
 - [x] [Fit inset windows, tapered vents and the front bumper to the Stainless coupe](model-reviews/city-and-course-vehicles.md#stainless-coupe-glazing-and-bumper).

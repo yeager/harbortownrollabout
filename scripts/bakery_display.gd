@@ -1,6 +1,6 @@
 extends RefCounted
 
-# Keep opposing windows independently culled. All eight bakeries use the same GLB.
+# Share repeated shop fittings across all eight bakery sites.
 var shelves: Dictionary[StringName, ArrayMesh] = {}
 var roof: Array[ArrayMesh] = [null, null]
 var roof_finish := ShaderMaterial.new()
@@ -14,12 +14,17 @@ var brickwork: ArrayMesh
 var awning_brace: Mesh
 var trim_rows: MultiMesh
 var metal_rows: MultiMesh
-var upper_panes: MultiMesh
+var window_panes: MultiMesh
+var rear_joinery: ArrayMesh
 
 func _init() -> void:
 	roof_finish.shader = preload("res://environment/bakery_roof.gdshader")
 	door_glass.shader = preload("res://environment/bakery_door.gdshader")
 	glazing.shader = preload("res://environment/clinic_windows.gdshader")
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		# Cover the most expensive siding fragments with opaque panes first.
+		glazing.render_priority = -2
+		siding.render_priority = -1
 	siding.shader = preload("res://environment/fire_station_siding.gdshader")
 	siding.set_shader_parameter("ochre_red", Color("#a43b2c"))
 	crust.shader = preload("res://environment/bakery_display.gdshader")
@@ -50,7 +55,7 @@ func install(home: Node3D) -> void:
 				break
 	_install_roof(home)
 	_install_door(home)
-	_install_upper_windows(home)
+	_install_windows(home)
 	# Carry the same board seams through the gables and around the rear wall.
 	for title in ["Timber house shell", "Bakery timber gables"]:
 		var wall := home.find_child(title, true, false) as MeshInstance3D
@@ -171,7 +176,56 @@ func _install_door(home: Node3D) -> void:
 		assembly.mesh = hardware[i]
 		door.add_child(assembly)
 
-func _install_upper_windows(home: Node3D) -> void:
+# The rear is local -Z, including at the three rotated sites. The threshold
+# covers the projecting foundation. Only the street door is a delivery point.
+func _service_entrance() -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var colors := PackedColorArray()
+	var block := BoxMesh.new()
+	var count: int = block.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size()
+	var add := func(at: Vector3, size: Vector3, color: Color):
+		block.size = size
+		surface.append_from(block,0,Transform3D(Basis.IDENTITY,at))
+		for i in count:
+			colors.append(color)
+	const CREAM := Color("#f1e7ce")
+	const PINE := Color("#305846")
+	const SHADOW := Color("#172e28")
+	const ZINC := Color("#83908c")
+	add.call(Vector3(0,.058,-5.80),Vector3(2.40,.12,.43),ZINC)
+	add.call(Vector3(0,2.77,-5.75),Vector3(2.45,.17,.27),CREAM)
+	add.call(Vector3(0,2.88,-5.78),Vector3(2.57,.055,.35),ZINC)
+	for side: float in [-1.0,1.0]:
+		var x := side*.505
+		add.call(Vector3(side*6.22,3.28,-5.674),Vector3(.21,5.34,.098),CREAM)
+		add.call(Vector3(side*1.10,1.40,-5.744),Vector3(.18,2.57,.26),CREAM)
+		add.call(Vector3(x,1.40,-5.735),Vector3(1.01,2.57,.20),SHADOW)
+		add.call(Vector3(x,1.40,-5.84),Vector3(.976,2.53,.036),PINE)
+		add.call(Vector3(x,.244,-5.865),Vector3(.926,.19,.018),ZINC)
+		# Fielded lower panel and four lights in each leaf.
+		add.call(Vector3(x,.735,-5.862),Vector3(.754,.696,.016),SHADOW)
+		add.call(Vector3(x,.735,-5.876),Vector3(.681,.627,.019),PINE)
+		add.call(Vector3(side*.066,1.934,-5.889),Vector3(.108,1.19,.084),PINE)
+		add.call(Vector3(x,1.934,-5.922),Vector3(.044,1.177,.036),PINE)
+		add.call(Vector3(x,1.934,-5.924),Vector3(.774,.044,.036),PINE)
+		# Kitchen windows below the two outer attic windows.
+		var bay := side*4.08
+		add.call(Vector3(bay,2.08,-5.725),Vector3(1.72,1.36,.174),CREAM)
+		add.call(Vector3(bay,2.08,-5.921),Vector3(.07,1.16,.038),CREAM)
+		add.call(Vector3(bay,2.30,-5.923),Vector3(1.49,.052,.038),CREAM)
+		add.call(Vector3(bay,1.388,-5.80),Vector3(1.86,.078,.36),ZINC)
+	add.call(Vector3(0,1.934,-5.885),Vector3(.024,1.19,.064),SHADOW)
+	add.call(Vector3(.105,1.163,-5.894),Vector3(.05,.106,.08),SHADOW)
+	add.call(Vector3(.18,1.18,-5.946),Vector3(.197,.035,.038),ZINC)
+	var arrays := surface.commit_to_arrays()
+	arrays[Mesh.ARRAY_COLOR] = colors
+	var result := ArrayMesh.new()
+	result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	result.surface_set_material(0,trim_rows.mesh.surface_get_material(0))
+	return result
+
+func _install_windows(home: Node3D) -> void:
 	var frames := home.find_children("Upper window*", "MeshInstance3D", true, false)
 	var parent := frames[0].get_parent() as Node3D
 	var panes: Array[MeshInstance3D] = []
@@ -205,38 +259,54 @@ func _install_upper_windows(home: Node3D) -> void:
 		var row_mesh := ArrayMesh.new()
 		row_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		row_mesh.surface_set_material(0, wood)
-		trim_rows = _instances(row_mesh, 4)
-		metal_rows = _instances(_flashings(block), 4)
+		trim_rows = _instances(row_mesh, 6)
+		metal_rows = _instances(_flashings(block), 6)
 		var lite := BoxMesh.new()
 		lite.size = panes[0].get_aabb().size
-		upper_panes = _instances(lite, 4 * panes.size())
+		window_panes = _instances(lite, 6 * panes.size() + 3)
 		# The side walls sit 70 cm farther from the origin than the shopfront.
-		for i in 4:
-			var facing := Basis(Vector3.UP, i * PI * .5)
-			var row := Transform3D(facing, facing.z * (.70 if i % 2 else 0.0))
+		for i in 6:
+			# Short kitchen windows along both eaves keep the counter zone clear.
+			var wall := i if i < 4 else (1 if i == 4 else 3)
+			var facing := Basis(Vector3.UP, wall * PI * .5)
+			var row := Transform3D(facing, facing.z * (.70 if wall % 2 else 0.0))
+			if i >= 4:
+				row.basis.y *= .78
+				row.origin.y = 2.08 - 4.64*.78
 			trim_rows.set_instance_transform(i, row)
 			metal_rows.set_instance_transform(i, row)
 			for j in panes.size():
-				upper_panes.set_instance_transform(i * panes.size() + j, row * panes[j].transform)
+				window_panes.set_instance_transform(i * panes.size() + j, row * panes[j].transform)
+		rear_joinery = _service_entrance()
+		# A single pane behind both door leaves keeps their light in sync.
+		for i in 3:
+			var center := Vector3(0,1.934,-5.88) if i == 1 else Vector3((i-1)*4.08,2.08,-5.84)
+			var size := Vector3(1.784,1.177,.05) if i == 1 else Vector3(1.49,1.16,.13)
+			var pose := Transform3D(Basis.from_scale(size/lite.size),center)
+			window_panes.set_instance_transform(6*panes.size()+i,pose)
+	var service := MeshInstance3D.new()
+	service.name = "Bakery service entrance"
+	service.mesh = rear_joinery
+	parent.add_child(service)
 	for frame in frames:
 		frame.free()
 	for pane in panes:
 		pane.free()
 	var trim := MultiMeshInstance3D.new()
-	trim.name = "Bakery upper trim"
+	trim.name = "Bakery window trim"
 	trim.multimesh = trim_rows
 	parent.add_child(trim)
 	var metal := MultiMeshInstance3D.new()
-	metal.name = "Bakery upper window flashings"
+	metal.name = "Bakery window flashings"
 	metal.multimesh = metal_rows
 	parent.add_child(metal)
 	var windows := MultiMeshInstance3D.new()
-	windows.name = "Bakery upper glazing"
-	windows.multimesh = upper_panes
+	windows.name = "Bakery glazing"
+	windows.multimesh = window_panes
 	windows.material_override = glazing
 	parent.add_child(windows)
 
-# One row of folded sheet metal follows the same four transforms as the timber.
+# One row of folded sheet metal follows the same six transforms as the timber.
 func _flashings(block: BoxMesh) -> ArrayMesh:
 	var sheet := SurfaceTool.new()
 	sheet.begin(Mesh.PRIMITIVE_TRIANGLES)

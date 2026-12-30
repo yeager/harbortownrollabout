@@ -267,3 +267,28 @@ A separate trial grouping 104 original stripes, plates, bolts and brackets into 
 Pinned Linux Godot NG 26443087b passed bakery_display headless and graphical with two copies, all 216 color samples per row, a single surface and original window transforms. bakery_access reached all seven western doors and bakery_contact_release passed.
 
 Isolated 900 × 720 Compatibility, llvmpipe with eight workers. BAAB ABBA with ambient fill, four settling and twelve measured frames per block. Mean ms in sheet order changed from 32.46 to 29.21, 16.94 to 15.10, 16.05 to 15.32 and 20.49 to 17.01. Draw counts remained 46, 68, 68 and 68. An earlier ABBA BAAB run without fill also favored the revised trim but left the rear in shadow. No city-wide or Windows performance claim.
+
+## Service doors and kitchen windows
+
+[Before and after](../verification/bakery-service-door.jpg). The [Studio Karin photographs of green doors on red timber houses](https://studiokarin.blogspot.com/2014/05/farg-pa-dorren-till-rott-hus.html) informed the green paired leaves and cream perimeter. The raised panels, low kick plates and divided glazing distinguish this closed service entrance from the playable shopfront. The front door remains the flour delivery target. The rear threshold covers the foundation. The geometry is decorative and has no separate interaction or new collision.
+
+All eight buildings share one rear mesh. The two leaves share a contiguous pane behind the central meeting stile so they cannot light up as separate rooms. Each eaves wall reuses the upper window frames and folded flashing at 78% height, centred 2.08 m above grade. The metal-coloured plates use the same roughness as the wood to keep the new rear trim in one surface. The kitchen glass is opaque with simulated blinds.
+
+### Measured cost
+
+Pinned Godot NG 26443087b on Linux Compatibility, eight llvmpipe workers at 960 × 760. The opaque glazing and then the timber shell draw early to reduce overdraw. The first prototype with only early glazing slowed the side view in both orders. The final comparison against 2f9a2f3a includes the lower side windows and early siding. Each camera used ABBA BAAB and its inverse, four settling and twelve timed frames per block. Values are median block means in milliseconds.
+
+| Isolated camera | First run, old → new | Reverse run, old → new |
+| --- | ---: | ---: |
+| Service door day | 24.98 → 14.30 | 20.55 → 11.11 |
+| Rear quarter day | 18.76 → 12.66 | 18.44 → 12.48 |
+| Service door night | 27.45 → 16.07 | 27.37 → 15.50 |
+| Rear quarter night | 19.71 → 13.54 | 18.82 → 11.85 |
+| Shopfront day | 18.52 → 16.31 | 15.09 → 14.11 |
+| Side day | 16.90 → 11.81 | 17.03 → 12.86 |
+
+The service door close-ups rose from 64 to 65 draws and wider views from 68 to 69. The six isolated views improved in both orders. The timing fixture has direct light without ambient fill, leaving one side dark. It cannot establish city-wide or Windows performance.
+
+[Day and night city review](../verification/bakery-service-sites.jpg) follows the site order in the eight-building table, two rows per lighting state. The geometry test passed headless and graphically, including all six rows of trim and flashing, 21 panes and the shared rear mesh. All seven western entrances remained reachable and the vehicle contact release scenario passed.
+
+The three newly fitted elevations bring detail to 65, material response and architectural likeness to 60 across all eight sites. The repeated painted panels and simulated interiors still look simplified. The core and four north-side copies reach 60 overall. The rotated shops at x = −400, −358 and −88 retain their 55 for street integration and overall. The shopfront sightlines and lighting around the bend still need separate work.
