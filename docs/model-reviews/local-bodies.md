@@ -1,0 +1,42 @@
+# Local Tripo vehicle review
+
+The local source launcher looks for a private Vehicle-body-reviews/Road directory next to the source checkout. Set HARBORTOWN_VEHICLE_BODIES to an empty string to disable it. Exported games keep the stock models. Keep downloads, derivatives, screenshots and source identifiers outside the repository.
+
+Each fitted road GLB needs a matching PNG. Use the numbered arrow on a vehicle card to switch bodies for the current session. Seven cards default to a replacement. Eight additional exteriors share existing cards, physics, save IDs and missions. Parked vehicles and traffic retain their original meshes. Cockpit view, opening the equipment locker and the tractor's winter equipment use the original body.
+
+## Visual review
+
+Provisional human estimates out of 100. The lowest dimension sets the overall score. References are visual comparisons by vehicle family, without calibrated photo overlap. The scores cover fitted exteriors and their operation. They do not certify production quality.
+
+| Key and reference | Shape | Detail | Colour | Material | Likeness | Integration | Score | Change and remaining work |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| [rtea](https://www.tamarvintagetractors.co.uk/product-page/massey-harris-22-2) | 62 | 53 | 77 | 56 | 54 | 46 | 46 | Levelled the frame. Resize front tyres and align open seat and hands. |
+| [monsterst](https://bigfoot-4x4.myshopify.com/pages/live-events) | 66 | 60 | 78 | 58 | 56 | 49 | 49 | Removed stray tread and levelled shell. Repair graphics and wheel clearance. |
+| [redx9](https://via.tt.se/pressmeddelande/537473/vagassistans-i-stockholm-firar-20-ar) | 69 | 61 | 75 | 56 | 60 | 50 | 50 | Amber roof lights fitted. Still shares fire service equipment and tasks. |
+| [redg9](https://www.pinterest.com/pin/lafd-engine-27-kme-1500500-pumper--340725528035522066/) | 69 | 62 | 75 | 58 | 61 | 52 | 52 | Fitted axle spacing. Repair distorted department lettering and lockers. |
+| [fireiq](https://salabrand.se/leverans-av-stegbil-typ-magirus-m32l-as-till-raddningstjanst-sydost-kalmar/) | 70 | 63 | 78 | 55 | 66 | 53 | 53 | Cut three axle openings. Ladder geometry is static. |
+| [rallyec](https://commons.wikimedia.org/wiki/File%3AAudi_Quattro_Red.jpg) | 74 | 58 | 72 | 54 | 60 | 61 | 54 | Corrected flattened cross section. Redraw distorted rear graphics and lenses. |
+| [e30](https://player.hu/auto-motor-2/bmw-m3-e30-sport-evolution-1990-red) | 72 | 59 | 61 | 55 | 66 | 67 | 55 | Lowered seat. Remove highlights baked into doors. |
+| [combine](https://www.claas.com/fr-fr/machines-agricoles/moissonneuses-batteuses/trion-600) | 72 | 63 | 76 | 56 | 64 | 78 | 56 | Fitted side panels only. Blend panel seams and remove spurious lettering. |
+| [gtpy](https://www.fendt.com/at/landmaschinen/traktoren/fendt-700-vario-gen6) | 72 | 65 | 78 | 60 | 66 | 57 | 57 | Aligned uneven hubs. Check hitch and winter attachment fit. |
+| [medkl](https://www.regionstockholm.se/nyheter/2025/07/laget-i-ambulanssjukvarden3/) | 73 | 65 | 79 | 59 | 70 | 61 | 59 | Offset lamp masks. Straighten side checks and lettering. |
+| [fire](https://salabrand.se/slackraddningsbil-typ-bas-4-levererad-till-ornskoldsviks-raddningstjanst/) | 74 | 68 | 80 | 62 | 72 | 60 | 60 | Restored silver shutters. Fit moving locker doors. |
+| [orange](https://www.jpfrazier.com/vehicles/1006/1991-saab-900-turbo-convertible) | 76 | 69 | 77 | 61 | 72 | 69 | 61 | Separate raised rear lenses. Refine window openings. Reference covers lamp family only. |
+| [x5](https://www.press.bmwgroup.com/united-kingdom/photo/detail/P90400100/BMW-X5M) | 78 | 67 | 72 | 62 | 74 | 69 | 62 | Lowered driver. Smooth rippled trim. |
+| [patrol](https://commons.wikimedia.org/wiki/File:Stockholm,_Polis_31-9340_Volvo.jpg) | 78 | 70 | 78 | 63 | 74 | 68 | 63 | Corrected grille. Repair side markings and glass. |
+| [red](https://www.iconicauctioneers.com/1995-bmw-850-csi-rec12760-1-silverston-0823) | 80 | 72 | 78 | 64 | 76 | 72 | 64 | Rebuilt light clusters and lowered driver. Improve opaque windows. |
+| [helicopter](https://www.aftonbladet.se/nyheter/a/0VlnK2/helikopter-forsvunnen-sju-ombord) | 78 | 73 | 81 | 65 | 75 | 72 | 65 | Removed baked blades and retained both animated rotors. Correct mirrored tail marks and check lamp mounts. |
+| [wagon](https://commons.wikimedia.org/wiki/File%3A2017_Volkswagen_Passat_Estate.jpg) | 82 | 73 | 81 | 66 | 78 | 77 | 66 | Fitted both ARASH plates. Smooth hood edges and improve dark windows. |
+
+## Checks
+
+Run the following with the complete private set and the pinned Linux editor from the project root.
+
+```sh
+export HARBORTOWN_VEHICLE_BODIES="$(realpath ../Vehicle-body-reviews/Road)"
+python3 tools/run_godot_scenario.py --timeout 220 -- godot-4.8 --headless --script res://tests/vehicle_gallery_drive.gd -- --local-bodies
+```
+
+Godot NG 26443087b on Linux tested selection, motion, steering, braking and reverse. In AMD Compatibility captures each road body showed changed red pixels on both rear sides when braking with a turn signal. This check cannot prove exact lamp alignment. Inspect day and night views as well. Front and rear estate views show readable ARASH lettering. Harvest delivery and hospital helicopter scenarios passed. The game rendered the new panels in the field and the police fuselage in flight.
+
+Blender reimported reduced inputs and fitted GLBs. All fitted files contain finite vertices. Open boundaries and non-manifold edges remain, including cut wheel wells. Clean the baked badges, plates and distorted text, restore transparent cabins, check for intersections and review redistribution rights before considering public assets. No frame rate claim follows from these checks.

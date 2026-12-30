@@ -699,6 +699,31 @@ func check_driving(game) -> void:
 				return
 			if index not in road_indices:
 				road_indices.append(index)
+	var local_keys: Array[String] = []
+	if "--local-bodies" in OS.get_cmdline_user_args():
+		if not game.helicopter.has_node("Local patrol fuselage") or not game.harvest_landmark.combine.find_child("Local combine panels",true,false):
+			printerr("Missing local patrol fuselage or combine panels")
+			quit(1)
+			return
+		# Return each card to its original image for the standard atlas checks.
+		road_indices.clear()
+		for id in game.local_bodies.BODIES:
+			var card: Button = game.vehicle_selector.get_child(game._road_card(id))
+			var cycle := card.get_node_or_null("Body") as Button
+			if not cycle:
+				printerr("Missing local vehicle choices on ",card.text)
+				quit(1)
+				return
+			for key in game.local_bodies.BODIES[id]:
+				if not key.is_empty():
+					road_indices.append(id)
+					local_keys.append(key)
+				if game.local_bodies.selected[id] != "":
+					cycle.pressed.emit()
+			if game.local_bodies.selected[id] != "" or game.local_bodies.shell != null and game.vehicle_index == id:
+				printerr("Could not restore the original body on ",card.text)
+				quit(1)
+				return
 	var filtered := not road_indices.is_empty()
 	if not filtered:
 		road_indices = range(game.VEHICLE_NAMES_ALL.size())
@@ -747,10 +772,28 @@ func check_driving(game) -> void:
 		printerr("Gallery picture coverage mismatch")
 		quit(1)
 		return
-	for index in road_indices:
+	for run_index in road_indices.size():
+		var index: int = road_indices[run_index]
 		game.mode = "menu"
 		var tile: Button = game.vehicle_selector.get_child(game._road_card(index))
+		if not local_keys.is_empty():
+			for step in game.local_bodies.BODIES[index].size():
+				if game.local_bodies.selected[index] == local_keys[run_index]:
+					break
+				tile.get_node("Body").pressed.emit()
 		tile.pressed.emit()
+		if not local_keys.is_empty():
+			var picture := tile.icon.get_image()
+			if game.local_bodies.selected[index] != local_keys[run_index] or not game.local_bodies.shell \
+					or not picture or not picture.get_used_rect().has_area():
+				printerr("Local body selection failed on ",tile.text)
+				quit(1)
+				return
+			if local_keys[run_index] == "wagon" and game.local_bodies.shell.find_children("Estate ARASH lettering*", "MeshInstance3D", true, false).size() != 2:
+				printerr("The local estate needs front and rear ARASH plates")
+				quit(1)
+				return
+			print("Driving local body ",local_keys[run_index])
 		game.start_button.pressed.emit()
 		if index == game.CLASSIC_FASTBACK and not check_fastback_dials(game.vehicle_model):
 			printerr("Each fastback dial needs a centred pointer and 17 printed marks")

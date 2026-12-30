@@ -2281,6 +2281,8 @@ func _sync_flight_audio() -> void:
 var update_phase_probe: RefCounted
 
 func _process(delta: float) -> void:
+	if local_bodies.shell:
+		local_bodies.update(self)
 	var capture_start := Time.get_ticks_usec() if performance_capture != null else 0
 	_retry_pending_fleet_restore(delta)
 	fleet_apron.tick(self, delta)
@@ -6505,6 +6507,7 @@ func _build_world() -> void:
 	crane_optics = _amber_lenses(mobile_crane)
 	work_vehicle_yard._warning_beacon(harvest_landmark.combine, Vector3(.94, 3.82, -1.7))
 	combine_optics = _amber_lenses(harvest_landmark.combine)
+	local_bodies.fit_combine(harvest_landmark.combine.get_child(0))
 	find_child("Western fleet parking",true,false).build_drains(self)
 	monster_course.build(self, WESTMOST_STREET_X - ROAD_HALF)
 	await _startup_step(32, "Preparing city landmarks…")
@@ -6609,6 +6612,7 @@ func _build_world() -> void:
 			blade.set_surface_override_material(0, blade_finish)
 	RotorMotion.fit(main_rotor, 4.44, 4)
 	RotorMotion.fit(tail_rotor, .631, 4, true)
+	local_bodies.fit_patrol(helicopter, main_rotor, tail_rotor)
 	add_child(medical_helicopter)
 	var medical_aircraft: Node3D = medical_helicopter.configure(HOSPITAL_HELIPAD)
 	_finish_helicopter_paint(medical_aircraft, {
@@ -31312,6 +31316,8 @@ func _fit_ambulance_work_lights(model: Node3D) -> void:
 		beam.hide()
 		housing.add_child(beam)
 
+var local_bodies := preload("res://scripts/local_vehicle_bodies.gd").new()
+
 func _load_vehicle_model() -> void:
 	if wash_hall.mist.visible: _stop_wash()
 	if dumper_vehicle != null:
@@ -32479,6 +32485,7 @@ func _load_vehicle_model() -> void:
 		dumper_vehicle.synchronize_from_actor()
 		dumper_vehicle.follow_road(self)
 		if is_instance_valid(road_driver): dumper_vehicle.refresh_driver(self,road_driver,play_as_alma)
+	local_bodies.fit(self)
 
 
 func _finish_snowmobile_panels(model: Node3D) -> void:
@@ -36805,6 +36812,7 @@ func _build_overlay() -> void:
 		else:
 			tile.pressed.connect(_select_gallery_activity.bind(3 if index == LEGACY_ROAD_COUNT+1 else 4))
 		vehicle_selector.add_child(tile)
+		local_bodies.configure(tile,road_id)
 		var star := Button.new()
 		star.name = "Favorite"
 		star.toggle_mode = true
@@ -41586,6 +41594,8 @@ func _refresh_ui() -> void:
 		road_driver.get_node("Continentale Axel legs").visible = vehicle_index == CONTINENTALE and not play_as_alma
 		road_driver.get_node("Continentale Alma legs").visible = vehicle_index == CONTINENTALE and play_as_alma
 		road_driver.get_node("CarLegs").visible = vehicle_index not in SHARED_WORK_TRUCK_CAB and vehicle_index not in [DOCTOR_CAR, SANDCAT, 0, 2, XC60_POLICE, BULLDOZER, MONSTER_TRUCK, TAXI, REFUSE, FAMILY_ESTATE, CLASSIC_FASTBACK, ELECTRIC_SEDAN, VOVLO_434, CLASSIC_CRUISER, MINI_CABRIO, QUATTRO, CLASSIC_ESTATE, SPORT_SEDAN, 1, SCHOOL_CAR, A_TRACTOR, MULTUM, DAM_PICKUP, CHEVRAY_G20, FOORD_T, TIPPER, MIXER_TRUCK, LADDER_TRUCK, WILLIS_JIP, SYBERTRAK, MAYBAR, FARM_TRACTOR, MATREX, AIRSTRIM, PETERBILD, HEAVY_RECOVERY] and (vehicle_index in PLAYER_DRIVER_HEADS or vehicle_index in [3,MINI_CABRIO,QUATTRO,WHEEL_LOADER])
+		if local_bodies.shell and local_bodies.shell.visible:
+			road_driver.position.y += local_bodies.seat_adjustment
 		road_driver.visible = mode == "playing" and not bucket_jobs.deployed() and not walker.visible and not boating and not operating_excavator and tram_mode == 0 and not cockpit_view
 		if (vehicle_index in SEAT_ANCHOR_DRIVERS or vehicle_index in [0,DOCTOR_CAR,CONTAINER_TRUCK,SANDCAT,PORSJE_917,MAYBAR,AVENTARO,TURBO_86,RECOVERY,FAMILY_ESTATE,CLASSIC_FASTBACK,ELECTRIC_SEDAN,VOVLO_434,CLASSIC_CRUISER,MINI_CABRIO,CLASSIC_ESTATE,SPORT_SEDAN,MULTUM,DAM_PICKUP,GULLWING,TAXI,1,SCHOOL_CAR,2,XC60_POLICE,SHOPPER,MOWER,BUS,QUATTRO,A_TRACTOR,WHEEL_LOADER,MONSTER_TRUCK,ICE_CREAM,REFUSE,PAVER,SNOWMOBILE,ROAD_MARKER,VACUUM_TRUCK,SNOW_BLOWER,TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, FOORD_T, TIPPER, MIXER_TRUCK, HOOKLIFT_TRUCK, LADDER_TRUCK, WILLIS_JIP, HUNTSMAN, CHEVRAY_G20, SYBERTRAK, FARM_TRACTOR, MATREX, AIRSTRIM, PORSCHE, FOOD_TRUCK, CONTINENTALE, BUCKET_TRUCK, PETERBILD, HEAVY_RECOVERY]) and cabin_wheel:
 			_pose_driver_arms()
