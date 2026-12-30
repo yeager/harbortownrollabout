@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Skip out-of-lane supports before the full traffic gap check](test-reviews/traffic-lane-scan-20261227.md#lane-rejection-for-standing-supports)
 - [x] [Reuse the support query result within each traffic update](test-reviews/traffic-lane-scan-20261227.md#reuse-the-standing-support-result-within-a-traffic-tick)
 - [x] [Reject wider basket grouping after single-truck controls and recheck cab paint](test-reviews/bucket-basket.md)
 - [x] [Recover bucket truck door detail in direct Compatibility lighting](model-reviews/south-fleet.md#compatibility-cab-paint)

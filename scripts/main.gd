@@ -24200,6 +24200,7 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 	var first_vehicle := junction_obstacles.size()
 	var queue_blocker: Array[AABB] = []
 	var supports: Array[AABB] = []
+	var route_probe := {}
 	# Keep city drivers first, followed by the tram avenue obstacles.
 	var road_vehicles := _active_city_traffic()
 	var city_count := road_vehicles.size()
@@ -24276,14 +24277,27 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 		support_area.position.y = pose.origin.y - .2
 		support_area.size.y = 4.2
 		street_signals.standing_supports_near(support_area, supports)
-		# Reuse only this actor's current route samples across obstacle checks.
-		# Lateral yield has settled above; discard before the actor moves below.
-		var route_probe := {}
+		# Clear before checking the next driver, once lateral yield has settled.
+		route_probe.clear()
+		var actor_half := Vector2(half_width, reach)
+		# Supports are axis-aligned. Reject those behind or outside the lane
+		# before building a transform for the close-range turn check.
+		var right := pose.basis.x
+		var back := pose.basis.z
 		for support: AABB in supports:
-			var support_pose := Transform3D(Basis.IDENTITY, support.get_center())
+			var center := support.get_center()
+			var offset := center - pose.origin
+			if back.dot(offset) >= 0.0:
+				continue
 			var support_half := Vector2(support.size.x, support.size.z) * .5
-			var support_gap := _moving_vehicle_gap(pose, Vector2(half_width, reach), support_pose, support_half)
-			clearance = minf(clearance, _traffic_route_vehicle_gap(item, support_pose, support_half, support_gap, route_probe))
+			var across := absf(right.x) * support_half.x + absf(right.z) * support_half.y
+			if absf(right.dot(offset)) >= half_width + across:
+				continue
+			var support_pose := Transform3D(Basis.IDENTITY, center)
+			var support_gap := _moving_vehicle_gap(pose, actor_half, support_pose, support_half)
+			if support_gap < TRAFFIC_CLOSE_GAP:
+				support_gap = _traffic_route_vehicle_gap(item, support_pose, support_half, support_gap, route_probe)
+			clearance = minf(clearance, support_gap)
 
 		if is_instance_valid(street_sweeper):
 			clearance = minf(clearance, _sweeper_gap(pose, reach, half_width))
@@ -24291,12 +24305,9 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 		var tractor_gap := INF
 		var blocking_actor: Node3D
 		var blocking_gap := INF
-		var actor_half := Vector2(half_width, reach)
 		# Only a stopped queue can form a blocking cycle. Keep the lane
 		# filter active while the driver still has room to approach the exit.
 		var needs_blocker := queue_gap <= .1 and not queue_blocker.is_empty()
-		var right := pose.basis.x
-		var back := pose.basis.z
 		var side_limit := half_width + right.length() * max_span + .001
 		for obstacle in road_vehicles.size():
 			if obstacle == driver:

@@ -271,3 +271,22 @@ On AMD Linux with pinned Godot NG 26443087b, fresh XDG paths and CPUs 0–7 and 
 Median time for 20,000 lookups fell 3.2–4.1%. This measures lookup CPU time only. It does not establish a rendered FPS gain or Windows performance. The strike, junction queue, junction route and traffic network scenarios passed, including live support breakage and 480 moving steps.
 
 The seed 74 daylight drive matched the baseline vehicle and pedestrian trace for 1,210 steps at 60 Hz. All six 960 × 760 RGB frames matched exactly under Linux Compatibility with llvmpipe. [Paired views](../verification/support-reuse.jpg) show the center crops.
+
+## Lane rejection for standing supports
+
+At da0023cc a seed 74 drive made 19,360 per-driver dictionaries over 1,210 updates. Only 692 initialized a route probe, 567 straight and 125 curved. Reuse one dictionary per update and clear it after lateral movement before processing each driver. Keep the route poses for the same driver's subsequent vehicle checks. Dictionary reuse with deferred straight-road pose allocation alone gave mixed timings. Calling the generic forward helper before the full gap check also gave no consistent gain.
+
+A post or gantry support has identity orientation. Its lateral projection is the absolute X and Z components of the driver's right axis times the corresponding half extents. Use the same non-strict edge rejection as the forward gap helper, including when a support is directly abeam. Keep the original sweep and route checks for close obstacles. The unfiltered supports still go to the turn safety check.
+
+On pinned Godot NG 26443087b, AMD Linux, affinity 0–7 and 16–23, compare alternating traffic updates in a single headless drive. After ten warmup frames, each implementation handled 600 frames. A is baseline. The first ten frames start the indicated order.
+
+| Order | Traffic median ms A → B | p95 ms A → B | Total ms A → B |
+| --- | ---: | ---: | ---: |
+| BAAB | 1.805 → 1.805 | 2.063 → 2.026 | 1061.175 → 1056.668 |
+| ABBA | 1.892 → 1.904 | 2.151 → 2.204 | 1086.907 → 1087.553 |
+
+Whole traffic time was effectively flat. An instrumented replay compared both clearances and route dictionaries before each driver checked moving vehicles. They matched throughout. The lane test retained 968 of 10,128 supports for the full check.
+
+A focused replay repeated the support loop 12 times per ABBA block entry per driver, restoring incoming clearance each time. Accumulated loop time dropped from 222.366 to 81.926 ms across 24 repetitions per version. That saves about 4.8 microseconds per simulated update. This excludes the support query and shared axis setup. No overall FPS or Windows claim follows.
+
+The projection, route cache, junction queue and traffic network scenarios passed. The separate daylight drive matched the preceding [support reuse captures](../verification/support-reuse.jpg) byte for byte at all six endpoints with an identical 1,210-step vehicle and pedestrian trace.
