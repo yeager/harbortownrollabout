@@ -14529,7 +14529,10 @@ func _add_building_occluders() -> int:
 	# Keep the glazed dining room and roof lantern outside the opaque volume.
 	var upper := get_node("Kajrestaurangen/Timber upper floor") as MeshInstance3D
 	_add_solid_box_core(upper, upper.get_aabb(), "Quay restaurant occluder")
-	count += 3
+	# Only the service block is solid. Leave the recessed lobby and side glazing clear.
+	var service := get_node("Sjöstadstornet/Tower lobby/Lobby service block") as MeshInstance3D
+	_add_solid_box_core(service, service.get_aabb(), "Lobby service occluder")
+	count += 4
 	# The villa windows sit on solid box walls. Leave the roof and porch clear.
 	for wall: MeshInstance3D in suburban_villas.find_children("Painted timber walls", "MeshInstance3D", true, false):
 		_add_solid_box_core(wall, wall.get_aabb(), "Villa occluder")

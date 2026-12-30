@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Verify tower service block occlusion through the lobby and from behind](test-reviews/lobby-coverage.md)
 - [x] [Reject two slower window frame grouping trials on the moving night route](test-reviews/quay-sash-groups.md#moving-night-comparison)
 - [x] [Review the quay restaurant and replace overexposed upper windows](model-reviews/quay-restaurant.md)
 - [x] [Register camera blockers by group and verify the restaurant upper floor](test-reviews/quay-coverage.md)
