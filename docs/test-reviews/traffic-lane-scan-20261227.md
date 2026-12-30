@@ -290,3 +290,20 @@ Whole traffic time was effectively flat. An instrumented replay compared both cl
 A focused replay repeated the support loop 12 times per ABBA block entry per driver, restoring incoming clearance each time. Accumulated loop time dropped from 222.366 to 81.926 ms across 24 repetitions per version. That saves about 4.8 microseconds per simulated update. This excludes the support query and shared axis setup. No overall FPS or Windows claim follows.
 
 The projection, route cache, junction queue and traffic network scenarios passed. The separate daylight drive matched the preceding [support reuse captures](../verification/support-reuse.jpg) byte for byte at all six endpoints with an identical 1,210-step vehicle and pedestrian trace.
+
+## Vehicle overlap at junctions
+
+At 6aabc4a9 each membership query scanned up to 31 static junction boxes. A seed 74 drive collected 19,360 city vehicle bounds from 1,210 updates at 60 Hz. The existing 55 m approach grid reduced median lookup cost by 6.9% but still included distant junctions. A separate index of the same zones with an 8 m margin needs only the vehicle centre cell for footprints up to 16 m on each horizontal axis. Any intersecting zone must be within that margin on both axes. Test the original 3D boxes in that cell. Keep the full scan for larger vehicles or an empty index.
+
+Pinned Godot NG 26443087b on AMD Linux, headless, CPUs 0–7 and 16–23. Compare the original script with the indexed version on the same captured boxes inside one process. Discard one warmup per version. Median milliseconds per complete replay over eight samples per version follow.
+
+| First measured pair | Full scan | Vehicle grid | Reduction |
+| --- | ---: | ---: | ---: |
+| Grid first | 10.839 | 5.768 | 46.8% |
+| Scan first | 10.859 | 5.830 | 46.3% |
+
+Both orders matched each individual answer, with 5,675 positives. The saving amounts to about 4.2 microseconds per set of 16 lookups. This excludes index construction and other simulation work. No whole-frame or Windows speedup is established.
+
+The route test compares 10,767 footprints against a direct scan, covering negative coordinates, cell edges, the exact size limit and oversized loads. It also checks vertical separation and rebuilding after clearing zones. Junction queues, tram road yield, contact yield and 480 moving network steps passed.
+
+The two Linux Compatibility drives under llvmpipe produced identical 1,210-step vehicle and pedestrian traces. All [six sampled frames](../verification/junction-footprints.jpg) matched byte for byte at steps 40, 180, 360, 600, 900 and 1209.

@@ -34,6 +34,8 @@ var warning_sign_finish: ShaderMaterial
 var warning_sign_yellow: ShaderMaterial
 var street_crosswalks: Array[Dictionary] = []
 const JUNCTION_LOOKAHEAD := 55.0
+const VEHICLE_MARGIN := 8.0
+var junction_vehicle_grid: Dictionary[Vector2i, Array] = {}
 var junction_boxes: Array[AABB] = []
 var junction_approach_boxes: Array[AABB] = []
 var junction_approach_grid: Dictionary[Vector2i, Array] = {}
@@ -116,6 +118,18 @@ func _build_junction_boxes() -> void:
 		_add_junction_box(center, Vector2(3.0, 4.8))
 	junction_grid_size = get_parent().SURFACE_GRID_SIZE
 	junction_approach_grid = get_parent()._build_walking_obstacle_grid(junction_approach_boxes, 0.0)
+	_index_vehicle_zones()
+
+func _index_vehicle_zones() -> void:
+	junction_vehicle_grid.clear()
+	for zone in junction_boxes:
+		var cells := SurfaceGrid.cells(zone, VEHICLE_MARGIN)
+		for x in range(cells.position.x, cells.end.x):
+			for z in range(cells.position.y, cells.end.y):
+				var cell := Vector2i(x, z)
+				if not junction_vehicle_grid.has(cell):
+					junction_vehicle_grid[cell] = []
+				junction_vehicle_grid[cell].append(zone)
 
 func _add_junction_box(center: Vector3, half: Vector2) -> void:
 	var extent := Vector3(half.x, 5, half.y)
@@ -124,6 +138,17 @@ func _add_junction_box(center: Vector3, half: Vector2) -> void:
 	junction_approach_boxes.append(zone.grow(JUNCTION_LOOKAHEAD))
 
 func vehicle_in_junction(bounds: AABB) -> bool:
+	# A vehicle inside the margin can only overlap zones indexed at its centre.
+	# Keep the full scan for oversized loads and layouts without an index.
+	if not junction_vehicle_grid.is_empty() and maxf(bounds.size.x, bounds.size.z) <= 2.0 * VEHICLE_MARGIN:
+		var center := bounds.get_center()
+		var cell := Vector2i(floori(center.x / SurfaceGrid.CELL_SIZE), floori(center.z / SurfaceGrid.CELL_SIZE))
+		var nearby: Variant = junction_vehicle_grid.get(cell)
+		if nearby != null:
+			for zone: AABB in nearby:
+				if zone.intersects(bounds):
+					return true
+		return false
 	for zone in junction_boxes:
 		if zone.intersects(bounds):
 			return true

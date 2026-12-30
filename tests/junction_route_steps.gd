@@ -2,6 +2,7 @@ extends SceneTree
 ## Junction sampling must preserve the original one-metre chords, including wrap.
 
 func _initialize() -> void:
+	check_vehicle_zones()
 	var signals := preload("res://scripts/street_signals.gd").new()
 	signals.junction_grid_size = 100.0
 	for x in range(-1, 2):
@@ -109,3 +110,26 @@ func _initialize() -> void:
 	signals.free()
 	print("Junction final chord, displaced start, route and box edits, fallbacks, wrap, turning exits and lookahead passed.")
 	quit()
+
+func check_vehicle_zones() -> void:
+	var signals := preload("res://scripts/street_signals.gd").new()
+	for x in [-32, -16, 0, 16, 32]:
+		signals._add_junction_box(Vector3(x, 0, -16), Vector2(3, 5))
+	var origin := AABB(Vector3(-1, -1, -17), Vector3(2, 2, 2))
+	assert(signals.vehicle_in_junction(origin))
+	signals._index_vehicle_zones()
+	for x in range(-48, 49):
+		for z in range(-34, 3):
+			for size in [Vector3(2, 3, 6), Vector3(16, 3, 16), Vector3(2, 3, 64)]:
+				var bounds := AABB(Vector3(x, 0, z) - size * .5, size)
+				var expected := false
+				for zone in signals.junction_boxes:
+					if zone.intersects(bounds):
+						expected = true
+						break
+				assert(signals.vehicle_in_junction(bounds) == expected)
+	assert(not signals.vehicle_in_junction(AABB(origin.position + Vector3.UP * 8, origin.size)))
+	signals.junction_boxes.clear()
+	signals._index_vehicle_zones()
+	assert(not signals.vehicle_in_junction(origin))
+	signals.free()
