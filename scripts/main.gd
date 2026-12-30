@@ -9453,7 +9453,6 @@ func _build_quay_restaurant(metal: StandardMaterial3D) -> void:
 	restaurant.position = Vector3(96,0,92)
 	var wood := Color("#724233")
 	var trim := Color("#293839")
-	var pane := _material(Color("#566569"), .24)
 	restaurant_glow = _material(Color("#8f7250"), .28)
 	restaurant_glow.emission_enabled = true
 	restaurant_glow.emission = Color("#ffb668")
@@ -9469,6 +9468,7 @@ func _build_quay_restaurant(metal: StandardMaterial3D) -> void:
 	var sill_metal := _material(Color("#585650"), .44)
 	sill_metal.metallic = .35
 	var sash_trim := Node3D.new()
+	city_infill.build_quay_glazing(restaurant)
 	sash_trim.name = "Upper sash trim"
 	restaurant.add_child(sash_trim)
 	var furniture: Array[MeshInstance3D] = []
@@ -9479,9 +9479,6 @@ func _build_quay_restaurant(metal: StandardMaterial3D) -> void:
 	for bay in 7:
 		var z := (bay-3)*2.02
 		_make_box("Window surround", Vector3(.12, 2.52, 1.76), Vector3(-5.15, 4.84, z), trim, false, restaurant)
-		var upper_window := _make_box("Lantern window", Vector3(.04, 2.36, 1.60),
-			Vector3(-5.225, 4.84, z), Color.WHITE, false, restaurant)
-		upper_window.material_override = pane if bay == 2 else restaurant_glow
 		_make_box("Window mullion", Vector3(.055, 2.38, .05), Vector3(-5.25, 4.84, z), trim, false, restaurant)
 		for side in [-1, 1]:
 			_make_box("Upper sash oak jamb", Vector3(.058,2.38,.038),

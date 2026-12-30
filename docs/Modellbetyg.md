@@ -133,6 +133,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Townhouse 4](model-reviews/townhouses.md#street-canopies-and-ridge) | 65 | 60 | 65 | 60 | 60 | 60 | **60/100** |
 | [Townhouse 5](model-reviews/townhouses.md#street-canopies-and-ridge) | 65 | 60 | 65 | 60 | 60 | 60 | **60/100** |
 | [Glasgården arcade](model-reviews/glasgarden.md#side-windows) | 60 | 65 | 65 | 60 | 60 | 65 | **60/100** |
+| [Quay restaurant exterior](model-reviews/quay-restaurant.md) | 65 | 65 | 65 | 60 | 55 | 65 | **55/100** |
 | [Shopping centre](model-reviews/shopping-centre.md) | 65 | 60 | 65 | 60 | 55 | 65 | **55/100** |
 | [Warehouse exterior](model-reviews/warehouse-exterior.md#clerestory-windows) | 70 | 70 | 65 | 60 | 60 | 70 | **60/100** |
 | [Reading garden](model-reviews/garden-furniture.md#glazed-book-cabinet) | 65 | 65 | 65 | 60 | 60 | 65 | **60/100** |

@@ -97,6 +97,18 @@ func verify() -> void:
 	var restaurant: Node3D = game.get_node("Kajrestaurangen")
 	assert(get_nodes_in_group("restaurant_string_lights").size() == 43)
 	assert(restaurant.position.z > 81.0)
+	var upper := restaurant.get_node("Upper restaurant glazing") as MeshInstance3D
+	assert(upper.mesh.get_surface_count() == 1 and upper.mesh.get_faces().size() == 42)
+	assert(upper.material_override == game.city_infill.apartment_glass)
+	var corners := upper.mesh.surface_get_arrays(0)
+	var bay_counts := [0, 0, 0, 0, 0, 0, 0]
+	for i in corners[Mesh.ARRAY_VERTEX].size():
+		var point: Vector3 = corners[Mesh.ARRAY_VERTEX][i]
+		var bay := roundi(point.z / 2.02) + 3
+		bay_counts[bay] += 1
+		assert(absf(point.x + 5.245) < .001 and corners[Mesh.ARRAY_NORMAL][i].x < -.99)
+		assert(is_zero_approx(corners[Mesh.ARRAY_TEX_UV2][i].y) == (bay == 2))
+	assert(bay_counts == [4, 4, 4, 4, 4, 4, 4])
 	var dining: Node3D = restaurant.get_node("Restaurant dining room")
 	assert(dining.find_children("Dining table*", "MeshInstance3D", false, false).size() == 5)
 	assert(dining.find_children("Dining window glass*", "MeshInstance3D", false, false).size() == 6)
@@ -165,6 +177,7 @@ func verify() -> void:
 	game.time_mode = 1
 	game._update_daylight(0.0)
 	assert(game.restaurant_glow.emission_energy_multiplier > 2.0)
+	assert(upper.material_override.get_shader_parameter("night") > .99)
 	assert(game.tower_glow.emission_energy_multiplier > 1.0)
 	for light: OmniLight3D in game.tower_lobby_lights:
 		assert(light.visible and light.light_energy > 2.0)
@@ -173,6 +186,7 @@ func verify() -> void:
 	game.time_mode = 0
 	game._update_daylight(0.0)
 	assert(is_zero_approx(game.restaurant_glow.emission_energy_multiplier))
+	assert(is_zero_approx(upper.material_override.get_shader_parameter("night")))
 	assert(is_zero_approx(game.tower_glow.emission_energy_multiplier))
 	for light: OmniLight3D in game.tower_lobby_lights:
 		assert(not light.visible)

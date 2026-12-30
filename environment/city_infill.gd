@@ -104,6 +104,23 @@ func _prepare_panes() -> void:
 		pane.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		panes.append(pane)
 
+func build_quay_glazing(restaurant: Node3D) -> void:
+	_prepare_panes()
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# The opaque surrounds back the panes. Keep the third bay unlit.
+	var states := [2, 0, 1, 4, 0, 2, 4]
+	var west := Basis(Vector3.UP, -PI * .5).scaled_local(Vector3(1.60, 2.36, 1))
+	for bay in states.size():
+		var center := Vector3(-5.245, 4.84, (bay - 3) * 2.02)
+		surface.append_from(panes[states[bay]], 0, Transform3D(west, center))
+	var windows := MeshInstance3D.new()
+	windows.name = "Upper restaurant glazing"
+	windows.mesh = surface.commit()
+	windows.material_override = apartment_glass
+	windows.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	restaurant.add_child(windows)
+
 func build_arcade_windows(arcade: Node3D, frame: Material) -> void:
 	_prepare_panes()
 	arcade_glass.resource_name = "arcade glass"
