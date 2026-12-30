@@ -6,7 +6,7 @@
 
 The [A35 interior](https://commons.wikimedia.org/wiki/File%3ATv%C3%A4rbanan_2013a.JPG) informs seat spacing and sight lines. The resting posture is an original choice. Previously both hands hung past the knees. Both elbows now bend and the fingers rest on the trousers. In-game fit improves from an estimated 50 to 70. The provisional overall score is 60/100. All riders still share one pose, with smooth fabric, simplified faces and static fingers.
 
-Rebuild with `blender -b --factory-startup --python-exit-code 1 -P tools/build_tram_sleeve.py`. Blender and Bob verified a closed sleeve with 890 vertices and 1,776 triangles, down from 4,480 triangles per arm. Godot generates distance levels. Each rider shares the mesh and mirrors one sleeve. A triangle check in Blender on one assembled rider found contact at both cuffs and thighs, with about 1 mm of sampled finger penetration. The existing hand geometry showed a small self-intersection and eight unmatched edges after welding the runtime export at 1 µm. This check cannot establish whether the edges originated in the source or export.
+Rebuild with `blender -b --factory-startup --python-exit-code 1 -P tools/build_tram_sleeve.py`. Blender and Bob verified a closed sleeve with 890 vertices and 1,776 triangles, down from 4,480 triangles per arm. Godot generates distance levels. Each rider shares the mesh and mirrors one sleeve. A triangle check in Blender on one assembled rider found contact at both cuffs and thighs, with about 1 mm of sampled finger penetration. The existing hand geometry showed a small self-intersection and eight unmatched edges after welding the runtime export at 1 µm. The [import comparison](#imported-hands-and-trainers) below isolates and corrects this defect.
 
 The full-length startup test checks all 36 hand poses against the trouser meshes. Passenger and street tests cover 63 free and nine occupied seats per tram, boarding, saved seats, 20 route poses and all four stops.
 
@@ -31,3 +31,13 @@ Linux Godot NG 26443087b, Compatibility, llvmpipe under Xvfb, 960 × 760, paused
 | Strip | 155.50 → 156.52 | 119.92 → 117.49 | 355933 → 342067 |
 
 Only the bench view improved in both orders. The chest view added four draws and the strip saved five. Concurrent test activity and software rendering limit interpretation. These results establish neither city-wide FPS improvements nor Windows performance.
+
+## Imported hands and trainers
+
+![Original on the left and full precision on the right](../verification/tram-seams.jpg)
+
+The references for this repair are the original [hand](../../characters/RelaxedHand.obj) and [trainer](../../characters/Trainer.obj) meshes. Both were closed in Bob and Blender. Reimporting identical OBJ files with compression disabled removed eight unmatched directed edges per mesh and a triangle intersection at a fingernail. Blender also found zero open edges and zero self-intersections on both hands and both shoes exported from a seated rider after the fix. The palm and thigh contacts remained intact.
+
+Only those two resources use the new import setting. Their combined imported size grew from 272,696 to 303,776 bytes. The [regression test](../../tests/character_mesh_seams.gd) checks exact reversed edge pairs across material boundaries for all 23 full-detail character OBJ meshes. It excludes generated trousers, lower detail levels and external GLBs. The full-length tram startup and quay walker scenarios passed.
+
+Substituting each old resource independently reproduced the expected test failure. A second graphical check switched both meshes on all 18 seated riders using the BAAB ABBA sequence above. Changed RGB pixels out of 729,600 were 3,765 at the shoes, 90 at one hand, 63 on the lap, 11 at the right shoulder and zero in both the row and bench views. Draw and primitive counts matched throughout. Median frame times were mixed (146.62 to 120.74 ms at the shoes and 180.53 to 221.78 ms at the shoulder). This correction earns no FPS or rating increase. The shoes still lack upper stitching and laces.
