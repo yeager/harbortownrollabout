@@ -150,3 +150,12 @@ Compare the [Norway spruce reference](https://plants.ces.ncsu.edu/plants/picea-a
 Pinned Godot NG 26443087b on Linux Compatibility with llvmpipe at 900 × 720. The paused capture harness set ground snow explicitly and varied the villa snow input through the daylight update. Compare the old and new finish on the same tree, including zero cover before and after the cycle. The test scenario also changes snow while daylight remains fixed, checks trunk UV exclusion, and verifies all 128 bulb attachments.
 
 Draw counts matched across all 20 pairs. Each of the four thawed RGB images matched its initial zero-cover view exactly. No frame rate claim. The material score rises from 55 to 60 for the seasonal response and detail, bringing the overall score to **60/100**. The folded surfaces remain visible at close range.
+
+## Villa 18 side sashes
+
+The [white house with green windows](https://www.slojdochbyggnadsvard.se/kunskap--fakta/byggnader-och-hantverk/Sahar-fargsatter-du-ditt-hus/exempelhus/hus-12/) and the earlier Caparol reference informed the contrast. The four new surrounds use the existing sage trim batch. Each sash includes a vertical divider and an offset crossbar matching the front. Across villas 12–18, twelve side panes now overlap the frames slightly and use one outward-facing quad per opening, grouped by lot. This removes 120 glass triangles. The four surrounds and eight dividers add 144 triangles, for 24 more overall.
+
+[Matched elevations with the original on the left](../verification/villa18-side.jpg). Sunlit white siding still washes out and side rooms share one light setting. Likeness remains 55. The isolated comparison retains a fixed directional light even in the final view. The villa scenario checks the shared glass material and emission settings separately.
+
+On pinned Linux Godot NG Compatibility with 960 × 760 captures and eight llvmpipe workers, four blocks per view used four settling and twelve measured frames. Draw counts fell from 210 to 203, 169 to 162, 203 to 197 and 162 to 156. Mean frame times in ms changed from 30.39 to 21.49, 32.46 to 24.46, 26.69 to 25.96 and 32.14 to 31.24. Separate runs overlapped other checks and cannot establish an FPS improvement.
+Both the headless and graphical villa scenarios passed, including frame geometry, pane orientation, seasonal displays, lighting transitions and driveway clearance.

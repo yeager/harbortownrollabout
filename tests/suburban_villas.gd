@@ -43,7 +43,7 @@ func _check_balcony(lot: Node3D) -> void:
 	assert(posts == 5 and boards == 30)
 
 func _check_villa18_trim(group: MultiMesh, panes: MultiMesh, joint: float) -> void:
-	assert(group.instance_count == 8 + panes.instance_count)
+	assert(group.instance_count == 8 + panes.instance_count + 4)
 	var belts := 0
 	var corners := 0
 	for i in 8:
@@ -211,6 +211,20 @@ func check_villas() -> void:
 					heads += 1
 			assert(heads == 2, "Both wall heads must continue the siding courses")
 		var panes := (lot.get_node("Window panes") as MultiMeshInstance3D).multimesh
+		var flank := (lot.get_node("Side glazing") as MultiMeshInstance3D).multimesh
+		assert(flank.instance_count == (4 if number in [14, 18] else 2))
+		assert(flank.mesh is QuadMesh and flank.mesh.material == villas.window_glass)
+		var casings := lot.find_children("Side window frame and sill*", "MeshInstance3D", false, false)
+		assert(casings.size() == flank.instance_count)
+		for casing: MeshInstance3D in casings:
+			assert(casing.mesh.get_faces().size() == (96 if number == 18 else 72) * 3)
+		for i in flank.instance_count:
+			var side_pane := _part(flank, i)
+			assert(side_pane.basis.z.x * signf(side_pane.origin.x + 1.65) > .999)
+			if number == 18:
+				var backing := _part(lot.get_node("Sage timber trim").multimesh, 8 + panes.instance_count + i)
+				assert(backing.basis.x.length() > side_pane.basis.x.length() + .23)
+				assert((side_pane.origin - backing.origin).dot(side_pane.basis.z) > backing.basis.z.length() * .5)
 		if number == 18:
 			var trim := lot.get_node("Sage timber trim") as MultiMeshInstance3D
 			_check_villa18_trim(trim.multimesh, panes, boards.get_shader_parameter("first_lap"))

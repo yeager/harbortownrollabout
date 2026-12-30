@@ -131,19 +131,19 @@ func _build_lot(index: int) -> void:
 			_box(lot, "Painted corner board", Vector3(.14, wall_height, .12), Vector3(-1.65 + side * (width * .5 - .05), wall_height * .5 + .25, .058), TRIM)
 	if index != 2:
 		_fit_chimney(lot, index, width, depth, eave, pitch)
+	var windows := WindowBatch.new()
 	for side in [-1, 1]:
 		var cladding_x: float = -1.65 + side * width * .5
 		if index == 0:
 			_batch_villa12_battens(lot, side, width, depth, wall_height, pitch, siding)
 		var window_at := Vector3(cladding_x, 2.07, -depth * .73)
-		_side_window(lot, window_at, side, Vector2(1.38, 1.16))
+		_side_window(lot, windows, window_at, side, Vector2(1.38, 1.16), index == 3)
 		if two_storeys:
-			_side_window(lot, Vector3(cladding_x, 4.34, -depth * .38), side,
-				Vector2(1.25, 1.44) if index == 1 else Vector2(.96, 1.24))
+			_side_window(lot, windows, Vector3(cladding_x, 4.34, -depth * .38), side,
+				Vector2(1.25, 1.44) if index == 1 else Vector2(.96, 1.24), index == 3)
 	if index == 0:
 		_batch_villa12_battens(lot, 0, width, depth, wall_height, pitch, siding)
 		_villa12_rear_gable_window(lot, depth, eave)
-	var windows := WindowBatch.new()
 	var front_windows := [
 		[Vector4(-4.45, 1.94, 1.68, 1.52), Vector4(1.1, 1.94, 1.68, 1.52)],
 		[Vector4(-4.30, 1.90, 1.36, 1.65), Vector4(.83, 1.90, 1.36, 1.65)],
@@ -179,6 +179,10 @@ func _build_lot(index: int) -> void:
 			windows.add(Vector3(x, 4.34, rear_z), Vector2(1.32, 1.24), -1)
 	if index == 3:
 		_villa18_trim(lot, width, depth, wall_height, first_lap, windows)
+	var pane := QuadMesh.new()
+	pane.size = Vector2.ONE
+	pane.material = window_glass
+	WindowBatch.install_mesh(lot, "Side glazing", windows.side_panes, pane)
 	windows.install(lot, world._material(TRIM), world.ward_glass, world._material(Color("#b2aaa0")), index)
 	if index == 1:
 		_box(lot, "Balcony door frame", Vector3(1.18, 1.82, .13), Vector3(-4.06, 4.47, .06), TRIM)
@@ -330,7 +334,7 @@ func _villa12_rear_gable_window(lot: Node3D, depth: float, eave: float) -> void:
 	lot.add_child(surround)
 	_box(lot, "Rear gable glazing", Vector3(width - .21, height - .21, .018), center + Vector3(0, 0, -.052), Color.WHITE).material_override = window_glass
 
-func _side_window(lot: Node3D, at: Vector3, side: int, size: Vector2) -> void:
+func _side_window(lot: Node3D, windows: WindowBatch, at: Vector3, side: int, size: Vector2, divided: bool) -> void:
 	# A real opening has four frame rails and recessed glazing. Keep the rails
 	# and folded sill in one surface so the extra shape costs no extra draws.
 	var frame := SurfaceTool.new()
@@ -346,6 +350,12 @@ func _side_window(lot: Node3D, at: Vector3, side: int, size: Vector2) -> void:
 		var rail := Vector3(.12, bar, size.x-2*bar-.008)
 		var rail_at := at + Vector3(side * .023, edge * (size.y-bar)*.5, 0)
 		frame.append_from(unit, 0, Transform3D(Basis.from_scale(rail), rail_at))
+	if divided:
+		# Match the offset crossbars on the front and rear sashes.
+		frame.append_from(unit, 0, Transform3D(Basis.from_scale(Vector3(.046, size.y - .20, .062)),
+			at + Vector3(side * .056, 0, 0)))
+		frame.append_from(unit, 0, Transform3D(Basis.from_scale(Vector3(.046, .062, size.x - .20)),
+			at + Vector3(side * .059, .20, 0)))
 	var sill_size := Vector3(.25, .035, size.x+.12)
 	var sill_at := at + Vector3(side * .077, -size.y*.5-.035, 0)
 	var sill_basis := Basis(Vector3.BACK, -side * deg_to_rad(12)).scaled_local(sill_size)
@@ -356,9 +366,11 @@ func _side_window(lot: Node3D, at: Vector3, side: int, size: Vector2) -> void:
 	var casing := MeshInstance3D.new()
 	casing.name = "Side window frame and sill"
 	casing.mesh = frame.commit()
-	lot.add_child(casing)
-	_box(lot, "Side glazing", Vector3(.026, size.y - .22, size.x - .23), at + Vector3.RIGHT * side * .034,
-		Color.WHITE).material_override = window_glass
+	lot.add_child(casing, true)
+	# Only the exterior face is visible in the recessed opening.
+	var facing := Basis(Vector3.UP, side * PI * .5)
+	var scale_pane := Vector3(size.x - .19, size.y - .18, 1)
+	windows.side_panes.append(Transform3D(facing.scaled_local(scale_pane), at + facing.z * .047))
 
 func _downspout(lot: Node3D, inlet: Vector3, wall: Vector3, color: Color) -> void:
 	var finish: StandardMaterial3D = world._material(color, .55)
@@ -495,6 +507,7 @@ class WindowBatch:
 		if DisplayServer.get_name() == "headless":
 			group.set_meta("source_transforms", parts)
 
+	var side_panes: Array[Transform3D] = []
 	var frames: Array[Transform3D] = []
 	var panes: Array[Transform3D] = []
 	var sills: Array[Transform3D] = []
@@ -537,6 +550,9 @@ class WindowBatch:
 		var unit := BoxMesh.new()
 		unit.size = Vector3.ONE
 		unit.material = finish
+		install_mesh(lot, title, parts, unit)
+
+	static func install_mesh(lot: Node3D, title: String, parts: Array[Transform3D], unit: Mesh) -> void:
 		var group := MultiMesh.new()
 		group.transform_format = MultiMesh.TRANSFORM_3D
 		group.mesh = unit
@@ -565,6 +581,10 @@ func _villa18_trim(lot: Node3D, width: float, depth: float, height: float, joint
 		var size := Vector3(pane.basis.x.length() + .33, pane.basis.y.length() + .30, .036)
 		var at := pane.origin - pane.basis.z * .096 + Vector3.UP * .06
 		parts.append(Transform3D(Basis.from_scale(size), at))
+	for pane in windows.side_panes:
+		var size := Vector3(pane.basis.x.length() + .39, pane.basis.y.length() + .32, .036)
+		var at := pane.origin - pane.basis.z * .024 + Vector3.UP * .04
+		parts.append(Transform3D(pane.basis.orthonormalized().scaled_local(size), at))
 	WindowBatch.install_boxes(lot, "Sage timber trim", parts, world._material(Color("#75877c"), .67))
 
 func _balcony_rail(lot: Node3D, index: int) -> void:
