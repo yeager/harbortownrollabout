@@ -19,6 +19,42 @@ func verify() -> void:
 	for panel in ["Lower door panel -1", "Lower door panel 1", "Roof cap", "Lower rear cab closure"]:
 		var finish := cab.get_node(panel).get_active_material(0) as StandardMaterial3D
 		assert(finish.albedo_color.is_equal_approx(paint_tint), panel)
+		assert(cab.get_node(panel).layers == 0)
+	var enamel := cab.get_node("Roof cap").get_active_material(0) as StandardMaterial3D
+	assert(enamel.normal_enabled and enamel.normal_texture and enamel.roughness_texture)
+	assert(enamel.vertex_color_use_as_albedo and not enamel.uv2_triplanar)
+	var fixed := model.get_node("Carrier fixed cab and running gear") as MeshInstance3D
+	var painted := 0
+	for slot in fixed.mesh.get_surface_count():
+		if fixed.get_active_material(slot) != enamel: continue
+		painted += 1
+		var data := fixed.mesh.surface_get_arrays(slot)
+		var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+		var uv: PackedVector2Array = data[Mesh.ARRAY_TEX_UV]
+		var tint: PackedColorArray = data[Mesh.ARRAY_COLOR]
+		var indices: PackedInt32Array = data[Mesh.ARRAY_INDEX]
+		assert(uv.size() == points.size() and data[Mesh.ARRAY_TANGENT].size() == points.size()*4)
+		assert(tint.size() == points.size())
+		for i in range(0,indices.size(),3):
+			var a := indices[i]
+			var b := indices[i+1]
+			var c := indices[i+2]
+			var area := (points[b]-points[a]).cross(points[c]-points[a]).length()
+			assert(absf((uv[b]-uv[a]).cross(uv[c]-uv[a])) >= 14.0*area)
+	assert(painted == 1)
+	for side in [-1,1]:
+		var pull := cab.get_node("Exterior door handle %s" % side) as MeshInstance3D
+		var plate := cab.get_node("Exterior handle recess %s" % side) as MeshInstance3D
+		var bounds := plate.transform * plate.get_aabb()
+		var ends := {}
+		var gap := INF
+		for point: Vector3 in pull.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			var offset := point.z - bounds.get_center().z
+			if absf(offset) < .065:
+				gap = minf(gap,absf(point.x) - absf(bounds.get_center().x) - bounds.size.x*.5)
+			elif bounds.has_point(point):
+				ends[signf(offset)] = true
+		assert(pull.layers == 0 and ends.size() == 2 and gap >= .026 and gap < .04)
 	var seams := cab.get_node("Cab door seams") as MeshInstance3D
 	assert(seams.layers == 0, "Door seams must join the fixed cab batch")
 	var faces := seams.mesh.get_faces()

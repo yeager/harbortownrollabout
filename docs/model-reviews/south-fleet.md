@@ -175,3 +175,25 @@ Repeating with 18 warmup frames per view and 16 adjacent pairs of six measured f
 Both close-ups improved in both orders. The wider views changed direction. This does not establish a city or Windows FPS improvement.
 
 The fixed parts, route, jobs, traffic, clearance and mechanism scenarios passed. The fixed parts check accounts for six merged flanges and verifies hub dimensions, shared meshes and alignment on all six wheels.
+
+## Bucket truck door pulls and painted panels
+
+[Original left and revised right](../verification/bucket-panel-finish.jpg). The [N-series handle pair](https://gotrucky.com/products/2x-door-handle-outside-left-right-for-isuzu-nrr-npr-npr-hd-nqr-08-25) and [left door handle](https://www.ebay.com/itm/177385994364) informed the dark mounting plate and raised grip. The light grip and its dimensions are design choices. The two feet enter the plate and the centre leaves 30 mm of clearance. The other work trucks retain their own handles.
+
+The old formed doors had no UVs for the roughness texture. The new doors, roof and rear closure share a single fixed surface with tangent-space grain and roughness mapped at five repeats per metre along the projected axes. Vertex colour adds a slight dust tint below the pressed fold. The Compatibility renderer draws the opaque panels early. The earlier triplanar colour layer produced visible bands on the large panels and was removed from these four parts. The right door sample at x 410–759 and y 390–479 in the 960 × 760 capture retained zero pure white pixels and mean green intensity of 211/255.
+
+Detail rises to 70 and material response and likeness to 60. The broad cab, simplified grip ends and even distribution of dust still limit realism. Overall provisional rating 60/100.
+
+Pinned Linux Godot NG 26443087b Compatibility, eight llvmpipe workers at 960 × 760. The isolated fixture applied the game material textures and moved the camera through the same positions on each pass. Compare f32824a5 and this revision in ABBA BAAB order and its inverse. Each block settled for four frames and timed eight. Times are median block means in ms/frame.
+
+| Camera | Draws before → after | First run | Reverse run |
+| --- | ---: | ---: | ---: |
+| Handle | 210 → 208 | 68.54 → 42.08 | 81.40 → 48.80 |
+| Right door | 322 → 320 | 43.36 → 37.15 | 59.03 → 60.32 |
+| Left door | 379 → 377 | 58.81 → 51.04 | 65.33 → 61.60 |
+| Front quarter | 538 → 537 | 54.62 → 57.36 | 59.55 → 58.54 |
+| Rear quarter in dim light | 776 → 774 | 51.48 → 56.64 | 48.61 → 41.57 |
+
+The handle close-up saved 39–40% of frame time and the left door saved 6–13% in both orders. The other results changed direction. This covers isolated software rendering only.
+
+[In-game side view](../verification/bucket-panel-city.jpg). The fixed assembly scenario passed headless and graphically, including UV coverage, tangents, colour arrays, handle mounts and grip clearance. All six carrier variants passed the geometry cache and independent material checks. The three jobs passed in both test modes with 23 steering positions per side, work zone clearance, traffic restart and basket levelling. The graphical run also verified both live mirror feeds.

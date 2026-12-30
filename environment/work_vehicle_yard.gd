@@ -1858,7 +1858,63 @@ func _lift_glass_pane(cab: Node3D, label: String, corners: PackedVector3Array, t
 	pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	cab.add_child(pane)
 
-func _fit_lift_door_equipment(cab: Node3D, axle_z := .45) -> void:
+func _finish_bucket_panels(cab: Node3D) -> void:
+	# A 20 cm repeat for both the grain and the roughness map. Project each
+	# triangle onto its broadest plane so the cut ends get UVs too.
+	var paint: StandardMaterial3D = city._material(lift_cab_paint,.51)
+	paint.normal_enabled = true
+	paint.normal_texture = preload("res://art/surfaces/fine_grain_normal.png")
+	paint.normal_scale = .28
+	paint.vertex_color_use_as_albedo = true
+	paint.roughness_texture = preload("res://art/surfaces/fine_grain_rm.png")
+	paint.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		paint.render_priority = -1
+	for label in ["Lower door panel -1", "Lower door panel 1", "Roof cap", "Lower rear cab closure"]:
+		var panel := cab.get_node(label) as MeshInstance3D
+		var surface := SurfaceTool.new()
+		surface.create_from(panel.mesh, 0)
+		surface.deindex()
+		var arrays := surface.commit_to_arrays()
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var uv := PackedVector2Array()
+		uv.resize(points.size())
+		var tint := PackedColorArray()
+		tint.resize(points.size())
+		for i in range(0,points.size(),3):
+			var normal := (points[i+2]-points[i]).cross(points[i+1]-points[i])
+			var axis := normal.abs().max_axis_index()
+			for j in range(i,i+3):
+				var p := points[j] + panel.position
+				uv[j] = Vector2(p[(axis+1)%3],p[(axis+2)%3])*5.0
+				# The lower sill picks up warmer road dust below the stamped fold.
+				tint[j] = Color(.77,.755,.73).lerp(Color(.88,.88,.88),smoothstep(.05,.44,p.y))
+		arrays[Mesh.ARRAY_COLOR] = tint
+		arrays[Mesh.ARRAY_TEX_UV] = uv
+		surface.create_from_arrays(arrays)
+		surface.generate_tangents()
+		surface.index()
+		panel.mesh = surface.commit()
+		panel.material_override = paint
+
+func _bucket_door_pull(cab: Node3D, side: int) -> void:
+	var pocket := _box(cab,"Exterior handle recess %s" % side,Vector3(.022,.095,.236),
+		Vector3(side*1.175,.453,.43),FRAME)
+	_round_lift_panel(pocket,.010)
+	var pull := _box(cab,"Exterior door handle %s" % side,Vector3.ONE,Vector3.ZERO,STEEL)
+	var sections: Array[PackedVector3Array] = []
+	# Both feet land inside the black escutcheon. The centre clears it by 30 mm.
+	for station: Vector2 in [Vector2(-.097,1.177),Vector2(-.091,1.209),Vector2(-.081,1.22),Vector2(-.062,1.227),
+			Vector2(0,1.23),Vector2(.062,1.227),Vector2(.081,1.22),Vector2(.091,1.209),Vector2(.097,1.177)]:
+		var x := station.y*side
+		var z := station.x+.43
+		sections.append(PackedVector3Array([
+			Vector3(x-.009,.448,z),Vector3(x+.009,.448,z),Vector3(x+.014,.455,z),
+			Vector3(x+.014,.474,z),Vector3(x+.008,.48,z),Vector3(x-.008,.48,z),
+			Vector3(x-.014,.474,z),Vector3(x-.014,.455,z)]))
+	_fit_lift_section_mesh(pull,sections)
+
+func _fit_lift_door_equipment(cab: Node3D, axle_z := .45, raised_pull := false) -> void:
 	var mirror_finish: StandardMaterial3D = city._material(Color("#a9bbc0"), .13)
 	mirror_finish.metallic = .93
 	var vinyl: StandardMaterial3D = city._material(Color("#383f44"), .78, false, "rubber")
@@ -1887,12 +1943,15 @@ func _fit_lift_door_equipment(cab: Node3D, axle_z := .45) -> void:
 				origin+Vector3.BACK*.055,WHITE)
 			_round_lift_panel(face,.005)
 			face.material_override = mirror_finish
-		var backing := _box(cab,"Exterior handle recess"+suffix,Vector3(.022,.067,.196),
-			Vector3(side*1.175,.463,.43),FRAME)
-		_round_lift_panel(backing,.010)
-		var handle := _box(cab,"Exterior door handle"+suffix,Vector3(.045,.037,.157),
-			Vector3(side*1.190,.463,.426),STEEL)
-		_round_lift_panel(handle,.017)
+		if raised_pull:
+			_bucket_door_pull(cab,side)
+		else:
+			var backing := _box(cab,"Exterior handle recess"+suffix,Vector3(.022,.067,.196),
+				Vector3(side*1.175,.463,.43),FRAME)
+			_round_lift_panel(backing,.010)
+			var handle := _box(cab,"Exterior door handle"+suffix,Vector3(.045,.037,.157),
+				Vector3(side*1.190,.463,.426),STEEL)
+			_round_lift_panel(handle,.017)
 		var door_sections: Array[PackedVector3Array] = []
 		for index in 25:
 			var z := lerpf(-.833,.677,index/24.0)
@@ -1987,10 +2046,11 @@ func _detail_lift_truck_cab(parent: Node3D) -> void:
 	var cab := parent.get_node("Glazed cab")
 	_fit_lift_wheel_wells(cab)
 	_fit_lift_glazing(cab, lift_cab_paint)
-	_fit_lift_door_equipment(cab)
+	_fit_lift_door_equipment(cab,.45,true)
 	_form_bucket_cab(cab)
 	var rear_closure := _box(cab, "Lower rear cab closure", Vector3(2.24,.519,.120), Vector3(0,.340,.946), lift_cab_paint)
 	_round_lift_panel(rear_closure, .022)
+	_finish_bucket_panels(cab)
 	var rear_liner := _box(cab, "Cab rear acoustic liner", Vector3(2.16,1.173,.041), Vector3(0,.693,.833), FRAME)
 	_round_lift_panel(rear_liner, .018)
 	rear_liner.material_override = city._material(Color("#686c6c"), .94, false, "weave")
