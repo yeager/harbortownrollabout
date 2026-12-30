@@ -147,3 +147,29 @@ The repeat used identical travel in both light settings, with ABBA BAAB followed
 | Night | 1,882 → 1,750 | 55.84 → 51.06 | 56.00 → 49.72 |
 
 Keep the 6.5–7.0% reduction in submissions on this route. Both timing comparisons reversed between runs, so a frame rate gain remains unproven. The rating is unchanged.
+
+## Printed cartons
+
+[Before and after](../verification/station-cartons.jpg) shows the isolated bays, daytime window, daytime forecourt and night window. The fruit silhouettes and colour coding draw on [Moa Ahlström’s juice packaging](https://cargocollective.com/moaahlstrom/Juiceforpackning-1) and the light panel and folded top on the [Fructal packaging photograph](https://m.planet-lepote.com/tetra-pak-in-fructal-predstavila-embalazo-tetra-brik-aseptic/). All artwork is original. Run `python3 tools/bake_station_cartons.py` with Pillow and NumPy to regenerate the atlas.
+
+The three designs use smoother ink on coated board. Alpha in the atlas stores roughness. Instance alpha selects the design, with opaque white in the first column preserving the shelf and checkout tints. The 56 separate blank label boxes are gone. The batch falls from 151 to 95 boxes (1,812 to 1,140 triangles) in one draw. Detail rises from 60 to 65 and materials from 55 to 60. The provisional minimum is 60/100. The corners are still square, the folds are printed and the poster limits visibility.
+
+Compared with `60650219` on pinned Godot NG 26443087b, Linux Compatibility, llvmpipe, 960 × 760. Each view alternated ABBA BAAB with four settling frames per block. Median milliseconds per frame across four blocks per version, 40 frames per isolated block. The reverse pass also reversed camera order and which version appeared first.
+
+| Isolated offset from bay centre (m) | Original → printed | Reverse pass |
+| --- | --- | --- |
+| 0.65, 0.2, −3.3 | 3.58 → 2.99 | 3.29 → 2.89 |
+| 1, 0.4, −6 | 3.32 → 2.08 | 1.86 → 1.93 |
+| −1.5, 0.4, −5 | 1.63 → 1.47 | 1.87 → 1.71 |
+| 0, 1, −12 | 1.11 → 1.01 | 1.43 → 1.20 |
+
+The paused city used 12 frames per block at the shop window and forecourt. The first run overlapped the graphical pump scenario on the same cores. The reverse pass ran alone. Median frame times in milliseconds were mixed.
+
+| Camera | Original → printed, shared CPU | Reverse pass, alone |
+| --- | --- | --- |
+| Day window | 73.76 → 79.23 | 68.15 → 69.43 |
+| Day forecourt | 102.93 → 99.16 | 101.83 → 102.47 |
+| Night window | 78.00 → 78.67 | 74.91 → 74.71 |
+| Night forecourt | 90.14 → 96.33 | 79.90 → 72.23 |
+
+These samples support a geometry reduction without establishing a city-wide FPS improvement or Windows performance. The headless and graphical pump price scenarios passed in seven languages. Graphical checks also cover the mip chain, three print counts, plain fixtures, shelf supports and checkout alignment.

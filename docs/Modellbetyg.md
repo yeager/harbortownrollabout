@@ -174,7 +174,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Western bakery at x = −178](model-reviews/bakery-whole-building-20261227.md#service-doors-and-kitchen-windows) | 70 | 65 | 70 | 60 | 60 | 60 | **60/100** |
 | [Western bakery at x = −88](model-reviews/bakery-whole-building-20261227.md#green-fascia-and-street-approaches) | 70 | 65 | 70 | 60 | 60 | 60 | **60/100** |
 | [Fire Station](model-reviews/fire-station-whole-building-20261227.md#mineral-roof) | 65 | 55 | 70 | 55 | 60 | 70 | **55/100** |
-| [Station grocery bays](model-reviews/fuel-station.md#grocery-bays) | 65 | 60 | 65 | 55 | 60 | 65 | **55/100** |
+| [Station grocery bays](model-reviews/fuel-station.md#printed-cartons) | 65 | 65 | 65 | 60 | 60 | 65 | **60/100** |
 | [Shop street display tins](model-reviews/shop-tins.md#printed-wraps) | 70 | 65 | 65 | 60 | 60 | 75 | **60/100** |
 | [Hospital roof equipment (two units)](model-reviews/hospital-ward.md#roof-duct-connections) | 65 | 60 | 65 | 60 | 60 | 75 | **60/100** |
 | [Car Wash](model-reviews/car-wash-whole-building-20261227.md#textile-rollers) | 70 | 65 | 75 | 60 | 70 | 80 | **60/100** |

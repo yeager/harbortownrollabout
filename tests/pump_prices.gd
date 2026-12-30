@@ -170,10 +170,21 @@ func _check_service_wall(game: Node3D) -> void:
 func _check_shop(game: Node3D) -> void:
 	var shelves := game.get_node("Station grocery bays") as MultiMeshInstance3D
 	var batch := shelves.multimesh
-	assert(batch.instance_count == 134 + 17 and batch.use_colors)
+	assert(batch.instance_count == 78 + 17 and batch.use_colors)
 	if DisplayServer.get_name() == "headless":
 		return
 	_check_service_wall(game)
+	var material := batch.mesh.surface_get_material(0) as ShaderMaterial
+	assert(material.shader == preload("res://environment/station_cartons.gdshader"))
+	var atlas := material.get_shader_parameter("print_map") as Texture2D
+	assert(atlas.get_image().has_mipmaps())
+	var styles := [0, 0, 0, 0]
+	for i in batch.instance_count:
+		var column := roundi((1.0 - batch.get_instance_color(i).a) * 4.0)
+		var carton := is_equal_approx(batch.get_instance_transform(i).basis.z.length(), .23)
+		assert((column > 0) == carton)
+		styles[column] += 1
+	assert(styles == [39, 20, 20, 16])
 	var windows := 0
 	var doors := 0
 	for pane in game.get_children():
@@ -199,7 +210,7 @@ func _check_shop(game: Node3D) -> void:
 	var posts: Array[AABB] = []
 	var bases: Array[AABB] = []
 	var checkout: Array[AABB] = []
-	for i in range(134, batch.instance_count):
+	for i in range(78, batch.instance_count):
 		var part := batch.get_instance_transform(i) * batch.mesh.get_aabb()
 		assert(part.position.z > -2.0 and part.end.x < floor_box.end.x)
 		checkout.append(part)
@@ -214,7 +225,7 @@ func _check_shop(game: Node3D) -> void:
 		assert(checkout[housing].intersects(screen))
 		for row in range(housing+2,housing+5):
 			assert(screen.intersects(checkout[row]))
-	for i in 134:
+	for i in 78:
 		var bounds := batch.get_instance_transform(i) * batch.mesh.get_aabb()
 		assert(bounds.position.x > floor_box.position.x + .18)
 		assert(bounds.end.z < floor_box.end.z - .16)

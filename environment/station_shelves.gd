@@ -1,10 +1,9 @@
 extends MultiMeshInstance3D
 
-const PALETTE := [Color("#ba4932"), Color("#efb337"), Color("#317b77")]
 const IVORY := Color("#fff9df")
 const FRAME := Color("#475356")
 
-const SHELF_PARTS := 2 * (3 + 4 * (2 + 7 * 2))
+const SHELF_PARTS := 2 * (3 + 4 * (2 + 7))
 const CHECKOUT_PARTS := 17
 
 func _init() -> void:
@@ -15,11 +14,9 @@ func _init() -> void:
 	visibility_range_end_margin = 2.0
 	var geometry := BoxMesh.new()
 	geometry.size = Vector3.ONE
-	var finish := StandardMaterial3D.new()
-	finish.vertex_color_use_as_albedo = true
-	finish.vertex_color_is_srgb = true
-	finish.roughness = .68
-	finish.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
+	var finish := ShaderMaterial.new()
+	finish.shader = preload("res://environment/station_cartons.gdshader")
+	finish.set_shader_parameter("print_map", preload("res://art/surfaces/station_cartons.png"))
 	geometry.material = finish
 	var parts := MultiMesh.new()
 	parts.transform_format = MultiMesh.TRANSFORM_3D
@@ -40,8 +37,7 @@ func _init() -> void:
 				var kind := (level + floori(j / 3.0)) % 3
 				var height := .25 + kind * .036
 				var center := Vector3(x + (j - 3) * .255, y + .03 + height * .5, 1.54)
-				slot = _part(parts, slot, center, Vector3(.205, height, .23), PALETTE[kind])
-				slot = _part(parts, slot, center + Vector3(0, .022, -.115), Vector3(.158, .078, .004), IVORY)
+				slot = _part(parts, slot, center, Vector3(.205, height, .23), Color(1, 1, 1, 1.0 - (kind + 1) * .25))
 	assert(slot == SHELF_PARTS)
 	slot = _checkout(parts, slot)
 	assert(slot == parts.instance_count)
@@ -60,7 +56,7 @@ static func _checkout(parts: MultiMesh, slot: int) -> int:
 	slot = _part(parts, slot, Vector3(3.1,.18,-.70), Vector3(2.15,.12,.65), DARK)
 	slot = _part(parts, slot, Vector3(3.1,.655,-.70), Vector3(2.25,.83,.74), FRAME)
 	slot = _part(parts, slot, Vector3(3.1,1.11,-.70), Vector3(2.39,.08,.86), IVORY)
-	slot = _part(parts, slot, Vector3(3.1,.98,-1.074), Vector3(2.25,.055,.012), PALETTE[1])
+	slot = _part(parts, slot, Vector3(3.1,.98,-1.074), Vector3(2.25,.055,.012), Color("#efb337"))
 	# Customer and cashier screens share a short pedestal.
 	slot = _part(parts, slot, Vector3(2.64,1.165,-.69), Vector3(.35,.03,.30), DARK)
 	slot = _part(parts, slot, Vector3(2.64,1.31,-.69), Vector3(.10,.26,.12), FRAME)
