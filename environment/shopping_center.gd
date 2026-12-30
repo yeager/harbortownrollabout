@@ -453,18 +453,33 @@ func _pose_entrance(door: Entrance) -> void:
 			leaf.global_transform * AABB(Vector3(-.72, .05, -.055), Vector3(1.44, 2.69, .11)))
 
 func _parking() -> void:
-	var asphalt := Color("#53595d")
+	var asphalt: ShaderMaterial = city._noise_material(Color("#303337"), Color("#505458"), 4.0, .18)
+	city.ground_finishes.append(asphalt)
 	const PARKING_EDGE := 21.8
 	const ASPHALT_TOP := -.002
 	_floor("Shopping centre car park and driveway", Vector3(2 * PARKING_HALF_WIDTH, .14, PARKING_EDGE - FRONT_TERRACE_EDGE),
-		Vector3(0, ASPHALT_TOP - .07, (FRONT_TERRACE_EDGE + PARKING_EDGE) * .5), asphalt)
+		Vector3(0, ASPHALT_TOP - .07, (FRONT_TERRACE_EDGE + PARKING_EDGE) * .5), WHITE).material_override = asphalt
 	_floor("Front pedestrian terrace",Vector3(FLOOR_HALF_WIDTH*2,.13,FRONT_TERRACE_EDGE-FLOOR_HALF_DEPTH),
 		Vector3(0,-.060,(FLOOR_HALF_DEPTH+FRONT_TERRACE_EDGE)*.5),STONE).material_override = terrace_paving
+	# Match the crossing paint height and butt the dividers against the end line.
+	const PAINT_Y := ASPHALT_TOP + .007
+	const DIVIDER_START := 11.765
+	const DIVIDER_END := 16.555
+	var divider := PlaneMesh.new()
+	divider.size = Vector2(.09, DIVIDER_END - DIVIDER_START)
+	var end_line := PlaneMesh.new()
+	end_line.size = Vector2(14.79, .09)
 	for bank in [-1,1]:
+		var lines := Lot.new()
+		lines.name = "Parking bay markings %s" % bank
+		add_child(lines)
 		for i in 7:
-			var x: float = bank*(2.5+2.45*i)
-			_box("Parking bay side stripe %s %s" % [bank,i],Vector3(.09,.012,4.85),Vector3(x,.010,14.13),WHITE)
-		_box("Parking bay end stripe",Vector3(14.70,.012,.09),Vector3(bank*9.85,.010,11.72),WHITE)
+			var at := Vector3(bank * (2.5 + 2.45 * i), PAINT_Y, (DIVIDER_START + DIVIDER_END) * .5)
+			lines.add(city.marking_finish, divider, Transform3D(Basis.IDENTITY, at), "Parking bay side stripe")
+		var end_at := Vector3(bank * 9.85, PAINT_Y, DIVIDER_START - .045)
+		lines.add(city.marking_finish, end_line, Transform3D(Basis.IDENTITY, end_at), "Parking bay end stripe")
+		lines.finish()
+		lines.get_child(0).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	const STRIPE_SPACING := .80
 	const STRIPE_END_MARGIN := .20
 	var stripe_count := floori((PARKING_EDGE - FRONT_TERRACE_EDGE - 2.0 * STRIPE_END_MARGIN) / STRIPE_SPACING) + 1

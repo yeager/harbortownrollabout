@@ -251,6 +251,7 @@ func verify() -> void:
 				return
 	assert(game.walker.visible and mall.entrances.size() == 2)
 	var asphalt := mall.get_node("Shopping centre car park and driveway") as MeshInstance3D
+	assert(asphalt.material_override in game.ground_finishes and asphalt.material_override != game.road_finish)
 	var asphalt_bounds := asphalt.transform * asphalt.get_aabb()
 	var stripes: Array[Node] = mall.find_children("Pedestrian crossing stripe*", "MeshInstance3D", false, false)
 	assert(stripes.size() == 13)
@@ -259,7 +260,26 @@ func verify() -> void:
 		assert(bounds.position.z > asphalt_bounds.position.z and bounds.end.z < asphalt_bounds.end.z)
 		assert(bounds.position.x > asphalt_bounds.position.x and bounds.end.x < asphalt_bounds.end.x)
 		assert(absf(bounds.position.y - asphalt_bounds.end.y) < .002)
-	assert(mall.find_children("Parking bay side stripe*", "MeshInstance3D", false, false).size() == 14)
+	var banks: Array[Node] = mall.find_children("Parking bay markings*", "Node3D", false, false)
+	assert(banks.size() == 2)
+	for bank in banks:
+		assert(bank.get_child_count() == 1)
+		var paint := bank.get_child(0) as MeshInstance3D
+		assert(paint.mesh.surface_get_material(0) == game.marking_finish)
+		assert(paint.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		var points := paint.mesh.get_faces()
+		assert(points.size() == 8 * 6)
+		var end_line := AABB(points[42], Vector3.ZERO)
+		for point in points.slice(42):
+			end_line = end_line.expand(point)
+		for i in 7:
+			var divider := AABB(points[i * 6], Vector3.ZERO)
+			for point in points.slice(i * 6, i * 6 + 6):
+				divider = divider.expand(point)
+			assert(is_equal_approx(divider.position.z, end_line.end.z))
+			assert(is_equal_approx(absf(divider.get_center().x), 2.5 + 2.45 * i))
+			assert(is_equal_approx(divider.position.y, asphalt_bounds.end.y + .007))
+			assert(is_zero_approx(divider.size.y))
 	assert(mall.find_children("Café service counter*", "MeshInstance3D", false, false).size() == 2)
 	assert(mall.find_children("Shop checkout counter*", "MeshInstance3D", false, false).size() == 2)
 	assert(game.MAP_NAMES.has("Shopping centre"))

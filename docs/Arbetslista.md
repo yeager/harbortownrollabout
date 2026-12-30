@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit parking lines to weather-responsive asphalt and remove raised paint boxes](model-reviews/shopping-centre.md#parking-bay-paint-and-asphalt)
 - [x] [Replace flat shopping centre terraces with weather-responsive paving](model-reviews/shopping-centre.md#outdoor-paving)
 - [x] [Group fixed shopping centre entrance hardware and compare four views](model-reviews/shopping-centre.md#fixed-entrance-hardware)
 - [x] [Fit shopping centre sliding frames, jambs and hangers](model-reviews/shopping-centre.md#sliding-frame-fit)
