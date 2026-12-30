@@ -4,6 +4,7 @@ extends "res://tools/solid_enamel_import.gd"
 const TWO_SIDED_PAINT := [
 	"White satin bodywork", "Rescue red enamel", "classic_fastback enamel",
 	"classic_estate enamel", "electric_sedan enamel", "sport_sedan enamel", "Body enamel",
+	"Tornado red enamel", "city_bus enamel",
 ]
 
 
@@ -11,10 +12,17 @@ const TWO_SIDED_PAINT := [
 # original resource for open parts and all repaintable or transparent panels.
 func _post_import(scene: Node) -> Object:
 	super._post_import(scene)
+	cull_closed_parts(scene)
+	return scene
+
+
+static func cull_closed_parts(scene: Node, protected_meshes: Dictionary = {}) -> void:
 	var solids := {}
 	for part: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
 		var mesh := part.mesh as ArrayMesh
-		if not mesh or mesh.get_surface_count() != 1 or mesh.get_blend_shape_count() != 0:
+		if not mesh or protected_meshes.has(mesh) or mesh.get_surface_count() != 1 or mesh.get_blend_shape_count() != 0:
+			continue
+		if part.material_override or part.get_surface_override_material(0):
 			continue
 		var finish := part.get_active_material(0) as StandardMaterial3D
 		if not finish or finish.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED \
@@ -27,7 +35,6 @@ func _post_import(scene: Node) -> Object:
 			solid.cull_mode = BaseMaterial3D.CULL_BACK
 			solids[finish] = solid
 		mesh.surface_set_material(0, solids[finish])
-	return scene
 
 
 static func _closed_at_all_distances(mesh: ArrayMesh) -> bool:

@@ -27,4 +27,5 @@ func _post_import(scene: Node) -> Object:
 		body.metallic = 0.0
 		body.metallic_specular = .48
 		body.roughness = .255
+	preload("res://tools/closed_enamel_import.gd").cull_closed_parts(scene)
 	return scene

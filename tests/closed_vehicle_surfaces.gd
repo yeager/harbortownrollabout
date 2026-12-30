@@ -13,6 +13,10 @@ func _initialize() -> void:
 	_check_enamel_vehicle(preload("res://vehicles/electric_sedan.glb"), 148, 55)
 	_check_enamel_vehicle(preload("res://vehicles/sport_sedan.glb"), 178, 55)
 	_check_enamel_vehicle(preload("res://vehicles/porsje_911_turbo86.glb"), 121, 111)
+	_check_enamel_vehicle(preload("res://vehicles/city_bus.glb"), 275, 95)
+	_check_enamel_vehicle(preload("res://vehicles/rally_coupe.glb"), 700, 67)
+	_check_enamel_vehicle(preload("res://vehicles/ambulance.glb"), 269, 328)
+	_check_enamel_vehicle(preload("res://vehicles/brandbil.glb"), 642, 67)
 	var total := 0
 	for id in Game.TOURING_CARS + [Game.TUK_TUK, Game.MOTOCROSS, Game.TRAIL_BUGGY, Game.GOLF_CART]:
 		var path: String = Game.VEHICLE_SCENES_ALL[id]
@@ -53,7 +57,8 @@ func _check_enamel_vehicle(scene: PackedScene, expected_culled: int, expected_re
 				continue
 			if material.cull_mode == BaseMaterial3D.CULL_BACK:
 				assert(material.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
-				assert(material.resource_name not in paint and material.resource_name != "Rescue red enamel")
+				assert(material.resource_name not in paint)
+				assert(material.resource_name not in ["Rescue red enamel", "city_bus enamel", "Cabin control red", "Tornado red enamel"])
 				assert(part.mesh.get_surface_count() == 1)
 				assert(EnamelImport._closed_at_all_distances(part.mesh), String(part.name))
 				culled += 1

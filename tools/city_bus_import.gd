@@ -1,5 +1,5 @@
 @tool
-extends "res://tools/solid_enamel_import.gd"
+extends "res://tools/closed_enamel_import.gd"
 
 func _post_import(scene: Node) -> Object:
 	super._post_import(scene)
