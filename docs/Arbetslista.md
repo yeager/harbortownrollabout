@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit shared galvanized posts at 75 corners and check panel contact, breakage and five paired views](model-reviews/street-corner-posts.md).
 - [x] [Reuse traffic route samples for accepted moves and check shortened turns, crossing dumpers and route seams](test-reviews/traffic-accepted-distance.md).
 - [x] [Fit braided eyes at all four motorboat line ends and verify police-boat switching, return and distant rendering](model-reviews/special-fleet.md#motorboat-mooring-eyes).
 - [x] [Fit 14 shore loops, check deck and pontoon clearance through ferry wakes and batch the shore fittings](model-reviews/deck-cleats.md#pontoon-ends).

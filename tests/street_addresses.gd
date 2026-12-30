@@ -71,6 +71,10 @@ func verify() -> void:
 			return
 		corners[key] = true
 		var shaft := post.get_child(0) as MeshInstance3D
+		if shaft.mesh != game.address_signs.street_post or post.get_child_count() != 3:
+			fail("Expected one shared post and two blades at " + str(key))
+			return
+		var steel: PackedVector3Array = shaft.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 		var bounds := shaft.global_transform * shaft.get_aabb()
 		var footprint := Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z)
 		for area in paved_areas:
@@ -108,6 +112,15 @@ func verify() -> void:
 				var near_edge := Vector2(
 					panel_bounds.position.x if along_street.x > 0 else panel_bounds.end.x,
 					panel_bounds.position.z if along_street.y > 0 else panel_bounds.end.z)
+				var upper := false
+				var lower := false
+				for vertex in steel:
+					if panel_bounds.has_point(shaft.transform * vertex):
+						upper = upper or vertex.y > blade.position.y + .05
+						lower = lower or vertex.y < blade.position.y - .05
+				if not upper or not lower:
+					fail("Both retaining bands must reach the blade at " + str(key))
+					return
 				if near_edge.dot(along_street) <= 0.0:
 					fail("A name panel extends past its post toward the intersection at " + str(key))
 					return
@@ -783,6 +796,17 @@ func check_map_and_locales(game: Node, names: Dictionary, street_labels: Array[L
 		fail("Reopening the map must focus the street picker and keep the confirmed address")
 		return
 	map.hide()
+	var struck := false
+	for entry in game.street_signals.breakable_furniture:
+		if entry.mast.is_in_group("town_street_corners"):
+			var impact_point: Vector3 = entry.mast.global_position
+			var approach := Transform3D(Basis.IDENTITY, impact_point + Vector3.BACK * 3)
+			game.street_signals.strike_masts(approach, impact_point, .24, .4, .45)
+			struck = entry.get("broken", false) and not game.roadside_solids.has(entry.bounds)
+			break
+	if not struck:
+		fail("A struck street corner must release its roadside obstacle")
+		return
 	print(corner_count, " corners, ", names.size(), " street names, ", addresses.size(), " unique property addresses.")
 	game._finish_quit(false)
 

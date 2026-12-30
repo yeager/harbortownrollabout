@@ -8,6 +8,9 @@ const METAL := Color("#677781")
 var entries: Array[Dictionary] = []
 var city: Node3D
 var street_panel: BoxMesh
+var street_post: ArrayMesh
+const MAIN_HEIGHT := 2.76
+const CROSS_HEIGHT := 2.45
 const DEFAULT_PLAQUE_WIDTH := 1.43
 
 var address_labels: Dictionary[Label3D, Dictionary] = {}
@@ -133,16 +136,84 @@ func _corner(center: Vector2, quadrant: Vector2, avenue: String, side_street: St
 	post.set_meta("quadrant", quadrant)
 	add_child(post, true)
 	post.position = at
-	_box(post, Vector3(.072,2.87,.072), Vector3.UP*1.435, METAL, 60)
+	if not street_post:
+		street_post = _post_mesh()
+	var shaft := MeshInstance3D.new()
+	shaft.name = "Galvanized post"
+	shaft.mesh = street_post
+	shaft.visibility_range_end = 60
+	shaft.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	post.add_child(shaft)
 	var bounds := AABB(at - Vector3(.036, 2.0, .036), Vector3(.072, 4.87, .072))
 	city.roadside_solids.append(bounds)
 	city.street_signals.breakable_furniture.append({"mast": post, "bounds": bounds})
-	_blade(post, avenue, Vector3(quadrant.x*.94,2.76,0), 0.0)
-	_blade(post, side_street, Vector3(0,2.45,quadrant.y*.94), PI*.5)
+	_blade(post, avenue, Vector3(quadrant.x*.94,MAIN_HEIGHT,0), 0.0)
+	_blade(post, side_street, Vector3(0,CROSS_HEIGHT,quadrant.y*.94), PI*.5)
+
+func _post_mesh() -> ArrayMesh:
+	# Height and radius in metres. Both sleeves reach into the blank blade margins.
+	var profile := PackedVector2Array([Vector2(0, .036)])
+	var distant := PackedInt32Array([0])
+	for height in [CROSS_HEIGHT, MAIN_HEIGHT]:
+		var start := profile.size()
+		for section in [Vector2(-.076, .036), Vector2(-.070, .067),
+				Vector2(-.064, .071), Vector2(-.052, .071), Vector2(-.048, .065),
+				Vector2(.048, .065), Vector2(.052, .071), Vector2(.064, .071),
+				Vector2(.070, .067), Vector2(.076, .036)]:
+			profile.append(section + Vector2(height, 0))
+		distant.append_array([start, start + 1, start + 8, start + 9])
+	profile.append_array([Vector2(2.846, .036), Vector2(2.848, .043),
+			Vector2(2.860, .043), Vector2(2.867, .033), Vector2(2.870, .018)])
+	distant.append_array([profile.size() - 3, profile.size() - 1])
+
+	const SIDES := 16
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var uv := PackedVector2Array()
+	for i in profile.size():
+		var slope := (profile[mini(i + 1, profile.size() - 1)] - profile[maxi(0, i - 1)]).normalized()
+		if is_equal_approx(profile[i].y, .036):
+			slope = Vector2.RIGHT
+		for j in SIDES + 1:
+			var u := float(j) / SIDES
+			var radial := Vector3.RIGHT.rotated(Vector3.DOWN, TAU * u)
+			vertices.append(radial * profile[i].y + Vector3.UP * profile[i].x)
+			normals.append(radial * slope.x - Vector3.UP * slope.y)
+			uv.append(Vector2(u, profile[i].x * 4))
+	for end in [0, profile.size() - 1]:
+		vertices.append(Vector3.UP * profile[end].x)
+		normals.append(Vector3.DOWN if end == 0 else Vector3.UP)
+		uv.append(Vector2(.5, profile[end].x * 4))
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TEX_UV] = uv
+	arrays[Mesh.ARRAY_INDEX] = _post_indices(range(profile.size()), SIDES, 1)
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {
+		.018: _post_indices(distant, SIDES, 2)
+	})
+	var zinc := StandardMaterial3D.new()
+	zinc.albedo_texture = preload("res://art/surfaces/mooring_zinc_albedo.png")
+	zinc.roughness_texture = preload("res://art/surfaces/mooring_zinc_roughness.png")
+	zinc.metallic = .67
+	mesh.surface_set_material(0, zinc)
+	return mesh
+
+func _post_indices(rings: PackedInt32Array, sides: int, step: int) -> PackedInt32Array:
+	var indices := PackedInt32Array()
+	var top := rings[-1] * (sides + 1)
+	var base_center := top + sides + 1
+	for j in range(0, sides, step):
+		indices.append_array([base_center, j + step, j, base_center + 1, top + j, top + j + step])
+		for i in rings.size() - 1:
+			var a := rings[i] * (sides + 1) + j
+			var b := rings[i + 1] * (sides + 1) + j
+			indices.append_array([a, a + step, b, a + step, b + step, b])
+	return indices
 
 func _blade(post: Node3D, street: String, at: Vector3, yaw: float) -> void:
-	# The end clamp bridges the post and the blank margin of each blade.
-	_box(post, Vector3(.15,.145,.15), Vector3(0,at.y,0), METAL, 60)
 	var blade := Node3D.new()
 	blade.set_meta("street", street)
 	post.add_child(blade)

@@ -170,7 +170,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Bakery](model-reviews/bakery-whole-building-20261227.md#service-doors-and-kitchen-windows) | 70 | 65 | 70 | 60 | 60 | 60 | **60/100** |
 | [Western bakery at x = −490](model-reviews/bakery-whole-building-20261227.md#service-doors-and-kitchen-windows) | 70 | 65 | 70 | 60 | 60 | 60 | **60/100** |
 | [Western bakery at x = −448](model-reviews/bakery-whole-building-20261227.md#service-doors-and-kitchen-windows) | 70 | 65 | 70 | 60 | 60 | 60 | **60/100** |
-| [Street corner signs](model-reviews/bakery-whole-building-20261227.md#lindgatan-corner-and-enamel-street-signs) | 65 | 60 | 70 | 60 | 60 | 65 | **60/100** |
+| [Street corner signs](model-reviews/street-corner-posts.md) | 70 | 65 | 70 | 65 | 65 | 65 | **65/100** |
 | [Western bakery at x = −400](model-reviews/bakery-whole-building-20261227.md#lindgatan-corner-and-enamel-street-signs) | 70 | 65 | 70 | 60 | 60 | 60 | **60/100** |
 | [Western bakery at x = −358](model-reviews/bakery-whole-building-20261227.md#green-fascia-and-street-approaches) | 70 | 65 | 70 | 60 | 60 | 60 | **60/100** |
 | [Western bakery at x = −220](model-reviews/bakery-whole-building-20261227.md#service-doors-and-kitchen-windows) | 70 | 65 | 70 | 60 | 60 | 60 | **60/100** |
