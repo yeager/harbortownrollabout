@@ -428,13 +428,27 @@ func _check_plant(game: Node3D, pad: Vector3) -> void:
 		assert(blades.multimesh.instance_count == 32)
 		var hardware := unit.get_node("Door hardware") as MultiMeshInstance3D
 		assert(hardware.multimesh.instance_count == 18)
+		var panels := (unit.get_node("Access doors") as MultiMeshInstance3D).multimesh
+		assert(panels.instance_count == 3)
+		assert(hardware.visibility_range_end == 65.0 and hardware.visibility_range_end_margin == 3.0)
 		if DisplayServer.get_name() == "headless":
 			continue
+		var cap := (unit.get_node("Folded metal weather cap") as MeshInstance3D).transform
+		var seams := (unit.get_node("Standing seams") as MultiMeshInstance3D).multimesh
+		assert(seams.instance_count == 5)
+		assert(cap.basis.z.y < 0.0)
+		for i in 5:
+			var seam := seams.get_instance_transform(i)
+			var offset := cap.orthonormalized().affine_inverse() * seam.origin
+			assert(offset.distance_to(Vector3((i - 2) * .78, .048, 0)) < .0001)
+			assert(seam.basis.z.normalized().dot(cap.basis.z.normalized()) > .99999)
 		for door in 3:
 			var start := door * 6
 			var batch := hardware.multimesh
 			var box := batch.mesh.get_aabb()
 			var plate := batch.get_instance_transform(start) * box
+			var panel := panels.get_instance_transform(door) * panels.mesh.get_aabb()
+			assert(panel.intersects(plate))
 			var grip := batch.get_instance_transform(start + 3) * box
 			assert(not plate.grow(.035).intersects(grip))
 			for foot in [1, 2]:

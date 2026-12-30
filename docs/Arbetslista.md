@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Limit distant rooftop service hardware and check hatch contacts](model-reviews/hospital-ward.md#distant-service-hardware)
 - [x] [Fit raised service handles and batch hospital roof hardware](model-reviews/hospital-ward.md#rooftop-service-handles)
 - [x] [Add five local radio songs and verify rotation across all seven languages](radio-additions-20261230.md)
 - [x] [Give the ambulance intake walls a shared buff brick finish](model-reviews/hospital-ward.md#intake-brickwork)

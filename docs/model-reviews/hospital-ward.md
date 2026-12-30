@@ -133,7 +133,7 @@ Linux llvmpipe Compatibility at 960 × 760, paused city, ABBA BAAB with four set
 
 [Day and night comparison](../verification/hospital-buff.jpg). Each pair starts with the flat finish. [Longthorpe Buff facing brick](https://brickmongerslondon.co.uk/products/camtech-longthorpe-buff) informed the pale joints, stagger and variation across the warm faces. The game keeps its own clay color and uses 1.5 mm of shader relief on both walls. The hospital remains at 55 for design fidelity.
 
-Pinned Godot NG 26443087b on Linux Compatibility llvmpipe at 900 × 720, five views by day and night, ABBA per view, four settling and six measured frames per block. Mean frame time was essentially flat (96.64 to 96.62 ms), with mixed changes per view. Draw counts matched in every pair. Hospital handoff and building occlusion passed.
+Pinned Godot NG 26443087b on Linux Compatibility llvmpipe at 960 × 760, five views by day and night, ABBA per view, four settling and six measured frames per block. Mean frame time was essentially flat (96.64 to 96.62 ms), with mixed changes per view. Draw counts matched in every pair. Hospital handoff and building occlusion passed.
 
 ## Rooftop service handles
 
@@ -141,4 +141,12 @@ Pinned Godot NG 26443087b on Linux Compatibility llvmpipe at 900 × 720, five vi
 
 The hinges and pulls now share a single unit-box batch per machine. This adds 108 triangles per machine while reducing draws across five isolated views from 17/9/18/9/9 to 16/8/16/8/8. The overhead and rear images matched exactly. An earlier trial adding grain normals and mapped metal roughness increased the isolated overhead median from 2.74 to 5.13 ms with little visual change, so the existing sheet material stays. Both units remain at 55/100 pending better surface and duct references.
 
-Godot NG 26443087b, Linux Compatibility, eight llvmpipe threads, 900 × 720, ABBA BAAB, four settling and twelve measured frames per block. Median block means in image order went from 11.60/9.55/11.00/9.24/14.12 to 12.38/7.61/9.49/9.04/14.08 ms. Timings varied substantially between runs. Only the draw reduction was consistent.
+Godot NG 26443087b, Linux Compatibility, eight llvmpipe threads, 960 × 760, ABBA BAAB, four settling and twelve measured frames per block. Median block means in image order went from 11.60/9.55/11.00/9.24/14.12 to 12.38/7.61/9.49/9.04/14.08 ms. Timings varied substantially between runs. Only the draw reduction was consistent.
+
+## Distant service hardware
+
+Only the hardware batch has a 65 m range with a 3 m margin. This saves one draw and 216 triangles per distant unit. The doors, cap, seams and vents remain visible. The flight scenario checks latch plate contact, cap slope and seam alignment on both units.
+
+[Original left and revised right](../verification/hospital-hardware-distance.jpg). Isolated pair at 86652896 versus the range limit, Godot NG 26443087b, Linux Compatibility llvmpipe with eight workers, 960 × 760, vertical FOV 58°. Five close views and three of four distant views matched exactly. The last distant view changed 11 pixels, maximum channel difference 122/255. The last four camera offsets relative to the east unit centre in metres were (35, −9, 32), (−65, −9, 20), (0, 48, 55) and (70, −9, −45). Draws fell from 16 to 15, 15, 14 and 14. With ABBA BAAB order, four settling and twelve timed frames per block, median block means in ms were 3.17/3.76/3.81/3.77 before and 3.75/3.80/3.88/3.20 after. This is a geometry reduction with no demonstrated FPS gain.
+
+Rejected combining doors, seams and cap as scaled instances. Draws dropped from eight to six per visible unit, but median time increased at eight of nine positions in the reverse run. A static mesh trial saved the same draws while changing some color channels by up to 76 levels versus two for instances. Neither combination shipped.

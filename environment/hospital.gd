@@ -691,11 +691,11 @@ func _guard_ring_mesh(top: float, bottom: float, height: float) -> CylinderMesh:
 	mesh.rings = 0
 	return mesh
 
-func _plant_batch(unit: Node3D, label: String, size: Vector3, finish: Material, poses: Array[Transform3D]) -> void:
+func _plant_batch(unit: Node3D, label: String, size: Vector3, finish: Material, poses: Array[Transform3D]) -> MultiMeshInstance3D:
 	var box := BoxMesh.new()
 	box.size = size
 	box.material = finish
-	_mesh_batch(label, box, Vector3.ZERO, poses, unit)
+	return _mesh_batch(label, box, Vector3.ZERO, poses, unit)
 
 func _build_roof_plant(world: Node3D) -> void:
 	var casing := Color("#9ea7a5")
@@ -734,7 +734,9 @@ func _build_roof_plant(world: Node3D) -> void:
 			for y in [.52, 1.28]:
 				hardware.append(Transform3D(Basis.from_scale(Vector3(.052, .13, .12)), Vector3(side * 1.614, y, z - .68)))
 		_plant_batch(unit, "Access doors", Vector3(.045, 1.08, 1.37), sheet, panels)
-		_plant_batch(unit, "Door hardware", Vector3.ONE, steel, hardware)
+		var fittings := _plant_batch(unit, "Door hardware", Vector3.ONE, steel, hardware)
+		fittings.visibility_range_end = 65.0
+		fittings.visibility_range_end_margin = 3.0
 		var vents: Array[Transform3D] = []
 		var slats: Array[Transform3D] = []
 		for face in [0.0, PI]:

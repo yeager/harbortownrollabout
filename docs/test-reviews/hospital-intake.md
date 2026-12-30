@@ -4,7 +4,7 @@ Three inset boxes follow the solid side walls and roof. The camera guard handles
 
 ## Visual comparison
 
-Pinned Godot NG 26443087b, Linux Mesa 26.2.4 llvmpipe, eight software threads, Compatibility at 900 × 720, vertical FOV 55°, far plane 95 m. Gameplay paused in daylight with UI hidden. Only the three new boxes changed between passes. Each pass settled for 20 frames at the first position and three at subsequent positions.
+Pinned Godot NG 26443087b, Linux Mesa 26.2.4 llvmpipe, eight software threads, Compatibility at 960 × 760, vertical FOV 55°, far plane 95 m. Gameplay paused in daylight with UI hidden. Only the three new boxes changed between passes. Each pass settled for 20 frames at the first position and three at subsequent positions.
 
 [Fourteen paired views in row order, baseline on the left](../verification/hospital-intake.jpg). All full-resolution RGB captures matched exactly across disabled, enabled and restored passes. Total draws were 25,287, 16,573 and 25,295 respectively. The set includes the doctor car, entrance sign, approach, open exit, roof and deliberately wall-facing views.
 
