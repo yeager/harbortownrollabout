@@ -7,7 +7,7 @@ const CURB_Z := -56.3
 const DRIVEWAY_OFFSET := 5.35
 const DRIVEWAY_WIDTH := 3.65
 const MAP_STOP := Vector3(LOTS[1] + DRIVEWAY_OFFSET, .09, -62.0)
-const SIDING := [Color("#a44738"), Color("#d9b26c"), Color("#647e78"), Color("#d7d7c4")]
+const SIDING := [Color("#a44738"), Color("#d9b26c"), Color("#647e78"), Color("#c1c2b1")]
 const ROOFING := [Color("#4a4140"), Color("#9c5746"), Color("#484e55"), Color("#815448")]
 const TRIM := Color("#eee6d6")
 const TIMBER := Color("#957b60")
@@ -400,7 +400,7 @@ func _roof(lot: Node3D, index: int, width: float, depth: float, eave: float, pit
 		var d := Vector3(left - .40, eave, -depth - .45)
 		var front_peak := Vector3(-1.65, eave + peak, -depth * .25)
 		var rear_peak := Vector3(-1.65, eave + peak, -depth * .75)
-		_triangles(lot, "Hipped tile roof", [a,front_peak,b, b,rear_peak,c, b,front_peak,rear_peak, c,rear_peak,d, d,front_peak,a, d,rear_peak,front_peak], roof).material_override = finish
+		_triangles(lot, "Hipped tile roof", [a,front_peak,b, b,rear_peak,c, b,front_peak,rear_peak, c,rear_peak,d, d,front_peak,a, d,rear_peak,front_peak], finish)
 		for z in [.45, -depth - .45]:
 			_box(lot, "Hip roof gutter", Vector3(width + .83, .13, .15), Vector3(-1.65, eave - .06, z), TRIM)
 		for x in [left - .40, right + .40]:
@@ -416,7 +416,7 @@ func _roof(lot: Node3D, index: int, width: float, depth: float, eave: float, pit
 		_downspout(lot, Vector3(right + .44, gutter_y - .06, .38), Vector3(right - .20, 0, .12), roof)
 		_box(lot, "Tall side wall", Vector3(.13, step, depth), Vector3(left, eave + step * .5, -depth * .5), siding).material_override = boards
 		for z in [0.0, -depth]:
-			_triangles(lot, "Sloping wall head", [Vector3(left,eave,z), Vector3(right,eave,z), Vector3(left,eave + step,z)], siding).material_override = boards
+			_triangles(lot, "Sloping wall head", [Vector3(left,eave,z), Vector3(right,eave,z), Vector3(left,eave + step,z)], boards, z == 0.0)
 		# Fold along the fall of the sheet so runoff reaches the low gutter.
 		var sheet := panel.mesh as BoxMesh
 		var surface := SurfaceTool.new()
@@ -432,7 +432,7 @@ func _roof(lot: Node3D, index: int, width: float, depth: float, eave: float, pit
 		finish.set_shader_parameter("coated_steel", true)
 	else:
 		for z in [0.0, -depth]:
-			_triangles(lot, "Timber gable", [Vector3(left,eave,z), Vector3(right,eave,z), Vector3(-1.65,eave+peak,z)], siding).material_override = boards
+			_triangles(lot, "Timber gable", [Vector3(left,eave,z), Vector3(right,eave,z), Vector3(-1.65,eave+peak,z)], boards, z == 0.0)
 		for side in [-1, 1]:
 			var run := width * .50 + .40
 			var roof_at := Vector3(-1.65 + side * run * .50, eave + peak - tan(pitch) * run * .50, -depth * .50)
@@ -483,21 +483,21 @@ func _villa12_roof_courses(panel_size: Vector3) -> ArrayMesh:
 			surface.add_vertex(vertex)
 	return surface.commit()
 
-func _triangles(lot: Node3D, label: String, vertices: Array[Vector3], color: Color) -> MeshInstance3D:
+func _triangles(lot: Node3D, label: String, vertices: Array[Vector3], finish: Material, reverse := false) -> void:
 	var faces := SurfaceTool.new()
 	faces.begin(Mesh.PRIMITIVE_TRIANGLES)
 	faces.set_smooth_group(-1)
+	# Godot uses clockwise front faces. The street-facing wall looks toward +Z.
+	if reverse:
+		vertices.reverse()
 	for vertex in vertices:
 		faces.add_vertex(vertex)
 	faces.generate_normals()
 	var panel := MeshInstance3D.new()
 	panel.name = label
 	panel.mesh = faces.commit()
-	var material: StandardMaterial3D = world._material(color)
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	panel.material_override = material
+	panel.material_override = finish
 	lot.add_child(panel)
-	return panel
 
 class WindowBatch:
 	static func _set_parts(group: MultiMesh, parts: Array[Transform3D]) -> void:

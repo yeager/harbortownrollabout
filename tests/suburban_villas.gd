@@ -197,6 +197,14 @@ func check_villas() -> void:
 		var wall := lot.get_node("Painted timber walls") as MeshInstance3D
 		var boards := wall.material_override as ShaderMaterial
 		assert(boards and boards.shader == preload("res://environment/villa_boards.gdshader"))
+		var gable_count := 0
+		for head: MeshInstance3D in lot.find_children("*", "MeshInstance3D", false, false):
+			if head.mesh is ArrayMesh and head.material_override == boards:
+				var vertices := head.mesh.get_faces()
+				var normal := Plane(vertices[0], vertices[1], vertices[2]).normal
+				assert(normal.z > .999 if is_zero_approx(vertices[0].z) else normal.z < -.999)
+				gable_count += 1
+		assert(gable_count == (0 if number == 14 else 2))
 		assert(lot.find_children("*laps*", "MultiMeshInstance3D", false, false).is_empty())
 		if number in [16, 18]:
 			var first := .49 if number == 16 else 3.31
@@ -205,11 +213,6 @@ func check_villas() -> void:
 			assert(is_equal_approx(boards.get_shader_parameter("first_lap"), first))
 			var origin: Vector3 = boards.get_shader_parameter("origin")
 			assert(is_equal_approx(origin.y, lot.global_position.y))
-			var heads := 0
-			for panel: MeshInstance3D in lot.find_children("*", "MeshInstance3D", false, false):
-				if panel.mesh is ArrayMesh and panel.material_override == boards:
-					heads += 1
-			assert(heads == 2, "Both wall heads must continue the siding courses")
 		var panes := (lot.get_node("Window panes") as MultiMeshInstance3D).multimesh
 		var flank := (lot.get_node("Side glazing") as MultiMeshInstance3D).multimesh
 		assert(flank.instance_count == (4 if number in [14, 18] else 2))

@@ -159,3 +159,11 @@ The [white house with green windows](https://www.slojdochbyggnadsvard.se/kunskap
 
 On pinned Linux Godot NG Compatibility with 960 × 760 captures and eight llvmpipe workers, four blocks per view used four settling and twelve measured frames. Draw counts fell from 210 to 203, 169 to 162, 203 to 197 and 162 to 156. Mean frame times in ms changed from 30.39 to 21.49, 32.46 to 24.46, 26.69 to 25.96 and 32.14 to 31.24. Separate runs overlapped other checks and cannot establish an FPS improvement.
 Both the headless and graphical villa scenarios passed, including frame geometry, pane orientation, seasonal displays, lighting transitions and driveway clearance.
+
+## Daylight paint and wall orientation
+
+The [Caparol timber house](https://www.caparolfarg.se/mala-utomhus-1/inspiration/vita-hus/vitt-sekelskifte-1) provided a white facade reference. Villa 18 now uses a slightly darker warm white (#c1c2b1) so the sash edges remain distinct in direct sun. [In-game captures](../verification/villa18-paint.jpg) compare the old and revised side, entrance and night views. The bottom row checks the revised rear walls at 16 and 18. The 32 m camera limit excludes distant scenery. The rear elevation still lacks detail. Score unchanged.
+
+Both gables used to face the garden. The street triangles now face +Z and the garden triangles face −Z. The siding shader culls back faces on walls, bays and courtyard prisms. The roof remains two-sided. Triangle construction now takes the final material directly, avoiding an unrelated change to a shared material. Headless checks verified both face normals on villas 12, 16 and 18, the hipped roof exception at 14 and access to 39 infill destinations.
+
+An isolated box and prism test compared the same paint with culling disabled and enabled. Linux Godot NG Compatibility, eight llvmpipe workers, ABBA BAAB, four settling and twelve measured frames per block. Mean ms changed from 9.79 to 9.76, 11.74 to 8.55, 14.22 to 14.59 and 16.14 to 13.45. Between three and eight pixels changed per view. Mixed results do not establish city FPS gains.
