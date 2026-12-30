@@ -103,3 +103,22 @@ Godot NG 26443087b on Linux Compatibility, Xvfb 960 × 760, eight llvmpipe worke
 | Night | 6699.81 / 6704.00 | 100.01 / 99.71 | 9 of 16 |
 
 Eight paired RGB captures at every fourth position matched exactly. The yard is largely hidden behind the fence and building from this approach. Reject grouping for this route given the preparation cost and inconsistent timing. Revisit only with evidence from a more exposed view or a cheaper prebuilt mesh.
+
+## Rally coupe cabin distance test
+
+On 825c9a51, a temporary 12 m visibility range on 146 cabin meshes targeted subpixel trim. This included 65 dial ticks, four numerals, 50 mat and pedal details, five radio keys, six gear diagram parts and 16 seams. The earlier floor mat test combined meshes. This experiment kept their individual culling and skipped distant submissions.
+
+Godot NG 26443087b under Linux Compatibility with Xvfb at 960 × 760 and eight llvmpipe workers. Seed 74, 60 idle updates and 360 throttle updates at 60 Hz. The camera far plane was 130 m. Hold each city pose, alternate unlimited and limited ranges in ABBA BAAB order. Settle three frames and time seven per block. Each time is the median of four blocks. These views used the original spoiler.
+
+| View | Draws before → limited | ms before → limited | Changed RGB pixels |
+|---|---:|---:|---:|
+| Day chase | 13757 → 13465 | 326.29 → 344.83 | 1 |
+| Beside the coupe | 5106 → 5106 | 263.76 → 261.20 | 0 |
+| Across the lane | 11681 → 11389 | 291.58 → 311.93 | 0 |
+| Above the bus | 10212 → 9920 | 282.41 → 274.46 | 0 |
+| Night chase | 8414 → 8268 | 325.08 → 340.48 | 1 |
+| Night parking | 5759 → 5613 | 247.85 → 272.50 | 0 |
+
+[Six sampled views](../verification/rally-cabin-distance.jpg) include the nearby bus obstructing the fourth camera. The two chase pairs differed at pixel (768, 274). Four of the five distant medians increased. Other tests ran during part of this noisy comparison. No consistent city frame time benefit was established. Keep full cabin detail. Reconsider with a cheaper approach or evidence from a hardware renderer.
+
+A follow-up isolated the imported car with the lowered spoiler in both variants. Each camera used eight 22-frame blocks per variant, four settling frames and reversed order halfway through. At the four distant poses the median times changed from 65.17 to 61.17, 59.35 to 59.43, 71.15 to 66.76 and 77.40 to 70.76 ms. The high rear view changed ten pixels. This does not resolve the city result.

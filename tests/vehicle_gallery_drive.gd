@@ -4,6 +4,37 @@ extends SceneTree
 func _initialize() -> void:
 	call_deferred("check_gallery")
 
+func check_rally_spoiler(car: Node3D) -> bool:
+	var wing := car.find_child("Trailing edge spoiler", true, false) as MeshInstance3D
+	var body := car.find_child("Sculpted body and open wheel arches", true, false) as MeshInstance3D
+	var supports := car.find_children("Molded rear spoiler pedestal*", "MeshInstance3D", true, false)
+	if not wing or not body or supports.size() != 2:
+		return false
+	var blade := wing.transform * wing.get_aabb()
+	if not is_equal_approx(blade.end.y, .973) or not is_equal_approx(blade.size.y, .070):
+		return false
+	var deck := TriangleMesh.new()
+	var lip := TriangleMesh.new()
+	if not deck.create_from_faces(body.transform * body.mesh.get_faces()) or not lip.create_from_faces(wing.transform * wing.mesh.get_faces()):
+		return false
+	for support: MeshInstance3D in supports:
+		var post := TriangleMesh.new()
+		if not post.create_from_faces(support.transform * support.mesh.get_faces()):
+			return false
+		var x := (support.transform * support.get_aabb()).get_center().x
+		for z in [-1.635, -1.71, -1.80, -1.90, -1.935]:
+			var above := Vector3(x, 1.5, z)
+			var below := Vector3(x, .6, z)
+			var foot := post.intersect_ray(below, Vector3.UP)
+			var top := post.intersect_ray(above, Vector3.DOWN)
+			var hatch := deck.intersect_ray(above, Vector3.DOWN)
+			var underside := lip.intersect_ray(below, Vector3.UP)
+			if foot.is_empty() or top.is_empty() or hatch.is_empty() or underside.is_empty():
+				return false
+			if foot.position.y > hatch.position.y or top.position.y < underside.position.y or underside.position.y <= hatch.position.y:
+				return false
+	return true
+
 func check_tourer_front(model: Node3D) -> bool:
 	for pattern in ["Grille clipped diamond bar*", "Lower intake clipped diamond bar*"]:
 		if model.find_children(pattern, "MeshInstance3D", true, false).size() != 1:
@@ -1459,6 +1490,11 @@ func check_driving(game) -> void:
 						quit(1)
 						return
 		if index == game.QUATTRO:
+			for coupe: Node3D in [game.vehicle_model, game.parked_cars[index]]:
+				if not check_rally_spoiler(coupe):
+					printerr("Rally coupe spoiler must sit on both supports above the hatch")
+					quit(1)
+					return
 			for wheel: Node3D in game.player_wheels:
 				for pattern in ["Tyre valve stem*", "Tyre valve cap*"]:
 					if wheel.find_children(pattern, "MeshInstance3D", true, false).size() != 1:

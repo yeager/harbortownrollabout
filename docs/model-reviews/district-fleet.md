@@ -11,7 +11,7 @@ Daylight comparisons use [road IDs 20–23](../verification/district-fleet-0.jpg
 | 24 | [Refuse body](<https://commons.wikimedia.org/wiki/File%3AWaste_collection_vehicle-Thai.JPG>) and [lifting gear](<https://commons.wikimedia.org/wiki/File%3AOrange_refuse_collection_truck_parked_on_a_city_street_beside_a_building.jpg>) | The rear platform and arms read well. The cab front looks flat with little separation around lamps and grille. The green body needs material variation. |
 | 25 | [Shopping trike](<https://commons.wikimedia.org/wiki/File%3ANorsjoShopperRed01.JPG>) | Persuasive sloping nose, single headlight, small roof and basket. The broad red panels look uniformly dull. The screen surround and edges of the seat are thick. |
 | 26 | [Crew cab pickup](<https://commons.wikimedia.org/wiki/File%3ADodgeRam1500_crewcab.jpg>) | Clear bed liner, side steps and rear lamp segmentation. The bonnet scoop and very narrow front lamps differ from the pictured generation. |
-| 27 | [Rally coupe](<https://commons.wikimedia.org/wiki/File%3AAudi_Quattro_Red.jpg>) | Angular roof and flared arches match the period. The spoiler still sits high. See the [grille and glazing comparison](#rally-coupe-grille-and-glazing). |
+| 27 | [Rally coupe](<https://commons.wikimedia.org/wiki/File%3AAudi_Quattro_Red.jpg>) | Angular roof and flared arches match the period. See the [lowered spoiler](#rally-coupe-spoiler). See the [grille and glazing comparison](#rally-coupe-grille-and-glazing). |
 
 ## Wheel loader indicators
 
@@ -189,3 +189,13 @@ Five fixed views in Godot NG 26443087b on Linux llvmpipe used four settling fram
 [Daylight in town](../verification/pickup-road.jpg) shows factory silver and workshop blue with both drivers. The clearcoat and subtle grain separate the paint from the graphite trim. Materials and likeness rise from 55 to 60 each, bringing the provisional rating to 60/100. The coarse cell scale, simple lamp optics and flat glazing still limit realism. Shadows can look detached at some angles. The lowest tyre vertices matched the flat street to within 0.001 mm across four wheels, two headings and both steering locks. This check excludes slopes and jumps.
 
 The pickup gallery drive, freight route and paint workshop passed. The workshop test now checks the grain and clearcoat on active, dirt-overlay and parked paint, the three scoop markers, the grille colour after repainting and restoration of the factory finish.
+
+## Rally coupe spoiler
+
+The rear three-quarter and front photographs in [Canepa's 1984 Sport Quattro gallery](https://www.canepa.com/photo-gallery/1984-audi-sport-quattro6822/) show a low black blade with a small gap above the hatch and pale multi-spoke wheels. The [earlier street reference](https://commons.wikimedia.org/wiki/File%3AAudi_Quattro_Red.jpg) has a different wheel pattern. The in-game coupe keeps the light multi-spoke finish.
+
+The shared trim script shortens both supports by 30% around the base height and lowers the blade 40 mm. Its top now reaches 973 mm above the model origin. The 70 mm blade thickness is unchanged. The drop is a visual estimate. The imported GLB and Blender source retain the original part dimensions.
+
+Bob found closed geometry on both supports and the blade. Blender 5.3.1 found contact between each support and both adjoining parts, with no blade to body intersection. At five sections per side the support extended 7.5–21.5 mm into the shell and 10.8–22.0 mm into the blade. The gallery test casts rays through ten sections on each of the parked and driven versions. The coupe also passed selection, driving, steering, braking and reversing.
+
+[Three before and after comparisons](../verification/rally-spoiler.jpg) show the original on the left. The last row shows the revised driver's view and front quarter. The instrument view matched pixel for pixel. The smaller gap above the hatch improves likeness from 60 to 65. The blade still projects above the end of the rear glass and the side intake is shallower than the reference. Material remains 60 for the uniform paint and wheel finish. The overall rating stays at **60/100**. The [distance test](../test-reviews/station-drive-draws-20261227.md#rally-coupe-cabin-distance-test) was separate and the cabin keeps its full detail.

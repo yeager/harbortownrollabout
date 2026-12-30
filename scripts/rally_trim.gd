@@ -23,6 +23,15 @@ static func _blade() -> ArrayMesh:
 
 
 static func fit(model: Node3D) -> void:
+	# The spoiler and its supports share the car origin. Shorten the supports
+	# about their feet on the hatch while preserving the thickness of the blade.
+	const HATCH_Y := .828
+	for support: MeshInstance3D in model.find_children("Molded rear spoiler pedestal*", "MeshInstance3D", true, false):
+		support.scale.y = .70
+		support.position.y = HATCH_Y * (1.0 - support.scale.y)
+	var spoiler := model.find_child("Trailing edge spoiler", true, false) as MeshInstance3D
+	spoiler.position.y = -.040
+
 	var satin := StandardMaterial3D.new()
 	satin.vertex_color_use_as_albedo = true
 	satin.vertex_color_is_srgb = true

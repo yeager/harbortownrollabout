@@ -45,7 +45,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Garbage truck | 65 | 65 | 70 | 60 | 60 | 65 | **60/100** | 40 | [Compactor enamel](model-reviews/district-fleet.md#compactor-enamel) |
 | Shopping trike | 75 | 65 | 70 | 60 | 75 | 65 | **60/100** | 40 | [Upholstery and paint](model-reviews/district-fleet.md#shopping-trike-upholstery) |
 | Pickup truck | 65 | 65 | 65 | 60 | 60 | 70 | **60/100** | 40 | [Road ID 26](model-reviews/district-fleet.md#pickup-intake) |
-| Rally coupe | 65 | 65 | 70 | 60 | 60 | 65 | **60/100** | 40 | [Paint and controls](model-reviews/district-fleet.md#rally-coupe-paint-and-controls) |
+| Rally coupe | 65 | 65 | 70 | 60 | 65 | 65 | **60/100** | 40 | [Spoiler and controls](model-reviews/district-fleet.md#rally-coupe-spoiler) |
 | Compact MPV | 75 | 70 | 75 | 60 | 70 | 70 | **60/100** | 40 | [Headlamp glass](model-reviews/civic-fleet.md#compact-mpv-headlamp-glass) |
 | Classic saloon | 70 | 65 | 75 | 60 | 65 | 70 | **60/100** | 40 | [Headlamp glass](model-reviews/civic-fleet.md#classic-saloon-headlamp-glass) |
 | Family estate | 75 | 65 | 65 | 60 | 65 | 70 | **60/100** | 40 | [Rear lights](model-reviews/civic-fleet.md#family-estate-rear-lights) |

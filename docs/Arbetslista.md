@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Lower the rally coupe spoiler, check the hatch supports on both cars and compare cabin detail ranges](model-reviews/district-fleet.md#rally-coupe-spoiler).
 - [x] [Stop at the highest matching road surface and verify paving, seam heights and driving views](test-reviews/road-height-grid-20261227.md#highest-overlapping-road-surface).
 - [x] [Fit shared galvanized posts at 75 corners and check panel contact, breakage and five paired views](model-reviews/street-corner-posts.md).
 - [x] [Reuse traffic route samples for accepted moves and check shortened turns, crossing dumpers and route seams](test-reviews/traffic-accepted-distance.md).
