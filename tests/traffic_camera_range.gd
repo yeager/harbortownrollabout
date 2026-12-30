@@ -23,6 +23,20 @@ func check() -> void:
 		var grille := entry.model.find_child("Recessed grille vane*", true, false) as MeshInstance3D
 		assert(grille.visibility_range_end == 0.0)
 	assert(tractor_found)
+	var cruiser_found := false
+	for entry: Dictionary in game.traffic_data:
+		if entry.model.scene_file_path != game.VEHICLE_SCENES_ALL[game.CLASSIC_CRUISER]:
+			continue
+		cruiser_found = true
+		for pattern in ["Printed speedometer scale", "Upholstery pleat*"]:
+			var trim: Array = entry.model.find_children(pattern, "MeshInstance3D", true, false)
+			assert(trim.size() == (1 if pattern == "Printed speedometer scale" else 24))
+			for part: MeshInstance3D in trim:
+				assert(part.visibility_range_end == 35.0 and part.visibility_range_end_margin == 5.0)
+		for pattern in ["Bench seat backrest*", "Ruby tail lens*", "Alloy wheel*"]:
+			var part := entry.model.find_child(pattern, true, false) as MeshInstance3D
+			assert(part and part.visibility_range_end == 0.0)
+	assert(cruiser_found)
 	# A stopped commuter may return on the next camera change with no
 	# subsequent travel to refresh the rider or cranks.
 	var cyclists := 0

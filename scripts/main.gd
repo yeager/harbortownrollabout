@@ -23427,6 +23427,12 @@ func _spawn_traffic(scene_path: String, x: float, lane_z: float, direction: floa
 		_finish_a_tractor_bed(model)
 		_limit_tractor_traffic_trim(model)
 		speed_value = minf(speed_value, A_TRACTOR_LIMIT)
+	elif scene_path == VEHICLE_SCENES_ALL[CLASSIC_CRUISER]:
+		# Only on the traffic copy. Keep the bench and instruments underneath.
+		for pattern in ["Printed speedometer scale", "Upholstery pleat*"]:
+			for detail: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):
+				detail.visibility_range_end = 35.0
+				detail.visibility_range_end_margin = 5.0
 	traffic_data.append({"pedals":pedals,"mass_kg": Mass.for_model(scene_path), "tractor":is_a_tractor, "horn":traffic_horn, "horn_wait":0.0, "queue_honk":false, "actor": actor, "model": model, "direction": direction, "cruise": speed_value, "wheels": _rig_wheels(model), "brake_lens": _brake_lens(model),
 		"speed": speed_value, "length": half_size.y,
 		"width": half_size.x, "render_radius": half_size.length(), "turn_signals": turn_signals})
