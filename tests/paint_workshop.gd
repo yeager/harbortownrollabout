@@ -151,6 +151,17 @@ func _check() -> void:
 				assert(gap > 0 and gap < .0005)
 		if index == game.QUATTRO:
 			for car: Node3D in [game.vehicle_model, game.parked_cars[index]]:
+				var ticks := car.find_children("Gauge ticks *", "MultiMeshInstance3D", true, false)
+				assert(ticks.size() == 2)
+				assert(car.find_children("Gauge tick*", "MeshInstance3D", true, false).is_empty())
+				for batch: MultiMeshInstance3D in ticks:
+					var length_um := roundi(batch.multimesh.mesh.get_aabb().size.z * 1000000.0)
+					assert(length_um in [3900, 6000])
+					assert(batch.multimesh.instance_count == (26 if length_um == 6000 else 39))
+					if car == game.vehicle_model:
+						assert(batch.material_override == game.quattro_gauge_marks)
+					else:
+						assert(batch.material_override.resource_name == "Cream gauge markings")
 				var buckles := car.find_children("Rear seat buckle release*", "MeshInstance3D", true, false)
 				assert(buckles.size() == 2)
 				var needles := car.find_children("Gauge needle*", "MeshInstance3D", true, false)

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Group the rally coupe’s 65 fixed dial marks and verify illumination, speed and driving views](test-reviews/station-drive-draws-20261227.md#rally-coupe-gauge-marks).
 - [x] [Index parked obstacles for turning vehicles and verify cell boundaries and movement](test-reviews/traffic-turn-snapshot.md#nearby-parked-obstacles).
 - [x] [Compare locked OpenCV silhouettes, lower the compact SUV roof and verify independent views](model-reviews/road-fleet.md#compact-suv-roof).
 - [x] [Reuse current vehicle transforms during turn checks and compare both driver orders with the original search](test-reviews/traffic-turn-snapshot.md).

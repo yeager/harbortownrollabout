@@ -28231,13 +28231,40 @@ func _bind_quattro_pedal(model: Node3D, pedal_name: String) -> Node3D:
 	return hinge
 
 
+# The five dials use 6 mm and 3.9 mm marks. Assemble after import so the
+# transforms survive headless imports. Needles and numerals stay independent.
+func _group_quattro_marks(model: Node3D) -> void:
+	var groups := {}
+	for tick: MeshInstance3D in model.find_children("Gauge tick*", "MeshInstance3D", true, false):
+		var length_um := roundi(tick.get_aabb().size.z * 1000000.0)
+		if not groups.has(length_um):
+			groups[length_um] = []
+		groups[length_um].append(tick)
+	for length_um in groups:
+		var ticks: Array = groups[length_um]
+		var first: MeshInstance3D = ticks[0]
+		var marks := MultiMesh.new()
+		marks.transform_format = MultiMesh.TRANSFORM_3D
+		marks.mesh = first.mesh
+		marks.instance_count = ticks.size()
+		var batch := MultiMeshInstance3D.new()
+		batch.name = "Gauge ticks %d" % length_um
+		batch.material_override = first.get_active_material(0)
+		first.get_parent().add_child(batch)
+		for index in ticks.size():
+			var tick: MeshInstance3D = ticks[index]
+			marks.set_instance_transform(index, tick.transform)
+			tick.free()
+		batch.multimesh = marks
+
+
 func _fit_quattro_gauges(model: Node3D) -> void:
 	if quattro_gauge_marks == null:
 		quattro_gauge_marks = _material(Color("#d7d4b7"),.56,true)
 		quattro_gauge_marks.emission = Color("#f0d89d")
 		quattro_gauge_needle = _material(Color("#c62c22"),.43,true)
 		quattro_gauge_needle.emission = Color("#ff5340")
-	for part: MeshInstance3D in model.find_children("Gauge tick*","MeshInstance3D",true,false) + model.find_children("Speed scale numeral*","MeshInstance3D",true,false):
+	for part: GeometryInstance3D in model.find_children("Gauge tick*","GeometryInstance3D",true,false) + model.find_children("Speed scale numeral*","MeshInstance3D",true,false):
 		part.material_override = quattro_gauge_marks
 	for needle: MeshInstance3D in model.find_children("Gauge needle*","MeshInstance3D",true,false):
 		needle.material_override = quattro_gauge_needle
@@ -29924,6 +29951,7 @@ func _build_road_model(index: int) -> Node3D:
 		preload("res://scripts/utility_wheels.gd").fit(model)
 	if index == QUATTRO:
 		_fit_quattro_footwell_liner(model)
+		_group_quattro_marks(model)
 	if index in [MATREX, AIRSTRIM, CHEVRAY_G20]:
 		if not camper_glazing:
 			camper_glazing = ShaderMaterial.new()

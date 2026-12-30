@@ -122,3 +122,24 @@ Godot NG 26443087b under Linux Compatibility with Xvfb at 960 × 760 and eight l
 [Six sampled views](../verification/rally-cabin-distance.jpg) include the nearby bus obstructing the fourth camera. The two chase pairs differed at pixel (768, 274). Four of the five distant medians increased. Other tests ran during part of this noisy comparison. No consistent city frame time benefit was established. Keep full cabin detail. Reconsider with a cheaper approach or evidence from a hardware renderer.
 
 A follow-up isolated the imported car with the lowered spoiler in both variants. Each camera used eight 22-frame blocks per variant, four settling frames and reversed order halfway through. At the four distant poses the median times changed from 65.17 to 61.17, 59.35 to 59.43, 71.15 to 66.76 and 77.40 to 70.76 ms. The high rear view changed ten pixels. This does not resolve the city result.
+
+## Rally coupe gauge marks
+
+The previous distance experiment suppressed cabin details. On 51951a23, keep every mark at every distance and use one MultiMesh for each of the two lengths. The 26 main dial marks are 6 mm long and the 39 smaller marks are 3.9 mm long. The game retains the authored transforms, separate needles and numerals. [Period instrument reference](https://www.heiler-tachodesign.de/Speedometer-Discs-for-Audi-Sport-Quattro-with-Battery-Gauge-and-symbols-Version-2-300-km-h-8000-RPM-19841986). No artwork or scale was replaced. An import-time experiment lost the marks after headless import. Building both groups during vehicle assembly fixed that failure.
+
+![Original and grouped dial marks on the Radeon close-up test](../verification/rally-gauge-marks.jpg)
+
+On Godot NG 26443087b, run [the graphical regression](../../tests/rally_gauge_marks.gd) in Compatibility with an isolated user profile. The test pairs each instance with a source transform, bounds and material. At 960 × 760 on Linux llvmpipe the speedometer close-up matched exactly. The wider instrument and auxiliary views changed six and eleven edge pixels respectively in both daylight at rest and low light at 100 km/h. The pointer turned 105 degrees. The workshop test checked parked and player finishes, independent needle colour and paint restoration. Closed vehicle surfaces and the picture-menu driving test also passed.
+
+### Paired driving captures
+
+Linux AMD Radeon integrated graphics on Ryzen 9 9950X3D, Mesa 26.2.4, Compatibility, private Xwayland, 960 × 760, scale 1, adaptive resolution off. Seed 74, daylight, select road ID 27, start at x = −55, hold throttle at 60 Hz. Record two 48-step segments ending at steps 90 and 250. Replay the same camera, wheel and actor transforms with the original 65 marks or the two groups visible. Refresh the camera guard per frame. Discard 16 frames per block and measure 32 focused frames. Alternate ABBA BAAB and reverse the order on a separate launch. Each row gives the mean draw count and median block time for four blocks per version.
+
+| Order | End step | Draws before → after | Frame ms before → after |
+| --- | ---: | ---: | ---: |
+| ABBA BAAB | 90 | 10066.1 → 9932.9 | 25.052 → 23.173 |
+| ABBA BAAB | 250 | 10336.7 → 10213.8 | 25.923 → 26.723 |
+| BAAB ABBA | 90 | 10058.9 → 9940.1 | 23.354 → 23.576 |
+| BAAB ABBA | 250 | 10339.8 → 10210.7 | 28.605 → 27.149 |
+
+Both runs matched the motion digest. RGB comparisons at frames 16, 32 and 47 of each segment changed 0, 0, 1 and 2, 0, 0 pixels in each run. Draw counts fell consistently. Timing varied by run and position, so no general FPS or Windows improvement is established.
