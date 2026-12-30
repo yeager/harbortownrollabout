@@ -317,6 +317,20 @@ func verify() -> void:
 		assert(not panel.intersects(AABB(Vector3(-3.1,0,-9),Vector3(6.2,4,18))))
 		bays.erase(signi(roundi(divider.position.x)))
 	assert(bays.is_empty())
+	var diner := game.dax.find_children("Dax wall occluder", "OccluderInstance3D", true, false) as Array
+	assert(diner.size() == 6)
+	var hatch := AABB(Vector3(-2.02,1.08,6.20),Vector3(2.075,1.42,.40))
+	var frontage := AABB(Vector3(-7.8,.5,-6.6),Vector3(15.6,2.56,.24))
+	for item: SolidCore in diner:
+		var wall := item.get_parent() as MeshInstance3D
+		assert(item in guard.cores and wall in game.dax.opaque_shell)
+		assert(wall.mesh is BoxMesh and wall.is_visible_in_tree())
+		assert(wall.get_active_material(0).transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
+		assert(wall.get_aabb().encloses(item.core_bounds) and item.core_bounds.has_volume())
+		assert(item.occluder.size.is_equal_approx(item.core_bounds.size))
+		assert(item.position.is_equal_approx(item.core_bounds.get_center()))
+		var panel := wall.transform * item.core_bounds
+		assert(not panel.intersects(hatch) and not panel.intersects(frontage))
 	assert(guard.standard_bounds.size() == guard.cores.size())
 	for i in guard.cores.size():
 		var core := guard.cores[i] as SolidCore
@@ -338,7 +352,7 @@ func verify() -> void:
 		assert(core in game.solid_core_camera_guard.cores)
 		expected_sites.erase(core.get_parent().position)
 	assert(expected_sites.is_empty() and workshops.is_empty())
-	assert(clinics.size() == clinic_count and count == defaults.size() + plaster_count + instances.size() + school_cores.size() + row.size() + villas.size() + houses.size() + halls.size() + partitions.size() + 2 + clinics.size() + police.size() + boxes.size())
+	assert(clinics.size() == clinic_count and count == defaults.size() + plaster_count + instances.size() + school_cores.size() + row.size() + villas.size() + houses.size() + halls.size() + partitions.size() + diner.size() + 2 + clinics.size() + police.size() + boxes.size())
 	for item: OccluderInstance3D in clinics + police:
 		var facade := item.get_parent() as MeshInstance3D
 		assert(item in game.solid_core_camera_guard.cores)
@@ -390,7 +404,7 @@ func verify() -> void:
 	assert(homes == 11, "Actual city Stockholm coverage changed")
 	assert(game._add_stockholm_occluders() == homes - defaults.size())
 	assert(game._add_stockholm_occluders() == 0, "Registration must be idempotent")
-	assert(game.solid_core_camera_guard.cores.size() == homes + school_cores.size() + clinics.size() + police.size() + row.size() + villas.size() + houses.size() + halls.size() + partitions.size() + 3)
+	assert(game.solid_core_camera_guard.cores.size() == homes + school_cores.size() + clinics.size() + police.size() + row.size() + villas.size() + houses.size() + halls.size() + partitions.size() + diner.size() + 3)
 	assert(restaurant in game.solid_core_camera_guard.cores and lobby in game.solid_core_camera_guard.cores)
 	var other_world := SolidCore.new()
 	root.add_child(other_world)

@@ -18,6 +18,7 @@ const SIGN_LIGHT := Color("#ffad64")
 const ORDER_READY := Color("#a9e9bd")
 const ORDER_SENT := Color("#ffc067")
 var city: Node3D
+var opaque_shell: Array[MeshInstance3D] = []
 var order_pending := false:
 	set(value):
 		var changed := order_pending != value
@@ -72,7 +73,7 @@ func build(world: Node3D, road_edge_z: float) -> void:
 	terrace.material_override = city.sidewalk_finish
 	_box("Dining floor", Vector3(15.94, .22, 12.92), Vector3(0, .10, 0), CREAM)
 	_box("Flat roof", Vector3(16.8, .38, 13.85), Vector3(0, 3.92, 0), DARK)
-	_box("Timber fascia", Vector3(16.05, .82, 13.05), Vector3(0, 3.47, 0), WOOD)
+	opaque_shell.append(_box("Timber fascia", Vector3(16.05, .82, 13.05), Vector3(0, 3.47, 0), WOOD))
 	_box("Roof parapet", Vector3(11.2, .52, 8), Vector3(1, 4.16, 1.2), DARK)
 	sign_glow = city._material(SIGN_LIGHT, .5, true)
 	ad_glow = city._material(Color("#963f2b"), .55, true)
@@ -82,10 +83,10 @@ func build(world: Node3D, road_edge_z: float) -> void:
 	for x in [-2.0, 4.0]:
 		_box("Roof ventilation", Vector3(1.6, .45, 1.13), Vector3(x, 4.62, 2), Color("#6b7471"))
 	for wall_x in [-7.92, 7.92]:
-		_box("Side wall", Vector3(.16, 3.18, 13), Vector3(wall_x, 1.68, 0), TEAL)
+		opaque_shell.append(_box("Side wall", Vector3(.16, 3.18, 13), Vector3(wall_x, 1.68, 0), TEAL))
 	for x in [-5.02, 4.03]:
-		_box("Kitchen rear wall", Vector3(6.0 if x < 0 else 7.95, 3.18, .16), Vector3(x, 1.68, 6.42), TEAL)
-	_box("Kitchen partition", Vector3(15.8, 3.12, .14), Vector3(0, 1.68, 2.2), Color("#d4b99b"))
+		opaque_shell.append(_box("Kitchen rear wall", Vector3(6.0 if x < 0 else 7.95, 3.18, .16), Vector3(x, 1.68, 6.42), TEAL))
+	opaque_shell.append(_box("Kitchen partition", Vector3(15.8, 3.12, .14), Vector3(0, 1.68, 2.2), Color("#d4b99b")))
 	_box("Pickup counter", Vector3(2.17, .91, .67), Vector3(-1, .63, 6.35), WOOD)
 	_box("Pickup header", Vector3(2.2, .76, .16), Vector3(-1, 2.88, 6.42), DARK)
 	_box("Pickup canopy", Vector3(3.65, .19, 1.40), Vector3(-1, 2.56, 6.80), TEAL)
