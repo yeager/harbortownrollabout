@@ -40,11 +40,19 @@ static func build(truck: Node3D, yard: Node3D, paint: Color) -> Dictionary:
 		yard._box(truck, "Door handle", Vector3(.09,.06,.22), Vector3(side*1.12,1.85,-2.05), FRAME)
 		for z in [-3.34,-1.75]:
 			yard._box(truck, "Cab pillar", Vector3(.095,1.24,.095), Vector3(side*1.04,2.38,z), paint)
-		yard._shaft(truck, "Mirror arm", Vector3(side*1.05,2.68,-3.30), Vector3(side*1.37,2.65,-3.38), .034, FRAME)
-		yard._box(truck, "Mirror", Vector3(.125,.442,.166), Vector3(side*1.37,2.45,-3.38), FRAME)
-		for height in [2.335,2.54]:
-			var face_height := .15 if height < 2.4 else .229
-			yard._box(truck, "Mirror glass", Vector3(.102,face_height,.018), Vector3(side*1.37,height,-3.293), STEEL)
+		yard._shaft(truck, "Mirror arm", Vector3(side*1.05,2.68,-3.30), Vector3(side*1.37,2.681,-3.404), .029, FRAME)
+		# Aim the split faces inward, with more toe-in on the passenger side.
+		var mount := Vector3(side*1.37,2.45,-3.38)
+		var yaw := .29 if side < 0 else -.47
+		var shell: MeshInstance3D = yard._box(truck, "Mirror", Vector3(.224,.462,.114), mount, FRAME)
+		shell.mesh = preload("res://vehicles/rounded_vehicle_panel.gd").build((shell.mesh as BoxMesh).size, .031, 2)
+		shell.rotation.y = yaw
+		for lower in [false, true]:
+			var height := .124 if lower else .248
+			var offset := Vector3(0, -.132 if lower else .07, .055)
+			var face: MeshInstance3D = yard._box(truck, "Mirror glass", Vector3(.166,height,.008),
+					mount + shell.basis * offset, STEEL)
+			face.rotation.y = yaw
 	# A continuous header joins both window tops to the rounded roof.
 	yard._box(truck, "Cab header", Vector3(2.17,.085,1.66), Vector3(0,2.913,-2.55), paint)
 	for z in [-3.34,-1.75]:

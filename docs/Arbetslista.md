@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Widen and angle the split mirrors on three municipal trucks](model-reviews/municipal-cabs.md#split-cab-mirrors)
 - [x] [Restore distinct sill colors on eight bakeries and retain one shared window trim surface](model-reviews/bakery-whole-building-20261227.md#upper-sill-color)
 - [x] [Skip back faces on closed clinic trim while retaining imported levels of detail](test-reviews/clinic-closed-trim.md)
 - [x] [Keep pickup actions clear of the reversing display and radio card](test-reviews/pickup-controls.md)

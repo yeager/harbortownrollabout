@@ -1,6 +1,7 @@
 extends RefCounted
 
 static func check(job: Node3D, chassis: Node3D) -> void:
+	_check_mirrors(chassis)
 	# Find the outer edge of each steel tread in the merged truck geometry.
 	var step_front := [INF, INF]
 	var step_back := [-INF, -INF]
@@ -36,3 +37,26 @@ static func check(job: Node3D, chassis: Node3D) -> void:
 				assert(knuckle.position.y + radius < 1.11)
 				# The vertex distance bounds rearward travel for every steering angle.
 				assert(knuckle.position.z + p.length() + .05 < step_front[side])
+
+static func _check_mirrors(chassis: Node3D) -> void:
+	# Inspect the actual merged faces on both sides of the cab.
+	for side in [-1, 1]:
+		var origin := Vector3(side*1.37, 2.45, -3.38)
+		var orientation := Basis(Vector3.UP, .29 if side < 0 else -.47)
+		var visible := [false, false]
+		for part in chassis.get_children():
+			if not part is MeshInstance3D: continue
+			var faces: PackedVector3Array = part.mesh.get_faces()
+			for i in range(0, faces.size(), 3):
+				var a: Vector3 = part.transform * faces[i]
+				if a.distance_squared_to(origin) > .09: continue
+				var b: Vector3 = part.transform * faces[i+1]
+				var c: Vector3 = part.transform * faces[i+2]
+				for index in 2:
+					var centre := origin + orientation * Vector3(0, .07 if index == 0 else -.132, .059)
+					var hit = Geometry3D.segment_intersects_triangle(centre + orientation.z*.01,
+							centre - orientation.z*.01, a, b, c)
+					if hit == null or hit.distance_to(centre) > .0005: continue
+					assert((c-a).cross(b-a).normalized().dot(orientation.z) > .999)
+					visible[index] = true
+		assert(visible[0] and visible[1], "Both mirror faces must survive cab batching")
