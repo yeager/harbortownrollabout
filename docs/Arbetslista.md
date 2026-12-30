@@ -213,7 +213,8 @@
 - [x] [Verify the northwest clinic apartment across 42 views and two timed paths](test-reviews/clinic-north.md)
 - [x] [Support the telehandler dashboard and check the lower triangle count against spoke contact and hand positions](model-reviews/telehandler-20261224.md#dashboard-and-steering-rim)
 - [x] [Support the telehandler seat and verify driver fit and cab rendering](model-reviews/telehandler-20261224.md#suspended-operator-seat)
-- [ ] Reduce the close-up cost of the woven pads while preserving driver fit.
+- [x] [Compare telehandler shadow meshes and packed grain maps in four views](model-reviews/telehandler-20261224.md#woven-pad-rendering-trials)
+- [ ] Reduce the close-up cost of the woven pads while preserving driver fit. Profile the GPU before further material changes.
 - [x] [Reuse the graphite finish on seven telehandler cab shafts and verify frame 48](test-reviews/clinic-oak.md#telehandler-cab-finish)
 - [x] [Prepare the oak before driving and compare eight eastern clinic runs](test-reviews/clinic-oak.md)
 - [x] [Prepare the telehandler cover before the eastern drive and trace the remaining tree hitch](test-reviews/clinic-east-cover.md)

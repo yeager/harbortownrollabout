@@ -76,3 +76,17 @@ The four yard views used lift 0.4 and extension 1.2 with the pallet hidden for t
 Raise detail from 65 to 70 and materials from 55 to 60. The worn face is still a uniform tint, the hoses remain simplified and the pallet wood lacks grain. Overall 60/100.
 
 The isolated model grew from 7,566 to 7,638 visible triangles. Linux llvmpipe Compatibility with directional shadows, moving camera, BAAB ABBA, four warmup frames and twelve timed frames per block. The three fork views and raised full machine took 20.94 → 20.75, 17.73 → 15.23, 24.44 → 21.58 and 20.93 → 20.32 median ms/frame. Draws changed from 65/26/75/148 to 65/26/75/147. This single comparison checks for obvious regressions and does not establish a general FPS improvement.
+
+## Woven pad rendering trials
+
+At `470128e8` the six pads already share one opaque draw. I compared the complete machine with each trial on Linux Radeon integrated graphics, Godot NG `26443087b`, Compatibility, 960 × 760, VSync off, directional shadows on. For each of the four views I alternated baseline and trial in ABBA BAAB order. Each block repeated the same camera movement with 12 settling frames and 32 measured frames. The table gives median block time in milliseconds for the fabric close-up and the number of differing RGB pixels in the final frame of that view.
+
+| Trial | Baseline | Trial | Changed pixels |
+| --- | ---: | ---: | ---: |
+| Position-only shadows on all fixed batches | 3.246 | 3.227 | 1,023 |
+| Shadows retaining positions and normals | 4.532 | 4.661 | 0 |
+| Normal XY and roughness B shared by both standard samplers | 3.215 | 3.226 | 0 |
+| Single grain lookup with default spatial lighting | 3.868 | 3.640 | 26,965 |
+| Single grain lookup with explicit Burley diffuse and Schlick GGX | 3.217 | 3.223 | 0 |
+
+The shadow trials reduced upholstery vertices from 810 to 288 and 292 respectively in the shadow pass. Both kept 7,638 visible machine triangles. The trials matching the close-up also matched the quarter, side and extended views exactly. The final shader yielded median times of 2.110 → 2.091, 3.454 → 3.469 and 1.126 → 1.125 ms in those three views. No visually equivalent trial demonstrated a fabric speedup. Keep the existing material and driver fit. Revisit if a GPU profile identifies a different bottleneck. These isolated results do not measure city driving or Windows performance.
