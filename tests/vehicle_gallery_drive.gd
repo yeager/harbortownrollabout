@@ -30,8 +30,19 @@ func check_rally_wells(car: Node3D) -> bool:
 				var roof := liner.intersect_ray(start, Vector3.UP)
 				if back.is_empty() or roof.is_empty():
 					return false
-				if absf(back.position.x - side * .455) > .001 or roof.position.y < .585:
+				var expected_x := .625 if axle < 0 else .455
+				if absf(back.position.x - side * expected_x) > .001 or roof.position.y < .585:
 					return false
+		# Looking past the rear tire must hit the lining before the cabin paint.
+		for angle in [-.15, -.30, -.45]:
+			var sample_point := Vector3(side * .75, .293 + .30 * cos(angle), -1.112 - .30 * sin(angle))
+			var direction: Vector3 = Vector3.LEFT * side
+			var lining_hit := liner.intersect_ray(sample_point, direction)
+			var body_hit := panel.intersect_ray(sample_point, direction)
+			if lining_hit.is_empty() or body_hit.is_empty():
+				return false
+			if absf(lining_hit.position.x) <= absf(body_hit.position.x):
+				return false
 	return true
 
 

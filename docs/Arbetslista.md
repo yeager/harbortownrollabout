@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Hide the rally coupe cabin paint behind both rear wheel linings](model-reviews/district-fleet.md#rear-lining-depth).
 - [x] [Line the four rally coupe arches and check the rims and steering clearance](model-reviews/district-fleet.md#rally-coupe-wheel-wells).
 - [x] [Check hidden faces on the bus, rally coupe, ambulance and fire engine against the station drive](test-reviews/station-fleet-backfaces.md).
 - [x] [Skip repeated front wheel rotations in traffic and verify forward, reverse and bridge contact](test-reviews/traffic-steering-writes.md).

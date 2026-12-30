@@ -30,7 +30,10 @@ static func _wheel_wells() -> MeshInstance3D:
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for side in [-1, 1]:
 		for axle in [-1.112, 1.112]:
-			var center := Vector3(side * .455, .293, axle)
+			# Rear tires only spin. Place their backing ahead of the painted cabin
+			# wall while leaving space for the front wheels to turn.
+			var inner_x := .625 if axle < 0 else .455
+			var center := Vector3(side * inner_x, .293, axle)
 			var prior_edge := Vector3.ZERO
 			var prior_lip := Vector3.ZERO
 			var previous := Vector3.ZERO
@@ -38,7 +41,7 @@ static func _wheel_wells() -> MeshInstance3D:
 				var angle: float = lerpf(-1.74, 1.74, float(i) / STEPS) * side
 				var radial := Vector3(0, cos(angle), sin(angle))
 				var point := center + radial * .310
-				var edge := point + Vector3(side * (.350 + .056 * maxf(0, radial.y)), 0, 0)
+				var edge := point + Vector3(side * (.805 - inner_x + .056 * maxf(0, radial.y)), 0, 0)
 				var lip := edge + radial * .050
 				if i > 0:
 					surface.set_normal(Vector3.RIGHT * side)
