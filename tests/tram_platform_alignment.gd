@@ -10,9 +10,27 @@ func verify() -> void:
 	game.set_process(false)
 	var tram = game.tram
 	var shared_backrest: MultiMesh
+	var shared_frame: Mesh
 	assert(tram.stations.size() == 4)
 	for station: Node3D in tram.stations:
 		var seat := station.get_node("Bench seat") as MeshInstance3D
+		var frame := station.get_node("Bench frame") as MeshInstance3D
+		assert(frame.position == seat.position and frame.mesh.get_surface_count() == 1)
+		assert(shared_frame == null or shared_frame == frame.mesh)
+		shared_frame = frame.mesh
+		var finish := frame.mesh.surface_get_material(0) as StandardMaterial3D
+		assert(finish.vertex_color_use_as_albedo and finish.normal_enabled and finish.cull_mode == BaseMaterial3D.CULL_BACK)
+		assert(finish.roughness_texture and finish.normal_texture)
+		var platform := station.get_node("Island platform") as MeshInstance3D
+		var top := platform.position.y + platform.get_aabb().end.y
+		var feet := Vector2(INF, INF)
+		var vertices: PackedVector3Array = frame.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		for vertex in vertices:
+			var point := frame.transform * vertex
+			var side := 0 if point.z < 0 else 1
+			feet[side] = minf(feet[side], point.y)
+			assert(point.x < 3.7865, "Bench support intersects the windscreen")
+		assert(absf(feet.x - top) < .0001 and absf(feet.y - top) < .0001)
 		var boards := (station.get_node("Bench back slats") as MultiMeshInstance3D).multimesh
 		var bolts := (station.get_node("Bench slat fasteners") as MultiMeshInstance3D).multimesh
 		assert(boards.instance_count == 3 and bolts.instance_count == 6)

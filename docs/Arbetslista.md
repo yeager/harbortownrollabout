@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Seat the tram bench feet on the platform and combine the supports at all four stops](model-reviews/tram-bench-seat-20261219.md#anchored-frame).
 - [x] [Skip tram curve checks beyond the last indexed column and compare ground heights on two drives](test-reviews/road-height-grid-20261227.md#eastern-limit-of-curved-tram-surfaces).
 - [x] [Compare the three local Tripo pedestrians at three distances](model-reviews/quay-tripo-standing.md#street-and-portrait-check).
 - [x] [Fit the police observation pod, darken rear glazing and combine fixed fittings](model-reviews/autonomous-helicopters.md#observation-camera-and-cabin).

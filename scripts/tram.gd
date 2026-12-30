@@ -822,6 +822,15 @@ func _ready() -> void:
 	set_station_clocks(world.school_hour_hand.rotation.z, world.school_minute_hand.rotation.z)
 	var bench := preload("res://environment/tram_bench_seat.glb").instantiate()
 	var seat_mesh := (bench.find_child("Slatted seat", true, false) as MeshInstance3D).mesh
+	var frame_mesh := (bench.find_child("Bench frame", true, false) as MeshInstance3D).mesh
+	var coating := frame_mesh.surface_get_material(0) as StandardMaterial3D
+	# The closed frame has its own UV islands. Sample the coating directly.
+	coating.cull_mode = BaseMaterial3D.CULL_BACK
+	coating.uv1_scale = Vector3(3, 3, 1)
+	coating.normal_enabled = true
+	coating.normal_texture = preload("res://art/surfaces/fine_grain_normal.png")
+	coating.roughness_texture = preload("res://art/surfaces/fine_grain_rm.png")
+	coating.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
 	bench.free()
 	for i in STATION_CENTRES.size():
 		var point: Vector2 = STATION_CENTRES[i]
@@ -1004,14 +1013,11 @@ func _ready() -> void:
 		slats.name = "Bench back slats"
 		slats.multimesh = backrest
 		station.add_child(slats)
-		for z in [-.9,.9]:
-			world._make_box("Bench leg",Vector3(.25,.44,.08),Vector3(3.53,.55,z),Color("#49565c"),false,station)
-			world._make_box("Bench floor plate", Vector3(.30, .026, .15),
-				Vector3(3.53, .316, z), Color("#49565c"), false, station)
-			world._make_box("Bench backrest upright", Vector3(.044, .55, .065),
-				Vector3(3.758, .934, z), Color("#49565c"), false, station)
-			world._make_box("Bench seat bracket", Vector3(.36, .050, .10),
-				Vector3(3.61, .749, z), Color("#49565c"), false, station)
+		var frame := MeshInstance3D.new()
+		frame.name = "Bench frame"
+		frame.mesh = frame_mesh
+		frame.position = seat.position
+		station.add_child(frame)
 		var bench_fasteners := MultiMeshInstance3D.new()
 		bench_fasteners.name = "Bench slat fasteners"
 		bench_fasteners.multimesh = fasteners

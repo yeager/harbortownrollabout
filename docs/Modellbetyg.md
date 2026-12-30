@@ -211,7 +211,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Lotten deckhand, local Tripo cast](model-reviews/quay-tripo-standing.md#lotten-upper-deck) | 75 | 75 | 75 | 65 | 65 | 60 | **60/100** |
 | [Outdoor hockey rink](model-reviews/ice-rink-20261223.md#slab-and-ice-materials) | 75 | 65 | 70 | 65 | 60 | 75 | **60/100** |
 | [Arcade and school bench](model-reviews/arcade-bench.md#oak-boards) | 75 | 65 | 70 | 60 | 65 | 70 | **60/100** |
-| [Tram shelter bench](model-reviews/tram-bench-seat-20261219.md#timber-revision) | 70 | 65 | 70 | 60 | 65 | 70 | **60/100** |
+| [Tram shelter bench](model-reviews/tram-bench-seat-20261219.md#anchored-frame) | 70 | 70 | 70 | 65 | 65 | 75 | **65/100** |
 
 ### Gallery entries in actual menu order
 

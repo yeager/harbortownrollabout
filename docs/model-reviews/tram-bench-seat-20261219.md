@@ -29,3 +29,29 @@ Compared with the Hässelby photographs above, the former red seat was considera
 The provisional minimum rises from 45 to 60. The broad board proportions and hardware read clearly. Square backrest edges, repeated grain and absent wear still limit realism. Night and wet-weather appearances remain ungraded.
 
 The platform alignment test passed all 36 train cases and checks shared finish and instance counts at every stop. Graphical execution also verified three board positions and six bolt positions per stop. A standalone headless probe returned identity for a translated instance, so transform assertions require a graphical renderer.
+
+## Anchored frame
+
+[All four stops in daylight and Lindparken at night](../verification/tram-bench-frame.jpg). Old supports on the left. The [Desford steel frame](https://www.broxap.com/desford-i.html) and [surface-mounted flanges](https://www.bench-outdoor.com/sale-36778447-flange-surface-mounted-outdoor-wooden-bench-with-backrest-oem-odm.html) informed the junctions between the wood, steel and ground. The profiles are original. The earlier floor plates started at platform-local Y 0.303 m over the 0.290 m slab. The legs started another millimetre above the plate tops.
+
+Each new pedestal flares onto a bolted flange, widens under the boards and continues up behind the backrest. The plate bottoms now sit at 0.290 m. The supports stop 8.5 mm short of the glass. The first dark coating lost its outline in shadow. Lighter blue-grey vertex colours, fine-grain normals and mapped roughness give a clearer edge. The anchor heads still share the coating response. Repeated timber grain, sharp backrest edges and absent wear limit the provisional score to 65/100.
+
+Rebuild using the Blender command above. Bob 1.3.1 found two watertight meshes in the delivered GLB. Blender 5.3.1 inspected both the source and GLB after reimport. Welding split vertices at 1 µm for inspection found eight closed parts per mesh, outward winding, UVs and no zero-area faces. The supports meet the underside of the timber. Sorted seat triangle positions and node transforms match 71eb5ddd. The original roadside collider and board positions are unchanged.
+
+The four stops share one 440-triangle frame, replacing eight boxes totalling 96 triangles per stop. Each stop now submits one frame surface per pass. The 512-triangle timber seat remains separate. The pinned NG 26443087b platform test checks both flange bottoms against each slab, glass clearance, shared mesh and coating. All 36 alignment cases passed. The street tram test passed all four stops, boarding, alighting and pedestrian protection.
+
+### Frame rendering cost
+
+The first material used triplanar paint detail. Despite fewer submissions, it increased median time in four of five views in both orders. The final material uses the frame UVs for the normal and roughness maps and culls back faces after verifying the winding of every closed piece.
+
+The Linux Compatibility comparison used llvmpipe at 960 × 760 with an 18 m camera far plane and the city paused. At each stop a temporary script switched between the eight original boxes and the joined frame on all platforms. Each version had eight blocks of four measured frames, with four settling draws before each block. The order was ABBA BAAB twice. Times are median milliseconds per frame. Counts include shadows and other visible scenery.
+
+| View | Draws before → after | Frame ms before → after |
+| --- | ---: | ---: |
+| Verkstadstorget foot | 208 → 195 | 66.30 → 62.47 |
+| Lindparken in daylight | 248 → 231 | 97.72 → 93.80 |
+| Västra torget | 1,072 → 1,056 | 106.90 → 122.34 |
+| Norra allén | 294 → 280 | 65.74 → 66.70 |
+| Lindparken at night | 205 → 191 | 82.94 → 83.80 |
+
+Submissions fell in every view. Two views rendered faster, two cost about 1 ms more and the view at Västra torget cost 15.44 ms more. That view also varied considerably between the first and second sequence, with the original frame at 127.99 and 89.85 ms respectively. The geometric fit and reduction in draws are verified. Overall FPS and Windows performance remain open.

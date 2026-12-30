@@ -139,7 +139,7 @@
 | [toy_canopy.glb](<../environment/toy_canopy.glb>) | 1,308 | 6 | 0 |
 | [toy_plush.glb](<../environment/toy_plush.glb>) | 5,132 | 5 | 0 |
 | [toy_rail.glb](<../environment/toy_rail.glb>) | 2,702 | 6 | 0 |
-| [tram_bench_seat.glb](<../environment/tram_bench_seat.glb>) | 512 | 1 | 0 |
+| [tram_bench_seat.glb](<../environment/tram_bench_seat.glb>) | 952 | 2 | 0 |
 | [tram_clock.glb](<../environment/tram_clock.glb>) | 1,224 | 3 | 0 |
 | [tram_platform_information.glb](<../environment/tram_platform_information.glb>) | 176 | 4 | 0 |
 | [umbrella_canopy.glb](<../environment/umbrella_canopy.glb>) | 768 | 2 | 0 |
