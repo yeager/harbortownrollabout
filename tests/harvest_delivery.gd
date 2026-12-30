@@ -543,6 +543,22 @@ func assert_rim_contact(farm: Node) -> void:
 	var hand: Node3D = farm.operator.get_meta("arms")[0].get_node("Hand")
 	var grip: Vector3 = hand.to_global(farm.city.PALM_GRIP) - steering.global_position
 	assert(absf(grip.dot(axis)) < .002 and absf(grip.length() - .162) < .002)
+	# Measure the skin against the nominal tube, including triangle interiors.
+	var skin := (hand as MeshInstance3D).mesh.get_faces()
+	var nearest := INF
+	var finger_edges := Vector2(INF, INF)
+	for i in range(0, skin.size(), 3):
+		var middle := (skin[i] + skin[i + 1] + skin[i + 2]) / 3.0
+		for point: Vector3 in [skin[i], skin[i + 1], skin[i + 2], middle]:
+			var p := hand.to_global(point) - steering.global_position
+			var gap := Vector2(p.slide(axis).length() - .162, p.dot(axis)).length() - .016
+			nearest = minf(nearest, gap)
+			if point.z < -.012:
+				finger_edges.x = minf(finger_edges.x, gap)
+			if point.z > .012:
+				finger_edges.y = minf(finger_edges.y, gap)
+	assert(absf(nearest) < .0015, "Steering hand must meet the rim without deep clipping")
+	assert(finger_edges.x < .002 and finger_edges.y < .002)
 
 func check_rear_steering(farm: Node, hubs: Array[Vector3], direction: int) -> void:
 	assert_rim_contact(farm)

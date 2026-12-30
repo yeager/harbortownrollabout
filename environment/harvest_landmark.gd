@@ -55,6 +55,7 @@ var shown_fill := -1.0
 var steering_wheel: Node3D
 const RIM_AXIS := Vector3(0, -.441, .897)
 var wheel_rest := Basis.IDENTITY
+var rim_hands: Dictionary[float, ArrayMesh] = {}
 var steering_wheel_angle := 0.0
 var operator: Node3D
 var lever_grip: MeshInstance3D
@@ -235,9 +236,38 @@ func _build_operator() -> void:
 		leg.hide()
 	operator.hide()
 
+# Open the curled hand around the combine's 32 mm rim once per driver size.
+func _rim_hand(size: float) -> ArrayMesh:
+	if rim_hands.has(size):
+		return rim_hands[size]
+	var data := preload("res://characters/GrippingHand.obj").surface_get_arrays(0)
+	var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+	for i in points.size():
+		var p := points[i]
+		var offset := (p - Vector3(-.035, -.033, 0)) * size
+		var radius := Vector2(.162 + offset.x, offset.z).length()
+		var section := Vector2(radius - .162, offset.y)
+		var distance := section.length()
+		if distance > 0.0 and distance < .031:
+			# Preserve some fingertip thickness at the inner surface.
+			var fitted := section * (1.0 + .015 * pow(1.0 - distance / .031, 2) / distance)
+			offset.x = sqrt(pow(.162 + fitted.x, 2) - offset.z * offset.z) - .162
+			offset.y = fitted.y
+		var weight := 1.0 - smoothstep(.01, .06, p.y)
+		points[i] = p.lerp(city.PALM_GRIP + offset / size, weight)
+	data[Mesh.ARRAY_VERTEX] = points
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
+	var builder := SurfaceTool.new()
+	builder.create_from(mesh, 0)
+	builder.generate_normals()
+	rim_hands[size] = builder.commit()
+	return rim_hands[size]
+
 func _seat_operator() -> void:
 	var size := .64 if city.play_as_alma else .70
 	operator.scale = Vector3.ONE * size
+	operator.get_meta("arms")[0].get_node("Hand").mesh = _rim_hand(size)
 	operator.position = Vector3(0, 2.548 - .66 * size, -1.952)
 	var old_pose := operator.get_node_or_null("Combine driving legs")
 	if old_pose:
@@ -260,7 +290,13 @@ func _pose_operator_hands() -> void:
 	var grip := Vector3(.15,.053,.025).rotated(RIM_AXIS.normalized(),
 		clampf(steering_wheel_angle, -.35, .35) - steering_wheel_angle)
 	var rim := steering_wheel.to_global(grip)
-	city._fit_combine_hand(arms[0], rim)
+	var arm: Node3D = arms[0]
+	var hand := arm.get_node("Hand") as MeshInstance3D
+	var local := arm.global_basis.orthonormalized().inverse() * steering_wheel.global_basis
+	var up := local * -RIM_AXIS.normalized()
+	var radial := (local * grip).slide(up).normalized()
+	hand.basis = Basis(radial, up, -radial.cross(up))
+	city._fit_driver_arm(arm, rim, Vector3.UP * .060)
 	city._fit_combine_hand(arms[1], lever_grip.to_global(lever_grip.get_aabb().get_center()) + Vector3.UP * .043)
 
 func _mount_cab_controls(model: Node3D) -> void:
