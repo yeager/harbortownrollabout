@@ -4,9 +4,19 @@ func _initialize() -> void:
 	var truck := preload("res://vehicles/ladder_truck.glb").instantiate()
 	var counts := {"Rescue red enamel": 0, "Satin locker aluminium": 0, "Ladder tyre rubber": 0}
 	var valid := true
+	var bumper_panels := 0
 	for part: MeshInstance3D in truck.find_children("*", "MeshInstance3D", true, false):
 		for index in part.mesh.get_surface_count():
 			var mat := part.get_active_material(index) as StandardMaterial3D
+			if part.name.begins_with("Front bumper ") and not part.name.begins_with("Front bumper fog lamp"):
+				bumper_panels += 1
+				if not mat or mat.resource_name != "Ladder bumper enamel" or mat.metallic != 0.0 \
+						or mat.albedo_color.v < .65 or mat.albedo_color.s > .1 \
+						or not mat.normal_enabled or not mat.normal_texture or not mat.roughness_texture \
+						or not (part.mesh.surface_get_format(index) & Mesh.ARRAY_FORMAT_TEX_UV):
+					printerr("Unexpected bumper finish on ", part.name)
+					valid = false
+				continue
 			if not mat or not counts.has(mat.resource_name):
 				continue
 			counts[mat.resource_name] += 1
@@ -22,6 +32,6 @@ func _initialize() -> void:
 				valid = false
 			if not (part.mesh.surface_get_format(index) & Mesh.ARRAY_FORMAT_TEX_UV):
 				valid = false
-	print("Ladder materials ", counts, " valid ", valid)
+	print("Ladder materials ", counts, " bumper panels ", bumper_panels, " valid ", valid)
 	truck.free()
-	quit(0 if valid and counts["Rescue red enamel"] >= 50 and counts["Satin locker aluminium"] == 6 and counts["Ladder tyre rubber"] == 6 else 1)
+	quit(0 if valid and bumper_panels == 5 and counts["Rescue red enamel"] >= 50 and counts["Satin locker aluminium"] == 6 and counts["Ladder tyre rubber"] == 6 else 1)

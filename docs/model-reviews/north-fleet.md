@@ -200,6 +200,18 @@ The pinned engine passed ladder_lockers, ladder_finishes and the gallery drive f
 
 Six isolated Linux llvmpipe views compared 442abfb3 against the combined mesh and finish revision at 960 × 760 in Compatibility. Each view used ABBA BAAB, four settling frames and twelve timed frames per block. Draw counts matched in every view. Primitive differences ranged from −1,464 to +1,872 with distance and shadows. Mean frame time across the 24 blocks per variant went from 95.86 to 96.86 ms, while the median went from 93.33 to 91.30 ms. The rear plate close-up was slower (median 129.59 to 143.79 ms) under concurrent CPU load. No sustained FPS gain established.
 
+### Ladder truck front apron
+
+The [Stockholm delivery photograph](https://www.magirusgroup.com/de/en/serving-heroes/deliveries/detail/delivery/fifth-of-six-m32l-as-for-stockholm-04-2024/) shows a light bumper contrasting with a red cab and dark lower intake. Follow that separation on the in-game truck. Its three-axle chassis and existing equipment layout remain distinct from the photographed vehicle.
+
+The wraparound panels, step returns and upper bridge carried a second red material with metallic 0.22 and no surface maps. The five parts now share a pale dielectric enamel with roughness 0.36, fine-grain normal and roughness maps. The lamp bezels, reflectors and lenses retain their finishes. The source GLB and editable scene are unchanged. The importer assigns the runtime finish.
+
+The [station views](../verification/ladder-apron.jpg) compare previous and revised finishes on the same player vehicle, from the front and both corners. On pinned Linux Compatibility, Radeon at 960 × 760, the three views changed 29,870, 21,775 and 31,973 pixels within the apron bounds. Each retained its draw and primitive counts. A fourth, wider station angle was behind a wall and was discarded. This is a material correction. No frame rate or rating change claimed.
+
+The expanded ladder_finishes scenario failed on all five previous panels and passed after reimport. Local transforms, surface arrays and detail indices matched across all 938 mesh nodes. The truck retained 153,190 full-detail triangles, with 112,040 on 814 closed surfaces. Tests passed for closed_vehicle_surfaces, ladder_lockers, parked_vehicle_lod, fire_engine_driver and pancake_rescue.
+
+The original capture position showed the rear. The [new road portrait](../verification/ladder-road.png) shows the apron, both visible rear wheels and the basket within the gallery crop. Reproduce with `tools/capture_menu_locations.gd`, `MENU_CAPTURE_ONLY=36` and an absolute `MENU_CAPTURE_OUT` on a 1280 × 720 display. Only tile 36 changed in the atlas. The reimported tile matched the 256 × 128 capture. The filtered vehicle_gallery_drive scenario confirmed menu selection, movement, steering, braking and reverse.
+
 ## Timber drying checks
 
 The [Woodcraft cut log photograph](https://www.woodcraft.com/blogs/magazine/hot-new-tools-issue-24) shows drying checks extending inward from the rim. The seven logs now use different grain offsets on opposite cuts. Each end has a separate check direction and the slit tapers toward the pith. Width is an artistic estimate. The existing texture supplies the slight deflection. The shader filters narrow checks at distance without adding geometry or texture reads.

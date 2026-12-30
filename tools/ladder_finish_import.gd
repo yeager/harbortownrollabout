@@ -15,6 +15,22 @@ func _post_import(scene: Node) -> Object:
 		if part.name == &"Windscreen" or part.name.begins_with("Cab side glazing"):
 			glazing[part.mesh] = true
 			continue
+		# Keep the separate fog lamp optics and rubber bezels on the light apron.
+		if part.name.begins_with("Front bumper ") and part.mesh.surface_get_material(0).resource_name.begins_with("Rescue red enamel"):
+			if not finishes.has("bumper"):
+				var enamel := StandardMaterial3D.new()
+				enamel.resource_name = "Ladder bumper enamel"
+				enamel.albedo_color = Color("#c2c5c3")
+				enamel.roughness = .36
+				enamel.metallic_specular = .32
+				enamel.normal_enabled = true
+				enamel.normal_texture = preload("res://art/surfaces/fine_grain_normal.png")
+				enamel.normal_scale = .28
+				enamel.uv1_scale = Vector3.ONE * 12.0
+				Surface.apply_microfinish(enamel, "paint")
+				finishes["bumper"] = enamel
+			part.mesh.surface_set_material(0, finishes["bumper"])
+			continue
 		var shutter := part.name.begins_with("Ribbed aluminium locker shutter")
 		if not shutter and not part.name.begins_with("Road tire"):
 			continue
