@@ -1255,6 +1255,10 @@ func check_driving(game) -> void:
 						printerr("Incorrect front windscreen transparency for ", model.name, ": ", pane.get_active_material(0), " mode=", glass.transparency if glass else -1, " alpha=", glass.albedo_color.a if glass else -1.0)
 						quit(1)
 						return
+		if index == game.STAINLESS_COUPE and not check_stainless_grille():
+			printerr("The stainless coupe needs three exposed lower grille bars and a recessed backing")
+			quit(1)
+			return
 		if index == game.A_TRACTOR:
 			if not _check_pickup_bodywork():
 				quit(1)
@@ -2797,6 +2801,25 @@ func check_belt_roll(tracks: RefCounted, before: Vector2, direction: float, vehi
 			return false
 	return true
 
+
+func check_stainless_grille() -> bool:
+	var coupe := preload("res://vehicles/stainless_coupe.glb").instantiate()
+	var trim := coupe.find_child("Body and fittings", true, false) as MeshInstance3D
+	var panel := TriangleMesh.new()
+	var ready := trim != null and panel.create_from_faces(trim.get_parent().transform * trim.transform * trim.mesh.get_faces())
+	coupe.free()
+	if not ready:
+		return false
+	# All three bars must project beyond a continuous recessed backing.
+	for x in [-.46, 0.0, .46]:
+		for y in [.402, .446, .49]:
+			var bar := panel.intersect_ray(Vector3(x, y, 2.5), Vector3.FORWARD)
+			var gap := panel.intersect_ray(Vector3(x, y + .018, 2.5), Vector3.FORWARD)
+			if bar.is_empty() or gap.is_empty() or absf(bar.position.z - 2.272) > .001:
+				return false
+			if absf(gap.position.z - 2.257) > .001:
+				return false
+	return true
 
 func _check_pickup_bodywork() -> bool:
 	# Inspect the imported mesh before runtime batching and player paint overrides.

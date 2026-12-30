@@ -243,7 +243,7 @@ def bodywork(car,paint,kind,axles,r,nose,end,belt,deck):
         body.box((0,.602,nose+.003),(1.212,.159,.059),BLACK,.024)
         for i in range(3):
             body.box((0,.542+i*.054,nose-.031),(1.137,.018,.021),STEEL)
-    if low:
+    if low and kind != SS:
         body.box((0,.437,nose+.005),(1.006,.089,.057),BLACK,.013)
     cabin(car,paint,kind,deck,belt)
 
@@ -424,10 +424,11 @@ def lamps(car,paint,kind,nose,end,head,tail,reverse):
                        for x,d in [(.492,-.031),(.842,-.031),(.91,.028),(.936,.082)]],"566069")
             body.box((s*.727,.437,nose-.032),(.225,.108,.021),BLACK,.009)
         body.box((0,.567,nose-.016),(1.857,.104,.125),"252930",.055)
-        body.box((0,.414,nose+.025),(1.035,.172,.074),BLACK)
+        body.box((0,.437,nose+.025),(1.035,.178,.074),BLACK)
         for y in (.402,.446,.49):
             body.box((0,y,nose-.018),(.977,.013,.018),"596269")
-        body.box((0,.628,nose+.035),(1.802,.393,.151),TRIM,.063)
+        # End the upper fascia inside the impact strip, clear of the lower grille.
+        body.box((0,.66975,nose+.035),(1.802,.3095,.151),TRIM,.063)
         body.box((0,.726,nose-.042),(1.771,.187,.041),BLACK,.013)
         for i in range(6):
             body.box((0,.663+i*.026,nose-.066),(.79,.012,.014),STEEL)

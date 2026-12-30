@@ -35,7 +35,7 @@ Blender game QA passed for the sources and reimported models. We retained the op
 | classic_pickup | Body and fittings 5708, Everyday enamel 2588, Fixed glazing 48, Headlight lens 184, Reverse lamp 56, Steering rim 416, Tail lamp 56, Tire and alloy 1360, Tire and alloy.001 1360, Tire and alloy.002 1360, Tire and alloy.003 1360 | 14496 |
 | trail_suv | Body and fittings 6232, Tailgate spare 2180, Everyday enamel 1500, Fixed glazing 48, Headlight lens 152, Reverse lamp 152, Steering rim 416, Tail lamp 152, Tire and alloy 2180, Tire and alloy.001 2180, Tire and alloy.002 2180, Tire and alloy.003 2180 | 19552 |
 | grand_tourer | Body and fittings 4440, Everyday enamel 2640, Fixed glazing 48, Headlight lens 240, Reverse lamp 152, Steering rim 416, Tail lamp 152, Tire and alloy 1460, Tire and alloy.001 1460, Tire and alloy.002 1460, Tire and alloy.003 1460 | 13928 |
-| stainless_coupe | Body and fittings 6152, Everyday enamel 2472, Fixed glazing 48, Headlight lens 304, Reverse lamp 152, Steering rim 416, Tail lamp 152, Tire and alloy 1556, Tire and alloy.001 1556, Tire and alloy.002 1556, Tire and alloy.003 1556 | 15920 |
+| stainless_coupe | Body and fittings 6076, Everyday enamel 2472, Fixed glazing 48, Headlight lens 304, Reverse lamp 152, Steering rim 416, Tail lamp 152, Tire and alloy 1556, Tire and alloy.001 1556, Tire and alloy.002 1556, Tire and alloy.003 1556 | 15844 |
 
 ## V12 grand tourer
 
@@ -108,3 +108,11 @@ The refreshed menu portrait passed the gallery drive through steering, braking a
 The [finish comparison](../test-reviews/classic-pickup-finish.csv) repeats the route above against 46598128. Runs 1 and 2 compare the finish alone in opposite orders, run 3 adds the first liners, and runs 4 and 5 compare the final curved wings and liners with the new finish against the original. Each pair uses the same recorded poses. The isolated final model retained 29, 30, 27 and 36 draws. Median block times in milliseconds for rear, rear quarter, front quarter and distant views changed from 1.792 to 2.000, 1.342 to 1.239, 1.250 to 1.159 and 0.810 to 0.781. Each view used four 32-frame blocks per variant after 12 settling frames each.
 
 Across the final two runs in opposite orders, all 1,536 measured frames retained focus and all 12 captures matched their counterparts byte for byte. The new pickup had lower wall time in seven of twelve pairs on each segment. Median paired changes at steps 250 and 310 were −3.45% and −4.02% for wall time, +1.73% and +2.30% for GPU time and zero for draws. The step 250 wall time changed direction between runs (+8.69% then −11.11%). This is a visual improvement with a small increase in submitted geometry. The timing variation prevents a reliable FPS claim.
+
+## Stainless coupe lower intake
+
+The [MotorTrend front view](https://www.motortrend.com/news/perfectly-restored-delorean-dmc-12) guided the separation of the impact strip and lower intake. The panel behind the bumper previously masked two bars. The revised panel ends inside the strip, with a single backing 15 mm behind the bars. The [in-game comparison](../verification/stainless-intake.jpg) shows the original on the left and the revision on the right in dry daylight, dry night, wet night and wet daylight. The material limitation above remains, so the score stays at 60.
+
+The gallery test checks the three bars and backing at left, centre and right. This failed on the old import and passed on the revision. The picture menu drive passed. Bob reported closed meshes and both Blender and GLB tyre sweeps cleared 136 poses. Removing the duplicate insert saved 76 triangles.
+
+On Linux Radeon Compatibility at 960 × 760 with shadows and indicators, four isolated views each submitted 228 fewer primitives with unchanged draw counts. Median block means in ms were 7.021 → 7.678 close, 1.265 → 1.384 rear quarter, 1.098 → 1.091 front quarter and 0.825 → 0.706 distant rear (ABBA then BAAB, 12 settling and 32 measured frames per block). Results were mixed.
