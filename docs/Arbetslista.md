@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Reject two slower window frame grouping trials on the moving night route](test-reviews/quay-sash-groups.md#moving-night-comparison)
 - [x] [Review the quay restaurant and replace overexposed upper windows](model-reviews/quay-restaurant.md)
 - [x] [Register camera blockers by group and verify the restaurant upper floor](test-reviews/quay-coverage.md)
 - [x] [Fit the sawmill doors to the ground and shade the corrugated walls](test-reviews/sawmill-coverage.md#sawmill-doors-and-cladding)
