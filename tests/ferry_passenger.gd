@@ -397,7 +397,14 @@ func check_localized_button(game: Node, key: String, arguments: Array = []) -> b
 	return true
 
 func check_mooring_lines(game: Node) -> bool:
-	for berth in game.moorings:
+	var shore := game.get_node("Pontoon fittings")
+	var metal := (shore.get_node("Deck cleats") as MultiMeshInstance3D).multimesh
+	var eyes := (shore.get_node("Deck rope eyes") as MultiMeshInstance3D).multimesh
+	var silhouettes := (shore.get_node("Distant cleats") as MultiMeshInstance3D).multimesh
+	for batch in [metal, eyes, silhouettes]:
+		assert(batch.instance_count == 2 * game.moorings.size())
+	for berth_index in game.moorings.size():
+		var berth: Dictionary = game.moorings[berth_index]
 		var buoy: Node3D = berth.buoy
 		var boat: Node3D = berth.boat
 		var splice: MeshInstance3D = berth.splice
@@ -452,12 +459,29 @@ func check_mooring_lines(game: Node) -> bool:
 				assert(boat_end.distance_to(bow) < .0001)
 			else:
 				# Check the full rope radius above the deck until it clears the transom.
-				var lead := boat.to_local(berth.cleats[index - 1].global_position) - tip
-				assert(lead.x > 0)
-				assert(tip.y + minf(0, lead.y * (2.55 - tip.x) / lead.x) > .58 + .016)
-			var anchor: Node3D = berth.splice_end if index == 0 else berth.cleats[index-1]
+				var shore_end: Vector3 = berth.shore_ends[index - 1]
+				assert(shore_end.x < 85.1 and shore_end.y > -.505 + .016)
+				if DisplayServer.get_name() != "headless":
+					var slot: int = 2 * berth_index + index - 1
+					var fitting := metal.get_instance_transform(slot)
+					assert(eyes.get_instance_transform(slot).is_equal_approx(fitting))
+					assert((fitting * game.DECK_EYE_TIP).distance_to(shore_end) < .0001)
+					var far_pose := silhouettes.get_instance_transform(slot)
+					assert(silhouettes.mesh.get_aabb().has_point(far_pose.affine_inverse() * shore_end))
+				var local_end := boat.to_local(shore_end)
+				assert(local_end.x > tip.x and tip.x >= 2.55)
+				assert(boat_end.x < shore_end.x)
+				assert(clears_edge(tip, local_end, Vector2(2.55, .58)))
+				assert(clears_edge(boat_end, shore_end, Vector2(85.1, -.505)))
+			var anchor: Vector3 = berth.splice_end.global_position if index == 0 else berth.shore_ends[index-1]
 			var boat_tip := Vector3.UP if index == 0 else Vector3.DOWN
-			if line.to_global(boat_tip*.5).distance_to(boat_end) > .001 or line.to_global(-boat_tip*.5).distance_to(anchor.global_position) > .001:
+			if line.to_global(boat_tip*.5).distance_to(boat_end) > .001 or line.to_global(-boat_tip*.5).distance_to(anchor) > .001:
 				printerr("Mooring line missed an attachment point at wave time ", game.wave_time)
 				return false
 	return true
+
+# Both lines start beyond the deck edge. Include the rope radius at oblique angles.
+func clears_edge(start: Vector3, end: Vector3, edge: Vector2) -> bool:
+	var nearest := Geometry2D.get_closest_point_to_segment(edge,
+			Vector2(start.x, start.y), Vector2(end.x, end.y))
+	return nearest.distance_to(edge) > .016

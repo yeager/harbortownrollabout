@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit 14 shore loops, check deck and pontoon clearance through ferry wakes and batch the shore fittings](model-reviews/deck-cleats.md#pontoon-ends).
 - [x] [Fit all 21 boat ends around deck cleats and check the line clearance through a complete ferry cycle](model-reviews/deck-cleats.md).
 - [x] [Thread all seven bow lines through their buoy eyes, verify the loops under pitch and bound the stern wake](model-reviews/buoy-loops.md).
 - [x] [Turn local Tripo residents toward the listener, verify walking poses and rate four local characters](model-reviews/quay-tripo-standing.md#greeting-motion).

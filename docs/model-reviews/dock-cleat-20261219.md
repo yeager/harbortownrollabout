@@ -1,5 +1,7 @@
 # Eastern pontoon cleats · 19 December 2026
 
+For the current rope attachment and measurements see [Pontoon ends](deck-cleats.md#pontoon-ends). The following describes the original installation.
+
 Fourteen dock cleats now share a single mesh. Two flared supports rise from a bevelled plate to a pair of tapered horns. The centre opens underneath the bar, and two washers and hex heads sit above the supports. The standing line ends 62 mm above the old plate centre, within the lower edge of the new bar.
 
 ## Reference
