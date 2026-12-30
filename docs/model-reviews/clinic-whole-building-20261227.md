@@ -183,3 +183,30 @@ Both isolated passes were faster in four views. Snow and the path were slower in
 The clinic window test passed headless and graphically, including crown height, face direction and tile extent. All seven sites used one shared material and mesh. The approach, canopy, occlusion, police gate and fire engine scenarios passed. The graphical approach check used the first path length. The final length was checked headless in the city and graphically in the clinic scene.
 
 Provisional detail rises from 60 to 65 for the service hardware. Materials rise from 55 to 60 for the weather response, joints and grain. The unweathered hatch and pads stand out in snow. Drain edges are sharper than the old bevels. All seven facades and roof layouts still repeat, so likeness and the overall score remain **55/100**.
+
+## Solar shading
+
+[All seven locations](../verification/clinic-solar-sites.jpg) in reading order show the central clinic and western sites at x = −490, −448, −310, −268, −220 and −178 m. The final panel shows an upper bay at night. [Paired views](../verification/clinic-solar.jpg) show the previous design on the left and the revised design on the right.
+
+The dark glazing frames and external sun control at [Klinikum Kempten](https://www.schindler-roding.de/referenzen/hotelswohngebaeudekliniken/klinikum-und-bezirkskrankenhaus-kempten) informed the projecting cheek plates and inclined blades. The warm masonry and repeated bays at [Springfield University Hospital](https://architizer.com/idea/3960226/) informed the clay tone and spacing. The game retains plaster finishes. No reference pixels were used as textures.
+
+The central clinic keeps its cream walls and central mullions. Each western pair uses two finishes from ochre, clay and blue-green. The westernmost pair has outward-offset mullions with two blades per upper window, the middle pair has inward offsets with three blades, and the eastern pair shares the single shade profile with the central clinic. Ground-floor windows have no projecting shades. The seven combinations are distinct, but the building volumes and entrances still repeat.
+
+Bob inspected the source frames. Fourteen surrounds and fourteen mullions previously used 5,264 full-detail triangles. Their replacements including all twelve upper shades use 768, 912 or 1,056 triangles in one opaque surface. The original sill courses and glass remain separate. The clinic window scenario checks the original backing corners, mullion extents, upper-only projections and closed edges. The city approach scenario checks all seven combinations and the western routes. The signs, canopy and building occlusion scenarios cover localized text, supports and shell bounds.
+
+### Frame comparison
+
+Linux Godot NG 26443087b Compatibility at 960 × 760, eight llvmpipe workers, 52° vertical field of view and 32 m far plane. The paused city switched only the selected facade between the prior batches and finish from 2aee26a6 and the revised parts. The isolated test showed only the front glass and frames. Four settling frames per block, then ten measured city frames or forty isolated frames. The table gives median block means in milliseconds for ABBA BAAB. The second isolated pass reversed camera and state order. Concurrent local checks affected absolute timings.
+
+| Camera | City draws | City ms | Isolated ms | Reverse ms |
+| --- | --- | --- | --- | --- |
+| Central day | 835 → 833 | 264.29 → 236.22 | 20.98 → 19.33 | 12.85 → 10.89 |
+| Twin day | 331 → 328 | 183.48 → 191.47 | 21.39 → 20.59 | 14.57 → 14.49 |
+| Triple day | 255 → 252 | 162.68 → 168.43 | 20.58 → 23.60 | 16.81 → 18.34 |
+| Central night | 349 → 347 | 213.25 → 206.24 | 13.74 → 12.71 | 11.42 → 13.96 |
+| Twin night | 124 → 122 | 105.46 → 89.65 | 19.78 → 21.98 | 16.77 → 16.87 |
+| Triple night | 183 → 182 | 79.99 → 70.17 | 17.56 → 16.22 | 15.08 → 15.59 |
+
+Each city view saved one to three draws. Four city medians decreased and the two western daylight medians rose. The triple-blade close view was slower in both isolated runs. The central daylight view improved in all comparisons. These runs establish a geometry and draw reduction, with no general FPS or Windows claim.
+
+The reference fidelity score rises from 55 to 60 for both the central and western groups. The physical projections and varied facade proportions better match the reference bays. Both groups now have a provisional minimum of 60/100. Hard profile edges, repeating footprints, simplified interior lighting and the visible streetlamp overlap at the second western site remain limitations.

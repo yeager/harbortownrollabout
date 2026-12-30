@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Vary all seven clinic fronts and compare the new shade and frame meshes in daylight and at night](model-reviews/clinic-whole-building-20261227.md#solar-shading).
 - [x] [Place the local deckhand aboard Lotten, verify the promenade route and compare both detail levels](model-reviews/quay-tripo-standing.md#lotten-upper-deck).
 - [x] [Build and inspect a local Tripo ferry deckhand and test the arm rig in Godot](model-reviews/quay-tripo-standing.md#ferry-deckhand).
 - [x] [Fit a maintenance path and share weather-responsive roofing across the seven clinics](model-reviews/clinic-whole-building-20261227.md#roof-access).

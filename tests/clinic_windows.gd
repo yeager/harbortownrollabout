@@ -15,7 +15,7 @@ func _initialize() -> void:
 	for title in windows.TRIM:
 		for piece: MeshInstance3D in clinic.find_children(title + "*", "MeshInstance3D", true, false):
 			trim[piece.transform] = piece.mesh
-	assert(trim.size() == 96)
+	assert(trim.size() == 68)
 	var ribs := {}
 	for rib: MeshInstance3D in clinic.find_children("Tactile paving rib*", "MeshInstance3D", true, false):
 		ribs[rib.transform] = rib.mesh
@@ -27,7 +27,44 @@ func _initialize() -> void:
 	var sheet := clinic.find_child("Roof membrane", true, false) as MeshInstance3D
 	var crown := sheet.position.y + sheet.get_aabb().end.y
 	assert(windows.Roofs.clinic_parts(clinic).size() == 24)
+	var surrounds: Array[Vector3] = []
+	var old_points := 0
+	for title in ["Clinic window surround", "Clinic window mullion"]:
+		for part: MeshInstance3D in clinic.find_children(title + "*", "MeshInstance3D", true, false):
+			if title == "Clinic window surround": surrounds.append(part.position)
+			old_points += part.mesh.get_faces().size()
+	assert(surrounds.size() == 14)
 	windows.install(clinic)
+	var front := clinic.find_child("Clinic solar frames", true, false) as MeshInstance3D
+	assert(front.mesh.get_surface_count() == 1)
+	assert(not clinic.find_child("Clinic window surround*", true, false))
+	assert(not clinic.find_child("Clinic window mullion*", true, false))
+	var points := front.mesh.get_faces()
+	assert(points.size() < old_points / 4)
+	_assert_closed(points)
+	for x in [-490, -310]:
+		var west := preload("res://environment/vardcentral.glb").instantiate()
+		west.position.x = x
+		windows.install(west)
+		var other := west.find_child("Clinic solar frames", true, false) as MeshInstance3D
+		assert(other.mesh != front.mesh and other.mesh.get_surface_count() == 1)
+		assert(other.mesh.get_faces().size() < old_points / 4)
+		_assert_closed(other.mesh.get_faces())
+		west.free()
+	assert(windows.fronts.size() == 3)
+	print("Front triangles ", old_points / 3, " -> ", points.size() / 3)
+	for center: Vector3 in surrounds:
+		var corners := 0
+		var bar := 0
+		var shade := 0
+		for point in points:
+			var delta := (point - center).abs()
+			if delta.x > 1 or delta.y > .7: continue
+			if delta.is_equal_approx(Vector3(.97,.675,.053)): corners += 1
+			if delta.is_equal_approx(Vector3(.0255,.59,.1195)): bar += 1
+			if point.z > 6.60: shade += 1
+		assert(corners == 36 and bar == 18)
+		assert((shade > 0) == (center.y > 2.0))
 	assert(windows.Roofs.clinic_parts(clinic).is_empty())
 	assert(sheet.transform == Transform3D.IDENTITY and sheet.mesh == windows.deck)
 	assert(sheet.mesh.get_surface_count() == 4 and sheet.mesh.get_faces().size() == 938 * 3)
@@ -69,7 +106,7 @@ func _initialize() -> void:
 			ribs.erase(pose)
 		assert(ribs.is_empty())
 	var frames := clinic.find_children("Clinic trim *", "MultiMeshInstance3D", true, false)
-	assert(frames.size() == 8)
+	assert(frames.size() == 6)
 	var closed := frames.duplicate()
 	closed.append(clinic.find_child("Clinic sill courses", true, false))
 	var profiles := 0
@@ -78,14 +115,7 @@ func _initialize() -> void:
 			continue
 		var mesh := frame.multimesh.mesh
 		var faces := mesh.get_faces()
-		var edges := {}
-		for i in range(0, faces.size(), 3):
-			for j in 3:
-				var edge := [faces[i+j], faces[i+(j+1)%3]]
-				assert(not edges.has(edge))
-				edges[edge] = true
-		for edge in edges:
-			assert(edges.has([edge[1], edge[0]]), "Backface culling requires closed trim")
+		_assert_closed(faces)
 		var original := mesh.surface_get_material(0) as StandardMaterial3D
 		var finish := frame.material_override as StandardMaterial3D
 		assert(original.cull_mode == BaseMaterial3D.CULL_DISABLED)
@@ -93,7 +123,7 @@ func _initialize() -> void:
 		assert(finish.cull_mode == BaseMaterial3D.CULL_BACK)
 		assert(finish.albedo_color == original.albedo_color and finish.roughness == original.roughness)
 		profiles += frame.multimesh.instance_count
-	assert(profiles == 87)
+	assert(profiles == 59)
 	if graphical:
 		for frame: MultiMeshInstance3D in frames:
 			var trim_mesh := frame.multimesh.mesh
@@ -210,3 +240,13 @@ func _check_service_entrance(clinic: Node) -> void:
 			assert(feet == 2)
 			grips += 1
 		assert(grips == 1)
+
+func _assert_closed(faces: PackedVector3Array) -> void:
+	var edges := {}
+	for i in range(0, faces.size(), 3):
+		for j in 3:
+			var edge := [faces[i+j], faces[i+(j+1)%3]]
+			assert(not edges.has(edge))
+			edges[edge] = true
+	for edge in edges:
+		assert(edges.has([edge[1], edge[0]]), "Backface culling requires closed trim")

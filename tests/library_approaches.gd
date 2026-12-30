@@ -280,6 +280,7 @@ func verify() -> void:
 	game._finish_quit(false, 0 if checked == 6 and valid else 1)
 
 func _check_clinics(game: Node) -> void:
+	var designs := {}
 	var checked := 0
 	var entrances := 0
 	for home: Node in game.get_children():
@@ -291,6 +292,12 @@ func _check_clinics(game: Node) -> void:
 		assert(game.ground_finishes.count(roof.get_active_material(0)) == 1)
 		var local := clinic.global_transform.affine_inverse()
 		var facade := clinic.find_child("Clinic facade", true, false) as MeshInstance3D
+		var front := clinic.find_child("Clinic solar frames", true, false) as MeshInstance3D
+		var paint := facade.material_override as ShaderMaterial
+		var design := [front.mesh, paint.get_shader_parameter("render_tint")]
+		assert(not designs.has(design))
+		designs[design] = true
+		assert(front.mesh.get_faces().size() <= 1056 * 3)
 		var wall := local * facade.global_transform * facade.get_aabb()
 		var matched := 0
 		for plate: Node3D in get_nodes_in_group("town_addresses"):
@@ -355,4 +362,5 @@ func _check_clinics(game: Node) -> void:
 			assert(absf(at.y-(bounds.end.y if direction == side else .065)) < .01)
 		checked += 1
 	assert(entrances == 7 and checked == 6)
+	assert(designs.size() == 7 and game.clinic_windows.fronts.size() == 3)
 	print("Western clinic approaches checked ", checked)

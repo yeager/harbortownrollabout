@@ -1,9 +1,15 @@
 extends RefCounted
 
-const TRIM := ["Clinic window surround", "Clinic window mullion", "Clinic window sill",
+const TRIM := ["Clinic window sill",
 		"Rear window reveal", "Rear window mullion", "Rear window drip cap", "Clinic side window surround"]
 
 const Roofs := preload("res://environment/civic_roofs.gd")
+# The western blocks share profiles in pairs, with different render finishes
+# on the two plots. Keep the original cream finish in the town centre.
+const RENDERS := [Vector3(.58,.68,.67), Vector3(.80,.64,.48), Vector3(.74,.53,.42)]
+var fronts: Dictionary[int, ArrayMesh] = {}
+var renders: Dictionary[int, ShaderMaterial] = {}
+
 var deck: ArrayMesh
 var plaster := ShaderMaterial.new()
 var glass := ShaderMaterial.new()
@@ -51,7 +57,7 @@ func install(home: Node3D) -> void:
 	sheet.transform = Transform3D.IDENTITY
 	for part in Roofs.clinic_parts(home):
 		part.free()
-	home.find_child("Clinic facade", true, false).material_override = plaster
+	_front(home)
 	_group(home.find_children("Tactile paving rib*", "MeshInstance3D", true, false), "Clinic tactile paving")
 	_group(home.find_children("Glazing safety marker*", "MeshInstance3D", true, false), "Clinic safety markers")
 	# The four elevations have different pane dimensions and visibility bounds.
@@ -75,6 +81,68 @@ func install(home: Node3D) -> void:
 			_group(pieces, "Clinic trim " + title)
 	_drainage(home)
 	_service_entrance(home)
+
+func _front(home: Node3D) -> void:
+	var x := roundi(home.position.x)
+	var profile := 1 if x < -400 else (2 if x < -250 else 0)
+	var finish := plaster
+	if x < 0:
+		# Western streets start at -510 m, with plots 20 and 62 m into each block.
+		var tint := (profile + (1 if posmod(x + 510, 90) == 62 else 0)) % RENDERS.size()
+		if not renders.has(tint):
+			var painted := plaster.duplicate() as ShaderMaterial
+			painted.set_shader_parameter("render_tint", RENDERS[tint])
+			renders[tint] = painted
+		finish = renders[tint]
+	home.find_child("Clinic facade", true, false).material_override = finish
+	var frames := home.find_children("Clinic window surround*", "MeshInstance3D", true, false)
+	if not fronts.has(profile):
+		fronts[profile] = _solar_frames(frames, profile)
+	var front := MeshInstance3D.new()
+	front.name = "Clinic solar frames"
+	front.mesh = fronts[profile]
+	frames[0].get_parent().add_child(front)
+	for part in frames + home.find_children("Clinic window mullion*", "MeshInstance3D", true, false):
+		part.free()
+
+func _solar_frames(frames: Array, profile: int) -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var finish := StandardMaterial3D.new()
+	finish.vertex_color_use_as_albedo = true
+	finish.vertex_color_is_srgb = true
+	finish.metallic = .28
+	finish.roughness = .42
+	surface.set_material(finish)
+	var cube := BoxMesh.new().surface_get_arrays(0)
+	var frame := Color("#365754")
+	var blade: Color = [Color("#78a49e"), Color("#c1ab89"), Color("#7d92a1")][profile]
+	for part: MeshInstance3D in frames:
+		var at := part.position
+		_profile_box(surface, cube, at, part.get_aabb().size, frame)
+		var offset := signf(at.x) * (.36 if profile == 1 else (-.36 if profile == 2 else 0.0))
+		_profile_box(surface, cube, at + Vector3(offset,0,.098), Vector3(.051,1.18,.043), frame)
+		if at.y < 2.0:
+			continue
+		# Two cheek plates support the projecting shade above the glazing.
+		var count := 1 + profile
+		var depth := .34 + .07 * profile
+		for side in [-1, 1]:
+			_profile_box(surface, cube, at + Vector3(side*.925,.51,.04+depth*.5),
+					Vector3(.04,.31,depth), frame)
+		for index in count:
+			var pitch := depth / count
+			var center := Vector3(0,.605-index*.045,.04+pitch*(index+.5))
+			_profile_box(surface, cube, at + center, Vector3(1.84,.038,pitch+.01), blade, .24)
+	surface.index()
+	return surface.commit()
+
+func _profile_box(surface: SurfaceTool, cube: Array, at: Vector3, size: Vector3, color: Color, tilt := 0.0) -> void:
+	var rotation := Basis(Vector3.RIGHT, tilt)
+	surface.set_color(color)
+	for index: int in cube[Mesh.ARRAY_INDEX]:
+		surface.set_normal(rotation * cube[Mesh.ARRAY_NORMAL][index])
+		surface.add_vertex(at + rotation * (cube[Mesh.ARRAY_VERTEX][index] * size))
 
 func _rear_hoods(home: Node3D, caps: Array) -> void:
 	if not hood:
