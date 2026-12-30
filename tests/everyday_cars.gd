@@ -185,6 +185,16 @@ func run() -> void:
 			for part: MeshInstance3D in masks:
 				var tint: Color = part.get_active_material(0).albedo_color
 				check(tint.is_equal_approx(colour if part.name in ["Everyday enamel","Cart enamel","Buggy enamel","Tuk enamel","Front mudguard"] else masks[part]),["paint",id,part.name])
+			if id == game.STAINLESS_COUPE:
+				var panel := game.vehicle_model.find_child("Everyday enamel",true,false) as MeshInstance3D
+				for muddy in [true,false]:
+					game._show_mud(muddy)
+					var steel := panel.get_active_material(0) as StandardMaterial3D
+					check(steel.albedo_color.is_equal_approx(colour) and (steel.next_pass == game.mud_finish) == muddy,
+							["steel repaint and mud",alma,muddy])
+					check(steel.metallic > .7 and steel.roughness_texture != null and
+							steel.roughness_texture_channel == BaseMaterial3D.TEXTURE_CHANNEL_GREEN,
+							["brushed steel finish",alma,muddy])
 			game.saved_vehicle_paint.erase(keys[id])
 			game._apply_workshop_paint()
 			game._apply_parked_paint(keys[id])

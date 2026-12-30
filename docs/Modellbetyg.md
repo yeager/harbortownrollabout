@@ -121,7 +121,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Classic pickup | 65 | 65 | 75 | 65 | 65 | 75 | **65/100** | 35 | [Wheel wells and trim](model-reviews/city-and-course-vehicles.md#classic-pickup-wheel-wells-and-trim) |
 | Trail SUV | 65 | 70 | 70 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 83](model-reviews/city-and-course-vehicles.md) |
 | V12 grand tourer | 60 | 65 | 65 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 84](model-reviews/city-and-course-vehicles.md) |
-| Stainless coupe | 65 | 70 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 85](model-reviews/city-and-course-vehicles.md#stainless-coupe-glazing-and-bumper) |
+| Stainless coupe | 65 | 70 | 75 | 65 | 65 | 75 | **65/100** | 35 | [Brushed panels](model-reviews/city-and-course-vehicles.md#stainless-coupe-brushed-panels) |
 
 ### Buildings, people and street furniture by weakest axis
 
@@ -337,7 +337,7 @@ All 105 gallery slots have a provisional six-axis review. Links in the final col
 | 102 | Classic pickup | Road ID 82 | [Provisional 65/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 103 | Trail SUV | Road ID 83 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 104 | V12 grand tourer | Road ID 84 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 105 | Stainless coupe | Road ID 85 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 105 | Stainless coupe | Road ID 85 | [Provisional 65/100](#provisional-reference-backed-vehicle-ratings) | — |
 
 ## Playable-city building inventory seed · 27 December 2026
 

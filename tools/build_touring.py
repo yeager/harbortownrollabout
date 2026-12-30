@@ -519,6 +519,36 @@ def lamps(car,paint,kind,nose,end,head,tail,reverse):
         body.ring((0,1.077,2.42),(0,0,1),.144,.009,LIGHT,28,6)
 
 
+def brushed_panels(mesh, material):
+    """Align the rolling grain across seams on the doors, deck and bonnet."""
+    import numpy as np
+    uv = mesh.uv_layers.active.data
+    for face in mesh.polygons:
+        axis = max(range(3), key=lambda k: abs(face.normal[k]))
+        for i in face.loop_indices:
+            x,y,z = mesh.vertices[mesh.loops[i].vertex_index].co
+            along,across = [(y,z), (x,z), (y,x)][axis]
+            uv[i].uv = (along/.64, across/.32)
+
+    # Wrap the strokes so the roughness tile repeats without a hard seam.
+    width, height = 64, 256
+    noise = np.random.default_rng(85).normal(size=(height,width))
+    grain = sum(np.roll(noise,k,axis=1) for k in range(12))
+    roughness = np.clip(.39 + .036*grain/grain.std(), .30, .48)
+    image = bpy.data.images.new("Satin grain roughness",width,height,alpha=False)
+    image.colorspace_settings.name = "Non-Color"
+    rgba = np.ones((height,width,4),dtype=np.float32)
+    rgba[:,:,:3] = roughness[:,:,None]
+    image.pixels.foreach_set(rgba.ravel())
+    image.pack()
+    nodes = material.node_tree.nodes
+    shader = nodes.get("Principled BSDF")
+    shader.inputs["Metallic"].default_value = .78
+    texture = nodes.new("ShaderNodeTexImage")
+    texture.image = image
+    material.node_tree.links.new(texture.outputs["Color"],shader.inputs["Roughness"])
+
+
 def build(kind):
     front,rear,x,r,nose,end,belt,colour = specs[kind]
     car = Vehicle(kind)
@@ -542,11 +572,9 @@ def build(kind):
                             ("Headlight lens",head,"fff4e1"),("Tail lamp",tail,"e1302a"),
                             ("Reverse lamp",reverse,"f4f4ed")]:
         mat = enamel(name,tint)
+        part = batch.build(name,car.root,mat,smooth=True)
         if kind==SS and batch==paint:
-            shader = mat.node_tree.nodes.get("Principled BSDF")
-            shader.inputs["Metallic"].default_value = .78
-            shader.inputs["Roughness"].default_value = .39
-        batch.build(name,car.root,mat,smooth=True)
+            brushed_panels(part.data,mat)
     car.save(closed_shells=True)
 
 

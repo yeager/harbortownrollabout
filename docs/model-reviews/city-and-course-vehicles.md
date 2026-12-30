@@ -16,7 +16,7 @@ Road IDs 77–85 extend the gallery to 105 selections. Existing IDs and save key
 | 82 | [1976 Ford F-100](https://www.fastlanecars.com/vehicles/3598/1976-ford-f100) | Wide bright grille, round lights, single cab, two-tone sides and ribbed bed. The fixed tailgate has a framed insert and upright lights. |
 | 83 | [1992 Nissan Pathfinder](https://www.motortrend.com/features/0404-4wd-1992-nissan-pathfinder) | The trail SUV uses oversized 920 mm tires, arch extensions, roof bars and a rear spare. The [revised rear quarter](#trail-suv) has a steeper door edge and sloping tailgate glass. |
 | 84 | [BMW 850 CSi](https://www.carswp.com/images-bmw-850-csi-us-spec-e31-1993-95-174273-1280x960.htm) | [Revised front](../verification/grand-tourer-lights.jpg) with tapered lamp covers, four round optics and a painted lower spoiler. The greenhouse is taller to accommodate both drivers. |
-| 85 | [1982 DeLorean](https://www.carandclassic.com/l/C1588043) | [Stainless coupe close-ups](../verification/stainless-coupe.jpg) show the folded hood, segmented lamps, black beltline, fine radial wheels and rear louvers. The doors stay closed. The metallic finish still lacks directional brushing. |
+| 85 | [1982 DeLorean](https://www.carandclassic.com/l/C1588043) | [Stainless coupe close-ups](../verification/stainless-coupe.jpg) show the folded hood, segmented lamps, black beltline, fine radial wheels and rear louvers. The doors stay closed. See the later [brushed panels review](#stainless-coupe-brushed-panels). |
 
 ## Validation
 
@@ -63,7 +63,7 @@ Linux Godot NG 26443087b, Compatibility, eight llvmpipe workers at 960 × 760. C
 
 ## Stainless coupe glazing and bumper
 
-The [1982 DeLorean side view](https://www.carandclassic.com/car/C2035920) guided the small inset windows, slanted black door frames and taper of the six quarter vents per side. The front now has a continuous impact strip, corner returns around the indicators and a recessed lower intake. The [comparison](../verification/stainless-coupe-comparison.jpg) shows the previous GLB on the left and the revision on the right. Detail rises to 70 and likeness to 65. The roof remains tall for driver clearance and the steel still lacks directional brushing, keeping the overall score at 60/100.
+The [1982 DeLorean side view](https://www.carandclassic.com/car/C2035920) guided the small inset windows, slanted black door frames and taper of the six quarter vents per side. The front now has a continuous impact strip, corner returns around the indicators and a recessed lower intake. The [comparison](../verification/stainless-coupe-comparison.jpg) shows the previous GLB on the left and the revision on the right. Detail rises to 70 and likeness to 65. At this stage the roof was tall for driver clearance and the steel lacked directional brushing, limiting the score to 60/100.
 
 Bob 1.3.1 and Blender 5.3.1 rebuilt road ID 85. Both the editable model and reimported GLB passed the game mesh checks and 136 wheel positions each. Hidden contact faces remain. The extra 476 triangles share the existing fittings mesh. Godot NG 26443087b passed the indicator fit and switching checks and the gallery drive scenario through starting, steering, braking and reversing.
 
@@ -111,8 +111,18 @@ Across the final two runs in opposite orders, all 1,536 measured frames retained
 
 ## Stainless coupe lower intake
 
-The [MotorTrend front view](https://www.motortrend.com/news/perfectly-restored-delorean-dmc-12) guided the separation of the impact strip and lower intake. The panel behind the bumper previously masked two bars. The revised panel ends inside the strip, with a single backing 15 mm behind the bars. The [in-game comparison](../verification/stainless-intake.jpg) shows the original on the left and the revision on the right in dry daylight, dry night, wet night and wet daylight. The material limitation above remains, so the score stays at 60.
+The [MotorTrend front view](https://www.motortrend.com/news/perfectly-restored-delorean-dmc-12) guided the separation of the impact strip and lower intake. The panel behind the bumper previously masked two bars. The revised panel ends inside the strip, with a single backing 15 mm behind the bars. The [in-game comparison](../verification/stainless-intake.jpg) shows the original on the left and the revision on the right in dry daylight, dry night, wet night and wet daylight. The intake alone left the score at 60.
 
 The gallery test checks the three bars and backing at left, centre and right. This failed on the old import and passed on the revision. The picture menu drive passed. Bob reported closed meshes and both Blender and GLB tyre sweeps cleared 136 poses. Removing the duplicate insert saved 76 triangles.
 
 On Linux Radeon Compatibility at 960 × 760 with shadows and indicators, four isolated views each submitted 228 fewer primitives with unchanged draw counts. Median block means in ms were 7.021 → 7.678 close, 1.265 → 1.384 rear quarter, 1.098 → 1.091 front quarter and 0.825 → 0.706 distant rear (ABBA then BAAB, 12 settling and 32 measured frames per block). Results were mixed.
+
+## Stainless coupe brushed panels
+
+The [DMC-12 satin finish close-up](https://images.squarespace-cdn.com/content/v1/512f9596e4b0ed945e3306aa/1401383787009-S8OHDQFFR764EPAJSLNU/L1260007.jpg) from [Watch Collecting Lifestyle](https://www.watchcollectinglifestyle.com/home/experience-delorean-dmc-12-with-a-stainless-steel-satin-brushed-body-just-like-an-audemars-piguet-royal-oak) guided the fine linear highlights. The [in-game comparison](../verification/stainless-grain.png) pairs the previous finish on the left with the new one on the right. Rows show the dry door in daylight, dry bonnet at night, wet-weather door at night and wet-weather bonnet in daylight. Material response rises from 60 to 65, bringing the provisional minimum to 65. The roof remains tall, the doors stay closed, and the finish approximates brushed metal with varying roughness. It lacks true anisotropic reflections.
+
+The original 64 × 256 procedural tile runs lengthwise on the doors and bonnet. Mean roughness is 0.391 with metallic fixed at 0.78. An extra tangent normal map made little visible difference at driving distance. Godot extracted the retained roughness map with eight mip levels. The embedded-only trial had none. Blender produced byte-identical GLB and texture files on a repeat build. All 11,176 unique triangles kept their positions and normals. Bob reported 11 closed mesh instances. The gallery drive and everyday car tests passed, including both drivers, steering, repainting and mud.
+
+In isolated Linux Radeon Compatibility tests at 960 × 760, eight blocks per version with 12 settling and 32 measured frames gave median block means of 4.135 → 4.322 ms on the bonnet, 4.314 → 4.276 on the door, 1.139 → 1.461 at the front quarter and 5.339 → 5.391 from behind. Each view retained its draw and primitive counts.
+
+Two seed-74 chase replays used the same transform trace in opposite comparison orders. Each segment had six paired blocks per run, with 16 settling and 32 focused measured frames per block. Median paired wall-time changes at steps 250 and 310 were +6.90% and −7.19%, then −5.98% and +4.41%. The signs reversed on both segments. No city FPS gain is established. In each run the six chase pairs differed by at most five channel levels on the car. Outside its screen rectangle only three pixels changed by one level across the six pairs. These measurements cover Linux only.
