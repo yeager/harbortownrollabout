@@ -10,6 +10,10 @@ var shins: Array[int]
 var feet: Array[int]
 var arms: Array[int]
 
+var rest: Array[Transform3D]
+var rotation: Array[Quaternion]
+var parent_inverse: Array[Quaternion]
+
 func setup(skeleton: Skeleton3D) -> bool:
 	rig = skeleton
 	var mixamo := rig.find_bone("mixamorig_Hips") >= 0
@@ -23,28 +27,38 @@ func setup(skeleton: Skeleton3D) -> bool:
 		shins.append(rig.find_bone(prefix + "Leg" if mixamo else "Shin" + suffix))
 		feet.append(rig.find_bone(prefix + "Foot" if mixamo else "Foot" + suffix))
 		arms.append(rig.find_bone(prefix + "Arm" if mixamo else "UpperArm" + suffix))
-	return not (-1 in thighs or -1 in shins or -1 in feet or -1 in arms)
+	if hips != 0 or rig.get_bone_parent(hips) != -1 or -1 in thighs or -1 in shins or -1 in feet or -1 in arms:
+		return false
+	for side in 2:
+		if rig.get_bone_parent(thighs[side]) != hips or rig.get_bone_parent(shins[side]) != thighs[side] \
+				or rig.get_bone_parent(feet[side]) != shins[side]:
+			return false
+	for bone in rig.get_bone_count():
+		var pose := rig.get_bone_global_rest(bone)
+		rest.append(pose)
+		rotation.append(pose.basis.get_rotation_quaternion())
+		var parent := rig.get_bone_parent(bone)
+		parent_inverse.append(rig.get_bone_global_rest(parent).basis.get_rotation_quaternion().inverse() if parent >= 0 else Quaternion.IDENTITY)
+	return true
 
-func _aim(bone: int, endpoint: Vector3, start: Vector3, end: Vector3) -> void:
-	var pose := rig.get_bone_global_rest(bone)
-	var turn := Quaternion((endpoint - pose.origin).normalized(), (end - start).normalized())
-	rig.set_bone_global_pose(bone, Transform3D(Basis(turn) * pose.basis, start))
+# Apply a change in model space relative to the parent change. Writing only
+# local rotation keeps segment lengths fixed and defers skeleton evaluation.
+func _rotate(bone: int, change: Quaternion) -> void:
+	rig.set_bone_pose_rotation(bone, (parent_inverse[bone] * change * rotation[bone]).normalized())
 
 func pose_at(distance: float) -> void:
 	var cycle := distance / STRIDE
 	var offset := Vector3(-.022 * sin(TAU * cycle), -.046 - .036 * cos(2 * TAU * (cycle - .025)), 0)
-	rig.set_bone_global_pose(hips, rig.get_bone_global_rest(hips).translated(offset))
+	rig.set_bone_pose_position(hips, rest[hips].origin + offset)
 	for side in 2:
 		var phase := fposmod(cycle + .5 * side, 1.0)
 		var swing := maxf(0, (phase - STANCE) / (1 - STANCE))
-		var foot := rig.get_bone_global_rest(feet[side])
+		var foot := rest[feet[side]]
 		# Cancel forward travel while planted. Match velocity at both transitions.
 		foot.origin.z += STRIDE * (phase - STANCE / 2 - smoothstep(0, 1, swing))
 		foot.origin.y += .105 * sin(PI * swing) ** 2
 		_solve_leg(side, offset, foot)
-		var arm := rig.get_bone_global_rest(arms[side]).translated(offset)
-		arm.basis = arm.basis.rotated(Vector3.RIGHT, -.32 * cos(TAU * (phase - .025)))
-		rig.set_bone_global_pose(arms[side], arm)
+		_rotate(arms[side], Quaternion(Vector3.RIGHT, -.32 * cos(TAU * (phase - .025))))
 
 # Five alternating steps. Each supporting shoe keeps its last world heading.
 # Return the actor yaw so the preview can leave the route origin fixed.
@@ -61,16 +75,17 @@ func pivot(progress: float, direction: int) -> float:
 	var lift := sin(PI * t) ** 2
 	var moving := (step + int(direction < 0)) % 2
 	var offset := Vector3((.025 if moving == 0 else -.025) * lift, -.012 - .01 * lift, 0)
-	rig.set_bone_global_pose(hips, rig.get_bone_global_rest(hips).translated(offset))
+	rig.set_bone_pose_position(hips, rest[hips].origin + offset)
 	for side in 2:
 		var planted := unit * step
 		if side == moving:
 			planted = unit * lerpf(maxi(0, step - 1), mini(4, step + 1), smoothstep(0, 1, t))
-		var foot := rig.get_bone_global_rest(feet[side]).rotated(Vector3.UP, planted - yaw)
+		var foot := rest[feet[side]]
+		foot.origin = foot.origin.rotated(Vector3.UP, planted - yaw)
 		if side == moving:
 			foot.origin.y += .08 * lift
-		_solve_leg(side, offset, foot)
-		rig.set_bone_global_pose(arms[side], rig.get_bone_global_rest(arms[side]).translated(offset))
+		_solve_leg(side, offset, foot, planted - yaw)
+		_rotate(arms[side], Quaternion.IDENTITY)
 	return yaw
 
 # Time is relative to arrival at the endpoint. Plan the stride backwards
@@ -96,10 +111,12 @@ func turnaround(seconds: float, speed: float, direction: int) -> Transform3D:
 
 func _half_step(t: float, distance: float, leaving: bool) -> void:
 	var blend := smoothstep(0, 1, t)
-	var offset := Vector3(0, -.012, 0).lerp(Vector3(-.022 * sin(TAU * JOIN_PHASE), -.082, 0), blend)
-	rig.set_bone_global_pose(hips, rig.get_bone_global_rest(hips).translated(offset))
+	# Continue the lateral swing at the walking boundary, then ease to rest.
+	var phase := JOIN_PHASE + (distance / STRIDE - .25) * (1 if leaving else -1)
+	var offset := Vector3(-.022 * sin(TAU * phase) * blend, lerpf(-.012, -.082, blend), 0)
+	rig.set_bone_pose_position(hips, rest[hips].origin + offset)
 	for side in 2:
-		var foot := rig.get_bone_global_rest(feet[side])
+		var foot := rest[feet[side]]
 		# Only the free foot traverses the half stride in world space.
 		var moving := side == (0 if leaving else 1)
 		var travel := distance - (STRIDE * .5 * blend if moving else 0.0)
@@ -107,24 +124,24 @@ func _half_step(t: float, distance: float, leaving: bool) -> void:
 		if moving:
 			foot.origin.y += .085 * sin(PI * t) ** 2
 		_solve_leg(side, offset, foot)
-		var arm := rig.get_bone_global_rest(arms[side]).translated(offset)
-		arm.basis = arm.basis.rotated(Vector3.RIGHT, (-.32 if side == 0 else .32) * blend)
-		rig.set_bone_global_pose(arms[side], arm)
+		_rotate(arms[side], Quaternion(Vector3.RIGHT, (-.32 if side == 0 else .32) * blend))
 
-func _solve_leg(side: int, offset: Vector3, foot: Transform3D) -> void:
-	var thigh := rig.get_bone_global_rest(thighs[side]).origin
-	var shin := rig.get_bone_global_rest(shins[side]).origin
+func _solve_leg(side: int, offset: Vector3, foot: Transform3D, yaw := 0.0) -> void:
+	var thigh := rest[thighs[side]].origin
+	var shin := rest[shins[side]].origin
 	var upper := thigh.distance_to(shin)
-	var lower := shin.distance_to(rig.get_bone_global_rest(feet[side]).origin)
+	var lower := shin.distance_to(rest[feet[side]].origin)
 	var hip := thigh + offset
 	var reach := foot.origin - hip
 	var axis := reach.normalized()
 	var along := (upper * upper - lower * lower + reach.length_squared()) / (2 * reach.length())
 	var bend := sqrt(maxf(0, upper * upper - along * along))
 	var knee := hip + axis * along + Vector3.FORWARD.slide(axis).normalized() * bend
-	_aim(thighs[side], shin, hip, knee)
-	_aim(shins[side], rig.get_bone_global_rest(feet[side]).origin, knee, foot.origin)
-	rig.set_bone_global_pose(feet[side], foot)
+	var upper_turn := Quaternion((shin - thigh).normalized(), (knee - hip).normalized())
+	var lower_turn := Quaternion((rest[feet[side]].origin - shin).normalized(), (foot.origin - knee).normalized())
+	_rotate(thighs[side], upper_turn)
+	_rotate(shins[side], upper_turn.inverse() * lower_turn)
+	_rotate(feet[side], lower_turn.inverse() * Quaternion(Vector3.UP, yaw))
 
 # Keep the sole rigid, blending back to the original ankle weights above it.
 # Rebuild only the preview instance, leaving the source GLB unchanged.

@@ -76,3 +76,29 @@ Use `--route` in the graphical preview for the last half step, two pivot samples
 The preview plans the incoming walk backwards from a known endpoint. Over the final 26 cm the actor slows to a stop with one shoe fixed while the trailing foot catches up. The five-step pivot ends in the same stance, then the opposite foot advances. This assumes a planned approach on level ground. An unexpected interruption in mid-stride still needs separate handling.
 
 The headless check now samples a second of walking on either side of the 1.5 s pivot at 60 Hz. All 18 turn sequences passed across three rigs, both directions and the three walking speeds. Maximum planted sole movement was below 0.026 mm, floor error below 0.137 mm and local knee displacement below 54 mm per sample. All bone orientations and positions were checked one microsecond either side of each of the four joins. Nine straight walks also passed. This is a local preview. Live route integration, greetings and frame cost in motion remain open.
+
+## Moving residents and local bone rotations
+
+A paused city comparison at 89ad75a9 advanced all three actors at 1.25 m/s in fixed 60 Hz steps. A used the production walking solver and B the Tripo preview. The camera faced across the quay, along it or away from it. Outside the view, A retained its off-camera simulation and B skipped posing because its solver takes absolute distance. This isolates walking without obstacle checks, greetings, mirrors or route management. The same 36-frame path repeats per block, with production gait phase continuing between blocks.
+
+Linux Compatibility, llvmpipe with eight threads, 960 × 760, 39° field of view, 19 m far plane. Medians of four block means per version in ABBA BAAB order, each with 12 settling frames and 24 timed frames.
+
+| Camera | Draw calls A → B | Frame ms A → B |
+| --- | ---: | ---: |
+| Near side | 215 → 162 | 108.09 → 106.42 |
+| Wide side | 557 → 398 | 161.36 → 173.84 |
+| Front | 551 → 445 | 142.62 → 163.60 |
+| Facing away | 112 → 112 | 40.38 → 42.34 |
+
+The draw savings did not translate into consistent frame savings. The off-camera path still moved the actor roots. Its timed script section averaged 250 versus 68 µs per frame at the median block, including transform changes, with no corresponding improvement in total frame time. These single-order timings are exploratory.
+
+The revised preview caches rest transforms and converts model-space rotations into parent-relative joint rotations. Only the pelvis translates. The half step now follows the incoming lateral swing as it eases to rest. At the approach boundary the previous lateral velocity jumped by 0.151–0.210 m/s. The new check samples 1 ms either side of all four joins and requires a change below 0.01 m/s. All nine walks and 18 turn sequences passed on Godot NG 26443087b.
+
+Separate headless CPU measurements compare the original Tripo solver to this revision. Each sample updated all three skeletons and forced bone transform evaluation after each pose. Each block covered 1,050 frames at 60 Hz and 1.25 m/s. Turn blocks repeated the 210-frame approach, pivot and departure five times. Each pass used ABBA BAAB BAAB ABBA or its inverse. Times are medians of eight block means in microseconds per three actors.
+
+| Sequence | Original → local | Reverse order |
+| --- | ---: | ---: |
+| Walk | 17.57 → 12.89 | 14.94 → 11.57 |
+| Turn | 16.66 → 13.63 | 15.93 → 12.00 |
+
+This measures only skeleton updates. Twelve updated day and night poses were visually checked on the quay. Gameplay frame rate and Windows performance remain unverified for the revised solver. Keep the production residents unchanged pending a cheaper rendering path and live interactions.

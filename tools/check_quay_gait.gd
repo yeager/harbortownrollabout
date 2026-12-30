@@ -33,6 +33,16 @@ func _review() -> void:
 func _continuous(gait: RefCounted, speed: float, direction: int) -> bool:
 	var duration: float = gait.STRIDE * .5 / speed
 	for time in [-duration, 0.0, gait.TURN_SECONDS, gait.TURN_SECONDS + duration]:
+		# A matching pose can still hide an abrupt change in lateral speed.
+		var lateral: Array[float] = []
+		for sample in [-.001, 0.0, .001]:
+			var root_pose: Transform3D = gait.turnaround(time + sample, speed, direction)
+			var pelvis: Vector3 = root_pose * gait.rig.get_bone_global_pose(gait.hips).origin
+			lateral.append(pelvis.x)
+		var jump := absf(lateral[2] - 2 * lateral[1] + lateral[0]) / .001
+		if jump > .01:
+			printerr("Lateral hip velocity changed by ", jump, " m/s at ", time)
+			return false
 		var before: Array[Transform3D] = []
 		var actor: Transform3D = gait.turnaround(time - .000001, speed, direction)
 		for bone in gait.rig.get_bone_count():

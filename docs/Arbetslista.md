@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Compare moving quay rigs, smooth the last half step and reduce skeleton update cost](model-reviews/quay-tripo-standing.md#moving-residents-and-local-bone-rotations).
 - [x] [Verify connected walking, turning and departure for three local Tripo candidates](model-reviews/quay-tripo-standing.md#continuous-turnarounds).
 - [x] [Connect hospital roof equipment to the curb and simplify distant geometry](model-reviews/hospital-ward.md#roof-duct-connections).
 - [x] [Add hospital deck joints, grip and skid wear and simplify the perimeter lights at distance](model-reviews/hospital-ward.md#deck-finish-and-distant-lights).
