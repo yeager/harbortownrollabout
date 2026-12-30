@@ -73,6 +73,13 @@ func check() -> void:
 	assert(spray.get_parent() == game.road_marker_nozzle and is_equal_approx(tip, -.085))
 	# The chassis stays level here while the outboard gauge wheel crosses a curb.
 	var axle := game.road_marker_slide.get_node("Spray head carriage/Gauge wheel axle") as Node3D
+	var gauge := axle.get_node("Gauge wheel pivot") as Node3D
+	assert(gauge in game.player_wheels)
+	var rest := gauge.basis
+	game._roll_wheels(game.player_wheels, .11, -game.ambulance.global_basis.z)
+	assert(is_equal_approx(rest.get_rotation_quaternion().angle_to(gauge.basis.get_rotation_quaternion()), 1.0))
+	game._roll_wheels(game.player_wheels, -.11, -game.ambulance.global_basis.z)
+	assert(gauge.basis.is_equal_approx(rest))
 	for mm in range(181):
 		game.road_marker_slide.position.y = yard.MARKING_SLIDE.y + mm * .001
 		yard._fit_paint_lead(game.road_marker_slide)

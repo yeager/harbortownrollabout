@@ -2886,7 +2886,7 @@ func _build_milling_track(pod: WorkBeltLoop, side: float) -> void:
 const MARKING_SLIDE := Vector3(.80,.66,3.54)
 const SPRAY_HEAD := Vector3(.74,0,0)
 const GAUGE_AXLE := Vector3(.28,-.55,.20)
-const GAUGE_RADIUS := .11
+const GAUGE_RADIUS := preload("res://vehicles/marking_platform.gd").GAUGE_RADIUS
 const SLIDE_TRAVEL := .18
 
 const FEED_PORT := Vector3(.89, .70, 3.30)
@@ -2969,8 +2969,7 @@ func build_marking_truck(parent: Node3D) -> void:
 	gauge_wheel.set_meta("radius", GAUGE_RADIUS)
 	gauge_wheel.set_meta("equipment_wheel", true)
 	gauge_wheel.add_to_group("yard_wheels")
-	_cylinder(gauge_wheel, "Gauge wheel", GAUGE_RADIUS,.083,Vector3.ZERO,TIRE,Vector3.RIGHT)
-	_cylinder(gauge_wheel, "Gauge wheel hub", .065,.096,Vector3.ZERO,STEEL,Vector3.RIGHT)
+	preload("res://vehicles/marking_platform.gd").fit_gauge_wheel(gauge_wheel)
 	_build_paint_lead(arm)
 
 func _build_lift_seats(parent: Node3D) -> void:

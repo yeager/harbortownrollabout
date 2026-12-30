@@ -11,6 +11,54 @@ var root: Node3D
 var parts: Array[MeshInstance3D] = []
 var fittings: Dictionary = {}
 
+const GAUGE_RADIUS := .11
+static var gauge_mesh: ArrayMesh
+
+static func fit_gauge_wheel(pivot: Node3D) -> void:
+	const Rings = preload("res://scripts/refuse_wheel_trim.gd")
+	if not gauge_mesh:
+		# Revolve the shoulder and pressed dish together so the hub has no
+		# hidden cylinder walls. The axle ends meet the cheek pins at 48 mm.
+		var half := SurfaceTool.new()
+		half.begin(Mesh.PRIMITIVE_TRIANGLES)
+		half.set_smooth_group(0)
+		half.set_color(Color("#28292a"))
+		Rings.append_ring(half, Vector3.ZERO, 24, [Vector2(0,GAUGE_RADIUS),
+			Vector2(.032,GAUGE_RADIUS), Vector2(.0415,.101)])
+		half.set_smooth_group(-1)
+		Rings.append_ring(half, Vector3.ZERO, 24, [Vector2(.0415,.101), Vector2(.0415,.067)])
+		half.set_color(Color("#98948a"))
+		Rings.append_ring(half, Vector3.ZERO, 24, [Vector2(.0415,.067),
+			Vector2(.044,.061), Vector2(.035,.052), Vector2(.035,.026)])
+		half.set_color(Color("#4b5155"))
+		Rings.append_ring(half, Vector3.ZERO, 24, [Vector2(.035,.026),
+			Vector2(.048,.023), Vector2(.048,0)])
+		half.set_color(Color("#b6b3a8"))
+		for i in 4:
+			var angle := TAU * i / 4
+			Rings.append_ring(half, Vector3(0,cos(angle),sin(angle)) * .041, 6,
+				[Vector2(.034,.006), Vector2(.040,.006), Vector2(.040,0)])
+		half.generate_normals()
+		half.index()
+		var face := half.commit()
+		var wheel := SurfaceTool.new()
+		wheel.begin(Mesh.PRIMITIVE_TRIANGLES)
+		wheel.append_from(face, 0, Transform3D.IDENTITY)
+		wheel.append_from(face, 0, Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO))
+		var finish := StandardMaterial3D.new()
+		finish.vertex_color_use_as_albedo = true
+		finish.vertex_color_is_srgb = true
+		finish.roughness = .67
+		var imported := ImporterMesh.new()
+		imported.add_surface(Mesh.PRIMITIVE_TRIANGLES, wheel.commit_to_arrays(), [], {}, finish)
+		imported.generate_lods(60.0, 0.0, [])
+		gauge_mesh = imported.get_mesh()
+	var part := MeshInstance3D.new()
+	part.name = "Gauge wheel"
+	part.mesh = gauge_mesh
+	pivot.add_child(part)
+
+
 # The rear face sits inside the grille recess. Taper both ends of the pressed hood.
 static func _vent_hood() -> ArrayMesh:
 	var surface := SurfaceTool.new()

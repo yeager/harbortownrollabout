@@ -89,10 +89,17 @@ func verify() -> void:
 			assert(hardware.get_meta("fixed_source_meshes") >= 20)
 			var tyre := carriage.get_node("Gauge wheel axle/Gauge wheel pivot/Gauge wheel") as MeshInstance3D
 			var faces: PackedVector3Array = tyre.global_transform.affine_inverse() * hardware.global_transform * hardware.mesh.get_faces()
-			var cylinder := tyre.mesh as CylinderMesh
+			assert(tyre.mesh.get_surface_count() == 1)
+			assert(tyre.get_aabb().size.is_equal_approx(Vector3(.096, .22, .22)))
+			for point: Vector3 in tyre.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+				var radius := Vector2(point.y, point.z).length()
+				assert(radius <= .11001)
+				assert(absf(point.x) <= .04151 or radius <= .06101)
+			# Test the original tyre envelope in the clearance helper’s Y-axis frame.
+			faces = Transform3D(Basis(Vector3.BACK, PI * .5), Vector3.ZERO) * faces
 			for i in range(0, faces.size(), 3):
 				assert(not preload("res://tests/helpers/tyre_clearance.gd").intersects(
-					faces.slice(i, i + 3), cylinder.top_radius, cylinder.height * .5, .005),
+					faces.slice(i, i + 3), builder.GAUGE_RADIUS, .0415, .005),
 					"Spray hardware overlaps the gauge tyre")
 			assert(not deck.get_aabb().has_point(deck.to_local(carriage.global_position)))
 			if not cold_only:

@@ -442,3 +442,26 @@ Steering rake checks the shared rim budget and spindle joint on parked and activ
 [Before on the left, revised on the right](../verification/pump-grate-fit.jpg). The second view exposed eleven dark tips breaking through the hopper rim. The [pump inlet reference](#pump-inlet) informs the layout. Clearances come from the game mesh. Lowering the bars 5 mm leaves 1.5 mm of cover and keeps contact with both transverse supports. Each end still extends 15 mm into the steel. One open-ended grating replaces eleven boxes, reducing the grouped inlet from 240 to 196 triangles across the same two surfaces. The discharge mechanism remains absent, keeping the score at 55.
 
 Godot NG 26443087b on Linux Compatibility with llvmpipe, one stationary truck with alternating inlets in ABBA BAAB order. Four settling and eight timed frames per block. Mean ms in image order changed from 55.91 to 57.55, 39.29 to 40.98, 31.66 to 33.95 and 46.18 to 40.89. Draw counts remained 723, 225, 125 and 752. No consistent speedup. Cold and cached assemblies matched. The assisted job checked clearance, geometry and 301 concrete flow frames.
+
+## Spray carriage gauge wheel
+
+[In-game comparison](../verification/marker-gauge-wheel.jpg), previous cylinders left and revised wheel right. The [truck-mounted striping system](https://www.lesas.it/traccialinee-vernici-per-segnaletica-orizzontale/42-graco-roadlazer-roadpak.html) shows a compact rolling support beneath the spray assembly. The [pressed steel wheel photograph](https://www.nalburcuk.com/urun/yuk-tasima-dolgu-lastik-teker-celik-sac-jant-200-x-50-mm) informed the rounded shoulders, offset dish and fasteners. The game retains its own 220 mm tyre diameter and 83 mm width. The bearings meet the pins at 48 mm either side of centre.
+
+Both faces share one surface with a smooth tread, hard rim creases and four fasteners per side. The two cylinders used 192 triangles. The full mesh has 864 with native simplifications of 432, 206 and 106 triangles. The clearance test reads raw vertices, avoiding the rounding in Mesh.get_faces(), then checks the original tyre envelope against the fixed hardware with a 5 mm margin. The job test verifies that 110 mm of travel rotates the assembly by one radian and reversing restores the pose.
+
+Review road ID 38 against the [original paint carrier](https://commons.wikimedia.org/wiki/File%3ADY-TMAL_cold_paint_road_marking_truck.jpg) and the equipment photographs above. The original gaps in perimeter boards, work rails and hose connections have been addressed. The rear assembly now reads as a supported pair of applicators with separate paint and bead delivery. Raise provisional likeness from 55 to 60 for the combined changes. The generic cab, rigid supply bends and simplified carriage controls limit closer matching. Overall 60/100.
+
+Pinned Godot NG 26443087b on Linux Compatibility with llvmpipe and directional shadows. Six moving views in BAAB ABBA order with four warmup frames and eight timed frames per block. Median block times in ms/frame and total draws include shadow passes.
+
+| View | Draws | Median ms/frame |
+|---|---:|---:|
+| Outer face | 126 → 124 | 58.79 → 69.60 |
+| Inner face | 12 → 10 | 41.77 → 38.98 |
+| Shoulder | 505 → 503 | 67.46 → 61.07 |
+| Carriage | 444 → 442 | 64.73 → 63.01 |
+| Rear quarter | 555 → 551 | 45.23 → 42.21 |
+| Distant | 502 → 498 | 32.86 → 32.45 |
+
+The outer close-up was slower. These timings do not establish an overall FPS improvement or Windows performance.
+
+Fresh and cached assembly, shared wheels, curb contact, seat changes and all three painting jobs passed. The four in-game pairs used 2–3 fewer draws each and 672 additional visible primitives at close range.
