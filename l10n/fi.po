@@ -4131,3 +4131,42 @@ msgstr "Imujäteauto"
 
 msgid "Tracked rescue carrier"
 msgstr "Pelastustelavaunu"
+
+msgid "I'll help!"
+msgstr "Minä autan!"
+
+msgid "Not this time"
+msgstr "Ei tällä kertaa"
+
+msgid "Bakery calling! Can you bring buns to the school?"
+msgstr "Leipomosta hei! Vietkö pullat koululle?"
+
+msgid "School calling! Can you take the lost keys to the marina?"
+msgstr "Koululta hei! Vietkö kadonneet avaimet venesatamaan?"
+
+msgid "Marina calling! Can you bring the festival flags to the square?"
+msgstr "Venesatamasta hei! Vietkö juhlaliput torille?"
+
+msgid "Stop at the bakery for the buns."
+msgstr "Pysähdy leipomolle hakemaan pullat."
+
+msgid "Stop at the school to deliver the buns."
+msgstr "Pysähdy koululle viemään pullat."
+
+msgid "Stop at the school for the lost keys."
+msgstr "Pysähdy koululle hakemaan kadonneet avaimet."
+
+msgid "Stop at the marina to return the keys."
+msgstr "Pysähdy venesatamaan palauttamaan avaimet."
+
+msgid "Stop at the marina for the flags."
+msgstr "Pysähdy venesatamaan hakemaan liput."
+
+msgid "Stop at the square to deliver the flags."
+msgstr "Pysähdy torille viemään liput."
+
+msgid "Thanks for the delivery! You earned 10 points and 10 coins."
+msgstr "Kiitos toimituksesta! Sait 10 pistettä ja 10 kolikkoa."
+
+msgid "Other job"
+msgstr "Muu tehtävä"

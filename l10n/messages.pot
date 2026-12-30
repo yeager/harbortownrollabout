@@ -4064,3 +4064,42 @@ msgstr ""
 
 msgid "Tracked rescue carrier"
 msgstr ""
+
+msgid "I'll help!"
+msgstr ""
+
+msgid "Not this time"
+msgstr ""
+
+msgid "Bakery calling! Can you bring buns to the school?"
+msgstr ""
+
+msgid "School calling! Can you take the lost keys to the marina?"
+msgstr ""
+
+msgid "Marina calling! Can you bring the festival flags to the square?"
+msgstr ""
+
+msgid "Stop at the bakery for the buns."
+msgstr ""
+
+msgid "Stop at the school to deliver the buns."
+msgstr ""
+
+msgid "Stop at the school for the lost keys."
+msgstr ""
+
+msgid "Stop at the marina to return the keys."
+msgstr ""
+
+msgid "Stop at the marina for the flags."
+msgstr ""
+
+msgid "Stop at the square to deliver the flags."
+msgstr ""
+
+msgid "Thanks for the delivery! You earned 10 points and 10 coins."
+msgstr ""
+
+msgid "Other job"
+msgstr ""

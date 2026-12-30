@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Add rotating phone requests from the bakery, school and marina](test-reviews/city-errands.md)
 - [x] [Limit distant rooftop service hardware and check hatch contacts](model-reviews/hospital-ward.md#distant-service-hardware)
 - [x] [Fit raised service handles and batch hospital roof hardware](model-reviews/hospital-ward.md#rooftop-service-handles)
 - [x] [Add five local radio songs and verify rotation across all seven languages](radio-additions-20261230.md)

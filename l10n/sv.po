@@ -4065,3 +4065,42 @@ msgstr "Sopsugbil"
 
 msgid "Tracked rescue carrier"
 msgstr "Räddningsbandvagn"
+
+msgid "I'll help!"
+msgstr "Jag hjälper till!"
+
+msgid "Not this time"
+msgstr "Inte den här gången"
+
+msgid "Bakery calling! Can you bring buns to the school?"
+msgstr "Hej från bageriet! Kan du köra bullar till skolan?"
+
+msgid "School calling! Can you take the lost keys to the marina?"
+msgstr "Hej från skolan! Kan du köra de borttappade nycklarna till småbåtshamnen?"
+
+msgid "Marina calling! Can you bring the festival flags to the square?"
+msgstr "Hej från småbåtshamnen! Kan du köra festflaggorna till torget?"
+
+msgid "Stop at the bakery for the buns."
+msgstr "Stanna vid bageriet och hämta bullarna."
+
+msgid "Stop at the school to deliver the buns."
+msgstr "Stanna vid skolan och lämna bullarna."
+
+msgid "Stop at the school for the lost keys."
+msgstr "Stanna vid skolan och hämta de borttappade nycklarna."
+
+msgid "Stop at the marina to return the keys."
+msgstr "Stanna vid småbåtshamnen och lämna tillbaka nycklarna."
+
+msgid "Stop at the marina for the flags."
+msgstr "Stanna vid småbåtshamnen och hämta flaggorna."
+
+msgid "Stop at the square to deliver the flags."
+msgstr "Stanna vid torget och lämna flaggorna."
+
+msgid "Thanks for the delivery! You earned 10 points and 10 coins."
+msgstr "Tack för leveransen! Du fick 10 poäng och 10 mynt."
+
+msgid "Other job"
+msgstr "Annat uppdrag"

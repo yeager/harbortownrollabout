@@ -1418,6 +1418,8 @@ func _change_mission_vehicle(next: int) -> void:
 		job_call_driving_time = 0.0
 		job_call_offered = false
 		phone.job_ringtone.stop()
+		if errand_step >= 0:
+			_cancel_errand()
 		if next in AUTOMATIC_WORK_JOBS:
 			free_drive = false
 	vehicle_progress[vehicle_index] = mission_index
@@ -1559,10 +1561,33 @@ var latest_shop_receipt: Dictionary = {}
 var happy_seconds := 0.0
 var phone := preload("res://scripts/mission_phone.gd").new()
 var phone_viewport := ScrollContainer.new()
-const JOB_CALL_DELAY := 180.0
+const JOB_CALL_DELAY := 60.0
+const CITY_REQUESTS := [
+	"Bakery calling! Can you bring buns to the school?",
+	"School calling! Can you take the lost keys to the marina?",
+	"Marina calling! Can you bring the festival flags to the square?",
+]
+const CITY_STOPS := [FLOUR_CURB, SCHOOL_CURB, SCHOOL_CURB, TARGETS[2], TARGETS[2], TARGETS[0]]
+const CITY_TASKS := [
+	"Stop at the bakery for the buns.",
+	"Stop at the school to deliver the buns.",
+	"Stop at the school for the lost keys.",
+	"Stop at the marina to return the keys.",
+	"Stop at the marina for the flags.",
+	"Stop at the square to deliver the flags.",
+]
+var next_errand := 0
+var errand_step := -1
+var errand_wait := 0.0
 const JOB_CALL_MESSAGE := "Incoming call: Open your phone to take a job."
 var job_call_driving_time := 0.0
-var job_call_offered := false
+var job_call_offered := false:
+	set(value):
+		if value == job_call_offered:
+			return
+		job_call_offered = value
+		if not value:
+			phone.show_errand("")
 var last_dispatch := ""
 var mission_label: Label
 const HELP_DURATION := 0.8
@@ -2035,6 +2060,8 @@ func _ready() -> void:
 	snow_ice_cream.reset()
 	phone.parade_primary.pressed.connect(_use_evening_parade.bind(false))
 	phone.parade_alternative.pressed.connect(_use_evening_parade.bind(true))
+	phone.accept_errand.pressed.connect(_answer_errand.bind(true))
+	phone.decline_errand.pressed.connect(_answer_errand.bind(false))
 	phone.town_activity.pressed.connect(_use_town_activity)
 	phone.town_activity_alternative.pressed.connect(_use_alternative_town_activity)
 	var dialog_theme := get_window().theme
@@ -2668,6 +2695,7 @@ func _save_checkpoint() -> void:
 	if mode == "playing":
 		road_checkpoint.clear()
 		road_checkpoint = {
+			"next_errand": next_errand,
 			"wheelchair": wheelchair_entry.chair.checkpoint(wheelchair_entry),
 			"vehicle": vehicle_index, "position": ambulance.global_position, "practice": practice_active,
 			"vehicle_sound": sound_on, "vehicle_dirt_v1": float(vehicle_dirt.get(vehicle_index,0.0)),
@@ -2761,6 +2789,8 @@ func _save_checkpoint() -> void:
 			}
 		if free_drive and map_goal.is_finite():
 			road_checkpoint["map_goal"] = map_goal
+			if errand_step >= 0:
+				road_checkpoint["errand_step"] = errand_step
 			if not map_goal_address.is_empty():
 				road_checkpoint["map_goal_street"] = map_goal_address.street
 				road_checkpoint["map_goal_number"] = map_goal_address.number
@@ -32264,8 +32294,13 @@ func _update_route_arrows() -> void:
 		if Vector2(origin.x - target.x, origin.z - target.z).length() < radius:
 			return
 	if free_drive and arrived and not activity_destination.is_finite():
+		if errand_step >= 0:
+			return
 		if walker.visible or not (grill_destination or bench_destination or is_shop_destination or fountain_destination or launch_destination or police_destination):
 			map_goal = Vector3.INF
+			if job_call_offered and _city_car():
+				phone.show_errand(CITY_REQUESTS[next_errand])
+				_refresh_dispatch()
 			map_goal_heading = Vector2.ZERO
 			map_goal_address = {}
 			if target == FIRE_RETURN_BAY and is_instance_valid(driven_fire_locker):
@@ -35191,7 +35226,7 @@ func _build_ui() -> void:
 	status_label = Label.new()
 	footer.add_child(status_label)
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	status_label.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status_label.add_theme_font_size_override("font_size", 21)
 	status_label.add_theme_color_override("font_color", Color.WHITE)
 	status_label.add_theme_color_override("font_shadow_color", Color(0,0,0,0.8))
@@ -35457,9 +35492,8 @@ func _build_ui() -> void:
 			_leave_practice()
 			if leave_practice_button.visible or vehicle_index in ACTIVITY_ONLY_ROAD_JOBS or _school_plough_job_available():
 				return
-		map_goal = Vector3.INF
-		map_goal_heading = Vector2.ZERO
-		map_goal_address = {}
+		job_call_offered = false
+		_cancel_errand()
 		free_drive = false
 		if message == JOB_CALL_MESSAGE:
 			message = ""
@@ -35707,10 +35741,15 @@ func _build_town_map() -> void:
 		button.pressed.connect(func(): chart.picked.emit(i))
 		legend.add_child(button)
 	var choose_destination := func(target: Vector3, address: Dictionary):
+		if errand_step >= 0:
+			_cancel_errand()
 		map_goal = target
 		map_goal_address = address
 		map_goal_heading = Vector2.ZERO
 		_refresh_address_route_target(true)
+		if job_call_offered and _city_car():
+			phone.show_errand("" if map_goal.is_finite() else CITY_REQUESTS[next_errand])
+		_refresh_dispatch()
 		if map_goal != Vector3.INF:
 			job_call_driving_time = 0.0
 			_silence_job_call()
@@ -38170,6 +38209,9 @@ func _resume_road_checkpoint() -> void:
 	boat_wakes.clear()
 	_clear_wake_trails()
 	launch_steering_roll = 0.0
+	errand_step = -1
+	errand_wait = 0.0
+	next_errand = 0
 	job_call_driving_time = 0.0
 	job_call_offered = false
 	phone.job_ringtone.stop()
@@ -38363,9 +38405,13 @@ func _resume_road_checkpoint() -> void:
 		for bin in villa_refuse_bins:
 			if saved_bins.has(String(bin.name)):
 				emptied_villa_bins.append(String(bin.name))
+	next_errand = clampi(int(road_checkpoint.get("next_errand", 0)), 0, CITY_REQUESTS.size() - 1)
 	var saved_goal: Variant = road_checkpoint.get("map_goal")
 	if free_drive and saved_goal is Vector3 and saved_goal.is_finite():
 		map_goal = saved_goal
+		var stage := int(road_checkpoint.get("errand_step", -1))
+		if _city_car() and stage >= 0 and stage < CITY_STOPS.size() and CITY_STOPS[stage] == saved_goal:
+			errand_step = stage
 		var arrival: Variant = road_checkpoint.get("map_goal_heading", Vector2.ZERO)
 		if arrival is Vector2 and arrival.is_finite():
 			map_goal_heading = arrival
@@ -38608,6 +38654,9 @@ func _start_game() -> void:
 	_select_police_boat(false)
 	police_patrol_stage = 0
 	if is_instance_valid(warehouse) and warehouse.forklift_job: warehouse.leave_forklift_job()
+	errand_step = -1
+	errand_wait = 0.0
+	next_errand = 0
 	job_call_driving_time = 0.0
 	job_call_offered = false
 	phone.call_voice.stop()
@@ -40073,15 +40122,82 @@ func _update_siren() -> void:
 		if mode != "menu" or not siren_player.playing:
 			siren_player.stop()
 
+func _city_car() -> bool:
+	return vehicle_index in EVERYDAY or vehicle_index in [FAMILY_ESTATE, GOLF_CART]
+
+func _cancel_errand() -> void:
+	errand_step = -1
+	errand_wait = 0.0
+	map_goal = Vector3.INF
+	map_goal_heading = Vector2.ZERO
+	map_goal_address = {}
+
+func _answer_errand(accept: bool) -> void:
+	if not phone.errand_offer.is_visible_in_tree() or not job_call_offered or not free_drive \
+			or not _city_car() or walker.visible or map_goal.is_finite() or mode != "playing" or paused:
+		return
+	var first := next_errand * 2
+	next_errand = (next_errand + 1) % CITY_REQUESTS.size()
+	job_call_offered = false
+	job_call_driving_time = 0.0
+	_silence_job_call()
+	phone.toggle_with_focus()
+	if accept:
+		_start_errand_stop(first)
+	else:
+		_refresh_dispatch()
+		_refresh_status()
+
+func _start_errand_stop(stage: int) -> void:
+	errand_step = stage
+	errand_wait = 0.0
+	map_goal = CITY_STOPS[stage]
+	map_goal_heading = Vector2.ZERO
+	map_goal_address = {}
+	phone.receive(CITY_TASKS[stage])
+	_update_route_arrows()
+	_refresh_ui()
+	_save_checkpoint()
+
+func _update_errand(delta: float) -> void:
+	if not free_drive or map_goal != CITY_STOPS[errand_step] or not _city_car():
+		errand_step = -1
+		errand_wait = 0.0
+		return
+	if walker.visible or not _world_controls_available() or boating or tram_mode != 0 or ferry_passenger \
+			or absf(speed) >= .12 or ambulance.position.distance_to(map_goal) >= _arrival_radius():
+		errand_wait = 0.0
+		return
+	errand_wait += delta
+	if errand_wait < HELP_DURATION:
+		return
+	if errand_step % 2 == 0:
+		_start_errand_stop(errand_step + 1)
+		return
+	_cancel_errand()
+	phone.vehicle_action = phone.Action.DELIVER
+	_reward_delivery(10)
+	const THANKS := "Thanks for the delivery! You earned 10 points and 10 coins."
+	phone.receive(THANKS)
+	message = tr(THANKS)
+	message_timer = 5.0
+	_update_route_arrows()
+	_refresh_ui()
+	_save_checkpoint()
+
 func _update_job_call(delta: float) -> void:
 	if crash_tow_left > 0.0:
+		errand_wait = 0.0
+		return
+	if errand_step >= 0:
+		_update_errand(delta)
 		return
 	if not free_drive or walker.visible or operating_excavator or boating or tram_mode != 0 or ferry_passenger:
 		job_call_driving_time = 0.0
 		job_call_offered = false
 		_silence_job_call()
 		return
-	if not phone.take_job.visible or practice_active or monster_course.race_active \
+	if (not phone.take_job.visible and not _city_car()) or practice_active or monster_course.race_active \
 			or map_goal != Vector3.INF or not phone.current_job.is_empty():
 		job_call_driving_time = 0.0
 		_silence_job_call()
@@ -40092,6 +40208,9 @@ func _update_job_call(delta: float) -> void:
 	if job_call_driving_time < JOB_CALL_DELAY:
 		return
 	job_call_offered = true
+	if _city_car():
+		phone.show_errand(CITY_REQUESTS[next_errand])
+		_refresh_dispatch()
 	phone.receive(JOB_CALL_MESSAGE, true)
 	message = JOB_CALL_MESSAGE
 	message_timer = 8.0
@@ -40374,6 +40493,8 @@ func _refresh_dispatch() -> void:
 	leave_practice_button.visible = practice_active
 	map_button.visible = free_drive and not leave_practice_button.visible
 	phone.take_job.text = "Return to town for a job" if leave_practice_button.visible else "Take a job"
+	if phone.errand_offer.visible:
+		phone.take_job.text = "Other job"
 	phone.take_job.visible = free_drive and not walker.visible and not boating and not operating_excavator \
 		and tram_mode == 0 and not ferry_passenger and mission_index < _road_mission_count() \
 		and (practice_active or vehicle_index not in ACTIVITY_ONLY_ROAD_JOBS)
@@ -40502,6 +40623,10 @@ func _refresh_dispatch() -> void:
 	if free_drive or mode!="playing" or mission_index>=_road_mission_count():
 		last_dispatch=""
 		phone.current_job=""
+		if free_drive and errand_step >= 0:
+			phone.current_job = CITY_TASKS[errand_step]
+			phone.vehicle_action = phone.Action.COLLECT if errand_step % 2 == 0 else phone.Action.DELIVER
+			phone.take_job.hide()
 		if free_drive and vehicle_index == ICE_CREAM and crate_stage != CrateStage.AT_DEPOT:
 			phone.current_job = CRATE_PICKUP if crate_stage == CrateStage.AT_KIOSK else CRATE_RETURN
 			phone.vehicle_action = phone.Action.DELIVER
@@ -41714,8 +41839,11 @@ func _refresh_status() -> void:
 	var mixer_unloading := vehicle_index == MIXER_TRUCK and concrete_unload_elapsed > 0.0
 	var vacuum_working := vehicle_index == VACUUM_TRUCK and vacuum_elapsed > 0.0
 	arrival_progress.visible = mode == "playing" and not paused \
-		and (hooklift_working or vacuum_working or (not free_drive and (winching or mixer_loading or mixer_unloading or parked_at_target > 0.0)))
-	if hooklift_working:
+		and (errand_wait > 0.0 or hooklift_working or vacuum_working or (not free_drive and (winching or mixer_loading or mixer_unloading or parked_at_target > 0.0)))
+	if errand_wait > 0.0:
+		arrival_progress.max_value = HELP_DURATION
+		arrival_progress.value = errand_wait
+	elif hooklift_working:
 		arrival_progress.max_value = HookliftJobs.DURATION
 		arrival_progress.value = hooklift_jobs.elapsed
 	elif vacuum_working:
@@ -41832,6 +41960,8 @@ func _refresh_status() -> void:
 		status_text = tr(DOCTOR_WAIT_FOR_AMBULANCE if waiting_for_ambulance else DOCTOR_AMBULANCE_ARRIVED)
 	elif message_timer > 0 and message != "":
 		status_text = tr(JOB_CALL_MESSAGE) if message == JOB_CALL_MESSAGE else message
+	elif mode == "playing" and errand_step >= 0 and not walker.visible:
+		status_text = tr(CITY_TASKS[errand_step])
 	elif mode == "playing" and operating_excavator and excavator_gravel_job and excavation_sand.cargo.visible:
 		status_text = tr(EXCAVATOR_GRAVEL_FULL)
 	elif mode == "playing" and not paused and _nearby_villa_bin():

@@ -4142,3 +4142,42 @@ msgstr "Camión de recogida neumática"
 
 msgid "Tracked rescue carrier"
 msgstr "Oruga de rescate"
+
+msgid "I'll help!"
+msgstr "¡Yo ayudo!"
+
+msgid "Not this time"
+msgstr "Ahora no"
+
+msgid "Bakery calling! Can you bring buns to the school?"
+msgstr "¡Hola, somos de la panadería! ¿Llevas unos bollos a la escuela?"
+
+msgid "School calling! Can you take the lost keys to the marina?"
+msgstr "¡Llamamos de la escuela! ¿Llevas las llaves perdidas al puerto deportivo?"
+
+msgid "Marina calling! Can you bring the festival flags to the square?"
+msgstr "¡Llamamos del puerto deportivo! ¿Llevas las banderas de la fiesta a la plaza?"
+
+msgid "Stop at the bakery for the buns."
+msgstr "Para en la panadería para recoger los bollos."
+
+msgid "Stop at the school to deliver the buns."
+msgstr "Para en la escuela para entregar los bollos."
+
+msgid "Stop at the school for the lost keys."
+msgstr "Para en la escuela para recoger las llaves perdidas."
+
+msgid "Stop at the marina to return the keys."
+msgstr "Para en el puerto deportivo para devolver las llaves."
+
+msgid "Stop at the marina for the flags."
+msgstr "Para en el puerto deportivo para recoger las banderas."
+
+msgid "Stop at the square to deliver the flags."
+msgstr "Para en la plaza para entregar las banderas."
+
+msgid "Thanks for the delivery! You earned 10 points and 10 coins."
+msgstr "¡Gracias por la entrega! Has ganado 10 puntos y 10 monedas."
+
+msgid "Other job"
+msgstr "Otro encargo"

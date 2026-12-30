@@ -4135,3 +4135,42 @@ msgstr "Avfallssugebil"
 
 msgid "Tracked rescue carrier"
 msgstr "Beltevogn for redning"
+
+msgid "I'll help!"
+msgstr "Jeg hjelper til!"
+
+msgid "Not this time"
+msgstr "Ikke denne gangen"
+
+msgid "Bakery calling! Can you bring buns to the school?"
+msgstr "Hei fra bakeriet! Kan du kjøre boller til skolen?"
+
+msgid "School calling! Can you take the lost keys to the marina?"
+msgstr "Hei fra skolen! Kan du kjøre de bortkomne nøklene til småbåthavna?"
+
+msgid "Marina calling! Can you bring the festival flags to the square?"
+msgstr "Hei fra småbåthavna! Kan du kjøre festflaggene til torget?"
+
+msgid "Stop at the bakery for the buns."
+msgstr "Stopp ved bakeriet og hent bollene."
+
+msgid "Stop at the school to deliver the buns."
+msgstr "Stopp ved skolen og lever bollene."
+
+msgid "Stop at the school for the lost keys."
+msgstr "Stopp ved skolen og hent de bortkomne nøklene."
+
+msgid "Stop at the marina to return the keys."
+msgstr "Stopp ved småbåthavna og lever tilbake nøklene."
+
+msgid "Stop at the marina for the flags."
+msgstr "Stopp ved småbåthavna og hent flaggene."
+
+msgid "Stop at the square to deliver the flags."
+msgstr "Stopp ved torget og lever flaggene."
+
+msgid "Thanks for the delivery! You earned 10 points and 10 coins."
+msgstr "Takk for leveringen! Du fikk 10 poeng og 10 mynter."
+
+msgid "Other job"
+msgstr "Annet oppdrag"

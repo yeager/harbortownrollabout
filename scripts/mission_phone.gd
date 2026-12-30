@@ -49,6 +49,10 @@ var call_voice := AudioStreamPlayer.new()
 var spoken_locale := ""
 var spoken_jobs := PackedStringArray()
 var take_job := Button.new()
+var errand_offer := Label.new()
+var accept_errand := Button.new()
+var decline_errand := Button.new()
+
 var town_activity := Button.new()
 var town_activity_alternative := Button.new()
 var parade_primary := Button.new()
@@ -234,6 +238,15 @@ func _ready() -> void:
 	memory_scroll.custom_minimum_size.y = 55
 	content.add_child(memory_scroll)
 	memory_scroll.add_child(memory_strip)
+	errand_offer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	errand_offer.add_theme_color_override("font_color", Color("#12594f"))
+	content.add_child(errand_offer)
+	accept_errand.text = "I'll help!"
+	decline_errand.text = "Not this time"
+	for button in [accept_errand, decline_errand]:
+		button.custom_minimum_size.y = 44
+		content.add_child(button)
+	show_errand("")
 	content.add_child(take_job)
 	for button in [town_activity, town_activity_alternative, parade_primary, parade_alternative]:
 		button.hide()
@@ -381,6 +394,11 @@ func _active_jobs() -> PackedStringArray:
 	if not current_job.is_empty(): return PackedStringArray([current_job])
 	return PackedStringArray()
 
+func show_errand(request: String) -> void:
+	errand_offer.text = request
+	for control in [errand_offer, accept_errand, decline_errand]:
+		control.visible = not request.is_empty()
+
 func receive(body: String, incoming_call := false) -> void:
 	# Preserve the line being read when new SMS push older ones down the screen.
 	var offset := history_scroll.scroll_vertical
@@ -432,7 +450,7 @@ func toggle_with_focus() -> void:
 		focused.release_focus()
 	toggle()
 	if handset.is_visible_in_tree():
-		for button in [take_job, town_activity, town_activity_alternative, parade_primary, parade_alternative, repeat_job, receipt_menu, recovery_button]:
+		for button in [accept_errand, decline_errand, take_job, town_activity, town_activity_alternative, parade_primary, parade_alternative, repeat_job, receipt_menu, recovery_button]:
 			if button.is_visible_in_tree() and not button.disabled:
 				button.grab_focus()
 				break

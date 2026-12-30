@@ -4152,3 +4152,42 @@ msgstr "Abfallsaugwagen"
 
 msgid "Tracked rescue carrier"
 msgstr "Rettungsraupe"
+
+msgid "I'll help!"
+msgstr "Ich helfe!"
+
+msgid "Not this time"
+msgstr "Diesmal nicht"
+
+msgid "Bakery calling! Can you bring buns to the school?"
+msgstr "Hier ist die Bäckerei! Bringst du Brötchen zur Schule?"
+
+msgid "School calling! Can you take the lost keys to the marina?"
+msgstr "Hier ist die Schule! Bringst du die verlorenen Schlüssel zum Jachthafen?"
+
+msgid "Marina calling! Can you bring the festival flags to the square?"
+msgstr "Hier ist der Jachthafen! Bringst du die Festfahnen zum Marktplatz?"
+
+msgid "Stop at the bakery for the buns."
+msgstr "Halte an der Bäckerei und hol die Brötchen ab."
+
+msgid "Stop at the school to deliver the buns."
+msgstr "Halte an der Schule und gib die Brötchen ab."
+
+msgid "Stop at the school for the lost keys."
+msgstr "Halte an der Schule und hol die verlorenen Schlüssel ab."
+
+msgid "Stop at the marina to return the keys."
+msgstr "Halte am Jachthafen und gib die Schlüssel zurück."
+
+msgid "Stop at the marina for the flags."
+msgstr "Halte am Jachthafen und hol die Fahnen ab."
+
+msgid "Stop at the square to deliver the flags."
+msgstr "Halte am Marktplatz und gib die Fahnen ab."
+
+msgid "Thanks for the delivery! You earned 10 points and 10 coins."
+msgstr "Danke für die Lieferung! Du bekommst 10 Punkte und 10 Münzen."
+
+msgid "Other job"
+msgstr "Anderer Auftrag"

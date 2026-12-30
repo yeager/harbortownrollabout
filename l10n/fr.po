@@ -4150,3 +4150,42 @@ msgstr "Camion aspirateur de déchets"
 
 msgid "Tracked rescue carrier"
 msgstr "Chenillette de secours"
+
+msgid "I'll help!"
+msgstr "Je veux bien !"
+
+msgid "Not this time"
+msgstr "Pas cette fois"
+
+msgid "Bakery calling! Can you bring buns to the school?"
+msgstr "Ici la boulangerie ! Peux-tu livrer des brioches à l’école ?"
+
+msgid "School calling! Can you take the lost keys to the marina?"
+msgstr "Ici l’école ! Peux-tu rapporter les clés perdues au port de plaisance ?"
+
+msgid "Marina calling! Can you bring the festival flags to the square?"
+msgstr "Ici le port de plaisance ! Peux-tu apporter les drapeaux de la fête sur la place ?"
+
+msgid "Stop at the bakery for the buns."
+msgstr "Arrête-toi à la boulangerie pour prendre les brioches."
+
+msgid "Stop at the school to deliver the buns."
+msgstr "Arrête-toi à l’école pour livrer les brioches."
+
+msgid "Stop at the school for the lost keys."
+msgstr "Arrête-toi à l’école pour prendre les clés perdues."
+
+msgid "Stop at the marina to return the keys."
+msgstr "Arrête-toi au port de plaisance pour rendre les clés."
+
+msgid "Stop at the marina for the flags."
+msgstr "Arrête-toi au port de plaisance pour prendre les drapeaux."
+
+msgid "Stop at the square to deliver the flags."
+msgstr "Arrête-toi sur la place pour livrer les drapeaux."
+
+msgid "Thanks for the delivery! You earned 10 points and 10 coins."
+msgstr "Merci pour la livraison ! Tu as gagné 10 points et 10 pièces."
+
+msgid "Other job"
+msgstr "Autre mission"
