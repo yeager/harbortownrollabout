@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Prevent patrol scale drift and compare helicopter update costs during a night drive](test-reviews/hospital-flight-cycle.md#helicopter-transforms-during-play). [Review both aircraft](model-reviews/autonomous-helicopters.md).
 - [x] [Reduce tram collision check work and compare 1,818 step decisions and six driving views](test-reviews/tram-user-reach.md).
 - [x] [Verify the optional Teal Tripo resident, hand pose and two walking meshes on the east quay](model-reviews/quay-tripo-standing.md#teal-resident).
 - [x] [Seat and batch 144 dispenser mounting bolts and compare construction, isolated rendering and eight city views](model-reviews/fuel-station.md#nozzle-mounting-bolts).

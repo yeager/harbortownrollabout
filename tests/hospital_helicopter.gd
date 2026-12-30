@@ -293,6 +293,10 @@ func check_landing() -> void:
 		var previous_position := aircraft.position
 		var previous_heading := aircraft.rotation.y
 		game._update_patrol(delta)
+		if patrol.scale.distance_to(Vector3.ONE) > .000001:
+			printerr("Patrol helicopter scale drifted during banking: ", patrol.scale)
+			quit(1)
+			return
 		if aircraft.flight_seconds < previous_time:
 			completed_circuits += 1
 			if aircraft.position.distance_to(previous_position) > .5 or absf(angle_difference(previous_heading, aircraft.rotation.y)) > .45 * delta + .001:

@@ -3605,7 +3605,7 @@ func _update_patrol(delta: float) -> void:
 	var descent := 37.0 * smoothstep(0.0, 1.0, depth)
 	var dz := -37 * sin(a)
 	var descent_slope := 37.0 * 6.0 * depth * (1.0 - depth) * dz / 21.0
-	helicopter.position = Vector3(54 + 74 * sin(a), patrol_height + 2 * sin(2 * a) - descent, route_z)
+	var location := Vector3(54 + 74 * sin(a), patrol_height + 2 * sin(2 * a) - descent, route_z)
 	var tangent := Vector3(74 * cos(a), 4 * cos(2 * a) - descent_slope, dz)
 	var horizontal_speed := Vector2(tangent.x, tangent.z).length()
 	tangent.y = clampf(tangent.y, -.18 * horizontal_speed, .18 * horizontal_speed)
@@ -3614,11 +3614,13 @@ func _update_patrol(delta: float) -> void:
 	patrol_rotor_audio.pitch_scale = .97 + .05 * pace + .02 * climb
 	patrol_rotor_audio.volume_db = -13.0 + 1.5 * pace + 2.0 * climb - vehicle_audio.street_loss_db
 	# The Blender nose faces -Y, imported as local +Z.
-	helicopter.look_at(helicopter.position+tangent,Vector3.UP,true)
+	var heading := Basis.looking_at(tangent, Vector3.UP, true)
 	var acceleration := Vector3(-74*sin(a), 0, -37*cos(a)) * angular_speed * angular_speed
-	var lateral_force := acceleration.dot(helicopter.basis.x.normalized()) * Mass.PATROL_HELICOPTER_KG
+	var lateral_force := acceleration.dot(heading.x.normalized()) * Mass.PATROL_HELICOPTER_KG
 	var bank := atan2(lateral_force, 31400.0)
-	helicopter.rotate_object_local(Vector3.BACK, -bank)
+	# Apply the entire pose once. Reusing the previous scale after banking
+	# also lets rounding errors accumulate over successive laps.
+	helicopter.transform = Transform3D(heading * Basis(Vector3.BACK, -bank), location)
 	main_rotor.rotate_y(delta*28)
 	tail_rotor.rotate_x(delta*52)
 	medical_helicopter.advance(delta, vehicle_audio.street_loss_db)

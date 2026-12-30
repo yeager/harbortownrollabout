@@ -112,7 +112,8 @@ func advance(delta: float, street_loss_db := 0.0) -> void:
 	elif phase == 2 or phase == 5:
 		var start_speed := DESCENT_SPEED if phase == 2 else CLIMB_SPEED
 		location.y += start_speed * SEGMENT_SECONDS[phase] * progress * (1.0 - progress) * (1.0 - progress)
-	position = location
+	if position != location:
+		position = location
 	var beam := 0.0
 	if phase == 2:
 		beam = smoothstep(.04, .28, progress)
@@ -130,7 +131,11 @@ func advance(delta: float, street_loss_db := 0.0) -> void:
 		var pulse := maxf(0.0, cos(TAU * flight_seconds))
 		beacon_finish.emission_energy_multiplier = 0.05 + 2.95 * pow(pulse, 5.0)
 	var heading := LANDING_YAW if is_zero_approx(Vector2(travel.x, travel.z).length_squared()) else atan2(travel.x, travel.z)
-	rotation.y = rotate_toward(rotation.y, heading, delta * .45)
+	# Compare at the precision stored by Node3D before dirtying the whole aircraft.
+	var attitude := rotation
+	attitude.y = rotate_toward(attitude.y, heading, delta * .45)
+	if rotation != attitude:
+		rotation = attitude
 	var rotor_rate := 28.0
 	if phase == 3:
 		# Slow the blades while on the pad, then bring them up before lifting off.
