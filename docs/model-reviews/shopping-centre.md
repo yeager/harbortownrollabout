@@ -161,3 +161,24 @@ Keep the existing stripe layout and the [Swedish road marking reference](https:/
 The first run alternated BAAB ABBA with A as original. Each block settled for ten frames then measured ten.
 
 A fresh wet-night run used six ABBA BAAB cycles of five settling and five measured frames per block. The median of 24 block means per variant changed from 71.89 to 69.99 ms and draws from 847 to 835. The scene draw totals varied between launches. The draw reduction repeated but timing was inconclusive.
+
+## Cafe seating
+
+[Original left and revised right](../verification/mall-cafe-seating.jpg). All twelve chairs originally stood on two rear legs. The [Loft chair photograph at Nordic New](https://www.nordicnew.nl/en/loft-chair-oak-seat-steelcut-535-tube-grey.html) informed the bowed oak back, exposed frame, open lumbar space and upholstered seat. The original teal and russet distinguish the cafés. Six rounded tabletops now rest on flared pedestals with broad feet. The base is visibly faceted at floor level and the fabric lacks seams. The seating scores 65/100 provisionally, with shape 75, detail 65, color 70, materials 65, reference fidelity 65 and integration 70. This interior change leaves the shopping centre's architectural fidelity at 55.
+
+Rebuild with `blender -b --factory-startup --python-exit-code 1 -P tools/build_cafe_setting.py`. Bob 1.3.1 checked the 22 source parts and all three exported surfaces for open boundaries. Blender 5.3.1 reimported the GLB and confirmed that every part connects to one of nine floor contacts. A second clean build produced an identical GLB. The first design used 1,244 triangles per setting. Simplifying the tube sections, cushion bevels and pedestal reduced that to 908, compared with 120 for the previous boxes.
+
+The pinned Godot NG shopping centre scenario passed headless and graphical checks for both entrances, indoor steps for both avatars, all eight chair feet per pair, three shared materials, six instance placements and two upholstery colors. A separate comparison checked all 18 walking bounds against the original objects. The final implementation applies the world transform to each furniture center before applying its half-extents to preserve the original floating-point results.
+
+### Furniture timings
+
+Linux Godot NG 26443087b Compatibility, 960 × 760, eight llvmpipe workers, 55° vertical field of view, 34 m far plane. The paused city alternated the original 60 boxes from 61c012ff with two batches of three settings in BAAB ABBA order. A is original. Each block settled for five frames then measured ten. The isolated test used a directional light, 36 timed frames and both orders with reversed cameras. Other local checks overlapped. Values are median block means in milliseconds.
+
+| Camera | City draws | City ms | Isolated ms | Reverse ms |
+| --- | --- | --- | --- | --- |
+| West aisle | 310 → 262 | 92.12 → 96.31 | 3.55 → 3.74 | 4.00 → 5.46 |
+| East tabletop | 287 → 258 | 88.97 → 79.77 | 6.28 → 6.06 | 13.65 → 9.20 |
+| West frame | 970 → 935 | 47.64 → 53.01 | 8.07 → 10.55 | 7.11 → 6.64 |
+| East evening | 630 → 576 | 79.26 → 79.20 | 7.15 → 8.68 | 7.00 → 7.76 |
+
+The isolated views took three draws instead of 16–30. Only the east tabletop was consistently faster. Two city views slowed down and the evening difference was negligible. This is a visual improvement with lower draw counts. Overall frame-rate gains and Windows performance remain unverified.

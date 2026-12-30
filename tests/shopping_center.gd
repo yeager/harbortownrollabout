@@ -289,6 +289,7 @@ func verify() -> void:
 			assert(is_equal_approx(divider.position.y, asphalt_bounds.end.y + .007))
 			assert(is_zero_approx(divider.size.y))
 	assert(mall.find_children("Café service counter*", "MeshInstance3D", false, false).size() == 2)
+	_check_cafe_furniture(game, mall)
 	assert(mall.find_children("Shop checkout counter*", "MeshInstance3D", false, false).size() == 2)
 	assert(game.MAP_NAMES.has("Shopping centre"))
 	for entrance in mall.entrances:
@@ -423,3 +424,42 @@ func verify() -> void:
 		assert((game.footstep.stream in game.INDOOR_STEPS) == (index != 6))
 	game.shops.inside = -1
 	game._finish_quit(false)
+
+func _check_cafe_furniture(game: Node, mall: Node3D) -> void:
+	var mesh := mall.cafe_setting as ArrayMesh
+	assert(mesh.get_surface_count() == 3)
+	assert(mesh.get_aabb().position.y == 0.0)
+	assert(is_equal_approx(mesh.get_aabb().end.y, .883))
+	var feet := {}
+	var fabric := 0
+	for i in mesh.get_surface_count():
+		var material := mesh.surface_get_material(i) as StandardMaterial3D
+		if material.vertex_color_use_as_albedo:
+			assert(material.detail_enabled and material.roughness > .8)
+			fabric += 1
+		var vertices: PackedVector3Array = mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]
+		for v in vertices:
+			if v.y > .0001 or absf(v.x) < .6: continue
+			assert(absf(absf(v.z) - .177) < .020)
+			var chair := signf(v.x)
+			var leg := signf(absf(v.x) - .88)
+			assert(absf(absf(v.x) - (.88 + leg * .176)) < .020)
+			feet[Vector3(chair, leg, signf(v.z))] = true
+	assert(feet.size() == 8 and fabric == 1)
+	for side in [-1, 1]:
+		var label := "West café seating" if side < 0 else "East café seating"
+		var batch := mall.get_node(label) as MultiMeshInstance3D
+		var tables := batch.multimesh
+		assert(tables.mesh == mesh and tables.instance_count == 3 and tables.use_colors)
+		for row in 3:
+			var center := Vector3(side * 7.9, 0, 4.55 + (row - 1) * 2.2)
+			if DisplayServer.get_name() != "headless":
+				assert(tables.get_instance_transform(row).origin.is_equal_approx(center + Vector3.UP * .006))
+				var color := tables.get_instance_color(row)
+				var expected := Color("#38776e") if side < 0 else Color("#925a45")
+				assert(Vector3(color.r, color.g, color.b).distance_to(Vector3(expected.r, expected.g, expected.b)) < .01)
+			for offset in [-1, 0, 1]:
+				var at := center + Vector3(offset * .88, .75 if offset == 0 else .44, 0)
+				var size := Vector3(1.18,.08,.82) if offset == 0 else Vector3(.43,.076,.42)
+				var obstacle := mall.global_transform.translated_local(at) * AABB(-size * .5, size)
+				assert(game.building_bounds.any(func(b: AABB): return b.is_equal_approx(obstacle)))

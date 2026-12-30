@@ -30,6 +30,7 @@ class Entrance:
 	var open := 0.0
 	var hold := 0.0
 
+var cafe_setting: ArrayMesh
 var share_box_finishes := "--experimental-shopping-materials" in OS.get_cmdline_user_args()
 var static_box_finishes: Dictionary[Color, StandardMaterial3D] = {}
 var city: Node3D
@@ -548,16 +549,41 @@ func _cafe(side: float,z: float,accent: Color) -> void:
 	case_glass.material_override = glass
 	for i in 5:
 		_box("Pastry on tray",Vector3(.21,.10,.15),Vector3(side*12.6,1.20,z+.45+.21*i),Color("#d9954e"))
-	for dz in [-2.2,0.0,2.2]:
-		var center := Vector3(side*7.9,0,z+dz)
-		_wall("Café table top",Vector3(1.18,.08,.82),center+Vector3.UP*.75,WOOD)
-		_box("Café pedestal",Vector3(.10,.71,.10),center+Vector3.UP*.36,INK)
-		for chair in [-1,1]:
-			var at := center + Vector3(chair*.88,0,0)
-			_wall("Café chair seat",Vector3(.43,.076,.42),at+Vector3.UP*.44,accent)
-			_box("Café chair back",Vector3(.077,.43,.42),at+Vector3(chair*.19,.68,0),WOOD)
-			for leg in [-1,1]:
-				_box("Café chair leg",Vector3(.055,.41,.054),at+Vector3(chair*.14,.215,leg*.15),INK)
+	_seating(side, z, accent)
+
+func _seating(side: float, z: float, accent: Color) -> void:
+	if not cafe_setting:
+		var source := preload("res://environment/cafe_setting.glb").instantiate()
+		var part := source.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+		cafe_setting = part.mesh.duplicate() as ArrayMesh
+		source.free()
+		var cloth: StandardMaterial3D = city._material(Color.WHITE, .88, false, "weave")
+		cloth.vertex_color_use_as_albedo = true
+		var steel: StandardMaterial3D = city._material(INK, .39)
+		steel.metallic = .36
+		var finishes := {"Oak": timber, "Upholstery": cloth, "Enamel": steel}
+		for index in cafe_setting.get_surface_count():
+			var label := cafe_setting.surface_get_material(index).resource_name
+			cafe_setting.surface_set_material(index, finishes[label])
+	var tables := MultiMesh.new()
+	tables.transform_format = MultiMesh.TRANSFORM_3D
+	tables.use_colors = true
+	tables.mesh = cafe_setting
+	tables.instance_count = 3
+	for row in tables.instance_count:
+		var center := Vector3(side * 7.9, 0, z + (row - 1) * 2.2)
+		tables.set_instance_transform(row, Transform3D(Basis.IDENTITY, center + Vector3.UP * .006))
+		tables.set_instance_color(row, accent)
+		# Keep the original three walking obstacles per setting, in the same order.
+		for offset in [0, -1, 1]:
+			var at := center + Vector3(offset * .88, .75 if offset == 0 else .44, 0)
+			var size := Vector3(1.18,.08,.82) if offset == 0 else Vector3(.43,.076,.42)
+			var pose := global_transform.translated_local(at)
+			city.building_bounds.append(pose * AABB(-size * .5, size))
+	var batch := MultiMeshInstance3D.new()
+	batch.name = "West café seating" if side < 0 else "East café seating"
+	batch.multimesh = tables
+	add_child(batch)
 
 func _shelves(side: float,z: float,accent: Color) -> void:
 	var colors: Array[Color] = [Color("#cf814c"),TEAL,Color("#6f80a9"),Color("#cba44f"),Color("#a55661")]
