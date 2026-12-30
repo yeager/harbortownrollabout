@@ -915,6 +915,7 @@ const FIXED_TYRE_VEHICLES := [MOTOCROSS, HARLY, SNOWMOBILE, PUCH_DAKOTA, FARM_TR
 var winter_tyre_models := PackedStringArray()
 const SERVICE_STOPS := [Vector3(18,0,2.35), STATION_DROP, Vector3(126,0,-2.35), STATION_DROP]
 const SERVICE_MESSAGES := ["Collect the car with a smoking bonnet.","Take the car to the petrol station.","Collect the car with a missing wheel.","Take the car to the petrol station."]
+const RecoveryWinch := preload("res://scripts/recovery_winch.gd")
 const RECOVERY_DECK_EDGE := 2.61
 const RECOVERY_RAMP_APPROACH := 7.65
 const RECOVERY_LOAD_POINT := Vector3(0, 1.25, 1.81)
@@ -33240,12 +33241,6 @@ func _recovery_tilt() -> float:
 	return .275 * (smoothstep(0.0, .38, recovery_pull_elapsed) -
 		smoothstep(2.65, RECOVERY_PULL_SECONDS, recovery_pull_elapsed))
 
-func _pose_recovery_cable(deck: Node3D, hook: Vector3) -> void:
-	var anchor := deck.to_global(Vector3(0, .097, 2.04))
-	recovery_cable.position = (anchor + hook) * .5
-	recovery_cable.look_at(hook)
-	recovery_cable.scale.z = anchor.distance_to(hook)
-
 func _advance_toy_winch(delta: float) -> void:
 	recovery_pull_elapsed = minf(recovery_pull_elapsed + delta, RECOVERY_PULL_SECONDS)
 	var deck := _recovery_deck()
@@ -33255,6 +33250,7 @@ func _advance_toy_winch(delta: float) -> void:
 	var elapsed := recovery_pull_elapsed
 	_pose_recovery_deck(deck, ramp, _recovery_tilt())
 	if elapsed >= RECOVERY_PULL_SECONDS:
+		deck.get_node("HookAssembly").stow()
 		toy_recovery.finish(ambulance, RECOVERY_LOAD_POINT)
 		ramp.hide()
 		recovery_cable.hide()
@@ -33266,8 +33262,9 @@ func _advance_toy_winch(delta: float) -> void:
 		return
 	ramp.show()
 	toy_recovery.pose_pull(self, ramp, elapsed)
-	_pose_recovery_cable(deck, toy_recovery.toy.to_global(Vector3(0, .26, .83)))
 	recovery_cable.visible = elapsed >= .38
+	if recovery_cable.visible:
+		deck.get_node("HookAssembly").pull(deck, recovery_cable, toy_recovery.toy.to_global(Vector3(0, .26, .83)))
 
 func _advance_recovery_pull(delta: float) -> void:
 	if toy_recovery.stage == toy_recovery.Stage.PULLING:
@@ -33278,7 +33275,7 @@ func _advance_recovery_pull(delta: float) -> void:
 	_sync_recovery()
 	if recovery_pull_elapsed < RECOVERY_PULL_SECONDS:
 		if previous < .38 and recovery_pull_elapsed >= .38:
-			vehicle_audio.play_recovery_contact(self, recovery_cable.to_global(Vector3.FORWARD * .5), false)
+			vehicle_audio.play_recovery_contact(self, casualty.to_global(Vector3(0, .46, 1.85)), false)
 		return
 	vehicle_audio.play_recovery_contact(self, _recovery_deck().global_position, true)
 	recovery_pull_elapsed = 0.0
@@ -33301,6 +33298,7 @@ func _recovery_deck() -> Node3D:
 	deck.global_position = ambulance.to_global(Vector3(0,1.25,1.86))
 	var mounts := ["Flatbed", "Deck grip", "Deck traction", "Headboard", "Lashing", "Loading lip",
 		"Winch", "Fairlead", "Horizontal fairlead", "Vertical fairlead", "Wound winch", "Short stowed",
+		"Cable guide saddle", "Stowed recovery hook", "Recovery hook safety latch",
 		"Rear lamp", "Tail lamp", "Rear indicator", "Rear registration", "Registration plate", "Rear plate"]
 	var lift := Node3D.new()
 	lift.name = "RetractingWheelLift"
@@ -33318,6 +33316,7 @@ func _recovery_deck() -> Node3D:
 				part.reparent(lift, true)
 				break
 
+	RecoveryWinch.new().fit(deck, recovery_cable)
 	return deck
 
 func _pose_recovery_deck(deck: Node3D, ramp: Node3D, tilt: float) -> void:
@@ -33350,6 +33349,8 @@ func _sync_recovery() -> void:
 	var deck := _recovery_deck()
 	if deck:
 		_pose_recovery_deck(deck, ramp, _recovery_tilt() if pulling else 0.0)
+		if not pulling:
+			deck.get_node("HookAssembly").stow()
 	workshop_car.visible = recovery_leg >= 2
 	var carrier := ambulance if not walker.visible else parked_cars[RECOVERY]
 	if loaded and vehicle_index!=RECOVERY:
@@ -33367,7 +33368,7 @@ func _sync_recovery() -> void:
 		if pulling:
 			var progress := smoothstep(.38, 2.65, recovery_pull_elapsed)
 			_pose_winched_car(ramp, progress)
-			_pose_recovery_cable(deck, casualty.to_global(Vector3(0, .46, 1.85)))
+			deck.get_node("HookAssembly").pull(deck, recovery_cable, casualty.to_global(Vector3(0, .46, 1.85)))
 		else:
 			for wheel in casualty_wheels:
 				wheel.rotation.x = 0.0
@@ -33577,7 +33578,8 @@ func _build_target_marker() -> void:
 	workshop_car.scale=Vector3.ONE*.79
 	workshop_car.rotation.y=PI/2
 	workshop_car.hide()
-	recovery_cable = _make_box("Recovery winch cable", Vector3(.035, .035, 1.0), Vector3.ZERO, Color("#41484a"))
+	recovery_cable = RecoveryWinch.make_cable()
+	add_child(recovery_cable)
 	recovery_cable.hide()
 	casualty=roadside_model.instantiate()
 	add_child(casualty)

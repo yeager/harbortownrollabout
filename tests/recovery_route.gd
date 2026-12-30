@@ -109,7 +109,8 @@ func check_route() -> void:
 			contact.stop()
 			game.vehicle_audio.update(game, .016)
 			assert(tool.playing and tool.stream == game.vehicle_audio.loop("res://audio/recovery_winch.wav"))
-			assert(tool.global_position.is_equal_approx(deck.to_global(Vector3(0, .097, 2.04))))
+			assert(tool.global_position.distance_to(deck.to_global(Vector3(.102, .132, 2.045))) < .001)
+			_check_winch(game, deck)
 			assert(absf(deck.rotation.x) > .25)
 			var ramp := game.ambulance.get_node("LoadingRamp") as Node3D
 			var hinge := deck.to_global(Vector3(0, -.077, -game.RECOVERY_DECK_EDGE))
@@ -138,6 +139,7 @@ func check_route() -> void:
 				game.set_process(false)
 				game._resume_road_checkpoint()
 				assert(game.recovery_leg == 0 and game.recovery_cable.visible)
+				_check_winch(game, game._recovery_deck())
 				assert(game.casualty.get_parent() == game and game.casualty.global_transform.is_equal_approx(hooked_pose))
 				for index in game.casualty_wheels.size():
 					assert(is_equal_approx(game.casualty_wheels[index].rotation.x,wheel_angles[index]))
@@ -173,6 +175,9 @@ func check_route() -> void:
 				has_delivery_arrow = has_delivery_arrow or arrow.visible
 			assert(has_delivery_arrow, "Loading must immediately show a route away from the pickup.")
 			assert(not game.recovery_cable.visible and not game.ambulance.get_node("LoadingRamp").visible)
+			var lowered: Node3D = game._recovery_deck()
+			assert(lowered.get_node("Short stowed winch cable").visible)
+			assert(lowered.get_node("HookAssembly").position.distance_to(Vector3(0, .068, 1.699)) < .001)
 			assert(is_zero_approx(game._recovery_deck().rotation.x))
 			var bed := game.vehicle_model.find_child("Flatbed", true, false) as MeshInstance3D
 			var bed_bounds: AABB = (game.ambulance.global_transform.affine_inverse() * bed.global_transform) * bed.get_aabb()
@@ -467,3 +472,14 @@ func verify_loaded_wheels(game: Node, loaded_wheels: Array[Basis]) -> bool:
 			printerr("Cargo wheel ", i, " rotated while the car was on the flatbed")
 			return false
 	return true
+
+func _check_winch(game: Node3D, deck: Node3D) -> void:
+	var hook := deck.get_node("HookAssembly") as Node3D
+	var sleeve := hook.get_node("Winch cable swage") as MeshInstance3D
+	var cable: MeshInstance3D = game.recovery_cable
+	assert(deck.has_node("Cable guide saddle") and hook.has_node("Recovery hook safety latch"))
+	assert(hook.has_node("Stowed recovery hook") and not deck.get_node("Short stowed winch cable").visible)
+	assert(hook.global_position.distance_to(game.casualty.to_global(Vector3(0, .46, 1.85))) < .001)
+	var exit := deck.to_local(cable.to_global(Vector3.BACK * .5))
+	assert(exit.distance_to(Vector3(.102, .132, 2.045)) < .001)
+	assert(sleeve.get_aabb().has_point(sleeve.to_local(cable.get_node("ToHook").to_global(Vector3.FORWARD * .5))))

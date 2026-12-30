@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Keep the recovery hook threaded through its keeper, guide the rope over the deck edge and check both loading missions](model-reviews/early-fleet.md#recovery-winch-and-keeper).
 - [x] [Check the recovery truck at all detail levels and skip hidden faces on 456 closed surfaces](test-reviews/recovery-backfaces.md).
 - [x] [Skip hidden faces on 459 closed A-tractor surfaces and check all imported detail levels and city views](test-reviews/a-tractor-backfaces.md).
 - [x] [Recover A-tractor panel highlights in sunlight and check factory and workshop colours](model-reviews/mixed-fleet.md#satin-white-in-direct-sun).

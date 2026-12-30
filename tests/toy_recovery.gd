@@ -33,15 +33,43 @@ func verify() -> void:
 	var ramp: Node3D = game.ambulance.get_node("LoadingRamp")
 	var start: Vector3 = job.toy.global_position
 	game._advance_recovery_pull(.2)
+	var hook := deck.get_node("HookAssembly") as Node3D
+	var tail := deck.get_node("Short stowed winch cable") as MeshInstance3D
+	var stored := hook.transform
+	_check_keeper(deck, hook)
+	assert(tail.visible and not game.recovery_cable.visible)
+	assert(deck.has_node("Cable guide saddle") and hook.has_node("Recovery hook safety latch"))
+	assert(hook.position.distance_to(Vector3(0, .068, 1.699)) < .001)
 	assert(deck.rotation.x < -.10 and start.is_equal_approx(job.toy.global_position))
 	game._advance_recovery_pull(.25)
 	assert(ramp.visible and game.recovery_cable.visible and job.lights.emission_enabled)
 	assert(job.horn.playing)
-	game._advance_recovery_pull(1.38)
+	var across := game.recovery_cable.get_node("OverDeck") as MeshInstance3D
+	var lead := game.recovery_cable.get_node("ToHook") as MeshInstance3D
+	var bent_frames := 0
+	for frame in 138:
+		game._advance_recovery_pull(.01)
+		assert(not tail.visible and game.recovery_cable.visible)
+		assert(hook.global_position.distance_to(job.toy.to_global(Vector3(0, .26, .83))) < .001)
+		var anchor: Vector3 = game.recovery_cable.to_global(Vector3.BACK * .5)
+		assert(deck.to_local(anchor).distance_to(Vector3(.102, .132, 2.045)) < .001)
+		var joint: Vector3 = game.recovery_cable.to_global(Vector3.FORWARD * .5)
+		if across.visible:
+			bent_frames += 1
+			assert(joint.distance_to(across.to_global(Vector3.BACK * .5)) < .001)
+			joint = across.to_global(Vector3.FORWARD * .5)
+			var edge := deck.to_local(joint)
+			assert(edge.y >= .031 and (absf(edge.x) >= 1.259 or edge.z <= -2.629))
+		assert(joint.distance_to(lead.to_global(Vector3.BACK * .5)) < .001)
+		var sleeve := hook.get_node("Winch cable swage") as MeshInstance3D
+		var end: Vector3 = lead.to_global(Vector3.FORWARD * .5)
+		assert(sleeve.get_aabb().has_point(sleeve.to_local(end)))
+	assert(bent_frames > 0 and bent_frames < 138)
 	assert(job.toy.global_position.y > start.y + .1 and absf(job.wheels[0].rotation.x) > .1)
 	game._save_checkpoint()
 	assert(not game.road_checkpoint.has("recovery_pull_elapsed"))
 	game._advance_recovery_pull(2.0)
+	assert(tail.visible and hook.transform.is_equal_approx(stored))
 	assert(job.stage == job.Stage.LOADED and job.toy.get_parent() == game.ambulance)
 	assert(not ramp.visible and is_zero_approx(deck.rotation.x) and not game.recovery_cable.visible)
 	assert(game.phone.messages.front() == job.DONE and job.melody.playing)
@@ -56,3 +84,22 @@ func verify() -> void:
 	assert(job.stage == job.Stage.WAITING and job.toy.get_parent() == job)
 	print("Toy recovery: approach, ramp, flashing lamps, horn, winch, melody and replay verified.")
 	game._finish_quit(false)
+
+
+func _check_keeper(deck: Node3D, hook: Node3D) -> void:
+	# Measure the crossbar in the hook plane and cast through the closed gate.
+	var loop := deck.get_node("Winch hook keeper loop") as MeshInstance3D
+	var bar := TriangleMesh.new()
+	assert(bar.create_from_faces((hook.global_transform.affine_inverse() * loop.global_transform) * loop.mesh.get_faces()))
+	var outline := TriangleMesh.new()
+	var faces := PackedVector3Array()
+	for label in ["Stowed recovery hook", "Recovery hook safety latch"]:
+		var part := hook.get_node(label) as MeshInstance3D
+		faces.append_array(part.transform * part.mesh.get_faces())
+	assert(outline.create_from_faces(faces))
+	for degree in 360:
+		var ray := Vector3.UP.rotated(Vector3.RIGHT, deg_to_rad(degree))
+		var inside := bar.intersect_ray(Vector3.ZERO, ray)
+		var outside := outline.intersect_ray(Vector3.ZERO, ray)
+		assert(not inside.is_empty() and not outside.is_empty())
+		assert(outside.position.length() > inside.position.length() + .002)
