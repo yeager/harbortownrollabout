@@ -22303,10 +22303,12 @@ func _traffic_circuit(block: Rect2,lane: float,outside: bool) -> Curve3D:
 
 func _place_traffic(item: Dictionary) -> void:
 	var route: Curve3D = item.route
-	var actor: Node3D = item.actor
 	var pos := route.sample_baked(item.distance)
 	var next := route.sample_baked(fposmod(float(item.distance)+.12,route.get_baked_length()))
-	var forward := pos.direction_to(next)
+	_place_traffic_sample(item, pos, pos.direction_to(next))
+
+func _place_traffic_sample(item: Dictionary, pos: Vector3, forward: Vector3) -> void:
+	var actor: Node3D = item.actor
 	var rotation := actor.rotation
 	var previous_rotation := rotation
 	var has_scooter := item.has("scooter")
@@ -24387,13 +24389,17 @@ func _traffic_route_vehicle_gap(item: Dictionary, other: Transform3D, other_half
 func _traffic_turn_safe_travel(item: Dictionary, travel: float, parked_bounds: Array[AABB], supports: Array[AABB] = [], road_vehicles: Variant = null) -> float:
 	if travel <= 0.0:
 		return travel
-	var actor: Node3D = item.actor
 	var route: Curve3D = item.route
 	var distance := float(item.distance)
 	var length := route.get_baked_length()
 	var next_distance := fposmod(distance + travel, length)
 	var next_position := route.sample_baked(next_distance)
 	var direction := next_position.direction_to(route.sample_baked(fposmod(next_distance + .12, length)))
+	return _traffic_turn_limit(item, travel, parked_bounds, supports, road_vehicles, length, next_position, direction)
+
+func _traffic_turn_limit(item: Dictionary, travel: float, parked_bounds: Array[AABB], supports: Array[AABB],
+		road_vehicles: Variant, length: float, next_position: Vector3, direction: Vector3) -> float:
+	var actor: Node3D = item.actor
 	if (actor.basis.z + direction).length_squared() <= 1e-12:
 		return travel
 	var low := 0.0
@@ -24855,8 +24861,15 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 		if target < previous_speed:
 			acceleration = 6.5 - .7 * weather.wet - 1.92 * snow_under_wheels + 1.68 * grit_coverage
 		var next_speed := move_toward(previous_speed,target,acceleration*Mass.road_response(item.mass_kg)*delta)
-		var travel := minf(next_speed * delta, free_space)
-		travel = _traffic_turn_safe_travel(item, travel, parked_bounds, supports, road_vehicles)
+		var requested := minf(next_speed * delta, free_space)
+		var route: Curve3D = item.route
+		var length := route.get_baked_length()
+		var next_distance := fposmod(float(item.distance) + requested, length)
+		var next_position := route.sample_baked(next_distance)
+		var direction := next_position.direction_to(route.sample_baked(fposmod(next_distance + .12, length)))
+		var travel := requested
+		if requested > 0.0:
+			travel = _traffic_turn_limit(item, requested, parked_bounds, supports, road_vehicles, length, next_position, direction)
 		if travel > 0 and dumper_step != Vector3.ZERO and player_driving and vehicle_index == DUMPER:
 			var radius := 10.0 + reach + half_width + travel + dumper_step.length()
 			if actor.position.distance_squared_to(ambulance.position) <= radius * radius:
@@ -24873,9 +24886,14 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 		elif travel != 0.0:
 			_roll_traffic_wheels(item, travel, -actor.global_basis.z)
 		if item.get("pedals"): item.pedals.advance(travel)
-		item.distance = fposmod(float(item.distance)+travel,item.route.get_baked_length())
 		var old_heading := actor.rotation.y
-		_place_traffic(item)
+		# A turn obstruction or a crossing dumper can shorten the proposed move.
+		if travel == requested:
+			item.distance = next_distance
+			_place_traffic_sample(item, next_position, direction)
+		else:
+			item.distance = fposmod(float(item.distance) + travel, length)
+			_place_traffic(item)
 		_steer_traffic_car(item,old_heading,travel)
 		# Later drivers must see the vehicle's latest position in this update.
 		poses[driver] = actor.transform

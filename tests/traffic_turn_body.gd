@@ -94,10 +94,28 @@ func check() -> void:
 	assert(fire.distance >= .6, "Collision avoidance must not reverse route progress")
 	assert(game._traffic_footprint_depth(fire.actor.transform, half, car.actor.transform, other_half) <= .0001,
 		"The traffic update rotated the fire-engine body through the stationary car")
+	check_placement(game, fire)
+	check_placement(game, car)
 	var held_distance: float = fire.distance
 	game.traffic_data.erase(car)
 	game._update_traffic(.05)
 	assert(fire.distance > held_distance, "Traffic must resume once the other car leaves")
+	check_placement(game, fire)
+	# Exercise heading lookahead across the seam, then wrap the centre itself.
+	fire.speed = 4.0
+	fire.distance = translated_route.get_baked_length() - .11
+	game._place_traffic(fire)
+	game._update_traffic(.01)
+	assert(fire.distance > translated_route.get_baked_length() - .11)
+	check_placement(game, fire)
+	game._update_traffic(.05)
+	assert(fire.distance < .2)
+	check_placement(game, fire)
 	print("Turning body clearance: traffic, parked car, player and free/parallel passage verified")
 	game.traffic_data.clear()
 	game._finish_quit(false)
+
+func check_placement(game: Node, vehicle: Dictionary) -> void:
+	var pose: Transform3D = vehicle.actor.transform
+	game._place_traffic(vehicle)
+	assert(vehicle.actor.transform == pose, "Traffic pose differs from the accepted route distance")
