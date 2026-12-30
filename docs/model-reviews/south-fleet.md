@@ -53,12 +53,6 @@ Silhouette rises from 60 to 65 and class likeness from 50 to 55. The front still
 
 [Game views](../verification/bucket-crown-game.jpg) show the driver's sightline, parked cab and two raised positions. The graphical mission test passed both live mirrors, both player sizes, wheel clearance, all three jobs, leveling and traffic restart. The lighting test retained four projectors and both working indicators. Fixed cab grouping and distance mesh reuse passed.
 
-### Cab door seams
-
-The [Westar cab reference](https://www.westar.com.au/all-stock/view/2025-Isuzu-N-Series/33937907) informed the door divisions beside the handle and above the wheel arch. [Original and revised views](../verification/bucket-door-seams.jpg) show the four narrow shadow strips following the actual stamped metal. A 1.5 mm offset left a visible interruption across the front fold. The final 3.5 mm offset keeps the lines continuous. These are fixed visual seams. The white paint still washes out under direct light, so the rating stays at 55.
-
-The 32 new triangles share the fixed cab batch. The fixed parts check verified outward winding, wheel clearance and grouping. The shared LOD check passed, as did all three bucket jobs and 23 steering positions per side. In pinned Linux Godot NG Compatibility with llvmpipe, four moving views alternated old and new in ABBA BAAB order with four settling and eight measured frames per block. Draws stayed at 345, 295, 522 and 541. Mean frame times in image order were 52.13 → 49.66, 40.73 → 40.42, 42.58 → 47.45 and 45.55 → 44.74 ms. The front three-quarter view slowed and there is no consistent speedup.
-
 The isolated test used the same separate Linux software-rendered processes as the hydraulic review, 96 samples per version per view. The camera shifted laterally through 24 positions, twice per process after ten settling frames. Draw counts include shadows. This compares the cab alone against a5e189af with the hydraulic changes present in both versions.
 
 | View | Draws both | Mean ms before → after | p95 ms before → after |
@@ -69,6 +63,22 @@ The isolated test used the same separate Linux software-rendered processes as th
 | Full truck | 660 | 18.12 → 18.01 | 19.82 → 19.66 |
 
 Mean differences were under 0.4 ms. Front and side p95 increased. No sustained frame rate improvement is established by this model change.
+
+### Cab door seams
+
+The [Westar cab reference](https://www.westar.com.au/all-stock/view/2025-Isuzu-N-Series/33937907) informed the door divisions beside the handle and above the wheel arch. [Original and revised views](../verification/bucket-door-seams.jpg) show the four narrow shadow strips following the actual stamped metal. A 1.5 mm offset left a visible interruption across the front fold. The final 3.5 mm offset keeps the lines continuous. These are fixed visual seams. The white paint still washes out under direct light, so the rating stays at 55.
+
+The 32 new triangles share the fixed cab batch. The fixed parts check verified outward winding, wheel clearance and grouping. The shared LOD check passed, as did all three bucket jobs and 23 steering positions per side. In pinned Linux Godot NG Compatibility with llvmpipe, four moving views alternated old and new in ABBA BAAB order with four settling and eight measured frames per block. Draws stayed at 345, 295, 522 and 541. Mean frame times in image order were 52.13 → 49.66, 40.73 → 40.42, 42.58 → 47.45 and 45.55 → 44.74 ms. The front three-quarter view slowed and there is no consistent speedup.
+
+### Compatibility cab paint
+
+The [utility truck reference](https://www.customtruck.com/new-used/aerials/bucket-truck/2016-freightliner-m2106-4x4-terex-5tc-55-bucket-truck/GDHE4194) informed the target contrast between white panels and their edge shadows. [Matched isolated views](../verification/bucket-paint.jpg) show the original on the left. The fixed lighting uses the city’s daylight colors and energies, with the sun turned toward the first door. The last view uses dimmer light. [Night parking in the game](../verification/bucket-paint-night.jpg) shows the darker shaded finish.
+
+The Compatibility renderer clipped all 31,500 pixels in the right door sample (x 410–759, y 390–479 at 900 × 720) to pure white. An intermediate #bfc6c3 still clipped that entire area. Using #a2a3a9 brought the fully white pixel count to zero and restored the pressed fold. This is a renderer-specific albedo adjustment. Other renderers, reflective markings, lamps and the rest of the fleet retain their colors. The cab looks greyer in shade. Material variation and class likeness remain incomplete.
+
+Pinned Linux Compatibility with eight llvmpipe workers used four settling frames and eight timed frames per block in ABBA BAAB order. Mean ms in image order were 41.77 → 45.58, 48.89 → 50.10, 38.28 → 44.61 and 48.46 → 49.49. A reversed run with 16 timed frames per block gave 49.81 → 49.69, 49.87 → 49.24, 46.34 → 48.50 and 44.38 → 48.11. Draw counts matched within each pair. The two wider views were slower in both runs. Hardware timing remains open.
+
+The fixed assembly test checked the doors, roof and rear closure headless and graphically. The graphical bucket scenario passed the mirror, steering, clearance, basket and three job checks.
 
 ## Three-axle cab glazing
 

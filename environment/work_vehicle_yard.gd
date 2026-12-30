@@ -66,6 +66,8 @@ const STEEL := Color("#89969a")
 const FRAME := Color("#292f36")
 const TIRE := Color("#24272b")
 const WHITE := Color("#e6ebe7")
+# Preserve stamped folds in direct light on the Compatibility renderer.
+var lift_cab_paint := Color("#a2a3a9") if RenderingServer.get_current_rendering_method() == "gl_compatibility" else WHITE
 const GLASS := Color("#315363")
 const AMBER := Color("#f7a622")
 const RED := Color("#b83c32")
@@ -1501,7 +1503,7 @@ func _outriggers(parent: Node3D, z: float, width: float, parked_reach := 1.10, f
 
 func build_lift_truck(parent: Node3D) -> void:
 	var service_yellow := Color("#e6bc42")
-	_carrier(parent, WHITE, [-3.05, 2.15], 3.95, true, 1, true)
+	_carrier(parent, lift_cab_paint, [-3.05, 2.15], 3.95, true, 1, true)
 	_build_work_truck_cockpit(parent, true)
 	_detail_lift_truck_cab(parent)
 	var body_deck:=_box(parent, "Lift deck", Vector3(2.28,.15,5.75), Vector3(0,1.14,1.04), STEEL)
@@ -1650,7 +1652,7 @@ func _lift_door_seams(cab: Node3D, panels: Array[PackedVector3Array]) -> void:
 	cab.add_child(seams)
 
 func _fit_lift_wheel_wells(cab: Node3D) -> void:
-	_lift_door_seams(cab, _fit_carrier_wheel_wells(cab))
+	_lift_door_seams(cab, _fit_carrier_wheel_wells(cab, lift_cab_paint))
 
 func _fit_carrier_wheel_wells(cab: Node3D, body_tint := WHITE, axle_z := .45) -> Array[PackedVector3Array]:
 	# The cab origin is 820 mm above the road. Retain the same floor height
@@ -1927,7 +1929,7 @@ func _fit_lift_door_equipment(cab: Node3D, axle_z := .45) -> void:
 				Vector3(0,-side*.0125,row*.021),FRAME)
 
 func _fit_lift_lower_body(parent: Node3D, cab: Node3D) -> void:
-	preload("res://vehicles/carrier_front_mouldings.gd").build(self,parent,cab,WHITE,false)
+	preload("res://vehicles/carrier_front_mouldings.gd").build(self,parent,cab,lift_cab_paint,false)
 
 
 func _form_bucket_cab(cab: Node3D) -> void:
@@ -1984,10 +1986,10 @@ func _form_bucket_cab(cab: Node3D) -> void:
 func _detail_lift_truck_cab(parent: Node3D) -> void:
 	var cab := parent.get_node("Glazed cab")
 	_fit_lift_wheel_wells(cab)
-	_fit_lift_glazing(cab)
+	_fit_lift_glazing(cab, lift_cab_paint)
 	_fit_lift_door_equipment(cab)
 	_form_bucket_cab(cab)
-	var rear_closure := _box(cab, "Lower rear cab closure", Vector3(2.24,.519,.120), Vector3(0,.340,.946), WHITE)
+	var rear_closure := _box(cab, "Lower rear cab closure", Vector3(2.24,.519,.120), Vector3(0,.340,.946), lift_cab_paint)
 	_round_lift_panel(rear_closure, .022)
 	var rear_liner := _box(cab, "Cab rear acoustic liner", Vector3(2.16,1.173,.041), Vector3(0,.693,.833), FRAME)
 	_round_lift_panel(rear_liner, .018)

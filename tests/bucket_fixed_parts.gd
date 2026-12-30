@@ -15,6 +15,10 @@ func verify() -> void:
 	var lockers := model.get_node("Utility lockers/Locker panels and hardware") as MeshInstance3D
 	assert(lockers.get_meta("fixed_source_meshes") == 68 and lockers.mesh.get_surface_count() == 5)
 	var cab := model.get_node("Glazed cab") as Node3D
+	var paint_tint := Color("#a2a3a9") if RenderingServer.get_current_rendering_method() == "gl_compatibility" else builder.WHITE
+	for panel in ["Lower door panel -1", "Lower door panel 1", "Roof cap", "Lower rear cab closure"]:
+		var finish := cab.get_node(panel).get_active_material(0) as StandardMaterial3D
+		assert(finish.albedo_color.is_equal_approx(paint_tint), panel)
 	var seams := cab.get_node("Cab door seams") as MeshInstance3D
 	assert(seams.layers == 0, "Door seams must join the fixed cab batch")
 	var faces := seams.mesh.get_faces()

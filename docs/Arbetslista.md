@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Recover bucket truck door detail in direct Compatibility lighting](model-reviews/south-fleet.md#compatibility-cab-paint)
 - [x] [Fit bucket truck door seams to the folded panel and wheel arch](model-reviews/south-fleet.md#cab-door-seams)
 - [x] [Seat tower desks above the lobby slab and vary office silhouettes](model-reviews/tower-curtain-wall.md#office-silhouettes)
 - [x] [Close the tower facade corners and replace per-pane rails with continuous floor runs](model-reviews/tower-curtain-wall.md)
