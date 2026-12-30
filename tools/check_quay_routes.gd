@@ -20,6 +20,9 @@ func _review() -> void:
 	var routes: Array[Dictionary] = []
 	for entry: Dictionary in game.walker_data:
 		if entry.has("route_gait"):
+			assert(not entry.actor.has_meta("gait") and not entry.actor.has_node("Jacket"))
+			assert(entry.actor.find_children("*", "Skeleton3D", true, false).size() == 1)
+			assert(entry.actor.find_children("*", "MeshInstance3D", true, false).size() == 2)
 			routes.append(entry)
 	assert(routes.size() == 3)
 	var reversals := [0, 0, 0]

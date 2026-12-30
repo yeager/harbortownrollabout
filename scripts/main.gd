@@ -1937,6 +1937,8 @@ var quay_windsock_finish: ShaderMaterial
 var windsock_swivels: Array[Node3D] = []
 var boule_release := Vector3.ZERO
 var walker_data: Array[Dictionary] = []
+# Optional local review supplies a skinned model before the city is built.
+var quay_resident_factory: Callable
 var wheelchair_entry: Dictionary
 const CHAIR_ROUTE := Vector2(-42, -18)
 var wheelchair_rider: Node3D
@@ -25062,22 +25064,39 @@ func _build_pedestrians() -> void:
 	for i in 3:
 		var z := -31.0 + i * 4.0
 		var x := 89.65 + float(i % 2) * 1.1
-		var coat: Color = [Color("#446e84"), Color("#8c5946"), Color("#63815d")][i]
-		_make_walker("Quay neighbour %d" % (i + 1), x, z, 1, coat, Color("#414753"))
-		var resident: Dictionary = walker_data.back()
+		var label := "Quay neighbour %d" % (i + 1)
+		var resident: Dictionary
+		if quay_resident_factory.is_valid():
+			var actor := Node3D.new()
+			actor.name = label
+			actor.position = Vector3(x, .04, z)
+			add_child(actor)
+			var gait: RefCounted = quay_resident_factory.call(actor, i)
+			if gait:
+				resident = _register_walker(actor, 1)
+				resident.route_gait = gait
+			else:
+				actor.free()
+		if resident.is_empty():
+			var coat: Color = [Color("#446e84"), Color("#8c5946"), Color("#63815d")][i]
+			_make_walker(label, x, z, 1, coat, Color("#414753"))
+			resident = walker_data.back()
+			# Match the rounded sleeve cap to the slope of the jacket before the
+			# gait records the rest transforms. Start with bent elbows and planted feet.
+			for shoulder: Node3D in resident.actor.get_meta("arms"):
+				shoulder.position.y -= .030
+			_animate_steps(resident.actor, 0.0, 1.0 / 60.0, false, float(resident.phase) / TAU)
 		var person: Node3D = resident.actor
 		resident.quay_route = true
-		# Match the rounded sleeve cap to the slope of the jacket before the
-		# gait records the rest transforms. Start with bent elbows and planted feet.
-		for shoulder: Node3D in person.get_meta("arms"):
-			shoulder.position.y -= .030
-		_animate_steps(person, 0.0, 1.0 / 60.0, false, float(resident.phase) / TAU)
 		# Stop before the roadside fixture at z = -24 and the building return
 		# at z = -24.52 so neither route reverses in mid-stride.
 		resident.stretch = [Vector2(-36, -28), Vector2(-36, -25), Vector2(-23.8, -18)][i]
 		resident.speed = 1.25
 		person.rotation.y = PI
 		person.position.y = _foot_height(x, z)
+		if resident.has("route_gait"):
+			resident.route_gait.fit_route(resident.stretch.y - resident.stretch.x)
+			resident.route_gait.route_pose(z, resident.stretch, resident.direction, true)
 
 	_build_lost_umbrella()
 	_build_birthday_delivery()
@@ -26407,7 +26426,12 @@ func _make_walker(label: String, start_x: float, lane_z: float, direction: float
 		if not person.has_meta("arms"): person.set_meta("arms", [])
 		person.get_meta("legs").append(leg_pivot)
 		person.get_meta("arms").append(arm_pivot)
-	walker_data.append({"actor": person, "direction": direction, "speed": 1.15 + randf() * 0.45, "phase": randf() * TAU})
+	_register_walker(person, direction)
+
+func _register_walker(person: Node3D, direction: float) -> Dictionary:
+	var entry := {"actor": person, "direction": direction, "speed": 1.15 + randf() * 0.45, "phase": randf() * TAU}
+	walker_data.append(entry)
+	return entry
 
 func _apply_reading_size() -> void:
 	if is_instance_valid(ui) and ui.has_node("DrivingHeader"):

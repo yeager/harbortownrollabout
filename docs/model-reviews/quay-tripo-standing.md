@@ -154,3 +154,19 @@ For the automated check, use a fresh profile and run
 The custom gait fits whole walk cycles between the two quarter-stride approaches. Each step still passes through the game's traffic, tram and walking checks. The production greeting and footstep systems retain their original actors. Over 1,600 fixed 60 Hz updates the three residents reversed 3, 3 and 4 times at their endpoints. Their origins stayed fixed during pivots. The player passed all three with at least 0.80 m between centres. Each greeting bubble followed its actor. A graphical run also showed the approach, stop and pivot. A lifesaver and post partly obscured some camera angles, so the review included views from both sides.
 
 This checks the unobstructed route with the fixed scenery present. Emergency stops behind a moving obstacle, audio timing, the cost of retaining hidden original bodies and live frame rates still need separate evaluation. The local assets remain outside the repository.
+
+## Single body per actor
+
+The previous local launcher built the three procedural residents first, then hid 114 nodes when installing their skinned replacements. The launcher now provides the model builder before world construction. Both paths use the same actor registration, route limits and greeting logic. Ordinary startup still uses the procedural bodies. The private model files remain outside Git.
+
+A same-process experiment on 0d0aeb18 compared A (originals, with Tripo hidden), B (Tripo with originals hidden) and C (Tripo with originals detached). Each block reset quay positions and advanced all pedestrians at 60 Hz with other city processing paused. The order was ABCCBA with six settling frames then 16 timed frames per block. Each cell reports the mean of two block means in milliseconds. Linux Godot NG 26443087b used Compatibility, eight llvmpipe threads, 960 × 760, 45° vertical field of view and 32 m far plane.
+
+| View | A | B | C | Draws A / B / C |
+| --- | ---: | ---: | ---: | ---: |
+| Near side | 145.36 | 166.36 | 159.17 | 1041 / 965 / 965 |
+| Wide side | 127.60 | 122.64 | 131.69 | 897 / 738 / 738 |
+| Front | 179.46 | 177.28 | 169.59 | 1422 / 1316 / 1316 |
+
+B and C produced identical final pixels and draw counts in each view. Timings were mixed and the near side remained slower than A. The experiment measures detachment, not startup savings or a general FPS improvement. A separate trial hiding the procedural eyelid rims beyond 16 m saved six draws across three residents. Only the 18 m sample improved, with two changed pixels. The 24 and 40 m samples were slower. The eyelid change was discarded.
+
+The final build path passed the standard quay scenario and the 1,600-step local test with ten turns and three greetings. The local test also requires one skeleton, two mesh nodes and no procedural jacket or legacy gait per actor. Eight fresh graphical samples showed walking, deceleration and turning. The separate launches had background differences, so the exact pixel match applies only to the same-process B/C comparison. The opt-in bodies still use the clothing in their source textures and lack seasonal overlays.

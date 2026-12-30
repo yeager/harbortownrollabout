@@ -68,46 +68,33 @@ func _attach_street(model: Node3D, reduced: Node3D) -> MeshInstance3D:
 	near_body.visibility_parent = near_body.get_path_to(distant)
 	return distant
 
-func _install_routes(game, folder: String) -> bool:
-	var i := 0
-	for entry: Dictionary in game.walker_data:
-		if not entry.has("quay_route"):
-			continue
-		var actor: Node3D = entry.actor
-		var file: String = COATS[i] + "-rest.glb"
-		var count := 15 if i == 0 else 65
-		var model := _candidate(folder.path_join("Models").path_join(file), count)
-		if not model:
-			return false
-		for child in actor.get_children():
-			if child is Node3D and child != game.greeting:
-				child.hide()
-		actor.add_child(model)
-		var gait := preload("res://tools/quay_resident_gait.gd").new()
-		if not gait.setup(model.find_children("*", "Skeleton3D", true, false)[0]) \
-				or not gait.fit_shoes(model.find_children("*", "MeshInstance3D", true, false)[0]):
-			return false
-		var reduced := _candidate(folder.path_join("Street").path_join(file), count)
-		if not reduced:
-			return false
-		var distant := _attach_street(model, reduced)
-		reduced.free()
-		if not distant:
-			return false
-		gait.fit_route(entry.stretch.y - entry.stretch.x)
-		gait.route_pose(actor.position.z, entry.stretch, entry.direction, true)
-		entry.route_gait = gait
-		i += 1
-	return i == COATS.size()
+func _build_resident(actor: Node3D, i: int, folder: String) -> RefCounted:
+	var file: String = COATS[i] + "-rest.glb"
+	var count := 15 if i == 0 else 65
+	var model := _candidate(folder.path_join("Models").path_join(file), count)
+	if not model:
+		return null
+	actor.add_child(model)
+	var gait := preload("res://tools/quay_resident_gait.gd").new()
+	if not gait.setup(model.find_children("*", "Skeleton3D", true, false)[0]) \
+			or not gait.fit_shoes(model.find_children("*", "MeshInstance3D", true, false)[0]):
+		return null
+	var reduced := _candidate(folder.path_join("Street").path_join(file), count)
+	if not reduced:
+		return null
+	var distant := _attach_street(model, reduced)
+	reduced.free()
+	return gait if distant else null
 
 func _review() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() == 2 and args[0] == "--play" and args[1].is_absolute_path():
 		var live = load("res://main.tscn").instantiate()
+		live.quay_resident_factory = _build_resident.bind(args[1])
 		root.add_child(live)
 		current_scene = live
 		await live._start_game()
-		if not _install_routes(live, args[1]):
+		if live.walker_data.filter(func(entry): return entry.has("route_gait")).size() != COATS.size():
 			printerr("Could not install all three quay residents")
 			live._finish_quit(false, 1)
 		return
