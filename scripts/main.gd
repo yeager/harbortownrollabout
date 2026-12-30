@@ -1735,7 +1735,7 @@ var wake_crest_active := false
 var hull_contact := AudioStreamPlayer3D.new()
 var launch_shift := AudioStreamPlayer3D.new()
 var launch_wash := AudioStreamPlayer3D.new()
-const LAUNCH_CLEATS := [Vector3(80.67,.09,45.08), Vector3(80.67,.09,46.92)]
+const LAUNCH_CLEATS := [Vector3(80.59,0,45.08), Vector3(80.59,0,46.92)]
 const LAUNCH_GELCOAT := Color("#c6cbc9")
 const LAUNCH_BERTH := Vector3(79,-.94,46)
 const POLICE_HULL_BOW_Z := -6.60
@@ -1783,6 +1783,9 @@ var launch_propeller: Node3D
 var launch_stern_lens: MeshInstance3D
 var reflected_launch_pose := Transform3D(Basis.IDENTITY, Vector3.INF)
 var launch_line_starts: Array[Vector3] = []
+var launch_line_ends: Array[Vector3] = []
+var launch_eyes: MultiMeshInstance3D
+var landing_eyes: MultiMeshInstance3D
 var launch_mooring_lines: Array[MeshInstance3D] = []
 var rendered_launch_mooring_pose := Transform3D(Basis.IDENTITY, Vector3.INF)
 var launch_wake_idle := false
@@ -13033,6 +13036,47 @@ func _stern_cleat_pose(side: float) -> Transform3D:
 func _landing_cleat_pose(anchor: Vector3) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, PI / 2).scaled(Vector3.ONE * 1.45), Vector3(anchor.x, 0, anchor.z))
 
+# Centres of the two 17 mm posts and the rounded throat in casting space.
+const LAUNCH_EYE_POSTS := [Vector2(.049, 0), Vector2(-.049, 0), Vector2(-.092, -.103)]
+const LAUNCH_EYE_BEND := .032
+const LAUNCH_LINE_RADIUS := .0105
+
+func _launch_eye_mesh(finish: Material, scale_factor: float) -> ArrayMesh:
+	# Round all three corners with a common radius and join their tangents.
+	var centers := PackedVector3Array()
+	var normals := PackedVector3Array()
+	for i in LAUNCH_EYE_POSTS.size():
+		var point: Vector2 = LAUNCH_EYE_POSTS[i]
+		var incoming: Vector2 = point - LAUNCH_EYE_POSTS[i - 1]
+		var outgoing: Vector2 = LAUNCH_EYE_POSTS[(i + 1) % 3] - point
+		var arc := incoming.angle_to(outgoing)
+		var steps := ceili(arc / (PI / 10.0))
+		for j in steps + 1:
+			var angle := incoming.angle() - PI * .5 + arc * j / steps
+			var normal := Vector3(cos(angle), 0, sin(angle))
+			centers.append(Vector3(point.x, 0, point.y) + normal * LAUNCH_EYE_BEND)
+			normals.append(normal)
+	centers.append(centers[0])
+	normals.append(normals[0])
+	return _braided_eye(finish, centers, normals, Vector3.ZERO, LAUNCH_LINE_RADIUS / scale_factor, 8)
+
+func _launch_eye_pose(cleat: Transform3D, reverse: bool) -> Transform3D:
+	# Turn the loop over for the opposite lead without reversing the winding.
+	var pose := cleat.translated_local(Vector3.UP * .0325)
+	return pose.rotated_local(Vector3.BACK, PI) if reverse else pose
+
+func _launch_eye_tip(pose: Transform3D) -> Vector3:
+	var throat: Vector2 = LAUNCH_EYE_POSTS[2]
+	var tip := throat + throat.normalized() * LAUNCH_EYE_BEND
+	return pose * Vector3(tip.x, 0, tip.y)
+
+func _launch_eye_pair(parent: Node3D, poses: Array[Transform3D], finish: Material, scale_factor: float) -> MultiMeshInstance3D:
+	var eyes := MultiMeshInstance3D.new()
+	eyes.name = "Motorboat rope eyes"
+	eyes.multimesh = _cleat_batch(_launch_eye_mesh(finish, scale_factor), poses)
+	parent.add_child(eyes)
+	return eyes
+
 func _build_marina(rail_metal: Material) -> void:
 	parked_launch.name = "ParkedMotorboat"
 	add_child(parked_launch)
@@ -13126,11 +13170,18 @@ func _build_marina(rail_metal: Material) -> void:
 	var landing_center := LAUNCH_PIER.get_center()
 	_pier_section("Motorboat landing",Vector3(LAUNCH_PIER.size.x,.2,LAUNCH_PIER.size.y),Vector3(landing_center.x,-.10,landing_center.y),Color("#ab9071"),landing_finish)
 	var launch_rope := CylinderMesh.new()
-	launch_rope.top_radius = .013
-	launch_rope.bottom_radius = .013
+	launch_rope.top_radius = LAUNCH_LINE_RADIUS
+	launch_rope.bottom_radius = LAUNCH_LINE_RADIUS
 	launch_rope.height = 1.0
 	launch_rope.radial_segments = 8
-	launch_rope.material = _material(Color("#dfc89e"), .91)
+	launch_rope.rings = 0
+	var launch_braid := ShaderMaterial.new()
+	launch_braid.shader = preload("res://environment/quay_rope.gdshader")
+	launch_braid.set_shader_parameter("rope_color", Color("#dfc89e"))
+	launch_braid.set_shader_parameter("braid_contrast", .55)
+	launch_rope.material = launch_braid
+	var loop_braid := launch_braid.duplicate() as ShaderMaterial
+	loop_braid.set_shader_parameter("use_laid_out_braid", true)
 	# Reuse the cast horns, supports and fasteners in the GLB's local frame.
 	var casting := SurfaceTool.new()
 	casting.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -13143,28 +13194,54 @@ func _build_marina(rail_metal: Material) -> void:
 		part.hide()
 	for old_part: MeshInstance3D in launch_model.find_children("Cleat *", "MeshInstance3D", true, false):
 		old_part.hide()
-	var cleat_instances := MultiMesh.new()
-	cleat_instances.transform_format = MultiMesh.TRANSFORM_3D
-	cleat_instances.mesh = casting.commit()
-	cleat_instances.instance_count = 3
-	cleat_instances.set_instance_transform(0, launch_model.transform * Transform3D(Basis.IDENTITY, cleat_base))
-	cleat_instances.set_instance_transform(1, _stern_cleat_pose(1))
-	cleat_instances.set_instance_transform(2, _stern_cleat_pose(-1))
+	var bow_pose := launch_model.transform * Transform3D(Basis.IDENTITY, cleat_base)
+	var mounts: Array[Transform3D] = [bow_pose, _stern_cleat_pose(1), _stern_cleat_pose(-1)]
+	var cleat_instances := _cleat_batch(casting.commit(), mounts)
+	# Keep the crossbar and both feet visible past fastener resolution.
+	var silhouette := SurfaceTool.new()
+	silhouette.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var bar := BoxMesh.new()
+	bar.size = Vector3(.244, .028, .036)
+	silhouette.append_from(bar, 0, Transform3D(Basis.IDENTITY, Vector3.UP * .0615))
+	var leg := BoxMesh.new()
+	leg.size = Vector3(.034, .048, .034)
+	for side in [-.049, .049]:
+		silhouette.append_from(leg, 0, Transform3D(Basis.IDENTITY, Vector3(side, .024, 0)))
+	var proxy := silhouette.commit()
+	var distant := MultiMeshInstance3D.new()
+	distant.name = "Distant launch cleats"
+	distant.multimesh = _cleat_batch(proxy, mounts)
+	distant.material_override = cleat_foot.get_active_material(0)
+	distant.visibility_range_begin = 38.0
+	distant.visibility_range_begin_margin = 3.0
+	# Keep both levels together when the civilian boat changes parents.
+	var cleat_group := Node3D.new()
+	cleat_group.name = "Cleat group"
+	launch.add_child(cleat_group)
+	cleat_group.add_child(distant)
 	var launch_fittings := MultiMeshInstance3D.new()
 	launch_fittings.name = "Launch cleats"
 	launch_fittings.multimesh = cleat_instances
 	launch_fittings.material_override = cleat_foot.get_active_material(0)
-	launch.add_child(launch_fittings)
-	launch_line_starts = [launch_model.transform * (cleat_base + Vector3.UP * .0615), _stern_cleat_pose(1) * (Vector3.UP * .0615)]
+	cleat_group.add_child(launch_fittings)
+	launch_fittings.visibility_parent = launch_fittings.get_path_to(distant)
+	var aboard: Array[Transform3D] = [_launch_eye_pose(bow_pose, false), _launch_eye_pose(mounts[1], false)]
+	launch_eyes = _launch_eye_pair(launch, aboard, loop_braid, 1.0)
 	var placements: Array[Transform3D] = []
-	for anchor in LAUNCH_CLEATS:
-		placements.append(_landing_cleat_pose(anchor))
+	var ashore: Array[Transform3D] = []
+	for index in LAUNCH_CLEATS.size():
+		var fitting := _landing_cleat_pose(LAUNCH_CLEATS[index])
+		placements.append(fitting)
+		ashore.append(_launch_eye_pose(fitting, index == 0))
+		launch_line_starts.append(_launch_eye_tip(aboard[index]))
+		launch_line_ends.append(_launch_eye_tip(ashore[index]))
 		var line := MeshInstance3D.new()
 		line.name = "Motorboat mooring line"
 		line.mesh = launch_rope
 		add_child(line, true)
 		launch_mooring_lines.append(line)
-	_batch_world_mesh("Motorboat landing cleats", placements, cleat_instances.mesh, rail_metal)
+	landing_eyes = _launch_eye_pair(self, ashore, loop_braid, 1.45)
+	_batch_world_mesh("Motorboat landing cleats", placements, cleat_instances.mesh, rail_metal, proxy)
 	ferry = (load("res://vehicles/lotten.glb") as PackedScene).instantiate()
 	add_child(ferry)
 	_batch_lotten_static()
@@ -14493,16 +14570,19 @@ func _update_moorings(delta: float) -> void:
 		_update_entry_button()
 	var launch_is_moored := (police_boating or not boating) and Vector2(launch_pose.origin.x, launch_pose.origin.z).distance_to(Vector2(LAUNCH_BERTH.x, LAUNCH_BERTH.z)) <= 1.0
 	var update_launch_lines := launch_is_moored and launch_pose != rendered_launch_mooring_pose
-	for index in launch_mooring_lines.size():
-		var line := launch_mooring_lines[index]
-		line.visible = launch_is_moored
-		if update_launch_lines:
+	if launch_eyes.visible != launch_is_moored:
+		launch_eyes.visible = launch_is_moored
+		landing_eyes.visible = launch_is_moored
+		for line in launch_mooring_lines:
+			line.visible = launch_is_moored
+	if update_launch_lines:
+		for index in launch_mooring_lines.size():
+			var line := launch_mooring_lines[index]
 			var start := launch_pose * launch_line_starts[index]
-			var end: Vector3 = LAUNCH_CLEATS[index]
+			var end: Vector3 = launch_line_ends[index]
 			var axis := end - start
 			line.transform = Transform3D(Basis(Quaternion(Vector3.UP, axis.normalized())).scaled_local(
 				Vector3(1,axis.length(),1)), (start+end)*.5)
-	if update_launch_lines:
 		rendered_launch_mooring_pose = launch_pose
 	var buoy_tops := PackedFloat32Array()
 	for berth in moorings:

@@ -181,10 +181,10 @@ func verify() -> void:
 	var cleats := game.get_node("Motorboat landing cleats") as MultiMeshInstance3D
 	assert(cleats.multimesh.instance_count == 2 and game.launch_mooring_lines.size() == 2)
 	var casting := cleats.multimesh.mesh
-	var aboard := parked.get_node("Launch cleats") as MultiMeshInstance3D
+	var aboard := parked.get_node("Cleat group/Launch cleats") as MultiMeshInstance3D
 	# Independently check against the bow casting and the starboard gunwale in boat space.
-	assert(game.launch_line_starts[0].distance_to(Vector3(0, .570, -1.805)) < .002)
-	assert(game.launch_line_starts[1].distance_to(Vector3(.842, .587, 1.923)) < .002)
+	assert(game.launch_line_starts[0].distance_to(Vector3(.1133, .541, -1.6781)) < .002)
+	assert(game.launch_line_starts[1].distance_to(Vector3(.9792, .5614, 1.8218)) < .002)
 	assert(aboard.multimesh.mesh == casting and aboard.multimesh.instance_count == 3)
 	var hull := parked.find_child("Open V hull", true, false) as MeshInstance3D
 	var hull_faces := hull.mesh.get_faces()
@@ -203,7 +203,18 @@ func verify() -> void:
 						seated = true
 						break
 				assert(seated)
-	var faces := casting.get_faces()
+	assert(game.launch_eyes.get_parent() == parked)
+	assert(aboard.get_node(aboard.visibility_parent).multimesh.mesh.get_faces().size() == 36 * 3)
+	for eyes: MultiMeshInstance3D in [game.launch_eyes, game.landing_eyes]:
+		assert(eyes.visible and eyes.multimesh.instance_count == 2)
+		var vertices: PackedVector3Array = eyes.multimesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var polygon := PackedVector2Array()
+		for ring in range(0, vertices.size(), 9):
+			var center := (vertices[ring] + vertices[ring + 4]) * .5
+			polygon.append(Vector2(center.x, center.z))
+		assert(polygon[0].is_equal_approx(polygon[-1]))
+		for x in [-.049, .049]:
+			assert(Geometry2D.is_point_in_polygon(Vector2(x, 0), polygon))
 	for index in 2:
 		var fitting: Transform3D = game._landing_cleat_pose(game.LAUNCH_CLEATS[index])
 		# The dummy renderer returns identity for all instance transforms.
@@ -213,17 +224,16 @@ func verify() -> void:
 		assert(absf(extent.position.y) < .001 and extent.size.z > .34)
 		var rope_node: MeshInstance3D = game.launch_mooring_lines[index]
 		assert(rope_node.to_global(Vector3.DOWN * .5).distance_to(parked.to_global(game.launch_line_starts[index])) < .001)
+		var end := rope_node.to_global(Vector3.UP * .5)
+		assert(end.distance_to(game.launch_line_ends[index]) < .001)
+		assert(end.x < game.LAUNCH_PIER.position.x and end.y > game.LAUNCH_LINE_RADIUS)
 		if DisplayServer.get_name() != "headless":
-			var horn := aboard.multimesh.get_instance_transform(index) * (Vector3.UP * .0615)
-			assert(horn.distance_to(game.launch_line_starts[index]) < .001)
-		var tip := fitting.affine_inverse() * rope_node.to_global(Vector3.UP * .5)
-		var contact := false
-		for j in range(0, faces.size(), 3):
-			if Geometry3D.segment_intersects_triangle(tip + Vector3.UP * .02, tip - Vector3.UP * .02,
-					faces[j], faces[j + 1], faces[j + 2]) != null:
-				contact = true
-				break
-		assert(contact)
+			var deck: Transform3D = game.launch_eyes.multimesh.get_instance_transform(index)
+			var shore: Transform3D = game.landing_eyes.multimesh.get_instance_transform(index)
+			assert(deck.is_equal_approx(game._launch_eye_pose(aboard.multimesh.get_instance_transform(index), false)))
+			assert(shore.is_equal_approx(game._launch_eye_pose(fitting, index == 0)))
+			assert(game._launch_eye_tip(deck).distance_to(game.launch_line_starts[index]) < .001)
+			assert(game._launch_eye_tip(shore).distance_to(end) < .001)
 	# Drive each playable boat past the passenger ship at the same clock instant.
 	var moored: Node3D = game.south_moored_vessels[1].boat
 	var quay_eyes := game.find_children("Mooring rope eye", "MeshInstance3D", true, false) as Array[Node]
@@ -252,6 +262,9 @@ func verify() -> void:
 		game.launch_speed = 0.0
 		game.launch.position = Vector3(58.5,-.94,98)
 		game._update_moorings(0.0)
+		assert(game.launch_eyes.visible == police and game.landing_eyes.visible == police)
+		for line in game.launch_mooring_lines:
+			assert(line.visible == police)
 		var rest := moored.position
 		var measured_heave := 0.0
 		game.mouse_gas = true
@@ -317,6 +330,10 @@ func verify() -> void:
 	game.launch.position = game.LAUNCH_BERTH
 	wakes.clear()
 	game._update_moorings(.01)
+	assert(game.launch_eyes.get_parent() == game.launch)
+	assert(game.launch_eyes.visible and game.landing_eyes.visible)
+	for line in game.launch_mooring_lines:
+		assert(line.visible)
 	assert(wakes.packets.size() == 1 and wakes.packets[0].w > 0.0)
 	wakes.clear()
 	game._update_moorings(0.0)

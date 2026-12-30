@@ -206,7 +206,7 @@ The loading test checks both machines for usable UV triangles, tangents, paint m
 
 ## Motorboat landing cleats
 
-[Original left and revised right](../verification/motorboat-landing.jpg). The two rectangular bars floated 10 mm above their plates. The [open-base dock cleat reference](https://www.freeportmarine.com/products/seachoice-30600-open-based-galvanized-dock-cleat-6) shows tapered horns and separated legs. Both dock fittings now share a single mesh assembled from the exported boat's metal cleat parts, scaled to 354 mm and seated directly on the timber. The dark rail finish and four fasteners are game design choices. The ropes still end inside the horns without a modeled knot. The motorboat itself remains at 55.
+[Original left and revised right](../verification/motorboat-landing.jpg). The two rectangular bars floated 10 mm above their plates. The [open-base dock cleat reference](https://www.freeportmarine.com/products/seachoice-30600-open-based-galvanized-dock-cleat-6) shows tapered horns and separated legs. Both dock fittings now share a single mesh assembled from the exported boat's metal cleat parts, scaled to 354 mm and seated directly on the timber. The dark rail finish and four fasteners are game design choices. This version preceded the [braided mooring eyes](#motorboat-mooring-eyes). The motorboat itself remains at 55.
 
 With the city paused at seed 74, Linux Godot NG 26443087b Compatibility on llvmpipe, 38 degree field of view, compare each anchor from 450 mm east and 190 mm up relative to a target 65 mm above the deck, offset along Z by +250 mm then −250 mm. Draw counts after nine frames in modes 0 and 2 changed from 158, 193, 169 and 284 to 156, 191, 166 and 281. The curved fittings add triangles. This does not establish a frame rate gain.
 
@@ -328,3 +328,21 @@ Linux Godot NG 26443087b Compatibility, eight llvmpipe workers at 960 × 760. Al
 | Right side in cycle mode | 123.85 → 112.48 | 56.17 → 62.20 |
 
 Each view saved 70 draws and added 1,560 to 1,644 rendered primitives. Other local tests overlapped part of the comparisons and scene totals varied between runs. The left close-up slowed in both orders. The remaining timings reversed direction. No consistent frame-rate gain was established.
+
+## Motorboat mooring eyes
+
+[Before and after](../verification/motorboat-eyes.jpg) compares the bow, starboard stern and both landing cleats. The [open-base fitting](https://www.freeportmarine.com/products/seachoice-30600-open-based-galvanized-dock-cleat-6) and [Naos Yachts cleat photograph](https://naosyachts.com/basic-sailing-knots) guided the support clearance and direction of pull. The game uses a closed eye around both posts. It omits the crossing turns of a cleat hitch.
+
+The old straight ropes ended inside the horns. Each new eye follows a rounded triangle around the two 17 mm radius posts and the splice throat. Both ends have the same 21 mm line diameter despite the larger castings on shore. Moving the landing bases 80 mm toward the water keeps the throat clear of the timber. The spare port cleat stays bare. A visible junction at the splice and uniform dry braid keep this assembly at 65/100. The complete motorboat remains at 60/100.
+
+Bob checked both pairs of runtime triangle buffers. The closed 384-triangle loops had no boundary or non-manifold edges. Blender checked the raw meshes after welding seams within one micrometre. Both rope profiles had zero self-intersections and neither orientation intersected the 1,312-triangle casting. The casting itself includes intentional overlaps between the fasteners, foot and supports.
+
+The boat wake scenario checked the two posts inside each loop, both line endpoints and visibility during departure, return and police patrol. Graphical readback also checked the actual instance transforms. During development the police switch separated the two levels of detail. A common parent now keeps both levels together on the civilian boat.
+
+### Motorboat mooring cost
+
+Godot NG 26443087b ran in Linux Compatibility mode with llvmpipe at 960 × 760. Six matched views after 450 wave steps compared with the previous plain ropes added 2–6 draws and 1,408–4,288 primitives. Four single 12-frame samples were faster and two were slower. Concurrent tests limit timing comparisons.
+
+Beyond 38 m with a 3 m margin the five metal assemblies use 36 triangles each, retaining the bar and both feet. The loops remain visible. In the same paused city, four six-frame blocks per mode with three settling frames showed 6,380 fewer primitives at both 48 and 65 m. Only seven and three pixels respectively changed by more than ten channel levels. Median frame time changed from 119.28 to 124.62 ms at 48 m and 96.21 to 86.28 ms at 65 m. These results do not establish an overall gameplay FPS improvement or predict Windows performance.
+
+With the city hidden, the same meshes used seven draws in both modes. Across eight 48-frame blocks per mode, the medians changed from 18.14 to 17.36 ms at 48 m and 14.56 to 16.16 ms at 65 m. The primitive reduction repeated, while the timing changes reversed direction.
