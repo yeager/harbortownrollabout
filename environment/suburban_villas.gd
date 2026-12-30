@@ -21,6 +21,7 @@ var flower_heads := Node3D.new()
 var window_glass := StandardMaterial3D.new()
 var porch_glass := StandardMaterial3D.new()
 var bulb_finishes: Array[StandardMaterial3D] = []
+var ridge_finishes: Array[ShaderMaterial] = []
 var roof_finishes: Array[ShaderMaterial] = []
 var bulb_positions: Array[PackedVector3Array] = [[], [], [], []]
 var entry_lights: Array[OmniLight3D] = []
@@ -76,6 +77,8 @@ func update_lights(winter: bool, night: float, snow_cover := 0.0) -> void:
 	if snow_cover != rendered_snow:
 		rendered_snow = snow_cover
 		spruce_finish.set_shader_parameter("snow_cover", snow_cover)
+		for finish in ridge_finishes:
+			finish.set_shader_parameter("snow_cover", snow_cover)
 		for finish in roof_finishes:
 			finish.set_shader_parameter("snow_cover", snow_cover)
 	# A season switch can happen without any change in daylight.
@@ -451,6 +454,10 @@ func _roof(lot: Node3D, index: int, width: float, depth: float, eave: float, pit
 			_box(lot, "Eave gutter", Vector3(.14, .13, depth + .8), Vector3(gutter_x, gutter_y, -depth * .5), Color("#575754"))
 			var wall_x: float = -1.65 + side * (width * .50 - .19)
 			_downspout(lot, Vector3(gutter_x, gutter_y - .06, .32), Vector3(wall_x, 0, .12), Color("#575754"))
+	if index in [1,3]:
+		var span := depth*.5 if index == 1 else depth+.96
+		var base := eave + peak - (.058 if index == 1 else .018)
+		_ridge_caps(lot, Vector3(-1.65,base,-depth*.5), span, finish)
 	for i in 29:
 		var x := lerpf(left - .34, right + .34, i / 28.0)
 		var y := eave + tan(pitch) * (width * .5 - absf(x + 1.65))
@@ -460,6 +467,52 @@ func _roof(lot: Node3D, index: int, width: float, depth: float, eave: float, pit
 			y = eave + tan(pitch) * (right - x)
 		_bulb(lot.to_global(Vector3(x, y - .10, .53)), _house_light(index, i))
 	return finish
+
+func _ridge_caps(lot: Node3D, at: Vector3, span: float, roof: ShaderMaterial) -> void:
+	var count := roundi(span / .34)
+	var step := span / count
+	var finish := roof.duplicate() as ShaderMaterial
+	# A curved cap has no double-roll pattern. Keep the roof paint and snow.
+	finish.set_shader_parameter("tiled", false)
+	ridge_finishes.append(finish)
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const SEGMENTS := 10
+	for i in SEGMENTS + 1:
+		var angle := PI * i / SEGMENTS
+		var radial := Vector3(cos(angle),sin(angle),0)
+		surface.set_normal((radial - Vector3.BACK * (.017 / (step + .04))).normalized())
+		surface.add_vertex(radial * .15 + Vector3.FORWARD * (step + .04) * .5)
+		surface.add_vertex(radial * .167 + Vector3.BACK * (step + .04) * .5)
+		if i < SEGMENTS:
+			for corner in [0,1,2,2,1,3]:
+				surface.add_index(i * 2 + corner)
+	# Close the two exposed ends with flat faces.
+	for side: int in [-1,1]:
+		var start := (SEGMENTS + 1) * (2 if side < 0 else 3)
+		surface.set_normal(Vector3.BACK * side)
+		for i in SEGMENTS + 1:
+			var angle := PI * i / SEGMENTS
+			var radius := .15 if side < 0 else .167
+			surface.add_vertex(Vector3(radius*cos(angle),radius*sin(angle),side*(step+.04)*.5))
+		for i in range(1,SEGMENTS):
+			surface.add_index(start)
+			surface.add_index(start+i+int(side > 0))
+			surface.add_index(start+i+int(side < 0))
+	var tiles := MultiMesh.new()
+	tiles.transform_format = MultiMesh.TRANSFORM_3D
+	tiles.mesh = surface.commit()
+	tiles.instance_count = count
+	for i in count:
+		tiles.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3.BACK*((i+.5)*step-span*.5)))
+	var ridge := MultiMeshInstance3D.new()
+	ridge.name = "Ridge caps"
+	ridge.multimesh = tiles
+	ridge.material_override = finish
+	ridge.position = at
+	ridge.visibility_range_end = 48.0
+	ridge.visibility_range_end_margin = 5.0
+	lot.add_child(ridge)
 
 func _villa12_roof_courses(panel_size: Vector3) -> ArrayMesh:
 	var surface := SurfaceTool.new()

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit snow-responsive ridge caps to villas 14 and 18](model-reviews/villa-timber.md#straight-ridge-caps)
 - [x] [Skip deadlock searches when the blocker map is empty](test-reviews/junction-empty-queue.md)
 - [x] [Reduce distant A-tractor hardware and remove antenna speckles](test-reviews/traffic-tractor-distance.md#wheel-hardware-and-antenna)
 - [x] [Fit pinned sling sockets and compare near and distant crane views](model-reviews/special-fleet.md#crane-sling-sockets)

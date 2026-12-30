@@ -254,6 +254,22 @@ func check_villas() -> void:
 				assert(normals[i].y > .8 and normals[i].y < .98)
 				assert(normals[i].dot(normals[i + 1]) > .9999)
 				assert(normals[i].dot(normals[i + 2]) > .9999)
+		var ridge := lot.get_node_or_null("Ridge caps") as MultiMeshInstance3D
+		assert(is_instance_valid(ridge) == (number in [14,18]))
+		if ridge:
+			var batch := ridge.multimesh
+			var span := 4.4 if number == 14 else 8.96
+			assert(batch.instance_count == roundi(span / .34))
+			assert(is_equal_approx(batch.mesh.get_aabb().size.z - span / batch.instance_count, .04))
+			assert(not ridge.material_override.get_shader_parameter("tiled"))
+			var faces := batch.mesh.get_faces()
+			for i in range(0,60,3):
+				var normal := (faces[i+2]-faces[i]).cross(faces[i+1]-faces[i]).normalized()
+				assert(normal.y > 0.0)
+			if DisplayServer.get_name() != "headless":
+				var bounds := batch.get_aabb()
+				assert(absf(bounds.get_center().z) < .001)
+				assert(absf(bounds.size.z - span - .04) < .001)
 		var counts := {12: 5, 14: 8, 16: 4, 18: 9}
 		assert(panes.instance_count == counts[number])
 		assert(panes.mesh is QuadMesh and panes.use_custom_data)
@@ -383,6 +399,9 @@ func check_villas() -> void:
 	villas.update_lights(true, 1.0, .35)
 	assert(is_equal_approx(villas.spruce_finish.get_shader_parameter("snow_cover"), .35))
 	villas.update_lights(true, 1.0, .85)
+	assert(villas.ridge_finishes.size() == 2)
+	for cap in villas.ridge_finishes:
+		assert(is_equal_approx(cap.get_shader_parameter("snow_cover"), .85))
 	if villas.roof_finishes.size() != 4:
 		printerr("Expected one roof finish per villa")
 		quit(1)

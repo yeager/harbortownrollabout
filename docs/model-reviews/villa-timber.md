@@ -175,3 +175,11 @@ The [window crown and muntin photograph](https://www.pinterest.com/pin/690106342
 [Original left and revised right](../verification/villa14-casings.jpg). Two painted jambs per opening meet the existing sill. A wider head board supports a projecting cap pitched ten degrees toward the garden. All sixteen pieces share the existing frame MultiMesh, adding 192 triangles. The villa test checks jamb and sill contact, the head height, cap width, projection and slope.
 
 The pinned Linux Godot NG Compatibility run toggled the appended instances on the same house with a 32 m camera limit. After four settling frames the full-view draw counts matched for each pair at 1,275, 1,177, 1,512 and 671. The final pair shows the night setting. Unchanged draw counts do not establish equal frame times.
+
+## Straight ridge caps
+
+[Benders Nockpanna Rak](https://www.benders.se/sortiment/tak/betongtillbehor/nockpanna-rak/) informed the rounded profile and flared overlap. The dimensions are game approximations. The horizontal ridge on 14 has 13 caps and the longer gable roof on 18 has 26, with 40 mm overlaps. Each roof uses one MultiMesh and a matching snow-responsive material without the double-roll slope pattern. The caps have a 48 m range with a 5 m margin. Villa 14 still needs diagonal hip tiles. The likeness scores remain 55 because the building footprints and elevations still differ from the references.
+
+[Original left and revised right](../verification/villa-ridge-caps.jpg). Each house has a close daylight view, a wider view and a snow check. Godot NG 26443087b on Linux Compatibility with llvmpipe, 38 m camera limit, 45 degree field of view, four settling frames per capture. Toggling the ridge in the same scene changed total draws from 119 to 122, 195 to 197 and 224 to 226 at 14 and from 138 to 141, 171 to 173 and 345 to 347 at 18. This adds detail at a small submission cost. Frame time was not measured.
+
+The headless and graphical suburban villa scenarios passed, checking the roof selection, overlap, winding, snow updates, seasonal displays and access. The graphical run also checked the combined span and centring.
