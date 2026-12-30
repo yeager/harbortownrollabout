@@ -396,7 +396,7 @@ def build(kind):
             shader.inputs["Metallic"].default_value = .78
             shader.inputs["Roughness"].default_value = .39
         batch.build(name,car.root,mat,smooth=True)
-    car.save()
+    car.save(closed_shells=True)
 
 
 for name in (sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else specs):

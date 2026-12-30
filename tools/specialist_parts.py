@@ -9,6 +9,7 @@ import json
 import subprocess
 import tempfile
 
+import bmesh
 import bpy
 from mathutils import Vector
 from ice_geometry import ROOT, Batch, pivot, finish, attach, save
@@ -59,11 +60,25 @@ class Vehicle:
         (target or self.static).add([tuple(x*s+d for x,s,d in zip(p,scale,offset)) for p in points],
                                     faces,colour)
 
-    def save(self):
+    def save(self, *, closed_shells=False):
         if self.static.faces:
             self.static.build("Body and fittings",self.root,self.paint,smooth=True)
         if self.windows.faces:
             self.windows.build("Fixed glazing",self.root,self.glass)
+        if closed_shells:
+            # Shared wheels only need one check. Reject open seams or flipped
+            # faces before allowing a future rebuild to hide their reverse side.
+            meshes = {obj.data for obj in self.root.children_recursive if obj.type == "MESH"}
+            for mesh in meshes:
+                bm = bmesh.new()
+                try:
+                    bm.from_mesh(mesh)
+                    if any(not edge.is_contiguous for edge in bm.edges):
+                        raise ValueError(f"{mesh.name} requires a closed, consistently wound surface")
+                finally:
+                    bm.free()
+                for material in mesh.materials:
+                    material.use_backface_culling = True
         save(self.key,"vehicles",self.root)
 
     def wheel(self,label,at,r,w,colour,*,parent=None,terrain=False,steer=True):

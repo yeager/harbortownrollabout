@@ -214,7 +214,7 @@ def build():
     moving.build("Fork and handlebars",fork,alloy,FORK,True)
     fairing.build("Race plastics",car.root,plastic,smooth=True)
     shroud.build("Fork protection",fork,plastic,FORK,True)
-    car.save()
+    car.save(closed_shells=True)
 
 
 build()
