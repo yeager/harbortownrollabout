@@ -36,3 +36,18 @@ Pinned Godot NG 26443087b on AMD Linux, isolated profiles, CPUs 0–7 and 16–2
 
 Both drives covered 98.54 m with matching simulation traces. Separate uninstrumented llvmpipe runs after 300 steps matched the driving view, four pedestrian close-ups and the vehicle trace byte for byte. This is a small Linux CPU saving. Hardware frame rate and Windows performance remain unverified.
 Gait grip equivalence, player gait, quay walkers and fitted local portraits passed, including 270 grip states and off-camera recovery.
+
+## Shared portrait motion
+
+Baseline 2a91b0cc. The earlier combined transform change still applied the same tilt, translation and scale to three separate nodes. Selected fixed-hair pedestrians now attach the facial details and hair to Face at identity. Their neutral lips are already in the portrait, so these walkers also skip the invisible smile anchor used by player avatars. This reduces the number of upper-body nodes moved by the gait from 11 to 8. Drivers, avatars, Santa, wheelchair and rollator users keep independent hair and the old hierarchy.
+
+Pinned Godot NG 26443087b on AMD Linux, isolated profiles. The paired headless test on CPUs 8–15 and 24–31 constructed two groups of 12 walkers using the same labels, coordinates and initial phases. Before timing, 400 frames of walking, running, stopping and reversing with intermittent off-camera updates matched the world transforms of each face, hair, eyelid, facial feature, jacket and trouser seat. Each block below timed 300 updates of 12 walkers at 0.021 m per step and 1/60 s. Results are medians of four block means per version in microseconds per group update.
+
+| Order | Independent | Shared | Reduction |
+| --- | ---: | ---: | ---: |
+| ABBA BAAB | 141.47 | 131.46 | 7.1% |
+| BAAB ABBA | 153.04 | 133.98 | 12.5% |
+
+In separate headless processes on CPUs 0–7 and 16–23, the seeded drive used 10 warmup and 960 measured steps. The pedestrian phase median went from 1.736 to 1.536 ms and p95 from 2.426 to 2.351 ms. The two processes experienced different background load, so use the paired test to estimate animation cost. The drive covered 98.54 m with 16 vehicles. The traffic and walker trace included face, hair, eyelid and facial feature world transforms and matched exactly (`5645ed8722902b7d6d8eb07670a63fd10f5fb16d0b1e46acc7004782398a71cf`). The four-car tram trace also matched.
+
+After 300 fixed driving steps, Linux Compatibility with llvmpipe produced identical RGB pixels in the driving view and seven close-ups of the child, parent, jogger, walking neighbour, park visitor, pushchair user and first quay resident. The permanent grip test checks 240 paired portrait poses, including off-camera recovery. These measurements establish CPU savings in the walking solver. They do not measure hardware FPS or Windows performance.

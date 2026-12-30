@@ -2,6 +2,27 @@ extends SceneTree
 
 const STATE := ["standing_legs", "phase", "walking_backwards", "travel_direction", "pose_pace", "weight", "lateral_shift", "wave_weight", "lateral_speed", "forward_lean", "wrist_angles", "upright_bases"]
 
+func _check_shared_portrait(game) -> void:
+	var pair: Array[Node3D] = []
+	var landmarks := [[], []]
+	for variant in 2:
+		game._make_walker("Portrait test", 12, 6.42, 1, Color.BLUE, Color.BLACK, variant == 1)
+		var person: Node3D = game.walker_data.pop_back().actor
+		pair.append(person)
+		game._animate_steps(person, 0, 1.0 / 60, false, .17)
+		for label in ["Face", "Hair", "EyelidRims", "Facial features"]:
+			landmarks[variant].append(person.find_child(label, true, false))
+	assert(pair[1].get_meta("gait").upper_body.size() == pair[0].get_meta("gait").upper_body.size() - 3)
+	for distance in [.02, .06, 0.0, -.02]:
+		for frame in 60:
+			for actor in pair:
+				game._animate_steps(actor, distance, 1.0 / 60, false, .17, frame % 17 > 4)
+			for i in landmarks[0].size():
+				assert(landmarks[0][i].global_transform == landmarks[1][i].global_transform)
+	for actor in pair:
+		actor.free()
+	print("Shared portrait matched independent face, hair, eyelids and features in 240 poses")
+
 func snapshot(person: Node3D, gait) -> Dictionary:
 	var result := {"state": {}, "poses": {}, "bones": {}, "meshes": {}}
 	for key in STATE:
@@ -106,4 +127,5 @@ func run() -> void:
 					assert(after.state[key] == reference.state[key], "Changed walking state: " + key)
 			checked += 1
 	print("Deferred two-hand fitting matches full intermediate poses for ", checked, " player/stroller/rollator states, including running-hand transitions, stops, reversal and tuck.")
+	_check_shared_portrait(game)
 	game._finish_quit(false)

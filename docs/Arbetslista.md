@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Share head motion for fixed-hairstyle pedestrians and verify unchanged driving and portrait views](test-reviews/pedestrian-update-attribution-20261227.md#shared-portrait-motion).
 - [x] [Compare live quay bodies and stop building hidden duplicates in local Tripo sessions](model-reviews/quay-tripo-standing.md#single-body-per-actor).
 - [x] [Clear two blocked quay routes and exercise three local Tripo residents with live greetings and turns](model-reviews/quay-tripo-standing.md#playable-quay-routes).
 - [x] [Build and compare street-distance meshes for the three local Tripo candidates](model-reviews/quay-tripo-standing.md#street-distance-meshes).

@@ -24822,7 +24822,7 @@ func _build_pedestrians() -> void:
 	greeting.add_child(bubble_back)
 	greeting.visible = false
 	add_child(greeting)
-	_make_walker("Neighbour with a missing shoe", 16, 6.8, 1, Color("#427cab"), Color("#48455a"))
+	_make_walker("Neighbour with a missing shoe", 16, 6.8, 1, Color("#427cab"), Color("#48455a"), true)
 	shoe_owner = walker_data.pop_back().actor
 	add_child(lost_shoe)
 	add_child(trainer_sound)
@@ -24884,7 +24884,7 @@ func _build_pedestrians() -> void:
 			socked_foot.material_override = _material(Color("#e8d8aa"),.95, false, "cotton_jersey")
 			ankle.add_child(socked_foot)
 	lost_shoe.hide()
-	_make_walker("Cat owner", -18, -6.8, 1, Color("#76984b"), Color("#36485b"))
+	_make_walker("Cat owner", -18, -6.8, 1, Color("#76984b"), Color("#36485b"), true)
 	cat_owner = walker_data.pop_back().actor
 	add_child(lost_cat)
 	cat_meow.bus = &"Traffic and radio"
@@ -24942,9 +24942,9 @@ func _build_pedestrians() -> void:
 	tail.rotation.x = .33
 	var tail_tip: MeshInstance3D = fur_patch.call("Tail tip",Vector3(.063,.115,.07),Vector3(0,.478,.292),Color("#9e5531"))
 	tail_tip.rotation.x = .33
-	_make_walker("Child",12,6.42,1,Color("#568f86"),Color("#404c59"))
+	_make_walker("Child",12,6.42,1,Color("#568f86"),Color("#404c59"), true)
 	walker_data.back().actor.scale = Vector3.ONE*.72
-	_make_walker("Parent",10.9,6.42,1,Color("#876681"),Color("#424850"))
+	_make_walker("Parent",10.9,6.42,1,Color("#876681"),Color("#424850"), true)
 	walker_data.back().speed = walker_data[-2].speed
 	var shopper_hand: MeshInstance3D = walker_data.back().actor.get_meta("arms")[1].get_child(1)
 	shopper_hand.mesh = preload("res://characters/GrippingHand.obj")
@@ -24990,12 +24990,12 @@ func _build_pedestrians() -> void:
 	neighbour.queue_honk = false
 	traffic_data.append(neighbour)
 	_place_traffic(neighbour)
-	_make_walker("JoggingNeighbour", -31.0, -6.32, 1.0, Color("#344e63"), Color("#4c514a"))
-	_make_walker("WalkingNeighbour", 31.0, 6.32, -1.0, Color("#9a5836"), Color("#33424a"))
+	_make_walker("JoggingNeighbour", -31.0, -6.32, 1.0, Color("#344e63"), Color("#4c514a"), true)
+	_make_walker("WalkingNeighbour", 31.0, 6.32, -1.0, Color("#9a5836"), Color("#33424a"), true)
 	shepherd = preload("res://characters/shepherd.gd").new()
 	_attach_pet(shepherd)
 
-	_make_walker("ParkVisitor", -18.0, 6.42, 1.0, Color("#d1a33f"), Color("#38474a"))
+	_make_walker("ParkVisitor", -18.0, 6.42, 1.0, Color("#d1a33f"), Color("#38474a"), true)
 	komodo = preload("res://characters/komodo.gd").new()
 	_attach_pet(komodo)
 	komodo.hide()
@@ -25029,7 +25029,7 @@ func _build_pedestrians() -> void:
 
 
 
-	_make_walker("Neighbour with pushchair",-26,-6.7,1,Color("#87633f"),Color("#465662"))
+	_make_walker("Neighbour with pushchair",-26,-6.7,1,Color("#87633f"),Color("#465662"), true)
 	_equip_walker(preload("res://environment/barnvagn.glb"),.97,Vector2(-43,-16),Vector3(.205,.948,-.32))
 	_make_walker("Neighbour with rollator",22,7.0,-1,Color("#567375"),Color("#51495b"))
 	_equip_walker(preload("res://environment/rullator.glb"),.61,Vector2(12,40),Vector3(.26,.90,-.36))
@@ -25041,10 +25041,10 @@ func _build_pedestrians() -> void:
 	walker_data.back().speed = 1.15
 	preload("res://characters/santa_costume.gd").dress(santa, _material(Color("#ae2030"),.94,false,"cotton_jersey"), _material(Color("#fff2df"),.98,false,"cotton_jersey"), _material(Color("#332621")), _material(Color("#edb346")))
 	santa.hide()
-	_make_walker("CrossingNeighbour",-12,-6.32,1,Color("#bb703d"),Color("#465663"))
+	_make_walker("CrossingNeighbour",-12,-6.32,1,Color("#bb703d"),Color("#465663"), true)
 	crossing_pedestrian = walker_data.pop_back().actor
 	# Cross the boulevard at the marked east-side tram junction.
-	_make_walker("Tram crossing jogger",tram.EAST-10.8,street_signals.ZEBRA_OFFSET,1,Color("#589598"),Color("#4b4e59"))
+	_make_walker("Tram crossing jogger",tram.EAST-10.8,street_signals.ZEBRA_OFFSET,1,Color("#589598"),Color("#4b4e59"), true)
 	walker_data.back().stretch = Vector2(tram.EAST-10.8,tram.EAST+10.8)
 	walker_data.back().speed = 3.6
 	for i in 5:
@@ -25054,7 +25054,7 @@ func _build_pedestrians() -> void:
 			if i%3==0: pavement_z = tram.NORTH+9.8
 			if i%3==2: pavement_z = tram.SOUTH-9.8
 		var coat: Color = [Color("#874e46"),Color("#547184"),Color("#81733e")][i%3]
-		_make_walker("West resident %d" % i, start_x+27+i*4, pavement_z, 1 if i%2==0 else -1, coat, Color("#404757"))
+		_make_walker("West resident %d" % i, start_x+27+i*4, pavement_z, 1 if i%2==0 else -1, coat, Color("#404757"), true)
 		var resident: Dictionary = walker_data.back()
 		resident.stretch = Vector2(start_x+9,start_x+81)
 		resident.workshop_driveway = (is_equal_approx(pavement_z, 6.7) or is_equal_approx(pavement_z, STATION_AVENUE_Z-6.7)) and STATION_DROP.x > resident.stretch.x and STATION_DROP.x < resident.stretch.y
@@ -25079,7 +25079,7 @@ func _build_pedestrians() -> void:
 				actor.free()
 		if resident.is_empty():
 			var coat: Color = [Color("#446e84"), Color("#8c5946"), Color("#63815d")][i]
-			_make_walker(label, x, z, 1, coat, Color("#414753"))
+			_make_walker(label, x, z, 1, coat, Color("#414753"), true)
 			resident = walker_data.back()
 			# Match the rounded sleeve cap to the slope of the jacket before the
 			# gait records the rest transforms. Start with bent elbows and planted feet.
@@ -26253,7 +26253,7 @@ const AvatarDetails = preload("res://characters/avatar_details.gd")
 var smile_corner_mesh: SphereMesh
 var resident_mouth_finishes := {}
 
-func _make_walker(label: String, start_x: float, lane_z: float, direction: float, shirt: Color, trousers: Color) -> void:
+func _make_walker(label: String, start_x: float, lane_z: float, direction: float, shirt: Color, trousers: Color, shared_head := false) -> void:
 	var person := Node3D.new()
 	person.name = label
 	person.position = Vector3(start_x, 0.04, lane_z)
@@ -26302,8 +26302,11 @@ func _make_walker(label: String, start_x: float, lane_z: float, direction: float
 	head.material_override = skin
 	person.add_child(head)
 	var features := preload("res://characters/Portrait.glb").instantiate() as Node3D
-	features.position = head_origin
-	features.scale = face_scale
+	# Street portraits and fixed hairstyles have the exact same pivot and
+	# scale as Face. Let the gait move them together, including during lean.
+	var portrait_parent: Node3D = head if shared_head else person
+	if not shared_head:
+		features.transform = head.transform
 	var eyelids := features.get_node("EyelidRims") as MeshInstance3D
 	if not is_avatar:
 		# The head casts the silhouette. Tiny lip and lid meshes otherwise
@@ -26328,7 +26331,7 @@ func _make_walker(label: String, start_x: float, lane_z: float, direction: float
 			var imported := facial.mesh.surface_get_material(surface)
 			if imported and mouth_finishes.has(imported.resource_name):
 				facial.set_surface_override_material(surface, mouth_finishes[imported.resource_name])
-	person.add_child(features)
+	portrait_parent.add_child(features)
 	if is_avatar:
 		features.name = "AxelPortrait"
 		var alma_features := preload("res://characters/AlmaPortrait.glb").instantiate() as Node3D
@@ -26342,10 +26345,9 @@ func _make_walker(label: String, start_x: float, lane_z: float, direction: float
 	hair.mesh = preload("res://characters/Bob.obj") if variant == 1 else preload("res://characters/Hair.obj")
 	if variant >= 2 and label != "Santa":
 		hair.mesh = preload("res://characters/ResidentCrop.obj")
-	hair.position = head_origin
-	hair.scale = face_scale
+	hair.transform = features.transform
 	hair.material_override = _material(hair_colours[variant], .85)
-	person.add_child(hair)
+	portrait_parent.add_child(hair)
 	if smile_corner_mesh == null:
 		smile_corner_mesh = SphereMesh.new()
 		smile_corner_mesh.radius = .17
@@ -26368,14 +26370,15 @@ func _make_walker(label: String, start_x: float, lane_z: float, direction: float
 	neck.position = head_origin + Vector3(0, -.146, .014) * face_scale
 	neck.material_override = skin
 	person.add_child(neck)
-	# The portrait includes neutral lips. This anchor locates the animated smile.
-	var lip := MeshInstance3D.new()
-	lip.mesh = smile_corner_mesh
-	lip.position = head_origin + Vector3(0, -.0575, -.118) * face_scale
-	lip.material_override = _material(Color("#995f51"))
-	lip.hide()
-	person.add_child(lip)
-	person.set_meta("lip", lip)
+	if not shared_head:
+		# The portrait includes neutral lips. This anchor locates the animated smile.
+		var lip := MeshInstance3D.new()
+		lip.mesh = smile_corner_mesh
+		lip.position = head_origin + Vector3(0, -.0575, -.118) * face_scale
+		lip.material_override = _material(Color("#995f51"))
+		lip.hide()
+		person.add_child(lip)
+		person.set_meta("lip", lip)
 	var hips := MeshInstance3D.new()
 	hips.name = "TrouserSeat"
 	hips.mesh = preload("res://characters/Pelvis.obj")
