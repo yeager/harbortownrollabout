@@ -1,5 +1,8 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [ ] [Recheck sports sedan rear frame time on a focused driving route](model-reviews/early-fleet.md#sports-sedan-windscreen-seals).
+- [x] [Fit continuous sports sedan windscreen seals and compare the camera sweeps](model-reviews/early-fleet.md#sports-sedan-windscreen-seals).
+- [x] [Check the sports sedan lamps on wet and dry roads at noon and midnight](model-reviews/early-fleet.md#weather-and-night).
 - [x] [Compare the sports sedan reflectors in daylight and after high-beam flashes](model-reviews/early-fleet.md#sports-sedan-reflectors).
 - [x] [Separate the sports sedan headlight seats and check all four trim rings](model-reviews/early-fleet.md#sports-sedan-headlight-seats).
 - [x] [Fit solid rear lamp housings to the black SUV, widen the inner lights and reduce paint glare](model-reviews/early-fleet.md#black-suv-rear-lights-and-paint).

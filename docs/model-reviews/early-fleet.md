@@ -423,7 +423,7 @@ The [manufacturer photograph](https://www.press.bmwgroup.com/deutschland/photo/d
 
 Four daylight views returned pixel for pixel to the revised appearance after switching off the high beams. A separate culling-only comparison matched the original in all four views. The [fleet check](../../tests/fleet_high_beams.gd) verifies the four centres, diameters and closed geometry at every imported distance level. It exercised beam activation and material restoration across 86 vehicles.
 
-With the [red enamel](#sports-sedan-enamel), [slimmer rims](#sports-sedan-headlight-seats) and improved distinction between glass and metal, material response moves from 60 to 65, bringing the provisional overall rating to 65/100. The projector highlight is fixed in lens space. The shoulder still shows grain in sunlight. Wet and night views remain unassessed.
+With the [red enamel](#sports-sedan-enamel), [slimmer rims](#sports-sedan-headlight-seats) and improved distinction between glass and metal, material response moves from 60 to 65, bringing the provisional overall rating to 65/100. The projector highlight is fixed in lens space. The shoulder still shows grain in sunlight. See the [wet and night comparison](#weather-and-night).
 
 ### Radeon camera sweeps
 
@@ -439,3 +439,32 @@ Use four warmup blocks, then BABA ABBA ABAB BAAB. Each block settles for 16 fram
 | Reverse | Wide | 14.912 → 14.625 | 12.077 → 12.337 |
 
 Mean differences changed direction between runs. One wide comparison also varied around the windshield and marker, and scene draw counts varied slightly. These runs support no consistent speedup or Windows performance claim.
+
+### Weather and night
+
+![Dry noon, dry midnight, wet midnight and wet noon. Each row shows the lenses, high beams and restored appearance.](../verification/sedan-weather.jpg)
+
+Godot NG 26443087b on Linux RadeonSI, Compatibility at 960 × 760. Starting from 80dc4fde with road ID 6 selected, set summer and advance weather 100 one-second ticks per state. The dry and wet samples measured 0 and 1 for both wetness and rain intensity. The camera check used paused simulation after applying the environment. The flutes and separate cap sizes remain visible at midnight. The wet road reflects bright lights and the high-beam centres clip white. The shared glass shader has no rain droplets. These views assess the wet environment and lighting, not moving precipitation.
+
+## Sports sedan windscreen seals
+
+The [E30 locking strip](https://racegerman.com/products/e30-windshield-seal-locker) and [front detail](https://hypebeast.com/2020/7/1988-bmw-m3-e30-250000-usd-bring-a-trailer-auction-red) informed the raised bead and continuous dark border. Two extrusions follow the upper and lower glazing edges. Each has a tapered lip and a raised centre bead. The previous twenty separate bars left visible joints. The wiper arms and blades follow the raised lower edge. The other 201 mesh nodes retained their positions and transforms. The GLB shrank by 196,480 bytes and the seals went from 3,760 to 432 triangles.
+
+Bob reported two watertight shells. Blender source and reimport game checks passed with warnings including unused slots and split vertices. The [Blender check](../../tools/check_sport_sedan_bumper.py) casts rays at eleven columns per seal. The deepest vertex at each sample sits approximately 0.65–1.07 mm behind the glass plane along the test normal. The highest point sits 13.26–13.41 mm outside.
+
+![Previous seals on the left and new seals on the right, with the pickup marker hidden for inspection](../verification/sedan-windscreen.jpg)
+
+The door, bumper and lamp checks passed. The pinned engine imported 160 backface-culled and 55 double-sided surfaces. Both seals passed the closed-shell check at every native detail level. The menu scenario selected, drove, steered, braked and reversed the sedan.
+
+An initial continuous lower strip followed the original straight edge. Removing the collectible star from the inspection view revealed that the bonnet hid the middle of the strip. Its height now varies from 2.2% of the glass height at each corner to 12.1% at the centre. The exported triangle test checks for bonnet intersections and verifies that both arms meet the seal and their respective blades.
+
+Use the [reflector camera sweep protocol](#radeon-camera-sweeps) above with the car selected normally. Alternate the 20 previous seals and four wiper parts from 80dc4fde with the revised parts under the same parent. The close camera targets (0, 1.15, 0.76) with offset (−0.65 to 0.65, 0.69, 1.05). The rear camera targets (0, 0.94, 0) with offset (−2.4 to 2.4, 1.45, −5.7). The pickup marker remained visible during both timed runs.
+
+| Run | View | Mean draws | Mean wall ms | Mean GPU ms |
+| --- | --- | ---: | ---: | ---: |
+| Reverse | Close | 8,224 → 8,194 | 20.243 → 20.323 | 17.179 → 16.835 |
+| Reverse | Rear | 4,798 → 4,757 | 18.285 → 18.705 | 15.051 → 15.950 |
+| Forward | Close | 8,227 → 8,192 | 36.098 → 36.848 | 28.170 → 28.360 |
+| Forward | Rear | 4,796 → 4,759 | 22.803 → 24.463 | 18.183 → 18.611 |
+
+Both runs were unfocused throughout measurement. The counts fell in every view but mean frame time increased in every pair. Baseline times varied substantially between processes. Keep the visual correction and the 65/100 rating. Check the rear cost again with a focused window and a driving route before claiming any performance benefit. No Windows measurements were made.

@@ -688,12 +688,25 @@ def build(key, length, width, axles, color, belt, cabin):
             foot=lower[column].lerp(lower[column+1],fraction)
             head=upper[column].lerp(upper[column+1],fraction)
             return foot.lerp(head,t)+Vector((0,-.007,.005))
-        for t in [.014,.98]:
-            for j in range(10):
-                bar("Windscreen gasket",windshield(j/10,t),windshield((j+1)/10,t),.019,RUBBER)
+        # Follow the same eleven columns as the glass. The raised centre
+        # bead and tapered lips form a single rubber extrusion per edge.
+        seal_profile = [(-11,-9), (11,-9), (11,-4), (7,2), (3,3),
+                        (2,5), (-2,5), (-3,3), (-7,2), (-11,-4)]
+        # The bonnet rises toward the middle. Lift the lower bead along
+        # the pane while keeping its tapered foot buried in the glass.
+        foot_heights = [.022, .054, .069, .088, .105, .121, .105, .088, .069, .054, .022]
+        for heights in (foot_heights, [.98]*11):
+            rings = []
+            for j in range(11):
+                center = windshield(j/10, heights[j])
+                slope = upper[j] - lower[j]
+                along = Vector((0, slope.y, slope.z)).normalized()
+                normal = Vector((0, -along.z, along.y))
+                rings.append([center + (along*u + normal*v)*.001 for u,v in seal_profile])
+            profile_loft("Windscreen gasket", rings, RUBBER, root)
         for u in [.36,.78]:
-            bar("Wiper arm",windshield(u,.022),windshield(u-.117,.135),.012,DARK)
-            bar("Wiper blade",windshield(u-.236,.149),windshield(u+.026,.117),.015,RUBBER)
+            bar("Wiper arm",windshield(u,.101 if u < .5 else .074),windshield(u-.117,.194),.012,DARK)
+            bar("Wiper blade",windshield(u-.236,.208),windshield(u+.026,.176),.015,RUBBER)
     elif key == "classic_fastback":
         def glass_point(u, t):
             return saav_windscreen(u,t)+Vector((0,-.006,.004))
