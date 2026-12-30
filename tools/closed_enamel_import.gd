@@ -12,7 +12,7 @@ func _post_import(scene: Node) -> Object:
 			continue
 		var finish := part.get_active_material(0) as StandardMaterial3D
 		if not finish or finish.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED \
-				or finish.cull_mode != BaseMaterial3D.CULL_DISABLED or finish.resource_name in ["White satin bodywork", "Rescue red enamel"]:
+				or finish.cull_mode != BaseMaterial3D.CULL_DISABLED or finish.resource_name in ["White satin bodywork", "Rescue red enamel", "classic_fastback enamel"]:
 			continue
 		if not _closed_at_all_distances(mesh):
 			continue

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Verify hidden faces on 124 classic fastback surfaces and compare against the original and revised wheel arches](test-reviews/fastback-backfaces.md).
 - [x] [Shape the classic fastback rear arches from period photos and close the gaps through both wheel wells](model-reviews/early-fleet.md#fastback-wheel-arches).
 - [x] [Fit recessed D-rings to the recovery bed and match the parked and driven winch](model-reviews/early-fleet.md#recessed-recovery-tie-downs).
 - [x] [Keep the recovery hook threaded through its keeper, guide the rope over the deck edge and check both loading missions](model-reviews/early-fleet.md#recovery-winch-and-keeper).

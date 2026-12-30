@@ -8,6 +8,7 @@ func _initialize() -> void:
 	_check_shells()
 	_check_enamel_vehicle(preload("res://vehicles/a_traktor.glb"), 459, 71)
 	_check_enamel_vehicle(preload("res://vehicles/bargare.glb"), 402, 125)
+	_check_enamel_vehicle(preload("res://vehicles/classic_fastback.glb"), 124, 59)
 	var total := 0
 	for id in Game.TOURING_CARS + [Game.TUK_TUK, Game.MOTOCROSS, Game.TRAIL_BUGGY, Game.GOLF_CART]:
 		var path: String = Game.VEHICLE_SCENES_ALL[id]
@@ -39,7 +40,7 @@ func _check_enamel_vehicle(scene: PackedScene, expected_culled: int, expected_re
 			assert(material)
 			if material.cull_mode == BaseMaterial3D.CULL_BACK:
 				assert(material.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
-				assert(material.resource_name not in ["White satin bodywork", "Rescue red enamel"])
+				assert(material.resource_name not in ["White satin bodywork", "Rescue red enamel", "classic_fastback enamel"])
 				assert(part.mesh.get_surface_count() == 1)
 				assert(EnamelImport._closed_at_all_distances(part.mesh), String(part.name))
 				culled += 1
