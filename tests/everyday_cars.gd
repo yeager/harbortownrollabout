@@ -50,6 +50,9 @@ func check_lenses(model: Node3D, id: int) -> void:
 				samples.append(Vector3(x, y, 0))
 		var depths := [-INF, -INF, -INF, -INF, -INF]
 		for part: MeshInstance3D in parts:
+			# The city hatchback signals must sit in the lamps, clear of the painted hatch.
+			if id == 66 and lens.position.z > 0 and part.name != "Tail lamp":
+				continue
 			if not part.mesh or not part.visible or frame.is_ancestor_of(part):
 				continue
 			var relative := inverse * part.global_transform

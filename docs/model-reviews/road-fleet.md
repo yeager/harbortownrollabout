@@ -224,3 +224,13 @@ Blender 5.3.1 game QA passed on source and reimported GLB. Four random-colour an
 The first game check found both rear indicators buried by up to 10.39 mm at a corner. Moving their mounts outward 4 mm passed the unchanged five samples per lens with a 9 mm limit. Everyday cars and traffic passed with both driver sizes and zero moving or parked overlap. All 244 imports verified. All ten source and ten GLB wheel sweeps were clear.
 
 Blender game QA passed for the source and reimported GLB with four random-colour and wire views. Retained closed component contacts account for 19 opposing fitting pairs and two enamel contacts (four after export). Split export vertices carry UV and shading seams. The assembled car gained 168 triangles to 15,036, with no additional materials. No performance gain is claimed.
+
+## City hatchback tailgate
+
+The [rear view from Trull Car Sales](https://www.trullcarsales.co.uk/product/fiat-panda-lounge-12-5-door-445.htm) informed the parked blade and the tall corner lights. Road ID 66 now has a tapered arm, pivot, lower window seal and rounded red lenses with inset reversing strips. The amber signals sit inside the lamp outlines. Detail rises from 55 to 60 and the provisional minimum becomes 60/100. The blade is stationary and the simplified hatch and lens surfaces still lack the reference's fine contours and optical detail.
+
+[Four matched views](../verification/city-hatch-wiper.jpg) show the original on the left and the revised GLB on the right. [Street captures](../verification/city-hatch-street.jpg) show the player above and traffic below with runtime indicators fitted. Godot NG 26443087b ran in Linux Compatibility mode with llvmpipe.
+
+Blender and GLB wheel sweeps passed for all ten everyday cars. The city wiper check measured 0.348–0.549 mm of contact at 101 stations on both versions. The everyday car scenario checks the centre and four corners of each rear indicator against the tail lamp mesh. Everyday traffic and turn indicator scenarios passed.
+
+The revised mesh register adds 386 triangles and no material. Fittings use 8,398 triangles, enamel 2,444, glazing 512, steering rim 416, tail lamps 136, reversing lamps 88, headlamps 88 and four wheels 860 each. The total is 12,942 unique triangles or 15,522 with wheel instances. Blender checks passed for all eleven objects. We kept the 24 existing pairs of opposing faces at closed fittings and the GLB split vertices at shading and UV seams.

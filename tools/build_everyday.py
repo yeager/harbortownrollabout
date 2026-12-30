@@ -316,6 +316,22 @@ def build(i,label,l,b,w,r,h,n,t):
             rings.append([(x*X,high,z+sign*(dz+.056*(1-X**2))) for dz,path in
                          [(-.009,range(-4,5)),(.009,range(4,-5,-1))] for j in path for X in [j*.246]])
         glass.loft(rings,'9cc5db')
+    if label == "Pinna":
+        # The short, upright backlight curves away from the centre pivot.
+        trim.loft([[(x,y,d+.063-.056*(x/(w-.074))**2+dz)
+                    for y,dz in [(1.147,-.013),(1.147,.014),(1.18,.011),(1.194,.004),(1.194,-.01)]]
+                   for x in (-.79,-.634,-.423,-.212,0,.212,.423,.634,.79)], DARK)
+        trim.rod((0,1.121,1.862),(0,1.121,1.931),.034,TYRE,12)
+        trim.loft([[(x,y+dy,z+dz) for dy,dz in
+                    [(-r,-.012),(-r,.012),(r,.012),(r,-.012)]]
+                   for x,y,z,r in [(0,1.121,1.914,.021),(-.084,1.182,1.909,.017),
+                                   (-.317,1.236,1.863,.012)]], DARK)
+        # Match the glass facet breaks. The thin rubber edge seats against
+        # the pane while the deeper spine carries the arm.
+        trim.loft([[(-x,1.236+dy,z+dz) for dy,dz in
+                    [(-.002,-.0004),(-.011,.019),(-.008,.026),
+                     (.008,.026),(.011,.019),(.002,-.0004)]]
+                   for x,z in [(.09,1.8392),(.212,1.8373),(.424,1.8272),(.54,1.818)]], TYRE)
     if label == "Glimt":
         # Follow the backlight's camber, including the lip above the tailgate.
         sill = belt(d) + .032
@@ -508,7 +524,16 @@ def build(i,label,l,b,w,r,h,n,t):
             strip(head,s,-1,[(.674,.836,.142),(.718,.843,.167)],white,.041)
         if i==8:
             strip(head,s,-1,[(.58,.961,.065),(.757,.873,.067)],white,.043)
-        if label == "Glimt":
+        if label == "Pinna":
+            # Round the vertical lens into the rear corner. Keep the amber
+            # mount above the reversing strip and inside the red perimeter.
+            strip(trim,s,1,[(.632,.904,.24),(.646,.91,.393),(.683,.915,.45),
+                            (.799,.924,.434),(.843,.928,.362),(.862,.926,.225)],DARK,.034)
+            strip(stop,s,1,[(.646,.903,.23),(.664,.909,.364),(.691,.917,.413),
+                            (.789,.923,.395),(.828,.927,.331),(.848,.925,.218)],white,.051)
+            strip(reverse,s,1,[(.681,.838,.025),(.691,.837,.049),(.789,.841,.049),
+                               (.807,.844,.023)],white,.061)
+        elif label == "Glimt":
             # A common recessed surround carries both working lamp meshes.
             strip(trim,s,1,[(.315,.895,.078),(.348,.883,.147),(.622,.9,.211),
                             (.809,.923,.198),(.882,.956,.076)],DARK,.014)

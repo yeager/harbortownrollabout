@@ -31,7 +31,7 @@ func fit_anchors(actor: Node3D, left_points: Array[Vector3], right_points: Array
 # the body's depth slopes toward the centreline and upward. Measured
 # offline against the imported fascias to keep mesh reads out of traffic.
 const LENS_FITS := {
-	"fait_pinna.glb": [Vector3(0, -32, -24), Vector2(0.277, -0.019), Vector3(0, 12, -39), Vector2(0.253, -0.633)],
+	"fait_pinna.glb": [Vector3(0, -32, -24), Vector2(0.277, -0.019), Vector3(-153, -46, -12), Vector2(0.38, 0)],
 	"renaud_tindra.glb": [Vector3(40, 28, 41), Vector2(0, 0), Vector3(0, -20, 17), Vector2(0.407, -0.195)],
 	"toya_ylva.glb": [Vector3(8, 0, -21), Vector2(0.539, -0.025), Vector3(32, 8, -3), Vector2(0.362, -0.21)],
 	"voksmark_glimt.glb": [Vector3(12, 16, -21), Vector2(0.346, -0.023), Vector3(4, 8, -34), Vector2(0.318, -0.634)],
