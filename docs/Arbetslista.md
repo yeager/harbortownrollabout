@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Connect hospital roof equipment to the curb and simplify distant geometry](model-reviews/hospital-ward.md#roof-duct-connections).
 - [x] [Add hospital deck joints, grip and skid wear and simplify the perimeter lights at distance](model-reviews/hospital-ward.md#deck-finish-and-distant-lights).
 - [x] [Compare three local Tripo residents on the quay and check their standing rigs, materials and sole alignment](model-reviews/quay-tripo-standing.md).
 - [x] [Test planted shoes and knee motion on three local Tripo rigs in a straight walk](model-reviews/quay-tripo-standing.md#straight-walk-preview).

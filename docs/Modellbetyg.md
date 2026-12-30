@@ -176,7 +176,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Fire Station](model-reviews/fire-station-whole-building-20261227.md#mineral-roof) | 65 | 55 | 70 | 55 | 60 | 70 | **55/100** |
 | [Station grocery bays](model-reviews/fuel-station.md#grocery-bays) | 65 | 60 | 65 | 55 | 60 | 65 | **55/100** |
 | [Shop street display tins](model-reviews/shop-tins.md#printed-wraps) | 70 | 65 | 65 | 60 | 60 | 75 | **60/100** |
-| [Hospital roof equipment (two units)](model-reviews/hospital-ward.md#roof-equipment) | 65 | 60 | 65 | 55 | 55 | 75 | **55/100** |
+| [Hospital roof equipment (two units)](model-reviews/hospital-ward.md#roof-duct-connections) | 65 | 60 | 65 | 60 | 60 | 75 | **60/100** |
 | [Car Wash](model-reviews/car-wash-whole-building-20261227.md#textile-rollers) | 70 | 65 | 75 | 60 | 70 | 80 | **60/100** |
 | [Hospital helipad](model-reviews/hospital-ward.md#deck-finish-and-distant-lights) | 70 | 65 | 75 | 60 | 65 | 75 | **60/100** |
 | [Library](model-reviews/library-whole-building-20261227.md#copper-roof) | 65 | 60 | 70 | 55 | 60 | 60 | **55/100** |

@@ -697,6 +697,38 @@ func _plant_batch(unit: Node3D, label: String, size: Vector3, finish: Material, 
 	box.material = finish
 	return _mesh_batch(label, box, Vector3.ZERO, poses, unit)
 
+# Take one snapshot of the opaque casing, then extend it for the distant view.
+class PlantSurface:
+	var surface := SurfaceTool.new()
+	var colors := PackedColorArray()
+
+	func _init() -> void:
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+
+	func add(shape: Mesh, tint: Color, poses: Array[Transform3D]) -> void:
+		var count: int = shape.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size()
+		for pose in poses:
+			surface.append_from(shape, 0, pose)
+			for vertex in count:
+				colors.append(tint)
+
+	func box(size: Vector3, tint: Color, poses: Array[Transform3D]) -> void:
+		var shape := BoxMesh.new()
+		shape.size = size
+		add(shape, tint, poses)
+
+	func snapshot(label: String, unit: Node3D, finish: Material) -> MeshInstance3D:
+		var arrays := surface.commit_to_arrays()
+		arrays[Mesh.ARRAY_COLOR] = colors
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		var part := MeshInstance3D.new()
+		part.name = label
+		part.mesh = mesh
+		part.material_override = finish
+		unit.add_child(part)
+		return part
+
 func _build_roof_plant(world: Node3D) -> void:
 	var casing := Color("#9ea7a5")
 	var panel := Color("#c1c7c1")
@@ -704,23 +736,37 @@ func _build_roof_plant(world: Node3D) -> void:
 	sheet.metallic = .32
 	var steel: StandardMaterial3D = world._material(Color("#53636b"), .42)
 	steel.metallic = .48
-	var shadow: Material = world._material(METAL.darkened(.55))
+	var painted: StandardMaterial3D = world._material(Color.WHITE, .72)
+	painted.vertex_color_use_as_albedo = true
+	painted.vertex_color_is_srgb = true
+	var source := preload("res://environment/hospital_duct.glb").instantiate()
+	var elbow := (source.find_child("Duct", true, false) as MeshInstance3D).mesh.duplicate() as Mesh
+	source.free()
+	var zinc: StandardMaterial3D = world._material(Color.WHITE, 1.0)
+	zinc.albedo_texture = preload("res://art/surfaces/mooring_zinc_albedo.png")
+	zinc.roughness_texture = preload("res://art/surfaces/mooring_zinc_roughness.png")
+	zinc.metallic = .62
+	zinc.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	elbow.surface_set_material(0, zinc)
 	for side in [-1, 1]:
 		var unit := Node3D.new()
 		unit.name = "Hospital roof plant %s" % side
 		unit.position = Vector3(side * 10.95, 10.144, -4.4)
 		add_child(unit)
-		world._make_box("Raised equipment curb", Vector3(3.42, .24, 4.86),
-			Vector3(0, .12, 0), METAL, false, unit)
-		world._make_box("Air handling casing", Vector3(3.18, 1.37, 4.57),
-			Vector3(0, .912, 0), casing, false, unit)
+		var shell := PlantSurface.new()
+		shell.box(Vector3(3.42, .24, 4.86), METAL, [Transform3D(Basis.IDENTITY, Vector3(0, .12, 0))])
+		shell.box(Vector3(2.50, 1.37, 4.57), casing, [Transform3D(Basis.IDENTITY, Vector3(side * .34, .912, 0))])
+		var ducts: Array[Transform3D] = []
+		for z in [-1.12, 1.12]:
+			ducts.append(Transform3D(Basis(Vector3.UP, PI if side > 0 else 0.0), Vector3(-side * .91, 0, z)))
+		_mesh_batch("Roof duct elbows", elbow, Vector3.ZERO, ducts, unit)
 		var cap: MeshInstance3D = world._make_box("Folded metal weather cap", Vector3(3.28, .067, 4.82),
 			Vector3(0, 1.597, 0), panel, false, unit, sheet)
 		cap.rotation.x = .011
 		var seams: Array[Transform3D] = []
 		for x in [-1.56, -.78, 0.0, .78, 1.56]:
 			seams.append(cap.transform.translated_local(Vector3(x, .048, 0)))
-		_plant_batch(unit, "Standing seams", Vector3(.026, .035, 4.80), sheet, seams)
+		var ribs := _plant_batch(unit, "Standing seams", Vector3(.026, .035, 4.80), sheet, seams)
 		var panels: Array[Transform3D] = []
 		var hardware: Array[Transform3D] = []
 		for index in 3:
@@ -733,7 +779,7 @@ func _build_roof_plant(world: Node3D) -> void:
 			hardware.append(Transform3D(Basis.from_scale(Vector3(.020, .174, .030)), Vector3(side * 1.698, .91, z + .48)))
 			for y in [.52, 1.28]:
 				hardware.append(Transform3D(Basis.from_scale(Vector3(.052, .13, .12)), Vector3(side * 1.614, y, z - .68)))
-		_plant_batch(unit, "Access doors", Vector3(.045, 1.08, 1.37), sheet, panels)
+		var doors := _plant_batch(unit, "Access doors", Vector3(.045, 1.08, 1.37), sheet, panels)
 		var fittings := _plant_batch(unit, "Door hardware", Vector3.ONE, steel, hardware)
 		fittings.visibility_range_end = 65.0
 		fittings.visibility_range_end_margin = 3.0
@@ -742,14 +788,33 @@ func _build_roof_plant(world: Node3D) -> void:
 		for face in [0.0, PI]:
 			var facing := Basis(Vector3.UP, face)
 			for bay in [-1, 1]:
-				var opening := Transform3D(facing, facing * Vector3(bay * .755, .92, 2.302))
+				var opening := Transform3D(facing, Vector3(side * .34, 0, 0) + facing * Vector3(bay * .595, .92, 2.302))
 				vents.append(opening)
 				for index in 8:
 					# Pitch down towards the outside on both ends.
 					var blade := opening.translated_local(Vector3(0, -.46 + index * .132, .064))
 					slats.append(blade.rotated_local(Vector3.RIGHT, .66))
-		_plant_batch(unit, "Vent recesses", Vector3(1.40, 1.14, .060), shadow, vents)
-		_plant_batch(unit, "Weather blades", Vector3(1.34, .019, .137), steel, slats)
+		shell.box(Vector3(1.10, 1.14, .060), METAL.darkened(.55), vents)
+		shell.snapshot("Air handling casing", unit, painted)
+		var blade_size := Vector3(1.04, .019, .137)
+		_plant_batch(unit, "Weather blades", blade_size, steel, slats)
+
+		# Keep the pitched top of each blade at distance. Use the same poses in both
+		# renderers, since headless MultiMesh transforms cannot be read back.
+		var blade := QuadMesh.new()
+		blade.orientation = PlaneMesh.FACE_Y
+		blade.size = Vector2(blade_size.x, blade_size.z)
+		blade.center_offset = Vector3.UP * blade_size.y * .5
+		shell.add(blade, steel.albedo_color, slats)
+		shell.add(elbow, Color("#51595f"), ducts)
+		shell.add(cap.mesh, panel, [cap.transform])
+		shell.add(ribs.multimesh.mesh, panel, seams)
+		shell.add(doors.multimesh.mesh, panel, panels)
+		var distant := shell.snapshot("Distant air handler", unit, painted)
+		distant.visibility_range_begin = 32.0
+		for part: GeometryInstance3D in unit.get_children():
+			if part != distant:
+				part.visibility_parent = part.get_path_to(distant)
 		var clearance := AABB(unit.global_position + Vector3(-1.71, 0, -2.43),
 			Vector3(3.42, 1.69, 4.86))
 		world.building_bounds.append(clearance)

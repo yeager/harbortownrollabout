@@ -444,9 +444,38 @@ func _check_plant(game: Node3D, pad: Vector3) -> void:
 		var panels := (unit.get_node("Access doors") as MultiMeshInstance3D).multimesh
 		assert(panels.instance_count == 3)
 		assert(hardware.visibility_range_end == 65.0 and hardware.visibility_range_end_margin == 3.0)
+		var far_unit := unit.get_node("Distant air handler") as MeshInstance3D
+		assert(far_unit.visibility_range_begin == 32.0)
+		assert(far_unit.mesh.get_surface_count() == 1 and far_unit.mesh.get_faces().size() == 436 * 3)
+		assert(clearance.grow(.0001).encloses(far_unit.get_aabb()))
+		assert(far_unit.get_aabb().size.y > 1.68)
+		for part: GeometryInstance3D in unit.get_children():
+			if part != far_unit:
+				assert(part.get_node(part.visibility_parent) == far_unit)
+		var ducts := (unit.get_node("Roof duct elbows") as MultiMeshInstance3D).multimesh
+		assert(ducts.instance_count == 2 and ducts.mesh.get_faces().size() == 96 * 3)
+		var zinc := ducts.mesh.surface_get_material(0) as StandardMaterial3D
+		assert(zinc.metallic > .5 and zinc.albedo_texture and zinc.roughness_texture)
 		if DisplayServer.get_name() == "headless":
 			continue
 		var cap := (unit.get_node("Folded metal weather cap") as MeshInstance3D).transform
+		var side := signf(unit.global_position.x - pad.x)
+		var curb := AABB(Vector3(-1.71, 0, -2.43), Vector3(3.42, .24, 4.86))
+		var casing := AABB(Vector3(side * .34 - 1.25, .227, -2.285), Vector3(2.50, 1.37, 4.57))
+		var shell := (unit.get_node("Air handling casing") as MeshInstance3D).mesh.get_faces()
+		assert(Array(shell).any(func(v): return v.distance_to(casing.position) < .001))
+		assert(Array(shell).any(func(v): return v.distance_to(casing.end) < .001))
+		for i in 2:
+			var elbow := ducts.get_instance_transform(i)
+			assert(is_equal_approx(elbow.origin.z, -1.12 if i == 0 else 1.12))
+			assert(elbow.basis.x.x * side < -.99)
+			var neck := false
+			var foot := false
+			for vertex: Vector3 in ducts.mesh.get_faces():
+				var point := elbow * vertex
+				neck = neck or (point.y > .74 and casing.has_point(point))
+				foot = foot or curb.has_point(point)
+			assert(neck and foot, "Each elbow must reach both the casing and roof curb")
 		var seams := (unit.get_node("Standing seams") as MultiMeshInstance3D).multimesh
 		assert(seams.instance_count == 5)
 		assert(cap.basis.z.y < 0.0)

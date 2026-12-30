@@ -173,3 +173,30 @@ Isolated deck on Linux Compatibility, eight llvmpipe workers at 960 × 760, excl
 | Perimeter | 12 → 12 | 7.13 → 7.76 | 8.10 → 7.51 |
 
 Five views improved in both passes. The perimeter result changed sign. Timing varied substantially between runs. This isolates the deck and lights and cannot establish city-wide, hardware GPU or Windows performance.
+
+## Roof duct connections
+
+Each air handler now has two elbows running from its rear wall down to the roof curb. The bend and flanges follow [galvanized rectangular duct examples](https://www.detandt.com/GainesGalvaniseesRectangulaires.html?lang=fr). The feet take their shape from [Quality Duct Supply curb adapters](https://www.qualityduct.com/copy-of-capabilities). Placement and dimensions are artistic estimates. Bob 1.3.1 produced a 96-triangle elbow with four closed pieces and no nonmanifold edges.
+
+```sh
+bob eval --strict tools/hospital_duct.pipe --out environment/hospital_duct.glb
+bob inspect environment/hospital_duct.glb
+```
+
+[In-game views](../verification/hospital-ducts.jpg) show the duct face, close connections, service side, night approach and enlarged views at 31.98 and 32.02 m. Both units retain their 3.42 × 4.86 m footprint and 1.69 m clearance height. Close geometry rises from 780 to 972 triangles per unit. The 436-triangle distant surface keeps the roof seams and uses single planes for the blades. Zinc texture and louvre shading visibly change at the switch. Flat access panels and missing service wiring still limit realism. Mapped zinc colour and roughness and connected ductwork raise materials and reference fidelity from 55 to 60 each. Provisional overall score **60/100**.
+
+The hospital helicopter scenario passed headless and graphically, including clearance, three flight circuits (15.66 m minimum vertical or lateral separation), boarding exclusion and audio. The graphical run also checked that each elbow reaches both surfaces.
+
+Isolated comparisons use A = 342e270d and B = this revision on pinned Godot NG 26443087b, Linux Compatibility, eight llvmpipe threads, 960 × 760. Each timing is the median of four block means in milliseconds per frame, with four settling frames and 24 measured frames per block. The second pass reverses view order as well.
+
+| View | Draws | ABBA BAAB | BAAB ABBA |
+| --- | ---: | ---: | ---: |
+| Service corner | 8 → 7 | 2.29 → 2.64 | 3.64 → 4.86 |
+| Cap | 8 → 7 | 3.03 → 3.61 | 5.08 → 5.51 |
+| Opposite service end | 16 → 14 | 3.89 → 3.83 | 5.03 → 4.75 |
+| Inlet | 8 → 7 | 4.32 → 3.81 | 5.06 → 5.31 |
+| Duct side | 8 → 7 | 6.72 → 6.62 | 9.64 → 7.76 |
+| Distant inlet | 8 → 1 | 2.00 → 1.87 | 2.50 → 1.83 |
+| Distant service side | 16 → 2 | 1.79 → 1.82 | 1.50 → 1.70 |
+
+Draw counts fell in every view. The distant inlet improved in both passes, while the service corner, cap and distant service side slowed down. These results establish no city-wide or Windows frame rate gain.

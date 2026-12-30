@@ -1,0 +1,6 @@
+# Rectangular downflow elbow, metres. Bend centre at (0.04, 0.65).
+_shell = extrude2d([(-.018,1.29),(.04,1.29),(.206,1.268),(.360,1.204),(.493,1.103),(.594,.970),(.658,.816),(.680,.650),(.680,.245),(.180,.245),(.180,.650),(.169,.704),(.139,.749),(.094,.779),(.04,.790),(-.018,.790)],-.48,.48) | rot(90,0,0) | smooth(30)
+_neck = box(.052,1.04,.58) | move(.012,0,1.04)
+_foot = box(.59,1.05,.058) | move(.43,0,.26)
+_band = box(.526,.986,.036) | move(.43,0,.52)
+Duct = join(_shell,_neck,_foot,_band) | unwrap() | mat("Galvanized sheet",color=(.64,.69,.70),metallic=.62,roughness=.54)

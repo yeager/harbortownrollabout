@@ -1,6 +1,6 @@
 # Runtime mesh source register
 
-282 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
+283 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
 
 ## Characters (25)
 
@@ -32,7 +32,7 @@
 | [UpperSleeve.obj](<../characters/UpperSleeve.obj>) | 768 | — | — |
 | [commuter.glb](<../characters/commuter.glb>) | 24,472 | 1 | 3 |
 
-## Environment (106)
+## Environment (107)
 
 | Source | Triangles | Materials | Images |
 | --- | ---: | ---: | ---: |
@@ -80,6 +80,7 @@
 | [helipad_light_far.glb](<../environment/helipad_light_far.glb>) | 96 | 2 | 0 |
 | [hockey_rink.glb](<../environment/hockey_rink.glb>) | 39,480 | 4 | 1 |
 | [hospital_beam.glb](<../environment/hospital_beam.glb>) | 1,740 | 3 | 0 |
+| [hospital_duct.glb](<../environment/hospital_duct.glb>) | 96 | 1 | 0 |
 | [hospital_entry.glb](<../environment/hospital_entry.glb>) | 880 | 3 | 0 |
 | [hospital_film.glb](<../environment/hospital_film.glb>) | 174 | 1 | 0 |
 | [hospital_planter.glb](<../environment/hospital_planter.glb>) | 1,692 | 5 | 0 |
