@@ -7019,7 +7019,7 @@ func _batch_world_boxes(label: String, boxes: Array[Transform3D], finish: Materi
 	box.material = finish
 	_batch_world_mesh(label, boxes, box)
 
-func _batch_world_mesh(label: String, transforms: Array[Transform3D], mesh: Mesh, finish: Material = null) -> void:
+func _batch_world_mesh(label: String, transforms: Array[Transform3D], mesh: Mesh, finish: Material = null, distant_mesh: Mesh = null) -> void:
 	const CHUNK_SIZE := 24.0
 	var chunks := {}
 	for transform in transforms:
@@ -7029,20 +7029,30 @@ func _batch_world_mesh(label: String, transforms: Array[Transform3D], mesh: Mesh
 		chunks[chunk].append(transform)
 	for chunk: Vector2i in chunks:
 		var origin := Vector3(chunk.x * CHUNK_SIZE, 0, chunk.y * CHUNK_SIZE)
-		var instances := MultiMesh.new()
-		instances.transform_format = MultiMesh.TRANSFORM_3D
-		instances.mesh = mesh
-		instances.instance_count = chunks[chunk].size()
-		for i in instances.instance_count:
-			var instance_transform: Transform3D = chunks[chunk][i]
-			instance_transform.origin -= origin
-			instances.set_instance_transform(i, instance_transform)
-		var batch := MultiMeshInstance3D.new()
-		batch.name = label
-		batch.position = origin
-		batch.multimesh = instances
-		batch.material_override = finish
-		add_child(batch, true)
+		var batch := _world_mesh_chunk(label, chunks[chunk], origin, mesh, finish)
+		if distant_mesh:
+			var distant := _world_mesh_chunk("Distant " + label, chunks[chunk], origin, distant_mesh, finish)
+			# Switch the entire chunk together so fasteners never overlap or leave gaps.
+			distant.visibility_range_begin = 38.0
+			distant.visibility_range_begin_margin = 3.0
+			batch.visibility_parent = batch.get_path_to(distant)
+
+func _world_mesh_chunk(label: String, transforms: Array, origin: Vector3, mesh: Mesh, finish: Material) -> MultiMeshInstance3D:
+	var instances := MultiMesh.new()
+	instances.transform_format = MultiMesh.TRANSFORM_3D
+	instances.mesh = mesh
+	instances.instance_count = transforms.size()
+	for i in instances.instance_count:
+		var instance_transform: Transform3D = transforms[i]
+		instance_transform.origin -= origin
+		instances.set_instance_transform(i, instance_transform)
+	var batch := MultiMeshInstance3D.new()
+	batch.name = label
+	batch.position = origin
+	batch.multimesh = instances
+	batch.material_override = finish
+	add_child(batch, true)
+	return batch
 
 const EQUIPMENT_YARD := Rect2(-123,39,30,16)
 
@@ -9050,15 +9060,11 @@ func _build_waterfront() -> void:
 	rail_snow.uv2_scale = Vector3.ONE * 3.8
 	var bracket_steel := _material(Color("#748185"), .48, false, "brushed")
 	bracket_steel.metallic = .58
-	var railing_brackets := [
-		_quay_railing_brackets(bracket_steel, [1.0]),
-		_quay_railing_brackets(bracket_steel, [-1.0, 1.0]),
-		_quay_railing_brackets(bracket_steel, [-1.0]),
-	]
+	var socket_profiles := [[1.0], [-1.0, 1.0], [-1.0]]
 	var rail_posts: Array[Transform3D] = []
 	var rail_feet: Array[Transform3D] = []
 	var rail_bracket_transforms: Array[Array] = []
-	for i in railing_brackets.size():
+	for i in socket_profiles.size():
 		var transforms: Array[Transform3D] = []
 		rail_bracket_transforms.append(transforms)
 	for span in [Vector2(-90,-54), Vector2(-42,-6), Vector2(6,102)]:
@@ -9102,9 +9108,11 @@ func _build_waterfront() -> void:
 			_add_quay_rail_run("Quay lower rail", Vector3(87.5, .33, rail_start),
 				rail_end - rail_start, intervals, .021, lower_rail_finish, rail_snow)
 	_batch_world_mesh("Quay railing posts", rail_posts, railing_post, post_finish)
-	_batch_world_mesh("Quay railing feet", rail_feet, railing_foot)
-	for i in railing_brackets.size():
-		_batch_world_mesh("Quay railing bracket sets", rail_bracket_transforms[i], railing_brackets[i])
+	_batch_world_mesh("Quay railing feet", rail_feet, railing_foot, null, _quay_railing_foot_mesh(metal, true))
+	for i in socket_profiles.size():
+		_batch_world_mesh("Quay railing bracket sets", rail_bracket_transforms[i],
+				_quay_railing_brackets(bracket_steel, socket_profiles[i]), null,
+				_quay_railing_brackets(bracket_steel, socket_profiles[i], true))
 	await _startup_step(32.55, "Building streets and neighborhoods…")
 	var balcony_glass := StandardMaterial3D.new()
 	balcony_glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -9352,7 +9360,7 @@ func _add_quay_rail_snow(rail: Node3D, length: float, radius: float, material: M
 	rail.add_child(snow_cap)
 	quay_railing_snow.append(snow_cap)
 
-func _quay_railing_brackets(metal: Material, socket_sides: Array) -> ArrayMesh:
+func _quay_railing_brackets(metal: Material, socket_sides: Array, distant := false) -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	surface.set_material(metal)
@@ -9361,12 +9369,13 @@ func _quay_railing_brackets(metal: Material, socket_sides: Array) -> ArrayMesh:
 	stem.height = .036
 	stem.top_radius = .022
 	stem.bottom_radius = .027
-	stem.radial_segments = 20
+	stem.radial_segments = 8 if distant else 20
 	surface.append_from(stem, 0, Transform3D(Basis.IDENTITY, Vector3.UP * .770))
 	# The inner face of the saddle follows the underside of the handrail.
 	var slices: Array[PackedVector3Array] = []
-	for index in 13:
-		var angle := lerpf(PI * 1.10, PI * 1.90, float(index) / 12.0)
+	var steps := 4 if distant else 12
+	for index in steps + 1:
+		var angle := lerpf(PI * 1.10, PI * 1.90, float(index) / steps)
 		var normal := Vector3(cos(angle), sin(angle), 0)
 		var inner := Vector3.UP * .82 + normal * .035
 		var outer := Vector3.UP * .82 + normal * .044
@@ -9385,7 +9394,7 @@ func _quay_railing_brackets(metal: Material, socket_sides: Array) -> ArrayMesh:
 					first[corner], second[next], second[corner]]:
 				saddle.add_vertex(vertex)
 	for vertex: Vector3 in [slices[0][0], slices[0][2], slices[0][1], slices[0][0], slices[0][3], slices[0][2],
-			slices[12][0], slices[12][1], slices[12][2], slices[12][0], slices[12][2], slices[12][3]]:
+			slices[steps][0], slices[steps][1], slices[steps][2], slices[steps][0], slices[steps][2], slices[steps][3]]:
 		saddle.add_vertex(vertex)
 	saddle.generate_normals()
 	saddle.index()
@@ -9395,7 +9404,15 @@ func _quay_railing_brackets(metal: Material, socket_sides: Array) -> ArrayMesh:
 	socket.height = .024
 	socket.top_radius = .025
 	socket.bottom_radius = .030
-	socket.radial_segments = 20
+	socket.radial_segments = stem.radial_segments
+	for side: float in socket_sides:
+		var basis := Basis(Vector3.RIGHT, side * PI * .5)
+		surface.append_from(socket, 0, Transform3D(basis, Vector3(0, .33, side * .049)))
+	if distant:
+		var cap := BoxMesh.new()
+		cap.size = Vector3(.075, .013, .075)
+		surface.append_from(cap, 0, Transform3D(Basis.IDENTITY, Vector3.UP * .761))
+		return surface.commit()
 	var screw := TorusMesh.new()
 	screw.inner_radius = .0025
 	screw.outer_radius = .006
@@ -9409,8 +9426,6 @@ func _quay_railing_brackets(metal: Material, socket_sides: Array) -> ArrayMesh:
 	for z in [-.030, .030]:
 		screws.append_from(screw, 0, Transform3D(Basis.IDENTITY, Vector3(0, .775, z)))
 	for side: float in socket_sides:
-		var basis := Basis(Vector3.RIGHT, side * PI * .5)
-		surface.append_from(socket, 0, Transform3D(basis, Vector3(0, .33, side * .049)))
 		screws.append_from(screw, 0, Transform3D(Basis.IDENTITY, Vector3(0, .357, side * .051)))
 	# Close the hollow post beneath the saddle and spread its load over a collar.
 	var cap_finish := _material(Color("#919d9f"), .39, false, "brushed")
@@ -9444,13 +9459,13 @@ func _quay_anchor_thread(steel: Material, root_radius: float, crest_radius: floa
 	thread.generate_normals()
 	return thread.commit()
 
-func _quay_railing_foot_mesh(metal: StandardMaterial3D) -> ArrayMesh:
+func _quay_railing_foot_mesh(metal: StandardMaterial3D, distant := false) -> ArrayMesh:
 	var plate := CylinderMesh.new()
 	plate.rings = 0
 	plate.height = .024
 	plate.top_radius = .087
 	plate.bottom_radius = .092
-	plate.radial_segments = 24
+	plate.radial_segments = 8 if distant else 24
 	var weld := CylinderMesh.new()
 	weld.rings = 0
 	weld.height = .012
@@ -9490,6 +9505,8 @@ func _quay_railing_foot_mesh(metal: StandardMaterial3D) -> ArrayMesh:
 	foot.append_from(rib_mesh, 0, Transform3D.IDENTITY)
 	foot.append_from(rib_mesh, 0, Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO))
 	var mesh := foot.commit()
+	if distant:
+		return mesh
 
 	var washer := CylinderMesh.new()
 	washer.rings = 0

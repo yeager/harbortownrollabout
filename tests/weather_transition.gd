@@ -625,6 +625,19 @@ func check_quay_passage(game, seasons: Node, conditions: Node) -> bool:
 		for surface in mesh.get_surface_count():
 			indices += mesh.surface_get_array_index_len(surface)
 		assert(indices > 0 and indices <= 3 * (448 if foot else 1268))
+		var distant := batch.get_node(batch.visibility_parent) as MultiMeshInstance3D
+		assert(distant != null and distant.transform == batch.transform)
+		assert(distant.visibility_range_begin == 38.0 and distant.visibility_range_begin_margin == 3.0)
+		var reduced := distant.multimesh
+		assert(reduced.instance_count == batch.multimesh.instance_count)
+		assert(reduced.mesh.get_surface_count() == 1)
+		assert(reduced.mesh.get_aabb().is_equal_approx(mesh.get_aabb()))
+		assert(reduced.mesh.surface_get_material(0) == mesh.surface_get_material(0))
+		var count: int = reduced.mesh.surface_get_array_index_len(0)
+		assert(count > 0 and count <= 3 * (80 if foot else 144))
+		if DisplayServer.get_name() != "headless":
+			for i in reduced.instance_count:
+				assert(reduced.get_instance_transform(i) == batch.multimesh.get_instance_transform(i))
 		if foot:
 			feet += batch.multimesh.instance_count
 		else:
