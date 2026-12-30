@@ -12,6 +12,16 @@ from build_vehicles import (clear_scene, cube, cylinder, material, mesh_from_rin
 
 def fastback_quarters(root, body, paint):
     """Sweep a rolled return above the rear tire, fading into the existing flanks."""
+    # Keep workshop paint off the cylindrical returns. Reuse the existing
+    # matte charcoal interior slot so the shell still draws in two passes.
+    lining = body.data.materials.find("Saav charcoal carpet")
+    assert lining >= 0
+    for face in body.data.polygons:
+        if face.material_index != 0 or abs(face.normal.x) > .01:
+            continue
+        coords = [body.data.vertices[i].co for i in face.vertices]
+        if all(abs(math.hypot(abs(v.y)-1.23, v.z-.32)-.365) < .001 for v in coords):
+            face.material_index = lining
     bpy.context.view_layer.update()
     for side in (-1, 1):
         sections = []

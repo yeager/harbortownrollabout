@@ -109,6 +109,14 @@ func _check() -> void:
 		game.paint_choices.get_child(4).pressed.emit()
 		assert(paint.albedo_color == blue and paint.roughness == roughness and paint.metallic == metallic)
 		assert(game.parked_paint_surfaces[model][0].paint.albedo_color == blue)
+		if index == game.CLASSIC_FASTBACK:
+			for car: Node3D in [game.vehicle_model, game.parked_cars[index]]:
+				var shell := car.find_child("Painted bodyshell", true, false) as MeshInstance3D
+				assert(shell.mesh.get_surface_count() == 2)
+				assert(shell.get_active_material(0).albedo_color == blue)
+				var lining := shell.get_active_material(1) as StandardMaterial3D
+				assert(lining.resource_name == "Saav charcoal carpet" and lining.albedo_color != blue)
+				assert(lining.next_pass == null)
 		if index == game.A_TRACTOR:
 			assert(game.paint_surfaces[0].coat.albedo_color == blue)
 			var tractors: Array = game.traffic_data.filter(func(item): return item.get("tractor", false))

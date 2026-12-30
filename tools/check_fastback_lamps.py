@@ -160,6 +160,14 @@ def check_quarters(parts, body):
                 assert radius > .32 or min(side*p.x for p in points) > .775, points
         mesh.free()
     assert len(sides) == len(axles) == 2
+    # Sample the interior above each tire independently of polygon ordering.
+    for axle in (-1.23, 1.23):
+        for x in (-.72, .72):
+            for slope in (-.6, -.3, 0, .3, .6):
+                hit, point, normal, index = body.ray_cast((x, axle, .32), (0, slope, 1))
+                assert hit and normal.z < -.75, (point, normal)
+                slot = body.data.polygons[index].material_index
+                assert body.data.materials[slot].name == "Saav charcoal carpet", (point, slot)
 
 
 def check():

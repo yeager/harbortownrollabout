@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Remove the paint wedge above the fastback front tires and check all four wheel linings](model-reviews/early-fleet.md#fastback-wheel-well-finish).
 - [x] [Verify hidden faces on 124 classic fastback surfaces and compare against the original and revised wheel arches](test-reviews/fastback-backfaces.md).
 - [x] [Shape the classic fastback rear arches from period photos and close the gaps through both wheel wells](model-reviews/early-fleet.md#fastback-wheel-arches).
 - [x] [Fit recessed D-rings to the recovery bed and match the parked and driven winch](model-reviews/early-fleet.md#recessed-recovery-tie-downs).
