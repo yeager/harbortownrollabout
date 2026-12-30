@@ -1,6 +1,36 @@
 extends SceneTree
 ## Reverse an actual city car around a bend, then back onto straight pavement.
 
+class SteeringJoint extends Node3D:
+	var writes := 0
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_LOCAL_TRANSFORM_CHANGED:
+			writes += 1
+
+
+func check_repeated_steering(game: Node) -> void:
+	var actor := Node3D.new()
+	root.add_child(actor)
+	var joint := SteeringJoint.new()
+	actor.add_child(joint)
+	joint.rotation = Vector3(.1, 0, -.2)
+	joint.set_notify_local_transform(true)
+	var car := {"actor": actor, "front_axle": [joint], "wheelbase": 2.5}
+	for travel in [.07, -.07]:
+		for heading in [0.0, .001, .05, -.05, -.001, 0.0]:
+			actor.rotation.y = heading
+			var yaw := angle_difference(0.0, actor.rotation.y)
+			var angle := clampf(atan(2.5 * yaw / travel), -.48, .48)
+			var target := Vector3(.1, angle, -.2)
+			var writes := joint.writes + int(joint.rotation != target)
+			game._steer_traffic_car(car, 0.0, travel)
+			assert(joint.rotation == target)
+			game._steer_traffic_car(car, 0.0, travel)
+			assert(joint.writes == writes, "Unchanged front wheel pose was written again")
+	actor.free()
+
+
 func _initialize() -> void:
 	run.call_deferred()
 
@@ -9,6 +39,7 @@ func run() -> void:
 	var game = load("res://main.tscn").instantiate()
 	game.traffic_occupant_random.seed = 74
 	root.add_child(game)
+	check_repeated_steering(game)
 	await game._start_game()
 	game.set_process(false)
 	game.set_physics_process(false)

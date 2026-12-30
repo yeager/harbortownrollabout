@@ -23885,10 +23885,19 @@ func _spawn_traffic(scene_path: String, x: float, lane_z: float, direction: floa
 
 func _steer_traffic_car(item: Dictionary, old_heading: float, travel: float) -> void:
 	if not item.has("front_axle") or absf(travel) < .00001: return
-	var yaw := angle_difference(old_heading,item.actor.rotation.y)
-	var angle := clampf(atan(float(item.wheelbase)*yaw/travel),-.48,.48)
+	# Comparing the stored Vector3 precision avoids dirtying an entire wheel
+	# assembly on straight stretches and repeated turns at full lock.
+	var actor: Node3D = item.actor
+	var heading := actor.rotation.y
+	var angle := 0.0
+	if heading != old_heading:
+		var yaw := angle_difference(old_heading, heading)
+		angle = clampf(atan(float(item.wheelbase) * yaw / travel), -.48, .48)
 	for joint: Node3D in item.front_axle:
-		joint.rotation.y = angle
+		var current := joint.rotation
+		var target := Vector3(current.x, angle, current.z)
+		if current != target:
+			joint.rotation = target
 
 func _traffic_turn_intent(route: Curve3D, distance: float, direction: float, right: Vector3, preview: float) -> float:
 	var length := route.get_baked_length()

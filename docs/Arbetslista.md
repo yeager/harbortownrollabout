@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Skip repeated front wheel rotations in traffic and verify forward, reverse and bridge contact](test-reviews/traffic-steering-writes.md).
 - [x] [Keep both classic estate cargo panels inside the rear side glass](model-reviews/early-fleet.md#classic-estate-cargo-trim).
 - [x] [Skip hidden faces on 572 closed passenger car surfaces and check the workshop paints](test-reviews/passenger-backfaces.md).
 - [x] [Remove the paint wedge above the fastback front tires and check all four wheel linings](model-reviews/early-fleet.md#fastback-wheel-well-finish).
