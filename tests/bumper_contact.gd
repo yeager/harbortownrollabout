@@ -30,8 +30,10 @@ func check_contact() -> void:
 		AABB(Vector3(0, -1, -2.999995), Vector3.ONE), second_hit, first_hit,
 	]
 	var kept: Array[AABB] = []
-	game._append_turn_obstacles(kept, candidates, Vector3.ZERO, Vector2(1, 2))
+	var column: AABB = game._road_query_column(Rect2(-1, -2, 2, 4))
+	game._append_turn_obstacles(kept, candidates, Vector3.ZERO, Vector2(1, 2), column)
 	assert(kept == [first_hit, second_hit, first_hit] and candidates.size() == 5)
+	_check_turn_filter(game)
 	var crash_setting := game.find_child("AllowCrashes", true, false) as CheckButton
 	if not game.allow_crashes or crash_setting == null or not crash_setting.button_pressed:
 		printerr("A fresh profile must default to breakable traffic signals")
@@ -866,3 +868,27 @@ func drive_clear(game, start: Vector3, reverse := true) -> bool:
 		game._drive(1.0 / 60.0)
 	Input.action_release(action)
 	return (game.ambulance.position - start).dot(direction) > 1.0
+
+func _check_turn_filter(game: Node3D) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 74
+	for i in 64:
+		var center := Vector3(rng.randf_range(-900, 900), 0, rng.randf_range(-900, 900))
+		var extent := Vector2(rng.randf_range(.3, 5), rng.randf_range(.3, 8))
+		var area := Rect2(Vector2(center.x, center.z) - extent, extent * 2)
+		var obstacles: Array[AABB] = []
+		var expected: Array[AABB] = []
+		var kept: Array[AABB] = []
+		for j in 96:
+			var size := Vector3(rng.randf_range(.02, 10), 1, rng.randf_range(.02, 10))
+			var origin := center + Vector3(rng.randf_range(-20, 20), rng.randf_range(-80, 80), rng.randf_range(-20, 20))
+			if j % 3 == 0:
+				origin.x = area.end.x + rng.randf_range(-.001, .001)
+				origin.z = center.z
+			var obstacle := AABB(origin, size)
+			obstacles.append(obstacle)
+			if minf(center.x - origin.x, obstacle.end.x - center.x) + extent.x > .00001 \
+					and minf(center.z - origin.z, obstacle.end.z - center.z) + extent.y > .00001:
+				expected.append(obstacle)
+		game._append_turn_obstacles(kept, obstacles, center, extent, game._road_query_column(area))
+		assert(kept == expected)

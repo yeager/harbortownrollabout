@@ -25,3 +25,11 @@ Replay 1,210 seed 74 fixed 60 Hz throttle steps. Compare ordered arrays for each
 The [six camera positions](../verification/driving-support-filter.jpg) were recaptured before and after the change. Every corresponding Linux llvmpipe PNG was byte-identical and both simulation traces matched the straight-drive hash above.
 
 After graphical testing, two more ABBA BAAB rounds gave median batch times of 90,715 and 59,024 µs (12.50 to 8.13 µs per query, about 35% lower). These isolate the filter and exclude scene rendering. Overall FPS and Windows performance remain unmeasured.
+
+## Steering broad phase
+
+Baseline 1018ec8f. Share the sweep column construction with steering and build it once per changed footprint for both static and moving candidates. The original 0.00001 m threshold still decides close calls. The bumper test compares ordered results with the original calculation for 6,144 seeded boxes, including 2,048 within 1 mm of the right boundary. Bumper contact, semitrailer, asymmetric shore clearance and practice driving passed.
+
+Pinned NG 26443087b on Linux, headless seed 74 and the 1,210-step steering replay above. Alternate old and new candidate collection in ABBA BAAB order and invert the order on the second drive. After ten warmup frames, 1,145 updates in each drive performed the measured work. Both runs reduced the median from 22 to 15 µs and p95 from 24 to 17 µs. Total script medians changed from 2,996 to 2,980 µs and 3,008 to 3,010 µs. No consistent whole-update gain or Windows claim.
+
+Fresh Linux Compatibility captures at the six steering steps matched byte for byte. Both simulation traces reproduced the steering hash above.

@@ -4229,13 +4229,14 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		var nearby := shared_obstacles if reuse_full_search \
 			else _road_obstacles(parked_bounds, null, turn_area, rail_bodies)
 		var turn_obstacles: Array[AABB] = []
-		_append_turn_obstacles(turn_obstacles, nearby, turn_center, extent)
+		var turn_column := _road_query_column(turn_area)
+		_append_turn_obstacles(turn_obstacles, nearby, turn_center, extent, turn_column)
 		if can_break_post and not turn_obstacles.is_empty():
 			street_signals.remove_breakable_supports(turn_obstacles)
 		var moving: Array[AABB] = []
 		for item in active_traffic:
 			moving.append(_traffic_bounds(item))
-		_append_turn_obstacles(turn_obstacles, moving, turn_center, extent)
+		_append_turn_obstacles(turn_obstacles, moving, turn_center, extent, turn_column)
 		var turn_basis := ambulance.basis
 		for obstacle in turn_obstacles:
 			var turn_overlap := _vehicle_overlap_depth(obstacle, extent, turn_basis)
@@ -23533,14 +23534,17 @@ func _checkpoint_obstacle_overlap_depth(obstacle: AABB, extent: Vector2, orienta
 			minf(ambulance.position.z - wall.position.z, wall.end.z - ambulance.position.z))
 	return _vehicle_overlap_depth(obstacle, extent, orientation)
 
+# Native AABB tests exclude touching faces. Pad before applying the exact
+# sweep or steering threshold at any city elevation.
+func _road_query_column(area: Rect2) -> AABB:
+	return AABB(Vector3(area.position.x, -10000, area.position.y),
+		Vector3(area.size.x, 20000, area.size.y)).grow(.01)
+
 func _sweep_obstacles(obstacles: Array[AABB], sweep_bounds: Rect2) -> Array[AABB]:
 	var road_obstacles: Array[AABB] = []
 	if obstacles.is_empty():
 		return road_obstacles
-	# AABB intersection excludes touching faces. Pad the broad phase, then
-	# retain the inclusive XZ check for exact contacts at any city elevation.
-	var broad := AABB(Vector3(sweep_bounds.position.x, -10000, sweep_bounds.position.y),
-		Vector3(sweep_bounds.size.x, 20000, sweep_bounds.size.y)).grow(.01)
+	var broad := _road_query_column(sweep_bounds)
 	for obstacle in obstacles:
 		if broad.intersects(obstacle) and sweep_bounds.intersects(Rect2(
 				obstacle.position.x, obstacle.position.z, obstacle.size.x, obstacle.size.z), true):
@@ -23548,8 +23552,10 @@ func _sweep_obstacles(obstacles: Array[AABB], sweep_bounds: Rect2) -> Array[AABB
 	return road_obstacles
 
 # Reject separated world axes before checking breakable posts or oriented overlap.
-func _append_turn_obstacles(result: Array[AABB], candidates: Array[AABB], center: Vector3, extent: Vector2) -> void:
+func _append_turn_obstacles(result: Array[AABB], candidates: Array[AABB], center: Vector3, extent: Vector2, broad: AABB) -> void:
 	for obstacle in candidates:
+		if not broad.intersects(obstacle):
+			continue
 		var low := obstacle.position
 		var high := obstacle.end
 		if minf(center.x - low.x, high.x - center.x) + extent.x > .00001 \
