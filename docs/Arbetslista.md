@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Build and inspect a local Tripo ferry deckhand and test the arm rig in Godot](model-reviews/quay-tripo-standing.md#ferry-deckhand).
 - [x] [Fit a maintenance path and share weather-responsive roofing across the seven clinics](model-reviews/clinic-whole-building-20261227.md#roof-access).
 - [x] [Fit police roof drains and ventilation lids and check the shared weather finish](model-reviews/police-station-whole-building-20261227.md#roof-plant-and-drainage).
 - [x] [Fit eight fire station side windows inside and out and verify visitor and vehicle routes](model-reviews/fire-station-whole-building-20261227.md#side-windows).

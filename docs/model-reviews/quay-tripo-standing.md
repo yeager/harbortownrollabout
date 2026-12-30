@@ -205,3 +205,11 @@ The paused city alternated the same two materials on both actors in ABBA BAAB or
 The local Rust and Green Tripo rigs now use a separate surface fit around each eye. Unlit views exposed a kink in the Rust eyebrow. Lowering normal strength alone left that kink visible. The offline pass fits UV coordinates and normals to the surrounding facial surface and attenuates the normal map locally. It updates 149 Rust and 209 Green UV coordinates. Positions, indices, joint assignments and weights stayed byte-identical. The street meshes still share the near materials.
 
 The private model folder contains the reconstruction script (brows.py), checksums and Review/Eyes.jpg. Compare three matching views per person in pinned Godot NG 26443087b on Linux Compatibility with software GL. The broken eyebrow and heavy eyelid shading receded. The eyes still look soft at 40 cm and an angular shadow remains near the Rust hairline. The headless route passed with three, three and four reversals and minimum centre separation of 0.8000 m. No additional generation or export charges were incurred. No frame rate claim.
+
+## Ferry deckhand
+
+A separate local Tripo HD 3.5 text generation produced a fictional adult with swept silver hair and a short beard. The ochre jacket and reflective sleeve bands were compared with [workwear examples](https://www.onlineworkwear.com.au/brands/syzmik). No reference pixels were uploaded. Source and previews remain outside Git in the adjacent Ferry-deckhand-20261230 directory.
+
+After decoding the compressed original, Blender reduced the mesh from 210,566 to 23,162 triangles while protecting the face. The 2K surface maps remain. Raising head roughness and suppressing metallic response reduced a distracting eyebrow highlight. Bob reported closed geometry. The GLB has 15 joints, normalized weights, at most four influences per vertex and no zero-area triangles. Both soles are within 1 mm of the floor.
+
+The pinned Godot NG Compatibility renderer on Linux showed the full body, three head angles and a separate two-elbow flex. Blender reopened the packed project with all three maps. Fingers remain simplified and the face has no animation controls. This is a standalone candidate without city placement or measured frame-rate results.
