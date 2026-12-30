@@ -92,7 +92,7 @@ def cabin(car,paint,kind,deck,belt):
         SUV:(-.897,-.672,2.009,2.079,1.948,1.941,.81),
         TRAIL:(-1.024,-.448,1.818,2.067,1.945,1.95,.788),
         TRUCK:(-1.005,-.55,.56,.594,1.951,1.946,.794),
-        MUSCLE:(-1.012,-.338,1.201,1.891,1.637,1.491,.694),
+        MUSCLE:(-1.012,-.338,1.217,1.949,1.637,1.477,.694),
         GT:(-1.112,-.215,1.02,1.703,1.648,1.545,.692),
     }[kind]
     front = [(-.84,belt,a),(.84,belt,a),(w,top,b),(-w,top,b)]
@@ -128,7 +128,7 @@ def cabin(car,paint,kind,deck,belt):
             body.rod(quarter(1.395,1.23,.046),quarter(1.552,1.296,.046),.014,STEEL)
             body.box((s*.921,belt-.177,1.122),(.011,.207,.012),TRIM)
         for p in posts:
-            body.rod((s*x,belt,p),(s*w,top+.011,p-.064),.046,BLACK)
+            body.rod((s*x,belt,p),(s*w,top+(.002 if kind==MUSCLE else .011),p-.064),.046,BLACK)
         for p in ([.403,1.212] if kind==SUV else [.39]):
             body.box((s*.932,belt-.145,p-.148),(.041,.045,.186),CHROME if truck or kind==MUSCLE else BLACK,.013)
             body.box((s*.921,belt-.174,p),(.011,.269,.012),TRIM)
@@ -153,7 +153,7 @@ def bodywork(car,paint,kind,axles,r,nose,end,belt,deck):
     clearance = r+.093
     # Lower the leading corners of the fenders to follow the wedge profile.
     skin_start = len(paint.vertices)
-    drop = {GT:.203, SS:.171, MUSCLE:.084}.get(kind,0)
+    drop = {GT:.203, SS:.171}.get(kind,0)
     for s in (-1,1):
         for start,stop in [(nose+.063,axles[0]-clearance),(axles[0]+clearance,axles[1]-clearance),
                            (axles[1]+clearance,end-.047)]:
@@ -167,8 +167,24 @@ def bodywork(car,paint,kind,axles,r,nose,end,belt,deck):
                         [(.641,clearance), (outer-.018,clearance),(outer,clearance+.03),
                          (outer-.044,clearance+.078),(.64,clearance+.086)]]
                        for t in (-1.59+i*3.18/24 for i in range(25))],BLACK if flare==body else "ffffff")
-            paint.box((s*.79,(belt+2*r+.063)/2,z),(.249,belt-2*r-.063,clearance*2+.05),"ffffff",.038)
-        if low:
+            cap = .934 if kind==MUSCLE else belt
+            base = 2*r+(.029 if kind==MUSCLE else .063)
+            paint.box((s*.79,(cap+base)/2,z),(.249,cap-base,clearance*2+.05),"ffffff",.038)
+        if kind==MUSCLE:
+            # Roll the shoulder out over the axles and back in at the waist.
+            profile = [(nose+.055,.887,-.072),(nose+.221,.929,-.057),
+                       (-1.52,.958,.012),(-1.06,.936,.008),(-.58,.922,-.009),
+                       (.31,.921,-.012),(.655,.938,.023),(1.073,.969,.101),
+                       (1.51,.984,.126),(1.96,.97,.113),(2.32,.951,.074),
+                       (end-.083,.922,.038),(end-.033,.86,.009)]
+            paint.loft([[(s*x,belt+dy,z) for x,dy in
+                         [(.612,-.194),(.877,-.194),(w,-.165),(w-.004,h-.073),
+                          (w-.028,h-.031),(w-.082,h-.004),(.737,h),(.612,min(h-.008,-.021))]]
+                        for z,w,h in profile],"ffffff")
+            body.loft([[(s*(w+dx),belt+h+dy,z) for dx,dy in
+                        [(-.016,-.097),(.005,-.097),(.005,-.084),(-.016,-.084)]]
+                       for z,w,h in profile[1:-1]],LIGHT)
+        elif low:
             stations = [nose+.075,nose+.113,nose+.221,-1.47,-1.043,.39,1.63,end-.169,end-.095]
             paint.loft([[(s*x,y,z) for x,y in
                          [(.697,belt-.174),(.907,belt-.174),(.931,belt-.038),
@@ -177,7 +193,7 @@ def bodywork(car,paint,kind,axles,r,nose,end,belt,deck):
             if kind!=SS:
                 body.loft([[(s*x,belt+dy-drop*max(0,(-z-1.043)/(-nose-1.043)),z)
                             for x,dy in [(.919,-.078),(.944,-.078),(.944,-.054),(.919,-.054)]]
-                           for z in stations[1:-1]],LIGHT if kind==MUSCLE else BLACK)
+                           for z in stations[1:-1]],BLACK)
         else:
             paint.box((s*.812,belt-.081,(nose+end)/2),(.212,.176,end-nose-.166),"ffffff",.093)
             body.box((s*.926,belt-.05,(nose+end)/2),(.023,.031,end-nose-.379),BLACK)
@@ -186,7 +202,7 @@ def bodywork(car,paint,kind,axles,r,nose,end,belt,deck):
             for x in (.873,.92,.968):
                 body.box((s*x,.364,-.036),(.013,.009,1.721),BLACK)
     paint.box((0,(belt+r)/2-.054,(nose-.977)/2),(.934,belt-r-.102,-nose-1.09),"ffffff",.102)
-    if low:
+    if low and kind!=MUSCLE:
         for i in range(skin_start,len(paint.vertices)):
             x,y,z = paint.vertices[i]
             if z < -1.043 and y>.69:
@@ -275,6 +291,17 @@ def lamps(car,paint,kind,nose,end,head,tail,reverse):
             depth = .068 + abs(offset)
             pivot(f"{label} flasher {s}",car.root,(s*x,y,z))
             body.box((s*x,y,z+depth*(.5 if label=="Front" else -.5)),(.175,.079,depth),BLACK,.014)
+        if kind==MUSCLE:
+            # Inset rear panel with separated lenses and bright bumper surround.
+            body.box((s*.607,.827,end-.028),(.57,.199,.092),CHROME,.044)
+            body.box((s*.607,.827,end+.017),(.518,.157,.019),BLACK)
+            for x in (.524,.746):
+                tail.box((s*x,.827,end+.03),(.194,.112,.017),"ffffff")
+            reverse.box((s*.394,.827,end+.028),(.052,.105,.018),"ffffff")
+            body.rod((s*.574,.189,end-.049),(s*.574,.364,end-.217),.044,TRIM,10)
+            body.rod((s*.574,.176,end-.066),(s*.574,.176,end+.076),.057,CHROME,12)
+            body.rod((s*.574,.176,end+.074),(s*.574,.176,end+.08),.046,BLACK,12)
+            continue
         tx,ty = ((.48,.81) if bug else (.608,.827) if low else (.702,.733))
         body.box((s*tx,ty,end-.036),(.54 if low else .288,.171,.082),BLACK,.027)
         tail.box((s*tx,ty,end+.009),(.492 if low else .243,.116,.032),"ffffff",.014)
@@ -287,6 +314,10 @@ def lamps(car,paint,kind,nose,end,head,tail,reverse):
     bumper = CHROME if kind in (TRUCK,MUSCLE) else BLACK
     for z in (nose,end):
         body.box((0,.311 if low else .418,z+(.054 if z<0 else -.048)),(1.896,.145,.169),bumper,.079)
+    if kind==MUSCLE:
+        body.box((0,.805,end-.031),(.718,.221,.08),TRIM,.029)
+        body.box((0,.803,end+.014),(.434,.128,.024),BLACK)
+        body.box((0,.803,end+.03),(.391,.096,.014),LIGHT)
     if kind in (SUV,TRUCK,MUSCLE):
         y = .692 if low else 1.015
         body.box((0,y,nose+.082),(1.806,.448 if not low else .328,.142),bumper,.062)
@@ -318,16 +349,23 @@ def lamps(car,paint,kind,nose,end,head,tail,reverse):
             for i in range(5):
                 body.box((0,y-.108+i*.054,nose-.019),(.954,.015,.029),TRIM)
             body.box((0,y,nose-.035),(.064,.31,.038),CHROME)
-            body.loft([[(-w,h,z),(w,h,z),(w,h+.029,z),(-w,h+.029,z)]
-                       for z,h,w in [(-2.282,.98,.341),(-2.093,1.051,.377),(-1.36,1.084,.436),(-1.077,1.051,.421)]],BLACK)
+            body.loft([[(-w,h-.084,z),(w,h-.084,z),(w,h+.029,z),(-w,h+.029,z)]
+                       for z,h,w in [(-2.282,.98,.341),(-2.093,1.008,.377),(-1.36,1.049,.436),(-1.077,1.051,.421)]],BLACK)
             body.box((0,1.074,-1.726),(.46,.101,.527),BLACK,.045)
             body.box((0,1.082,-1.993),(.394,.052,.019),TRIM)
-            body.box((0,1.169,2.315),(1.723,.054,.181),BLACK,.042)
+            body.box((0,1.232,2.315),(1.723,.054,.181),BLACK,.042)
             for s in (-1,1):
-                body.rod((s*.568,1.016,2.231),(s*.568,1.156,2.327),.028,BLACK)
+                body.rod((s*.568,1.016,2.231),(s*.568,1.219,2.327),.028,BLACK)
         for s in (-1,1):
             for x in ([.537,.781] if low else [.738 if truck else .692]):
                 rad = .086 if low else .129
+                if low:
+                    # The lens hides the centre of the bezel. Use a capped radial profile.
+                    body.loft([[(s*x+radius*cos(i*tau/24),y+radius*sin(i*tau/24),nose+dz)
+                                for i in range(24)] for radius,dz in
+                               [(.11,.01),(.11,-.043),(.1,-.059),(.081,-.06)]],CHROME)
+                    head.rod((s*x,y,nose-.055),(s*x,y,nose-.064),rad,"ffffff",24)
+                    continue
                 body.rod((s*x,y,nose+.018),(s*x,y,nose-.054),rad+.024,BLACK,28)
                 body.ring((s*x,y,nose-.056),(0,0,1),rad+.005,.011,CHROME,28,6)
                 head.rod((s*x,y,nose-.049),(s*x,y,nose-.063),rad,"ffffff",24)

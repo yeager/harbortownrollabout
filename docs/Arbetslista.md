@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Shape the muscle coupe fenders and simplify the lamp geometry](model-reviews/city-and-course-vehicles.md#muscle-coupe)
 - [x] [Revise the trail SUV roof, rear doors and full-size spare carrier](model-reviews/city-and-course-vehicles.md#trail-suv)
 - [x] [Refine the V12 grand tourer lights, front indicators and bumper](model-reviews/city-and-course-vehicles.md#v12-grand-tourer)
 - [x] [Cull hidden backfaces on nine new vehicles and check both drivers and the parking row](test-reviews/closed-vehicle-surfaces.md)

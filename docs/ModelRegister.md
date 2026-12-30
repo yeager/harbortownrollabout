@@ -213,7 +213,7 @@
 | [motocross.glb](<../vehicles/motocross.glb>) | 16,756 | 7 | 1 |
 | [motorboat.glb](<../vehicles/motorboat.glb>) | 32,218 | 14 | 0 |
 | [multum.glb](<../vehicles/multum.glb>) | 127,322 | 22 | 1 |
-| [muscle_coupe.glb](<../vehicles/muscle_coupe.glb>) | 11,086 | 6 | 0 |
+| [muscle_coupe.glb](<../vehicles/muscle_coupe.glb>) | 10,466 | 6 | 0 |
 | [nissla_juni.glb](<../vehicles/nissla_juni.glb>) | 12,840 | 6 | 0 |
 | [pejo_tour.glb](<../vehicles/pejo_tour.glb>) | 12,220 | 6 | 0 |
 | [performance_4x4.glb](<../vehicles/performance_4x4.glb>) | 13,330 | 6 | 0 |
