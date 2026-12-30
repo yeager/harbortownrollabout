@@ -34,6 +34,7 @@ func run() -> void:
 		TranslationServer.set_locale(locale)
 		await process_frame
 		check_taxi_doors(game.parked_cars[game.TAXI])
+		check_minibus_doors(game.get_node("Polisstationen/PoliceVehicleYard/PoliceMinibus"))
 		for group: Node in controllers:
 			for marking in group.markings:
 				var translated: String = group.tr(marking.key).to_upper()
@@ -43,6 +44,8 @@ func run() -> void:
 				assert(marking.original.visible == native and marking.overlay.visible != native)
 				if not native:
 					assert(marking.mesh.text == translated)
+					assert(marking.mesh.depth == 0.0 and marking.mesh.get_aabb().size.z == 0.0)
+					assert(marking.mesh.get_surface_count() == 1)
 					assert(marking.mesh.get_aabb().size.x * marking.overlay.scale.x <= marking.width + .001)
 		if DisplayServer.get_name() != "headless" and locale == "de":
 			for side in [-1, 1]:
@@ -206,3 +209,17 @@ func check_taxi_doors(taxi: Node3D) -> void:
 				assert(gap > .001 and gap < .006, "Taxi lettering must sit just above the door")
 		count += 1
 	assert(count == 4)
+
+func check_minibus_doors(van: Node3D) -> void:
+	var signs := van.find_child("Localized vehicle markings", true, false) as LocalizedVehicleMarkings
+	var sides := {}
+	for marking in signs.markings:
+		if not marking.original.name.begins_with("Sliding door police lettering"):
+			continue
+		var label: MeshInstance3D = marking.original if marking.original.visible else marking.overlay
+		var placement := van.global_transform.affine_inverse() * label.global_transform
+		var bounds := placement * label.get_aabb()
+		# Keep 10 cm clear of the rear seam and the handle pocket on each door.
+		assert(bounds.position.z > -.931 + .1 and bounds.end.z < .0025 - .1)
+		sides[signf(bounds.get_center().x)] = true
+	assert(sides.has(-1.0) and sides.has(1.0))

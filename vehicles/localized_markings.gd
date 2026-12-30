@@ -116,18 +116,20 @@ func _add_marking(original: MeshInstance3D, entry: Array) -> void:
 	var text_mesh := TextMesh.new()
 	text_mesh.font = ThemeDB.fallback_font
 	text_mesh.font_size = 64
-	text_mesh.depth = .001
+	# Painted markings need only a front face. Keep its original height
+	# above the panel, including the former half millimetre of extrusion.
+	text_mesh.depth = 0.0
+	var clearance := .0015
 	if entry[1] == "Harbor Town":
 		# The taxi door has space beyond the original seven-letter city name.
 		width = .49
-		text_mesh.depth = 0.0
+		clearance = .001
 	var overlay := MeshInstance3D.new()
 	overlay.name = "Translated marking"
 	overlay.mesh = text_mesh
 	overlay.material_override = original.get_active_material(0)
 	if original.has_meta("panel_ranges"):
-		# Painted glyphs need no extrusion side walls, repeated in four clip layers.
-		text_mesh.depth = 0.0
+		clearance = .001
 		var ink := ShaderMaterial.new()
 		ink.shader = PANEL_CLIP
 		var ranges: Array = original.get_meta("panel_ranges")
@@ -136,7 +138,7 @@ func _add_marking(original: MeshInstance3D, entry: Array) -> void:
 		overlay.material_override = ink
 	overlay.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(overlay)
-	overlay.transform = global_transform.affine_inverse() * original.global_transform * Transform3D(fit, position + normal * .001)
+	overlay.transform = global_transform.affine_inverse() * original.global_transform * Transform3D(fit, position + normal * clearance)
 	markings.append({"original": original, "overlay": overlay, "mesh": text_mesh,
 		"key": entry[1], "source": entry[2], "width": width, "height": height,
 		"rest": overlay.transform})

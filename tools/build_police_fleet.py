@@ -288,7 +288,7 @@ def minibus():
             box("Reflective lower side block", (side*1.024,y,.748),
                  (.015,.555,.150), lime if index % 2 == 0 else blue, .005)
         lettering = panel_word("Sliding door police lettering", "POLIS",
-                               (side*1.024,.31,1.30), .27, side*pi/2, blue)
+                               (side*1.024,.46,1.30), .27, side*pi/2, blue)
         lettering.data.extrude = .006
         bpy.ops.object.select_all(action="DESELECT")
         lettering.select_set(True)
