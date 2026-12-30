@@ -102,3 +102,36 @@ Separate headless CPU measurements compare the original Tripo solver to this rev
 | Turn | 16.66 → 13.63 | 15.93 → 12.00 |
 
 This measures only skeleton updates. Twelve updated day and night poses were visually checked on the quay. Gameplay frame rate and Windows performance remain unverified for the revised solver. Keep the production residents unchanged pending a cheaper rendering path and live interactions.
+
+## Street distance meshes
+
+The three local Tripo rest rigs are the shape and clothing references. A [full-length jacket and footwear photograph](https://www.rawpixel.com/image/12016595/photo-image-white-background-face) informed the silhouette check at the sleeves, cuffs and shoes. No image content was copied into the meshes. Street geometry retains the low sole contacts and favours the head and hanging hands during reduction.
+
+| Resident | Original triangles | Street triangles |
+| --- | ---: | ---: |
+| Blue | 19,374 | 3,486 |
+| Rust | 23,656 | 4,258 |
+| Green | 24,578 | 4,424 |
+
+To reproduce with Blender 5.3.1, use the local Models directory with the three rest blends and GLBs. Choose a new street directory. Use the same isolated XDG profile setup as above.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P tools/build_quay_street.py -- "$models" "$street"
+godot-4.8 --headless --script res://tools/check_quay_gait.gd -- "$street"
+godot-4.8 --rendering-method gl_compatibility --audio-driver Dummy \
+  --script res://tools/review_quay_residents.gd -- "$models" "$profile/street-views" --street "$street"
+```
+
+All three rebuilds matched the tested GLBs byte for byte. Bob reported watertight geometry without boundary or nonmanifold edges. Array checks found finite data, normalized weights, valid joints and no zero-area triangles. The reduced rigs passed the nine walks and 18 turn sequences. At runtime the preview checks bone names and rest transforms before sharing the near skeleton and material. Each mesh retains its own skin. A visibility parent switches at 9 m.
+
+Twelve local city captures at 8.75 and 9.25 m cover day and night. A tree blocked Green in the first run, so the final camera faces inland for Green. The railing crosses the lower legs. Isolated front and rear comparisons also show the shoes. Jackets and gait remain legible across the switch, with some loss of finger separation and hair detail.
+
+Pinned Godot NG 26443087b on Linux Compatibility, eight llvmpipe threads, 960 × 760, 39° vertical view. Three actors spaced 1.65 m apart walked towards negative Z at 1.25 m/s from z = 0.42 m, resetting each block. Camera height 1.3 m. A holds the full models and B switches at 9 m. Each timing is the median of four block means, eight settling frames and 32 measured frames per block at fixed 60 Hz simulation. The second pass reversed view and model order. The reverse pass overlapped city preview startup, so compare within each pass.
+
+| Camera | Primitives A → B | ABBA BAAB ms | BAAB ABBA ms |
+| --- | ---: | ---: | ---: |
+| Front 10 m | 67,608 → 12,168 | 26.19 → 12.33 | 14.49 → 6.01 |
+| Rear 16 m | 67,608 → 12,168 | 27.02 → 9.26 | 19.27 → 6.46 |
+| Front 6 m | 67,608 → 67,608 | 28.22 → 28.93 | 27.03 → 27.29 |
+
+Both near comparisons had identical final pixels and slightly slower timings. The distant timings cover only the moving rigs. Live city performance, interactions and Windows rendering still require separate checks. The production residents and ratings remain unchanged.

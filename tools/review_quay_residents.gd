@@ -41,11 +41,40 @@ func _candidate(path: String, bones: int) -> Node3D:
 		return null
 	return model
 
+# Share the near skeleton and textures. The reduced export may have a
+# different bind order, so retain its own skin after checking the rig.
+func _attach_street(model: Node3D, reduced: Node3D) -> MeshInstance3D:
+	var rig := model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var other := reduced.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	if rig.get_bone_count() != other.get_bone_count():
+		return null
+	for i in rig.get_bone_count():
+		if rig.get_bone_name(i) != other.get_bone_name(i) or not rig.get_bone_global_rest(i).is_equal_approx(other.get_bone_global_rest(i)):
+			return null
+	var near_body := model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	var body := reduced.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	var gait := preload("res://tools/quay_resident_gait.gd").new()
+	if not gait.setup(rig) or not gait.fit_shoes(body):
+		return null
+	var distant := MeshInstance3D.new()
+	distant.name = "Street"
+	distant.mesh = body.mesh
+	distant.mesh.surface_set_material(0, near_body.get_active_material(0))
+	distant.skin = body.skin
+	distant.transform = near_body.transform
+	near_body.get_parent().add_child(distant)
+	distant.skeleton = distant.get_path_to(rig)
+	distant.visibility_range_begin = 9.0
+	near_body.visibility_parent = near_body.get_path_to(distant)
+	return distant
+
 func _review() -> void:
 	var args := OS.get_cmdline_user_args()
 	var turning := args.size() == 3 and args[2] == "--turn"
 	var route := args.size() == 3 and args[2] == "--route"
-	var walking := route or turning or (args.size() == 3 and args[2] == "--walk")
+	var street := args.size() == 4 and args[2] == "--street" and args[3].is_absolute_path()
+	var street_folder := args[3] if street else ""
+	var walking := street or route or turning or (args.size() == 3 and args[2] == "--walk")
 	if walking:
 		args.resize(2)
 	if args.size() != 2 or not args[0].is_absolute_path() or not args[1].is_absolute_path():
@@ -91,6 +120,15 @@ func _review() -> void:
 			printerr("Unknown walking rig")
 			game._finish_quit(false, 1)
 			return
+		if street:
+			var reduced := _candidate(street_folder.path_join(COATS[i] + "-rest.glb"), 15 if i == 0 else 65)
+			var distant := _attach_street(model, reduced) if reduced else null
+			if reduced:
+				reduced.free()
+			if not distant:
+				printerr("Incompatible street model for ", COATS[i])
+				game._finish_quit(false, 1)
+				return
 		var eye_y: float = [1.555, 1.57, 1.68][i]
 		var start := model.global_transform
 		for view in 4:
@@ -100,7 +138,9 @@ func _review() -> void:
 			var target := Vector3(0, eye_y if close else .9, 0)
 			var offset := Vector3(-.25, .02, -.73) if close else Vector3(.43, .23, -3.2)
 			if walking:
-				if route:
+				if street:
+					gait.pose_at(gait.STRIDE * (.275 if view < 2 else .775))
+				elif route:
 					model.global_transform = start * gait.turnaround([-.21, .45, 1.35, 1.71][view], 1.25, -1 if i == 1 else 1)
 				elif turning:
 					var yaw := gait.pivot([.1, .3, .5, .9][view], 1)
@@ -109,6 +149,11 @@ func _review() -> void:
 					gait.pose_at(gait.STRIDE * [.025, .275, .525, .775][view])
 				target = Vector3(0, .87, 0)
 				offset = Vector3(-2.87, .49, -1.12)
+				if street:
+					# View Green from the water side to clear the promenade trees.
+					if i == 2:
+						offset.x *= -1
+					offset = offset.normalized() * (8.75 if view % 2 == 0 else 9.25)
 			camera.look_at_from_position(start * (target + offset), start * target)
 			game.solid_core_camera_guard.refresh()
 			for j in 6:
