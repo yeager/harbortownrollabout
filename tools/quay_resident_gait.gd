@@ -2,6 +2,7 @@ extends RefCounted
 
 # Walking and pivot preview for the two local rest-rig conventions. Metres, facing -Z.
 const STRIDE := 1.04
+var stride := STRIDE
 const STANCE := .55
 var rig: Skeleton3D
 var hips: int
@@ -46,8 +47,60 @@ func setup(skeleton: Skeleton3D) -> bool:
 func _rotate(bone: int, change: Quaternion) -> void:
 	rig.set_bone_pose_rotation(bone, (parent_inverse[bone] * change * rotation[bone]).normalized())
 
+# Fit whole cycles between the two quarter-stride approaches. The actor
+# remains the owner of the position, including any rejected collision step.
+var turn_time := 0.0
+var last_contact := -1
+
+func fit_route(span: float) -> void:
+	stride = span / (ceilf(span / STRIDE - .5) + .5)
+
+func route_step(z: float, bounds: Vector2, direction: float, travel: float) -> float:
+	var remaining := (bounds.y - z) if direction > 0 else (z - bounds.x)
+	var covered := bounds.y - bounds.x - remaining
+	var quarter := stride * .25
+	# Constant acceleration over the first quarter stride and braking over
+	# the last. Express elapsed time as distance at cruise speed.
+	if covered < quarter:
+		var elapsed := 2 * sqrt(maxf(0, covered) * quarter) + travel
+		if elapsed < 2 * quarter:
+			return elapsed * elapsed / stride - covered
+		return elapsed - quarter - covered
+	if remaining <= quarter + travel:
+		var left := (2 * sqrt(maxf(0, remaining) * quarter) if remaining < quarter else remaining + quarter) - travel
+		if left <= 0:
+			return remaining
+		return remaining - left * left / stride
+	return travel
+
+func route_turn(direction: float, delta: float) -> float:
+	turn_time = minf(turn_time + delta, TURN_SECONDS)
+	var start := PI if direction < 0 else 0.0
+	return start + pivot(turn_time / TURN_SECONDS, int(direction))
+
+func route_pose(z: float, bounds: Vector2, direction: float, visible: bool) -> int:
+	turn_time = 0.0
+	var remaining := (bounds.y - z) if direction > 0 else (z - bounds.x)
+	var covered := bounds.y - bounds.x - remaining
+	var quarter := stride * .25
+	var contact := -1
+	if minf(remaining, covered) < quarter:
+		var leaving := covered < remaining
+		var distance := maxf(0, minf(remaining, covered))
+		if visible:
+			_half_step(sqrt(distance / quarter), distance, leaving)
+		contact = 1 if leaving or distance == 0 else 0
+	else:
+		var distance := covered - quarter + stride * JOIN_PHASE
+		if visible:
+			pose_at(distance)
+		contact = int(fposmod(distance / stride, 1.0) >= .5)
+	var landed := last_contact >= 0 and last_contact != contact
+	last_contact = contact
+	return contact if landed else -1
+
 func pose_at(distance: float) -> void:
-	var cycle := distance / STRIDE
+	var cycle := distance / stride
 	var offset := Vector3(-.022 * sin(TAU * cycle), -.046 - .036 * cos(2 * TAU * (cycle - .025)), 0)
 	rig.set_bone_pose_position(hips, rest[hips].origin + offset)
 	for side in 2:
@@ -55,7 +108,7 @@ func pose_at(distance: float) -> void:
 		var swing := maxf(0, (phase - STANCE) / (1 - STANCE))
 		var foot := rest[feet[side]]
 		# Cancel forward travel while planted. Match velocity at both transitions.
-		foot.origin.z += STRIDE * (phase - STANCE / 2 - smoothstep(0, 1, swing))
+		foot.origin.z += stride * (phase - STANCE / 2 - smoothstep(0, 1, swing))
 		foot.origin.y += .105 * sin(PI * swing) ** 2
 		_solve_leg(side, offset, foot)
 		_rotate(arms[side], Quaternion(Vector3.RIGHT, -.32 * cos(TAU * (phase - .025))))
@@ -98,28 +151,28 @@ func turnaround(seconds: float, speed: float, direction: int) -> Transform3D:
 		return Transform3D(Basis(Vector3.UP, pivot(seconds / TURN_SECONDS, direction)), Vector3.ZERO)
 	var leaving := seconds > TURN_SECONDS
 	var away := seconds - TURN_SECONDS if leaving else -seconds
-	var duration := STRIDE * .5 / speed
-	var distance := STRIDE * .25 + (away - duration) * speed
+	var duration := stride * .5 / speed
+	var distance := stride * .25 + (away - duration) * speed
 	if away >= duration:
-		var travel := distance - STRIDE * .25
-		pose_at(JOIN_PHASE * STRIDE + (travel if leaving else -travel))
+		var travel := distance - stride * .25
+		pose_at(JOIN_PHASE * stride + (travel if leaving else -travel))
 	else:
 		var t := away / duration
-		distance = STRIDE * .25 * t * t
+		distance = stride * .25 * t * t
 		_half_step(t, distance, leaving)
 	return Transform3D(Basis(Vector3.UP, direction * PI if leaving else 0.0), Vector3.BACK * distance)
 
 func _half_step(t: float, distance: float, leaving: bool) -> void:
 	var blend := smoothstep(0, 1, t)
 	# Continue the lateral swing at the walking boundary, then ease to rest.
-	var phase := JOIN_PHASE + (distance / STRIDE - .25) * (1 if leaving else -1)
+	var phase := JOIN_PHASE + (distance / stride - .25) * (1 if leaving else -1)
 	var offset := Vector3(-.022 * sin(TAU * phase) * blend, lerpf(-.012, -.082, blend), 0)
 	rig.set_bone_pose_position(hips, rest[hips].origin + offset)
 	for side in 2:
 		var foot := rest[feet[side]]
 		# Only the free foot traverses the half stride in world space.
 		var moving := side == (0 if leaving else 1)
-		var travel := distance - (STRIDE * .5 * blend if moving else 0.0)
+		var travel := distance - (stride * .5 * blend if moving else 0.0)
 		foot.origin.z += travel if leaving else -travel
 		if moving:
 			foot.origin.y += .085 * sin(PI * t) ** 2

@@ -40,6 +40,13 @@ func verify() -> void:
 	var neighbours: Array[Node3D] = []
 	for person: Dictionary in game.walker_data:
 		if person.has("quay_route"):
+			# Check the full lane, including sections beyond the first meeting.
+			var sample: Vector3 = person.actor.position
+			var span: Vector2 = person.stretch
+			var intervals := ceili((span.y - span.x) / .025)
+			for j in intervals + 1:
+				sample.z = lerpf(span.x, span.y, float(j) / intervals)
+				assert(game._on_foot_clear(sample), "Blocked quay route at %s" % sample)
 			neighbours.append(person.actor)
 	if neighbours.size() != 3:
 		printerr("The quay should have three residents on foot")

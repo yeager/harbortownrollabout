@@ -25072,7 +25072,9 @@ func _build_pedestrians() -> void:
 		for shoulder: Node3D in person.get_meta("arms"):
 			shoulder.position.y -= .030
 		_animate_steps(person, 0.0, 1.0 / 60.0, false, float(resident.phase) / TAU)
-		resident.stretch = [Vector2(-36, -28), Vector2(-36, -18), Vector2(-26, -18)][i]
+		# Stop before the roadside fixture at z = -24 and the building return
+		# at z = -24.52 so neither route reverses in mid-stride.
+		resident.stretch = [Vector2(-36, -28), Vector2(-36, -25), Vector2(-23.8, -18)][i]
 		resident.speed = 1.25
 		person.rotation.y = PI
 		person.position.y = _foot_height(x, z)
@@ -26783,13 +26785,20 @@ func _update_pedestrians(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		var previous_heading := facing.y
 		# Let quay residents step through a reversal before setting off again.
 		var pivot := quay_route and absf(angle_difference(previous_heading, heading)) > .0001
-		facing.y = rotate_toward(facing.y, heading, delta * (2.5 if pivot else 4.8))
+		var custom_gait := quay_route and item.has("route_gait")
+		if pivot and custom_gait:
+			facing.y = item.route_gait.route_turn(direction, delta)
+		else:
+			facing.y = rotate_toward(facing.y, heading, delta * (2.5 if pivot else 4.8))
 		if previous_heading != facing.y: person.rotation = facing
 		var alignment := 0.0 if pivot else maxf(0.0, cos(facing.y - heading))
 		var start_position := person.position
 		var next := start_position
-		next[axis] += direction * float(item.speed) * delta * alignment
 		var stretch: Vector2 = item.get("stretch", Vector2(-44,44))
+		if custom_gait and not pivot:
+			next.z += direction * item.route_gait.route_step(next.z, stretch, direction, float(item.speed) * delta)
+		else:
+			next[axis] += direction * float(item.speed) * delta * alignment
 		if next[axis] < stretch.x or next[axis] > stretch.y:
 			next[axis] = clampf(next[axis], stretch.x, stretch.y)
 			item.direction = -direction
@@ -26857,6 +26866,18 @@ func _update_pedestrians(delta: float, rail_bodies: Array[AABB] = []) -> void:
 			apply_pose = _traffic_in_view(mirror_planes, person.global_position, 35.0)
 		if not apply_pose and bucket_mirrors:
 			apply_pose = _in_bucket_mirrors(person.global_position, 35.0)
+		if custom_gait:
+			if not pivot:
+				var side: int = item.route_gait.route_pose(person.position.z, stretch, direction, apply_pose)
+				if side >= 0 and distance > 0 and delta > 0:
+					var point := person.global_position
+					if apply_pose:
+						var rig: Skeleton3D = item.route_gait.rig
+						point = rig.to_global(rig.get_bone_global_pose(item.route_gait.feet[side]).origin)
+					_neighbour_step(person, point, distance / delta)
+				if not blocked and person.position.z == (stretch.y if direction > 0 else stretch.x):
+					item.direction = -direction
+			continue
 		var motion := Vector3.UP * angle_difference(previous_heading, facing.y) if pivot else Vector3.INF
 		_animate_steps(person, distance, delta, item.get("pushing",false), float(item.phase)/TAU, apply_pose, motion)
 		if item.has("pet") and item.pet.visible: item.pet.advance(distance)

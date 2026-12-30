@@ -135,3 +135,22 @@ Pinned Godot NG 26443087b on Linux Compatibility, eight llvmpipe threads, 960 ×
 | Front 6 m | 67,608 → 67,608 | 28.22 → 28.93 | 27.03 → 27.29 |
 
 Both near comparisons had identical final pixels and slightly slower timings. The distant timings cover only the moving rigs. Live city performance, interactions and Windows rendering still require separate checks. The production residents and ratings remain unchanged.
+
+## Playable quay routes
+
+A full lane sweep found a roadside obstruction at x = 90.75 m from z = −24.26 to −23.74 m and a building return at x = 89.65 m from z = −25.38 to −24.53 m. Two walkers reversed in mid-stride before their configured endpoints. Their routes now end at −25 and −23.8 m respectively. The standard quay scenario checks each route at intervals of at most 25 mm and passed alongside the mobility aid scenario.
+
+The local play launcher accepts the parent directory containing Models and Street. It starts a game with the three skinned bodies on the existing actors. Normal startup uses the original bodies. From the project root, set an absolute resident directory and isolate the player profile.
+
+```sh
+profile=$(mktemp -d "$HOME/.cache/quay-play.XXXXXXXX")
+export XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+godot-4.8 --script res://tools/review_quay_residents.gd -- --play "$residents"
+```
+
+For the automated check, use a fresh profile and run
+`godot-4.8 --headless --script res://tools/check_quay_routes.gd -- --play "$residents"`.
+
+The custom gait fits whole walk cycles between the two quarter-stride approaches. Each step still passes through the game's traffic, tram and walking checks. The production greeting and footstep systems retain their original actors. Over 1,600 fixed 60 Hz updates the three residents reversed 3, 3 and 4 times at their endpoints. Their origins stayed fixed during pivots. The player passed all three with at least 0.80 m between centres. Each greeting bubble followed its actor. A graphical run also showed the approach, stop and pivot. A lifesaver and post partly obscured some camera angles, so the review included views from both sides.
+
+This checks the unobstructed route with the fixed scenery present. Emergency stops behind a moving obstacle, audio timing, the cost of retaining hidden original bodies and live frame rates still need separate evaluation. The local assets remain outside the repository.
