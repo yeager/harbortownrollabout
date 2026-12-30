@@ -14547,7 +14547,8 @@ func _add_solid_box_core(parent: Node3D, wall: AABB, label: String) -> void:
 	var shape := BoxOccluder3D.new()
 	var core := preload("res://scripts/solid_core_occluder.gd").new()
 	core.name = label
-	core.core_bounds = wall.grow(-.18)
+	var inset := (Vector3.ONE * .18).min(wall.size * .25)
+	core.core_bounds = AABB(wall.position + inset, wall.size - inset * 2.0)
 	shape.size = core.core_bounds.size
 	core.occluder = shape
 	core.position = core.core_bounds.get_center()
@@ -14563,6 +14564,10 @@ func _add_building_occluders() -> int:
 		for mesh: MeshInstance3D in find_children(label, "MeshInstance3D", true, false):
 			cores.append(mesh)
 	count += _add_townhouse_occluders()
+	# Only the solid dividers, leaving the central aisle and storefronts open.
+	for partition in shopping_center.store_partitions:
+		_add_solid_box_core(partition, partition.get_aabb(), "Store partition occluder")
+		count += 1
 	var hall := get_node("Kornvik/Brewery production hall") as MeshInstance3D
 	_add_solid_box_core(hall, hall.get_aabb(), "Brewery occluder")
 	var mill := get_node("Work vehicle yard/Sawmill/Sawmill hall") as MeshInstance3D

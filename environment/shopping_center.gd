@@ -33,6 +33,7 @@ class Entrance:
 var share_box_finishes := "--experimental-shopping-materials" in OS.get_cmdline_user_args()
 var static_box_finishes: Dictionary[Color, StandardMaterial3D] = {}
 var city: Node3D
+var store_partitions: Array[MeshInstance3D] = []
 var opaque_panels: Array[AABB] = []
 var entrances: Array[Entrance] = []
 var glass: StandardMaterial3D
@@ -513,7 +514,7 @@ func _parking() -> void:
 func _storefront(side: float, z: float, title: String, accent: Color, cafe: bool) -> void:
 	var x := side*9.55
 	if z > 0.0:
-		_wall("Partition between stores",Vector3(12.8,3.48,.16),Vector3(x,1.74,0),STONE)
+		store_partitions.append(_wall("Partition between stores",Vector3(12.8,3.48,.16),Vector3(x,1.74,0),STONE))
 	const POST_DEPTH := .18
 	for end: float in [-1.0,1.0]:
 		var post_offset := minf(4.29, WALL_Z - FASCIA_DEPTH * .5 - POST_DEPTH * .5 - z * end)
