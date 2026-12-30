@@ -26781,9 +26781,11 @@ func _update_pedestrians(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		var heading := (PI if direction > 0 else 0.0) if quay_route else -direction * PI * .5
 		var facing := person.rotation
 		var previous_heading := facing.y
-		facing.y = rotate_toward(facing.y, heading, delta * 4.8)
+		# Let quay residents step through a reversal before setting off again.
+		var pivot := quay_route and absf(angle_difference(previous_heading, heading)) > .0001
+		facing.y = rotate_toward(facing.y, heading, delta * (2.5 if pivot else 4.8))
 		if previous_heading != facing.y: person.rotation = facing
-		var alignment := maxf(0.0, cos(facing.y - heading))
+		var alignment := 0.0 if pivot else maxf(0.0, cos(facing.y - heading))
 		var start_position := person.position
 		var next := start_position
 		next[axis] += direction * float(item.speed) * delta * alignment
@@ -26855,7 +26857,8 @@ func _update_pedestrians(delta: float, rail_bodies: Array[AABB] = []) -> void:
 			apply_pose = _traffic_in_view(mirror_planes, person.global_position, 35.0)
 		if not apply_pose and bucket_mirrors:
 			apply_pose = _in_bucket_mirrors(person.global_position, 35.0)
-		_animate_steps(person, distance, delta, item.get("pushing",false), float(item.phase)/TAU, apply_pose)
+		var motion := Vector3.UP * angle_difference(previous_heading, facing.y) if pivot else Vector3.INF
+		_animate_steps(person, distance, delta, item.get("pushing",false), float(item.phase)/TAU, apply_pose, motion)
 		if item.has("pet") and item.pet.visible: item.pet.advance(distance)
 
 func _fit_stroller_to_ground(person: Node3D, stroller: Node3D, wheels: Array[Node3D]) -> void:

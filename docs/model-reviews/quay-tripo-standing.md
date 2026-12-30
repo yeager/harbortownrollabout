@@ -61,4 +61,10 @@ The preview solves the knees from hip and ankle positions over a 1.04 m stride. 
 | Rust | 20.14 mm | 0.026 mm |
 | Green | 27.50 mm | 0.027 mm |
 
-The preview transfers shin influence to the foot below 45 mm and fades the adjustment out at 120 mm. The three source files stay unchanged. All nine checks passed with forward knee bends, less than 0.14 mm floor error and at least 104 mm peak clearance per foot. The existing quay walkers scenario also passed separately. The preview keeps shoes level through swing and hands open. Turning, heel roll, stopping, greetings and frame cost in motion remain unverified for gameplay.
+The preview transfers shin influence to the foot below 45 mm and fades the adjustment out at 120 mm. The three source files stay unchanged. All nine checks passed with forward knee bends, less than 0.14 mm floor error and at least 104 mm peak clearance per foot. The existing quay walkers scenario also passed separately. The preview keeps shoes level through swing and hands open. Transitions into turns, heel roll, stopping, greetings and frame cost in motion remain unverified for gameplay.
+
+## Endpoint turns
+
+The live quay route rotated the actor while moving it back along the path. On the first resident’s approach to z = −28 m, the 60 Hz check measured 286 mm of travel during rotation with one change of support phase. The route now holds its position and sends the yaw change to the existing gait solver at 2.5 rad/s. At both ends of that route, the actor stayed at the endpoint through four changes of support phase and resumed travel. This measures the actor origin. It does not measure live sole slip.
+
+For the local Tripo candidates, use `--turn` instead of `--walk` in the graphical preview. Four poses per resident show a separate five-step pivot at the route origins. The numeric check samples both directions through 180° at 60 Hz over 1.5 s. All six pivots kept planted sole movement below 0.002 mm and left at least 32 mm of lateral separation between shoe vertices from the lowest 10 cm of the rest mesh. Neither knee moved more than 25 mm between samples. These are isolated pivots from a neutral stance. The local rigs still need a transition from arbitrary stride phases and back to walking.

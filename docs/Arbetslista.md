@@ -2,7 +2,8 @@
 
 - [x] [Compare three local Tripo residents on the quay and check their standing rigs, materials and sole alignment](model-reviews/quay-tripo-standing.md).
 - [x] [Test planted shoes and knee motion on three local Tripo rigs in a straight walk](model-reviews/quay-tripo-standing.md#straight-walk-preview).
-- [ ] Verify turns, stops and greetings on the new rigs, correct the rust resident’s eye detail and recheck full-body rendering cost before replacing the live walkers.
+- [x] [Keep live quay residents at the endpoint while they turn and verify both directions on the three local Tripo previews](model-reviews/quay-tripo-standing.md#endpoint-turns).
+- [ ] Connect the pivot to walking, verify stops and greetings on the new rigs, correct the rust resident’s eye detail and recheck full-body rendering cost before replacing the live walkers.
 - [x] [Fit glazed garden doors at Villa 18 and check chimney batching and opaque window frames across all four villas](model-reviews/villa-timber.md#villa-18-garden-doors).
 - [x] [Fit the quay restaurant service windows and doors, batch terrace trim and compare six day and night views](model-reviews/quay-restaurant.md#service-facade-and-terrace-sashes).
 - [x] [Fit tower office shades](model-reviews/tower-curtain-wall.md#office-roller-shades) and [verify lift doors, floor contact and interior lighting](model-reviews/tower-lobby.md#lift-bank-and-reception).

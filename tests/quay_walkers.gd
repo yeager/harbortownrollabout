@@ -101,6 +101,7 @@ func verify() -> void:
 		quit(1)
 		return
 	_check_return_pose(game)
+	_check_quay_turn(game, neighbours[0])
 	game._finish_quit(false)
 
 func verify_bridge_meeting(game: Node3D, player: Node3D) -> bool:
@@ -197,3 +198,36 @@ func _check_steps(game, person: Node3D) -> void:
 	game.weather.snow = snow_before
 	game.listener.global_position = listener_before
 	print("Nearby off-camera steps, distance, pause and stationary silence verified.")
+
+func _check_quay_turn(game, person: Node3D) -> void:
+	var route: Dictionary
+	for item in game.walker_data:
+		if item.actor == person:
+			route = item
+			break
+	var gait = person.get_meta("gait")
+	for direction in [1, -1]:
+		var endpoint: float = route.stretch.y if direction == 1 else route.stretch.x
+		person.position.z = endpoint - direction * .3
+		person.rotation.y = PI if direction == 1 else 0
+		route.direction = float(direction)
+		var arrived := false
+		var resumed := false
+		var drift := 0.0
+		var steps := 0
+		for tick in 150:
+			var previous := person.rotation.y
+			var stance: bool = gait.phase < .5
+			game._update_pedestrians(1.0 / 60)
+			if not arrived:
+				arrived = route.direction != direction
+				continue
+			if absf(angle_difference(previous, person.rotation.y)) > .0001:
+				drift = maxf(drift, absf(person.position.z - endpoint))
+				if stance != (gait.phase < .5):
+					steps += 1
+			elif absf(person.position.z - endpoint) > .25:
+				resumed = true
+				break
+		print("Quay pivot ", direction, " drift ", drift, " steps ", steps, " resumed ", resumed)
+		assert(arrived and resumed and drift < .001 and steps >= 3)

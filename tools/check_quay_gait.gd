@@ -21,10 +21,13 @@ func _review() -> void:
 		for speed in [1.15, 1.25, 1.60]:
 			if not _measure(model.find_children("*", "MeshInstance3D", true, false)[0], gait, speed):
 				passed = false
+		for direction in [-1, 1]:
+			if not _measure(model.find_children("*", "MeshInstance3D", true, false)[0], gait, 0, direction):
+				passed = false
 		model.free()
 	quit(0 if passed else 1)
 
-func _measure(body: MeshInstance3D, gait: RefCounted, speed: float) -> bool:
+func _measure(body: MeshInstance3D, gait: RefCounted, speed: float, direction := 0) -> bool:
 	var arrays := body.mesh.surface_get_arrays(0)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
@@ -43,27 +46,43 @@ func _measure(body: MeshInstance3D, gait: RefCounted, speed: float) -> bool:
 	var knee_step := 0.0
 	var anchors := {}
 	var clearance := [0.0, 0.0]
-	for frame in range(ceili(2 * gait.STRIDE / speed * 60)):
+	var gap := INF
+	var frames := 91 if direction else ceili(2 * gait.STRIDE / speed * 60)
+	for frame in frames:
 		var distance := frame * speed / 60
-		gait.pose_at(distance)
+		var yaw := 0.0
+		if direction:
+			yaw = gait.pivot(frame / 90.0, direction)
+			if frame == 90 and not is_equal_approx(yaw, direction * PI):
+				return false
+		else:
+			gait.pose_at(distance)
 		for j in matrices.size():
 			var bone := body.skin.get_bind_bone(j)
-			matrices[j] = gait.rig.get_bone_global_pose(bone) * body.skin.get_bind_pose(j)
+			matrices[j] = gait.rig.get_bone_global_pose(bone).rotated(Vector3.UP, yaw) * body.skin.get_bind_pose(j)
 		var lows := [INF, INF]
+		var edges := [-INF, INF]
 		for i in samples:
 			var point := Vector3.ZERO
 			for j in range(i * 4, i * 4 + 4):
 				point += (matrices[indices[j]] * vertices[i]) * weights[j]
 			var side := int(vertices[i].x > 0)
+			if vertices[i].y < .10:
+				var lateral := point.rotated(Vector3.UP, -yaw).x
+				edges[side] = minf(edges[side], lateral) if side else maxf(edges[side], lateral)
 			lows[side] = minf(lows[side], point.y)
 			var phase := fposmod(distance / gait.STRIDE + .5 * side, 1)
-			if phase > gait.STANCE:
+			var airborne: bool = phase > gait.STANCE
+			if direction:
+				airborne = frame % 18 != 0 and side == (floori(frame / 18.0) + int(direction < 0)) % 2
+			if airborne:
 				anchors.erase(i)
 			elif vertices[i].y < .03:
 				point.z -= distance
 				if not anchors.has(i):
 					anchors[i] = point
 				slip = maxf(slip, point.distance_to(anchors[i]))
+		gap = minf(gap, edges[1] - edges[0])
 		hover = maxf(hover, minf(lows[0], lows[1]))
 		for side in 2:
 			var hip: Vector3 = gait.rig.get_bone_global_pose(gait.thighs[side]).origin
@@ -80,6 +99,7 @@ func _measure(body: MeshInstance3D, gait: RefCounted, speed: float) -> bool:
 			for bone in [gait.shins[side], gait.feet[side]]:
 				var change: float = gait.rig.get_bone_pose(bone).origin.length() - gait.rig.get_bone_rest(bone).origin.length()
 				stretch = maxf(stretch, absf(change))
-	print(speed, " m/s slip ", slip, " sink ", sink, " hover ", hover, " stretch ", stretch, " clearance ", clearance, " knee step ", knee_step)
-	return slip < .001 and sink < .001 and hover < .001 and stretch < .001 \
+	print("Minimum lateral shoe gap ", gap)
+	print("pivot " + str(direction) if direction else str(speed) + " m/s", " slip ", slip, " sink ", sink, " hover ", hover, " stretch ", stretch, " clearance ", clearance, " knee step ", knee_step)
+	return gap > .02 and slip < .001 and sink < .001 and hover < .001 and stretch < .001 \
 			and clearance.min() > .07 and knee_step < .06
