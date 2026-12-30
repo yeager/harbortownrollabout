@@ -131,6 +131,7 @@ def rod(name, points, radius, finish, root, closed=False):
 
 def glass_material():
     glazing = material("Smoked blue glazing", (.065, .135, .17), .12, .17)
+    glazing.use_backface_culling = True
     surface = next(node for node in glazing.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
     surface.inputs["Alpha"].default_value = .38
     return glazing

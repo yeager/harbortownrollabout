@@ -1,0 +1,620 @@
+stage,object,triangles
+source,Audio volume dark face,476
+source,Audio volume satin grip,476
+source,Blue lightbar mounting feet,188
+source,Blue lightbar outer lens,188
+source,Blue lightbar outer lens.001,188
+source,Bonnet doctor marking,186
+source,Bonnet front shut joint,396
+source,Bonnet medical badge,156
+source,Bonnet medical cross,156
+source,Bonnet medical cross.001,156
+source,Bonnet wing shut joint,268
+source,Bonnet wing shut joint.001,268
+source,Brake friction ring,512
+source,Brake friction ring.001,512
+source,Brake friction ring.002,512
+source,Brake friction ring.003,512
+source,Brushed dashboard crossbar,188
+source,Brushed dashboard crossbar.001,188
+source,Cabin floor and sill lining,156
+source,Cast paired spoke,216
+source,Cast paired spoke.001,216
+source,Cast paired spoke.002,216
+source,Cast paired spoke.003,216
+source,Cast paired spoke.004,216
+source,Cast paired spoke.005,216
+source,Cast paired spoke.006,216
+source,Cast paired spoke.007,216
+source,Cast paired spoke.008,216
+source,Cast paired spoke.009,216
+source,Cast paired spoke.010,216
+source,Cast paired spoke.011,216
+source,Cast paired spoke.012,216
+source,Cast paired spoke.013,216
+source,Cast paired spoke.014,216
+source,Cast paired spoke.015,216
+source,Cast paired spoke.016,216
+source,Cast paired spoke.017,216
+source,Cast paired spoke.018,216
+source,Cast paired spoke.019,216
+source,Central lower intake horizontal louvre,188
+source,Central lower intake horizontal louvre.001,188
+source,Central lower intake horizontal louvre.002,188
+source,Central lower intake horizontal louvre.003,188
+source,Central lower intake moulded inner walls,28
+source,Central lower intake mouth seal,64
+source,Centre cap satin ring,380
+source,Centre cap satin ring.001,380
+source,Centre cap satin ring.002,380
+source,Centre cap satin ring.003,380
+source,Centre control key front defrost,188
+source,Centre control key glovebox,188
+source,Centre control key hazard,188
+source,Centre control key next,188
+source,Centre control key previous,188
+source,Centre control key rear defrost,188
+source,Centre media control rail,188
+source,Clear curved headlamp lens,36
+source,Clear curved headlamp lens.001,36
+source,Console armrest lid seam,156
+source,Console armrest rigid support,188
+source,Console brake control key,188
+source,Console brake control key.001,188
+source,Console brake symbol ring,384
+source,Console brake symbol ring.001,384
+source,Console closed cup well,316
+source,Console closed cup well.001,316
+source,Console drive mode roller,188
+source,Console driver control inset,156
+source,Console engine dial dark face,572
+source,Console mode roller base,188
+source,Console padded armrest lid,188
+source,Console power socket cap,380
+source,Console power socket mount,188
+source,Console rotary engine dial,572
+source,Console satin top frame,224
+source,Console storage floor mat,156
+source,Console tunnel body,204
+source,Contoured seat cushion,188
+source,Contoured seat cushion.001,188
+source,Corner air duct -1 horizontal louvre,188
+source,Corner air duct -1 horizontal louvre.001,188
+source,Corner air duct -1 horizontal louvre.002,188
+source,Corner air duct -1 horizontal louvre.003,188
+source,Corner air duct -1 lower lamp bezel,188
+source,Corner air duct -1 lower lamp lens,156
+source,Corner air duct -1 moulded inner walls,28
+source,Corner air duct -1 mouth seal,64
+source,Corner air duct 1 horizontal louvre,188
+source,Corner air duct 1 horizontal louvre.001,188
+source,Corner air duct 1 horizontal louvre.002,188
+source,Corner air duct 1 horizontal louvre.003,188
+source,Corner air duct 1 lower lamp bezel,188
+source,Corner air duct 1 lower lamp lens,156
+source,Corner air duct 1 moulded inner walls,28
+source,Corner air duct 1 mouth seal,64
+source,Dashboard vent adjusting tab,188
+source,Dashboard vent adjusting tab.001,188
+source,Dashboard vent adjusting tab.002,188
+source,Dashboard vent adjusting tab.003,188
+source,Dashboard vent dark back,188
+source,Dashboard vent dark back.001,188
+source,Dashboard vent dark back.002,188
+source,Dashboard vent dark back.003,188
+source,Dashboard vent horizontal vane,188
+source,Dashboard vent horizontal vane.001,188
+source,Dashboard vent horizontal vane.002,188
+source,Dashboard vent horizontal vane.003,188
+source,Dashboard vent horizontal vane.004,188
+source,Dashboard vent horizontal vane.005,188
+source,Dashboard vent horizontal vane.006,188
+source,Dashboard vent horizontal vane.007,188
+source,Dashboard vent horizontal vane.008,188
+source,Dashboard vent horizontal vane.009,188
+source,Dashboard vent horizontal vane.010,188
+source,Dashboard vent horizontal vane.011,188
+source,Dashboard vent horizontal vane.012,188
+source,Dashboard vent horizontal vane.013,188
+source,Dashboard vent horizontal vane.014,188
+source,Dashboard vent horizontal vane.015,188
+source,Dashboard vent horizontal vane.016,188
+source,Dashboard vent horizontal vane.017,188
+source,Dashboard vent horizontal vane.018,188
+source,Dashboard vent horizontal vane.019,188
+source,Dashboard vent horizontal vane.020,188
+source,Dashboard vent horizontal vane.021,188
+source,Dashboard vent horizontal vane.022,188
+source,Dashboard vent horizontal vane.023,188
+source,Dashboard vent horizontal vane.024,188
+source,Dashboard vent horizontal vane.025,188
+source,Dashboard vent horizontal vane.026,188
+source,Dashboard vent horizontal vane.027,188
+source,Dashboard vent horizontal vane.028,188
+source,Dashboard vent horizontal vane.029,188
+source,Dashboard vent horizontal vane.030,188
+source,Dashboard vent horizontal vane.031,188
+source,Dashboard vent horizontal vane.032,188
+source,Dashboard vent horizontal vane.033,188
+source,Dashboard vent horizontal vane.034,188
+source,Dashboard vent horizontal vane.035,188
+source,Dashboard vent horizontal vane.036,188
+source,Dashboard vent horizontal vane.037,188
+source,Dashboard vent horizontal vane.038,188
+source,Dashboard vent horizontal vane.039,188
+source,Dashboard vent metallic rim,272
+source,Dashboard vent metallic rim.001,272
+source,Dashboard vent metallic rim.002,272
+source,Dashboard vent metallic rim.003,272
+source,Defrost heat stroke,28
+source,Defrost heat stroke.001,28
+source,Defrost heat stroke.002,28
+source,Defrost heat stroke.003,28
+source,Defrost heat stroke.004,28
+source,Defrost heat stroke.005,28
+source,Defrost window outline,60
+source,Defrost window outline.001,60
+source,Diamond cut paired spoke face,216
+source,Diamond cut paired spoke face.001,216
+source,Diamond cut paired spoke face.002,216
+source,Diamond cut paired spoke face.003,216
+source,Diamond cut paired spoke face.004,216
+source,Diamond cut paired spoke face.005,216
+source,Diamond cut paired spoke face.006,216
+source,Diamond cut paired spoke face.007,216
+source,Diamond cut paired spoke face.008,216
+source,Diamond cut paired spoke face.009,216
+source,Diamond cut paired spoke face.010,216
+source,Diamond cut paired spoke face.011,216
+source,Diamond cut paired spoke face.012,216
+source,Diamond cut paired spoke face.013,216
+source,Diamond cut paired spoke face.014,216
+source,Diamond cut paired spoke face.015,216
+source,Diamond cut paired spoke face.016,216
+source,Diamond cut paired spoke face.017,216
+source,Diamond cut paired spoke face.018,216
+source,Diamond cut paired spoke face.019,216
+source,Display home key,188
+source,Doctor side marking,192
+source,Doctor side marking.001,189
+source,Door armrest,188
+source,Door armrest.001,188
+source,Door armrest.002,188
+source,Door armrest.003,188
+source,Door handle,188
+source,Door handle.001,188
+source,Door handle.002,188
+source,Door handle.003,188
+source,Door mirror glass,156
+source,Door mirror glass.001,156
+source,Door mirror mounting pedestal,188
+source,Door mirror mounting pedestal.001,188
+source,Door mirror support neck,28
+source,Door mirror support neck.001,28
+source,Door upper trim rail,188
+source,Door upper trim rail.001,188
+source,Door upper trim rail.002,188
+source,Door upper trim rail.003,188
+source,Drawer face,156
+source,Drawer face.001,156
+source,Driver lower dashboard,668
+source,Driver lower dashboard footwell lining,188
+source,Exhaust dark inner wall,156
+source,Exhaust dark inner wall.001,156
+source,Fixed brake caliper bridge,188
+source,Fixed brake caliper bridge.001,188
+source,Fixed brake caliper bridge.002,188
+source,Fixed brake caliper bridge.003,188
+source,Fixed brake caliper casting,188
+source,Fixed brake caliper casting.001,188
+source,Fixed brake caliper casting.002,188
+source,Fixed brake caliper casting.003,188
+source,Fixed matte wheelhouse inner shield,160
+source,Fixed matte wheelhouse inner shield.001,160
+source,Fixed matte wheelhouse inner shield.002,160
+source,Fixed matte wheelhouse inner shield.003,160
+source,Fixed rear quarter privacy glass,736
+source,Fixed rear quarter privacy glass.001,736
+source,Formed cabin pillar,204
+source,Formed cabin pillar.001,204
+source,Formed cabin pillar.002,204
+source,Formed cabin pillar.003,204
+source,Formed cabin pillar.004,204
+source,Formed cabin pillar.005,204
+source,Formed cabin pillar.006,204
+source,Formed cabin pillar.007,204
+source,Front door curved safety glass,992
+source,Front door curved safety glass.001,992
+source,Front door outer shut joint,1148
+source,Front door outer shut joint.001,1148
+source,Front fleet plate,156
+source,Front padded head restraint,188
+source,Front padded head restraint.001,188
+source,Front parking sensor seal,284
+source,Front parking sensor seal.001,284
+source,Front parking sensor seal.002,284
+source,Front parking sensor seal.003,284
+source,Front sculpted backrest,900
+source,Front sculpted backrest.001,900
+source,Front sculpted cushion,660
+source,Front sculpted cushion.001,660
+source,Front seat floor rail,188
+source,Front seat floor rail.001,188
+source,Front seat floor rail.002,188
+source,Front seat floor rail.003,188
+source,Front seat lower trim,188
+source,Front seat lower trim.001,188
+source,Fuel flap perimeter shadow joint,552
+source,Glovebox outline,64
+source,Graphite hollow rim barrel,1536
+source,Graphite hollow rim barrel.001,1536
+source,Graphite hollow rim barrel.002,1536
+source,Graphite hollow rim barrel.003,1536
+source,Green reflective checker,1162
+source,Green reflective checker.001,1536
+source,Green reflective checker.002,1536
+source,Green reflective checker.003,825
+source,Green reflective checker.004,1536
+source,Green reflective checker.005,1536
+source,Green reflective checker.006,1536
+source,Green reflective checker.007,1536
+source,Green reflective checker.008,1162
+source,Green reflective checker.009,1536
+source,Green reflective checker.010,1536
+source,Green reflective checker.011,825
+source,Green reflective checker.012,1536
+source,Green reflective checker.013,1536
+source,Green reflective checker.014,1536
+source,Green reflective checker.015,1536
+source,Grille vane cross support,188
+source,Grille vane cross support.001,188
+source,Grille warning module fixing plate,188
+source,Grille warning module fixing plate.001,188
+source,Grille warning module fixing plate.002,188
+source,Grille warning module fixing plate.003,188
+source,Grille warning module housing,188
+source,Grille warning module housing.001,188
+source,Grille warning module housing.002,188
+source,Grille warning module housing.003,188
+source,Grille warning module optical cell,156
+source,Grille warning module optical cell.001,156
+source,Grille warning module optical cell.002,156
+source,Grille warning module optical cell.003,156
+source,Grille warning module optical cell.004,156
+source,Grille warning module optical cell.005,156
+source,Grille warning module optical cell.006,156
+source,Grille warning module optical cell.007,156
+source,Grille warning module optical cell.008,156
+source,Grille warning module optical cell.009,156
+source,Grille warning module optical cell.010,156
+source,Grille warning module optical cell.011,156
+source,Hazard outline,48
+source,Headlamp LED optical centre,156
+source,Headlamp LED optical centre.001,156
+source,Headlamp LED optical centre.002,156
+source,Headlamp LED optical centre.003,156
+source,Headlamp LED optical centre.004,156
+source,Headlamp LED optical centre.005,156
+source,Headlamp daytime downward branch,28
+source,Headlamp daytime downward branch.001,28
+source,Headlamp lower reflector chamber,156
+source,Headlamp lower reflector chamber.001,156
+source,Headlamp lower reflector chamber.002,156
+source,Headlamp lower reflector chamber.003,156
+source,Headlamp lower reflector chamber.004,156
+source,Headlamp lower reflector chamber.005,156
+source,Headlamp washer lid gasket,128
+source,Headlamp washer lid gasket.001,128
+source,Hexagonal wheel bolt,164
+source,Hexagonal wheel bolt.001,164
+source,Hexagonal wheel bolt.002,164
+source,Hexagonal wheel bolt.003,164
+source,Hexagonal wheel bolt.004,164
+source,Hexagonal wheel bolt.005,164
+source,Hexagonal wheel bolt.006,164
+source,Hexagonal wheel bolt.007,164
+source,Hexagonal wheel bolt.008,164
+source,Hexagonal wheel bolt.009,164
+source,Hexagonal wheel bolt.010,164
+source,Hexagonal wheel bolt.011,164
+source,Hexagonal wheel bolt.012,164
+source,Hexagonal wheel bolt.013,164
+source,Hexagonal wheel bolt.014,164
+source,Hexagonal wheel bolt.015,164
+source,Hexagonal wheel bolt.016,164
+source,Hexagonal wheel bolt.017,164
+source,Hexagonal wheel bolt.018,164
+source,Hexagonal wheel bolt.019,164
+source,High mounted stop lens,188
+source,Home key horizontal mark,188
+source,Instrument display,156
+source,Interior door card,188
+source,Interior door card.001,188
+source,Interior door card.002,188
+source,Interior door card.003,188
+source,Interior release lever,60
+source,Interior release lever.001,60
+source,Interior release lever.002,60
+source,Interior release lever.003,60
+source,Interior release recess,156
+source,Interior release recess.001,156
+source,Interior release recess.002,156
+source,Interior release recess.003,156
+source,Lightbar LED cell,188
+source,Lightbar LED cell.001,188
+source,Lightbar LED cell.002,188
+source,Lightbar LED cell.003,188
+source,Lightbar LED cell.004,188
+source,Lightbar LED cell.005,188
+source,Lightbar LED cell.006,188
+source,Lightbar LED cell.007,188
+source,Lightbar LED cell.008,188
+source,Lightbar LED cell.009,188
+source,Low-profile lightbar housing,188
+source,Machined rim bead lip,768
+source,Machined rim bead lip.001,768
+source,Machined rim bead lip.002,768
+source,Machined rim bead lip.003,768
+source,Media rail dark inset,188
+source,Medical drawer cabinet,188
+source,Medical pack,188
+source,Medical pack.001,188
+source,Metal rear outlet bezel,328
+source,Metal rear outlet bezel.001,328
+source,Mirror body,636
+source,Mirror body.001,640
+source,Mirror glass backing mount,284
+source,Mirror glass backing mount.001,284
+source,Mirror glass edge gasket,640
+source,Mirror glass edge gasket.001,640
+source,Mirror indicator lens,1184
+source,Mirror indicator lens.001,1184
+source,Mirror orange safety film,1184
+source,Mirror orange safety film.001,1184
+source,Moulded dark rear valance,188
+source,Moulded side window rubber channel,744
+source,Moulded side window rubber channel.001,612
+source,Moulded side window rubber channel.002,552
+source,Moulded side window rubber channel.003,744
+source,Moulded side window rubber channel.004,612
+source,Moulded side window rubber channel.005,552
+source,Number plate,156
+source,Number plate backing,188
+source,Orange front apron,44
+source,Orange front apron.001,44
+source,Orange rear corner marking,44
+source,Orange rear corner marking.001,44
+source,Orange rocker insert,188
+source,Orange rocker insert.001,188
+source,Padded door insert,156
+source,Padded door insert.001,156
+source,Padded door insert.002,156
+source,Padded door insert.003,156
+source,Padded steering hub,156
+source,Painted front parking sensor,284
+source,Painted front parking sensor.001,284
+source,Painted front parking sensor.002,284
+source,Painted front parking sensor.003,284
+source,Painted headlamp washer lid,28
+source,Painted headlamp washer lid.001,28
+source,Painted steel roof,3888
+source,Passenger lower dashboard,668
+source,Passenger lower dashboard footwell lining,188
+source,Plain graphite centre cap,380
+source,Plain graphite centre cap.001,380
+source,Plain graphite centre cap.002,380
+source,Plain graphite centre cap.003,380
+source,Portrait display surround,188
+source,Portrait touchscreen,156
+source,Radiator core,188
+source,Raked front windscreen,68
+source,Rear bumper red reflector,188
+source,Rear bumper red reflector.001,188
+source,Rear bumper satin load edge,60
+source,Rear door outer shut joint,1064
+source,Rear door outer shut joint.001,1064
+source,Rear door privacy glass,816
+source,Rear door privacy glass.001,816
+source,Rear fleet plate,156
+source,Rear proximity sensor,236
+source,Rear proximity sensor.001,236
+source,Rear proximity sensor.002,236
+source,Rear proximity sensor.003,236
+source,Rear roof spoiler,188
+source,Rear wiper arm,44
+source,Rear wiper blade,44
+source,Rear wiper spindle,284
+source,Recessed five-bolt hub,380
+source,Recessed five-bolt hub.001,380
+source,Recessed five-bolt hub.002,380
+source,Recessed five-bolt hub.003,380
+source,Recessed graphite grille frame,264
+source,Roof side rail,60
+source,Roof side rail.001,60
+source,Rotor mounting bell,380
+source,Rotor mounting bell.001,380
+source,Rotor mounting bell.002,380
+source,Rotor mounting bell.003,380
+source,Rounded raised instrument cowl,188
+source,Rounded touring tire with four drainage grooves,3584
+source,Rounded touring tire with four drainage grooves.001,3584
+source,Rounded touring tire with four drainage grooves.002,3584
+source,Rounded touring tire with four drainage grooves.003,3584
+source,Satin grille vane,188
+source,Satin grille vane.001,188
+source,Satin grille vane.002,188
+source,Satin grille vane.003,188
+source,Satin grille vane.004,188
+source,Satin grille vane.005,188
+source,Satin grille vane.006,188
+source,Satin grille vane.007,188
+source,Satin grille vane.008,188
+source,Satin grille vane.009,188
+source,Satin grille vane.010,188
+source,Satin grille vane.011,188
+source,Satin grille vane.012,188
+source,Satin grille vane.013,188
+source,Satin grille vane.014,188
+source,Satin grille vane.015,188
+source,Satin grille vane.016,188
+source,Satin grille vane.017,188
+source,Satin grille vane.018,188
+source,Sculpted dashboard upper pad,1588
+source,Seat back with side bolster,188
+source,Seat back with side bolster.001,188
+source,Seat head restraint,188
+source,Seat head restraint.001,188
+source,Selector folded leather gaiter,92
+source,Selector metallic aperture frame,232
+source,Selector padded grip,188
+source,Selector satin side cheek,156
+source,Selector satin side cheek.001,156
+source,Shared B pillar door joint,392
+source,Shared B pillar door joint.001,392
+source,Spoiler dark underside,188
+source,Stamped panels,15672
+source,Steering thumb button,188
+source,Steering thumb button.001,188
+source,Steering thumb button.002,188
+source,Steering thumb button.003,188
+source,Swept headlamp daytime blade,76
+source,Swept headlamp daytime blade.001,76
+source,Swept headlamp optical housing,196
+source,Swept headlamp optical housing.001,196
+source,Tail lamp clear reverse strip,24
+source,Tail lamp clear reverse strip.001,24
+source,Tail lamp contoured lower housing,640
+source,Tail lamp contoured lower housing.001,640
+source,Tail lamp flat pillar lens surround,188
+source,Tail lamp flat pillar lens surround.001,188
+source,Tail lamp flat red light guide,188
+source,Tail lamp flat red light guide.001,188
+source,Tail lamp lower red optical field,224
+source,Tail lamp lower red optical field.001,224
+source,Tailgate glass,68
+source,Tailgate inset handle,188
+source,Tailgate panel shut line,124
+source,Tailgate plate trim,188
+source,Tailgate rear camera window,188
+source,Tailgate registration face,156
+source,Tapered steering spoke,220
+source,Tapered steering spoke.001,220
+source,Tapered steering spoke.002,188
+source,Three-spoke steering rim,704
+source,Track chevron,44
+source,Track chevron.001,44
+source,Wheel bolt recess,188
+source,Wheel bolt recess.001,188
+source,Wheel bolt recess.002,188
+source,Wheel bolt recess.003,188
+source,Wheel bolt recess.004,188
+source,Wheel bolt recess.005,188
+source,Wheel bolt recess.006,188
+source,Wheel bolt recess.007,188
+source,Wheel bolt recess.008,188
+source,Wheel bolt recess.009,188
+source,Wheel bolt recess.010,188
+source,Wheel bolt recess.011,188
+source,Wheel bolt recess.012,188
+source,Wheel bolt recess.013,188
+source,Wheel bolt recess.014,188
+source,Wheel bolt recess.015,188
+source,Wheel bolt recess.016,188
+source,Wheel bolt recess.017,188
+source,Wheel bolt recess.018,188
+source,Wheel bolt recess.019,188
+source,Window rocker switch,188
+source,Window rocker switch.001,188
+source,Window rocker switch.002,188
+source,Window rocker switch.003,188
+source,Window rocker switch.004,188
+source,Window rocker switch.005,188
+source,Window switch bezel,188
+source,Window switch bezel.001,188
+source,Window switch bezel.002,188
+source,Window switch bezel.003,188
+source,Window waist gasket,76
+source,Window waist gasket.001,76
+export,Blue lightbar outer lens,188
+export,Blue lightbar outer lens.001,188
+export,Bonnet doctor marking,186
+export,Clear curved headlamp lens,36
+export,Clear curved headlamp lens.001,36
+export,Console closed cup well,316
+export,Console closed cup well.001,316
+export,Dashboard vent metallic rim,272
+export,Dashboard vent metallic rim.001,272
+export,Dashboard vent metallic rim.002,272
+export,Dashboard vent metallic rim.003,272
+export,Doctor side marking,192
+export,Doctor side marking.001,189
+export,Fixed rear quarter privacy glass,736
+export,Fixed rear quarter privacy glass.001,736
+export,Front door curved safety glass,992
+export,Front door curved safety glass.001,992
+export,Front sculpted backrest,900
+export,Front sculpted backrest.001,900
+export,Front sculpted cushion,660
+export,Front sculpted cushion.001,660
+export,Hazard outline,48
+export,Headlamp LED optical centre,156
+export,Headlamp LED optical centre.001,156
+export,Headlamp LED optical centre.002,156
+export,Headlamp LED optical centre.003,156
+export,Headlamp LED optical centre.004,156
+export,Headlamp LED optical centre.005,156
+export,Raked front windscreen,68
+export,Rear door privacy glass,816
+export,Rear door privacy glass.001,816
+export,Rotor mounting bell,380
+export,Rotor mounting bell.001,380
+export,Rotor mounting bell.002,380
+export,Rotor mounting bell.003,380
+export,Rounded touring tire with four drainage grooves,3584
+export,Rounded touring tire with four drainage grooves.001,3584
+export,Rounded touring tire with four drainage grooves.002,3584
+export,Rounded touring tire with four drainage grooves.003,3584
+export,Static_Anthracite_seat_textile,860
+export,Static_Anthracite_seat_textile.001,3036
+export,Static_Blue_grille_warning_optics_unlit,1872
+export,Static_Cabin_satin_aluminium,4312
+export,Static_Centre_control_matte_plastic,1980
+export,Static_Console_dark_control_inset,1292
+export,Static_Console_ivory_symbols,768
+export,Static_Console_satin_polymer,580
+export,Static_Console_well_rubber,692
+export,Static_Cool_white_light_guides,1192
+export,Static_Dark_red_rear_optical_housing,1656
+export,Static_Diamond_cut_alloy,2228
+export,Static_Diamond_cut_alloy.001,2228
+export,Static_Diamond_cut_alloy.002,2228
+export,Static_Diamond_cut_alloy.003,2228
+export,Static_Diamond_cut_alloy.004,3092
+export,Static_Display_glass,312
+export,Static_Emergency_blue_lens,1880
+export,Static_Fluorescent_yellow_lacquer,23516
+export,Static_Front_seat_charcoal_leather,844
+export,Static_Gloss_graphite,4316
+export,Static_Gloss_graphite.001,4316
+export,Static_Gloss_graphite.002,4316
+export,Static_Gloss_graphite.003,4316
+export,Static_Gloss_graphite.004,27120
+export,Static_Graphite_trim,1004
+export,Static_Ivory_control_markings,628
+export,Static_Matte_air_outlet_plastic,8272
+export,Static_Matte_wheelhouse_liner,640
+export,Static_Mirror_opal_signal_lens,2368
+export,Static_Mirror_reflective_silver,312
+export,Static_Orange_red_safety_film,2920
+export,Static_Rear_red_light_guides,1576
+export,Static_Rough_cast_brake_caliper,1504
+export,Static_Satin_brake_steel,1332
+export,Static_Satin_brake_steel.001,1332
+export,Static_Satin_brake_steel.002,1332
+export,Static_Satin_brake_steel.003,1332
+export,Static_Soft_charcoal_dashboard,752
+export,Static_Soft_charcoal_dashboard.001,3112
+export,Static_Steering_wheel_satin_graphite,628
+export,Static_Teal_reflective_sheeting,22750
+export,Static_Tire_rubber,3816
+export,Tailgate glass,68

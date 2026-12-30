@@ -10,6 +10,7 @@ func run() -> void:
 	game._on_vehicle_selected(game.DOCTOR_CAR)
 	await game._start_game()
 	game.set_process(false)
+	check_closed_glazing(game.vehicle_model)
 	var driver: Node3D = game.road_driver
 	var car: Node3D = game.ambulance
 	var wheel: Node3D = game.cabin_wheel
@@ -94,3 +95,23 @@ func capture_meshes(stream: FileAccess, car: Node3D, group: Node3D, label: Strin
 		stream.store_pascal_string(label)
 		stream.store_pascal_string(str(group.get_path_to(part)))
 		stream.store_32(geometry[key])
+
+func check_closed_glazing(model: Node3D) -> void:
+	var count := 0
+	for pane: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		var finish := pane.get_active_material(0) as StandardMaterial3D
+		if not finish or not finish.resource_name.begins_with("Smoked blue glazing"):
+			continue
+		count += 1
+		assert(finish.cull_mode == BaseMaterial3D.CULL_BACK)
+		assert(is_equal_approx(finish.albedo_color.a, .38))
+		var axis := Vector3.RIGHT if pane.name.begins_with("Front door") else Vector3.BACK
+		var centre := pane.get_aabb().get_center() - axis + Vector3(.012,.008,.003)
+		var faces := pane.mesh.get_faces()
+		var hits := 0
+		for i in range(0, faces.size(), 3):
+			var hit = Geometry3D.ray_intersects_triangle(centre, axis, faces[i], faces[i+1], faces[i+2])
+			if hit != null:
+				hits += 1
+		assert(hits == 2)
+	assert(count == 4)

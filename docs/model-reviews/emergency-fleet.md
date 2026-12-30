@@ -82,3 +82,11 @@ On Linux Godot NG 26443087b, tests/ambulance_fittings.gd checked all three flat 
 Draw counts stayed equal. All three close views improved in both orders. The wider views show no consistent gain. These isolated measurements cannot establish gameplay FPS or Windows performance.
 
 The [in-game rear quarter](../verification/ambulance-unit-live.png) shows readable rear digits and thinner, partially aliased side digits at a grazing angle. Retain the existing score.
+
+## Doctor SUV glazing
+
+Compared with the Stockholm medical SUV linked under 61, double tint obscured the cabin. The windscreen, both front doors and tailgate now cull back faces at the original 0.38 alpha. The rear privacy panels are unchanged. [Original left, revised right](../verification/doctor-glass.jpg). Paint and markings still limit the score.
+
+Export with `--from-source` to retain the hand-finished master. The only GLB change is removal of doubleSided from Smoked blue glazing. Blender game QA passed with [184,709 triangles at each stage](../verification/doctor-triangles.csv). Unused slots, coincident vertices, UV overlap and hidden face warnings remain accepted for this material change because the binary mesh payload is identical. The dense wire view is hard to interpret. Godot seating tests checked two ray intersections per pane and the active materials. Headlamp tests and all 244 imports passed.
+
+Linux Godot NG Compatibility, 900×720, eight llvmpipe workers, ABBA BAAB, four settling and twelve measured frames per block. Front, side, rear and full vehicle means in ms were 69.33 → 69.36, 76.09 → 69.29, 92.28 → 87.82 and 66.24 → 58.26. Draw counts stayed at 168, 144, 265 and 199. The final view overlapped other tests. These isolated results cannot predict city or Windows FPS.

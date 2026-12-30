@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Remove double tint from the four closed doctor SUV windows](model-reviews/emergency-fleet.md#doctor-suv-glazing)
 - [x] [Curve the golf cart canopy supports and bumper and remove double tint](model-reviews/golf-cart.md#canopy-and-bumper)
 - [x] [Remove double tint on ten everyday cars and verify traffic and playable glazing](model-reviews/road-fleet.md#everyday-car-glazing)
 - [x] [Remove double tint from the hooklift and heavy recovery cabs](model-reviews/civic-fleet.md#closed-cab-glass)
