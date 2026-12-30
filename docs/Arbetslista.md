@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit pinned sling sockets and compare near and distant crane views](model-reviews/special-fleet.md#crane-sling-sockets)
 - [x] [Seat the crane sling link and check the lifted beam](model-reviews/special-fleet.md#crane-sling-connection)
 - [x] [Fold the pump boom side by side and test beam and pipe clearance](model-reviews/north-fleet.md#pump-transport-fold)
 - [x] [Seat the concrete pump slew bearing on the deck](model-reviews/north-fleet.md#pump-slew-bearing)

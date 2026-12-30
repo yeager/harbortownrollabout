@@ -313,11 +313,24 @@ func verify() -> void:
 
 func check_slings(crane) -> void:
 	assert(crane.master_link.visible and crane.slings.visible)
-	assert(crane.slings.get_child_count() == 2)
+	var near_rig := crane.slings.get_child(0) as MeshInstance3D
+	var far_rig := crane.slings.get_child(1) as MeshInstance3D
+	assert(near_rig.mesh.get_surface_count() == 1 and far_rig.mesh.get_faces().size() == 72)
+	assert(near_rig.visibility_range_end == far_rig.visibility_range_begin)
 	var ring: TorusMesh = crane.master_link.mesh
 	var joint: Vector3 = crane.master_link.global_position - Vector3.UP * (ring.outer_radius + ring.inner_radius) * .5
+	var vertices: PackedVector3Array = near_rig.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var half := vertices.size() >> 1
 	for i in 2:
-		var leg: MeshInstance3D = crane.slings.get_child(i)
-		var eye: Vector3 = crane.beam_load.to_global(Vector3(-1.21 if i == 0 else 1.21, .3005, 0))
-		assert(leg.to_global(Vector3.BACK * .5).distance_to(joint) < .001)
-		assert(leg.to_global(Vector3.FORWARD * .5).distance_to(eye) < .001)
+		var x := -1.21 if i == 0 else 1.21
+		var eye: Vector3 = crane.beam_load.to_global(Vector3(x,.245,0))
+		var pin := eye + eye.direction_to(joint) * .026
+		var pin_ends := 0
+		var rim := 0
+		for vertex in vertices.slice(i * half, (i + 1) * half):
+			var point: Vector3 = crane.slings.to_global(vertex)
+			if absf(absf(vertex.z) - .046) < .0001 and Vector2(point.x,point.y).distance_to(Vector2(pin.x,pin.y)) < .001:
+				pin_ends += 1
+			if point.distance_to(joint) < .012:
+				rim += 1
+		assert(pin_ends == 2 and rim > 0)

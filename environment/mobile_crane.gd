@@ -188,17 +188,42 @@ func build(town: Node3D, at: Vector3) -> void:
 	eye.ring_segments = 8
 	eye.material = city._material(STEEL,.66)
 	beam_load.add_child(slings)
-	for x in [-1.21,1.21]:
+	var leg_mesh := _sling_mesh()
+	var pair := SurfaceTool.new()
+	var distant := SurfaceTool.new()
+	distant.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var cable := BoxMesh.new()
+	cable.size = Vector3(.024,EYE_CENTER.distance_to(SLING_JOINT) - PIN_OFFSET,.024)
+	pair.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for x in [EYE_CENTER.x,-EYE_CENTER.x]:
 		var loop := MeshInstance3D.new()
 		loop.name = "Cast-in lifting eye"
 		loop.mesh = eye
-		loop.position = Vector3(x,.245,0)
+		loop.position = Vector3(x,EYE_CENTER.y,0)
 		loop.rotation.x = PI*.5
 		beam_load.add_child(loop)
 		_box("Cast-in anchor plate",Vector3(.171,.025,.113),Vector3(x,.212,0),DARK,beam_load)
 		# The beam stays level at a fixed offset throughout the lift.
-		var sling := _box("Lifting sling",Vector3(.024,.024,1.0),Vector3.ZERO,GOLD,slings)
-		_line(sling,Vector3.UP*.576,Vector3(x,.3005,0))
+		var axis := loop.position.direction_to(SLING_JOINT)
+		var pin := loop.position + axis*PIN_OFFSET
+		var pose := Transform3D(Basis(axis.cross(Vector3.BACK),axis,Vector3.BACK), pin)
+		pair.append_from(leg_mesh, 0, pose)
+		pose.origin = (pin + SLING_JOINT)*.5
+		distant.append_from(cable, 0, pose)
+	var finish: Material = city._material(GOLD,.47)
+	for surface: SurfaceTool in [pair,distant]:
+		surface.set_material(finish)
+		var rig := MeshInstance3D.new()
+		rig.mesh = surface.commit()
+		# Use the same distance origin to avoid a gap at the switch.
+		rig.custom_aabb = AABB(Vector3(-1.22,.21,-.05),Vector3(2.44,.39,.10))
+		if surface == pair:
+			rig.name = "Pinned lifting slings"
+			rig.visibility_range_end = 5.0
+		else:
+			rig.name = "Distant lifting slings"
+			rig.visibility_range_begin = 5.0
+		slings.add_child(rig)
 	for angle in [PICKUP_ANGLE,DROP_ANGLE]:
 		var station := _at_angle(angle)
 		_box("Lift zone marking",Vector3(3.80,.018,1.26),station+Vector3.UP*.021,Color("#bd9a47"))
@@ -1040,11 +1065,42 @@ func _link(label: String, a: Vector3, b: Vector3, width: float, color: Color, pa
 	var part := _box(label,Vector3(width,width,a.distance_to(b)),(a+b)*.5,color,parent)
 	part.basis = Basis.looking_at(a.direction_to(b))
 
-func _line(line: MeshInstance3D, a: Vector3, b: Vector3) -> void:
-	line.position = (a+b)*.5
-	var direction := a.direction_to(b)
-	var up := Vector3.RIGHT if absf(direction.y) > .98 else Vector3.UP
-	line.basis = Basis.looking_at(direction,up).scaled_local(Vector3(1,1,a.distance_to(b)))
+# The pin bears against the inside of the eye in the direction of tension.
+const SLING_JOINT := Vector3(0,.576,0)
+const EYE_CENTER := Vector3(-1.21,.245,0)
+const PIN_OFFSET := .026
+
+func _sling_mesh() -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var length := EYE_CENTER.distance_to(SLING_JOINT) - PIN_OFFSET
+	var crosswise := Basis(Vector3.RIGHT, PI*.5)
+	var part := CylinderMesh.new()
+	part.rings = 0
+	part.radial_segments = 12
+	part.height = .092
+	part.top_radius = .013
+	part.bottom_radius = .013
+	surface.append_from(part, 0, Transform3D(crosswise, Vector3.ZERO))
+	# Rounded cheeks straddle the 33 mm eye stock and meet a tapered socket.
+	for side in [-1,1]:
+		var offset: Vector3 = Vector3.BACK * (.029 * side)
+		part.height = .018
+		part.top_radius = .021
+		part.bottom_radius = .021
+		surface.append_from(part, 0, Transform3D(crosswise, offset))
+		var cheek := BoxMesh.new()
+		cheek.size = Vector3(.042,.077,.018)
+		surface.append_from(cheek, 0, Transform3D(Basis.IDENTITY, offset + Vector3.UP*.0385))
+	part.height = .091
+	part.bottom_radius = .039
+	part.top_radius = .014
+	surface.append_from(part, 0, Transform3D(Basis.IDENTITY, Vector3.UP*.1165))
+	part.height = length - .162
+	part.bottom_radius = .011
+	part.top_radius = .011
+	surface.append_from(part, 0, Transform3D(Basis.IDENTITY, Vector3.UP*(.162 + part.height*.5)))
+	return surface.commit()
 
 func _at_angle(angle: float) -> Vector3:
 	return Vector3(sin(angle)*RADIUS,0,cos(angle)*RADIUS)
