@@ -20531,11 +20531,11 @@ func _crawler_clear() -> bool:
 	for span in OPEN_WATER:
 		if _shore_overlap(span, hull.get_center(), half_extent) > .01:
 			return false
-	for i in building_bounds.size():
+	for i: int in _obstacle_slots_in_area(footprint, walking_building_grid, building_bounds.size(), walking_building_count):
 		if i != excavator_wall and hull.intersects(building_bounds[i]):
 			return false
-	for obstacle in roadside_solids:
-		if hull.intersects(obstacle):
+	for i: int in _obstacle_slots_in_area(footprint, walking_roadside_grid, roadside_solids.size(), walking_roadside_count):
+		if hull.intersects(roadside_solids[i]):
 			return false
 	for i in parked_cars.size():
 		if parked_cars[i].visible and hull.intersects(_parked_bounds(i)):
