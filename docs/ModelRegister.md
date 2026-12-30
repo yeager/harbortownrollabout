@@ -180,7 +180,7 @@
 | [compact_convertible.glb](<../vehicles/compact_convertible.glb>) | 198,280 | 20 | 0 |
 | [crawler_excavator.glb](<../vehicles/crawler_excavator.glb>) | 93,932 | 19 | 0 |
 | [dam_pickup.glb](<../vehicles/dam_pickup.glb>) | 86,766 | 21 | 0 |
-| [dassa_dunge.glb](<../vehicles/dassa_dunge.glb>) | 12,296 | 6 | 0 |
+| [dassa_dunge.glb](<../vehicles/dassa_dunge.glb>) | 12,520 | 6 | 0 |
 | [doctor_suv.glb](<../vehicles/doctor_suv.glb>) | 184,709 | 38 | 0 |
 | [electric_kick_scooter.glb](<../vehicles/electric_kick_scooter.glb>) | 38,692 | 11 | 0 |
 | [electric_sedan.glb](<../vehicles/electric_sedan.glb>) | 71,300 | 28 | 0 |
@@ -228,7 +228,7 @@
 | [raggarbil.glb](<../vehicles/raggarbil.glb>) | 45,092 | 13 | 0 |
 | [rally_coupe.glb](<../vehicles/rally_coupe.glb>) | 180,020 | 21 | 2 |
 | [refuse_truck.glb](<../vehicles/refuse_truck.glb>) | 136,024 | 24 | 1 |
-| [renaud_tindra.glb](<../vehicles/renaud_tindra.glb>) | 12,620 | 6 | 0 |
+| [renaud_tindra.glb](<../vehicles/renaud_tindra.glb>) | 12,844 | 6 | 0 |
 | [rescue_hovercraft_fan.glb](<../vehicles/rescue_hovercraft_fan.glb>) | 196 | 1 | 0 |
 | [rescue_hovercraft_hull.glb](<../vehicles/rescue_hovercraft_hull.glb>) | 532 | 1 | 0 |
 | [rescue_hovercraft_rudder.glb](<../vehicles/rescue_hovercraft_rudder.glb>) | 56 | 1 | 0 |
@@ -264,7 +264,7 @@
 | [tipper_grille.glb](<../vehicles/tipper_grille.glb>) | 340 | 1 | 0 |
 | [tipper_lamp.glb](<../vehicles/tipper_lamp.glb>) | 428 | 1 | 0 |
 | [tipper_tread.glb](<../vehicles/tipper_tread.glb>) | 268 | 1 | 0 |
-| [toya_ylva.glb](<../vehicles/toya_ylva.glb>) | 12,092 | 6 | 0 |
+| [toya_ylva.glb](<../vehicles/toya_ylva.glb>) | 12,316 | 6 | 0 |
 | [track_coupe.glb](<../vehicles/track_coupe.glb>) | 125,445 | 21 | 0 |
 | [track_tamper_bank.glb](<../vehicles/track_tamper_bank.glb>) | 212 | 1 | 0 |
 | [track_tamper_cab.glb](<../vehicles/track_tamper_cab.glb>) | 892 | 1 | 0 |

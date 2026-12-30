@@ -103,14 +103,14 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Amphibious rescue vehicle | 70 | 60 | 70 | 60 | 65 | 75 | **60/100** | 40 | [Cockpit and paddle wheels](model-reviews/amphibious-rescue-20261226.md#cockpit-and-paddle-wheels) |
 | Rescue hovercraft | 70 | 65 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Cockpit and skirt](model-reviews/rescue-hovercraft-20261226.md#cockpit-and-skirt) |
 | City hatchback | 70 | 60 | 70 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 66](model-reviews/road-fleet.md#city-hatchback-tailgate) |
-| Mini hatchback | 65 | 55 | 75 | 60 | 55 | 75 | **55/100** | 45 | [Road ID 67](model-reviews/road-fleet.md#remaining-street-trim-checks) |
-| Hybrid hatchback | 60 | 55 | 70 | 60 | 55 | 75 | **55/100** | 45 | [Road ID 68](model-reviews/road-fleet.md#remaining-street-trim-checks) |
+| Mini hatchback | 65 | 60 | 75 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 67](model-reviews/road-fleet.md#rear-window-fittings) |
+| Hybrid hatchback | 60 | 60 | 70 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 68](model-reviews/road-fleet.md#rear-window-fittings) |
 | Family hatchback | 65 | 60 | 70 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 69](model-reviews/road-fleet.md#family-hatchback-rear-lamps) |
 | Compact estate | 70 | 60 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 70](model-reviews/road-fleet.md#everyday-trim-materials) |
 | Large estate | 70 | 60 | 60 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 71](model-reviews/road-fleet.md#remaining-street-trim-checks) |
 | Family sedan | 65 | 60 | 70 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 72](model-reviews/road-fleet.md#everyday-trim-materials) |
 | Compact crossover | 65 | 60 | 75 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 73](model-reviews/road-fleet.md#remaining-street-trim-checks) |
-| Compact SUV | 60 | 55 | 70 | 60 | 55 | 75 | **55/100** | 45 | [Road ID 74](model-reviews/road-fleet.md#everyday-trim-materials) |
+| Compact SUV | 60 | 60 | 70 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 74](model-reviews/road-fleet.md#rear-window-fittings) |
 | Passenger van | 70 | 65 | 65 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 75](model-reviews/road-fleet.md#everyday-trim-materials) |
 | Golf cart | 75 | 70 | 75 | 65 | 70 | 75 | **65/100** | 35 | [Road ID 76](model-reviews/golf-cart.md#upholstery-and-materials) |
 | Tuk-tuk | 75 | 70 | 80 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 77](model-reviews/city-and-course-vehicles.md) |
@@ -298,14 +298,14 @@ All 105 gallery slots have a provisional six-axis review. Links in the final col
 | 84 | Amphibious rescue vehicle | Site `amphibious_rescue` | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 85 | Rescue hovercraft | Site `rescue_hovercraft` | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 86 | City hatchback | Road ID 66 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 87 | Mini hatchback | Road ID 67 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 88 | Hybrid hatchback | Road ID 68 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 87 | Mini hatchback | Road ID 67 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 88 | Hybrid hatchback | Road ID 68 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 89 | Family hatchback | Road ID 69 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 90 | Compact estate | Road ID 70 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 91 | Large estate | Road ID 71 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 92 | Family sedan | Road ID 72 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 93 | Compact crossover | Road ID 73 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 94 | Compact SUV | Road ID 74 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 94 | Compact SUV | Road ID 74 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 95 | Passenger van | Road ID 75 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 96 | Golf cart | Road ID 76 | [Provisional 65/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 97 | Tuk-tuk | Road ID 77 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |

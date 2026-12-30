@@ -242,6 +242,9 @@ def build(i,label,l,b,w,r,h,n,t):
                 wide = [.056+.025*v,.048,rear*(.83-.23*v)][post]
                 lo = Y+(1-v)*(belt(z)-h)-.017+.024*v
                 return_scale = .36 + .36*v if label == "Glimt" and post == 2 else 1
+                if post==2 and label in ("Tindra","Ylva","Dunge"):
+                    return_scale = .57+.23*v
+                    lo -= .049*(1-v)
                 rings.append([(s*(x+dx),lo,z+wide*k*return_scale) for dx,k in
                               [(-.054,-.95),(.016,-1),(.038,-.74),(.038,.74),(.009,1),(-.054,.94)]])
             dark = post==1 or (i in (1,7) and post==2)
@@ -316,6 +319,36 @@ def build(i,label,l,b,w,r,h,n,t):
             rings.append([(x*X,high,z+sign*(dz+.056*(1-X**2))) for dz,path in
                          [(-.009,range(-4,5)),(.009,range(4,-5,-1))] for j in path for X in [j*.246]])
         glass.loft(rings,'9cc5db')
+    if label in ("Tindra","Ylva","Dunge"):
+        # Follow the outer facet boundaries of the first full backlight row.
+        # The rubber lip seats 0.4 mm into the glass across its entire length.
+        edge = rings[1][9:14]
+        height = edge[-1][1]
+        reach = .58 if label=="Dunge" else .51
+        def surface(x):
+            for (right,_,zr),(left,_,zl) in zip(edge,edge[1:]):
+                if left <= x <= right:
+                    return zl+(zr-zl)*(x-left)/(right-left)
+            raise ValueError("Rear blade outside the glass")
+        stations = [.076]+[x for x,_,_ in reversed(edge) if .076<x<reach]+[reach]
+        trim.loft([[(x,height+dy,surface(x)+dz) for dy,dz in
+                    [(-.001,-.0004),(-.012,.021),(-.007,.03),(.007,.03),
+                     (.012,.021),(.001,-.0004)]] for x in stations],TYRE)
+        # The pivot sits just above the lower window seal.
+        _,yb,zb = rings[0][13]
+        pivot_y = yb+.29*(height-yb)
+        pivot_z = zb+.29*(surface(0)-zb)
+        trim.rod((0,pivot_y,pivot_z-.012),(0,pivot_y,pivot_z+.046),.032,DARK,12)
+        middle = reach*.59
+        trim.loft([[(x,y0+dy,z0+dz) for dy,dz in
+                    [(-r,-.01),(-r,.011),(r,.011),(r,-.01)]]
+                   for x,y0,z0,r in [(0,pivot_y,pivot_z+.037,.019),
+                                    (.086,pivot_y+.039,pivot_z+.028,.016),
+                                    (middle,height,surface(middle)+.033,.011)]],DARK)
+        seal = [Vector(a).lerp(Vector(b),.34) for a,b in zip(rings[0][9:],rings[1][9:])]
+        trim.loft([[(x*.98,y0+dy,z0+dz) for dy,dz in
+                    [(-.059,-.014),(-.052,.046),(.014,.014),(.017,-.015)]]
+                   for x,y0,z0 in seal],DARK)
     if label == "Pinna":
         # The short, upright backlight curves away from the centre pivot.
         trim.loft([[(x,y,d+.063-.056*(x/(w-.074))**2+dz)
@@ -544,7 +577,15 @@ def build(i,label,l,b,w,r,h,n,t):
         else:
             strip(trim,s,1,[(x+(.01 if x!=tails[0][0] else -.01),v,width+.065) for x,v,width in tails],DARK,.034)
             strip(stop,s,1,tails,white,.051)
-            strip(reverse,s,1,[(.428,t-.403,.047),(.593,t-.396,.042)],white,.048)
+            if label in ("Tindra","Ylva","Dunge"):
+                lens = {
+                    "Tindra":[(.463,.81,.02),(.493,.806,.044),(.664,.803,.042),(.708,.802,.018)],
+                    "Ylva":[(.348,.867,.014),(.407,.871,.033),(.559,.884,.033),(.642,.903,.012)],
+                    "Dunge":[(.587,.931,.022),(.62,.928,.043),(.758,.932,.04),(.799,.94,.014)],
+                }[label]
+                strip(reverse,s,1,lens,white,.061)
+            else:
+                strip(reverse,s,1,[(.428,t-.403,.047),(.593,t-.396,.042)],white,.048)
         if i == 6:
             # Lower return of the rear light and the two recessed exhaust finishes.
             strip(stop,s,1,[(.57,.82,.039),(.773,.832,.059),(.884,.864,.098)],white,.054)

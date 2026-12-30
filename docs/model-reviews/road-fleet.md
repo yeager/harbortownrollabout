@@ -234,3 +234,17 @@ The [rear view from Trull Car Sales](https://www.trullcarsales.co.uk/product/fia
 Blender and GLB wheel sweeps passed for all ten everyday cars. The city wiper check measured 0.348–0.549 mm of contact at 101 stations on both versions. The everyday car scenario checks the centre and four corners of each rear indicator against the tail lamp mesh. Everyday traffic and turn indicator scenarios passed.
 
 The revised mesh register adds 386 triangles and no material. Fittings use 8,398 triangles, enamel 2,444, glazing 512, steering rim 416, tail lamps 136, reversing lamps 88, headlamps 88 and four wheels 860 each. The total is 12,942 unique triangles or 15,522 with wheel instances. Blender checks passed for all eleven objects. We kept the 24 existing pairs of opposing faces at closed fittings and the GLB split vertices at shading and UV seams.
+
+## Rear window fittings
+
+[Original left and revised right](../verification/rear-window-fittings.jpg), top to bottom. Reference photos informed the rear glass, parked blades and lamp shapes.
+
+* 67. [Mini hatchback](https://www.cars.ie/listing-2018-renault-twingo-dynamique-900cc-petrol-automatic-5dr-9-950-852180) has narrower black pillars and a short reversing strip inside each rounded lens. The front lamp rings remain large.
+* 68. [Hybrid hatchback](https://yeecar.com.au/Car/24732) has a slimmer rear corner and swept reversing strips. The lower intake still lacks depth.
+* 74. [Compact SUV](https://www.caradisiac.com/presentation-video-dacia-duster-2024-impossible-de-ne-pas-craquer-205572.htm) has a longer blade and reversing strips integrated above the vertical lamp branches. The protective arch ends remain abrupt.
+
+Detail and likeness rise from 55 to 60 on each vehicle. The wipers are static. All three keep six materials and eleven instanced mesh primitives each. Each adds 224 triangles, including the seal and working reverse lenses. No frame rate gain is claimed.
+
+Blender QA passed on all three sources and reimported GLBs with existing internal joint faces and export seam splits. In each format tools/check_city_wiper.py sampled 101 points per blade at about 0.40 mm compression and 50 points along each new arm. An intermediate build with missing arms passed the blade check and failed the new arm check. The original city hatchback blade remains covered.
+
+[Street views](../verification/rear-window-street.jpg) from pinned Godot NG 26443087b on Linux Compatibility. Both drivers and indicator fit checks passed. The ten-car traffic run measured zero moving and parked overlap and a worst bridge contact error below 0.014 mm across 16,000 samples.
