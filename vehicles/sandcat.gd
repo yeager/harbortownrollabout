@@ -22,12 +22,16 @@ func _fit_surfaces() -> void:
 	for part: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		for surface in part.mesh.get_surface_count():
 			var source := part.mesh.surface_get_material(surface) as StandardMaterial3D
-			if not source or source.resource_name not in ["Sandcat_armored_glass", "Sandcat_midnight_blue"]:
+			if not source:
+				continue
+			# The fixed trim and wheel rubber are closed. Other meshes sharing
+			# the black trim material include open edges and stay two-sided.
+			var closed_trim := source.resource_name == "Sandcat_black_armor_trim" and part.name == "Sandcat_fixed_01"
+			if not closed_trim and source.resource_name not in ["Sandcat_armored_glass", "Sandcat_midnight_blue", "Sandcat_tire_rubber"]:
 				continue
 			if not finishes.has(source):
 				var finish := source.duplicate() as StandardMaterial3D
-				if source.resource_name == "Sandcat_armored_glass":
-					# Closed panes already provide one outward face on each side.
+				if source.resource_name != "Sandcat_midnight_blue":
 					finish.cull_mode = BaseMaterial3D.CULL_BACK
 				else:
 					finish.metallic = 0.0

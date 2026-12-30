@@ -107,6 +107,8 @@ func _check_surfaces(model: Node3D) -> void:
 	var paint: StandardMaterial3D
 	var panels := 0
 	var glazing := 0
+	var closed_trim := 0
+	var tyres := 0
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		for surface in part.mesh.get_surface_count():
 			var source := part.mesh.surface_get_material(surface) as StandardMaterial3D
@@ -123,16 +125,34 @@ func _check_surfaces(model: Node3D) -> void:
 			elif source.resource_name == "Sandcat_armored_glass":
 				assert(finish != source and finish.cull_mode == BaseMaterial3D.CULL_BACK)
 				assert(finish.albedo_color == source.albedo_color and is_equal_approx(finish.albedo_color.a, .38))
-				# Every directed edge must have a matching reverse face on the pane.
-				var faces := part.mesh.get_faces()
-				var edges := {}
-				for i in range(0, faces.size(), 3):
-					for j in 3:
-						var edge := [faces[i+j], faces[i+(j+1)%3]]
-						assert(not edges.has(edge))
-						edges[edge] = true
-				assert(not edges.is_empty())
-				for edge in edges:
-					assert(edges.has([edge[1], edge[0]]))
+				_check_closed_surface(part.mesh, surface, true)
 				glazing += 1
-	assert(panels == 2 and glazing == 1)
+			elif source.resource_name == "Sandcat_tire_rubber":
+				assert(finish.cull_mode == BaseMaterial3D.CULL_BACK)
+				_check_closed_surface(part.mesh, surface)
+				tyres += 1
+			elif source.resource_name == "Sandcat_black_armor_trim":
+				if part.name == "Sandcat_fixed_01":
+					assert(finish.cull_mode == BaseMaterial3D.CULL_BACK)
+					_check_closed_surface(part.mesh, surface)
+					closed_trim += 1
+				else:
+					assert(finish == source)
+	assert(panels == 2 and glazing == 1 and tyres == 4 and closed_trim == 1)
+
+func _check_closed_surface(mesh: Mesh, surface: int, unique_edges := false) -> void:
+	# Use only the selected surface. The steel wheel inserts have open edges.
+	var arrays := mesh.surface_get_arrays(surface)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var edges := {}
+	for i in range(0, indices.size(), 3):
+		for j in 3:
+			var edge := [points[indices[i+j]], points[indices[i+(j+1)%3]]]
+			if unique_edges:
+				assert(not edges.has(edge))
+			# Some tread blocks share a quantized edge after import. Count both directions.
+			edges[edge] = edges.get(edge, 0) + 1
+	assert(not edges.is_empty())
+	for edge in edges:
+		assert(edges[edge] == edges.get([edge[1], edge[0]], 0))

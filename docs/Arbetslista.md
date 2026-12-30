@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Cull hidden tyre and trim faces on the armoured police vehicle](model-reviews/emergency-fleet.md#armoured-vehicle-hidden-faces)
 - [x] [Improve armoured police vehicle glazing and paint](model-reviews/emergency-fleet.md#armoured-police-vehicle-surfaces)
 - [x] [Limit distant brake hardware while preserving doctor SUV discs](model-reviews/emergency-fleet.md#doctor-suv-brake-detail). Seating, headlamps and hospital handoff passed.
 - [x] [Review doctor SUV paint and preserve separate safety markings](model-reviews/emergency-fleet.md#doctor-suv-paint)

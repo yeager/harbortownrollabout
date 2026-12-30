@@ -140,3 +140,20 @@ Timings varied across blocks. These isolated draws and frame times do not establ
 Baseline a9e0396b. All ten connected glass shells in the GLB have positive signed volume and paired opposite edges across 408 triangles. Cull inward views of the back faces, preserving 0.38 alpha. The two navy panel meshes share a dielectric finish with mapped roughness and normal detail. Keep the original two-sided rendering on the panels because one contains open edges.
 
 Pinned NG 26443087b on Linux Compatibility, 960 × 760 llvmpipe. Four alternating ten-frame batches per version in each isolated view retained 38, 38, 36 and 37 draws. Median frame times in ms were 16.79 → 16.63, 16.61 → 16.47, 16.18 → 15.58 and 16.63 → 16.67. These near-refresh timings do not establish an FPS improvement. The city views are for appearance only. Model, driving, yard exit and seven-locale gallery tests passed.
+
+## Armoured vehicle hidden faces
+
+Baseline eef3ae96. The four rubber surfaces contain 29,952 triangles in 260 closed components. The main black trim surface contains 24,016 triangles in 171 closed components. Every component has positive signed volume in the GLB and paired oppositely directed edges. Imported positions coincide on 64 directed edges per tyre and six on the trim. Counting both directions with multiplicity leaves no unmatched edges. The model test checks this separately per surface and keeps the stricter unique-edge requirement for glass. Other black trim and the steel inserts include open surfaces and retain their original materials.
+
+[Six inspection views](../verification/armoured-closed-trim.jpg). Pinned NG 26443087b on Linux Compatibility, 960 × 760, eight llvmpipe workers and directional shadows. Compare the current assembly against the same assembly with the five new overrides cleared. Alternate four blocks per version with four settling and twelve measured frames, moving the camera 6 mm per frame then returning. The first prototype ran faster in the four exterior views and slightly slower in both wheel views. The table uses the installed implementation and reports median block time in ms. Pixel differences compare the first capture per version.
+
+| View | BAAB ABBA before → after | ABBA BAAB before → after | Pixels changed in each run |
+| --- | --- | --- | --- |
+| Front quarter | 50.00 → 46.15 | 54.36 → 43.37 | 3 |
+| Front | 45.71 → 36.66 | 52.36 → 40.27 | 1 |
+| Side | 52.65 → 41.49 | 52.86 → 45.42 | 1 |
+| Rear quarter | 53.32 → 47.30 | 59.63 → 54.98 | 1 |
+| Front wheel | 40.89 → 36.15 | 50.69 → 37.02 | 0 |
+| Rear wheel | 40.86 → 32.32 | 36.58 → 31.16 | 1 |
+
+Draws stayed at 76, 73, 95, 98, 44 and 30 respectively. No visible openings in the comparison. The model, driving, yard exit and seven-locale tests passed. These isolated results do not measure city frame time or Windows performance.
