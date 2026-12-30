@@ -270,6 +270,8 @@ func _check_shop(game: Node3D) -> void:
 func _check_nozzles(game: Node3D) -> void:
 	var groups := game.find_children("Nozzle fine fittings", "Node3D", true, false)
 	assert(groups.size() == 24)
+	var profiles := {}
+	var finishes := {}
 	for fittings: Node3D in groups:
 		var parts := fittings.find_children("*", "MeshInstance3D", true, false)
 		assert(parts.size() == 25)
@@ -285,8 +287,17 @@ func _check_nozzles(game: Node3D) -> void:
 				assert(backing.intersects(piece.transform * piece.get_aabb()))
 				walls += 1
 		assert(walls == 2)
-		assert(holder.has_node("Fuel nozzle molded grip"))
-		assert(holder.has_node("Rounded fuel nozzle trigger guard"))
+		var hood := holder.get_node("Fuel nozzle molded grip") as MeshInstance3D
+		var guard := holder.get_node("Rounded fuel nozzle trigger guard") as MeshInstance3D
+		var swivel := fittings.get_node("Nozzle swivel hex coupling") as MeshInstance3D
+		var rings := parts.filter(func(part): return part.mesh is TorusMesh)
+		assert(rings.size() == 1)
+		for piece: MeshInstance3D in [hood, guard, swivel, rings[0]]:
+			profiles[piece.mesh] = profiles.get(piece.mesh, 0) + 1
+		finishes[hood.material_override] = finishes.get(hood.material_override, 0) + 1
+	assert(profiles.size() == 4 and finishes.size() == 3)
+	for uses in profiles.values(): assert(uses == 24)
+	for uses in finishes.values(): assert(uses == 8)
 
 func _check_keypads(game: Node3D) -> void:
 	var readers := game.find_children("Payment keys", "MeshInstance3D", true, false)

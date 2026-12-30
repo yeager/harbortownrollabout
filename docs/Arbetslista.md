@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Share four meshes across the 24 fuel nozzles, benchmark assembly and review dispenser coverage and hose detail](model-reviews/fuel-station.md#shared-nozzle-geometry).
 - [x] [Replace the window decorations at Harbor Fuel with printed illustrations and check all seven languages](model-reviews/fuel-station.md#printed-window-posters).
 - [x] [Shape three distinct standard quay faces using the local Tripo portraits as references and verify feature clearance and distance detail](model-reviews/quay-residents-20261228.md#individual-face-profiles).
 - [x] [Give each western library a distinct masonry palette and reading room blind layout and compare day and night views](model-reviews/library-whole-building-20261227.md#western-branch-fronts).
@@ -2553,7 +2554,9 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [ ] [`lovtrad.glb`](../environment/lovtrad.glb)
 - [ ] [`polisstation.glb`](../environment/polisstation.glb)
 - [ ] [`pump_hose.obj`](../environment/pump_hose.obj)
+  - [Tested the first two reduced index sets on the sag variants. Retain the current meshes pending a better silhouette match.](model-reviews/fuel-station.md#hose-detail-trial)
 - [ ] [`pump_shell.obj`](../environment/pump_shell.obj)
+  - [Reviewed the cabinet with its controls, grade rack and hoses. The separate occlusion trial remains disabled.](model-reviews/fuel-station.md#dispenser-cabinets)
 - [ ] [`rullator.glb`](../environment/rullator.glb)
 - [ ] [`school.glb`](../environment/school.glb)
 - [ ] [`sjukhus.glb`](../environment/sjukhus.glb)

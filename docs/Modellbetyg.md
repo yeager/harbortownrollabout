@@ -197,6 +197,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Villa 16](model-reviews/villa-timber.md#room-light-and-blinds) | 70 | 60 | 70 | 60 | 60 | 65 | **60/100** |
 | [Villa 18](model-reviews/villa-timber.md#villa-18-garden-doors) | 65 | 65 | 70 | 60 | 60 | 65 | **60/100** |
 | [Venue](model-reviews/venue-whole-building-20261227.md#stair-side-terrace) | 65 | 65 | 70 | 55 | 55 | 70 | **55/100** |
+| [Fuel dispensers (four)](model-reviews/fuel-station.md#dispenser-cabinets) | 65 | 70 | 70 | 60 | 60 | 70 | **60/100** |
 | [Pump payment terminals (eight)](model-reviews/fuel-station.md#card-reader-display) | 65 | 70 | 70 | 60 | 60 | 65 | **60/100** |
 | [Quay railings](model-reviews/quay-rail.md) | 70 | 75 | 65 | 65 | 60 | 70 | **60/100** |
 | [Recovery trolley](model-reviews/fuel-station.md#recovery-trolley) | 70 | 65 | 70 | 60 | 60 | 70 | **60/100** |

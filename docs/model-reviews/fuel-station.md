@@ -199,3 +199,42 @@ Godot NG 26443087b on Linux Compatibility with eight llvmpipe workers at 960 × 
 | Inside | 1865 → 1844 | 81.23 → 81.65 | 87.03 → 88.09 | — | — |
 
 All ten isolated comparisons improved. Both wide views saved 56 draws but took longer in both orders, as did the interior inspection. Only the rocket close-up and the oblique night view improved in both city runs. Investigate the wide views on hardware before making a general FPS claim. This software renderer does not establish Windows performance.
+
+## Dispenser cabinets
+
+[Installed dispensers by day and night](../verification/station-cabinets.jpg). The [manufacturer's European dispenser brochure](https://www.gilbarco.com/eu/sites/gilbarco.com.eu/files/pdfs/sk700-ii-brochure-digital.pdf#page=3) gives a reference for the white meter cabinet, grouped coloured grips and hanging black hoses. The brochure also shows several control layouts. The comparison uses the conventional numeric display as its reference.
+
+The rounded white case, two display apertures, separate unit price strip and plain upper number plate read clearly from both sides. The yellow service panel echoes the canopy. The compact segmented keypad, conspicuously clean paint and lack of instructions or inspection marks weaken close views. The open gaps between hose holders are wider than on the reference. The game's cabinet and three grades are an original arrangement. For the assembled dispenser I estimate shape 65, detail 70, colour 70, material 60, likeness 60 and integration 70, giving **60/100**. The previously rated nozzles, payment terminals and overall site retain their scores.
+
+### Rejected cabinet occlusion trial
+
+The earlier [geometry merge trial](../test-reviews/dispenser-shadows-20261227.md) changed local material mapping. In this prototype the visible geometry, mapped finishes, labels and shadows are unchanged. Each of four opaque cabinets hides objects behind a box measuring 0.58 × 1.54 × 0.56 m in its local frame. Both holster recesses reach 0.30 m from the centre, so a box fitted to the full 0.83 m width would be unsafe. Bob found a closed original shell with 232 vertices and 460 triangles. The prototype test checked that even the box expanded by 5 mm clears each imported triangle's bounds at all four levels (460, 230, 114 and 56 triangles). The box is attached to the cabinet and registered with the existing camera guard. The guard bypasses viewport occlusion near a solid core, including within a metre of these boxes at the normal near plane.
+
+Godot NG 26443087b on Linux Compatibility, eight llvmpipe workers, 960 × 760, paused city, UI hidden. The first pump centre was (−137, 0.995, 12.79). Aim 0.30 m above it with a 52° field of view and 45 m far plane. Only the four dispenser boxes switch. Both runs started by putting the camera inside each cabinet and checking the bypass, then verifying culling resumed outside. Each fixed view warmed for six frames and ran ABBA BAAB, A off and B on. Five settling frames preceded eight timed frames per block. The second pass reversed both camera order and variant order. Values are median draws and median block means in milliseconds.
+
+| Offset in metres | Draws | Reverse draws | Time | Reverse time |
+| --- | --- | --- | --- | --- |
+| East (1.7, .32, 0) | 2988 → 2804 | 2988 → 2804 | 78.77 → 95.91 | 133.83 → 133.35 |
+| West (−1.7, .32, 0) | 2921 → 2443 | 2921 → 2443 | 100.01 → 99.87 | 94.92 → 102.63 |
+| Oblique (3, .6, 1.6) | 3009 → 2967 | 2954 → 2912 | 105.70 → 114.32 | 121.28 → 122.35 |
+| Centre lane (5, 1.1, 0) | 3889 → 3863 | 3889 → 3863 | 103.76 → 111.67 | 111.12 → 114.07 |
+| Shop approach (2, .8, −5) | 3694 → 3687 | 3694 → 3687 | 125.39 → 114.28 | 131.27 → 114.97 |
+| East night | 1746 → 1562 | 1746 → 1562 | 122.05 → 123.90 | 122.75 → 128.11 |
+| West night | 2131 → 1653 | 2131 → 1653 | 113.39 → 106.28 | 114.14 → 128.32 |
+| West approach (−4, .85, −.2) | 4033 → 3934 | 3739 → 3651 | 109.26 → 112.56 | 108.96 → 102.74 |
+
+The two orders gave 16 exact RGB matches in the captured pairs. Only the shop approach improved in both orders. A moving test used 18 positions from (−3.2, .65, −.62) to (−1.47, .39, .25) relative to the pump with the same aim, five settling frames and eight sweeps per variant per light setting. Average draws fell from 3,367 to 3,274 by day and 2,425 to 2,281 at night. Median sweep times per frame changed from 98.36 to 103.82 ms by day and 120.83 to 113.07 ms at night. The first daytime control sweep reached 248 ms per frame while the scene settled. Given the mixed results and additional camera bypass zones, the boxes and their test changes were removed.
+
+### Hose detail trial
+
+The centre hose uses the original imported mesh. The two sag variants rebuild the surface without the imported distance levels. An isolated prototype reused the first two reduced index sets for those sixteen hoses. With 24 hoses arranged in eight groups and 32 timed frames per block, total triangles fell from 9,600 to 5,760 at both 12 and 18 m. Median block means changed from 3.25 to 3.12 ms and 3.03 to 3.37 ms respectively. The silhouettes changed at 8 m. The existing hose geometry stays in use.
+
+### Shared nozzle geometry
+
+All 24 nozzle assemblies use one set of four immutable meshes for the grip shell, trigger guard, swivel and collar. A station build now creates four meshes for these parts instead of 96. Each instance retains its own transform, the original material assignment, visibility range and hose routing. All three fuel colours remain visible on both sides.
+
+A headless test built 24 assemblies per sample, including creation of the shared geometry. It used the original and new construction functions in ABBA BAAB order with one warm-up sequence and four measured sequences. Both ran in the same process with common test finishes and a placeholder hose mesh. Timing excluded freeing and validation. The median for 16 samples each fell from 7.28 to 3.29 ms. The two ranges were 7.01–9.13 and 3.02–3.97 ms. Local transforms, surface array hashes, albedo colours and visibility ranges matched. This measures construction of the nozzles only.
+
+[Six in-game views](../verification/station-nozzle-meshes.jpg) with the cabinet trial removed. In the paused city, compare separate copies of the four meshes against shared resources with identical surface arrays. Both sides of the rack, centre lane, shop approach and night close-up matched exactly. The oblique view differed at one pixel out of 729,600 with a maximum channel change of 25. Draw counts matched in all six pairs. The wrapper reported status 143 while Godot was still running. Godot completed all 48 samples and 12 captures with no logged errors. The graphical pump test ran concurrently during part of this comparison. The mixed frame times do not establish an FPS improvement on Linux or Windows.
+
+The headless and graphical pump price scenarios checked all seven languages, all 24 nozzles, the three grade finishes and the wash lane. The test requires 24 uses of each shared mesh and eight uses of each grip finish.

@@ -7914,7 +7914,34 @@ func _pump_trigger_guard_mesh(heel: Vector3, bend: Vector3, head: Vector3) -> Ar
 				surface.add_index(corner)
 	return surface.commit()
 
-func _add_pump_nozzle(face: Node3D, hose_mesh: Mesh, grip: StandardMaterial3D, rubber: StandardMaterial3D, steel: StandardMaterial3D, graphite: Color) -> void:
+# All 24 nozzles have identical profiles. Only their hose sag and grip finishes vary.
+class NozzleGeometry:
+	const HEEL := Vector3(.45,1.01,-.10)
+	const HEAD := Vector3(.395,1.23,-.16)
+	const GUARD := Vector3(.413,1.07,-.24)
+	var shell: ArrayMesh
+	var trigger_guard: ArrayMesh
+	var swivel := CylinderMesh.new()
+	var collar := TorusMesh.new()
+
+func _make_nozzle_geometry(steel: StandardMaterial3D) -> NozzleGeometry:
+	var geometry := NozzleGeometry.new()
+	geometry.shell = _pump_nozzle_shell(NozzleGeometry.HEEL, NozzleGeometry.HEAD)
+	geometry.trigger_guard = _pump_trigger_guard_mesh(NozzleGeometry.HEEL, NozzleGeometry.GUARD, NozzleGeometry.HEAD)
+	geometry.swivel.top_radius = .039
+	geometry.swivel.bottom_radius = .039
+	geometry.swivel.height = .033
+	geometry.swivel.radial_segments = 6
+	geometry.swivel.rings = 0
+	geometry.swivel.material = steel
+	geometry.collar.inner_radius = .025
+	geometry.collar.outer_radius = .046
+	geometry.collar.rings = 16
+	geometry.collar.ring_segments = 6
+	return geometry
+
+func _add_pump_nozzle(face: Node3D, hose_mesh: Mesh, geometry: NozzleGeometry,
+		grip: StandardMaterial3D, rubber: StandardMaterial3D, steel: StandardMaterial3D, graphite: Color) -> void:
 	# Keep the hose, outlet, spout and grip connected at every viewing distance.
 	var detail := Node3D.new()
 	detail.name = "Nozzle fine fittings"
@@ -7950,19 +7977,12 @@ func _add_pump_nozzle(face: Node3D, hose_mesh: Mesh, grip: StandardMaterial3D, r
 		_tube_between(detail, fixing, fixing + Vector3.RIGHT*.012, .008, steel)
 	_tube_between(face, outlet, Vector3(.440,.713,-.024), .033, steel)
 	_tube_between(face, Vector3(.440,.713,-.024), Vector3(.452,.666,-.023), .029, rubber)
-	var heel := Vector3(.45,1.01,-.10)
+	var heel := NozzleGeometry.HEEL
 	var inlet_axis := heel.direction_to(Vector3(.50,.36,-.12))
 	_tube_between(face, heel, heel + inlet_axis*.049, .031, steel)
-	var swivel := CylinderMesh.new()
-	swivel.top_radius = .039
-	swivel.bottom_radius = .039
-	swivel.height = .033
-	swivel.radial_segments = 6
-	swivel.rings = 0
-	swivel.material = steel
 	var coupling := MeshInstance3D.new()
 	coupling.name = "Nozzle swivel hex coupling"
-	coupling.mesh = swivel
+	coupling.mesh = geometry.swivel
 	coupling.position = heel + inlet_axis * .029
 	coupling.quaternion = Quaternion(Vector3.UP, inlet_axis)
 	detail.add_child(coupling)
@@ -7971,29 +7991,24 @@ func _add_pump_nozzle(face: Node3D, hose_mesh: Mesh, grip: StandardMaterial3D, r
 	for rib in 4:
 		var sleeve_start := heel + inlet_axis*(.055 + rib*.014)
 		_tube_between(detail, sleeve_start, sleeve_start + inlet_axis*.007, .030-rib*.001, rubber)
-	var head := Vector3(.395,1.23,-.16)
+	var head := NozzleGeometry.HEAD
 	var hood := MeshInstance3D.new()
 	hood.name = "Fuel nozzle molded grip"
-	hood.mesh = _pump_nozzle_shell(heel, head)
+	hood.mesh = geometry.shell
 	hood.material_override = grip
 	face.add_child(hood)
 	_tube_between(detail, head + Vector3.RIGHT*.052, head + Vector3.RIGHT*.076, .025, steel)
-	var guard := Vector3(.413,1.07,-.24)
+	var guard := NozzleGeometry.GUARD
 	var trigger_guard := MeshInstance3D.new()
 	trigger_guard.name = "Rounded fuel nozzle trigger guard"
-	trigger_guard.mesh = _pump_trigger_guard_mesh(heel, guard, head)
+	trigger_guard.mesh = geometry.trigger_guard
 	trigger_guard.material_override = rubber
 	face.add_child(trigger_guard)
 	var elbow := Vector3(.385,1.30,-.16)
 	_tube_between(face,head,elbow,.024,steel)
 	var socket := Vector3(.318,1.32,-.16)
-	var collar := TorusMesh.new()
-	collar.inner_radius = .025
-	collar.outer_radius = .046
-	collar.rings = 16
-	collar.ring_segments = 6
 	var rim := MeshInstance3D.new()
-	rim.mesh = collar
+	rim.mesh = geometry.collar
 	rim.material_override = steel
 	rim.position = socket
 	rim.rotation.z = PI*.5
@@ -8207,6 +8222,7 @@ func _build_petrol_station(center: Vector3) -> void:
 	var card_display := QuadMesh.new()
 	card_display.size = Vector2(.17,.044)
 	card_display.material = lcd
+	var nozzle_geometry := _make_nozzle_geometry(steel)
 	var hoses := [_pump_hose_with_sag(.055), _pump_hose_with_sag(-.04), _pump_hose_with_sag(0)]
 	var grip_finishes := {
 		"D": _material(Color("#303338"), .42),
@@ -8420,7 +8436,7 @@ func _build_petrol_station(center: Vector3) -> void:
 					holder.position = Vector3(slot_x+.14,0,.083)
 					holder.rotation.y = PI*.5
 					face.add_child(holder)
-					_add_pump_nozzle(holder,hoses[slot],finish,rubber,steel,graphite)
+					_add_pump_nozzle(holder,hoses[slot],nozzle_geometry,finish,rubber,steel,graphite)
 	for x: float in [-8,-2,4]:
 		for z: float in [-5.6,-.4]:
 			var mount := center+Vector3(x,4.30,z)
