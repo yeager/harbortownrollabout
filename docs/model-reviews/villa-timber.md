@@ -224,3 +224,22 @@ Six mortar joints now share one MultiMesh at each of 12, 14 and 18. Compatibilit
 Both wider garden views improved in both orders, with less than 1% improvement in the reverse run. The two close views slowed in both orders despite unchanged draw counts. The roofs saved 15 draws per view with mixed timings. No pixel in either roof comparison changed by more than three levels per RGB channel in either order. These local software-rendered measurements do not establish city-wide or Windows performance.
 
 The villa scenario passed headlessly and graphically, including step contact, shared room lighting in the graphical renderer, mortar placement, saved navigation, driveways and seasonal displays. A separate render priority comparison at 16 returned identical RGB pixels in front and rear views at noon and midnight.
+
+## Villa 14 veranda
+
+The [Eksjöhus entrance photograph](https://www.eksjohus.se/wp-content/uploads/2021/02/balans_eingang_final-1-1-1920x1080.jpg) and [Balans Vinkel Valm design](https://www.eksjohus.se/husmodeller/balans-vinkel-valm/) show a broad covered veranda with square posts, white rails and a central entrance. The revised Villa 14 adapts this composition to the existing yellow house, hip roof and upper balcony. The footprint remains rectangular and the tile colour, siding and upstairs layout differ. The lower roof is a single slope rather than a hip. The white fascia and paired bays give more depth to the street elevation. Provisional scores are shape 70, detail 70, colour 70, materials 60, likeness 60 and integration 65. Overall **60/100**.
+
+[Six matched pairs](../verification/villa14-veranda.jpg) show the original on the left and the revision on the right. The door, number, lantern and approach stay visible. The 8.82 m canopy covers four posts with individual feet and capitals. The concrete decks align with the 0.34 m threshold. Flower beds moved 0.96 m towards the garden. The villa scenario checks both deck obstacles, four supports meeting the beam and 12 clear path positions. Driveway and parked-car checks passed. The winter scenario verified 23 decoration hosts and the seasonal transitions.
+
+The veranda uses two batches with 66 boxes in place of two posts. This adds 768 triangles. The metal parts of the existing garden bench now share one batch instead of 22 separate meshes. Timber slats retain their colour variation. Whole-view draw counts fell in all six captures on pinned Godot NG 26443087b with Linux Compatibility and eight llvmpipe workers at 960 × 760. Separate launches used eight settling frames and four blocks of eight timed frames per view. Other tests overlapped part of the second run. The median block means in milliseconds were mixed.
+
+| Camera | Draw calls | Frame time |
+| --- | ---: | ---: |
+| Street | 481 → 439 | 74.30 → 81.65 |
+| Balcony side | 416 → 374 | 74.40 → 67.78 |
+| Bench | 495 → 454 | 76.82 → 78.74 |
+| Door | 112 → 106 | 64.18 → 59.74 |
+| Driveway | 964 → 922 | 53.02 → 67.11 |
+| Winter lights | 286 → 244 | 72.24 → 78.98 |
+
+A separate paused-city run switched only the bench between the original 29 nodes and the revised eight. Each ABBA BAAB block settled for four frames and timed eight. Street, garden, bench close-up, driveway and winter each saved 42 draws except the close-up, which saved 54. Median frame times changed from 62.45 to 54.39 ms, 91.94 to 94.04 ms, 62.10 to 61.73 ms, 70.68 to 76.21 ms and 77.89 to 73.43 ms respectively. Across the five pairs only one pixel differed by more than three levels in any RGB channel. The comparison helper initially left two unparented seasonal nodes from the old script at shutdown. A minimal reproduction confirmed that freeing them cleared the warning. Both normal game captures exited cleanly. No general FPS or Windows claim follows.

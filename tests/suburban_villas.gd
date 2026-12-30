@@ -42,6 +42,31 @@ func _check_fence(fence: MultiMesh) -> void:
 		assert(inside, "Fence obstructs an entrance or extends beyond the lot")
 	assert(posts == [4, 3, 2])
 
+func _check_veranda(game: Node3D, lot: Node3D) -> void:
+	var deck: MultiMesh = lot.get_node("Veranda plinths").multimesh
+	var paint: MultiMesh = lot.get_node("Veranda joinery").multimesh
+	var bench: MultiMesh = lot.get_node("Garden bench metalwork").multimesh
+	assert(bench.instance_count == 22 and deck.instance_count == 2)
+	assert(paint.instance_count == 64)
+	var beam := _part(paint, 0) * paint.mesh.get_aabb()
+	var posts := 0
+	for i in paint.instance_count:
+		var part := _part(paint, i) * paint.mesh.get_aabb()
+		if part.position.y < 2:
+			assert(part.end.x <= -2.74 or part.position.x >= -.56)
+		if part.size.y > 2:
+			assert(is_equal_approx(part.position.y, .34))
+			assert(is_equal_approx(part.end.y, beam.position.y))
+			posts += 1
+	assert(posts == 4)
+	for i in deck.instance_count:
+		var base := _part(deck, i) * deck.mesh.get_aabb()
+		assert(is_equal_approx(base.end.y, .34))
+		assert(not game._on_foot_clear(lot.to_global(base.get_center())))
+	for i in 12:
+		var point := lot.to_global(Vector3(-1.65, .34, .55 + i * .2))
+		assert(game._on_foot_clear(point), "Keep the veranda entrance open")
+
 func _check_balcony(lot: Node3D) -> void:
 	var slab := lot.get_node("Balcony slab") as MeshInstance3D
 	var deck := slab.transform * slab.get_aabb()
@@ -231,6 +256,7 @@ func check_villas() -> void:
 			return
 		if number == 14:
 			_check_balcony(lot)
+			_check_veranda(game, lot)
 		if number != 16:
 			var joints: MultiMesh = lot.get_node("Chimney mortar joints").multimesh
 			var chimney := lot.get_node("Brick chimney") as MeshInstance3D

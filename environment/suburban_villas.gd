@@ -211,7 +211,7 @@ func _build_lot(index: int) -> void:
 	var plate := _box(lot, "House number plate", Vector3(.31, .22, .047), Vector3(door_x - .88, 1.91, .067), Color("#303e4b"))
 	var address: Label3D = world._station_sign(number, Vector3(0, 0, .026), .0030, Color("#fff4df"), 0, plate)
 	address.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	var porch_width: float = [2.56, 2.90, 1.94, 3.16][index]
+	var porch_width: float = [2.56, 8.82, 1.94, 3.16][index]
 	var porch_depth: float = [1.82, 1.54, 1.12, 2.05][index]
 	if index == 0 or index == 3:
 		var slope := .40 if index == 0 else .24
@@ -223,7 +223,9 @@ func _build_lot(index: int) -> void:
 		var canopy := _box(lot, "Entrance canopy", Vector3(porch_width, .16, porch_depth), Vector3(door_x, 2.78, porch_depth * .44), roof)
 		canopy.rotation.x = .13 if index == 1 else .035
 		canopy.material_override = roof_finish
-	if index != 2:
+	if index == 1:
+		_veranda(lot, door_x)
+	elif index != 2:
 		for side in [-1, 1]:
 			var post_width := .23 if index == 3 else .13
 			_box(lot, "Porch post", Vector3(post_width, 2.52, post_width), Vector3(door_x + side * (porch_width * .5 - .19), 1.47, porch_depth * .79), TRIM)
@@ -753,6 +755,30 @@ func _villa18_trim(lot: Node3D, width: float, depth: float, height: float, joint
 	parts.append(Transform3D(Basis.from_scale(Vector3(.15, .034, .033)), latch + Vector3(-.055, .04, -.075)))
 	WindowBatch.install_boxes(lot, "Sage timber trim", parts, world._material(Color("#75877c"), .67))
 
+func _veranda(lot: Node3D, door_x: float) -> void:
+	# Two bays flank the existing steps. Keep the centre open to the garden path.
+	var paint: Array[Transform3D] = []
+	var plinth: Array[Transform3D] = []
+	paint.append(Transform3D(Basis.from_scale(Vector3(8.68, .18, .19)), Vector3(door_x, 2.57, 1.19)))
+	paint.append(Transform3D(Basis.from_scale(Vector3(8.84, .19, .06)), Vector3(door_x, 2.681, 1.45)))
+	for side in [-1, 1]:
+		var centre: float = door_x + side * 2.61
+		plinth.append(Transform3D(Basis.from_scale(Vector3(3.04, .34, 1.36)), Vector3(centre, .17, .68)))
+		for offset in [-1.36, 1.36]:
+			var foot := Vector3(centre + offset, .34, 1.19)
+			paint.append(Transform3D(Basis.from_scale(Vector3(.18, 2.14, .18)), foot + Vector3.UP * 1.07))
+			paint.append(Transform3D(Basis.from_scale(Vector3(.27, .23, .27)), foot + Vector3.UP * .115))
+			paint.append(Transform3D(Basis.from_scale(Vector3(.29, .13, .29)), foot + Vector3.UP * 2.075))
+		var at := Vector3(centre, .34, 1.19)
+		_rail_panel(paint, at, 2.54, 15, false)
+		paint.append(Transform3D(Basis.from_scale(Vector3(2.54, .08, .11)), at + Vector3.UP * 1.02))
+		var end := Vector3(centre + side * 1.36, .34, .55)
+		_rail_panel(paint, end, 1.10, 6, true)
+		paint.append(Transform3D(Basis.from_scale(Vector3(.11, .08, 1.1)), end + Vector3.UP * 1.02))
+		world.roadside_solids.append(AABB(lot.to_global(Vector3(centre - 1.52, -.2, 0)), Vector3(3.04, 1.60, 1.36)))
+	WindowBatch.install_boxes(lot, "Veranda joinery", paint, world._material(TRIM))
+	WindowBatch.install_boxes(lot, "Veranda plinths", plinth, world._material(Color("#a49d8f")))
+
 func _balcony_rail(lot: Node3D, index: int) -> void:
 	var parts: Array[Transform3D] = []
 	# Centre the posts on the slab rim. The cap projects 10 mm on either side.
@@ -876,7 +902,7 @@ func _grounds(lot: Node3D, index: int) -> void:
 		var bed_x := -4.6 if side == 0 else 1.0
 		var width := bed_widths[side]
 		var depth := .80 + .12 * ((index + side) % 3)
-		var bed_z := .55 + depth * .5
+		var bed_z := (1.51 if index == 1 else .55) + depth * .5
 		_box(lot, "Flower bed mulch", Vector3(width, .16, depth), Vector3(bed_x, .09, bed_z), Color("#503b2c"))
 		_box(lot, "Bed edging", Vector3(width + .06, .13, .10), Vector3(bed_x, .115, bed_z + depth * .5), TIMBER)
 		var count := roundi(width / .31)
@@ -931,25 +957,22 @@ func _mailbox(lot: Node3D, index: int) -> void:
 	address.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 
 func _garden_bench(lot: Node3D, at: Vector3) -> void:
-	var frame_finish := Color("#4f5d58")
+	var frame: Array[Transform3D] = []
 	for end in [-1, 1]:
 		var x: float = end * .65
 		for foot in [-1, 1]:
-			var leg := _box(lot, "Garden bench leg", Vector3(.064, .44, .056),
-				at + Vector3(x, .225, foot * .154), frame_finish)
-			leg.rotation.x = foot * -.10
-		_box(lot, "Garden bench seat support", Vector3(.072, .042, .42),
-			at + Vector3(x, .403, 0), frame_finish)
-		var upright := _box(lot, "Garden bench back support", Vector3(.056, .47, .054),
-			at + Vector3(x, .625, -.245), frame_finish)
-		upright.rotation.x = -.13
+			var leg := Basis(Vector3.RIGHT, foot * -.10).scaled_local(Vector3(.064, .44, .056))
+			frame.append(Transform3D(leg, at + Vector3(x, .225, foot * .154)))
+		frame.append(Transform3D(Basis.from_scale(Vector3(.072, .042, .42)), at + Vector3(x, .403, 0)))
+		var upright := Basis(Vector3.RIGHT, -.13).scaled_local(Vector3(.056, .47, .054))
+		frame.append(Transform3D(upright, at + Vector3(x, .625, -.245)))
 		for slot in 4:
-			var z := -.159 + .106 * slot
-			_box(lot, "Garden bench seat screw", Vector3(.015, .003, .015),
-				at + Vector3(x, .475, z), frame_finish)
+			frame.append(Transform3D(Basis.from_scale(Vector3(.015, .003, .015)),
+					at + Vector3(x, .475, -.159 + .106 * slot)))
 		for row in 3:
-			_box(lot, "Garden bench back screw", Vector3(.014, .014, .003),
-				at + Vector3(x, .60 + .101 * row, -.197 - .012 * row), frame_finish)
+			frame.append(Transform3D(Basis.from_scale(Vector3(.014, .014, .003)),
+					at + Vector3(x, .60 + .101 * row, -.197 - .012 * row)))
+	WindowBatch.install_boxes(lot, "Garden bench metalwork", frame, world._material(Color("#4f5d58")))
 	for slot in 4:
 		_box(lot, "Garden bench seat slat", Vector3(1.60, .044, .094),
 			at + Vector3(0, .452, -.159 + .106 * slot), TIMBER.lightened(.045 * (slot % 2)))
