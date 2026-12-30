@@ -5,7 +5,7 @@ func _initialize() -> void:
 	verify.call_deferred()
 
 func verify() -> void:
-	for flag in ["--villa-views", "--workshop-views", "--west-north-views", "--ward-views", "--atlas-views", "--east-north-views", "--east-south-views"]:
+	for flag in ["--courtyard-views", "--villa-views", "--workshop-views", "--west-north-views", "--ward-views", "--atlas-views", "--east-north-views", "--east-south-views"]:
 		if flag in OS.get_cmdline_user_args():
 			await compare_views(flag)
 			return
@@ -259,6 +259,18 @@ func verify() -> void:
 		assert(item.core_bounds.is_equal_approx(wall.get_aabb().grow(-.18)))
 		assert(item.position.is_equal_approx(item.core_bounds.get_center()))
 		assert(item.occluder.size.is_equal_approx(item.core_bounds.size))
+	var courtyard := game.city_infill.get_node("western_courtyard_homes") as Node3D
+	var houses := courtyard.find_children("Courtyard occluder*", "OccluderInstance3D", false, false)
+	assert(houses.size() == 2)
+	for item: SolidCore in houses:
+		assert(item in guard.cores and item.position.is_equal_approx(item.core_bounds.get_center()))
+		assert(item.occluder.size.is_equal_approx(item.core_bounds.size))
+		var label := "Infill courtyard timber cladding" if item.position.x < 0 else "Infill courtyard ochre timber"
+		var shell := courtyard.get_node(label) as MeshInstance3D
+		var points: PackedVector3Array = shell.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		for corner in 8:
+			var point := item.core_bounds.grow(.18).get_endpoint(corner)
+			assert(Array(points).any(func(v): return v.distance_to(point) < .001))
 	assert(guard.standard_bounds.size() == guard.cores.size())
 	for i in guard.cores.size():
 		var core := guard.cores[i] as SolidCore
@@ -280,7 +292,7 @@ func verify() -> void:
 		assert(core in game.solid_core_camera_guard.cores)
 		expected_sites.erase(core.get_parent().position)
 	assert(expected_sites.is_empty() and workshops.is_empty())
-	assert(clinics.size() == clinic_count and count == defaults.size() + plaster_count + instances.size() + school_cores.size() + row.size() + villas.size() + clinics.size() + police.size() + boxes.size())
+	assert(clinics.size() == clinic_count and count == defaults.size() + plaster_count + instances.size() + school_cores.size() + row.size() + villas.size() + houses.size() + clinics.size() + police.size() + boxes.size())
 	for item: OccluderInstance3D in clinics + police:
 		var facade := item.get_parent() as MeshInstance3D
 		assert(item in game.solid_core_camera_guard.cores)
@@ -332,7 +344,7 @@ func verify() -> void:
 	assert(homes == 11, "Actual city Stockholm coverage changed")
 	assert(game._add_stockholm_occluders() == homes - defaults.size())
 	assert(game._add_stockholm_occluders() == 0, "Registration must be idempotent")
-	assert(game.solid_core_camera_guard.cores.size() == homes + school_cores.size() + clinics.size() + police.size() + row.size() + villas.size() + 1)
+	assert(game.solid_core_camera_guard.cores.size() == homes + school_cores.size() + clinics.size() + police.size() + row.size() + villas.size() + houses.size() + 1)
 	var stockholm: Array[Node] = game.find_children("Stockholm core occluder", "OccluderInstance3D", true, false)
 	assert(stockholm.size() == homes)
 	for item: OccluderInstance3D in stockholm:
@@ -357,8 +369,8 @@ func compare_views(flag: String) -> void:
 	game.time_mode = 0
 	game._update_daylight(0)
 	game.process_mode = Node.PROCESS_MODE_DISABLED
-	if flag == "--villa-views":
-		await compare_villas(game)
+	if flag in ["--villa-views", "--courtyard-views"]:
+		await compare_timber(game, flag == "--courtyard-views")
 		return
 	var building := game.get_node("Harbor Town hospital") as Node3D
 	var core := building.get_node("Ward facade behind vestibule/Ward occluder") as SolidCore
@@ -441,29 +453,36 @@ func compare_views(flag: String) -> void:
 	assert(totals[1] < mini(totals[0], totals[2]))
 	game._finish_quit(false)
 
-func compare_villas(game: Node3D) -> void:
+func compare_timber(game: Node3D, courtyard: bool) -> void:
 	var camera := Camera3D.new()
 	root.add_child(camera)
 	camera.make_current()
 	camera.fov = 55
 	camera.far = 95
 	var guard = game.solid_core_camera_guard
-	var villas: Array[Node] = game.suburban_villas.find_children("Villa occluder", "OccluderInstance3D", true, false)
-	assert(villas.size() == 4)
-	for core: SolidCore in villas:
+	var parent: Node = game.city_infill if courtyard else game.suburban_villas
+	var label := "Courtyard occluder*" if courtyard else "Villa occluder"
+	var cores := parent.find_children(label, "OccluderInstance3D", true, false)
+	assert(cores.size() == (2 if courtyard else 4))
+	for core: SolidCore in cores:
 		camera.global_position = core.global_position
 		guard.refresh()
 		assert(not root.use_occlusion_culling)
 	var reference: Array[PackedByteArray] = []
 	var totals: Array[int] = []
 	for enabled in [false, true, false]:
-		for core: SolidCore in villas:
+		for core: SolidCore in cores:
 			core.set_enabled(enabled)
 		var calls := 0
 		var index := 0
-		for core: SolidCore in villas:
+		for core: SolidCore in cores:
 			var center := core.global_position
-			for offset: Vector3 in [Vector3(0,0,14), Vector3(-11,0,2), Vector3(11,0,-2), Vector3(2,1,-14)]:
+			var offsets := [Vector3(0,0,14), Vector3(-11,0,2), Vector3(11,0,-2), Vector3(2,1,-14)]
+			if courtyard:
+				var side := signf(core.position.x)
+				offsets = [Vector3(0,0,12), Vector3(10*side,0,-2), Vector3(-4.15*side,0,0),
+					Vector3(0,1,-12), Vector3(8*side,3,7), Vector3(-4.15*side,0,8)]
+			for offset: Vector3 in offsets:
 				camera.look_at_from_position(center + offset, center)
 				guard.refresh()
 				assert(root.use_occlusion_culling)
@@ -479,6 +498,6 @@ func compare_villas(game: Node3D) -> void:
 					return
 				index += 1
 		totals.append(calls)
-	print("Villa views matched across ", reference.size(), " positions. Draws off, on, restored ", totals)
+	print(label, " views matched across ", reference.size(), " positions. Draws off, on, restored ", totals)
 	assert(totals[1] < mini(totals[0], totals[2]))
 	game._finish_quit(false)

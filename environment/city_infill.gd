@@ -15,6 +15,7 @@ const SITES := [
 	{"id": "Venue", "at": Vector3(-117.5, -.2, -64.8), "kind": "salon", "front": -55.6, "approach_x": 3.24},
 ]
 var lots: Array[Node3D] = []
+var courtyard_walls: Array[AABB] = []
 var plaster_cores: Dictionary[Node3D, Array] = {}
 var signs: Array[Label3D] = []
 var glass: StandardMaterial3D
@@ -1018,7 +1019,11 @@ func _courtyard_homes(lot: Lot, p: Dictionary) -> void:
 		siding.set_shader_parameter("first_lap", 8.0)
 		siding.set_shader_parameter("course", .18)
 		lot.box(p.stone, center + Vector3.UP*.14, Vector3(5.0, .28, 6.9), "courtyard house foundation")
-		lot.box(siding, center + Vector3.UP*3.1, Vector3(4.8, 5.7, 6.6), "courtyard house shell")
+		var size := Vector3(4.8, 5.7, 6.6)
+		var wall := center + Vector3.UP * 3.1
+		lot.box(siding, wall, size, "courtyard house shell")
+		# Save the actual wall before batching. The collision box also includes the attic.
+		courtyard_walls.append(AABB(wall - size * .5, size))
 		# Include the pitched attic in the building envelope.
 		lot.obstacle(center + Vector3.UP*3.825, Vector3(4.8, 7.15, 6.6), true)
 		for x in [-2.38, 2.38]:

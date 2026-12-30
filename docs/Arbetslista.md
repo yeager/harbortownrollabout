@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Verify courtyard visibility and moving-camera timing alongside the villa regression](test-reviews/courtyard-coverage.md)
 - [x] [Cull hidden scenery behind four solid villas and verify 16 views](test-reviews/villa-coverage.md)
 - [x] [Fit Villa 14 rear windows with painted casings and sloped drip caps](model-reviews/villa-timber.md#villa-14-garden-windows)
 - [x] [Separate Villa 18 paint from white trim and orient gable faces outward](model-reviews/villa-timber.md#daylight-paint-and-wall-orientation)
