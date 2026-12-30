@@ -5,6 +5,7 @@ const TWO_SIDED_PAINT := [
 	"White satin bodywork", "Rescue red enamel", "classic_fastback enamel",
 	"classic_estate enamel", "electric_sedan enamel", "sport_sedan enamel", "Body enamel",
 	"Tornado red enamel", "city_bus enamel",
+	"BWM turquoise enamel", "BWM Y5 N70i body finish",
 ]
 
 

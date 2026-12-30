@@ -218,7 +218,7 @@
 | [ice_resurfacer.glb](<../vehicles/ice_resurfacer.glb>) | 16,716 | 1 | 1 |
 | [ladder_truck.glb](<../vehicles/ladder_truck.glb>) | 153,190 | 17 | 0 |
 | [lotten.glb](<../vehicles/lotten.glb>) | 155,682 | 17 | 0 |
-| [luxury_suv.glb](<../vehicles/luxury_suv.glb>) | 90,382 | 41 | 0 |
+| [luxury_suv.glb](<../vehicles/luxury_suv.glb>) | 90,510 | 41 | 0 |
 | [merloo_p256.glb](<../vehicles/merloo_p256.glb>) | 70,768 | 13 | 0 |
 | [merseda_maybar.glb](<../vehicles/merseda_maybar.glb>) | 63,396 | 19 | 2 |
 | [monster_truck.glb](<../vehicles/monster_truck.glb>) | 81,600 | 16 | 0 |

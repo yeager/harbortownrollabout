@@ -4,7 +4,7 @@ These [first four](../verification/early-fleet-0.jpg) and [next four](../verific
 
 | Road ID | Reference photographs | Assessment |
 | --- | --- | --- |
-| 3 | [Black SUV](https://commons.wikimedia.org/wiki/File%3ABMW_X5_G05_black_%282%29.jpg) | Good ride height, bright window border and wheel scale. The broad grey shoulder reflection washes out the dark paint and the rear lamp strip looks thin. |
+| 3 | [Black SUV](https://commons.wikimedia.org/wiki/File%3ABMW_X5_G05_black_%282%29.jpg) | Good ride height, bright window border and wheel scale. The original broad shoulder reflection and narrow rear lamps prompted the [paint and lighting revision](#black-suv-rear-lights-and-paint). |
 | 4 | [Stockholm taxi](https://commons.wikimedia.org/wiki/File%3ATaxi_Stockholm_taxi_in_Plantskoleomr%C3%A5det-1.jpg) and [roof light](https://commons.wikimedia.org/wiki/File%3ATaxi_Stockholm.jpg) | Black estate, roof light and green side graphic read clearly. See the [door lettering correction](#taxi-door-lettering). The rear side glass still blends into the pillar. |
 | 5 | [Flatbed recovery](https://commons.wikimedia.org/wiki/File%3AFlatbed_tow_trucks_in_Germany_Towing_Tow_trucks_in_Germany_01.jpg) | The winch, textured deck and wheel lift communicate the function. The deck looks thin at the rear and the red cab lacks variation around the panel joints. The reference has different lifting gear. |
 | 6 | [Red sports saloon](https://commons.wikimedia.org/wiki/File%3A1988_BMW_M3_E30_Evolution_Red.jpg) | Quad lamps, spoiler and wheel pattern are convincing. The front valance has square ends and the headlamp surrounds look thick. |
@@ -342,3 +342,56 @@ The [Stockholm estate taxi](https://commons.wikimedia.org/wiki/File%3ATaxi_Stock
 The top line previously sank into the shoulder and the second line floated. Each line moved 230 mm down to a separate plane fitted to the door taper and slope. The city name now uses up to 490 mm of width with uniform scaling and flat lettering. The [localization scenario](../../tests/vehicle_localization.gd) samples 81 points on each of four text planes in each language. Across 2,268 points, clearance changed from −26.27 to +41.99 mm before the adjustment to +1.84 to +5.64 mm afterwards, rounded outwards. No sampled point was behind the paint.
 
 The close camera views submitted 3,102–13,578 fewer primitives per frame depending on language, with unchanged draw counts. These captures provide no frame-rate estimate. Raise integration from 75 to 80 for the corrected fit and seven-language coverage. The shaded rear glass still lacks separation from the pillar. Material response keeps the overall rating at 60.
+
+## Black SUV rear lights and paint
+
+The [black SUV reference](https://commons.wikimedia.org/wiki/File:BMW_X5_G05_black_(2).jpg), [rear detail photo set](https://www.bmwofbridgeport.com/inventory/certified-used-2024-bmw-x5-xdrive40i-awd-4d-sport-utility-5ux23eu06r9s36411/) and [manufacturer description of the crossed light guides](https://www.press.bmwgroup.com/asia/article/attachment/T0408552EN/573799#page=2) informed the finish and lamp profile. Dimensions below describe the game model.
+
+The strips now widen along the slope of the tailgate. The change tapers to zero before the first indicator station. In Godot, the lower inner tips grew from 6.7 to 11.0 mm and the upper pair from 7.8 to 12.8 mm. Both the revised Blender file and an independent generator build exported the same 496 guide and housing vertex positions as the shipped GLB. Only the four guides and two housings were transferred. The other 294 surface arrays and native LODs matched the previous import. Bob found 20 triangles per open guide with no non-manifold edges. The strips remain double-sided.
+
+The old carrier was a single sheet. A probe near the outer bend measured up to 52 mm to the body behind it. Each new housing turns inward along the curve and extends into the bodywork. Bob verified two watertight shells with 84 triangles each, zero boundary edges and zero non-manifold edges. The change adds 128 triangles across the vehicle. Twelve pairs of ray casts through the imported housings check that the body lies between the front and back faces on both sides.
+
+![Matched grazing views with the open sheet on the left and the closed housing on the right](../verification/suv-lamp-housings.jpg)
+
+The factory tint stays the same. The painted panels use a nonmetallic finish with 0.26 roughness and 0.32 specular strength. The red brake calipers retain their original material. A separate import check verified 186 opaque closed surfaces at every mesh resolution. The other 114 surfaces retain double-sided rendering.
+
+### Performance checks
+
+Godot NG 26443087b on Linux, Compatibility under Xvfb with eight llvmpipe workers at 960 × 760. Before changing the paint, guides or housings, the import could cull 184 closed surfaces. For culling alone, four alternating blocks per variant and view used four settling frames and eight timed frames each. Median milliseconds per frame follow. Draw and primitive counts were identical within pairs. Each pair of captures differed at just one to six pixels.
+
+| View | Original | Culling alone |
+| --- | ---: | ---: |
+| Front quarter | 40.66 | 36.63 |
+| Side | 50.71 | 46.27 |
+| Rear quarter | 49.09 | 46.83 |
+| Close front | 49.72 | 50.30 |
+
+For the city sweeps, select the SUV from the picture menu in a fresh profile with seed 74 and a fixed traffic color offset. Pause simulation in daylight, set the far plane to 45 m and move the camera over eight steps per block with five settling frames. After two warmups compare the original A and revised B with ABBA BAAB. Each value below is mean ms/frame for 32 steps. A second run reversed the camera and variant orders.
+
+| Sweep | Paint, guides and 184 culled surfaces | Reversed order | Final with both housings |
+| --- | ---: | ---: | ---: |
+| Close rear | 192.13 → 205.83 | 234.47 → 211.03 | 200.78 → 214.98 |
+| Wide rear | 202.90 → 230.15 | 211.64 → 232.83 | 196.90 → 219.31 |
+| Side | 279.50 → 274.52 | 259.74 → 265.40 | 271.16 → 221.59 |
+
+The final isolated comparison kept the draw counts and added 256–512 submitted primitives including shadow passes. Median block times in the same four views fell from 39.58 to 33.98, 50.68 to 47.51, 45.37 to 41.89 and 56.19 to 49.36 ms/frame. City timings were less consistent. Traffic and background visibility varied slightly across the sweeps.
+
+A longer wide rear check used four warmups and eight timed blocks per variant (64 frames each). Wall time rose from 181.59 to 204.75 ms/frame. Mean process CPU time across all threads rose from 694.69 to 771.56 ms/frame, measured by Linux user and system ticks at 100 Hz. The range of individual block wall times was 133–219 ms before and 155–231 ms after.
+
+To separate the three changes, repeat the wide rear sweep with local camera offset (−3 to +3, 1.2, −6.8) relative to a target 1.04 m above the vehicle origin. Use three settling steps and eight timed steps per block. Toggle the body parameters, the closed-surface cull modes and the six rear meshes independently. Use all eight combinations once for warmup. Then use four blocks per combination, ordering the variants by binary masks 01326754, 45762310, 70523416 and 61432507. Bits 1, 2 and 4 select paint, culling and rear geometry respectively. Each factor comparison pools 128 timed steps per state.
+
+| Factor | Mean wall ms/frame off → on | Mean process CPU ms/frame off → on |
+| --- | ---: | ---: |
+| Body finish | 199.84 → 192.77 | 759.06 → 731.17 |
+| Backface culling | 194.66 → 197.96 | 748.75 → 741.48 |
+| Rear meshes | 186.39 → 206.23 | 714.61 → 775.62 |
+
+With all three changes enabled, the wide rear sweep averaged 220.60 ms/frame against 205.71 with all disabled. The largest pooled difference coincided with the rear meshes. The individual blocks varied from 132 to 245 ms/frame, and the rear meshes alone averaged 198.27 ms/frame. These data do not establish which individual mesh causes the difference. Keep the wide rear slowdown open for a hardware-rendered comparison. There is no overall FPS claim or Windows result here.
+
+### Visual assessment
+
+![Original on the left and revised SUV on the right, with close rear, wide rear and side views](../verification/suv-rear-and-paint.jpg)
+
+In the close rear view the mean 8-bit grayscale value between the lamps fell from 93.3 to 73.7 in the original 960 × 760 crop (442, 373) to (549, 396). On the bonnet and shoulder at side step 7, pixels above 200 fell from 950 to 511 in the crop (231, 372) to (382, 396). The brighter ridge still follows the bonnet and the red guides remain visible against the tailgate. The material score rises from 60 to 65, bringing the provisional overall score to 65. The roof still looks flat in some lighting and the lenses lack internal optical detail. Wet and night conditions remain unassessed in this comparison.
+
+The filtered gallery scenario checked the four light guides under braking and measured the inner ends. The workshop test drove the SUV into the bay, applied blue paint to both driven and parked bodies and restored the factory tint. The closed-surface and traffic indicator scenarios passed.

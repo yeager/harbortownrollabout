@@ -1840,6 +1840,24 @@ func check_driving(game) -> void:
 				printerr("Both mower rear lenses must light when braking")
 				quit(1)
 				return
+		if index == 3:
+			var guides: Array[Node] = game.vehicle_model.find_children("*ruby light guide*", "MeshInstance3D", true, false)
+			var brake: StandardMaterial3D = game.player_brake_lens
+			if guides.size() != 4 or not brake or brake.emission_energy_multiplier < 2.39:
+				printerr("The SUV requires four illuminated rear light guides when braking")
+				quit(1)
+				return
+			for guide: MeshInstance3D in guides:
+				var low := INF
+				var high := -INF
+				for point: Vector3 in guide.transform * guide.mesh.get_faces():
+					if absf(point.x) < .31:
+						low = minf(low, point.y)
+						high = maxf(high, point.y)
+				if high - low < .010 or guide.get_active_material(0) != brake:
+					printerr("The SUV brake guide must stay at least 10 mm tall at its inner tip")
+					quit(1)
+					return
 		if index == game.CLASSIC_CRUISER:
 			var bullet_lenses: Array[Node] = game.vehicle_model.find_children("Ruby tail lens*", "MeshInstance3D", true, false)
 			var brake: StandardMaterial3D = game.player_brake_lens

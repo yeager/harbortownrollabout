@@ -81,7 +81,7 @@ func _check() -> void:
 	assert(game.parked_paint_surfaces["bentli_continentale"][0].paint.albedo_color == red)
 	game._choose_workshop_paint(0)
 	assert(game.paint_surfaces[0].paint.albedo_color == original)
-	for index: int in [game.DAM_PICKUP, game.AVENTARO, game.TURBO_86, game.CLASSIC_CRUISER, game.SPORT_SEDAN, game.QUATTRO, game.CLASSIC_ESTATE, game.CLASSIC_FASTBACK, game.ELECTRIC_SEDAN, game.A_TRACTOR]:
+	for index: int in [3, game.DAM_PICKUP, game.AVENTARO, game.TURBO_86, game.CLASSIC_CRUISER, game.SPORT_SEDAN, game.QUATTRO, game.CLASSIC_ESTATE, game.CLASSIC_FASTBACK, game.ELECTRIC_SEDAN, game.A_TRACTOR]:
 		game.mode = "menu"
 		game._on_vehicle_selected(index)
 		game.start_button.pressed.emit()
@@ -89,6 +89,10 @@ func _check() -> void:
 		var model: String = game._paint_model_name()
 		var paint: StandardMaterial3D = game.paint_surfaces[0].paint
 		var factory: Color = paint.albedo_color
+		if model == "luxury_suv":
+			for finish: StandardMaterial3D in [paint, game.paint_surfaces[0].coat, game.parked_paint_surfaces[model][0].paint]:
+				assert(finish.albedo_color == factory and finish.metallic == 0.0)
+				assert(is_equal_approx(finish.roughness, .26) and is_equal_approx(finish.metallic_specular, .32))
 		if index in [game.TURBO_86, game.SPORT_SEDAN, game.QUATTRO, game.CLASSIC_ESTATE, game.CLASSIC_FASTBACK, game.ELECTRIC_SEDAN, game.A_TRACTOR]:
 			for finish: StandardMaterial3D in [paint, game.paint_surfaces[0].coat, game.parked_paint_surfaces[model][0].paint]:
 				assert(finish.metallic == 0.0 and not finish.detail_enabled)

@@ -5,6 +5,40 @@ from mathutils import Vector
 from vehicle_export_faces import map_solid_parts
 
 
+def close_lamp_carrier(part):
+    """Return the smoked lens edges into the hatch and the curved rear wing."""
+    mesh = bmesh.new()
+    mesh.from_mesh(part.data)
+    extrusion = bmesh.ops.extrude_face_region(mesh, geom=list(mesh.faces))
+    for vertex in extrusion["geom"]:
+        if not isinstance(vertex, bmesh.types.BMVert):
+            continue
+        x = abs(vertex.co.x)
+        # The outer corner is furthest from the sheet metal. Turn the
+        # return inwards as the lens wraps onto the side of the car.
+        turn = max(0., min(1., (x - .80) / .10))
+        depth = .024 + .040 * max(0., 1. - abs(x - .812) / .125)
+        inward = Vector((-turn if vertex.co.x > 0 else turn, turn - 1., 0.))
+        vertex.co += inward.normalized() * depth
+    bmesh.ops.recalc_face_normals(mesh, faces=list(mesh.faces))
+    if not all(edge.is_manifold for edge in mesh.edges):
+        raise ValueError("Rear lamp housing has an open seam")
+    mesh.to_mesh(part.data)
+    mesh.free()
+    part.data.update()
+
+
+def broaden_inner_guides(part):
+    """Expand each lens along the hatch slope, tapering before the indicator."""
+    vertices = part.data.vertices
+    for i, gain in enumerate((.65, .48, .42, .25, .10)):
+        low, high = vertices[2*i], vertices[2*i+1]
+        delta = (high.co - low.co) * (.5 * gain)
+        low.co -= delta
+        high.co += delta
+    part.data.update()
+
+
 def prepare(root):
     bpy.ops.object.select_all(action="DESELECT")
     for obj in root.children_recursive:
@@ -23,6 +57,11 @@ def prepare(root):
         "Painted bumper cheek": (3.6, -2.7, 0),
     }
     for obj in parts:
+        if root.name == "BWM Y5 N70i":
+            if obj.name.startswith(("Upper ruby light guide", "Lower ruby light guide")):
+                broaden_inner_guides(obj)
+            elif obj.name.startswith("Smoked rear lamp carrier"):
+                close_lamp_carrier(obj)
         data = obj.data
         frame = obj.matrix_world
         side = 1 if (frame @ data.vertices[0].co).x > 0 else -1

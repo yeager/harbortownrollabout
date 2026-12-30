@@ -4,6 +4,16 @@ extends "res://tools/model_surface_import.gd"
 # Solid colour enamel uses the shell UVs. The generic triplanar colour tile
 # repeats in visible bands and metallic reflections tint downward-facing sills.
 func apply_finish(mat: StandardMaterial3D) -> void:
+	if mat.resource_name == "BWM Y5 N70i body finish":
+		# Narrow the shoulder highlight while keeping the workshop tint.
+		mat.metallic = 0.0
+		mat.metallic_specular = .32
+		mat.roughness = .26
+		return
+	# The red enamel on this SUV belongs to the brake calipers.
+	if get_source_file().get_file() == "luxury_suv.glb":
+		super.apply_finish(mat)
+		return
 	if mat.resource_name == "White satin bodywork":
 		# Keep the bonnet crease in direct sun. Shared panels can visit this
 		# finish repeatedly, so assign the factory colour only in absolute terms.

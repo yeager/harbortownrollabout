@@ -19,6 +19,7 @@ func _initialize() -> void:
 	_check_enamel_vehicle(preload("res://vehicles/brandbil.glb"), 642, 67)
 	_check_enamel_vehicle(preload("res://vehicles/polisbil.glb"), 248, 135)
 	_check_enamel_vehicle(preload("res://vehicles/taxi.glb"), 265, 90)
+	_check_enamel_vehicle(preload("res://vehicles/luxury_suv.glb"), 186, 114)
 	_check_enamel_vehicle(preload("res://vehicles/police_minibus.glb"), 297, 71)
 	var total := 0
 	for id in Game.TOURING_CARS + [Game.TUK_TUK, Game.MOTOCROSS, Game.TRAIL_BUGGY, Game.GOLF_CART]:
@@ -44,6 +45,8 @@ func _initialize() -> void:
 func _check_enamel_vehicle(scene: PackedScene, expected_culled: int, expected_retained: int) -> void:
 	var model := scene.instantiate()
 	var model_name := scene.resource_path.get_file().get_basename()
+	if model_name == "luxury_suv":
+		_check_suv_lamps(model)
 	var paint: Array = Game.REPAINTABLE.get(model_name, [])
 	var glass_count := 0
 	var culled := 0
@@ -99,3 +102,25 @@ func _check_shells() -> void:
 		vertices.append(vertices[i] + Vector3.RIGHT * 2)
 		welded.append(i + 4)
 	assert(not EnamelImport._closed_shell(vertices, welded, shell + second))
+
+func _check_suv_lamps(model: Node3D) -> void:
+	var skin := TriangleMesh.new()
+	var faces := PackedVector3Array()
+	for panel_name in ["SUV continuous sculpted body", "Split tailgate"]:
+		var panel := model.find_child(panel_name, true, false) as MeshInstance3D
+		faces.append_array(panel.transform * panel.mesh.get_faces())
+	assert(skin.create_from_faces(faces))
+	var carriers := model.find_children("Smoked rear lamp carrier*", "MeshInstance3D", true, false)
+	assert(carriers.size() == 2)
+	for part: MeshInstance3D in carriers:
+		var lamp := TriangleMesh.new()
+		assert(lamp.create_from_faces(part.transform * part.mesh.get_faces()))
+		var side := signf((part.transform * part.get_aabb()).get_center().x)
+		# Follow the lens centre from the hatch onto the curved rear wing.
+		for x: float in [.34, .55, .72, .765, .80, .82]:
+			var probe := Vector3(side * x, 1.05 + .062 * x, -2.7)
+			var body := skin.intersect_ray(probe, Vector3.BACK)
+			var face := lamp.intersect_ray(probe, Vector3.BACK)
+			var back := lamp.intersect_ray(probe + Vector3.BACK * .74, Vector3.FORWARD)
+			assert(not body.is_empty() and not face.is_empty() and not back.is_empty())
+			assert(face.position.z < body.position.z and body.position.z < back.position.z)
