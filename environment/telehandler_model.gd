@@ -99,10 +99,14 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	var rams: Array[Dictionary] = []
 	yard._box(forks, "Carriage top rail", Vector3(1.65,.13,.15), Vector3(0,.23,0), FRAME)
 	yard._box(forks, "Carriage bottom rail", Vector3(1.65,.13,.15), Vector3(0,-.39,0), FRAME)
+	if not fork_pair:
+		fork_pair = _build_forks()
+	var blades := MeshInstance3D.new()
+	blades.name = "Forged forks"
+	blades.mesh = fork_pair
+	forks.add_child(blades)
 	for side in [-1, 1]:
-		yard._box(forks, "Carriage upright", Vector3(.12,.79,.14), Vector3(side*.72,-.06,0), STEEL)
-		yard._box(forks, "Fork heel", Vector3(.13,.66,.13), Vector3(side*.29,-.10,-.10), STEEL)
-		yard._box(forks, "Fork tine", Vector3(.13,.09,1.16), Vector3(side*.29,-.40,-.63), STEEL)
+		yard._box(forks, "Carriage upright", Vector3(.12,.79,.14), Vector3(side*.72,-.06,0), FRAME)
 		var barrel: Node3D = yard._pivot(root, "Lift cylinder", Vector3.ZERO)
 		var piston: Node3D = yard._pivot(root, "Lift piston", Vector3.ZERO)
 		yard._cylinder(barrel, "Cylinder barrel", .095, 1.0, Vector3(0,0,-.5), FRAME, Vector3.BACK)
@@ -123,6 +127,57 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	return {"boom":boom, "extension":extension, "forks":forks, "steering_knuckles":knuckles, "rams":rams,
 		"steering_wheel":wheel, "seat":cab.get_node("Seat cushion"),
 		"boarding":yard._pivot(root, "Boarding point", Vector3(-1.65,.2,-.12))}
+
+static var fork_pair: ArrayMesh
+
+static func _build_forks() -> ArrayMesh:
+	# Each station gives the outside and inside edges of the bent steel in Y/Z.
+	# The flat carrying face meets the underside of the deck at -353 mm.
+	var outside := PackedVector2Array([Vector2(.23,-.035), Vector2(-.37,-.035),
+		Vector2(-.418,-.054), Vector2(-.445,-.107), Vector2(-.445,-.34),
+		Vector2(-.407,-.95), Vector2(-.377,-1.17), Vector2(-.37,-1.21)])
+	var inside := PackedVector2Array([Vector2(.23,-.165), Vector2(-.318,-.165),
+		Vector2(-.343,-.175), Vector2(-.353,-.195), Vector2(-.353,-.34),
+		Vector2(-.353,-.95), Vector2(-.353,-1.17), Vector2(-.356,-1.21)])
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_smooth_group(-1)
+	for side in [-1, 1]:
+		var previous := PackedVector3Array()
+		for i in outside.size():
+			var width := .046 if i == outside.size() - 1 else .065
+			var ring := PackedVector3Array()
+			for corner in 4:
+				var point := outside[i] if corner < 2 else inside[i]
+				var x: float = side * .29 + (width if corner in [1, 2] else -width)
+				ring.append(Vector3(x, point.x, point.y))
+			if i == 0:
+				_fork_face(surface, ring[3], ring[2], ring[1], ring[0], Color("#57595a"))
+			else:
+				for edge in 4:
+					var next := (edge + 1) % 4
+					var tint := Color("#494c4d")
+					if edge == 2 and i >= 4:
+						tint = Color("#a49f91")
+					elif i >= 6:
+						tint = Color("#77736a")
+					_fork_face(surface, previous[edge], previous[next], ring[next], ring[edge], tint)
+			previous = ring
+		_fork_face(surface, previous[0], previous[1], previous[2], previous[3], Color("#b0a994"))
+	var steel := StandardMaterial3D.new()
+	steel.vertex_color_use_as_albedo = true
+	steel.vertex_color_is_srgb = true
+	steel.roughness = .49
+	steel.metallic = .68
+	surface.set_material(steel)
+	surface.generate_normals()
+	surface.index()
+	return surface.commit()
+
+static func _fork_face(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, tint: Color) -> void:
+	surface.set_color(tint)
+	for point in [a, b, c, a, c, d]:
+		surface.add_vertex(point)
 
 # The Bob cover has normals but no UVs. Project each triangle once at build
 # time so the paint uses one texture lookup per map even in close views.

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Taper telehandler forks and seat the pallet without heel penetration](model-reviews/telehandler-20261224.md#forged-forks-and-pallet-fit)
 - [x] [Seat the three-axle hooklift hub flanges and reshape axle caps](model-reviews/south-fleet.md#carrier-axle-hubs)
 - [x] [Improve high cab hooklift paint and verify delivery persistence](model-reviews/civic-fleet.md#high-cab-hooklift-enamel)
 - [x] [Cull hidden outer tyre faces on the high-cab hooklift](model-reviews/civic-fleet.md#hooklift-outer-tyres)

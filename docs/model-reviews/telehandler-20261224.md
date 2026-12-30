@@ -64,3 +64,15 @@ The pedestal closes the gap to the floor. The telehandler rim retains its 140 an
 Pinned Godot NG passed telehandler model, job, driven delivery, forestry harvester model and workplace selection checks including spoke penetration and steering poses. The plain console still lacks instruments. The rating remains 55.
 
 Isolated Linux software GL repeat, 32 timed frames per variant per view in alternating blocks. Quarter, side, driver and extended means in ms changed from 22.32 to 22.22, 33.01 to 32.56, 30.95 to 31.27 and 19.13 to 19.40. Draw counts remained 68, 54 and 96 in exterior views. The driver view rose from 160 to 161. No sustained FPS gain established.
+
+## Forged forks and pallet fit
+
+[In-game views, previous left and revised right](../verification/telehandler-blades.jpg). The [pallet fork photograph](https://www.landwirt.com/detail/jcb-palettengabel-6440350) informed the dark carriage, raised heels and worn bearing faces. The game keeps its own spacing and reach. Both blades share a closed mesh with tapered undersides, clipped toes and a brighter metal contact strip. The frame uprights now use the same dark finish as the rails.
+
+Previously the vertical heels projected 165 mm into the pallet footprint while the blade tops sat 2 mm below the deck. Move the attached pallet centre 210 mm forward along the forks. The rear deck edge now clears the curved heel by 15 mm. The level bearing face runs from 195 to 1,170 mm ahead of the carriage and supports all five deck boards. The last 40 mm of each toe slope down. The load remains within the original blade reach.
+
+The four yard views used lift 0.4 and extension 1.2 with the pallet hidden for the third pair. The job scenario tests ten support points, closed edges and clearance from the deck after pickup and after restoring the loaded checkpoint. Model, relocation and driven route tests passed on pinned Godot NG 26443087b. The route ended 0.278 m from the delivery target.
+
+Raise detail from 65 to 70 and materials from 55 to 60. The worn face is still a uniform tint, the hoses remain simplified and the pallet wood lacks grain. Overall 60/100.
+
+The isolated model grew from 7,566 to 7,638 visible triangles. Linux llvmpipe Compatibility with directional shadows, moving camera, BAAB ABBA, four warmup frames and twelve timed frames per block. The three fork views and raised full machine took 20.94 → 20.75, 17.73 → 15.23, 24.44 → 21.58 and 20.93 → 20.32 median ms/frame. Draws changed from 65/26/75/148 to 65/26/75/147. This single comparison checks for obvious regressions and does not establish a general FPS improvement.
