@@ -22,6 +22,48 @@ static func _blade() -> ArrayMesh:
 	return surface.commit()
 
 
+# The open arches expose the sky across the car. Fit the tubs behind the
+# rolled lips, clear of the swept tire envelope at full steering lock.
+static func _wheel_wells() -> MeshInstance3D:
+	const STEPS := 28
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for side in [-1, 1]:
+		for axle in [-1.112, 1.112]:
+			var center := Vector3(side * .455, .293, axle)
+			var prior_edge := Vector3.ZERO
+			var prior_lip := Vector3.ZERO
+			var previous := Vector3.ZERO
+			for i in STEPS + 1:
+				var angle: float = lerpf(-1.74, 1.74, float(i) / STEPS) * side
+				var radial := Vector3(0, cos(angle), sin(angle))
+				var point := center + radial * .310
+				var edge := point + Vector3(side * (.350 + .056 * maxf(0, radial.y)), 0, 0)
+				var lip := edge + radial * .050
+				if i > 0:
+					surface.set_normal(Vector3.RIGHT * side)
+					for vertex in [center - Vector3.UP * .052, point, previous]:
+						surface.add_vertex(vertex)
+					surface.set_normal((center - (previous + point) * .5).normalized())
+					for vertex in [previous, point, prior_edge, prior_edge, point, edge]:
+						surface.add_vertex(vertex)
+					surface.set_normal(Vector3.RIGHT * side)
+					for vertex in [prior_edge, edge, prior_lip, prior_lip, edge, lip]:
+						surface.add_vertex(vertex)
+				prior_lip = lip
+				previous = point
+				prior_edge = edge
+	surface.index()
+	var lining := StandardMaterial3D.new()
+	lining.albedo_color = Color("22262a")
+	lining.roughness = .92
+	var wells := MeshInstance3D.new()
+	wells.name = "Rally wheel wells"
+	wells.mesh = surface.commit()
+	wells.material_override = lining
+	return wells
+
+
 static func fit(model: Node3D) -> void:
 	# The spoiler and its supports share the car origin. Shorten the supports
 	# about their feet on the hatch while preserving the thickness of the blade.
@@ -56,6 +98,7 @@ static func fit(model: Node3D) -> void:
 	var frame := uprights.pop_back() as MeshInstance3D
 	frame.mesh = supports.commit()
 	frame.position = Vector3.ZERO
+	frame.add_sibling(_wheel_wells())
 	var trim := StandardMaterial3D.new()
 	trim.albedo_color = Color("202328")
 	trim.roughness = .57

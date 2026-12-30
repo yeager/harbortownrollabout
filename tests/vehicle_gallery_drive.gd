@@ -4,6 +4,37 @@ extends SceneTree
 func _initialize() -> void:
 	call_deferred("check_gallery")
 
+func check_rally_wells(car: Node3D) -> bool:
+	var wells := car.find_child("Rally wheel wells", true, false) as MeshInstance3D
+	var liner := TriangleMesh.new()
+	if not wells or not liner.create_from_faces(wells.transform * wells.mesh.get_faces()):
+		return false
+	var body := car.find_child("Sculpted body and open wheel arches", true, false) as MeshInstance3D
+	var panel := TriangleMesh.new()
+	if not body or not panel.create_from_faces(body.transform * body.mesh.get_faces()):
+		return false
+	# Each outer rim must stay behind the body panel, including at the sills.
+	for point: Vector3 in wells.transform * wells.mesh.get_faces():
+		if absf(point.x) < .75 or Vector2(point.y - .293, absf(point.z) - 1.112).length() < .35:
+			continue
+		var outward := Vector3.RIGHT * signf(point.x)
+		var hit := panel.intersect_ray(point + outward * .15, -outward)
+		if hit.is_empty() or absf(hit.position.x) < absf(point.x):
+			return false
+	for side in [-1, 1]:
+		for axle in [-1.112, 1.112]:
+			var center := Vector3(side * .75, .293, axle)
+			for offset in [-.10, 0., .10]:
+				var start := center + Vector3(0, .28, offset)
+				var back := liner.intersect_ray(start, Vector3.LEFT * side)
+				var roof := liner.intersect_ray(start, Vector3.UP)
+				if back.is_empty() or roof.is_empty():
+					return false
+				if absf(back.position.x - side * .455) > .001 or roof.position.y < .585:
+					return false
+	return true
+
+
 func check_rally_spoiler(car: Node3D) -> bool:
 	var wing := car.find_child("Trailing edge spoiler", true, false) as MeshInstance3D
 	var body := car.find_child("Sculpted body and open wheel arches", true, false) as MeshInstance3D
@@ -1491,6 +1522,10 @@ func check_driving(game) -> void:
 						return
 		if index == game.QUATTRO:
 			for coupe: Node3D in [game.vehicle_model, game.parked_cars[index]]:
+				if not check_rally_wells(coupe):
+					printerr("Rally coupe wheel wells must cover the gaps above all four tires")
+					quit(1)
+					return
 				if not check_rally_spoiler(coupe):
 					printerr("Rally coupe spoiler must sit on both supports above the hatch")
 					quit(1)
