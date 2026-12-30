@@ -23470,7 +23470,9 @@ func _traffic_turn_intent(route: Curve3D, distance: float, direction: float, rig
 		return 0.0
 	var start := distance + direction * (preview - .25)
 	var end := distance + direction * (preview + .25)
-	if route.get_point_position(0).is_equal_approx(route.get_point_position(route.point_count - 1)):
+	# Only a preview crossing an endpoint needs to distinguish loops from open roads.
+	if (start < 0.0 or end < 0.0 or start >= length or end >= length) and \
+			route.get_point_position(0).is_equal_approx(route.get_point_position(route.point_count - 1)):
 		start = fposmod(start, length)
 		end = fposmod(end, length)
 	var upcoming := route.sample_baked(start).direction_to(route.sample_baked(end))

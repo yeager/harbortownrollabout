@@ -7,10 +7,31 @@ func fail(message: String) -> void:
 	printerr(message)
 	quit(1)
 
+func check_route_ends(game) -> void:
+	var road := Curve3D.new()
+	road.add_point(Vector3.ZERO)
+	road.add_point(Vector3.RIGHT * 10)
+	road.add_point(Vector3(10,0,10))
+	road.add_point(Vector3.BACK * 10)
+	var axis := Vector3.RIGHT
+	assert(game._traffic_turn_intent(road, 0, 1, axis, 6) == 1)
+	assert(game._traffic_turn_intent(road, 0, 1, axis, 26) == -1)
+	assert(game._traffic_turn_intent(road, 25, 1, axis, 6) == 0)
+	assert(game._traffic_turn_intent(road, 5, -1, Vector3.BACK, 6) == 0)
+	road.add_point(Vector3.ZERO)
+	var length := road.get_baked_length()
+	assert(game._traffic_turn_intent(road, length - 5, 1, axis, 6) == 1)
+	assert(game._traffic_turn_intent(road, 5, -1, Vector3.BACK, 6) == 1)
+	assert(game._traffic_turn_intent(road, length - 6, 1, axis, 6) == 1)
+	# Editing the same route must immediately restore clamping.
+	road.set_point_position(4, Vector3(0,0,1))
+	assert(game._traffic_turn_intent(road, length - 5, 1, axis, 6) == 0)
+
 func verify() -> void:
 	var game = preload("res://main.tscn").instantiate()
 	root.add_child(game)
 	game._start_game()
+	check_route_ends(game)
 	if "--grip-surfaces" in OS.get_cmdline_user_args():
 		await verify_grip_surfaces(game)
 		return

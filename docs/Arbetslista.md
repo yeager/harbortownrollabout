@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Skip endpoint checks inside indicator preview routes](test-reviews/traffic-indicator-preview.md)
 - [x] [Cover the three-way junctions on Villa 14 and remove hidden end faces](model-reviews/villa-timber.md#three-way-ridge-junctions)
 - [x] [Fit the four diagonal tile runs on Villa 14 and check gutter clearance](model-reviews/villa-timber.md#villa-14-hip-tiles)
 - [x] [Fit snow-responsive ridge caps to villas 14 and 18](model-reviews/villa-timber.md#straight-ridge-caps)
