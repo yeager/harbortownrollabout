@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Distinguish the hospital entrance wing, remove hidden panel backs and verify the service side and patient handoff](model-reviews/hospital-ward.md#west-entrance-wing).
 - [x] [Guard the Space Museum gallery, separate the floor route and test both directions on the stairs](model-reviews/space-museum-whole-building-20261227.md#gallery-staircase).
 - [x] [Build a veranda at Villa 14, verify the garden path and batch the garden bench hardware](model-reviews/villa-timber.md#villa-14-veranda).
 - [x] [Use the original colour and normal maps directly on 31 batches across eight sites and compare frame times and pixels](model-reviews/infill-shops.md#direct-surface-maps).

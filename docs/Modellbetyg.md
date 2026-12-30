@@ -163,7 +163,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Aircraft towing tractor](model-reviews/aircraft-tug.md) | 80 | 75 | 80 | 65 | 70 | 70 | **65/100** |
 | [Clinic](model-reviews/clinic-whole-building-20261227.md#solar-shading) | 65 | 65 | 65 | 60 | 60 | 70 | **60/100** |
 | [Harbor Fuel station](model-reviews/fuel-station.md#shop-glazing) | 65 | 65 | 70 | 60 | 55 | 70 | **55/100** |
-| [Harbor Town hospital](model-reviews/hospital-ward.md) | 65 | 65 | 65 | 60 | 55 | 70 | **55/100** |
+| [Harbor Town hospital](model-reviews/hospital-ward.md#west-entrance-wing) | 65 | 65 | 65 | 60 | 60 | 70 | **60/100** |
 | [Western clinics (six sites)](model-reviews/clinic-whole-building-20261227.md#solar-shading) | 65 | 65 | 65 | 60 | 60 | 65 | **60/100** |
 | [Bakery](model-reviews/bakery-whole-building-20261227.md#service-doors-and-kitchen-windows) | 70 | 65 | 70 | 60 | 60 | 60 | **60/100** |
 | [Western bakery at x = −490](model-reviews/bakery-whole-building-20261227.md#service-doors-and-kitchen-windows) | 70 | 65 | 70 | 60 | 60 | 60 | **60/100** |

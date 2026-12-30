@@ -8,12 +8,12 @@
 | --- | ---: | --- |
 | Shape | 65 | Recognizable projecting intake and rooftop pad, simple rectangular ward. |
 | Detail | 65 | Rails, shutter, tactile path, split panes and blinds. Sparse side walls. |
-| Color | 65 | Cream masonry contrasts with blue glazing and warm rooms. |
+| Color | 65 | Three green tones wrap the west wing beside white render and warm window surrounds. |
 | Material | 60 | White render and stone base. Daylight gradient and shaded edges give depth. The glazing lacks actual reflected scenery and the wall panels have little relief. |
-| Design fidelity | 55 | Separate public, emergency and service approaches. One compact ward still stands in for a larger campus. |
+| Design fidelity | 60 | [Contrasting entrance wing](#west-entrance-wing), separate emergency and service approaches. The compact ward still compresses a larger campus. |
 | In-game fit | 70 | The ambulance can enter the lit intake. The ward stays sealed and the medical helicopter has a dedicated pad. |
 
-Provisional **55/100**. Winter and the full pedestrian perimeter still need review.
+Provisional **60/100**. Winter and the full pedestrian perimeter still need review.
 
 ## Ward glazing
 
@@ -200,3 +200,26 @@ Isolated comparisons use A = 342e270d and B = this revision on pinned Godot NG 2
 | Distant service side | 16 → 2 | 1.79 → 1.82 | 1.50 → 1.70 |
 
 Draw counts fell in every view. The distant inlet improved in both passes, while the service corner, cap and distant service side slowed down. These results establish no city-wide or Windows frame rate gain.
+
+## West entrance wing
+
+The indexed [Södersjukhuset photograph of the two hospital buildings](https://www.sodersjukhuset.se/for-vardgivare-och-myndigheter/nationell-hogspecialiserad-vard/) describes alternating green glass beside a light ward. The [image](https://www.sodersjukhuset.se/_next/image/?q=85&url=https%3A%2F%2Fwww.sodersjukhuset.se%2F499f33%2Fcontentassets%2F1b03d4a3383e4381acf325df5dd85825%2Fsos_exteriour__c0a4407-hdrweb_ppoint_mm_hd.jpg&w=1920) was available as an indexed description only. The game uses that contrast to identify the public entrance from the street. Its three green tones, proportions and arrangement are original choices. The two real buildings are represented by sections of one compact structure. The game still lacks the separate volumes and detailed glass reflections.
+
+The entrance section wraps 36 bays around the west end. The new surrounds have 20 mm joints between bays and 10 mm clearance above and below each precast band. The 65 other bays keep their original matte colour and roughness. The 101 panels share one mesh with five visible faces. Removing the buried back faces reduces panel triangles from 1,212 to 1,010. The frame overlaps its backing by 2 mm. The glass panes, room lights, entrance layout and collisions are unchanged.
+
+The first trial used linear tints in Compatibility and visibly darkened the service side. The revised shader receives sRGB and converts only when the renderer requires linear output. The handoff test checks the mesh, material, frame alignment, panel count, finish variants and remaining matte tint. The checks that read instance buffers require a graphical renderer.
+
+[Before and after, left and right](../verification/ward-green.jpg). The paused city used pinned Godot NG 26443087b on Linux Compatibility, eight llvmpipe workers at 960 × 760, 55° field of view and 95 m far plane. Each camera switched between the original box batch and the revised surrounds in ABBA BAAB order. Medians use four blocks per variant with four settling and eight measured frames per block.
+
+| View | Draws before → after | Frame time before → after |
+|---|---:|---:|
+| Street | 1268 → 1268 | 111.80 → 112.95 |
+| Public door | 655 → 655 | 44.50 → 40.74 |
+| West | 651 → 651 | 66.72 → 70.00 |
+| Rear | 720 → 720 | 83.29 → 74.13 |
+| Service door | 1308 → 1308 | 95.27 → 90.74 |
+| Intake | 814 → 814 | 67.34 → 64.53 |
+| Street at night | 456 → 456 | 99.17 → 97.06 |
+| West at night | 100 → 100 | 55.80 → 59.49 |
+
+The service view changed by less than 0.006 on average per 8-bit channel, with a peak difference of 15. The handoff scenario ran concurrently on separate CPU cores during part of the comparison. The first street sample also overlapped the previous test process. Frame times varied by camera. These results do not establish a general frame rate improvement or Windows performance.

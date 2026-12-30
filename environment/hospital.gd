@@ -90,7 +90,7 @@ func build(world: Node3D) -> void:
 					var fin := Basis.from_scale(Vector3(.12, 2.20, depth))
 					courses.append(pose * Transform3D(fin, Vector3(side*.99, 0, depth*.5-.02)))
 				_add_panes(pose, lit_panes if (column + floor_index) % 5 == 3 else clear_panes)
-	_box_batch("Brick window panels", Vector3(1.93, 2.17, .11), Vector3.BACK * .05, world._material(BRICK), windows)
+	_build_ward_panels(windows)
 	_build_ward_window_frames(world, windows, clear_panes, lit_panes, service_slot)
 	_box_batch("Cast window sills", Vector3(1.76, .10, .26), Vector3(0, -.78, .11), world._material(TRIM), windows)
 	_box_batch("Ward precast courses and fins", Vector3.ONE, Vector3.ZERO, world._material(TRIM, .76), courses)
@@ -260,6 +260,49 @@ func _build_facade_sign(world: Node3D) -> void:
 		.009, Color("#fff5df"), 0, fascia)
 	title.name = "Hospital facade name"
 	world._size_world_sign(title, 8.45)
+
+func _build_ward_panels(windows: Array[Transform3D]) -> void:
+	# All backs are embedded 5 mm into the sealed ward.
+	var box := BoxMesh.new()
+	box.size = Vector3(1.93, 2.17, .11)
+	var arrays := box.get_mesh_arrays()
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var indices := PackedInt32Array()
+	for index in arrays[Mesh.ARRAY_INDEX]:
+		if normals[index].z > -.5:
+			indices.append(index)
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var finish := ShaderMaterial.new()
+	finish.shader = preload("res://environment/ward_panels.gdshader")
+	mesh.surface_set_material(0, finish)
+	var panels := MultiMesh.new()
+	panels.transform_format = MultiMesh.TRANSFORM_3D
+	panels.use_custom_data = true
+	panels.mesh = mesh
+	panels.instance_count = windows.size()
+	var greens := [Color("#417769"), Color("#91b6a1"), Color("#659886")]
+	for i in windows.size():
+		var pose := windows[i].translated_local(Vector3.BACK * .05)
+		var tint := BRICK
+		tint.a = .82
+		# Wrap three bays around the west end. Leave a 20 mm vertical joint
+		# and keep the precast bands proud of both horizontal panel edges.
+		if pose.origin.x < -6.5:
+			var along := -pose.origin.z if pose.origin.x < -13 else pose.origin.x + 11.7
+			var bay := roundi(along / 2.34)
+			var level := roundi((pose.origin.y - 2.62) / 2.6)
+			tint = greens[(bay + level * 2) % greens.size()]
+			tint.a = .23
+			pose.basis = pose.basis.scaled_local(Vector3(2.32 / 1.93, 2.43 / 2.17, 1))
+			pose.origin.y -= .10
+		panels.set_instance_transform(i, pose)
+		panels.set_instance_custom_data(i, tint)
+	var surrounds := MultiMeshInstance3D.new()
+	surrounds.name = "Ward window panels"
+	surrounds.multimesh = panels
+	add_child(surrounds)
 
 func _build_ward_window_frames(world: Node3D, windows: Array[Transform3D],
 		clear_panes: Array[Transform3D], lit_panes: Array[Transform3D], service_slot: int) -> void:

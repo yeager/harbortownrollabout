@@ -187,6 +187,13 @@ func verify() -> void:
 	var windows := ward.multimesh
 	assert(windows.instance_count == 202 and windows.mesh is QuadMesh)
 	assert(windows.mesh.material == game.ward_glass and windows.use_custom_data)
+	var surrounds := (hospital.get_node("Ward window panels") as MultiMeshInstance3D).multimesh
+	assert(surrounds.instance_count == 101 and surrounds.use_custom_data)
+	assert(surrounds.mesh.surface_get_material(0).shader == preload("res://environment/ward_panels.gdshader"))
+	var faces := surrounds.mesh.get_faces()
+	assert(faces.size() == 30)
+	for index in range(0, faces.size(), 3):
+		assert(maxf(faces[index].z, maxf(faces[index + 1].z, faces[index + 2].z)) > 0)
 	if DisplayServer.get_name() != "headless":
 		_check_ward_frames(hospital, windows)
 		var lit := 0
@@ -549,6 +556,25 @@ func _check_ward_frames(hospital: Node, windows: MultiMesh) -> void:
 	var trim := (hospital.get_node("Ward precast courses and fins") as MultiMeshInstance3D).multimesh
 	var sills := (hospital.get_node("Cast window sills") as MultiMeshInstance3D).multimesh
 	assert(frames.instance_count == 101 and frames.mesh.get_faces().size() == 52 * 3)
+	var panels := (hospital.get_node("Ward window panels") as MultiMeshInstance3D).multimesh
+	var west_count := Vector3i.ZERO
+	var finishes := {}
+	for i in panels.instance_count:
+		var frame := frames.get_instance_transform(i)
+		var surround := panels.get_instance_transform(i)
+		var bounds := frame.affine_inverse() * surround * panels.mesh.get_aabb()
+		var tint := panels.get_instance_custom_data(i)
+		assert(absf(bounds.end.z + .049) < .001 and absf(bounds.position.z + .159) < .001)
+		assert(bounds.position.y < -.774 and bounds.end.y > .774)
+		if frame.origin.x < -6.5:
+			assert(absf(bounds.size.x - 2.32) < .001 and absf(bounds.size.y - 2.43) < .001)
+			assert(tint.g > tint.r and absf(tint.a - .23) < .001)
+			finishes[tint] = true
+			west_count[0 if frame.origin.x < -13 else (1 if frame.origin.z > 0 else 2)] += 1
+		else:
+			assert(absf(bounds.size.x - 1.93) < .001 and absf(tint.a - .82) < .001)
+			assert(Vector3(tint.r, tint.g, tint.b).distance_to(Vector3(181, 163, 137) / 255.0) < .001)
+	assert(west_count == Vector3i(21, 6, 9) and finishes.size() == 3)
 	assert(trim.instance_count == 58 and sills.instance_count == 101)
 	assert((hospital.get_node("Roof drain brackets") as MultiMeshInstance3D).multimesh.instance_count == 8)
 	# Each opening overlaps the glass by 5 mm on all four edges.
