@@ -15,6 +15,11 @@ func run() -> void:
 	game.set_physics_process(false)
 	assert(game.vehicle_index == index and not game.free_drive and game.ambulance.visible and not game.parked_cars[index].visible)
 	assert(game.player_wheels.size() == 6 and game.front_knuckles.size() == 2 and game.rear_tire_contacts.size() == 4)
+	var tyres = game.vehicle_model.find_children("Däck*", "MeshInstance3D", true, false)
+	assert(tyres.size() == 6)
+	for tyre: MeshInstance3D in tyres:
+		assert(tyre.get_active_material(0).cull_mode == BaseMaterial3D.CULL_BACK)
+		preload("res://tests/helpers/closed_surface.gd").check(tyre.mesh, 0)
 	var start: Vector3 = game.ambulance.position
 	var exit_z := start.z - 10.0
 	var initial_wheels: Array[Basis] = []

@@ -174,6 +174,15 @@ static func fit_wheel_hardware(chassis: Node3D) -> void:
 		if cap.position.x < 0:
 			trim.rotation.y = PI
 		cap.get_parent().add_child(trim)
+	if chassis.scene_file_path == "res://vehicles/hooklift_truck.glb":
+		# The six outer tyre casings are closed. Preserve the active draw priority
+		# and leave rubber seals and cables on the original material.
+		var rubber: StandardMaterial3D
+		for tyre: MeshInstance3D in chassis.find_children("Däck*", "MeshInstance3D", true, false):
+			if not rubber:
+				rubber = tyre.get_active_material(0).duplicate() as StandardMaterial3D
+				rubber.cull_mode = BaseMaterial3D.CULL_BACK
+			tyre.set_surface_override_material(0, rubber)
 	for part in nuts + vents:
 		part.free()
 

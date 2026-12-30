@@ -300,3 +300,22 @@ Linux Godot NG 26443087b Compatibility, eight llvmpipe workers at 900 × 720. Is
 | --- | --- | --- | --- | --- |
 | ABBA BAAB | 46.40 → 34.93 | 28.00 → 18.89 | 57.01 → 46.83 | 28.97 → 19.89 |
 | BAAB ABBA, reversed views | 53.20 → 41.56 | 30.05 → 20.88 | 52.22 → 45.88 | 27.44 → 19.47 |
+
+## Hooklift outer tyres
+
+[Six inspection views](../verification/hooklift-outer-tyres.jpg) of the imported truck with wheel hardware. The six outer casings have outward winding and matched edge counts in both directions. The four inside twins, wheel inserts, cables and seals retain their previous finishes. The hooklift driving scenario checks the six closed surfaces and their active culling mode. The shared closure check also passed on the armoured vehicle. Construction seating passed for both drivers.
+
+Pinned Godot NG 26443087b on Linux Compatibility with llvmpipe, directional shadows and small camera movements. Each view alternated original and revised rendering in ABBA BAAB order with four warmup frames per block. The second pass reversed the order and doubled the measured frames from 12 to 24. Values are median block times in ms per frame.
+
+| View | Original | Revised | Original reversed order | Revised reversed order |
+|---|---:|---:|---:|---:|
+| Rear | 48.71 | 44.98 | 42.13 | 41.74 |
+| Low rear | 42.87 | 52.36 | 57.97 | 56.56 |
+| Side | 39.27 | 37.91 | 46.97 | 52.11 |
+| Front | 56.25 | 50.61 | 47.74 | 43.41 |
+| Rear wheels | 59.71 | 49.33 | 52.92 | 45.94 |
+| Front wheel | 35.49 | 31.62 | 31.99 | 27.71 |
+
+All twelve pairs matched pixel for pixel. Both wheel close-ups improved consistently. Low rear and side changed direction between passes. These isolated results cannot establish city FPS or Windows performance. The material score stays unchanged.
+
+[In-game comparison](../verification/hooklift-yard-tyres.jpg) with the original on the left. Both wide views matched exactly. Each wheel close-up changed one pixel.
