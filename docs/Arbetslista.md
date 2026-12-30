@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Thread all seven bow lines through their buoy eyes, verify the loops under pitch and bound the stern wake](model-reviews/buoy-loops.md).
 - [x] [Turn local Tripo residents toward the listener, verify walking poses and rate four local characters](model-reviews/quay-tripo-standing.md#greeting-motion).
 - [x] [Reduce distant quay fitting geometry and compare six driving views and three promenade views](model-reviews/quay-rail.md#distant-fittings).
 - [x] [Fit 17 street pairs, correct the missing shoe and sock heights, and verify pickup, checkpoint grip and return](model-reviews/pedestrian-footwear.md).

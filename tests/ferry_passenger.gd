@@ -400,6 +400,29 @@ func check_mooring_lines(game: Node) -> bool:
 	for berth in game.moorings:
 		var buoy: Node3D = berth.buoy
 		var boat: Node3D = berth.boat
+		var splice: MeshInstance3D = berth.splice
+		var eye: MeshInstance3D = berth.eye
+		if splice.get_parent() != eye or splice.position != Vector3.ZERO:
+			printerr("Bow splice moved on the eye at wave time ", game.wave_time)
+			return false
+		# The bend crosses the eye plane inside the aperture. The opposite
+		# end crosses beyond the metal, so the two loops are linked.
+		var vertices: PackedVector3Array = splice.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var inside := 0
+		var outside := 0
+		for station in 32:
+			var center := Vector3.ZERO
+			for side in 10:
+				center += vertices[station * 11 + side]
+			center = splice.transform * (center / 10.0)
+			if absf(center.z) < .00001:
+				if center.length() < .030:
+					inside += 1
+				elif center.length() > .08:
+					outside += 1
+		if inside != 1 or outside != 1:
+			printerr("Bow line did not pass through the eye at wave time ", game.wave_time)
+			return false
 		var bow: Vector3 = berth.bow_line.global_position
 		var offset: float = game.EAST_QUAY_WATER_EDGE - buoy.position.x
 		if offset < 7.0 or offset > 8.0 or buoy.position.x >= bow.x:

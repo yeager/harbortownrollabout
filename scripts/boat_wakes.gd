@@ -42,14 +42,21 @@ func surface_bounds() -> Rect2:
 	for i in packets.size():
 		var packet := packets[i]
 		var age := packet.z
-		var radius := age * PROPAGATION + 3.0
+		var center := Vector2(packet.x, packet.y)
+		var extent: Vector2
 		var course := courses[i] if i < courses.size() else Vector2.ZERO
-		if not course.is_zero_approx():
+		if course.is_zero_approx():
+			extent = Vector2.ONE * (age * PROPAGATION + 3.0)
+		else:
+			# Invert the shader's dot products, including non-unit courses.
+			# The packet covers [0, span] aft and at most ±across sideways.
 			var span := 2.0 + age * 2.7
 			var across := .355 * span + age * 1.2 + 5.0 * (.20 + age * .065)
-			radius = Vector2(span, across).length() / course.length()
-		var extent := Vector2.ONE * (radius + .01)
-		var area := Rect2(Vector2(packet.x, packet.y) - extent, extent * 2.0)
+			var axis := course / course.length_squared()
+			center -= axis * (span * .5)
+			extent = axis.abs() * (span * .5) + Vector2(absf(axis.y), absf(axis.x)) * across
+		extent += Vector2.ONE * .01
+		var area := Rect2(center - extent, extent * 2.0)
 		bounds = area if i == 0 else bounds.merge(area)
 	return bounds
 

@@ -5,6 +5,7 @@ func _initialize() -> void:
 
 func verify() -> void:
 	check_surface_bounds()
+	check_stern_limits()
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	while not is_instance_valid(game.start_button):
@@ -527,3 +528,38 @@ func check_surface_bounds() -> void:
 					skipped += int(not bounds.has_point(Vector2(point.x, point.z)))
 	assert(hits > 0 and skipped > 0)
 	print("Wake bounds matched 343220 surface samples, nonzero ", hits, ", skipped ", skipped)
+
+func check_stern_limits() -> void:
+	var waves := preload("res://scripts/boat_wakes.gd").new()
+	var origin := Vector2(68, -54)
+	for course: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+		waves.packets = PackedVector4Array([Vector4(origin.x, origin.y, 7.99, .24)])
+		waves.courses = PackedVector2Array([course])
+		var bounds := waves.surface_bounds()
+		assert(not bounds.has_point(origin + course * .1))
+		assert(bounds.has_point(origin - course * 23.5))
+	# Both wings remain inside the combined bounds after a turn. Include
+	# non-unit courses and sample just inside the shader's outer cutoff.
+	waves.clear()
+	var points: Array[Vector3] = []
+	for i in 12:
+		var age := .7 * i
+		var course := Vector2.RIGHT.rotated(.57 * i) * (.5 if i % 2 else 1.0)
+		var side := course.orthogonal()
+		var stern := origin + Vector2(i, -i)
+		waves.packets.append(Vector4(stern.x, stern.y, age, .24))
+		waves.courses.append(course)
+		var aft := (2.0 + 2.7 * age) * .99
+		var edge := .355 * aft + 1.2 * age + 4.99 * (.20 + age * .065)
+		var single := preload("res://scripts/boat_wakes.gd").new()
+		single.packets.append(waves.packets[i])
+		single.courses.append(course)
+		for sign_value: float in [-1.0, 1.0]:
+			var p := stern + (side * (edge * sign_value) - course * aft) / course.length_squared()
+			var point := Vector3(p.x, 0, p.y)
+			assert(single.surface(point) != Vector3.ZERO)
+			assert(single.surface_bounds().has_point(p))
+			points.append(point)
+	var combined := waves.surface_bounds()
+	for point in points:
+		assert(waves.bounded_surface(point, combined) == waves.surface(point))

@@ -13738,22 +13738,21 @@ func _build_marina(rail_metal: Material) -> void:
 		eye.name = "Mooring eye"
 		eye.mesh = eye_mesh
 		eye.position.y = shell_top + .117
-		eye.rotation.y = PI * .24
 		buoy.add_child(eye)
 		var splice := MeshInstance3D.new()
 		splice.name = "Bow line spliced eye"
 		splice.mesh = splice_eye
-		splice.position.y = eye.position.y - .044
-		buoy.add_child(splice)
+		# Loop around the outboard stock, with the bend inside the opening.
+		eye.add_child(splice)
 		var throat := MeshInstance3D.new()
 		throat.name = "Tapered splice throat"
 		throat.mesh = splice_throat
 		throat.rotation.z = -PI * .5
-		throat.position.x = .176
+		throat.position.x = SPLICE_REACH + .176
 		splice.add_child(throat)
 		var splice_end := Marker3D.new()
 		splice_end.name = "Splice to standing line"
-		splice_end.position.x = .2285
+		splice_end.position.x = SPLICE_REACH + .2285
 		splice.add_child(splice_end)
 		var lines: Array[MeshInstance3D] = []
 		for i in range(3):
@@ -13788,6 +13787,10 @@ func _build_marina(rail_metal: Material) -> void:
 			"heading":boat.rotation.y, "hull_bounds":hull_bounds})
 	_update_moorings(0.0)
 
+const MOORING_EYE_RADIUS := .047
+const SPLICE_REACH := .046
+const SPLICE_BEND := .0255
+
 func _marina_rope_eye(finish: Material) -> ArrayMesh:
 	const STATIONS := 32
 	const SIDES := 10
@@ -13797,21 +13800,36 @@ func _marina_rope_eye(finish: Material) -> ArrayMesh:
 	# Lay out the braid by arc length so it does not bunch at the narrow ends.
 	var centers := PackedVector3Array()
 	var distance := PackedFloat32Array([0.0])
+	# A round bend fits around the stock. Taper both legs into the splice.
+	var normals := PackedVector3Array()
 	for station in range(STATIONS + 1):
-		var angle := TAU * float(station) / STATIONS
-		centers.append(Vector3(.057 + cos(angle) * .083, 0, sin(angle) * .035))
+		if station <= 6 or station >= 26:
+			var angle := (station if station <= 6 else station - STATIONS) * PI / 12.0
+			var radial := Vector3(cos(angle), 0, sin(angle))
+			centers.append(Vector3.RIGHT * .124 + radial * .016)
+			normals.append(radial)
+		elif station >= 10 and station <= 22:
+			var angle := (station - 4) * PI / 12.0
+			var radial := Vector3(cos(angle), 0, sin(angle))
+			centers.append(radial * SPLICE_BEND)
+			normals.append(radial)
+		else:
+			var side := 1.0 if station < 10 else -1.0
+			var t := (10 - station if station < 10 else station - 22) * .25
+			var width := lerpf(SPLICE_BEND, .016, smoothstep(0, 1, t))
+			centers.append(Vector3(.124 * t, 0, side * width))
+			normals.append(Vector3((SPLICE_BEND - .016) * 6.0 * t * (1.0 - t), 0, .124 * side).normalized())
 		if station > 0:
 			distance.append(distance[-1] + centers[station].distance_to(centers[station - 1]))
 	var braid_cycles := roundf(distance[-1] / .034)
 	for station in range(STATIONS + 1):
-		var angle := TAU * float(station) / STATIONS
-		var outward := Vector3(cos(angle) / .083, 0, sin(angle) / .035).normalized()
+		var outward := normals[station]
 		for side in range(SIDES + 1):
 			var ring := TAU * float(side) / SIDES
 			var normal := outward * cos(ring) + Vector3.UP * sin(ring)
 			surface.set_normal(normal)
 			surface.set_uv(Vector2(float(side) / SIDES, distance[station] / distance[-1] * braid_cycles))
-			surface.add_vertex(centers[station] + normal * .013)
+			surface.add_vertex(Vector3.RIGHT * SPLICE_REACH + centers[station] + normal * .013)
 	for station in STATIONS:
 		for side in SIDES:
 			var first := station * (SIDES + 1) + side
@@ -13837,11 +13855,11 @@ func _mooring_rod_eye(finish: Material) -> ArrayMesh:
 	for station in STATIONS:
 		var angle := TAU * float(station) / STATIONS
 		var vertical := sin(angle)
-		# The wider shoulders taper into a reinforced root above the stem.
-		var root_blend := smoothstep(.44, 1.0, -vertical)
-		var height_radius := .050 if vertical >= 0.0 else .041
-		var center := Vector3(cos(angle) * .047, vertical * height_radius, 0)
-		var radial := Vector3(cos(angle) / .047, vertical / height_radius, 0).normalized()
+		# Keep the bearing surface round as the rope slides with the swell.
+		# Only flare the base where it meets the swivel stem.
+		var root_blend := smoothstep(.90, 1.0, -vertical)
+		var radial := Vector3(cos(angle), vertical, 0)
+		var center := radial * MOORING_EYE_RADIUS
 		for side in SIDES:
 			var section := TAU * float(side) / SIDES
 			var across := cos(section)
@@ -14437,9 +14455,12 @@ func _update_moorings(delta: float) -> void:
 		buoy_tops.append(buoy.to_global(Vector3.UP*cap_center).y + MOORING_BUOY_RADIUS)
 		var bow_start: Vector3 = berth.bow_line.global_position
 		var splice: Node3D = berth.splice
-		var direction := (bow_start - splice.global_position).normalized()
-		var across := direction.cross(buoy.global_basis.y).normalized()
-		splice.global_basis = Basis(direction, across.cross(direction), across)
+		# Swivel the metal eye toward the cleat, then pitch the rope in
+		# that plane. Local rotations keep both attachment points fixed.
+		var eye: Node3D = berth.eye
+		var pull := buoy.to_local(bow_start) - eye.position
+		eye.rotation.y = atan2(-pull.z, pull.x)
+		splice.rotation.z = atan2(pull.y, Vector2(pull.x, pull.z).length())
 		var bow_end: Vector3 = berth.splice_end.global_position
 		var bow_basis := splice.global_basis * Basis(Vector3.BACK, -PI * .5)
 		var bow_rope: MeshInstance3D = berth.lines[0]
