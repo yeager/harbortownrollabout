@@ -164,6 +164,10 @@ func verify() -> void:
 				assert(area * cap_y > 0.0)
 				cap_area += absf(area)
 		assert(is_equal_approx(cap_area, .924))
+	var dark_windows: MultiMesh = tower.get_node("Tower dark glazing").multimesh
+	assert(dark_windows.instance_count == 782)
+	var dark_finish := dark_windows.mesh.material as ShaderMaterial
+	assert(dark_finish.shader == preload("res://environment/tower_glass.gdshader"))
 	var office_windows: MultiMesh = tower.get_node("Tower office glazing").multimesh
 	var office_walls: MultiMesh = tower.get_node("Tower office back walls").multimesh
 	var office_fixtures: MultiMesh = tower.get_node("Tower office fixtures").multimesh
@@ -222,6 +226,35 @@ func verify() -> void:
 	assert(upper_roof.find_children("Fan grille rim*", "MeshInstance3D", true, false).size() == 2)
 	assert(lower_roof.find_children("Fan grille rim*", "MeshInstance3D", true, false).size() == 4)
 	var lobby := tower.get_node("Tower lobby") as Node3D
+	var lift_doors: MultiMesh = lobby.get_node("Satin bronze lift doors").multimesh
+	var surrounds: MultiMesh = lobby.get_node("Lift reveals and controls").multimesh
+	var indicators: MultiMesh = lobby.get_node("Lift indicators").multimesh
+	assert(lift_doors.instance_count == 24 and surrounds.instance_count == 12)
+	assert(indicators.instance_count == 8)
+	assert(lobby.get_node("Lobby mullions").multimesh.instance_count == 18)
+	assert(lobby.get_node("Reception desk base/Reception timber slats").multimesh.instance_count == 13)
+	if DisplayServer.get_name() != "headless":
+		var service := lobby.get_node("Lobby service block") as MeshInstance3D
+		var stone_face := (service.transform * service.get_aabb()).position.z
+		var floor_slab := lobby.get_node("Lobby stone floor") as MeshInstance3D
+		var floor_height := (floor_slab.transform * floor_slab.get_aabb()).end.y
+		var desk := lobby.get_node("Reception desk base") as MeshInstance3D
+		assert(is_equal_approx((desk.transform * desk.get_aabb()).position.y, floor_height))
+		for lift in 4:
+			var opening := surrounds.get_instance_transform(3 * lift) * cube
+			var sill := lift_doors.get_instance_transform(6 * lift + 5) * cube
+			assert(is_equal_approx(opening.end.z, stone_face))
+			assert(is_equal_approx(sill.position.y, floor_height))
+			assert(is_equal_approx(opening.position.y, floor_height))
+			for leaf in [0, 2]:
+				var door := lift_doors.get_instance_transform(6 * lift + leaf) * cube
+				assert(is_equal_approx(door.position.y, sill.end.y))
+				assert(is_equal_approx(door.end.z, opening.position.z))
+			for light in 2:
+				var backing := surrounds.get_instance_transform(3 * lift + 1 + light) * cube
+				var indicator := indicators.get_instance_transform(2 * lift + light) * cube
+				assert(is_equal_approx(backing.end.z, stone_face))
+				assert(is_equal_approx(indicator.end.z, backing.position.z))
 	var side_panes := lobby.find_children("Lobby return glazing*", "MeshInstance3D", false, false)
 	assert(side_panes.size() == 6)
 	for pane: MeshInstance3D in side_panes:
@@ -230,6 +263,11 @@ func verify() -> void:
 		assert(glazing.albedo_color.a < .3)
 	assert(lobby.find_children("Lobby rounded seat cushion*", "MeshInstance3D", false, false).size() == 4)
 	assert(game.tower_lobby_lights.size() == 3)
+	for part: GeometryInstance3D in lobby.find_children("*", "GeometryInstance3D", true, false):
+		assert(part.get_layer_mask_value(1) and part.get_layer_mask_value(game.TOWER_LOBBY_LAYER))
+	for light: OmniLight3D in game.tower_lobby_lights:
+		assert(light.light_cull_mask == 1 << (game.TOWER_LOBBY_LAYER - 1))
+		assert((window_profiles.layers & light.light_cull_mask) == 0)
 	game.time_mode = 1
 	game._update_daylight(0.0)
 	assert(game.restaurant_glow.emission_energy_multiplier > 2.0)

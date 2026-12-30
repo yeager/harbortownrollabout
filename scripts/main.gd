@@ -1694,6 +1694,7 @@ var rendered_wake_courses := PackedVector2Array()
 var restaurant_glow: StandardMaterial3D
 var restaurant_lights: Array[OmniLight3D] = []
 var tower_glow: StandardMaterial3D
+const TOWER_LOBBY_LAYER := 17
 var tower_lobby_lights: Array[OmniLight3D] = []
 var street_signals := preload("res://scripts/street_signals.gd").new()
 var use_full_length_trams := true
@@ -9915,12 +9916,18 @@ func _build_quay_tower() -> void:
 	tower_glow.emission_enabled = true
 	tower_glow.emission = Color("#ffd5a1")
 	tower_glow.emission_energy_multiplier = 0.0
-	var dark_glass := _material(Color("#587986"), .19)
-	dark_glass.metallic = .32
+	var dark_glass := ShaderMaterial.new()
+	dark_glass.shader = preload("res://environment/tower_glass.gdshader")
 	var copper := _material(Color("#b85443"), .31)
 	copper.metallic = .37
 	var glazing_frame := _material(Color("#596773"), .38)
 	glazing_frame.metallic = .35
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		# Opaque frames and windows can reject hidden fragments of the tower core.
+		glazing_frame.render_priority = -2
+		copper.render_priority = -2
+		dark_glass.render_priority = -1
+		tower_glow.render_priority = -1
 	var batches: Array[Array] = [[],[],[],[],[]]
 	var office_windows: Array[Transform3D] = []
 	for wing in 2:
@@ -10269,6 +10276,39 @@ func _build_tower_entry_paving(lobby: Node3D) -> void:
 			Color.WHITE, false, lobby).material_override = stainless
 
 
+func _lobby_batch(parent: Node3D, title: String, finish: Material, boxes: Array) -> void:
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		finish.render_priority = -4
+	var mesh := BoxMesh.new()
+	mesh.material = finish
+	_add_tower_facade_batch(parent, title, mesh, boxes)
+
+func _tower_lifts(lobby: Node3D) -> void:
+	# The closed lift portals face the lobby from the solid service block.
+	var frames := []
+	var panels := []
+	var lamps := []
+	for side in [-1, 1]:
+		for joint in [2, 5]:
+			var x: float = side * joint * 23.34 / 16.0
+			var call_x: float = x + side * .94
+			frames.append(Transform3D(Basis.from_scale(Vector3(1.56,2.382,.05)),Vector3(x,1.263,-3.38)))
+			for leaf in [-1, 1]:
+				panels.append(Transform3D(Basis.from_scale(Vector3(.63,2.17,.03)),Vector3(x + leaf*.325,1.179,-3.42)))
+				panels.append(Transform3D(Basis.from_scale(Vector3(.11,2.382,.12)),Vector3(x + leaf*.725,1.263,-3.465)))
+			panels.append(Transform3D(Basis.from_scale(Vector3(1.34,.14,.12)),Vector3(x,2.384,-3.465)))
+			panels.append(Transform3D(Basis.from_scale(Vector3(1.34,.022,.12)),Vector3(x,.083,-3.465)))
+			frames.append(Transform3D(Basis.from_scale(Vector3(.14,.28,.03)),Vector3(call_x,1.17,-3.37)))
+			lamps.append(Transform3D(Basis.from_scale(Vector3(.054,.054,.01)),Vector3(call_x,1.17,-3.39)))
+			frames.append(Transform3D(Basis.from_scale(Vector3(.34,.11,.025)),Vector3(x,2.61,-3.3675)))
+			lamps.append(Transform3D(Basis.from_scale(Vector3(.21,.032,.01)),Vector3(x,2.61,-3.385)))
+	var satin := _material(Color("#ad9479"),.39)
+	satin.metallic = .58
+	var amber := _material(Color("#ffcd84"),.35,true)
+	_lobby_batch(lobby,"Lift reveals and controls",_material(Color("#283238")),frames)
+	_lobby_batch(lobby,"Satin bronze lift doors",satin,panels)
+	_lobby_batch(lobby,"Lift indicators",amber,lamps)
+
 func _build_quay_tower_lobby(tower: Node3D, roof: Color) -> void:
 	var lobby := Node3D.new()
 	lobby.name = "Tower lobby"
@@ -10278,9 +10318,9 @@ func _build_quay_tower_lobby(tower: Node3D, roof: Color) -> void:
 	var wall := Color("#c1b6a5")
 	var glass := _material(Color(.58, .77, .81, .22), .18)
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_make_box("Lobby stone floor", Vector3(23.4, .14, 17.6),
+	var floor_slab := _make_box("Lobby stone floor", Vector3(23.4, .14, 17.6),
 		Vector3(0, .002, 0), stone, false, lobby)
-	_make_box("Lobby ceiling slab", Vector3(23.4, .52, 17.6),
+	var ceiling_slab := _make_box("Lobby ceiling slab", Vector3(23.4, .52, 17.6),
 		Vector3(0, 4.64, 0), roof, false, lobby)
 	var service := _make_box("Lobby service block", Vector3(23.34, 4.32, 12.10),
 		Vector3(0, 2.22, 2.695), wall, false, lobby)
@@ -10290,7 +10330,14 @@ func _build_quay_tower_lobby(tower: Node3D, roof: Color) -> void:
 	facing.set_shader_parameter("mineral", preload("res://art/surfaces/mineral.png"))
 	facing.set_shader_parameter("grain_normal", preload("res://art/surfaces/fine_grain_normal.png"))
 	facing.set_shader_parameter("grain_rm", preload("res://art/surfaces/fine_grain_rm.png"))
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		# Let the slabs and lift doors cover the stone before sampling its three maps.
+		floor_slab.material_override.render_priority = -4
+		ceiling_slab.material_override.render_priority = -4
+		facing.render_priority = -3
 	service.material_override = facing
+	_tower_lifts(lobby)
+	var mullions := []
 	# Return glazing reveals the full depth of the lobby from the quay.
 	var bay_edges := [-8.74, -6.98, -5.18, -3.39]
 	for side in [-1, 1]:
@@ -10298,8 +10345,7 @@ func _build_quay_tower_lobby(tower: Node3D, roof: Color) -> void:
 		_make_box("Lobby return sill", Vector3(.20, .38, 5.26),
 			Vector3(x, .254, -5.98), roof, false, lobby)
 		for edge: float in bay_edges.slice(1):
-			_make_box("Lobby return mullion", Vector3(.18, 4.30, .11),
-				Vector3(x, 2.22, edge), roof, false, lobby)
+			mullions.append(Transform3D(Basis.from_scale(Vector3(.18,4.30,.11)), Vector3(x,2.22,edge)))
 		for bay in range(bay_edges.size() - 1):
 			var near: float = bay_edges[bay]
 			var far: float = bay_edges[bay + 1]
@@ -10312,8 +10358,8 @@ func _build_quay_tower_lobby(tower: Node3D, roof: Color) -> void:
 	_make_box("Lobby sill right", Vector3(10.03, .38, .22),
 		Vector3(6.64, .254, -8.72), roof, false, lobby)
 	for x in [-11.61, -9.60, -7.60, -5.60, -3.60, -1.60, 1.60, 3.60, 5.60, 7.60, 9.60, 11.61]:
-		_make_box("Lobby mullion %s" % x, Vector3(.11, 4.30, .20),
-			Vector3(x, 2.22, -8.765), roof, false, lobby)
+		mullions.append(Transform3D(Basis.from_scale(Vector3(.11,4.30,.20)), Vector3(x,2.22,-8.765)))
+	_lobby_batch(lobby, "Lobby mullions", _material(roof), mullions)
 	for x in [-10.605, -8.60, -6.60, -4.60, -2.60, 2.60, 4.60, 6.60, 8.60, 10.605]:
 		var pane := _make_box("Lobby clear glazing %s" % x, Vector3(1.896, 3.93, .035),
 			Vector3(x, 2.40, -8.765), wall, false, lobby)
@@ -10358,13 +10404,14 @@ func _build_quay_tower_lobby(tower: Node3D, roof: Color) -> void:
 		lamp.name = "Tower canopy downlight %s" % x
 		lamp.spot_angle = 33.0
 	var desk := _make_box("Reception desk base", Vector3(3.54, 1.06, .82),
-		Vector3(0, .604, -4.96), Color("#82664d"), false, lobby)
+		Vector3(0, .602, -4.96), Color("#82664d"), false, lobby)
 	_make_box("Reception desk worktop", Vector3(3.68, .10, .96),
 		Vector3(0, .545, 0), Color("#45423c"), false, desk)
+	var slats := []
 	for index in 13:
 		var x := (index - 6) * .26
-		_make_box("Reception timber slat %d" % index, Vector3(.07, .94, .035),
-			Vector3(x, 0, -.416), bronze, false, desk)
+		slats.append(Transform3D(Basis.from_scale(Vector3(.07,.94,.035)), Vector3(x,0,-.416)))
+	_lobby_batch(desk, "Reception timber slats", _material(bronze), slats)
 	for side in [-1, 1]:
 		var x: float = side * 4.76
 		_make_box("Lobby waiting bench %s" % side, Vector3(2.35, .16, .64),
@@ -10414,7 +10461,12 @@ func _build_quay_tower_lobby(tower: Node3D, roof: Color) -> void:
 		light.omni_attenuation = 1.5
 		light.hide()
 		lobby.add_child(light)
+		light.light_cull_mask = 1 << (TOWER_LOBBY_LAYER - 1)
 		tower_lobby_lights.append(light)
+	# Keep the lobby on the main camera and reflection layer. Its three interior
+	# lights should not illuminate the office floors through the ceiling slab.
+	for part: GeometryInstance3D in lobby.find_children("*", "GeometryInstance3D", true, false):
+		part.set_layer_mask_value(TOWER_LOBBY_LAYER, true)
 
 func _build_quay_vessel(origin: Vector3, length: float, color: Color, ferry_style: bool, metal: StandardMaterial3D) -> void:
 	var boat := Node3D.new()

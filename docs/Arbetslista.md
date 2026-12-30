@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit tower office shades](model-reviews/tower-curtain-wall.md#office-roller-shades) and [verify lift doors, floor contact and interior lighting](model-reviews/tower-lobby.md#lift-bank-and-reception).
 - [x] [Clear the Lindgatan bakery sightline and share a single enamel mesh across 150 street name panels](model-reviews/bakery-whole-building-20261227.md#lindgatan-corner-and-enamel-street-signs).
 - [x] [Improve bakery sign contrast, check sidewalk sightlines and batch shop fittings](model-reviews/bakery-whole-building-20261227.md#green-fascia-and-street-approaches).
 - [x] [Fit service doors and kitchen windows at all eight bakeries and compare rendering order](model-reviews/bakery-whole-building-20261227.md#service-doors-and-kitchen-windows).
