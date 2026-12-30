@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Skip back faces on closed clinic trim while retaining imported levels of detail](test-reviews/clinic-closed-trim.md)
 - [x] [Keep pickup actions clear of the reversing display and radio card](test-reviews/pickup-controls.md)
 - [x] [Keep the keyboard guide clear of the pickup monitor](test-reviews/pickup-controls.md#keyboard-guide)
 - [x] [Check camera clearance against prepared static bounds before querying building nodes](test-reviews/solid-core-camera.md#static-world-bounds)

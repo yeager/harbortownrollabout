@@ -54,6 +54,30 @@ func _initialize() -> void:
 		assert(ribs.is_empty())
 	var frames := clinic.find_children("Clinic trim *", "MultiMeshInstance3D", true, false)
 	assert(frames.size() == 8)
+	var closed := frames.duplicate()
+	closed.append(clinic.find_child("Clinic sill courses", true, false))
+	var profiles := 0
+	for frame: MultiMeshInstance3D in closed:
+		if frame.name == "Clinic trim Rear window drip cap":
+			continue
+		var mesh := frame.multimesh.mesh
+		var faces := mesh.get_faces()
+		var edges := {}
+		for i in range(0, faces.size(), 3):
+			for j in 3:
+				var edge := [faces[i+j], faces[i+(j+1)%3]]
+				assert(not edges.has(edge))
+				edges[edge] = true
+		for edge in edges:
+			assert(edges.has([edge[1], edge[0]]), "Backface culling requires closed trim")
+		var original := mesh.surface_get_material(0) as StandardMaterial3D
+		var finish := frame.material_override as StandardMaterial3D
+		assert(original.cull_mode == BaseMaterial3D.CULL_DISABLED)
+		assert(finish == windows.exterior_finishes[original])
+		assert(finish.cull_mode == BaseMaterial3D.CULL_BACK)
+		assert(finish.albedo_color == original.albedo_color and finish.roughness == original.roughness)
+		profiles += frame.multimesh.instance_count
+	assert(profiles == 87)
 	if graphical:
 		for frame: MultiMeshInstance3D in frames:
 			var trim_mesh := frame.multimesh.mesh

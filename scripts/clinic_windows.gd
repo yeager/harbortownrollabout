@@ -7,6 +7,7 @@ var plaster := ShaderMaterial.new()
 var glass := ShaderMaterial.new()
 var clinic_glass := ShaderMaterial.new()
 var pane_shapes := {}
+var exterior_finishes := {}
 var screen := StandardMaterial3D.new()
 var recess := BoxMesh.new()
 var slat := BoxMesh.new()
@@ -169,6 +170,14 @@ func _group(panes: Array, label: String, finish: Material = null) -> void:
 		batch.mesh = pane_shapes[bounds]
 	else:
 		batch.mesh = first.mesh
+		# Preserve imported mesh LODs. These closed profiles show only the outside.
+		if finish == null and (label.begins_with("Clinic trim ") or label == "Clinic sill courses"):
+			var source := first.mesh.surface_get_material(0) as StandardMaterial3D
+			if not exterior_finishes.has(source):
+				var exterior := source.duplicate() as StandardMaterial3D
+				exterior.cull_mode = BaseMaterial3D.CULL_BACK
+				exterior_finishes[source] = exterior
+			finish = exterior_finishes[source]
 	batch.instance_count = panes.size()
 	var windows := MultiMeshInstance3D.new()
 	windows.name = label
