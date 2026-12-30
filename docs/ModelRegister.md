@@ -188,7 +188,7 @@
 | [classic_estate_mirror.glb](<../vehicles/classic_estate_mirror.glb>) | 336 | 2 | 0 |
 | [classic_fastback.glb](<../vehicles/classic_fastback.glb>) | 69,702 | 23 | 0 |
 | [classic_moped.glb](<../vehicles/classic_moped.glb>) | 103,953 | 16 | 0 |
-| [classic_pickup.glb](<../vehicles/classic_pickup.glb>) | 10,224 | 6 | 0 |
+| [classic_pickup.glb](<../vehicles/classic_pickup.glb>) | 10,416 | 6 | 1 |
 | [compact_convertible.glb](<../vehicles/compact_convertible.glb>) | 198,280 | 20 | 0 |
 | [crawler_excavator.glb](<../vehicles/crawler_excavator.glb>) | 93,932 | 19 | 0 |
 | [dam_pickup.glb](<../vehicles/dam_pickup.glb>) | 86,766 | 21 | 0 |

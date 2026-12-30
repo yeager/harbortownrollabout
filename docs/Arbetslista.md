@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Close the four classic pickup wheel wells and compare the chrome, enamel and rubber in dry and rainy daylight and darkness](model-reviews/city-and-course-vehicles.md#classic-pickup-wheel-wells-and-trim).
 - [x] [Fit the classic pickup tailgate and upright lamp bezels and verify both driver poses](model-reviews/city-and-course-vehicles.md#classic-pickup-tailgate).
 - [x] [Match the ladder truck bumper to the Stockholm reference and refresh the front-quarter menu portrait](model-reviews/north-fleet.md#ladder-truck-front-apron).
 - [x] [Isolate the ladder truck side-view cost with both imports and a material control](test-reviews/ladder-station.md#side-view-follow-up).

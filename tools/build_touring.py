@@ -8,6 +8,7 @@ from mathutils import Vector
 sys.path.insert(0,str(Path(__file__).parent))
 from specialist_parts import Vehicle, Batch, pivot, attach, DARK, LIGHT, TRIM, STEEL, TYRE
 from build_golf_cart import enamel, controls
+from ice_geometry import finish
 
 SUV, BUGGY, MUSCLE, TRUCK, TRAIL, GT, SS = (
     "performance_4x4","trail_buggy","muscle_coupe","classic_pickup","trail_suv","grand_tourer","stainless_coupe")
@@ -167,6 +168,20 @@ def bodywork(car,paint,kind,axles,r,nose,end,belt,deck):
                         [(.641,clearance), (outer-.018,clearance),(outer,clearance+.03),
                          (outer-.044,clearance+.078),(.64,clearance+.086)]]
                        for t in (-1.59+i*3.18/24 for i in range(25))],BLACK if flare==body else "ffffff")
+            if truck:
+                # A shallow stamped lip fills the corners above the arch.
+                # Keep the inner wall farther inboard on the steering axle.
+                inner = .453 if z < 0 else .621
+                body.box((s*inner,.586,z),(.028,.512,1.012),DARK)
+                profile = [(-.505,.341),(-.505,.838),(.505,.838),(.505,.341)]
+                profile += [(.443*cos(i*pi/8),r+.443*sin(i*pi/8)) for i in range(9)]
+                body.loft([[(s*x,y,z+dz) for dz,y in profile] for x in (inner,.898)],DARK)
+                # Follow the outer lip so the enamel covers the liner corners.
+                span = clearance + .045
+                wing = [(-span,.339),(-span,belt-.018),(span,belt-.018),(span,.339)]
+                wing += [(.498*cos(i*pi/12),r+.498*sin(i*pi/12)) for i in range(13)]
+                paint.loft([[(s*x,y,z+dz) for dz,y in wing] for x in (.665,.917)],"ffffff")
+                continue
             cap = .934 if kind==MUSCLE else belt
             base = 2*r+(.029 if kind==MUSCLE else .063)
             paint.box((s*.79,(cap+base)/2,z),(.249,cap-base,clearance*2+.05),"ffffff",.038)
@@ -506,6 +521,11 @@ def lamps(car,paint,kind,nose,end,head,tail,reverse):
 def build(kind):
     front,rear,x,r,nose,end,belt,colour = specs[kind]
     car = Vehicle(kind)
+    if kind == TRUCK:
+        # Keep brightwork, painted inserts and tyres on the same surface.
+        car.paint = finish("Pickup fittings", palette=[
+            (.61,.02,[DARK,TRIM]), (.83,0,[TYRE]), (.49,.01,[BLACK]), (.32,.03,[CREAM]),
+            (.25,.62,[CHROME]), (.38,.54,[STEEL]), (.30,.58,[LIGHT]), (.19,0,["496275"])])
     car.root.rotation_euler.z = pi
     car.glass.use_backface_culling = True
     paint,head,tail,reverse = (Batch() for _ in range(4))

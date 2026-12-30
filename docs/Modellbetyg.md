@@ -118,7 +118,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Motocross bike | 75 | 75 | 75 | 60 | 65 | 65 | **60/100** | 40 | [Road ID 79](model-reviews/motocross.md) |
 | Trail buggy | 70 | 70 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 80](model-reviews/city-and-course-vehicles.md) |
 | Muscle coupe | 65 | 70 | 75 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 81](model-reviews/city-and-course-vehicles.md) |
-| Classic pickup | 65 | 65 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Tailgate and lamps](model-reviews/city-and-course-vehicles.md#classic-pickup-tailgate) |
+| Classic pickup | 65 | 65 | 75 | 65 | 65 | 75 | **65/100** | 35 | [Wheel wells and trim](model-reviews/city-and-course-vehicles.md#classic-pickup-wheel-wells-and-trim) |
 | Trail SUV | 65 | 70 | 70 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 83](model-reviews/city-and-course-vehicles.md) |
 | V12 grand tourer | 60 | 65 | 65 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 84](model-reviews/city-and-course-vehicles.md) |
 | Stainless coupe | 65 | 70 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 85](model-reviews/city-and-course-vehicles.md#stainless-coupe-glazing-and-bumper) |
@@ -334,7 +334,7 @@ All 105 gallery slots have a provisional six-axis review. Links in the final col
 | 99 | Motocross bike | Road ID 79 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 100 | Trail buggy | Road ID 80 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 101 | Muscle coupe | Road ID 81 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 102 | Classic pickup | Road ID 82 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 102 | Classic pickup | Road ID 82 | [Provisional 65/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 103 | Trail SUV | Road ID 83 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 104 | V12 grand tourer | Road ID 84 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 105 | Stainless coupe | Road ID 85 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
