@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Compare the sports sedan reflectors in daylight and after high-beam flashes](model-reviews/early-fleet.md#sports-sedan-reflectors).
 - [x] [Separate the sports sedan headlight seats and check all four trim rings](model-reviews/early-fleet.md#sports-sedan-headlight-seats).
 - [x] [Fit solid rear lamp housings to the black SUV, widen the inner lights and reduce paint glare](model-reviews/early-fleet.md#black-suv-rear-lights-and-paint).
 - [x] [Compare the wide rear SUV view on Radeon hardware and evaluate wheel batching](test-reviews/suv-radeon.md).

@@ -24,6 +24,21 @@ func check() -> void:
 				if lamp.material_override == game.dumper_work_lens:
 					rear.append([lamp, lamp.get_active_material(0)])
 			assert(rear.size() == 2)
+		if index == game.SPORT_SEDAN:
+			assert(optics.size() == 4)
+			var centers := []
+			for lens: MeshInstance3D in optics:
+				var glass := lens.get_active_material(0) as ShaderMaterial
+				assert(glass and glass.shader == preload("res://environment/e33_headlamp_glass.gdshader"))
+				assert(preload("res://tools/closed_enamel_import.gd")._closed_at_all_distances(lens.mesh))
+				# The shader uses mesh coordinates to separate the two optics.
+				var bounds := lens.get_aabb()
+				var center := bounds.get_center()
+				assert(is_equal_approx(center.y, .6789))
+				assert(is_equal_approx(bounds.size.x, .192) and is_equal_approx(bounds.size.y, .192))
+				centers.append(roundi(center.x * 1000))
+			centers.sort()
+			assert(centers == [-687, -461, 461, 687])
 		if index == game.CLASSIC_ESTATE:
 			assert(optics.size() == 2)
 			for finish in originals:

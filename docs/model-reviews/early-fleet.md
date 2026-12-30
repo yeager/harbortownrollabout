@@ -398,7 +398,7 @@ The filtered gallery scenario checked the four light guides under braking and me
 
 ## Sports sedan headlight seats
 
-The [front detail photograph](https://hypebeast.com/2020/7/1988-bmw-m3-e30-250000-usd-bring-a-trailer-auction-red) shows separate round lamps with narrow rims. On the game model the centres are 226 mm apart. The original 230 mm rubber seats overlapped. Each new seat is 206 mm across and each metal rim extends 3 mm beyond the lens. The 20 mm gap exposes the dark backing between the seats. These are game dimensions. The lenses still wash out under strong light. Keep the 60/100 rating.
+The [front detail photograph](https://hypebeast.com/2020/7/1988-bmw-m3-e30-250000-usd-bring-a-trailer-auction-red) shows separate round lamps with narrow rims. On the game model the centres are 226 mm apart. The original 230 mm rubber seats overlapped. Each new seat is 206 mm across and each metal rim extends 3 mm beyond the lens. The 20 mm gap exposes the dark backing between the seats. These are game dimensions. The raw GLB preview shows white lenses. The [runtime comparison](#sports-sedan-reflectors) uses the separate material applied at selection.
 
 ![Previous left and revised right on both corners and head-on](../verification/sedan-lamp-seats.jpg)
 
@@ -414,3 +414,28 @@ Linux Godot NG 26443087b on RadeonSI, Compatibility at 960 × 760, vsync off. Al
 | Whole car | 1.467 → 1.481 | 1.478 → 1.470 |
 
 Submitted primitives decreased by 1,244 to 1,536 per frame including shadow work. Timings are mixed. No city or Windows performance conclusion follows.
+
+## Sports sedan reflectors
+
+The [manufacturer photograph](https://www.press.bmwgroup.com/deutschland/photo/detail/P90233640/der-bmw-m3-e30-09/2016) and [front detail](https://hypebeast.com/2020/7/1988-bmw-m3-e30-250000-usd-bring-a-trailer-auction-red) show silvery optics with distinct centres behind the glass. The previous runtime material gave all four lamps a uniform yellow glow. The revised finish separates the outer projector and inner bulb cap, retains the flutes and shades the upper and lower halves of the reflector differently. These details use the existing shader and lens geometry.
+
+![Original daylight, revised daylight and high beams after selecting the sports sedan](../verification/sedan-reflectors.jpg)
+
+Four daylight views returned pixel for pixel to the revised appearance after switching off the high beams. A separate culling-only comparison matched the original in all four views. The [fleet check](../../tests/fleet_high_beams.gd) verifies the four centres, diameters and closed geometry at every imported distance level. It exercised beam activation and material restoration across 86 vehicles.
+
+With the [red enamel](#sports-sedan-enamel), [slimmer rims](#sports-sedan-headlight-seats) and improved distinction between glass and metal, material response moves from 60 to 65, bringing the provisional overall rating to 65/100. The projector highlight is fixed in lens space. The shoulder still shows grain in sunlight. Wet and night views remain unassessed.
+
+### Radeon camera sweeps
+
+Godot NG 26443087b on Linux RadeonSI, Compatibility, 960 × 760, scale 1, vsync off. Select road ID 6 from a fresh profile, seed 74, traffic colour offset zero. Pause in daylight with UI hidden and a 45 m far plane. Swap only the four lens materials between d44de007 and the revised shader. The near target is (0.574, 0.679, 2.25) in car space with eye offset (−0.22 to 0.30, 0.06, 0.64). The wide target is (0, 0.68, 2.25) with offset (−2.2 to 2.2, 0.94, 4.2).
+
+Use four warmup blocks, then BABA ABBA ABAB BAAB. Each block settles for 16 frames before four eight-frame sweeps. Reverse both camera and variant order in a fresh process. Times below are means of 256 frames per variant per view. GPU times come from Godot viewport measurements.
+
+| Run | View | Wall ms, previous → revised | GPU ms, previous → revised |
+| --- | --- | ---: | ---: |
+| First | Near | 11.658 → 12.039 | 10.487 → 10.649 |
+| First | Wide | 15.725 → 15.737 | 12.896 → 12.694 |
+| Reverse | Near | 12.168 → 11.513 | 10.926 → 10.287 |
+| Reverse | Wide | 14.912 → 14.625 | 12.077 → 12.337 |
+
+Mean differences changed direction between runs. One wide comparison also varied around the windshield and marker, and scene draw counts varied slightly. These runs support no consistent speedup or Windows performance claim.
