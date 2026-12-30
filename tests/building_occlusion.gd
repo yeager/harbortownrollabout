@@ -331,6 +331,17 @@ func verify() -> void:
 		assert(item.position.is_equal_approx(item.core_bounds.get_center()))
 		var panel := wall.transform * item.core_bounds
 		assert(not panel.intersects(hatch) and not panel.intersects(frontage))
+	var intake := hospital.find_children("Intake occluder", "OccluderInstance3D", true, false)
+	assert(intake.size() == 3)
+	var open_lane := AABB(Vector3(-3.8,0,0), Vector3(7.6,3.85,6.6))
+	for item: SolidCore in intake:
+		var wall := item.get_parent() as MeshInstance3D
+		assert(item in guard.cores and wall in hospital.intake_shell)
+		assert(wall.mesh is BoxMesh and wall.is_visible_in_tree())
+		assert(wall.get_aabb().encloses(item.core_bounds) and item.core_bounds.has_volume())
+		assert(item.occluder.size.is_equal_approx(item.core_bounds.size))
+		assert(item.position.is_equal_approx(item.core_bounds.get_center()))
+		assert(not (wall.transform * item.core_bounds).intersects(open_lane))
 	assert(guard.standard_bounds.size() == guard.cores.size())
 	for i in guard.cores.size():
 		var core := guard.cores[i] as SolidCore
@@ -352,7 +363,7 @@ func verify() -> void:
 		assert(core in game.solid_core_camera_guard.cores)
 		expected_sites.erase(core.get_parent().position)
 	assert(expected_sites.is_empty() and workshops.is_empty())
-	assert(clinics.size() == clinic_count and count == defaults.size() + plaster_count + instances.size() + school_cores.size() + row.size() + villas.size() + houses.size() + halls.size() + partitions.size() + diner.size() + 2 + clinics.size() + police.size() + boxes.size())
+	assert(clinics.size() == clinic_count and count == defaults.size() + plaster_count + instances.size() + school_cores.size() + row.size() + villas.size() + houses.size() + halls.size() + partitions.size() + diner.size() + intake.size() + 2 + clinics.size() + police.size() + boxes.size())
 	for item: OccluderInstance3D in clinics + police:
 		var facade := item.get_parent() as MeshInstance3D
 		assert(item in game.solid_core_camera_guard.cores)
@@ -404,7 +415,7 @@ func verify() -> void:
 	assert(homes == 11, "Actual city Stockholm coverage changed")
 	assert(game._add_stockholm_occluders() == homes - defaults.size())
 	assert(game._add_stockholm_occluders() == 0, "Registration must be idempotent")
-	assert(game.solid_core_camera_guard.cores.size() == homes + school_cores.size() + clinics.size() + police.size() + row.size() + villas.size() + houses.size() + halls.size() + partitions.size() + diner.size() + 3)
+	assert(game.solid_core_camera_guard.cores.size() == homes + school_cores.size() + clinics.size() + police.size() + row.size() + villas.size() + houses.size() + halls.size() + partitions.size() + diner.size() + intake.size() + 3)
 	assert(restaurant in game.solid_core_camera_guard.cores and lobby in game.solid_core_camera_guard.cores)
 	var other_world := SolidCore.new()
 	root.add_child(other_world)

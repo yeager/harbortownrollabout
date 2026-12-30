@@ -18,6 +18,8 @@ const METAL := Color("#303e44")
 const TRIM := Color("#e9e2d0")
 const GLASS := Color("#45616a")
 
+var intake_shell: Array[MeshInstance3D] = []
+
 func build(world: Node3D) -> void:
 	name = "Harbor Town hospital"
 	position = ORIGIN
@@ -555,6 +557,7 @@ func _build_intake(world: Node3D) -> void:
 	for side in [-1.0, 1.0]:
 		var wall: MeshInstance3D = world._make_roadside_solid("Ambulance bay side wall", Vector3(.43, 4.15, wall_depth),
 			Vector3(side * 4.24, 2.075, wall_depth * .5), BRICK, true, self)
+		intake_shell.append(wall)
 		world._make_roadside_solid("Portal column", Vector3(.49, 4.13, PORTAL_DEPTH),
 			Vector3(side * 4.21, 2.065, PORTAL_CENTER), METAL, true, self)
 		var guard := Vector3(side * 3.88, .52, 5.98)
@@ -621,6 +624,7 @@ func _build_intake(world: Node3D) -> void:
 		head + Vector3(0, -.003, .95), Color("#e8bc43"), false, self).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var roof: MeshInstance3D = world._make_box("Ambulance intake roof", Vector3(9.12, .49, 7.06),
 		Vector3(0, 4.34, 3.51), METAL, true, self)
+	intake_shell.append(roof)
 	var roof_finish: ShaderMaterial = world._noise_material(METAL.darkened(.15), METAL.lightened(.08), 3.0, .18)
 	roof_finish.set_shader_parameter("roof_surface", true)
 	roof.material_override = roof_finish

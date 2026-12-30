@@ -14644,6 +14644,10 @@ func _add_building_occluders() -> int:
 			core.position = bounds.get_center()
 			school.add_child(core)
 			count += 1
+	var medical_center := get_node("Harbor Town hospital") as Hospital
+	for panel in medical_center.intake_shell:
+		_add_solid_box_core(panel, panel.get_aabb(), "Intake occluder")
+		count += 1
 	# The collision box also spans the glass vestibule. Use only the opaque wall behind it.
 	var ward := get_node_or_null("Harbor Town hospital/Ward facade behind vestibule") as MeshInstance3D
 	if ward and ward.mesh is BoxMesh:

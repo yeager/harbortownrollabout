@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Cull hidden geometry behind the hospital ambulance bay walls and roof](test-reviews/hospital-intake.md)
 - [x] [Cull hidden geometry along the Dax drive-through and verify the open pickup window](test-reviews/dax-wall-occlusion.md)
 - [x] [Cull hidden shopping centre interiors behind solid partitions](test-reviews/mall-store-partitions.md)
 - [x] [Skip endpoint checks inside indicator preview routes](test-reviews/traffic-indicator-preview.md)
