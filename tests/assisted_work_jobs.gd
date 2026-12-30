@@ -26,6 +26,34 @@ func check_cabinet(mesh: ArrayMesh) -> void:
 			patches[side] += 1
 	assert(panels == mapped and patches == [10, 10])
 
+func check_stack(rig) -> void:
+	var spans := PackedVector3Array()
+	for i in 4:
+		var joint: Node3D = rig.joints[i]
+		var beam := joint.get_node("Box section") as MeshInstance3D
+		var length := beam.get_aabb().size.z
+		spans.append(beam.to_global(Vector3.FORWARD * length * .5))
+		spans.append(beam.to_global(Vector3.BACK * length * .5))
+		for j in i:
+			var closest := Geometry3D.get_closest_points_between_segments(
+				spans[2*j], spans[2*j+1], spans[2*i], spans[2*i+1])
+			var other := rig.joints[j].get_node("Box section") as MeshInstance3D
+			var size := beam.get_aabb().size
+			var previous := other.get_aabb().size
+			var clearance := (Vector2(size.x,size.y).length() + Vector2(previous.x,previous.y).length()) * .5
+			assert(closest[0].distance_to(closest[1]) > clearance, "Pump beams intersect")
+	if rig.progress == 0.0:
+		for point in spans:
+			assert(rig.turret.to_local(point).y < 1.48)
+		# The front upper corner is the closest point of the cabinet to the rising arm.
+		var cabinet := rig.turret.get_parent().get_node("Pump service bay/Hydraulic cabinet") as MeshInstance3D
+		var bounds := cabinet.get_aabb()
+		var corner := cabinet.to_global(Vector3(0, bounds.end.y, bounds.position.z))
+		var first := rig.joints[0].get_node("Box section") as MeshInstance3D
+		assert(first.to_local(corner).y < first.get_aabb().position.y - .01)
+	if rig.progress == 1.0:
+		assert(rig.turret.to_local(rig.hose.global_position).distance_to(Vector3(.20,2.24,6.65)) < .001)
+
 func check_bearing(turret: Node3D) -> void:
 	var deck := turret.get_parent().get_node("Pump deck") as MeshInstance3D
 	var top := (deck.transform * deck.get_aabb()).end.y
@@ -78,7 +106,9 @@ func check() -> void:
 	for joint in game.pump_boom.joints:
 		assert(joint.get_node("Fixed pump parts").get_meta("fixed_source_meshes") == 8)
 		assert(joint.get_node("Fixed pump parts").mesh.get_surface_count() == 1)
-		assert(is_equal_approx(joint.get_node("Box section").material_override.roughness, .38))
+		var finish := joint.get_node("Box section").material_override as StandardMaterial3D
+		assert(finish.normal_enabled and finish.normal_texture and finish.roughness_texture)
+		assert(is_equal_approx(finish.roughness, .50))
 	assert(game.pump_boom.turret.get_node("Fixed turret base").get_meta("fixed_source_meshes") == 3)
 	check_bearing(game.pump_boom.turret)
 	assert(game.pump_boom.cylinder.layers and game.pump_boom.piston.layers and game.pump_boom.piston_pin.layers)
@@ -102,6 +132,7 @@ func check() -> void:
 		for step in 150:
 			game.pump_boom.advance(1.0 / 60.0, 0.0, Vector4.ZERO)
 			check_ram(game.pump_boom)
+			check_stack(game.pump_boom)
 			for support in game.pump_boom.supports:
 				if support.position.z > 0:
 					var pad := support.get_node("Jack pad") as MeshInstance3D
@@ -208,11 +239,16 @@ func check() -> void:
 		game._drive(1.0 / 60.0)
 		for i in 4:
 			var joint: Node3D = game.pump_boom.joints[i]
-			var outlet: Node3D = joint.get_node("Delivery swivel")
-			var inlet: Vector3 = game.pump_boom.hose.global_position
+			var swivel := joint.get_node("Delivery swivel") as MeshInstance3D
+			var pipe := joint.get_node("Delivery pipe") as MeshInstance3D
+			var ends := [pipe.to_global(Vector3.UP * pipe.get_aabb().size.y * .5), game.pump_boom.hose.global_position]
 			if i < 3:
-				inlet = game.pump_boom.joints[i + 1].to_global(Vector3.RIGHT * .20)
-			assert(outlet.global_position.distance_to(inlet) < .001)
+				var next := game.pump_boom.joints[i+1].get_node("Delivery pipe") as MeshInstance3D
+				ends[1] = next.to_global(Vector3.DOWN * next.get_aabb().size.y * .5)
+			for point in ends:
+				var local := swivel.to_local(point)
+				assert(Vector2(local.x, local.z).length() < .001)
+				assert(absf(local.y) < swivel.get_aabb().size.y * .5)
 		pump_audio.update(game, 1.0 / 60.0)
 		lifted = lifted or (is_instance_valid(pump_audio.boom_hydraulics) and pump_audio.boom_hydraulics.playing)
 		var flowing: bool = is_instance_valid(pump_audio.concrete_flow) and pump_audio.concrete_flow.playing

@@ -2443,7 +2443,12 @@ func build_pump_truck(parent: Node3D) -> void:
 	var hopper := _pivot(parent,"Rear concrete inlet",Vector3(0,1.31,4.02))
 	_build_inlet_grate(hopper)
 	var turret := _pivot(parent,"Pump boom turret",Vector3(0,1.41,-1.26))
-	var enamel := city._material(RED, .38) as StandardMaterial3D
+	var enamel := city._material(RED, .50) as StandardMaterial3D
+	enamel.normal_enabled = true
+	enamel.normal_texture = preload("res://art/surfaces/fine_grain_normal.png")
+	enamel.normal_scale = .28
+	enamel.uv1_scale = Vector3.ONE * 3.0
+	preload("res://art/surfaces/model_finish.gd").apply_microfinish(enamel, "paint")
 	var pipe_steel := city._material(STEEL, .43) as StandardMaterial3D
 	var pipe_meshes: Dictionary[CylinderMesh, CylinderMesh] = {}
 	pipe_steel.metallic = .58
@@ -2452,26 +2457,32 @@ func build_pump_truck(parent: Node3D) -> void:
 		Vector3(0,3.60,6.41), Vector3(0,2.24,6.65)]
 	var previous_joint := turret
 	var previous_origin := Vector3.ZERO
-	var folded_pitch := [.24, PI-.20, .12, PI-.14]
+	var folded_pitch := [.27, PI+.05, .27, PI+.05]
 	var bend := 0.0
 	for i in range(1, joints.size()):
 		var start: Vector3 = joints[i-1]
 		var end: Vector3 = joints[i]
 		var span := end - start
 		var joint := _pivot(previous_joint, "Boom hinge %d" % i, start - previous_origin)
-		var section := _beam(joint, "Box section", Vector3.ZERO, span, .30-i*.036, .34-i*.034, RED)
+		# Alternate the beams across a common cross-pin. Both delivery lines
+		# run between the beams and meet through a transverse swivel.
+		var lane := .58 if i % 2 == 0 else 0.0
+		var beam := Vector3.RIGHT * lane
+		var pipe := Vector3.RIGHT * (.38 if i % 2 == 0 else .20)
+		var section := _beam(joint, "Box section", beam, beam + span, .30-i*.036, .34-i*.034, RED)
 		section.material_override = enamel
-		_shaft(joint, "Delivery pipe", Vector3(.20,0,0), span + Vector3(.20,0,0), .057, STEEL)
-		_cylinder(joint, "Hinge pin", .13, .34, Vector3.ZERO, FRAME, Vector3.RIGHT)
+		_shaft(joint, "Delivery pipe", pipe, span + pipe, .057, STEEL)
+		_cylinder(joint, "Hinge pin", .10, .34 if i == 1 else .88,
+			Vector3.ZERO if i == 1 else Vector3.RIGHT * .29, FRAME, Vector3.RIGHT)
 		for fraction in [.24,.76]:
 			var anchor := span * float(fraction)
-			_cylinder(joint, "Pipe saddle", .026, .20, anchor + Vector3.RIGHT*.10, STEEL, Vector3.RIGHT)
-			_cylinder(joint, "Clamp band", .073, .064, anchor + Vector3.RIGHT*.20, STEEL, span.normalized())
-		# Each collar turns with its own segment, centred on the next hinge axis.
-		var outlet := span + Vector3.RIGHT * .20
-		_cylinder(joint, "Delivery swivel", .092, .129, outlet, STEEL, Vector3.RIGHT)
-		_cylinder(joint, "Swivel flange", .107, .024, outlet + Vector3.RIGHT * .046, STEEL, Vector3.RIGHT)
-		_cylinder(joint, "Swivel hub", .052, .026, outlet + Vector3.RIGHT * .073, STEEL, Vector3.RIGHT)
+			_cylinder(joint, "Pipe saddle", .026, .20, anchor + (beam + pipe) * .5, STEEL, Vector3.RIGHT)
+			_cylinder(joint, "Clamp band", .073, .064, anchor + pipe, STEEL, span.normalized())
+		var outlet := span + Vector3.RIGHT * .29
+		_cylinder(joint, "Delivery swivel", .112, .26, outlet, STEEL, Vector3.RIGHT)
+		_cylinder(joint, "Swivel flange", .126, .024, outlet, STEEL, Vector3.RIGHT)
+		_cylinder(joint, "Swivel hub", .065, .24 if i == 4 else .038,
+			outlet + Vector3.RIGHT * (.24 if i == 4 else .13), STEEL, Vector3.RIGHT)
 		for child in joint.get_children():
 			if child is MeshInstance3D and child.material_override == cylinder_finishes[STEEL]:
 				child.material_override = pipe_steel

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fold the pump boom side by side and test beam and pipe clearance](model-reviews/north-fleet.md#pump-transport-fold)
 - [x] [Seat the concrete pump slew bearing on the deck](model-reviews/north-fleet.md#pump-slew-bearing)
 - [x] [Shape the road marker gauge wheel and verify roll and clearance](model-reviews/north-fleet.md#spray-carriage-gauge-wheel)
 - [x] [Taper telehandler forks and seat the pallet without heel penetration](model-reviews/telehandler-20261224.md#forged-forks-and-pallet-fit)

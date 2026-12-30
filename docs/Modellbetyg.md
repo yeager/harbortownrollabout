@@ -58,7 +58,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Road marking truck | 65 | 70 | 65 | 60 | 60 | 60 | **60/100** | 40 | [Gauge wheel](model-reviews/north-fleet.md#spray-carriage-gauge-wheel), [Spray guns](model-reviews/north-fleet.md#spray-guns), [grille](model-reviews/north-fleet.md#marking-truck-grille), [generator vents](model-reviews/north-fleet.md#slim-generator-hoods) and [bead dispensers](model-reviews/north-fleet.md#rear-bead-dispensers) |
 | Vacuum truck | 70 | 60 | 65 | 60 | 60 | 60 | **60/100** | 40 | [Satin tank paint](model-reviews/north-fleet.md#satin-tank-paint) |
 | Timber truck | 70 | 60 | 70 | 60 | 60 | 70 | **60/100** | 40 | [Timber drying checks](model-reviews/north-fleet.md#timber-drying-checks) |
-| Concrete pump truck | 65 | 65 | 65 | 55 | 55 | 75 | **55/100** | 45 | [Pump cabinet](model-reviews/north-fleet.md#pump-cabinet) |
+| Concrete pump truck | 65 | 65 | 65 | 60 | 60 | 75 | **60/100** | 40 | [Transport fold](model-reviews/north-fleet.md#pump-transport-fold) and [pump cabinet](model-reviews/north-fleet.md#pump-cabinet) |
 | Street sweeper | 70 | 70 | 70 | 60 | 65 | 65 | **60/100** | 40 | [Road ID 43](model-reviews/north-fleet.md#sweeper-enamel) |
 | Vintage car | 75 | 75 | 75 | 60 | 65 | 60 | **60/100** | 40 | [Touring benches](model-reviews/north-fleet.md#touring-benches) |
 | Supercar | 70 | 70 | 70 | 60 | 65 | 60 | **60/100** | 40 | [Track supercar](model-reviews/north-fleet.md#track-supercar) |
@@ -245,7 +245,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 40 | Vacuum truck | Road ID 39 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 41 | Snow blower | Road ID 40 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 42 | Timber truck | Road ID 41 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 43 | Concrete pump truck | Road ID 42 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 43 | Concrete pump truck | Road ID 42 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 44 | Street sweeper | Road ID 43 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 45 | Vintage car | Road ID 44 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 46 | Supercar | Road ID 45 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
