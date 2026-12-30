@@ -52,6 +52,25 @@ func verify() -> void:
 		printerr("The quay should have three residents on foot")
 		quit(1)
 		return
+	var profiles := [preload("res://characters/QuayBlueFace.obj"),
+			preload("res://characters/QuayRustFace.obj"), preload("res://characters/QuayGreenFace.obj")]
+	for i in profiles.size():
+		var head := game.get_node("Quay neighbour %d/Face" % (i + 1)) as MeshInstance3D
+		assert(head.mesh == profiles[i] and head.mesh.get_faces().size() == 9360 * 3)
+		assert(is_equal_approx(head.lod_bias, .55))
+		assert(head.mesh.get_aabb().end.y > .158)
+		var chin_y: float = [-.124, -.119, -.131][i]
+		assert(is_equal_approx(head.mesh.get_aabb().position.y, chin_y))
+		# No vertex of the shared portrait should sink under a new cheek or lip corner.
+		var skin := TriangleMesh.new()
+		assert(skin.create_from_faces(head.mesh.get_faces()))
+		for layer in ["EyelidRims", "Facial features"]:
+			var detail := head.find_child(layer, true, false) as MeshInstance3D
+			assert(detail != null)
+			for surface in detail.mesh.get_surface_count():
+				for point: Vector3 in detail.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
+					var hit := skin.intersect_ray(Vector3(point.x, point.y, -1.0), Vector3.BACK)
+					assert(not hit.is_empty() and hit.position.z >= point.z)
 	var resident := game.get_node("Quay neighbour 1") as Node3D
 	var hair := resident.get_node("Face/Hair") as MeshInstance3D
 	assert(hair.mesh == preload("res://characters/ResidentBob.obj"))

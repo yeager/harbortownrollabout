@@ -25086,6 +25086,12 @@ func _build_pedestrians() -> void:
 			var coat: Color = [Color("#446e84"), Color("#8c5946"), Color("#63815d")][i]
 			_make_walker(label, x, z, 1, coat, Color("#414753"), true)
 			resident = walker_data.back()
+			const QUAY_FACES := [preload("res://characters/QuayBlueFace.obj"),
+					preload("res://characters/QuayRustFace.obj"), preload("res://characters/QuayGreenFace.obj")]
+			var face := resident.actor.get_node("Face") as MeshInstance3D
+			face.mesh = QUAY_FACES[i]
+			# The generated levels otherwise keep more triangles than the old head at walking distance.
+			face.lod_bias = .55
 			# Match the rounded sleeve cap to the slope of the jacket before the
 			# gait records the rest transforms. Start with bent elbows and planted feet.
 			for shoulder: Node3D in resident.actor.get_meta("arms"):

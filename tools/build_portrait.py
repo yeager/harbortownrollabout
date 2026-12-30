@@ -2,7 +2,7 @@
 import bpy
 from math import cos, exp, pi, sin, sqrt, tau
 
-def build_portrait(root, alma=False, *, hair_only=False, resident_crop=False, resident_bob=False, trim_only=False, trim_output=None):
+def build_portrait(root, alma=False, *, quay_faces=False, hair_only=False, resident_crop=False, resident_bob=False, trim_only=False, trim_output=None):
     if resident_bob and (not hair_only or resident_crop or trim_only):
         raise ValueError("Build the resident bob separately with hair_only=True")
     if resident_crop and not hair_only:
@@ -219,6 +219,36 @@ def build_portrait(root, alma=False, *, hair_only=False, resident_crop=False, re
         w,d,c=section(z)
         x=w*cos(a)
         return (x,c+d*sin(a)+displacement(x,z)*max(0,sin(a))**3,z)
+
+    if quay_faces:
+        # Keep the original cap, ear, eye and lip seats. Move the lateral
+        # cheek pads and lower jaw independently of the central features.
+        def resident_point(t, angle):
+            # Concentrate samples around the front and the feature line.
+            angle += .32*cos(angle)
+            t -= .019*(sin(tau*(t-.37)) - sin(-tau*.37))
+            x, y, z = face_point(t, angle)
+            lateral = min(1., max(0., (abs(x)-.033)/.038))
+            lateral = lateral*lateral*(3-2*lateral)
+            cheek = exp(-((z+.037)/.026)**2)*lateral
+            jaw = exp(-((z+.092)/.028)**2)
+            chin = max(0., min(1., (-z-.069)/.058))
+            chin = chin*chin*(3-2*chin)
+            width = 1 + cheek*cheek_width + jaw*jaw_width*(lateral + (1-lateral)*chin)
+            depth = cheek*cheek_depth + chin*chin_depth
+            # Seat the pinched mouth corners above the coarser triangle grid.
+            depth -= .00035*exp(-((abs(x)-.030)/.008)**2 - ((z+.052)/.007)**2)
+            return (x*width, y + depth*max(0., sin(angle)), z + chin*chin_lift)
+
+        # Blue has a tapered jaw, Rust a rounded cheek and shorter chin,
+        # Green a squarer jaw and stronger chin in profile.
+        for name, cheek_width, cheek_depth, jaw_width, chin_depth, chin_lift in (
+            ('QuayBlueFace', -.018, .003, -.090, .001, .003),
+            ('QuayRustFace', .041, .005, -.035, -.004, .008),
+            ('QuayGreenFace', -.026, -.002, .097, .006, -.004),
+        ):
+            obj_export(shell(name, 64, 72, resident_point), export_materials=False)
+        return
 
     head = None
     if not hair_only:

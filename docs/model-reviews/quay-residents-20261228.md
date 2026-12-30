@@ -56,3 +56,32 @@ For the first quay resident, detail and material response rise from 55 to 60 for
 On pinned Godot NG 26443087b with Linux llvmpipe Compatibility at 960 × 760, the isolated head retained 11 draws. ABBA BAAB used four settling and 32 measured frames per block with four blocks per version and six views. Only the right profile was consistently faster across both orders (median 6.04 to 5.76 ms and 5.73 to 4.98 ms). The other five views changed direction when reversing view and variant order. No general FPS claim.
 
 The driving frame matched after 300 steps. Nine portrait views checked the quay pair and parent including brows and ear clearance. Standard quay walking, grip and local portrait checks passed. Both residents gain five points for detail and five for material response. Likeness remains 55 given their shared face contours and relatively rigid expressions. These estimates apply to the standard meshes only.
+
+## Individual face profiles
+
+[Comparison sheet](../verification/quay-face-profiles.jpg) with the original on the left of each pair. The two rows per resident show front, oblique, profile and full figure. The standard characters remain available without the [local Tripo cast](quay-tripo-standing.md). The three fictional Tripo portraits provided visual references for variation in cheek fullness and chin projection. The standing photograph above provides general anatomy context.
+
+Blue has a narrower jaw, Rust has fuller cheeks and a shorter chin, and Green has a broader jaw and a more prominent chin. This improves the distinction between the three adult profiles. I rate general likeness at 60 instead of 55 for each standard resident. They still share eye and mouth shapes, have fixed expressions and show a hard nose shadow in direct light. These estimates do not measure identity or apply to the separate Tripo rigs.
+
+Run `build_portrait(Path.cwd(), quay_faces=True)` from `tools/build_portrait.py` in Blender at the project root. Bob and Blender found three closed meshes with consistent winding and no self-intersections. Each has 9,360 triangles at full detail, down from 15,552. Sampling concentrates on the front of the head. The grid initially covered the ends of the lips. A local adjustment of up to 0.35 mm restored clearance. The quay walking test checks all 3,474 feature vertices per resident against the full mesh, including both eyelid surfaces. Gait and grip equivalence, fresh-profile portrait swaps and a separate menu run with all three local Tripo rigs passed.
+
+At 2.9 m the default import drew 1,170 triangles instead of the original 972. A detail bias of 0.55 on these three heads brought this down to 584. The revised heads drew fewer triangles at all 15 distances per resident from 0.36 to 30 m.
+
+Godot NG 26443087b on Linux, Compatibility, eight llvmpipe workers, 960 × 760, 39° field of view. Each cell gives the old and new median frame times in milliseconds across four block means per version. The paused city switched only the subject's head mesh and bias in ABBA BAAB order. Each block settled for three frames and measured six. The isolated test used just the skin with four settling and 32 measured frames. Its distant camera targeted the head instead of the torso. The last column reverses both the isolated view order and the version order.
+
+| Resident and view | City ms | Isolated ms | Reverse ms |
+| --- | --- | --- | --- |
+| Blue front | 168.35 → 197.49 | 3.48 → 3.01 | 2.95 → 2.58 |
+| Blue oblique | 149.08 → 126.97 | 3.73 → 3.31 | 3.28 → 2.88 |
+| Blue profile | 161.57 → 154.80 | 3.75 → 3.15 | 3.18 → 2.80 |
+| Blue full | 136.61 → 131.61 | 1.14 → 0.90 | 1.02 → 0.90 |
+| Rust front | 157.15 → 149.88 | 3.02 → 2.57 | 2.21 → 1.87 |
+| Rust oblique | 124.37 → 125.70 | 3.32 → 2.82 | 3.56 → 3.12 |
+| Rust profile | 112.02 → 121.05 | 3.25 → 3.15 | 3.10 → 2.81 |
+| Rust full | 150.55 → 145.34 | 1.14 → 1.10 | 1.17 → 1.00 |
+| Green front | 129.73 → 133.98 | 3.07 → 3.10 | 3.09 → 2.68 |
+| Green oblique | 102.05 → 90.88 | 3.54 → 3.35 | 3.60 → 3.38 |
+| Green profile | 136.14 → 134.78 | 3.53 → 3.07 | 3.94 → 3.59 |
+| Green full | 132.62 → 127.92 | 0.97 → 0.95 | 1.18 → 1.14 |
+
+The separate isolated runs improved 23 of 24 comparisons. A preliminary pair run concurrently with city rendering improved 22 of 24. The city itself improved in eight of twelve views, with a large slowdown in the Blue front view. These short software-rendered samples establish a geometry saving but cannot establish a general frame rate increase or predict Windows performance.
