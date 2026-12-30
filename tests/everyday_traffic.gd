@@ -28,6 +28,16 @@ func run() -> void:
 		car.review_id = id
 		car.previous = car.actor.position
 		var seat: Node3D = car.model.find_child("Operator seat",true,false)
+		var driver := car.model.get_node("TrafficOccupants/Driver") as Node3D
+		var distances := {18: 0}
+		for part: MeshInstance3D in driver.find_children("*", "MeshInstance3D", true, false):
+			var distance := 65
+			if part.get_parent().name == &"Seated legs" or part.name == &"TrouserSeat":
+				distance = 18
+			assert(part.visibility_range_end == distance and part.visibility_range_end_margin == 4.0)
+			if distance < 65:
+				distances[distance] += 1
+		assert(distances[18] == 5)
 		for side in ["Left boot", "Right boot"]:
 			var boot: MeshInstance3D = car.model.get_node("TrafficOccupants/Driver/Seated legs/" + side)
 			var bounds := seat.global_transform.affine_inverse() * boot.global_transform * boot.get_aabb()

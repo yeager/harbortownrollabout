@@ -22402,9 +22402,13 @@ func _fit_everyday_traffic(model: Node3D, id: int) -> void:
 		var grip := model.find_child("Left grip" if i == 0 else "Right grip",true,false) as Node3D
 		arms[i].rotation = Vector3.ZERO
 		_fit_driver_arm(arms[i],grip.global_position)
+	# The closed footwell hides the shoes and trousers from street cameras.
+	var legs := person.get_node("Seated legs")
 	for part: MeshInstance3D in occupants.find_children("*","MeshInstance3D",true,false):
 		part.visibility_range_end = 65.0
 		part.visibility_range_end_margin = 4.0
+		if legs.is_ancestor_of(part) or part.name == &"TrouserSeat":
+			part.visibility_range_end = 18.0
 
 var traffic_colour_offset := RandomNumberGenerator.new().randi_range(0, TRAFFIC_PALETTE.size()-1)
 

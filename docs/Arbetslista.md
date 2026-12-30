@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Reduce distant traffic footwell draws and compare six views](test-reviews/traffic-footwell.md)
 - [x] [Seat the city hatchback rear wiper and integrate its signal and reversing lamps](model-reviews/road-fleet.md#city-hatchback-tailgate)
 - [x] [Add rotating phone requests from the bakery, school and marina](test-reviews/city-errands.md)
 - [x] [Limit distant rooftop service hardware and check hatch contacts](model-reviews/hospital-ward.md#distant-service-hardware)
