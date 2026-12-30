@@ -28241,21 +28241,38 @@ func _group_quattro_marks(model: Node3D) -> void:
 			groups[length_um] = []
 		groups[length_um].append(tick)
 	for length_um in groups:
-		var ticks: Array = groups[length_um]
-		var first: MeshInstance3D = ticks[0]
-		var marks := MultiMesh.new()
-		marks.transform_format = MultiMesh.TRANSFORM_3D
-		marks.mesh = first.mesh
-		marks.instance_count = ticks.size()
-		var batch := MultiMeshInstance3D.new()
-		batch.name = "Gauge ticks %d" % length_um
-		batch.material_override = first.get_active_material(0)
-		first.get_parent().add_child(batch)
-		for index in ticks.size():
-			var tick: MeshInstance3D = ticks[index]
-			marks.set_instance_transform(index, tick.transform)
-			tick.free()
-		batch.multimesh = marks
+		_instance_quattro_parts(groups[length_um], "Gauge ticks %d" % length_um)
+
+
+func _group_quattro_intakes(model: Node3D) -> void:
+	# Keep the three openings independently visible. Their centres are 413 mm apart.
+	var groups := {}
+	for bar: MeshInstance3D in model.find_children("Bumper intake * mesh*", "MeshInstance3D", true, false):
+		var opening := roundi(bar.position.x / .413)
+		var orientation := "horizontal" if bar.name.begins_with("Bumper intake horizontal") else "vertical"
+		var key := "Bumper intake %d %s" % [opening, orientation]
+		if not groups.has(key):
+			groups[key] = []
+		groups[key].append(bar)
+	for key in groups:
+		_instance_quattro_parts(groups[key], key)
+
+
+func _instance_quattro_parts(parts: Array, label: String) -> void:
+	var first: MeshInstance3D = parts[0]
+	var instances := MultiMesh.new()
+	instances.transform_format = MultiMesh.TRANSFORM_3D
+	instances.mesh = first.mesh
+	instances.instance_count = parts.size()
+	var batch := MultiMeshInstance3D.new()
+	batch.name = label
+	batch.material_override = first.get_active_material(0)
+	first.get_parent().add_child(batch)
+	for index in parts.size():
+		var part: MeshInstance3D = parts[index]
+		instances.set_instance_transform(index, part.transform)
+		part.free()
+	batch.multimesh = instances
 
 
 func _fit_quattro_gauges(model: Node3D) -> void:
@@ -29952,6 +29969,7 @@ func _build_road_model(index: int) -> Node3D:
 	if index == QUATTRO:
 		_fit_quattro_footwell_liner(model)
 		_group_quattro_marks(model)
+		_group_quattro_intakes(model)
 	if index in [MATREX, AIRSTRIM, CHEVRAY_G20]:
 		if not camper_glazing:
 			camper_glazing = ShaderMaterial.new()

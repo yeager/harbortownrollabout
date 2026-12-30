@@ -143,3 +143,22 @@ Linux AMD Radeon integrated graphics on Ryzen 9 9950X3D, Mesa 26.2.4, Compatibil
 | BAAB ABBA | 250 | 10339.8 → 10210.7 | 28.605 → 27.149 |
 
 Both runs matched the motion digest. RGB comparisons at frames 16, 32 and 47 of each segment changed 0, 0, 1 and 2, 0, 0 pixels in each run. Draw counts fell consistently. Timing varied by run and position, so no general FPS or Windows improvement is established.
+
+## Rally coupe bumper intakes
+
+Starting from 4020d0d4, keep the three openings independently visible. Unlike the earlier combined bumper and cabin experiment, only instance matching bars within each opening. The 12 horizontal and 36 vertical bars now use six groups. The [graphical regression](../../tests/rally_gauge_marks.gd) checks placement, bounds, materials, shadows, geometry and lower detail indices. The imported normals differ by less than 0.0008 in vector length within each group. The picture-menu drive and paint workshop passed.
+
+![Original and grouped intake bars on Radeon](../verification/rally-bumper-intakes.jpg)
+
+In isolated 960 × 760 Radeon tests with 12 settling and 32 measured frames per block, the three front comparisons changed 4, 19 and 10 pixels by at most one colour level. The front quarter changed 35 pixels by at most 11 levels and the rear matched exactly. Median frame times in ms were 3.782 → 3.766, 3.751 → 3.671, 2.701 → 2.655, 1.672 → 1.648 and 0.940 → 0.898.
+
+Repeat the paired driving protocol above with both dial groups enabled throughout and toggle only the intake bars.
+
+| Order | End step | Draws before → after | Frame ms before → after |
+| --- | ---: | ---: | ---: |
+| ABBA BAAB | 90 | 9940.1 → 9848.9 | 24.169 → 23.355 |
+| ABBA BAAB | 250 | 10210.7 → 10129.8 | 26.407 → 25.411 |
+| BAAB ABBA | 90 | 9932.9 → 9856.1 | 12.402 → 12.736 |
+| BAAB ABBA | 250 | 10213.8 → 10126.7 | 22.874 → 23.551 |
+
+The motion digests matched. Each launch had five identical sample pairs and one pair differing at two pixels at step 250, frame 16. The draw reduction held in both orders. The timing reversed, so these Linux runs establish no consistent city FPS gain. Windows remains unmeasured.

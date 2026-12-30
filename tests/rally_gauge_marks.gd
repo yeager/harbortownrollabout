@@ -22,22 +22,10 @@ func verify() -> void:
 	var original := source.instantiate()
 	var revised := source.instantiate()
 	game._group_quattro_marks(revised)
-	var remaining := original.find_children("Gauge tick*", "MeshInstance3D", true, false)
-	assert(remaining.size() == 65)
-	for batch: MultiMeshInstance3D in revised.find_children("Gauge ticks *", "MultiMeshInstance3D", true, false):
-		var marks := batch.multimesh
-		for i in marks.instance_count:
-			var pose := marks.get_instance_transform(i)
-			var matched := false
-			for tick: MeshInstance3D in remaining:
-				if tick.transform.is_equal_approx(pose):
-					assert(tick.get_aabb().is_equal_approx(marks.mesh.get_aabb()))
-					assert(tick.get_active_material(0) == batch.material_override)
-					remaining.erase(tick)
-					matched = true
-					break
-			assert(matched)
-	assert(remaining.is_empty())
+	game._group_quattro_intakes(revised)
+	check_instances(original, revised, "Gauge tick*", 65)
+	check_instances(original, revised, "Bumper intake*", 48)
+	assert(revised.find_children("Bumper intake*", "MultiMeshInstance3D", true, false).size() == 6)
 	for model in [original, revised]:
 		view.add_child(model)
 		game._fit_quattro_gauges(model)
@@ -79,3 +67,26 @@ func verify() -> void:
 					print("Gauge comparison ", night, " ", i, " changed ", changed, " bright ", bright)
 					assert(bright > 500 and changed < 80)
 	game._finish_quit(false)
+
+func check_instances(original: Node3D, revised: Node3D, pattern: String, count: int) -> void:
+	const LODs := preload("res://scripts/native_mesh_lods.gd")
+	var remaining := original.find_children(pattern, "MeshInstance3D", true, false)
+	assert(remaining.size() == count)
+	for batch: MultiMeshInstance3D in revised.find_children(pattern, "MultiMeshInstance3D", true, false):
+		var marks := batch.multimesh
+		for i in marks.instance_count:
+			var pose := marks.get_instance_transform(i)
+			var matched := false
+			for part: MeshInstance3D in remaining:
+				if part.transform.is_equal_approx(pose):
+					assert(part.get_aabb().is_equal_approx(marks.mesh.get_aabb()))
+					assert(part.get_active_material(0) == batch.material_override)
+					if pattern == "Bumper intake*":
+						assert(part.mesh.get_faces() == marks.mesh.get_faces())
+						assert(LODs.decode(part.mesh, 0) == LODs.decode(marks.mesh, 0))
+						assert(part.cast_shadow == batch.cast_shadow)
+					remaining.erase(part)
+					matched = true
+					break
+			assert(matched)
+	assert(remaining.is_empty())
