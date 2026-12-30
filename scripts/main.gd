@@ -42352,6 +42352,8 @@ func replace_driving_surface(index: int, bounds: AABB) -> void:
 		_rebuild_surface_grid()
 
 
+const NO_ROAD_SURFACES := []
+
 func _surface_height(x: float, z: float) -> float:
 	if x >= HockeyRink.SITE.x - 30.0 and x <= HockeyRink.SITE.x + 30.0:
 		var rink_height := hockey_rink.surface_at(x, z)
@@ -42370,13 +42372,14 @@ func _surface_height(x: float, z: float) -> float:
 	var surfaces: Array = driving_surfaces
 	if indexed_surface_count == driving_surfaces.size():
 		var cell := Vector2i(floori(x / ROAD_HEIGHT_CELL_SIZE), floori(z / ROAD_HEIGHT_CELL_SIZE))
-		surfaces = surface_grid.get(cell, [])
+		surfaces = surface_grid.get(cell, NO_ROAD_SURFACES)
 	# Adjacent pieces can round their shared edge in opposite directions.
 	for surface: AABB in surfaces:
 		if x >= surface.position.x - SURFACE_SEAM_TOLERANCE and x <= surface.end.x + SURFACE_SEAM_TOLERANCE \
 				and z >= surface.position.z - SURFACE_SEAM_TOLERANCE and z <= surface.end.z + SURFACE_SEAM_TOLERANCE:
 			height = maxf(height, surface.end.y)
-	height = tram.curved_street_height(Vector2(x, z), height)
+	if x <= tram.curved_street_east and height < tram.CURVED_WALK_TOP:
+		height = tram.curved_street_height(Vector2(x, z), height)
 	if is_equal_approx(height, tram.CROSSING_ASPHALT_TOP):
 		height = tram.crossing_surface_height(Vector3(x,0,z))
 	if monster_course.is_inside_tree() and x < -518.0:

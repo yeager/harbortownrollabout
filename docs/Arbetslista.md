@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Skip tram curve checks beyond the last indexed column and compare ground heights on two drives](test-reviews/road-height-grid-20261227.md#eastern-limit-of-curved-tram-surfaces).
 - [x] [Compare the three local Tripo pedestrians at three distances](model-reviews/quay-tripo-standing.md#street-and-portrait-check).
 - [x] [Fit the police observation pod, darken rear glazing and combine fixed fittings](model-reviews/autonomous-helicopters.md#observation-camera-and-cabin).
 - [x] [Fit six medical helicopter windows, a dark lining and four projected door seals](model-reviews/autonomous-helicopters.md#cabin-glazing-and-door-seals).

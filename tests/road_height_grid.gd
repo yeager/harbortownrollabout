@@ -11,6 +11,12 @@ func verify() -> void:
 	game.set_process(false)
 	var count: int = game.driving_surfaces.size()
 	assert(count > 0 and game.indexed_surface_count == count)
+	var east: float = game.tram.curved_street_east
+	assert(is_finite(east))
+	for grid in [game.tram.curved_road_footprints, game.tram.curved_walk_footprints]:
+		assert(not grid.is_empty())
+		for cell: Vector2i in grid:
+			assert((cell.x + 1) * game.tram.CURVED_STREET_CELL_SIZE <= east)
 	var checks := 0
 	var epsilon: float = game.SURFACE_SEAM_TOLERANCE
 	for surface: AABB in game.driving_surfaces:
@@ -19,8 +25,10 @@ func verify() -> void:
 			for z in [surface.position.z - epsilon, surface.position.z, middle.z, surface.end.z, surface.end.z + epsilon]:
 				var indexed: float = game._surface_height(x, z)
 				game.indexed_surface_count = -1
+				game.tram.curved_street_east = INF
 				var exhaustive: float = game._surface_height(x, z)
 				game.indexed_surface_count = count
+				game.tram.curved_street_east = east
 				assert(indexed == exhaustive, "Height mismatch at (%s, %s)" % [x, z])
 				checks += 1
 	print("Road height grid matched exhaustive search at ", checks, " samples")

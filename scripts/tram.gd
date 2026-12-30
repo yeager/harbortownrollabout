@@ -46,6 +46,7 @@ const CURVED_WALK_TOP := .065
 var street_axis := Curve3D.new()
 const NO_FOOTPRINTS := []
 const CURVED_STREET_CELL_SIZE := 8.0
+var curved_street_east := -INF
 var curved_road_footprints: Dictionary[Vector2i, Array] = {}
 var curved_walk_footprints: Dictionary[Vector2i, Array] = {}
 var track := Curve3D.new()
@@ -530,6 +531,9 @@ func _index_curved_footprint(grid: Dictionary[Vector2i, Array], footprint: Packe
 		bounds = bounds.expand(point)
 	var low := Vector2i((bounds.position / CURVED_STREET_CELL_SIZE).floor())
 	var high := Vector2i((bounds.end / CURVED_STREET_CELL_SIZE).floor())
+	# Include the entire final cell so points rounded onto its edge still
+	# reach the polygon test. Both road and pavement contribute.
+	curved_street_east = maxf(curved_street_east, (high.x + 1) * CURVED_STREET_CELL_SIZE)
 	for x in range(low.x, high.x + 1):
 		for z in range(low.y, high.y + 1):
 			var cell := Vector2i(x, z)
