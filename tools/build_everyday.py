@@ -508,8 +508,18 @@ def build(i,label,l,b,w,r,h,n,t):
             strip(head,s,-1,[(.674,.836,.142),(.718,.843,.167)],white,.041)
         if i==8:
             strip(head,s,-1,[(.58,.961,.065),(.757,.873,.067)],white,.043)
-        strip(trim,s,1,[(x+(.01 if x!=tails[0][0] else -.01),v,width+.065) for x,v,width in tails],DARK,.034)
-        strip(stop,s,1,tails,white,.051)
+        if label == "Glimt":
+            # A common recessed surround carries both working lamp meshes.
+            strip(trim,s,1,[(.315,.895,.078),(.348,.883,.147),(.622,.9,.211),
+                            (.809,.923,.198),(.882,.956,.076)],DARK,.014)
+            strip(stop,s,1,[(.329,.894,.061),(.357,.884,.121),(.621,.901,.187),
+                            (.801,.924,.173),(.869,.956,.061)],white,.025)
+            strip(reverse,s,1,[(.36,.877,.016),(.392,.875,.033),(.584,.883,.041),
+                               (.692,.895,.025),(.719,.906,.009)],white,.034)
+        else:
+            strip(trim,s,1,[(x+(.01 if x!=tails[0][0] else -.01),v,width+.065) for x,v,width in tails],DARK,.034)
+            strip(stop,s,1,tails,white,.051)
+            strip(reverse,s,1,[(.428,t-.403,.047),(.593,t-.396,.042)],white,.048)
         if i == 6:
             # Lower return of the rear light and the two recessed exhaust finishes.
             strip(stop,s,1,[(.57,.82,.039),(.773,.832,.059),(.884,.864,.098)],white,.054)
@@ -519,7 +529,6 @@ def build(i,label,l,b,w,r,h,n,t):
             for j in range(3 if i==4 else 1):
                 X=.55+.108*j if i==4 else .674
                 strip(stop,s,1,[(X,.823,.146),(X+.051,.85,.138)],white,.058)
-        strip(reverse,s,1,[(.428,t-.403,.047),(.593,t-.396,.042)],white,.048)
     if i in (1,2,3,4,5,7,8):
         trim.box((0,y+.031,g+.102),(2*u,.069,.209),DARK,.079)
     if i==9:

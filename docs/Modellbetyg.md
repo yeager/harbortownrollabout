@@ -105,7 +105,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | City hatchback | 70 | 55 | 70 | 60 | 60 | 75 | **55/100** | 45 | [Road ID 66](model-reviews/road-fleet.md#remaining-street-trim-checks) |
 | Mini hatchback | 65 | 55 | 75 | 60 | 55 | 75 | **55/100** | 45 | [Road ID 67](model-reviews/road-fleet.md#remaining-street-trim-checks) |
 | Hybrid hatchback | 60 | 55 | 70 | 60 | 55 | 75 | **55/100** | 45 | [Road ID 68](model-reviews/road-fleet.md#remaining-street-trim-checks) |
-| Family hatchback | 65 | 55 | 70 | 60 | 60 | 75 | **55/100** | 45 | [Road ID 69](model-reviews/road-fleet.md#remaining-street-trim-checks) |
+| Family hatchback | 65 | 60 | 70 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 69](model-reviews/road-fleet.md#family-hatchback-rear-lamps) |
 | Compact estate | 70 | 60 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 70](model-reviews/road-fleet.md#everyday-trim-materials) |
 | Large estate | 70 | 60 | 60 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 71](model-reviews/road-fleet.md#remaining-street-trim-checks) |
 | Family sedan | 65 | 60 | 70 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 72](model-reviews/road-fleet.md#everyday-trim-materials) |
@@ -291,7 +291,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 86 | City hatchback | Road ID 66 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 87 | Mini hatchback | Road ID 67 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 88 | Hybrid hatchback | Road ID 68 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 89 | Family hatchback | Road ID 69 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 89 | Family hatchback | Road ID 69 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 90 | Compact estate | Road ID 70 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 91 | Large estate | Road ID 71 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 92 | Family sedan | Road ID 72 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |

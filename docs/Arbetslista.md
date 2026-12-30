@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit the rear lamp assemblies and align both indicators on the family hatchback](model-reviews/road-fleet.md#family-hatchback-rear-lamps)
 - [x] [Remove family hatchback rear corner spikes and fit a curved window seal and wiper](model-reviews/road-fleet.md#family-hatchback-rear-window)
 - [x] [Skip out-of-lane supports before the full traffic gap check](test-reviews/traffic-lane-scan-20261227.md#lane-rejection-for-standing-supports)
 - [x] [Reuse the support query result within each traffic update](test-reviews/traffic-lane-scan-20261227.md#reuse-the-standing-support-result-within-a-traffic-tick)

@@ -34,7 +34,7 @@ const LENS_FITS := {
 	"fait_pinna.glb": [Vector3(0, -32, -24), Vector2(0.277, -0.019), Vector3(0, 12, -39), Vector2(0.253, -0.633)],
 	"renaud_tindra.glb": [Vector3(40, 28, 41), Vector2(0, 0), Vector3(0, -20, 17), Vector2(0.407, -0.195)],
 	"toya_ylva.glb": [Vector3(8, 0, -21), Vector2(0.539, -0.025), Vector3(32, 8, -3), Vector2(0.362, -0.21)],
-	"voksmark_glimt.glb": [Vector3(12, 16, -21), Vector2(0.346, -0.023), Vector3(4, 8, -38), Vector2(0.318, -0.634)],
+	"voksmark_glimt.glb": [Vector3(12, 16, -21), Vector2(0.346, -0.023), Vector3(4, 8, -34), Vector2(0.318, -0.634)],
 	"pejo_tour.glb": [Vector3(72, 0, 2), Vector2(0.341, -0.022), Vector3(0, -64, 14), Vector2(0.48, -0.009)],
 	"skova_otta.glb": [Vector3(16, 0, -19), Vector2(0.391, -0.023), Vector3(0, 8, -40), Vector2(0.368, -0.633)],
 	"volva_sal.glb": [Vector3(24, 0, -19), Vector2(0.323, -0.02), Vector3(0, -16, 27), Vector2(0.233, 0.005)],
