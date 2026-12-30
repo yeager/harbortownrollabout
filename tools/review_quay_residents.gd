@@ -44,7 +44,8 @@ func _candidate(path: String, bones: int) -> Node3D:
 func _review() -> void:
 	var args := OS.get_cmdline_user_args()
 	var turning := args.size() == 3 and args[2] == "--turn"
-	var walking := turning or (args.size() == 3 and args[2] == "--walk")
+	var route := args.size() == 3 and args[2] == "--route"
+	var walking := route or turning or (args.size() == 3 and args[2] == "--walk")
 	if walking:
 		args.resize(2)
 	if args.size() != 2 or not args[0].is_absolute_path() or not args[1].is_absolute_path():
@@ -99,7 +100,9 @@ func _review() -> void:
 			var target := Vector3(0, eye_y if close else .9, 0)
 			var offset := Vector3(-.25, .02, -.73) if close else Vector3(.43, .23, -3.2)
 			if walking:
-				if turning:
+				if route:
+					model.global_transform = start * gait.turnaround([-.21, .45, 1.35, 1.71][view], 1.25, -1 if i == 1 else 1)
+				elif turning:
 					var yaw := gait.pivot([.1, .3, .5, .9][view], 1)
 					model.global_transform = start.rotated_local(Vector3.UP, yaw)
 				else:

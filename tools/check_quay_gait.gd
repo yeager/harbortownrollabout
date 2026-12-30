@@ -21,11 +21,29 @@ func _review() -> void:
 		for speed in [1.15, 1.25, 1.60]:
 			if not _measure(model.find_children("*", "MeshInstance3D", true, false)[0], gait, speed):
 				passed = false
-		for direction in [-1, 1]:
-			if not _measure(model.find_children("*", "MeshInstance3D", true, false)[0], gait, 0, direction):
-				passed = false
+			for direction in [-1, 1]:
+				if not _continuous(gait, speed, direction):
+					passed = false
+				if not _measure(model.find_children("*", "MeshInstance3D", true, false)[0], gait, speed, direction):
+					passed = false
 		model.free()
 	quit(0 if passed else 1)
+
+# Probe either side of every join, including the fingers and head.
+func _continuous(gait: RefCounted, speed: float, direction: int) -> bool:
+	var duration: float = gait.STRIDE * .5 / speed
+	for time in [-duration, 0.0, gait.TURN_SECONDS, gait.TURN_SECONDS + duration]:
+		var before: Array[Transform3D] = []
+		var actor: Transform3D = gait.turnaround(time - .000001, speed, direction)
+		for bone in gait.rig.get_bone_count():
+			before.append(actor * gait.rig.get_bone_global_pose(bone))
+		actor = gait.turnaround(time + .000001, speed, direction)
+		for bone in before.size():
+			var after: Transform3D = actor * gait.rig.get_bone_global_pose(bone)
+			if before[bone].origin.distance_to(after.origin) > .0001 or not before[bone].basis.is_equal_approx(after.basis):
+				printerr("Pose jump at ", time, " s on ", gait.rig.get_bone_name(bone))
+				return false
+	return true
 
 func _measure(body: MeshInstance3D, gait: RefCounted, speed: float, direction := 0) -> bool:
 	var arrays := body.mesh.surface_get_arrays(0)
@@ -47,14 +65,24 @@ func _measure(body: MeshInstance3D, gait: RefCounted, speed: float, direction :=
 	var anchors := {}
 	var clearance := [0.0, 0.0]
 	var gap := INF
-	var frames := 91 if direction else ceili(2 * gait.STRIDE / speed * 60)
+	var pivot_frames := roundi(gait.TURN_SECONDS * 60)
+	var frames := pivot_frames + 121 if direction else ceili(2 * gait.STRIDE / speed * 60)
 	for frame in frames:
 		var distance := frame * speed / 60
 		var yaw := 0.0
+		var travel := -distance
+		var pivot_frame := frame - 60
+		var departing := pivot_frame > pivot_frames
+		var away := maxf(-pivot_frame, pivot_frame - pivot_frames) / 60
+		var duration: float = gait.STRIDE * .5 / speed
 		if direction:
-			yaw = gait.pivot(frame / 90.0, direction)
-			if frame == 90 and not is_equal_approx(yaw, direction * PI):
+			var actor: Transform3D = gait.turnaround(pivot_frame / 60.0, speed, direction)
+			yaw = actor.basis.get_euler().y
+			travel = actor.origin.z
+			if pivot_frame == pivot_frames and not is_equal_approx(absf(yaw), PI):
 				return false
+			var stride: float = maxf(0, away - duration) * speed
+			distance = gait.JOIN_PHASE * gait.STRIDE + (stride if departing else -stride)
 		else:
 			gait.pose_at(distance)
 		for j in matrices.size():
@@ -73,12 +101,14 @@ func _measure(body: MeshInstance3D, gait: RefCounted, speed: float, direction :=
 			lows[side] = minf(lows[side], point.y)
 			var phase := fposmod(distance / gait.STRIDE + .5 * side, 1)
 			var airborne: bool = phase > gait.STANCE
-			if direction:
-				airborne = frame % 18 != 0 and side == (floori(frame / 18.0) + int(direction < 0)) % 2
+			if direction and away <= 0:
+				airborne = pivot_frame % 18 != 0 and side == (floori(pivot_frame / 18.0) + int(direction < 0)) % 2
+			elif direction and away < duration:
+				airborne = side == (0 if departing else 1)
 			if airborne:
 				anchors.erase(i)
 			elif vertices[i].y < .03:
-				point.z -= distance
+				point.z += travel
 				if not anchors.has(i):
 					anchors[i] = point
 				slip = maxf(slip, point.distance_to(anchors[i]))
@@ -100,6 +130,6 @@ func _measure(body: MeshInstance3D, gait: RefCounted, speed: float, direction :=
 				var change: float = gait.rig.get_bone_pose(bone).origin.length() - gait.rig.get_bone_rest(bone).origin.length()
 				stretch = maxf(stretch, absf(change))
 	print("Minimum lateral shoe gap ", gap)
-	print("pivot " + str(direction) if direction else str(speed) + " m/s", " slip ", slip, " sink ", sink, " hover ", hover, " stretch ", stretch, " clearance ", clearance, " knee step ", knee_step)
+	print(speed, " m/s turn ", direction, " slip ", slip, " sink ", sink, " hover ", hover, " stretch ", stretch, " clearance ", clearance, " knee step ", knee_step)
 	return gap > .02 and slip < .001 and sink < .001 and hover < .001 and stretch < .001 \
 			and clearance.min() > .07 and knee_step < .06

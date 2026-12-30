@@ -73,6 +73,44 @@ func pivot(progress: float, direction: int) -> float:
 		rig.set_bone_global_pose(arms[side], rig.get_bone_global_rest(arms[side]).translated(offset))
 	return yaw
 
+# Time is relative to arrival at the endpoint. Plan the stride backwards
+# from it so double support always starts a quarter stride before the turn.
+const TURN_SECONDS := 1.5
+const JOIN_PHASE := (STANCE - .5) * .5
+
+func turnaround(seconds: float, speed: float, direction: int) -> Transform3D:
+	if seconds >= 0 and seconds <= TURN_SECONDS:
+		return Transform3D(Basis(Vector3.UP, pivot(seconds / TURN_SECONDS, direction)), Vector3.ZERO)
+	var leaving := seconds > TURN_SECONDS
+	var away := seconds - TURN_SECONDS if leaving else -seconds
+	var duration := STRIDE * .5 / speed
+	var distance := STRIDE * .25 + (away - duration) * speed
+	if away >= duration:
+		var travel := distance - STRIDE * .25
+		pose_at(JOIN_PHASE * STRIDE + (travel if leaving else -travel))
+	else:
+		var t := away / duration
+		distance = STRIDE * .25 * t * t
+		_half_step(t, distance, leaving)
+	return Transform3D(Basis(Vector3.UP, direction * PI if leaving else 0.0), Vector3.BACK * distance)
+
+func _half_step(t: float, distance: float, leaving: bool) -> void:
+	var blend := smoothstep(0, 1, t)
+	var offset := Vector3(0, -.012, 0).lerp(Vector3(-.022 * sin(TAU * JOIN_PHASE), -.082, 0), blend)
+	rig.set_bone_global_pose(hips, rig.get_bone_global_rest(hips).translated(offset))
+	for side in 2:
+		var foot := rig.get_bone_global_rest(feet[side])
+		# Only the free foot traverses the half stride in world space.
+		var moving := side == (0 if leaving else 1)
+		var travel := distance - (STRIDE * .5 * blend if moving else 0.0)
+		foot.origin.z += travel if leaving else -travel
+		if moving:
+			foot.origin.y += .085 * sin(PI * t) ** 2
+		_solve_leg(side, offset, foot)
+		var arm := rig.get_bone_global_rest(arms[side]).translated(offset)
+		arm.basis = arm.basis.rotated(Vector3.RIGHT, (-.32 if side == 0 else .32) * blend)
+		rig.set_bone_global_pose(arms[side], arm)
+
 func _solve_leg(side: int, offset: Vector3, foot: Transform3D) -> void:
 	var thigh := rig.get_bone_global_rest(thighs[side]).origin
 	var shin := rig.get_bone_global_rest(shins[side]).origin
