@@ -329,16 +329,34 @@ func _check_shop(game: Node3D) -> void:
 func _check_nozzles(game: Node3D) -> void:
 	var groups := game.find_children("Nozzle fine fittings", "Node3D", true, false)
 	assert(groups.size() == 24)
+	var shared: MultiMesh = groups[0].get_node("Mounting bolts").multimesh
 	var profiles := {}
 	var finishes := {}
 	for fittings: Node3D in groups:
 		var parts := fittings.find_children("*", "MeshInstance3D", true, false)
-		assert(parts.size() == 25)
+		assert(parts.size() == 19)
 		for part: MeshInstance3D in parts:
 			assert(part.visibility_range_end == 13.0 and part.visibility_range_end_margin == 1.0)
 		var holder := fittings.get_parent()
 		var mount := holder.get_node("Holster mounting flange") as MeshInstance3D
 		var backing := mount.transform * mount.get_aabb()
+		var bolts := fittings.get_node("Mounting bolts") as MultiMeshInstance3D
+		assert(bolts.visibility_range_end == 13.0 and bolts.visibility_range_end_margin == 1.0)
+		assert(bolts.multimesh == shared and shared.instance_count == 6)
+		assert(shared.mesh.get_faces().size() == 32 * 3 and bolts.material_override.metallic > .8)
+		if DisplayServer.get_name() != "headless":
+			var plate := holder.get_node("Hose outlet plate") as MeshInstance3D
+			var outlet := plate.transform * plate.get_aabb()
+			var occupied: Array[AABB] = []
+			for i in shared.instance_count:
+				var head := shared.get_instance_transform(i) * shared.mesh.get_aabb()
+				var seat := backing if i < 4 else outlet
+				assert(absf(seat.end.x - head.position.x - .001) < .0001)
+				assert(head.position.y > seat.position.y and head.end.y < seat.end.y)
+				assert(head.position.z > seat.position.z and head.end.z < seat.end.z)
+				for other in occupied:
+					assert(not other.intersects(head))
+				occupied.append(head)
 		var walls := 0
 		for piece: MeshInstance3D in holder.find_children("*", "MeshInstance3D", false, false):
 			assert(piece.visibility_range_end == 0.0)

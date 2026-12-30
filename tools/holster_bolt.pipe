@@ -1,0 +1,2 @@
+# The mounting plate covers the back of this 16 mm hex head.
+Head = cyl(.008,.008,6) | bevel(top_rim,.0009,1)

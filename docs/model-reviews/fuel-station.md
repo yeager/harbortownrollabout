@@ -265,3 +265,38 @@ Frame times varied by camera. These results do not establish a general frame rat
 Both approaches now show the complete grade and amount, even in the close views where the roof previously intersected the display. Draws fell by 9–22 across the eight views. The east approach had a large timing spread and the first samples overlapped the end of the price test. Four medians fell and four rose.
 
 The clear sightlines and framed, contrasting tariff rows raise design fidelity from 55 to 60. The display still uses continuous text rather than individual LED elements. The crown and advertising graphic have basic silhouettes and the shop windows still lack reflected street detail. Shape 65, detail 65, colour 70, material 60, likeness 60 and game fit 70. Provisional **60/100**.
+
+## Nozzle mounting bolts
+
+A close inspection of the original upper screws showed the heads extending past the mounting flange. The indexed [Pro-Bolt stainless fastener photograph](https://www.probolt-usa.com/stainless-steel-flanged-hex-head-m10x1-25mmx25mm/) informed the external hex profile. The 16 mm span, 0.9 mm chamfer and 8 mm depth are game dimensions. The simplified head omits the separate washer flange and threads. The upper pair now sits 7 mm lower. Four heads fit within the main plate and two fit the hose outlet plate, each embedded 1 mm.
+
+Rebuild with `bob eval --strict tools/holster_bolt.pipe --out environment/holster_bolt.obj`. Bob 1.3.1 reported a closed solid. Blender 5.3.1 verified 30 contiguous edges and positive volume in the exported mesh. The stainless finish uses local triplanar coordinates. The [earlier cylinder merge](../test-reviews/dispenser-shadows-20261227.md) changed the mapping. Here each bolt retains a local coordinate system and all 24 holders share a six-instance MultiMesh. Each group switches together at the existing nominal 13 m range with a 1 m margin. Nozzle assemblies remain independent.
+
+Fastener geometry drops from 144 × 40 to 144 × 32 triangles. The 144 separate nodes become 24. A headless comparison built all 24 holders per sample including shared geometry, excluding teardown, with the same hose mesh and plain materials. After one warm-up sequence, nine ABBA BAAB sequences gave 36 samples per variant. Median build time fell from 2.929 to 2.627 ms.
+
+[Paused city comparisons, original left](../verification/holster-bolts.jpg). Linux Compatibility on pinned Godot NG 26443087b, eight llvmpipe workers at 960 × 760. Aim 0.22 m above the first dispenser and 0.86 m toward the rack with 52° field of view and 45 m far plane. Switch only the fasteners in ABBA BAAB order. Medians use four blocks per variant with five settling and six measured frames per block. The two distant frames match exactly. At the close east view, 833 pixels changed by more than ten levels on any 8-bit channel, concentrated on the fasteners.
+
+| View | Draws before → after | Frame time before → after |
+|---|---:|---:|
+| East close | 3137 → 3077 | 124.48 → 122.78 |
+| West close | 3133 → 2975 | 76.84 → 81.72 |
+| Oblique | 2341 → 2265 | 94.77 → 100.67 |
+| Centre lane | 3100 → 3006 | 104.53 → 103.04 |
+| Shop approach | 3959 → 3821 | 87.05 → 81.61 |
+| East close at night | 1994 → 1892 | 118.60 → 119.50 |
+| West 12.9 m offset | 2947 → 2947 | 48.12 → 45.74 |
+| West 14.6 m offset | 2443 → 2443 | 64.66 → 63.81 |
+
+Frame times varied by camera. These results do not establish a general frame rate improvement or Windows performance.
+
+### Isolated fastener timing
+
+A separate fixture arranged the six fasteners from each of 24 holders in one row with 0.29 m spacing, the game steel material and a shadowed directional light. The second pass reversed both camera order and variant order. Each camera warmed both variants, then used six settling frames and 24 timed frames per block in the same eight-block comparison. These measurements include the empty background and omit all other city geometry.
+
+| Offset | Draws before → after | Median ms before → after | Reversed order |
+|---|---:|---:|---:|
+| 2 m | 105 → 20 | 6.98 → 6.95 | 6.56 → 6.18 |
+| 5 m | 263 → 46 | 7.76 → 7.16 | 7.00 → 6.68 |
+| 10 m | 288 → 48 | 7.45 → 6.65 | 6.81 → 6.04 |
+
+The gain was most consistent at 10 m, about 11% for this isolated fixture. The dispenser score remains 60/100. The improved fasteners do not change the remaining limitations of the main cabinet, controls and surface finish.
