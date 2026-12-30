@@ -436,3 +436,9 @@ Mean across views changed from 38.77 to 37.94 ms with unchanged draw counts. The
 Godot NG 26443087b on Linux Compatibility, eight llvmpipe workers at 900 × 720. Moving camera, ABBA BAAB, four settling and twelve measured frames per block on isolated marking trucks. Sheet order mean ms 68.06 → 65.83, 48.20 → 43.66, 32.58 → 31.50 and 63.25 → 64.14. Draw counts remained 426, 377, 95 and 172. One run with concurrent game capture cannot establish a general FPS improvement.
 
 Steering rake checks the shared rim budget and spindle joint on parked and active marking, vacuum, timber, pump, bucket and container trucks. Container jobs checked both drivers' grips. Both fixed-part scenarios and carrier assembly restoration passed.
+
+### Grate clearance
+
+[Before on the left, revised on the right](../verification/pump-grate-fit.jpg). The second view exposed eleven dark tips breaking through the hopper rim. The [pump inlet reference](#pump-inlet) informs the layout. Clearances come from the game mesh. Lowering the bars 5 mm leaves 1.5 mm of cover and keeps contact with both transverse supports. Each end still extends 15 mm into the steel. One open-ended grating replaces eleven boxes, reducing the grouped inlet from 240 to 196 triangles across the same two surfaces. The discharge mechanism remains absent, keeping the score at 55.
+
+Godot NG 26443087b on Linux Compatibility with llvmpipe, one stationary truck with alternating inlets in ABBA BAAB order. Four settling and eight timed frames per block. Mean ms in image order changed from 55.91 to 57.55, 39.29 to 40.98, 31.66 to 33.95 and 46.18 to 40.89. Draw counts remained 723, 225, 125 and 752. No consistent speedup. Cold and cached assemblies matched. The assisted job checked clearance, geometry and 301 concrete flow frames.

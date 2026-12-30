@@ -2322,8 +2322,26 @@ func _build_inlet_grate(hopper: Node3D) -> void:
 		_box(hopper, "Hopper lip", Vector3(1.59,.34,.09), Vector3(0,.22,side*.44), STEEL)
 		_box(hopper, "Edge cap", Vector3(.13,.04,.79), Vector3(side*.76,.39,0), STEEL)
 		_box(hopper, "Grate brace", Vector3(1.43,.04,.032), Vector3(0,.319,side*.21), FRAME)
-	for x in range(-5,6):
-		_box(hopper, "Inlet grating", Vector3(.023,.055,.82), Vector3(x*.126,.366,0), FRAME)
+	# Both ends sit 15 mm inside the lips, with 1.5 mm clearance below the rim.
+	var bar := BoxMesh.new()
+	bar.size = Vector3(.023, .055, .82)
+	var faces := bar.surface_get_arrays(0)
+	var sides := PackedInt32Array()
+	for index in faces[Mesh.ARRAY_INDEX]:
+		if absf(faces[Mesh.ARRAY_NORMAL][index].z) < .5:
+			sides.append(index)
+	faces[Mesh.ARRAY_INDEX] = sides
+	var rail := ArrayMesh.new()
+	rail.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, faces)
+	var bars := SurfaceTool.new()
+	bars.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for x in range(-5, 6):
+		bars.append_from(rail, 0, Transform3D(Basis.IDENTITY, Vector3(x * .126, .361, 0)))
+	var grate := MeshInstance3D.new()
+	grate.name = "Inlet grating"
+	grate.mesh = bars.commit()
+	grate.material_override = box_finishes[FRAME]
+	hopper.add_child(grate)
 	for part in hopper.find_children("*", "MeshInstance3D", false, false):
 		if part.material_override == box_finishes[STEEL]:
 			part.material_override = steel

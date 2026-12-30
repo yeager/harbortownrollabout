@@ -43,6 +43,17 @@ func check_ram(rig) -> void:
 	assert(Geometry3D.get_closest_point_to_segment(hidden, base, mouth).distance_to(hidden) < .001)
 	assert(mouth.distance_to(hidden) > .20 and head.distance_to(mouth) > .26)
 
+func check_inlet(inlet: Node3D) -> void:
+	var assembly := inlet.get_node("Fixed pump parts") as MeshInstance3D
+	assert(assembly.mesh.get_surface_count() == 2 and assembly.mesh.get_faces().size() == 196 * 3)
+	var grate := inlet.get_node("Inlet grating") as MeshInstance3D
+	var rim := inlet.get_node("Hopper lip") as MeshInstance3D
+	var rim_bounds := rim.transform * rim.get_aabb()
+	var rails := grate.get_aabb()
+	assert(rails.end.y < rim_bounds.end.y and rails.position.y > rim_bounds.position.y)
+	assert(absf(rim_bounds.get_center().z) - rim_bounds.size.z * .5 < rails.end.z and rails.end.z < absf(rim_bounds.get_center().z))
+	assert(grate.mesh.get_faces().size() == 11 * 8 * 3)
+
 func check() -> void:
 	var game = preload("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -56,7 +67,7 @@ func check() -> void:
 	assert(game.pump_boom.turret.get_node("Fixed turret base").get_meta("fixed_source_meshes") == 3)
 	assert(game.pump_boom.cylinder.layers and game.pump_boom.piston.layers and game.pump_boom.piston_pin.layers)
 	check_cabinet(game.vehicle_model.get_node("Pump service bay/Fixed pump parts").mesh)
-	assert(game.vehicle_model.get_node("Rear concrete inlet/Fixed pump parts").mesh.get_surface_count() == 2)
+	check_inlet(game.vehicle_model.get_node("Rear concrete inlet"))
 	var guards := game.vehicle_model.get_node("Supported rear wheel bodywork/Rear bodywork grouped finishes") as MeshInstance3D
 	var rear_limit := (guards.transform * guards.get_aabb()).end.z
 	var rear_supports := 0
