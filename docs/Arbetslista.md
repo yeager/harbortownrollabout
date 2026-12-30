@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit the classic pickup tailgate and upright lamp bezels and verify both driver poses](model-reviews/city-and-course-vehicles.md#classic-pickup-tailgate).
 - [x] [Match the ladder truck bumper to the Stockholm reference and refresh the front-quarter menu portrait](model-reviews/north-fleet.md#ladder-truck-front-apron).
 - [x] [Isolate the ladder truck side-view cost with both imports and a material control](test-reviews/ladder-station.md#side-view-follow-up).
 - [x] [Compare repeated ladder parts at the station and during rescue, then cull closed surfaces while preserving cab glazing](test-reviews/ladder-station.md).

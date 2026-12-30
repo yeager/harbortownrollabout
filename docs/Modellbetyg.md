@@ -118,7 +118,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Motocross bike | 75 | 75 | 75 | 60 | 65 | 65 | **60/100** | 40 | [Road ID 79](model-reviews/motocross.md) |
 | Trail buggy | 70 | 70 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 80](model-reviews/city-and-course-vehicles.md) |
 | Muscle coupe | 65 | 70 | 75 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 81](model-reviews/city-and-course-vehicles.md) |
-| Classic pickup | 65 | 60 | 75 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 82](model-reviews/city-and-course-vehicles.md) |
+| Classic pickup | 65 | 65 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Tailgate and lamps](model-reviews/city-and-course-vehicles.md#classic-pickup-tailgate) |
 | Trail SUV | 65 | 70 | 70 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 83](model-reviews/city-and-course-vehicles.md) |
 | V12 grand tourer | 60 | 65 | 65 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 84](model-reviews/city-and-course-vehicles.md) |
 | Stainless coupe | 65 | 70 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 85](model-reviews/city-and-course-vehicles.md#stainless-coupe-glazing-and-bumper) |

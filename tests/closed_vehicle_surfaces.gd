@@ -26,6 +26,8 @@ func _initialize() -> void:
 	for id in Game.TOURING_CARS + [Game.TUK_TUK, Game.MOTOCROSS, Game.TRAIL_BUGGY, Game.GOLF_CART]:
 		var path: String = Game.VEHICLE_SCENES_ALL[id]
 		var instance := (load(path) as PackedScene).instantiate()
+		if id == Game.CLASSIC_PICKUP:
+			_check_pickup_tailgate(instance)
 		var count := 0
 		for part: MeshInstance3D in instance.find_children("*", "MeshInstance3D", true, false):
 			for surface in part.mesh.get_surface_count():
@@ -127,3 +129,32 @@ func _check_suv_lamps(model: Node3D) -> void:
 			var back := lamp.intersect_ray(probe + Vector3.BACK * .74, Vector3.FORWARD)
 			assert(not body.is_empty() and not face.is_empty() and not back.is_empty())
 			assert(face.position.z < body.position.z and body.position.z < back.position.z)
+
+
+func _check_pickup_tailgate(model: Node3D) -> void:
+	var surfaces := {}
+	for label in ["Body and fittings", "Everyday enamel", "Tail lamp", "Reverse lamp"]:
+		var part := model.find_child(label, true, false) as MeshInstance3D
+		var placement := part.transform
+		var parent := part.get_parent() as Node3D
+		while parent:
+			placement = parent.transform * placement
+			parent = parent.get_parent() as Node3D
+		var surface := TriangleMesh.new()
+		assert(surface.create_from_faces(placement * part.mesh.get_faces()))
+		surfaces[label] = surface
+	var fittings: TriangleMesh = surfaces["Body and fittings"]
+	var grip := fittings.intersect_ray(Vector3(0, 1.217, -3), Vector3.BACK)
+	var recess := fittings.intersect_ray(Vector3(0, 1.18, -3), Vector3.BACK)
+	assert(not grip.is_empty() and not recess.is_empty())
+	assert(grip.position.z < recess.position.z - .02)
+	for side in [-1, 1]:
+		for label in ["Tail lamp", "Reverse lamp"]:
+			var height := 1.094 if label == "Tail lamp" else .927
+			for dx in [-.04, 0, .04]:
+				var probe := Vector3(side * .805 + dx, height, -3)
+				var lens: Dictionary = surfaces[label].intersect_ray(probe, Vector3.BACK)
+				var bezel := fittings.intersect_ray(probe, Vector3.BACK)
+				var paint: Dictionary = surfaces["Everyday enamel"].intersect_ray(probe, Vector3.BACK)
+				assert(not lens.is_empty() and not bezel.is_empty() and not paint.is_empty())
+				assert(lens.position.z < bezel.position.z and bezel.position.z < paint.position.z)

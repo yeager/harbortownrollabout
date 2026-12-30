@@ -215,7 +215,7 @@ def bodywork(car,paint,kind,axles,r,nose,end,belt,deck):
             body.box((-.684+i*.114,.912,1.561),(.047,.031,1.8),STEEL)
         for s in (-1,1):
             paint.box((s*.742,1.042,1.577),(.118,.486,1.819),"ffffff",.045)
-            body.box((s*.934,1.06,0),(.043,.165,4.939),CREAM)
+            body.box((s*.918,1.049,0),(.01,.164,4.939),CREAM)
             body.box((s*.844,1.315,1.593),(.157,.027,1.871),LIGHT)
     else:
         paint.box((0,(belt+r)/2-.01,(1.277+end)/2),(1.286,belt-r-.002,end-1.296),"ffffff",.045)
@@ -273,6 +273,31 @@ def buggy(car, paint):
         body.box((0,.544+i*.039,-1.383),(.51,.012,.034),STEEL)
 
 
+def pickup_panel(batch, end, x, y, width, height, bevel, start, stop, colour):
+    w, h = width/2, height/2
+    outline = [(-w+bevel,-h),(w-bevel,-h),(w,-h+bevel),(w,h-bevel),
+               (w-bevel,h),(-w+bevel,h),(-w,h-bevel),(-w,-h+bevel)]
+    batch.loft([[(x+i,y+j,end+d) for i,j in outline] for d in (start,stop)],colour)
+
+
+def pickup_tailgate(body, tail, reverse, end):
+    # The upper gate closes the bed between the two upright lamp towers.
+    pickup_panel(body,end,0,1.08,1.444,.422,.024,-.032,-.017,BLACK)
+    pickup_panel(body,end,0,1.08,1.422,.402,.022,-.018,-.009,CHROME)
+    pickup_panel(body,end,0,1.08,1.384,.357,.014,-.011,-.005,STEEL)
+    body.box((0,1.049,end-.002),(1.376,.164,.012),CREAM)
+    for y in (.959,1.139):
+        body.box((0,y,end+.002),(1.39,.016,.018),CHROME)
+    pickup_panel(body,end,0,1.2,.244,.092,.012,-.009,.004,BLACK)
+    body.box((0,1.217,end+.016),(.202,.032,.03),CHROME)
+    for side in (-1,1):
+        x = side*.805
+        pickup_panel(body,end,x,1.037,.159,.372,.03,-.046,-.006,CHROME)
+        pickup_panel(body,end,x,1.037,.134,.346,.023,-.01,.001,BLACK)
+        pickup_panel(tail,end,x,1.094,.112,.209,.018,-.002,.015,"ffffff")
+        pickup_panel(reverse,end,x,.927,.112,.09,.015,-.002,.012,"ffffff")
+
+
 def lamps(car,paint,kind,nose,end,head,tail,reverse):
     body = car.static
     low = kind in (MUSCLE,GT,SS)
@@ -290,6 +315,9 @@ def lamps(car,paint,kind,nose,end,head,tail,reverse):
             z -= offset
             depth = .068 + abs(offset)
             pivot(f"{label} flasher {s}",car.root,(s*x,y,z))
+            if kind==TRUCK:
+                pickup_panel(body,z,s*x,y,.175,.079,.011,0,depth if label=="Front" else -depth,BLACK)
+                continue
             body.box((s*x,y,z+depth*(.5 if label=="Front" else -.5)),(.175,.079,depth),BLACK,.014)
         if kind==MUSCLE:
             # Inset rear panel with separated lenses and bright bumper surround.
@@ -302,10 +330,14 @@ def lamps(car,paint,kind,nose,end,head,tail,reverse):
             body.rod((s*.574,.176,end-.066),(s*.574,.176,end+.076),.057,CHROME,12)
             body.rod((s*.574,.176,end+.074),(s*.574,.176,end+.08),.046,BLACK,12)
             continue
+        if kind==TRUCK:
+            continue
         tx,ty = ((.48,.81) if bug else (.608,.827) if low else (.702,.733))
         body.box((s*tx,ty,end-.036),(.54 if low else .288,.171,.082),BLACK,.027)
         tail.box((s*tx,ty,end+.009),(.492 if low else .243,.116,.032),"ffffff",.014)
         reverse.box((s*(tx-(.194 if low else .073)),ty,end+.026),(.067,.084,.013),"ffffff",.005)
+    if kind==TRUCK:
+        pickup_tailgate(body,tail,reverse,end)
     if bug:
         for s in (-1,1):
             head.box((s*.365,.889,nose+.007),(.178,.069,.061),"ffffff",.029)
