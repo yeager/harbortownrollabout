@@ -33,6 +33,10 @@ func check_landing() -> void:
 		faces.append(simplified.surface_get_material(i))
 	assert(detailed.surface_get_material(0) in faces and detailed.surface_get_material(1) in faces)
 	var patrol: Node3D = game.helicopter
+	var pod := patrol.find_child("Patrol observation camera", true, false) as MeshInstance3D
+	assert(pod and pod.mesh.get_surface_count() == 3)
+	var pod_bounds: AABB = patrol.global_transform.affine_inverse() * pod.global_transform * pod.get_aabb()
+	assert(pod_bounds.position.y > .2 and pod_bounds.end.y < .9 and pod_bounds.position.z > 2.6)
 	var patrol_mesh: AABB = game._model_bounds(patrol, patrol)
 	var medical_mesh: AABB = game._model_bounds(aircraft, aircraft)
 	var initial_patrol := patrol.transform * patrol_mesh

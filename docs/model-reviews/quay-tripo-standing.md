@@ -253,3 +253,7 @@ The Linux Godot NG Compatibility test used llvmpipe with an uncapped isolated wa
 These measurements cover one moving model. City frame rate and Windows performance remain unverified.
 
 The pinned menu route test passed 1,600 steps with 3, 3 and 4 reversals, greetings and a closest centre distance of 0.80 m. The local Quay.jpg records the body, face, hand and distant view. Provisional 65/100. The teal jacket, hairline and eyes remain readable. The mouth corner still darkens in direct sunlight, the fingers remain spread and the face lacks animation.
+
+## Street and portrait check
+
+The local source menu loaded Blue, Rust and Green with the deckhand aboard Lotten. The pinned engine passed 1,600 route steps with 3, 3 and 4 reversals, greetings, 0.80 m closest centre distance and promenade clearance. The local review sheet `Quay-residents/Review/Street-and-faces.jpg` shows nine daylight captures from the game. Each column covers a portrait, a standing or walking figure and a side view at 9.4 m beyond the mesh switch. All three retain distinct clothing and hair at street distance. Blue still has strong shadow around the mouth, Rust has soft eye contours and Green has a dark lip line. Keep the existing scores. The private models and review sheet stay outside the repository.

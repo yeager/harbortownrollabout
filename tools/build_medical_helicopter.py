@@ -9,6 +9,7 @@ import bpy
 from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from helicopter_trim import door_seal
 from build_vehicles import SOURCE_DIR, clear_scene, cube, cylinder, export_vehicle, material, pipe, profile_loft, text_obj
 
 
@@ -128,39 +129,8 @@ bpy.context.collection.objects.link(window_node)
 window_node.parent = root
 
 
-# Flat rubber gaskets follow the skin. Miter the two edges at each corner
-# and project both edges independently to keep the width through bends.
 seal_vertices = []
 seal_faces = []
-
-
-def door_seal(side, outline):
-    corners = [Vector(point) for point in outline]
-    edges = [(b - a).normalized() for a, b in zip(corners, corners[1:] + corners[:1])]
-    miters = []
-    for i, outgoing in enumerate(edges):
-        incoming = edges[i - 1]
-        tangent = (incoming + outgoing) / (1 + incoming.dot(outgoing))
-        miters.append(Vector((-tangent.y, tangent.x)) * .012)
-    first = len(seal_vertices)
-    for i, start in enumerate(corners):
-        following = (i + 1) % len(corners)
-        end = corners[following]
-        steps = math.ceil((end - start).length / .065)
-        for step in range(steps):
-            t = step / steps
-            center = start.lerp(end, t)
-            offset = miters[i].lerp(miters[following], t)
-            for y, z in (center - offset, center + offset):
-                hit, contact, normal, _ = cabin.ray_cast((side * 2, y, z), (-side, 0, 0))
-                if not hit:
-                    raise ValueError("Cabin door seal must meet the fuselage")
-                seal_vertices.append(contact + normal * .009)
-    for index in range(first, len(seal_vertices), 2):
-        following = index + 2 if index + 2 < len(seal_vertices) else first
-        face = (index, following, following + 1, index + 1)
-        seal_faces.append(face if side > 0 else face[::-1])
-
 
 # Project the checker pattern independently of the fuselage's modeling stations.
 for side in (-1, 1):
@@ -451,7 +421,7 @@ for side in (-1, 1):
         ((-1.78, 2.25), (-.73, 2.30), (-.70, 1.23), (-.78, 1.14), (-1.53, 1.14), (-1.78, 1.45)),
         ((-.64, 2.30), (.48, 2.28), (.54, 1.21), (.43, 1.12), (-.55, 1.12), (-.64, 1.23)),
     ):
-        door_seal(side, outline)
+        door_seal(cabin, side, outline, seal_vertices, seal_faces)
     for hinge_z in (1.51, 2.11):
         hinge_y = -1.78
         for leaf_y in (hinge_y - .036, hinge_y + .036):

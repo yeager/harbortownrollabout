@@ -129,7 +129,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 
 | Subject and source review | S | D | C | M | L | I | Quality |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Police patrol helicopter](model-reviews/autonomous-helicopters.md#police-patrol) | 70 | 65 | 65 | 60 | 60 | 75 | **60/100** |
+| [Police patrol helicopter](model-reviews/autonomous-helicopters.md#police-patrol) | 70 | 65 | 65 | 65 | 65 | 75 | **65/100** |
 | [Hospital helicopter](model-reviews/autonomous-helicopters.md#cabin-glazing-and-door-seals) | 70 | 70 | 75 | 65 | 65 | 80 | **65/100** |
 | [Yellow school bus](model-reviews/school-bus.md) | 70 | 65 | 75 | 60 | 60 | 65 | **60/100** |
 | [Sweepable autumn leaves](model-reviews/sweeper-birch.md#blade-veins) | 70 | 65 | 70 | 60 | 60 | 70 | **60/100** |

@@ -4,7 +4,24 @@
 
 ## Police patrol
 
-The [Bell Swedish police photograph](https://es.bellflight.com/products/bell-429) shows the dark continuous window band, light upper fuselage and strong blue lower body. The game has a rounded canopy, visible crew, skid tubes, door pulls, engine vents and a readable side marking. The blue and white areas are distributed differently. The broad clear windows expose sparse equipment and pale seat backs. The fuselage lacks the reference’s prominent search equipment and contrasting belly details. Check cockpit framing and underside fittings before increasing the provisional 60/100.
+The [Bell Swedish police photograph](https://es.bellflight.com/products/bell-429) shows the dark continuous window band, light upper fuselage and strong blue lower body. The initial review found a rounded canopy, visible crew, skid tubes, door pulls, engine vents and a readable side marking. The blue and white areas are distributed differently. The broad clear windows expose sparse equipment and pale seat backs. The fuselage lacks the reference’s prominent search equipment and contrasting belly details. Check cockpit framing and underside fittings before increasing the provisional 60/100.
+
+### Observation camera and cabin
+
+[Comparison](../verification/patrol-cabin.jpg) with the old model on the left. The [Bell public safety photographs](https://www.bellflight.com/missions/public-safety-helicopters) informed the camera below the nose. A stepped collar connects the two-lens housing to the fuselage. The camera is fixed scenery. Dark pillars and opaque blue rear glazing separate the passenger area from the clear cockpit. The white roof and aft panel follow the Swedish reference. The turbine cover and tail still differ. The lenses have no internal optics and the cockpit still needs equipment detail. Material and likeness rise to a provisional 65 each.
+
+Blender and Bob checks covered the source and exported mesh. The collar crosses the fuselage and the four open seal strips sit 6–10 mm outside the skin at sampled vertices and face centres. Both helicopter builders now use the same projected seals. Regenerating the medical model repacked UVs, with no change to poses or geometry. Its shipped file stays unchanged. All retained patrol nodes have matching transforms and sorted triangle vertex positions. The step ribs and intake louvers are joined per side. The patrol GLB drops from 154 to 130 meshes and from 49,580 to 44,972 triangles.
+
+Pinned Godot NG on Linux, Compatibility with llvmpipe at 960 × 760. Both imports use the project surface finish script. Discarded an earlier pass missing that script. Each cell gives the median milliseconds per frame across four 20-frame blocks per version with four settling frames per block. The second pass reverses the order. The first pass briefly overlapped a portrait capture on separate CPU cores.
+
+| View | Draws | Old → revised | Reverse, old → revised |
+| --- | ---: | ---: | ---: |
+| Doors | 96 → 76 | 36.98 → 33.86 | 33.45 → 29.47 |
+| Under nose | 160 → 140 | 29.52 → 26.75 | 30.58 → 27.19 |
+| Whole aircraft | 160 → 140 | 16.12 → 15.75 | 9.60 → 9.54 |
+| Distant | 160 → 140 | 6.66 → 6.70 | 6.68 → 6.81 |
+
+The hospital flight scenario passed three circuits with at least 15.66 m separation on the measured axes. All 7,440 steps matched the previous flight trace for transforms, audio, landing light and beacon. The close views improved in both orders. Distant frames cost slightly more. This isolated comparison cannot establish city FPS or Windows performance.
 
 ## Hospital service
 

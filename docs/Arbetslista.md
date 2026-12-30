@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Compare the three local Tripo pedestrians at three distances](model-reviews/quay-tripo-standing.md#street-and-portrait-check).
+- [x] [Fit the police observation pod, darken rear glazing and combine fixed fittings](model-reviews/autonomous-helicopters.md#observation-camera-and-cabin).
 - [x] [Fit six medical helicopter windows, a dark lining and four projected door seals](model-reviews/autonomous-helicopters.md#cabin-glazing-and-door-seals).
 - [x] [Prevent patrol scale drift and compare helicopter update costs during a night drive](test-reviews/hospital-flight-cycle.md#helicopter-transforms-during-play). [Review both aircraft](model-reviews/autonomous-helicopters.md).
 - [x] [Reduce tram collision check work and compare 1,818 step decisions and six driving views](test-reviews/tram-user-reach.md).

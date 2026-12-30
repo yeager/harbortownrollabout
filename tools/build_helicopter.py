@@ -7,6 +7,7 @@ import bpy
 from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from helicopter_trim import door_seal
 from build_vehicles import clear_scene, cube, cylinder, material, pipe, export_vehicle, text_obj, profile_loft, SOURCE_DIR
 
 clear_scene()
@@ -60,7 +61,11 @@ def shell(name, stations, paint):
                 x, _, z = verts[index]
                 uv.data[loop].uv = (.86 + .10*x/width,
                                     (.25 if forward else .75) + .21*(z-center)/height)
-    for m in [blue,white,glass,red]: mesh.materials.append(m)
+    for m in [blue, white, glass, red]:
+        mesh.materials.append(m)
+    if paint == cabin_paint:
+        mesh.materials.append(smoke)
+        mesh.materials.append(graphite)
     obj=bpy.data.objects.new(name,mesh)
     bpy.context.collection.objects.link(obj)
     obj.parent=root
@@ -69,12 +74,19 @@ def shell(name, stations, paint):
         face.use_smooth=True
     return obj
 
+smoke = material("Rear observation glazing", (.024, .061, .095), .39, .17)
+seal_vertices = []
+seal_faces = []
+
+
 def cabin_paint(j,i,s):
     if j < 3 and s > .09:
         return 2
     if j<9 and .09<s<.91 and j not in (3,6) and i not in (9,10):
-        return 2
-    return 1 if -.53<s<.14 else 0
+        return 4 if j >= 7 else 2
+    if j in (3, 6) and .09 < s < .91:
+        return 5
+    return 1 if s > -.53 else 0
 
 cabin = shell("Glazed passenger fuselage",[(-3.45,.07,1.39,.10),(-3.22,.59,1.39,.52),
       (-2.75,.95,1.48,.84),(-2.05,1.09,1.54,1.01),(-1.98,1.10,1.55,1.02),
@@ -132,12 +144,7 @@ for side in [-1,1]:
         ((-2.01, 2.33), (-.78, 2.34), (-.78, .94), (-1.89, .94), (-2.01, 1.10)),
         ((-.68, 2.34), (.67, 2.25), (.75, 1.07), (.60, .94), (-.68, .94)),
     ):
-        seam = [
-            cabin_surface(side, y0 + (y1 - y0) * step / 16, z0 + (z1 - z0) * step / 16, .003)
-            for (y0, z0), (y1, z1) in zip(outline, outline[1:] + outline[:1])
-            for step in range(16)
-        ]
-        pipe("Cabin door seam", seam + seam[:1], .007, graphite, root)
+        door_seal(cabin, side, outline, seal_vertices, seal_faces)
     for handle_y in (-1.02, .48):
         cube("Recessed cabin handle surround", cabin_surface(side, handle_y, 1.55, .002),
              (.027, .235, .066), graphite, .013, root)
@@ -326,6 +333,70 @@ for index in range(6):
     angle = math.tau*index/6
     cylinder("Tail gearbox flange bolt",(.167,5.35+.108*math.cos(angle),2.05+.108*math.sin(angle)),
              .015,.017,graphite,True,6,root)
+# Keep the four fixed door seals in one surface.
+trim = bpy.data.meshes.new("Patrol door seals")
+trim.from_pydata(seal_vertices, [], seal_faces)
+trim.update()
+trim.materials.append(graphite)
+trim_node = bpy.data.objects.new(trim.name, trim)
+bpy.context.collection.objects.link(trim_node)
+trim_node.parent = root
+
+# A belly-mounted observation camera with a swivel collar and inset optics.
+# Revolve the profiles around the viewing axis and the vertical mounting axis.
+pod_vertices = []
+pod_faces = []
+pod_finishes = []
+
+
+def turned(center, axis, rings, sides=24):
+    start = len(pod_vertices)
+    x_axis = Vector((1, 0, 0))
+    y_axis = axis.cross(x_axis)
+    for row, (depth, radius, finish) in enumerate(rings):
+        for i in range(sides):
+            angle = i * math.tau / sides
+            radial = x_axis * math.cos(angle) + y_axis * math.sin(angle)
+            pod_vertices.append(center + axis * depth + radial * radius)
+        if row:
+            for i in range(sides):
+                a = start + (row - 1) * sides + i
+                b = start + (row - 1) * sides + (i + 1) % sides
+                pod_faces.append((a, b, b + sides, a + sides))
+                pod_finishes.append(finish)
+    last = start + (len(rings) - 1) * sides
+    pod_faces.extend([tuple(reversed(range(start, start + sides))), tuple(range(last, last + sides))])
+    pod_finishes.extend([rings[0][2], rings[-1][2]])
+
+
+center = Vector((0, -2.94, .46))
+turned(center, Vector((0, 0, 1)), [
+    (.147, .126, 0), (.17, .15, 0), (.20, .15, 0), (.204, .133, 1),
+    (.234, .133, 1), (.24, .155, 0), (.38, .175, 0),
+])
+view = Vector((0, -1, -.28)).normalized()
+turned(center, view, [
+    (-.223, .04, 0), (-.20, .106, 0), (-.16, .16, 0), (-.085, .21, 0),
+    (.01, .226, 0), (.09, .208, 0), (.144, .173, 0), (.155, .162, 1),
+    (.155, .148, 1), (.149, .144, 0),
+])
+for offset, radius in [(-.051, .082), (.087, .044)]:
+    turned(center + Vector((offset, 0, 0)), view, [
+        (.148, radius, 0), (.166, radius, 0), (.171, radius * .9, 1),
+        (.171, radius * .78, 0), (.169, radius * .74, 2), (.174, radius * .45, 2),
+    ], 16)
+pod = bpy.data.meshes.new("Patrol observation camera")
+pod.from_pydata(pod_vertices, [], pod_faces)
+pod.update()
+for finish in (graphite, metal, smoke):
+    pod.materials.append(finish)
+for polygon, index in zip(pod.polygons, pod_finishes):
+    polygon.material_index = index
+    polygon.use_smooth = len(polygon.vertices) == 4
+pod_node = bpy.data.objects.new(pod.name, pod)
+bpy.context.collection.objects.link(pod_node)
+pod_node.parent = root
+
 # Repack the narrow strips and lettering after curve conversion.
 bpy.ops.object.select_all(action="DESELECT")
 tubes = [part for part in root.children if part.type == "CURVE"]
@@ -343,6 +414,19 @@ bpy.ops.object.mode_set(mode="EDIT")
 bpy.ops.mesh.select_all(action="SELECT")
 bpy.ops.uv.smart_project(island_margin=.017)
 bpy.ops.object.mode_set(mode="OBJECT")
+
+# Keep the two sides separate for visibility and combine fixed metalwork.
+for prefix in ("Cabin step tread rib", "Turbine intake louver"):
+    for side in (-1, 1):
+        parts = [obj for obj in root.children
+                 if obj.name.startswith(prefix) and obj.location.x * side > 0]
+        bpy.ops.object.select_all(action="DESELECT")
+        for part in parts:
+            part.select_set(True)
+        bpy.context.view_layer.objects.active = parts[0]
+        bpy.ops.object.convert(target="MESH")
+        bpy.ops.object.join()
+        bpy.context.object.name = prefix + ("s left" if side < 0 else "s right")
 
 export_vehicle(root,"polishelikopter.glb")
 bpy.context.preferences.filepaths.save_version=0
