@@ -132,3 +132,11 @@ Rejected three alternatives on pinned Linux NG 26443087b. Culling tyre and graph
 | Rear quarter | 146 → 136 | 68.32 → 62.69 | 42 |
 
 Timings varied across blocks. These isolated draws and frame times do not establish city-wide FPS or Windows performance. The material rating is unchanged.
+
+## Armoured police vehicle surfaces
+
+[Göteborg street photograph](https://commons.wikimedia.org/wiki/File:Sandcat_Polisen_G%C3%B6teborg_2009-06-24_1.jpg) and [Swedish police vehicle photographs](https://feber.se/bil/art/153852/polisens_sandcat/) informed the dark body, recessed windows and contrast with the surrounding trim. [Police yard comparison](../verification/armoured-body-glass.jpg) with the original on the left. The driver and seat backs read more clearly through the windscreen. The bonnet has a broader highlight and retains fine grain at close range. The lower doors and hinges still look uniformly clean. Material response moves from 55 to 60. Other axes remain unchanged.
+
+Baseline a9e0396b. All ten connected glass shells in the GLB have positive signed volume and paired opposite edges across 408 triangles. Cull inward views of the back faces, preserving 0.38 alpha. The two navy panel meshes share a dielectric finish with mapped roughness and normal detail. Keep the original two-sided rendering on the panels because one contains open edges.
+
+Pinned NG 26443087b on Linux Compatibility, 960 × 760 llvmpipe. Four alternating ten-frame batches per version in each isolated view retained 38, 38, 36 and 37 draws. Median frame times in ms were 16.79 → 16.63, 16.61 → 16.47, 16.18 → 15.58 and 16.63 → 16.67. These near-refresh timings do not establish an FPS improvement. The city views are for appearance only. Model, driving, yard exit and seven-locale gallery tests passed.

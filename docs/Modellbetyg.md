@@ -87,7 +87,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Warehouse forklift | 65 | 65 | 70 | 60 | 60 | 60 | **60/100** | 40 | [Counterweight and grille](model-reviews/special-fleet.md#forklift-counterweight) |
 | Ice resurfacer | 75 | 75 | 75 | 60 | 70 | 65 | **60/100** | 40 | [Slot 73](model-reviews/special-fleet.md) |
 | Emergency doctor SUV | 75 | 70 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Body paint](model-reviews/emergency-fleet.md#doctor-suv-paint) |
-| Armoured police vehicle | 75 | 75 | 70 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 62](model-reviews/emergency-fleet.md) |
+| Armoured police vehicle | 75 | 75 | 70 | 60 | 70 | 75 | **60/100** | 40 | [Glass and paint](model-reviews/emergency-fleet.md#armoured-police-vehicle-surfaces) |
 | Road milling machine | 70 | 70 | 75 | 60 | 65 | 85 | **60/100** | 40 | [Formed intake and enamel review](model-reviews/mill-and-hangar.md) |
 | Snow blower | 80 | 65 | 75 | 60 | 70 | 85 | **60/100** | 40 | [ZAUGG Rolba 500 official gallery](https://www.zaugg.swiss/products/rolba/500); [matched chute day/night and swivel views](model-reviews/snow-blower-discharge-20261227.md), [intake review](model-reviews/snow-blower-intake-20261226.md). Rounded main forms and working job are verified, but the simplified cabin, auger/service detail and broad enamel finish remain below the photographic reference. Native Windows and measured frame cost are open. |
 | Road grader | 80 | 70 | 75 | 60 | 70 | 85 | **60/100** | 40 | [Volvo G930B official brochure cab images](https://www.volvoce.com/-/media/volvoce/global-site/products-and-services/past-products/documents/10-motor-graders/07-volvo/v-g930b-960b/productbrochure_g930btog960b_en_22_20025743-c.pdf#page=10); [matched rear/oblique/distant day/night game views](model-reviews/road-grader-rear-cab-20261227.md), [hood](model-reviews/road-grader-engine-hood-20261226.md), [mirrors](model-reviews/road-grader-dual-mirrors-20261226.md). Six-wheel/moldboard silhouette and mission integration are verified; cabin, tire/engine detail and largely uniform finishes still fall short. Native Windows and measured frame cost are open. |
@@ -265,7 +265,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 60 | Hooklift truck | Road ID 59 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 61 | Police motorcycle | Road ID 60 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 62 | Emergency doctor SUV | Road ID 61 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | [Historical doctor-SUV score](#akutläkarbil-volva-ht-9) |
-| 63 | Armoured police vehicle | Road ID 62 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 63 | Armoured police vehicle | Road ID 62 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 64 | Three-axle hooklift truck | Road ID 63 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | [Historical hooklift score](#containerlastbil-med-krokväxlare) |
 | 65 | Articulated dumper | Road ID 64 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 66 | Cruiser motorcycle | Road ID 65 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |

@@ -12,9 +12,33 @@ func _ready() -> void:
 	for side in [-1, 1]:
 		_add_marking(Vector3(side * 1.065 * WIDTH_SCALE, 1.62 * HEIGHT_SCALE, -1.05 * LONGITUDINAL_SCALE), side * PI * .5)
 	_add_marking(Vector3(0, 1.65 * HEIGHT_SCALE, -2.65 * LONGITUDINAL_SCALE), PI)
+	_fit_surfaces()
 	_fit_controls()
 	_fit_flash_overlays()
 	_refresh_markings()
+
+func _fit_surfaces() -> void:
+	var finishes: Dictionary[Material, StandardMaterial3D] = {}
+	for part: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		for surface in part.mesh.get_surface_count():
+			var source := part.mesh.surface_get_material(surface) as StandardMaterial3D
+			if not source or source.resource_name not in ["Sandcat_armored_glass", "Sandcat_midnight_blue"]:
+				continue
+			if not finishes.has(source):
+				var finish := source.duplicate() as StandardMaterial3D
+				if source.resource_name == "Sandcat_armored_glass":
+					# Closed panes already provide one outward face on each side.
+					finish.cull_mode = BaseMaterial3D.CULL_BACK
+				else:
+					finish.metallic = 0.0
+					finish.roughness = .51
+					finish.uv1_scale = Vector3.ONE * 3.0
+					finish.normal_enabled = true
+					finish.normal_texture = preload("res://art/surfaces/fine_grain_normal.png")
+					finish.normal_scale = .42
+					preload("res://art/surfaces/model_finish.gd").apply_microfinish(finish, "paint")
+				finishes[source] = finish
+			part.set_surface_override_material(surface, finishes[source])
 
 func _fit_controls() -> void:
 	for title in ["Front_wheel_L", "Front_wheel_R", "Rear_wheel_L", "Rear_wheel_R"]:

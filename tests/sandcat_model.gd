@@ -9,6 +9,7 @@ func verify() -> void:
 	root.add_child(model)
 	await process_frame
 	assert(model.markings.size() == 3)
+	_check_surfaces(model)
 	for label in model.markings:
 		assert(label.text == "POLIS")
 	TranslationServer.set_locale("en")
@@ -101,3 +102,37 @@ func verify() -> void:
 				root.get_texture().get_image().save_png(directory.path_join("sandcat-rear.png"))
 	print("Sandcat asset: import, four axle pivots and localized markings passed")
 	quit()
+
+func _check_surfaces(model: Node3D) -> void:
+	var paint: StandardMaterial3D
+	var panels := 0
+	var glazing := 0
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		for surface in part.mesh.get_surface_count():
+			var source := part.mesh.surface_get_material(surface) as StandardMaterial3D
+			if not source:
+				continue
+			var finish := part.get_active_material(surface) as StandardMaterial3D
+			if source.resource_name == "Sandcat_midnight_blue":
+				assert(finish != source and finish.albedo_color == source.albedo_color)
+				assert(finish.normal_enabled and finish.normal_texture and finish.roughness_texture)
+				assert(finish.cull_mode == source.cull_mode and finish.metallic == 0.0)
+				assert(not paint or finish == paint)
+				paint = finish
+				panels += 1
+			elif source.resource_name == "Sandcat_armored_glass":
+				assert(finish != source and finish.cull_mode == BaseMaterial3D.CULL_BACK)
+				assert(finish.albedo_color == source.albedo_color and is_equal_approx(finish.albedo_color.a, .38))
+				# Every directed edge must have a matching reverse face on the pane.
+				var faces := part.mesh.get_faces()
+				var edges := {}
+				for i in range(0, faces.size(), 3):
+					for j in 3:
+						var edge := [faces[i+j], faces[i+(j+1)%3]]
+						assert(not edges.has(edge))
+						edges[edge] = true
+				assert(not edges.is_empty())
+				for edge in edges:
+					assert(edges.has([edge[1], edge[0]]))
+				glazing += 1
+	assert(panels == 2 and glazing == 1)
