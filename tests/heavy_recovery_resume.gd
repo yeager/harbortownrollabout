@@ -20,6 +20,8 @@ func check_resume() -> void:
 	if args.is_empty():
 		game._on_vehicle_selected(game.HEAVY_RECOVERY)
 		game.start_button.pressed.emit()
+		game.camera_button.pressed.emit()
+		assert(game.cockpit_view)
 		game.phone.open_button.pressed.emit()
 		game.phone.take_job.pressed.emit()
 		game.ambulance.position = recovery.destination()
@@ -37,6 +39,7 @@ func check_resume() -> void:
 		file.close()
 		assert(not game.road_checkpoint.is_empty())
 		game._resume_road_checkpoint()
+		assert(game.cockpit_view)
 		assert(game.vehicle_index==game.HEAVY_RECOVERY and not game.free_drive)
 		assert(game.ambulance.global_transform.is_equal_approx(expected.truck))
 		assert(recovery.targets[0].global_transform.is_equal_approx(expected.target))
