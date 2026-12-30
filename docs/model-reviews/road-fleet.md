@@ -260,3 +260,21 @@ The stronger arch outline, guard detail, separation of graphite plastic from the
 - Bob reported closed fittings with 7,968 triangles, down from 7,992. Blender source and exported GLB each cleared 136 tyre poses. The 22 lower trim probes missed the required depth on the previous body and passed on both player and traffic versions after the change.
 - Everyday car and traffic tests passed, including driver fit. The gallery test drove, steered, braked and reversed the SUV. Four city views were compared in dry and wet conditions by day and night.
 - Linux Radeon, Godot NG 26443087b Compatibility, 960 × 760 with shadows. Each isolated view alternated original A and revised B in BAAB ABBA ABBA BAAB order with 12 settling and 32 measured frames per block. Median block times per frame changed from 2.494 to 2.577 ms at the front arch, 2.499 to 2.538 at the rear, 1.788 to 1.790 at the front quarter and 1.813 to 1.670 in profile. Draw counts stayed at 17, 24, 55 and 33. Submitted primitives fell by 72 to 120 per view. Timings were mixed and give no evidence of a general frame rate gain.
+
+## Compact SUV roof
+
+The [side reference](https://img.autrado.de/1085/65342060_1024.jpg) from [Autohaus Kleinfeld](https://www.kleinfeld-selent.de/dacia-duster-extreme-140-hybrid-winter-plus-x__1138509.php) shows a lower roof, more inclined glass and tapered rail feet. In the 1,000 × 750 photo the axle centres are approximately (200, 500) and (760, 500). Map their separation to the unchanged 2.874 m game wheelbase. The reference lacks camera and exposure metadata. Use an orthographic side view and diffuse fill as approximations. Add 50 blank pixels on each side of the photo and extend the render canvas equally to keep the front plate in frame. No model-specific rescaling or registration follows.
+
+[OpenCV workflow](../../tools/visual_qa/README.md) with the same configuration for each imported model, Godot NG 26443087b Compatibility on Linux, OpenCV 5.1.0. Distances are symmetric contour errors in pixels.
+
+| Shape | IoU | Mean | p95 | Missing pixels | Excess pixels |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1ee13558 | 0.7101 | 38.21 | 74.70 | 930 | 84,996 |
+| Lower roof and tapered rails | 0.7878 | 22.95 | 49.00 | 1,588 | 54,922 |
+| Additional 81 mm rear extension | 0.7870 | 23.06 | 49.00 | 1,129 | 55,783 |
+
+Keep the first revision. The second recovered some rear coverage but increased the mean error and reduced overlap. The original greenhouse was too tall. Lowering its crest by 205 mm, shortening the roof and narrowing the top of the glass improved the front and quarter views. The two reserved opposite-side views under lower light showed no obvious regression. Bumpers still project too far, the sill sits low and the grille remains simplified. Silhouette rises to a provisional 70. Overall quality remains 65, limited by detail, material and likeness.
+
+![Original at left and revised at right under identical lighting](../verification/compact-suv-roof.jpg)
+
+Bob reported closed body and fittings. Source and GLB steering sweeps cleared 136 poses each. The 64 extra unique triangles bring the model to 12,560. The everyday car test measured 76 mm of overhead clearance for Axel and 192 mm for Alma. Traffic and picture-menu driving passed. The updated menu card uses the same road site at (-106, 2.35). No frame rate claim follows from the profile measurement.

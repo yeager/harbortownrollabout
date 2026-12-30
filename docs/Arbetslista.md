@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Compare locked OpenCV silhouettes, lower the compact SUV roof and verify independent views](model-reviews/road-fleet.md#compact-suv-roof).
 - [x] [Reuse current vehicle transforms during turn checks and compare both driver orders with the original search](test-reviews/traffic-turn-snapshot.md).
 - [x] [Connect the compact SUV arch mouldings, sill and bumper returns and check steering clearance](model-reviews/road-fleet.md#compact-suv-cladding).
 - [x] [Reuse junction footprint sizes during straight travel and verify six driving views](test-reviews/traffic-straight-bounds.md).

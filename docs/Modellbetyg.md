@@ -110,7 +110,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Large estate | 70 | 60 | 60 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 71](model-reviews/road-fleet.md#remaining-street-trim-checks) |
 | Family sedan | 65 | 60 | 70 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 72](model-reviews/road-fleet.md#everyday-trim-materials) |
 | Compact crossover | 65 | 60 | 75 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 73](model-reviews/road-fleet.md#remaining-street-trim-checks) |
-| Compact SUV | 65 | 65 | 70 | 65 | 65 | 75 | **65/100** | 35 | [Protective cladding](model-reviews/road-fleet.md#compact-suv-cladding) |
+| Compact SUV | 70 | 65 | 70 | 65 | 65 | 75 | **65/100** | 35 | [Roof profile](model-reviews/road-fleet.md#compact-suv-roof) |
 | Passenger van | 70 | 65 | 65 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 75](model-reviews/road-fleet.md#everyday-trim-materials) |
 | Golf cart | 75 | 70 | 75 | 65 | 70 | 75 | **65/100** | 35 | [Road ID 76](model-reviews/golf-cart.md#upholstery-and-materials) |
 | Tuk-tuk | 75 | 70 | 80 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 77](model-reviews/city-and-course-vehicles.md) |

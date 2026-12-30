@@ -192,7 +192,7 @@
 | [compact_convertible.glb](<../vehicles/compact_convertible.glb>) | 198,280 | 20 | 0 |
 | [crawler_excavator.glb](<../vehicles/crawler_excavator.glb>) | 93,932 | 19 | 0 |
 | [dam_pickup.glb](<../vehicles/dam_pickup.glb>) | 86,766 | 21 | 0 |
-| [dassa_dunge.glb](<../vehicles/dassa_dunge.glb>) | 12,496 | 6 | 0 |
+| [dassa_dunge.glb](<../vehicles/dassa_dunge.glb>) | 12,560 | 6 | 0 |
 | [doctor_suv.glb](<../vehicles/doctor_suv.glb>) | 184,709 | 38 | 0 |
 | [electric_kick_scooter.glb](<../vehicles/electric_kick_scooter.glb>) | 38,692 | 11 | 0 |
 | [electric_sedan.glb](<../vehicles/electric_sedan.glb>) | 71,300 | 28 | 0 |
