@@ -78,6 +78,11 @@ def check_trim(parts, body):
         assert tree(stem).overlap(tree(mirror, 0)), mirror.name
         assert not tree(stem).overlap(tree(mirror, 2)), mirror.name
     strip = next(obj for obj in parts if obj.name == "Fastback side moulding")
+    for wing in pair("Fastback rolled rear wing"):
+        assert tree(body).overlap(tree(wing)), wing.name
+        assert not tree(strip).overlap(tree(wing)), wing.name
+        for cap in (obj for obj in parts if obj.name.startswith("Saav fuel cap")):
+            assert not tree(cap).overlap(tree(wing)), wing.name
     for cap in (obj for obj in parts if obj.name.startswith("Saav fuel cap")):
         assert not tree(strip).overlap(tree(cap)), cap.name
     assert len(strip.data.materials) == 2
@@ -116,6 +121,47 @@ def check_heater(parts, cabin):
     mesh.free()
 
 
+def check_quarters(parts, body):
+    import bmesh
+
+    wings = [p for p in parts if p.name.startswith("Fastback rolled rear wing")]
+    liners = [p for p in parts if p.name.startswith("Fastback inner arch")]
+    assert len(wings) == len(liners) == 2
+    sides, axles = set(), set()
+    for part in wings + liners:
+        assert part.data.uv_layers.active
+        mesh = bmesh.new()
+        mesh.from_mesh(part.data)
+        mesh.transform(body.matrix_world.inverted() @ part.matrix_world)
+        bmesh.ops.remove_doubles(mesh, verts=list(mesh.verts), dist=1e-6)
+        assert all(e.is_contiguous for e in mesh.edges)
+        assert mesh.calc_volume(signed=True) > .001
+        assert min(f.calc_area() for f in mesh.faces) > 1e-11
+        if part in liners:
+            # Front tire sweeps a sphere of radius hypot(.32, .105) about x = ±.67.
+            assert max(abs(v.co.x) for v in mesh.verts) < .31
+            axle = 1.23 if next(iter(mesh.verts)).co.y > 0 else -1.23
+            axles.add(axle)
+            local = part.matrix_world.inverted() @ body.matrix_world
+            for y in (-.12, 0, .12):
+                assert part.ray_cast(local @ Vector((1, axle+y, .665)), (-1, 0, 0))[0]
+        else:
+            side = 1 if next(iter(mesh.verts)).co.x > 0 else -1
+            sides.add(side)
+            lip = min(v.co.z for v in mesh.verts if abs(v.co.y-1.23) < .001)
+            assert .575 < lip < .585
+            for face in mesh.faces:
+                # Reject even partial overlap with the rotating tire or metal rim.
+                points = [v.co for v in face.verts]
+                dy = max(0, min(p.y for p in points)-1.23, 1.23-max(p.y for p in points))
+                dz = max(0, min(p.z for p in points)-.32, .32-max(p.z for p in points))
+                radius = (dy*dy + dz*dz)**.5
+                assert radius > .237
+                assert radius > .32 or min(side*p.x for p in points) > .775, points
+        mesh.free()
+    assert len(sides) == len(axles) == 2
+
+
 def check():
     asset = Path(__file__).resolve().parents[1] / "vehicles/classic_fastback.glb"
     bpy.ops.import_scene.gltf(filepath=str(asset))
@@ -123,6 +169,7 @@ def check():
     check_roof(next(part for part in parts if part.name == "Cabin"))
     check_heater(parts, next(part for part in parts if part.name == "Cabin"))
     body = next(part for part in parts if part.name == "Painted bodyshell")
+    check_quarters(parts, body)
     check_door_gaps(parts, body)
     check_trim(parts, body)
     lamps = [part for part in parts if part.name.startswith("Rear combination lamp housing")]

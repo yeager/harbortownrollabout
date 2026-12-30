@@ -27,7 +27,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Recovery truck | 75 | 75 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Rail and lockers](model-reviews/early-fleet.md#recovery-truck-enamel) |
 | Sports sedan | 70 | 70 | 75 | 60 | 65 | 70 | **60/100** | 40 | [Red enamel](model-reviews/early-fleet.md#sports-sedan-enamel) |
 | Classic estate | 65 | 65 | 70 | 60 | 60 | 70 | **60/100** | 40 | [Enamel](model-reviews/early-fleet.md#classic-estate-enamel) |
-| Classic fastback | 65 | 65 | 65 | 60 | 60 | 65 | **60/100** | 40 | [Mirrors and side trim](model-reviews/early-fleet.md#fastback-mirrors-and-side-mouldings) |
+| Classic fastback | 70 | 65 | 65 | 60 | 65 | 65 | **60/100** | 40 | [Wheel arches](model-reviews/early-fleet.md#fastback-wheel-arches) |
 | Electric sedan | 70 | 60 | 65 | 60 | 65 | 70 | **60/100** | 40 | [Paint](model-reviews/early-fleet.md#solid-enamel) |
 | City bus 74 | 75 | 75 | 75 | 60 | 70 | 70 | **60/100** | 40 | [Enamel](model-reviews/early-fleet.md#city-bus-enamel-and-indicators) |
 | Snowmobile | 60 | 60 | 60 | 60 | 60 | 60 | **60/100** | 40 | [Skis](model-reviews/mixed-fleet.md#snowmobile-skis) |

@@ -186,7 +186,7 @@
 | [city_bus_tyre.glb](<../vehicles/city_bus_tyre.glb>) | 1,280 | 1 | 0 |
 | [classic_estate.glb](<../vehicles/classic_estate.glb>) | 55,177 | 16 | 0 |
 | [classic_estate_mirror.glb](<../vehicles/classic_estate_mirror.glb>) | 336 | 2 | 0 |
-| [classic_fastback.glb](<../vehicles/classic_fastback.glb>) | 67,850 | 23 | 0 |
+| [classic_fastback.glb](<../vehicles/classic_fastback.glb>) | 69,702 | 23 | 0 |
 | [classic_moped.glb](<../vehicles/classic_moped.glb>) | 103,953 | 16 | 0 |
 | [classic_pickup.glb](<../vehicles/classic_pickup.glb>) | 10,488 | 6 | 0 |
 | [compact_convertible.glb](<../vehicles/compact_convertible.glb>) | 198,280 | 20 | 0 |

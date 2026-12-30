@@ -10,6 +10,45 @@ from build_track_coupe import tube
 from build_vehicles import (clear_scene, cube, cylinder, material, mesh_from_rings,
     export_vehicle, profile_loft, text_obj, SOURCE_DIR, DARK, RUBBER, METAL, HEADLAMP, RED_LAMP, BLACK, PAINT_RED)
 
+def fastback_quarters(root, body, paint):
+    """Sweep a rolled return above the rear tire, fading into the existing flanks."""
+    bpy.context.view_layer.update()
+    for side in (-1, 1):
+        sections = []
+        for i in range(-16, 17):
+            t = i/16
+            y = 1.23 + .393*t
+            bottom = .58 - .085*t*t - .28*t**6
+            top = .699 - .046*t*t
+            # The fuel cap and side strip sit above this seam.
+            hit, seam, _, _ = body.ray_cast((1.1*side, y, top), (-side, 0, 0))
+            assert hit
+            shoulder = abs(seam.x)
+            crown = .843 - .014*t*t - .082*t**8
+            profile = [(crown-.023, bottom+.006), (crown-.011, bottom),
+                       (crown-.003, bottom+.003), (crown, bottom+.012)]
+            for step in range(1, 6):
+                f = step/5
+                x = crown + (shoulder-.003-crown)*(f*f*(3-2*f))
+                z = bottom+.012 + (top-bottom-.012)*f
+                profile.append((x, z))
+            profile.extend([(x-.009,z) for x,z in reversed(profile[4::2])])
+            profile.append((crown-.023, bottom+.016))
+            sections.append([(side*x,y,z) for x,z in profile])
+        profile_loft("Fastback rolled rear wing", sections, paint, root, unwrap=True)
+
+
+    # Close the sightline across each axle, inside the steering envelope.
+    for axle in (-1.23, 1.23):
+        arch = [(-.374, .208)]
+        for i in range(17):
+            angle = math.pi*i/16
+            arch.append((-.374*math.cos(angle), .32+.374*math.sin(angle)))
+        arch.append((.374, .208))
+        rings = [[(x, axle+y, z) for y, z in arch] for x in (-.29, .29)]
+        profile_loft("Fastback inner arch", rings, RUBBER, root, unwrap=True)
+
+
 def simplify_door_edge(points):
     """Keep the projected curve within half a millimetre of the sampled edge."""
     start, end = points[0], points[-1]
@@ -2116,6 +2155,8 @@ def build(key, length, width, axles, color, belt, cabin):
             bpy.ops.mesh.select_all(action="SELECT")
             bpy.ops.uv.smart_project(island_margin=.015)
             bpy.ops.object.mode_set(mode="OBJECT")
+    if key == "classic_fastback":
+        fastback_quarters(root, body, paint)
     if key == "sport_sedan":
         from passenger_trim_finish import prepare
         prepare()
