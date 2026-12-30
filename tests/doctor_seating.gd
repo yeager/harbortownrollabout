@@ -11,6 +11,14 @@ func run() -> void:
 	await game._start_game()
 	game.set_process(false)
 	check_closed_glazing(game.vehicle_model)
+	var trim_count := 0
+	for part: MeshInstance3D in game.vehicle_model.find_children("*", "MeshInstance3D", true, false):
+		if part.visibility_range_end == 18.0:
+			assert(part.visibility_range_end_margin == 2.0)
+			trim_count += 1
+		if part.name.begins_with("Static_Soft_charcoal_dashboard") or part.name.begins_with("Front sculpted"):
+			assert(part.visibility_range_end == 0.0)
+	assert(trim_count == 14)
 	var driver: Node3D = game.road_driver
 	var car: Node3D = game.ambulance
 	var wheel: Node3D = game.cabin_wheel
