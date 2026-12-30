@@ -483,12 +483,17 @@ func _parking() -> void:
 	const STRIPE_SPACING := .80
 	const STRIPE_END_MARGIN := .20
 	var stripe_count := floori((PARKING_EDGE - FRONT_TERRACE_EDGE - 2.0 * STRIPE_END_MARGIN) / STRIPE_SPACING) + 1
+	var crossing := Lot.new()
+	crossing.name = "Pedestrian crossing paint"
+	add_child(crossing)
+	var stripe := PlaneMesh.new()
+	stripe.size = Vector2(2.5, .25)
 	for i in stripe_count:
 		var z := FRONT_TERRACE_EDGE + STRIPE_END_MARGIN + STRIPE_SPACING * i
-		var stripe := _box("Pedestrian crossing stripe %d" % (i + 1), Vector3(2.5, .006, .25),
-			Vector3(0, ASPHALT_TOP + .004, z), Color.WHITE)
-		stripe.material_override = city.marking_finish
-		stripe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var pose := Transform3D(Basis.IDENTITY, Vector3(0, PAINT_Y, z))
+		crossing.add(city.marking_finish, stripe, pose, "Pedestrian crossing stripe")
+	crossing.finish()
+	crossing.get_child(0).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for x in [-8.4,8.4]:
 		_wall("Curbside traffic island",Vector3(11.0,.13,.68),Vector3(x,.065,21.50),STONE)
 		for offset in [-3.6,0.0,3.6]:

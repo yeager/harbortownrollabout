@@ -253,13 +253,21 @@ func verify() -> void:
 	var asphalt := mall.get_node("Shopping centre car park and driveway") as MeshInstance3D
 	assert(asphalt.material_override in game.ground_finishes and asphalt.material_override != game.road_finish)
 	var asphalt_bounds := asphalt.transform * asphalt.get_aabb()
-	var stripes: Array[Node] = mall.find_children("Pedestrian crossing stripe*", "MeshInstance3D", false, false)
-	assert(stripes.size() == 13)
-	for stripe: MeshInstance3D in stripes:
-		var bounds := stripe.transform * stripe.get_aabb()
+	var crossing := mall.get_node("Pedestrian crossing paint") as Node3D
+	assert(crossing.get_child_count() == 1)
+	var stripes := crossing.get_child(0) as MeshInstance3D
+	assert(stripes.mesh.surface_get_material(0) == game.marking_finish)
+	assert(stripes.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	var faces := stripes.mesh.get_faces()
+	assert(faces.size() == 13 * 6)
+	for i in 13:
+		var bounds := AABB(faces[i * 6], Vector3.ZERO)
+		for point in faces.slice(i * 6, i * 6 + 6):
+			bounds = bounds.expand(point)
+		assert(bounds.size.is_equal_approx(Vector3(2.5, 0, .25)))
+		assert(bounds.get_center().is_equal_approx(Vector3(0, asphalt_bounds.end.y + .007, 11.85 + .8 * i)))
 		assert(bounds.position.z > asphalt_bounds.position.z and bounds.end.z < asphalt_bounds.end.z)
 		assert(bounds.position.x > asphalt_bounds.position.x and bounds.end.x < asphalt_bounds.end.x)
-		assert(absf(bounds.position.y - asphalt_bounds.end.y) < .002)
 	var banks: Array[Node] = mall.find_children("Parking bay markings*", "Node3D", false, false)
 	assert(banks.size() == 2)
 	for bank in banks:

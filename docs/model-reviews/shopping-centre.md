@@ -144,3 +144,20 @@ The four outdoor approaches previously shared the indoor floor colour and lost s
 Linux Godot NG 26443087b Compatibility on eight llvmpipe workers at 960 × 760. Draw counts fell from 3110 to 3080, 540 to 528, 2916 to 2892 and 579 to 564. The first ABBA BAAB comparison overlapped another renderer during the overview and recorded 84.12 → 93.38 ms there.
 
 A second comparison ran alone in BAAB ABBA order with A as original. Each block settled for ten frames then measured ten. Median block means in image order were 81.69 → 63.96, 73.77 → 71.52, 94.13 → 93.82 and 80.73 → 77.01 ms. Draw counts repeated exactly. The reversal in the overview and noisy block timings preclude a reliable overall speed claim.
+
+## Crossing geometry
+
+Keep the existing stripe layout and the [Swedish road marking reference](https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/vagmarken/vagmarkeringar/). The paint now uses one mesh with 26 triangles instead of thirteen boxes with 156 triangles. The shopping centre scenario verifies the width, length, centre, spacing and top elevation of all stripes as well as paint material and shadow settings.
+
+[Original left and revised right](../verification/mall-crossing.jpg). Linux Godot NG 26443087b Compatibility on eight llvmpipe workers at 960 × 760. The daylight overview matched exactly in RGB. Two driver-height night approaches and the pedestrian view under partial snow showed small differences from removing vertical faces. The snow and wet settings were applied to the paint and parking surface in isolation.
+
+| View | Draws | Median block time per frame in ms |
+|---|---:|---:|
+| Daylight overview | 3080 → 3068 | 71.26 → 72.37 |
+| Night approach | 496 → 484 | 69.45 → 67.41 |
+| Partial snow | 1385 → 1374 | 76.36 → 74.83 |
+| Wet night | 819 → 807 | 47.71 → 63.08 |
+
+The first run alternated BAAB ABBA with A as original. Each block settled for ten frames then measured ten.
+
+A fresh wet-night run used six ABBA BAAB cycles of five settling and five measured frames per block. The median of 24 block means per variant changed from 71.89 to 69.99 ms and draws from 847 to 835. The scene draw totals varied between launches. The draw reduction repeated but timing was inconclusive.
