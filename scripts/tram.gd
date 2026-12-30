@@ -1877,15 +1877,23 @@ func signal_extents(return_direction := false) -> Vector2:
 	var cars := return_sections if return_direction else sections
 	return Vector2(CAB_REACH, (cars.size() - 1) * CAR_SPACING + CAB_REACH)
 
+# Reject distant bodies with one shared query box. The extra centimetre
+# includes touching faces and rounding at city coordinates. Keep the exact
+# original point test for candidates before computing any bogie poses.
+static func _nearby_tram_users(users: Array[AABB], origin: Vector3, reach: float) -> Array[AABB]:
+	var query := AABB(origin, Vector3.ZERO).grow(reach + .01)
+	var nearby: Array[AABB] = []
+	for body in users:
+		if query.intersects(body) and body.grow(reach).has_point(origin):
+			nearby.append(body)
+	return nearby
+
 func _safe_long_step(step: float, users: Array[AABB], route: Curve3D, at: float) -> float:
 	if step <= 0.0:
 		return step
 	var cars := return_sections if route == return_track else sections
 	var front := cars.front() as Node3D
-	var nearby: Array[AABB] = []
-	for body in users:
-		if body.grow(9.0 + step).has_point(front.position):
-			nearby.append(body)
+	var nearby := _nearby_tram_users(users, front.position, 9.0 + step)
 	if nearby.is_empty():
 		return step
 	var length := route.get_baked_length()
@@ -1903,10 +1911,7 @@ func _safe_tram_step(step: float, users: Array[AABB], route: Curve3D, offset: fl
 		return step
 	var safety_length := CAB_REACH + .9 + step
 	var lead := _track_pose(offset,route)
-	var nearby: Array[AABB] = []
-	for body in users:
-		if body.grow(safety_length+2).has_point(lead.origin):
-			nearby.append(body)
+	var nearby := _nearby_tram_users(users, lead.origin, safety_length + 2)
 	if nearby.is_empty(): return step
 	var samples := maxi(1,ceili(step/.25))
 	for i in range(1,samples+1):
