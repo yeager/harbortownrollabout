@@ -65,6 +65,12 @@ func check_resting_hands(rider: Node3D) -> void:
 
 
 func verify() -> void:
+	var trainer := preload("res://characters/PassengerTrainer.obj")
+	var canvas := preload("res://characters/passenger_trainer.tres")
+	assert(trainer.get_surface_count() == 1 and trainer.get_faces().size() <= 1400 * 3)
+	assert(canvas.normal_enabled)
+	for texture: Texture2D in [canvas.albedo_texture, canvas.normal_texture, canvas.roughness_texture]:
+		assert(texture and texture.get_image().has_mipmaps())
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await game._start_game()
@@ -214,6 +220,7 @@ func verify() -> void:
 					return
 				for boot_name in ["Left boot", "Right boot"]:
 					var boot := rider.get_node("Tram passenger legs").get_node(boot_name) as MeshInstance3D
+					assert(boot.mesh == trainer and boot.material_override == canvas)
 					var sole := boot.get_aabb().get_center()
 					sole.y = boot.get_aabb().position.y
 					var point := car.to_local(boot.to_global(sole))

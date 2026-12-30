@@ -40,4 +40,40 @@ The references for this repair are the original [hand](../../characters/RelaxedH
 
 Only those two resources use the new import setting. Their combined imported size grew from 272,696 to 303,776 bytes. The [regression test](../../tests/character_mesh_seams.gd) checks exact reversed edge pairs across material boundaries for all 23 full-detail character OBJ meshes. It excludes generated trousers, lower detail levels and external GLBs. The full-length tram startup and quay walker scenarios passed.
 
-Substituting each old resource independently reproduced the expected test failure. A second graphical check switched both meshes on all 18 seated riders using the BAAB ABBA sequence above. Changed RGB pixels out of 729,600 were 3,765 at the shoes, 90 at one hand, 63 on the lap, 11 at the right shoulder and zero in both the row and bench views. Draw and primitive counts matched throughout. Median frame times were mixed (146.62 to 120.74 ms at the shoes and 180.53 to 221.78 ms at the shoulder). This correction earns no FPS or rating increase. The shoes still lack upper stitching and laces.
+Substituting each old resource independently reproduced the expected test failure. A second graphical check switched both meshes on all 18 seated riders using the BAAB ABBA sequence above. Changed RGB pixels out of 729,600 were 3,765 at the shoes, 90 at one hand, 63 on the lap, 11 at the right shoulder and zero in both the row and bench views. Draw and primitive counts matched throughout. Median frame times were mixed (146.62 to 120.74 ms at the shoes and 180.53 to 221.78 ms at the shoulder). This correction earns no FPS or rating increase. At this stage the shoes still lacked upper stitching and laces.
+
+## Passenger trainers
+
+![Original on the left and new passenger shoes on the right](../verification/passenger-trainers.jpg)
+
+The [two-tone canvas trainer reference](https://www.keds.com/product/keds-center-iii-two-tone-textile-lace-up/8200000000611711) informed the contrasting laces, stitched eyestays and layered rubber sole. The existing [player trainer](../../characters/Trainer.obj) sets the size and silhouette. The new shared mesh and maps apply to the 36 seated passenger shoes only.
+
+![Top, outsole and side in Godot](../verification/passenger-trainer-angles.jpg)
+
+The passenger footwear merits a provisional 65/100. The previous plain uppers lacked fastenings. Five pairs of eyelets, crossing laces, a toe seam and tread now read at close range. The tongue still merges with the upper and the laces have no physical loops. The entire passenger remains at 60/100 because the clothing and faces still need work.
+
+Run Blender 5.3.1 with `-b --factory-startup --python-exit-code 1 -P tools/build_passenger_trainer.py`, followed by `python3 tools/build_passenger_trainer.py` with NumPy, SciPy and Pillow. A repeat build produced identical OBJ and PNG bytes. The top has separate UVs to prevent pinching around the laces. Three shared 512 × 512 maps supply base colour, tangent normals and roughness. The three imported textures add about 550 KiB on disk.
+
+Bob and Blender checked the 649-vertex, 1,294-triangle export. All sampled vertices lay within 0.43 mm of the other mesh in both directions. The original has 2,944 triangles. Blender found no open edges or self-intersections on either shoe exported from the running game. The seam test checks 24 OBJ files. The full-length startup test checks shoe resources, triangle count and floor placement within 5 mm. Boarding, seat selection, checkpoint recovery and alighting passed.
+
+### Rendering checks
+
+Run `godot-4.8 --rendering-method gl_compatibility --script res://tools/benchmark_passenger_trainers.gd` with a graphical display and isolated profile. On Linux llvmpipe the 36-shoe grid dropped from 108 to 36 draws. Each block settled for six frames and measured 20. Median milliseconds per frame over four blocks per version follow.
+
+| Distance | ABBA BAAB | BAAB ABBA | Primitives |
+| --- | ---: | ---: | ---: |
+| 2 m | 27.20 → 8.22 | 33.72 → 9.72 | 47,616 → 23,256 |
+| 6 m | 10.11 → 3.15 | 10.33 → 3.98 | 20,448 → 11,592 |
+| 12 m | 8.95 → 3.54 | 5.40 → 2.47 | 15,976 → 5,760 |
+
+For the in-game check, the same seeded tram scene as above switched all 36 shoes between the original walker materials and the new resource. Four settling draws preceded each five-frame sample. The first wrapper exited with signal 15 after recording all 40 blocks. The reverse order ran separately and exited successfully. Each version reproduced its five screenshots exactly across orders.
+
+| Camera | BAAB ABBA (ms) | ABBA BAAB (ms) | Draws |
+| --- | ---: | ---: | ---: |
+| Low front | 166.97 → 143.21 | 139.26 → 135.02 | 985 → 977 |
+| Overhead | 159.82 → 146.96 | 142.04 → 129.84 | 1,862 → 1,826 |
+| Shoulder | 174.64 → 181.49 | 133.57 → 128.51 | 816 → 816 |
+| Seats | 160.37 → 161.69 | 165.40 → 153.21 | 834 → 810 |
+| Platform bench | 175.45 → 160.35 | 237.49 → 248.38 | 1,056 → 1,032 |
+
+Both close views improved in both orders. The other three views had identical before and after pixels with mixed timings. Concurrent activity and software rendering limit the results to these tests. No city-wide or Windows performance gain is established.

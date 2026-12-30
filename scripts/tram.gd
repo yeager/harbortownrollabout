@@ -1545,11 +1545,16 @@ func _seat_passenger(world: Node3D, passengers: Node3D, cushion: Vector3,
 	_rest_hands_on_lap(rider)
 	rider.rotation.y = yaw
 	rider.position = cushion - Vector3.UP * (.64 * rider.scale.y + .012)
-	var shoe_bottom := preload("res://characters/Trainer.obj").get_aabb().position.y
+	var shoe_bottom := preload("res://characters/PassengerTrainer.obj").get_aabb().position.y
 	var ankle_y := (floor_y - rider.position.y) / rider.scale.y + .045 - shoe_bottom
 	world._build_driving_legs(rider, "Tram passenger legs", Vector3(.16, .71, -.32),
 		Vector3(ankle_x, ankle_y, -.32))
-	rider.get_node("Tram passenger legs").show()
+	var legs := rider.get_node("Tram passenger legs") as Node3D
+	for boot_name in ["Left boot", "Right boot"]:
+		var boot := legs.get_node(boot_name) as MeshInstance3D
+		boot.mesh = preload("res://characters/PassengerTrainer.obj")
+		boot.material_override = preload("res://characters/passenger_trainer.tres")
+	legs.show()
 	return rider
 
 func _pose_platform_doors(leaves: Array[Node3D], steps: Array[Node3D], opening: float) -> void:
