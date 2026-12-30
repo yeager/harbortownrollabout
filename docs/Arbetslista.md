@@ -1,7 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
 - [x] [Correct milling support driver wrist alignment and simplify the steering wheel](model-reviews/mill-and-hangar.md#milling-support-truck-grip)
-- [ ] Fit a backrest behind the milling support driver while retaining palm contact.
+- [x] [Fit the milling support seat to the cab floor and driver while retaining palm contact](model-reviews/mill-and-hangar.md#milling-support-seat)
 - [x] [Align the upper spindle and reduce steering geometry on six work trucks](model-reviews/north-fleet.md#carrier-steering-wheel)
 - [x] [Fit slim downward-facing generator hoods and compare moving views in both orders](model-reviews/north-fleet.md#slim-generator-hoods)
 - [x] [Trace the marking truck upper view shadow cost and remove redundant instrument shadow draws from five trucks](test-reviews/carrier-instrument-shadows.md)

@@ -669,9 +669,26 @@ func _fit_milling_truck_driver(model: Node3D) -> void:
 	for pane in ["Wide windscreen", "Door window*"]:
 		city._fit_occupant_glazing(model, pane, "Grey blue laminated cab glazing")
 	var head: Vector3 = Basis(Vector3.UP, PI) * city.PLAYER_DRIVER_HEADS[city.TIPPER]
+	# The milling assistant is smaller than the playable tipper driver.
+	# Place the hips on a low cushion above the imported cab floor.
+	var floor_y := 2.065
+	var cushion_height := .04
+	head.y = floor_y + cushion_height + (1.635 - .64) * .72
 	var driver: Node3D = city._add_seated_occupant(model, "Milling truck", head, true)
-	_box(model, "Driver seat cushion", Vector3(.49,.12,.43),
-		Vector3(head.x, driver.position.y + .64 * driver.scale.y - .06, head.z), TIRE)
+	# The solid lower shell encloses both boots. Face and jacket cast the detail shadows.
+	for boot in driver.get_node("Seated legs").find_children("*boot", "MeshInstance3D", true, false):
+		boot.hide()
+	for detail in ["EyelidRims", "Facial features", "Jacket trim"]:
+		var trim := driver.find_child(detail, true, false) as MeshInstance3D
+		if trim:
+			trim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var cushion := _box(model, "Driver seat cushion", Vector3(.49,cushion_height,.43),
+		Vector3(head.x, floor_y + cushion_height * .5, head.z), TIRE)
+	cushion.mesh = preload("res://vehicles/rounded_vehicle_panel.gd").build((cushion.mesh as BoxMesh).size, .018, 2)
+	for back: MeshInstance3D in model.find_children("Cab seat back*", "MeshInstance3D", true, false):
+		var bounds := back.transform * back.get_aabb()
+		if absf(bounds.get_center().x - head.x) < .02:
+			back.position += Vector3(0, floor_y - bounds.position.y, head.z - .106 - bounds.end.z)
 	var wheel := _pivot(model, "Driver steering wheel", Vector3(head.x,head.y-.51,head.z+.35))
 	wheel.rotation.x = -.55
 	var rim := TorusMesh.new()

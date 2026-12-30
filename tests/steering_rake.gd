@@ -102,6 +102,31 @@ func run() -> void:
 	var support_rim := support.find_child("Driver steering wheel", true, false).get_child(0) as MeshInstance3D
 	assert(support_rim.mesh.get_faces().size() == 800 * 3)
 	var support_wheel := support_rim.get_parent() as Node3D
+	var cab := support_wheel.get_parent() as Node3D
+	var driver := cab.get_node("Driver") as Node3D
+	var cushion := cab.get_node("Driver seat cushion") as MeshInstance3D
+	var pad := cushion.transform * cushion.get_aabb()
+	var shell := cab.find_child("Cab pressed lower shell", true, false) as MeshInstance3D
+	for boot: MeshInstance3D in driver.get_node("Seated legs").find_children("*boot", "MeshInstance3D", true, false):
+		var bounds := cab.global_transform.affine_inverse() * boot.global_transform * boot.get_aabb()
+		assert(not boot.visible and (shell.transform * shell.get_aabb()).encloses(bounds))
+	assert(is_equal_approx(pad.position.y, (shell.transform * shell.get_aabb()).end.y))
+	var hips := driver.get_node("TrouserSeat") as MeshInstance3D
+	assert(absf((driver.transform * hips.transform * hips.get_aabb()).position.y - pad.end.y) < .002)
+	var jacket := driver.get_node("Jacket") as MeshInstance3D
+	var torso := driver.transform * jacket.transform * jacket.get_aabb()
+	var fitted := 0
+	for back: MeshInstance3D in cab.find_children("Cab seat back*", "MeshInstance3D", true, false):
+		var bounds := back.transform * back.get_aabb()
+		if absf(bounds.get_center().x - torso.get_center().x) > .02:
+			continue
+		assert(absf(torso.position.z - bounds.end.z) < .01)
+		assert(bounds.position.y <= pad.end.y and bounds.end.y >= torso.end.y)
+		fitted += 1
+	assert(fitted == 1)
+	var roof := cab.find_child("Cab roof fairing", true, false) as MeshInstance3D
+	var hair := driver.get_node("Hair") as MeshInstance3D
+	assert((roof.transform * roof.get_aabb()).position.y - (driver.transform * hair.transform * hair.get_aabb()).end.y > .05)
 	var shaft := support_wheel.get_parent().get_node("Steering column") as MeshInstance3D
 	var joint := shaft.position - shaft.basis.y * shaft.get_aabb().size.y * .5
 	assert(joint.distance_to(support_wheel.position - support_wheel.basis.y * .10) < .001)
