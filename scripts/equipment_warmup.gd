@@ -65,7 +65,7 @@ static func schedule(parent: Node, game: Node) -> void:
 	street.sample_surface(game.get_node_or_null("Surveyed city infill/north_pavilion/Infill pavilion glass") as MeshInstance3D)
 	var library := game.get_node_or_null("Biblioteket")
 	if library:
-		for part in ["Upper glazing", "Granite lintel"]:
+		for part in ["Reading room glazing", "Granite lintel"]:
 			street.sample_surface(library.find_child(part, true, false) as MeshInstance3D)
 	# The rounded hopper and recessed shop panels use different vertex layouts from boxes.
 	if game.street_sweeper:

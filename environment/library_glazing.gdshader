@@ -10,10 +10,11 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = glass_color.rgb;
+	// Door glass has no vertex colours and keeps its unfiltered finish.
+	ALBEDO = mix(vec3(.39, .34, .24), glass_color.rgb, COLOR.r);
 	METALLIC = .23;
 	ROUGHNESS = .20;
 	// Ceiling fixtures give the reading room a diffuse glow strongest near the head.
 	float ceiling_glow = smoothstep(-.8, .70, pane_height);
-	EMISSION = vec3(.75, .40, .15) * night * mix(.17, .82, ceiling_glow);
+	EMISSION = vec3(.75, .40, .15) * night * COLOR.g * mix(.17, .82, ceiling_glow);
 }

@@ -6,7 +6,7 @@ func _initialize() -> void:
 func verify() -> void:
 	var game = preload("res://main.tscn").instantiate()
 	root.add_child(game)
-	game._start_game()
+	await game._start_game()
 	game.set_process(false)
 	game.walker.show()
 	for frame in 8:
@@ -152,7 +152,21 @@ func verify() -> void:
 		var panes := model.find_children("Upper glazing*", "MeshInstance3D", true, false)
 		assert(panes.size() == 4)
 		for pane: MeshInstance3D in panes:
-			assert(pane.material_override == exterior.glass)
+			assert(pane.layers == 0)
+		var front := model.get_node("Reading room glazing") as MeshInstance3D
+		assert(front.mesh == exterior.reading_room and front.material_override == exterior.glass)
+		assert(front.mesh.get_faces().size() == 120)
+		var face_points := front.transform * front.mesh.get_faces()
+		for pane: MeshInstance3D in panes:
+			var bounds := pane.transform * pane.get_aabb()
+			var count := 0
+			for point in face_points:
+				if absf(point.x - bounds.get_center().x) > bounds.size.x * .5 + .001:
+					continue
+				assert(absf(point.z - bounds.end.z) < .001)
+				assert(point.y >= bounds.position.y - .001 and point.y <= bounds.end.y + .001)
+				count += 1
+			assert(count == 30)
 		var groups := model.find_children("Library copperwork*", "MultiMeshInstance3D", false, false)
 		assert(groups.size() == 7)
 		var instances := 0

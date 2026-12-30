@@ -267,3 +267,29 @@ The first trial retained two-sided oak. It saved draws but three of the six isol
 [City pairs](../verification/library-shelves-city.jpg) switch all 56 original shelves against the 14 new groups. At the seven library approaches the draw savings were 16, 12, 14, 12, 16, 12 and 14. Between 1 and 75 pixels changed per image, mostly along thin shelf edges. The first shot is obstructed by a tree. The additional close view of that library saved 11 draws, with 49 pixels changing by at most three levels per channel. From behind Venue the same switch reduced 693 draws to 687 and 177,366 primitives to 176,946 with identical RGB output.
 
 The library approaches scenario passed both headless and graphically. The graphical run also matched all 56 instance transforms and meshes against the original shelves. Five of six isolated views had higher median frame times in the final run. Several differences were small relative to block variation, and the draw savings did not yield a consistent timing improvement. Reject both variants and retain the original shelves and visual scores. This is Linux software rendering only. Revisit only with new evidence such as a GPU profile showing a submission bottleneck.
+
+## Reading room blinds
+
+The four upper panes now share a single front surface per library. The [Draper roller shade photographs](https://www.draperinc.com/windowshades/productdetail/11/clutchoperated-flexshade) informed the restrained fabric colour and narrow bottom rail. The two drops and light transmission are original approximations. The outer bays have longer blinds. The frame hides the former bevels and backs. Door glazing keeps its unfiltered gradient.
+
+[Original left and revised right](../verification/library-blinds.jpg) and [all seven buildings by day and night](../verification/library-blinds-sites.jpg) show the same material in both street orientations. The fabric and rail break up the flat glass and filter the warm evening light. Material scores rise from 55 to 60 on both rows. The core reaches 60 overall. The western sites remain at 55 because the repeated elevation and furnishings still limit likeness. The strips have no real interior depth.
+
+Pinned Godot NG 26443087b on Linux Compatibility, eight llvmpipe workers at 960 × 760. The original source nodes retain their walking bounds. The active geometry falls from 752 to 40 triangles per building. Paused street comparisons alternated original and revised glass in ABBA BAAB order with four settling frames and ten measured frames per block. Other tests ran on separate CPU sets during part of this comparison.
+
+| Camera | Draw calls before → after | Median ms before → after |
+| --- | --- | --- |
+| Close at x = −400, day | 191 → 188 | 108.82 → 96.41 |
+| Street at x = −310, day | 418 → 412 | 100.33 → 118.48 |
+| Close at x = −400, night | 132 → 130 | 102.93 → 110.48 |
+| Street at x = −310, night | 285 → 280 | 104.83 → 103.94 |
+
+The isolated glass test first reached the 60 FPS cap. Uncapped 40-frame blocks gave mixed results. Longer uncapped runs used eight settling and 150 measured frames per block in ABBA BAAB order and then reversed both the camera sequence and the variant order. Values below are medians of four block averages in milliseconds.
+
+| Isolated glass | First order | Reverse |
+| --- | --- | --- |
+| Close pair | 2.89 → 2.79 | 3.14 → 2.40 |
+| Street | 2.23 → 1.93 | 2.99 → 2.77 |
+| Oblique | 1.76 → 1.45 | 2.65 → 2.33 |
+| Distant | 1.08 → 1.26 | 1.46 → 1.52 |
+
+The single draw helped three isolated views in both longer runs. The distant view regressed in both. The city timings do not establish an overall FPS improvement or predict Windows performance. The library approach test passed headless and graphically, including plane bounds, six western routes and clinic checks. Equipment warmup passed in a Compatibility window.

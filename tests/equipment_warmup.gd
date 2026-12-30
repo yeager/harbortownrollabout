@@ -102,7 +102,7 @@ func _observe(node: Node) -> void:
 				current_scene.game.get_node("KebabVan").find_child("Cab backrest insert", true, false),
 				current_scene.game.get_node("Surveyed city infill/north_pavilion/Infill pavilion glass"),
 				kitchen.find_child("Vent throat", true, false), kitchen.find_child("Rear strap hinge", true, false),
-				trike.find_child("Rear registration plate", true, false), library.find_child("Upper glazing", true, false),
+				trike.find_child("Rear registration plate", true, false), library.find_child("Reading room glazing", true, false),
 				library.find_child("Granite lintel", true, false)]
 		for actor in current_scene.game.traffic_data:
 			if actor.get("pedals") and actor.direction > 0:

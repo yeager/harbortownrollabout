@@ -8,6 +8,7 @@ var windows: Array[MultiMesh] = []
 var pane_mesh: Mesh
 var books: ArrayMesh
 var roof: ArrayMesh
+var reading_room: ArrayMesh
 
 func _init() -> void:
 	glass.shader = preload("res://environment/library_glazing.gdshader")
@@ -26,8 +27,17 @@ func install(model: Node3D, room_glass: ShaderMaterial) -> void:
 	var display := model.find_child("Book display contents", true, false) as MeshInstance3D
 	display.mesh = books
 	display.transform = Transform3D.IDENTITY
-	for pane: MeshInstance3D in model.find_children("Upper glazing*", "MeshInstance3D", true, false):
-		pane.material_override = glass
+	var panes := model.find_children("Upper glazing*", "MeshInstance3D", true, false)
+	if reading_room == null:
+		reading_room = _reading_room(panes)
+	var front := MeshInstance3D.new()
+	front.name = "Reading room glazing"
+	front.mesh = reading_room
+	front.position.y = (panes[0] as MeshInstance3D).position.y
+	front.material_override = glass
+	model.add_child(front)
+	for pane: MeshInstance3D in panes:
+		pane.layers = 0
 	for path in members:
 		# The original meshes are still used for walking bounds.
 		(model.get_node(path) as MeshInstance3D).layers = 0
@@ -207,3 +217,28 @@ func _book_part(surface: SurfaceTool, shape: Array, center: Vector3, size: Vecto
 		surface.set_color(tint)
 		surface.set_normal(normals[i])
 		surface.add_vertex(center + vertices[i] * size)
+
+# The facade hides the edges and backs. Keep pane height local for the same
+# ceiling gradient as the doors, and bake the blind and bottom rail into strips.
+func _reading_room(panes: Array[Node]) -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for pane: MeshInstance3D in panes:
+		var box := pane.get_aabb()
+		var left := pane.position.x + box.position.x
+		var right := pane.position.x + box.end.x
+		var z := pane.position.z + box.end.z
+		var drop := .34 if absf(pane.position.x) < 3.0 else .58
+		var rail := box.end.y - drop
+		var heights := [box.end.y, box.end.y - .06, rail, rail - .038, rail - .065, box.position.y]
+		# Red controls the glass tint, green the transmitted room light.
+		var tones := [Color(.53, .42, 0), Color(.22, .71, 0), Color(.30, .65, 0),
+				Color(.96, .13, 0), Color(1, .68, 0), Color.WHITE]
+		for row in 5:
+			for corner in [0, 1, 2, 2, 1, 3]:
+				var level: int = row + (corner >> 1)
+				surface.set_normal(Vector3.BACK)
+				surface.set_color(tones[3] if row == 2 else tones[level])
+				surface.add_vertex(Vector3(left if corner % 2 == 0 else right, heights[level], z))
+	surface.index()
+	return surface.commit()
