@@ -228,9 +228,12 @@ func _row_trim_shape() -> ArrayMesh:
 		if normals[index].z > -.99:
 			exposed.append(index)
 	arrays[Mesh.ARRAY_INDEX] = exposed
-	var shape := ArrayMesh.new()
-	shape.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return shape
+	# Drop unreferenced rear vertices once, before copying this profile to every facade.
+	var profile := SurfaceTool.new()
+	profile.create_from_arrays(arrays)
+	profile.deindex()
+	profile.index()
+	return profile.commit()
 
 func build_townhouse_details(centers: PackedVector3Array) -> void:
 	_prepare_panes()

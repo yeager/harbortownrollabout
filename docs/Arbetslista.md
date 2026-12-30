@@ -540,7 +540,7 @@
 - [x] [Compare main camera traffic visibility across 720 angles and reduce script dispatch](test-reviews/traffic-plane-loop.md)
 - [x] [Close the four gaps between adjoining homes and remove internal attic geometry](model-reviews/townhouses.md#shared-walls)
 - [x] [Review five townhouses, correct roof overlap and clear the address plaques from glazing](model-reviews/townhouses.md)
-- [ ] Profile townhouse pane and trim cost before adding tile and plaster relief.
+- [x] [Profile townhouse panes and trim and remove unused vertices without changing the sill shadows](model-reviews/townhouses.md#window-and-door-profiles).
 - [x] [Review three gardens and correct furniture, path and stepping stone contact](model-reviews/garden-furniture.md).
 - [x] [Profile the herb bench close-up and add recessed soil and seedlings](model-reviews/garden-furniture.md#herb-seedlings).
 - [x] [Review the north pavilion, replace glowing glass and simplify four oak crowns](model-reviews/north-pavilion.md).

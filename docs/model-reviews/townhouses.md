@@ -104,3 +104,28 @@ Linux Compatibility, pinned Godot NG 26443087b, eight llvmpipe workers at 960 ×
 | West ridge | 81.04 | 73.11 | 2276 → 2277 |
 
 The close entrance was slower and the ridge view added a draw. These mixed static timings do not establish a driving FPS improvement.
+
+## Window and door profiles
+
+The trim builder used to remove rear triangle indices but still copied four unused vertices into every instance of the profile. Reindexing the shared profile once reduces the ivory batch from 4,560 vertices to 3,840 and painted metal from 1,080 to 1,040. The five material batches now use 5,344 vertices in total, down from 6,104. All 2,680 triangles remain. A comparison of the two revised batches against cbd16e78 matched every submitted triangle by position, normal and UV. The access test also checks that every vertex in each batch has an index.
+
+### Rejected alternatives
+
+- At the nearest isolated window, median frame time with both panes and trim was 30.09 ms. Hiding panes gave 22.20 ms and hiding trim gave 18.33 ms. The latter two runs change coverage and shadows. Their differences are not additive.
+- A separate blind shader without the entrance branch kept the four captures identical. The initial isolated close view improved to 26.92 ms, but the wider view rose from 14.81 to 17.41 ms. In the paused city the close median rose from 72.72 to 87.00 ms. Retain the shared shader.
+- Suppressing glass shadows changed pixels in three isolated views. Removing 96 downward-facing triangles inside the sills changed the shading below the windows in two city views, especially at night. Keep both sets of shadow casters.
+
+### Compact profile verification
+
+Pinned Godot NG 26443087b on Linux Compatibility, llvmpipe with eight workers at 960 × 760. The paused city used a 30 m far plane. The camera stayed fixed while both batches swapped together in ABBA BAAB order. Each block settled for four frames and timed seven. The original and compact meshes used the same materials. A separate headless build check timed 120 builds per version in each order. Median build time changed from 1.327 to 1.268 ms and from 1.683 to 1.748 ms in reverse order.
+
+| Camera | Draws | Original median ms | Compact median ms |
+| --- | ---: | ---: | ---: |
+| Street window | 2308 | 113.01 | 101.38 |
+| Entrance | 1661 | 125.30 | 126.54 |
+| Whole row | 631 | 65.34 | 64.02 |
+| Night yard | 55 | 54.47 | 53.70 |
+| West gable | 40 | 37.10 | 37.30 |
+| East gable | 49 | 34.08 | 40.03 |
+
+All six RGB comparisons were pixel-identical. The city access check passed for 39 destinations and the building check verified 152 occluders. The measured saving is vertex storage. Frame times were mixed, with no established FPS or Windows gain. Visual scores stay unchanged.

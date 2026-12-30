@@ -172,6 +172,12 @@ func run() -> void:
 	assert(trim["door glazing bar"] == 6)
 	var ivory := townhouses.get_node("Infill ivory trim") as MeshInstance3D
 	assert(mesh_cost(ivory).surfaces == 1 and mesh_cost(ivory).triangles <= 1920)
+	for batch: MeshInstance3D in [ivory, townhouses.get_node("Infill painted metal")]:
+		var data := batch.mesh.surface_get_arrays(0)
+		var used := {}
+		for index in data[Mesh.ARRAY_INDEX]:
+			used[index] = true
+		assert(used.size() == data[Mesh.ARRAY_VERTEX].size(), "Unused townhouse profile vertices")
 	var hardware := ivory.mesh.get_faces()
 	var row_glass := townhouses.get_node("Infill apartment panes") as MeshInstance3D
 	assert(row_glass.mesh.surface_get_material(0) == infill.apartment_glass)
