@@ -149,3 +149,11 @@ The [traffic inventory](../test-reviews/traffic-small-detail-inventory-x3d-amd-2
 
 Distant submissions fell 22%. The side timing regressed slightly and even the unchanged control view varied. No city or Windows FPS gain claimed. Camera range, turn indicators and wheel motion passed.
 The graphical grip test passed for both riders. Peak finger penetration remains 2.65 mm right and 4.68 mm left.
+
+## Finger joint adjustments
+
+The [GP1 reference](https://burkescycles.co.nz/products/grip-tour-gp1-blkgry-large-ergon19) and earlier grip study informed the thumb opposition check. [Three paired views per hand](../verification/commuter-fingers.jpg) show the old pose first. An initial wrist shift failed the right index fingertip test. The accepted pose retains both wrist anchors and adjusts the left thumb, left index base, right index tip and both middle fingers.
+
+Pinned Linux Godot NG Compatibility sampled both riders at 16 intermediate phases each. Peak vertex penetration against the cylindrical approximation dropped from 2.65 to 1.40 model mm on the right and 4.68 to 2.99 on the left. All four sectors retained contact. The regression thresholds are now 1.5 and 3.2 mm. The independent fingertip, knuckle and pedal motion checks passed unchanged. The isolated standing courier retained one grip with 1.40 mm peak overlap. Finger intersections and the shoulder fold still limit realism.
+
+Four alternating blocks per pose of 8,192 advances at 0.045 m took 1.72–1.75 µs per call before and 1.73–1.75 µs after. Finger placement runs during setup. No playback speedup or score increase claimed.

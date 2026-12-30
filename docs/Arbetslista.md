@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Reduce commuter and courier finger overlap while preserving grip contact](model-reviews/commuter-rider-20261227.md#finger-joint-adjustments)
 - [x] [Limit distant brake, saddle and rack fittings on moving bicycles](model-reviews/commuter-rider-20261227.md#distant-fittings)
 - [x] [Reduce distant A-tractor cabin and bed submissions in traffic](test-reviews/traffic-tractor-distance.md)
 - [x] [Limit distant doctor SUV console and vent detail](model-reviews/emergency-fleet.md#distant-cabin-detail)

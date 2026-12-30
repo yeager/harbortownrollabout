@@ -713,7 +713,7 @@ further exterior refinement remain open.
 
 ## Traffic cyclists and café courier
 
-[Six daylight views and axis estimates](model-reviews/commuter-rider-20261227.md) put the shared rider at a provisional **65/100**. Both commuters now twist with the pedal stroke. The [clothing and grip review](model-reviews/commuter-rider-20261227.md#grip-contact-and-clothing) shows distinct jerseys and helmets in daylight, darkness and the rain setting. The riders still share a face and build. Reassess after reducing the shoulder fold and the measured 2.65–4.68 mm finger penetration into the rubber.
+[Six daylight views and axis estimates](model-reviews/commuter-rider-20261227.md) put the shared rider at a provisional **65/100**. Both commuters now twist with the pedal stroke. The [clothing and grip review](model-reviews/commuter-rider-20261227.md#grip-contact-and-clothing) shows distinct jerseys and helmets in daylight, darkness and the rain setting. The riders still share a face and build. Reassess after reducing the shoulder fold and the [measured 1.40–2.99 mm peak finger penetration](model-reviews/commuter-rider-20261227.md#finger-joint-adjustments) into the rubber.
 
 ## Granne i manuell rullstol
 

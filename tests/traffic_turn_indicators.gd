@@ -457,7 +457,7 @@ func verify_grip_surfaces(game: Node3D) -> void:
 					fail("The fingers no longer surround the rubber at phase %d" % phase)
 					return
 		print("Peak grip penetration in model mm (right, left) ", peak * 1000)
-		if peak.x > .003 or peak.y > .005:
+		if peak.x > .0015 or peak.y > .0032:
 			fail("A rider's fingers intersect the handlebar too deeply")
 			return
 		bikes += 1
