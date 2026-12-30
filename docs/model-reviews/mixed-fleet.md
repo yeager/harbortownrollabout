@@ -189,7 +189,7 @@ The [street capture](../verification/monster-city.png) keeps both horns and the 
 
 The [white conversion](https://commons.wikimedia.org/wiki/File%3AVolvo_740_A-traktor.jpg) guides the finish. The [red Klaravik conversion](https://www.klaravik.se/auktion/produkt/1242240-a-traktor-volvo-740/) shows how the dark side strip separates the door from the sill. The [paired views](../verification/tractor-bodywork.jpg) show the original on the left and the revision on the right. The [street capture](../verification/tractor-city.png) supplies menu tile 18.
 
-Four upper door seams now follow the shoulder. The locks reach the curved panels, and the rear warning plate sits on a thicker rubber pad. Satin paint uses linear RGB (0.57, 0.59, 0.56), zero metallic and 0.36 roughness. The shaded door and roof transition is clearer. Direct light still clips the bonnet, the cab is long and the finish lacks fine variation. Material response rises from 55 to 60, limiting the provisional overall rating to 60/100.
+Four upper door seams now follow the shoulder. The locks reach the curved panels, and the rear warning plate sits on a thicker rubber pad. The earlier satin paint used linear RGB (0.57, 0.59, 0.56), zero metallic and 0.36 roughness. The shaded door and roof transition is clearer. That version still clipped the bonnet under direct light. Its material rating was 60/100. See the [subsequent daylight review](#satin-white-in-direct-sun).
 
 Blender game QA found no errors in the rebuilt source or GLB. Split vertices and n-gon warnings remain. Closing and simplifying the bonnet outline leaves 732 triangles in that seam. The GLB drops from 129,478 to 118,218 triangles with the same 523 node names and 38 material names.
 
@@ -202,9 +202,37 @@ Godot NG 26443087b, Linux Compatibility, eight llvmpipe workers, 960 × 760 with
 | Door | 27.32 | 26.46 |
 | Dim front | 28.27 | 27.49 |
 
-Draw counts were unchanged. A separate normal and roughness map trial cost an extra 1.57–3.56 ms across these views, so the imported paint retains scalar parameters. These isolated results cannot establish city driving FPS or Windows performance.
+Draw counts were unchanged. A separate normal and roughness map trial cost an extra 1.57–3.56 ms across these views, so that version retained scalar parameters. These isolated results cannot establish city driving FPS or Windows performance.
 
 The focused gallery drive passed movement, steering, braking, reverse and imported body checks. Two early exits reported an audio resource leak. Verbose output identified star_pickup.wav playback. The final normal run exited cleanly, but the intermittent shutdown issue remains open. A pixel comparison against the previous atlas confined changes to the 256 × 128 tile at (0, 384).
+
+### Satin white in direct sun
+
+The [white conversion on Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Volvo_740_A-traktor.jpg) shows a pale roof and bonnet with visible transitions into the side panels. The [in-game comparisons](../verification/tractor-satin.jpg) put the previous finish on the left. The revised finish preserves the bonnet crease, the curve above the rear window and the pressed door edge. The factory colour is now sRGB `#9d9f9c` before lighting, with roughness 0.42, specular 0.32 and zero metallic. The menu uses a fresh capture at the same location. Only tile 18 changed in the source atlas. The imported texture matched the source after the configured alpha border fix, and the tile matched the 256 × 128 capture exactly.
+
+The [previous trial](#a-tractor-bodywork) identified a cost for surface maps. A new trial paired the lower reflectance with gentler normals and the standard mip filter. This also cost time in every isolated view. The shipped finish uses scalar parameters. The two timing pairs had separate baseline runs. Both used the same imported car, Linux Godot NG 26443087b, Compatibility, eight llvmpipe workers, 960 × 760, directional shadows and ABBA BAAB BAAB ABBA. Each block settled for four frames and measured twelve with a lateral camera movement of 6 mm per frame. The table shows median block means in milliseconds. Draw and primitive counts matched within each pair.
+
+| View | Original | Mapped trial | Original repeat | Final |
+| --- | ---: | ---: | ---: | ---: |
+| Front | 69.60 | 77.26 | 69.82 | 65.09 |
+| Rear | 58.40 | 65.21 | 72.62 | 73.74 |
+| Door | 60.16 | 68.35 | 71.51 | 66.39 |
+| Dim front | 81.27 | 90.81 | 92.92 | 95.73 |
+
+Separate city captures at the same resolution counted pixels with all three RGB channels at 255 across the full frame. This includes bright lights and road markings.
+
+| City camera | Before | After |
+| --- | ---: | ---: |
+| Front | 32,287 | 7,337 |
+| Rear | 18,761 | 7,508 |
+| Door | 25,561 | 237 |
+| Night | 2,513 | 2,499 |
+
+The front and door views improved in the repeat timing run. The rear and dim views slowed down. There is no consistent frame rate improvement or Windows measurement. The yellow star visible through the windscreen is a world marker.
+
+The import comparison against c4f51a98 matched local transforms for 521 mesh nodes, all 530 surface arrays and the native levels of detail. Ten surfaces share the revised finish. Bob reported open boundaries on the separate cab and body material surfaces, so both faces remain visible. Blender checks passed for the source and GLB with existing unused-slot, n-gon and split-vertex warnings. The workshop test checks the parked, player and mud finishes, a blue repaint and unaffected traffic. The gallery test drove, turned, braked and reversed the A-tractor.
+
+Material response rises from 60 to 65 because the shoulder and roof curvature remain legible under direct light. The provisional minimum is **65/100**. The finish is still uniform, some roof highlights clip and the rear of the cab looks long.
 
 ## Classic cruiser dashboard
 

@@ -81,7 +81,7 @@ func _check() -> void:
 	assert(game.parked_paint_surfaces["bentli_continentale"][0].paint.albedo_color == red)
 	game._choose_workshop_paint(0)
 	assert(game.paint_surfaces[0].paint.albedo_color == original)
-	for index: int in [game.DAM_PICKUP, game.AVENTARO, game.TURBO_86, game.CLASSIC_CRUISER, game.SPORT_SEDAN, game.QUATTRO, game.CLASSIC_ESTATE, game.CLASSIC_FASTBACK, game.ELECTRIC_SEDAN]:
+	for index: int in [game.DAM_PICKUP, game.AVENTARO, game.TURBO_86, game.CLASSIC_CRUISER, game.SPORT_SEDAN, game.QUATTRO, game.CLASSIC_ESTATE, game.CLASSIC_FASTBACK, game.ELECTRIC_SEDAN, game.A_TRACTOR]:
 		game.mode = "menu"
 		game._on_vehicle_selected(index)
 		game.start_button.pressed.emit()
@@ -89,13 +89,17 @@ func _check() -> void:
 		var model: String = game._paint_model_name()
 		var paint: StandardMaterial3D = game.paint_surfaces[0].paint
 		var factory: Color = paint.albedo_color
-		if index in [game.TURBO_86, game.SPORT_SEDAN, game.QUATTRO, game.CLASSIC_ESTATE, game.CLASSIC_FASTBACK, game.ELECTRIC_SEDAN]:
+		if index in [game.TURBO_86, game.SPORT_SEDAN, game.QUATTRO, game.CLASSIC_ESTATE, game.CLASSIC_FASTBACK, game.ELECTRIC_SEDAN, game.A_TRACTOR]:
 			for finish: StandardMaterial3D in [paint, game.paint_surfaces[0].coat, game.parked_paint_surfaces[model][0].paint]:
 				assert(finish.metallic == 0.0 and not finish.detail_enabled)
-				if index != game.QUATTRO:
+				if index not in [game.QUATTRO, game.A_TRACTOR]:
 					assert(finish.normal_enabled and finish.normal_texture and finish.roughness_texture)
 				assert(finish.albedo_color == factory)
-				if index == game.QUATTRO:
+				if index == game.A_TRACTOR:
+					assert(is_equal_approx(finish.roughness, .42) and finish.albedo_color == Color("#9d9f9c"))
+					assert(is_equal_approx(finish.metallic_specular, .32))
+					assert(not finish.normal_enabled and not finish.roughness_texture)
+				elif index == game.QUATTRO:
 					assert(is_equal_approx(finish.roughness, .255) and is_equal_approx(finish.metallic_specular, .48))
 				elif index in [game.TURBO_86, game.SPORT_SEDAN, game.CLASSIC_ESTATE]:
 					assert(is_equal_approx(finish.roughness, .255) and is_equal_approx(finish.normal_scale, .52))
@@ -105,6 +109,13 @@ func _check() -> void:
 		game.paint_choices.get_child(4).pressed.emit()
 		assert(paint.albedo_color == blue and paint.roughness == roughness and paint.metallic == metallic)
 		assert(game.parked_paint_surfaces[model][0].paint.albedo_color == blue)
+		if index == game.A_TRACTOR:
+			assert(game.paint_surfaces[0].coat.albedo_color == blue)
+			var tractors: Array = game.traffic_data.filter(func(item): return item.get("tractor", false))
+			assert(not tractors.is_empty())
+			for item in tractors:
+				var cab := item.model.find_child("Painted cab", true, false) as MeshInstance3D
+				assert(cab.get_active_material(0).albedo_color == factory)
 		if index == game.DAM_PICKUP:
 			for finish: StandardMaterial3D in [paint, game.paint_surfaces[0].coat, game.parked_paint_surfaces[model][0].paint]:
 				assert(finish.clearcoat_enabled and finish.normal_enabled)

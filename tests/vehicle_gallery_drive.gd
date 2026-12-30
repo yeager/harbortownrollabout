@@ -2734,7 +2734,8 @@ func _check_pickup_bodywork() -> bool:
 	var bonnet := pickup.find_child("Bonnet shut line", true, false) as MeshInstance3D
 	var seams := pickup.find_children("Door upper seam*", "MeshInstance3D", true, false)
 	var finish := shell.get_active_material(0) as StandardMaterial3D if shell else null
-	var satin := finish != null and is_zero_approx(finish.metallic) and is_equal_approx(finish.roughness, .36)
+	var satin := finish != null and is_zero_approx(finish.metallic) and is_equal_approx(finish.roughness, .42) \
+			and finish.albedo_color == Color("#9d9f9c") and is_equal_approx(finish.metallic_specular, .32)
 	var fitted := seams.size() == 4
 	for seam: MeshInstance3D in seams:
 		fitted = fitted and seam.get_aabb().size.y > .18

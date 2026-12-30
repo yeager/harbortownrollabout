@@ -4,6 +4,14 @@ extends "res://tools/model_surface_import.gd"
 # Solid colour enamel uses the shell UVs. The generic triplanar colour tile
 # repeats in visible bands and metallic reflections tint downward-facing sills.
 func apply_finish(mat: StandardMaterial3D) -> void:
+	if mat.resource_name == "White satin bodywork":
+		# Keep the bonnet crease in direct sun. Shared panels can visit this
+		# finish repeatedly, so assign the factory colour only in absolute terms.
+		mat.albedo_color = Color("#9d9f9c")
+		mat.metallic = 0.0
+		mat.metallic_specular = .32
+		mat.roughness = .42
+		return
 	var turbo := get_source_file().get_file() == "porsje_911_turbo86.glb"
 	if turbo and mat.resource_name != "Body enamel":
 		return
