@@ -29286,6 +29286,7 @@ func _build_road_model(index: int) -> Node3D:
 	var model := (load(VEHICLE_SCENES_ALL[index]) as PackedScene).instantiate() as Node3D
 	EmergencyRoofBar.install(model, String(VEHICLE_SCENES_ALL[index]).get_file().get_basename())
 	if index == DOCTOR_CAR:
+		Hospital.fit_doctor_car_paint(model)
 		Hospital.fit_doctor_car_display(model)
 		Hospital.fit_doctor_car_instruments(model)
 	if index in [HOOKLIFT_TRUCK, DOCTOR_CAR]:

@@ -126,6 +126,17 @@ func _build_doctor_vehicle_bay(world: Node3D) -> void:
 		Vector3(bay_center.x, -.012, -1.745), TRIM, false, self)
 
 
+static func fit_doctor_car_paint(car: Node3D) -> void:
+	var shell := car.find_child("Static_Fluorescent_yellow_lacquer", true, false) as MeshInstance3D
+	var source := shell.mesh.surface_get_material(0) as StandardMaterial3D
+	var paint := ShaderMaterial.new()
+	paint.shader = preload("res://environment/refuse_body_enamel.gdshader")
+	paint.set_shader_parameter("enamel", source.albedo_color * Color(.93, .93, .93))
+	paint.set_shader_parameter("wear_height", Vector2(.36, .86))
+	paint.set_shader_parameter("finish_grain", preload("res://art/surfaces/mineral.png"))
+	paint.set_shader_parameter("fine_normal", preload("res://art/surfaces/fine_grain_normal.png"))
+	shell.set_surface_override_material(0, paint)
+
 static func fit_doctor_car_display(car: Node3D) -> void:
 	# A static dispatch map for the parked car, drawn in the game's own colours.
 	var image := Image.create_empty(120, 160, false, Image.FORMAT_RGBA8)

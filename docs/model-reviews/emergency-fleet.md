@@ -105,3 +105,11 @@ The hospital SUV keeps the dashboard, displays, steering and seats. Fourteen sma
 | Oblique | 235 | 190 | 69.41 | 54.64 |
 
 Distant draw submissions fell 19–22% including shadow passes. Block times varied substantially and the front mean increased. Whole-city and hardware frame rates remain unmeasured for this change.
+
+## Doctor SUV paint
+
+[Stockholm reference](https://commons.wikimedia.org/wiki/File:Akutbil_Region_Stockholm_Volvo_XC90_2024_%28front%29.jpg) for the yellow body and separate lower orange band. [Hospital comparison](../verification/doctor-body-paint.jpg) with the original on the left and the revision on the right. The yellow shell now uses the existing enamel shader with normal detail on its UVs and a rougher road spray band fading from 0.36 to 0.86 m. The pattern is an artistic estimate. The teal and orange film retain their original materials. Material response rises from 55 to 60 in the provisional review. The door bottoms show grain in sunlight and shade. The roof still loses highlight detail and the safety film lacks a convincing reflective response at night.
+
+NG 26443087b on Linux Compatibility. Isolating back-face culling on the original yellow shell changed zero to three pixels in each of 24 exterior views. Four isolated paint comparisons retained 93, 93, 83 and 93 draws. The first wide hospital view had changing background counts and is for visual review only. The headlamp test checks the two safety films, finish inputs and day/night lighting. Doctor seating and the hospital handoff with all three medical responses passed.
+
+Isolated llvmpipe median frame times in ms for four ten-frame batches per version in ABBA BAAB order were 19.95 → 18.19, 30.70 → 34.85, 41.14 → 41.87 and 42.91 → 44.63. Reversing order with eighteen frames per batch gave 37.07 → 26.87, 28.33 → 28.62, 42.46 → 43.75 and 36.30 → 32.54. The door close-up cost slightly more both times. These noisy results establish no general FPS benefit or Windows performance.

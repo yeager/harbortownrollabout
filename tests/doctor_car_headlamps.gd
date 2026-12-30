@@ -5,6 +5,14 @@ func verify() -> void:
 	var game=load('res://main.tscn').instantiate();root.add_child(game)
 	game.mode='menu';game._on_vehicle_selected(game.DOCTOR_CAR);await game._start_game();game.set_process(false)
 	var model:Node3D=game.vehicle_model
+	var shell := model.find_child("Static_Fluorescent_yellow_lacquer", true, false) as MeshInstance3D
+	var paint := shell.get_active_material(0) as ShaderMaterial
+	assert(paint and paint.shader == preload("res://environment/refuse_body_enamel.gdshader"))
+	assert(paint.get_shader_parameter("wear_height") == Vector2(.36, .86))
+	assert(paint.get_shader_parameter("fine_normal") and paint.get_shader_parameter("finish_grain"))
+	for label in ["Static_Teal_reflective_sheeting", "Static_Orange_red_safety_film"]:
+		var marking := model.find_child(label, true, false) as MeshInstance3D
+		assert(marking.get_active_material(0) == marking.mesh.surface_get_material(0))
 	var emitters:=model.find_children('Headlamp LED optical centre*','MeshInstance3D',true,false)
 	var covers:=model.find_children('Clear curved headlamp lens*','MeshInstance3D',true,false)
 	assert(emitters.size()==6 and covers.size()==2 and game.headlights.size()==2)

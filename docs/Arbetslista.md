@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Review doctor SUV paint and preserve separate safety markings](model-reviews/emergency-fleet.md#doctor-suv-paint)
 - [x] [Give the combine side panels and hood a textured enamel finish](model-reviews/special-fleet.md#combine-panel-enamel)
 - [x] [Keep all six combine reel rows pointed down and check auger clearance](model-reviews/special-fleet.md#combine-pickup-reel)
 - [x] [Share the road obstacle filter across steering candidates](test-reviews/driving-support-filter.md#steering-broad-phase)
