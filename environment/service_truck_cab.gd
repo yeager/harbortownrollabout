@@ -86,8 +86,12 @@ static func build(truck: Node3D, yard: Node3D, paint: Color) -> Dictionary:
 		pane.material_override = glass
 	yard._box(truck, "Dashboard", Vector3(1.72,.23,.25), Vector3(0,1.91,-3.17), FRAME)
 	yard._box(truck, "Seat pedestal", Vector3(.34,.412,.36), Vector3(-.46,1.459,-2.27), FRAME)
-	yard._box(truck, "Seat cushion", Vector3(.52,.14,.53), Vector3(-.46,1.72,-2.27), RUBBER)
-	yard._box(truck, "Seat back", Vector3(.52,.56,.14), Vector3(-.46,1.99,-2.02), RUBBER)
+	var panel := preload("res://vehicles/rounded_vehicle_panel.gd")
+	var cushion: MeshInstance3D = yard._box(truck, "Seat cushion", Vector3(.52,.14,.53), Vector3(-.46,1.72,-2.27), RUBBER)
+	cushion.mesh = panel.build((cushion.mesh as BoxMesh).size, .055, 2)
+	var back: MeshInstance3D = yard._box(truck, "Seat back", Vector3(.48,.78,.14), Vector3(-.46,2.13,-2.098), RUBBER)
+	back.mesh = panel.build((back.mesh as BoxMesh).size, .067, 2)
+	back.rotation_degrees.x = 2.5
 	# Windshield wipers, roof beacon and hand rails remain fixed to the cab.
 	for side in [-1,1]:
 		yard._shaft(truck, "Wiper arm", Vector3(side*.53,1.94,-3.365), Vector3(side*.31,2.38,-3.365), .016, FRAME)

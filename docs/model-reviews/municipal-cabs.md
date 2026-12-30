@@ -32,3 +32,11 @@ Linux Compatibility, llvmpipe with eight workers at 900 × 720, isolated shared 
 [Occupied chipper at both steering limits, straight and turned](../verification/municipal-grip.jpg). The driver's back still has a visible gap to the seat. The pinned Godot NG workplace selection scenario tests the axis, rim edges and both palms at 0 and ±0.48 radians of road steering on all three trucks. The chipper, tanker and tree spade job tests also passed.
 
 Linux Compatibility 26443087b, eight llvmpipe workers at 900 × 720, isolated shared cab with chipper batching. Total triangles fell from 3,384 to 3,224. ABBA BAAB, four settling and eight measured frames per block. Mean ms in sheet order changed from 26.87 to 27.89, 23.27 to 23.86, 30.87 to 29.67 and 28.06 to 29.18. Draw counts remained 29, 22, 55 and 26. No consistent frame-time gain.
+
+## Driver seat
+
+[Before and after](../verification/municipal-seat.jpg) and [occupied cab](../verification/municipal-seated.jpg). The [ISRI high-back seat](https://isri.eu/products/seats-is202340) informed the taller profile and rounded pads. The old backrest began 78 mm behind the jacket bounds. Moving it forward and reclining it 2.5 degrees keeps the seat marker and controls fixed. The dark finish still lacks upholstery detail. Scores unchanged.
+
+The workplace selection test casts a ray through the jacket centre against the batched cab and requires the first surface within 15 mm of the jacket's rear bounds. The tanker, tree spade and chipper passed this check, both grip limits and their individual job scenarios.
+
+Godot NG 26443087b on Linux Compatibility, isolated cab with chipper batching, 900 × 720, eight llvmpipe workers, ABBA BAAB with four settling and eight measured frames per block. Triangles increased from 3,224 to 3,384. Draw counts stayed at 20, 21, 19 and 26 in sheet order. Mean milliseconds changed from 22.43 to 20.46, 23.90 to 24.38, 21.30 to 21.88 and 25.26 to 24.58. No consistent speed change.

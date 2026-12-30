@@ -64,6 +64,22 @@ func verify_spokes(wheel: Node3D) -> void:
 			contacts[roundi(radial.angle() / (TAU / 3.0))] = true
 	assert(contacts.size() == 3, "All three spokes must meet the rim")
 
+func verify_backrest(driver: Node3D, cab: Node3D) -> void:
+	var jacket := driver.find_child("Jacket", true, false) as MeshInstance3D
+	var bounds := cab.global_transform.affine_inverse() * jacket.global_transform * jacket.get_aabb()
+	var origin := bounds.get_center()
+	var nearest := INF
+	for part in cab.get_children():
+		if not part is MeshInstance3D or not part.visible:
+			continue
+		var faces: PackedVector3Array = part.mesh.get_faces()
+		for i in range(0, faces.size(), 3):
+			var hit = Geometry3D.ray_intersects_triangle(origin, Vector3.BACK,
+				part.transform * faces[i], part.transform * faces[i+1], part.transform * faces[i+2])
+			if hit != null:
+				nearest = minf(nearest, hit.z - bounds.end.z)
+	assert(absf(nearest) < .015, "Jacket to backrest clearance in metres: %s" % nearest)
+
 func verify_driver(game, job, key: String) -> void:
 	var driver: Node3D = job.operator
 	var lids := driver.find_child("EyelidRims", true, false) as MeshInstance3D
@@ -71,6 +87,8 @@ func verify_driver(game, job, key: String) -> void:
 	var eyes := mount.to_local(lids.to_global(lids.get_aabb().get_center()))
 	assert(eyes.z < driver.position.z - .05, key + " operator faces backwards")
 	var municipal := key in ["tree_spade", "watering_tanker", "wood_chipper"]
+	if municipal:
+		verify_backrest(driver, job.wheel.get_parent())
 	var limit := .48 if municipal else .35
 	for angle in [0.0, -limit, limit, 0.0]:
 		match key:

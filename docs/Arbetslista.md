@@ -1,7 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
 - [x] [Align three municipal steering wheels with their columns and test both grips at full lock](model-reviews/municipal-cabs.md#steering-axis-and-grip)
-- [ ] Fit the municipal truck backrest to the seated driver without moving the wheel or seat anchor.
+- [x] [Fit municipal truck backrests to the seated driver without moving the wheel or seat anchor](model-reviews/municipal-cabs.md#driver-seat)
 - [x] [Widen and angle the split mirrors on three municipal trucks](model-reviews/municipal-cabs.md#split-cab-mirrors)
 - [x] [Restore distinct sill colors on eight bakeries and retain one shared window trim surface](model-reviews/bakery-whole-building-20261227.md#upper-sill-color)
 - [x] [Skip back faces on closed clinic trim while retaining imported levels of detail](test-reviews/clinic-closed-trim.md)
