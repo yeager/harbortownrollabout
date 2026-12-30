@@ -14485,6 +14485,7 @@ func _refresh_core_guard() -> void:
 	solid_core_camera_guard.cores.append_array(find_children("Townhouse occluder*", "OccluderInstance3D", true, false))
 	solid_core_camera_guard.cores.append_array(suburban_villas.find_children("Villa occluder", "OccluderInstance3D", true, false))
 	solid_core_camera_guard.cores.append_array(city_infill.find_children("Courtyard occluder*", "OccluderInstance3D", true, false))
+	solid_core_camera_guard.cores.append_array(find_children("Brewery occluder", "OccluderInstance3D", true, false))
 	solid_core_camera_guard.prepare_static_bounds()
 	solid_core_camera_guard.requested_enabled = building_occlusion_requested
 
@@ -14508,7 +14509,7 @@ func _add_townhouse_occluders() -> int:
 		add_child(core)
 	return 2
 
-func _add_timber_core(parent: Node3D, wall: AABB, label: String) -> void:
+func _add_solid_box_core(parent: Node3D, wall: AABB, label: String) -> void:
 	var shape := BoxOccluder3D.new()
 	var core := preload("res://scripts/solid_core_occluder.gd").new()
 	core.name = label
@@ -14528,12 +14529,15 @@ func _add_building_occluders() -> int:
 		for mesh: MeshInstance3D in find_children(label, "MeshInstance3D", true, false):
 			cores.append(mesh)
 	count += _add_townhouse_occluders()
+	var hall := get_node("Kornvik/Brewery production hall") as MeshInstance3D
+	_add_solid_box_core(hall, hall.get_aabb(), "Brewery occluder")
+	count += 1
 	# The villa windows sit on solid box walls. Leave the roof and porch clear.
 	for wall: MeshInstance3D in suburban_villas.find_children("Painted timber walls", "MeshInstance3D", true, false):
-		_add_timber_core(wall, wall.get_aabb(), "Villa occluder")
+		_add_solid_box_core(wall, wall.get_aabb(), "Villa occluder")
 		count += 1
 	for wall in city_infill.courtyard_walls:
-		_add_timber_core(city_infill.get_node("western_courtyard_homes"), wall, "Courtyard occluder")
+		_add_solid_box_core(city_infill.get_node("western_courtyard_homes"), wall, "Courtyard occluder")
 		count += 1
 	count += city_infill.add_plaster_occluders()
 	for mesh: MeshInstance3D in cores:

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Cull hidden scenery behind the Kornvik production hall and check six views](test-reviews/brewery-coverage.md)
 - [x] [Group fixed headlamp hardware on five work trucks and verify active lighting](test-reviews/carrier-optic-shadows.md#grouping-fixed-parts)
 - [x] [Seat the pump grating below its rim and remove buried ends](model-reviews/north-fleet.md#grate-clearance)
 - [x] [Replace mineral trim on 27 courtyard windows and slope the sills](model-reviews/courtyard-houses.md#painted-courtyard-windows)
