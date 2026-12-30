@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Reduce distant A-tractor cabin and bed submissions in traffic](test-reviews/traffic-tractor-distance.md)
 - [x] [Limit distant doctor SUV console and vent detail](model-reviews/emergency-fleet.md#distant-cabin-detail)
 - [x] [Remove double tint from the four closed doctor SUV windows](model-reviews/emergency-fleet.md#doctor-suv-glazing)
 - [x] [Curve the golf cart canopy supports and bumper and remove double tint](model-reviews/golf-cart.md#canopy-and-bumper)

@@ -9,6 +9,20 @@ func check() -> void:
 	game._on_vehicle_selected(game.SYBERTRAK)
 	game._start_game()
 	game.set_process(false)
+	var tractor_found := false
+	for entry: Dictionary in game.traffic_data:
+		if not entry.get("tractor", false):
+			continue
+		tractor_found = true
+		for prefix: String in ["Gauge graduations", "Bed rib", "Wheel lug nut", "Scuttle ventilation slot"]:
+			var details: Array = entry.model.find_children(prefix + "*", "MeshInstance3D", true, false)
+			assert(not details.is_empty())
+			var limit := 35.0 if prefix in ["Gauge graduations", "Bed rib"] else 75.0
+			for detail: MeshInstance3D in details:
+				assert(detail.visibility_range_end == limit and detail.visibility_range_end_margin == 5.0)
+		var grille := entry.model.find_child("Recessed grille vane*", true, false) as MeshInstance3D
+		assert(grille.visibility_range_end == 0.0)
+	assert(tractor_found)
 	# A stopped commuter may return on the next camera change with no
 	# subsequent travel to refresh the rider or cranks.
 	var cyclists := 0

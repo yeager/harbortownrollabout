@@ -29629,7 +29629,8 @@ func _limit_tractor_traffic_trim(model: Node3D) -> void:
 		var title := String(part.name)
 		for prefix: String in TRIM:
 			if title.begins_with(prefix):
-				part.visibility_range_end = 75.0
+				var exterior := prefix.begins_with("Wheel") or prefix == "Scuttle ventilation slot"
+				part.visibility_range_end = 75.0 if exterior else 35.0
 				part.visibility_range_end_margin = 5.0
 				break
 
