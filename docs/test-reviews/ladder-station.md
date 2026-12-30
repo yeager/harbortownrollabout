@@ -76,3 +76,30 @@ Repeat the isolated Radeon comparison in four more fresh processes with alternat
 Keep the closed-shell change for the repeatable close deck improvement, with a possible side-view penalty. The deck view improved by 4.6–9.3% across runs. Recheck the side view before extending this treatment to more trucks.
 
 The pinned Linux engine passed closed_vehicle_surfaces, ladder_finishes, ladder_lockers, parked_vehicle_lod, pancake_rescue and vehicle_gallery_drive filtered to Ladder truck. All four original-node rescue captures across two cycles matched the original import exactly at 960 × 600. The [paired images](../verification/ladder-station.jpg) show double-sided rendering on the left and culling on the right, with four isolated software views followed by the first raised and stowed Radeon views. The rating remains 60/100.
+
+## Side view follow-up
+
+The earlier side-view comparison changed the render state on the same materials. It did not measure the effect of splitting a shared material between closed and open parts. Compare the actual imports and include a third control.
+
+Use the [side profile](../../tools/ladder_side_profile.gd) in the same private 960 × 760 X11 setup with Godot NG 26443087b and Compatibility. Start from the imported scene at 74335942. The baseline is the local PackedScene saved with `ResourceSaver.save(load("res://vehicles/ladder_truck.glb"), path)` before reimporting, at 847353ff. Supply a local absolute path outside the game.
+
+```sh
+godot-4.8 --display-driver x11 --audio-driver Dummy --rendering-method gl_compatibility \
+  --resolution 960x760 --windowed --disable-vsync --script res://tools/ladder_side_profile.gd \
+  -- --baseline="$BASELINE"
+```
+
+A uses the original import. B uses the new import with culling disabled, preserving the material split. C uses the new import with culling enabled. Warm up each mode, require equal pixels in all three stills, then run all six permutations twice per shadow setting. Allow 16 settling frames before each block of 64 moving frames. Use six fresh processes, appending `--reverse` on runs b, d and f to reverse the permutations and shadow order. The [432 measured blocks](ladder-side.csv) retained focus throughout. The stills matched in every process. Each shadowed frame ended its block with 1,993 draws and 218,794 primitives. With shadows off those counts were 946 and 105,818.
+
+Compute each relative change within one permutation, then take the median across 72 permutations. Negative is faster. CPU and GPU times are viewport counters and can overlap.
+
+| Shadows | Comparison | Wall | CPU | GPU | Lower wall time |
+| --- | --- | ---: | ---: | ---: | ---: |
+| On | A → C | −7.07% | +2.00% | −6.76% | 55/72 |
+| On | A → B | +1.38% | +0.53% | +2.33% | 26/72 |
+| On | B → C | −8.54% | +1.34% | −9.79% | 57/72 |
+| Off | A → C | −8.56% | +0.96% | −9.39% | 60/72 |
+| Off | A → B | −0.74% | −2.09% | +0.28% | 41/72 |
+| Off | B → C | −6.45% | +1.93% | −8.60% | 55/72 |
+
+The median paired wall and GPU times for C were lower than A in each of the six processes with either shadow setting. The material split alone had a small cost with shadows on. The isolated side-view slowdown did not recur under this longer balanced protocol. The test cannot attribute the earlier variation to any single cause. It leaves the city result unchanged.
