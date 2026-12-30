@@ -63,6 +63,12 @@ func verify() -> void:
 		Batcher.lod_meshes.clear()
 		var cold:=Node3D.new();fixture.add_child(cold);builder.call(variant[1],cold)
 		var expected:=assemblies(cold)
+		for screen in ["Instrument display glass", "Radio display"]:
+			assert(cold.get_node(screen).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		for key in ["lift_speed_pointer", "lift_rev_pointer"]:
+			for part in cold.get_meta(key).get_children():
+				assert(part.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		assert(cold.get_node("Carrier fixed cockpit trim").cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
 		if variant[0] == "marking":
 			var deck := cold.get_node("Marking platform equipment") as MeshInstance3D
 			check_vent_hoods(deck)

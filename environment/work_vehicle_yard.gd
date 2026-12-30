@@ -1955,7 +1955,9 @@ func _fit_lift_instruments(parent:Node3D, batch_fixed:=false) -> void:
 	parent.set_meta("lift_rev_pointer", _build_lift_gauge(parent, -.417, 30, 5))
 	var display := _box(parent, "Instrument display frame", Vector3(.084,.083,.019), Vector3(-.53,1.614,-3.910), TIRE)
 	_round_lift_panel(display, .008)
-	_box(parent, "Instrument display glass", Vector3(.067,.067,.010), Vector3(-.53,1.614,-3.899), Color("#263c40"))
+	# The instrument housings cast shadows for their shallow display insets.
+	var screen := _box(parent, "Instrument display glass", Vector3(.067,.067,.010), Vector3(-.53,1.614,-3.899), Color("#263c40"))
+	screen.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var readout := _lift_gauge_text(parent, "Speed readout", "0", Vector3(-.53,1.621,-3.892), .00077)
 	parent.set_meta("lift_speed_readout", readout)
 	var console := MeshInstance3D.new()
@@ -1975,7 +1977,8 @@ func _fit_lift_instruments(parent:Node3D, batch_fixed:=false) -> void:
 		Vector3(.035,1.260,-3.857), TIRE)
 	_round_lift_panel(pocket, .006)
 	_box(parent, "Radio face", Vector3(.30,.078,.016), Vector3(.035,1.387,-3.855), TIRE)
-	_box(parent, "Radio display", Vector3(.154,.036,.009), Vector3(.035,1.390,-3.843), Color("#47716c"))
+	screen = _box(parent, "Radio display", Vector3(.154,.036,.009), Vector3(.035,1.390,-3.843), Color("#47716c"))
+	screen.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for x in [-.058,.035,.128]:
 		_cylinder(parent, "Climate dial", .025,.021,Vector3(x,1.307,-3.85),STEEL,Vector3.BACK)
 	for side in [-1,1]:
@@ -2079,8 +2082,10 @@ func _build_lift_gauge(parent: Node3D, x: float, maximum: int, step: int) -> Nod
 				centre+radial*.039+Vector3.BACK*.002,.00031)
 	var needle := _pivot(parent, "Instrument pointer %s" % x, centre+Vector3.BACK*.010)
 	needle.set_meta("moving_instrument",true)
-	_box(needle, "Red needle", Vector3(.004,.045,.004), Vector3(0,.020,0), RED)
-	_cylinder(needle, "Needle hub", .007,.007,Vector3.BACK*.003,FRAME,Vector3.BACK)
+	var pointer := _box(needle, "Red needle", Vector3(.004,.045,.004), Vector3(0,.020,0), RED)
+	var hub := _cylinder(needle, "Needle hub", .007,.007,Vector3.BACK*.003,FRAME,Vector3.BACK)
+	pointer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	hub.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	needle.rotation.z = 2.2
 	return needle
 
