@@ -2400,6 +2400,37 @@ func _build_inlet_grate(hopper: Node3D) -> void:
 	_group_pump_parts(hopper)
 
 
+static var pump_bearing_mesh: ArrayMesh
+
+func _pump_bearing(turret: Node3D) -> MeshInstance3D:
+	if not pump_bearing_mesh:
+		# The deck is 155 mm below the pivot. Sink the skirt 2 mm into
+		# the deck and omit the concealed underside. Keep the bearing top at +130 mm.
+		var profile := SurfaceTool.new()
+		profile.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var stations := [
+			Vector2(-.157,.515), Vector2(-.099,.515), Vector2(-.085,.493),
+			Vector2(-.085,.463), Vector2(-.052,.463), Vector2(-.052,.49),
+			Vector2(.113,.49), Vector2(.13,.473), Vector2(.13,0)]
+		for i in range(1, stations.size()):
+			profile.set_smooth_group(i)
+			preload("res://scripts/refuse_wheel_trim.gd").append_ring(profile, Vector3.ZERO, 24,
+				[stations[i - 1], stations[i]])
+		profile.generate_normals()
+		profile.index()
+		pump_bearing_mesh = profile.commit()
+	var bearing := MeshInstance3D.new()
+	bearing.name = "Slew bearing"
+	bearing.mesh = pump_bearing_mesh
+	bearing.rotation.z = PI * .5
+	var finish: StandardMaterial3D = city._material(FRAME, .49)
+	finish.metallic = .44
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		finish.render_priority = -1
+	bearing.material_override = finish
+	turret.add_child(bearing)
+	return bearing
+
 func build_pump_truck(parent: Node3D) -> void:
 	_carrier(parent, WHITE,[-3.1,-.72,1.62,2.85],4.45,true,2)
 	_build_work_truck_cockpit(parent)
@@ -2416,7 +2447,7 @@ func build_pump_truck(parent: Node3D) -> void:
 	var pipe_steel := city._material(STEEL, .43) as StandardMaterial3D
 	var pipe_meshes: Dictionary[CylinderMesh, CylinderMesh] = {}
 	pipe_steel.metallic = .58
-	var bearing := _cylinder(turret,"Slew bearing",.49,.26,Vector3.ZERO,FRAME)
+	var bearing := _pump_bearing(turret)
 	var joints := [Vector3(0,.14,0), Vector3(0,3.01,2.60), Vector3(0,3.75,4.87),
 		Vector3(0,3.60,6.41), Vector3(0,2.24,6.65)]
 	var previous_joint := turret
@@ -2479,6 +2510,7 @@ func build_pump_truck(parent: Node3D) -> void:
 	var pin := _cylinder(turret, "Lift cylinder pin", .128,.12, Pump.RAM_BASE, FRAME, Vector3.RIGHT)
 	_cylinder(turret, "Lift piston pin", .10,.29,ram_pin,FRAME,Vector3.RIGHT)
 	bracket.material_override = bearing.material_override
+	pin.material_override = bearing.material_override
 	var fixed: Array[MeshInstance3D] = [bearing, bracket, pin]
 	preload("res://scripts/fixed_vehicle_assembly.gd").build(turret, fixed, "Fixed turret base")
 	var hose_mount: Vector3 = joints.back() - previous_origin + Vector3.RIGHT * .20

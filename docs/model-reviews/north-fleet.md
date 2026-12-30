@@ -465,3 +465,13 @@ Pinned Godot NG 26443087b on Linux Compatibility with llvmpipe and directional s
 The outer close-up was slower. These timings do not establish an overall FPS improvement or Windows performance.
 
 Fresh and cached assembly, shared wheels, curb contact, seat changes and all three painting jobs passed. The four in-game pairs used 2–3 fewer draws each and 672 additional visible primitives at close range.
+
+## Pump slew bearing
+
+[Folded and deployed comparisons](../verification/pump-bearing.jpg), previous left and revised right. The [slewing ring assembly photograph](https://www.slew-bearing.com/amp/Concrete-Mixing-Pump-Truck-Used-Slewing-Ring-Bearing-id3953552.html) informed the stepped shoulder and recessed joint. The game uses a solid turntable cover. It omits individual gear teeth and race fasteners.
+
+The old 260 mm cylinder at 1.41 m started 25 mm above the deck. A flared mounting skirt now seats 2 mm into the 1.255 m deck surface. The lower face is concealed and omitted. The top remains at 1.54 m. The rotating metal assembly keeps the same bracket and pin transforms. The test checks the merged skirt around its circumference before deployment and at 0.14 radians of slew. The open folded stack still limits the provisional score to 55/100.
+
+On pinned Godot NG 26443087b the assisted scenario verified 301 frames of flow and log delivery. Seed 2 drove to full fill, paid 20 coins and produced one receipt. Fresh and cached carrier builds matched. All four in-game pairs kept their draw counts and added 264 visible primitives.
+
+Linux Compatibility llvmpipe with directional shadows, four settling frames and eight moving frames per block. Switching whole fixtures in BAAB ABBA order slowed three close-ups and improved the whole truck. Swapping only the merged base on one truck in ABBA BAAB order twice reversed that pattern. Median block times were 27.92 → 27.64, 33.24 → 31.81, 47.70 → 44.62 and 60.74 → 65.68 ms. Draws stayed at 108, 108, 455 and 680. No consistent FPS change established.

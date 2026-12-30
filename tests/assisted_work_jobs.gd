@@ -26,6 +26,21 @@ func check_cabinet(mesh: ArrayMesh) -> void:
 			patches[side] += 1
 	assert(panels == mapped and patches == [10, 10])
 
+func check_bearing(turret: Node3D) -> void:
+	var deck := turret.get_parent().get_node("Pump deck") as MeshInstance3D
+	var top := (deck.transform * deck.get_aabb()).end.y
+	var base := turret.get_node("Fixed turret base") as MeshInstance3D
+	assert(base.mesh.get_surface_count() == 1)
+	var seated := {}
+	for vertex: Vector3 in base.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		var point := base.transform * vertex
+		if absf(point.y + .157) > .0001: continue
+		var foot := turret.transform * point
+		assert(absf(foot.y - top + .002) < .0001)
+		assert(deck.get_aabb().has_point(deck.transform.affine_inverse() * foot))
+		seated[point] = true
+	assert(seated.size() >= 24)
+
 func check_ram(rig) -> void:
 	var barrel := rig.cylinder as MeshInstance3D
 	var rod := rig.piston as MeshInstance3D
@@ -65,6 +80,7 @@ func check() -> void:
 		assert(joint.get_node("Fixed pump parts").mesh.get_surface_count() == 1)
 		assert(is_equal_approx(joint.get_node("Box section").material_override.roughness, .38))
 	assert(game.pump_boom.turret.get_node("Fixed turret base").get_meta("fixed_source_meshes") == 3)
+	check_bearing(game.pump_boom.turret)
 	assert(game.pump_boom.cylinder.layers and game.pump_boom.piston.layers and game.pump_boom.piston_pin.layers)
 	check_cabinet(game.vehicle_model.get_node("Pump service bay/Fixed pump parts").mesh)
 	check_inlet(game.vehicle_model.get_node("Rear concrete inlet"))
@@ -101,6 +117,7 @@ func check() -> void:
 			rig.slew = .14
 			rig.advance(.1, 0.0, Vector4.ZERO)
 			assert(is_equal_approx(rig.turret.rotation.y, .14))
+			check_bearing(rig.turret)
 			rig.advance(.1, 0.0, Vector4(1, 0, 0, 0))
 			assert(is_equal_approx(rig.joints[0].rotation.x, .035))
 			rig.slew = 0.0
