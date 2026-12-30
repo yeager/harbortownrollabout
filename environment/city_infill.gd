@@ -318,6 +318,15 @@ func _row_window(row: Lot, profile: Mesh, trim: Material, center: Vector3, yaw: 
 	row.add(trim, profile, Transform3D(rotation.scaled_local(Vector3(width+.10, .09, .24)),
 			center + outward*.03 - Vector3.UP*.72), "sill")
 
+# Opaque, unmasked finishes already have complete UVs on these meshes.
+# Use the grain directly instead of sampling another layer and a white mask.
+func _use_mesh_maps(finish: StandardMaterial3D) -> void:
+	finish.uv2_triplanar = false
+	finish.albedo_texture = finish.detail_albedo
+	finish.normal_texture = finish.detail_normal
+	finish.normal_enabled = true
+	finish.detail_enabled = false
+
 func build(city: Node3D) -> void:
 	name = "Surveyed city infill"
 	bike_tube.top_radius = 1
@@ -361,8 +370,7 @@ func build(city: Node3D) -> void:
 	var home_palette := palette.duplicate()
 	for key in ["roof", "steel", "frame", "stone", "wood"]:
 		var finish: StandardMaterial3D = palette[key].duplicate()
-		finish.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1
-		finish.uv2_triplanar = false
+		_use_mesh_maps(finish)
 		home_palette[key] = finish
 	for site: Dictionary in SITES:
 		var lot := Lot.new()
@@ -372,14 +380,9 @@ func build(city: Node3D) -> void:
 		lots.append(lot)
 		if site.kind in ["home", "salon"]:
 			var plaster := material("plaster " + site.id, site.paint)
-			plaster.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1
-			plaster.uv2_triplanar = false
+			_use_mesh_maps(plaster)
 			plaster.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-			plaster.albedo_texture = plaster.detail_albedo
-			plaster.normal_texture = plaster.detail_normal
-			plaster.normal_enabled = true
 			plaster.normal_scale = .48
-			plaster.detail_enabled = false
 			if site.kind == "salon":
 				_venue_apartments(lot, plaster, home_palette)
 			else:
@@ -1077,8 +1080,7 @@ func _young_tree(lot: Lot, at: Vector3, p: Dictionary, city: Node3D) -> void:
 func _courtyard_homes(lot: Lot, palette: Dictionary) -> void:
 	var p := palette.duplicate()
 	p.frame = material("window trim", "#e5e3d3", .65, "paint")
-	p.frame.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1
-	p.frame.uv2_triplanar = false
+	_use_mesh_maps(p.frame)
 	p.frame.uv1_scale = Vector3(6, 4, 1)
 	var metal := ShaderMaterial.new()
 	metal.resource_name = "standing seam roof"
@@ -1248,8 +1250,7 @@ func _gap_garden(lot: Lot, p: Dictionary, reading: bool) -> void:
 	# All these pieces have box UVs. Keep material overrides local to this lot.
 	for key in (["wood", "frame", "roof", "steel"] if reading else ["wood"]):
 		var finish: StandardMaterial3D = p[key].duplicate()
-		finish.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1
-		finish.uv2_triplanar = false
+		_use_mesh_maps(finish)
 		p[key] = finish
 	for row in 3:
 		_planter(lot, Vector3(-2.2, 0, -.5+row*3.6), Vector2(1.25, 2.0), p, true)

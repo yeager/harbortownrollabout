@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Use the original colour and normal maps directly on 31 batches across eight sites and compare frame times and pixels](model-reviews/infill-shops.md#direct-surface-maps).
 - [x] [Connect Venue to a residential wing and verify its stair landing, access, materials and rendering cost](model-reviews/venue-whole-building-20261227.md#residential-wing).
 - [x] [Share four meshes across the 24 fuel nozzles, benchmark assembly and review dispenser coverage and hose detail](model-reviews/fuel-station.md#shared-nozzle-geometry).
 - [x] [Replace the window decorations at Harbor Fuel with printed illustrations and check all seven languages](model-reviews/fuel-station.md#printed-window-posters).

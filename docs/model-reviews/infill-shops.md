@@ -139,3 +139,28 @@ The first workshop launch overlapped the prior experiment. Draw counts remained 
 Likeness rises to 60 for both revised buildings, bringing each to 60/100. Rear window spacing and balcony dimensions still repeat. The two finishes reuse existing batches.
 
 Separate ABBA launches against 10b190ab used the isolated Linux software procedure above. Offsets from local (0, 6.35, 3.8) were (0, −2, 10), (5, 2, 6) and (−3, −2, 9) with dim lighting last. Draws stayed at 42. Mean ms changed from 16.94 to 14.73, 22.49 to 21.92 and 17.73 to 18.61 for the workshop. The cafe measured 14.68 to 15.19, 20.63 to 21.18 and 15.72 to 16.04. No consistent speedup.
+
+## Direct surface maps
+
+The old shader multiplied the base colour by a fully opaque detail map and mixed in a normal map through a white mask. These surfaces use a single UV set. Binding the same images to the base colour and normal slots removes the unused layer and mask. All 31 affected batches keep their roughness textures, geometry, filtering and UV scale. The existing plaster setup now uses the same helper. Materials with triplanar projections keep their original mapping.
+
+[Visual comparison](../verification/infill-direct-maps.jpg) pairs the old view on the left with the new view on the right, two pairs per row in table order. The first eight pairs show the paused city. The last four show isolated lots. This is a rendering change and leaves the design scores unchanged.
+
+Godot NG 26443087b ran in Linux Compatibility mode with eight llvmpipe workers at 960 × 760. Cameras used a 55° field of view. Each block settled for five frames and timed ten. Values show median block means in milliseconds, old → new. The first two runs used material overrides in isolated lots with one directional light, in ABBA BAAB and BAAB ABBA order. The third switched between the actual lots built by commit 56148384 and the revised code in ABBA BAAB order. The city run switched material overrides in BAAB ABBA order, keeping the camera and time fixed. The street camera sits at local (−11, 5, 12) aimed at (−1, 4, 0). The rear corner uses (5, 6, −16) aimed at (0.1, 6, −7).
+
+| Camera | Isolated | Reverse | Separate builds | City |
+| --- | ---: | ---: | ---: | ---: |
+| Venue street | 23.13 → 17.76 | 18.59 → 16.90 | 25.08 → 25.04 | 65.89 → 70.95 |
+| Landing | 18.13 → 16.23 | 14.27 → 14.91 | 23.67 → 17.86 | 66.79 → 64.45 |
+| Rear | 24.21 → 18.68 | 19.90 → 18.13 | 25.37 → 22.13 | 62.55 → 64.91 |
+| Rear corner | 24.92 → 18.70 | 24.11 → 21.30 | 26.82 → 21.64 | 104.45 → 82.66 |
+| Café | 22.59 → 16.36 | 19.18 → 17.90 | 24.49 → 21.21 | 61.69 → 55.55 |
+| Florist | 21.56 → 15.19 | 21.94 → 20.37 | 25.67 → 23.19 | 67.37 → 64.27 |
+| Workshop | 23.34 → 19.78 | 19.61 → 17.82 | 20.72 → 16.44 | 122.95 → 113.08 |
+| Courtyard | 11.94 → 10.40 | 13.43 → 11.18 | 9.90 → 8.76 | 73.78 → 67.74 |
+| Reading garden | — | — | 7.17 → 6.16 | — |
+| Herb garden | — | — | 10.34 → 9.73 | — |
+| Pavilion | — | — | 8.96 → 7.50 | — |
+| Venue after dusk | — | — | 19.64 → 17.42 | — |
+
+Ten of the twelve separate-build pairs matched pixel for pixel. The rear view differed at one pixel and the florist at two. In the full city at most 46 of 729,600 pixels changed per view. No draw count changed. The isolated street result was effectively flat in the separate builds and the landing slowed in the reverse run. Six of eight city views improved, with the largest reduction at the rear corner. Venue street and rear views regressed in the city. This does not establish a general FPS improvement on a hardware GPU or on Windows.

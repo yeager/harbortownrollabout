@@ -130,6 +130,25 @@ func check_oak_leaves(mesh: MeshInstance3D) -> void:
 		for point in wood: nearest = minf(nearest, point.distance_squared_to(stems[11]))
 		assert(nearest < .008*.008, "Terminal leaf must meet the twig cap")
 
+func check_mesh_maps(infill: Node3D) -> void:
+	var all_trim := ["standing seam roof", "graphite steel", "window trim", "sandstone", "warm timber"]
+	var batches := {
+		"north_cream": all_trim, "north_clay": all_trim, "west_workshop": all_trim,
+		"Venue": ["standing seam roof", "graphite steel", "window trim", "sandstone"],
+		"western_courtyard_homes": ["warm timber", "graphite steel", "window trim", "sandstone"],
+		"western_reading_garden": ["standing seam roof", "graphite steel", "window trim", "warm timber"],
+		"western_herb_garden": ["warm timber"],
+		"north_pavilion": ["standing seam roof", "graphite steel", "warm timber"],
+	}
+	for site in batches:
+		for label in batches[site]:
+			var section := infill.get_node(site + "/Infill " + label) as MeshInstance3D
+			var finish := section.get_active_material(0) as StandardMaterial3D
+			assert(not finish.detail_enabled and not finish.uv2_triplanar)
+			assert(finish.albedo_texture and finish.normal_enabled and finish.normal_texture and finish.roughness_texture)
+			assert(finish.albedo_texture == finish.detail_albedo and finish.normal_texture == finish.detail_normal)
+			assert(finish.roughness_texture_channel == BaseMaterial3D.TEXTURE_CHANNEL_GREEN)
+
 func run() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -200,17 +219,13 @@ func run() -> void:
 			assert(Array(hardware).any(func(v): return v.distance_to(letter_corner) < .001))
 		var plate := Vector3(x, 2.38, -34.46)
 		assert(game.address_signs.entries.any(func(entry): return entry.at.distance_to(plate) < .001))
+	check_mesh_maps(infill)
 	var apartment_count := 0
 	for site: Dictionary in infill.SITES:
 		if site.kind != "home": continue
 		var home = infill.get_node(site.id)
 		var parts: Dictionary = home.get_meta("semantic_parts")
 		assert(parts["sign fascia"] == 1)
-		for surface_name in ["standing seam roof", "graphite steel", "window trim", "sandstone"]:
-			var section := home.get_node("Infill " + surface_name) as MeshInstance3D
-			var finish := section.mesh.surface_get_material(0) as StandardMaterial3D
-			assert(finish.detail_uv_layer == BaseMaterial3D.DETAIL_UV_1 and not finish.uv2_triplanar)
-			assert(finish.detail_normal and finish.roughness_texture)
 		var wall := home.get_node("Infill plaster " + site.id) as MeshInstance3D
 		var render := wall.mesh.surface_get_material(0) as StandardMaterial3D
 		assert(render.normal_enabled and render.normal_texture and render.roughness_texture)
@@ -410,8 +425,8 @@ func run() -> void:
 		assert(details["courtyard bargeboard"] == 8 and details["courtyard ridge cap"] == 2)
 		var court_trim := lot.get_node("Infill window trim") as MeshInstance3D
 		var court_paint := court_trim.mesh.surface_get_material(0) as StandardMaterial3D
-		assert(court_paint.detail_albedo == preload("res://art/surfaces/paint.png"))
-		assert(court_paint.detail_uv_layer == BaseMaterial3D.DETAIL_UV_1 and not court_paint.uv2_triplanar)
+		assert(court_paint.albedo_texture == preload("res://art/surfaces/paint.png"))
+		assert(not court_paint.detail_enabled and not court_paint.uv2_triplanar)
 		var sill_corners := 0
 		for normal: Vector3 in court_trim.mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]:
 			if absf(normal.y - cos(deg_to_rad(10))) < .001:
