@@ -109,6 +109,44 @@ func verify() -> void:
 		assert(absf(point.x + 5.245) < .001 and corners[Mesh.ARRAY_NORMAL][i].x < -.99)
 		assert(is_zero_approx(corners[Mesh.ARRAY_TEX_UV2][i].y) == (bay == 2))
 	assert(bay_counts == [4, 4, 4, 4, 4, 4, 4])
+	var trim := restaurant.get_node("Upper sash trim")
+	assert(trim.get_child_count() == 3)
+	assert(trim.get_node("Window frames").multimesh.instance_count == 14)
+	assert(trim.get_node("Oak sashes").multimesh.instance_count == 28)
+	assert(trim.get_node("Folded sills").multimesh.instance_count == 14)
+	var rear := restaurant.get_node("Quay service facade")
+	var rear_glass := rear.get_node("Service glazing") as MeshInstance3D
+	assert(rear_glass.material_override == upper.material_override)
+	var rear_arrays := rear_glass.mesh.surface_get_arrays(0)
+	var bays := {}
+	for i in rear_arrays[Mesh.ARRAY_VERTEX].size():
+		var vertex: Vector3 = rear_arrays[Mesh.ARRAY_VERTEX][i]
+		var floor_index := int(vertex.y > 3.13)
+		var slot := roundi(vertex.z / 2.88)
+		assert(abs(slot) <= 2 and (floor_index == 1 or slot != 0))
+		assert(is_equal_approx(vertex.x, 5.21 if floor_index else 4.96))
+		assert(rear_arrays[Mesh.ARRAY_NORMAL][i].x > .99)
+		assert(rear_arrays[Mesh.ARRAY_TEX_UV2][i].x >= 0.0) # Negative values select shop decals.
+		var key := Vector2i(slot, floor_index)
+		bays[key] = bays.get(key, 0) + 1
+	assert(bays.size() == 9)
+	for count in bays.values():
+		assert(count == 4)
+	var doors: MultiMesh = rear.get_node("Kitchen doors").multimesh
+	assert(doors.instance_count == 2)
+	if DisplayServer.get_name() != "headless":
+		var flashing: MultiMesh = trim.get_node("Folded sills").multimesh
+		var frames: MultiMesh = trim.get_node("Window frames").multimesh
+		for bay in 7:
+			var sill := flashing.get_instance_transform(2 * bay)
+			var frame := frames.get_instance_transform(2 * bay)
+			assert(is_equal_approx(frame.origin.z, (bay - 3) * 2.02))
+			assert(is_equal_approx(frame.origin.z, sill.origin.z))
+			assert(sill.origin.x < frame.origin.x and sill.basis.x.y > 0.0)
+		for i in 2:
+			var leaf := doors.get_instance_transform(i) * doors.mesh.get_aabb()
+			assert(leaf.end.x <= 5.0 and leaf.position.y <= .061)
+			assert(leaf.position.z > -1.0 and leaf.end.z < 1.0)
 	var dining: Node3D = restaurant.get_node("Restaurant dining room")
 	assert(dining.find_children("Dining table*", "MeshInstance3D", false, false).size() == 5)
 	assert(dining.find_children("Dining window glass*", "MeshInstance3D", false, false).size() == 6)

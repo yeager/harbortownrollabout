@@ -2,7 +2,7 @@
 
 [Daylight and night comparison, original on the left](../verification/quay-upper-glass.jpg). The upper windows used the same luminous material as the dining lamps. Six bays appeared almost white at night and solid brown by day. The replacement uses the existing city window shader with recessed blinds at different heights, a sky gradient and warm room lighting. The third bay remains dark. The [Hammarby Sjöstad district photographs](https://www.fabege.se/en/our-city-districts/stockholm/hammarby-sjostad/) provide waterfront context. No exact building match has been established.
 
-Provisional exterior rating **55/100**. Shape 65 for the two-storey silhouette and roof lantern, detail 65 for the sills, mullions and terrace furniture, color 65 for the timber and warm lighting, material 60 for the simplified sky response, likeness 55 pending direct facade comparison, integration 65 for the checked sightlines and day/night transitions. Upper rooms are simulated. The rear needs separate inspection.
+Initial exterior rating **55/100**. Shape 65 for the two-storey silhouette and roof lantern, detail 65 for the sills, mullions and terrace furniture, color 65 for the timber and warm lighting, material 60 for the simplified sky response, likeness 55 pending direct facade comparison, integration 65 for the checked sightlines and day/night transitions. Upper rooms are simulated. The rear was unreviewed at this stage.
 
 Seven box meshes became one surface of seven outward-facing quads, reducing pane geometry from 84 triangles to 14. The opaque surrounds remain behind them. The south quay scenario checks all 28 corners, orientation, the unlit bay and the lighting cycle.
 
@@ -18,3 +18,32 @@ Linux Godot NG 26443087b Compatibility on eight llvmpipe workers. Alternate the 
 Both night comparisons were slower. Fewer submissions do not establish an overall FPS improvement.
 
 The six restaurant visibility views matched exactly with occlusion disabled, enabled and restored (9,698 → 6,381 → 9,698 draws).
+
+## Service facade and terrace sashes
+
+[Six comparisons with the previous version on the left](../verification/quay-service.jpg). The rear wall previously had two uninterrupted bands of brown. The new elevation uses the pale divided windows and dark timber contrast visible at [Kolviksstrands Gård](https://www.skargardsstugor.se/sv/hyra-hus-i-stockholms-skargard/mellersta_skargarden?id=764). [Visit Sweden’s island accommodation photographs](https://visitsweden.com/where-to-go/middle-sweden/stockholm/cabins-glamping-accommodation-stockholm-archipelago/) informed the repeated window spacing. The restaurant is fictional. Its flat roof, terrace and contemporary ground floor differ from the pitched roofs and traditional siding in the references.
+
+Five upper windows align with four lower windows and a central pair of fixed kitchen doors. The narrower lower windows sit above counter height. Glazing uses one surface with nine outward-facing quads and different blind settings. Three groups hold the painted frames, door leaves and hardware. The handles project from the kick-plated doors. The original guest entrance and solid service rooms are unchanged.
+
+The terrace retains seven window bays. Three MultiMeshes replace 56 separate boxes for the surrounds, oak trim and folded sills. They share the tower lobby's opaque draw priority on Compatibility. The two sides have separate bounds.
+
+Current exterior rating **60/100**. Likeness rises from 55 to 60 for the timber and divided window composition on the service side. The plain lower wall and missing paved delivery route still limit the comparison. Shape 65, detail 65, color 65, material 60 and integration 65 remain unchanged.
+
+### Rendering comparison
+
+Godot NG 26443087b on Linux with Compatibility, eight llvmpipe workers and a 960 × 760 viewport. In the paused city, alternate the previous trim from bad41c68 without rear fittings (A) and the current facade (B). Each camera uses ABBA BAAB and a separate BAAB ABBA run. Values are median block means in milliseconds, with four settling frames and eight timed frames per block. Draws include the surrounding city. Other CPU workloads were active.
+
+| Camera | Draws | First order | Reverse order |
+| --- | ---: | ---: | ---: |
+| Day rear | 1972 → 1928 | 63.13 → 60.58 | 194.29 → 180.16 |
+| Night rear angle | 2118 → 2123 | 75.44 → 72.83 | 114.70 → 134.77 |
+| Day terrace | 1088 → 989 | 87.51 → 84.69 | 74.37 → 77.42 |
+| Night terrace | 1068 → 968 | 83.68 → 78.44 | 97.91 → 84.45 |
+| Day terrace angle | 1886 → 1788 | 202.84 → 190.42 | 133.80 → 123.34 |
+| Night terrace angle | 1492 → 1409 | 221.81 → 225.11 | 105.10 → 106.21 |
+
+Day rear, night terrace and day terrace angle improved in both orders. The angled night terrace slowed by 1.0–1.5% in both. The other results changed direction. CPU load varied substantially between runs. This does not establish a city-wide FPS gain or predict hardware GPU or Windows performance.
+
+In both runs the straight terrace comparisons had zero pixels with any channel changing by more than three levels out of 255. The oblique terrace comparisons had seven such pixels by day and six at night out of 729,600. The rear changes are intentional.
+
+The south_quay scenario passed headlessly and graphically, including rear pane orientation and blind settings. Graphical checks covered sill positions, slope and door bounds. The headless building_occlusion scenario verified all 152 occluders.

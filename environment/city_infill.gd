@@ -114,8 +114,19 @@ func build_quay_glazing(restaurant: Node3D) -> void:
 	for bay in states.size():
 		var center := Vector3(-5.245, 4.84, (bay - 3) * 2.02)
 		surface.append_from(panes[states[bay]], 0, Transform3D(west, center))
+	_quay_windows(restaurant, surface, "Upper restaurant glazing")
+
+func build_service_glazing(rear: Node3D, glass: Array) -> void:
+	_prepare_panes()
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in glass.size():
+		surface.append_from(panes[i % 5], 0, glass[i])
+	_quay_windows(rear, surface, "Service glazing")
+
+func _quay_windows(restaurant: Node3D, surface: SurfaceTool, title: String) -> void:
 	var windows := MeshInstance3D.new()
-	windows.name = "Upper restaurant glazing"
+	windows.name = title
 	windows.mesh = surface.commit()
 	windows.material_override = apartment_glass
 	windows.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

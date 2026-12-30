@@ -9541,6 +9541,9 @@ func _build_quay_restaurant(metal: StandardMaterial3D) -> void:
 	var sill_metal := _material(Color("#585650"), .44)
 	sill_metal.metallic = .35
 	var sash_trim := Node3D.new()
+	var frames := []
+	var oak := []
+	var sills := []
 	city_infill.build_quay_glazing(restaurant)
 	sash_trim.name = "Upper sash trim"
 	restaurant.add_child(sash_trim)
@@ -9551,22 +9554,20 @@ func _build_quay_restaurant(metal: StandardMaterial3D) -> void:
 		boards.append(_material(Color(tint)))
 	for bay in 7:
 		var z := (bay-3)*2.02
-		_make_box("Window surround", Vector3(.12, 2.52, 1.76), Vector3(-5.15, 4.84, z), trim, false, restaurant)
-		_make_box("Window mullion", Vector3(.055, 2.38, .05), Vector3(-5.25, 4.84, z), trim, false, restaurant)
+		frames.append(Transform3D(Basis.from_scale(Vector3(.12,2.52,1.76)),Vector3(-5.15,4.84,z)))
+		frames.append(Transform3D(Basis.from_scale(Vector3(.055,2.38,.05)),Vector3(-5.25,4.84,z)))
 		for side in [-1, 1]:
-			_make_box("Upper sash oak jamb", Vector3(.058,2.38,.038),
-				Vector3(-5.251,4.84,z+side*.813), sash_oak, false, sash_trim)
-			_make_box("Upper sash oak rail", Vector3(.058,.038,1.59),
-				Vector3(-5.251,4.84+side*1.17,z), sash_oak, false, sash_trim)
-		var sill := _make_box("Upper sash sill flashing", Vector3(.27,.036,1.78),
-			Vector3(-5.322,3.628,z), Color.WHITE, false, sash_trim)
-		sill.rotation.z = .125
-		sill.material_override = sill_metal
-		_make_box("Upper sash drip lip", Vector3(.026,.039,1.768),
-			Vector3(-5.447,3.588,z), Color.WHITE, false, sash_trim).material_override = sill_metal
+			oak.append(Transform3D(Basis.from_scale(Vector3(.058,2.38,.038)),Vector3(-5.251,4.84,z+side*.813)))
+			oak.append(Transform3D(Basis.from_scale(Vector3(.058,.038,1.59)),Vector3(-5.251,4.84+side*1.17,z)))
+		sills.append(Transform3D(Basis(Vector3.BACK,.125).scaled_local(Vector3(.27,.036,1.78)),Vector3(-5.322,3.628,z)))
+		sills.append(Transform3D(Basis.from_scale(Vector3(.026,.039,1.768)),Vector3(-5.447,3.588,z)))
 		if bay == 3:
 			continue
 		_build_quay_terrace_set(restaurant, bay, z + .08, frame_finish, boards, furniture)
+	_facade_boxes(sash_trim, "Window frames", _material(trim), frames)
+	_facade_boxes(sash_trim, "Oak sashes", _material(sash_oak), oak)
+	_facade_boxes(sash_trim, "Folded sills", sill_metal, sills)
+	_quay_service_front(restaurant, trim)
 	if not furniture.is_empty():
 		StaticMeshInstances.build(restaurant, [], furniture)
 	for z in [-6.0,-2.0,2.0,6.0]:
@@ -9587,6 +9588,45 @@ func _build_quay_restaurant(metal: StandardMaterial3D) -> void:
 		_make_roadside_solid("Terrace edge post",Vector3(.08,.98,.08),Vector3(86.56,.49,z),trim)
 	_add_moored_round_fitting(self,"Restaurant waterside handrail",Vector3(86.56,.98,84.4),Vector3(86.56,.98,99.6),.04,metal)
 	_build_restaurant_terrace_glass(restaurant, trim)
+
+func _quay_service_front(restaurant: Node3D, trim: Color) -> void:
+	var rear := Node3D.new()
+	rear.name = "Quay service facade"
+	restaurant.add_child(rear)
+	var paint := []
+	var steel := []
+	var doors := []
+	var glass := []
+	# The lower service block sits behind the projecting timber storey.
+	for upper in [false, true]:
+		var height := 1.64 if upper else .94
+		var x := 5.21 if upper else 4.96
+		var y := 4.8 if upper else 1.87
+		for bay in range(-2,3):
+			if not upper and bay == 0:
+				continue
+			var z := bay * 2.88
+			var pane := Basis(Vector3.UP, PI*.5).scaled_local(Vector3(1.48,height,1))
+			glass.append(Transform3D(pane,Vector3(x,y,z)))
+			paint.append(Transform3D(Basis.from_scale(Vector3(.09,height+.18,1.66)),Vector3(x-.055,y,z)))
+			paint.append(Transform3D(Basis.from_scale(Vector3(.045,height+.02,.055)),Vector3(x,y,z)))
+			paint.append(Transform3D(Basis.from_scale(Vector3(.04,.04,1.5)),Vector3(x,y+height*.14,z)))
+			steel.append(Transform3D(Basis.from_scale(Vector3(.14,.045,1.72)),Vector3(x-.016,y-height*.5-.09,z)))
+	# Fixed loading doors, with kick plates and raised pulls.
+	paint.append(Transform3D(Basis.from_scale(Vector3(.045,2.45,2.18)),Vector3(4.91,1.23,0)))
+	steel.append(Transform3D(Basis.from_scale(Vector3(.1,.055,2.17)),Vector3(4.95,.033,0)))
+	for side in [-1,1]:
+		doors.append(Transform3D(Basis.from_scale(Vector3(.04,2.30,.98)),Vector3(4.95,1.205,side*.5)))
+		steel.append(Transform3D(Basis.from_scale(Vector3(.012,.29,.94)),Vector3(4.974,.23,side*.5)))
+		steel.append(Transform3D(Basis.from_scale(Vector3(.028,.39,.032)),Vector3(4.993,1.14,side*.12)))
+		for y in [.96,1.32]:
+			steel.append(Transform3D(Basis.from_scale(Vector3(.03,.03,.03)),Vector3(4.977,y,side*.12)))
+	_facade_boxes(rear,"Pale timber frames",_material(Color("#eadfc9")),paint)
+	_facade_boxes(rear,"Kitchen doors",_material(trim),doors)
+	var satin := _material(Color("#a1a097"),.36)
+	satin.metallic = .6
+	_facade_boxes(rear,"Service hardware",satin,steel)
+	city_infill.build_service_glazing(rear,glass)
 
 func _build_restaurant_terrace_edge(restaurant: Node3D) -> void:
 	const EDGE_X := -9.50
@@ -10276,7 +10316,7 @@ func _build_tower_entry_paving(lobby: Node3D) -> void:
 			Color.WHITE, false, lobby).material_override = stainless
 
 
-func _lobby_batch(parent: Node3D, title: String, finish: Material, boxes: Array) -> void:
+func _facade_boxes(parent: Node3D, title: String, finish: Material, boxes: Array) -> void:
 	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
 		finish.render_priority = -4
 	var mesh := BoxMesh.new()
@@ -10305,9 +10345,9 @@ func _tower_lifts(lobby: Node3D) -> void:
 	var satin := _material(Color("#ad9479"),.39)
 	satin.metallic = .58
 	var amber := _material(Color("#ffcd84"),.35,true)
-	_lobby_batch(lobby,"Lift reveals and controls",_material(Color("#283238")),frames)
-	_lobby_batch(lobby,"Satin bronze lift doors",satin,panels)
-	_lobby_batch(lobby,"Lift indicators",amber,lamps)
+	_facade_boxes(lobby,"Lift reveals and controls",_material(Color("#283238")),frames)
+	_facade_boxes(lobby,"Satin bronze lift doors",satin,panels)
+	_facade_boxes(lobby,"Lift indicators",amber,lamps)
 
 func _build_quay_tower_lobby(tower: Node3D, roof: Color) -> void:
 	var lobby := Node3D.new()
@@ -10359,7 +10399,7 @@ func _build_quay_tower_lobby(tower: Node3D, roof: Color) -> void:
 		Vector3(6.64, .254, -8.72), roof, false, lobby)
 	for x in [-11.61, -9.60, -7.60, -5.60, -3.60, -1.60, 1.60, 3.60, 5.60, 7.60, 9.60, 11.61]:
 		mullions.append(Transform3D(Basis.from_scale(Vector3(.11,4.30,.20)), Vector3(x,2.22,-8.765)))
-	_lobby_batch(lobby, "Lobby mullions", _material(roof), mullions)
+	_facade_boxes(lobby, "Lobby mullions", _material(roof), mullions)
 	for x in [-10.605, -8.60, -6.60, -4.60, -2.60, 2.60, 4.60, 6.60, 8.60, 10.605]:
 		var pane := _make_box("Lobby clear glazing %s" % x, Vector3(1.896, 3.93, .035),
 			Vector3(x, 2.40, -8.765), wall, false, lobby)
@@ -10411,7 +10451,7 @@ func _build_quay_tower_lobby(tower: Node3D, roof: Color) -> void:
 	for index in 13:
 		var x := (index - 6) * .26
 		slats.append(Transform3D(Basis.from_scale(Vector3(.07,.94,.035)), Vector3(x,0,-.416)))
-	_lobby_batch(desk, "Reception timber slats", _material(bronze), slats)
+	_facade_boxes(desk, "Reception timber slats", _material(bronze), slats)
 	for side in [-1, 1]:
 		var x: float = side * 4.76
 		_make_box("Lobby waiting bench %s" % side, Vector3(2.35, .16, .64),
