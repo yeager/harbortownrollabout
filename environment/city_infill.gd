@@ -12,7 +12,7 @@ const SITES := [
 	{"id": "west_workshop", "at": Vector3(-200, -.2, -24), "kind": "home", "floors": 3, "paint": "#aebdb6", "shop": "Spoke & Joke", "front": -7.6},
 	{"id": "west_rain", "at": Vector3(-290, -.2, -24), "kind": "rain", "front": -7.6},
 	{"id": "north_pavilion", "at": Vector3(-75, -.2, -72), "kind": "pavilion", "front": -55.6},
-	{"id": "Venue", "at": Vector3(-117.5, -.2, -64.8), "kind": "salon", "front": -55.6, "approach_x": 3.24},
+	{"id": "Venue", "at": Vector3(-117.5, -.2, -64.8), "kind": "salon", "paint": "#b56140", "front": -55.6, "approach_x": 3.24},
 ]
 var lots: Array[Node3D] = []
 var courtyard_walls: Array[AABB] = []
@@ -370,7 +370,7 @@ func build(city: Node3D) -> void:
 		lot.position = site.at
 		add_child(lot)
 		lots.append(lot)
-		if site.kind == "home":
+		if site.kind in ["home", "salon"]:
 			var plaster := material("plaster " + site.id, site.paint)
 			plaster.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1
 			plaster.uv2_triplanar = false
@@ -380,7 +380,11 @@ func build(city: Node3D) -> void:
 			plaster.normal_enabled = true
 			plaster.normal_scale = .48
 			plaster.detail_enabled = false
-			_home(lot, site.floors, plaster, home_palette)
+			if site.kind == "salon":
+				_venue_apartments(lot, plaster, home_palette)
+			else:
+				_home(lot, site.floors, plaster, home_palette)
+		if site.kind == "home":
 			_sign(lot, site.shop, Vector3(0, 2.98, 5.86))
 			_forecourt(lot, home_palette)
 			_shop_display(lot, site.shop, home_palette)
@@ -448,6 +452,32 @@ func build(city: Node3D) -> void:
 			paving.add_to_group("infill_pedestrian_paths")
 			paving.set_meta("infill_lot", site.id)
 	update_lights(0)
+
+func _venue_apartments(lot: Lot, plaster: Material, p: Dictionary) -> void:
+	# The salon stair ends at y = 3.10, just in front of the residential wall.
+	_plaster_shell(lot, plaster, Vector3(-.95, 6.35, -7.02), Vector3(9.6, 12.2, 9.2), "residential wing")
+	lot.box(p.stone, Vector3(-.95, .15, -7.02), Vector3(9.68, .30, 9.26), "foundation")
+	lot.box(p.frame, Vector3(-.95, 3.00, -7.02), Vector3(9.73, .18, 9.33), "floor band")
+	lot.box(p.roof, Vector3(-.95, 12.53, -7.02), Vector3(9.88, .16, 9.48), "roof coping")
+	lot.obstacle(Vector3(-.95, 6.305, -7.02), Vector3(9.68, 12.61, 9.26), true)
+	lot.box(p.stone, Vector3(-4.87, 3.05, -2.31), Vector3(1.51, .10, .27), "landing threshold")
+	lot.box(p.frame, Vector3(-4.87, 4.26, -2.39), Vector3(1.43, 2.32, .12), "landing surround")
+	lot.box(p.steel, Vector3(-4.87, 4.22, -2.32), Vector3(1.26, 2.24, .08), "landing door")
+	lot.add(apartment_glass, panes[2], Transform3D(Basis.from_scale(Vector3(.94, 1.49, 1)),
+			Vector3(-4.87, 4.48, -2.277)), "landing glass")
+	lot.box(p.frame, Vector3(-4.32, 4.16, -2.24), Vector3(.04, .40, .09), "landing pull")
+	for level in 4:
+		var y := 1.67 + 3.06 * level
+		for bay in 3:
+			_window(lot, Vector3(-4.05 + 3.10 * bay, y, -11.62), PI, p, bay != 1)
+			for side in [-1, 1]:
+				_window(lot, Vector3(-.95 + 4.8 * side, y, -4.1 - 2.92 * bay), side * PI * .5, p, bay == 1)
+		if level >= 2:
+			_window(lot, Vector3(-4.63, y, -2.42), 0, p)
+			_window(lot, Vector3(-2.10, y, -2.42), 0, p, true)
+			var base := Vector3(1.51, y - 1.39, -2.42)
+			_balcony(lot, base, p)
+			_balcony_door(lot, base + Vector3.UP * .08, p)
 
 func _window(lot: Lot, at: Vector3, angle: float, p: Dictionary, wide := false) -> void:
 	var rotation := Basis(Vector3.UP, angle)

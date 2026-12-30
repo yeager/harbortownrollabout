@@ -1,5 +1,5 @@
 extends SceneTree
-## Protect the salon's display, pavement and all three solid footprints.
+## Protect the salon's display, pavement and the residential wing.
 func _initialize() -> void:
 	create_timer(180, true, false, true).timeout.connect(func(): quit(1))
 	run.call_deferred()
@@ -85,10 +85,29 @@ func run() -> void:
 			if absf(point.x - chair.position.x) < .2 and point.z < chair.position.z and point.y > 1.4:
 				aligned = true
 		assert(aligned)
-	assert(lot.buildings.size() == 3)
+	assert(lot.buildings.size() == 4)
+	assert(lot.semantic_parts["balcony door"] == 2)
+	assert(lot.semantic_parts["window glass"] == 40)
+	var wing: AABB = lot.buildings[0]
+	assert(wing.end.z < -2.34 and wing.end.y > 12)
+	var rear: AABB = lot.global_transform * wing
+	# Allow the shared wall with the salon, but no other lot or roadside prop.
+	for other: AABB in game.building_bounds:
+		if other != rear and other != lot.global_transform * lot.buildings[1]:
+			assert(not rear.intersects(other))
+	for prop: AABB in game.roadside_solids:
+		assert(not rear.intersects(prop))
+	var batches: Array[Node] = lot.find_children("Infill *", "MeshInstance3D", false, false)
+	assert(batches.size() == 6)
+	var triangles := 0
+	for batch: MeshInstance3D in batches:
+		triangles += batch.mesh.get_faces().size() / 3
+	assert(triangles < 3000)
+	print("Venue residential wing triangles ", triangles)
 	for obstacle: AABB in lot.buildings:
 		assert(game.building_bounds.has(lot.global_transform * obstacle))
-		assert(not game._on_foot_clear(lot.to_global(Vector3(obstacle.get_center().x, .265, 2.31))))
+		var z := obstacle.get_center().z if obstacle == wing else 2.31
+		assert(not game._on_foot_clear(lot.to_global(Vector3(obstacle.get_center().x, .265, z))))
 	for i in range(32):
 		var door := Vector3(3.24, .265, lerpf(9.2, 2.92, i / 31.0))
 		var apron := Vector3(lerpf(3.24, -4.87, i / 31.0), .265, 3.39)
@@ -120,7 +139,7 @@ func run() -> void:
 	work.update(1.0, 0.0)
 	assert(work.winter_coverage_at(sample_point) == Vector2.ZERO)
 	assert(not stone.get_shader_parameter("work_map_active"))
-	print("VENUE_OK: sign, corner glazing, stylist, two stations, three solids 96 approach points and winter work reset")
+	print("VENUE_OK: sign, corner glazing, stylist, two stations, four solids, 96 approach points and winter work reset")
 	game._finish_quit(false)
 
 func _check_landing(arrays: Array) -> void:

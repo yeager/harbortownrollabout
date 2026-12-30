@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Connect Venue to a residential wing and verify its stair landing, access, materials and rendering cost](model-reviews/venue-whole-building-20261227.md#residential-wing).
 - [x] [Share four meshes across the 24 fuel nozzles, benchmark assembly and review dispenser coverage and hose detail](model-reviews/fuel-station.md#shared-nozzle-geometry).
 - [x] [Replace the window decorations at Harbor Fuel with printed illustrations and check all seven languages](model-reviews/fuel-station.md#printed-window-posters).
 - [x] [Shape three distinct standard quay faces using the local Tripo portraits as references and verify feature clearance and distance detail](model-reviews/quay-residents-20261228.md#individual-face-profiles).

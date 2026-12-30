@@ -198,3 +198,26 @@ An initial three-texture trial made the doorway surround too dark and increased 
 | Rear night | 60.01 | 54.71 | 237 |
 
 Results are mixed. No general FPS or Windows conclusion follows. The whole building stays at 55/100 because the standalone silhouette and simplified surroundings still differ from the street photograph.
+
+## Residential wing
+
+The private night photograph shows apartments rising above the timber salon. Its staircase now reaches a glazed door. Two stacked balconies with dark rails overlook the salon roof. The four-storey wing uses mapped terracotta plaster, pale window trim, a stone base and forty windows with day and night glazing. The [Sickla Udde study](https://bth.diva-portal.org/smash/get/diva2%3A833276/FULLTEXT04.pdf#page=20) gives neighbourhood context. The rear elevation, floor count and dimensions are estimates.
+
+[Before and after](../verification/venue-apartments.jpg) shows the street, stair, elevated view, rear and night approach. The revised silhouette and plaster improve the provisional score from 55 to **60/100**. Shape scores 70, detail 65, colour 70, materials 60, likeness 60 and integration 70. The repeated rear windows, missing canal edge and simplified balcony railings remain visible differences.
+
+Linux Godot NG 26443087b ran in Compatibility mode with llvmpipe at 960 × 760. For each paused view the test settled four frames and timed six per block in ABBA BAAB order. Medians of the block means follow. The first comparison toggled the wing and its occluder. The second kept the wing visible and toggled only its occluder.
+
+| View | Original ms | Wing ms | Original → wing draws | Wing without → with occluder draws | Without → with occluder ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Street | 62.70 | 69.95 | 136 → 148 | 148 → 148 | 58.79 → 59.53 |
+| Landing | 58.70 | 62.44 | 102 → 113 | 113 → 113 | 70.25 → 69.18 |
+| Rear | 60.13 | 70.21 | 203 → 193 | 215 → 193 | 82.96 → 72.08 |
+| Elevated | 67.45 | 74.90 | 118 → 130 | 130 → 130 | 70.22 → 75.01 |
+| Rear corner | 79.35 | 103.39 | 813 → 726 | 830 → 726 | 103.01 → 102.29 |
+| Street at night | 64.50 | 75.39 | 93 → 101 | — | — |
+
+The five daytime occlusion pairs were pixel-identical. The opaque core removed 22 and 104 draws in the rear views. The added building still cost time in all six views. Timings varied between runs and other local checks overlapped some samples. These measurements do not establish Windows or hardware GPU performance.
+
+A discarded trial replaced the two solid layers of each window surround with open strips. It added 320 triangles without reducing draw calls. Median frame times improved in three views and regressed in three. The retained version uses six material batches and 2,534 triangles for the wing, excluding seasonal decorations.
+
+The Venue test checks those batches, four registered building solids, separation from adjacent properties and props, all 96 approach points and winter work reset. The city infill and occlusion scenarios passed with 39 destinations clear and 153 occluders inside their shells.

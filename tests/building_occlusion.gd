@@ -233,13 +233,13 @@ func verify() -> void:
 	assert(boxes.size() == 5 and solids.is_empty())
 	var plaster_count := 0
 	for site: Dictionary in game.city_infill.SITES:
-		if site.kind != "home": continue
+		if site.kind not in ["home", "salon"]: continue
 		var lot: Node3D = game.city_infill.get_node(site.id)
 		var plaster := lot.get_node("Infill plaster " + site.id) as MeshInstance3D
 		assert(plaster.is_visible_in_tree() and plaster.get_active_material(0).transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
 		var corners: PackedVector3Array = plaster.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 		var blocks := lot.find_children("Plaster shell occluder*", "OccluderInstance3D", false, false)
-		assert(blocks.size() == 2)
+		assert(blocks.size() == (1 if site.kind == "salon" else 2))
 		for block: OccluderInstance3D in blocks:
 			var size: Vector3 = block.occluder.size
 			var shell := (block.transform * AABB(-size*.5, size)).grow(.18)
@@ -249,7 +249,7 @@ func verify() -> void:
 			if shell.position.y > 1:
 				assert(shell.end.z < 3, "Leave the terrace clear")
 			plaster_count += 1
-	assert(plaster_count == 6)
+	assert(plaster_count == 7)
 	var guard = game.solid_core_camera_guard
 	var villas := game.suburban_villas.find_children("Villa occluder", "OccluderInstance3D", true, false) as Array[Node]
 	assert(villas.size() == 4)
