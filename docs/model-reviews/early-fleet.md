@@ -7,7 +7,7 @@ These [first four](../verification/early-fleet-0.jpg) and [next four](../verific
 | 3 | [Black SUV](https://commons.wikimedia.org/wiki/File%3ABMW_X5_G05_black_%282%29.jpg) | Good ride height, bright window border and wheel scale. The original broad shoulder reflection and narrow rear lamps prompted the [paint and lighting revision](#black-suv-rear-lights-and-paint). |
 | 4 | [Stockholm taxi](https://commons.wikimedia.org/wiki/File%3ATaxi_Stockholm_taxi_in_Plantskoleomr%C3%A5det-1.jpg) and [roof light](https://commons.wikimedia.org/wiki/File%3ATaxi_Stockholm.jpg) | Black estate, roof light and green side graphic read clearly. See the [door lettering correction](#taxi-door-lettering). The rear side glass still blends into the pillar. |
 | 5 | [Flatbed recovery](https://commons.wikimedia.org/wiki/File%3AFlatbed_tow_trucks_in_Germany_Towing_Tow_trucks_in_Germany_01.jpg) | The winch, textured deck and wheel lift communicate the function. The deck looks thin at the rear and the red cab lacks variation around the panel joints. The reference has different lifting gear. |
-| 6 | [Red sports saloon](https://commons.wikimedia.org/wiki/File%3A1988_BMW_M3_E30_Evolution_Red.jpg) | Quad lamps, spoiler and wheel pattern are convincing. The front valance has square ends and the headlamp surrounds look thick. |
+| 6 | [Red sports saloon](https://commons.wikimedia.org/wiki/File%3A1988_BMW_M3_E30_Evolution_Red.jpg) | Quad lamps, spoiler and wheel pattern are convincing. See the [front bumper](#sports-sedan-front-bumper) and [headlight seat](#sports-sedan-headlight-seats) revisions. |
 | 7 | [Classic estate](https://commons.wikimedia.org/wiki/File%3AVolvo245.jpg) | The long roof and bumper strips work. The pillars look heavy, the grille shallow and the lamps read as flat white panels. |
 | 8 | [Green fastback](https://commons.wikimedia.org/wiki/File%3ASAAB96-green.jpg) | Lowest likeness in this group. The curved roof ends in a conspicuous shelf, the wings blend into straight sides and the lamp blocks project beyond the body. Preserve the glass heater and cabin detail when reshaping the rear. |
 | 9 | [White electric sedan](https://commons.wikimedia.org/wiki/File%3ATesla_Model_S_Solid_White_Front.jpg) | The blank nose and slim lamps fit the reference. See the [bonnet](#electric-sedan-bonnet) and [roof](#electric-sedan-roof) revisions. |
@@ -395,3 +395,22 @@ With all three changes enabled, the wide rear sweep averaged 220.60 ms/frame aga
 In the close rear view the mean 8-bit grayscale value between the lamps fell from 93.3 to 73.7 in the original 960 × 760 crop (442, 373) to (549, 396). On the bonnet and shoulder at side step 7, pixels above 200 fell from 950 to 511 in the crop (231, 372) to (382, 396). The brighter ridge still follows the bonnet and the red guides remain visible against the tailgate. The material score rises from 60 to 65, bringing the provisional overall score to 65. The roof still looks flat in some lighting and the lenses lack internal optical detail. Wet and night conditions remain unassessed in this comparison.
 
 The filtered gallery scenario checked the four light guides under braking and measured the inner ends. The workshop test drove the SUV into the bay, applied blue paint to both driven and parked bodies and restored the factory tint. The closed-surface and traffic indicator scenarios passed.
+
+## Sports sedan headlight seats
+
+The [front detail photograph](https://hypebeast.com/2020/7/1988-bmw-m3-e30-250000-usd-bring-a-trailer-auction-red) shows separate round lamps with narrow rims. On the game model the centres are 226 mm apart. The original 230 mm rubber seats overlapped. Each new seat is 206 mm across and each metal rim extends 3 mm beyond the lens. The 20 mm gap exposes the dark backing between the seats. These are game dimensions. The lenses still wash out under strong light. Keep the 60/100 rating.
+
+![Previous left and revised right on both corners and head-on](../verification/sedan-lamp-seats.jpg)
+
+Bob reported eight watertight trim parts. Reducing the circumferential segments from 40 to 32 saved 768 triangles. All 217 other mesh nodes kept their vertex positions and transforms. The [export check](../../tools/check_sport_sedan_bumper.py) measures both gaps and all eight rim edges. Bumper, door and closed-surface checks passed. Blender 5.3.1 source and reimport checks passed with unused material and duplicate vertex warnings. Four gallery runs started, steered, braked and reversed the sedan. The first reported two leaked objects and one resource at shutdown. Three repeats including one verbose run did not reproduce it. The cause remains unknown.
+
+Linux Godot NG 26443087b on RadeonSI, Compatibility at 960 × 760, vsync off. Alternate the previous and current imported cars with directional shadows in ABBA BAAB order. Settle four frames and measure twelve per block, translating the camera 1 mm sideways each frame and returning after six steps. Reverse the camera and variant orders in a fresh process. Median block wall times in ms per frame follow.
+
+| View | First run | Reverse run |
+| --- | ---: | ---: |
+| Positive X corner | 3.255 → 3.248 | 3.249 → 3.183 |
+| Negative X corner | 2.787 → 2.775 | 2.814 → 2.764 |
+| Front | 1.580 → 1.619 | 1.617 → 1.577 |
+| Whole car | 1.467 → 1.481 | 1.478 → 1.470 |
+
+Submitted primitives decreased by 1,244 to 1,536 per frame including shadow work. Timings are mixed. No city or Windows performance conclusion follows.

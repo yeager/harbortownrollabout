@@ -262,7 +262,7 @@
 | [snow_groomer_tiller_hood.glb](<../vehicles/snow_groomer_tiller_hood.glb>) | 156 | 1 | 0 |
 | [snowmobile.glb](<../vehicles/snowmobile.glb>) | 46,844 | 16 | 0 |
 | [snowmobile_bogie.glb](<../vehicles/snowmobile_bogie.glb>) | 612 | 1 | 0 |
-| [sport_sedan.glb](<../vehicles/sport_sedan.glb>) | 74,223 | 22 | 0 |
+| [sport_sedan.glb](<../vehicles/sport_sedan.glb>) | 73,455 | 22 | 0 |
 | [sprintera_kebab.glb](<../vehicles/sprintera_kebab.glb>) | 57,854 | 18 | 2 |
 | [stainless_coupe.glb](<../vehicles/stainless_coupe.glb>) | 11,252 | 6 | 0 |
 | [sweeper_beacon.glb](<../vehicles/sweeper_beacon.glb>) | 768 | 1 | 0 |

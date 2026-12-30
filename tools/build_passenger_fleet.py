@@ -1391,10 +1391,10 @@ def build(key, length, width, axles, color, belt, cabin):
             for x in [.461,.687]:
                 lamp_x, lamp_z = side*x, belt*.73
                 gasket = cylinder("Lamp rubber seat",(lamp_x,-end-.061,lamp_z),
-                                  .115,.023,RUBBER,False,40,root)
+                                  .103,.023,RUBBER,False,32,root)
                 gasket.rotation_euler.x = math.pi/2
                 bezel = cylinder("Headlight retaining ring",(lamp_x,-end-.074,lamp_z),
-                                 .108,.018,METAL,False,40,root)
+                                 .099,.018,METAL,False,32,root)
                 bezel.rotation_euler.x = math.pi/2
                 lens_profile = [(.080,.095),(.087,.096),(.092,.091),
                                 (.096,.072),(.098,.039),(.099,.012)]

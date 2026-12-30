@@ -5,10 +5,34 @@ import bpy
 from mathutils import Vector
 
 
+def check_lamp_seats(parts):
+    def bounds(name):
+        spans = []
+        for obj in parts:
+            if obj.name.split(".")[0] == name:
+                xs = [(obj.matrix_world @ v.co).x for v in obj.data.vertices]
+                spans.append((min(xs), max(xs)))
+        assert len(spans) == 4, name
+        return sorted(spans)
+
+    seats = bounds("Lamp rubber seat")
+    rings = bounds("Headlight retaining ring")
+    lenses = bounds("Headlight")
+    for left, right in ((0, 1), (2, 3)):
+        gap = seats[right][0] - seats[left][1]
+        assert .019 < gap < .021, gap
+    for seat, ring, lens in zip(seats, rings, lenses):
+        for edge, sign in ((0, 1), (1, -1)):
+            assert .003 < sign * (ring[edge] - seat[edge]) < .005
+            assert .002 < sign * (lens[edge] - ring[edge]) < .004
+    print("Both headlight pairs have separated seats and thin concentric trim.")
+
+
 def check():
     asset = Path(__file__).resolve().parents[1] / "vehicles/sport_sedan.glb"
     bpy.ops.import_scene.gltf(filepath=str(asset))
     parts = bpy.context.selected_objects
+    check_lamp_seats(parts)
     bumper = next(part for part in parts if part.name == "Bumper")
     assert len(bumper.data.polygons) <= 188
     for side in (-1, 1):
