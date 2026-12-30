@@ -85,6 +85,12 @@ func check_crash_tow() -> void:
 	assert(game.crash_tow_truck.find_child("Blue optic*", true, false) == null)
 	assert(game.crash_tow_truck.find_children("Amber lens barrel*", "MeshInstance3D", true, false).size() == 2)
 	assert(game.tow_optics.get_shader_parameter("strength") == 1.0)
+	var focus: Vector3 = car.position + Vector3.UP * .9 + game.crash_tow_approach * 5.0 + game.crash_tow_lane_offset * .5
+	var roadside: Vector3 = car.to_global(Vector3(9, 5.2, 0)) + game.crash_tow_approach * 9.0
+	assert(game._tow_camera_clear(focus, roadside))
+	game.building_bounds.append(AABB(focus.lerp(roadside, .5) - Vector3.ONE, Vector3.ONE * 2))
+	assert(not game._tow_camera_clear(focus, roadside))
+	game.building_bounds.pop_back()
 	game._update_camera(1.0 / 60.0)
 	assert(not game.idle_camera_active and game.idle_camera_seconds == 0.0,
 		"The towing camera must end the previous idle orbit")

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Narrow roadside recovery camera clearance checks](test-reviews/camera-obstacle-grid.md#roadside-recovery)
 - [x] [Limit excavator clearance tests to nearby obstacles](test-reviews/excavator-clearance.md)
 - [x] [Skip distant bridge sections when positioning the ferry camera](test-reviews/camera-obstacle-grid.md#ferry-bridge-clearance)
 - [x] [Narrow camera obstacle searches and verify matching camera paths](test-reviews/camera-obstacle-grid.md)

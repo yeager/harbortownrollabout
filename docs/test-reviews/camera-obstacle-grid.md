@@ -28,3 +28,11 @@ On pinned Godot NG 26443087b, Linux headless, CPUs 0–7 and 16–23, record 3,5
 Measure the entire camera update during 1,500 wave-driven steps at each landing. Alternate the two functions in ABBA BAAB order and invert it at the second landing. After 20 warmup steps each variant had 740 samples per landing. Median camera update time fell from 95 to 20 microseconds at landing 0 and from 95 to 26 at landing 1. Corresponding p95 values fell from 136 to 27 and 131 to 35 microseconds. These are CPU timings for the ferry camera only.
 
 [Linux Compatibility views](../verification/bridge-camera-groups.jpg) show the two landing and two onboard viewpoints on llvmpipe with the baseline on the left. All four printed camera transforms matched. The independent launches differ in water shading and cabin occupants. The images support a framing comparison only. The ferry bridge height, idle camera and full walking route scenarios passed. The height test now compares against an ordered full scan at three near planes for every deck and beam.
+
+## Roadside recovery
+
+Query walking building cells along the projected sightline with a 5 cm margin. Retain the exact 3D segment test. On Linux Godot NG 26443087b the original scan and grid agreed on 2,000 sampled segments with a 10 m horizontal reach and 4 m rise, including 161 blocked views. The crash tow scenario passed both approaches and now tests a newly appended obstruction.
+
+At the clear approach near x = −200, alternate full camera updates in old/new/new/old groups of ten with snapping enabled. After 40 warmup rounds, 400 measured rounds gave median CPU times of 70.8 and 5.2 microseconds per update and p95 of 71.1 and 5.4. This isolated result does not measure overall FPS or Windows performance.
+
+[Before and after](../verification/tow-camera-grid.jpg) on Linux Compatibility with llvmpipe show matching vehicle framing and identical logged camera transforms.

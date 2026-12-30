@@ -33879,6 +33879,13 @@ func _update_camera(delta: float, snap_to_car := false) -> void:
 	if is_instance_valid(listener) and listener.is_inside_tree() and is_instance_valid(camera):
 		_sync_machine_listener()
 
+func _tow_camera_clear(focus: Vector3, roadside: Vector3) -> bool:
+	var area := Rect2(Vector2(focus.x, focus.z), Vector2.ZERO).expand(Vector2(roadside.x, roadside.z)).grow(.05)
+	for slot: int in _obstacle_slots_in_area(area, walking_building_grid, building_bounds.size(), walking_building_count):
+		if building_bounds[slot].intersects_segment(focus, roadside) != null:
+			return false
+	return true
+
 func _frame_camera(delta: float, snap_to_car: bool) -> void:
 	if not is_instance_valid(camera) or not is_instance_valid(ambulance): return
 	camera.fov = 58
@@ -33894,12 +33901,7 @@ func _frame_camera(delta: float, snap_to_car: bool) -> void:
 	if is_instance_valid(crash_tow_truck):
 		var focus := ambulance.position + Vector3.UP * .9 + crash_tow_approach * 5.0 + crash_tow_lane_offset * .5
 		var roadside := ambulance.to_global(Vector3(9.0, 5.2, 0.0)) + crash_tow_approach * 9.0
-		var clear := true
-		for wall in building_bounds:
-			if wall.intersects_segment(focus, roadside) != null:
-				clear = false
-				break
-		if clear:
+		if _tow_camera_clear(focus, roadside):
 			_suspend_idle_camera()
 			camera.position = roadside if snap_to_car else camera.position.lerp(roadside, 1.0 - exp(-5.0 * delta))
 			camera.look_at(focus)
