@@ -1,0 +1,78 @@
+# Ladder truck at the open station bay
+
+The [station approach](sedan-station-route.md#station-draw-cost) attributed 1,793 draws to the parked ladder truck. The open lattice above the cab, basket railings and separate lockers are visible in the [Stockholm delivery photograph](https://www.magirusgroup.com/de/en/serving-heroes/deliveries/detail/delivery/fifth-of-six-m32l-as-for-stockholm-04-2024/). Keep these details, the existing materials and the independent rescue assemblies.
+
+## Grouping the ladder
+
+Use the [focused replay setup](sedan-station-route.md#controlled-replay) with the current sports sedan and only steps 250 and 310. The private X11 server has no input method. Both trials use scripted input. In the first experiment, prepare the parked ladder truck with `tools/ladder_structure_candidate.gd` and alternate the 90 original nodes with the 11 matching groups through their visibility flags. This isolates the moving section from the [small fittings experiment](fire-truck-fittings-20261227.md). Each arrow shows original → grouped. See the [32 measured blocks](ladder-structure.csv).
+
+| Order | End step | Mean wall ms | Median block ms | Mean GPU ms | Mean draws |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Forward | 250 | 21.820 → 20.862 | 21.792 → 20.955 | 14.632 → 14.654 | 10,187.9 → 10,088.1 |
+| Forward | 310 | 22.044 → 20.376 | 21.903 → 20.720 | 13.449 → 13.374 | 9,162.8 → 9,037.1 |
+| Forward | all | 21.932 → 20.619 | 21.903 → 20.720 | 14.041 → 14.014 | 9,675.3 → 9,562.6 |
+| Reverse | 250 | 22.444 → 21.028 | 22.024 → 21.048 | 14.447 → 14.224 | 10,188.7 → 10,087.5 |
+| Reverse | 310 | 16.907 → 18.444 | 16.796 → 19.698 | 11.960 → 11.912 | 9,164.4 → 9,035.4 |
+| Reverse | all | 19.675 → 19.736 | 21.122 → 20.715 | 13.203 → 13.068 | 9,676.6 → 9,561.4 |
+| Both | all | 20.804 → 20.177 | 21.305 → 20.715 | 13.622 → 13.541 | 9,676.0 → 9,562.0 |
+
+Grouping saved about 114 draws per frame. It won 12 of 16 adjacent comparisons but mean wall time increased slightly in the reverse run. Both orders matched the same transforms. In each order four of six image pairs matched and two showed one or two background pixels changing. Those same frames differed across processes with the same representation.
+
+Run `tests/pancake_rescue.gd` with `--instanced-ladder --audit-vertices --capture-dir=<absolute directory>`. Both rescue cycles passed. Comparing the grouped image against the original in each pose gave 5 and 7 changed pixels raised, 3 and 3 stowed. The largest channel change was 127/255. Restoring the original nodes restored every pixel. Keep grouping diagnostic only.
+
+## Backface culling
+
+The first trial included the windscreen and two side panes. The game makes them transparent in `_fit_ladder_truck` after import, so the opaque-material check alone missed them. An approach capture changed 1,032 pixels around the cab. Exclude all three panes in the importer and check them explicitly in `tests/closed_vehicle_surfaces.gd`.
+
+Apply the existing closed-shell test after assigning the shutter and tyre finishes. Check every imported detail level. An independent directed-edge and component-volume check passed on 3,236 index buffers. The 814 eligible surfaces account for 112,040 of 153,190 full-detail triangles. The other 132 surfaces remain double-sided, including all six tyres and the 50 main red enamel surfaces. All 938 imported mesh nodes match the previous import in local transforms, surface arrays, detail indices, material names and albedo.
+
+Use the [isolated camera test](station-fleet-backfaces.md#alternating-isolated-views) with a 1.84 m target and camera offsets scaled by 2.05 for the truck. The close offset before scaling is (−2.8, 1.65, 1.9) m. Alternate double-sided rendering with culling on 17 materials in the same scene. Linux llvmpipe median block times follow.
+
+| View | Double-sided ms | Culled ms | Draws in both | Changed pixels at 960 × 760 |
+| --- | ---: | ---: | ---: | ---: |
+| Front | 53.466 | 60.319 | 2,844 | 20 |
+| Side | 64.086 | 63.460 | 1,993 | 2 |
+| Rear | 72.484 | 60.982 | 1,892 | 12 |
+| Deck | 87.117 | 77.386 | 1,923 | 1 |
+
+The front median rose on the software renderer. Submitted primitives stayed constant. Sparse edge differences remain on the lattice and body, up to 150 levels in a channel.
+
+Repeat on the integrated Radeon with 12 settling frames and 32 timed frames per block, reversing the sequence in a second process. All eight paired images matched pixel for pixel on this hardware. Median block means in milliseconds follow.
+
+| View | First order | Reverse |
+| --- | ---: | ---: |
+| Front | 2.624 → 2.863 | 1.752 → 1.502 |
+| Side | 2.167 → 2.315 | 1.788 → 1.659 |
+| Rear | 2.281 → 2.118 | 1.594 → 1.378 |
+| Deck | 3.502 → 3.275 | 3.136 → 2.936 |
+
+## Radeon replay
+
+Use the same two approach segments and toggle only backface culling, with the original individual ladder parts. Discard a pilot that toggled 931 surfaces including unrelated runtime cab details. In the retained trials, match by mesh identity in the imported scene, then collect the active single-sided materials in the parked truck. This covers 812 surfaces with 19 active materials. The parked representation differs from the raw import. Each arrow shows double-sided → culled. See the [measured blocks](ladder-closed.csv).
+
+| Order | End step | Mean wall ms | Median block ms | Mean GPU ms | Mean draws |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Forward | 250 | 32.187 → 32.553 | 31.948 → 33.434 | 19.641 → 19.337 | 10,187.9 → 10,188.7 |
+| Forward | 310 | 30.419 → 32.376 | 31.489 → 33.762 | 17.431 → 19.483 | 9,162.8 → 9,164.4 |
+| Forward | all | 31.303 → 32.465 | 31.829 → 33.762 | 18.536 → 19.410 | 9,675.3 → 9,676.6 |
+| Reverse | 250 | 29.948 → 29.883 | 29.651 → 28.321 | 20.225 → 20.035 | 10,188.7 → 10,187.9 |
+| Reverse | 310 | 29.670 → 27.715 | 31.168 → 29.450 | 18.407 → 17.160 | 9,164.4 → 9,162.8 |
+| Reverse | all | 29.809 → 28.799 | 30.542 → 28.337 | 19.316 → 18.598 | 9,676.6 → 9,675.3 |
+| Both | all | 30.556 → 30.632 | 31.489 → 31.290 | 18.926 → 19.004 | 9,676.0 → 9,676.0 |
+
+Both comparisons used the same transform digest `cfa331027adaeb3129f61b80c2bc2317095b385b650a294a1c3e27e48964a268` in both orders. All 1,024 measured frames per comparison retained focus. Comparing adjacent warmup blocks again showed up to two background pixels changing. At identical warmup offsets all 12 captures with the revised import matched the ungrouped captures from the original import pixel for pixel. Culling won 6 of 16 adjacent comparisons. The pooled mean increased by 0.076 ms while the median decreased by 0.199 ms. Timing moved in opposite directions between processes under variable workstation load. There is no consistent station frame time benefit. These are Linux results only.
+
+## Repeatability and gameplay
+
+Repeat the isolated Radeon comparison in four more fresh processes with alternating test order. All 24 image pairs across the [six runs](ladder-radeon.csv) matched exactly. For each run compare the median of four culled block times against the median of four double-sided block times. Negative changes are faster.
+
+| View index | View | Faster runs | Median relative change |
+| ---: | --- | ---: | ---: |
+| 0 | Front | 3/6 | −3.6% |
+| 1 | Side | 2/6 | +6.3% |
+| 2 | Rear | 4/6 | −4.9% |
+| 3 | Deck | 6/6 | −6.4% |
+
+Keep the closed-shell change for the repeatable close deck improvement, with a possible side-view penalty. The deck view improved by 4.6–9.3% across runs. Recheck the side view before extending this treatment to more trucks.
+
+The pinned Linux engine passed closed_vehicle_surfaces, ladder_finishes, ladder_lockers, parked_vehicle_lod, pancake_rescue and vehicle_gallery_drive filtered to Ladder truck. All four original-node rescue captures across two cycles matched the original import exactly at 960 × 600. The [paired images](../verification/ladder-station.jpg) show double-sided rendering on the left and culling on the right, with four isolated software views followed by the first raised and stowed Radeon views. The rating remains 60/100.

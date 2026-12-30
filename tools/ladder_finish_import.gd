@@ -9,7 +9,12 @@ func _post_import(scene: Node) -> Object:
 	super._post_import(scene)
 	# The shutters share the original metal with mirrors and instruments.
 	var finishes: Dictionary[String, StandardMaterial3D] = {}
+	var glazing := {}
 	for part: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+		# The cab becomes transparent only when the game fits the truck.
+		if part.name == &"Windscreen" or part.name.begins_with("Cab side glazing"):
+			glazing[part.mesh] = true
+			continue
 		var shutter := part.name.begins_with("Ribbed aluminium locker shutter")
 		if not shutter and not part.name.begins_with("Road tire"):
 			continue
@@ -26,4 +31,5 @@ func _post_import(scene: Node) -> Object:
 			Surface.apply_microfinish(mat, kind)
 			finishes[kind] = mat
 		part.mesh.surface_set_material(0, finishes[kind])
+	preload("res://tools/closed_enamel_import.gd").cull_closed_parts(scene, glazing)
 	return scene

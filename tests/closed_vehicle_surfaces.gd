@@ -17,6 +17,7 @@ func _initialize() -> void:
 	_check_enamel_vehicle(preload("res://vehicles/rally_coupe.glb"), 700, 67)
 	_check_enamel_vehicle(preload("res://vehicles/ambulance.glb"), 269, 328)
 	_check_enamel_vehicle(preload("res://vehicles/brandbil.glb"), 642, 67)
+	_check_enamel_vehicle(preload("res://vehicles/ladder_truck.glb"), 814, 132)
 	_check_enamel_vehicle(preload("res://vehicles/polisbil.glb"), 248, 135)
 	_check_enamel_vehicle(preload("res://vehicles/taxi.glb"), 265, 90)
 	_check_enamel_vehicle(preload("res://vehicles/luxury_suv.glb"), 186, 114)
@@ -55,6 +56,8 @@ func _check_enamel_vehicle(scene: PackedScene, expected_culled: int, expected_re
 		for surface in part.mesh.get_surface_count():
 			var material := part.get_active_material(surface) as StandardMaterial3D
 			assert(material)
+			if model_name == "ladder_truck" and (part.name == &"Windscreen" or part.name.begins_with("Cab side glazing")):
+				assert(material.cull_mode == BaseMaterial3D.CULL_DISABLED)
 			# The coupe already uses single-sided transparent glass on its two-material roof.
 			if model_name == "porsje_911_turbo86" and part.name == &"Curved roof and glazing" and material.resource_name == "Glazing":
 				assert(material.cull_mode == BaseMaterial3D.CULL_BACK)
