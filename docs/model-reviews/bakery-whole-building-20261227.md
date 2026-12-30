@@ -259,3 +259,11 @@ Rebuild with `blender -b --python-exit-code 1 --python tools/build_bakery_bracke
 Pinned Linux Compatibility on llvmpipe at 900 × 720, paused core bakery with 95 m far plane, 55° camera, ABBA BAAB, five settling frames and sixteen measured per block. Mean ms per frame were 100.50 → 97.24 close, 93.46 → 94.56 from the street and 81.20 → 85.49 at night. Draws stayed at 2,462, 792 and 105 respectively. No consistent FPS improvement. The change improves support geometry but leaves the repetitive lower walls and overall scores unchanged.
 
 A separate trial grouping 104 original stripes, plates, bolts and brackets into 32 MultiMesh nodes was discarded. Both daytime views slowed in both orders (close 98.28 → 103.96 and 97.51 → 111.47 ms, street 107.14 → 111.73 and 102.32 → 108.66 ms). The two daylight image pairs matched. The night pair differed by up to 11 channel levels.
+
+## Upper sill color
+
+[Original left and revised right](../verification/bakery-sill-color.jpg). The [Swedish timber house reference](https://scandinavianland.blogspot.com/2012/01/czerwone-domy-falurod.html) informed the contrast against the red boards. The actual tints come from the painted cream surround and warm white sill in bageri.glb. Previously the surround material covered the entire row. Each closed timber block now carries its own source tint as vertex colors, with a single exterior finish shared across all four elevations at eight sites. The rendered trim looks brighter in daylight. Roughness is shared at 0.66 instead of the sill source value of 0.65. The material and likeness limits of the whole building remain.
+
+Pinned Linux Godot NG 26443087b passed bakery_display headless and graphical with two copies, all 216 color samples per row, a single surface and original window transforms. bakery_access reached all seven western doors and bakery_contact_release passed.
+
+Isolated 900 × 720 Compatibility, llvmpipe with eight workers. BAAB ABBA with ambient fill, four settling and twelve measured frames per block. Mean ms in sheet order changed from 32.46 to 29.21, 16.94 to 15.10, 16.05 to 15.32 and 20.49 to 17.01. Draw counts remained 46, 68, 68 and 68. An earlier ABBA BAAB run without fill also favored the revised trim but left the rear in shadow. No city-wide or Windows performance claim.

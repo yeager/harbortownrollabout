@@ -40,6 +40,10 @@ func run() -> void:
 				metal[group_index].append_array(item.transform * item.mesh.get_faces())
 		var stack := bakery.find_child("Staggered chimney brickwork", true, false) as MeshInstance3D
 		var original_stack := stack.mesh
+		var trim_colors: Array[Color] = []
+		for part: MeshInstance3D in bakery.find_children("Upper window*", "MeshInstance3D", true, false):
+			trim_colors.append(part.get_active_material(0).albedo_color)
+		assert(trim_colors.size() == 9 and trim_colors.count(trim_colors[0]) in [3, 6])
 		display.install(bakery)
 		check_braces(bakery, display.awning_brace)
 		assert(stack.mesh == display.brickwork)
@@ -97,6 +101,17 @@ func run() -> void:
 		assert(glass.multimesh == display.upper_panes and glass.multimesh.instance_count == 12)
 		assert(glass.material_override == display.glazing)
 		assert(frames.multimesh.mesh.get_faces().size() == 9 * 12 * 3)
+		var timber := frames.multimesh.mesh
+		assert(timber.get_surface_count() == 1)
+		var paint := timber.surface_get_material(0) as StandardMaterial3D
+		assert(paint.vertex_color_use_as_albedo and paint.vertex_color_is_srgb)
+		assert(paint.cull_mode == BaseMaterial3D.CULL_BACK)
+		var colors: PackedColorArray = timber.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+		assert(colors.size() == 9 * 24)
+		for i in colors.size():
+			var tint := trim_colors[i / 24]
+			for channel in 3:
+				assert(absf(tint[channel] - colors[i][channel]) <= 1.0 / 255.0)
 		assert(glass.multimesh.mesh.get_faces().size() == 12 * 3)
 		# The dummy renderer returns identity for every MultiMesh transform.
 		if DisplayServer.get_name() != "headless":

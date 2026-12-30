@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Restore distinct sill colors on eight bakeries and retain one shared window trim surface](model-reviews/bakery-whole-building-20261227.md#upper-sill-color)
 - [x] [Skip back faces on closed clinic trim while retaining imported levels of detail](test-reviews/clinic-closed-trim.md)
 - [x] [Keep pickup actions clear of the reversing display and radio card](test-reviews/pickup-controls.md)
 - [x] [Keep the keyboard guide clear of the pickup monitor](test-reviews/pickup-controls.md#keyboard-guide)

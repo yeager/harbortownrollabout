@@ -183,6 +183,8 @@ func _install_upper_windows(home: Node3D) -> void:
 		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var block := BoxMesh.new()
 		block.size = Vector3.ONE
+		var colors := PackedColorArray()
+		var vertex_count: int = block.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size()
 		for frame: MeshInstance3D in frames:
 			var bounds := frame.get_aabb()
 			var fit := Transform3D(Basis.from_scale(bounds.size), bounds.get_center())
@@ -190,8 +192,20 @@ func _install_upper_windows(home: Node3D) -> void:
 				# Slope the projecting lip outward without opening a wall gap.
 				fit.basis = Basis(Vector3.RIGHT, deg_to_rad(5.0)) * fit.basis
 			surface.append_from(block, 0, frame.transform * fit)
-		surface.set_material(home.find_child("Upper window surround", true, false).get_active_material(0))
-		trim_rows = _instances(surface.commit(), 4)
+			var paint := frame.get_active_material(0) as StandardMaterial3D
+			for vertex in vertex_count:
+				colors.append(paint.albedo_color)
+		# Keep the warm white sill distinct from the cream surround in one draw.
+		var arrays := surface.commit_to_arrays()
+		arrays[Mesh.ARRAY_COLOR] = colors
+		var wood := StandardMaterial3D.new()
+		wood.vertex_color_use_as_albedo = true
+		wood.vertex_color_is_srgb = true
+		wood.roughness = .66
+		var row_mesh := ArrayMesh.new()
+		row_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		row_mesh.surface_set_material(0, wood)
+		trim_rows = _instances(row_mesh, 4)
 		metal_rows = _instances(_flashings(block), 4)
 		var lite := BoxMesh.new()
 		lite.size = panes[0].get_aabb().size
