@@ -259,7 +259,7 @@ func check_villas() -> void:
 		assert(panes.mesh is QuadMesh and panes.use_custom_data)
 		assert(panes.mesh.material == game.ward_glass)
 		assert(game.ward_glass.shader == preload("res://environment/ward_glass.gdshader"))
-		assert(frames.instance_count == panes.instance_count * 3)
+		assert(frames.instance_count == panes.instance_count * 3 + (16 if number == 14 else 0))
 		assert(sills.instance_count == panes.instance_count)
 		var rear := 0
 		for i in panes.instance_count:
@@ -269,6 +269,20 @@ func check_villas() -> void:
 			var facing := signf(pane.origin.z)
 			if facing < 0:
 				rear += 1
+				if number == 14:
+					var offset := 3 * panes.instance_count + (rear - 1) * 4
+					var sash := frame * frames.mesh.get_aabb()
+					var ledge := sill * sills.mesh.get_aabb()
+					for side in 2:
+						var jamb := _part(frames, offset + side) * frames.mesh.get_aabb()
+						assert(is_equal_approx(jamb.position.y, ledge.end.y))
+						assert(is_equal_approx(jamb.end.x if side == 0 else jamb.position.x,
+							sash.position.x if side == 0 else sash.end.x))
+					var head := _part(frames, offset + 2) * frames.mesh.get_aabb()
+					var cap := _part(frames, offset + 3)
+					assert(is_equal_approx(head.position.y, sash.end.y))
+					assert(cap.basis.z.y > 0 and cap.basis.x.length() > head.size.x)
+					assert((cap * Vector3(0, 0, -.5)).z < head.position.z)
 				assert(is_equal_approx(pane.origin.z, wall.get_aabb().position.z + wall.position.z - .138))
 			assert(is_equal_approx((pane.origin.z - frame.origin.z) * facing, .078))
 			assert(pane.basis.z.is_equal_approx(Vector3.BACK * facing))

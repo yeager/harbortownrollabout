@@ -319,7 +319,7 @@ Code-built architecture also needs its own inventory and ratings. Confirmed sour
 | Code-built villa | S | D | C | M | L | I | Provisional overall | Review status |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | [Villa 12](model-reviews/villa-timber.md#room-light-and-blinds) | 70 | 60 | 75 | 60 | 65 | 70 | **60/100** | White trim and vertical boards frame a plain rear garden. |
-| [Villa 14](model-reviews/villa-timber.md#villa-14-balcony) | 65 | 65 | 70 | 60 | 55 | 65 | **55/100** | The hips now separate the courses. Rear trim remains sparse. |
+| [Villa 14](model-reviews/villa-timber.md#villa-14-balcony) | 65 | 65 | 70 | 60 | 55 | 65 | **55/100** | [Garden window casings](model-reviews/villa-timber.md#villa-14-garden-windows) now meet the sills. The footprint remains simpler than the reference. |
 | [Villa 16](model-reviews/villa-timber.md#room-light-and-blinds) | 70 | 60 | 70 | 60 | 60 | 65 | **60/100** | Strong mono-pitch silhouette and a projecting bay. Plain rear openings. |
 | [Villa 18](model-reviews/villa-timber.md#villa-18-trim) | 65 | 65 | 70 | 60 | 55 | 65 | **55/100** | The painted band follows the cladding joint. [Side sashes now match](model-reviews/villa-timber.md#villa-18-side-sashes). [Daylight contrast improved](model-reviews/villa-timber.md#daylight-paint-and-wall-orientation). Rear wall remains sparse. |
 

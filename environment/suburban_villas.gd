@@ -177,7 +177,9 @@ func _build_lot(index: int) -> void:
 		windows.add(Vector3(x, 1.86, rear_z), lower, -1)
 		if two_storeys:
 			windows.add(Vector3(x, 4.34, rear_z), Vector2(1.32, 1.24), -1)
-	if index == 3:
+	if index == 1:
+		windows.add_rear_casings()
+	elif index == 3:
 		_villa18_trim(lot, width, depth, wall_height, first_lap, windows)
 	var pane := QuadMesh.new()
 	pane.size = Vector2.ONE
@@ -522,6 +524,24 @@ class WindowBatch:
 		frames.append(Transform3D(Basis.from_scale(Vector3(size.x, .062, .046)), at + out * .088 + Vector3.UP * .20))
 		sills.append(Transform3D(Basis.from_scale(Vector3(size.x + .19, .088, .22)),
 			at + Vector3.DOWN * size.y * .50 + out * .07))
+
+	func add_rear_casings() -> void:
+		# Append after the sash triples so pane indices stay stable.
+		for i in panes.size():
+			if panes[i].basis.z.z > 0:
+				continue
+			var sash := frames[i * 3]
+			var width := sash.basis.x.length()
+			var height := sash.basis.y.length()
+			var head := sash.origin + Vector3.UP * (height * .5)
+			for side in [-1, 1]:
+				var jamb := sash.origin + Vector3(side * (width * .5 + .042), .022, -.012)
+				frames.append(Transform3D(Basis.from_scale(Vector3(.084, height - .044, .136)), jamb))
+			frames.append(Transform3D(Basis.from_scale(Vector3(width + .21, .14, .15)),
+				head + Vector3(0, .07, -.014)))
+			# Shed rain toward the garden beyond the face of the head board.
+			var slope := Basis(Vector3.RIGHT, -deg_to_rad(10)).scaled_local(Vector3(width + .29, .042, .235))
+			frames.append(Transform3D(slope, head + Vector3(0, .151, -.055)))
 
 	func install(lot: Node3D, trim: Material, glass: Material, stone: Material, house: int) -> void:
 		install_boxes(lot, "Window frames", frames, trim)

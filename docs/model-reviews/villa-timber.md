@@ -167,3 +167,11 @@ The [Caparol timber house](https://www.caparolfarg.se/mala-utomhus-1/inspiration
 Both gables used to face the garden. The street triangles now face +Z and the garden triangles face −Z. The siding shader culls back faces on walls, bays and courtyard prisms. The roof remains two-sided. Triangle construction now takes the final material directly, avoiding an unrelated change to a shared material. Headless checks verified both face normals on villas 12, 16 and 18, the hipped roof exception at 14 and access to 39 infill destinations.
 
 An isolated box and prism test compared the same paint with culling disabled and enabled. Linux Godot NG Compatibility, eight llvmpipe workers, ABBA BAAB, four settling and twelve measured frames per block. Mean ms changed from 9.79 to 9.76, 11.74 to 8.55, 14.22 to 14.59 and 16.14 to 13.45. Between three and eight pixels changed per view. Mixed results do not establish city FPS gains.
+
+## Villa 14 garden windows
+
+The [window crown and muntin photograph](https://www.pinterest.com/pin/690106342872086502/) informed the stepped profile. The earlier [hipped house reference](https://www.eksjohus.se/husmodeller/balans-vinkel-valm/) still differs in plan and balcony proportions. Likeness remains 55.
+
+[Original left and revised right](../verification/villa14-casings.jpg). Two painted jambs per opening meet the existing sill. A wider head board supports a projecting cap pitched ten degrees toward the garden. All sixteen pieces share the existing frame MultiMesh, adding 192 triangles. The villa test checks jamb and sill contact, the head height, cap width, projection and slope.
+
+The pinned Linux Godot NG Compatibility run toggled the appended instances on the same house with a 32 m camera limit. After four settling frames the full-view draw counts matched for each pair at 1,275, 1,177, 1,512 and 671. The final pair shows the night setting. Unchanged draw counts do not establish equal frame times.
