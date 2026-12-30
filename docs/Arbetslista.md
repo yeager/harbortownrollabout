@@ -1,7 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
 - [x] [Fit solid rear lamp housings to the black SUV, widen the inner lights and reduce paint glare](model-reviews/early-fleet.md#black-suv-rear-lights-and-paint).
-- [ ] Investigate the [wide rear SUV slowdown](model-reviews/early-fleet.md#black-suv-rear-lights-and-paint) on hardware with matched camera paths and GPU timings.
+- [x] [Compare the wide rear SUV view on Radeon hardware and evaluate wheel batching](test-reviews/suv-radeon.md).
 - [x] [Clear the police minibus handles and simplify translated vehicle lettering](test-reviews/flat-vehicle-markings.md).
 - [x] [Fit both taxi door markings to the panels and verify all seven languages](model-reviews/early-fleet.md#taxi-door-lettering).
 - [x] [Compare 810 closed patrol, minibus and taxi surfaces on four city camera sweeps](test-reviews/police-taxi-backfaces.md).

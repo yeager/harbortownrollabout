@@ -386,7 +386,7 @@ To separate the three changes, repeat the wide rear sweep with local camera offs
 | Backface culling | 194.66 → 197.96 | 748.75 → 741.48 |
 | Rear meshes | 186.39 → 206.23 | 714.61 → 775.62 |
 
-With all three changes enabled, the wide rear sweep averaged 220.60 ms/frame against 205.71 with all disabled. The largest pooled difference coincided with the rear meshes. The individual blocks varied from 132 to 245 ms/frame, and the rear meshes alone averaged 198.27 ms/frame. These data do not establish which individual mesh causes the difference. Keep the wide rear slowdown open for a hardware-rendered comparison. There is no overall FPS claim or Windows result here.
+With all three changes enabled, the wide rear sweep averaged 220.60 ms/frame against 205.71 with all disabled. The largest pooled difference coincided with the rear meshes. The individual blocks varied from 132 to 245 ms/frame, and the rear meshes alone averaged 198.27 ms/frame. These data do not establish which individual mesh causes the difference. [Radeon hardware measurements](../test-reviews/suv-radeon.md) show a much smaller difference. There is no overall FPS claim or Windows result here.
 
 ### Visual assessment
 
