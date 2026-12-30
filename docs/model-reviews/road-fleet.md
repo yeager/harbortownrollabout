@@ -202,9 +202,17 @@ Export triangles per object, with wheel counts per wheel.
 | renaud_tindra | 2544 | 7988 | 152 | 40 | 880 | 512 | 416 | 88 |
 | skova_otta | 3028 | 6992 | 64 | 40 | 960 | 512 | 416 | 64 |
 | toya_ylva | 2680 | 7368 | 88 | 40 | 900 | 512 | 416 | 88 |
-| voksmark_glimt | 3028 | 6896 | 88 | 40 | 920 | 512 | 416 | 64 |
+| voksmark_glimt | 3028 | 7040 | 88 | 40 | 920 | 512 | 416 | 64 |
 | volva_sal | 3028 | 7036 | 104 | 40 | 960 | 512 | 416 | 176 |
 
 Godot NG 26443087b on Linux Compatibility, eight llvmpipe workers at 900 × 720, isolated imports with a moving camera. Each block settled for three frames and measured six. Toggle only the glazing culling mode. ABBA means across ten vehicles fell from 37.53 to 33.07 ms and 34.99 to 29.58 ms by angle. BAAB with reversed model order gave 37.56 to 33.23 and 34.67 to 30.36 ms. All twenty view pairs improved in each run, with unchanged draw counts. These close-ups do not predict full-city or Windows FPS.
 
 The everyday car scenario checks the two faces on four sides for both traffic and player instances. Both driver fits passed. The traffic scenario reported zero moving and parked overlap with 16,000 bridge contact samples.
+
+## Family hatchback rear window
+
+Road ID 69 uses the [rear photograph](https://www.cocarscanada.ca/inventory/2015-volkswagen-golf-trendline/176/) for the pillar taper, lower glass seal and parked wiper. The [four Linux Compatibility views](../verification/family-hatch.jpg) compare the original GLB on the left with the revision on the right. The projecting corners are gone. The separate rectangular reverse lights and abrupt lamp edges still need work, so the provisional rating stays at 55/100.
+
+Bob and Blender now tuck the side pressing into the tail, taper the pillar and keep the inner shoulder inside the outer contour. The curved seal clears the glass end caps. The stationary wiper and seal add 144 triangles to Fittings without another material. The complete model has 14,868 triangles including four wheels.
+
+Blender 5.3.1 game QA passed on source and reimported GLB. Four random-colour and wire views were reviewed. Retain the 19 opposing fitting contacts and two enamel contacts to keep the mating parts closed. Split export vertices preserve shading and UV seams. All ten source and ten GLB wheel sweeps were clear. Godot NG 26443087b verified 244 imports, both driver fits and moving traffic with zero overlap. No frame rate improvement is claimed.

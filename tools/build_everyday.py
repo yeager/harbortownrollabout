@@ -148,6 +148,8 @@ def build(i,label,l,b,w,r,h,n,t):
     for s in (-1,1):
         # Both Bob pressings retain the negative space swept by the tyres.
         points,faces=parts[label]
+        if label == "Glimt":
+            points = [(x-.086 if z > l-.29 and Y > .99 else x,Y,z) for x,Y,z in points]
         paint.add([(s*(x-(sweep+.043)*max(0,(abs(z)-l+.418)/.302)**1.64),Y,z)
                    for x,Y,z in points],faces,white)
         stations = [a+(d-a)*k/12 for k in range(13)]
@@ -166,9 +168,14 @@ def build(i,label,l,b,w,r,h,n,t):
             Y=belt(d)*(1-v)+t*v+.035*sin(pi*v)
             width=w+bulge(z)-(.066+sweep*.206)*v**3
             low=max(2*r-.017,Y-.247)
+            if label == "Glimt":
+                # Carry the shoulder into the rounded tail instead of a pointed return.
+                Y += .034 * (1-v)
+                width -= .035 * v
+            inner = min(w-.187, width-.094) if label == "Glimt" else w-.187
             haunch.append([(s*x,hi,z) for x,hi in
                            [(w-.178,low-.021),(width-.009,low),(width+.003,Y-.129),
-                            (width-.012,Y-.078),(width-.071,Y-.036),(w-.187,Y-.042)]])
+                            (width-.012,Y-.078),(width-.071,Y-.036),(inner,Y-.042)]])
         paint.loft(haunch,white)
         trim.loft([[(s*(w+dx),belt(z)+dy,z) for dx,dy in
                     [(-.1,.014),(-.057,.002),(-.05,.024),(-.088,.045)]]
@@ -234,7 +241,8 @@ def build(i,label,l,b,w,r,h,n,t):
                 z = [z0,pp-.068*v,z1][post]
                 wide = [.056+.025*v,.048,rear*(.83-.23*v)][post]
                 lo = Y+(1-v)*(belt(z)-h)-.017+.024*v
-                rings.append([(s*(x+dx),lo,z+wide*k) for dx,k in
+                return_scale = .36 + .36*v if label == "Glimt" and post == 2 else 1
+                rings.append([(s*(x+dx),lo,z+wide*k*return_scale) for dx,k in
                               [(-.054,-.95),(.016,-1),(.038,-.74),(.038,.74),(.009,1),(-.054,.94)]])
             dark = post==1 or (i in (1,7) and post==2)
             (trim if dark else paint).loft(rings,DARK if dark else white)
@@ -308,6 +316,17 @@ def build(i,label,l,b,w,r,h,n,t):
             rings.append([(x*X,high,z+sign*(dz+.056*(1-X**2))) for dz,path in
                          [(-.009,range(-4,5)),(.009,range(4,-5,-1))] for j in path for X in [j*.246]])
         glass.loft(rings,'9cc5db')
+    if label == "Glimt":
+        # Follow the backlight's camber, including the lip above the tailgate.
+        sill = belt(d) + .032
+        trim.loft([[(x, sill + dy, d - .038 + .056*(1-fraction**2) + dz)
+                    for dy,dz in [(-.019,-.023),(-.019,.021),(.036,.017),(.036,-.02)]]
+                   for j in range(-4,5) for fraction in [j*.242] for x in [(w-.074)*fraction]], DARK)
+        trim.rod((0,sill+.017,d+.015),(0,sill+.042,d+.050),.031,TYRE,10)
+        trim.rod((0,sill+.042,d+.050),(.34,sill+.083,d-.011),.017,DARK,6)
+        trim.loft([[(x,sill+.084+dy,d-.026-.056*(x/(w-.074))**2+dz)
+                    for dy,dz in [(-.011,-.014),(-.011,.012),(.011,.009),(.011,-.014)]]
+                   for x in (.12,.34,.57)], TYRE)
     trim.box((0,seat+.25,-.873),(1.012,.367,.336),DARK,.075)
     trim.box((0,seat+.445,-.831),(1.352,.089,.37),TRIM,.081)
     trim.box((0,seat+.373,-.697),(.315,.199,.063),DARK,.031)

@@ -276,7 +276,7 @@
 | [tree_spade_reservoir.glb](<../vehicles/tree_spade_reservoir.glb>) | 116 | 1 | 0 |
 | [trionn_530.glb](<../vehicles/trionn_530.glb>) | 71,012 | 17 | 0 |
 | [viarello_huntsman.glb](<../vehicles/viarello_huntsman.glb>) | 68,624 | 23 | 0 |
-| [voksmark_glimt.glb](<../vehicles/voksmark_glimt.glb>) | 11,964 | 6 | 0 |
+| [voksmark_glimt.glb](<../vehicles/voksmark_glimt.glb>) | 12,108 | 6 | 0 |
 | [volva_sal.glb](<../vehicles/volva_sal.glb>) | 12,272 | 6 | 0 |
 | [vovlo_434.glb](<../vehicles/vovlo_434.glb>) | 144,939 | 28 | 0 |
 | [watering_tanker_tandem_guard.glb](<../vehicles/watering_tanker_tandem_guard.glb>) | 84 | 1 | 0 |
