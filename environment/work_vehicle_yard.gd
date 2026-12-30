@@ -666,8 +666,7 @@ func _build_milling_truck() -> void:
 	_update_milling_truck(0.0)
 
 func _fit_milling_truck_driver(model: Node3D) -> void:
-	for pane in ["Wide windscreen", "Door window*"]:
-		city._fit_occupant_glazing(model, pane, "Grey blue laminated cab glazing")
+	preload("res://vehicles/construction_truck_cab.gd").apply_glazing(model, Color(.18, .28, .33, .33))
 	var head: Vector3 = Basis(Vector3.UP, PI) * city.PLAYER_DRIVER_HEADS[city.TIPPER]
 	# The milling assistant is smaller than the playable tipper driver.
 	# Place the hips on a low cushion above the imported cab floor.

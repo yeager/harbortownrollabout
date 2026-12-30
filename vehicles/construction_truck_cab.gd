@@ -58,14 +58,17 @@ static func build(city: Node3D, cab: Node3D, chassis: Node3D, seat_drop := 0.0) 
 	city._tube_between(cab, Vector3(-.56, 2.13, -3.44), wheel.position, .033, city._material(rubber, .73))
 
 
-static func apply_glazing(chassis: Node3D) -> void:
+static func apply_glazing(chassis: Node3D, tint := Color(.30, .41, .47, .24)) -> void:
 	for pattern in ["Wide windscreen*", "Door window*"]:
 		for pane: MeshInstance3D in chassis.find_children(pattern, "MeshInstance3D", true, false):
 			if pane.name.begins_with("Door window") and ("pillar" in pane.name or "surround" in pane.name or "seal" in pane.name):
 				continue
 			var glass := pane.get_active_material(0).duplicate() as StandardMaterial3D
 			glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			glass.albedo_color = Color(.30, .41, .47, .24)
+			glass.albedo_color = tint
+			# The tipper has sealed panes with distinct interior and exterior faces.
+			if chassis.scene_file_path == "res://vehicles/tipper.glb":
+				glass.cull_mode = BaseMaterial3D.CULL_BACK
 			pane.set_surface_override_material(0, glass)
 
 

@@ -35,3 +35,16 @@ Godot NG 26443087b on Linux Compatibility, eight llvmpipe workers at 900 × 720.
 The driver and steering assembly rise together by 171 mm. The steering rake scenario checks cushion contact with floor and hips, torso support, more than 50 mm hair clearance, both palm positions, cuff clearance and the spindle joint. The solid shell encloses the hidden boots. The face and jacket retain shadows while small attached details skip separate shadow passes.
 
 The milling resume and steering scenarios passed on Godot NG 26443087b. The first seat trial increased exterior draws from 206 to 212. After removing buried boots and redundant shadow passes, a reverse-order BAAB ABBA trial using the preceding grip review settings gave 103 → 97, 109 → 100, 109 → 95 and 206 → 197 draws in image order. Mean ms changed from 67.88 to 68.09, 73.33 to 73.50, 75.29 to 68.67 and 75.07 to 80.69. The exterior remained slower despite fewer draws. No overall FPS claim. The cushion adds 80 triangles.
+
+## Tipper glass
+
+[Exterior](../verification/tipper-glass.jpg) and [playable cab](../verification/tipper-glass-inside.jpg), original left, revised right. The [tipper reference](https://www.olx.pl/motoryzacja/q-actros-kiper/) informed the check for visible occupants through tinted windows. The closed pane meshes from tools/truck_cab_glazing.py have separate interior and exterior surfaces. Both previously blended at once. Cull the far face only on the tipper scene and retain the original tint values for each truck. The playable view uses an 80 m far plane for inspection.
+
+Pinned Linux Godot NG 26443087b, Compatibility, eight llvmpipe workers at 900 × 720, moving camera, four settling and twelve measured frames per block. Mean ms in exterior image order. Each comparison kept the same draw counts. The second pass reversed both orders and aimed 17 cm lower to reproduce the earlier seat check.
+
+| Target height and order | Driver side | Front | Passenger side | Three-quarter |
+| --- | --- | --- | --- | --- |
+| 2.57 m ABBA BAAB | 70.53 → 60.35 | 102.30 → 93.28 | 62.78 → 55.06 | 89.20 → 93.12 |
+| 2.40 m BAAB ABBA | 63.25 → 51.01 | 101.88 → 92.64 | 66.40 → 50.11 | 84.46 → 81.11 |
+
+The side and front views improved in both trials. The wider view was mixed. Other checks overlapped some measurements. No full-city or Windows performance inference. The wiper test now checks the nearest face from both directions through each pane on both trucks. All 129 wiper poses, parking, construction truck seating, heavy recovery glazing and milling checkpoint scenarios passed.
