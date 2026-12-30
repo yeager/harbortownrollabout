@@ -126,9 +126,36 @@ def wrap_bumper(body):
     body.loft(rings, TYRE)
 
 
+def upholstery(body):
+    # Keep the original hip height. The rolled edge drops away behind each knee.
+    body.loft([[(x,.714+h*scale,z) for z,h in
+                [(-.085,-.012),(-.079,.024),(-.048,.049),(.036,.056),
+                 (.32,.056),(.411,.041),(.43,.012),(.415,-.045),(-.047,-.055)]]
+               for x,scale in [(-.653,.48),(-.633,.84),(-.585,1),(.585,1),(.633,.84),(.653,.48)]],
+              "d4ae7c")
+    # Two padded backrests with an inset centre panel and a contrasting welt.
+    for side in (-1,1):
+        cx = side*.317
+        for width,front,base,height,colour in [(.306,.424,.818,.519,"b28a60"),
+                                              (.253,.409,.869,.429,"f2dfbb")]:
+            body.loft([[(cx+u*width*scale,base+height*v,front+depth+.047*v)
+                        for u,depth in [(-1,.03),(-.93,.009),(-.58,0),(.58,0),(.93,.009),
+                                        (1,.03),(.966,.087),(.85,.105),(-.85,.105),(-.966,.087)]]
+                       for v,scale in [(0,.836),(.05,.98),(.19,1),(.83,.979),(.954,.92),(1,.777)]],
+                      colour)
+        for h in (.998,1.048,1.098):
+            z = .409+.047*(h-.869)/.429
+            body.rod((cx-.164,h,z),(cx+.164,h,z),.004,"ceab81",6)
+
+
 def build():
     car = Vehicle("golf_cart")
-    car.glass.use_backface_culling = True
+    # One packed material for the chassis, rolling wheels and steering assembly.
+    car.paint = finish("Cart fittings",palette=[
+        (.61,.02,[TRIM,DARK]),(.83,0,[TYRE]),(.31,.77,[STEEL,LIGHT]),
+        (.54,0,["d4ae7c","b28a60","f2dfbb","ceab81"]),
+        (.35,0,["f0e2c6"]),(.79,0,["c37035","336f86"]),
+        (.24,0,["9ac733","324d41"]),(.43,0,[])])
     car.root.rotation_euler.z = pi
     body = car.static
     panels = Batch()
@@ -138,7 +165,7 @@ def build():
     body.box((0,.209,.017),(.674,.126,1.945),TRIM,.049)
     body.box((0,.298,-.247),(1.343,.071,.697),DARK,.084)
     for i in range(14):
-        body.box((-.557+i*.086,.333,-.286),(.024,.012,.554),TRIM,.008)
+        body.box((-.557+i*.086,.333,-.286),(.024,.012,.554),TRIM)
     body.box((0,.487,-.831),(.666,.523,.422),TRIM,.066)
     body.box((0,.43,.891),(.766,.377,.641),TRIM,.05)
     for x in (-.225,.225):
@@ -146,8 +173,7 @@ def build():
     wrap_bumper(body)
     body.box((0,.292,-1.337),(.611,.069,.032),STEEL,.015)
     # Padded bench and arm rests. Both footwells are open to the side.
-    body.box((0,.714,.172),(1.307,.112,.509),"e6d3ac",.079)
-    body.box((0,1.078,.483),(1.249,.493,.136),"eadab8",.064)
+    upholstery(body)
     for side in (-1,1):
         x = side*.607
         body.rod((x,.686,.387),(x,.945,.363),.019,STEEL)
@@ -184,7 +210,7 @@ def build():
         pivot("Front flasher "+str(s),car.root,(s*.447,.635,-1.278))
         pivot("Rear flasher "+str(s),car.root,(s*.447,.777,1.222))
     panels.build("Cart enamel",car.root,enamel("Cart enamel","286553"),smooth=True)
-    car.save()
+    car.save(closed_shells=True)
 
 
 if __name__ == "__main__":

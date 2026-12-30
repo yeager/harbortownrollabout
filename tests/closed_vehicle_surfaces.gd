@@ -5,7 +5,7 @@ const Game := preload("res://scripts/main.gd")
 
 func _initialize() -> void:
 	var total := 0
-	for id in Game.TOURING_CARS + [Game.TUK_TUK, Game.MOTOCROSS, Game.TRAIL_BUGGY]:
+	for id in Game.TOURING_CARS + [Game.TUK_TUK, Game.MOTOCROSS, Game.TRAIL_BUGGY, Game.GOLF_CART]:
 		var path: String = Game.VEHICLE_SCENES_ALL[id]
 		var instance := (load(path) as PackedScene).instantiate()
 		var count := 0

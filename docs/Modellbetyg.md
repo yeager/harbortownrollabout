@@ -112,7 +112,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Compact crossover | 65 | 60 | 75 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 73](model-reviews/road-fleet.md#remaining-street-trim-checks) |
 | Compact SUV | 60 | 55 | 70 | 60 | 55 | 75 | **55/100** | 45 | [Road ID 74](model-reviews/road-fleet.md#everyday-trim-materials) |
 | Passenger van | 70 | 65 | 65 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 75](model-reviews/road-fleet.md#everyday-trim-materials) |
-| Golf cart | 75 | 65 | 75 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 76](model-reviews/road-fleet.md) |
+| Golf cart | 75 | 70 | 75 | 65 | 70 | 75 | **65/100** | 35 | [Road ID 76](model-reviews/golf-cart.md#upholstery-and-materials) |
 | Tuk-tuk | 75 | 70 | 80 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 77](model-reviews/city-and-course-vehicles.md) |
 | Performance 4x4 | 70 | 65 | 70 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 78](model-reviews/city-and-course-vehicles.md) |
 | Motocross bike | 75 | 75 | 75 | 60 | 65 | 65 | **60/100** | 40 | [Road ID 79](model-reviews/motocross.md) |
@@ -307,7 +307,7 @@ All 105 gallery slots have a provisional six-axis review. Links in the final col
 | 93 | Compact crossover | Road ID 73 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 94 | Compact SUV | Road ID 74 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 95 | Passenger van | Road ID 75 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 96 | Golf cart | Road ID 76 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 96 | Golf cart | Road ID 76 | [Provisional 65/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 97 | Tuk-tuk | Road ID 77 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 98 | Performance 4x4 | Road ID 78 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 99 | Motocross bike | Road ID 79 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
