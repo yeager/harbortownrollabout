@@ -242,7 +242,7 @@ def buggy(car, paint):
         body.box((0,.544+i*.039,-1.383),(.51,.012,.034),STEEL)
 
 
-def lamps(car,kind,nose,end,head,tail,reverse):
+def lamps(car,paint,kind,nose,end,head,tail,reverse):
     body = car.static
     low = kind in (MUSCLE,GT,SS)
     bug = kind==BUGGY
@@ -250,6 +250,9 @@ def lamps(car,kind,nose,end,head,tail,reverse):
                    (.73,.436,.74,.703) if low else (.76,1.22,.69,.55))
     for s in (-1,1):
         for label,x,y,z in [("Front",fx,fy,nose),("Rear",rx,ry,end)]:
+            if kind==GT and label=="Front":
+                pivot(f"Front flasher {s}",car.root,(s*.765,.636,nose-.038))
+                continue
             # Bring the housing forward of the bumper or moulded wheel arch.
             offset = ({BUGGY:.084, TRAIL:.032, SS:.047}.get(kind,0)
                       if label=="Front" else (-.049 if bug else 0))
@@ -340,15 +343,28 @@ def lamps(car,kind,nose,end,head,tail,reverse):
             body.box((0,1.642-.061*i,.795+.106*i),(1.442+.019*i,.045,.147),BLACK,.012)
         body.box((0,.614,end-.016),(1.795,.131,.078),BLACK)
     elif kind==GT:
-        body.box((0,.632,nose+.05),(1.821,.246,.14),BLACK,.061)
+        # Painted chin spoiler and recessed lower air intake.
+        paint.box((0,.337,nose+.032),(1.878,.222,.236),"ffffff",.104)
+        body.box((0,.341,nose-.088),(1.115,.106,.019),BLACK)
+        for y in (.321,.36):
+            body.box((0,y,nose-.098),(1.087,.009,.009),TRIM)
+        body.box((0,.636,nose+.05),(1.821,.207,.14),BLACK,.061)
         for s in (-1,1):
-            body.box((s*.117,.633,nose-.024),(.213,.135,.038),STEEL,.016)
-            for i in range(6):
-                body.box((s*(.047+i*.028),.633,nose-.045),(.017,.117,.012),BLACK)
-            body.box((s*.596,.923,-2.179),(.389,.228,.319),"243d55",.064)
-            body.box((s*.596,.937,-2.343),(.355,.179,.038),BLACK)
-            head.box((s*.596,.94,-2.368),(.304,.122,.021),"ffffff")
-            body.box((s*.648,.621,nose-.027),(.349,.081,.026),LIGHT)
+            body.box((s*.092,.633,nose-.024),(.169,.117,.038),LIGHT,.016)
+            for i in range(5):
+                body.box((s*(.035+i*.029),.633,nose-.045),(.021,.097,.012),BLACK)
+            # Taper the covers back into the bonnet above the paired optics.
+            body.loft([[(s*x,y,z) for x,y in ((.403,.798),(.789,.798),
+                        (.781,h),(.411,h))] for z,h in ((-2.343,1.025),(-1.913,.925))],BLACK)
+            paint.loft([[(s*x,y,z) for x,y in ((.397,h-.029),(.795,h-.029),
+                         (.784,h),(.408,h))] for z,h in ((-2.355,1.049),(-1.88,.937))],"ffffff")
+            for x,r in ((.509,.066),(.68,.077)):
+                body.rod((s*x,.937,-2.337),(s*x,.937,-2.353),r,STEEL,16)
+                head.rod((s*x,.937,-2.35),(s*x,.937,-2.36),r-.01,"ffffff",16)
+            body.box((s*.456,.636,nose-.027),(.469,.11,.026),LIGHT)
+            body.box((s*.765,.636,nose-.026),(.141,.109,.024),"ff9d29")
+            body.box((s*.623,.636,nose-.041),(.009,.103,.008),TRIM)
+            body.box((s*.706,.345,nose-.087),(.201,.072,.018),LIGHT)
     else:
         body.box((0,1.029,nose+.027),(1.824,.355,.101),BLACK,.042)
         for i in range(4):
@@ -386,7 +402,7 @@ def build(kind):
         buggy(car,paint)
     else:
         bodywork(car,paint,kind,(front,rear),r,nose,end,belt,.095 if kind in (GT,MUSCLE,SS) else .368)
-    lamps(car,kind,nose,end,head,tail,reverse)
+    lamps(car,paint,kind,nose,end,head,tail,reverse)
     for name,batch,tint in [("Buggy enamel" if kind==BUGGY else "Everyday enamel",paint,colour),
                             ("Headlight lens",head,"fff4e1"),("Tail lamp",tail,"e1302a"),
                             ("Reverse lamp",reverse,"f4f4ed")]:

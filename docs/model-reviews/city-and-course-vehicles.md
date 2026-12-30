@@ -15,7 +15,7 @@ Road IDs 77–85 extend the gallery to 105 selections. Existing IDs and save key
 | 81 | [1971 Plymouth Road Runner](https://www.mecum.com/lots/1145568/1971-plymouth-road-runner/) | Paired round lights, hood scoop, sloped hardtop and wing. The side profile still needs the original's fuller rear quarter and softer shoulder. |
 | 82 | [1976 Ford F-100](https://www.fastlanecars.com/vehicles/3598/1976-ford-f100) | Wide bright grille, round lights, single cab, two-tone sides and ribbed bed. The tailgate is simplified and fixed. |
 | 83 | [1992 Nissan Pathfinder](https://www.motortrend.com/features/0404-4wd-1992-nissan-pathfinder) | The trail SUV uses oversized 920 mm tires, arch extensions, roof bars and a rear spare. Rear glass and doors remain more upright than the reference. |
-| 84 | [BMW 850 CSi](https://www.carswp.com/images-bmw-850-csi-us-spec-e31-1993-95-174273-1280x960.htm) | Retractable-style lamps modeled in the raised position, twin grille and low hood. The greenhouse is taller to accommodate both drivers. |
+| 84 | [BMW 850 CSi](https://www.carswp.com/images-bmw-850-csi-us-spec-e31-1993-95-174273-1280x960.htm) | [Revised front](../verification/grand-tourer-lights.jpg) with tapered lamp covers, four round optics and a painted lower spoiler. The greenhouse is taller to accommodate both drivers. |
 | 85 | [1982 DeLorean](https://www.carandclassic.com/l/C1588043) | [Stainless coupe close-ups](../verification/stainless-coupe.jpg) show the folded hood, segmented lamps, black beltline, fine radial wheels and rear louvers. The doors stay closed. The metallic finish still lacks directional brushing. |
 
 ## Validation
@@ -34,5 +34,11 @@ Blender game QA passed for the sources and reimported models. We retained the op
 | muscle_coupe | Body and fittings 6152, Everyday enamel 2602, Fixed glazing 48, Headlight lens 368, Reverse lamp 152, Steering rim 416, Tail lamp 152, Tire and alloy 1196, Tire and alloy.001 1196, Tire and alloy.002 1196, Tire and alloy.003 1196 | 14674 |
 | classic_pickup | Body and fittings 5540, Everyday enamel 2636, Fixed glazing 48, Headlight lens 184, Reverse lamp 152, Steering rim 416, Tail lamp 152, Tire and alloy 1360, Tire and alloy.001 1360, Tire and alloy.002 1360, Tire and alloy.003 1360 | 14568 |
 | trail_suv | Body and fittings 6660, Everyday enamel 1500, Fixed glazing 48, Headlight lens 152, Reverse lamp 152, Steering rim 416, Tail lamp 152, Tire and alloy 2180, Tire and alloy.001 2180, Tire and alloy.002 2180, Tire and alloy.003 2180 | 17800 |
-| grand_tourer | Body and fittings 4420, Everyday enamel 2540, Fixed glazing 48, Headlight lens 24, Reverse lamp 152, Steering rim 416, Tail lamp 152, Tire and alloy 1460, Tire and alloy.001 1460, Tire and alloy.002 1460, Tire and alloy.003 1460 | 13592 |
+| grand_tourer | Body and fittings 4440, Everyday enamel 2640, Fixed glazing 48, Headlight lens 240, Reverse lamp 152, Steering rim 416, Tail lamp 152, Tire and alloy 1460, Tire and alloy.001 1460, Tire and alloy.002 1460, Tire and alloy.003 1460 | 13928 |
 | stainless_coupe | Body and fittings 5676, Everyday enamel 2472, Fixed glazing 48, Headlight lens 304, Reverse lamp 152, Steering rim 416, Tail lamp 152, Tire and alloy 1556, Tire and alloy.001 1556, Tire and alloy.002 1556, Tire and alloy.003 1556 | 15444 |
+
+## V12 grand tourer
+
+The [1993 auction photo](https://www.iconicauctioneers.com/1993-bmw-850-csi-rec15614-1-silverston-0825) and [1994 front view](https://topclassiccarsforsale.com/bmw/743328-1994-bmw-8-series-red-csi.html) guided the narrower centre grilles, full lighting strip and painted spoiler. The [street capture](../verification/grand-tourer-street.png) shows four lit lenses under tapered covers and amber indicators at the outer ends of the strip. This supersedes row two of the original sheet. The revised nose raises detail from 60 to 65 and likeness from 55 to 60. The cabin is still tall, the bumper corners are square and the lamps stay raised. Overall provisional rating 60/100.
+
+The additional 336 triangles use existing surfaces. Both source and GLB passed Blender QA with the joint and normal seam warnings above. Each passed all 136 wheel poses. Pinned Godot NG ran everyday_cars with zero failures, including the five-point lens checks, and closed_vehicle_surfaces verified 102 surfaces. The earlier culling timings predate this change.
