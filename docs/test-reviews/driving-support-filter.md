@@ -15,3 +15,13 @@ Use the same seed and throttle as above with steering 0.26 × sin(2π × step / 
 The bumper contact scenario now checks edge separation, repeated hits, ordering and source list size. It passed along with semitrailer, asymmetric shore clearance and practice driving.
 
 [Steering replay](../verification/driving-turn-filter.jpg) at the same six steps. All PNG pairs matched byte for byte and the two traces both hashed to 916ecb6b06ec50e1afac04c4e8fec8a818196643f1caa7d440baf0173b048ae5. The vehicle remained at the crossing for the last two captures in both runs. The earlier straight-drive montage was also expanded to show the last two verified frames.
+
+## Sweep projection
+
+Baseline a8a29cfe, Linux NG 26443087b. Use a single native AABB spanning the city vertically (±10 km) to reject distant obstacles. Pad by 1 cm because AABB intersection excludes touching faces. Keep the inclusive Rect2 test for survivors. The bumper scenario checks corners, different heights, an outside gap of 1 mm, duplicate order and source preservation. It passed alongside semitrailer, asymmetric shore clearance and practice driving.
+
+Replay 1,210 seed 74 fixed 60 Hz throttle steps. Compare ordered arrays for each captured query against the original loop. All matched across 168,958 candidates and 1,855 hits. Measure six passes per batch in ABBA BAAB order. The first two headless runs overlapped graphical testing and showed lower median filter time with substantial timing variation.
+
+The [six camera positions](../verification/driving-support-filter.jpg) were recaptured before and after the change. Every corresponding Linux llvmpipe PNG was byte-identical and both simulation traces matched the straight-drive hash above.
+
+After graphical testing, two more ABBA BAAB rounds gave median batch times of 90,715 and 59,024 µs (12.50 to 8.13 µs per query, about 35% lower). These isolate the filter and exclude scene rendering. Overall FPS and Windows performance remain unmeasured.

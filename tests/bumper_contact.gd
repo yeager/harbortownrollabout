@@ -15,6 +15,13 @@ func check_contact() -> void:
 		return
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
+	# Keep exact XZ contacts at different heights, including repeated corners.
+	var corner := AABB(Vector3(-101, 125, -51), Vector3.ONE)
+	var edge := AABB(Vector3(-90, -250, -48), Vector3.ONE)
+	var miss := AABB(Vector3(-89.999, 0, -48), Vector3.ONE)
+	var sweep_candidates: Array[AABB] = [corner, miss, edge, corner]
+	assert(game._sweep_obstacles(sweep_candidates, Rect2(-100, -50, 10, 5)) == [corner, edge, corner])
+	assert(sweep_candidates == [corner, miss, edge, corner])
 	# The turn query must preserve repeated hits and leave the trailer's source list intact.
 	var first_hit := AABB(Vector3(-1.999, -1, 0), Vector3.ONE)
 	var second_hit := AABB(Vector3(0, -1, 1.999), Vector3.ONE)

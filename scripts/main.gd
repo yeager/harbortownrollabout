@@ -4332,11 +4332,7 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 	# The trailer also checks obstacles outside the cab's swept footprint.
 	if can_break_post and semitrailer:
 		street_signals.remove_breakable_supports(obstacles)
-	var road_obstacles: Array[AABB] = []
-	for obstacle in obstacles:
-		if sweep_bounds.intersects(Rect2(Vector2(obstacle.position.x, obstacle.position.z),
-				Vector2(obstacle.size.x, obstacle.size.z)), true):
-			road_obstacles.append(obstacle)
+	var road_obstacles := _sweep_obstacles(obstacles, sweep_bounds)
 	if can_break_post and not semitrailer:
 		# Equal support bounds always pass or fail the sweep together.
 		street_signals.remove_breakable_supports(road_obstacles)
@@ -23536,6 +23532,20 @@ func _checkpoint_obstacle_overlap_depth(obstacle: AABB, extent: Vector2, orienta
 		return minf(minf(ambulance.position.x - wall.position.x, wall.end.x - ambulance.position.x),
 			minf(ambulance.position.z - wall.position.z, wall.end.z - ambulance.position.z))
 	return _vehicle_overlap_depth(obstacle, extent, orientation)
+
+func _sweep_obstacles(obstacles: Array[AABB], sweep_bounds: Rect2) -> Array[AABB]:
+	var road_obstacles: Array[AABB] = []
+	if obstacles.is_empty():
+		return road_obstacles
+	# AABB intersection excludes touching faces. Pad the broad phase, then
+	# retain the inclusive XZ check for exact contacts at any city elevation.
+	var broad := AABB(Vector3(sweep_bounds.position.x, -10000, sweep_bounds.position.y),
+		Vector3(sweep_bounds.size.x, 20000, sweep_bounds.size.y)).grow(.01)
+	for obstacle in obstacles:
+		if broad.intersects(obstacle) and sweep_bounds.intersects(Rect2(
+				obstacle.position.x, obstacle.position.z, obstacle.size.x, obstacle.size.z), true):
+			road_obstacles.append(obstacle)
+	return road_obstacles
 
 # Reject separated world axes before checking breakable posts or oriented overlap.
 func _append_turn_obstacles(result: Array[AABB], candidates: Array[AABB], center: Vector3, extent: Vector2) -> void:
