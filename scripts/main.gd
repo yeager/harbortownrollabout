@@ -13476,6 +13476,19 @@ func _build_marina(rail_metal: Material) -> void:
 	marina_rope_finish.set_shader_parameter("braid_contrast", .55)
 	var splice_finish := marina_rope_finish.duplicate() as ShaderMaterial
 	splice_finish.set_shader_parameter("use_laid_out_braid", true)
+	var cleat_scene := preload("res://environment/dock_cleat.glb").instantiate()
+	var cleat_mesh := (cleat_scene.find_child("Galvanised horns and foot", true, false) as MeshInstance3D).mesh
+	var deck_hardware := _deck_cleat_batch(cleat_mesh)
+	cleat_scene.free()
+	var deck_loops := _deck_cleat_batch(_deck_rope_eye(splice_finish))
+	# Keep a single small metal silhouette when the rope is under a pixel wide.
+	var distant_cleat := BoxMesh.new()
+	distant_cleat.material = cleat_mesh.surface_get_material(0)
+	distant_cleat.size = Vector3(.18, .108, .245)
+	var distant_hardware := _deck_cleat_batch(distant_cleat)
+	# Cover the splice tip as well as the plate when the loop disappears.
+	for i in deck_cleat_poses.size():
+		distant_hardware.set_instance_transform(i, deck_cleat_poses[i].translated_local(Vector3(.043, .034, 0)))
 	var splice_eye := _marina_rope_eye(splice_finish)
 	var standing_finish := marina_rope_finish.duplicate() as ShaderMaterial
 	standing_finish.set_shader_parameter("braid_origin", -.5)
@@ -13770,22 +13783,63 @@ func _build_marina(rail_metal: Material) -> void:
 			cleat.add_child(anchor)
 			cleats.append(anchor)
 		var hull_bounds := _model_bounds(boat, boat)
-		var bow_cleat := _make_box("Bow cleat mounting plate", Vector3(.145, .025, .105),
-			Vector3(-2.54, .59, 0), Color.WHITE, false, boat)
-		bow_cleat.material_override = galvanised
-		for x in [-.045, .045]:
-			var foot := _make_box("Bow cleat foot", Vector3(.039, .055, .034),
-				Vector3(x, .031, 0), Color.WHITE, false, bow_cleat)
-			foot.material_override = galvanised
-		var horns := _make_box("Bow cleat horns", Vector3(.195, .029, .041),
-			Vector3(0, .061, 0), Color.WHITE, false, bow_cleat)
-		horns.material_override = galvanised
+		var distant := MultiMeshInstance3D.new()
+		distant.name = "Distant cleats"
+		distant.multimesh = distant_hardware
+		distant.visibility_range_begin = 32.0
+		distant.visibility_range_begin_margin = 2.0
+		boat.add_child(distant)
+		for batch in [deck_hardware, deck_loops]:
+			var fittings := MultiMeshInstance3D.new()
+			fittings.multimesh = batch
+			fittings.name = "Deck cleats" if batch == deck_hardware else "Deck rope eyes"
+			boat.add_child(fittings)
+			fittings.visibility_parent = fittings.get_path_to(distant)
 		var bow_line := Marker3D.new()
-		bow_line.position = Vector3(-.027, .046, 0)
-		bow_cleat.add_child(bow_line)
+		bow_line.position = deck_cleat_poses[0] * DECK_EYE_TIP
+		boat.add_child(bow_line)
 		moorings.append({"boat":boat, "buoy":buoy, "eye":eye, "splice":splice, "splice_end":splice_end, "cleats":cleats, "bow_line":bow_line, "lines":lines, "phase":berth*1.7,
 			"heading":boat.rotation.y, "hull_bounds":hull_bounds})
 	_update_moorings(0.0)
+
+# The cleat plate extends 20 mm below its pivot before scaling.
+var deck_cleat_poses: Array[Transform3D] = [
+	Transform3D(Basis(Vector3.UP, -2.58).scaled(Vector3.ONE * .85), Vector3(-2.54, .597, 0)),
+	Transform3D(Basis(Vector3.UP, .9).scaled(Vector3.ONE * .85), Vector3(2.466, .597, -.724)),
+	Transform3D(Basis(Vector3.UP, -.9).scaled(Vector3.ONE * .85), Vector3(2.466, .597, .724)),
+]
+const DECK_EYE_TIP := Vector3(.127, .030, 0)
+
+func _deck_cleat_batch(mesh: Mesh) -> MultiMesh:
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.mesh = mesh
+	batch.instance_count = deck_cleat_poses.size()
+	for i in deck_cleat_poses.size():
+		batch.set_instance_transform(i, deck_cleat_poses[i])
+	return batch
+
+func _deck_rope_eye(finish: Material) -> ArrayMesh:
+	# Common tangent from the narrow splice to the two cast feet.
+	const POST := Vector2(0, .044)
+	const TIP := Vector2(.106, 0)
+	const BEND := .042
+	const NOSE := .021
+	var span := TIP - POST
+	var tangent := span.angle() + acos((BEND - NOSE) / span.length())
+	var centers := PackedVector3Array()
+	var normals := PackedVector3Array()
+	for i in 12:
+		var nose := i <= 3
+		var angle := tangent * i / 3.0 if nose else lerpf(tangent, PI, (i - 4) / 7.0)
+		var radial := Vector2.from_angle(angle)
+		var point := (TIP if nose else POST) + radial * (NOSE if nose else BEND)
+		centers.append(Vector3(point.x, DECK_EYE_TIP.y, point.y))
+		normals.append(Vector3(radial.x, 0, radial.y))
+	for i in range(11, -1, -1):
+		centers.append(centers[i] * Vector3(1, 1, -1))
+		normals.append(normals[i] * Vector3(1, 1, -1))
+	return _braided_eye(finish, centers, normals, Vector3.ZERO, .017, 8)
 
 const MOORING_EYE_RADIUS := .047
 const SPLICE_REACH := .046
@@ -13793,13 +13847,7 @@ const SPLICE_BEND := .0255
 
 func _marina_rope_eye(finish: Material) -> ArrayMesh:
 	const STATIONS := 32
-	const SIDES := 10
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	surface.set_material(finish)
-	# Lay out the braid by arc length so it does not bunch at the narrow ends.
 	var centers := PackedVector3Array()
-	var distance := PackedFloat32Array([0.0])
 	# A round bend fits around the stock. Taper both legs into the splice.
 	var normals := PackedVector3Array()
 	for station in range(STATIONS + 1):
@@ -13819,21 +13867,30 @@ func _marina_rope_eye(finish: Material) -> ArrayMesh:
 			var width := lerpf(SPLICE_BEND, .016, smoothstep(0, 1, t))
 			centers.append(Vector3(.124 * t, 0, side * width))
 			normals.append(Vector3((SPLICE_BEND - .016) * 6.0 * t * (1.0 - t), 0, .124 * side).normalized())
-		if station > 0:
-			distance.append(distance[-1] + centers[station].distance_to(centers[station - 1]))
+	return _braided_eye(finish, centers, normals, Vector3.RIGHT * SPLICE_REACH, .013, 10)
+
+func _braided_eye(finish: Material, centers: PackedVector3Array, normals: PackedVector3Array,
+		origin: Vector3, radius: float, sides: int) -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_material(finish)
+	# Lay out the braid by arc length so it does not bunch at the narrow ends.
+	var distance := PackedFloat32Array([0.0])
+	for station in range(1, centers.size()):
+		distance.append(distance[-1] + centers[station].distance_to(centers[station - 1]))
 	var braid_cycles := roundf(distance[-1] / .034)
-	for station in range(STATIONS + 1):
+	for station in centers.size():
 		var outward := normals[station]
-		for side in range(SIDES + 1):
-			var ring := TAU * float(side) / SIDES
+		for side in range(sides + 1):
+			var ring := TAU * float(side) / sides
 			var normal := outward * cos(ring) + Vector3.UP * sin(ring)
 			surface.set_normal(normal)
-			surface.set_uv(Vector2(float(side) / SIDES, distance[station] / distance[-1] * braid_cycles))
-			surface.add_vertex(Vector3.RIGHT * SPLICE_REACH + centers[station] + normal * .013)
-	for station in STATIONS:
-		for side in SIDES:
-			var first := station * (SIDES + 1) + side
-			var following := first + SIDES + 1
+			surface.set_uv(Vector2(float(side) / sides, distance[station] / distance[-1] * braid_cycles))
+			surface.add_vertex(origin + centers[station] + normal * radius)
+	for station in centers.size() - 1:
+		for side in sides:
+			var first := station * (sides + 1) + side
+			var following := first + sides + 1
 			for index in [first, following, first + 1, first + 1, following, following + 1]:
 				surface.add_index(index)
 	return surface.commit()
@@ -14467,8 +14524,7 @@ func _update_moorings(delta: float) -> void:
 		bow_rope.transform = Transform3D(bow_basis.scaled_local(Vector3(1, bow_start.distance_to(bow_end), 1)),
 			(bow_start + bow_end) * .5)
 		for i in range(1, 3):
-			var side := -1.0 if i == 1 else 1.0
-			var start := boat.to_global(Vector3(2.44,.56,.71*side))
+			var start := boat.to_global(deck_cleat_poses[i] * DECK_EYE_TIP)
 			var end: Vector3 = berth.cleats[i-1].global_position
 			var axis := end-start
 			var line: MeshInstance3D = berth.lines[i]

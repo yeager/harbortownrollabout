@@ -428,10 +428,33 @@ func check_mooring_lines(game: Node) -> bool:
 		if offset < 7.0 or offset > 8.0 or buoy.position.x >= bow.x:
 			printerr("Mooring buoy is not 7–8 metres out from the quay, beyond the bow")
 			return false
+		var cleats := boat.get_node("Deck cleats") as MultiMeshInstance3D
+		var loops := boat.get_node("Deck rope eyes") as MultiMeshInstance3D
+		var distant := boat.get_node("Distant cleats") as MultiMeshInstance3D
+		for batch in [cleats, loops, distant]:
+			assert(batch.multimesh.instance_count == 3)
+			assert(batch.multimesh.mesh.get_surface_count() == 1)
+			if batch != distant:
+				assert(batch.get_node(batch.visibility_parent) == distant)
 		for index in berth.lines.size():
 			var line: MeshInstance3D = berth.lines[index]
-			var side := -1.0 if index == 1 else 1.0
-			var boat_end := bow if index == 0 else boat.to_global(Vector3(2.44,.56,.71*side))
+			var pose: Transform3D = game.deck_cleat_poses[index]
+			if DisplayServer.get_name() != "headless":
+				assert(cleats.multimesh.get_instance_transform(index).is_equal_approx(pose))
+				assert(loops.multimesh.get_instance_transform(index).is_equal_approx(pose))
+				var proxy := distant.multimesh.get_instance_transform(index)
+				assert(distant.multimesh.mesh.get_aabb().has_point(proxy.affine_inverse() * (pose * game.DECK_EYE_TIP)))
+			var plate_base := pose * (Vector3.UP * cleats.multimesh.mesh.get_aabb().position.y)
+			assert(absf(plate_base.y - .58) < .0001)
+			var tip: Vector3 = pose * game.DECK_EYE_TIP
+			var boat_end := boat.to_global(tip)
+			if index == 0:
+				assert(boat_end.distance_to(bow) < .0001)
+			else:
+				# Check the full rope radius above the deck until it clears the transom.
+				var lead := boat.to_local(berth.cleats[index - 1].global_position) - tip
+				assert(lead.x > 0)
+				assert(tip.y + minf(0, lead.y * (2.55 - tip.x) / lead.x) > .58 + .016)
 			var anchor: Node3D = berth.splice_end if index == 0 else berth.cleats[index-1]
 			var boat_tip := Vector3.UP if index == 0 else Vector3.DOWN
 			if line.to_global(boat_tip*.5).distance_to(boat_end) > .001 or line.to_global(-boat_tip*.5).distance_to(anchor.global_position) > .001:
