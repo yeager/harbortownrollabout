@@ -197,3 +197,30 @@ Headless and graphical suburban villa tests passed on Godot NG 26443087b. The gr
 Each narrow end now sits under the preceding tile or one of the two junction caps. Removing its nine triangles on 77 tiles saves 693 triangles. The two caps add 440, reducing the full ridge from 2,926 to 2,673 triangles. Villa 18 retains both ends. The headless test checks triangle counts, crown orientation and shared snow material. The graphical test checks both junction positions and directions.
 
 The Linux Godot NG 26443087b Compatibility comparison alternated the previous and current ridge in one scene, with four settling frames, 38 m camera limit and 45 degree field of view. Total draws were 125 to 128 at the street junction, 177 to 179 from the street, 795 to 796 above the gutter, 817 to 820 at the rear junction, 994 to 996 overhead and 629 to 631 in snow. The 960 × 760 gutter comparison had zero changed pixels. The extra batch costs one to three draws, so fewer triangles alone do not demonstrate higher FPS.
+
+## Villa 18 garden doors
+
+[Six comparisons, previous version on the left](../verification/villa18-garden.jpg). The first two pairs show the garden elevation. The next two show the new doors at walking distance. The bottom pairs check the roof and window changes at 14 and 12.
+
+The tall pale frames and glazed garden opening follow the proportions in the [Tallbacken photograph](https://www.husval.se/hus/eksjohus-tallbacken). The [Ekstrands timber door](https://www.ekstrands.com/sv/fonster/fonsterdorrar/fonsterdorr-tra-utatgaende/) informed the lower panels, glazing bars and handle. The central double door is an interpretation for the existing rectangular [Stjärnhem-style gabled house](https://www.eksjohus.se/husmodeller/stjarnhem/stjarnhem-klassisk/). The rear wall previously had four windows and no garden access detail.
+
+The pair is fixed. Both leaves share one pane and the same blind and lighting as the adjacent ground floor room. The centre stile, two painted panels, raised surrounds, lever, threshold and two stone treads reuse the house's existing batches. The porch, driveway and collision bounds are unchanged. The house still lacks an interior, a furnished terrace and the reference's full landscaping.
+
+Likeness rises from 55 to 60 for the garden elevation. Shape 65, detail 65, color 70, material 60 and integration 65 give **60/100** overall. The estimate concerns the assembled exterior.
+
+### Chimneys and window frames
+
+Six mortar joints now share one MultiMesh at each of 12, 14 and 18. Compatibility draws the opaque window frames before the procedural siding on all four houses. On Linux Godot NG 26443087b with eight llvmpipe workers, compare the reconstructed previous boxes and windows with the revision in the same paused city. Each test uses 960 × 760, 49° field of view, a 38 m camera limit, four settling frames and eight timed frames per block. The two columns give median block means in milliseconds for ABBA BAAB and BAAB ABBA. Draws include the surroundings. Concurrent CPU load varied.
+
+| Camera | Draws | First order | Reverse order |
+| --- | ---: | ---: | ---: |
+| 18 garden day | 1072 → 1062 | 54.00 → 49.29 | 54.59 → 54.25 |
+| 18 garden night | 455 → 445 | 207.61 → 176.27 | 80.23 → 79.61 |
+| 18 doors day | 776 → 776 | 76.82 → 77.74 | 80.89 → 81.07 |
+| 18 doors night | 157 → 157 | 164.34 → 170.01 | 69.56 → 71.55 |
+| 14 roof | 665 → 650 | 76.50 → 73.01 | 68.22 → 70.50 |
+| 12 roof | 646 → 631 | 77.70 → 68.64 | 99.60 → 107.73 |
+
+Both wider garden views improved in both orders, with less than 1% improvement in the reverse run. The two close views slowed in both orders despite unchanged draw counts. The roofs saved 15 draws per view with mixed timings. No pixel in either roof comparison changed by more than three levels per RGB channel in either order. These local software-rendered measurements do not establish city-wide or Windows performance.
+
+The villa scenario passed headlessly and graphically, including step contact, shared room lighting in the graphical renderer, mortar placement, saved navigation, driveways and seasonal displays. A separate render priority comparison at 16 returned identical RGB pixels in front and rear views at noon and midnight.

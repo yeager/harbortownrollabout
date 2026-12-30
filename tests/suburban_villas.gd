@@ -62,7 +62,7 @@ func _check_balcony(lot: Node3D) -> void:
 	assert(posts == 5 and boards == 30)
 
 func _check_villa18_trim(group: MultiMesh, panes: MultiMesh, joint: float) -> void:
-	assert(group.instance_count == 8 + panes.instance_count + 4)
+	assert(group.instance_count == 8 + panes.instance_count + 4 + 5)
 	var belts := 0
 	var corners := 0
 	for i in 8:
@@ -79,6 +79,25 @@ func _check_villa18_trim(group: MultiMesh, panes: MultiMesh, joint: float) -> vo
 		assert(is_equal_approx(pane.origin.x, surround.origin.x))
 		assert(surround.basis.x.length() > pane.basis.x.length())
 		assert((pane.origin - surround.origin).dot(pane.basis.z) > surround.basis.z.length() * .5)
+
+func _check_garden_doors(panes: MultiMesh, frames: MultiMesh, sills: MultiMesh) -> void:
+	var door := panes.instance_count - 1
+	var glass := _part(panes, door)
+	var casing := _part(frames, door * 3) * frames.mesh.get_aabb()
+	var threshold := _part(sills, door) * sills.mesh.get_aabb()
+	var landing := _part(sills, door + 1) * sills.mesh.get_aabb()
+	var step := _part(sills, door + 2) * sills.mesh.get_aabb()
+	assert(is_equal_approx(glass.origin.x, -1.65) and glass.basis.z.z < 0)
+	assert(is_equal_approx(landing.end.y, threshold.position.y))
+	assert(is_equal_approx(landing.position.z, step.end.z))
+	assert(is_zero_approx(step.position.y) and is_equal_approx(step.end.y * 2, landing.end.y))
+	assert(landing.size.x > casing.size.x and step.size.x > landing.size.x)
+	for side in 2:
+		var panel := _part(frames, 3 * panes.instance_count + side * 2) * frames.mesh.get_aabb()
+		assert(panel.position.y <= threshold.end.y and panel.position.z < glass.origin.z)
+		assert(panel.position.x >= casing.position.x and panel.end.x <= casing.end.x)
+	if DisplayServer.get_name() != "headless":
+		assert(panes.get_instance_custom_data(door) == panes.get_instance_custom_data(door - 2))
 
 func _check_spruces(villas: Node3D) -> void:
 	var count := 0
@@ -212,6 +231,14 @@ func check_villas() -> void:
 			return
 		if number == 14:
 			_check_balcony(lot)
+		if number != 16:
+			var joints: MultiMesh = lot.get_node("Chimney mortar joints").multimesh
+			var chimney := lot.get_node("Brick chimney") as MeshInstance3D
+			assert(joints.instance_count == 6)
+			for j in joints.instance_count:
+				var joint := _part(joints, j) * joints.mesh.get_aabb()
+				assert(is_equal_approx(joint.get_center().y, chimney.position.y - .12 + .138 * j))
+				assert(joint.has_point(Vector3(chimney.position.x, joint.get_center().y, chimney.position.z)))
 		_check_fence((lot.get_node("Garden fence") as MultiMeshInstance3D).multimesh)
 		var wall := lot.get_node("Painted timber walls") as MeshInstance3D
 		var boards := wall.material_override as ShaderMaterial
@@ -311,13 +338,15 @@ func check_villas() -> void:
 					assert(absf(bounds.size.z - span - .04) < .001)
 				else:
 					_check_hip_caps(batch, straight)
-		var counts := {12: 5, 14: 8, 16: 4, 18: 9}
+		var counts := {12: 5, 14: 8, 16: 4, 18: 10}
 		assert(panes.instance_count == counts[number])
 		assert(panes.mesh is QuadMesh and panes.use_custom_data)
 		assert(panes.mesh.material == game.ward_glass)
 		assert(game.ward_glass.shader == preload("res://environment/ward_glass.gdshader"))
-		assert(frames.instance_count == panes.instance_count * 3 + (16 if number == 14 else 0))
-		assert(sills.instance_count == panes.instance_count)
+		assert(frames.instance_count == panes.instance_count * 3 + {14: 16, 18: 5}.get(number, 0))
+		assert(sills.instance_count == panes.instance_count + (2 if number == 18 else 0))
+		if number == 18:
+			_check_garden_doors(panes, frames, sills)
 		var rear := 0
 		for i in panes.instance_count:
 			var pane := _part(panes, i)
@@ -345,7 +374,7 @@ func check_villas() -> void:
 			assert(pane.basis.z.is_equal_approx(Vector3.BACK * facing))
 			assert(pane.basis.determinant() > 0.0)
 			assert(is_equal_approx(sill.origin.y, frame.origin.y - frame.basis.y.length() * .5))
-		assert(rear == (4 if number in [14, 18] else 2))
+		assert(rear == {14: 4, 18: 5}.get(number, 2))
 		var door := lot.get_node("Front door") as MeshInstance3D
 		var glazed := false
 		for surface in door.mesh.get_surface_count():

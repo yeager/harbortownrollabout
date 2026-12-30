@@ -193,7 +193,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Villa 12](model-reviews/villa-timber.md#room-light-and-blinds) | 70 | 60 | 75 | 60 | 65 | 70 | **60/100** |
 | [Villa 14](model-reviews/villa-timber.md#villa-14-balcony) | 65 | 65 | 70 | 60 | 55 | 65 | **55/100** |
 | [Villa 16](model-reviews/villa-timber.md#room-light-and-blinds) | 70 | 60 | 70 | 60 | 60 | 65 | **60/100** |
-| [Villa 18](model-reviews/villa-timber.md#villa-18-trim) | 65 | 65 | 70 | 60 | 55 | 65 | **55/100** |
+| [Villa 18](model-reviews/villa-timber.md#villa-18-garden-doors) | 65 | 65 | 70 | 60 | 60 | 65 | **60/100** |
 | [Venue](model-reviews/venue-whole-building-20261227.md#stair-side-terrace) | 65 | 65 | 70 | 55 | 55 | 70 | **55/100** |
 | [Pump payment terminals (eight)](model-reviews/fuel-station.md#card-reader-display) | 65 | 70 | 70 | 60 | 60 | 65 | **60/100** |
 | [Quay railings](model-reviews/quay-rail.md) | 70 | 75 | 65 | 65 | 60 | 70 | **60/100** |
@@ -343,7 +343,7 @@ Code-built architecture also needs its own inventory and ratings. Confirmed sour
 | [Villa 12](model-reviews/villa-timber.md#room-light-and-blinds) | 70 | 60 | 75 | 60 | 65 | 70 | **60/100** | White trim and vertical boards frame a plain rear garden. |
 | [Villa 14](model-reviews/villa-timber.md#villa-14-balcony) | 65 | 65 | 70 | 60 | 55 | 65 | **55/100** | [Garden window casings](model-reviews/villa-timber.md#villa-14-garden-windows) now meet the sills. The footprint remains simpler than the reference. |
 | [Villa 16](model-reviews/villa-timber.md#room-light-and-blinds) | 70 | 60 | 70 | 60 | 60 | 65 | **60/100** | Strong mono-pitch silhouette and a projecting bay. Plain rear openings. |
-| [Villa 18](model-reviews/villa-timber.md#villa-18-trim) | 65 | 65 | 70 | 60 | 55 | 65 | **55/100** | The painted band follows the cladding joint. [Side sashes now match](model-reviews/villa-timber.md#villa-18-side-sashes). [Daylight contrast improved](model-reviews/villa-timber.md#daylight-paint-and-wall-orientation). Rear wall remains sparse. |
+| [Villa 18](model-reviews/villa-timber.md#villa-18-garden-doors) | 65 | 65 | 70 | 60 | 60 | 65 | **60/100** | The painted band follows the cladding joint. [Side sashes now match](model-reviews/villa-timber.md#villa-18-side-sashes). [Daylight contrast improved](model-reviews/villa-timber.md#daylight-paint-and-wall-orientation). Glazed doors now face the garden. |
 
 The first small six-axis review batch is **Venue**, the **core clinic** and **Villa 12**. They exercise a single imported whole building, a repeated imported model with core-only detailing, and a distinct procedural house with a shared door asset. [Venue](model-reviews/venue-whole-building-20261227.md), [core clinic](model-reviews/clinic-whole-building-20261227.md) and [Villa 12](model-reviews/villa12-whole-building-20261227.md) now have provisional whole-building reviews based on current-city near/far front, rear and side day/night views and relevant functional checks. Seasonal visual variants remain partly unchecked. Later reviews cover the [six western clinics](model-reviews/clinic-whole-building-20261227.md#entrance-signs) and [Villas 14, 16 and 18](model-reviews/villa-timber.md). The owner-supplied Venue reference photograph remains private, and the exhaustive architecture and prop audit is open.
 

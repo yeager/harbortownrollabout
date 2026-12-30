@@ -183,6 +183,7 @@ func _build_lot(index: int) -> void:
 	if index == 1:
 		windows.add_rear_casings()
 	elif index == 3:
+		windows.add_garden_doors(Vector3(-1.65, 1.53, rear_z))
 		_villa18_trim(lot, width, depth, wall_height, first_lap, windows)
 	var pane := QuadMesh.new()
 	pane.size = Vector2.ONE
@@ -282,9 +283,11 @@ func _fit_chimney(lot: Node3D, index: int, width: float, depth: float, eave: flo
 	var flashing := _box(lot, "Chimney flashing", Vector3(.99, .055, .88), base + Vector3.UP * .018, Color("#586164"))
 	flashing.rotation.z = -signf(offset) * slope
 	_box(lot, "Brick chimney", Vector3(.69, 1.41, .61), base + Vector3.UP * .31, brick)
+	var joints: Array[Transform3D] = []
 	for joint in 6:
-		_box(lot, "Chimney mortar joint", Vector3(.697, .018, .617),
-			base + Vector3.UP * (.19 + .138 * joint), brick.lightened(.28))
+		joints.append(Transform3D(Basis.from_scale(Vector3(.697, .018, .617)),
+			base + Vector3.UP * (.19 + .138 * joint)))
+	WindowBatch.install_boxes(lot, "Chimney mortar joints", joints, world._material(brick.lightened(.28)))
 	_box(lot, "Chimney cap", Vector3(.84, .094, .75), base + Vector3.UP * 1.04, Color("#625c55"))
 	for flue_x in ([-.17, .17] if index == 3 else [0.0]):
 		_box(lot, "Chimney flue", Vector3(.24, .15, .25), base + Vector3(flue_x, 1.14, 0), Color("#383532"))
@@ -640,6 +643,21 @@ class WindowBatch:
 		sills.append(Transform3D(Basis.from_scale(Vector3(size.x + .19, .088, .22)),
 			at + Vector3.DOWN * size.y * .50 + out * .07))
 
+	func add_garden_doors(at: Vector3) -> void:
+		# A single pane keeps the light and blind continuous across both leaves.
+		add(at, Vector2(1.80, 2.30), -1)
+		frames[-2] = Transform3D(Basis.from_scale(Vector3(.124, 2.30, .055)), at + Vector3(0, 0, -.1))
+		var lower := at + Vector3(0, -.855, -.096)
+		for side in [-1, 1]:
+			frames.append(Transform3D(Basis.from_scale(Vector3(.87, .55, .058)),
+				lower + Vector3.RIGHT * side * .45))
+			frames.append(Transform3D(Basis.from_scale(Vector3(.57, .25, .026)),
+				lower + Vector3(side * .45, 0, -.037)))
+		frames.append(Transform3D(Basis.from_scale(Vector3(1.76, .07, .054)), at + Vector3(0, -.56, -.093)))
+		# Carry the threshold down to the lawn with two stone treads.
+		sills.append(Transform3D(Basis.from_scale(Vector3(2.12, .336, .92)), at + Vector3(0, -1.362, -.45)))
+		sills.append(Transform3D(Basis.from_scale(Vector3(2.28, .168, .32)), at + Vector3(0, -1.446, -1.07)))
+
 	func add_rear_casings() -> void:
 		# Append after the sash triples so pane indices stay stable.
 		for i in panes.size():
@@ -659,6 +677,9 @@ class WindowBatch:
 			frames.append(Transform3D(slope, head + Vector3(0, .151, -.055)))
 
 	func install(lot: Node3D, trim: Material, glass: Material, stone: Material, house: int) -> void:
+		# Cover the procedural siding before shading the wall behind each sash.
+		if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+			trim.render_priority = -1
 		install_boxes(lot, "Window frames", frames, trim)
 		var pane := QuadMesh.new()
 		pane.size = Vector2.ONE
@@ -672,6 +693,8 @@ class WindowBatch:
 		for i in panes.size():
 			# The neighbouring narrow lights in the fourth house share one room.
 			var room := i - 1 if house == 3 and i >= 2 else i
+			if house == 3 and i == panes.size() - 1:
+				room -= 2 # Garden doors share the adjacent ground floor room.
 			var light := [1.0, 0.0, 0.42, 0.82, 0.0][(house * 2 + room) % 5] as float
 			var blind := float((room + house) % 3 == 0)
 			rooms.set_instance_custom_data(i, Color(light, blind, 0))
@@ -720,6 +743,14 @@ func _villa18_trim(lot: Node3D, width: float, depth: float, height: float, joint
 		var size := Vector3(pane.basis.x.length() + .39, pane.basis.y.length() + .32, .036)
 		var at := pane.origin - pane.basis.z * .024 + Vector3.UP * .04
 		parts.append(Transform3D(pane.basis.orthonormalized().scaled_local(size), at))
+	# Raised panel surrounds and a lever on the active garden door leaf.
+	var door := Vector3(-1.65, .675, -depth - .19)
+	for side in [-1, 1]:
+		parts.append(Transform3D(Basis.from_scale(Vector3(.68, .36, .018)), door + Vector3.RIGHT * side * .45))
+	var latch := Vector3(-1.68, 1.38, -depth - .198)
+	parts.append(Transform3D(Basis.from_scale(Vector3(.05, .17, .024)), latch))
+	parts.append(Transform3D(Basis.from_scale(Vector3(.034, .034, .068)), latch + Vector3(0, .04, -.04)))
+	parts.append(Transform3D(Basis.from_scale(Vector3(.15, .034, .033)), latch + Vector3(-.055, .04, -.075)))
 	WindowBatch.install_boxes(lot, "Sage timber trim", parts, world._material(Color("#75877c"), .67))
 
 func _balcony_rail(lot: Node3D, index: int) -> void:

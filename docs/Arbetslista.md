@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit glazed garden doors at Villa 18 and check chimney batching and opaque window frames across all four villas](model-reviews/villa-timber.md#villa-18-garden-doors).
 - [x] [Fit the quay restaurant service windows and doors, batch terrace trim and compare six day and night views](model-reviews/quay-restaurant.md#service-facade-and-terrace-sashes).
 - [x] [Fit tower office shades](model-reviews/tower-curtain-wall.md#office-roller-shades) and [verify lift doors, floor contact and interior lighting](model-reviews/tower-lobby.md#lift-bank-and-reception).
 - [x] [Clear the Lindgatan bakery sightline and share a single enamel mesh across 150 street name panels](model-reviews/bakery-whole-building-20261227.md#lindgatan-corner-and-enamel-street-signs).
