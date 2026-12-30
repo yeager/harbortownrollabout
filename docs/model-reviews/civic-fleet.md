@@ -287,3 +287,16 @@ Pinned Godot NG 26443087b passed tipper_delivery including four deck fit checks,
 | Distant | 22.09 → 20.45 | 40.21 → 39.98 | 24 / 48 |
 
 The wide view was slower in both runs. Distant primitives rose by 416 and 832 despite the lower full-detail count. No consistent FPS gain.
+
+## Closed cab glass
+
+[In-game views before and after](../verification/construction-glass.jpg). Use the [hooklift reference](https://www.degrootetrucks.com/en/trucks/hooklift-system/scania-p420-6x2-24050596) to compare visibility through door and front glass. Both trucks have separate inward and outward surfaces like the tipper. Cull the far face while preserving the original 0.24 opacity. The ladder truck has different panes. The hooklift still needs cab detailing and remains at 55.
+
+The sheet shows hooklift cockpit and exterior, then recovery chase and exterior. The camera far plane was shortened to 45 m. The recovery camera remained in chase view, so its third row does not verify the playable interior. The construction seating scenario now checks the near face from both sides of all three panes on each of four truck instances. Both driver profiles, heavy recovery seals, hooklift drive and tipper wipers passed.
+
+Linux Godot NG 26443087b Compatibility, eight llvmpipe workers at 900 × 720. Isolated imported trucks, moving camera, four settling and twelve measured frames per block. Toggle culling only. Each cell gives mean ms for 48 frames per variant. Both runs retained 117, 17, 157 and 11 draw calls respectively. These close-ups do not establish city-wide FPS. Other checks overlapped some measurements.
+
+| Order | Hooklift side | Hooklift inside | Recovery side | Recovery inside |
+| --- | --- | --- | --- | --- |
+| ABBA BAAB | 46.40 → 34.93 | 28.00 → 18.89 | 57.01 → 46.83 | 28.97 → 19.89 |
+| BAAB ABBA, reversed views | 53.20 → 41.56 | 30.05 → 20.88 | 52.22 → 45.88 | 27.44 → 19.47 |

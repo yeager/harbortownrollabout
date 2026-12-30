@@ -1,6 +1,7 @@
 extends RefCounted
 
 
+const CLOSED_GLASS_CHASSIS := ["res://vehicles/tipper.glb", "res://vehicles/hooklift_truck.glb", "res://vehicles/heavy_recovery.glb"]
 const CHILD_SEAT_DROP := .14
 const CHILD_SEAT_HIP_Y := 2.365 - CHILD_SEAT_DROP
 
@@ -66,8 +67,8 @@ static func apply_glazing(chassis: Node3D, tint := Color(.30, .41, .47, .24)) ->
 			var glass := pane.get_active_material(0).duplicate() as StandardMaterial3D
 			glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			glass.albedo_color = tint
-			# The tipper has sealed panes with distinct interior and exterior faces.
-			if chassis.scene_file_path == "res://vehicles/tipper.glb":
+			# These three chassis have sealed panes with distinct interior and exterior faces.
+			if chassis.scene_file_path in CLOSED_GLASS_CHASSIS:
 				glass.cull_mode = BaseMaterial3D.CULL_BACK
 			pane.set_surface_override_material(0, glass)
 

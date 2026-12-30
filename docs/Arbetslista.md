@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Remove double tint from the hooklift and heavy recovery cabs](model-reviews/civic-fleet.md#closed-cab-glass)
+- [ ] Investigate why the heavy recovery truck stayed in chase view when cockpit view was requested.
 - [x] [Remove double tint on the playable tipper and milling support truck](model-reviews/mill-and-hangar.md#tipper-glass)
 - [x] [Correct milling support driver wrist alignment and simplify the steering wheel](model-reviews/mill-and-hangar.md#milling-support-truck-grip)
 - [x] [Fit the milling support seat to the cab floor and driver while retaining palm contact](model-reviews/mill-and-hangar.md#milling-support-seat)

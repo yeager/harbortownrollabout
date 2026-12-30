@@ -4,27 +4,6 @@ func _initialize() -> void:
 	check.call_deferred()
 
 
-func check_panes(truck: Node3D) -> void:
-	for label in ["Wide windscreen", "Door window", "Door window_001"]:
-		var pane := truck.find_child(label, true, false) as MeshInstance3D
-		var glass := pane.get_active_material(0) as StandardMaterial3D
-		assert(glass.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA)
-		assert(glass.cull_mode == BaseMaterial3D.CULL_BACK)
-		# A ray through the closed pane must meet outward faces on both sides.
-		var bounds := pane.transform * pane.get_aabb()
-		var axis := Vector3.BACK if label == "Wide windscreen" else Vector3.RIGHT
-		var centre := bounds.get_center() + Vector3(.012,.017,.013)
-		var faces := pane.transform * pane.mesh.get_faces()
-		for direction: Vector3 in [axis, -axis]:
-			var start := centre - direction
-			var distance := INF
-			var facing := false
-			for i in range(0, faces.size(), 3):
-				var hit = Geometry3D.ray_intersects_triangle(start, direction, faces[i], faces[i+1], faces[i+2])
-				if hit != null and start.distance_to(hit) < distance:
-					distance = start.distance_to(hit)
-					facing = Plane(faces[i], faces[i+1], faces[i+2]).normal.dot(direction) < 0
-			assert(facing, label + " is missing its near face")
 func check() -> void:
 	var game = load("res://main.tscn").instantiate()
 	game.process_mode = Node.PROCESS_MODE_DISABLED
@@ -32,8 +11,6 @@ func check() -> void:
 	current_scene = game
 	game._on_vehicle_selected(game.TIPPER)
 	await game._start_game()
-	check_panes(game.vehicle_model)
-	check_panes(game.work_vehicle_yard.mill_truck)
 	var wipers = game.tipper_wipers
 	var pane := game.vehicle_model.find_child("Wide windscreen", true, false) as MeshInstance3D
 	var glass := TriangleMesh.new()
