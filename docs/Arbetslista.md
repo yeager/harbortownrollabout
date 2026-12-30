@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Group fixed headlamp hardware on five work trucks and verify active lighting](test-reviews/carrier-optic-shadows.md#grouping-fixed-parts)
 - [x] [Seat the pump grating below its rim and remove buried ends](model-reviews/north-fleet.md#grate-clearance)
 - [x] [Replace mineral trim on 27 courtyard windows and slope the sills](model-reviews/courtyard-houses.md#painted-courtyard-windows)
 - [x] [Verify courtyard visibility and moving-camera timing alongside the villa regression](test-reviews/courtyard-coverage.md)

@@ -1296,6 +1296,9 @@ func _batch_carrier_fixed_parts(parent: Node3D, preserve_mirror_faces:=false) ->
 	for item:MeshInstance3D in cab.find_children("*","MeshInstance3D",true,false):
 		var label:=String(item.name)
 		if preserve_mirror_faces and label.begins_with("Mirror glass"):continue
+		if label.begins_with("Headlamp reflector") or label.begins_with("Headlamp optic seat") or label.begins_with("Headlamp gasket"):
+			parts.append(item)
+			continue
 		if label.begins_with("Headlamp") or label.begins_with("Corner indicator") or label.begins_with("Running light") or label.begins_with("Front amber") or label.begins_with("Clear headlamp") or label.begins_with("Indicator lens"):
 			continue
 		parts.append(item)
@@ -1957,7 +1960,7 @@ func _detail_lift_truck_cab(parent: Node3D) -> void:
 		_box(parent, "Rear indicator lens %s" % side, Vector3(.072,.087,.015), Vector3(side*.868,.736,4.087), AMBER)
 		_box(parent, "Rear reverse lens", Vector3(.142,.017,.015), Vector3(side*.934,.667,4.087), WHITE)
 	# Finish forming the cab before grouping its immutable render surfaces.
-	# Keep live mirror backing faces addressable, along with lamps and gauges.
+	# Keep live mirror backing faces addressable, along with functional lamps and gauges.
 	_fit_lift_instruments(parent,true)
 	_batch_carrier_fixed_parts(parent,true)
 

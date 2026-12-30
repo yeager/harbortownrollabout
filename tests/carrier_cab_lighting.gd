@@ -9,6 +9,12 @@ func verify() -> void:
 		var covers:=model.find_children('Clear headlamp cover*','MeshInstance3D',true,false)
 		var projectors:=model.find_children('Headlamp projector*','MeshInstance3D',true,false)
 		assert(covers.size()==2 and projectors.size()==4,'Both double-optic lamps must keep discoverable names')
+		if index != game.CONTAINER_TRUCK:
+			for pattern in ["Headlamp optic seat*", "Headlamp reflector*", "Headlamp gasket*"]:
+				var optics := model.find_children(pattern, "MeshInstance3D", true, false)
+				assert(optics.size() == (2 if pattern == "Headlamp gasket*" else 4))
+				for optic: MeshInstance3D in optics:
+					assert(optic.layers == 0)
 		assert(game.headlights.size()==2)
 		for cover:MeshInstance3D in covers:
 			assert(cover.layers==1 and cover.is_visible_in_tree())
