@@ -18,3 +18,20 @@ Using the [brewery camera protocol](brewery-coverage.md#west-wall-timing) at off
 | Enabled | 57.03, 54.85, 38.98, 56.42 | 51.82 | 1,147.22 |
 
 Frame time varied substantially but every enabled block was faster than every disabled block. The 61.1% mean reduction applies only to this short software-rendered path with simulation paused. The run did not measure the independent cost of the new wood material or Windows performance.
+
+## Sawmill doors and cladding
+
+[Before left and after right](../verification/sawmill-panels.jpg). The grey horizontal sections and dark seals in the [industrial door gallery](https://www.tuerundtorsysteme.de/bildergalerie/) informed the two closed doors. The three tinted panels per door are opaque shading. There is no modeled interior. Lowering the doors 8 cm covers the previous strip of wall at the threshold. The original red wall now shares the brewery cladding shader using the sawmill box dimensions for panel placement and ground weathering. No triangles were added.
+
+Linux Godot NG 26443087b Compatibility, eight llvmpipe workers. A single frozen scene alternated original and revised wall and door materials and door positions in BAAB ABBA order. Four settling frames and eight timed frames per block. An initial darker door trial left the threshold exposed and lost detail in shade. Its side view averaged 95.97 → 110.09 ms.
+
+| Final comparison | Draws in both | Mean ms |
+| --- | ---: | --- |
+| Door | 320 | 40.82 → 36.36 |
+| Front | 498 | 49.05 → 46.93 |
+| Stack and side | 4,349 | 101.56 → 104.03 |
+| Night | 426 | 50.04 → 46.85 |
+
+The side view stayed slower. No general FPS gain is inferred. The headless tests checked the shared door finish, panel dimensions, threshold, cladding, timber delivery and barley delivery.
+
+After the finish change, disabled, enabled and restored visibility matched exactly in all six sawmill views (14,044 → 8,005 → 14,044 draws) and six brewery views (8,373 → 4,278 → 8,373).

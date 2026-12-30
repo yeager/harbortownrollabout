@@ -392,11 +392,18 @@ func _build_sawmill() -> void:
 	city._make_driving_surface("Sawmill driveway", Vector3(SAWMILL_DRIVEWAY_WIDTH,.14,WALK_BACK_Z - AVENUE_EDGE_Z),
 		Vector3(SAWMILL_DRIVEWAY_X - TIMBER_DELIVERY.x,-.108,(AVENUE_EDGE_Z + WALK_BACK_Z) * .5 - TIMBER_DELIVERY.z),
 		WHITE, false, mill).material_override = city.road_finish
-	city._make_roadside_solid("Sawmill hall", Vector3(15,4.7,14),
-		Vector3(13,2.26,1), Color("#934b3e"), false, mill)
+	var hall := city._make_roadside_solid("Sawmill hall", Vector3(15,4.7,14),
+		Vector3(13,2.26,1), Color("#934b3e"), false, mill) as MeshInstance3D
+	var cladding := ShaderMaterial.new()
+	cladding.shader = preload("res://environment/brewery_cladding.gdshader")
+	cladding.set_shader_parameter("half_extent", hall.get_aabb().size * .5)
+	cladding.set_shader_parameter("zinc", Color("#934b3e"))
+	hall.material_override = cladding
+	var panels := ShaderMaterial.new()
+	panels.shader = preload("res://environment/sawmill_door.gdshader")
 	_box(mill, "Roof cap", Vector3(15.6,.24,14.7), Vector3(13,4.72,1), FRAME)
 	for x in [9,17]:
-		_box(mill, "Mill door", Vector3(3.2,3.0,.10), Vector3(x,1.52,-6.06), FRAME)
+		_box(mill, "Mill door %d" % x, Vector3(3.2,3.0,.10), Vector3(x,1.44,-6.05), FRAME).material_override = panels
 	var sign := Label3D.new()
 	sign.text = city.tr("Sawmill")
 	sign.font_size = 56

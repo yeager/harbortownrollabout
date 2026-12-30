@@ -271,7 +271,8 @@ func verify() -> void:
 			assert(hall.get_active_material(0).shader == preload("res://environment/brewery_cladding.gdshader"))
 		else:
 			assert(hall == game.get_node("Work vehicle yard/Sawmill/Sawmill hall"))
-			assert(hall.get_active_material(0).transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
+			assert(hall.get_active_material(0).shader == preload("res://environment/brewery_cladding.gdshader"))
+			assert(hall.material_override.get_shader_parameter("half_extent") == hall.get_aabb().size * .5)
 		assert(hall_core.core_bounds.is_equal_approx(hall.get_aabb().grow(-.18)))
 		assert(hall_core.position.is_equal_approx(hall_core.core_bounds.get_center()))
 		assert(hall_core.occluder.size.is_equal_approx(hall_core.core_bounds.size))

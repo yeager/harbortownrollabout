@@ -1,6 +1,7 @@
 shader_type spatial;
 
 uniform vec4 zinc : source_color = vec4(0.65, 0.69, 0.69, 1.0);
+uniform vec3 half_extent = vec3(12.0, 3.8, 6.5);
 varying vec3 local_position;
 varying vec3 corrugation_tangent;
 varying float side_wall;
@@ -19,8 +20,8 @@ void vertex() {
 }
 
 void fragment() {
-	float across = mix(local_position.x + 12.0, local_position.z + 6.5, side_wall);
-	float height = local_position.y + 3.8;
+	float across = mix(local_position.x + half_extent.x, local_position.z + half_extent.z, side_wall);
+	float height = local_position.y + half_extent.y;
 	float profile = across / 0.24;
 	float detail = (1.0 - smoothstep(0.06, 0.35, fwidth(profile))) * vertical_wall;
 	float panel = floor(profile + 0.001);

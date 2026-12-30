@@ -242,6 +242,13 @@ func check() -> void:
 	game.mode = "menu"
 	var sawmill_model := game.find_child("Sawmill", true, false) as Node3D
 	var hall := sawmill_model.get_node("Sawmill hall") as MeshInstance3D
+	var mill_doors := sawmill_model.find_children("Mill door*", "MeshInstance3D", false, false)
+	assert(mill_doors.size() == 2)
+	for door: MeshInstance3D in mill_doors:
+		assert(door.material_override == mill_doors[0].material_override)
+		assert(door.material_override.shader == preload("res://environment/sawmill_door.gdshader"))
+		assert(door.get_aabb().size.is_equal_approx(Vector3(3.2, 3, .1)))
+		assert((door.global_transform * door.get_aabb()).position.y <= -.02)
 	var hall_min_x := (hall.global_transform * hall.get_aabb()).position.x
 	var loading_edge := sawmill_model.global_position.x + 2.2
 	var logs := sawmill_model.get_children().filter(func(node: Node) -> bool:
