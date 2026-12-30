@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Reject wider basket grouping after single-truck controls and recheck cab paint](test-reviews/bucket-basket.md)
 - [x] [Recover bucket truck door detail in direct Compatibility lighting](model-reviews/south-fleet.md#compatibility-cab-paint)
 - [x] [Fit bucket truck door seams to the folded panel and wheel arch](model-reviews/south-fleet.md#cab-door-seams)
 - [x] [Seat tower desks above the lobby slab and vary office silhouettes](model-reviews/tower-curtain-wall.md#office-silhouettes)
