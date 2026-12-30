@@ -22,7 +22,7 @@ The [everyday car reference table](everyday-cars.md) links the original photogra
 
 ![Compact SUV, passenger van and golf cart](../verification/road-fleet-2.jpg)
 
-- 74. Upright glass and protective trim fit the Duster comparison. The grille dominates the face and the arch ends stop abruptly.
+- 74. Upright glass and protective trim fit the Duster comparison. The grille dominates the face and the original arch ends stopped abruptly.
 - 75. Before revision, correct tall roof and short nose for the Berlingo class. The white panels wash out in direct light and lack the reference's sliding-door tracks and side protection. Initial estimate 45. See the revision below.
 - 76. The [cart photograph and specifications](golf-cart.md) support the cream canopy, green nose and open sides. The game bags add detail. The bumper and thin canopy posts lack the curved transitions of the reference.
 
@@ -241,10 +241,22 @@ The revised mesh register adds 386 triangles and no material. Fittings use 8,398
 
 * 67. [Mini hatchback](https://www.cars.ie/listing-2018-renault-twingo-dynamique-900cc-petrol-automatic-5dr-9-950-852180) has narrower black pillars and a short reversing strip inside each rounded lens. The front lamp rings remain large.
 * 68. [Hybrid hatchback](https://yeecar.com.au/Car/24732) has a slimmer rear corner and swept reversing strips. The lower intake still lacks depth.
-* 74. [Compact SUV](https://www.caradisiac.com/presentation-video-dacia-duster-2024-impossible-de-ne-pas-craquer-205572.htm) has a longer blade and reversing strips integrated above the vertical lamp branches. The protective arch ends remain abrupt.
+* 74. [Compact SUV](https://www.caradisiac.com/presentation-video-dacia-duster-2024-impossible-de-ne-pas-craquer-205572.htm) has a longer blade and reversing strips integrated above the vertical lamp branches. See the later [cladding review](#compact-suv-cladding).
 
 Detail and likeness rise from 55 to 60 on each vehicle. The wipers are static. All three keep six materials and eleven instanced mesh primitives each. Each adds 224 triangles, including the seal and working reverse lenses. No frame rate gain is claimed.
 
 Blender QA passed on all three sources and reimported GLBs with existing internal joint faces and export seam splits. In each format tools/check_city_wiper.py sampled 101 points per blade at about 0.40 mm compression and 50 points along each new arm. An intermediate build with missing arms passed the blade check and failed the new arm check. The original city hatchback blade remains covered.
 
 [Street views](../verification/rear-window-street.jpg) from pinned Godot NG 26443087b on Linux Compatibility. Both drivers and indicator fit checks passed. The ten-car traffic run measured zero moving and parked overlap and a worst bridge contact error below 0.014 mm across 16,000 samples.
+
+## Compact SUV cladding
+
+Road ID 74 previously had open ends below the wheel arch trim and a thin strip across the doors. I compared the [Duster side photograph](https://img.autrado.de/1085/65342060_1024.jpg) from [Autohaus Kleinfeld](https://www.kleinfeld-selent.de/dacia-duster-extreme-140-hybrid-winter-plus-x__1138509.php) with [Dacia’s description of the protective belt](https://media.dacia.com/more-duster-still-duster-2/?lang=fra). The revised profile connects both bumper corners through the arches and sill. Squared outer shoulders surround circular tyre openings. Each front arch ends in a raised three-rib guard.
+
+![Original at left and revised at right, showing the profile and both wheel openings in town](../verification/compact-suv-cladding.jpg)
+
+The stronger arch outline, guard detail, separation of graphite plastic from the rubber insert and closer reference match bring silhouette, detail, materials and likeness to a provisional 65 each. Colour remains 70 and integration 75. The grille is still oversized, the cabin unusually tall and the plastic lacks the fine surface variation visible in the reference.
+
+- Bob reported closed fittings with 7,968 triangles, down from 7,992. Blender source and exported GLB each cleared 136 tyre poses. The 22 lower trim probes missed the required depth on the previous body and passed on both player and traffic versions after the change.
+- Everyday car and traffic tests passed, including driver fit. The gallery test drove, steered, braked and reversed the SUV. Four city views were compared in dry and wet conditions by day and night.
+- Linux Radeon, Godot NG 26443087b Compatibility, 960 × 760 with shadows. Each isolated view alternated original A and revised B in BAAB ABBA ABBA BAAB order with 12 settling and 32 measured frames per block. Median block times per frame changed from 2.494 to 2.577 ms at the front arch, 2.499 to 2.538 at the rear, 1.788 to 1.790 at the front quarter and 1.813 to 1.670 in profile. Draw counts stayed at 17, 24, 55 and 33. Submitted primitives fell by 72 to 120 per view. Timings were mixed and give no evidence of a general frame rate gain.

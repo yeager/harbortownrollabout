@@ -110,7 +110,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Large estate | 70 | 60 | 60 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 71](model-reviews/road-fleet.md#remaining-street-trim-checks) |
 | Family sedan | 65 | 60 | 70 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 72](model-reviews/road-fleet.md#everyday-trim-materials) |
 | Compact crossover | 65 | 60 | 75 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 73](model-reviews/road-fleet.md#remaining-street-trim-checks) |
-| Compact SUV | 60 | 60 | 70 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 74](model-reviews/road-fleet.md#rear-window-fittings) |
+| Compact SUV | 65 | 65 | 70 | 65 | 65 | 75 | **65/100** | 35 | [Protective cladding](model-reviews/road-fleet.md#compact-suv-cladding) |
 | Passenger van | 70 | 65 | 65 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 75](model-reviews/road-fleet.md#everyday-trim-materials) |
 | Golf cart | 75 | 70 | 75 | 65 | 70 | 75 | **65/100** | 35 | [Road ID 76](model-reviews/golf-cart.md#upholstery-and-materials) |
 | Tuk-tuk | 75 | 70 | 80 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 77](model-reviews/city-and-course-vehicles.md) |
@@ -326,7 +326,7 @@ All 105 gallery slots have a provisional six-axis review. Links in the final col
 | 91 | Large estate | Road ID 71 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 92 | Family sedan | Road ID 72 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 93 | Compact crossover | Road ID 73 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 94 | Compact SUV | Road ID 74 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 94 | Compact SUV | Road ID 74 | [Provisional 65/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 95 | Passenger van | Road ID 75 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 96 | Golf cart | Road ID 76 | [Provisional 65/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 97 | Tuk-tuk | Road ID 77 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |

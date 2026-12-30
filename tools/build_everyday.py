@@ -111,6 +111,51 @@ def registration_plate(trim, sign, plate, index):
                    (10,-37),(21,-31),(25,-21),(25,-7),(18,4),(7,9),(-10,9),
                    (-9,24),(23,24)])
 
+def suv_cladding(trim, side, w, b, r, flare):
+    """Sweep one closed moulding from the rear bumper to the front bumper."""
+    hub = r-.062
+    # Match the tyre opening and turn the two lower edges into the sill.
+    profile = [(-.014,-.055),(-.014,.014),(.029,.026+flare*.56),
+               (.083,.012+flare*.28),(.093,-.065)]
+
+    def arch(axle, angle):
+        # Square the outer shoulders while leaving the circular tyre envelope intact.
+        shoulder = .035*sin(2*angle)**2
+        ring = []
+        for dr,x in profile:
+            radius = r+dr+shoulder*max(0,dr)/.093
+            ring.append((side*(w+x),hub+radius*sin(angle),axle+radius*cos(angle)))
+        return ring
+
+    def foot(axle, direction, outer):
+        heights = (.218,.218,.268,.368,.388) if outer else (.212,.212,.274,.388,.409)
+        return [(side*(w+x),height,axle+direction*(r+dr))
+                for (dr,x),height in zip(profile,heights)]
+
+    def corner(direction):
+        # Tuck the return into the rounded bumper outside the wheel sweep.
+        return [[(side*(w+x-inset),height,direction*z)
+                 for (_,x),height in zip(profile,(.239,.239,.278,.383,.403))]
+                for z,inset in [(2.175,.017),(2.253,.069),(2.285,.139)]]
+
+    rings = corner(1)[::-1]
+    for axle in (b,-b):
+        rings.append(foot(axle,1,axle>0))
+        rings.extend(arch(axle,pi*k/14) for k in range(15))
+        rings.append(foot(axle,-1,axle<0))
+    # Graphite moulded plastic uses the existing non-metallic trim palette.
+    trim.loft(rings+corner(-1),TRIM)
+    # Raised shield behind the front tyre and contrasting sill insert.
+    trim.loft([[(side*(w+dx),y,z) for z,y in
+                [(-.933,.32),(-.74,.32),(-.746,.707),(-.785,.741),(-.881,.733),(-.922,.587)]]
+               for dx in (-.009,.029)],DARK)
+    for y in (.49,.55,.61):
+        trim.box((side*(w+.03),y,-.821),(.009,.025,.113),TRIM)
+    trim.loft([[(side*(w+dx),y,z) for dx,y in
+                [(.026,.296),(.066,.304),(.066,.337),(.026,.352)]]
+               for z in (-.713,.801)],TYRE)
+
+
 def build(i,label,l,b,w,r,h,n,t):
     a,f,g,d,H,inset,colour = profiles[label]
     key = keys[i]
@@ -180,7 +225,10 @@ def build(i,label,l,b,w,r,h,n,t):
         trim.loft([[(s*(w+dx),belt(z)+dy,z) for dx,dy in
                     [(-.1,.014),(-.057,.002),(-.05,.024),(-.088,.045)]]
                    for z in [a+.011]+stations[1:-1]+[d-.012]],DARK)
-        trim.box((s*(w-.028),.267,0),(.079,.097,b*2-r*2-.034),TYRE,.019)
+        if label == "Dunge":
+            suv_cladding(trim,s,w,b,r,flare)
+        else:
+            trim.box((s*(w-.028),.267,0),(.079,.097,b*2-r*2-.034),TYRE,.019)
         for z in [-b,b]:
             radius = r-.062
             spin = pivot('Rolling wheel '+str(s)+' '+str(z),car.root,(s*(w-.104),radius,z))
@@ -225,7 +273,8 @@ def build(i,label,l,b,w,r,h,n,t):
             ] + [(.219, z-reach)]
             trim.loft([[(s*(w-dx), y, depth) for y,depth in back]
                        for dx in (.393,.419)], TYRE)
-            surround.loft([lip(pi*k/14) for k in range(15)],TYRE if surround is trim else white)
+            if label != "Dunge":
+                surround.loft([lip(pi*k/14) for k in range(15)],TYRE if surround is trim else white)
         # Curved glass follows the rake of each cabin. Pillars widen below the roof.
         pp = [.44,.56,.47,.413,.373,.395,.427,.515,.39,.357][i]
         rear = [.103,.149,.174,.21,.091,.116,.14,.214,.18,.114][i]
@@ -264,8 +313,9 @@ def build(i,label,l,b,w,r,h,n,t):
             trim.rod((s*(w+.004),lo,z),(s*(w+.004),h-.203,z),.007,TRIM,5)
             trim.rod((s*(w+.004),h-.204,z),(s*(w+bulge(z)+.014),h-.106,z),.007,TRIM,5)
             trim.rod((s*(w+bulge(z)+.014),h-.107,z),(s*(w-.038),h+.009,z),.007,TRIM,5)
-        trim.rod((s*w,.348,-.732),(s*w,.348,.417),.006,TRIM,5)
-        trim.rod((s*w,.349,.415),(s*w,.348,b-r-.038),.006,TRIM,5)
+        if label != "Dunge":
+            trim.rod((s*w,.348,-.732),(s*w,.348,.417),.006,TRIM,5)
+            trim.rod((s*w,.349,.415),(s*w,.348,b-r-.038),.006,TRIM,5)
         trim.rod((s*(w+.004),2*r-.054,b),(s*(w+bulge(b)+.01),belt(b)-.083,b-.077),.007,TRIM,5)
         if i == 9:
             # Segmented impact mouldings, sill insert and sliding-door track.
@@ -280,7 +330,7 @@ def build(i,label,l,b,w,r,h,n,t):
                         [(-.015,-.17),(.016,-.17),(.023,-.15),(.022,-.122),(-.015,-.121)]]
                        for z in (1.22,1.52,1.75,1.98,2.14)],TRIM)
             trim.rod((s*(w+.015),.60,.412),(s*(w+.014),h-.177,.412),.012,DARK,6)
-        elif i in (0,7,8):
+        elif i in (0,7):
             trim.box((s*w,.404,.011),(.033,.095,2*(b-r)-.043),TRIM,.014)
         for z in [.236,1.086]:
             trim.box((s*(w+bulge(z)+.014),belt(z)-.115,z),(.047,.039,.159),LIGHT,.018)

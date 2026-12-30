@@ -104,6 +104,8 @@ func run() -> void:
 		traffic[id] = item
 		check_wheels(item.model, id)
 		check_glass(item.model, id)
+		if id == 74:
+			check_suv_cladding(item.model)
 		check(item.front_axle.size() == 2 and item.wheels.size() == 4, ["traffic wheels",id])
 		print("Traffic ", id," ",item.width," x ",item.length)
 	check(traffic.size()==10, "missing traffic models")
@@ -121,6 +123,8 @@ func run() -> void:
 				check_lenses(game.vehicle_model, id)
 			if not alma and id in game.EVERYDAY:
 				check_glass(game.vehicle_model, id)
+				if id == 74:
+					check_suv_cladding(game.vehicle_model)
 				check_wheels(game.vehicle_model, id)
 				check_trim(game.vehicle_model, id)
 				game._show_mud(true)
@@ -280,3 +284,16 @@ func check_trim(model: Node3D, id: int) -> void:
 	for code in [Vector3i(2, 4, 7), Vector3i(3, 5, 7), Vector3i(9, 14, 22),
 			Vector3i(57, 73, 83), Vector3i(150, 173, 188)]:
 		check(palette.has(code), ["missing trim colour", id, code])
+
+
+func check_suv_cladding(model: Node3D) -> void:
+	var fittings := model.find_child("Fittings", true, false) as MeshInstance3D
+	var panel := TriangleMesh.new()
+	if not fittings or not panel.create_from_faces(fittings.mesh.get_faces()):
+		check(false, "Missing compact SUV cladding")
+		return
+	# Below the hubs, the trim must meet the sill and both bumper returns.
+	for side in [-1, 1]:
+		for z in [-2.16, -2.05, -1.96, -.91, -.69, 0, .69, .91, 1.96, 2.05, 2.16]:
+			var hit := panel.intersect_ray(Vector3(1.3 * side, .32, z), Vector3.LEFT * side)
+			check(not hit.is_empty() and absf(hit.position.x) > 1.06, ["SUV lower trim", side, z])
