@@ -15,6 +15,22 @@ func run() -> void:
 	game.set_physics_process(false)
 	assert(game.vehicle_index == index and not game.free_drive and game.ambulance.visible and not game.parked_cars[index].visible)
 	assert(game.player_wheels.size() == 6 and game.front_knuckles.size() == 2 and game.rear_tire_contacts.size() == 4)
+	var panels := 0
+	var shared: StandardMaterial3D
+	for part: MeshInstance3D in game.vehicle_model.find_children("*", "MeshInstance3D", true, false):
+		for surface in part.mesh.get_surface_count():
+			var base := part.mesh.surface_get_material(surface)
+			if not base or base.resource_name != "Deep marine blue cab enamel":
+				continue
+			var enamel := part.get_active_material(surface) as StandardMaterial3D
+			assert(enamel != base and (not shared or enamel == shared))
+			assert(enamel.albedo_color == base.albedo_color and enamel.metallic == 0.0)
+			assert(enamel.normal_enabled and enamel.normal_texture and enamel.roughness_texture)
+			assert(enamel.cull_mode == BaseMaterial3D.CULL_BACK)
+			preload("res://tests/helpers/closed_surface.gd").check(part.mesh, surface)
+			shared = enamel
+			panels += 1
+	assert(panels == 8)
 	var tyres = game.vehicle_model.find_children("Däck*", "MeshInstance3D", true, false)
 	assert(tyres.size() == 6)
 	for tyre: MeshInstance3D in tyres:

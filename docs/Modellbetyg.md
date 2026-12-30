@@ -75,7 +75,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Racing sports car | 80 | 75 | 70 | 60 | 75 | 70 | **60/100** | 40 | [Road ID 56](model-reviews/south-fleet.md) |
 | Luxury saloon | 65 | 65 | 75 | 60 | 60 | 70 | **60/100** | 40 | [Radiator blades](model-reviews/south-fleet.md#luxury-saloon-grille) |
 | Bucket truck | 65 | 65 | 65 | 55 | 55 | 65 | **55/100** | 45 | [Cab and grille](model-reviews/south-fleet.md#bucket-truck-cab-and-grille) |
-| Hooklift truck | 65 | 60 | 70 | 55 | 60 | 55 | **55/100** | 45 | [Wheel hardware](model-reviews/civic-fleet.md#construction-truck-wheel-hardware) |
+| Hooklift truck | 65 | 60 | 70 | 60 | 60 | 65 | **60/100** | 40 | [Cab enamel and delivery](model-reviews/civic-fleet.md#high-cab-hooklift-enamel) |
 | Three-axle hooklift truck | 70 | 65 | 70 | 55 | 60 | 65 | **55/100** | 45 | [Wheel hardware](model-reviews/south-fleet.md#three-axle-carrier-rims) and [cab glazing](model-reviews/south-fleet.md#three-axle-cab-glazing) |
 | Articulated dumper | 80 | 75 | 70 | 60 | 75 | 80 | **60/100** | 40 | [Road ID 64](model-reviews/south-fleet.md) |
 | Cruiser motorcycle | 70 | 70 | 70 | 60 | 60 | 60 | **60/100** | 40 | [Grip and cuff](model-reviews/south-fleet.md#cruiser-grip-and-cuff) and [saddle](model-reviews/south-fleet.md#cruiser-saddle-and-alloy) |
@@ -262,7 +262,7 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 57 | Racing sports car | Road ID 56 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 58 | Luxury saloon | Road ID 57 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 59 | Bucket truck | Road ID 58 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | [Historical bucket-truck score](#kranbil-med-arbetskorg) |
-| 60 | Hooklift truck | Road ID 59 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 60 | Hooklift truck | Road ID 59 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 61 | Police motorcycle | Road ID 60 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 62 | Emergency doctor SUV | Road ID 61 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | [Historical doctor-SUV score](#akutläkarbil-volva-ht-9) |
 | 63 | Armoured police vehicle | Road ID 62 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |

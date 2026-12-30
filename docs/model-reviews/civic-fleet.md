@@ -319,3 +319,11 @@ Pinned Godot NG 26443087b on Linux Compatibility with llvmpipe, directional shad
 All twelve pairs matched pixel for pixel. Both wheel close-ups improved consistently. Low rear and side changed direction between passes. These isolated results cannot establish city FPS or Windows performance. The material score stays unchanged.
 
 [In-game comparison](../verification/hooklift-yard-tyres.jpg) with the original on the left. Both wide views matched exactly. Each wheel close-up changed one pixel.
+
+## High cab hooklift enamel
+
+[Day and night comparison](../verification/hooklift-enamel.jpg), original left, revision right. The [blue 6×2 hooklift photograph](https://www.trucksnl.com/de/scania-p-360-6x2-palfinger-abroll-tipper-steering-axle-8266161-vd) shows broad highlights on the painted cab and darker exposed running gear. Use it for finish and contrast only. The game retains its own blue and orange livery. Eight sealed panels share a dielectric finish with mapped roughness and fine normal variation. The door now shows subtle grain and the roof highlight spreads across the curve. The mesh check covers both edge directions on every panel.
+
+Raise road ID 59 materials from 55 to 60. The door still lacks a distinct lower seam and the chassis finish remains uniform. Raise integration from 55 to 65 based on both seated drivers, yard exit, steering, obstacle clearance, two deliveries, failed-write recovery, saved receipts and a loaded restart with a single payout. Overall 60/100. A loaded run through city traffic and wet paint inspection remain open.
+
+All four yard pairs retained draw and primitive counts. An isolated Linux llvmpipe Compatibility check on pinned 26443087b used directional shadows, moving camera, ABBA BAAB, four warmup frames and twelve measured per block. Median ms/frame before and after for rear, low rear, side, front, door and roof were 40.75 → 40.04, 55.68 → 54.45, 28.25 → 27.29, 38.78 → 37.22, 50.17 → 44.08 and 79.65 → 78.90. One pass with concurrent headless tests is a regression screen only. Small differences may be noise.

@@ -32,6 +32,8 @@ static func build(city: Node3D, cab: Node3D, chassis: Node3D, seat_drop := 0.0) 
 		backrest.position.y -= seat_drop
 
 	apply_glazing(chassis)
+	if chassis.scene_file_path == "res://vehicles/hooklift_truck.glb":
+		_fit_hooklift_enamel(chassis)
 
 	city._make_box("Construction truck instrument hood", Vector3(.38, .26, .21),
 		Vector3(-.56, 2.28, -3.53), rubber, false, cab)
@@ -57,6 +59,27 @@ static func build(city: Node3D, cab: Node3D, chassis: Node3D, seat_drop := 0.0) 
 	city._make_box("Construction truck horn pad", Vector3(.125, .045, .12),
 		Vector3(0, .011, .015), rubber, false, wheel)
 	city._tube_between(cab, Vector3(-.56, 2.13, -3.44), wheel.position, .033, city._material(rubber, .73))
+
+
+static func _fit_hooklift_enamel(chassis: Node3D) -> void:
+	# The eight blue panels are closed and share a single UV-mapped finish.
+	var enamel: StandardMaterial3D
+	for part: MeshInstance3D in chassis.find_children("*", "MeshInstance3D", true, false):
+		for surface in part.mesh.get_surface_count():
+			var source := part.get_active_material(surface) as StandardMaterial3D
+			if not source or source.resource_name != "Deep marine blue cab enamel":
+				continue
+			if not enamel:
+				enamel = source.duplicate() as StandardMaterial3D
+				enamel.cull_mode = BaseMaterial3D.CULL_BACK
+				enamel.metallic = 0.0
+				enamel.roughness = .48
+				enamel.uv1_scale = Vector3.ONE * 3.0
+				enamel.normal_enabled = true
+				enamel.normal_texture = preload("res://art/surfaces/fine_grain_normal.png")
+				enamel.normal_scale = .33
+				preload("res://art/surfaces/model_finish.gd").apply_microfinish(enamel, "paint")
+			part.set_surface_override_material(surface, enamel)
 
 
 static func apply_glazing(chassis: Node3D, tint := Color(.30, .41, .47, .24)) -> void:
