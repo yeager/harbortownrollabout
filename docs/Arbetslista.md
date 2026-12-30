@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Verify closed Tripo skins at both distances and compare backface culling in motion and in the city](model-reviews/quay-tripo-standing.md#closed-walking-meshes).
 - [x] [Load the three local Tripo residents through the normal source menu and verify their faces and routes](model-reviews/quay-tripo-standing.md#local-source-menu).
 - [x] [Shape and shade both short hair colours for standard street residents](model-reviews/quay-residents-20261228.md#swept-short-cut).
 - [x] [Fit a continuous chin-length bob and check strand shading, crown geometry and pedestrian views](model-reviews/quay-residents-20261228.md#chin-length-bob).

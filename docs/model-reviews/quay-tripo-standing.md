@@ -180,3 +180,22 @@ The menu path assigns the same resident factory as direct play before scene cons
 The local Blue body uses a revised face material. A feathered UV mask over the front of the head increases roughness and suppresses metallic response. Exactly 97,302 of 4,194,304 packed texture pixels changed. All other GLB buffer views, including the colour and normal images, joint weights and geometry, matched the original. The updated route check passed on the revised file. Source model scores above remain separate from the standard cast.
 
 The actual source wrapper launched the pinned engine on X11 with the separate render thread under Xvfb. Linux llvmpipe captures covered the menu, three full bodies and three faces. In the matched 960 × 760 close-up, the number of pixels with all three RGB channels above 220 in the forehead and cheek area (x 375–569, y 280–494) dropped from 1,089 to 48. This captures highlight intensity at one angle. The smile edge on Blue, eyebrow mark on Rust and stiff hands on Green still need work. No FPS or Windows claim.
+
+## Closed walking meshes
+
+The private Rust and Green exports enabled double-sided rendering on both detail levels. Blue already uses backface culling. Run `python3 tools/prepare_quay_surfaces.py INPUT NEW_OUTPUT` with NumPy to prepare the four files separately. The input folder contains Models and Street. Preserve the existing Blue files. The tool checks the original Blender layout, exact seam positions, matching skin influences, opposite directed edge pairs and positive volume per shell. It removes the double-sided flag from closed opaque bodies. It cannot certify arbitrary animated meshes or detect every self-intersection. Unit cases cover differing seam weights, transparency, open edges, a flipped face and an inward shell.
+
+Pinned Godot NG 26443087b on Linux Compatibility with llvmpipe at 960 × 760. The same skinned character alternated between its original material and backface culling in ABBA BAAB order. Each block settled for five frames and timed 32 walking poses in 21 mm increments. The second pass reversed actor, view and material order. The table shows median block times in milliseconds per frame. The first four views use the near mesh, the last two the street mesh. The cameras look at the same target in each pair.
+
+| View | Rust | Rust reversed | Green | Green reversed |
+| --- | --- | --- | --- | --- |
+| Front | 15.48 → 12.85 | 16.37 → 11.33 | 19.36 → 12.75 | 15.94 → 10.38 |
+| Face | 17.50 → 13.25 | 16.92 → 11.27 | 19.33 → 11.31 | 21.60 → 15.48 |
+| Back | 13.33 → 9.79 | 13.46 → 11.64 | 20.53 → 18.31 | 12.86 → 10.22 |
+| Side | 9.81 → 5.95 | 12.69 → 9.38 | 21.03 → 15.58 | 28.05 → 17.44 |
+| 10.5 m | 12.93 → 9.48 | 4.04 → 2.31 | 11.54 → 10.64 | 14.37 → 8.17 |
+| 15 m | 11.77 → 12.16 | 2.73 → 2.23 | 13.67 → 9.27 | 10.85 → 8.67 |
+
+Both orders showed lower frame times at 11 of 12 isolated viewpoints. Timing varied considerably between passes. Each pair of final isolated frames differed by one to six pixels. At the quay, separate launches with the original and revised GLBs changed two to six pixels in four matching full-body and face views, with no visible gaps. Both Blue controls matched exactly. The rigs passed the 1,600-step walking and greeting test.
+
+The paused city alternated the same two materials on both actors in ABBA BAAB order with five settling and twelve timed frames per block. Median frame times changed from 95.14 to 89.28 ms near Rust's face, 78.04 to 73.94 ms facing Green, 102.15 to 98.43 ms with a tree obscuring much of Rust, and 99.39 to 106.03 ms at the distant side view. Draw counts remained 605, 494, 681 and 802 respectively. The mixed city results do not establish an overall FPS improvement or Windows performance. The four installed copies preserve the entire binary chunk and every JSON field except the material flag. The dated original set remains separate.
