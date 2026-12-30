@@ -31,5 +31,20 @@ func verify() -> void:
 				game.tram.curved_street_east = east
 				assert(indexed == exhaustive, "Height mismatch at (%s, %s)" % [x, z])
 				checks += 1
+	# The paving site keeps its array index even when its elevation changes.
+	var original: Array = game.driving_surfaces.duplicate()
+	var low := AABB(Vector3(29, 0, -1), Vector3(2, 1, 2))
+	var high := AABB(low.position, Vector3(2, 2, 2))
+	var adjacent := AABB(Vector3(31.5, 0, -1), Vector3(1, 4, 2))
+	game.driving_surfaces.append_array([low, high, adjacent])
+	assert(game._surface_height(30, 0) == 2.0, "Temporary surfaces require an exhaustive scan")
+	game._rebuild_surface_grid()
+	assert(game.driving_surfaces.slice(0, count) == original)
+	assert(game.driving_surfaces[count] == low and game.driving_surfaces[count + 1] == high)
+	assert(game._surface_height(30, 0) == 2.0, "Skip the taller neighbour outside the query")
+	game.replace_driving_surface(count, AABB(low.position, Vector3(2, 3, 2)))
+	assert(game._surface_height(30, 0) == 3.0, "A replacement can become the highest surface")
+	game.driving_surfaces.resize(count)
+	game._rebuild_surface_grid()
 	print("Road height grid matched exhaustive search at ", checks, " samples")
 	game._finish_quit(false)

@@ -42543,7 +42543,10 @@ func _on_south_bridge(point: Vector3) -> bool:
 
 func _rebuild_surface_grid() -> void:
 	surface_grid.clear()
-	for surface in driving_surfaces:
+	# Keep stable surface IDs for paving jobs. Each cell inherits this descending order.
+	var ordered := driving_surfaces.duplicate()
+	ordered.sort_custom(func(a: AABB, b: AABB) -> bool: return a.end.y > b.end.y)
+	for surface in ordered:
 		var low := Vector2i(floori((surface.position.x - SURFACE_SEAM_TOLERANCE) / ROAD_HEIGHT_CELL_SIZE),
 			floori((surface.position.z - SURFACE_SEAM_TOLERANCE) / ROAD_HEIGHT_CELL_SIZE))
 		var high := Vector2i(floori((surface.end.x + SURFACE_SEAM_TOLERANCE) / ROAD_HEIGHT_CELL_SIZE),
@@ -42583,7 +42586,8 @@ func _surface_height(x: float, z: float) -> float:
 		height = NorthParking.height(x)
 	# Before the city is built, or with a temporary surface, use the full list.
 	var surfaces: Array = driving_surfaces
-	if indexed_surface_count == driving_surfaces.size():
+	var indexed := indexed_surface_count == driving_surfaces.size()
+	if indexed:
 		var cell := Vector2i(floori(x / ROAD_HEIGHT_CELL_SIZE), floori(z / ROAD_HEIGHT_CELL_SIZE))
 		surfaces = surface_grid.get(cell, NO_ROAD_SURFACES)
 	# Adjacent pieces can round their shared edge in opposite directions.
@@ -42591,6 +42595,8 @@ func _surface_height(x: float, z: float) -> float:
 		if x >= surface.position.x - SURFACE_SEAM_TOLERANCE and x <= surface.end.x + SURFACE_SEAM_TOLERANCE \
 				and z >= surface.position.z - SURFACE_SEAM_TOLERANCE and z <= surface.end.z + SURFACE_SEAM_TOLERANCE:
 			height = maxf(height, surface.end.y)
+			if indexed:
+				break
 	if x <= tram.curved_street_east and height < tram.CURVED_WALK_TOP:
 		height = tram.curved_street_height(Vector2(x, z), height)
 	if is_equal_approx(height, tram.CROSSING_ASPHALT_TOP):
