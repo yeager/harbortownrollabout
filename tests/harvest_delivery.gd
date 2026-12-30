@@ -227,6 +227,10 @@ func run() -> void:
 		assert(farm.driving and not game.walker.visible and farm.operator.is_visible_in_tree())
 		assert(farm.operator.get_node("AlmaPortrait" if alma else "AxelPortrait").is_visible_in_tree())
 		assert_operator_pose(game, farm)
+		for angle in [-farm.CAB_LOCK, -.35, .35, farm.CAB_LOCK, 0.0]:
+			farm._set_steering_wheel_angle(angle)
+			farm._pose_operator_hands()
+			assert_rim_contact(farm)
 	game._toggle_pause()
 	var doorway: Vector3 = farm.combine.to_global(farm.CAB_LADDER_FOOT)
 	var block_index: int = game.building_bounds.size()
@@ -307,16 +311,16 @@ func run() -> void:
 		farm.advance(Vector2.RIGHT, 1.0/60)
 	assert(farm.steering_wheel_angle > 2.0 and farm.steering_wheel.position == steering_hub)
 	check_rear_steering(farm, hubs, 1)
-	assert(not farm.steering_wheel.basis.is_equal_approx(Basis.IDENTITY))
+	assert(not farm.steering_wheel.basis.is_equal_approx(farm.wheel_rest))
 	var rim_normal := Vector3(0, -.441, .897).normalized()
-	assert((farm.steering_wheel.basis * rim_normal).is_equal_approx(rim_normal))
+	assert((farm.steering_wheel.basis * rim_normal).is_equal_approx(farm.wheel_rest * rim_normal))
 	for frame in 60:
 		farm.advance(Vector2.LEFT, 1.0/60)
 	assert(farm.steering_wheel_angle < -2.0 and farm.steering_wheel.position == steering_hub)
 	check_rear_steering(farm, hubs, -1)
 	for frame in 30:
 		farm.advance(Vector2.ZERO, 1.0/60)
-	assert(farm.steering_wheel.basis.is_equal_approx(Basis.IDENTITY))
+	assert(farm.steering_wheel.basis.is_equal_approx(farm.wheel_rest))
 	check_rear_steering(farm, hubs, 0)
 	assert(farm.combine.transform.is_equal_approx(starting_pose))
 	assert(farm.brake_pedals.size() == 2 and farm.drive_lever.get_child_count() == 3)
@@ -527,7 +531,21 @@ func _assert_crop_visibility(farm: Node3D) -> void:
 				assert(straw.y > 0 and absf(straw.x - stalk.x) <= .161 and absf(straw.z - stalk.z) <= .201)
 
 
+func assert_rim_contact(farm: Node) -> void:
+	var steering: Node3D = farm.steering_wheel
+	var shaft := farm.combine.find_child("Cab steering shaft", true, false) as MeshInstance3D
+	var axis := shaft.global_basis.y.normalized()
+	var rim := steering.find_child("Cab steering wheel rim", true, false) as MeshInstance3D
+	var vertices: PackedVector3Array = rim.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for vertex in vertices:
+		var offset := rim.to_global(vertex) - steering.global_position
+		assert(absf(axis.dot(offset)) < .017, "Rim must rotate perpendicular to the steering shaft")
+	var hand: Node3D = farm.operator.get_meta("arms")[0].get_node("Hand")
+	var grip: Vector3 = hand.to_global(farm.city.PALM_GRIP) - steering.global_position
+	assert(absf(grip.dot(axis)) < .002 and absf(grip.length() - .162) < .002)
+
 func check_rear_steering(farm: Node, hubs: Array[Vector3], direction: int) -> void:
+	assert_rim_contact(farm)
 	var rear_count := 0
 	for index in hubs.size():
 		var wheel: Node3D = farm.wheel_pivots[index]

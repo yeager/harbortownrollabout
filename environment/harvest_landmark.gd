@@ -53,6 +53,8 @@ var cab_hinge: Node3D
 var barley_load: MeshInstance3D
 var shown_fill := -1.0
 var steering_wheel: Node3D
+const RIM_AXIS := Vector3(0, -.441, .897)
+var wheel_rest := Basis.IDENTITY
 var steering_wheel_angle := 0.0
 var operator: Node3D
 var lever_grip: MeshInstance3D
@@ -206,6 +208,10 @@ func _mount_steering_wheel(model: Node3D) -> void:
 	steering_wheel.global_position = hub.global_position
 	for part in model.find_children("Cab steering wheel*", "MeshInstance3D", true, false):
 		part.reparent(steering_wheel)
+	var shaft := model.find_child("Cab steering shaft", true, false) as Node3D
+	var axis := model.global_basis.inverse() * -shaft.global_basis.y
+	wheel_rest = Basis(Quaternion(RIM_AXIS.normalized(), axis.normalized()))
+	steering_wheel.basis = wheel_rest
 
 func _set_steering_wheel_angle(angle: float) -> void:
 	if angle == steering_wheel_angle:
@@ -215,7 +221,7 @@ func _set_steering_wheel_angle(angle: float) -> void:
 	for knuckle in rear_knuckles:
 		knuckle.rotation.y = angle / CAB_LOCK * REAR_LOCK
 	# Rotate around the inclined shaft, keeping the rim in its original plane.
-	steering_wheel.basis = Basis(Vector3(0,-.441,.897).normalized(), angle)
+	steering_wheel.basis = wheel_rest * Basis(RIM_AXIS.normalized(), angle)
 
 func _build_operator() -> void:
 	city._make_walker("Combine driver", 0, 0, 1, Color("#648faa"), Color("#30414d"))
@@ -251,7 +257,7 @@ func driver_eye() -> Vector3:
 func _pose_operator_hands() -> void:
 	var arms: Array = operator.get_meta("arms")
 	# The rim slides through the hand when a larger turn would twist the arm.
-	var grip := Vector3(.15,.053,.025).rotated(Vector3(0,-.441,.897).normalized(),
+	var grip := Vector3(.15,.053,.025).rotated(RIM_AXIS.normalized(),
 		clampf(steering_wheel_angle, -.35, .35) - steering_wheel_angle)
 	var rim := steering_wheel.to_global(grip)
 	city._fit_combine_hand(arms[0], rim)

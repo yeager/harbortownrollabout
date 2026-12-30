@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Align the combine steering wheel to its shaft and verify both operators](model-reviews/special-fleet.md#combine-steering-column)
 - [x] [Narrow steering contact checks before filtering breakable posts](test-reviews/driving-support-filter.md#steering)
 - [x] [Limit breakable support checks to the player sweep while preserving trailer clearance](test-reviews/driving-support-filter.md)
 - [x] [Flatten shopping centre crossing paint and check driver-height visibility](model-reviews/shopping-centre.md#crossing-geometry)
