@@ -100,6 +100,16 @@ func run() -> void:
 		vehicle.free()
 	var support := game.work_vehicle_yard.mill_truck as Node3D
 	var support_rim := support.find_child("Driver steering wheel", true, false).get_child(0) as MeshInstance3D
+	assert(support_rim.mesh.get_faces().size() == 800 * 3)
+	var support_wheel := support_rim.get_parent() as Node3D
+	var shaft := support_wheel.get_parent().get_node("Steering column") as MeshInstance3D
+	var joint := shaft.position - shaft.basis.y * shaft.get_aabb().size.y * .5
+	assert(joint.distance_to(support_wheel.position - support_wheel.basis.y * .10) < .001)
+	for arm: Node3D in support_wheel.get_parent().get_node("Driver").get_meta("arms"):
+		var palm := support_wheel.to_local(arm.get_node("Hand").to_global(game.PALM_GRIP))
+		assert(absf(palm.length() - .16) < .003 and absf(palm.y) < .003)
+		var wrist := support_wheel.to_local(arm.get_node("Hand").to_global(Vector3.UP * .060))
+		assert(wrist.y > .055, "Milling truck cuff overlaps the steering grip")
 	var handler := game.construction_site.get_node("ParkedMerlooP256") as Node3D
 	var handler_rim := handler.find_child("Cab steering wheel rim", true, false) as MeshInstance3D
 	for check in [[support, support_rim,-1.0], [handler,handler_rim,1.0],

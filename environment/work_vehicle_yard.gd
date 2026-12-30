@@ -675,17 +675,30 @@ func _fit_milling_truck_driver(model: Node3D) -> void:
 	var wheel := _pivot(model, "Driver steering wheel", Vector3(head.x,head.y-.51,head.z+.35))
 	wheel.rotation.x = -.55
 	var rim := TorusMesh.new()
+	rim.rings = 40
+	rim.ring_segments = 10
 	rim.inner_radius = .144
 	rim.outer_radius = .176
 	var ring := MeshInstance3D.new()
 	ring.mesh = rim
 	ring.material_override = city._material(TIRE)
 	wheel.add_child(ring)
-	_box(wheel, "Steering wheel spoke", Vector3(.29,.023,.042), Vector3.ZERO, FRAME)
-	_shaft(model, "Steering column", wheel.position, wheel.position + Vector3(0,-.24,.18), .032, FRAME)
+	var spoke := MeshInstance3D.new()
+	spoke.name = "Steering wheel spoke"
+	spoke.mesh = _work_steering_hub()
+	spoke.material_override = city._material(FRAME)
+	wheel.add_child(spoke)
+	var joint := wheel.position - wheel.basis.y * .10
+	_shaft(model, "Steering column", joint, wheel.position + Vector3(0,-.24,.18), .032, FRAME)
 	city._add_gripping_hands(driver)
 	for arm: Node3D in driver.get_meta("arms"):
-		city._fit_driver_arm(arm, wheel.to_global(Vector3.LEFT * signf(arm.position.x) * .16))
+		var radial := Vector3.LEFT * signf(arm.position.x)
+		var local_wheel := arm.global_basis.orthonormalized().inverse() * wheel.global_basis.orthonormalized()
+		var across := local_wheel * radial
+		var wrist := local_wheel.y
+		var hand := arm.get_node("Hand") as Node3D
+		hand.basis = Basis(across, wrist, across.cross(wrist) * signf(arm.position.x))
+		city._fit_driver_arm(arm, wheel.to_global(radial * .16), Vector3.UP * .060)
 
 func _update_milling_truck(travel: float) -> void:
 	mill_truck.position.z -= travel
