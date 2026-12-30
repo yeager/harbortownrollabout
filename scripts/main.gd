@@ -10182,8 +10182,15 @@ func _build_quay_tower_lobby(tower: Node3D, roof: Color) -> void:
 		Vector3(0, .002, 0), stone, false, lobby)
 	_make_box("Lobby ceiling slab", Vector3(23.4, .52, 17.6),
 		Vector3(0, 4.64, 0), roof, false, lobby)
-	_make_box("Lobby service block", Vector3(23.34, 4.32, 12.10),
+	var service := _make_box("Lobby service block", Vector3(23.34, 4.32, 12.10),
 		Vector3(0, 2.22, 2.695), wall, false, lobby)
+	var facing := ShaderMaterial.new()
+	facing.shader = preload("res://environment/lobby_stone.gdshader")
+	facing.set_shader_parameter("limestone", wall)
+	facing.set_shader_parameter("mineral", preload("res://art/surfaces/mineral.png"))
+	facing.set_shader_parameter("grain_normal", preload("res://art/surfaces/fine_grain_normal.png"))
+	facing.set_shader_parameter("grain_rm", preload("res://art/surfaces/fine_grain_rm.png"))
+	service.material_override = facing
 	# Return glazing reveals the full depth of the lobby from the quay.
 	var bay_edges := [-8.74, -6.98, -5.18, -3.39]
 	for side in [-1, 1]:

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Finish the tower lobby service wall in pale stone and compare four views](model-reviews/tower-lobby.md)
 - [x] [Verify tower service block occlusion through the lobby and from behind](test-reviews/lobby-coverage.md)
 - [x] [Reject two slower window frame grouping trials on the moving night route](test-reviews/quay-sash-groups.md#moving-night-comparison)
 - [x] [Review the quay restaurant and replace overexposed upper windows](model-reviews/quay-restaurant.md)

@@ -272,7 +272,7 @@ func verify() -> void:
 	assert((upper.global_transform * restaurant.core_bounds).position.y > 3.13)
 	var service := game.get_node("Sjöstadstornet/Tower lobby/Lobby service block") as MeshInstance3D
 	var lobby := service.get_node("Lobby service occluder") as SolidCore
-	assert(service.mesh is BoxMesh and service.get_active_material(0).transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
+	assert(service.mesh is BoxMesh and service.get_active_material(0).shader == preload("res://environment/lobby_stone.gdshader"))
 	assert(lobby.core_bounds.is_equal_approx(service.get_aabb().grow(-.18)))
 	assert(lobby.position.is_equal_approx(lobby.core_bounds.get_center()))
 	assert(lobby.occluder.size.is_equal_approx(lobby.core_bounds.size))
