@@ -174,6 +174,25 @@ func _check_shop(game: Node3D) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	_check_service_wall(game)
+	var prints := {
+		-347: preload("res://environment/station_disco.svg"),
+		-153: preload("res://environment/station_rocket.svg"),
+		373: preload("res://environment/station_yoga.svg"),
+	}
+	for item in game.get_children():
+		if not item is MeshInstance3D or not item.material_override is ShaderMaterial:
+			continue
+		var ink := item.material_override as ShaderMaterial
+		if ink.shader != preload("res://environment/station_poster.gdshader"):
+			continue
+		var local: Vector3 = item.position - shelves.position
+		var key := roundi(local.x * 100)
+		assert(prints.has(key) and ink.get_shader_parameter("artwork") == prints[key])
+		assert(prints[key].get_image().has_mipmaps())
+		assert(item.mesh.size.is_equal_approx(Vector3(1.42,.97,.016)))
+		assert(is_equal_approx(local.z, -2.141) and item.basis.is_equal_approx(Basis.IDENTITY))
+		prints.erase(key)
+	assert(prints.is_empty())
 	var material := batch.mesh.surface_get_material(0) as ShaderMaterial
 	assert(material.shader == preload("res://environment/station_cartons.gdshader"))
 	var atlas := material.get_shader_parameter("print_map") as Texture2D

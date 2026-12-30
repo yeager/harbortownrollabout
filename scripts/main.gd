@@ -8455,57 +8455,23 @@ func _build_petrol_station(center: Vector3) -> void:
 	shopfront.position = kiosk
 	add_child(shopfront)
 	var posters := [
-		[-3.8,"DISCO RINGS","Oops! One danced away!",Color("#534077"),Color("#ffcd60")],
-		[-1.2,"ROCKET ICE","3, 2, 1 ... brain freeze!",Color("#126264"),Color("#ffc193")],
-		[3.4,"HOT DOG YOGA","Breathe in. Ketchup out.",Color("#932c37"),Color("#ffe079")]
+		[-3.8,"DISCO RINGS","Oops! One danced away!",preload("res://environment/station_disco.svg")],
+		[-1.2,"ROCKET ICE","3, 2, 1 ... brain freeze!",preload("res://environment/station_rocket.svg")],
+		[3.4,"HOT DOG YOGA","Breathe in. Ketchup out.",preload("res://environment/station_yoga.svg")]
 	]
 	for ad in posters:
 		# Leave a clear view of the shelves and keep the posters below the transom.
 		var offset := -.33 if ad[0] == -1.2 else .33
 		var at := kiosk+Vector3(ad[0] + offset,1.76,-2.141)
-		_make_box("Window poster",Vector3(1.42,.97,.016),at,ad[3])
-		var ink: Color = ad[4]
+		# Print on the panel itself so the artwork cannot cast shadows on the paper.
+		var ink := ShaderMaterial.new()
+		ink.shader = preload("res://environment/station_poster.gdshader")
+		ink.set_shader_parameter("artwork", ad[3])
+		_make_box("Window poster",Vector3(1.42,.97,.016),at,Color.WHITE,false,self,ink)
 		var headline := _station_sign(ad[1],at+Vector3(0,.31,-.018),.0026,Color.WHITE)
 		var slogan := _station_sign(ad[2],at+Vector3(0,-.32,-.018),.00155,Color.WHITE)
 		for label: Label3D in [headline, slogan]:
 			_size_world_sign(label, 1.32)
-		var icon_center := at+Vector3(0,0,-.03)
-		if ad[0]==-3.8:
-			var ring := MeshInstance3D.new()
-			var doughnut := TorusMesh.new()
-			doughnut.rings = 32
-			doughnut.ring_segments = 8
-			doughnut.inner_radius=.078
-			doughnut.outer_radius=.168
-			ring.mesh=doughnut
-			ring.material_override=_material(ink)
-			ring.position=icon_center
-			ring.rotation.x=PI*.5
-			add_child(ring)
-			for side: float in [-1.0,1.0]:
-				var leg := _make_box("Dancing leg",Vector3(.021,.084,.018),icon_center+Vector3(side*.09,-.15,-.025),ink)
-				leg.rotation.z=side*.55
-				var shoe := _make_box("Disco shoe",Vector3(.085,.035,.023),icon_center+Vector3(side*.13,-.18,-.03),Color("#ff92bc"))
-				shoe.rotation.z=side*.23
-				var arm := _make_box("Disco arm",Vector3(.105,.02,.018),icon_center+Vector3(side*.185,side*.07,-.025),ink)
-				arm.rotation.z=.58
-		elif ad[0]==-1.2:
-			_make_box("Ice lolly stick",Vector3(.035,.10,.025),icon_center+Vector3.DOWN*.14,cream)
-			var ice := _make_box("Rocket ice",Vector3(.16,.26,.035),icon_center,ink)
-			ice.rotation.z=-.13
-			for side: float in [-1.0,1.0]:
-				var fin := _make_box("Ice rocket fin",Vector3(.055,.099,.025),icon_center+Vector3(side*.088,-.075,-.02),Color("#ff7965"))
-				fin.rotation.z=-side*.45
-				var trail := _make_box("Rocket exhaust",Vector3(.016,.075,.015),icon_center+Vector3(side*.052,-.162,-.02),gold)
-				trail.rotation.z=-side*.14
-		else:
-			for j in 7:
-				var u := (j-3)/3.0
-				var dog := _make_box("Curved hot dog",Vector3(.088,.11,.035),icon_center+Vector3(u*.24,u*u*.075,0),ink)
-				dog.rotation.z=u*.52
-				var ketchup := _make_box("Ketchup zigzag",Vector3(.084,.019,.012),dog.position+Vector3(0,0,-.025),Color("#f33b29"))
-				ketchup.rotation.z=dog.rotation.z+(.32 if j%2==0 else -.32)
-			_make_box("Yoga mat",Vector3(.64,.035,.018),icon_center+Vector3.DOWN*.12,Color("#83ded0"))
 	for x in [-4.9,-2.8]:
 		_add_entry_light(kiosk+Vector3(x,2.77,1.14),Vector3(1.78,.035,.10),3.0)
 	var shelves := preload("res://environment/station_shelves.gd").new()

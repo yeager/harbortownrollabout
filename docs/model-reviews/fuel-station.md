@@ -173,3 +173,29 @@ The paused city used 12 frames per block at the shop window and forecourt. The f
 | Night forecourt | 90.14 → 96.33 | 79.90 → 72.23 |
 
 These samples support a geometry reduction without establishing a city-wide FPS improvement or Windows performance. The headless and graphical pump price scenarios passed in seven languages. Graphical checks also cover the mip chain, three print counts, plain fixtures, shelf supports and checkout alignment.
+
+## Printed window posters
+
+[City comparison, old left and new right](../verification/station-posters.jpg). The final row looks out from inside the shop. The doughnut used to pass through the paper and show up on the reverse. The separate ketchup pieces left gaps along the hot dog. The old 3D decorations could cast real shadows onto their own posters.
+
+The designs carry forward the [original shop artwork](../verification/fuel-shop.jpg), including the colour scheme, dancing doughnut, rocket ice lolly and balancing hot dog. The online reference search also turned up [vintage frozen treat advertising](https://www.pinterest.com/pin/536421005586037199/) and a [Popsicle print listing](https://www.redbubble.com/i/poster/POPSICLE-Vintage-Advertising-Print-by-posterbobs/38995041.LVTDI). The search previews were unavailable for close inspection. The comparison and scores use the game's own designs. All three SVGs are original and contain no lettering.
+
+The first version put the artwork on a second layer. Isolated close views slowed down despite fewer draws. The final shader prints directly on the existing panel, uses vertex lighting and samples the plain corner for the edges and reverse. Three 512 × 352 textures have mipmaps. The three backing boxes and six labels remain. The 28 separate decorations are gone. The illustrations are 12% smaller than the first draft to clear the headlines.
+
+[Isolated lettering checks](../verification/station-poster-languages.jpg) in Swedish, English, German, Finnish, French, Spanish and Norwegian Bokmål. The test loaded the game catalogs and applied the existing world sign sizing to each label. All 21 combinations fit within the borders. The graphical pump scenario checks the artwork assignments, orientation, dimensions and mipmaps. It and the headless scenario passed, including pump prices and wash access.
+
+Poster estimates are shape 70, detail 70, colour 75, material 65, likeness 70 and integration 75. Overall **65/100**. The clean panels lack weathering and visible mounting clips. The station still has a fixed door, a sparse interior and a simplified forecourt. Its overall rating stays at 55.
+
+Godot NG 26443087b on Linux Compatibility with eight llvmpipe workers at 960 × 760. The same cameras switched between the original decorations and revised material in ABBA BAAB order. Reverse runs reversed both camera and version order. Times in milliseconds are medians of four block averages per version after three settling frames per block. The paused city sampled eight frames per block. The first run overlapped the pump test on the same cores. The isolated panels and labels used 60 frames per block and a fixed directional light, including for the oblique angle. Draw counts include shadow passes.
+
+| View | City draws | City ms | Reverse city ms | Isolated ms | Reverse isolated ms |
+| --- | --- | --- | --- | --- | --- |
+| Rings | 84 → 70 | 43.11 → 43.29 | 55.79 → 53.91 | 2.48 → 1.46 | 2.40 → 1.36 |
+| Rocket | 71 → 59 | 44.05 → 41.96 | 50.09 → 49.49 | 2.24 → 1.38 | 2.30 → 1.33 |
+| Yoga | 175 → 145 | 46.86 → 55.61 | 61.22 → 60.36 | 2.39 → 1.32 | 2.43 → 1.44 |
+| Forecourt | 202 → 146 | 52.26 → 53.09 | 62.23 → 65.64 | 1.05 → 0.78 | 0.98 → 0.69 |
+| Oblique at night | 101 → 86 | 69.74 → 61.00 | 57.74 → 52.36 | 1.74 → 1.15 | 1.63 → 1.23 |
+| Night forecourt | 176 → 120 | 73.31 → 74.64 | 64.75 → 69.47 | — | — |
+| Inside | 1865 → 1844 | 81.23 → 81.65 | 87.03 → 88.09 | — | — |
+
+All ten isolated comparisons improved. Both wide views saved 56 draws but took longer in both orders, as did the interior inspection. Only the rocket close-up and the oblique night view improved in both city runs. Investigate the wide views on hardware before making a general FPS claim. This software renderer does not establish Windows performance.

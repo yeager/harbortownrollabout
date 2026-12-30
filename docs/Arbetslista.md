@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Replace the window decorations at Harbor Fuel with printed illustrations and check all seven languages](model-reviews/fuel-station.md#printed-window-posters).
 - [x] [Shape three distinct standard quay faces using the local Tripo portraits as references and verify feature clearance and distance detail](model-reviews/quay-residents-20261228.md#individual-face-profiles).
 - [x] [Give each western library a distinct masonry palette and reading room blind layout and compare day and night views](model-reviews/library-whole-building-20261227.md#western-branch-fronts).
 - [x] [Replace solid library window surrounds with jambs, lintels and sloping stone sills at seven sites](model-reviews/library-whole-building-20261227.md#projecting-stone-sills).
