@@ -11,6 +11,23 @@ var root: Node3D
 var parts: Array[MeshInstance3D] = []
 var fittings: Dictionary = {}
 
+# The rear face sits inside the grille recess. Taper both ends of the pressed hood.
+static func _vent_hood() -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_smooth_group(-1)
+	var points := [
+		Vector3(0,.024,-.35), Vector3(0,-.016,-.35), Vector3(.035,-.016,-.325),
+		Vector3(0,.024,.35), Vector3(0,-.016,.35), Vector3(.035,-.016,.325)]
+	for index in [0,2,5, 0,5,3, 2,1,4, 2,4,5, 0,1,2, 3,5,4]:
+		var p: Vector3 = points[index]
+		surface.set_uv(Vector2(p.z, p.y - p.x))
+		surface.add_vertex(p)
+	surface.generate_normals()
+	surface.generate_tangents()
+	surface.index()
+	return surface.commit()
+
 func build(builder, parent: Node3D) -> void:
 	if Fixed.restore_lod_cached(parent, GROUP, KEY):
 		return
@@ -21,14 +38,20 @@ func build(builder, parent: Node3D) -> void:
 	var teal := _finish("#347270", .39)
 	var yellow := _finish("#e7a921", .45)
 	var enamel := _finish("#aaaead", .41)
+	var hood := _vent_hood()
 	_box("Generator", Vector3(0, 1.75, -.60), Vector3(1.86, 1.04, 1.53), teal, .065)
 	for side in [-1, 1]:
 		var x: float = side * .60
 		var rail: float = side * 1.077
 		_box("Grille recess", Vector3(side * .931, 1.77, -.81), Vector3(.016, .71, .76), rubber)
 		for row in 7:
-			_box("Air louvre", Vector3(side * .951, 1.50 + row * .09, -.81),
-				Vector3(.045, .032, .70), teal).rotation.z = side * .36
+			var vent := MeshInstance3D.new()
+			vent.mesh = hood
+			vent.material_override = teal
+			vent.position = Vector3(side * .937, 1.50 + row * .09, -.81)
+			if side < 0: vent.rotation.y = PI
+			root.add_child(vent)
+			parts.append(vent)
 		_box("Access door", Vector3(side * .937, 1.77, -.13), Vector3(.025, .72, .46), teal)
 		_box("Recessed pull", Vector3(side * .953, 1.78, -.21), Vector3(.013, .15, .043), rubber)
 		# Circular collars follow the tank wall without protruding square corners.

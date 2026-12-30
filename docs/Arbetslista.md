@@ -1,6 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
-- [ ] [Rework generator vents without increasing frame time. The pressed hood trial regressed in all four longer views](model-reviews/north-fleet.md#generator-vents)
+- [x] [Fit slim downward-facing generator hoods and compare moving views in both orders](model-reviews/north-fleet.md#slim-generator-hoods)
+- [ ] Investigate the slower upper close-up of the marking truck generator.
 - [x] [Align three municipal steering wheels with their columns and test both grips at full lock](model-reviews/municipal-cabs.md#steering-axis-and-grip)
 - [x] [Fit municipal truck backrests to the seated driver without moving the wheel or seat anchor](model-reviews/municipal-cabs.md#driver-seat)
 - [x] [Widen and angle the split mirrors on three municipal trucks](model-reviews/municipal-cabs.md#split-cab-mirrors)

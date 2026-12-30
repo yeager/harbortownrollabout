@@ -6,6 +6,23 @@ const Batcher=preload('res://scripts/fixed_vehicle_assembly.gd')
 
 func _initialize() -> void:verify.call_deferred()
 
+func check_vent_hoods(deck: MeshInstance3D) -> void:
+	var rows := {-1: {}, 1: {}}
+	for i in deck.mesh.get_surface_count():
+		var arrays := deck.mesh.surface_get_arrays(i)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		for j in points.size():
+			var p := points[j]
+			if absf(absf(p.x) - .972) > .001 or absf(p.z + .485) > .001:
+				continue
+			var side := signi(roundi(p.x))
+			if normals[j].x * side > .73 and normals[j].y > .55:
+				rows[side][roundi(p.y * 1000)] = true
+	for side in rows:
+		for row in 7:
+			assert(rows[side].has(1484 + row * 90), "Missing outward sloping generator hood")
+
 func describe(node:Node,relative_root:Node) -> Array:
 	var rows:Array=[]
 	if node is Node3D:
@@ -48,6 +65,7 @@ func verify() -> void:
 		var expected:=assemblies(cold)
 		if variant[0] == "marking":
 			var deck := cold.get_node("Marking platform equipment") as MeshInstance3D
+			check_vent_hoods(deck)
 			assert(deck.mesh.get_surface_count() == 5)
 			assert(deck.get_meta("fixed_source_meshes") >= 90)
 			for index in deck.mesh.get_surface_count():

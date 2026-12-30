@@ -413,3 +413,16 @@ Rejected after two comparisons on Linux Compatibility with eight llvmpipe worker
 | 96 | 32.57 → 33.49 | 58.45 → 60.40 | 29.73 → 30.29 | 37.07 → 42.77 |
 
 Absolute times varied between runs. The opposite side regressed in both. The cause remains unproven. Next compare a single baked grille surface with a normal map against the original under a moving camera. Keep the existing geometry and tests until the replacement passes.
+
+## Slim generator hoods
+
+[Original left, accepted right](../verification/marking-slim-vents.jpg). Using the stamped louvre reference above, reduce the rejected 55 mm profile to 40 mm and projection from 41 to 35 mm. Retain the tapered ends and downward slope with 84 fewer triangles than the original. The simulated grille interior still limits detail. Overall rating remains 55.
+
+The two earlier builders used separate deck cache keys. To isolate changes further, keep one truck visible and swap only the deck mesh. Move the camera 72 mm and back in each 24-frame measurement after four settling frames. Repeat with both view and variant order reversed. Same Linux Compatibility renderer and resolution as above. Each row gives the mean milliseconds for 96 frames per variant per view.
+
+| Order | Front | Upper | Lower | Opposite side |
+| --- | --- | --- | --- | --- |
+| ABBA BAAB | 37.71 → 29.90 | 52.54 → 53.39 | 29.88 → 29.91 | 32.00 → 34.69 |
+| BAAB ABBA | 35.97 → 34.67 | 50.30 → 53.34 | 31.74 → 31.40 | 40.02 → 36.21 |
+
+Mean across views changed from 38.77 to 37.94 ms with unchanged draw counts. The upper view was slower twice. This isolated trial cannot establish city FPS or Windows performance. The assembly test now checks all fourteen lip positions and outward normals. Fresh and cached assemblies and the road marking job passed on 26443087b.
