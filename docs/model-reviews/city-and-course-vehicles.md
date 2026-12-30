@@ -35,7 +35,7 @@ Blender game QA passed for the sources and reimported models. We retained the op
 | classic_pickup | Body and fittings 5540, Everyday enamel 2636, Fixed glazing 48, Headlight lens 184, Reverse lamp 152, Steering rim 416, Tail lamp 152, Tire and alloy 1360, Tire and alloy.001 1360, Tire and alloy.002 1360, Tire and alloy.003 1360 | 14568 |
 | trail_suv | Body and fittings 6232, Tailgate spare 2180, Everyday enamel 1500, Fixed glazing 48, Headlight lens 152, Reverse lamp 152, Steering rim 416, Tail lamp 152, Tire and alloy 2180, Tire and alloy.001 2180, Tire and alloy.002 2180, Tire and alloy.003 2180 | 19552 |
 | grand_tourer | Body and fittings 4440, Everyday enamel 2640, Fixed glazing 48, Headlight lens 240, Reverse lamp 152, Steering rim 416, Tail lamp 152, Tire and alloy 1460, Tire and alloy.001 1460, Tire and alloy.002 1460, Tire and alloy.003 1460 | 13928 |
-| stainless_coupe | Body and fittings 5676, Everyday enamel 2472, Fixed glazing 48, Headlight lens 304, Reverse lamp 152, Steering rim 416, Tail lamp 152, Tire and alloy 1556, Tire and alloy.001 1556, Tire and alloy.002 1556, Tire and alloy.003 1556 | 15444 |
+| stainless_coupe | Body and fittings 6152, Everyday enamel 2472, Fixed glazing 48, Headlight lens 304, Reverse lamp 152, Steering rim 416, Tail lamp 152, Tire and alloy 1556, Tire and alloy.001 1556, Tire and alloy.002 1556, Tire and alloy.003 1556 | 15920 |
 
 ## V12 grand tourer
 
@@ -60,3 +60,13 @@ Bob reshaped the roof. Blender built the flared sides and fitted the wing, scoop
 [Street capture](../verification/muscle-coupe-street.png) and [rear view](../verification/muscle-coupe-rear.png) after seating the scoop and routing the exhaust below the bumper. The everyday_cars scenario passed with both drivers and closed_vehicle_surfaces checked 103 surfaces. Rebuilding the other six touring models produced byte-identical GLBs.
 
 Linux Godot NG 26443087b, Compatibility, eight llvmpipe workers at 960 × 760. Compare the standalone GLBs at 6cb33533 and this revision using the [exterior cameras](../test-reviews/closed-vehicle-surfaces.md). Each view used ABBA BAAB BAAB ABBA then a second run with order reversed, four warm-up frames and 15 timed frames per block. Median block means went from 4.16 to 4.31 ms in front and 4.65 to 4.92 ms behind. The reverse order gave 7.34 to 6.85 ms and 8.10 to 6.49 ms respectively. All views used 11 draws. The timing changes reversed direction, so the smaller mesh does not establish an FPS improvement.
+
+## Stainless coupe glazing and bumper
+
+The [1982 DeLorean side view](https://www.carandclassic.com/car/C2035920) guided the small inset windows, slanted black door frames and taper of the six quarter vents per side. The front now has a continuous impact strip, corner returns around the indicators and a recessed lower intake. The [comparison](../verification/stainless-coupe-comparison.jpg) shows the previous GLB on the left and the revision on the right. Detail rises to 70 and likeness to 65. The roof remains tall for driver clearance and the steel still lacks directional brushing, keeping the overall score at 60/100.
+
+Bob 1.3.1 and Blender 5.3.1 rebuilt road ID 85. Both the editable model and reimported GLB passed the game mesh checks and 136 wheel positions each. Hidden contact faces remain. The extra 476 triangles share the existing fittings mesh. Godot NG 26443087b passed the indicator fit and switching checks and the gallery drive scenario through starting, steering, braking and reversing.
+
+The [street capture](../verification/stainless-coupe-street.png) supplies the new menu thumbnail. Both drivers cleared the roof and the closed-surface scenario verified 114 surfaces across the fleet.
+
+Isolated GLB comparison against 99082bdb on Linux Compatibility, llvmpipe with eight workers at 960 × 760. Each camera used ABBA BAAB BAAB ABBA then the inverse order, four warm-up frames and 15 timed frames per block. Median block means in milliseconds for front three-quarter, side and head-on views were 5.76 → 6.15, 5.76 → 5.77 and 5.71 → 5.90. The second run gave 7.16 → 7.65, 8.74 → 8.45 and 7.95 → 9.31. Both models used 11 draws. The front views cost more in both runs. These measurements cover software rendering only.

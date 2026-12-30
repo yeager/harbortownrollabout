@@ -370,6 +370,16 @@ def lamps(car,paint,kind,nose,end,head,tail,reverse):
                 body.ring((s*x,y,nose-.056),(0,0,1),rad+.005,.011,CHROME,28,6)
                 head.rod((s*x,y,nose-.049),(s*x,y,nose-.063),rad,"ffffff",24)
     elif kind==SS:
+        # Graphite impact strip, inset lower intake and wraparound corner returns.
+        for s in (-1,1):
+            body.loft([[(s*x,y,nose+dz) for y,dz in
+                        [(.365,.094),(.365,d+.025),(.391,d),(.511,d),(.534,d+.024),(.534,.094)]]
+                       for x,d in [(.492,-.031),(.842,-.031),(.91,.028),(.936,.082)]],"566069")
+            body.box((s*.727,.437,nose-.032),(.225,.108,.021),BLACK,.009)
+        body.box((0,.567,nose-.016),(1.857,.104,.125),"252930",.055)
+        body.box((0,.414,nose+.025),(1.035,.172,.074),BLACK)
+        for y in (.402,.446,.49):
+            body.box((0,y,nose-.018),(.977,.013,.018),"596269")
         body.box((0,.628,nose+.035),(1.802,.393,.151),TRIM,.063)
         body.box((0,.726,nose-.042),(1.771,.187,.041),BLACK,.013)
         for i in range(6):
@@ -383,12 +393,23 @@ def lamps(car,paint,kind,nose,end,head,tail,reverse):
             body.box((s*.926,.253,.022),(.042,.098,1.53),TRIM,.016)
             for z in [-.754,.649]:
                 body.box((s*.922,.556,z),(.012,.566,.01),TRIM)
+            # Fit the inset toll window and the quarter vents to the glass rake.
+            def side_point(y,z,offset=.008):
+                return (s*(.877-.187*(y-1.029)/.593+offset),y,z)
+            outline = [(1.039,-.594),(1.204,-.489),(1.235,-.43),(1.235,.359),
+                       (1.216,.397),(1.039,.449)]
+            for start,stop in zip(outline,outline[1:]):
+                body.rod(side_point(*start),side_point(*stop),.012,BLACK,6)
+            body.loft([[side_point(y,z,dx) for y,z in
+                       [(1.024,.556),(1.024,.668),(1.65,.365),(1.65,.292)]]
+                       for dx in (-.021,.022)],BLACK)
             for i in range(6):
-                body.box((s*.839,1.082+.032*i,.923),(.051,.018,.193),BLACK)
+                h = 1.073+.045*i
+                body.loft([[side_point(y,z,dx) for y,dx in
+                           [(h,-.005),(h,.026),(h+.021,.012),(h+.021,-.005)]]
+                           for z in [.688-.48*(h-1.073),.988-1.2*(h-1.073)]],BLACK)
             body.rod((s*.59,.214,2.073),(s*.59,.214,2.289),.039,STEEL,14)
             body.rod((s*.59,.214,2.283),(s*.59,.214,2.295),.031,BLACK,14)
-            body.rod((s*.829,1.25,-.802),(s*.846,1.23,.666),.017,BLACK)
-            body.rod((s*.871,1.013,.65),(s*.674,1.673,.57),.027,BLACK)
             body.rod((s*.731,1.649,.735),(s*.85,1.035,1.814),.056,BLACK)
             for i in range(6):
                 body.box((s*(.386+.086*i),.818,end+.032),(.009,.128,.012),BLACK)

@@ -252,7 +252,7 @@
 | [snowmobile_bogie.glb](<../vehicles/snowmobile_bogie.glb>) | 612 | 1 | 0 |
 | [sport_sedan.glb](<../vehicles/sport_sedan.glb>) | 74,223 | 22 | 0 |
 | [sprintera_kebab.glb](<../vehicles/sprintera_kebab.glb>) | 57,854 | 18 | 2 |
-| [stainless_coupe.glb](<../vehicles/stainless_coupe.glb>) | 10,776 | 6 | 0 |
+| [stainless_coupe.glb](<../vehicles/stainless_coupe.glb>) | 11,252 | 6 | 0 |
 | [sweeper_beacon.glb](<../vehicles/sweeper_beacon.glb>) | 768 | 1 | 0 |
 | [tandem_roller.glb](<../vehicles/tandem_roller.glb>) | 45,861 | 19 | 0 |
 | [taxi.glb](<../vehicles/taxi.glb>) | 136,456 | 59 | 0 |
