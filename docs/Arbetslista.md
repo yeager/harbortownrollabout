@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Verify the optional Teal Tripo resident, hand pose and two walking meshes on the east quay](model-reviews/quay-tripo-standing.md#teal-resident).
 - [x] [Seat and batch 144 dispenser mounting bolts and compare construction, isolated rendering and eight city views](model-reviews/fuel-station.md#nozzle-mounting-bolts).
 - [x] [Fit two price displays at Harbor Fuel, clear the canopy from the tower and check both faces in seven languages](model-reviews/fuel-station.md#roadside-prices-and-canopy-clearance).
 - [x] [Distinguish the hospital entrance wing, remove hidden panel backs and verify the service side and patient handoff](model-reviews/hospital-ward.md#west-entrance-wing).

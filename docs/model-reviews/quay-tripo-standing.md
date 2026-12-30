@@ -235,3 +235,21 @@ Godot NG 26443087b on Linux, Compatibility, llvmpipe with eight workers, 960 × 
 The isolated model took one draw at both levels and showed 22–48% lower frame times. City views each submitted 37,988 fewer primitives at unchanged draw counts. Two city medians increased and one decreased. These comparisons do not establish an overall frame-rate improvement or Windows performance.
 
 Local Review/Lotten.jpg shows the revised arm position, face, deck and pier views. Review/Lotten-distance.jpg includes night lighting, the 42 m cutoff and paired crops from all three ranges. The ochre waterproof fabric and bright sleeve bands read clearly, though sunlight still washes out the forehead. The provisional 60/100 minimum reflects the static pose and missing facial motion. Clothing fidelity is judged against the workwear reference above. The face is fictional.
+
+## Teal resident
+
+The optional local `Quay-teal/play.sh` selects Teal for Blue’s route through the existing `HARBORTOWN_QUAY_MODELS` override. The default cast and packaged game remain unchanged. The source is the private Tripo Studio 3.5 HD four-view adult resident in `Teal-resident-20261230/Review`. The comparison uses the original render and the corrected eye preview in that folder. No further generation or paid export was needed.
+
+The revised 1.80 m body keeps the reviewed face normals, bends the fingers towards the palms and brings the fingertips closer together. Export both levels from one Blender rig. Mixing the original near skeleton with the re-exported street skeleton failed the route check. Bob reported zero boundary or non-manifold edges on both final meshes.
+
+The Linux Godot NG Compatibility test used llvmpipe with an uncapped isolated walker. Each block sampled a full stride over 50 frames after four settling frames. Values are median milliseconds per frame across four blocks per detail level, alternating ABBA BAAB and then reversing the order. The street mesh uses 5,394 triangles instead of 29,968 at one draw from 9 m.
+
+| Distance | Full → street | Reverse order, full → street |
+| --- | ---: | ---: |
+| 10.05 m | 13.33 → 5.73 | 11.06 → 5.79 |
+| 16.55 m | 12.90 → 5.28 | 10.06 → 4.50 |
+| 24.84 m | 11.03 → 4.14 | 6.48 → 2.45 |
+
+These measurements cover one moving model. City frame rate and Windows performance remain unverified.
+
+The pinned menu route test passed 1,600 steps with 3, 3 and 4 reversals, greetings and a closest centre distance of 0.80 m. The local Quay.jpg records the body, face, hand and distant view. Provisional 65/100. The teal jacket, hairline and eyes remain readable. The mouth corner still darkens in direct sunlight, the fingers remain spread and the face lacks animation.
