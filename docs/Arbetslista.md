@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit six medical helicopter windows, a dark lining and four projected door seals](model-reviews/autonomous-helicopters.md#cabin-glazing-and-door-seals).
 - [x] [Prevent patrol scale drift and compare helicopter update costs during a night drive](test-reviews/hospital-flight-cycle.md#helicopter-transforms-during-play). [Review both aircraft](model-reviews/autonomous-helicopters.md).
 - [x] [Reduce tram collision check work and compare 1,818 step decisions and six driving views](test-reviews/tram-user-reach.md).
 - [x] [Verify the optional Teal Tripo resident, hand pose and two walking meshes on the east quay](model-reviews/quay-tripo-standing.md#teal-resident).

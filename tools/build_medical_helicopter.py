@@ -57,6 +57,7 @@ yellow = material("Rescue yellow", (.88, .89, .035), .12, .31)
 teal = material("Medical teal", (.013, .23, .19), .27, .3)
 dark = material("Composite and rubber", (.019, .024, .030), .26, .36)
 glass = material("Blue-black cockpit glazing", (.024, .067, .098), .55, .14)
+privacy_glass = material("Smoked medical cabin glass", (.032, .077, .105), .35, .16)
 white = material("White blade markings", (.8, .83, .79), .1, .45)
 metal = material("Rotor metal", (.29, .34, .36), .73, .3)
 blue = material("Medical emblem blue", (.024, .13, .39), .24, .25)
@@ -84,13 +85,81 @@ def cabin_paint(row, index, height):
     if glass_start <= row < glass_end and port_edge <= index < starboard_edge:
         return 2
     if 7 <= row <= 17 and .09 < height < .61:
-        return 3 if row in (10, 14) else 2
+        return 3
     if 17 <= row <= 20 and height > -.24:
         return 1
     return 0
 
 
 cabin = shell("Glazed ambulance fuselage", fuselage, [yellow, teal, glass, dark], cabin_paint, root)
+
+
+# Three gasket-mounted privacy panes on each side. Follow the shell's
+# shoulder with short rows and round the corners in the door plane.
+panes = []
+quads = []
+for side in (-1, 1):
+    for start, end in [(-1.72, -.79), (-.60, .30), (.56, 1.31)]:
+        radius = .072
+        bottom, top = 1.76, 2.19
+        heights = [bottom, bottom + .01, bottom + .036, bottom + radius,
+                   1.90, 1.99, 2.06, top - radius, top - .036, top - .01, top]
+        for row, z in enumerate(heights):
+            edge = max(0, radius - min(z - bottom, top - z))
+            inset = radius - math.sqrt(max(0, radius**2 - edge**2))
+            for column in range(11):
+                y = start + inset + (end - start - 2 * inset) * column / 10
+                hit, contact, normal, _ = cabin.ray_cast((side * 2, y, z), (-side, 0, 0))
+                if not hit:
+                    raise ValueError("Cabin glazing must follow the fuselage")
+                panes.append(contact + normal * .009)
+                if row and column:
+                    i = len(panes) - 1
+                    face = (i - 12, i - 11, i, i - 1)
+                    quads.append(face if side > 0 else face[::-1])
+windows = bpy.data.meshes.new("Medical cabin windows")
+windows.from_pydata(panes, [], quads)
+windows.update()
+windows.materials.append(privacy_glass)
+for face in windows.polygons:
+    face.use_smooth = True
+window_node = bpy.data.objects.new("Medical cabin windows", windows)
+bpy.context.collection.objects.link(window_node)
+window_node.parent = root
+
+
+# Flat rubber gaskets follow the skin. Miter the two edges at each corner
+# and project both edges independently to keep the width through bends.
+seal_vertices = []
+seal_faces = []
+
+
+def door_seal(side, outline):
+    corners = [Vector(point) for point in outline]
+    edges = [(b - a).normalized() for a, b in zip(corners, corners[1:] + corners[:1])]
+    miters = []
+    for i, outgoing in enumerate(edges):
+        incoming = edges[i - 1]
+        tangent = (incoming + outgoing) / (1 + incoming.dot(outgoing))
+        miters.append(Vector((-tangent.y, tangent.x)) * .012)
+    first = len(seal_vertices)
+    for i, start in enumerate(corners):
+        following = (i + 1) % len(corners)
+        end = corners[following]
+        steps = math.ceil((end - start).length / .065)
+        for step in range(steps):
+            t = step / steps
+            center = start.lerp(end, t)
+            offset = miters[i].lerp(miters[following], t)
+            for y, z in (center - offset, center + offset):
+                hit, contact, normal, _ = cabin.ray_cast((side * 2, y, z), (-side, 0, 0))
+                if not hit:
+                    raise ValueError("Cabin door seal must meet the fuselage")
+                seal_vertices.append(contact + normal * .009)
+    for index in range(first, len(seal_vertices), 2):
+        following = index + 2 if index + 2 < len(seal_vertices) else first
+        face = (index, following, following + 1, index + 1)
+        seal_faces.append(face if side > 0 else face[::-1])
 
 
 # Project the checker pattern independently of the fuselage's modeling stations.
@@ -379,19 +448,10 @@ for side in (-1, 1):
             cube("Skid step grip rib", (side * 1.087, step_y + rib * .052, .175),
                  (.164, .013, .009), dark, .003, root)
     for outline in (
-        ((-1.78, 2.25), (-.73, 2.30), (-.70, 1.23), (-.78, 1.14), (-1.53, 1.14), (-1.78, 1.45), (-1.78, 2.25)),
-        ((-.64, 2.30), (.48, 2.28), (.54, 1.21), (.43, 1.12), (-.55, 1.12), (-.64, 1.23), (-.64, 2.30)),
+        ((-1.78, 2.25), (-.73, 2.30), (-.70, 1.23), (-.78, 1.14), (-1.53, 1.14), (-1.78, 1.45)),
+        ((-.64, 2.30), (.48, 2.28), (.54, 1.21), (.43, 1.12), (-.55, 1.12), (-.64, 1.23)),
     ):
-        seam = []
-        for (y0, z0), (y1, z1) in zip(outline, outline[1:]):
-            for step in range(12):
-                t = step / 12
-                y, z = y0 + (y1 - y0) * t, z0 + (z1 - z0) * t
-                hit, contact, _, _ = cabin.ray_cast((side * 2, y, z), (-side, 0, 0))
-                if not hit:
-                    raise ValueError("Cabin door seam must meet the fuselage")
-                seam.append((contact.x + side * .003, y, z))
-        pipe("Cabin door seam", seam + [seam[0]], .006, dark, root)
+        door_seal(side, outline)
     for hinge_z in (1.51, 2.11):
         hinge_y = -1.78
         for leaf_y in (hinge_y - .036, hinge_y + .036):
@@ -671,6 +731,27 @@ for index in range(5):
                              (.107, .324, -.023)], .012, metal, blade)
     cylinder("Rotor pitch link eye", (.107, .324, -.023), .022, .027,
              metal, True, 16, blade)
+
+# Line the opaque paint below the windshield so the yellow outer skin
+# does not show through the clear cockpit. Share the gasket material.
+lining = {}
+for face in cabin.data.polygons:
+    if face.material_index != 0 or max(face.vertices) >= 11 * 48:
+        continue
+    for i in face.vertices:
+        if i not in lining:
+            vertex = cabin.data.vertices[i]
+            lining[i] = len(seal_vertices)
+            seal_vertices.append(vertex.co - vertex.normal * .012)
+    seal_faces.append(tuple(lining[i] for i in reversed(face.vertices)))
+
+seals = bpy.data.meshes.new("Cabin door seals and lining")
+seals.from_pydata(seal_vertices, [], seal_faces)
+seals.update()
+seals.materials.append(dark)
+seal_node = bpy.data.objects.new("Cabin door seals and lining", seals)
+bpy.context.collection.objects.link(seal_node)
+seal_node.parent = root
 
 # Imported rotor children need local transforms at their rotating hubs.
 for rotor in (main_rotor, tail_rotor):

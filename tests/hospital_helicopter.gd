@@ -8,6 +8,7 @@ func check_landing() -> void:
 	root.add_child(game)
 	var aircraft: Node3D = game.medical_helicopter
 	var pad: Vector3 = game.HOSPITAL_HELIPAD
+	_check_cabin(aircraft)
 	_check_plant(game, pad)
 	var deck := game.find_child("Hospital rooftop helipad", true, false) as MeshInstance3D
 	var landing := deck.global_transform * deck.get_aabb()
@@ -433,6 +434,30 @@ func _check_autonomous_landing(game: Node3D, aircraft: Node3D) -> void:
 		assert(direction * (middle - before) > .005 and direction * (after - middle) > .005)
 		assert(absf((middle - before) - (after - middle)) < .0002)
 	print("Medical approach and climb kept continuous vertical speed over the hospital.")
+
+func _check_cabin(aircraft: Node3D) -> void:
+	var cabin := aircraft.find_child("Glazed ambulance fuselage", true, false) as MeshInstance3D
+	var windows := aircraft.find_child("Medical cabin windows", true, false) as MeshInstance3D
+	var trim := aircraft.find_child("Cabin door seals and lining", true, false) as MeshInstance3D
+	assert(cabin and windows and trim)
+	var windshield := false
+	for surface in cabin.mesh.get_surface_count():
+		var glass := cabin.get_active_material(surface) as StandardMaterial3D
+		if glass.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA:
+			windshield = true
+			for vertex: Vector3 in cabin.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
+				assert(vertex.z > 1.82, "Transparent glass must stay in the cockpit")
+	assert(windshield)
+	var privacy := windows.get_active_material(0) as StandardMaterial3D
+	assert(privacy.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
+	assert(privacy.albedo_color.b > privacy.albedo_color.r)
+	var panes := {}
+	for vertex: Vector3 in windows.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		var bay := 0 if vertex.z < -.4 else 1 if vertex.z < .7 else 2
+		panes[Vector2i(signi(roundi(vertex.x)), bay)] = true
+	assert(panes.size() == 6)
+	assert(trim.mesh.get_surface_count() == 1 and trim.mesh.get_faces().size() < 1500 * 3)
+
 
 func _check_plant(game: Node3D, pad: Vector3) -> void:
 	var units := game.find_children("Hospital roof plant *", "Node3D", true, false)
