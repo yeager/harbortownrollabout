@@ -169,7 +169,26 @@ func verify() -> void:
 	var office_fixtures: MultiMesh = tower.get_node("Tower office fixtures").multimesh
 	assert(office_windows.instance_count > 0)
 	assert(office_windows.instance_count == office_walls.instance_count)
-	assert(office_fixtures.instance_count == office_windows.instance_count * 7)
+	var fixture_index := 0
+	var cube := AABB(Vector3.ONE * -.5, Vector3.ONE)
+	for bay in office_windows.instance_count:
+		var pieces: int = [6, 7, 7, 7, 7, 4][bay % 6]
+		if DisplayServer.get_name() != "headless" and pieces > 4:
+			var floor_box := office_fixtures.get_instance_transform(fixture_index) * cube
+			assert(floor_box.position.y >= 4.8999)
+			var first := office_fixtures.get_instance_transform(fixture_index + 4) * cube
+			var second := office_fixtures.get_instance_transform(fixture_index + 5) * cube
+			if pieces == 7:
+				var screen := office_fixtures.get_instance_transform(fixture_index + 6) * cube
+				assert(is_equal_approx(second.position.y, floor_box.end.y))
+				assert(is_equal_approx(second.end.y, first.position.y))
+				assert(is_equal_approx(screen.position.y, first.end.y))
+				assert(first.grow(.001).intersects(screen) and first.grow(.001).intersects(second))
+			else:
+				assert(is_equal_approx(first.position.y, floor_box.end.y))
+				assert(second.position.y > first.end.y)
+		fixture_index += pieces
+	assert(office_fixtures.instance_count == fixture_index)
 	var office_glass := office_windows.mesh.material as StandardMaterial3D
 	assert(office_glass.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA)
 	assert(office_glass.albedo_color.a < .30)

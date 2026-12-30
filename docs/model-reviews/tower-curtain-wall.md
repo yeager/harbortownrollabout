@@ -18,3 +18,15 @@ Pinned Godot NG 26443087b in Compatibility mode with Xvfb and eight llvmpipe wor
 The street view improved by 10.3% in this run. Both close views slowed down. The main benefits are closed floor edges and less geometry. These short software-rendered comparisons cannot establish a general frame rate improvement.
 
 The south quay scenario passed headless and graphically. The graphical run also verified the placement and widths of 147 panels against their rails because the headless renderer cannot read back instance transforms. The building occlusion scenario passed.
+
+## Office silhouettes
+
+[Day and night comparison](../verification/tower-office-bays.jpg) shows why the lowest windows previously revealed little more than the tops of screens. The lobby ceiling ends at 4.9 m, above the nominal floor of the first row. The first sill now rests on the ceiling slab. Higher sills stay at their original elevation.
+
+The [Office Com pedestal desk](https://www.office-com.jp/products/detail.php?product_id=490392) informed the side support and worktop silhouette. The old support penetrated the floor by 31.5 mm and the worktop by 7.5 mm. The screen floated 2.5 mm above the surface. The new 740 mm high worktops meet the back wall and rest on wider pedestals. Screen bases touch the tops. The shallow window recess still compresses furniture depth and the shared dark finish lacks close-up detail.
+
+Of 394 lit bays, 263 have mirrored or offset workstations, 66 have storage and a shelf, and 65 remain clear. This removes 261 boxes and 3,132 triangles from the full fixture batch. Six repeating layouts still limit realism.
+
+Using the same Linux setup and sampling order, swapping only the fixture batch gave mean frame times of 83.23 → 73.36, 78.98 → 80.19, 88.27 → 90.61 and 71.25 → 71.66 ms in image order. Draw counts remained 51, 58, 122 and 119. Only the storage close-up improved. No general FPS gain is established.
+
+The graphical south quay check caught a shelf intersecting a raised cabinet. Its height now follows the sill. The final graphical check passed for slab clearance, pedestal and screen contact and shelf separation across the furnished bays. The headless count check passed too.

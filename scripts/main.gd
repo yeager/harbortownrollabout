@@ -9950,15 +9950,28 @@ func _append_tower_pane(batches: Array[Array], windows: Array[Transform3D], cent
 	windows.append(Transform3D(facade_basis*Basis.from_scale(Vector3(width,2.35,1)),
 		centre+facade_basis*Vector3(0,0,.0525)))
 	# Close the reveal on all four sides so light stays within the window opening.
-	for section: Array in [
-		[Vector3(width,.085,.40),Vector3(0,-1.141,-.145)],
+	# The lowest row shares the lobby ceiling slab. Seat its sill on the slab.
+	var sill_y := maxf(-1.141, 4.9 - centre.y + .0425)
+	var sections := [
+		[Vector3(width,.085,.40),Vector3(0,sill_y,-.145)],
 		[Vector3(width,.085,.40),Vector3(0,1.141,-.145)],
 		[Vector3(.058,2.35,.40),Vector3(-width*.5,0,-.145)],
 		[Vector3(.058,2.35,.40),Vector3(width*.5,0,-.145)],
-		[Vector3(width*.70,.065,.30),Vector3(-.06,-.53,-.18)],
-		[Vector3(.065,.64,.27),Vector3(.25,-.81,-.19)],
-		[Vector3(width*.34,.27,.055),Vector3(-.15,-.36,-.22)],
-	]:
+	]
+	# Keep some bays clear and alternate storage with mirrored workstations.
+	var layout := windows.size() % 6
+	var floor_y := sill_y + .085 * .5
+	if layout == 1:
+		sections.append([Vector3(.84,.80,.28),Vector3(.06,floor_y + .40,-.1675)])
+		sections.append([Vector3(.84,.045,.20),Vector3(.06,floor_y + 1.28,-.2075)])
+	elif layout >= 2:
+		var side := 1.0 if layout % 2 == 0 else -1.0
+		var desk_top := floor_y + .74
+		var screen_x := -.17 if layout < 4 else -.045
+		sections.append([Vector3(width*.76,.05,.30),Vector3(0,desk_top - .025,-.1575)])
+		sections.append([Vector3(.28,.69,.27),Vector3(side*.32,floor_y + .345,-.1725)])
+		sections.append([Vector3(width*.34,.27,.055),Vector3(side*screen_x,desk_top + .135,-.19)])
+	for section: Array in sections:
 		var form := facade_basis*Basis.from_scale(section[0])
 		batches[4].append(Transform3D(form,centre+facade_basis*section[1]))
 
