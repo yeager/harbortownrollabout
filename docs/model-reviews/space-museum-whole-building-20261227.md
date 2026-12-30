@@ -320,3 +320,25 @@ Pinned Linux llvmpipe Compatibility at 960 × 760. ABBA BAAB toggled the path an
 | Interior | 38.85 → 39.68 | 35.82 → 35.35 |
 
 Both interior captures matched exactly. The narrow rear view was slower in both runs. No general speedup is implied. The new visitor circulation raises functional likeness to 55 and integration to 75. The basic shell and lack of elevated viewing levels still limit the comparison to the cited exhibit sites. S60 D55 C65 M55 L55 I75, provisional **55/100**.
+
+## Gallery staircase
+
+The earlier review missed the existing overlook and 30 treads. Only the exhibit side had rails. The [Smithsonian skywalks](https://www.si.edu/newsdesk/factsheets/national-air-and-space-museum-s-steven-f-udvar-hazy-center) informed the two-level route. [PGAL's Independence Plaza](https://www.pgal.com/portfolio/space-center-houston-independence-plaza/) and its [stair photograph](https://www.pgal.com/wp-content/uploads/2025/10/NASA-2-22_ppt-1024x767.jpg) informed the blue steel supports and guarded landings. The yellow handrails and step markings are a game visibility choice.
+
+The deck and its exhibit rail moved inward along one edge by 0.60 m to keep the original aisle clear. The ground route now stays below the 4.976 m deck. The stair backing and both columns block walking. The museum scenario checks every rise and both sides of each tread, 40 paired upper and lower samples and the original aisles. At 60 simulation steps per second the walker reached the far rail, descended to the floor, crossed under the gallery and stopped behind the staircase. The largest vertical step was 0.184 m.
+
+The 76 orbiter barrier pieces now share two MultiMeshes. Two more hold the gallery steel and yellow paint with direct colour, normal and roughness maps. The hangar shell remains plain and the gallery needs more exhibit detail. S60 D65 C65 M60 L60 I75, provisional **60/100**.
+
+[Before and after, left and right](../verification/museum-gallery.jpg). Linux llvmpipe Compatibility on Godot NG 26443087b, 960 × 760, eight threads, paused city. Each camera alternated old and revised geometry in ABBA BAAB order. Four settling frames preceded each eight-frame block. Medians below compare draws and milliseconds per frame. Both states used current collision code.
+
+| View | Draws before → after | Frame time before → after |
+|---|---:|---:|
+| Stairs from aisle | 541 → 502 | 187.57 → 177.59 |
+| Looking up | 441 → 410 | 186.16 → 175.45 |
+| Landing | 630 → 598 | 139.90 → 167.84 |
+| Orbiter from deck | 982 → 915 | 146.43 → 147.99 |
+| Entrance | 1063 → 925 | 205.83 → 190.33 |
+| Stairs at night | 254 → 230 | 74.65 → 76.94 |
+| Rear rail at night | 85 → 89 | 82.81 → 80.05 |
+
+Frame times varied by camera. These results do not establish a general frame rate improvement or Windows performance.

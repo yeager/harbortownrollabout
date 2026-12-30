@@ -163,6 +163,8 @@ var indexed_pier_count := -1
 var scooter_walk_surfaces: Array[AABB] = []
 var scooter_walk_grid: Dictionary[Vector2i, Array] = {}
 var driving_surfaces: Array[AABB] = []
+var gallery_deck_bounds := AABB()
+var hangar_floor_height := 0.0
 const SURFACE_GRID_SIZE := SurfaceGrid.CELL_SIZE
 const ROAD_HEIGHT_CELL_SIZE := 8.0
 const SURFACE_SEAM_TOLERANCE := .0001
@@ -12845,6 +12847,10 @@ func _foot_height(x: float,z: float, reference_height := NAN) -> float:
 	if not is_nan(platform): return platform
 	var deck := _pier_height(x,z)
 	var road := _surface_height(x,z)
+	# Keep visitors beneath the overlook on the hangar floor. The last stair
+	# already brings a climbing walker within one step of the deck surface.
+	if road > reference_height + 1.0 and gallery_deck_bounds.has_point(Vector3(x, road - .01, z)):
+		return hangar_floor_height
 	if x < 0 and absf(z) >= 7.60 and absf(z) <= 17.66:
 		var key := Vector2i(floori(x), signi(roundi(z)))
 		if west_approaches.has(key):

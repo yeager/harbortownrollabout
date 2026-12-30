@@ -12,6 +12,7 @@ func verify() -> void:
 	game.set_physics_process(false)
 	var museum := game.get_node("Rymdhamnen") as Node3D
 	_check_entrance_markers(game, museum)
+	_check_gallery(game, museum)
 	var outlets := museum.find_children("Open outlet shoe", "MeshInstance3D", true, false)
 	assert(outlets.size() == 4)
 	for outlet: MeshInstance3D in outlets:
@@ -194,6 +195,7 @@ func verify() -> void:
 		if absf(game._foot_height(point.x,point.z) - point.y) > .05:
 			fail("The player surface is misaligned with the visible %s." % surface.name)
 			return
+	_walk_gallery(game, museum)
 	print("Rymdhamnen's entrance, walkable route, glass, threshold drain and gallery surfaces verified.")
 	for player in game.find_children("*", "AudioStreamPlayer", true, false) + game.find_children("*", "AudioStreamPlayer3D", true, false):
 		player.stop()
@@ -201,6 +203,73 @@ func verify() -> void:
 	game.queue_free()
 	await process_frame
 	quit(0)
+
+func _walk_gallery(game: Node3D, museum: Node3D) -> void:
+	game.walker.position = museum.to_global(Vector3(-18.32, 0, -9.5))
+	for leg in 4:
+		if leg == 2:
+			game.walker.position = museum.to_global(Vector3(-14.4, 0, 8))
+		elif leg == 3:
+			game.walker.position = museum.to_global(Vector3(-19.0, 0, 2.2))
+		game.walker.rotation.y = [0.0, PI, -PI / 2, PI][leg]
+		game.walking_velocity = Vector3.ZERO
+		Input.action_press("ui_up")
+		var rise := 0.0
+		for frame in (740 if leg < 2 else 85):
+			var previous: float = game.walker.position.y
+			game._walk(1.0 / 60)
+			rise = maxf(rise, absf(game.walker.position.y - previous))
+			if leg == 1 and museum.to_local(game.walker.position).z <= -9.2:
+				break
+		Input.action_release("ui_up")
+		var at := museum.to_local(game.walker.position)
+		print("Gallery leg ", leg, " ", at, " rise ", rise)
+		assert(rise < .22)
+		match leg:
+			0: assert(at.z > 20 and at.z < 20.94 and absf(at.y - 6.22) < .02)
+			1: assert(at.z <= -9.2 and absf(at.y) < .05)
+			2: assert(at.x < -17 and absf(at.y) < .05)
+			3: assert(at.z > .35 and at.z < 1 and absf(at.y) < .05)
+
+func _check_gallery(game: Node3D, museum: Node3D) -> void:
+	var rails: MultiMesh = museum.get_node("Orbiter rails").multimesh
+	var plates: MultiMesh = museum.get_node("Orbiter base plates").multimesh
+	assert(rails.instance_count == 42 and plates.instance_count == 34)
+	var edges: MultiMesh = museum.get_node("Gallery safety yellow").multimesh
+	assert(edges.instance_count == 32)
+	for group in [edges, museum.get_node("Gallery steel").multimesh]:
+		var finish := group.mesh.material as StandardMaterial3D
+		assert(finish.normal_enabled and finish.normal_texture and finish.roughness_texture)
+	var previous := 0.0
+	for i in 30:
+		var step := Vector3(-18.32, .23 + i * .199, -8.2 + i * .287)
+		var marking: Transform3D = edges.get_meta("source_transforms")[i] if DisplayServer.get_name() == "headless" else edges.get_instance_transform(i)
+		var stripe := marking * edges.mesh.get_aabb()
+		assert(absf(stripe.position.y - step.y) < .002)
+		assert(stripe.position.z >= step.z - .17 and stripe.end.z < step.z - .10)
+		var point := museum.to_global(step)
+		var y: float = game._foot_height(point.x, point.z, previous)
+		assert(game._on_foot_clear(point) and absf(point.y - y) < .005)
+		assert(y > previous and y - previous < .20)
+		previous = y
+		for side in [-1, 1]:
+			assert(not game._on_foot_clear(museum.to_global(step + Vector3.RIGHT * side * 1.30)))
+	for i in 40:
+		var z := .65 + .5 * i
+		var point := museum.to_global(Vector3(-18.32, 6.22, z))
+		assert(game._on_foot_clear(point) and absf(point.y - game._foot_height(point.x, point.z, previous)) < .005)
+		assert(absf(game._foot_height(point.x, point.z, 0.0)) < .005)
+		previous = point.y
+		for x in [-20.50, -15.75]:
+			assert(not game._on_foot_clear(museum.to_global(Vector3(x, 6.22, z))))
+		var aisle := museum.to_global(Vector3(-15, 0, z))
+		assert(game._foot_height(aisle.x, aisle.z) < .1 and game._on_foot_clear(aisle))
+	for z in [1.0, 20.0]:
+		assert(not game._on_foot_clear(museum.to_global(Vector3(-17.73, 0, z))))
+	for x in [-19.9, -18.3, -16.3]:
+		assert(not game._on_foot_clear(museum.to_global(Vector3(x, 6.22, 20.94))))
+	for x in [-20.1, -16.3]:
+		assert(not game._on_foot_clear(museum.to_global(Vector3(x, 6.22, -.94))))
 
 func fail(message: String) -> void:
 	printerr(message)

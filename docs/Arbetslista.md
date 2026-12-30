@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Guard the Space Museum gallery, separate the floor route and test both directions on the stairs](model-reviews/space-museum-whole-building-20261227.md#gallery-staircase).
 - [x] [Build a veranda at Villa 14, verify the garden path and batch the garden bench hardware](model-reviews/villa-timber.md#villa-14-veranda).
 - [x] [Use the original colour and normal maps directly on 31 batches across eight sites and compare frame times and pixels](model-reviews/infill-shops.md#direct-surface-maps).
 - [x] [Connect Venue to a residential wing and verify its stair landing, access, materials and rendering cost](model-reviews/venue-whole-building-20261227.md#residential-wing).

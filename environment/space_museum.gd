@@ -3,6 +3,8 @@ extends Node3D
 
 const SITE := Vector3(-531,0,-68)
 const MODEL_SCALE := .8
+const GALLERY_INSET := .75
+const GALLERY_RAIL_X := -15.0 - GALLERY_INSET
 const FORECOURT_SOUTH_Z := SITE.z + 35.0 * MODEL_SCALE
 const MAP_STOP := Vector3(-527,0,-42)
 
@@ -64,6 +66,11 @@ func build(city: Node3D, street_edge_x: float) -> void:
 	tug.rotation.y = PI
 	var floor_mesh := exhibit.find_child("Hangar floor",true,false) as MeshInstance3D
 	var floor_box := (global_transform.affine_inverse() * floor_mesh.global_transform) * floor_mesh.get_aabb()
+	city.hangar_floor_height = (global_transform * floor_box).end.y
+	city._make_driving_surface("Museum floor", floor_box.size, floor_box.get_center(), Color.TRANSPARENT, false, self).hide()
+	for support: MeshInstance3D in hall.find_children("Gallery support*", "MeshInstance3D", false, false):
+		var pillar := (global_transform.affine_inverse() * support.global_transform) * support.get_aabb()
+		_wall(city, pillar.get_center(), pillar.size)
 	tug.position = Vector3(18.35, floor_box.end.y, 0)
 	add_child(tug)
 	_wall(city,tug.position + Vector3.UP * .88 / MODEL_SCALE,Vector3(2.98,1.755,8.83) / MODEL_SCALE)
@@ -102,12 +109,19 @@ func build(city: Node3D, street_edge_x: float) -> void:
 		var step := Vector3(-18.32,-8.2+index*.287,.13+index*.199)
 		city._make_driving_surface("Gallery stair collision",Vector3(2.65,.20,.34),
 			Vector3(step.x,step.z,step.y),Color.TRANSPARENT,true,self).hide()
-	for deck in [
-		[Vector3(-17.75,6,10.6125),Vector3(5.65,.44,20.775)],
-		[Vector3(-15.95,6,-.3875),Vector3(2.05,.44,1.225)],
-		[Vector3(-20.12,6,-.3875),Vector3(.91,.44,1.225)],
-	]:
-		city._make_driving_surface("Gallery deck collision",deck[1],deck[0],Color.TRANSPARENT,true,self).hide()
+	# The height sampler uses the highest surface at each XZ. Leave the entire
+	# ground aisle at X = -15 clear, including the player's shoulder width.
+	for part: MeshInstance3D in hall.find_children("Overlook guard *", "MeshInstance3D", false, false):
+		part.position.x += GALLERY_INSET
+	for label in ["Overlook deck", "Overlook landing west strip", "Overlook landing east strip"]:
+		var panel := hall.get_node(label) as MeshInstance3D
+		if label != "Overlook landing east strip":
+			panel.position.x += GALLERY_INSET * .5
+			panel.scale.x = 1.0 - GALLERY_INSET / panel.get_aabb().size.x
+		var bounds := (global_transform.affine_inverse() * panel.global_transform) * panel.get_aabb()
+		var deck := global_transform * bounds
+		city.gallery_deck_bounds = city.gallery_deck_bounds.merge(deck) if city.gallery_deck_bounds.has_volume() else deck
+		city._make_driving_surface("Gallery deck collision", bounds.size, bounds.get_center(), Color.TRANSPARENT, true, self).hide()
 
 # The imported loft averages roof and end normals into the broad metal faces.
 # The shared cladding uses world coordinates and needs only positions and normals.
@@ -121,28 +135,105 @@ static func _flatten_gable_normals(part: MeshInstance3D) -> void:
 	surface.index()
 	part.mesh = surface.commit()
 
+class RailBatch:
+	var parts: Array[Transform3D] = []
+
+	func box(size: Vector3, at: Vector3, pitch := 0.0) -> void:
+		parts.append(Transform3D(Basis(Vector3.RIGHT, pitch).scaled_local(size), at))
+
+	func install(parent: Node3D, label: String, finish: Material) -> void:
+		var unit := BoxMesh.new()
+		unit.material = finish
+		var grid := MultiMesh.new()
+		grid.transform_format = MultiMesh.TRANSFORM_3D
+		grid.mesh = unit
+		grid.instance_count = parts.size()
+		for i in parts.size():
+			grid.set_instance_transform(i, parts[i])
+		if DisplayServer.get_name() == "headless":
+			grid.set_meta("source_transforms", parts)
+		var group := MultiMeshInstance3D.new()
+		group.name = label
+		group.multimesh = grid
+		parent.add_child(group)
+
 func _add_exhibit_railings(city: Node3D) -> void:
-	var steel := Color("#50636a")
-	var foot := Color("#3d4d52")
+	var steel := RailBatch.new()
+	var foot := RailBatch.new()
 	for side: int in [-1, 1]:
 		_exhibit_rail(city, Vector2(side*13.1,-19.0), Vector2(side*13.1,19.5), 10, steel, foot)
 	for z in [-19.0, 19.5]:
 		_exhibit_rail(city, Vector2(-13.1,z), Vector2(13.1,z), 7, steel, foot, false)
+	steel.install(self, "Orbiter rails", city._material(Color("#50636a")))
+	foot.install(self, "Orbiter base plates", city._material(Color("#3d4d52")))
+	_gallery_guards(city)
 
 func _exhibit_rail(city: Node3D, first: Vector2, last: Vector2, panels: int,
-		steel: Color, foot: Color, corner_posts := true) -> void:
+		steel: RailBatch, foot: RailBatch, corner_posts := true) -> void:
 	var middle := (first + last) * .5
 	var span := (last - first).abs()
 	var size := Vector3(maxf(.096,span.x), .075, maxf(.096,span.y))
 	for height in [.47, 1.12]:
-		city._make_box("Orbiter guardrail", size, Vector3(middle.x,height,middle.y), steel,false,self)
+		steel.box(size, Vector3(middle.x,height,middle.y))
 	_wall(city, Vector3(middle.x,.56,middle.y), Vector3(size.x,1.2,size.z))
 	for index in range(0 if corner_posts else 1, panels + (1 if corner_posts else 0)):
 		var at := first.lerp(last, float(index) / panels)
-		city._make_box("Orbiter guardrail post",Vector3(.095,1.21,.095),
-			Vector3(at.x,.605,at.y),steel,false,self)
-		city._make_box("Orbiter guardrail foot",Vector3(.18,.034,.18),
-			Vector3(at.x,.017,at.y),foot,false,self)
+		steel.box(Vector3(.095,1.21,.095), Vector3(at.x,.605,at.y))
+		foot.box(Vector3(.18,.034,.18), Vector3(at.x,.017,at.y))
+
+func _gallery_guards(city: Node3D) -> void:
+	var steel := RailBatch.new()
+	var amber := RailBatch.new()
+	# Match the 30 imported treads. The top rail returns along both landing strips.
+	var run := Vector3(0, .199, .287)
+	var pitch := -atan2(run.y, run.z)
+	for i in 30:
+		amber.box(Vector3(2.42, .012, .055), Vector3(-18.32, .235, -8.34) + run * i)
+	for x in [-19.62, -17.02]:
+		var start := Vector3(x, .23, -8.2)
+		for i in [0, 5, 10, 15, 20, 25, 29]:
+			steel.box(Vector3(.085, 1.22, .085), start + run * i + Vector3.UP * .61)
+		var mid := start + run * 14.5
+		var length := run.length() * 29 + .09
+		steel.box(Vector3(.115, .26, length), mid - Vector3.UP * .13, pitch)
+		steel.box(Vector3(.07, .07, length), mid + Vector3.UP * .64, pitch)
+		amber.box(Vector3(.09, .09, length), mid + Vector3.UP * 1.22, pitch)
+		steel.box(Vector3(.09, .09, 1.12), Vector3(x, 7.265, -.41))
+		_wall(city, Vector3(x, 3.75, -4.09), Vector3(.10, 7.5, 8.56))
+	# Close the high end so visitors underneath cannot step onto the last tread.
+	var support := Vector3(-18.32, 2.9, .29)
+	var size := Vector3(2.68, 5.8, .14)
+	steel.box(size, support)
+	_wall(city, support, size)
+	# Existing exhibit-facing rails follow the narrowed deck. Close the other three edges.
+	_wall(city, Vector3(GALLERY_RAIL_X, 6.85, 10.03), Vector3(.11, 1.4, 22.0))
+	_gallery_edge(city, steel, Vector2(-20.50,-.94), Vector2(-20.50,20.94), 11)
+	_gallery_edge(city, steel, Vector2(-20.50,20.94), Vector2(GALLERY_RAIL_X,20.94), 3)
+	_gallery_edge(city, steel, Vector2(-20.50,-.94), Vector2(-19.62,-.94), 1)
+	_gallery_edge(city, steel, Vector2(-17.02,-.94), Vector2(GALLERY_RAIL_X,-.94), 1)
+	steel.install(self, "Gallery steel", _gallery_finish(city, Color("#304559"), "brushed"))
+	amber.install(self, "Gallery safety yellow", _gallery_finish(city, Color("#f5b432"), "paint"))
+
+func _gallery_finish(city: Node3D, color: Color, grain: String) -> StandardMaterial3D:
+	var finish: StandardMaterial3D = city._material(color, .54, false, grain)
+	finish.uv2_triplanar = false
+	finish.detail_enabled = false
+	finish.albedo_texture = finish.detail_albedo
+	finish.normal_texture = finish.detail_normal
+	finish.normal_enabled = true
+	finish.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	return finish
+
+func _gallery_edge(city: Node3D, steel: RailBatch, first: Vector2, last: Vector2, count: int) -> void:
+	var center := (first + last) * .5
+	var span := (last - first).abs()
+	# The end panels supply both corner posts on the long wall side.
+	for i in range(1, count) if span.y > 0 else range(count + 1):
+		var at := first.lerp(last, float(i) / count)
+		steel.box(Vector3(.09, 1.05, .09), Vector3(at.x, 6.745, at.y))
+	for y in [6.55, 6.91, 7.27]:
+		steel.box(Vector3(span.x + .08, .08, span.y + .08), Vector3(center.x, y, center.y))
+	_wall(city, Vector3(center.x, 6.85, center.y), Vector3(span.x + .09, 1.4, span.y + .09))
 
 func _add_forecourt(city: Node3D, street_edge_x: float) -> void:
 	var concrete := Color("#8e9697")
