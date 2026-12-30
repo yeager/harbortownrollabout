@@ -19,6 +19,8 @@ func _post_import(scene: Node) -> Object:
 	cabin.mesh = _section(source, false)
 	cabin.add_child(rear)
 	rear.owner = scene
+	if get_source_file().get_file() == "taxi.glb":
+		_fit_taxi_lettering(scene)
 	preload("res://tools/closed_enamel_import.gd").cull_closed_parts(scene)
 	return scene
 
@@ -31,3 +33,22 @@ func _section(source: ArrayMesh, rear: bool) -> ArrayMesh:
 	if source.shadow_mesh:
 		result.shadow_mesh = _section(source.shadow_mesh, rear)
 	return result
+
+
+# Fit each line to the flatter part of the front door below the shoulder.
+# Local Y faces out. Preserve the text bounds used for translated overlays.
+func _fit_taxi_lettering(scene: Node) -> void:
+	for part: MeshInstance3D in scene.find_children("Taxi door lettering*", "MeshInstance3D", true, false):
+		var bounds := part.get_aabb()
+		var old_center := part.transform * bounds.get_center()
+		var side := signf(old_center.x)
+		var upper := old_center.y > .85
+		var slope := .032 if upper else .100
+		var taper := .0205 if upper else .014
+		var outward := Vector3(side, slope, -taper).normalized()
+		var across := Vector3(-taper, 0, -side).normalized()
+		var axes := Basis(across, outward, across.cross(outward))
+		var face := bounds.get_center()
+		face.y = bounds.end.y
+		var target := Vector3(side * (.917 if upper else .925), old_center.y - .23, old_center.z)
+		part.transform = Transform3D(axes, target - axes * face)

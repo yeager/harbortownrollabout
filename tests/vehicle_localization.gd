@@ -33,6 +33,7 @@ func run() -> void:
 	for locale: String in EXPECTED:
 		TranslationServer.set_locale(locale)
 		await process_frame
+		check_taxi_doors(game.parked_cars[game.TAXI])
 		for group: Node in controllers:
 			for marking in group.markings:
 				var translated: String = group.tr(marking.key).to_upper()
@@ -176,3 +177,32 @@ func check_police_boat_language(game: Node3D) -> bool:
 				return false
 	print("Police boat lettering, landing sign and speed display verified in seven languages.")
 	return true
+
+
+# Sample the entire text plane, including spaces between translated glyphs.
+func check_taxi_doors(taxi: Node3D) -> void:
+	var signs := taxi.find_child("Localized vehicle markings", true, false) as LocalizedVehicleMarkings
+	var body := taxi.find_child("SUV continuous sculpted body", true, false) as MeshInstance3D
+	var panel := TriangleMesh.new()
+	assert(panel.create_from_faces(body.transform * body.mesh.get_faces()))
+	var count := 0
+	for marking in signs.markings:
+		if not marking.original.name.begins_with("Taxi door lettering"):
+			continue
+		var native: bool = marking.original.visible
+		var label: MeshInstance3D = marking.original if native else marking.overlay
+		if marking.key == "Harbor Town" and not native:
+			assert(is_equal_approx(label.scale.x, label.scale.y), "City name must retain its proportions")
+		var box := label.get_aabb()
+		var placement := body.get_parent_node_3d().global_transform.affine_inverse() * label.global_transform
+		var normal := Vector3.RIGHT * signf(placement.origin.x)
+		for i in 9:
+			for j in 9:
+				var uv := Vector3(i / 8.0, 1, j / 8.0) if native else Vector3(i / 8.0, j / 8.0, 1)
+				var point := placement * (box.position + box.size * uv)
+				var hit := panel.intersect_ray(point + normal * .1, -normal)
+				assert(not hit.is_empty())
+				var gap := normal.dot(point - hit.position)
+				assert(gap > .001 and gap < .006, "Taxi lettering must sit just above the door")
+		count += 1
+	assert(count == 4)

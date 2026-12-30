@@ -5,7 +5,7 @@ These [first four](../verification/early-fleet-0.jpg) and [next four](../verific
 | Road ID | Reference photographs | Assessment |
 | --- | --- | --- |
 | 3 | [Black SUV](https://commons.wikimedia.org/wiki/File%3ABMW_X5_G05_black_%282%29.jpg) | Good ride height, bright window border and wheel scale. The broad grey shoulder reflection washes out the dark paint and the rear lamp strip looks thin. |
-| 4 | [Stockholm taxi](https://commons.wikimedia.org/wiki/File%3ATaxi_Stockholm_taxi_in_Plantskoleomr%C3%A5det-1.jpg) and [roof light](https://commons.wikimedia.org/wiki/File%3ATaxi_Stockholm.jpg) | Black estate, roof light and green side graphic read clearly. Door lettering loses contrast and the rear side glass blends into the pillar. |
+| 4 | [Stockholm taxi](https://commons.wikimedia.org/wiki/File%3ATaxi_Stockholm_taxi_in_Plantskoleomr%C3%A5det-1.jpg) and [roof light](https://commons.wikimedia.org/wiki/File%3ATaxi_Stockholm.jpg) | Black estate, roof light and green side graphic read clearly. See the [door lettering correction](#taxi-door-lettering). The rear side glass still blends into the pillar. |
 | 5 | [Flatbed recovery](https://commons.wikimedia.org/wiki/File%3AFlatbed_tow_trucks_in_Germany_Towing_Tow_trucks_in_Germany_01.jpg) | The winch, textured deck and wheel lift communicate the function. The deck looks thin at the rear and the red cab lacks variation around the panel joints. The reference has different lifting gear. |
 | 6 | [Red sports saloon](https://commons.wikimedia.org/wiki/File%3A1988_BMW_M3_E30_Evolution_Red.jpg) | Quad lamps, spoiler and wheel pattern are convincing. The front valance has square ends and the headlamp surrounds look thick. |
 | 7 | [Classic estate](https://commons.wikimedia.org/wiki/File%3AVolvo245.jpg) | The long roof and bumper strips work. The pillars look heavy, the grille shallow and the lamps read as flat white panels. |
@@ -332,3 +332,13 @@ The tracked historical Blender scene lacks these cargo parts. The [fleet generat
 [Blender checks](../../tools/check_estate_cargo.py) found no glass intersections in the regenerated scene or reimported game asset. The smallest sampled horizontal clearance was 15.7 mm. Run the generator in a scratch copy with the classic_estate argument and run the check with the generated scene open. Starting the same check in factory settings tests the delivered GLB.
 
 With [hidden faces skipped](../test-reviews/passenger-backfaces.md) in both versions, isolated ABBA BAAB times in ms were 55.24 → 53.33 and 49.94 → 52.01 near the two rear windows, 32.72 → 32.15 from the side and 34.85 → 36.32 from the rear quarter. The trim correction had mixed timing and unchanged draw counts.
+
+## Taxi door lettering
+
+The [Stockholm estate taxi](https://commons.wikimedia.org/wiki/File%3ATaxi_Stockholm_taxi_in_Plantskoleomr%C3%A5det-1.jpg) is the class reference for a black estate with contrasting door identification. The game retains its own localized city name and green graphics. Reimport taxi.glb after updating the patrol glazing importer. The source GLB still has the original placements.
+
+[Both doors, before and after each correction](../verification/taxi-door-lettering.jpg). Each row shows the lit side before and after, then the shaded side before and after. From the top the languages are Swedish, English, German, Finnish, Norwegian Bokmål, Spanish and French. Captured in Linux Godot NG 26443087b Compatibility on llvmpipe with a 39° field of view.
+
+The top line previously sank into the shoulder and the second line floated. Each line moved 230 mm down to a separate plane fitted to the door taper and slope. The city name now uses up to 490 mm of width with uniform scaling and flat lettering. The [localization scenario](../../tests/vehicle_localization.gd) samples 81 points on each of four text planes in each language. Across 2,268 points, clearance changed from −26.27 to +41.99 mm before the adjustment to +1.84 to +5.64 mm afterwards, rounded outwards. No sampled point was behind the paint.
+
+The close camera views submitted 3,102–13,578 fewer primitives per frame depending on language, with unchanged draw counts. These captures provide no frame-rate estimate. Raise integration from 75 to 80 for the corrected fit and seven-language coverage. The shaded rear glass still lacks separation from the pillar. Material response keeps the overall rating at 60.

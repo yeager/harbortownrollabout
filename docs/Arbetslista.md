@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit both taxi door markings to the panels and verify all seven languages](model-reviews/early-fleet.md#taxi-door-lettering).
 - [x] [Compare 810 closed patrol, minibus and taxi surfaces on four city camera sweeps](test-reviews/police-taxi-backfaces.md).
 - [x] [Hide the rally coupe cabin paint behind both rear wheel linings](model-reviews/district-fleet.md#rear-lining-depth).
 - [x] [Line the four rally coupe arches and check the rims and steering clearance](model-reviews/district-fleet.md#rally-coupe-wheel-wells).

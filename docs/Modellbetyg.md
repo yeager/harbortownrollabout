@@ -23,7 +23,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Police SUV | 75 | 70 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Road ID 12](model-reviews/emergency-fleet.md) |
 | Police motorcycle | 70 | 65 | 65 | 60 | 60 | 75 | **60/100** | 40 | [Shield](model-reviews/emergency-fleet.md#touring-shield) |
 | Luxury SUV | 80 | 75 | 75 | 60 | 75 | 75 | **60/100** | 40 | [Road ID 3](model-reviews/early-fleet.md) |
-| Taxi | 75 | 70 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Road ID 4](model-reviews/early-fleet.md) |
+| Taxi | 75 | 70 | 75 | 60 | 70 | 80 | **60/100** | 40 | [Door lettering](model-reviews/early-fleet.md#taxi-door-lettering) |
 | Recovery truck | 75 | 75 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Rail and lockers](model-reviews/early-fleet.md#recovery-truck-enamel) |
 | Sports sedan | 70 | 70 | 75 | 60 | 65 | 70 | **60/100** | 40 | [Red enamel](model-reviews/early-fleet.md#sports-sedan-enamel) |
 | Classic estate | 65 | 65 | 70 | 60 | 60 | 70 | **60/100** | 40 | [Cargo trim](model-reviews/early-fleet.md#classic-estate-cargo-trim) |

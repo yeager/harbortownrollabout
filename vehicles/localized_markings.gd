@@ -117,6 +117,10 @@ func _add_marking(original: MeshInstance3D, entry: Array) -> void:
 	text_mesh.font = ThemeDB.fallback_font
 	text_mesh.font_size = 64
 	text_mesh.depth = .001
+	if entry[1] == "Harbor Town":
+		# The taxi door has space beyond the original seven-letter city name.
+		width = .49
+		text_mesh.depth = 0.0
 	var overlay := MeshInstance3D.new()
 	overlay.name = "Translated marking"
 	overlay.mesh = text_mesh
@@ -155,6 +159,8 @@ func _refresh() -> void:
 		var bounds := text.get_aabb()
 		var uniform: float = marking.height / maxf(.001, bounds.size.y)
 		var width := minf(uniform, marking.width / maxf(.001, bounds.size.x))
+		if marking.key == "Harbor Town":
+			uniform = width
 		if marking.original.has_meta("panel_ranges"):
 			var ink := marking.overlay.material_override as ShaderMaterial
 			ink.set_shader_parameter("glyph_center", bounds.get_center().x)
