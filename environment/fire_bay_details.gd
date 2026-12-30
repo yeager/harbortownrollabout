@@ -5,6 +5,7 @@ static func install(station: Node3D, glass: Material) -> void:
 	finish_tower(station)
 	finish_roof(station)
 	_repeat_vents(station)
+	_side_windows(station, glass)
 	var frames: Array[Vector3] = []
 	var panes: Array[Vector3] = []
 	var strips: Array[Vector3] = []
@@ -217,3 +218,68 @@ static func felt_roof(station: Node3D) -> ShaderMaterial:
 	slab.surface_set_material(1, felt)
 	roof.mesh = slab
 	return felt
+
+# Model each opening once. Local -Z faces outdoors on both sides so the
+# glass shader can distinguish daylight inside from warm light outside.
+static func _side_windows(station: Node3D, glass: Material) -> void:
+	var panes := station.find_children("Side clerestory pane*", "MeshInstance3D", true, false)
+	if panes.is_empty():
+		return
+	var unit := BoxMesh.new()
+	unit.size = Vector3.ONE
+	var frame := SurfaceTool.new()
+	frame.begin(Mesh.PRIMITIVE_TRIANGLES)
+	frame.set_material(_finish("536068", .47, .35))
+	for x in [-.865, .865, 0.0]:
+		var width := .062 if x == 0.0 else .09
+		frame.append_from(unit, 0, Transform3D(Basis.from_scale(Vector3(width,.72,.60)), Vector3(x,0,0)))
+	for y in [-.40, .40]:
+		frame.append_from(unit, 0, Transform3D(Basis.from_scale(Vector3(1.82,.08,.60)), Vector3(0,y,0)))
+	# A sloped sill with a vertical drip edge. Share the corner positions to
+	# keep a second, overlapping lip from flashing at shallow viewing angles.
+	var sill := unit.surface_get_arrays(0)
+	var positions: PackedVector3Array = sill[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = sill[Mesh.ARRAY_NORMAL]
+	for index in positions.size():
+		var corner := positions[index]
+		if normals[index].y > .99:
+			normals[index] = Vector3(0, 1, -.15).normalized()
+		var height := -.45 + corner.z * .036 if corner.y > 0 else -.52
+		positions[index] = Vector3(corner.x * 1.93, height, -.26 + corner.z * .24)
+	sill[Mesh.ARRAY_VERTEX] = positions
+	sill[Mesh.ARRAY_NORMAL] = normals
+	var ledge := ArrayMesh.new()
+	ledge.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sill)
+	frame.append_from(ledge, 0, Transform3D.IDENTITY)
+	var trim := frame.commit()
+	var faces := SurfaceTool.new()
+	faces.begin(Mesh.PRIMITIVE_TRIANGLES)
+	faces.set_material(glass)
+	var quad := QuadMesh.new()
+	quad.size = Vector2(1.78,1.16)
+	for direction in [-1, 1]:
+		var basis := Basis(Vector3.UP, PI if direction < 0 else 0.0)
+		faces.append_from(quad, 0, Transform3D(basis, Vector3(0,0,direction * .28)))
+	var glazing := faces.commit()
+	for side in [-1, 1]:
+		var centers: Array[Vector3] = []
+		for pane: MeshInstance3D in panes:
+			if signf(pane.position.x) == side:
+				centers.append(Vector3(side * 7.84, pane.position.y, pane.position.z))
+		var orientation := Basis(Vector3.UP, -side * PI / 2)
+		for mesh in [trim, glazing]:
+			var batch := MultiMesh.new()
+			batch.transform_format = MultiMesh.TRANSFORM_3D
+			batch.mesh = mesh
+			batch.instance_count = centers.size()
+			for i in centers.size():
+				var basis := orientation
+				if mesh == glazing:
+					basis = basis.scaled_local(Vector3(1.64/1.78, .72/1.16, 1))
+				batch.set_instance_transform(i, Transform3D(basis, centers[i]))
+			var group := MultiMeshInstance3D.new()
+			group.name = ("High side glass " if mesh == glazing else "High side frames ") + str(side)
+			group.multimesh = batch
+			station.add_child(group)
+	for part in station.find_children("Side clerestory *", "MeshInstance3D", true, false):
+		part.free()

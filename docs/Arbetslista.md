@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit eight fire station side windows inside and out and verify visitor and vehicle routes](model-reviews/fire-station-whole-building-20261227.md#side-windows).
 - [x] [Fit shaded reading-room windows to seven libraries and check both street orientations](model-reviews/library-whole-building-20261227.md#reading-room-blinds).
 - [x] [Correct eye mapping and shading on two local Tripo pedestrians and retest the quay route](model-reviews/quay-tripo-standing.md#eye-mapping).
 - [x] [Verify closed Tripo skins at both distances and compare backface culling in motion and in the city](model-reviews/quay-tripo-standing.md#closed-walking-meshes).

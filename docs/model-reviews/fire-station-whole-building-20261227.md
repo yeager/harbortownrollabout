@@ -160,3 +160,26 @@ Compared against 201279cd in the paused city with pinned NG 26443087b on Linux C
 | Wet vent close-up | 4878 → 4881 | 74.94 → 68.71 | 75.05 → 68.65 |
 | Snow | 5711 → 5713 | 72.50 → 70.95 | 71.74 → 71.01 |
 | Garage | 1593 → 1596 | 43.84 → 43.55 | 43.67 → 43.45 |
+
+## Side windows
+
+The [Olympia Fire Station 4 apparatus bay](https://www.mortarr.com/photo/view/images/project_gallery_images/rice-fergus-miller-architecture-city-of-olympia-fire-station-4-modern-fire-tuck-bay-design-1/34314) provided interior context. The [aluminium sill profile](https://guttercentre.co.uk/aluminium-trims/10067-aluminium-window-cill-profile-x-3m-length.html) informed the outward slope and drip edge. The eight opening positions come from the game model. No reference textures were imported.
+
+[Original left and revised right](../verification/fire-side-glass.jpg). The original exterior glass ended outside the solid timber walls. A visitor inside saw blank siding. Each new opening has a pair of opposed frosted faces, a central mullion, through-frame and a sloped sill. Warm light faces the street at night and cool daylight faces the garage. This is simulated diffusion across the existing opaque shell. The exhaust duct partly masks the view from the right bay. A trial with an overlapping lip left a broken highlight on the sill, so the final sill uses a continuous sloped top.
+
+Bob inspected all 32 imported components at 188 triangles each. Godot checked winding, unit face normals and nonzero triangle area on the replacement. The eight assemblies use 608 full-detail triangles against 6,016 previously. Two groups per wall replace 32 individual renderers. The graphical driver test checks world-facing direction in station coordinates, pane depths and alignment. The visitor and vehicle routes remain unchanged.
+
+Pinned Godot NG 26443087b on Linux Compatibility, eight llvmpipe workers at 960 × 760. The paused city used a 22 m far plane, daytime on the positive local X side and fixed midnight on the opposite side. Each view alternated original and revised windows in ABBA BAAB order with four settling and ten measured frames per block. The driver scenario ran on a different CPU set during part of this test. The isolated test used just the window assemblies under a fixed directional light with the corresponding glass night parameter, four settling and 100 measured frames per block, uncapped. The second pass reversed camera and variant order. Values are median block averages in milliseconds.
+
+| Camera | City draws | City ms | Isolated ms | Reverse ms |
+| --- | --- | --- | --- | --- |
+| Street, day | 2467 → 2427 | 140.50 → 112.80 | 6.61 → 2.36 | 3.99 → 1.23 |
+| Garage, day | 159 → 144 | 100.94 → 107.32 | 8.28 → 4.80 | 3.13 → 1.80 |
+| Close, day | 1909 → 1897 | 143.41 → 136.84 | 6.66 → 2.46 | 9.18 → 2.07 |
+| Street, night | 568 → 542 | 71.60 → 62.59 | 4.43 → 2.00 | 10.61 → 5.69 |
+| Garage, night | 236 → 217 | 95.58 → 99.13 | 8.62 → 3.68 | 6.89 → 4.03 |
+| Close, night | 358 → 356 | 71.23 → 69.59 | 4.03 → 1.38 | 7.43 → 2.99 |
+
+Both isolated passes were faster in all six views. In the city the four outside views improved, while the two garage views took longer despite fewer draws. The original garage lacked visible side glass. The ladder and duct still partially obstruct these views. Timings vary between passes and establish no general city or Windows speedup.
+
+The headless and graphical fire engine scenarios passed visitor access and manoeuvres for all three appliances. The building occlusion check passed for the unchanged wall layout. Detail and materials rise from 55 to 60 for the fitted interior frames, drainage profile and direction-dependent light. The provisional site score is now S65 D60 C70 M60 L60 I70, overall **60/100**. Roof drainage, the plain wall bases and simplified frame edges remain open.

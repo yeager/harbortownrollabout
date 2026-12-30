@@ -7,7 +7,7 @@ func check_driver() -> void:
 	var game = preload("res://main.tscn").instantiate()
 	root.add_child(game)
 	game._on_vehicle_selected(2)
-	game._start_game()
+	await game._start_game()
 	if "--station-footway-only" in OS.get_cmdline_user_args():
 		if check_station_footway(game):
 			game._finish_quit(false)
@@ -885,6 +885,27 @@ func check_station_footway(game: Node3D) -> bool:
 	return true
 
 func check_fixed_bay_details(station: Node3D, glass: Material) -> void:
+	assert(station.find_children("Side clerestory *", "MeshInstance3D", true, false).is_empty())
+	for side in [-1, 1]:
+		var panels := (station.get_node("High side glass " + str(side)) as MultiMeshInstance3D).multimesh
+		var trim := (station.get_node("High side frames " + str(side)) as MultiMeshInstance3D).multimesh
+		assert(panels.instance_count == 4 and trim.instance_count == 4)
+		assert(trim.mesh.get_faces().size() == 6 * 36)
+		assert(is_equal_approx(trim.mesh.get_aabb().position.y, -.52))
+		assert(panels.mesh.surface_get_material(0) == glass)
+		if DisplayServer.get_name() == "headless":
+			continue
+		var data := panels.mesh.surface_get_arrays(0)
+		for i in 4:
+			var pose := panels.get_instance_transform(i)
+			assert(pose.origin.is_equal_approx(trim.get_instance_transform(i).origin))
+			for j in data[Mesh.ARRAY_VERTEX].size():
+				var point: Vector3 = pose * data[Mesh.ARRAY_VERTEX][j]
+				var normal: Vector3 = pose.basis * data[Mesh.ARRAY_NORMAL][j]
+				if normal.x * side > .99:
+					assert(is_equal_approx(absf(point.x), 8.12))
+				else:
+					assert(normal.x * side < -.99 and is_equal_approx(absf(point.x), 7.56))
 	var expected := {
 		"Sectional door hinge strips": 12, "Overhead door tracks": 6,
 		"Track suspension brackets": 6, "Red locker doors": 6, "Locker pulls": 6,
