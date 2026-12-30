@@ -23,6 +23,7 @@ const BAYS := {
 	"harly": Vector2(-63.5,46.6),
 	"classic_moped": Vector2(-63.5,44.5),
 	"shopping_trike": Vector2(-63.5,53),
+	"tuk_tuk": Vector2(-66.5,55.15),
 }
 
 var footpath_finish: ShaderMaterial

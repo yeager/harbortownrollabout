@@ -2182,6 +2182,33 @@ msgstr ""
 msgid "Trigger dead zone"
 msgstr ""
 
+msgid "Tuk-tuk"
+msgstr ""
+
+msgid "Performance 4x4"
+msgstr ""
+
+msgid "Motocross bike"
+msgstr ""
+
+msgid "Trail buggy"
+msgstr ""
+
+msgid "Muscle coupe"
+msgstr ""
+
+msgid "Classic pickup"
+msgstr ""
+
+msgid "Trail SUV"
+msgstr ""
+
+msgid "V12 grand tourer"
+msgstr ""
+
+msgid "Stainless coupe"
+msgstr ""
+
 msgid "Golf cart"
 msgstr ""
 

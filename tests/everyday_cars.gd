@@ -107,7 +107,7 @@ func run() -> void:
 		check(item.front_axle.size() == 2 and item.wheels.size() == 4, ["traffic wheels",id])
 		print("Traffic ", id," ",item.width," x ",item.length)
 	check(traffic.size()==10, "missing traffic models")
-	for id in game.BENCH_AND_CAR_DRIVERS:
+	for id in game.SEAT_ANCHOR_DRIVERS:
 		var tile: Button = game.vehicle_selector.get_child(game._road_card(id))
 		check(tile.get_meta("road_id")==id, ["card",id])
 		for alma in [false,true]:
@@ -117,8 +117,9 @@ func run() -> void:
 			tile.pressed.emit()
 			game._start_game()
 			game._process(1.0/60)
-			if not alma and id in game.EVERYDAY:
+			if not alma:
 				check_lenses(game.vehicle_model, id)
+			if not alma and id in game.EVERYDAY:
 				check_glass(game.vehicle_model, id)
 				check_wheels(game.vehicle_model, id)
 				check_trim(game.vehicle_model, id)
@@ -129,7 +130,8 @@ func run() -> void:
 				check_wheels(game.vehicle_model, id)
 				check_trim(game.vehicle_model, id)
 			check(game.vehicle_index == id and tile.button_pressed, ["menu",id])
-			check(game.player_wheels.size()==4 and game.front_knuckles.size()==2, ["wheels",id])
+			var steering_count := 1 if id == game.TUK_TUK else 2
+			check(game.player_wheels.size()==steering_count+2 and game.front_knuckles.size()==steering_count, ["wheels",id])
 			var driver: Node3D = game.road_driver
 			var stature := .88 if alma else 1.0
 			check(driver.visible and is_equal_approx(driver.scale.y, stature), ["stature", id, alma])
@@ -137,14 +139,14 @@ func run() -> void:
 			var seat: Node3D = game.vehicle_model.find_child("Operator seat",true,false)
 			var hip := driver.to_global(Vector3.UP*.66)
 			check(hip.distance_to(seat.global_position)<.001, ["seat",id])
-			if id in game.EVERYDAY:
+			if id in game.CAR_SEAT_DRIVERS:
 				var legs := driver.get_node("Alma everyday legs" if alma else "Everyday driver legs") as Node3D
 				for side in ["Left boot", "Right boot"]:
 					var boot := legs.get_node(side) as MeshInstance3D
 					var sole := (body.global_transform.affine_inverse() * boot.global_transform * boot.get_aabb()).position.y
 					check(boot.is_visible_in_tree() and absf(sole - body.to_local(seat.global_position).y + .377) < .001, ["floor", id, alma, side, sole])
 					var footprint := body.global_transform.affine_inverse() * boot.global_transform * boot.get_aabb()
-					check(footprint.position.x > -.5925 and footprint.end.x < .5925 and footprint.position.z > -.815, ["footwell", id, alma, side])
+					check(footprint.position.x > -.5925 and footprint.end.x < .5925 and footprint.position.z > (-1.09 if id == game.TUK_TUK else -.815), ["footwell", id, alma, side])
 			var crown := 0.0
 			var head := Vector3.ZERO
 			for mesh: MeshInstance3D in driver.find_children("*","MeshInstance3D",true,false):
@@ -156,6 +158,13 @@ func run() -> void:
 			var roof := ceiling(body,game.vehicle_model,head)
 			print("Fit ", id," ",alma," seat ",body.to_local(seat.global_position)," crown ",crown," roof ",roof)
 			check(is_finite(roof) and crown<roof, ["clearance",id])
+			if id in game.DRIVER_VIEW_VEHICLES:
+				game._toggle_camera_view()
+				game._update_camera(.016, true)
+				var eye: Vector3 = driver.get_node("Face").to_global(Vector3(0,.0139,-.1073))
+				check(game.cockpit_view and not driver.visible and eye.distance_to(game.camera.global_position) < .001, ["camera",id,alma])
+				game._toggle_camera_view()
+				check(driver.visible, ["exit camera",id,alma])
 			for steer in [-.7,0.0,.7]:
 				game.mouse_steering = steer
 				game.steering = steer
@@ -175,7 +184,7 @@ func run() -> void:
 			check(game.paint_surfaces.size()==1,["mask",id])
 			for part: MeshInstance3D in masks:
 				var tint: Color = part.get_active_material(0).albedo_color
-				check(tint.is_equal_approx(colour if part.name in ["Everyday enamel","Cart enamel"] else masks[part]),["paint",id,part.name])
+				check(tint.is_equal_approx(colour if part.name in ["Everyday enamel","Cart enamel","Buggy enamel","Tuk enamel","Front mudguard"] else masks[part]),["paint",id,part.name])
 			game.saved_vehicle_paint.erase(keys[id])
 			game._apply_workshop_paint()
 			game._apply_parked_paint(keys[id])

@@ -1,7 +1,7 @@
 extends RefCounted
 ## Public vehicle descriptions are independent of stable asset/save identities.
 
-const ROAD_NAMES := ["Ambulance", "Police car", "Fire engine", "Luxury SUV", "Taxi", "Recovery truck", "Sports sedan", "Classic estate", "Classic fastback", "Electric sedan", "City bus", "Snowmobile", "Police SUV", "Track coupe", "Ice cream van", "Small convertible", "Moped", "Monster truck", "A-tractor", "Classic cruiser", "Wheel loader", "Farm tractor", "Food truck", "Ride-on mower", "Garbage truck", "Shopping trike", "Pickup truck", "Rally coupe", "Compact MPV", "Classic saloon", "Family estate", "Tipper truck", "Bulldozer", "Gullwing coupe", "Asphalt paver", "Concrete mixer", "Ladder truck", "Road milling machine", "Road marking truck", "Vacuum truck", "Snow blower", "Timber truck", "Concrete pump truck", "Street sweeper", "Vintage car", "Supercar", "Classic sports car", "Off-road vehicle", "Grand tourer", "Motorhome", "All-terrain vehicle", "Long-nose truck", "Motorhome with caravan", "Camper van", "Electric pickup", "Heavy recovery truck", "Racing sports car", "Luxury saloon", "Bucket truck", "Hooklift truck", "Police motorcycle", "Emergency doctor SUV", "Armoured police vehicle", "Three-axle hooklift truck", "Articulated dumper", "Cruiser motorcycle", "City hatchback", "Mini hatchback", "Hybrid hatchback", "Family hatchback", "Compact estate", "Large estate", "Family sedan", "Compact crossover", "Compact SUV", "Passenger van", "Golf cart"]
+const ROAD_NAMES := ["Ambulance", "Police car", "Fire engine", "Luxury SUV", "Taxi", "Recovery truck", "Sports sedan", "Classic estate", "Classic fastback", "Electric sedan", "City bus", "Snowmobile", "Police SUV", "Track coupe", "Ice cream van", "Small convertible", "Moped", "Monster truck", "A-tractor", "Classic cruiser", "Wheel loader", "Farm tractor", "Food truck", "Ride-on mower", "Garbage truck", "Shopping trike", "Pickup truck", "Rally coupe", "Compact MPV", "Classic saloon", "Family estate", "Tipper truck", "Bulldozer", "Gullwing coupe", "Asphalt paver", "Concrete mixer", "Ladder truck", "Road milling machine", "Road marking truck", "Vacuum truck", "Snow blower", "Timber truck", "Concrete pump truck", "Street sweeper", "Vintage car", "Supercar", "Classic sports car", "Off-road vehicle", "Grand tourer", "Motorhome", "All-terrain vehicle", "Long-nose truck", "Motorhome with caravan", "Camper van", "Electric pickup", "Heavy recovery truck", "Racing sports car", "Luxury saloon", "Bucket truck", "Hooklift truck", "Police motorcycle", "Emergency doctor SUV", "Armoured police vehicle", "Three-axle hooklift truck", "Articulated dumper", "Cruiser motorcycle", "City hatchback", "Mini hatchback", "Hybrid hatchback", "Family hatchback", "Compact estate", "Large estate", "Family sedan", "Compact crossover", "Compact SUV", "Passenger van", "Golf cart", "Tuk-tuk", "Performance 4x4", "Motocross bike", "Trail buggy", "Muscle coupe", "Classic pickup", "Trail SUV", "V12 grand tourer", "Stainless coupe"]
 const EXTRA_NAMES := ["Tracked excavator", "Tram", "Motorboat"]
 const CATEGORIES := {
 	"Emergency vehicles": [
@@ -50,6 +50,8 @@ const CATEGORIES := {
 	"Classic cars": [
 		"Classic estate",
 		"Classic fastback",
+		"Muscle coupe",
+		"Classic pickup",
 		"Classic cruiser",
 		"Classic saloon",
 		"Vintage car",
@@ -75,13 +77,17 @@ const CATEGORIES := {
 		"Track coupe",
 		"Small convertible",
 		"Rally coupe",
+		"Stainless coupe",
 		"Gullwing coupe",
 		"Supercar",
+		"V12 grand tourer",
 		"Grand tourer"
 	],
 	"SUVs and vans": [
 		"Luxury SUV",
 		"Off-road vehicle",
+		"Performance 4x4",
+		"Trail SUV",
 		"Electric pickup",
 		"Compact crossover",
 		"Compact SUV",
@@ -90,12 +96,15 @@ const CATEGORIES := {
 	"Passenger transport": [
 		"City bus",
 		"Tram",
-		"Taxi"
+		"Taxi",
+		"Tuk-tuk"
 	],
 	"Leisure vehicles": [
 		"Cruiser motorcycle",
 		"Golf cart",
 		"Monster truck",
+		"Motocross bike",
+		"Trail buggy",
 		"Moped",
 		"Snowmobile",
 		"Shopping trike",

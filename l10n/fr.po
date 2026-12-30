@@ -2268,6 +2268,33 @@ msgstr "Réinitialiser les réglages de la manette"
 msgid "Trigger dead zone"
 msgstr "Zone morte des gâchettes"
 
+msgid "Tuk-tuk"
+msgstr "Tuk-tuk"
+
+msgid "Performance 4x4"
+msgstr "4x4 sportif"
+
+msgid "Motocross bike"
+msgstr "Moto de cross"
+
+msgid "Trail buggy"
+msgstr "Buggy tout-terrain"
+
+msgid "Muscle coupe"
+msgstr "Coupé américain musclé"
+
+msgid "Classic pickup"
+msgstr "Pick-up classique"
+
+msgid "Trail SUV"
+msgstr "SUV tout-terrain"
+
+msgid "V12 grand tourer"
+msgstr "Grand tourisme V12"
+
+msgid "Stainless coupe"
+msgstr "Coupé en acier inoxydable"
+
 msgid "Golf cart"
 msgstr "Voiturette de golf"
 

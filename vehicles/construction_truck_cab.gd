@@ -176,6 +176,7 @@ static func fit_grille(chassis: Node3D) -> void:
 
 static var wheel_hardware: ArrayMesh
 static var early_wheel_materials: Dictionary[Material, Material] = {}
+static var hooklift_tyre_materials: Dictionary[StandardMaterial3D, StandardMaterial3D] = {}
 
 
 static func fit_wheel_hardware(chassis: Node3D) -> void:
@@ -200,12 +201,13 @@ static func fit_wheel_hardware(chassis: Node3D) -> void:
 	if chassis.scene_file_path == "res://vehicles/hooklift_truck.glb":
 		# The six outer tyre casings are closed. Preserve the active draw priority
 		# and leave rubber seals and cables on the original material.
-		var rubber: StandardMaterial3D
 		for tyre: MeshInstance3D in chassis.find_children("Däck*", "MeshInstance3D", true, false):
-			if not rubber:
-				rubber = tyre.get_active_material(0).duplicate() as StandardMaterial3D
+			var source := tyre.get_active_material(0) as StandardMaterial3D
+			if not hooklift_tyre_materials.has(source):
+				var rubber := source.duplicate() as StandardMaterial3D
 				rubber.cull_mode = BaseMaterial3D.CULL_BACK
-			tyre.set_surface_override_material(0, rubber)
+				hooklift_tyre_materials[source] = rubber
+			tyre.set_surface_override_material(0, hooklift_tyre_materials[source])
 	for part in nuts + vents:
 		part.free()
 

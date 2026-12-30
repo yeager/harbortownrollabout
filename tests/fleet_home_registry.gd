@@ -23,7 +23,7 @@ func check_registry() -> void:
 			printerr("Fleet home pose mismatch: ", index)
 			quit(1)
 			return
-	for fleet_id in game.BENCH_AND_CAR_DRIVERS:
+	for fleet_id in game.BENCH_AND_CAR_DRIVERS + game.TOURING_CARS:
 		var footprint: AABB = game._parked_bounds(fleet_id)
 		for other_id in game.parked_cars.size():
 			if other_id == fleet_id or not game.parked_cars[other_id].visible:
@@ -55,6 +55,14 @@ func check_registry() -> void:
 		printerr("Whole legacy everyday row did not migrate together")
 		quit(1)
 		return
+	var six_metre_row := []
+	for id in range(66,75):
+		var old_pose: Transform3D = game.fleet_home_registry[id].pose
+		old_pose.origin.x = -498.0 + 6.0 * (id - 66)
+		six_metre_row.append({"id": id, "key": game._fleet_keys[id], "pose": old_pose})
+	assert(game._restore_fleet_parked(six_metre_row))
+	for id in range(66,75):
+		assert(game.parked_cars[id].transform == game.fleet_home_registry[id].pose)
 	var original: Transform3D = game.parked_cars[7].transform
 	var moved := original
 	moved.origin.x = -304.0

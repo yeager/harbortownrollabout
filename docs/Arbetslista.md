@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Add nine playable vehicles, individual engines, street cards and three more course entrants](model-reviews/city-and-course-vehicles.md)
 - [x] [Reduce distant traffic footwell draws and compare six views](test-reviews/traffic-footwell.md)
 - [x] [Seat the city hatchback rear wiper and integrate its signal and reversing lamps](model-reviews/road-fleet.md#city-hatchback-tailgate)
 - [x] [Add rotating phone requests from the bakery, school and marina](test-reviews/city-errands.md)

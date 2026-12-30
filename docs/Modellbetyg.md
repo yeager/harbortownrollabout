@@ -7,7 +7,7 @@ Förebilden är [2024 Fat Boy 114](https://h-dmediakit.com/epapi-get/pdf/bikepag
 
 ## Current selectable inventory and rating status · 27 December 2026
 
-The active gallery in [`scripts/main.gd`](../scripts/main.gd) presents **96 selectable entries** in this order: 66 original road IDs, 3 extras, 16 site-bound machines and 11 newer road IDs. The source of public labels is [`scripts/vehicle_labels.gd`](../scripts/vehicle_labels.gd) for all 77 road vehicles and the 3 extras, and [`scripts/workplace_activities.gd`](../scripts/workplace_activities.gd) for the 16 site-bound machines. The bus tile adds its route number, **City bus 74**. Internal stable IDs and asset paths are not public names. This inventory is a registry check, not a 3D quality inspection.
+The active gallery in [`scripts/main.gd`](../scripts/main.gd) presents **105 selectable entries** in this order: 66 original road IDs, 3 extras, 16 site-bound machines and 20 newer road IDs. The source of public labels is [`scripts/vehicle_labels.gd`](../scripts/vehicle_labels.gd) for all 86 road vehicles and the 3 extras, and [`scripts/workplace_activities.gd`](../scripts/workplace_activities.gd) for the 16 site-bound machines. The bus tile adds its route number, **City bus 74**. Internal stable IDs and asset paths are not public names. This inventory is a registry check, not a 3D quality inspection.
 
 The six selectable-vehicle scores farther down this file are historical reviews with different rubrics, dates and narrower evidence. Some say 100/100; none is adopted here as a current, independently rechecked 99/100 model rating. Buildings, furniture, people, traffic props and other nonselectable objects still need a separate complete inventory. Existing object notes below are historical records, not an exhaustive audit.
 
@@ -113,6 +113,15 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Compact SUV | 60 | 55 | 70 | 60 | 55 | 75 | **55/100** | 45 | [Road ID 74](model-reviews/road-fleet.md#everyday-trim-materials) |
 | Passenger van | 70 | 65 | 65 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 75](model-reviews/road-fleet.md#everyday-trim-materials) |
 | Golf cart | 75 | 65 | 75 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 76](model-reviews/road-fleet.md) |
+| Tuk-tuk | 75 | 70 | 80 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 77](model-reviews/city-and-course-vehicles.md) |
+| Performance 4x4 | 70 | 65 | 70 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 78](model-reviews/city-and-course-vehicles.md) |
+| Motocross bike | 75 | 75 | 75 | 60 | 65 | 65 | **60/100** | 40 | [Road ID 79](model-reviews/motocross.md) |
+| Trail buggy | 70 | 70 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 80](model-reviews/city-and-course-vehicles.md) |
+| Muscle coupe | 60 | 65 | 75 | 60 | 55 | 75 | **55/100** | 45 | [Road ID 81](model-reviews/city-and-course-vehicles.md) |
+| Classic pickup | 65 | 60 | 75 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 82](model-reviews/city-and-course-vehicles.md) |
+| Trail SUV | 65 | 65 | 70 | 60 | 55 | 75 | **55/100** | 45 | [Road ID 83](model-reviews/city-and-course-vehicles.md) |
+| V12 grand tourer | 60 | 60 | 65 | 60 | 55 | 75 | **55/100** | 45 | [Road ID 84](model-reviews/city-and-course-vehicles.md) |
+| Stainless coupe | 65 | 65 | 75 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 85](model-reviews/city-and-course-vehicles.md) |
 
 ### Buildings, people and street furniture by weakest axis
 
@@ -199,7 +208,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 
 ### Gallery entries in actual menu order
 
-All 96 gallery slots have a provisional six-axis review. Links in the final column point only to older, noncomparable scores; they do not fill the current rating.
+All 105 gallery slots have a provisional six-axis review. Links in the final column point only to older, noncomparable scores; they do not fill the current rating.
 
 | Gallery slot | Public menu label | Stable selection identity | Current six-axis rating | Older score record |
 | ---: | --- | --- | --- | --- |
@@ -299,6 +308,15 @@ All 96 gallery slots have a provisional six-axis review. Links in the final colu
 | 94 | Compact SUV | Road ID 74 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 95 | Passenger van | Road ID 75 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 96 | Golf cart | Road ID 76 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 97 | Tuk-tuk | Road ID 77 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 98 | Performance 4x4 | Road ID 78 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 99 | Motocross bike | Road ID 79 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 100 | Trail buggy | Road ID 80 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 101 | Muscle coupe | Road ID 81 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 102 | Classic pickup | Road ID 82 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 103 | Trail SUV | Road ID 83 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 104 | V12 grand tourer | Road ID 84 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 105 | Stainless coupe | Road ID 85 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 
 ## Playable-city building inventory seed · 27 December 2026
 

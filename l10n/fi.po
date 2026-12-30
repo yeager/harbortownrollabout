@@ -2249,6 +2249,33 @@ msgstr "Palauta peliohjaimen oletusasetukset"
 msgid "Trigger dead zone"
 msgstr "Liipaisinten kuollut alue"
 
+msgid "Tuk-tuk"
+msgstr "Tuk-tuk"
+
+msgid "Performance 4x4"
+msgstr "Urheilumaasturi"
+
+msgid "Motocross bike"
+msgstr "Motocrosspyörä"
+
+msgid "Trail buggy"
+msgstr "Maastobuggy"
+
+msgid "Muscle coupe"
+msgstr "Muskeliauto"
+
+msgid "Classic pickup"
+msgstr "Klassinen avolava-auto"
+
+msgid "Trail SUV"
+msgstr "Maastokäyttöön tehty SUV"
+
+msgid "V12 grand tourer"
+msgstr "V12-matkailucoupé"
+
+msgid "Stainless coupe"
+msgstr "Teräskorinen coupé"
+
 msgid "Golf cart"
 msgstr "Golfauto"
 

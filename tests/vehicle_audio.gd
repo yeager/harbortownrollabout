@@ -10,12 +10,23 @@ func check() -> void:
 	game.set_process(false)
 	game.start_button.pressed.emit()
 	var audio = game.vehicle_audio
+	var new_drives := {
+		game.GRAND_TOURER: "grand_tourer_v12",
+		game.STAINLESS_COUPE: "stainless_coupe_v6",
+		game.TUK_TUK: "tuk_tuk_single",
+		game.PERFORMANCE_4X4: "performance_4x4_v8",
+		game.MOTOCROSS: "motocross_single",
+		game.TRAIL_BUGGY: "trail_buggy_twin",
+		game.MUSCLE_COUPE: "muscle_coupe_v8",
+		game.CLASSIC_PICKUP: "classic_pickup_v8",
+		game.TRAIL_SUV: "trail_suv_v6",
+	}
 	var count := 0
 	var road_horns: Dictionary[String, int] = {}
 	for index in game.VEHICLE_SCENES_ALL.size():
 		game.vehicle_index=index
 		game._load_vehicle_model()
-		if index in [0, game.HARLY, game.MINI_CABRIO]:
+		if index in [0, game.HARLY, game.MINI_CABRIO, game.TUK_TUK, game.MOTOCROSS, game.TRAIL_BUGGY]:
 			game.cockpit_view = true
 			audio.update(game, .05)
 			if index == 0:
@@ -45,6 +56,10 @@ func check() -> void:
 		if index == game.HARLY:
 			assert(profile.engine == "res://audio/harly_twin.wav" and player.stream == audio.loop(profile.engine))
 			assert(horn_path == "res://audio/horn_harly.wav")
+		if new_drives.has(index):
+			assert(profile.engine == "res://audio/%s.wav" % new_drives[index])
+			assert(player.stream == audio.loop(profile.engine))
+			assert(horn_path == "res://audio/horn_%s.wav" % profile.variant)
 		if index == game.AIRSTRIM:
 			assert(road_horns.get(horn_path, -1) == game.MATREX, "The same motorhome must keep its horn when towing")
 		elif index == game.SANDCAT:

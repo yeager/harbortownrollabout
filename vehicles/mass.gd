@@ -1,7 +1,16 @@
 extends RefCounted
 ## Approximate operating masses in kg, including the rider on two-wheelers.
 const KG := {
+	"performance_4x4": 2600.0,
+	"motocross": 165.0,
+	"trail_buggy": 700.0,
+	"muscle_coupe": 1700.0,
+	"classic_pickup": 1850.0,
+	"trail_suv": 2150.0,
+	"grand_tourer": 1850.0,
+	"stainless_coupe": 1250.0,
 	"golf_cart": 415.0,
+	"tuk_tuk": 385.0,
 	"articulated_dumper":31400.0,
 	"fait_pinna": 970.0,
 	"renaud_tindra": 995.0,

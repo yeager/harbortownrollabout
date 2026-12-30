@@ -2183,6 +2183,33 @@ msgstr "Återställ handkontrollens inställningar"
 msgid "Trigger dead zone"
 msgstr "Dödzon för avtryckare"
 
+msgid "Tuk-tuk"
+msgstr "Tuk-tuk"
+
+msgid "Performance 4x4"
+msgstr "Sportig terrängbil"
+
+msgid "Motocross bike"
+msgstr "Crossmotorcykel"
+
+msgid "Trail buggy"
+msgstr "Terrängbuggy"
+
+msgid "Muscle coupe"
+msgstr "Muskelbil"
+
+msgid "Classic pickup"
+msgstr "Klassisk pickup"
+
+msgid "Trail SUV"
+msgstr "Terräng-SUV"
+
+msgid "V12 grand tourer"
+msgstr "Sportkupé med V12"
+
+msgid "Stainless coupe"
+msgstr "Sportkupé i rostfritt stål"
+
 msgid "Golf cart"
 msgstr "Golfbil"
 

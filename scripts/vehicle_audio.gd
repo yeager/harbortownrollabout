@@ -5,7 +5,7 @@ const GroundWork := preload("res://environment/ground_work.gd")
 const GROUPS := {
 	"electric": ["golf_cart","electric_sedan","teslo_sybertrak","shopping_trike","scooter","warehouse_forklift"],
 	"sport": ["porsje_917","aventaro","porsje_911_turbo86","track_coupe","rally_coupe","gullwing"],
-	"small": ["harly","classic_moped","police_motorcycle","viarello_huntsman","ride_on_mower","snowmobile"],
+	"small": ["motocross","trail_buggy","tuk_tuk","harly","classic_moped","police_motorcycle","viarello_huntsman","ride_on_mower","snowmobile"],
 	"tractor": ["farm_tractor","combine"],
 	"van": ["ambulance","sprintera_kebab","chevray_g20","food_truck_road","ice_cream_van","adrio_matrex","airstrim"],
 	"machine": ["articulated_dumper","wheel_loader","bulldozer","asphalt_paver","road_roller","tandem_roller","merloo_p256","street_sweeper","work_vehicle_yard","road_mill","snow_blower"],
@@ -16,6 +16,14 @@ const HORNS := {"electric":"electric_sedan","sport":"track_coupe","small":"moped
 # Measured source RMS: combustion loops target -17 dBFS, electric -24 dBFS.
 const ENGINE_GAIN_DB := {"porsje_917_recorded_engine":5.0,"suv_engine":-.9,"loader_diesel":-2.4,"tractor_diesel":-.1,"electric_drive":14.8,"track_coupe_engine":-3.2,"moped_engine":4.7,"monster_recorded_engine":-4.9}
 const MODEL_HORNS := {
+	"performance_4x4": "performance_4x4",
+	"motocross": "motocross",
+	"trail_buggy": "trail_buggy",
+	"muscle_coupe": "muscle_coupe",
+	"classic_pickup": "classic_pickup",
+	"trail_suv": "trail_suv",
+	"grand_tourer": "grand_tourer",
+	"stainless_coupe": "stainless_coupe",
 	"golf_cart": "golf_cart",
 	"fait_pinna": "fait_pinna",
 	"renaud_tindra": "renaud_tindra",
@@ -62,6 +70,7 @@ const MODEL_HORNS := {
 	"monster_truck": "monster",
 	"multum": "multum",
 	"peterbild_379": "peterbild_379",
+	"tuk_tuk": "tuk_tuk",
 	"harly": "harly",
 	"police_motorcycle": "police_motorcycle",
 	"doctor_suv": "doctor_suv",
@@ -93,6 +102,14 @@ const MODEL_HORNS := {
 	"willis_jip": "classic_jeep",
 }
 const MODEL_ENGINES := {
+	"performance_4x4": "performance_4x4_v8",
+	"motocross": "motocross_single",
+	"trail_buggy": "trail_buggy_twin",
+	"muscle_coupe": "muscle_coupe_v8",
+	"classic_pickup": "classic_pickup_v8",
+	"trail_suv": "trail_suv_v6",
+	"grand_tourer": "grand_tourer_v12",
+	"stainless_coupe": "stainless_coupe_v6",
 	"golf_cart": "golf_cart_drive",
 	"fait_pinna": "mini_recorded_engine",
 	"renaud_tindra": "mini_recorded_engine",
@@ -124,6 +141,7 @@ const MODEL_ENGINES := {
 	"snow_blower": "wheel_loader_recorded_engine",
 	"street_sweeper": "street_sweeper_recorded_engine",
 	"farm_tractor": "farm_tractor_recorded_engine",
+	"tuk_tuk": "tuk_tuk_single",
 	"harly": "harly_twin",
 	"police_motorcycle": "police_motorcycle_engine",
 	"classic_moped": "pusch_dakotta_recorded_engine",
@@ -166,6 +184,14 @@ const MODEL_ENGINES := {
 const EXTRA_MASS := {"scooter":75.0,"warehouse_forklift":3900.0,"combine":19500.0,"warehouse_truck":7600.0,"road_roller":12000.0,"tandem_roller":3100.0}
 const ROAD_VARIANTS := {37:"road_mill",38:"road_marker",39:"vacuum_truck",40:"snow_blower",41:"timber_truck",42:"concrete_pump",52:"airstrim",58:"bucket_truck"}
 const MODEL_POWER_KW := {
+	"performance_4x4": 430.0,
+	"motocross": 36.0,
+	"trail_buggy": 88.0,
+	"muscle_coupe": 275.0,
+	"classic_pickup": 140.0,
+	"trail_suv": 195.0,
+	"grand_tourer": 280.0,
+	"stainless_coupe": 100.0,
 	"golf_cart": 4.8,
 	"articulated_dumper":350.0,
 	"sandcat": 239.0,
@@ -202,6 +228,7 @@ const MODEL_POWER_KW := {
 	"ice_cream_van":75.0,
 	"compact_convertible":125.0,
 	"classic_moped":2.5,
+	"tuk_tuk":7.5,
 	"harly":100.0,
 	"police_motorcycle":90.0,
 	"doctor_suv":173.0,
@@ -1047,7 +1074,7 @@ func play_cab_door(city: Node3D, exiting: bool) -> void:
 	else:
 		_start_combustion(city, data)
 	if city.vehicle_index in [city.BUS, city.SNOWMOBILE, city.PUCH_DAKOTA, city.MOWER,
-			city.PAVER, city.ROAD_MILL, city.WILLIS_JIP, city.HUNTSMAN, city.POLICE_MOTORCYCLE, city.HARLY]:
+			city.PAVER, city.ROAD_MILL, city.WILLIS_JIP, city.HUNTSMAN, city.POLICE_MOTORCYCLE, city.HARLY, city.TUK_TUK, city.MOTOCROSS, city.TRAIL_BUGGY]:
 		return
 	if not is_instance_valid(cab_door):
 		cab_door = AudioStreamPlayer.new()

@@ -3,7 +3,23 @@ const Labels := preload("res://scripts/vehicle_labels.gd")
 const Game := preload("res://scripts/main.gd")
 func _initialize() -> void:
 	assert(Game.VEHICLE_NAMES_ALL.size() == Game.VEHICLE_SCENES_ALL.size())
-	assert(Game.VEHICLE_NAMES_ALL.size() == 77)
+	assert(Game.VEHICLE_NAMES_ALL.size() == 86)
+	# Appended IDs must keep the same resource names and gallery sections.
+	var additions := [
+		["tuk_tuk", "Passenger transport"],
+		["performance_4x4", "SUVs and vans"],
+		["motocross", "Leisure vehicles"],
+		["trail_buggy", "Leisure vehicles"],
+		["muscle_coupe", "Classic cars"],
+		["classic_pickup", "Classic cars"],
+		["trail_suv", "SUVs and vans"],
+		["grand_tourer", "Sports and luxury"],
+		["stainless_coupe", "Sports and luxury"],
+	]
+	for i in additions.size():
+		var id := 77 + i
+		assert(Game.VEHICLE_SCENES_ALL[id] == "res://vehicles/%s.glb" % additions[i][0])
+		assert(Game.VEHICLE_NAMES_ALL[id] in Labels.CATEGORIES[additions[i][1]])
 	var seen := {}
 	for name in Game.VEHICLE_NAMES_ALL + Game.EXTRA_GALLERY_NAMES:
 		assert(not seen.has(name), "Public vehicle descriptions must be unique")

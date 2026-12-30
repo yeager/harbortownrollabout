@@ -34,7 +34,7 @@ func check_parking() -> void:
 		assert(game._on_foot_clear(at), "The avenue footpath connection is blocked")
 	assert(fleet.find_children("Fleet parking tree bed*","Node3D",true,false).size()==3)
 	var vehicles: Array[AABB] = []
-	for index in [game.ICE_CREAM,game.TIPPER,game.REFUSE,game.FOOD_TRUCK,game.PUCH_DAKOTA,game.SHOPPER]:
+	for index in [game.ICE_CREAM,game.TIPPER,game.REFUSE,game.FOOD_TRUCK,game.PUCH_DAKOTA,game.SHOPPER,game.TUK_TUK]:
 		var car: Node3D = game.parked_cars[index]
 		var bounds: AABB = car.global_transform * game._model_bounds(car,car)
 		assert(Fleet.SITE.encloses(Rect2(bounds.position.x,bounds.position.z,bounds.size.x,bounds.size.z)))
@@ -80,7 +80,7 @@ func check_parking() -> void:
 	game._sync_ice_crates()
 	var crate: Vector3 = game.ice_crates.position
 	assert(not game._near_parked_vehicle(crate,.2),"Ice crates are inside a van")
-	for index in [game.ICE_CREAM,game.TIPPER,game.REFUSE,game.FOOD_TRUCK,game.PUCH_DAKOTA,game.SHOPPER]:
+	for index in [game.ICE_CREAM,game.TIPPER,game.REFUSE,game.FOOD_TRUCK,game.PUCH_DAKOTA,game.SHOPPER,game.TUK_TUK]:
 		var home: Transform3D = game.parked_cars[index].transform
 		game.mode="menu"
 		game.paused=false
@@ -103,5 +103,5 @@ func check_parking() -> void:
 
 		game.ambulance.transform=home
 		game.speed=0
-	print("Fleet bays, half-metre clearances, driver access, aisle routes, flush entrance, rotated ice crates four open driveable drains and six powered bay departures passed.")
+	print("Fleet bays, half-metre clearances, driver access, aisle routes, flush entrance, rotated ice crates four open driveable drains and seven powered bay departures passed.")
 	game._finish_quit(false)

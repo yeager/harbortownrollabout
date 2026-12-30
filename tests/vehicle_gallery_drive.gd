@@ -584,6 +584,15 @@ func check_driving(game) -> void:
 		game.MULTUM: "Compact MPV",
 		game.VOVLO_434: "Classic saloon",
 		game.FAMILY_ESTATE: "Family estate",
+		game.GRAND_TOURER: "V12 grand tourer",
+		game.STAINLESS_COUPE: "Stainless coupe",
+		game.TUK_TUK: "Tuk-tuk",
+		game.PERFORMANCE_4X4: "Performance 4x4",
+		game.MOTOCROSS: "Motocross bike",
+		game.TRAIL_BUGGY: "Trail buggy",
+		game.MUSCLE_COUPE: "Muscle coupe",
+		game.CLASSIC_PICKUP: "Classic pickup",
+		game.TRAIL_SUV: "Trail SUV",
 	}
 	for index in generic_names:
 		var tile: Button = game.vehicle_selector.get_child(game._road_card(index))
@@ -591,7 +600,7 @@ func check_driving(game) -> void:
 			printerr("Unexpected generic description in the vehicle menu: ", tile.text)
 			quit(1)
 			return
-	var road_indices := range(game.VEHICLE_NAMES_ALL.size())
+	var road_indices := []
 	for argument in OS.get_cmdline_user_args():
 		if argument.begins_with("--vehicle="):
 			var index: int = game.VEHICLE_NAMES_ALL.find(argument.trim_prefix("--vehicle="))
@@ -599,7 +608,11 @@ func check_driving(game) -> void:
 				printerr("Unknown gallery vehicle ", argument)
 				quit(1)
 				return
-			road_indices = [index]
+			if index not in road_indices:
+				road_indices.append(index)
+	var filtered := not road_indices.is_empty()
+	if not filtered:
+		road_indices = range(game.VEHICLE_NAMES_ALL.size())
 	var atlas := preload("res://vehicles/menu_gallery_atlas.png")
 	var atlas_image := atlas.get_image()
 	if atlas_image.get_size() != Vector2i(1536, 1536):
@@ -869,7 +882,7 @@ func check_driving(game) -> void:
 			game.ambulance.transform = start
 			game.steering = 0.0
 		var expected_wheels: int = {
-			game.PUCH_DAKOTA: 2, game.POLICE_MOTORCYCLE: 2, game.HARLY: 2, game.SHOPPER: 3, game.SNOWMOBILE: 8, game.MOWER: 6,
+			game.PUCH_DAKOTA: 2, game.POLICE_MOTORCYCLE: 2, game.HARLY: 2, game.SHOPPER: 3, game.TUK_TUK: 3, game.MOTOCROSS: 2, game.SNOWMOBILE: 8, game.MOWER: 6,
 			game.DUMPER: 6, game.REFUSE: 6, game.TIPPER: 6, game.MIXER_TRUCK: 6, game.LADDER_TRUCK: 6,
 			game.HEAVY_RECOVERY: 8, game.HOOKLIFT_TRUCK: 6, game.CONTAINER_TRUCK: 6,
 			game.BULLDOZER: 0, game.PAVER: 0, game.ROAD_MILL: 0, game.ROAD_MARKER: 7, game.VACUUM_TRUCK: 6, game.TIMBER_TRUCK: 6, game.PUMP_TRUCK: 8, game.PETERBILD: 10,
@@ -1137,7 +1150,7 @@ func check_driving(game) -> void:
 			quit(1)
 			return
 		if index in [game.REFUSE, game.TIPPER, game.MIXER_TRUCK, game.HOOKLIFT_TRUCK, game.HEAVY_RECOVERY] and not check_truck_fasteners(game, index):
-			printerr("Truck fasteners must rotate with and meet every rim")
+			printerr("Truck fasteners must rotate with and meet every rim on ", tile.text)
 			quit(1)
 			return
 		if index == game.FOOD_TRUCK:
@@ -2020,7 +2033,7 @@ func check_driving(game) -> void:
 				quit(1)
 				return
 	print("Checked ",road_indices.size()," road vehicles that started, moved, steered, braked and reversed from the picture menu.")
-	if road_indices.size() == 1:
+	if filtered:
 		game._finish_quit(false)
 		return
 	for extra in game.EXTRA_GALLERY_NAMES.size():

@@ -64,7 +64,16 @@ BANK = {
     'taxi_recorded_engine': (22, 1440, 21),
     'track_coupe_engine': (3, 2280, 35),
     'track_coupe_recorded_engine': (3, 2400, 40),
+    'performance_4x4_v8': (1, 1560, 40),
+    'motocross_single': (15, 3360, 35),
+    'trail_buggy_twin': (29, 2640, 37),
+    'muscle_coupe_v8': (1, 1320, 44),
+    'classic_pickup_v8': (1, 1200, 33),
+    'trail_suv_v6': (26, 1680, 25),
+    'grand_tourer_v12': (5, 1560, 25),
+    'stainless_coupe_v6': (26, 1440, 19),
     'tractor_diesel': (20, 1320, 52),
+    'tuk_tuk_single': (15, 2040, 22),
     'volvo_241_recorded_engine': (10, 1320, 28),
     'volvo_police_recorded_engine': (9, 1560, 30),
     'warehouse_truck_diesel': (16, 1200, 32),
@@ -90,7 +99,19 @@ def loudness(samples, rate):
 
 def render(folder, binary, name):
     preset, rpm, pedal = BANK[name]
-    source = 'tractor_diesel' if name == 'tandem_diesel' else name
+    # Match the duration and loudness of a related vehicle for new engine loops.
+    source = {
+        'classic_pickup_v8': 'raggarbil_recorded_engine',
+        'trail_suv_v6': 'bwm_y5_recorded_engine',
+        'grand_tourer_v12': 'bwm_y5_recorded_engine',
+        'stainless_coupe_v6': 'bwm_y5_recorded_engine',
+        'tandem_diesel': 'tractor_diesel',
+        'tuk_tuk_single': 'pusch_dakotta_recorded_engine',
+        'performance_4x4_v8': 'bwm_y5_recorded_engine',
+        'motocross_single': 'pusch_dakotta_recorded_engine',
+        'trail_buggy_twin': 'atv_recorded_engine',
+        'muscle_coupe_v8': 'raggarbil_recorded_engine',
+    }.get(name, name)
     raw = subprocess.check_output(['git', 'show', f'{BASE}:audio/{source}.wav'])
     rate, pcm = wavfile.read(io.BytesIO(raw))
     original = pcm.astype(float) / 32768

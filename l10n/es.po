@@ -2260,6 +2260,33 @@ msgstr "Restablecer ajustes del mando"
 msgid "Trigger dead zone"
 msgstr "Zona muerta de los gatillos"
 
+msgid "Tuk-tuk"
+msgstr "Mototaxi"
+
+msgid "Performance 4x4"
+msgstr "Todoterreno deportivo"
+
+msgid "Motocross bike"
+msgstr "Moto de motocross"
+
+msgid "Trail buggy"
+msgstr "Buggy todoterreno"
+
+msgid "Muscle coupe"
+msgstr "Cupé americano de gran potencia"
+
+msgid "Classic pickup"
+msgstr "Pickup clásica"
+
+msgid "Trail SUV"
+msgstr "SUV todoterreno"
+
+msgid "V12 grand tourer"
+msgstr "Gran turismo V12"
+
+msgid "Stainless coupe"
+msgstr "Cupé de acero inoxidable"
+
 msgid "Golf cart"
 msgstr "Carrito de golf"
 

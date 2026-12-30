@@ -2270,6 +2270,33 @@ msgstr "Gamepad-Einstellungen zurücksetzen"
 msgid "Trigger dead zone"
 msgstr "Totzone der Trigger"
 
+msgid "Tuk-tuk"
+msgstr "Tuk-Tuk"
+
+msgid "Performance 4x4"
+msgstr "Sportgeländewagen"
+
+msgid "Motocross bike"
+msgstr "Motocross-Motorrad"
+
+msgid "Trail buggy"
+msgstr "Geländebuggy"
+
+msgid "Muscle coupe"
+msgstr "Muscle-Car"
+
+msgid "Classic pickup"
+msgstr "Klassischer Pick-up"
+
+msgid "Trail SUV"
+msgstr "Gelände-SUV"
+
+msgid "V12 grand tourer"
+msgstr "V12-Reisecoupé"
+
+msgid "Stainless coupe"
+msgstr "Edelstahlcoupé"
+
 msgid "Golf cart"
 msgstr "Golfwagen"
 

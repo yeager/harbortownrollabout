@@ -9,6 +9,15 @@ RATE = 24000
 AUDIO = Path(__file__).resolve().parents[1] / "audio"
 # Each voice has its own tuning, overtone balance, attack and sustain.
 VOICES = {
+    "tuk_tuk": ((645,), (.61,.27,.12), .016, .29),
+    "performance_4x4": ((335, 421), (.69,.22,.09), .028, .46),
+    "motocross": ((732,), (.64,.24,.12), .012, .25),
+    "trail_buggy": ((469,), (.59,.28,.13), .021, .37),
+    "muscle_coupe": ((315, 393), (.61,.27,.12), .036, .53),
+    "classic_pickup": ((362,), (.54,.33,.13), .034, .48),
+    "trail_suv": ((367, 452), (.65,.25,.10), .03, .4),
+    "grand_tourer": ((377, 473), (.75,.18,.07), .025, .41),
+    "stainless_coupe": ((390, 491), (.67,.21,.12), .032, .37),
     "golf_cart": ((596,), (.72,.19,.09), .022, .32),
     "fait_pinna": ((498,), (.65,.24,.11), 0.021, 0.37),
     "renaud_tindra": ((521,), (.65,.24,.11), 0.023, 0.39),

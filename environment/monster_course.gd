@@ -795,7 +795,7 @@ func _build_rival() -> void:
 	gate_marker.hide()
 
 func can_start() -> bool:
-	return city.vehicle_index == city.MONSTER_TRUCK and city.ambulance.visible and not city.walker.visible \
+	return city.vehicle_index in city.COURSE_VEHICLES and city.ambulance.visible and not city.walker.visible \
 		and not race_active and absf(city.speed) < .20 and city.ambulance.position.distance_to(STAGING) < 5.2
 
 func start() -> void:
@@ -875,7 +875,7 @@ func sync_rival_audio(suspended: bool) -> void:
 func advance(delta: float, previous: Vector3) -> void:
 	if not race_active:
 		return
-	if city.walker.visible or city.vehicle_index != city.MONSTER_TRUCK \
+	if city.walker.visible or city.vehicle_index not in city.COURSE_VEHICLES \
 		or absf(city.ambulance.position.x-CENTER.x) > 85.0 or absf(city.ambulance.position.z) > 48:
 		cancel()
 		return
@@ -919,7 +919,7 @@ func finish(won: bool) -> void:
 	result = "Race won · 35 coins" if won else "The other truck won"
 	if won:
 		city._reward_delivery(PRIZE)
-		city.phone.record_delivery(result,city.VEHICLE_NAMES_ALL[city.MONSTER_TRUCK])
+		city.phone.record_delivery(result,city.VEHICLE_NAMES_ALL[city.vehicle_index])
 		city.phone.receive(result)
 		city._save_checkpoint()
 	city.message = tr(result)

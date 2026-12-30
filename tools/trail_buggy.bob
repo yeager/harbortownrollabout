@@ -1,0 +1,4 @@
+# Folded nose with raised shoulders beside the inset centre.
+def panel(w,y,h) = [(-w+.094,y-h),(w-.094,y-h),(w,y-.066),(w-.062,y),(w*.68,y-.013),(w*.5,y-.059),(0,y-.031),(-w*.5,y-.059),(-w*.68,y-.013),(-w+.062,y),(-w,y-.066)]
+Hood = loft([(.566,panel(.718,1.134,.179)),(.741,panel(.704,1.158,.23)),(1.04,panel(.632,1.122,.224)),(1.338,panel(.556,.985,.208)),(1.396,panel(.46,.933,.205))],segs=11,align=false) | rot(90,0,0)
+Roof = loft([(-.9,panel(.616,1.971,.108)),(-.68,panel(.683,2.03,.115)),(.168,panel(.682,2.025,.094)),(.479,panel(.619,1.974,.111))],segs=11,align=false) | rot(90,0,0)

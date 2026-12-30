@@ -187,4 +187,5 @@ def build():
     car.save()
 
 
-build()
+if __name__ == "__main__":
+    build()

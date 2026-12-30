@@ -1,0 +1,38 @@
+# City and course vehicles
+
+Road IDs 77–85 extend the gallery to 105 selections. Existing IDs and save keys stay in place. The nine additions have individual Firing Order engine loops, horns, localized labels and [street views captured in the game](../verification/city-and-course-streets.jpg). The [course and driver report](../test-reviews/offroad-course.md) covers gameplay and the two driver poses.
+
+## Model review
+
+[Four views of each body](../verification/city-and-course.jpg) show the pickup, V12 grand tourer, muscle coupe, performance 4x4, stainless coupe, buggy, trail SUV and tuk-tuk in row order. See also the [motocross review](motocross.md). The references guided the shapes. No brand markings or source photographs are embedded in the models.
+
+| Road ID | Reference | Features and limitations |
+| --- | --- | --- |
+| 77 | [Bajaj RE](https://www.91trucks.com/auto-rickshaws/bajaj/re-cng) | The yellow fabric canopy, green apron, curved windshield, split passenger area and turning front fork follow the photo. The seat piping and fabric still need closer material work. |
+| 78 | [Mercedes-AMG G 63](https://www2.mercedes-benz.com.br/passengercars/buy/new-car/product.html/MB58UHRK8B) | Vertical grille, circular lights, exposed hinges, side outlets and a rear spare. The front pillars are thicker than the reference. |
+| 79 | [Motocross bike](motocross.md) | High forks, tread blocks and visible spring. See the separate rider checks. |
+| 80 | [Polaris RZR](https://www.mega-motorsports.com/default.asp?page=xPrintInvDetail&tid=2488081&unit=-Polaris174-RZR174-XP-1000-EPS-Toccoa-Georgia-id-2488081) | Exposed cage, bucket seats, orange panels and shoulder lugs. The visible suspension is static. |
+| 81 | [1971 Plymouth Road Runner](https://www.mecum.com/lots/1145568/1971-plymouth-road-runner/) | Paired round lights, hood scoop, sloped hardtop and wing. The side profile still needs the original's fuller rear quarter and softer shoulder. |
+| 82 | [1976 Ford F-100](https://www.fastlanecars.com/vehicles/3598/1976-ford-f100) | Wide bright grille, round lights, single cab, two-tone sides and ribbed bed. The tailgate is simplified and fixed. |
+| 83 | [1992 Nissan Pathfinder](https://www.motortrend.com/features/0404-4wd-1992-nissan-pathfinder) | The trail SUV uses oversized 920 mm tires, arch extensions, roof bars and a rear spare. Rear glass and doors remain more upright than the reference. |
+| 84 | [BMW 850 CSi](https://www.carswp.com/images-bmw-850-csi-us-spec-e31-1993-95-174273-1280x960.htm) | Retractable-style lamps modeled in the raised position, twin grille and low hood. The greenhouse is taller to accommodate both drivers. |
+| 85 | [1982 DeLorean](https://www.carandclassic.com/l/C1588043) | [Stainless coupe close-ups](../verification/stainless-coupe.jpg) show the folded hood, segmented lamps, black beltline, fine radial wheels and rear louvers. The doors stay closed. The metallic finish still lacks directional brushing. |
+
+## Validation
+
+Bob 1.3.1 built the closed sections. Blender 5.3.1 assembled and exported the models. Run tools/build_touring.py, tools/build_tuk_tuk.py and tools/build_motocross.py with Blender in factory background mode. The touring script accepts individual asset stems after a double dash. The glass, wheels, lamps and steering assemblies are separate from the enamel where present.
+
+The first wheel sweep exposed intersections at the engine wells, rear cushions, pickup bed and buggy suspension. After narrowing the inner boxes and relocating suspension mounts, tools/check_touring_clearance.py measured zero intersections in 952 poses in the Blender sources and another 952 after GLB import. Each front wheel turns from −33° to +33° in one-degree increments. Rear wheels use their straight rolling envelope. The indicator check in everyday_cars now samples the centre and four corners of each lens on the seat-anchored models. Recessed front and rear markers were moved to the outer housing faces.
+
+Blender game QA passed for the sources and reimported models. We retained the opposing internal faces at closed component joints, coincident vertices at the ends of the tuk-tuk's separate rods and split vertices at exported normal and UV seams. Welding these would alter the closed components or their shading. The [motocross sheet](motocross.md) records that model separately. Triangle counts here include each wheel instance.
+
+| Model | Triangles by mesh | Total |
+| --- | --- | ---: |
+| tuk_tuk | Body and fittings 6616, Canvas canopy 708, Fixed glazing 176, Fork sliders 292, Front mudguard 290, Headlight lens 216, Reverse lamp 152, Tail lamp 152, Tire and pressed rim 1852, Tire and pressed rim.001 1292, Tire and pressed rim.002 1292, Tuk enamel 1420, Twist grips and levers 600 | 15058 |
+| performance_4x4 | Body and fittings 9452, Everyday enamel 1562, Fixed glazing 48, Headlight lens 184, Reverse lamp 152, Steering rim 416, Tail lamp 152, Tire and alloy 1364, Tire and alloy.001 1364, Tire and alloy.002 1364, Tire and alloy.003 1364 | 17422 |
+| trail_buggy | Body and fittings 4176, Buggy enamel 1114, Headlight lens 152, Reverse lamp 152, Steering rim 524, Tail lamp 152, Tire and alloy 2204, Tire and alloy.001 2204, Tire and alloy.002 2204, Tire and alloy.003 2204 | 15086 |
+| muscle_coupe | Body and fittings 6152, Everyday enamel 2602, Fixed glazing 48, Headlight lens 368, Reverse lamp 152, Steering rim 416, Tail lamp 152, Tire and alloy 1196, Tire and alloy.001 1196, Tire and alloy.002 1196, Tire and alloy.003 1196 | 14674 |
+| classic_pickup | Body and fittings 5540, Everyday enamel 2636, Fixed glazing 48, Headlight lens 184, Reverse lamp 152, Steering rim 416, Tail lamp 152, Tire and alloy 1360, Tire and alloy.001 1360, Tire and alloy.002 1360, Tire and alloy.003 1360 | 14568 |
+| trail_suv | Body and fittings 6660, Everyday enamel 1500, Fixed glazing 48, Headlight lens 152, Reverse lamp 152, Steering rim 416, Tail lamp 152, Tire and alloy 2180, Tire and alloy.001 2180, Tire and alloy.002 2180, Tire and alloy.003 2180 | 17800 |
+| grand_tourer | Body and fittings 4420, Everyday enamel 2540, Fixed glazing 48, Headlight lens 24, Reverse lamp 152, Steering rim 416, Tail lamp 152, Tire and alloy 1460, Tire and alloy.001 1460, Tire and alloy.002 1460, Tire and alloy.003 1460 | 13592 |
+| stainless_coupe | Body and fittings 5676, Everyday enamel 2472, Fixed glazing 48, Headlight lens 304, Reverse lamp 152, Steering rim 416, Tail lamp 152, Tire and alloy 1556, Tire and alloy.001 1556, Tire and alloy.002 1556, Tire and alloy.003 1556 | 15444 |

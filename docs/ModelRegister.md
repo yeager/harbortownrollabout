@@ -1,6 +1,6 @@
 # Runtime mesh source register
 
-272 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
+281 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
 
 ## Characters (25)
 
@@ -142,7 +142,7 @@
 | [wash_hall.glb](<../environment/wash_hall.glb>) | 11,980 | 3 | 0 |
 | [wash_tower.glb](<../environment/wash_tower.glb>) | 2,004 | 4 | 0 |
 
-## Vehicles (142)
+## Vehicles (151)
 
 | Source | Triangles | Materials | Images |
 | --- | ---: | ---: | ---: |
@@ -176,6 +176,7 @@
 | [classic_estate_mirror.glb](<../vehicles/classic_estate_mirror.glb>) | 336 | 2 | 0 |
 | [classic_fastback.glb](<../vehicles/classic_fastback.glb>) | 67,850 | 23 | 0 |
 | [classic_moped.glb](<../vehicles/classic_moped.glb>) | 103,953 | 16 | 0 |
+| [classic_pickup.glb](<../vehicles/classic_pickup.glb>) | 10,488 | 6 | 0 |
 | [compact_convertible.glb](<../vehicles/compact_convertible.glb>) | 198,280 | 20 | 0 |
 | [crawler_excavator.glb](<../vehicles/crawler_excavator.glb>) | 93,932 | 19 | 0 |
 | [dam_pickup.glb](<../vehicles/dam_pickup.glb>) | 86,766 | 21 | 0 |
@@ -195,6 +196,7 @@
 | [forestry_harvester_hood.glb](<../vehicles/forestry_harvester_hood.glb>) | 388 | 1 | 0 |
 | [forestry_harvester_tandem_guard.glb](<../vehicles/forestry_harvester_tandem_guard.glb>) | 100 | 1 | 0 |
 | [golf_cart.glb](<../vehicles/golf_cart.glb>) | 9,200 | 6 | 0 |
+| [grand_tourer.glb](<../vehicles/grand_tourer.glb>) | 9,212 | 6 | 0 |
 | [gullwing.glb](<../vehicles/gullwing.glb>) | 31,780 | 18 | 0 |
 | [harly.glb](<../vehicles/harly.glb>) | 47,276 | 11 | 0 |
 | [heavy_recovery.glb](<../vehicles/heavy_recovery.glb>) | 158,280 | 20 | 0 |
@@ -208,10 +210,13 @@
 | [merloo_p256.glb](<../vehicles/merloo_p256.glb>) | 70,768 | 13 | 0 |
 | [merseda_maybar.glb](<../vehicles/merseda_maybar.glb>) | 63,396 | 19 | 2 |
 | [monster_truck.glb](<../vehicles/monster_truck.glb>) | 81,600 | 16 | 0 |
+| [motocross.glb](<../vehicles/motocross.glb>) | 16,756 | 7 | 1 |
 | [motorboat.glb](<../vehicles/motorboat.glb>) | 32,218 | 14 | 0 |
 | [multum.glb](<../vehicles/multum.glb>) | 127,322 | 22 | 1 |
+| [muscle_coupe.glb](<../vehicles/muscle_coupe.glb>) | 11,086 | 6 | 0 |
 | [nissla_juni.glb](<../vehicles/nissla_juni.glb>) | 12,840 | 6 | 0 |
 | [pejo_tour.glb](<../vehicles/pejo_tour.glb>) | 12,220 | 6 | 0 |
+| [performance_4x4.glb](<../vehicles/performance_4x4.glb>) | 13,330 | 6 | 0 |
 | [peterbild_379.glb](<../vehicles/peterbild_379.glb>) | 153,052 | 36 | 3 |
 | [police_minibus.glb](<../vehicles/police_minibus.glb>) | 77,302 | 15 | 0 |
 | [police_motorcycle.glb](<../vehicles/police_motorcycle.glb>) | 65,407 | 16 | 0 |
@@ -247,6 +252,7 @@
 | [snowmobile_bogie.glb](<../vehicles/snowmobile_bogie.glb>) | 612 | 1 | 0 |
 | [sport_sedan.glb](<../vehicles/sport_sedan.glb>) | 74,223 | 22 | 0 |
 | [sprintera_kebab.glb](<../vehicles/sprintera_kebab.glb>) | 57,854 | 18 | 2 |
+| [stainless_coupe.glb](<../vehicles/stainless_coupe.glb>) | 10,776 | 6 | 0 |
 | [sweeper_beacon.glb](<../vehicles/sweeper_beacon.glb>) | 768 | 1 | 0 |
 | [tandem_roller.glb](<../vehicles/tandem_roller.glb>) | 45,861 | 19 | 0 |
 | [taxi.glb](<../vehicles/taxi.glb>) | 136,456 | 59 | 0 |
@@ -268,6 +274,8 @@
 | [tractor_snow_blade.glb](<../vehicles/tractor_snow_blade.glb>) | 92,144 | 7 | 2 |
 | [traffic_suv_blue.glb](<../vehicles/traffic_suv_blue.glb>) | 95,728 | 45 | 0 |
 | [traffic_suv_silver.glb](<../vehicles/traffic_suv_silver.glb>) | 96,366 | 45 | 0 |
+| [trail_buggy.glb](<../vehicles/trail_buggy.glb>) | 8,474 | 5 | 0 |
+| [trail_suv.glb](<../vehicles/trail_suv.glb>) | 11,260 | 6 | 0 |
 | [tram_cab.glb](<../vehicles/tram_cab.glb>) | 8,815 | 5 | 0 |
 | [tram_centre_bogie.glb](<../vehicles/tram_centre_bogie.glb>) | 18,564 | 4 | 0 |
 | [tram_full_length.glb](<../vehicles/tram_full_length.glb>) | 149,530 | 40 | 0 |
@@ -275,6 +283,7 @@
 | [tree_spade_cab.glb](<../vehicles/tree_spade_cab.glb>) | 388 | 1 | 0 |
 | [tree_spade_reservoir.glb](<../vehicles/tree_spade_reservoir.glb>) | 116 | 1 | 0 |
 | [trionn_530.glb](<../vehicles/trionn_530.glb>) | 71,012 | 17 | 0 |
+| [tuk_tuk.glb](<../vehicles/tuk_tuk.glb>) | 15,058 | 7 | 0 |
 | [viarello_huntsman.glb](<../vehicles/viarello_huntsman.glb>) | 68,624 | 23 | 0 |
 | [voksmark_glimt.glb](<../vehicles/voksmark_glimt.glb>) | 12,276 | 6 | 0 |
 | [volva_sal.glb](<../vehicles/volva_sal.glb>) | 12,272 | 6 | 0 |

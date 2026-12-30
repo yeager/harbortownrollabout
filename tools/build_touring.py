@@ -1,0 +1,403 @@
+"""Rebuild street classics and the trail buggy from their individual Bob moulds."""
+import sys
+from pathlib import Path
+from math import sin, cos, pi, tau
+import bpy
+from mathutils import Vector
+
+sys.path.insert(0,str(Path(__file__).parent))
+from specialist_parts import Vehicle, Batch, pivot, attach, DARK, LIGHT, TRIM, STEEL, TYRE
+from build_golf_cart import enamel, controls
+
+SUV, BUGGY, MUSCLE, TRUCK, TRAIL, GT, SS = (
+    "performance_4x4","trail_buggy","muscle_coupe","classic_pickup","trail_suv","grand_tourer","stainless_coupe")
+# Axles, track half-width, rolling radius, body ends, belt height and enamel.
+specs = {
+    SS: (-1.245,1.245,.787,.352,-2.245,2.25,1.029,"a7acb3"),
+    SUV: (-1.51,1.38,.824,.405,-2.262,2.13,1.295,"69737a"),
+    BUGGY: (-1.08,1.08,.745,.346,-1.398,1.433,.93,"ff6919"),
+    MUSCLE: (-1.42,1.5,.787,.352,-2.539,2.542,1.037,"f76919"),
+    TRUCK: (-1.49,1.49,.8,.373,-2.556,2.561,1.311,"2c89aa"),
+    TRAIL: (-1.51,1.38,.874,.46,-2.262,2.13,1.275,"b7312c"),
+    GT: (-1.42,1.5,.787,.352,-2.539,2.542,1.014,"214973"),
+}
+BLACK, CHROME, CREAM = "121920","dbe3e7","faeac2"
+
+
+def wheel_set(car,kind,axles,track,r):
+    offroad = kind in (TRAIL,BUGGY)
+    half = .15 if offroad else .124
+    wheel = Batch()
+    shoulder = .925 if offroad else 1
+    section = [(-.78,.53),(-1,.686),(-.98,.84),(-.76,shoulder),(.76,shoulder),
+               (.98,.84),(1,.686),(.78,.53)]
+    wheel.loft([[(x*half,y*r*cos(t),y*r*sin(t)) for x,y in section]
+                for t in (tau*i/32 for i in range(32))],TYRE,True)
+    if offroad:
+        for i in range(24):
+            for side in (-1,1):
+                a = tau*i/24
+                wheel.loft([[(x*side*half,y*r*cos(t+a+u),y*r*sin(t+a+u))
+                             for y,u in [(.89,-.075),(1,-.068),(1,.068),(.89,.075)]]
+                            for x,t in [(.018,.081),(.65,0),(.93,-.016)]],"2e3439")
+    rim = half*.84
+    wheel.rod((-rim,0,0),(rim,0,0),.566*r,BLACK,28)
+    wheel.ring((rim,0,0),(1,0,0),.545*r,.016,CHROME,28,6)
+    count = {SS:20,GT:16,MUSCLE:5,SUV:12,TRUCK:8,TRAIL:6,BUGGY:7}[kind]
+    if kind == TRUCK:
+        wheel.rod((rim-.007,0,0),(rim+.016,0,0),r*.48,CREAM,24)
+    for i in range(count):
+        a = i*tau/count
+        wheel.rod((rim-.008,.034*cos(a),.034*sin(a)),
+                  (rim+.005,.54*r*cos(a+.12),.54*r*sin(a+.12)),
+                  .014 if count>8 else .025,STEEL if offroad or kind==SUV else LIGHT,7)
+    wheel.rod((rim-.014,0,0),(rim+.028,0,0),r*.205,LIGHT,16)
+    wheel.rod((rim+.026,0,0),(rim+.036,0,0),r*.143,TRIM if kind!=TRUCK else CHROME,16)
+    mesh = None
+    for z in axles:
+        for s in (-1,1):
+            spin = pivot(f"Rolling wheel {s} {z}",car.root,(s*track,r,z))
+            if mesh is None:
+                obj = wheel.build("Tire and alloy",spin,car.paint,smooth=True)
+                mesh = obj.data
+            else:
+                obj = attach(bpy.data.objects.new("Tire and alloy",mesh),spin,(0,0,0))
+            if s<0:
+                obj.rotation_euler.z = pi
+            for y in (.02,.144):
+                car.static.rod((s*.31,r+y,z+.091),(s*track,r+.011,z),.032,TRIM)
+
+
+def pane(car, points, delta, post=.026, tint=BLACK):
+    car.windows.loft([points,[tuple(Vector(v)+Vector(delta)) for v in points]],"99bbce")
+    for a,b in zip(points,points[1:]+points[:1]):
+        if a[1] != b[1] and abs(a[1]-b[1]) > .3:
+            continue
+        axis = (Vector(b)-Vector(a)).normalized()
+        car.static.rod(Vector(a)-axis*.008,Vector(b)+axis*.008,post,tint)
+
+
+def cabin(car,paint,kind,deck,belt):
+    body = car.static
+    truck = kind==TRUCK
+    low = kind in (GT,MUSCLE,SS)
+    # Front and rear screen rake follow the individual roof stampings.
+    a,b,c,d,top,tail,w = {
+        SS:(-1.033,-.18,.711,1.727,1.648,1.633,.69),
+        SUV:(-.897,-.672,2.009,2.079,1.948,1.941,.81),
+        TRAIL:(-1.024,-.448,1.953,2.067,1.945,1.95,.788),
+        TRUCK:(-1.005,-.55,.56,.594,1.951,1.946,.794),
+        MUSCLE:(-1.012,-.338,1.201,1.891,1.637,1.491,.694),
+        GT:(-1.112,-.215,1.02,1.703,1.648,1.545,.692),
+    }[kind]
+    front = [(-.84,belt,a),(.84,belt,a),(w,top,b),(-w,top,b)]
+    rear = [(-.837,belt,d),(.837,belt,d),(w,tail,c),(-w,tail,c)]
+    pane(car,front,(0,0,.012))
+    pane(car,rear,(0,0,-.013))
+    for s in (-1,1):
+        f = 1 if s>0 else 0
+        t = 2 if s>0 else 3
+        z = c-(.35 if low else .125)
+        x = .877
+        back = d-(.64 if low else .127)
+        pane(car,[(s*x,belt+.008,a+.061),(s*x,belt,back),(s*w,tail-.011,z),(s*w,top-.009,b+.052)],
+             (-s*.012,0,0),.022)
+        paint.loft([[(s*(xx+dx),y,zz) for xx,y,zz in
+                     [(x,belt-.018,back-.045),(.893,belt-.037,d+.02), (w+.017,tail+.046,c+.019),(w,tail+.074,z-.076)]]
+                    for dx in [-.037,.018]],"ffffff")
+        paint.rod(Vector(front[f])-Vector((0,.026,0)),Vector(front[t])+Vector((0,.028,0)),.053,"ffffff",12)
+        body.rod((s*.839,belt+.054,a+.17),(s*1.013,belt+.13,a+.24),.029,BLACK)
+        body.box((s*1.006,belt+.148,a+.225),(.192,.128,.116),BLACK,.051)
+        body.box((s*1.006,belt+.148,a+.284),(.16,.103,.015),LIGHT,.006)
+        posts = [] if truck or kind in (GT,SS) else [.443]
+        if kind in (SUV,TRAIL):
+            posts.append(1.256)
+        for p in posts:
+            body.rod((s*x,belt,p),(s*w,top+.011,p-.064),.046,BLACK)
+        for p in ([.403,1.212] if kind in (SUV,TRAIL) else [.39]):
+            body.box((s*.932,belt-.145,p-.148),(.041,.045,.186),CHROME if truck or kind==MUSCLE else BLACK,.013)
+            body.box((s*.921,belt-.174,p),(.011,.269,.012),TRIM)
+        car.operator((s*.405,deck+.377,.097),wheel=s<0,lever=False)
+    body.box((0,belt-.165,-.873),(1.528,.29,.327),DARK,.067)
+    body.box((0,belt-.106,-.702),(.304,.122,.021),"496275",.008)
+    for x in (-.64,.084):
+        body.rod((x,belt+.035,a+.003),(x+.46,belt+.082,a+.022),.013,BLACK)
+    if not truck:
+        body.box((0,deck+.293,.942),(1.27,.144,.497),DARK,.064)
+        body.box((0,deck+.567,1.203),(1.27,.583,.132),TRIM,.062)
+
+
+def bodywork(car,paint,kind,axles,r,nose,end,belt,deck):
+    body = car.static
+    low = kind in (GT,MUSCLE,SS)
+    truck = kind==TRUCK
+    body.box((0,deck-.032,0),(1.366,.064,1.91),BLACK,.07)
+    body.box((0,max(.124,deck-.111),0),(.86,.093,1.895),TRIM,.054)
+    # The upper wings curve over independent open arches. The gaps beneath
+    # them leave room for the front tyre shoulders at full steering lock.
+    clearance = r+.093
+    # Lower the leading corners of the fenders to follow the wedge profile.
+    skin_start = len(paint.vertices)
+    drop = {GT:.203, SS:.171, MUSCLE:.084}.get(kind,0)
+    for s in (-1,1):
+        for start,stop in [(nose+.063,axles[0]-clearance),(axles[0]+clearance,axles[1]-clearance),
+                           (axles[1]+clearance,end-.047)]:
+            floor = max(deck,.158) if start>nose+.1 and stop<end-.1 else r*.889
+            paint.box((s*.812,(floor+belt-.16)/2,(start+stop)/2),
+                      (.212,belt-.16-floor,stop-start),"ffffff",.069)
+        for z in axles:
+            flare = body if kind in (TRAIL,SUV) else paint
+            outer = 1.038 if kind==TRAIL else .997 if kind==SUV else .955
+            flare.loft([[(s*x,r+rad*cos(t),z+rad*sin(t)) for x,rad in
+                        [(.641,clearance), (outer-.018,clearance),(outer,clearance+.03),
+                         (outer-.044,clearance+.078),(.64,clearance+.086)]]
+                       for t in (-1.59+i*3.18/24 for i in range(25))],BLACK if flare==body else "ffffff")
+            paint.box((s*.79,(belt+2*r+.063)/2,z),(.249,belt-2*r-.063,clearance*2+.05),"ffffff",.038)
+        if low:
+            stations = [nose+.075,nose+.113,nose+.221,-1.47,-1.043,.39,1.63,end-.169,end-.095]
+            paint.loft([[(s*x,y,z) for x,y in
+                         [(.697,belt-.174),(.907,belt-.174),(.931,belt-.038),
+                          (.913,belt-.014),(.861,belt+.002),(.696,belt-.013)]]
+                        for z in stations],"ffffff")
+            if kind!=SS:
+                body.loft([[(s*x,belt+dy-drop*max(0,(-z-1.043)/(-nose-1.043)),z)
+                            for x,dy in [(.919,-.078),(.944,-.078),(.944,-.054),(.919,-.054)]]
+                           for z in stations[1:-1]],LIGHT if kind==MUSCLE else BLACK)
+        else:
+            paint.box((s*.812,belt-.081,(nose+end)/2),(.212,.176,end-nose-.166),"ffffff",.093)
+            body.box((s*.926,belt-.05,(nose+end)/2),(.023,.031,end-nose-.379),BLACK)
+        if not low:
+            body.box((s*.915,.328,-.036),(.158,.068,1.794),STEEL,.061)
+            for x in (.873,.92,.968):
+                body.box((s*x,.364,-.036),(.013,.009,1.721),BLACK)
+    paint.box((0,(belt+r)/2-.054,(nose-.977)/2),(.934,belt-r-.102,-nose-1.09),"ffffff",.102)
+    if low:
+        for i in range(skin_start,len(paint.vertices)):
+            x,y,z = paint.vertices[i]
+            if z < -1.043 and y>.69:
+                fraction = min(1,(y-.69)/.155)
+                paint.vertices[i] = (x,y-drop*fraction*(-z-1.043)/(-nose-1.043),z)
+    if truck:
+        paint.box((0,.856,.535),(1.746,.896,.147),"ffffff",.067)
+        body.box((0,.84,1.535),(1.59,.117,1.95),TRIM,.026)
+        for i in range(13):
+            body.box((-.684+i*.114,.912,1.561),(.047,.031,1.8),STEEL)
+        for s in (-1,1):
+            paint.box((s*.742,1.042,1.577),(.118,.486,1.819),"ffffff",.045)
+            body.box((s*.934,1.06,0),(.043,.165,4.939),CREAM)
+            body.box((s*.844,1.315,1.593),(.157,.027,1.871),LIGHT)
+    else:
+        paint.box((0,(belt+r)/2-.01,(1.277+end)/2),(1.286,belt-r-.002,end-1.296),"ffffff",.045)
+    paint.box((0,(belt+r)/2-.023,end-.103),(1.78,belt-r-.012,.162),"ffffff",.061)
+    # A recessed apron closes the gaps below the grille between the wings.
+    bottom = .354 if low else .465
+    height = .57 if low else (.751 if truck else .854)
+    paint.box((0,(bottom+height)/2,nose+.121),(1.756,height-bottom,.196),"ffffff",.079)
+    if truck or kind==TRAIL:
+        body.box((0,.602,nose+.003),(1.212,.159,.059),BLACK,.024)
+        for i in range(3):
+            body.box((0,.542+i*.054,nose-.031),(1.137,.018,.021),STEEL)
+    if low:
+        body.box((0,.437,nose+.005),(1.006,.089,.057),BLACK,.013)
+    cabin(car,paint,kind,deck,belt)
+
+
+def buggy(car, paint):
+    body = car.static
+    controls(car)
+    body.box((0,.293,0),(1.226,.078,1.366),BLACK,.059)
+    body.box((0,.415,0),(.715,.214,2.407),TRIM,.041)
+    body.box((0,.555,.191),(1.185,.314,.533),BLACK,.07)
+    for s in (-1,1):
+        x = s*.644
+        body.box((s*.331,.714,.172),(.557,.112,.512),BLACK,.083)
+        body.box((s*.331,1.137,.511),(.554,.819,.14),BLACK,.063)
+        body.box((s*.331,1.149,.436),(.357,.664,.035),"87442c",.016)
+        body.box((s*.331,1.548,.508),(.344,.21,.122),DARK,.057)
+        pts = [(x,.333,-.656),(x,1.115,-.704),(s*.598,1.963,-.34),
+               (s*.612,1.947,.698),(x,.956,1.329),(s*.494,.407,1.171)]
+        for a,b in zip(pts,pts[1:]):
+            body.rod(a,b,.038,BLACK,12)
+        body.rod((x,.31,.611),(s*.612,1.936,.698),.037,BLACK)
+        body.rod((x,.397,-.67),(x,.366,.683),.036,TRIM)
+        body.rod((x,.948,-.665),(x,.521,.527),.032,BLACK)
+        body.rod((x,.639,-.663),(x,.96,.584),.033,BLACK)
+        paint.loft([[(s*u,y,z) for z,y in [(-.671,.433),(.62,.421),(.627,.764),(.393,.608),(-.593,.881)]]
+                    for u in (.613,.661)],"ffffff")
+        for z in (-1.08,1.08):
+            shock = s*(.378 if z < 0 else .498)
+            body.rod((shock,.989,z),(shock,.356,z),.046,TRIM)
+            body.rod((shock,.895,z),(s*.523,.965,z),.028,BLACK)
+            for i in range(6):
+                paint.rod((shock,.663+.05*i,z),(shock,.686+.05*i,z),.068,"ffffff",10)
+            paint.loft([[(s*u,y,z+dz) for u,y in [(.49,h),(.857,h-.039),(.853,h+.027),(.494,h+.078)]]
+                        for dz,h in [(-.393,.776),(-.272,.908),(.196,.953),(.416,.795)]],"ffffff")
+        body.rod((s*.612,1.906,.686),(-s*.626,.718,.613),.024,TRIM)
+        body.rod((s*.404,.455,-1.421),(s*.368,.615,-1.147),.031,BLACK)
+    body.rod((-.46,.455,-1.421),(.46,.455,-1.421),.041,BLACK)
+    body.rod((-.65,1.94,-.344),(.65,1.94,-.344),.033,BLACK)
+    body.box((0,.806,1.067),(1.187,.318,.683),DARK,.068)
+    body.box((0,.669,-1.213),(.804,.363,.326),BLACK,.059)
+    for i in range(7):
+        body.box((0,.544+i*.039,-1.383),(.51,.012,.034),STEEL)
+
+
+def lamps(car,kind,nose,end,head,tail,reverse):
+    body = car.static
+    low = kind in (MUSCLE,GT,SS)
+    bug = kind==BUGGY
+    fx,fy,rx,ry = ((.537,.84,.562,.907) if bug else
+                   (.73,.436,.74,.703) if low else (.76,1.22,.69,.55))
+    for s in (-1,1):
+        for label,x,y,z in [("Front",fx,fy,nose),("Rear",rx,ry,end)]:
+            # Bring the housing forward of the bumper or moulded wheel arch.
+            offset = ({BUGGY:.084, TRAIL:.032, SS:.047}.get(kind,0)
+                      if label=="Front" else (-.049 if bug else 0))
+            z -= offset
+            depth = .068 + abs(offset)
+            pivot(f"{label} flasher {s}",car.root,(s*x,y,z))
+            body.box((s*x,y,z+depth*(.5 if label=="Front" else -.5)),(.175,.079,depth),BLACK,.014)
+        tx,ty = ((.48,.81) if bug else (.608,.827) if low else (.702,.733))
+        body.box((s*tx,ty,end-.036),(.54 if low else .288,.171,.082),BLACK,.027)
+        tail.box((s*tx,ty,end+.009),(.492 if low else .243,.116,.032),"ffffff",.014)
+        reverse.box((s*(tx-(.194 if low else .073)),ty,end+.026),(.067,.084,.013),"ffffff",.005)
+    if bug:
+        for s in (-1,1):
+            head.box((s*.365,.889,nose+.007),(.178,.069,.061),"ffffff",.029)
+        return
+    truck = kind==TRUCK
+    bumper = CHROME if kind in (TRUCK,MUSCLE) else BLACK
+    for z in (nose,end):
+        body.box((0,.311 if low else .418,z+(.054 if z<0 else -.048)),(1.896,.145,.169),bumper,.079)
+    if kind in (SUV,TRUCK,MUSCLE):
+        y = .692 if low else 1.015
+        body.box((0,y,nose+.082),(1.806,.448 if not low else .328,.142),bumper,.062)
+        body.box((0,y,nose+.017),(1.744,.39 if not low else .293,.052),BLACK,.021)
+        if truck:
+            for i in range(13):
+                body.box((i*.094-.564,y,nose-.017),(.016,.364,.038),LIGHT)
+            for i in range(3):
+                body.box((0,y+.137*(i-1),nose-.046),(1.222,.022,.021),CHROME)
+            for s in (-1,1):
+                body.box((s*.742,y,nose-.008),(.304,.334,.043),STEEL,.024)
+        elif kind==SUV:
+            for i in range(15):
+                body.box((i*.067-.469,y,nose-.017),(.021,.365,.035),LIGHT)
+            body.rod((0,y,nose-.038),(0,y,nose-.059),.122,BLACK,24)
+            body.ring((0,y,nose-.059),(0,0,1),.115,.009,CHROME,24,6)
+            for s in (-1,1):
+                body.box((s*.783,1.295,-1.962),(.162,.091,.229),BLACK,.044)
+                body.box((s*.783,1.349,-1.962),(.138,.034,.201),"f3d9ab",.056)
+                for z in (.275,.468,1.078):
+                    for h in (.771,1.165):
+                        body.box((s*.94,h,z),(.041,.062,.107),TRIM,.011)
+                for z in (.637,.76):
+                    body.rod((s*.747,.26,z),(s*.981,.26,z),.046,STEEL,14)
+            body.box((0,.628,nose+.027),(1.734,.26,.159),BLACK,.061)
+            for i in range(3):
+                body.box((0,.545+.067*i,nose-.058),(1.577,.021,.029),TRIM)
+        else:
+            for i in range(5):
+                body.box((0,y-.108+i*.054,nose-.019),(.954,.015,.029),TRIM)
+            body.box((0,y,nose-.035),(.064,.31,.038),CHROME)
+            body.loft([[(-w,h,z),(w,h,z),(w,h+.029,z),(-w,h+.029,z)]
+                       for z,h,w in [(-2.282,.98,.341),(-2.093,1.051,.377),(-1.36,1.084,.436),(-1.077,1.051,.421)]],BLACK)
+            body.box((0,1.074,-1.726),(.46,.101,.527),BLACK,.045)
+            body.box((0,1.082,-1.993),(.394,.052,.019),TRIM)
+            body.box((0,1.169,2.315),(1.723,.054,.181),BLACK,.042)
+            for s in (-1,1):
+                body.rod((s*.568,1.016,2.231),(s*.568,1.156,2.327),.028,BLACK)
+        for s in (-1,1):
+            for x in ([.537,.781] if low else [.738 if truck else .692]):
+                rad = .086 if low else .129
+                body.rod((s*x,y,nose+.018),(s*x,y,nose-.054),rad+.024,BLACK,28)
+                body.ring((s*x,y,nose-.056),(0,0,1),rad+.005,.011,CHROME,28,6)
+                head.rod((s*x,y,nose-.049),(s*x,y,nose-.063),rad,"ffffff",24)
+    elif kind==SS:
+        body.box((0,.628,nose+.035),(1.802,.393,.151),TRIM,.063)
+        body.box((0,.726,nose-.042),(1.771,.187,.041),BLACK,.013)
+        for i in range(6):
+            body.box((0,.663+i*.026,nose-.066),(.79,.012,.014),STEEL)
+        for s in (-1,1):
+            for x in (.524,.746):
+                head.box((s*x,.723,nose-.072),(.194,.126,.024),"ffffff",.011)
+            body.box((s*.938,.813,.016),(.032,.077,4.181),BLACK)
+            for z,tint in [(-1.874,"efa32c"),(1.924,"ce2528")]:
+                body.box((s*.958,.816,z),(.011,.048,.172),tint)
+            body.box((s*.926,.253,.022),(.042,.098,1.53),TRIM,.016)
+            for z in [-.754,.649]:
+                body.box((s*.922,.556,z),(.012,.566,.01),TRIM)
+            for i in range(6):
+                body.box((s*.839,1.082+.032*i,.923),(.051,.018,.193),BLACK)
+            body.rod((s*.59,.214,2.073),(s*.59,.214,2.289),.039,STEEL,14)
+            body.rod((s*.59,.214,2.283),(s*.59,.214,2.295),.031,BLACK,14)
+            body.rod((s*.829,1.25,-.802),(s*.846,1.23,.666),.017,BLACK)
+            body.rod((s*.871,1.013,.65),(s*.674,1.673,.57),.027,BLACK)
+            body.rod((s*.731,1.649,.735),(s*.85,1.035,1.814),.056,BLACK)
+            for i in range(6):
+                body.box((s*(.386+.086*i),.818,end+.032),(.009,.128,.012),BLACK)
+        for i in range(10):
+            body.box((0,1.642-.061*i,.795+.106*i),(1.442+.019*i,.045,.147),BLACK,.012)
+        body.box((0,.614,end-.016),(1.795,.131,.078),BLACK)
+    elif kind==GT:
+        body.box((0,.632,nose+.05),(1.821,.246,.14),BLACK,.061)
+        for s in (-1,1):
+            body.box((s*.117,.633,nose-.024),(.213,.135,.038),STEEL,.016)
+            for i in range(6):
+                body.box((s*(.047+i*.028),.633,nose-.045),(.017,.117,.012),BLACK)
+            body.box((s*.596,.923,-2.179),(.389,.228,.319),"243d55",.064)
+            body.box((s*.596,.937,-2.343),(.355,.179,.038),BLACK)
+            head.box((s*.596,.94,-2.368),(.304,.122,.021),"ffffff")
+            body.box((s*.648,.621,nose-.027),(.349,.081,.026),LIGHT)
+    else:
+        body.box((0,1.029,nose+.027),(1.824,.355,.101),BLACK,.042)
+        for i in range(4):
+            body.box((0,.935+.066*i,nose-.035),(1.03,.024,.026),TRIM)
+        for s in (-1,1):
+            head.box((s*.695,1.035,nose-.029),(.29,.194,.039),"ffffff",.016)
+            body.box((s*.812,.856,nose-.024),(.167,.074,.026),"ffa823")
+            body.rod((s*.347,.427,nose-.099),(s*.347,.898,nose-.051),.031,TRIM)
+            body.rod((s*.61,1.958,1.704),(s*.61,2.069,1.704),.034,TRIM)
+            body.rod((s*.61,1.958,-.24),(s*.61,2.069,-.24),.034,TRIM)
+            body.rod((s*.61,2.061,-.24),(s*.61,2.061,1.704),.031,BLACK)
+        body.rod((-.837,.865,nose-.059),(.837,.865,nose-.059),.03,STEEL)
+    if kind in (SUV,TRAIL):
+        body.rod((0,1.077,2.08),(0,1.077,2.396),.401,BLACK,40)
+        body.ring((0,1.077,2.366),(0,0,1),.384,.024,STEEL,40,6)
+        body.rod((0,1.077,2.385),(0,1.077,2.42),.355,TRIM,40)
+        if kind==TRAIL:
+            for i in range(6):
+                a = tau*i/6
+                body.rod((0,1.077,2.412),(.261*cos(a),1.077+.261*sin(a),2.42),.026,LIGHT)
+        else:
+            body.ring((0,1.077,2.42),(0,0,1),.144,.009,LIGHT,28,6)
+
+
+def build(kind):
+    front,rear,x,r,nose,end,belt,colour = specs[kind]
+    car = Vehicle(kind)
+    car.root.rotation_euler.z = pi
+    car.glass.use_backface_culling = True
+    paint,head,tail,reverse = (Batch() for _ in range(4))
+    car.shell("Roof",BLACK if kind==BUGGY else "ffffff",car.static if kind==BUGGY else paint)
+    car.shell("Hood","ffffff",paint)
+    wheel_set(car,kind,(front,rear),x,r)
+    if kind==BUGGY:
+        buggy(car,paint)
+    else:
+        bodywork(car,paint,kind,(front,rear),r,nose,end,belt,.095 if kind in (GT,MUSCLE,SS) else .368)
+    lamps(car,kind,nose,end,head,tail,reverse)
+    for name,batch,tint in [("Buggy enamel" if kind==BUGGY else "Everyday enamel",paint,colour),
+                            ("Headlight lens",head,"fff4e1"),("Tail lamp",tail,"e1302a"),
+                            ("Reverse lamp",reverse,"f4f4ed")]:
+        mat = enamel(name,tint)
+        if kind==SS and batch==paint:
+            shader = mat.node_tree.nodes.get("Principled BSDF")
+            shader.inputs["Metallic"].default_value = .78
+            shader.inputs["Roughness"].default_value = .39
+        batch.build(name,car.root,mat,smooth=True)
+    car.save()
+
+
+for name in (sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else specs):
+    build(name)
