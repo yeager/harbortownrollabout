@@ -24952,9 +24952,16 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 			_place_traffic(item)
 		_steer_traffic_car(item,old_heading,travel)
 		# Later drivers must see the vehicle's latest position in this update.
-		poses[driver] = actor.transform
-		max_span = maxf(max_span, _traffic_span(poses[driver].basis, actor_half))
-		junction_obstacles[junction_slot] = _traffic_pose_bounds(poses[driver], half_width, reach)
+		var moved := actor.transform
+		if moved.basis != poses[driver].basis:
+			max_span = maxf(max_span, _traffic_span(moved.basis, actor_half))
+			junction_obstacles[junction_slot] = _traffic_pose_bounds(moved, half_width, reach)
+		elif moved.origin != poses[driver].origin:
+			# Recenter using the original size at the new origin.
+			# Adding a displacement to the previous minimum can round differently.
+			var size := junction_obstacles[junction_slot].size
+			junction_obstacles[junction_slot] = AABB(moved.origin - Vector3(size.x * .5, 1, size.z * .5), size)
+		poses[driver] = moved
 		var turn := _traffic_turn_intent(item.route, item.distance, 1.0, actor.basis.x, clampf(float(item.cruise) * 2.0, 6.0, 16.0))
 		item.turn_signals.advance(turn, delta, calm_mode or steady_player_lights)
 	_clear_traffic_cycle(blocked_by, parked_bounds, rail_bodies, delta)

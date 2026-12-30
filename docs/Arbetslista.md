@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Reuse junction footprint sizes during straight travel and verify six driving views](test-reviews/traffic-straight-bounds.md).
 - [x] [Align brushed grain on the stainless coupe doors and bonnet and test both drivers with repaint and mud](model-reviews/city-and-course-vehicles.md#stainless-coupe-brushed-panels).
 - [x] [Expose the stainless coupe lower grille and verify the backing and all three bars](model-reviews/city-and-course-vehicles.md#stainless-coupe-lower-intake).
 - [x] [Share station cycle rack tubes and fasteners and check close-up and shadow draws](test-reviews/police-cycle-racks.md).
