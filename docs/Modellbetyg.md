@@ -27,7 +27,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Recovery truck | 75 | 75 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Rail and lockers](model-reviews/early-fleet.md#recovery-truck-enamel) |
 | Sports sedan | 70 | 70 | 75 | 65 | 65 | 70 | **65/100** | 35 | [Reflectors and projector glass](model-reviews/early-fleet.md#sports-sedan-reflectors) |
 | Classic estate | 65 | 65 | 70 | 60 | 60 | 70 | **60/100** | 40 | [Cargo trim](model-reviews/early-fleet.md#classic-estate-cargo-trim) |
-| Classic fastback | 70 | 65 | 65 | 60 | 65 | 65 | **60/100** | 40 | [Wheel well finish](model-reviews/early-fleet.md#fastback-wheel-well-finish) |
+| Classic fastback | 70 | 70 | 65 | 60 | 65 | 65 | **60/100** | 40 | [Wheel well finish](model-reviews/early-fleet.md#fastback-wheel-well-finish) [Rear lamps](model-reviews/city-and-course-vehicles.md#rear-light-pairs) |
 | Electric sedan | 70 | 60 | 65 | 60 | 65 | 70 | **60/100** | 40 | [Paint](model-reviews/early-fleet.md#solid-enamel) |
 | City bus 74 | 75 | 75 | 75 | 60 | 70 | 70 | **60/100** | 40 | [Enamel](model-reviews/early-fleet.md#city-bus-enamel-and-indicators) |
 | Snowmobile | 60 | 60 | 60 | 60 | 60 | 60 | **60/100** | 40 | [Skis](model-reviews/mixed-fleet.md#snowmobile-skis) |
@@ -120,7 +120,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Muscle coupe | 65 | 70 | 75 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 81](model-reviews/city-and-course-vehicles.md) |
 | Classic pickup | 65 | 65 | 75 | 65 | 65 | 75 | **65/100** | 35 | [Wheel wells and trim](model-reviews/city-and-course-vehicles.md#classic-pickup-wheel-wells-and-trim) |
 | Trail SUV | 65 | 70 | 70 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 83](model-reviews/city-and-course-vehicles.md) |
-| V12 grand tourer | 60 | 65 | 65 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 84](model-reviews/city-and-course-vehicles.md) |
+| V12 grand tourer | 60 | 70 | 65 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 84](model-reviews/city-and-course-vehicles.md) [Rear lamps](model-reviews/city-and-course-vehicles.md#rear-light-pairs) |
 | Stainless coupe | 65 | 70 | 75 | 65 | 65 | 75 | **65/100** | 35 | [Brushed panels](model-reviews/city-and-course-vehicles.md#stainless-coupe-brushed-panels) |
 
 ### Buildings, people and street furniture by weakest axis

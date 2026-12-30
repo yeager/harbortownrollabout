@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Correct the grand tourer and classic fastback rear lights](model-reviews/city-and-course-vehicles.md#rear-light-pairs).
 - [x] [Correct police SUV window material selection and verify all four vehicle roles](model-reviews/emergency-fleet.md#police-suv-glass).
 - [x] [Skip unchanged docked hull transforms and verify wake response for both playable boats](test-reviews/berthed-boat-writes.md).
 - [x] [Group matching rally coupe intake bars by opening and verify the detail levels and driving views](test-reviews/station-drive-draws-20261227.md#rally-coupe-bumper-intakes).

@@ -1502,16 +1502,31 @@ def build(key, length, width, axles, color, belt, cabin):
                 box(label,side*x,end+.062,.755,w,.032,.075,finish,.007)
             box("Rear lamp stop lens",side*.57,end+.062,.661,.443,.032,.088,RED_LAMP,.009)
         elif key == "classic_fastback":
-            x = side*.505
-            box("Rear combination lamp housing",x,end-.015,.631,.284,.087,.215,RUBBER,.018)
-            box("Rear lamp bezel",x,end+.029,.631,.260,.032,.191,METAL,.012)
-            box("Ruby tail lens",x-side*.039,end+.051,.657,.146,.022,.112,RED_LAMP,.009)
-            box("Rear indicator lens",x+side*.081,end+.051,.657,.079,.022,.112,amber,.008)
-            box("Reversing lens",x,end+.051,.574,.225,.022,.041,reverse_glass,.006)
-            tail_prism = material("Saav ruby prism ridge",(.37,.017,.024),.08,.32)
-            for row in (-1,0,1):
-                box("Rear lamp glass prism",x-side*.039,end+.064,.657+row*.026,
-                    .126,.005,.004,tail_prism,.001)
+            # Crown the indicator over the stop lens and the lower reflector.
+            x = side*.55
+            def optic(label, points, finish, layers):
+                rings = [[(x+u*scale,end+depth,.636+v*scale) for u,v in points]
+                         for depth,scale in layers]
+                profile_loft(label,rings,finish,root,unwrap=True)
+
+            outline = [(-.081,-.022),(-.079,-.067),(-.067,-.089),(-.039,-.1),
+                       (0,-.103),(.039,-.1),(.067,-.089),(.079,-.067),(.081,-.022),
+                       (.077,.024),(.066,.054),(.048,.078),(.026,.096),(0,.102),
+                       (-.026,.096),(-.048,.078),(-.066,.054),(-.077,.024)]
+            optic("Rear combination lamp housing",outline,RUBBER,
+                  [(-.082,1.10),(.022,1.10),(.032,1.04)])
+            optic("Rear lamp bezel",outline,METAL,[(.028,1.025),(.039,1.01)])
+            layers = [(.036,.99),(.054,.95),(.059,.9)]
+            optic("Rear indicator lens",outline[9:],amber,layers)
+            optic("Ruby tail lens",[(-.081,-.022),(-.054,-.022),(-.016,-.038),
+                  (.016,-.038),(.054,-.022),(.081,-.022),(.077,.021),(-.077,.021)],RED_LAMP,layers)
+            reflector = material("Fastback ruby reflector",(.45,.009,.006),.03,.28)
+            optic("Rear reflector",outline[:9]+[(.054,-.026),(.016,-.042),(-.016,-.042),
+                  (-.054,-.026)],reflector,layers)
+            for dx in (-.058,.058):
+                box("Lamp fixing",x+dx,end+.059,.627,.009,.005,.009,METAL,.002)
+            box("Reverse light gasket",x,end+.004,.467,.112,.060,.054,RUBBER,.009)
+            box("Reversing lens",x,end+.036,.467,.095,.013,.036,reverse_glass,.005)
         elif key == "electric_sedan":
             # The light wraps onto the quarter panel and tapers toward the boot.
             rear_stations = [

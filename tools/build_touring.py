@@ -313,6 +313,25 @@ def pickup_tailgate(body, tail, reverse, end):
         pickup_panel(reverse,end,x,.927,.112,.09,.015,-.002,.012,"ffffff")
 
 
+def tourer_rear(car, tail, reverse, end):
+    body = car.static
+    pickup_panel(body,end,0,.802,.688,.207,.012,-.048,.002,BLACK)
+    pickup_panel(body,end,0,.805,.527,.116,.007,.001,.006,"dbc48a")
+    for side in (-1,1):
+        # The boot cut slopes outwards through both rows of the lamp.
+        def pane(batch, outline, start, stop, colour):
+            batch.loft([[(side*x,y,end+z) for x,y in outline]
+                        for z in (start,stop)],colour)
+
+        pane(body,[(.326,.704),(.558,.691),(.858,.691),(.882,.709),
+                   (.873,.892),(.859,.905),(.326,.905)],-.062,.01,BLACK)
+        pane(tail,[(.337,.717),(.546,.702),(.502,.821),(.337,.821)],.006,.016,"ffffff")
+        pane(tail,[(.557,.702),(.851,.702),(.87,.715),(.865,.821),(.513,.821)],.006,.016,"ffffff")
+        pane(reverse,[(.337,.832),(.498,.832),(.475,.894),(.337,.894)],.006,.016,"ffffff")
+        pane(body,[(.509,.832),(.865,.832),(.861,.883),(.85,.894),(.486,.894)],.006,.016,"b53721")
+        pivot(f"Rear flasher {side}",car.root,(side*.774,.863,end+.016))
+
+
 def lamps(car,paint,kind,nose,end,head,tail,reverse):
     body = car.static
     low = kind in (MUSCLE,GT,SS)
@@ -321,7 +340,9 @@ def lamps(car,paint,kind,nose,end,head,tail,reverse):
                    (.73,.436,.74,.703) if low else (.76,1.22,.69,.55))
     for s in (-1,1):
         for label,x,y,z in [("Front",fx,fy,nose),("Rear",rx,ry,end)]:
-            if kind==GT and label=="Front":
+            if kind==GT:
+                if label=="Rear":
+                    continue
                 pivot(f"Front flasher {s}",car.root,(s*.765,.636,nose-.038))
                 continue
             # Bring the housing forward of the bumper or moulded wheel arch.
@@ -345,12 +366,14 @@ def lamps(car,paint,kind,nose,end,head,tail,reverse):
             body.rod((s*.574,.176,end-.066),(s*.574,.176,end+.076),.057,CHROME,12)
             body.rod((s*.574,.176,end+.074),(s*.574,.176,end+.08),.046,BLACK,12)
             continue
-        if kind==TRUCK:
+        if kind in (TRUCK,GT):
             continue
         tx,ty = ((.48,.81) if bug else (.608,.827) if low else (.702,.733))
         body.box((s*tx,ty,end-.036),(.54 if low else .288,.171,.082),BLACK,.027)
         tail.box((s*tx,ty,end+.009),(.492 if low else .243,.116,.032),"ffffff",.014)
         reverse.box((s*(tx-(.194 if low else .073)),ty,end+.026),(.067,.084,.013),"ffffff",.005)
+    if kind==GT:
+        tourer_rear(car,tail,reverse,end)
     if kind==TRUCK:
         pickup_tailgate(body,tail,reverse,end)
     if bug:
@@ -571,7 +594,7 @@ def build(kind):
     for name,batch,tint in [("Buggy enamel" if kind==BUGGY else "Everyday enamel",paint,colour),
                             ("Headlight lens",head,"fff4e1"),("Tail lamp",tail,"e1302a"),
                             ("Reverse lamp",reverse,"f4f4ed")]:
-        mat = enamel(name,tint)
+        mat = enamel(name,"ac4541" if kind==GT and batch==reverse else tint)
         part = batch.build(name,car.root,mat,smooth=True)
         if kind==SS and batch==paint:
             brushed_panels(part.data,mat)

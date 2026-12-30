@@ -290,6 +290,9 @@ func fit(actor: Node3D, model: Node3D, bounds: AABB) -> void:
 		for end in [-1, 1]:
 			var slot := (2 if side > 0 else 0) + (1 if end > 0 else 0)
 			if existing[slot]:
+				if model_name == "classic_fastback.glb" and end > 0:
+					use_existing_lens(existing[slot], side, true, ON_COLOR)
+					continue
 				var centered := String(existing[slot].name).begins_with("Estate front amber indicator lens") \
 					or (model_name == "ice_cream_van.glb" and String(existing[slot].name).begins_with("Front amber indicator"))
 				use_existing_lens(existing[slot], side, centered)
