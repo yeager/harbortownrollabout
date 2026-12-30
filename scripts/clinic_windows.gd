@@ -3,6 +3,8 @@ extends RefCounted
 const TRIM := ["Clinic window surround", "Clinic window mullion", "Clinic window sill",
 		"Rear window reveal", "Rear window mullion", "Rear window drip cap", "Clinic side window surround"]
 
+const Roofs := preload("res://environment/civic_roofs.gd")
+var deck: ArrayMesh
 var plaster := ShaderMaterial.new()
 var glass := ShaderMaterial.new()
 var clinic_glass := ShaderMaterial.new()
@@ -42,6 +44,13 @@ func set_night(value: float) -> void:
 	clinic_glass.set_shader_parameter("night", value)
 
 func install(home: Node3D) -> void:
+	var sheet := home.find_child("Roof membrane", true, false) as MeshInstance3D
+	if not deck:
+		deck = Roofs.clinic_deck(home)
+	sheet.mesh = deck
+	sheet.transform = Transform3D.IDENTITY
+	for part in Roofs.clinic_parts(home):
+		part.free()
 	home.find_child("Clinic facade", true, false).material_override = plaster
 	_group(home.find_children("Tactile paving rib*", "MeshInstance3D", true, false), "Clinic tactile paving")
 	_group(home.find_children("Glazing safety marker*", "MeshInstance3D", true, false), "Clinic safety markers")

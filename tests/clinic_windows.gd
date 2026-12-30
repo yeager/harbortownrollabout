@@ -24,7 +24,23 @@ func _initialize() -> void:
 	for mark: MeshInstance3D in clinic.find_children("Glazing safety marker*", "MeshInstance3D", true, false):
 		markers[mark.transform] = mark.mesh
 	assert(markers.size() == 20)
+	var sheet := clinic.find_child("Roof membrane", true, false) as MeshInstance3D
+	var crown := sheet.position.y + sheet.get_aabb().end.y
+	assert(windows.Roofs.clinic_parts(clinic).size() == 24)
 	windows.install(clinic)
+	assert(windows.Roofs.clinic_parts(clinic).is_empty())
+	assert(sheet.transform == Transform3D.IDENTITY and sheet.mesh == windows.deck)
+	assert(sheet.mesh.get_surface_count() == 4 and sheet.mesh.get_faces().size() == 938 * 3)
+	var deck := sheet.mesh.surface_get_arrays(0)
+	for i in deck[Mesh.ARRAY_VERTEX].size():
+		assert(is_equal_approx(deck[Mesh.ARRAY_VERTEX][i].y, crown))
+		assert(deck[Mesh.ARRAY_NORMAL][i].y > .99)
+	var path := sheet.mesh.surface_get_arrays(3)
+	var tiles := AABB(path[Mesh.ARRAY_VERTEX][0], Vector3.ZERO)
+	for point in path[Mesh.ARRAY_VERTEX]:
+		tiles = tiles.expand(point)
+	assert(tiles.position.y < crown and tiles.end.y > crown)
+	assert(tiles.end.z < -2.80 and tiles.end.x > 3.5 and tiles.end.x < 4.0)
 	assert(windows.clinic_glass.get_shader_parameter("sealed_pane"))
 	assert(not windows.glass.get_shader_parameter("sealed_pane"))
 	windows.set_night(.75)

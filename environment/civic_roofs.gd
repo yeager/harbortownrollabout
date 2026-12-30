@@ -14,11 +14,7 @@ static func felt_roof(roof: MeshInstance3D) -> ShaderMaterial:
 			deck.append_array(face)
 		else:
 			shell.append_array(face)
-	var felt := ShaderMaterial.new()
-	felt.shader = preload("res://environment/fire_roof.gdshader")
-	felt.set_shader_parameter("mineral", preload("res://art/surfaces/mineral.png"))
-	felt.set_shader_parameter("grain_normal", preload("res://art/surfaces/fine_grain_normal.png"))
-	felt.set_shader_parameter("grain_rm", preload("res://art/surfaces/fine_grain_rm.png"))
+	var felt := _mineral_felt()
 	var slab := ArrayMesh.new()
 	for faces in [shell, deck]:
 		arrays[Mesh.ARRAY_INDEX] = faces
@@ -81,3 +77,70 @@ static func _surface(color: String, metallic: float, roughness: float) -> Surfac
 
 static func _add(surface: SurfaceTool, box: BoxMesh, center: Vector3, size: Vector3) -> void:
 	surface.append_from(box, 0, Transform3D(Basis.from_scale(size), center))
+
+static func _mineral_felt() -> ShaderMaterial:
+	var felt := ShaderMaterial.new()
+	felt.shader = preload("res://environment/fire_roof.gdshader")
+	felt.set_shader_parameter("mineral", preload("res://art/surfaces/mineral.png"))
+	felt.set_shader_parameter("grain_normal", preload("res://art/surfaces/fine_grain_normal.png"))
+	felt.set_shader_parameter("grain_rm", preload("res://art/surfaces/fine_grain_rm.png"))
+	return felt
+
+# Only the exposed face is visible between the four parapets. Keep the deck
+# and fixed hardware in local building space so all seven sites share them.
+static func clinic_deck(home: Node3D) -> ArrayMesh:
+	var sheet := home.find_child("Roof membrane", true, false) as MeshInstance3D
+	var top := sheet.position.y + sheet.get_aabb().end.y
+	var deck := SurfaceTool.new()
+	deck.begin(Mesh.PRIMITIVE_TRIANGLES)
+	deck.set_material(_mineral_felt())
+	var quad := QuadMesh.new()
+	quad.size = Vector2(sheet.get_aabb().size.x, sheet.get_aabb().size.z)
+	deck.append_from(quad, 0, Transform3D(Basis(Vector3.RIGHT, -PI / 2), Vector3.UP * top))
+	var metal := _surface("92a3ab", .56, .39)
+	var rubber := _surface("263138", .04, .85)
+	var tread := _surface("a4563f", .02, .86)
+	var box := BoxMesh.new()
+	box.size = Vector3.ONE
+	for part: MeshInstance3D in clinic_parts(home):
+		var bounds := part.get_aabb()
+		var transform := part.transform.translated_local(bounds.get_center())
+		var dark := "membrane" in part.name or "well" in part.name or "upstand" in part.name
+		var surface := rubber if dark else metal
+		if "well" in part.name or "flange" in part.name:
+			var disc := CylinderMesh.new()
+			disc.radial_segments = 24
+			disc.rings = 0
+			disc.top_radius = bounds.size.x * .5
+			disc.bottom_radius = disc.top_radius
+			disc.height = bounds.size.y
+			surface.append_from(disc, 0, transform)
+		else:
+			surface.append_from(box, 0, transform * Transform3D(Basis.from_scale(bounds.size), Vector3.ZERO))
+	var unit := home.find_child("Roof ventilation enclosure", true, false) as MeshInstance3D
+	var center := unit.position
+	_add(metal, box, center + Vector3(0,.35,0), Vector3(2.30,.04,1.76))
+	_add(rubber, box, center + Vector3(0,.015,.844), Vector3(1.94,.533,.013))
+	# Two removable panels on the side facing the maintenance path.
+	for side in [-1, 1]:
+		var panel := center + Vector3(side * .51,.025,-.845)
+		_add(rubber, box, panel, Vector3(.998,.50,.024))
+		_add(metal, box, panel + Vector3(0,0,-.015), Vector3(.966,.47,.02))
+		_add(rubber, box, panel + Vector3(-side * .39,0,-.037), Vector3(.04,.145,.035))
+	var hatch := Vector3(-2.70,top,-3.62)
+	_add(rubber, box, hatch + Vector3.UP * .107, Vector3(1.05,.22,1.30))
+	_add(metal, box, hatch + Vector3.UP * .241, Vector3(1.13,.061,1.38))
+	for z in [-.42,.42]:
+		_add(rubber, box, hatch + Vector3(-.54,.21,z), Vector3(.10,.10,.135))
+	for z in [-.10,.10]:
+		_add(rubber, box, hatch + Vector3(.43,.30,z), Vector3(.034,.074,.033))
+	_add(rubber, box, hatch + Vector3(.43,.34,0), Vector3(.034,.031,.23))
+	for i in 11:
+		_add(tread, box, hatch + Vector3(.86 + .52 * i,.014,0), Vector3(.50,.034,.84))
+	return tread.commit(rubber.commit(metal.commit(deck.commit())))
+
+static func clinic_parts(home: Node3D) -> Array[Node]:
+	var parts := home.find_children("Roof drain *", "MeshInstance3D", true, false)
+	for pattern in ["Membrane upstand*", "Roof ventilation louvre*"]:
+		parts.append_array(home.find_children(pattern, "MeshInstance3D", true, false))
+	return parts

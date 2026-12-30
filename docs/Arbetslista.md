@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit a maintenance path and share weather-responsive roofing across the seven clinics](model-reviews/clinic-whole-building-20261227.md#roof-access).
 - [x] [Fit police roof drains and ventilation lids and check the shared weather finish](model-reviews/police-station-whole-building-20261227.md#roof-plant-and-drainage).
 - [x] [Fit eight fire station side windows inside and out and verify visitor and vehicle routes](model-reviews/fire-station-whole-building-20261227.md#side-windows).
 - [x] [Fit shaded reading-room windows to seven libraries and check both street orientations](model-reviews/library-whole-building-20261227.md#reading-room-blinds).

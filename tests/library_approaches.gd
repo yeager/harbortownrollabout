@@ -286,6 +286,9 @@ func _check_clinics(game: Node) -> void:
 		if home.scene_file_path != "res://environment/vardcentral.glb":
 			continue
 		var clinic := home as Node3D
+		var roof := clinic.find_child("Roof membrane", true, false) as MeshInstance3D
+		assert(roof.mesh == game.clinic_windows.deck)
+		assert(game.ground_finishes.count(roof.get_active_material(0)) == 1)
 		var local := clinic.global_transform.affine_inverse()
 		var facade := clinic.find_child("Clinic facade", true, false) as MeshInstance3D
 		var wall := local * facade.global_transform * facade.get_aabb()

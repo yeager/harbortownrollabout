@@ -15069,6 +15069,7 @@ func _build_building(center: Vector3, size: Vector3, _color: Color, sign_text: S
 		_build_library_approach()
 	elif sign_text == "Vårdcentralen":
 		clinic_windows.install(model)
+		ground_finishes.append(clinic_windows.deck.surface_get_material(0))
 		_fit_clinic_canopy_metalwork(model)
 		_build_clinic_canopy_lights(model)
 		var floor := model.find_child("Vestibule floor", true, false) as MeshInstance3D

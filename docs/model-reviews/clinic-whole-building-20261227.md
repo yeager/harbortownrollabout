@@ -158,3 +158,28 @@ The original pipes passed through three continuous sills. Round pipes now stand 
 Linux Godot NG 26443087b Compatibility at 960 × 760, eight llvmpipe workers against 1ecdd3f6. Both isolated models used matching night values. ABBA BAAB, four settling and twelve measured frames per block. In sheet order, mean ms/frame changed from 14.50 to 14.46, 18.05 to 16.99, 8.81 to 8.36 and 7.36 to 7.08. Draws fell from 105 to 102 near the door and 141 to 131 elsewhere. No citywide or Windows FPS conclusion.
 
 [City rear views](../verification/clinic-hood-city.jpg) show seven day and seven night captures in reading order. The Västra torget shelter obscured the last site, so the final two views move closer to that entrance.
+
+## Roof access
+
+The [BMI Zaragoza maintenance route](https://www.bmigroup.com/our-solutions/roof-project/commercial-roofing-projects/restoration-flat-roof-ikea-zaragoza/) inspired the contrasting path. The [Swegon school installation](https://www.swegon.com/references-and-insights/references/schools/t-blokje-loenhout/) informed the ventilation access panels and lid. These are references for equipment on flat roofs. The game uses its own dimensions, muted red pads and the existing clinic parapets and enclosure. No reference textures were imported.
+
+[Original left and revised right](../verification/clinic-roof.jpg). The rows show a dry roof, intake, wet drain, snowy roof, street and maintenance path. Direct changes to the material isolate wetness and snow in the comparison. A separate game update checked the seven registered roofs at wetness and snow values (0.71, 0), (0.2, 0.82) and (0, 0). The first path had nine pads and ended before the second hatch on the air handler. Eleven now reach both access panels and stop before the drain collar. The access hatch and panels are fixed scenery.
+
+Bob inspected the 25 original roof components. The deck, two strainers, four upstands and intake blades used 5,084 full-detail triangles. Their replacements plus the hatch, maintenance path, lid, catches and service panels use 938 triangles in four surfaces, shared across all seven sites. The existing solid slab remains underneath. A runtime check verified nonzero face areas and agreement between winding and vertex normals, allowing for the smooth edges of the 24-sided drain rings.
+
+Linux Godot NG 26443087b Compatibility at 960 × 760 on eight llvmpipe workers. Paused city, 28 m far plane, same core clinic and camera per pair. Four settling frames and ten measured frames per block in ABBA BAAB order. Other tests ran on separate CPU sets during part of the test. The isolated test retained the roof, parapets, support slab and ventilation casing under a fixed directional light, uncapped at 40 measured frames per block. The second pass reversed both camera and variant order. Values are median block averages in milliseconds.
+
+| Camera | City draws | City ms | Isolated ms | Reverse ms |
+| --- | --- | --- | --- | --- |
+| Dry roof | 752 → 710 | 119.54 → 115.88 | 16.48 → 14.58 | 13.81 → 10.84 |
+| Intake | 182 → 159 | 129.56 → 130.44 | 22.15 → 21.87 | 23.20 → 19.65 |
+| Wet drain | 345 → 327 | 204.85 → 182.64 | 23.21 → 18.52 | 24.92 → 19.78 |
+| Snow | 357 → 315 | 167.16 → 162.94 | 15.38 → 13.82 | 18.18 → 22.93 |
+| Street | 380 → 351 | 142.73 → 132.79 | 6.70 → 5.38 | 7.28 → 6.72 |
+| Hatch and path | 548 → 517 | 165.50 → 154.42 | 17.61 → 16.26 | 17.88 → 18.61 |
+
+Both isolated passes were faster in four views. Snow and the path were slower in the reverse pass. All six city views used fewer draws. Five recorded lower median frame times, though the small differences near the intake and in the snow are within run variation. No general city FPS or Windows claim follows.
+
+The clinic window test passed headless and graphically, including crown height, face direction and tile extent. All seven sites used one shared material and mesh. The approach, canopy, occlusion, police gate and fire engine scenarios passed. The graphical approach check used the first path length. The final length was checked headless in the city and graphically in the clinic scene.
+
+Provisional detail rises from 60 to 65 for the service hardware. Materials rise from 55 to 60 for the weather response, joints and grain. The unweathered hatch and pads stand out in snow. Drain edges are sharper than the old bevels. All seven facades and roof layouts still repeat, so likeness and the overall score remain **55/100**.
