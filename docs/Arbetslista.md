@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Align the upper spindle and reduce steering geometry on six work trucks](model-reviews/north-fleet.md#carrier-steering-wheel)
 - [x] [Fit slim downward-facing generator hoods and compare moving views in both orders](model-reviews/north-fleet.md#slim-generator-hoods)
 - [x] [Trace the marking truck upper view shadow cost and remove redundant instrument shadow draws from five trucks](test-reviews/carrier-instrument-shadows.md)
 - [x] [Align three municipal steering wheels with their columns and test both grips at full lock](model-reviews/municipal-cabs.md#steering-axis-and-grip)

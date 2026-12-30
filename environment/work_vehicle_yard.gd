@@ -2921,11 +2921,40 @@ func _build_lift_seats(parent: Node3D) -> void:
 		_beam(seat, "Buckle stalk", Vector3(-side*.248,.244,.09),Vector3(-side*.262,.347,.09),.020,.021,FRAME)
 
 # Instances rotate their own wheel pivot. The grip geometry stays identical.
+static var _shared_work_hub: ArrayMesh
+
+static func _work_steering_hub() -> ArrayMesh:
+	if not _shared_work_hub:
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var bar := BoxMesh.new()
+		bar.size = Vector3(.316,.024,.044)
+		surface.append_from(bar, 0, Transform3D.IDENTITY)
+		var button := CylinderMesh.new()
+		button.radial_segments = 16
+		button.rings = 0
+		button.bottom_radius = .052
+		button.top_radius = .044
+		button.height = .055
+		surface.append_from(button, 0, Transform3D(Basis.IDENTITY, Vector3.UP * .004))
+		var spindle := CylinderMesh.new()
+		spindle.radial_segments = 12
+		spindle.rings = 0
+		spindle.top_radius = .032
+		spindle.bottom_radius = .032
+		spindle.height = .08
+		spindle.cap_top = false
+		surface.append_from(spindle, 0, Transform3D(Basis.IDENTITY, Vector3.DOWN * .06))
+		_shared_work_hub = surface.commit()
+	return _shared_work_hub
+
 static var _shared_work_rim: TorusMesh
 
 static func _work_steering_rim() -> TorusMesh:
 	if not _shared_work_rim:
 		_shared_work_rim = TorusMesh.new()
+		_shared_work_rim.rings = 40
+		_shared_work_rim.ring_segments = 10
 		_shared_work_rim.inner_radius = .150
 		_shared_work_rim.outer_radius = .181
 	return _shared_work_rim
@@ -2951,8 +2980,14 @@ func _build_work_truck_cockpit(parent: Node3D, lift_seats := true, shared_cluste
 	ring.mesh = _work_steering_rim()
 	ring.material_override = city._material(TIRE)
 	wheel.add_child(ring)
-	_box(wheel, "Steering spoke", Vector3(.30,.034,.057), Vector3.ZERO, FRAME)
-	_shaft(parent, "Steering column", wheel.position, Vector3(-.53,1.34,-4.00), .038, FRAME)
+	var spoke := MeshInstance3D.new()
+	spoke.name = "Steering spoke"
+	spoke.mesh = _work_steering_hub()
+	spoke.material_override = city._material(FRAME)
+	wheel.add_child(spoke)
+	# Keep the instrument sightline and align the upper shaft with the wheel.
+	var joint := wheel.position - wheel.basis.y * .10
+	_shaft(parent, "Steering column", joint, Vector3(-.53,1.34,-4.00), .038, FRAME)
 
 func fit_paint_spray(nozzle: Node3D) -> MeshInstance3D:
 	var cone := CylinderMesh.new()

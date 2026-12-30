@@ -426,3 +426,13 @@ The two earlier builders used separate deck cache keys. To isolate changes furth
 | BAAB ABBA | 35.97 → 34.67 | 50.30 → 53.34 | 31.74 → 31.40 | 40.02 → 36.21 |
 
 Mean across views changed from 38.77 to 37.94 ms with unchanged draw counts. The upper view was slower twice. This isolated trial cannot establish city FPS or Windows performance. The assembly test now checks all fourteen lip positions and outward normals. Fresh and cached assemblies and the road marking job passed on 26443087b.
+
+## Carrier steering wheel
+
+[Original left and revised right](../verification/carrier-wheel.jpg). The original lower shaft met the wheel at an angle of about 28 degrees from its spin axis. A 100 mm upper section now follows the wheel axis down to the lower column. The [two-spoke truck reference](https://www.4statetrucks.com/20-inch-black-2-spoke-black-poly-taft-steering-wheel-kit-with-black-bezel-horn-button-ppr_200996) informed the raised horn pad and slimmer spokes. Retain the game wheel diameter and palm targets. The rim now uses 40 × 10 segments, down from 64 × 32. The spindle, pad and spokes share a single cached mesh. Total geometry fell by 3,196 triangles per truck.
+
+[Actual marking truck driving camera and downward inspection](../verification/carrier-driver-view.jpg). The earlier isolated dashboard close-up suggested an obscured digital speed number. The normal driving camera already cleared it. Preserve the angle and eye position. The far plane was shortened to 25 m for these cab captures, so distant scenery is incomplete. The hub still lacks contrasting trim. No score change.
+
+Godot NG 26443087b on Linux Compatibility, eight llvmpipe workers at 900 × 720. Moving camera, ABBA BAAB, four settling and twelve measured frames per block on isolated marking trucks. Sheet order mean ms 68.06 → 65.83, 48.20 → 43.66, 32.58 → 31.50 and 63.25 → 64.14. Draw counts remained 426, 377, 95 and 172. One run with concurrent game capture cannot establish a general FPS improvement.
+
+Steering rake checks the shared rim budget and spindle joint on parked and active marking, vacuum, timber, pump, bucket and container trucks. Container jobs checked both drivers' grips. Both fixed-part scenarios and carrier assembly restoration passed.

@@ -25,7 +25,7 @@ func run() -> void:
 		game.SWEEPER: "Steering wheel",
 		game.CHEVRAY_G20: "Steering wheel rim", game.SYBERTRAK: "Steering wheel rim",
 	}
-	for index in [game.ROAD_MARKER, game.VACUUM_TRUCK, game.TIMBER_TRUCK, game.PUMP_TRUCK]:
+	for index in [game.ROAD_MARKER, game.VACUUM_TRUCK, game.TIMBER_TRUCK, game.PUMP_TRUCK, game.BUCKET_TRUCK, game.CONTAINER_TRUCK]:
 		rims[index] = "Work truck steering wheel"
 	for index: int in rims:
 		game._on_vehicle_selected(index)
@@ -39,6 +39,13 @@ func run() -> void:
 			if rims[index] == "Work truck steering wheel":
 				rim = wheel.get_node("Work truck steering rim") as MeshInstance3D
 				assert(rim.mesh is TorusMesh and is_equal_approx(rim.mesh.outer_radius, .181))
+				assert(rim.mesh.get_faces().size() <= 800 * 3)
+				var hub := wheel.get_node("Steering spoke") as MeshInstance3D
+				assert(hub.mesh == preload("res://environment/work_vehicle_yard.gd")._work_steering_hub())
+				assert(is_equal_approx(hub.get_aabb().position.y, -.10))
+				var column := wheel.get_parent().get_node("Steering column") as MeshInstance3D
+				var joint := column.position - column.basis.y * column.get_aabb().size.y * .5
+				assert(joint.distance_to(wheel.position - wheel.basis.y * .10) < .001)
 				assert(is_equal_approx(rim.mesh.inner_radius, .150))
 				assert(rim.mesh == preload("res://environment/work_vehicle_yard.gd")._work_steering_rim())
 			elif not rim:
