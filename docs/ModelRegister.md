@@ -176,7 +176,7 @@
 | [baler_tractor_hub.glb](<../vehicles/baler_tractor_hub.glb>) | 512 | 1 | 0 |
 | [baler_tractor_rear_fender.glb](<../vehicles/baler_tractor_rear_fender.glb>) | 68 | 1 | 0 |
 | [baler_tractor_tread.glb](<../vehicles/baler_tractor_tread.glb>) | 20 | 1 | 0 |
-| [bargare.glb](<../vehicles/bargare.glb>) | 167,252 | 29 | 0 |
+| [bargare.glb](<../vehicles/bargare.glb>) | 151,976 | 29 | 0 |
 | [bentli_continentale.glb](<../vehicles/bentli_continentale.glb>) | 39,848 | 21 | 0 |
 | [brandbil.glb](<../vehicles/brandbil.glb>) | 164,978 | 28 | 0 |
 | [bulldozer.glb](<../vehicles/bulldozer.glb>) | 188,192 | 15 | 0 |

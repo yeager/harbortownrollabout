@@ -273,3 +273,28 @@ At 8606b45c the saddle, hook and safety latch stayed behind when the deck tipped
 The toy recovery test casts 360 rays in the hook plane against the imported keeper, hook and latch, requiring at least 2 mm of clearance. It checks the outlet, joints, ferrule and moving toy attachment every 10 ms for 138 steps, including the transition from bent to straight. It checks the stored pose after loading. The two-delivery recovery route checks the moving hook and a mid-pull restore. The work audio mix test covered cable tension and stopping.
 
 The four 960 × 760 views use seed 74 and the same toy recovery steps at 0.20, 0.45, 1.83 seconds and completion in Godot NG 26443087b on Linux with llvmpipe. The working line uses two or three instances of one 20-triangle tube. This adds visible geometry during loading. Scene counts differed across runs, so these captures establish no frame rate improvement. The rig applies to the playable deck. The parked source model is unchanged. The rope uses straight spans and switches between the keeper and load without simulating a person attaching it.
+
+## Recessed recovery tie-downs
+
+The [oval anchor photograph](https://www.qdmaxim-international.com/products/d-ring-oval-shape-trailer-tie-down-anchor) shows a D-ring retained by a pressed bridge in a rounded well. The original oval hoops rested across two blocks. The replacement uses a rolled flange under the bed lips, two hex fasteners and a curved hinge strap. The tread plate stops at the inner lips. The stowed winch adjustments now live in the source so the parked truck shares the same closed latch and keeper fit as the moving deck.
+
+![Recess, loading rail, truck and parked keeper](../verification/recovery-tie-downs.jpg)
+
+Rebuilding the donor cab changed unrelated parts. Instead, the [deck script](../../tools/recovery_deck.py) was applied to the tracked Blender file from 9992b16c. The fleet builder also calls the new rail function. The final Godot import matched 506 unaffected mesh transforms, surface buffers, detail indices, finish names and culling settings. Blender checked the source and GLB reimport for tiny faces and edges with more than two adjacent faces on the six sections. Bob reports open boundaries at the flange, feet and separate pocket floor. The hardware is decorative and fixed in its folded pose.
+
+The toy recovery scenario probes six heights per pocket, compares parked and moving fittings, and checks hook clearance and the moving cable. The closed vehicle surface checks and seed 2 recovery route passed, including both payments and checkpoint restoration. The rating remains 60/100 pending work on body seams and material response.
+
+### Rendering cost
+
+Six instances of a shared three-pocket mesh replace 72 parts. The 18 pockets dropped from 17,064 to 10,728 full-detail triangles. The assembled truck dropped from 167,252 to 160,916. The register counts the shared mesh once.
+
+The isolated comparison alternated both imported trucks in ABBA BAAB BAAB ABBA order with four settling frames and twelve timed frames per block. The camera moved 1 mm per frame. Godot NG 26443087b ran Compatibility under Linux Xvfb at 960 × 760 with eight llvmpipe workers. Times are medians of block means in milliseconds.
+
+| View | Original draws | New draws | Original ms | New ms |
+| --- | ---: | ---: | ---: | ---: |
+| Pocket | 377 | 359 | 53.37 | 55.99 |
+| Rail | 886 | 816 | 101.08 | 103.49 |
+| Rear | 1,505 | 1,375 | 101.50 | 94.05 |
+| Front | 2,759 | 2,510 | 140.12 | 127.92 |
+
+The whole-truck views took 7.3–8.7% less time. Close views were 2.4–4.9% slower. An earlier single section per side kept all nine pockets at high detail. Splitting the rails reduced the excess primitive count in the isolated pocket view from 5,416 to 52. Four city captures showed fewer draws but three took longer and moving traffic differed. No general FPS gain or hardware performance claim follows.

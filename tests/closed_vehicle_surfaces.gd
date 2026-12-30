@@ -7,7 +7,7 @@ const EnamelImport := preload("res://tools/closed_enamel_import.gd")
 func _initialize() -> void:
 	_check_shells()
 	_check_enamel_vehicle(preload("res://vehicles/a_traktor.glb"), 459, 71)
-	_check_enamel_vehicle(preload("res://vehicles/bargare.glb"), 456, 131)
+	_check_enamel_vehicle(preload("res://vehicles/bargare.glb"), 402, 125)
 	var total := 0
 	for id in Game.TOURING_CARS + [Game.TUK_TUK, Game.MOTOCROSS, Game.TRAIL_BUGGY, Game.GOLF_CART]:
 		var path: String = Game.VEHICLE_SCENES_ALL[id]

@@ -37,6 +37,7 @@ func verify() -> void:
 	var tail := deck.get_node("Short stowed winch cable") as MeshInstance3D
 	var stored := hook.transform
 	_check_keeper(deck, hook)
+	_check_deck(deck, game.parked_cars[game.RECOVERY])
 	assert(tail.visible and not game.recovery_cable.visible)
 	assert(deck.has_node("Cable guide saddle") and hook.has_node("Recovery hook safety latch"))
 	assert(hook.position.distance_to(Vector3(0, .068, 1.699)) < .001)
@@ -103,3 +104,35 @@ func _check_keeper(deck: Node3D, hook: Node3D) -> void:
 		var outside := outline.intersect_ray(Vector3.ZERO, ray)
 		assert(not inside.is_empty() and not outside.is_empty())
 		assert(outside.position.length() > inside.position.length() + .002)
+
+
+func _check_deck(deck: Node3D, parked: Node3D) -> void:
+	var rails := deck.find_children("Lashing rail*", "MeshInstance3D", false, false)
+	assert(rails.size() == 6)
+	var locations := {}
+	# Probe the floor, D-ring, hinge, fasteners and flange on every pocket.
+	var heights := {.016: 1.225, .036: 1.2395, -.013: 1.244, .054: 1.231, -.054: 1.231, .076: 1.252}
+	for rail: MeshInstance3D in rails:
+		assert(rail.mesh == rails[0].mesh)
+		var slot := Vector2i(roundi(rail.position.x * 1000), roundi(rail.position.z * 1000))
+		assert(abs(slot.x) == 1197 and slot.y in [1670, 50, -1570])
+		assert(not locations.has(slot))
+		locations[slot] = true
+		var steel := TriangleMesh.new()
+		assert(steel.create_from_faces(rail.mesh.get_faces()))
+		for pocket in [-1, 0, 1]:
+			for offset: float in heights:
+				var origin := Vector3(0, 1.3, -pocket * .54 - offset)
+				var hit := steel.intersect_ray(origin, Vector3.DOWN)
+				assert(not hit.is_empty() and absf(hit.position.y - heights[offset]) < .001)
+	# Tilting the deck must preserve the same fit as the parked source.
+	var stored := parked.find_child("Winch hook keeper loop", true, false) as Node3D
+	var moving := deck.get_node("Winch hook keeper loop") as Node3D
+	for label in ["Stowed recovery hook", "Recovery hook safety latch", "Winch cable swage"]:
+		var original := parked.find_child(label, true, false) as MeshInstance3D
+		var active := deck.find_child(label, true, false) as MeshInstance3D
+		assert(original.mesh == active.mesh)
+		for point in [Vector3.ZERO, Vector3.UP, Vector3.BACK, Vector3.RIGHT]:
+			var a := stored.to_local(original.to_global(point))
+			var b := moving.to_local(active.to_global(point))
+			assert(a.distance_to(b) < .001)

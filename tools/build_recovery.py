@@ -7,29 +7,12 @@ import bpy
 from mathutils import Vector
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
+from recovery_deck import add_lashing_rail
 from build_vehicles import (clear_scene, make_fire_engine, cube, cylinder, text_obj,
     DARK, METAL, material, pipe, profile_loft, PAINT_RED, PAINT_YELLOW, PAINT_WHITE, BLACK, GLASS_HI, RED_LAMP, export_vehicle, SOURCE_DIR)
 
 
 DECK_EXTENSION = .55
-
-def add_lashing_eye(root, x, y):
-    cube("Lashing pocket floor",(x,y,1.221),(.086,.166,.008),DARK,.003,root)
-    for end in (-.045,.045):
-        cube("Lashing eye support",(x,y+end,1.230),(.027,.018,.012),METAL,.003,root)
-    bpy.ops.mesh.primitive_torus_add(major_segments=24,minor_segments=8,
-                                     major_radius=.038,minor_radius=.007,
-                                     location=(x,y,1.240))
-    eye=bpy.context.object
-    eye.name="Lashing eye"
-    for vertex in eye.data.vertices:
-        vertex.co.x *= .70
-        vertex.co.y *= 1.20
-    for face in eye.data.polygons:
-        face.use_smooth=True
-    eye.data.materials.append(METAL)
-    eye.parent=root
-
 
 def add_tail_lamp_housing(root, side):
     x = side*.98
@@ -78,7 +61,7 @@ profile_loft("Chassis", [
     )
 ], DARK, root, unwrap=True)
 box("Flatbed",(0,1.59 + DECK_EXTENSION/2,1.14),(2.49,4.57 + DECK_EXTENSION,.16),PAINT_RED,.06)
-box("Deck grip",(0,1.548 + DECK_EXTENSION/2,1.226),(2.35,4.354 + DECK_EXTENSION,.024),DARK,.004)
+box("Deck grip",(0,1.548 + DECK_EXTENSION/2,1.226),(2.28,4.354 + DECK_EXTENSION,.024),DARK,.004)
 # Raised chevrons mark the two tire tracks without increasing the loading edge.
 grip_finish = material("Textured deck traction steel", (.12,.141,.147), .35,.63)
 vertices, faces = [], []
@@ -114,6 +97,8 @@ profile_loft("Flatbed loading lip", [
 for index in range(-5,6):
     cylinder("Loading lip fastener", (index*.201,3.756 + DECK_EXTENSION,1.242), .009,.005,
              DARK,False,16,root)
+pocket_centers = [-.35 + index*.54 for index in range(9)]
+add_lashing_rail(root, pocket_centers, METAL, DARK)
 for side in [-1,1]:
     box("Locker",(side*1.01,.15,.76),(.38,1.52,.66),PAINT_RED)
     box("Yellow livery",(side*1.208,.15,.83),(.03,1.5,.30),PAINT_YELLOW)
@@ -136,13 +121,11 @@ for side in [-1,1]:
     # Two continuous lips and the steel webs form open pockets around the eyes.
     for x in (1.151,1.243):
         box("Flatbed edge lip",(side*x,1.59 + DECK_EXTENSION/2,1.237),(.022,4.34 + DECK_EXTENSION,.036),METAL,.006)
-    pocket_centers = [-.35 + index*.54 for index in range(9)]
     start = -.58
     for y in pocket_centers:
         end = y - .088
         box("Flatbed edge web",(side*1.197,(start+end)/2,1.237),
             (.086,end-start,.036),METAL,.006)
-        add_lashing_eye(root,side*1.197,y)
         start = y + .088
     box("Flatbed edge web",(side*1.197,(start+3.76+DECK_EXTENSION)/2,1.237),
         (.086,3.76+DECK_EXTENSION-start,.036),METAL,.006)
@@ -182,16 +165,16 @@ for x in (-.138,.138):
         cylinder("Fairlead roller pin",(x,-.151,z),.012,.025,DARK,False,16,root)
 # Keep the hook clipped into its keeper beside the roller fairlead.
 box("Winch hook keeper base", (0,.175,1.251), (.201,.137,.025), PAINT_RED,.010)
-pipe("Winch hook keeper loop", [(-.065,.208,1.259),(-.065,.208,1.306),
-                               (.065,.208,1.306),(.065,.208,1.259)], .012,METAL,root)
+pipe("Winch hook keeper loop", [(-.065,.161,1.259),(-.065,.161,1.318),
+                               (.065,.161,1.318),(.065,.161,1.259)], .012,METAL,root)
 pipe("Short stowed winch cable", [(.102,-.185,1.382),(.061,-.074,1.366),(0,.037,1.330)],
      .011,cable_finish,root)
-swage = cylinder("Winch cable swage", (0,.027,1.333), .017,.048,METAL,False,20,root)
+swage = cylinder("Winch cable swage", (0,.043,1.333), .017,.048,METAL,False,20,root)
 swage.rotation_euler.x = pi/2
-pipe("Stowed recovery hook", [(0,.133+.067*cos(angle),1.319+.047*sin(angle))
+pipe("Stowed recovery hook", [(0,.133+.067*cos(angle),1.326+.047*sin(angle))
                              for angle in (pi*(.88 + step*1.62/24) for step in range(25))],
      .014, PAINT_YELLOW, root)
-pipe("Recovery hook safety latch", [(0,.111,1.365),(0,.074,1.331)], .006,METAL,root)
+pipe("Recovery hook safety latch", [(0,.132,1.372),(0,.074,1.338)], .006,METAL,root)
 # Use a distinct fictional registration on both ends of the truck.
 for part in list(root.children):
     if part.name.startswith("Fleet registration") and part.location.y < 0:

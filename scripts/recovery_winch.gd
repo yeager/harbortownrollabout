@@ -17,19 +17,8 @@ func fit(deck: Node3D, cable: MeshInstance3D) -> void:
 	lead = cable.get_node("ToHook")
 	for span: MeshInstance3D in [cable, across, lead]:
 		span.material_override = tail.get_active_material(0)
-	# Put the keeper crossbar inside the hook and keep its feet on the plate.
-	var loop := deck.get_node("Winch hook keeper loop") as MeshInstance3D
-	loop.transform = Transform3D(Basis.from_scale(Vector3(1, 1.25, 1)), Vector3(0, -.002, .047)) * loop.transform
-	var sleeve := deck.get_node("Winch cable swage") as MeshInstance3D
-	sleeve.position.z -= .016
-	var latch := deck.get_node("Recovery hook safety latch") as MeshInstance3D
-	# Extend the latch to the tip while keeping the hinge fixed.
-	var hinge := Vector3(0, .081, 1.786)
-	latch.transform = Transform3D(Basis.from_scale(Vector3(1, 1, 1.56)), Vector3(0, 0, -.56 * hinge.z)) * latch.transform
-	for part: MeshInstance3D in [deck.get_node("Stowed recovery hook"), latch]:
-		part.position.y += .007
-		part.reparent(self, true)
-	sleeve.reparent(self, true)
+	for label in ["Stowed recovery hook", "Recovery hook safety latch", "Winch cable swage"]:
+		deck.get_node(label).reparent(self, true)
 
 
 func stow() -> void:
