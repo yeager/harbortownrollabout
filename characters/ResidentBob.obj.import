@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://dwp0uxtb0irq0"
+path="res://.godot/imported/ResidentBob.obj-6fecf8eae9fa05eebd3c0e91ffcb45fb.mesh"
+
+[deps]
+
+files=["res://.godot/imported/ResidentBob.obj-6fecf8eae9fa05eebd3c0e91ffcb45fb.mesh"]
+
+source_file="res://characters/ResidentBob.obj"
+dest_files=["res://.godot/imported/ResidentBob.obj-6fecf8eae9fa05eebd3c0e91ffcb45fb.mesh", "res://.godot/imported/ResidentBob.obj-6fecf8eae9fa05eebd3c0e91ffcb45fb.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

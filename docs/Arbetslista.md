@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit a continuous chin-length bob and check strand shading, crown geometry and pedestrian views](model-reviews/quay-residents-20261228.md#chin-length-bob).
 - [x] [Keep both ears fitted during street portrait motion and measure the gait update](test-reviews/pedestrian-update-attribution-20261227.md#ear-alignment).
 - [x] [Replace 56 blank shop labels with printed fruit cartons and compare day and night views](model-reviews/fuel-station.md#printed-cartons)
 - [x] [Share head motion for fixed-hairstyle pedestrians and verify unchanged driving and portrait views](test-reviews/pedestrian-update-attribution-20261227.md#shared-portrait-motion).

@@ -26342,11 +26342,20 @@ func _make_walker(label: String, start_x: float, lane_z: float, direction: float
 	wardrobe.add_person(torso, shirt)
 	var hair := MeshInstance3D.new()
 	hair.name = "Hair"
-	hair.mesh = preload("res://characters/Bob.obj") if variant == 1 else preload("res://characters/Hair.obj")
-	if variant >= 2 and label != "Santa":
-		hair.mesh = preload("res://characters/ResidentCrop.obj")
+	var covered_ears := shared_head and variant == 1
+	if covered_ears:
+		hair.mesh = preload("res://characters/ResidentBob.obj")
+		var locks := _material(Color.WHITE, 1.0)
+		locks.albedo_texture = preload("res://characters/resident_hair.png")
+		locks.roughness_texture = locks.albedo_texture
+		locks.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_ALPHA
+		hair.material_override = locks
+	else:
+		hair.mesh = preload("res://characters/Bob.obj") if variant == 1 else preload("res://characters/Hair.obj")
+		if variant >= 2 and label != "Santa":
+			hair.mesh = preload("res://characters/ResidentCrop.obj")
+		hair.material_override = _material(hair_colours[variant], .85)
 	hair.transform = features.transform
-	hair.material_override = _material(hair_colours[variant], .85)
 	portrait_parent.add_child(hair)
 	if smile_corner_mesh == null:
 		smile_corner_mesh = SphereMesh.new()
@@ -26355,18 +26364,19 @@ func _make_walker(label: String, start_x: float, lane_z: float, direction: float
 		smile_corner_mesh.radial_segments = 12
 		smile_corner_mesh.rings = 6
 	var detail_bias := 1.0 if is_avatar else .5
-	for side in [-1, 1]:
-		var ear := MeshInstance3D.new()
-		ear.mesh = preload("res://characters/Pinna.obj")
-		ear.lod_bias = detail_bias
-		ear.scale = Vector3(side, 1, 1) * face_scale
-		ear.rotation.x = -.05
-		ear.position = head_origin + Vector3(side * .103, -.007, .010) * face_scale
-		ear.material_override = skin
-		if shared_head:
-			# Preserve the fitted rest pose, including mirrored and nonuniform scales.
-			ear.transform = head.transform.affine_inverse() * ear.transform
-		portrait_parent.add_child(ear)
+	if not covered_ears:
+		for side in [-1, 1]:
+			var ear := MeshInstance3D.new()
+			ear.mesh = preload("res://characters/Pinna.obj")
+			ear.lod_bias = detail_bias
+			ear.scale = Vector3(side, 1, 1) * face_scale
+			ear.rotation.x = -.05
+			ear.position = head_origin + Vector3(side * .103, -.007, .010) * face_scale
+			ear.material_override = skin
+			if shared_head:
+				# Preserve the fitted rest pose, including mirrored and nonuniform scales.
+				ear.transform = head.transform.affine_inverse() * ear.transform
+			portrait_parent.add_child(ear)
 	var neck := MeshInstance3D.new()
 	neck.mesh = preload("res://characters/Neck.obj")
 	neck.lod_bias = detail_bias

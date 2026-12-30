@@ -52,6 +52,15 @@ func verify() -> void:
 		printerr("The quay should have three residents on foot")
 		quit(1)
 		return
+	var resident := game.get_node("Quay neighbour 1") as Node3D
+	var hair := resident.get_node("Face/Hair") as MeshInstance3D
+	assert(hair.mesh == preload("res://characters/ResidentBob.obj"))
+	var locks := hair.material_override as StandardMaterial3D
+	assert(locks.albedo_texture == preload("res://characters/resident_hair.png"))
+	assert(locks.roughness_texture == locks.albedo_texture)
+	assert(locks.roughness_texture_channel == BaseMaterial3D.TEXTURE_CHANNEL_ALPHA)
+	for part in resident.find_children("*", "MeshInstance3D", true, false):
+		assert(part.mesh != preload("res://characters/Pinna.obj"))
 	for neighbour in neighbours:
 		var gait = neighbour.get_meta("gait")
 		for i in 2:

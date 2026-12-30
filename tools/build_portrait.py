@@ -2,7 +2,9 @@
 import bpy
 from math import cos, exp, pi, sin, sqrt, tau
 
-def build_portrait(root, alma=False, *, hair_only=False, resident_crop=False, trim_only=False, trim_output=None):
+def build_portrait(root, alma=False, *, hair_only=False, resident_crop=False, resident_bob=False, trim_only=False, trim_output=None):
+    if resident_bob and (not hair_only or resident_crop or trim_only):
+        raise ValueError("Build the resident bob separately with hair_only=True")
     if resident_crop and not hair_only:
         raise ValueError("Build the resident crop separately with hair_only=True")
     if hair_only and alma:
@@ -204,7 +206,7 @@ def build_portrait(root, alma=False, *, hair_only=False, resident_crop=False, tr
             center = len(verts)
             edge = verts[ring*cols:(ring+1)*cols]
             mid = tuple(sum(p[j] for p in edge)/cols for j in range(3))
-            if name == 'Bob' and ring == 0:
+            if name in ('Bob', 'ResidentBob') and ring == 0:
                 mid = (0,-.012,.041)
             verts.append(mid)
             for i in range(cols):
@@ -249,6 +251,8 @@ def build_portrait(root, alma=False, *, hair_only=False, resident_crop=False, tr
             hairline += blend * (fringe - hairline)
         z=hairline+(.159-hairline)*t
         fall=(1-t)**2*(1-front**.72) if long_cut else 0
+        if resident_bob:
+            fall = (1-t)**2 * (1-front**1.65)
         w,d,c=section(z)
         # Sweep locks around the side part and vary their width towards the crown.
         flow = a + .21*sin(pi*t) + .08*t*cos(a) + .022*sin(4*a)
@@ -272,9 +276,38 @@ def build_portrait(root, alma=False, *, hair_only=False, resident_crop=False, tr
                 strand += (.006 - strand) * front * edge
         depth = c+(d+strand+.008*fall)*sin(a)
         height = z+.010*t-.094*fall
+        if resident_bob:
+            # Keep the crown cap convex where the locks converge.
+            if t == 1:
+                return (.005*cos(a)-.003, .016+.006*sin(a), .169)
+            # Follow the cheek to the jaw, then turn the ends under the chin.
+            edge = (1 - front**.72)
+            height += (.023 + .004*sin(5*a) + .002*sin(17*a)) * edge * (1-t)**5
+            depth += .005 * front**3 * (1-t)**3
+            curve = .009*exp(-((height+.062)/.084)**2) - .009*exp(-(t/.059)**2)
+            radius = w + .009 + .009*fall + curve + .38*(strand-.008)
+            return (radius*cos(a)-.003*t, depth + curve*sin(a), height)
         # Gather longer locks behind the helix, clearing the spectacle temples.
         tuck = .018*exp(-((depth+.010)/.026)**4 - ((height+.006)/.044)**4) if long_cut else 0
         return ((w+strand+.009*fall-tuck)*cos(a)-.003*t,depth,height)
+    if resident_bob:
+        rows, columns = 17, 88
+        style = shell('ResidentBob', rows, columns, lambda t, a: hair_point(t, a, True))
+        data = style.data
+        uv = data.uv_layers.new(name="Strand flow")
+        for face in data.polygons:
+            row, col = divmod(face.index, columns)
+            if row < rows:
+                for corner, loop in enumerate(face.loop_indices):
+                    uv.data[loop].uv = ((col + int(corner in (1, 2))) / columns,
+                                        .04 + .92*(row + int(corner >= 2)) / rows)
+            else:
+                face.use_smooth = row > rows
+                for loop in face.loop_indices:
+                    point = data.vertices[data.loops[loop].vertex_index].co
+                    uv.data[loop].uv = (.5 + point.x, (.98 if row > rows else .02) + point.y*.1)
+        obj_export(style, export_materials=False)
+        return
     hair = bob = None
     if not alma:
         rows, columns = 23, 96

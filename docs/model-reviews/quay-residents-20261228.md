@@ -29,3 +29,22 @@ The final full-city comparison captured six views and exited cleanly. An earlier
 [Daylight comparison](../verification/quay-crop-20261228.jpg) shows the previous fringe, revised matching angle, front, profile and rear. The [Forte Series side-swept fringe](https://cdn.shopify.com/s/files/1/0029/0868/4397/files/side-swept-fringe-straight-hair-men.webp?v=1768222652) shows an asymmetric sweep with small broken ends. The new curve removes the triangular peaks, clears both eyebrows and retains ear clearance. The edge still looks too uniform and the back lacks strand definition. Rust likeness rises from 50 to 55. Green stays at 55.
 
 In Blender run `build_portrait(root, hair_only=True, resident_crop=True)` from tools/build_portrait.py in an empty scene. Resident variants 2 and 3 use the new mesh except Santa. The avatars retain their original meshes. Bob inspection and Blender game QA passed with 4,608 triangles and a head-local origin warning. Reviewed wire and random material views. Eight full-city captures used the Linux setup above. The quay_walkers test passed.
+
+## Chin-length bob
+
+The [Capello Point side view](https://www.capellopoint.it/post/6-tagli-di-capelli-che-ringiovaniscono.html) informed the continuous side locks, jaw-length ends and rounded crown. [Paired views](../verification/resident-bob.jpg) show the original on the left of each pair. The first two rows isolate the head. The last two show the child, jogger, walking neighbour and first quay resident after 300 driving steps. The new shape covers the ears from both sides. Simply removing the ears from the old style exposed bare patches. The replacement is limited to fixed street hairstyles. Avatar and optional Tripo models retain their own heads.
+
+Rebuild in Blender 5.3.1 with `build_portrait(root, hair_only=True, resident_bob=True)` from `tools/build_portrait.py`. Run `python3 tools/bake_resident_hair.py` to recreate the strand colour and alpha roughness map. The original drawing and texture use no photograph pixels. Bob 1.3.1 reported a watertight mesh. Blender's triangulated BVH check found nine intersections at the first crown cap and zero after replacing the final ring with an ellipse. The hair and two ear meshes previously totalled 7,424 source triangles. The replacement uses 3,168.
+
+Pinned Godot NG 26443087b on Linux Compatibility with llvmpipe at 960 × 760. For each isolated view, ABBA BAAB alternated old and new heads, with four settling and 32 measured frames per block. The second pass reversed both view and version order. The table gives median block times in milliseconds per frame. Draws fell from 11 to 9. Most views were faster, but the oblique result varied and the distant view changed little. This does not establish city-wide or Windows FPS.
+
+| View | Original → new | Reverse order |
+| --- | --- | --- |
+| Right | 5.90 → 5.62 | 4.50 → 4.18 |
+| Left oblique | 3.29 → 3.90 | 3.81 → 3.43 |
+| Front | 3.98 → 3.62 | 6.45 → 5.96 |
+| Rear | 6.63 → 5.48 | 6.56 → 6.01 |
+| 1.25 m | 5.29 → 4.67 | 6.42 → 4.83 |
+| 3.42 m | 3.92 → 3.92 | 2.59 → 2.49 |
+
+For the first quay resident, detail and material response rise from 55 to 60 for the shaped ends, strand definition and changing sheen. Overall likeness remains at 55. The front hairline is still abrupt and the face and expression remain stylised. The 300-step driving trace and driver view matched the baseline. The park visitor comparison differed within a small background region. Quay walking, grip equivalence and local portrait checks passed.
