@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Reuse current vehicle transforms during turn checks and compare both driver orders with the original search](test-reviews/traffic-turn-snapshot.md).
 - [x] [Connect the compact SUV arch mouldings, sill and bumper returns and check steering clearance](model-reviews/road-fleet.md#compact-suv-cladding).
 - [x] [Reuse junction footprint sizes during straight travel and verify six driving views](test-reviews/traffic-straight-bounds.md).
 - [x] [Align brushed grain on the stainless coupe doors and bonnet and test both drivers with repaint and mud](model-reviews/city-and-course-vehicles.md#stainless-coupe-brushed-panels).

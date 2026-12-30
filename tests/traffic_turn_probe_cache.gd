@@ -49,6 +49,9 @@ func run() -> void:
 							var shared: Array[Dictionary]=game._road_traffic_vehicles()
 							assert(game._traffic_turn_safe_travel(item,travel,parked,supports,shared)==expected,
 								"Shared traffic list changed allowed travel")
+							if travel > 0.0:
+								for forward in [true, false]:
+									check_tick(game, item, shared, travel, parked, supports, expected, forward)
 							blocked+=int(actual<travel)
 							checks+=1
 	# Real conflict with nine successive pose probes (coarse + binary search).
@@ -98,3 +101,24 @@ func run() -> void:
 	print("TURN_SEARCH_EQUIVALENCE cases=",checks," blocked=",blocked," clockwise/counterclockwise/wrap/yield/traffic/parked/support/player")
 	game.traffic_data.clear()
 	game._finish_quit(false)
+
+# Exercise the tick's indexed snapshot, including a driver after other actors.
+func check_tick(game, item: Dictionary, vehicles: Array[Dictionary], travel: float,
+		parked: Array[AABB], supports: Array[AABB], expected: float, forward: bool) -> void:
+	var poses: Array[Transform3D] = []
+	var sizes := PackedVector2Array()
+	var driver := -1
+	for index in vehicles.size():
+		var vehicle := vehicles[index] if forward else vehicles[-1 - index]
+		if vehicle.actor == item.actor:
+			driver = index
+		poses.append(vehicle.actor.transform)
+		sizes.append(Vector2(vehicle.width, vehicle.length))
+	assert(driver >= 0)
+	var route: Curve3D = item.route
+	var length := route.get_baked_length()
+	var distance := fposmod(float(item.distance) + travel, length)
+	var point := route.sample_baked(distance)
+	var direction := point.direction_to(route.sample_baked(fposmod(distance + .12, length)))
+	assert(game._traffic_turn_limit(item, travel, parked, supports, poses, sizes, driver,
+			length, point, direction) == expected, "Tick snapshot changed allowed travel")

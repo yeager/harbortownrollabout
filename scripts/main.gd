@@ -24451,10 +24451,25 @@ func _traffic_turn_safe_travel(item: Dictionary, travel: float, parked_bounds: A
 	var next_distance := fposmod(distance + travel, length)
 	var next_position := route.sample_baked(next_distance)
 	var direction := next_position.direction_to(route.sample_baked(fposmod(next_distance + .12, length)))
-	return _traffic_turn_limit(item, travel, parked_bounds, supports, road_vehicles, length, next_position, direction)
+	var poses: Array[Transform3D] = []
+	var sizes := PackedVector2Array()
+	_collect_turn_neighbours(item.actor, road_vehicles, poses, sizes)
+	return _traffic_turn_limit(item, travel, parked_bounds, supports, poses, sizes, -1, length, next_position, direction)
+
+
+# Standalone queries have no tick snapshot. Read live neighbours once per search.
+func _collect_turn_neighbours(actor: Node3D, road_vehicles: Variant, poses: Array[Transform3D], sizes: PackedVector2Array) -> void:
+	var vehicles: Array[Dictionary] = _road_traffic_vehicles() if road_vehicles == null else road_vehicles
+	for other in vehicles:
+		var neighbour: Node3D = other.actor
+		if neighbour != actor:
+			poses.append(neighbour.transform)
+			sizes.append(Vector2(other.width, other.length))
+
 
 func _traffic_turn_limit(item: Dictionary, travel: float, parked_bounds: Array[AABB], supports: Array[AABB],
-		road_vehicles: Variant, length: float, next_position: Vector3, direction: Vector3) -> float:
+		poses: Array[Transform3D], sizes: PackedVector2Array, driver: int,
+		length: float, next_position: Vector3, direction: Vector3) -> float:
 	var actor: Node3D = item.actor
 	if (actor.basis.z + direction).length_squared() <= 1e-12:
 		return travel
@@ -24462,16 +24477,13 @@ func _traffic_turn_limit(item: Dictionary, travel: float, parked_bounds: Array[A
 	# No actor moves inside this synchronous search. Reuse its immutable query
 	# inputs across interval and binary-search samples; discard before movement.
 	var before := actor.transform
-	# The traffic tick can share its list of visible actors. Their transforms
-	# remain live, including vehicles already moved during this tick.
-	var vehicles: Array[Dictionary] = _road_traffic_vehicles() if road_vehicles == null else road_vehicles
 	# Check short intervals so a long update cannot skip across another car.
 	var steps := maxi(1, ceili(travel / .15))
 	for step in range(1, steps + 1):
 		var high := travel * step / steps
 		# Only reuse an identical distance. Long steps can round differently.
-		var clear := _traffic_turn_sample_clear(item, next_position, direction, parked_bounds, supports, before, vehicles) \
-			if high == travel else _traffic_turn_pose_clear_query(item, high, parked_bounds, supports, length, before, vehicles)
+		var clear := _traffic_turn_sample_clear(item, next_position, direction, parked_bounds, supports, before, poses, sizes, driver) \
+			if high == travel else _traffic_turn_pose_clear_query(item, high, parked_bounds, supports, length, before, poses, sizes, driver)
 		if clear:
 			low = high
 			continue
@@ -24480,7 +24492,7 @@ func _traffic_turn_limit(item: Dictionary, travel: float, parked_bounds: Array[A
 			if high <= TURN_STOP_MARGIN:
 				return 0.0
 			var middle := (low + high) * .5
-			if _traffic_turn_pose_clear_query(item, middle, parked_bounds, supports, length, before, vehicles):
+			if _traffic_turn_pose_clear_query(item, middle, parked_bounds, supports, length, before, poses, sizes, driver):
 				low = middle
 			else:
 				high = middle
@@ -24488,8 +24500,11 @@ func _traffic_turn_limit(item: Dictionary, travel: float, parked_bounds: Array[A
 	return travel
 
 func _traffic_turn_pose_clear(item: Dictionary, travel: float, parked_bounds: Array[AABB], supports: Array[AABB] = []) -> bool:
+	var poses: Array[Transform3D] = []
+	var sizes := PackedVector2Array()
+	_collect_turn_neighbours(item.actor, null, poses, sizes)
 	return _traffic_turn_pose_clear_query(item, travel, parked_bounds, supports,
-		item.route.get_baked_length(), item.actor.transform, _road_traffic_vehicles())
+		item.route.get_baked_length(), item.actor.transform, poses, sizes, -1)
 
 # Traffic records carry footprint dimensions only. Reserve five metres
 # vertically for the taller vehicle, including suspension and road offsets.
@@ -24548,35 +24563,35 @@ func _traffic_turn_hits_player(before: Transform3D, pose: Transform3D, half: Vec
 
 
 func _traffic_turn_pose_clear_query(item: Dictionary, travel: float, parked_bounds: Array[AABB], supports: Array[AABB],
-		length: float, before: Transform3D, road_vehicles: Array[Dictionary]) -> bool:
+		length: float, before: Transform3D,
+		poses: Array[Transform3D], sizes: PackedVector2Array, driver: int) -> bool:
 	var route: Curve3D = item.route
 	var distance := fposmod(float(item.distance) + travel, length)
 	var position := route.sample_baked(distance)
 	var direction := position.direction_to(route.sample_baked(fposmod(distance + .12, length)))
-	return _traffic_turn_sample_clear(item, position, direction, parked_bounds, supports, before, road_vehicles)
+	return _traffic_turn_sample_clear(item, position, direction, parked_bounds, supports, before, poses, sizes, driver)
 
 func _traffic_turn_sample_clear(item: Dictionary, position: Vector3, direction: Vector3,
-		parked_bounds: Array[AABB], supports: Array[AABB], before: Transform3D, road_vehicles: Array[Dictionary]) -> bool:
+		parked_bounds: Array[AABB], supports: Array[AABB], before: Transform3D,
+		poses: Array[Transform3D], sizes: PackedVector2Array, driver: int) -> bool:
 	var orientation := Basis(Vector3.UP, atan2(-direction.x, -direction.z))
 	position += orientation.x * float(item.get("yield_offset", 0.0))
 	if vehicle_index == DUMPER and ambulance.visible:
 		position.y = _surface_height(position.x, position.z)
 	var pose := Transform3D(orientation, position)
 	var half := Vector2(item.width, item.length)
-	var actor: Node3D = item.actor
 	var radius := half.x + half.y
-	for other: Dictionary in road_vehicles:
-		var neighbour: Node3D = other.actor
-		if neighbour == actor:
+	# The tick refreshes each pose after movement. Only the active driver
+	# can have a pending lateral shift, and its own slot is skipped.
+	for index in poses.size():
+		if index == driver:
 			continue
-		var other_half := Vector2(other.width, other.length)
-		# Match the footprint test's conservative bound without reading the full
-		# transform or entering the narrow phase for distant traffic.
-		var offset := position - neighbour.position
+		var other_pose := poses[index]
+		var other_half := sizes[index]
+		var offset := position - other_pose.origin
 		var bound := radius + other_half.x + other_half.y
 		if absf(offset.x) > bound or absf(offset.z) > bound:
 			continue
-		var other_pose := neighbour.transform
 		var depth := _traffic_footprint_depth(pose, half, other_pose, other_half)
 		if depth > .0001 and depth > maxf(.0001, _traffic_footprint_depth(before, half, other_pose, other_half)):
 			return false
@@ -24925,7 +24940,8 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 		var direction := next_position.direction_to(route.sample_baked(fposmod(next_distance + .12, length)))
 		var travel := requested
 		if requested > 0.0:
-			travel = _traffic_turn_limit(item, requested, parked_bounds, supports, road_vehicles, length, next_position, direction)
+			travel = _traffic_turn_limit(item, requested, parked_bounds, supports, poses, sizes, driver,
+				length, next_position, direction)
 		if travel > 0 and dumper_step != Vector3.ZERO and player_driving and vehicle_index == DUMPER:
 			var radius := 10.0 + reach + half_width + travel + dumper_step.length()
 			if actor.position.distance_squared_to(ambulance.position) <= radius * radius:
