@@ -1,6 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
-- [ ] [Recheck sports sedan rear frame time on a focused driving route](model-reviews/early-fleet.md#sports-sedan-windscreen-seals).
+- [ ] [Check repeated ladder parts at the open station bay and during rescue](test-reviews/sedan-station-route.md#station-draw-cost).
+- [x] [Compare sports sedan rear frame time on a focused driving route](test-reviews/sedan-station-route.md).
 - [x] [Fit continuous sports sedan windscreen seals and compare the camera sweeps](model-reviews/early-fleet.md#sports-sedan-windscreen-seals).
 - [x] [Check the sports sedan lamps on wet and dry roads at noon and midnight](model-reviews/early-fleet.md#weather-and-night).
 - [x] [Compare the sports sedan reflectors in daylight and after high-beam flashes](model-reviews/early-fleet.md#sports-sedan-reflectors).

@@ -467,4 +467,4 @@ Use the [reflector camera sweep protocol](#radeon-camera-sweeps) above with the 
 | Forward | Close | 8,227 → 8,192 | 36.098 → 36.848 | 28.170 → 28.360 |
 | Forward | Rear | 4,796 → 4,759 | 22.803 → 24.463 | 18.183 → 18.611 |
 
-Both runs were unfocused throughout measurement. The counts fell in every view but mean frame time increased in every pair. Baseline times varied substantially between processes. Keep the visual correction and the 65/100 rating. Check the rear cost again with a focused window and a driving route before claiming any performance benefit. No Windows measurements were made.
+Both runs were unfocused throughout measurement. The counts fell in every view but mean frame time increased in every pair. Baseline times varied substantially between processes. Keep the visual correction and the 65/100 rating. The [focused station drive](../test-reviews/sedan-station-route.md) confirmed fewer draws but timing varied with run order. No Windows measurements were made.
