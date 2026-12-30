@@ -194,7 +194,7 @@
 | [forestry_feed_teeth.glb](<../vehicles/forestry_feed_teeth.glb>) | 920 | 1 | 0 |
 | [forestry_harvester_hood.glb](<../vehicles/forestry_harvester_hood.glb>) | 388 | 1 | 0 |
 | [forestry_harvester_tandem_guard.glb](<../vehicles/forestry_harvester_tandem_guard.glb>) | 100 | 1 | 0 |
-| [golf_cart.glb](<../vehicles/golf_cart.glb>) | 8,688 | 6 | 0 |
+| [golf_cart.glb](<../vehicles/golf_cart.glb>) | 9,200 | 6 | 0 |
 | [gullwing.glb](<../vehicles/gullwing.glb>) | 31,780 | 18 | 0 |
 | [harly.glb](<../vehicles/harly.glb>) | 47,276 | 11 | 0 |
 | [heavy_recovery.glb](<../vehicles/heavy_recovery.glb>) | 158,280 | 20 | 0 |

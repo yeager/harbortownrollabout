@@ -101,8 +101,34 @@ def bag(body):
                      LIGHT if i!=4 else DARK,8)
 
 
+def canopy_post(body, side, rear):
+    # Follow the windshield rake up to the header, then turn into a wider roof foot.
+    y0, z0, slope = (.752, .783, .040) if rear else (.967, -.775, .141)
+    rings = []
+    for y, inset, radius in [(y0,0,.033), (y0+.051,0,.03), (1.87,0,.028),
+                             (1.94,.008,.029), (1.986,.029,.033),
+                             (2.016,.063,.041), (2.052,.106,.054)]:
+        z = z0 + slope*(y-y0)
+        rings.append([(side*(.607-inset)+radius*cos(tau*i/10), y,
+                       z+radius*sin(tau*i/10)) for i in range(10)])
+    body.loft(rings, DARK)
+
+
+def wrap_bumper(body):
+    # Keep the centre plate and frame mounts, curl the exposed ends towards the tyres.
+    rings = []
+    for x, sweep, scale in [(-.646,.114,.62),(-.624,.074,.92),(-.572,.036,1),
+                            (-.469,.009,1),(-.31,0,1),(.31,0,1),(.469,.009,1),
+                            (.572,.036,1),(.624,.074,.92),(.646,.114,.62)]:
+        rings.append([(x,.293+h*scale,-1.254+sweep+d*scale) for h,d in
+                      [(-.057,-.062),(-.041,-.086),(.038,-.086),(.057,-.065),
+                       (.057,.061),(.035,.086),(-.036,.086),(-.057,.061)]])
+    body.loft(rings, TYRE)
+
+
 def build():
     car = Vehicle("golf_cart")
+    car.glass.use_backface_culling = True
     car.root.rotation_euler.z = pi
     body = car.static
     panels = Batch()
@@ -117,7 +143,7 @@ def build():
     body.box((0,.43,.891),(.766,.377,.641),TRIM,.05)
     for x in (-.225,.225):
         body.rod((x,.258,-1.268),(x,.258,-.903),.032,TRIM,8)
-    body.box((0,.293,-1.254),(1.255,.115,.173),TYRE,.078)
+    wrap_bumper(body)
     body.box((0,.292,-1.337),(.611,.069,.032),STEEL,.015)
     # Padded bench and arm rests. Both footwells are open to the side.
     body.box((0,.714,.172),(1.307,.112,.509),"e6d3ac",.079)
@@ -128,8 +154,8 @@ def build():
         body.rod((x,.684,.003),(x,.938,.021),.019,STEEL)
         body.box((x,.934,.174),(.084,.052,.418),DARK,.039)
         body.rod((side*.498,.775,.565),(side*.498,1.236,.55),.024,TRIM)
-        body.rod((x,.991,-.772),(x,2.069,-.62),.025,DARK)
-        body.rod((x,.752,.783),(x,2.075,.836),.029,DARK)
+        canopy_post(body, side, False)
+        canopy_post(body, side, True)
         body.rod((x,.762,.76),(x,1.003,.513),.017,STEEL)
         body.box((side*.679,.275,-.245),(.088,.09,.680),STEEL,.034)
     car.windows.loft([[(x,y,z+dz) for x,dz in [(-.602,-.007),(.602,-.007),(.602,.007),(-.602,.007)]]
