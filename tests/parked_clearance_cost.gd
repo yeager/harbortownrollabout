@@ -56,6 +56,7 @@ func _initialize() -> void:
 						reference(poses[i+j], 2.5, 1, boxes, INF)
 			readings[block].append((Time.get_ticks_usec()-start)/400.0)
 		print(amount," vehicles, reference and filtered us ",readings)
+	verify_turn_cells(boxes.duplicate())
 	verify_lanes(boxes)
 	quit()
 
@@ -87,3 +88,41 @@ func verify_lanes(boxes: Array[AABB]) -> void:
 				assert(actual == expected, "Parked clearance mismatch at tick %d for actor %d" % [tick, id])
 				checks += 1
 	print("Parked lane clearance matched ", checks, " queries")
+
+func verify_turn_cells(boxes: Array[AABB]) -> void:
+	var traffic := ParkedTraffic.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 74
+	var checks := 0
+	var empty: Array[AABB] = []
+	var previous := traffic.refresh(empty)
+	assert(previous.is_read_only())
+	for tick in 8:
+		# Include a zero-size obstacle touching a cell edge and a spanning box.
+		boxes[0] = AABB(Vector3(-16 + tick * 8, 0, 16), Vector3.ZERO)
+		boxes[1] = AABB(Vector3(-49, 0, -17), Vector3(99, 2, 34))
+		var snapshot := traffic.refresh(boxes)
+		assert(snapshot.is_read_only() and is_same(snapshot, traffic.refresh(boxes)))
+		assert(is_same(previous, traffic.turn_candidates(previous, Vector3.ZERO, Vector3.ONE)))
+		for i in 1024:
+			var center := Vector3(rng.randf_range(-80, 80), 0, rng.randf_range(-80, 80))
+			if i < 128:
+				center = Vector3((i % 9 - 4) * 16, 0, (i % 7 - 3) * 16)
+			var extent: Vector3 = Vector3.ONE * [0.0, .001, 3.5, 7.999, 8.0, 11.0][i % 6]
+			var low := center - extent
+			var high := center + extent
+			var nearby := traffic.turn_candidates(snapshot, low, high)
+			if extent.x >= 8.0:
+				assert(is_same(nearby, snapshot))
+			assert(overlapping(nearby, low, high) == overlapping(boxes, low, high))
+			checks += 1
+		previous = snapshot
+	assert(traffic.refresh(empty).is_empty())
+	print("Parked turn candidates matched ", checks, " ordered scans")
+
+func overlapping(boxes: Array[AABB], low: Vector3, high: Vector3) -> Array[AABB]:
+	var hits: Array[AABB] = []
+	for box in boxes:
+		if box.position.x <= high.x and box.end.x >= low.x and box.position.z <= high.z and box.end.z >= low.z:
+			hits.append(box)
+	return hits

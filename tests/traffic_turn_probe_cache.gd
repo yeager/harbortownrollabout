@@ -120,5 +120,6 @@ func check_tick(game, item: Dictionary, vehicles: Array[Dictionary], travel: flo
 	var distance := fposmod(float(item.distance) + travel, length)
 	var point := route.sample_baked(distance)
 	var direction := point.direction_to(route.sample_baked(fposmod(distance + .12, length)))
-	assert(game._traffic_turn_limit(item, travel, parked, supports, poses, sizes, driver,
+	var snapshot: Array[AABB] = game.parked_traffic.refresh(parked)
+	assert(game._traffic_turn_limit(item, travel, snapshot, supports, poses, sizes, driver,
 			length, point, direction) == expected, "Tick snapshot changed allowed travel")

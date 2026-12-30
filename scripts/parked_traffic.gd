@@ -56,15 +56,47 @@ var _radius := 0.0
 var _extent := 0.0
 var _lanes: Dictionary[int, Lane] = {}
 
-func refresh(boxes: Array[AABB]) -> void:
-	if boxes == _bounds:
-		return
+# Index each obstacle in every cell a turning vehicle could reach from its
+# centre. Preserve insertion order for the exact footprint tests.
+const TURN_CELL := 16.0
+const TURN_MARGIN := 8.0
+var _turn_cells: Dictionary[Vector2i, Array] = {}
+var _empty: Array[AABB] = []
+
+func refresh(boxes: Array[AABB]) -> Array[AABB]:
+	if _bounds.is_read_only() and boxes == _bounds:
+		return _bounds
 	_bounds = boxes.duplicate()
 	_radius = prepare(_bounds, _centers)
 	_extent = 0.0
 	for center in _centers:
 		_extent = maxf(_extent, center.length())
 	_lanes.clear()
+	_bounds.make_read_only()
+	_turn_cells.clear()
+	for box in _bounds:
+		var low := box.position - Vector3.ONE * TURN_MARGIN
+		var high := box.end + Vector3.ONE * TURN_MARGIN
+		for x in range(floori(low.x / TURN_CELL), floori(high.x / TURN_CELL) + 1):
+			for z in range(floori(low.z / TURN_CELL), floori(high.z / TURN_CELL) + 1):
+				var key := Vector2i(x, z)
+				if not _turn_cells.has(key):
+					var cell: Array[AABB] = []
+					_turn_cells[key] = cell
+				_turn_cells[key].append(box)
+	return _bounds
+
+func turn_candidates(boxes: Array[AABB], low: Vector3, high: Vector3) -> Array[AABB]:
+	# External queries may pass arbitrary boxes. Only use the index for the
+	# immutable snapshot returned by refresh, including on repeated samples.
+	if not is_same(boxes, _bounds):
+		return boxes
+	var center := (low + high) * .5
+	if maxf(center.x - low.x, high.x - center.x) >= TURN_MARGIN \
+		or maxf(center.z - low.z, high.z - center.z) >= TURN_MARGIN:
+		return boxes
+	var key := Vector2i(floori(center.x / TURN_CELL), floori(center.z / TURN_CELL))
+	return _turn_cells.get(key, _empty)
 
 func lane_clearance(id: int, pose: Transform3D, reach: float, half_width: float, gap: float) -> float:
 	var lane: Lane = _lanes.get(id)

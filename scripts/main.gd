@@ -24602,7 +24602,7 @@ func _traffic_turn_sample_clear(item: Dictionary, position: Vector3, direction: 
 	var extent := pose.basis.x.abs() * half.x + pose.basis.z.abs() * half.y
 	var low := position - extent - Vector3.ONE * .001
 	var high := position + extent + Vector3.ONE * .001
-	for box in parked_bounds:
+	for box in parked_traffic.turn_candidates(parked_bounds, low, high):
 		if box.position.x > high.x or box.end.x < low.x or box.position.z > high.z or box.end.z < low.z:
 			continue
 		var other := Transform3D(Basis.IDENTITY, box.get_center())
@@ -24709,7 +24709,7 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 	var responding := _responding_road_vehicles()
 	var parked_bounds := _visible_parked_bounds()
 	parked_bounds.append_array(bucket_jobs.support_clearances)
-	parked_traffic.refresh(parked_bounds)
+	var turn_bounds := parked_traffic.refresh(parked_bounds)
 	if rail_bodies.is_empty():
 		rail_bodies = tram.rail_bounds()
 	var occupied_rail := street_signals.occupied_rail_crossings(rail_bodies)
@@ -24940,7 +24940,7 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 		var direction := next_position.direction_to(route.sample_baked(fposmod(next_distance + .12, length)))
 		var travel := requested
 		if requested > 0.0:
-			travel = _traffic_turn_limit(item, requested, parked_bounds, supports, poses, sizes, driver,
+			travel = _traffic_turn_limit(item, requested, turn_bounds, supports, poses, sizes, driver,
 				length, next_position, direction)
 		if travel > 0 and dumper_step != Vector3.ZERO and player_driving and vehicle_index == DUMPER:
 			var radius := 10.0 + reach + half_width + travel + dumper_step.length()
