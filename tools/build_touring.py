@@ -67,6 +67,11 @@ def wheel_set(car,kind,axles,track,r):
             for y in (.02,.144):
                 car.static.rod((s*.31,r+y,z+.091),(s*track,r+.011,z),.032,TRIM)
 
+    if kind == TRAIL:
+        # Share the running gear mesh without registering a fifth rolling pivot.
+        spare = attach(bpy.data.objects.new("Tailgate spare",mesh),car.root,(.113,1.089,2.337))
+        spare.rotation_euler.z = -pi/2
+
 
 def pane(car, points, delta, post=.026, tint=BLACK):
     car.windows.loft([points,[tuple(Vector(v)+Vector(delta)) for v in points]],"99bbce")
@@ -85,7 +90,7 @@ def cabin(car,paint,kind,deck,belt):
     a,b,c,d,top,tail,w = {
         SS:(-1.033,-.18,.711,1.727,1.648,1.633,.69),
         SUV:(-.897,-.672,2.009,2.079,1.948,1.941,.81),
-        TRAIL:(-1.024,-.448,1.953,2.067,1.945,1.95,.788),
+        TRAIL:(-1.024,-.448,1.818,2.067,1.945,1.95,.788),
         TRUCK:(-1.005,-.55,.56,.594,1.951,1.946,.794),
         MUSCLE:(-1.012,-.338,1.201,1.891,1.637,1.491,.694),
         GT:(-1.112,-.215,1.02,1.703,1.648,1.545,.692),
@@ -110,11 +115,21 @@ def cabin(car,paint,kind,deck,belt):
         body.box((s*1.006,belt+.148,a+.225),(.192,.128,.116),BLACK,.051)
         body.box((s*1.006,belt+.148,a+.284),(.16,.103,.015),LIGHT,.006)
         posts = [] if truck or kind in (GT,SS) else [.443]
-        if kind in (SUV,TRAIL):
+        if kind == SUV:
             posts.append(1.256)
+        if kind == TRAIL:
+            # The rising rear door edge houses a recessed vertical pull.
+            def quarter(y, zz, offset=0):
+                return (s*(x+(w-x)*(y-belt)/(tail-belt)+offset),y,zz)
+            body.loft([[quarter(y,zz,offset) for y,zz in
+                        [(belt,1.078),(belt,1.312),(tail,1.56),(tail,1.428)]]
+                       for offset in (-.032,.021)],BLACK)
+            body.rod(quarter(1.373,1.247,.026),quarter(1.564,1.326,.026),.031,TRIM)
+            body.rod(quarter(1.395,1.23,.046),quarter(1.552,1.296,.046),.014,STEEL)
+            body.box((s*.921,belt-.177,1.122),(.011,.207,.012),TRIM)
         for p in posts:
             body.rod((s*x,belt,p),(s*w,top+.011,p-.064),.046,BLACK)
-        for p in ([.403,1.212] if kind in (SUV,TRAIL) else [.39]):
+        for p in ([.403,1.212] if kind==SUV else [.39]):
             body.box((s*.932,belt-.145,p-.148),(.041,.045,.186),CHROME if truck or kind==MUSCLE else BLACK,.013)
             body.box((s*.921,belt-.174,p),(.011,.269,.012),TRIM)
         car.operator((s*.405,deck+.377,.097),wheel=s<0,lever=False)
@@ -372,21 +387,29 @@ def lamps(car,paint,kind,nose,end,head,tail,reverse):
         for s in (-1,1):
             head.box((s*.695,1.035,nose-.029),(.29,.194,.039),"ffffff",.016)
             body.box((s*.812,.856,nose-.024),(.167,.074,.026),"ffa823")
-            body.rod((s*.347,.427,nose-.099),(s*.347,.898,nose-.051),.031,TRIM)
+            body.rod((s*.347,.427,nose-.099),(s*.347,.819,nose-.075),.031,TRIM)
             body.rod((s*.61,1.958,1.704),(s*.61,2.069,1.704),.034,TRIM)
             body.rod((s*.61,1.958,-.24),(s*.61,2.069,-.24),.034,TRIM)
             body.rod((s*.61,2.061,-.24),(s*.61,2.061,1.704),.031,BLACK)
-        body.rod((-.837,.865,nose-.059),(.837,.865,nose-.059),.03,STEEL)
-    if kind in (SUV,TRAIL):
+        body.rod((-.515,.813,nose-.075),(.515,.813,nose-.075),.03,STEEL)
+    if kind==TRAIL:
+        # Twin hinges and a braced swing-away frame under the full-size spare.
+        for y in (.938,1.164):
+            body.box((.764,y,2.124),(.157,.109,.081),TRIM,.019)
+            body.rod((.759,y-.081,2.171),(.759,y+.081,2.171),.038,BLACK,12)
+            body.rod((.759,y,2.173),(.299,1.058,2.144),.031,TRIM)
+        body.rod((.759,.948,2.171),(.759,1.152,2.171),.022,STEEL)
+        body.rod((.386,1.054,2.142),(-.465,1.054,2.142),.034,TRIM)
+        body.box((-.462,1.051,2.121),(.121,.135,.087),BLACK,.018)
+        body.rod((.113,1.089,2.101),(.113,1.089,2.211),.115,BLACK,16)
+        body.box((-.568,.903,2.118),(.368,.112,.044),BLACK,.017)
+        body.box((-.568,.903,2.143),(.344,.086,.012),LIGHT)
+        body.rod((-.626,1.311,2.061),(-.174,1.442,2.019),.016,BLACK)
+    elif kind==SUV:
         body.rod((0,1.077,2.08),(0,1.077,2.396),.401,BLACK,40)
         body.ring((0,1.077,2.366),(0,0,1),.384,.024,STEEL,40,6)
         body.rod((0,1.077,2.385),(0,1.077,2.42),.355,TRIM,40)
-        if kind==TRAIL:
-            for i in range(6):
-                a = tau*i/6
-                body.rod((0,1.077,2.412),(.261*cos(a),1.077+.261*sin(a),2.42),.026,LIGHT)
-        else:
-            body.ring((0,1.077,2.42),(0,0,1),.144,.009,LIGHT,28,6)
+        body.ring((0,1.077,2.42),(0,0,1),.144,.009,LIGHT,28,6)
 
 
 def build(kind):

@@ -275,7 +275,7 @@
 | [traffic_suv_blue.glb](<../vehicles/traffic_suv_blue.glb>) | 95,728 | 45 | 0 |
 | [traffic_suv_silver.glb](<../vehicles/traffic_suv_silver.glb>) | 96,366 | 45 | 0 |
 | [trail_buggy.glb](<../vehicles/trail_buggy.glb>) | 8,474 | 5 | 0 |
-| [trail_suv.glb](<../vehicles/trail_suv.glb>) | 11,260 | 6 | 0 |
+| [trail_suv.glb](<../vehicles/trail_suv.glb>) | 10,832 | 6 | 0 |
 | [tram_cab.glb](<../vehicles/tram_cab.glb>) | 8,815 | 5 | 0 |
 | [tram_centre_bogie.glb](<../vehicles/tram_centre_bogie.glb>) | 18,564 | 4 | 0 |
 | [tram_full_length.glb](<../vehicles/tram_full_length.glb>) | 149,530 | 40 | 0 |

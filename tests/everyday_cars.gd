@@ -191,9 +191,21 @@ func run() -> void:
 			game.mouse_steering = 0.0
 			game.steering = 0.0
 			game.mouse_gas = true
+			var spare: MeshInstance3D
+			var mount: Transform3D
+			if id == game.TRAIL_SUV:
+				spare = game.vehicle_model.find_child("Tailgate spare",true,false) as MeshInstance3D
+				var wheel := game.vehicle_model.find_child("Tire and alloy*",true,false) as MeshInstance3D
+				check(spare and wheel and spare.mesh == wheel.mesh, ["shared spare",id])
+				if spare:
+					mount = body.global_transform.affine_inverse() * spare.global_transform
 			var start := body.position
 			for frame in 36: game._process(1.0/60)
 			game.mouse_gas = false
+			if spare:
+				var driven := body.global_transform.affine_inverse() * spare.global_transform
+				check(driven.basis.is_equal_approx(mount.basis) and driven.origin.distance_to(mount.origin)<.001,
+						["fixed spare",id])
 			check(body.position.distance_to(start)>.12, ["movement",id])
 			game.speed = 0
 			game._save_checkpoint()
