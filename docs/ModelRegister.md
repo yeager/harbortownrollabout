@@ -1,6 +1,6 @@
 # Runtime mesh source register
 
-288 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
+289 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
 
 ## Characters (29)
 
@@ -36,7 +36,7 @@
 | [UpperSleeve.obj](<../characters/UpperSleeve.obj>) | 768 | — | — |
 | [commuter.glb](<../characters/commuter.glb>) | 24,472 | 1 | 3 |
 
-## Environment (108)
+## Environment (109)
 
 | Source | Triangles | Materials | Images |
 | --- | ---: | ---: | ---: |
@@ -134,6 +134,7 @@
 | [station_canopy.glb](<../environment/station_canopy.glb>) | 508 | 4 | 0 |
 | [station_entrance_awning.glb](<../environment/station_entrance_awning.glb>) | 236 | 1 | 0 |
 | [station_front.glb](<../environment/station_front.glb>) | 1,096 | 2 | 0 |
+| [tariff_display.obj](<../environment/tariff_display.obj>) | 40 | — | — |
 | [toy_canopy.glb](<../environment/toy_canopy.glb>) | 1,308 | 6 | 0 |
 | [toy_plush.glb](<../environment/toy_plush.glb>) | 5,132 | 5 | 0 |
 | [toy_rail.glb](<../environment/toy_rail.glb>) | 2,702 | 6 | 0 |

@@ -1,0 +1,31 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="446" height="611" viewBox="0 0 446 611">
+  <defs>
+    <linearGradient id="rail" x2="0" y2="100%">
+      <stop stop-color="#65727b"/>
+      <stop offset=".35" stop-color="#3e4950"/>
+      <stop offset="1" stop-color="#222d32"/>
+    </linearGradient>
+    <g id="row">
+      <rect x="7" y="-68" width="432" height="136" rx="8" fill="#192126" stroke="#859499" stroke-width="2"/>
+      <rect x="11" y="-64" width="424" height="128" rx="6" fill="#091418"/>
+      <path d="M17 -59 H429 L368 -30 H17Z" fill="#142326"/>
+      <path d="M18 60 H428" stroke="#37484c" stroke-width="2"/>
+      <g fill="#a5b3b6">
+        <circle cx="18" cy="-57" r="3"/><circle cx="428" cy="-57" r="3"/>
+        <circle cx="18" cy="57" r="3"/><circle cx="428" cy="57" r="3"/>
+      </g>
+    </g>
+  </defs>
+  <rect width="446" height="611" fill="#adbbbf"/>
+  <rect x="4" y="3" width="438" height="605" fill="url(#rail)"/>
+  <use xlink:href="#row" y="73"/>
+  <use xlink:href="#row" y="228"/>
+  <use xlink:href="#row" y="383"/>
+  <use xlink:href="#row" y="538"/>
+  <g stroke-width="10" stroke-linecap="round">
+    <path d="M23 33v80 M423 33v80" stroke="#29c475"/>
+    <path d="M23 188v80 M423 188v80" stroke="#ed563b"/>
+    <path d="M23 343v80 M423 343v80" stroke="#a8b2bc"/>
+    <path d="M23 498v80 M423 498v80" stroke="#f6b82c"/>
+  </g>
+</svg>

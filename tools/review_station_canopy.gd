@@ -15,7 +15,7 @@ func run() -> void:
 	var roof := game.get_node("station_canopy/StationCanopy/Soffit") as MeshInstance3D
 	var bounds := roof.global_transform * roof.get_aabb()
 	print("Canopy bounds ", bounds)
-	assert(bounds.position.distance_to(Vector3(-140.12,4.34,9.38)) < .003)
+	assert(bounds.position.distance_to(Vector3(-140.12,4.34,10.23)) < .003)
 	assert(bounds.size.distance_to(Vector3(16.24,.705,9.24)) < .003)
 	var ribbons := 0
 	for surface in roof.mesh.get_surface_count():

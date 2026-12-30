@@ -8239,7 +8239,8 @@ func _build_petrol_station(center: Vector3) -> void:
 		Vector3(forecourt.get_center().x,-.08,forecourt.get_center().y), Color("#616567")).material_override = road_finish
 	_build_ev_charge_bay()
 	var canopy := preload("res://environment/station_canopy.glb").instantiate() as Node3D
-	canopy.position = center + Vector3(-2, 4.34, -3)
+	# Clear the price tower while keeping both pump islands under cover.
+	canopy.position = center + Vector3(-2, 4.34, -2.15)
 	add_child(canopy)
 	var soffit := canopy.get_node("StationCanopy/Soffit") as MeshInstance3D
 	for surface in soffit.mesh.get_surface_count():
@@ -8247,7 +8248,7 @@ func _build_petrol_station(center: Vector3) -> void:
 			soffit.set_surface_override_material(surface, _entry_light_diffuser())
 	for yaw: float in [PI,0.0,PI*.5,-PI*.5]:
 		var outward := Vector3.BACK.rotated(Vector3.UP,yaw)
-		var sign_center := center+Vector3(-2,5.70,-3)+outward*(7.55 if absf(outward.x)>.5 else 4.06)
+		var sign_center := canopy.position + Vector3.UP * 1.36 + outward*(7.55 if absf(outward.x)>.5 else 4.06)
 		var plaque := _make_box("Roof nameboard",Vector3(5.25,.93,.14),sign_center,Color("#802930"))
 		plaque.rotation.y=yaw
 		if "--station-sign-occluders" in OS.get_cmdline_user_args():
@@ -8259,15 +8260,26 @@ func _build_petrol_station(center: Vector3) -> void:
 	var tower := center+Vector3(-8.35,0,-8)
 	_make_roadside_solid("Price tower",Vector3(.45,6.4,1.85),tower+Vector3.UP*3.2,graphite)
 	tower_lightbox = _material(gold,.48,true)
+	var display := MeshInstance3D.new()
+	display.name = "Tariff display"
+	display.position = tower + Vector3.UP * 3.91
+	display.mesh = preload("res://environment/tariff_display.obj")
+	var metal := _material(Color.WHITE, .38)
+	metal.albedo_texture = preload("res://environment/tariff_display.svg")
+	metal.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	metal.texture_repeat = false
+	display.material_override = metal
+	add_child(display)
 	_make_box("Tower crown",Vector3(.51,1.18,1.97),tower+Vector3.UP*5.87,gold).material_override = tower_lightbox
 	for side: float in [-1.0,1.0]:
 		var yaw := side*PI*.5
 		_size_world_sign(_station_sign("HARBOR FUEL",tower+Vector3(side*.27,5.87,0),.0038,graphite,yaw), 1.85)
 		var listings := ["tower_95", "tower_98", "tower_D", "24 h"]
 		for row in listings.size():
-			var panel := tower+Vector3(side*.24,4.84-row*.62,0)
-			_make_box("Tariff panel",Vector3(.035,.51,1.73),panel,Color("#172327"))
-			_size_world_sign(_station_sign(listings[row],panel+Vector3(side*.024,0,0),.004,cream,yaw,self,row < 3),1.65)
+			var at := tower + Vector3(side * .266, 4.84 - row * .62, 0)
+			var ink := Color("#ffcf66") if row < 3 else cream
+			var readout := _station_sign(listings[row], at, .0046, ink, yaw, self, row < 3)
+			_size_world_sign(readout, 1.52)
 		var poster := Node3D.new()
 		poster.position = tower + Vector3(side*.25,1.73,0)
 		poster.rotation.y = yaw

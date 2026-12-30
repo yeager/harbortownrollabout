@@ -238,3 +238,30 @@ A headless test built 24 assemblies per sample, including creation of the shared
 [Six in-game views](../verification/station-nozzle-meshes.jpg) with the cabinet trial removed. In the paused city, compare separate copies of the four meshes against shared resources with identical surface arrays. Both sides of the rack, centre lane, shop approach and night close-up matched exactly. The oblique view differed at one pixel out of 729,600 with a maximum channel change of 25. Draw counts matched in all six pairs. The wrapper reported status 143 while Godot was still running. Godot completed all 48 samples and 12 captures with no logged errors. The graphical pump test ran concurrently during part of this comparison. The mixed frame times do not establish an FPS improvement on Linux or Windows.
 
 The headless and graphical pump price scenarios checked all seven languages, all 24 nozzles, the three grade finishes and the wash lane. The test requires 24 uses of each shared mesh and eight uses of each grip finish.
+
+## Roadside prices and canopy clearance
+
+The [fuel price totems at Hellopro](https://www.hellopro.fr/panneau-affichage-prix-carburant-2018768-fr-1-feuille.html) and [Bever Innovations LED display brochure, page 3](https://docs.beverinnovations.com/brochures/FUEL_BROCHURE_LED%20Price%20Displays_PT.pdf#page=3) informed the stacked prices and dark display panels. The indexed image descriptions informed the design. The artwork, casing, amber figures and side markers are original. Green and red match the petrol grade colours. Light grey distinguishes diesel from its black background. Grade names remain visible independently of colour.
+
+The old canopy extended 0.545 m into the tower body and hid part of the 95 row. The canopy and four roof signs moved 0.85 m toward the shop. The tower now clears the roof by 0.245 m at the widest point of its crown in plan. Both pump islands retain at least a metre of cover along their length. Columns, lamps, pump positions, driveways, collision boxes and the price source stay in place.
+
+Rebuild the two bevelled cases with `python3 tools/build_tariff_display.py` using Bob 1.3.1. The script maps the same [original artwork](../../environment/tariff_display.svg) upright on each side. Blender 5.3.1 checked the delivered OBJ for 40 contiguous edges, positive enclosed volume and one UV layer. The imported asset replaces eight boxes with one surface and 40 triangles instead of 96. The pump scenario checks the mesh, texture mipmaps, row markers, canopy clearance, both price faces and the widths and values in all seven languages.
+
+[Before and after, left and right](../verification/tariff-display.jpg). Godot NG 26443087b on Linux Compatibility, eight llvmpipe workers at 960 × 760, 55° field of view and 95 m far plane. The paused city switched the display, label formatting and canopy assembly together in ABBA BAAB order. Medians use four blocks per variant with four settling and eight measured frames per block. The price test used separate cores during startup.
+
+| View | Draws before → after | Frame time before → after |
+|---|---:|---:|
+| East approach | 6833 → 6819 | 171.04 → 128.84 |
+| East pavement | 8601 → 8579 | 219.86 → 226.38 |
+| East close | 6055 → 6039 | 194.21 → 188.12 |
+| West close | 2156 → 2136 | 77.59 → 78.69 |
+| West approach | 3192 → 3178 | 100.49 → 101.21 |
+| Forecourt | 1775 → 1753 | 101.81 → 101.10 |
+| East night | 6459 → 6450 | 165.04 → 180.95 |
+| West night | 5113 → 5099 | 149.33 → 148.16 |
+
+Frame times varied by camera. These results do not establish a general frame rate improvement or Windows performance.
+
+Both approaches now show the complete grade and amount, even in the close views where the roof previously intersected the display. Draws fell by 9–22 across the eight views. The east approach had a large timing spread and the first samples overlapped the end of the price test. Four medians fell and four rose.
+
+The clear sightlines and framed, contrasting tariff rows raise design fidelity from 55 to 60. The display still uses continuous text rather than individual LED elements. The crown and advertising graphic have basic silhouettes and the shop windows still lack reflected street detail. Shape 65, detail 65, colour 70, material 60, likeness 60 and game fit 70. Provisional **60/100**.

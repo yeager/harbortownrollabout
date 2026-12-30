@@ -9,6 +9,7 @@ func check_prices() -> void:
 	_check_shop(game)
 	_check_nozzles(game)
 	_check_keypads(game)
+	_check_tariff_mesh(game)
 	var optimized_pumps := 0
 	for child in game.get_children():
 		if not child.has_meta("static_detail_counts"):
@@ -80,12 +81,69 @@ func check_prices() -> void:
 	print("All eight pump displays and twenty-four nozzle prices matched their grades in all seven languages.")
 	game._finish_quit()
 
+func _check_tariff_mesh(game: Node) -> void:
+	var display := game.get_node("Tariff display") as MeshInstance3D
+	var tower := game.get_node("Price tower") as MeshInstance3D
+	var housing := tower.transform * tower.get_aabb()
+	var bounds := display.transform * display.get_aabb()
+	assert(display.mesh.get_surface_count() == 1 and display.mesh.get_faces().size() == 40 * 3)
+	assert(display.get_aabb().size.is_equal_approx(Vector3(.515, 2.48, 1.82)))
+	assert(absf(bounds.get_center().y - 3.91) < .001)
+	assert(bounds.position.z > housing.position.z and bounds.end.z < housing.end.z)
+	assert(bounds.position.y > 2.52 and bounds.end.y < 5.28)
+	var roof := game.get_node("station_canopy/StationCanopy/Soffit") as MeshInstance3D
+	var cover := roof.global_transform * roof.get_aabb()
+	var crown := game.get_node("Tower crown") as MeshInstance3D
+	var cap := crown.transform * crown.get_aabb()
+	assert(cover.position.z > maxf(bounds.end.z, cap.end.z) + .20)
+	var island_mesh := (game.get_node("Pump island") as MeshInstance3D).mesh
+	var islands := 0
+	for island in game.get_children():
+		if not island is MeshInstance3D or island.mesh != island_mesh:
+			continue
+		islands += 1
+		var pad: AABB = island.transform * island.get_aabb()
+		assert(pad.position.z > cover.position.z + 1 and pad.end.z < cover.end.z - 1)
+		assert(pad.position.x > cover.position.x and pad.end.x < cover.end.x)
+	assert(islands == 2)
+	var data := display.mesh.surface_get_arrays(0)
+	var corners := [0, 0]
+	for i in data[Mesh.ARRAY_VERTEX].size():
+		var vertex: Vector3 = data[Mesh.ARRAY_VERTEX][i]
+		var normal: Vector3 = data[Mesh.ARRAY_NORMAL][i]
+		if absf(normal.x) < .99 or absf(vertex.x) < .25:
+			continue
+		var uv: Vector2 = data[Mesh.ARRAY_TEX_UV][i]
+		assert(normal.x * vertex.x > .25)
+		assert(absf(uv.x - (.5 - signf(vertex.x) * vertex.z / 1.784)) < .001)
+		assert(absf(uv.y - (.5 - vertex.y / 2.444)) < .001)
+		corners[int(vertex.x > 0)] += 1
+	assert(corners[0] >= 4 and corners[1] >= 4)
+	if DisplayServer.get_name() != "headless":
+		var image: Image = display.material_override.albedo_texture.get_image()
+		assert(image.has_mipmaps())
+		for row in 4:
+			var y := 73 + row * 155
+			assert(image.get_pixel(23, y).is_equal_approx(image.get_pixel(423, y)))
+			assert(image.get_pixel(223, y).v < .15)
+			assert(image.get_pixel(23, y).v > .55)
+
 func check_displays(game: Node, locale: String) -> bool:
 	var tower := {}
+	var sides := [0, 0]
+	var display := game.get_node("Tariff display") as MeshInstance3D
 	var prices: Array[Label3D] = []
 	var meters: Array[Label3D] = []
 	for label: Label3D in game.station_readouts:
 		if label.get_parent() == game:
+			var at := display.to_local(label.global_position)
+			var row := ["tower_95", "tower_98", "tower_D"].find(game.station_readouts[label])
+			assert(row >= 0 and absf(at.y - (.93 - row * .62)) < .001)
+			assert(absf(absf(at.x) - .266) < .001 and absf(at.z) < .001)
+			assert(label.basis.z.x * at.x > .265)
+			var font := label.font if label.font else ThemeDB.fallback_font
+			assert(font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size).x * label.pixel_size <= 1.521)
+			sides[int(at.x > 0)] += 1
 			var fields := label.text.split(" ", false)
 			tower[fields[0]] = label.text.substr(fields[0].length()).strip_edges()
 		elif label.text.ends_with("/L"):
@@ -99,6 +157,7 @@ func check_displays(game: Node, locale: String) -> bool:
 		"en": expected = {"95":"£1.45", "98":"£1.55", "D":"£1.49"}
 		"sv": expected = {"95":"17,90 kr", "98":"18,90 kr", "D":"17,50 kr"}
 		"nb": expected = {"95":"19,90 kr", "98":"20,90 kr", "D":"19,50 kr"}
+	assert(sides == [3, 3])
 	if tower != expected:
 		printerr("Incorrect local tariff in ",locale,": ",tower)
 		return false
