@@ -107,3 +107,9 @@ Pinned Godot NG 26443087b on Linux llvmpipe, Compatibility, 960 × 760, paused s
 Linux Godot NG 26443087b, Compatibility, eight llvmpipe workers, 960 × 760, paused simulation and 45 m far plane. Four six-frame blocks per variant after four settling frames per switch measured 62.31 → 54.06, 62.61 → 56.53, 54.14 → 46.94 and 75.66 → 69.02 ms for the four daylight views in image order.
 
 A daylight camera approached from local (0, 1.6, 24) towards (0, 1.6, 12) in 25 cm steps looking at (0, 2, 9). After a warm traversal, four passes in revised/original/original/revised order each settled for twelve frames then measured 49. Mean draws stayed at 2,443 and primitives at 74,448. Median frame time fell from 66.55 to 63.83 ms. Throughput rose from 14.92 to 15.20 FPS. This small result covers one Linux software camera path only.
+
+## Sliding frame fit
+
+The [SL500 SE slim door](https://www.assaabloyentrance.com/global/en/solutions/products/automatic-doors/sliding-doors/sliding-door-systems/slim-doors/assa-abloy-sl500-se) provides a framed sliding entrance reference. Dimensions follow the game's existing opening and travel. The closed stiles now meet across the previous 17 mm gap. Reducing the jamb depth from 160 to 82 mm replaces 32.5 mm of overlap with 6.5 mm clearance. Hangers now reach 4 mm into the housing across the former 22 mm air gap.
+
+[Original left and revised right](../verification/mall-closing.jpg) shows exterior and interior crops in daylight and at night on Linux Compatibility, Godot NG 26443087b. The shopping centre scenario checked both entrances, their moving frames and walker passage. No new mesh instances or changes to walking bounds. The fictional facade layout still limits reference similarity to 55/100.

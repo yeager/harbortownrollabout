@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit shopping centre sliding frames, jambs and hangers](model-reviews/shopping-centre.md#sliding-frame-fit)
 - [x] [Narrow roadside recovery camera clearance checks](test-reviews/camera-obstacle-grid.md#roadside-recovery)
 - [x] [Limit excavator clearance tests to nearby obstacles](test-reviews/excavator-clearance.md)
 - [x] [Skip distant bridge sections when positioning the ferry camera](test-reviews/camera-obstacle-grid.md#ferry-bridge-clearance)

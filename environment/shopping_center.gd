@@ -307,7 +307,7 @@ func _entrance(side: float) -> void:
 		pane.material_override = entry_glass
 		pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for x in [-2.34,-1.43,1.43,2.34]:
-		_box("Aluminium entrance jamb",Vector3(.072,2.81,.16),Vector3(x,1.43,side*WALL_Z),INK)
+		_box("Aluminium entrance jamb %s %s" % [side, x],Vector3(.072,2.81,.082),Vector3(x,1.43,side*WALL_Z),INK)
 	_door_operator(side)
 	_entrance_threshold(side)
 	for i in 2:
@@ -318,13 +318,13 @@ func _entrance(side: float) -> void:
 		var pane: MeshInstance3D = city._make_box("Clear moving door glass",Vector3(1.33,2.49,.044),Vector3(0,1.40,0),WHITE,false,leaf)
 		pane.material_override = entry_glass
 		pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		for x in [-.685,.685]:
-			city._make_box("Moving door stile",Vector3(.053,2.68,.085),Vector3(x,1.40,0),INK,false,leaf)
+		for x in [-.69,.69]:
+			city._make_box("Moving door stile %s" % x,Vector3(.06,2.68,.085),Vector3(x,1.40,0),INK,false,leaf)
 		for y in [.123,2.676]:
 			city._make_box("Moving door rail",Vector3(1.40,.11,.08),Vector3(0,y,0),INK,false,leaf)
 		for x in [-.48,.48]:
-			city._make_box("Sliding leaf hanger bracket %s" % x,Vector3(.12,.046,.048),
-				Vector3(x,2.744,0),Color("#8b9a98"),false,leaf)
+			city._make_box("Sliding leaf hanger bracket %s" % x,Vector3(.12,.072,.048),
+				Vector3(x,2.757,0),Color("#8b9a98"),false,leaf)
 		door.obstacles.append(city.building_bounds.size())
 		city.building_bounds.append(AABB())
 	_pose_entrance(door)

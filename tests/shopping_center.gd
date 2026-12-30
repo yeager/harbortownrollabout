@@ -279,11 +279,21 @@ func verify() -> void:
 		game.weather.intensity = original_rain
 		game.weather.wind_load = original_wind
 		game.weather.season = original_season
+		var jambs: Array[Node] = mall.find_children("Aluminium entrance jamb*", "MeshInstance3D", false, false)
+		assert(jambs.size() == 8)
 		for leaf: Node3D in entrance.leaves:
+			var stiles := leaf.find_children("Moving door stile*", "MeshInstance3D", false, false)
+			assert(stiles.size() == 2)
+			for stile: MeshInstance3D in stiles:
+				var half := stile.get_aabb().size * .5
+				assert(is_equal_approx(absf(stile.position.x) + half.x, .72))
+				for jamb: MeshInstance3D in jambs:
+					assert(absf(mall.to_local(jamb.global_position).z - entrance.frame.position.z - leaf.position.z) > half.z + jamb.get_aabb().size.z * .5)
 			var hangers := leaf.find_children("Sliding leaf hanger bracket*", "MeshInstance3D", false, false)
 			assert(hangers.size() == 2)
 			for hanger: MeshInstance3D in hangers:
 				var at: Vector3 = mall.to_local(hanger.global_position)
+				assert(at.y + hanger.get_aabb().size.y * .5 >= 2.789)
 				assert(absf(at.x) + hanger.get_aabb().size.x * .5 < 2.70)
 				assert(is_equal_approx(at.z, entrance.frame.position.z - side * .09))
 		game.walker.global_position = threshold+Vector3.BACK*side*2.15
