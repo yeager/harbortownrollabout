@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Skip hidden faces on 459 closed A-tractor surfaces and check all imported detail levels and city views](test-reviews/a-tractor-backfaces.md).
 - [x] [Recover A-tractor panel highlights in sunlight and check factory and workshop colours](model-reviews/mixed-fleet.md#satin-white-in-direct-sun).
 - [x] [Group moving A-tractor fasteners by wheel and verify the assembled model and city replay](test-reviews/traffic-tractor-distance.md#rolling-fasteners-on-the-traffic-a-tractor).
 - [x] [Fit four south quay ship lines around the bollards, share the meshes and verify clearance during wake tests](model-reviews/quay-bollard-eyes.md).
