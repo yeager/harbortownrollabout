@@ -15958,34 +15958,57 @@ func _build_police_cycle_parking(station: Node3D) -> void:
 		lamp.name = "Cycle parking downlight %s" % z
 		lamp.basis = Basis.looking_at(Vector3(-7.23,-.05,z)-lamp.position)
 		lamp.spot_angle = 43.0
+	var hoop := _police_cycle_hoop_mesh()
+	var anchors := _police_cycle_anchors()
 	for z in [-3.02,-.94,1.14,3.22]:
 		var rack := Node3D.new()
 		rack.name = "Cycle parking hoop"
 		rack.position = Vector3(-7.51,-.055,z)
 		rack.rotation.y = PI*.5
 		station.add_child(rack)
-		var curve := Curve3D.new()
-		curve.add_point(Vector3(-.29,.033,0))
-		curve.add_point(Vector3(-.29,.63,0), Vector3(0,-.16,0), Vector3(0,.085,0))
-		curve.add_point(Vector3(-.15,.77,0), Vector3(-.085,0,0))
-		curve.add_point(Vector3(.15,.77,0), Vector3.ZERO, Vector3(.085,0,0))
-		curve.add_point(Vector3(.29,.63,0), Vector3(0,.085,0), Vector3(0,-.16,0))
-		curve.add_point(Vector3(.29,.033,0))
 		var tube := MeshInstance3D.new()
-		tube.mesh = _police_cycle_hoop_mesh(curve)
+		tube.mesh = hoop
 		tube.material_override = galvanized
 		rack.add_child(tube)
 		for foot in [-.29,.29]:
 			_make_box("Hoop mounting plate", Vector3(.15,.026,.13), Vector3(foot,.014,0), steel, false, rack)
 			_tube_between(rack,Vector3(foot,.027,0),Vector3(foot,.043,0),.035,galvanized)
-			for along in [-.052,.052]:
-				for across in [-.039,.039]:
-					var bolt := Vector3(foot+along,.027,across)
-					_tube_between(rack,bolt,bolt+Vector3.UP*.009,.009,hardware)
+		var bolts := MultiMeshInstance3D.new()
+		bolts.name = "Hoop anchors"
+		bolts.multimesh = anchors
+		bolts.material_override = hardware
+		rack.add_child(bolts)
 		var bounds := AABB(Vector3(-.33,0,-.035),Vector3(.66,.8,.07))
 		building_bounds.append(rack.global_transform * bounds)
 
-func _police_cycle_hoop_mesh(curve: Curve3D) -> ArrayMesh:
+func _police_cycle_anchors() -> MultiMesh:
+	var head := CylinderMesh.new()
+	head.top_radius = .009
+	head.bottom_radius = .009
+	head.height = .015
+	head.radial_segments = 10
+	head.rings = 0
+	var anchors := MultiMesh.new()
+	anchors.transform_format = MultiMesh.TRANSFORM_3D
+	anchors.mesh = head
+	anchors.instance_count = 8
+	var index := 0
+	for foot in [-.29,.29]:
+		for along in [-.052,.052]:
+			for across in [-.039,.039]:
+				var center := Vector3(foot+along,.0315,across)
+				anchors.set_instance_transform(index,Transform3D(Basis.IDENTITY,center))
+				index += 1
+	return anchors
+
+func _police_cycle_hoop_mesh() -> ArrayMesh:
+	var curve := Curve3D.new()
+	curve.add_point(Vector3(-.29,.033,0))
+	curve.add_point(Vector3(-.29,.63,0), Vector3(0,-.16,0), Vector3(0,.085,0))
+	curve.add_point(Vector3(-.15,.77,0), Vector3(-.085,0,0))
+	curve.add_point(Vector3(.15,.77,0), Vector3.ZERO, Vector3(.085,0,0))
+	curve.add_point(Vector3(.29,.63,0), Vector3(0,.085,0), Vector3(0,-.16,0))
+	curve.add_point(Vector3(.29,.033,0))
 	var points := curve.get_baked_points()
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)

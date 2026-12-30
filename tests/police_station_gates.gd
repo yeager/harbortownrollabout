@@ -60,6 +60,7 @@ func verify() -> void:
 	if windows_per_floor != [6, 6, 6]:
 		fail("The police station must have three rows of glazing, six windows per floor")
 		return
+	verify_cycle_racks(station)
 	var sign_plate := station.get_node("Cycle parking sign/Aluminium sign edge") as MeshInstance3D
 	var facade := station.find_child("Facade", true, false) as MeshInstance3D
 	var plate_bounds := sign_plate.global_transform * sign_plate.get_aabb()
@@ -829,3 +830,23 @@ func pane_profile(mesh: Mesh) -> Array[Vector3]:
 		points.append(vertex.snapped(Vector3.ONE * .00001))
 	points.sort()
 	return points
+
+func verify_cycle_racks(station: Node3D) -> void:
+	var batches := station.find_children("Hoop anchors", "MultiMeshInstance3D", true, false)
+	assert(batches.size() == 4)
+	var shared := (batches[0] as MultiMeshInstance3D).multimesh
+	assert(shared.instance_count == 8)
+	var head := shared.mesh as CylinderMesh
+	assert(is_equal_approx(head.height, .015) and is_equal_approx(head.top_radius, .009))
+	var hoop: Mesh
+	var positions := [-302, -94, 114, 322]
+	for bolts: MultiMeshInstance3D in batches:
+		var rack := bolts.get_parent() as Node3D
+		positions.erase(roundi(rack.position.z * 100))
+		assert(bolts.multimesh == shared and bolts.material_override != null)
+		assert(rack.get_child_count() == 6)
+		var tube := rack.get_child(0) as MeshInstance3D
+		if hoop == null:
+			hoop = tube.mesh
+		assert(tube.mesh == hoop)
+	assert(positions.is_empty())
