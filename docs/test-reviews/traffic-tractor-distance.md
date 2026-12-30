@@ -6,7 +6,7 @@ Only moving traffic receives the 35 m limit with 5 m hysteresis on cabin and loa
 
 ## Comparison
 
-Linux Godot NG 26443087b Compatibility on eight llvmpipe workers at 900 × 720, directional shadows, 39 degree vertical field of view. Each view used ABBA BAAB with four settling frames and twelve measured frames per block. The camera moved laterally by 6 mm per frame and returned to the starting position. A used 75 m throughout and B used the revised ranges.
+Linux Godot NG 26443087b Compatibility on eight llvmpipe workers with 960 × 760 captures, directional shadows, 39 degree vertical field of view. Each view used ABBA BAAB with four settling frames and twelve measured frames per block. The camera moved laterally by 6 mm per frame and returned to the starting position. A used 75 m throughout and B used the revised ranges.
 
 On the imported model alone the close view at 7.5 m held 1,060 draws. At 44 m the front fell from 1,060 to 890 and the side from 1,590 to 1,335. The rear oblique at 49 m fell from 1,475 to 1,220. Only one pixel changed across four captures, in the rear view by ten channel levels. The traffic camera range and junction queue scenarios passed.
 

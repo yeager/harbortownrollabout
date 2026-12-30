@@ -23281,6 +23281,8 @@ func _spawn_traffic(scene_path: String, x: float, lane_z: float, direction: floa
 		_add_bus_destination_boards(model)
 	var half_size := _vehicle_half_size(actor, model)
 	var is_bicycle := scene_path.ends_with("cyklist.glb")
+	if is_bicycle:
+		_limit_bicycle_traffic_trim(model)
 	if not is_bicycle and scene_path != VEHICLE_SCENES_ALL[PUCH_DAKOTA]:
 		_add_traffic_occupants(model, scene_path)
 	if scene_path == VEHICLE_SCENES_ALL[0]:
@@ -29614,6 +29616,18 @@ func _fit_food_truck_shutter_rivets(model: Node3D) -> void:
 					center + Vector3.RIGHT * .0035, .006, steel).mesh.radial_segments = 16
 				_add_moored_round_fitting(rivets, "Rivet mandrel", center + Vector3.RIGHT * .0034,
 					center + Vector3.RIGHT * .004, .0022, mandrel).mesh.radial_segments = 12
+
+func _limit_bicycle_traffic_trim(model: Node3D) -> void:
+	const TRIM := ["Brake pad", "Brake crossover cable", "Carrier dropout fastener",
+		"Carrier dropout mounting eye", "Front axle retaining nut", "Front mudguard stay screw",
+		"Front brake housing", "Rear brake housing", "Rim brake arm", "Saddle rail"]
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		var title := String(part.name)
+		for prefix: String in TRIM:
+			if title.begins_with(prefix):
+				part.visibility_range_end = 25.0
+				part.visibility_range_end_margin = 3.0
+				break
 
 # Only the traffic copy. Keep the driver, moving wheel spokes, lights and
 # the slow vehicle triangle intact, including in mirrors.

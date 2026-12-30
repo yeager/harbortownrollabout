@@ -31,6 +31,14 @@ func check() -> void:
 			continue
 		cyclists += 1
 		var pedal = entry.pedals
+		var trim_count := 0
+		for part: MeshInstance3D in entry.model.find_children("*", "MeshInstance3D", true, false):
+			if part.visibility_range_end == 25.0:
+				assert(part.visibility_range_end_margin == 3.0)
+				assert(not pedal.rider.is_ancestor_of(part))
+				assert(not part.name.begins_with("Bicycle") and not part.name.begins_with("Textured handlebar"))
+				trim_count += 1
+		assert(trim_count == 33)
 		var target: Vector3 = entry.model.global_position
 		var tread: Node3D = pedal.legs[0].pedal
 		var start := tread.position

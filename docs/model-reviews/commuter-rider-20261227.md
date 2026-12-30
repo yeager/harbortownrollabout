@@ -133,3 +133,19 @@ The [traffic test](../../tests/traffic_turn_indicators.gd) accepts `--grip-surfa
 | Standing courier right hand | 5.38 | 2.65 |
 
 The isolated before/after comparison used the same loaded bicycle and character assets. Both traffic riders also passed the full city check on pinned Linux Compatibility. The courier retained contact in all quadrants on one grip only. The parcel test passed. Four alternating blocks per pose of 8,192 visible advances at 0.045 m per call gave 1.76–2.12 µs before and 1.75–1.89 µs after. This excludes rendering and initial pose construction. No FPS or rating change claimed. Further work remains on finger intersections and the shoulder fold.
+
+## Distant fittings
+
+The [traffic inventory](../test-reviews/traffic-small-detail-inventory-x3d-amd-20261219.md) flagged small brake and axle parts. The current commuter has no battery cover. Both moving bicycles now limit 33 small fittings per bike to 25 m with 3 m hysteresis. Wheels, rider, lamps, grips, pedals and parked bicycles retain their existing settings.
+
+[Enlarged crops, original left](../verification/commuter-distance.jpg). A frozen blue-shirt traffic rider was isolated after startup. The same 33 meshes alternated between unrestricted and limited range. Pinned Linux Godot NG 26443087b Compatibility, eight llvmpipe workers, directional shadows, 960 × 760 captures, ABBA BAAB, four settling and twelve measured frames per block with lateral camera motion.
+
+| View | Draws before → after | Mean ms before → after | Changed pixels |
+| --- | --- | --- | --- |
+| Close, 2.9 m | 297 → 297 | 53.00 → 48.79 | 0 |
+| Front, 31 m | 297 → 231 | 21.33 → 19.47 | 5 |
+| Side, 31 m | 297 → 231 | 17.83 → 18.40 | 13 |
+| Rear oblique, 33 m | 297 → 231 | 13.59 → 12.46 | 8 |
+
+Distant submissions fell 22%. The side timing regressed slightly and even the unchanged control view varied. No city or Windows FPS gain claimed. Camera range, turn indicators and wheel motion passed.
+The graphical grip test passed for both riders. Peak finger penetration remains 2.65 mm right and 4.68 mm left.

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Limit distant brake, saddle and rack fittings on moving bicycles](model-reviews/commuter-rider-20261227.md#distant-fittings)
 - [x] [Reduce distant A-tractor cabin and bed submissions in traffic](test-reviews/traffic-tractor-distance.md)
 - [x] [Limit distant doctor SUV console and vent detail](model-reviews/emergency-fleet.md#distant-cabin-detail)
 - [x] [Remove double tint from the four closed doctor SUV windows](model-reviews/emergency-fleet.md#doctor-suv-glazing)

@@ -89,13 +89,13 @@ Compared with the Stockholm medical SUV linked under 61, double tint obscured th
 
 Export with `--from-source` to retain the hand-finished master. The only GLB change is removal of doubleSided from Smoked blue glazing. Blender game QA passed with [184,709 triangles at each stage](../verification/doctor-triangles.csv). Unused slots, coincident vertices, UV overlap and hidden face warnings remain accepted for this material change because the binary mesh payload is identical. The dense wire view is hard to interpret. Godot seating tests checked two ray intersections per pane and the active materials. Headlamp tests and all 244 imports passed.
 
-Linux Godot NG Compatibility, 900×720, eight llvmpipe workers, ABBA BAAB, four settling and twelve measured frames per block. Front, side, rear and full vehicle means in ms were 69.33 → 69.36, 76.09 → 69.29, 92.28 → 87.82 and 66.24 → 58.26. Draw counts stayed at 168, 144, 265 and 199. The final view overlapped other tests. These isolated results cannot predict city or Windows FPS.
+Linux Godot NG Compatibility, 960×760 capture, eight llvmpipe workers, ABBA BAAB, four settling and twelve measured frames per block. Front, side, rear and full vehicle means in ms were 69.33 → 69.36, 76.09 → 69.29, 92.28 → 87.82 and 66.24 → 58.26. Draw counts stayed at 168, 144, 265 and 199. The final view overlapped other tests. These isolated results cannot predict city or Windows FPS.
 
 ## Distant cabin detail
 
 The hospital SUV keeps the dashboard, displays, steering and seats. Fourteen smaller console and ventilation meshes use an 18 m visibility range with a 2 m margin. No per-frame script runs. The seating scenario checks the range and the dashboard and seat exceptions.
 
-[Matched isolated captures, original left](../verification/doctor-street.jpg) use the same Linux software renderer and block sequence as the glazing test. Both variants use the revised glass. The generated instrument panel and surround were excluded from both. The near view at 7.5 m and the front and side views at 23 m matched exactly. Seven of 648,000 pixels differed at the oblique angle around 26.5 m.
+[Matched isolated captures, original left](../verification/doctor-street.jpg) use the same Linux software renderer and block sequence as the glazing test. Both variants use the revised glass. The generated instrument panel and surround were excluded from both. The near view at 7.5 m and the front and side views at 23 m matched exactly. Seven of 729,600 pixels differed at the oblique angle around 26.5 m.
 
 | View | Original draws | Revised draws | Original mean ms | Revised mean ms |
 | --- | ---: | ---: | ---: | ---: |
