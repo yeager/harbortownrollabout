@@ -570,6 +570,22 @@ func check_gallery() -> void:
 		return
 	call_deferred("check_driving", game)
 
+func check_patrol_suv_glass(model: Node3D) -> void:
+	var cabin := model.find_child("Curved glazing and pressed roof", true, false) as MeshInstance3D
+	assert(cabin != null)
+	var panes := 0
+	for i in cabin.mesh.get_surface_count():
+		var source := cabin.mesh.surface_get_material(i) as StandardMaterial3D
+		if source and source.resource_name == "Laminated blue grey windshield":
+			var glass := cabin.get_active_material(i) as StandardMaterial3D
+			assert(glass != source and glass.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA)
+			assert(glass.albedo_color.is_equal_approx(Color(.18, .28, .33, .39)))
+			assert(glass.metallic == 0.0 and is_equal_approx(glass.metallic_specular, .28))
+			assert(is_equal_approx(glass.roughness, .175))
+			panes += 1
+	assert(panes == 1)
+
+
 func check_driving(game) -> void:
 	if not check_y5_wheels(game):
 		quit(1)
@@ -1070,6 +1086,15 @@ func check_driving(game) -> void:
 			quit(1)
 			return
 		if index == game.XC60_POLICE:
+			check_patrol_suv_glass(game.vehicle_model)
+			check_patrol_suv_glass(game.parked_cars[index])
+			check_patrol_suv_glass(game.find_child("VolvaPatrolSUV", true, false))
+			var patrols := 0
+			for item in game.traffic_data:
+				if item.model.scene_file_path == game.VEHICLE_SCENES_ALL[index]:
+					check_patrol_suv_glass(item.model)
+					patrols += 1
+			assert(patrols > 0)
 			var wheel: Node3D = game.cabin_wheel
 			assert(wheel and not wheel.basis.is_equal_approx(game.cabin_wheel_rest_basis))
 			assert(wheel.has_node("Patrol steering rim") and wheel.has_node("Patrol steering controls"))

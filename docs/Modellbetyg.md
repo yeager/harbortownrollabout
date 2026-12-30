@@ -20,7 +20,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Ambulance | 70 | 75 | 75 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 0](model-reviews/emergency-fleet.md) |
 | Police car | 75 | 75 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 1](model-reviews/emergency-fleet.md) |
 | Fire engine | 80 | 80 | 80 | 65 | 75 | 75 | **65/100** | 35 | [Road ID 2](model-reviews/emergency-fleet.md) |
-| Police SUV | 75 | 70 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Road ID 12](model-reviews/emergency-fleet.md) |
+| Police SUV | 75 | 70 | 75 | 65 | 70 | 75 | **65/100** | 35 | [Glazing](model-reviews/emergency-fleet.md#police-suv-glass) |
 | Police motorcycle | 70 | 65 | 65 | 60 | 60 | 75 | **60/100** | 40 | [Shield](model-reviews/emergency-fleet.md#touring-shield) |
 | Luxury SUV | 80 | 75 | 75 | 65 | 75 | 75 | **65/100** | 35 | [Paint and rear lighting](model-reviews/early-fleet.md#black-suv-rear-lights-and-paint) |
 | Taxi | 75 | 70 | 75 | 60 | 70 | 80 | **60/100** | 40 | [Door lettering](model-reviews/early-fleet.md#taxi-door-lettering) |
@@ -245,7 +245,7 @@ All 105 gallery slots have a provisional six-axis review. Links in the final col
 | 10 | Electric sedan | Road ID 9 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 11 | City bus 74 | Road ID 10 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | [Historical bus score](#stadsbuss-74) |
 | 12 | Snowmobile | Road ID 11 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 13 | Police SUV | Road ID 12 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 13 | Police SUV | Road ID 12 | [Provisional 65/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 14 | Track coupe | Road ID 13 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 15 | Ice cream van | Road ID 14 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 16 | Small convertible | Road ID 15 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |

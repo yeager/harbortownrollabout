@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Correct police SUV window material selection and verify all four vehicle roles](model-reviews/emergency-fleet.md#police-suv-glass).
 - [x] [Skip unchanged docked hull transforms and verify wake response for both playable boats](test-reviews/berthed-boat-writes.md).
 - [x] [Group matching rally coupe intake bars by opening and verify the detail levels and driving views](test-reviews/station-drive-draws-20261227.md#rally-coupe-bumper-intakes).
 - [x] [Group the rally coupe’s 65 fixed dial marks and verify illumination, speed and driving views](test-reviews/station-drive-draws-20261227.md#rally-coupe-gauge-marks).

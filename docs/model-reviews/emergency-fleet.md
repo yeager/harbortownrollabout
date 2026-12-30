@@ -157,3 +157,15 @@ Baseline eef3ae96. The four rubber surfaces contain 29,952 triangles in 260 clos
 | Rear wheel | 40.86 → 32.32 | 36.58 → 31.16 | 1 |
 
 Draws stayed at 76, 73, 95, 98, 44 and 30 respectively. No visible openings in the comparison. The model, driving, yard exit and seven-locale tests passed. These isolated results do not measure city frame time or Windows performance.
+
+## Police SUV glass
+
+The [Sveriges Radio patrol photograph](https://sverigesradio.se/artikel/kameror-inne-och-ute-sa-ser-polisens-nya-bilar-ut) shows a bright sky reflection across the front pane, a defined pillar edge and darker flanks. Compare the original on the left with the new finish on the right. These captures are from the existing playable road ID 12. The private generated vehicle studies are separate.
+
+![Patrol SUV front, side and rear in daylight and two night views](../verification/police-suv-glass.jpg)
+
+Both occupant lookups searched for a paint name instead of the imported cabin node. Select the transparent laminated surface on the shared roof mesh once during assembly for all four roles. The glass uses a cooler tint with alpha 0.39, zero metalness, specular 0.28 and roughness 0.175. The painted roof, mirror glass and light lenses keep their own materials.
+
+Linux Godot NG 26443087b, Radeon Compatibility at 960 × 760. The initial start point placed a collectible star in front of the windscreen. Repeat both versions at x = −17 m, z = 2.35 m with the same camera and light per pair. One of eight views was obstructed and excluded from visual assessment. All eight pairs had equal primitive counts. In the daytime side crop (160,277) to (800,485), 26,815 pixels changed by at least two grayscale levels. Their mean fell from 141.88 to 118.14 on the 0–255 scale. The rear seat shapes and the driver remain visible. Reflections along the side are less distracting. The front and rear still share a tint and the rear quarter graphics need refinement.
+
+The gallery drive checks the actual material on the player, parked, station and traffic copies and exercises driving, steering and braking. Station gates and display distance scenarios passed. Material estimate 60 → 65. The overall estimate is now 65/100.

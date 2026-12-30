@@ -16125,8 +16125,7 @@ func _build_police_yard(station: Node3D) -> void:
 	EmergencyRoofBar.install(suv, "police_suv")
 	_localize_road_markings(patrol, 1)
 	_localize_road_markings(suv, XC60_POLICE)
-	_fit_police_suv_roof_hardware(suv)
-	_fit_police_suv_pedals(suv)
+	_fit_police_suv(suv)
 	_park_police_display(yard, patrol, "PatrolCar", -5.65, "Performance tire*")
 	_park_police_display(yard, suv, "VolvaPatrolSUV", -2.55, "Performance tire*")
 	_fit_rear_plate_lamps(suv, false, "Rear registration plate", true)
@@ -22878,7 +22877,6 @@ func _add_traffic_occupants(model: Node3D, scene_path: String) -> void:
 		"traffic_suv_blue": ["Roof and cabin", "Graphite solar glass"],
 		"traffic_suv_silver": ["Roof and cabin", "Graphite solar glass"],
 		"raggarbil": ["Wraparound glazing", "Blue grey safety glass"],
-		"police_suv": ["XC60 ceramic white", "Laminated blue grey windshield"],
 	}
 	if vehicle in cabin_glass:
 		_fit_occupant_glazing(model, cabin_glass[vehicle][0], cabin_glass[vehicle][1])
@@ -23723,7 +23721,6 @@ func _fit_player_occupant_glazing() -> void:
 		4: [["Roof and cabin", "Graphite solar glass"]],
 		RECOVERY: [["Fire crew cab", "Smoked panoramic truck glass"]],
 		8: [["Cabin", "Smoked blue glazing"]],
-		XC60_POLICE: [["XC60 ceramic white", "Laminated blue grey windshield"]],
 		19: [["Wraparound glazing", "Blue grey safety glass"]],
 		DAM_PICKUP: [["Cab glazing", "Smoked safety glass"]],
 		CHEVRAY_G20: [["Windscreen", "Cab glazing"], ["Cab side glass*", "Cab glazing"]],
@@ -23793,8 +23790,7 @@ func _spawn_traffic(scene_path: String, x: float, lane_z: float, direction: floa
 	elif scene_path == VEHICLE_SCENES_ALL[TAXI]:
 		_fit_rear_plate_lamps(model, false, "Registration plate", true)
 	elif scene_path == VEHICLE_SCENES_ALL[XC60_POLICE]:
-		_fit_police_suv_roof_hardware(model)
-		_fit_police_suv_pedals(model)
+		_fit_police_suv(model)
 		_fit_rear_plate_lamps(model, false, "Rear registration plate", true)
 	var is_bus := scene_path == VEHICLE_SCENES_ALL[BUS]
 	if is_bus:
@@ -30041,8 +30037,7 @@ func _build_road_model(index: int) -> Node3D:
 	if index == 2:
 		_fit_fire_rear_footboard_edges(model)
 	if index == XC60_POLICE:
-		_fit_police_suv_roof_hardware(model)
-		_fit_police_suv_pedals(model)
+		_fit_police_suv(model)
 	if index == CONTINENTALE:
 		preload("res://scripts/tourer_front.gd").fit(model)
 		_add_cab_steering_wheel(model, Vector3(.365, .786, .265), Vector3(.365, .737, .57), .176)
@@ -31101,6 +31096,23 @@ func _fit_bus_grab_pole_mounts(model: Node3D) -> void:
 		for side in [-1, 1]:
 			var screw := ceiling + Vector3(side * .049,-.018,0)
 			_tube_between(pole, screw, screw + Vector3.UP * .011, .009, gasket)
+
+
+func _fit_police_suv(model: Node3D) -> void:
+	_fit_police_suv_roof_hardware(model)
+	_fit_police_suv_pedals(model)
+	# The roof and windows share one mesh. Keep its painted surfaces intact.
+	var cabin := model.find_child("Curved glazing and pressed roof", true, false) as MeshInstance3D
+	for surface in cabin.mesh.get_surface_count():
+		var source := cabin.mesh.surface_get_material(surface) as StandardMaterial3D
+		if source and source.resource_name == "Laminated blue grey windshield":
+			var glass := source.duplicate() as StandardMaterial3D
+			glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			glass.albedo_color = Color(.18, .28, .33, .39)
+			glass.metallic = 0.0
+			glass.metallic_specular = .28
+			glass.roughness = .175
+			cabin.set_surface_override_material(surface, glass)
 
 
 func _fit_police_suv_pedals(model: Node3D) -> void:
