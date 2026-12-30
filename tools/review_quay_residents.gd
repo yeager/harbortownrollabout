@@ -1,0 +1,100 @@
+extends SceneTree
+
+# Optional local GLBs. Never substitute untested rigs in the playable scene.
+const COATS := ["Blue", "Rust", "Green"]
+
+func _initialize() -> void:
+	_review.call_deferred()
+
+func _candidate(path: String, bones: int) -> Node3D:
+	var doc := GLTFDocument.new()
+	var state := GLTFState.new()
+	if doc.append_from_file(path, state) != OK:
+		return null
+	var model := doc.generate_scene(state) as Node3D
+	if not model:
+		return null
+	var rigs := model.find_children("*", "Skeleton3D", true, false)
+	var meshes := model.find_children("*", "MeshInstance3D", true, false)
+	if rigs.size() != 1 or meshes.size() != 1 or rigs[0].get_bone_count() != bones:
+		model.free()
+		return null
+	var body := meshes[0] as MeshInstance3D
+	if not body.skin or not body.mesh or body.mesh.get_surface_count() != 1:
+		model.free()
+		return null
+	var finish := body.get_active_material(0) as StandardMaterial3D
+	if not finish or not finish.albedo_texture or not finish.normal_texture or not finish.roughness_texture:
+		model.free()
+		return null
+	# These exports use metre units, with the origin between the feet.
+	var soles := Vector2(INF, INF)
+	var vertices: PackedVector3Array = body.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for v in vertices:
+		if v.x > 0:
+			soles.x = minf(soles.x, v.y)
+		else:
+			soles.y = minf(soles.y, v.y)
+	print(path.get_file(), " soles ", soles, " bones ", bones, " bounds ", body.get_aabb())
+	if maxf(absf(soles.x), absf(soles.y)) >= .001:
+		model.free()
+		return null
+	return model
+
+func _review() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size() != 2 or not args[0].is_absolute_path() or not args[1].is_absolute_path():
+		printerr("Supply absolute paths for the model directory and a new capture directory.")
+		quit(2)
+		return
+	if DisplayServer.get_name() == "headless" or DirAccess.dir_exists_absolute(args[1]) \
+			or DirAccess.make_dir_recursive_absolute(args[1]) != OK:
+		printerr("Use a graphical renderer and a new capture directory.")
+		quit(2)
+		return
+	root.disable_3d = true
+	var game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await game._start_game()
+	game.process_mode = Node.PROCESS_MODE_DISABLED
+	game.ui.hide()
+	var camera := Camera3D.new()
+	root.add_child(camera)
+	camera.make_current()
+	camera.fov = 39
+	camera.far = 19
+	var residents: Array[Node3D] = []
+	for i in COATS.size():
+		var file := args[0].path_join(COATS[i] + "-rest.glb")
+		var model := _candidate(file, 15 if i == 0 else 65)
+		if not model:
+			printerr("Invalid resident model ", file)
+			game._finish_quit(false, 1)
+			return
+		var original: Node3D = game.get_node("Quay neighbour %d" % (i + 1))
+		original.hide()
+		game.add_child(model)
+		model.global_transform = original.global_transform
+		residents.append(model)
+	root.disable_3d = false
+	Engine.max_fps = 0
+	for i in residents.size():
+		var model := residents[i]
+		var eye_y: float = [1.555, 1.57, 1.68][i]
+		for view in 4:
+			game.time_mode = int(view >= 2)
+			game._update_daylight(0)
+			var close := view % 2 == 1
+			var target := Vector3(0, eye_y if close else .9, 0)
+			var offset := Vector3(-.25, .02, -.73) if close else Vector3(.43, .23, -3.2)
+			camera.look_at_from_position(model.to_global(target + offset), model.to_global(target))
+			game.solid_core_camera_guard.refresh()
+			for j in 6:
+				await RenderingServer.frame_post_draw
+			var path := args[1].path_join("quay-%d-%d.png" % [i, view])
+			if root.get_texture().get_image().save_png(path) != OK:
+				printerr("Could not save ", path)
+				game._finish_quit(false, 1)
+				return
+			print(path.get_file())
+	game._finish_quit(false)

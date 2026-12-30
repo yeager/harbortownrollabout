@@ -1,0 +1,45 @@
+# Standing Tripo residents on the east quay
+
+Three fictional adult candidates were inspected at the real route origins in the paused city. The production residents and their scores are unchanged. The review uses external GLBs and does not require the player to install them.
+
+## Geometry and appearance
+
+| Candidate | Height | Triangles | Bones | Maps | Main remaining defect |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Blue | 1.682 m | 19,374 | 15 | 2K | Strong face highlights in sun and simplified fingers |
+| Rust | 1.700 m | 23,656 | 65 | 1K | Mark at one eyebrow and soft features |
+| Green | 1.810 m | 24,578 | 65 | 2K | Stiff hands and an uneven shoulder contour |
+
+Blue is a new Tripo HD 3.5 text generation. The [Santino Tour jacket](https://cdm-bedrijfskleding.nl/santino-tour-softshell-jack-real-navy-royal-blue.html) informed the contrasting shoulder panel and pocket placement. Compare the gathered hair silhouette with [Zyelle Amor's low bun](https://zyelleamor.com/blogs/the-tales-of-a-curly-girly/how-to-protect-your-hair-from-sweat-before-workouts-amp-hot-days). No reference pixels were supplied to the generator. The compressed GLB was decoded and dequantized with glTF Transform. A meshoptimizer reduction left a non-manifold edge, so the 129,172-triangle source was reduced in Blender with extra weight on the head and hands. A local rig takes the arms down from the original A-pose.
+
+Rust and Green reuse earlier Tripo exports. Compare [the source review](tripo-resident-pilot-20261226.md) and [standing reference](https://commons.wikimedia.org/wiki/File:Jookpub_pose_reference_-_Standing_136.jpg). Broken seams at the shoulder and neck became visible after lowering the arms. The repair welded coincident vertices, removed overused edges and filled gaps before baking a new rest pose. Three collinear triangles on Rust required a further 0.1 mm adjustment at the middle vertices.
+
+Bob reported closed geometry without boundary or non-manifold edges on the three final GLBs. Independent array checks found finite data, normalized weights, valid joint indices and no zero-area triangles. Each has one skinned surface with color, normal and metallic-roughness textures. The lowest point of each shoe was within 0.14 mm of the local floor in the rest mesh. This does not test foot planting in motion.
+
+## Reproduce the local review
+
+Use the pinned Godot NG build and a fresh profile. Supply an absolute directory containing Blue-rest.glb, Rust-rest.glb and Green-rest.glb. The second directory must be new.
+
+```sh
+profile=$(mktemp -d)
+XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache" \
+  godot-4.8 --rendering-method gl_compatibility --audio-driver Dummy \
+  --script res://tools/review_quay_residents.gd -- "$models" "$profile/views"
+```
+
+Rows 0–2 are blue, rust and green. Views 0–3 are daytime body, daytime face, nighttime body and nighttime face. The tool hides the originals only inside this review and exits without saving a checkpoint.
+
+## Blue comparison
+
+A separate harness toggled just the first resident between the production actor and the standing Blue rig. Godot NG 26443087b, Linux Compatibility, eight llvmpipe workers, 960 × 760, 39° field of view, 16 m far plane. The two runs used ABBA BAAB and BAAB ABBA. Times are median block means in milliseconds with four settling and eight measured frames. CPU contention varied. Draw counts include the city.
+
+| Camera | Draws | First order | Reverse order |
+| --- | ---: | ---: | ---: |
+| Day body | 518 → 465 | 138.10 → 186.96 | 199.55 → 240.66 |
+| Day face | 505 → 478 | 97.18 → 94.59 | 220.28 → 184.46 |
+| Side | 559 → 506 | 119.11 → 114.64 | 150.01 → 130.93 |
+| Rear | 661 → 608 | 127.68 → 114.11 | 148.50 → 119.85 |
+| Night body | 360 → 307 | 190.66 → 265.29 | 132.86 → 142.05 |
+| Night face | 468 → 431 | 131.23 → 125.57 | 138.16 → 116.60 |
+
+Both face views, the side and rear improved in both orders. The full-body front views were slower in both orders despite fewer draws. Do not infer city-wide or Windows performance. The [route and integration checks](current-main-person-adapter-audit-20261227.md) still need to cover these rigs, including gait, turns, greetings and contact shadows. The fixed facial expressions lack blinks and speech.
