@@ -257,3 +257,15 @@ The pinned menu route test passed 1,600 steps with 3, 3 and 4 reversals, greetin
 ## Street and portrait check
 
 The local source menu loaded Blue, Rust and Green with the deckhand aboard Lotten. The pinned engine passed 1,600 route steps with 3, 3 and 4 reversals, greetings, 0.80 m closest centre distance and promenade clearance. The local review sheet `Quay-residents/Review/Street-and-faces.jpg` shows nine daylight captures from the game. Each column covers a portrait, a standing or walking figure and a side view at 9.4 m beyond the mesh switch. All three retain distinct clothing and hair at street distance. Blue still has strong shadow around the mouth, Rust has soft eye contours and Green has a dark lip line. Keep the existing scores. The private models and review sheet stay outside the repository.
+
+## Greeting motion
+
+Compare the [walking conversation reference](https://unsplash.com/photos/two-women-walking-down-a-sidewalk-talking-to-each-other-hf-kxslw7ok) with the local in-game sheet `Quay-residents/Review/Greeting.jpg`. The speaker turns their head toward the listener while the body continues along the path. The turn is limited to 0.66 radians and fades as the player passes. After 1.4 seconds the speaker looks ahead even if the speech bubble remains. There is no independent eye or mouth animation.
+
+The [scorecard](../Modellbetyg.md) now distinguishes the local Tripo models from the bundled residents. Blue and alternate Teal score 65. Their jacket silhouettes and hair read clearly but bright skin highlights and stiff hands remain. Rust and Green score 60 for detail. Rust's eyes lack definition and Green has a pronounced lip line and abrupt shoulder contour. The scores use the clothing and pose references above. These fictional residents have no individual photographic likeness target.
+
+On Linux NG 26443087b the local source menu and alternate Teal direct start each passed 1,600 steps with 3, 3 and 4 reversals and a minimum 0.80 m separation. The test exercises speaker selection, left and right head turns, angular speed, return to rest, rear exclusion and foot placement. The bundled pedestrian clearance and pivot scenario passed separately.
+
+The three Linux Compatibility portraits at 960 × 760 retained 396, 393 and 298 draw calls respectively through neutral, turned and resting poses. The return images differed from the initial ones by at most three levels per RGB channel.
+
+The leg solver now caches rest axes and squared lengths, and passes foot positions as vectors. Against ded4d03b, 2,160 sampled walking, half-step and pivot poses matched exactly at hips, arms and leg bones. In a headless comparison of three rigs, five blocks of 15,000 updates per version gave median per-trio times of 7.76 → 7.30 microseconds while walking. With one repeated simulated greeting and reversed order, times were 7.61 → 7.52 microseconds. The latter difference is small. This measures the pose loop alone and establishes no city frame-rate or Windows improvement.

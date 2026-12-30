@@ -6,12 +6,19 @@ var stride := STRIDE
 const STANCE := .55
 var rig: Skeleton3D
 var hips: int
+var head := -1
+var glance_yaw := 0.0
+var greeting_elapsed := 0.0
 var thighs: Array[int]
 var shins: Array[int]
 var feet: Array[int]
 var arms: Array[int]
 
-var rest: Array[Transform3D]
+var upper_axis: Array[Vector3]
+var lower_axis: Array[Vector3]
+var upper_squared: Array[float]
+var length_difference: Array[float]
+var rest_position: Array[Vector3]
 var rotation: Array[Quaternion]
 var parent_inverse: Array[Quaternion]
 
@@ -19,6 +26,7 @@ func setup(skeleton: Skeleton3D) -> bool:
 	rig = skeleton
 	var mixamo := rig.find_bone("mixamorig_Hips") >= 0
 	hips = rig.find_bone("mixamorig_Hips" if mixamo else "Pelvis")
+	head = rig.find_bone("mixamorig_Head" if mixamo else "Head")
 	if hips < 0:
 		return false
 	for side in 2:
@@ -36,16 +44,44 @@ func setup(skeleton: Skeleton3D) -> bool:
 			return false
 	for bone in rig.get_bone_count():
 		var pose := rig.get_bone_global_rest(bone)
-		rest.append(pose)
+		rest_position.append(pose.origin)
 		rotation.append(pose.basis.get_rotation_quaternion())
 		var parent := rig.get_bone_parent(bone)
 		parent_inverse.append(rig.get_bone_global_rest(parent).basis.get_rotation_quaternion().inverse() if parent >= 0 else Quaternion.IDENTITY)
+	# These axes and squared lengths are fixed in the imported rest pose.
+	for side in 2:
+		var thigh := rest_position[thighs[side]]
+		var knee := rest_position[shins[side]]
+		var ankle := rest_position[feet[side]]
+		upper_axis.append((knee - thigh).normalized())
+		lower_axis.append((ankle - knee).normalized())
+		var upper := thigh.distance_to(knee)
+		var lower := knee.distance_to(ankle)
+		upper_squared.append(upper * upper)
+		length_difference.append(upper * upper - lower * lower)
 	return true
 
 # Apply a change in model space relative to the parent change. Writing only
 # local rotation keeps segment lengths fixed and defers skeleton evaluation.
 func _rotate(bone: int, change: Quaternion) -> void:
 	rig.set_bone_pose_rotation(bone, (parent_inverse[bone] * change * rotation[bone]).normalized())
+
+# Keep the torso on its walking line. Only follow the listener briefly,
+# even when the player has requested extra reading time for speech.
+func glance_at_listener(actor: Node3D, listener: Node3D, speaking: bool, delta: float) -> void:
+	if head < 0 or (not speaking and greeting_elapsed == 0.0 and glance_yaw == 0.0):
+		return
+	greeting_elapsed = greeting_elapsed + delta if speaking else 0.0
+	var target := 0.0
+	if speaking and greeting_elapsed < 1.4:
+		var offset := actor.to_local(listener.global_position)
+		if offset.z <= .35 and offset.length_squared() < 16.0:
+			target = clampf(atan2(-offset.x, maxf(.20, -offset.z)), -.66, .66)
+			target *= 1.0 - smoothstep(.0, .35, offset.z)
+	if target == glance_yaw:
+		return
+	glance_yaw = move_toward(glance_yaw, target, delta * 2.4)
+	_rotate(head, Quaternion(Vector3.UP, glance_yaw))
 
 # Fit whole cycles between the two quarter-stride approaches. The actor
 # remains the owner of the position, including any rejected collision step.
@@ -102,14 +138,14 @@ func route_pose(z: float, bounds: Vector2, direction: float, visible: bool) -> i
 func pose_at(distance: float) -> void:
 	var cycle := distance / stride
 	var offset := Vector3(-.022 * sin(TAU * cycle), -.046 - .036 * cos(2 * TAU * (cycle - .025)), 0)
-	rig.set_bone_pose_position(hips, rest[hips].origin + offset)
+	rig.set_bone_pose_position(hips, rest_position[hips] + offset)
 	for side in 2:
 		var phase := fposmod(cycle + .5 * side, 1.0)
 		var swing := maxf(0, (phase - STANCE) / (1 - STANCE))
-		var foot := rest[feet[side]]
+		var foot := rest_position[feet[side]]
 		# Cancel forward travel while planted. Match velocity at both transitions.
-		foot.origin.z += stride * (phase - STANCE / 2 - smoothstep(0, 1, swing))
-		foot.origin.y += .105 * sin(PI * swing) ** 2
+		foot.z += stride * (phase - STANCE / 2 - smoothstep(0, 1, swing))
+		foot.y += .105 * sin(PI * swing) ** 2
 		_solve_leg(side, offset, foot)
 		_rotate(arms[side], Quaternion(Vector3.RIGHT, -.32 * cos(TAU * (phase - .025))))
 
@@ -128,15 +164,15 @@ func pivot(progress: float, direction: int) -> float:
 	var lift := sin(PI * t) ** 2
 	var moving := (step + int(direction < 0)) % 2
 	var offset := Vector3((.025 if moving == 0 else -.025) * lift, -.012 - .01 * lift, 0)
-	rig.set_bone_pose_position(hips, rest[hips].origin + offset)
+	rig.set_bone_pose_position(hips, rest_position[hips] + offset)
 	for side in 2:
 		var planted := unit * step
 		if side == moving:
 			planted = unit * lerpf(maxi(0, step - 1), mini(4, step + 1), smoothstep(0, 1, t))
-		var foot := rest[feet[side]]
-		foot.origin = foot.origin.rotated(Vector3.UP, planted - yaw)
+		var foot := rest_position[feet[side]]
+		foot = foot.rotated(Vector3.UP, planted - yaw)
 		if side == moving:
-			foot.origin.y += .08 * lift
+			foot.y += .08 * lift
 		_solve_leg(side, offset, foot, planted - yaw)
 		_rotate(arms[side], Quaternion.IDENTITY)
 	return yaw
@@ -167,31 +203,27 @@ func _half_step(t: float, distance: float, leaving: bool) -> void:
 	# Continue the lateral swing at the walking boundary, then ease to rest.
 	var phase := JOIN_PHASE + (distance / stride - .25) * (1 if leaving else -1)
 	var offset := Vector3(-.022 * sin(TAU * phase) * blend, lerpf(-.012, -.082, blend), 0)
-	rig.set_bone_pose_position(hips, rest[hips].origin + offset)
+	rig.set_bone_pose_position(hips, rest_position[hips] + offset)
 	for side in 2:
-		var foot := rest[feet[side]]
+		var foot := rest_position[feet[side]]
 		# Only the free foot traverses the half stride in world space.
 		var moving := side == (0 if leaving else 1)
 		var travel := distance - (stride * .5 * blend if moving else 0.0)
-		foot.origin.z += travel if leaving else -travel
+		foot.z += travel if leaving else -travel
 		if moving:
-			foot.origin.y += .085 * sin(PI * t) ** 2
+			foot.y += .085 * sin(PI * t) ** 2
 		_solve_leg(side, offset, foot)
 		_rotate(arms[side], Quaternion(Vector3.RIGHT, (-.32 if side == 0 else .32) * blend))
 
-func _solve_leg(side: int, offset: Vector3, foot: Transform3D, yaw := 0.0) -> void:
-	var thigh := rest[thighs[side]].origin
-	var shin := rest[shins[side]].origin
-	var upper := thigh.distance_to(shin)
-	var lower := shin.distance_to(rest[feet[side]].origin)
-	var hip := thigh + offset
-	var reach := foot.origin - hip
+func _solve_leg(side: int, offset: Vector3, foot: Vector3, yaw := 0.0) -> void:
+	var hip := rest_position[thighs[side]] + offset
+	var reach := foot - hip
 	var axis := reach.normalized()
-	var along := (upper * upper - lower * lower + reach.length_squared()) / (2 * reach.length())
-	var bend := sqrt(maxf(0, upper * upper - along * along))
+	var along := (length_difference[side] + reach.length_squared()) / (2 * reach.length())
+	var bend := sqrt(maxf(0, upper_squared[side] - along * along))
 	var knee := hip + axis * along + Vector3.FORWARD.slide(axis).normalized() * bend
-	var upper_turn := Quaternion((shin - thigh).normalized(), (knee - hip).normalized())
-	var lower_turn := Quaternion((rest[feet[side]].origin - shin).normalized(), (foot.origin - knee).normalized())
+	var upper_turn := Quaternion(upper_axis[side], (knee - hip).normalized())
+	var lower_turn := Quaternion(lower_axis[side], (foot - knee).normalized())
 	_rotate(thighs[side], upper_turn)
 	_rotate(shins[side], upper_turn.inverse() * lower_turn)
 	_rotate(feet[side], lower_turn.inverse() * Quaternion(Vector3.UP, yaw))

@@ -81,11 +81,37 @@ func _review() -> void:
 	assert(reversals.min() >= 2)
 	for entry in routes:
 		var actor: Node3D = entry.actor
-		player.position = actor.position + Vector3.LEFT * 1.25
+		var gait = entry.route_gait
+		assert(gait.head >= 0)
+		var rig: Skeleton3D = gait.rig
+		var neutral := rig.get_bone_rest(gait.head).basis.get_rotation_quaternion()
+		gait.glance_at_listener(actor, player, false, .4)
+		player.position = actor.to_global(Vector3(1.35, 0, -1.65))
 		if actor.has_meta(&"greeted"):
 			actor.remove_meta(&"greeted")
 		game.greeting_timer = 0
 		game._greet_nearby_player(actor)
 		assert(game.greeting.get_parent() == actor and game.greeting.is_visible_in_tree())
+		# Exercise the live speaker selection before isolating the head motion.
+		game._update_pedestrians(1.0 / 60)
+		assert(gait.glance_yaw < 0 and gait.glance_yaw >= -.041)
+		var stance := actor.transform
+		var foot := rig.get_bone_global_pose(gait.feet[0])
+		for side in [1.0, -1.0]:
+			player.position = actor.to_global(Vector3(side * 1.35, 0, -1.65))
+			for frame in 36:
+				var previous: float = gait.glance_yaw
+				gait.glance_at_listener(actor, player, true, 1.0 / 60)
+				assert(absf(gait.glance_yaw - previous) <= .04001)
+			assert(is_equal_approx(gait.glance_yaw, -.66 * side))
+			assert(absf(rig.get_bone_pose_rotation(gait.head).angle_to(neutral) - .66) < .001)
+		for frame in 42:
+			gait.glance_at_listener(actor, player, true, 1.0 / 60)
+		assert(rig.get_bone_pose_rotation(gait.head).is_equal_approx(neutral))
+		gait.glance_at_listener(actor, player, false, 1.0 / 60)
+		player.position = actor.to_global(Vector3(1.0, 0, 1.0))
+		gait.glance_at_listener(actor, player, true, .3)
+		assert(gait.glance_yaw == 0.0)
+		assert(actor.transform == stance and rig.get_bone_global_pose(gait.feet[0]).is_equal_approx(foot))
 	print("Quay greetings passed, reversals ", reversals, ", closest centre distance ", closest)
 	game._finish_quit(false)

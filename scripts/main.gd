@@ -26963,6 +26963,8 @@ func _update_pedestrians(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		if not apply_pose and bucket_mirrors:
 			apply_pose = _in_bucket_mirrors(person.global_position, 35.0)
 		if custom_gait:
+			var speaking := walker.visible and greeting.visible and greeting.get_parent() == person
+			item.route_gait.glance_at_listener(person, walker, speaking, delta)
 			if not pivot:
 				var side: int = item.route_gait.route_pose(person.position.z, stretch, direction, apply_pose)
 				if side >= 0 and distance > 0 and delta > 0:

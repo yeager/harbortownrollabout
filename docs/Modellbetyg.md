@@ -208,6 +208,10 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Quay neighbour 1, blue](model-reviews/quay-residents-20261228.md#individual-face-profiles) | 65 | 60 | 70 | 60 | 60 | 70 | **60/100** |
 | [Quay neighbour 2, rust](model-reviews/quay-residents-20261228.md#individual-face-profiles) | 65 | 60 | 65 | 60 | 60 | 70 | **60/100** |
 | [Quay neighbour 3, green](model-reviews/quay-residents-20261228.md#individual-face-profiles) | 65 | 60 | 70 | 60 | 60 | 70 | **60/100** |
+| [Blue, local Tripo resident](model-reviews/quay-tripo-standing.md#greeting-motion) | 75 | 70 | 75 | 65 | 65 | 75 | **65/100** |
+| [Rust, local Tripo resident](model-reviews/quay-tripo-standing.md#greeting-motion) | 75 | 60 | 75 | 65 | 65 | 75 | **60/100** |
+| [Green, local Tripo resident](model-reviews/quay-tripo-standing.md#greeting-motion) | 70 | 60 | 75 | 65 | 65 | 75 | **60/100** |
+| [Teal, local Tripo resident](model-reviews/quay-tripo-standing.md#greeting-motion) | 75 | 65 | 75 | 65 | 65 | 75 | **65/100** |
 | [Lotten deckhand, local Tripo cast](model-reviews/quay-tripo-standing.md#lotten-upper-deck) | 75 | 75 | 75 | 65 | 65 | 60 | **60/100** |
 | [Outdoor hockey rink](model-reviews/ice-rink-20261223.md#slab-and-ice-materials) | 75 | 65 | 70 | 65 | 60 | 75 | **60/100** |
 | [Arcade and school bench](model-reviews/arcade-bench.md#oak-boards) | 75 | 65 | 70 | 60 | 65 | 70 | **60/100** |
