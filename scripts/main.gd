@@ -24199,6 +24199,7 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 	# Moving obstacles follow recovery loads in the same order as road_vehicles.
 	var first_vehicle := junction_obstacles.size()
 	var queue_blocker: Array[AABB] = []
+	var supports: Array[AABB] = []
 	# Keep city drivers first, followed by the tram avenue obstacles.
 	var road_vehicles := _active_city_traffic()
 	var city_count := road_vehicles.size()
@@ -24274,7 +24275,7 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 		var support_area := AABB(pose.origin, Vector3.ZERO).expand(pose.origin - pose.basis.z * (reach + 18.0)).grow(Vector2(half_width, reach).length() + .1)
 		support_area.position.y = pose.origin.y - .2
 		support_area.size.y = 4.2
-		var supports := street_signals.standing_supports_near(support_area)
+		street_signals.standing_supports_near(support_area, supports)
 		# Reuse only this actor's current route samples across obstacle checks.
 		# Lateral yield has settled above; discard before the actor moves below.
 		var route_probe := {}

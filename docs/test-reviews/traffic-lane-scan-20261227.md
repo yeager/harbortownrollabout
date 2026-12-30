@@ -256,3 +256,18 @@ The remaining 27 cases were 26 mismatched scene records and one missing school b
 Both workspaces passed all 244 GLB checks across vehicles, environment and characters. The CLI tests cover edited source and scene bytes, missing files and independently valid but different caches. The school material check passed on 18 surfaces. The touring intersection test checked 68,400 traffic pairs and measured a 0.602 m projected gap at step 180.
 
 The final 1,210-step drive matched the earlier comparison trace and all six RGB captures exactly on Linux Compatibility with llvmpipe. No performance inference was made from these captures.
+
+## Reuse the standing support result within a traffic tick
+
+Base 2ae64e1b. Allocate one typed output array per traffic update. Each driver consumes its own support list before the next query clears it. Callers that omit the optional output continue to receive independent arrays. No obstacle geometry, order, broken state or turn samples carry over between drivers.
+
+On AMD Linux with pinned Godot NG 26443087b, fresh XDG paths and CPUs 0–7 and 16–23, compare the previous method and the caller-owned output on the same street signal node with a shared warmed index. Check exact array equality for all 400 mast queries from tests/strike_candidates.gd. Repeat them 50 times per batch. Discard four warmup batches and compare 22 paired batches per order. All measured batches returned 59,300 supports. A preliminary two-node comparison counted 59,400 and is excluded because adding a second signal node changed the fixture population.
+
+| Order | Original median ms | Reused median ms | Faster pairs |
+| --- | ---: | ---: | ---: |
+| ABBA | 30.588 | 29.344 | 22/22 |
+| BAAB | 29.778 | 28.819 | 22/22 |
+
+Median time for 20,000 lookups fell 3.2–4.1%. This measures lookup CPU time only. It does not establish a rendered FPS gain or Windows performance. The strike, junction queue, junction route and traffic network scenarios passed, including live support breakage and 480 moving steps.
+
+The seed 74 daylight drive matched the baseline vehicle and pedestrian trace for 1,210 steps at 60 Hz. All six 960 × 760 RGB frames matched exactly under Linux Compatibility with llvmpipe. [Paired views](../verification/support-reuse.jpg) show the center crops.

@@ -563,8 +563,9 @@ func _strike_slots(nearby: AABB) -> Array:
 	return result
 
 
-func standing_supports_near(area: AABB) -> Array[AABB]:
-	var supports: Array[AABB] = []
+# Callers may reuse the output after consuming the previous result. Never retain it here.
+func standing_supports_near(area: AABB, supports: Array[AABB] = []) -> Array[AABB]:
+	supports.clear()
 	for index: int in _strike_slots(area):
 		for support: AABB in strike_supports[index]:
 			if area.intersects(support) and not strike_fixtures[index].get("broken", false):

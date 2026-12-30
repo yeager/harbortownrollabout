@@ -15,6 +15,7 @@ func check() -> void:
 		for step in range(10):
 			areas.append(AABB(center + Vector3(step * .12 - 3, -4, -10), Vector3(6, 8, 20)))
 	assert(not areas.is_empty())
+	var scratch: Array[AABB] = [AABB(Vector3.ZERO, Vector3.ONE)]
 	for area in areas:
 		var expected: Array[AABB] = []
 		for item: Dictionary in signals.breakable_masts + signals.breakable_furniture:
@@ -23,12 +24,16 @@ func check() -> void:
 					if area.intersects(support):
 						expected.append(support)
 		assert(signals.standing_supports_near(area) == expected)
+		var result: Array[AABB] = signals.standing_supports_near(area, scratch)
+		assert(is_same(result, scratch) and scratch == expected)
 	var area := areas[0]
 	var before: Array = signals.standing_supports_near(area)
 	var extra := {"bounds": area}
 	signals.breakable_masts.append(extra)
 	assert(signals.standing_supports_near(area).size() == before.size() + 1)
 	extra.broken = true
+	assert(signals.standing_supports_near(area, scratch) == before)
+	assert(not is_same(before, scratch))
 	assert(signals.standing_supports_near(area) == before)
 	signals.breakable_masts.pop_back()
 	assert(signals.standing_supports_near(area) == before)
