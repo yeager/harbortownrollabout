@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Give the combine side panels and hood a textured enamel finish](model-reviews/special-fleet.md#combine-panel-enamel)
 - [x] [Keep all six combine reel rows pointed down and check auger clearance](model-reviews/special-fleet.md#combine-pickup-reel)
 - [x] [Share the road obstacle filter across steering candidates](test-reviews/driving-support-filter.md#steering-broad-phase)
 - [x] [Reject distant obstacles before projecting driving bounds](test-reviews/driving-support-filter.md#sweep-projection)

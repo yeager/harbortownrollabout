@@ -158,6 +158,7 @@ func build(town: Node3D, plant_edge_x: float) -> void:
 	var model := preload("res://vehicles/trionn_530.glb").instantiate() as Node3D
 	model.rotation.y = PI
 	combine.add_child(model)
+	_finish_body_panels(model)
 	_arrange_cab(model)
 	cab_hinge = model.find_child("Cab access hinge", true, false) as Node3D
 	assert(cab_hinge != null, "Trionn cab door hinge missing")
@@ -236,6 +237,21 @@ func _advance_reel(angle: float) -> void:
 	var counter_rotation := reel_pivot.basis.transposed()
 	for row in pickup_rows:
 		row.basis = counter_rotation
+
+static func _finish_body_panels(model: Node3D) -> void:
+	var finishes: Dictionary[Material, ShaderMaterial] = {}
+	for label in ["Leaf panel", "Upper side cover", "Threshing housing", "Rear hood", "Hood crown"]:
+		var panel := model.find_child(label, true, false) as MeshInstance3D
+		var source := panel.mesh.surface_get_material(0) as StandardMaterial3D
+		if not finishes.has(source):
+			var paint := ShaderMaterial.new()
+			paint.shader = preload("res://environment/refuse_body_enamel.gdshader")
+			paint.set_shader_parameter("enamel", source.albedo_color * Color(.93, .93, .93))
+			paint.set_shader_parameter("wear_height", Vector2(1.54, 2.64))
+			paint.set_shader_parameter("finish_grain", preload("res://art/surfaces/mineral.png"))
+			paint.set_shader_parameter("fine_normal", preload("res://art/surfaces/fine_grain_normal.png"))
+			finishes[source] = paint
+		panel.set_surface_override_material(0, finishes[source])
 
 func _arrange_cab(model: Node3D) -> void:
 	# The imported model faces +Z. Negative X puts the console on the driver's right.

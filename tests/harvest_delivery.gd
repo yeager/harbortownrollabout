@@ -301,6 +301,7 @@ func run() -> void:
 	assert(farm.wheel_pivots.size() == 4)
 	assert(farm.reel_pivot != null)
 	_check_pickup_rows(farm)
+	_check_panel_enamel(farm.combine)
 	assert(farm.combine.to_local(farm.reel_pivot.global_position).z < -3.4)
 	var coins_before_harvest: int = game.wallet
 	var delivery_message := "Barley delivered to Kornvik."
@@ -692,3 +693,16 @@ func _check_pickup_rows(farm: Node3D) -> void:
 				assert(Vector2(corner.y - hub.y, corner.z - hub.z).length() > radius + .01)
 	pivot.basis = initial
 	farm._advance_reel(0.0)
+
+func _check_panel_enamel(combine: Node3D) -> void:
+	var finishes := {}
+	for label in ["Leaf panel", "Upper side cover", "Threshing housing", "Rear hood", "Hood crown"]:
+		var panel := combine.find_child(label, true, false) as MeshInstance3D
+		var paint := panel.get_active_material(0) as ShaderMaterial
+		assert(paint and paint.shader == preload("res://environment/refuse_body_enamel.gdshader"))
+		assert(paint.get_shader_parameter("wear_height") == Vector2(1.54, 2.64))
+		assert(paint.get_shader_parameter("fine_normal") and paint.get_shader_parameter("finish_grain"))
+		var source := panel.mesh.surface_get_material(0)
+		assert(source is StandardMaterial3D and finishes.get(source, paint) == paint)
+		finishes[source] = paint
+	assert(finishes.size() == 2)
