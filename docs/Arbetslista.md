@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Give the ambulance intake walls a shared buff brick finish](model-reviews/hospital-ward.md#intake-brickwork)
 - [x] [Cull hidden geometry behind the hospital ambulance bay walls and roof](test-reviews/hospital-intake.md)
 - [x] [Cull hidden geometry along the Dax drive-through and verify the open pickup window](test-reviews/dax-wall-occlusion.md)
 - [x] [Cull hidden shopping centre interiors behind solid partitions](test-reviews/mall-store-partitions.md)

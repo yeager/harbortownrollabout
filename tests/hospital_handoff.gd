@@ -214,6 +214,10 @@ func verify() -> void:
 	var pads := rails.multimesh
 	assert(pads.instance_count == 10 and pads.mesh.get_surface_count() == 1)
 	assert(pads.mesh.get_aabb().size.is_equal_approx(Vector3(.055, .15, 1.10)))
+	var finish := hospital.intake_shell[0].material_override as ShaderMaterial
+	assert(finish == hospital.intake_shell[1].material_override)
+	assert(finish.shader == preload("res://environment/library_brick.gdshader"))
+	assert(finish.get_shader_parameter("mortar_recess") > 0.0)
 	for side in [-1.0, 1.0]:
 		assert(game._on_foot_clear(hospital.to_global(Vector3(side * 3.50, 0, 2.92))))
 		assert(not game._on_foot_clear(hospital.to_global(Vector3(side * 3.97, 0, 2.92))))

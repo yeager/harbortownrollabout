@@ -553,10 +553,16 @@ func _build_intake(world: Node3D) -> void:
 	const PORTAL_DEPTH := .30
 	const PORTAL_CENTER := 6.75
 	var wall_depth := PORTAL_CENTER - PORTAL_DEPTH * .5
+	var masonry := ShaderMaterial.new()
+	masonry.shader = preload("res://environment/library_brick.gdshader")
+	masonry.set_shader_parameter("clay", BRICK)
+	masonry.set_shader_parameter("mortar", Color("#cec4b4"))
+	masonry.set_shader_parameter("mortar_recess", .0015)
 	var rail_poses: Array[Transform3D] = []
 	for side in [-1.0, 1.0]:
 		var wall: MeshInstance3D = world._make_roadside_solid("Ambulance bay side wall", Vector3(.43, 4.15, wall_depth),
 			Vector3(side * 4.24, 2.075, wall_depth * .5), BRICK, true, self)
+		wall.material_override = masonry
 		intake_shell.append(wall)
 		world._make_roadside_solid("Portal column", Vector3(.49, 4.13, PORTAL_DEPTH),
 			Vector3(side * 4.21, 2.065, PORTAL_CENTER), METAL, true, self)

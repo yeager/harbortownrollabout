@@ -128,3 +128,9 @@ The graphical handoff, doctor route and 42 ward occlusion views passed. Draws of
 Rebuild with Bob 1.3.1 using `bob eval --strict --scene tools/ward_service.pipe --out environment/ward_service.glb`. The 10.5 mm side clearance between the closed leaves and jambs is deliberate. The hospital handoff test samples 24 points beside the signal, checks the sealed threshold and compares the entrance to the remaining 101 window units.
 
 Linux llvmpipe Compatibility at 960 × 760, paused city, ABBA BAAB with four settling and twelve measured frames per block. Mean milliseconds in image order changed from 51.96 to 51.13, 37.63 to 37.82, 21.20 to 21.82 and 43.37 to 42.28. The entrance adds 11–13 draws. Results are mixed and establish no gameplay speedup.
+
+## Intake brickwork
+
+[Day and night comparison](../verification/hospital-buff.jpg). Each pair starts with the flat finish. [Longthorpe Buff facing brick](https://brickmongerslondon.co.uk/products/camtech-longthorpe-buff) informed the pale joints, stagger and variation across the warm faces. The game keeps its own clay color and uses 1.5 mm of shader relief on both walls. The hospital remains at 55 for design fidelity.
+
+Pinned Godot NG 26443087b on Linux Compatibility llvmpipe at 900 × 720, five views by day and night, ABBA per view, four settling and six measured frames per block. Mean frame time was essentially flat (96.64 to 96.62 ms), with mixed changes per view. Draw counts matched in every pair. Hospital handoff and building occlusion passed.
