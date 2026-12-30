@@ -128,3 +128,9 @@ Each entrance now uses one threshold mesh and three overhead meshes for 33 fixed
 | Operator night | 725 → 688 | 45.32 → 45.44 | 83.17 → 83.98 |
 
 The daytime approach improved in both runs. The overhead close-up slowed slightly. Absolute times varied substantially between runs. This supports fewer draws across the four views and no general FPS or Windows claim.
+
+## Outdoor paving
+
+The four outdoor approaches previously shared the indoor floor colour and lost surface definition in daylight. [S:T Eriks Klara City](https://steriks.se/produktsortiment/mark/plattor/klaracity-400x600x80-naturgra/) supplies the natural grey colour and 400 × 600 mm format reference. The staggered layout is an artistic choice. One shared ground shader tracks wetness, partial snow retention and clearing. A separate material keeps the paths out of the sidewalk-based scooter classification. The shopping centre test verifies four outdoor surfaces, registered driving bounds, weather registration and walking through both entrances.
+
+[Before left and after right](../verification/mall-paving.jpg) shows dry front, wet rear, snowy side and night front. Wet and snow values were forced on the paving alone to isolate its response. Linux Godot NG 26443087b Compatibility, llvmpipe, 960 × 760. For each paused view alternate ABBA BAAB, settling six frames and measuring ten per block. Median block means in ms were 75.89 → 73.70, 76.98 → 78.54, 57.77 → 55.89 and 72.01 → 57.26. Draw counts remained 2399, 1470, 1783 and 941 respectively. Timing varied and the wet view slowed slightly. No overall FPS claim. The architectural likeness limit remains 55/100.

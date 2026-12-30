@@ -12,6 +12,15 @@ func verify() -> void:
 	game.set_process(false)
 	game._change_seat()
 	var mall = game.shopping_center
+	assert(mall.terrace_paving in game.ground_finishes and mall.terrace_paving != game.sidewalk_finish)
+	var paved_sections := 0
+	for surface: MeshInstance3D in mall.find_children("*", "MeshInstance3D", false, false):
+		if surface.material_override == mall.terrace_paving:
+			var area := surface.transform * surface.get_aabb()
+			assert(absf(area.get_center().z) > mall.FLOOR_HALF_DEPTH or absf(area.get_center().x) > mall.FLOOR_HALF_WIDTH)
+			assert(surface.global_transform * surface.get_aabb() in game.driving_surfaces)
+			paved_sections += 1
+	assert(paved_sections == 4)
 	assert(mall.canopy_lights.size() == 6 and mall.parking_lights.size() == 2)
 	assert(mall.exterior_opal != mall.opal)
 	var indoor_energy: float = mall.opal.emission_energy_multiplier

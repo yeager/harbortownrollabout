@@ -36,6 +36,7 @@ var city: Node3D
 var opaque_panels: Array[AABB] = []
 var entrances: Array[Entrance] = []
 var glass: StandardMaterial3D
+var terrace_paving: ShaderMaterial
 var entry_glass := ShaderMaterial.new()
 var opal: StandardMaterial3D
 var exterior_opal: StandardMaterial3D
@@ -64,6 +65,11 @@ func build(town: Node3D) -> void:
 	masonry.set_shader_parameter("clay", BRICK)
 	masonry.set_shader_parameter("mortar", Color("#aa8f7e"))
 	timber = city._material(WOOD,.62,false,"wood")
+	terrace_paving = city._noise_material(Color("#747471"), Color("#98978e"), 3.0, .08)
+	terrace_paving.set_shader_parameter("paving_size", Vector2(.6, .4))
+	terrace_paving.set_shader_parameter("paving_stagger", .5)
+	terrace_paving.set_shader_parameter("snow_retention", .5)
+	city.ground_finishes.append(terrace_paving)
 	_parking()
 	var floor := _floor("Shopping centre stone floor",Vector3(FLOOR_HALF_WIDTH*2,.16,FLOOR_HALF_DEPTH*2),Vector3(0,-.074,0),STONE)
 	city._register_sheltered_floor(floor)
@@ -74,11 +80,11 @@ func build(town: Node3D) -> void:
 	_build_promenade_shopfront_surrounds()
 	var quiet_terrace_edge := -12.8
 	_floor("Quiet entrance terrace",Vector3(FLOOR_HALF_WIDTH*2,.14,-FLOOR_HALF_DEPTH-quiet_terrace_edge),
-		Vector3(0,-.065,(quiet_terrace_edge-FLOOR_HALF_DEPTH)*.5),STONE)
+		Vector3(0,-.065,(quiet_terrace_edge-FLOOR_HALF_DEPTH)*.5),STONE).material_override = terrace_paving
 	var walk_outer_edge := 19.45
 	for side in [-1,1]:
 		_floor("Side walk to second entrance",Vector3(walk_outer_edge-FLOOR_HALF_WIDTH,.14,FRONT_TERRACE_EDGE+11.9),
-			Vector3(side*(walk_outer_edge+FLOOR_HALF_WIDTH)*.5,-.065,(FRONT_TERRACE_EDGE-11.9)*.5),STONE)
+			Vector3(side*(walk_outer_edge+FLOOR_HALF_WIDTH)*.5,-.065,(FRONT_TERRACE_EDGE-11.9)*.5),STONE).material_override = terrace_paving
 	var roof := _box("Standing seam roof",Vector3(34.5,.29,18.7),Vector3(0,5.30,0),INK)
 	opaque_panels.append(roof.transform * roof.get_aabb())
 	var seams := Lot.new()
@@ -453,7 +459,7 @@ func _parking() -> void:
 	_floor("Shopping centre car park and driveway", Vector3(2 * PARKING_HALF_WIDTH, .14, PARKING_EDGE - FRONT_TERRACE_EDGE),
 		Vector3(0, ASPHALT_TOP - .07, (FRONT_TERRACE_EDGE + PARKING_EDGE) * .5), asphalt)
 	_floor("Front pedestrian terrace",Vector3(FLOOR_HALF_WIDTH*2,.13,FRONT_TERRACE_EDGE-FLOOR_HALF_DEPTH),
-		Vector3(0,-.060,(FLOOR_HALF_DEPTH+FRONT_TERRACE_EDGE)*.5),STONE)
+		Vector3(0,-.060,(FLOOR_HALF_DEPTH+FRONT_TERRACE_EDGE)*.5),STONE).material_override = terrace_paving
 	for bank in [-1,1]:
 		for i in 7:
 			var x: float = bank*(2.5+2.45*i)
