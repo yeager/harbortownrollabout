@@ -606,6 +606,10 @@ func check_depot_queue_cycle(game, original_traffic: Array) -> bool:
 	if follower.junction_wait != 0.0 or reverse_candidate.junction_wait != 1.0:
 		fail("Only vehicles in the two-way deadlock should accumulate wait time")
 		return false
+	game._clear_traffic_cycle({}, parked_bounds, rail_bodies, 1.0)
+	assert(reverse_candidate.junction_wait == 0.0 and other.junction_wait == 0.0)
+	game._clear_traffic_cycle(blockers, parked_bounds, rail_bodies, 1.0)
+	assert(reverse_candidate.junction_wait == 1.0 and other.junction_wait == 1.0)
 	game._clear_traffic_cycle(blockers, parked_bounds, rail_bodies, 1.0)
 	if follower.junction_reverse > 0.0 or (reverse_candidate.junction_reverse <= 0.0 and other.junction_reverse <= 0.0):
 		fail("Two mutually blocked vehicles did not clear the deadlock safely")

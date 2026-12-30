@@ -24484,7 +24484,14 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 	_clear_traffic_cycle(blocked_by, parked_bounds, rail_bodies, delta)
 
 func _clear_traffic_cycle(blocked_by: Dictionary, parked_bounds: Array[AABB], rail_bodies: Array[AABB], delta: float) -> void:
-	if traffic_data.any(func(item: Dictionary): return item.get("junction_reverse", 0.0) > 0.0 and item.actor.is_visible_in_tree()):
+	for item in traffic_data:
+		if item.get("junction_reverse", 0.0) > 0.0 and item.actor.is_visible_in_tree():
+			return
+	if blocked_by.is_empty():
+		# A broken cycle must lose its wait credit before a new one starts.
+		for item in traffic_data:
+			if item.get("junction_wait", 0.0) != 0.0:
+				item.junction_wait = 0.0
 		return
 	for item in traffic_data:
 		var actor: Node3D = item.actor

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Skip deadlock searches when the blocker map is empty](test-reviews/junction-empty-queue.md)
 - [x] [Reduce distant A-tractor hardware and remove antenna speckles](test-reviews/traffic-tractor-distance.md#wheel-hardware-and-antenna)
 - [x] [Fit pinned sling sockets and compare near and distant crane views](model-reviews/special-fleet.md#crane-sling-sockets)
 - [x] [Seat the crane sling link and check the lifted beam](model-reviews/special-fleet.md#crane-sling-connection)
