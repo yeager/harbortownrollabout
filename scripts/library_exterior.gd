@@ -74,19 +74,61 @@ func _install_copper(model: Node3D) -> void:
 	for panel in panels:
 		panel.free()
 
+# Model the exposed stone around the pane instead of a solid slab behind it.
+# Local -X faces the street. The sill falls 22 mm towards the drip edge.
+func _window_stone(material: Material) -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_material(material)
+	var block := BoxMesh.new()
+	block.size = Vector3.ONE
+	for side: float in [-1, 1]:
+		var jamb := Transform3D(Basis.from_scale(Vector3(.16,1.74,.10)), Vector3(-.065,0,side*.73))
+		surface.append_from(block, 0, jamb)
+	var head := Transform3D(Basis.from_scale(Vector3(.16,.115,1.56)), Vector3(-.065,.9275,0))
+	surface.append_from(block, 0, head)
+	var sill := BoxMesh.new()
+	sill.size = Vector3(.245,.115,1.63)
+	var arrays := sill.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var slope := .022 / sill.size.x
+	for i in points.size():
+		if points[i].y > 0:
+			points[i].y += (points[i].x + sill.size.x * .5) * slope
+		if normals[i].y > .9:
+			normals[i] = Vector3(-slope,1,0).normalized()
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	var ledge := ArrayMesh.new()
+	ledge.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	surface.append_from(ledge, 0, Transform3D(Basis.IDENTITY, Vector3(-.1075,-.9275,0)))
+	return surface.commit()
+
 func _prepare_windows(model: Node3D) -> void:
 	# Use the side-wall profiles for three pairs of rear windows. Each
 	# elevation has its own bounds so the walls can be culled separately.
 	for label: String in ["Side limestone surround", "Side glazing", "Side window mullion"]:
 		var source := model.find_child(label, true, false) as MeshInstance3D
-		if label == "Side glazing":
-			pane_mesh = source.mesh
+		var profile: Mesh
+		if label == "Side limestone surround":
+			profile = _window_stone(source.get_active_material(0))
+		else:
+			var block := BoxMesh.new()
+			block.size = source.get_aabb().size
+			block.material = source.get_active_material(0)
+			profile = block
+			if label == "Side glazing":
+				pane_mesh = profile
 		var left: Array[Transform3D] = []
 		var right: Array[Transform3D] = []
 		var rear: Array[Transform3D] = []
 		for part: MeshInstance3D in model.find_children(label + "*", "MeshInstance3D", true, false):
 			var row := left if part.position.x < 0 else right
-			row.append(part.transform)
+			var placement := part.transform
+			if part.position.x > 0 and label == "Side limestone surround":
+				placement.basis = Basis(Vector3.UP, PI)
+			row.append(placement)
 			members.append(model.get_path_to(part))
 		# Side walls end at 6.60 m, the back at 6.35 m.
 		var z := .25 - absf(source.position.x)
@@ -96,7 +138,7 @@ func _prepare_windows(model: Node3D) -> void:
 		for row: Array in [left, right, rear]:
 			var batch := MultiMesh.new()
 			batch.transform_format = MultiMesh.TRANSFORM_3D
-			batch.mesh = source.mesh
+			batch.mesh = profile
 			batch.instance_count = row.size()
 			for i in row.size():
 				batch.set_instance_transform(i, row[i])

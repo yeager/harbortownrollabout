@@ -177,12 +177,26 @@ func verify() -> void:
 		var bays := model.find_children("Library window bays*", "MultiMeshInstance3D", false, false)
 		assert(bays.size() == 9)
 		var panes_in_bays := 0
+		var stone_count := 0
 		for bay: MultiMeshInstance3D in bays:
 			assert(bay.multimesh in exterior.windows)
+			var profile := bay.multimesh.mesh
+			if profile is ArrayMesh:
+				var box := profile.get_aabb()
+				assert(is_equal_approx(box.position.x, -.23) and is_equal_approx(box.size.z, 1.63))
+				assert(profile.get_faces().size() == 48 * 3)
+				for i in bay.multimesh.instance_count:
+					# The headless dummy renderer returns identity for every instance.
+					if DisplayServer.get_name() != "headless":
+						var placement := bay.multimesh.get_instance_transform(i)
+						assert(placement.origin.dot(-placement.basis.x) > 6.3)
+					stone_count += 1
+			else:
+				assert(profile is BoxMesh and profile.get_faces().size() == 12 * 3)
 			if bay.material_override:
 				assert(bay.material_override == game.clinic_windows.glass)
 				panes_in_bays += bay.multimesh.instance_count
-		assert(panes_in_bays == 12)
+		assert(panes_in_bays == 12 and stone_count == 12)
 		var chute := model.find_child("Book return mounting plate", true, false) as MeshInstance3D
 		var sign_board := model.find_child("Library blade sign", true, false) as MeshInstance3D
 		assert(game.library_steel and chute.get_active_material(0) == game.library_steel)

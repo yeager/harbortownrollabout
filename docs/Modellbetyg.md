@@ -182,7 +182,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Hospital helipad](model-reviews/hospital-ward.md#deck-finish-and-distant-lights) | 70 | 65 | 75 | 60 | 65 | 75 | **60/100** |
 | [Library](model-reviews/library-whole-building-20261227.md#reading-room-blinds) | 65 | 60 | 70 | 60 | 60 | 60 | **60/100** |
 | [Library book displays](model-reviews/library-whole-building-20261227.md#cloth-bindings-and-paper) | 70 | 65 | 70 | 60 | 60 | 65 | **60/100** |
-| [Western libraries (six sites)](model-reviews/library-whole-building-20261227.md#reading-room-blinds) | 65 | 60 | 65 | 60 | 55 | 60 | **55/100** |
+| [Western libraries (six sites)](model-reviews/library-whole-building-20261227.md#projecting-stone-sills) | 65 | 60 | 65 | 60 | 55 | 60 | **55/100** |
 | [Book return](model-reviews/library-return-20261219.md#brushed-steel-hood) | 75 | 70 | 70 | 60 | 65 | 70 | **60/100** |
 | [Projecting library sign](model-reviews/library-book-sign-20261220.md#opal-page-lighting) | 75 | 65 | 75 | 60 | 60 | 70 | **60/100** |
 | [Library side steps](model-reviews/library-whole-building-20261227.md#rear-windows-and-street-fittings) | 75 | 65 | 70 | 60 | 70 | 60 | **60/100** |
@@ -328,7 +328,7 @@ A pinned-engine current-main scene traversal at `fa456ec1` counted **28 placed r
 | Imported building or facility scene | Placed roots | Placement and review status |
 | --- | ---: | --- |
 | [`bageri.glb`](../environment/bageri.glb) | 8 | [Core and seven western bakeries](model-reviews/bakery-whole-building-20261227.md#lindgatan-corner-and-enamel-street-signs) each have a provisional score of **60/100**. |
-| [`bibliotek.glb`](../environment/bibliotek.glb) | 7 | [Core and six western sites](model-reviews/library-whole-building-20261227.md#reading-room-blinds) provisionally score **60/100** and **55/100** respectively. All now have rear windows, signs and returns. All seven portals share stonework and grilles. |
+| [`bibliotek.glb`](../environment/bibliotek.glb) | 7 | [Core and six western sites](model-reviews/library-whole-building-20261227.md#reading-room-blinds) provisionally score **60/100** and **55/100** respectively. All have projecting stone sills, signs and returns. All seven portals share stonework and grilles. |
 | [`vardcentral.glb`](../environment/vardcentral.glb) | 7 | [Core and six western clinics](model-reviews/clinic-whole-building-20261227.md#solar-shading) each score **60/100** provisionally. The sites share a common shell and three front window designs. |
 | [`polisstation.glb`](../environment/polisstation.glb) | 1 | [Core police station](model-reviews/police-station-whole-building-20261227.md#roof-plant-and-drainage) scores **60/100** after the roof and drainage revision. The repeated elevations still limit detail. |
 | [`brandstation.glb`](../environment/brandstation.glb) | 1 | [Core fire station](model-reviews/fire-station-whole-building-20261227.md#side-windows) scores **60/100** including the three runtime bays, inside and outside glazing and apron. Roof drainage remains open. |

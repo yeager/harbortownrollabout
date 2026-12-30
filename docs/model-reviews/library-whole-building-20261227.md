@@ -293,3 +293,30 @@ The isolated glass test first reached the 60 FPS cap. Uncapped 40-frame blocks g
 | Distant | 1.08 → 1.26 | 1.46 → 1.52 |
 
 The single draw helped three isolated views in both longer runs. The distant view regressed in both. The city timings do not establish an overall FPS improvement or predict Windows performance. The library approach test passed headless and graphically, including plane bounds, six western routes and clinic checks. Equipment warmup passed in a Compatibility window.
+
+## Projecting stone sills
+
+The [exterior stone sill photograph](https://www.kompositprofi.de/fensterbank-aussen-flach-blaustein-grob-geschliffe.html) shows a projecting lip and ends that extend beyond the opening. The game retains the pale limestone colour and the grouped rear windows from the Kalmar elevation study above. The dimensions are original. Each sill projects 85 mm past the jambs, extends 35 mm on either side and drops 22 mm towards the street. The paired rear sills leave a 50 mm gap.
+
+The previous three solid bevelled blocks totalled 564 source triangles per opening. The two jambs, lintel and sloping sill use 48 triangles. The glazing and mullion add 24. Across twelve windows per library this reduces the full-detail count from 6,768 to 864 triangles, with the same nine MultiMesh groups. The old nodes still supply walking bounds. The pane shader still uses each instance's world location to vary shading and night light. This is separate from the front reading room blinds.
+
+[Original left and revised right](../verification/library-sills.jpg). The rows show six western sites in order of increasing world X, from −400 to −88. The projecting edge gives the frames a visible shadow and a sill below the glass. The buildings still repeat the same window arrangement. Keep the western likeness score at 55.
+
+### Comparison
+
+Godot NG 26443087b on Linux Compatibility, Mesa llvmpipe with eight workers, 960 × 760, 52° field of view and 30 m far plane. The paused city swaps all seven buildings between the original and revised window groups. The separate window-only test renders one set of twelve openings without the brick shell, so far-side windows can also be visible. Each view warmed for six frames. Each block settled for four frames before timing eight city frames or eighty isolated frames. The table shows medians of four block averages per variant in ABBA BAAB order. The second isolated run reversed both camera and variant order. City draws use the last frame in each block. CPU load varied during comparisons.
+
+The table reports the completed first pass. Memory pressure was high during overlapping tests. The fourth city view was partly obstructed and one block exceeded one second per frame. Exclude that city comparison from interpretation. The pictures show a second pass with the fourth camera moved from (−4, 4.7, −20) to (−2, 4.7, −15) in library space. That pass captured all six pairs but stopped during the final timing sequence under heavy system load. No second-pass timings are included.
+
+| Camera | City draws | City ms | Isolated ms | Reverse ms |
+| --- | --- | --- | --- | --- |
+| Rear pair | 749 → 749 | 117.51 → 116.56 | 13.23 → 9.37 | 13.49 → 9.90 |
+| West | 176 → 176 | 72.13 → 72.27 | 15.49 → 10.86 | 13.57 → 7.64 |
+| East | 205 → 205 | 77.04 → 67.56 | 20.12 → 11.37 | 23.51 → 17.24 |
+| Distant | 317 → 317 | 121.63 → 62.74 | 8.13 → 5.33 | 13.38 → 10.07 |
+| Night rear | 117 → 117 | 136.42 → 137.62 | 14.86 → 8.05 | 19.05 → 13.12 |
+| Night east | 108 → 108 | 182.56 → 186.18 | 9.94 → 5.52 | 18.18 → 11.85 |
+
+The isolated medians were lower for all six views in both orders. Of the five unobstructed city views, two improved and three slowed. These Linux software-rendered samples do not demonstrate an overall FPS gain or predict Windows performance.
+
+The library approaches scenario passed in both headless and graphical modes, including the six western walking routes, clinic checks and geometry counts. The graphical run also checked outward orientation at all 84 windows. The headless dummy renderer returns identity instance transforms and cannot verify that check.
