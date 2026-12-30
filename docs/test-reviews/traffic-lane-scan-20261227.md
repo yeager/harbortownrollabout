@@ -307,3 +307,9 @@ Both orders matched each individual answer, with 5,675 positives. The saving amo
 The route test compares 10,767 footprints against a direct scan, covering negative coordinates, cell edges, the exact size limit and oversized loads. It also checks vertical separation and rebuilding after clearing zones. Junction queues, tram road yield, contact yield and 480 moving network steps passed.
 
 The two Linux Compatibility drives under llvmpipe produced identical 1,210-step vehicle and pedestrian traces. All [six sampled frames](../verification/junction-footprints.jpg) matched byte for byte at steps 40, 180, 360, 600, 900 and 1209.
+
+## Separate centre array rejected
+
+Starting from 95d78781, try reading a PackedVector3Array of obstacle positions before copying a Transform3D. Update the centres on forward and reverse motion. Retain the full transform for lane candidates and stopped queue checks. The existing snapshot also serves turn samples, so this extra array requires its own setup.
+
+On Linux Godot NG 26443087b, seed 74, night drive, 16 city and four avenue actors, ten warmup steps and 600 samples per version. ABBA BAAB changed median traffic update time from 1.832 to 1.835 ms and total time from 1097.582 to 1099.255 ms. Inverse order changed the median from 1.810 to 1.807 ms and the total from 1020.894 to 1022.411 ms. Both motion digests matched across the 128.81 m runs. Both totals increased, so keep the original snapshot.

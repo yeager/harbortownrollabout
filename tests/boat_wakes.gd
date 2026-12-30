@@ -1,5 +1,30 @@
 extends SceneTree
 
+class DockedHull extends Node3D:
+	var writes := 0
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_LOCAL_TRANSFORM_CHANGED:
+			writes += 1
+
+
+func check_berthed_pose(game: Node) -> void:
+	var hull := DockedHull.new()
+	root.add_child(hull)
+	hull.position = Vector3(12, -.94, 31)
+	hull.rotation.y = .72
+	hull.set_notify_local_transform(true)
+	for wake in [0.0, .0000002, .073, -.024, 0.0]:
+		var position := Vector3(12, -.94 + wake, 31)
+		var rotation := Vector3(-wake, .72, wake * .4)
+		var expected := hull.writes + int(position != hull.position) + int(rotation != hull.rotation)
+		for repeat in 2:
+			game._set_berthed_boat_pose(hull, -.94 + wake, -wake, wake * .4)
+			assert(hull.position == position and hull.rotation == rotation)
+			assert(hull.writes == expected)
+	hull.free()
+
+
 func _initialize() -> void:
 	verify.call_deferred()
 
@@ -8,6 +33,7 @@ func verify() -> void:
 	check_stern_limits()
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
+	check_berthed_pose(game)
 	while not is_instance_valid(game.start_button):
 		await process_frame
 	if "--quay-fittings-candidate" in OS.get_cmdline_user_args():

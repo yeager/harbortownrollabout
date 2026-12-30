@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Skip unchanged docked hull transforms and verify wake response for both playable boats](test-reviews/berthed-boat-writes.md).
 - [x] [Group matching rally coupe intake bars by opening and verify the detail levels and driving views](test-reviews/station-drive-draws-20261227.md#rally-coupe-bumper-intakes).
 - [x] [Group the rally coupe’s 65 fixed dial marks and verify illumination, speed and driving views](test-reviews/station-drive-draws-20261227.md#rally-coupe-gauge-marks).
 - [x] [Index parked obstacles for turning vehicles and verify cell boundaries and movement](test-reviews/traffic-turn-snapshot.md#nearby-parked-obstacles).

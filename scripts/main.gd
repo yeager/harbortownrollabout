@@ -14661,6 +14661,18 @@ func _sound_incoming_wake(swell: Vector3) -> void:
 		wake_slap.volume_db = lerpf(-15, -7, smoothstep(.025, .11, swell.y))
 		wake_slap.play()
 
+# Node3D propagates even identical writes through the whole hull. Compare
+# at Vector3 precision so small wakes and the return to rest still register.
+func _set_berthed_boat_pose(boat: Node3D, height: float, pitch: float, roll: float) -> void:
+	var position_now := boat.position
+	var next_position := Vector3(position_now.x, height, position_now.z)
+	var rotation_now := boat.rotation
+	var next_rotation := Vector3(pitch, rotation_now.y, roll)
+	if position_now != next_position:
+		boat.position = next_position
+	if rotation_now != next_rotation:
+		boat.rotation = next_rotation
+
 func _apply_boat_waves(wake_bounds: Rect2) -> void:
 	# Convert the surface gradient into hull axes, then lift the uphill side of the hull.
 	var launch_wave := boat_wakes.bounded_surface(launch.position, wake_bounds, -1 if boating else 0).rotated(Vector3.UP, -launch.rotation.y)
@@ -14670,14 +14682,12 @@ func _apply_boat_waves(wake_bounds: Rect2) -> void:
 	_sound_incoming_wake(launch_wave)
 	if police_boating:
 		var civilian_wave := boat_wakes.bounded_surface(civilian_launch_pose.origin, wake_bounds).rotated(Vector3.UP, -parked_launch.rotation.y)
-		parked_launch.position.y = civilian_launch_pose.origin.y + clampf(civilian_wave.y * .75, -.20, .20)
-		parked_launch.rotation.x = clampf(-civilian_wave.z * .22, -.12, .12)
-		parked_launch.rotation.z = clampf(civilian_wave.x * .22, -.12, .12)
+		_set_berthed_boat_pose(parked_launch, civilian_launch_pose.origin.y + clampf(civilian_wave.y * .75, -.20, .20),
+			clampf(-civilian_wave.z * .22, -.12, .12), clampf(civilian_wave.x * .22, -.12, .12))
 	else:
 		var police_wave := boat_wakes.bounded_surface(POLICE_BOAT_BERTH, wake_bounds).rotated(Vector3.UP, -police_boat.rotation.y)
-		police_boat.position.y = POLICE_BOAT_BERTH.y + clampf(police_wave.y * .70, -.18, .18)
-		police_boat.rotation.x = clampf(-police_wave.z * .22, -.10, .10)
-		police_boat.rotation.z = clampf(police_wave.x * .22, -.10, .10)
+		_set_berthed_boat_pose(police_boat, POLICE_BOAT_BERTH.y + clampf(police_wave.y * .70, -.18, .18),
+			clampf(-police_wave.z * .22, -.10, .10), clampf(police_wave.x * .22, -.10, .10))
 	for berth in south_moored_vessels:
 		var vessel: Node3D = berth.boat
 		var wave := boat_wakes.bounded_surface(vessel.position, wake_bounds).rotated(Vector3.UP, -vessel.rotation.y)
