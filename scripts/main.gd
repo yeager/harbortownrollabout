@@ -4330,13 +4330,17 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 	var obstacles: Array[AABB] = []
 	if needs_sweep:
 		obstacles = shared_obstacles if reuse_full_search else _road_obstacles(parked_bounds, null, sweep_bounds, rail_bodies)
-	if can_break_post:
+	# The trailer also checks obstacles outside the cab's swept footprint.
+	if can_break_post and semitrailer:
 		street_signals.remove_breakable_supports(obstacles)
 	var road_obstacles: Array[AABB] = []
 	for obstacle in obstacles:
 		if sweep_bounds.intersects(Rect2(Vector2(obstacle.position.x, obstacle.position.z),
 				Vector2(obstacle.size.x, obstacle.size.z)), true):
 			road_obstacles.append(obstacle)
+	if can_break_post and not semitrailer:
+		# Equal support bounds always pass or fail the sweep together.
+		street_signals.remove_breakable_supports(road_obstacles)
 	var angled_traffic_gap := INF
 	if not allow_crashes and not travel_direction.is_zero_approx():
 		# Leave a visible gap in assisted mode, including when reversing.
