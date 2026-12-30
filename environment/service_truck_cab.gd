@@ -106,25 +106,49 @@ static func build(truck: Node3D, yard: Node3D, paint: Color) -> Dictionary:
 	boarding.position = Vector3(-1.48,0,-2.45)
 	truck.add_child(boarding)
 	var wheel: Node3D = yard._pivot(truck, "Steering wheel", Vector3(-.46,2.08,-2.94))
-	wheel.rotation.x = .85
+	var column_base := Vector3(-.46,1.90,-3.15)
+	# Local +Z is the steering axis used by all three job controllers.
+	wheel.basis = Basis.looking_at(column_base - wheel.position, Vector3.UP)
 	var rim := MeshInstance3D.new()
 	var torus := TorusMesh.new()
 	torus.inner_radius = .14
 	torus.outer_radius = .18
-	torus.rings = 32
+	torus.rings = 24
 	torus.ring_segments = 8
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	surface.append_from(torus, 0, Transform3D(Basis(Vector3.RIGHT, PI/2), Vector3.ZERO))
 	rim.name = "Steering wheel and spokes"
 	rim.material_override = yard.city._material(RUBBER)
+	# The spoke ends sit inside the hub and grip, so both caps are hidden.
+	var spoke := CylinderMesh.new()
+	spoke.radial_segments = 8
+	spoke.rings = 0
+	spoke.bottom_radius = .023
+	spoke.top_radius = .012
+	spoke.height = .128
+	spoke.cap_top = false
+	spoke.cap_bottom = false
 	for i in 3:
-		var angle := TAU*i/3
-		yard._shaft(wheel, "Steering spoke", Vector3.ZERO, Vector3(cos(angle)*.15,sin(angle)*.15,0), .015, FRAME)
-	for spoke: MeshInstance3D in wheel.get_children():
-		surface.append_from(spoke.mesh, 0, spoke.transform)
-		spoke.free()
+		var turn := Basis(Vector3.BACK, PI + TAU*i/3)
+		surface.append_from(spoke, 0, Transform3D(turn, turn.y * .094))
+	var hub := CylinderMesh.new()
+	hub.radial_segments = 16
+	hub.rings = 0
+	hub.bottom_radius = .055
+	hub.top_radius = .046
+	hub.height = .054
+	var upright := Basis(Vector3.RIGHT, PI/2)
+	surface.append_from(hub, 0, Transform3D(upright, Vector3.ZERO))
+	var horn := CylinderMesh.new()
+	horn.radial_segments = 16
+	horn.rings = 0
+	horn.height = .009
+	horn.bottom_radius = .037
+	horn.top_radius = .034
+	horn.cap_bottom = false
+	surface.append_from(horn, 0, Transform3D(upright, Vector3.BACK * .031))
 	rim.mesh = surface.commit()
 	wheel.add_child(rim)
-	yard._shaft(truck, "Steering column", Vector3(-.46,1.90,-3.15), wheel.position, .033, FRAME)
+	yard._shaft(truck, "Steering column", column_base, wheel.position, .033, FRAME)
 	return {"seat": seat, "boarding": boarding, "wheel": wheel, "enamel": enamel}

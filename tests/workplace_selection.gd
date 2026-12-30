@@ -70,7 +70,9 @@ func verify_driver(game, job, key: String) -> void:
 	var mount: Node3D = job.front if key == "forestry_harvester" else job.machine
 	var eyes := mount.to_local(lids.to_global(lids.get_aabb().get_center()))
 	assert(eyes.z < driver.position.z - .05, key + " operator faces backwards")
-	for angle in [0.0, -.35, .35, 0.0]:
+	var municipal := key in ["tree_spade", "watering_tanker", "wood_chipper"]
+	var limit := .48 if municipal else .35
+	for angle in [0.0, -limit, limit, 0.0]:
 		match key:
 			"track_tamper":
 				pass # The rail control is fixed.
@@ -83,6 +85,12 @@ func verify_driver(game, job, key: String) -> void:
 			_:
 				job.steering = angle
 				job._pose_steering()
+		if municipal:
+			var column := Vector3(-.46, 1.90, -3.15)
+			var axis: Vector3 = column.direction_to(job.wheel.position)
+			assert(job.wheel.basis.z.dot(axis) > .9999, key + " wheel tilted away from its column")
+			var rim := job.wheel.get_child(0) as MeshInstance3D
+			assert(rim.mesh.get_faces().size() <= 550 * 3)
 		if key in ["forestry_harvester", "telescopic_handler"]:
 			verify_spokes(job.wheel)
 		if key == "forestry_harvester":

@@ -24,3 +24,11 @@ All three job scenarios passed on Linux Godot NG 26443087b. The shared test boun
 Pinned Godot NG 26443087b passed tree_spade_job, wood_chipper_job and watering_tanker_job. Rays through the final batched meshes checked all four face centres and outward normals per cab.
 
 Linux Compatibility, llvmpipe with eight workers at 900 × 720, isolated shared cab with chipper batching. Total triangles rose from 3,288 to 3,384. ABBA BAAB, four settling and eight timed frames per block. Mean ms in sheet order changed from 11.12 to 11.29, 9.71 to 10.28, 24.22 to 22.75 and 15.37 to 16.14. Draw counts remained 19, 15, 25 and 48. This is a visual change with a small geometry cost.
+
+## Steering axis and grip
+
+[Original left, revised right](../verification/municipal-wheel.jpg). The old wheel axis pointed downward, nearly perpendicular to the actual column. Derive local +Z from the column end points so the rim faces the driver. The [three-spoke truck wheel reference](https://www.4statetrucks.com/20-inch-3-spoke-painted-poly-blackout-retro-steering-wheel-kit-w-black-sci-horn-button-72-spline-count-03-1500134k07) informed the tapered spokes and raised central horn pad. Retain the game grip radius of 160 mm. The three spokes terminate inside the hub and rim. Reducing the rim to 24 divisions and omitting buried caps lowers the shared wheel to 544 triangles.
+
+[Occupied chipper at both steering limits, straight and turned](../verification/municipal-grip.jpg). The driver's back still has a visible gap to the seat. The pinned Godot NG workplace selection scenario tests the axis, rim edges and both palms at 0 and ±0.48 radians of road steering on all three trucks. The chipper, tanker and tree spade job tests also passed.
+
+Linux Compatibility 26443087b, eight llvmpipe workers at 900 × 720, isolated shared cab with chipper batching. Total triangles fell from 3,384 to 3,224. ABBA BAAB, four settling and eight measured frames per block. Mean ms in sheet order changed from 26.87 to 27.89, 23.27 to 23.86, 30.87 to 29.67 and 28.06 to 29.18. Draw counts remained 29, 22, 55 and 26. No consistent frame-time gain.
