@@ -32726,6 +32726,8 @@ func _load_vehicle_model() -> void:
 		dumper_vehicle.follow_road(self)
 		if is_instance_valid(road_driver): dumper_vehicle.refresh_driver(self,road_driver,play_as_alma)
 	local_bodies.fit(self)
+	if vacuum_hose:
+		work_vehicle_yard.fit_vacuum_lines(ambulance.to_local(vacuum_hose.global_position), front_reach)
 	if vehicle_index == LADDER_TRUCK and not local_bodies.fixed_ladder:
 		pancake_rescue.prepare_stowed_ladder(vehicle_model)
 
@@ -35835,11 +35837,8 @@ func _update_mission_marker() -> void:
 	if mode == "playing" and vehicle_index == VACUUM_TRUCK and not walker.visible \
 			and not boating and tram_mode == 0 and is_instance_valid(vacuum_hose) and _vacuum_job_available():
 		var junction := work_vehicle_yard.vacuum_drain_flooded(true)
-		# The lay-by faces east and the yard faces north. Align the actual
-		# suction inlet with the grate regardless of the current steering angle.
 		var inlet := ambulance.to_local(vacuum_hose.global_position)
-		mission_marker.global_position = WorkVehicleYard.CITY_VACUUM_DRAIN + Vector3(inlet.z, 0, -inlet.x) if junction \
-				else work_vehicle_yard.to_global(WorkVehicleYard.VACUUM_DRAIN - Vector3(inlet.x, -.02, inlet.z))
+		mission_marker.global_position = work_vehicle_yard.vacuum_stop(inlet, junction)
 		curb_bay.hide()
 		var stop_zone := mission_marker.get_node("ArrivalZone") as MeshInstance3D
 		stop_zone.scale = Vector3(.65,.4,.65)

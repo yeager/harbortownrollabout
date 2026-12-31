@@ -30,6 +30,19 @@ func verify() -> void:
 	var extension := .85 if game.local_bodies.shell else 0.0
 	var city_stop: Vector3 = yard.CITY_VACUUM_STOP + Vector3.RIGHT * extension
 	var yard_stop: Vector3 = yard.SITE + Vector3(15, .02, -5 - extension)
+	# Check the actual paint against each expected stop in world coordinates.
+	var north: Vector3 = yard.vacuum_line.global_position - yard_stop
+	var east: Vector3 = yard.junction_line.global_position - city_stop
+	assert(absf(north.x) < .001 and absf(east.z) < .001)
+	assert(absf(-north.z - game.front_reach - .15) < .001)
+	assert(absf(east.x - game.front_reach - .15) < .001)
+	for pair in [[yard.vacuum_line, "Service yard"], [yard.junction_line, "Junction service lay-by"]]:
+		var stripe: MeshInstance3D = pair[0]
+		var pavement: MeshInstance3D = yard.get_node(pair[1])
+		var slab := pavement.global_transform * pavement.get_aabb()
+		var paint := stripe.global_transform * stripe.get_aabb()
+		assert(slab.grow(.01).encloses(paint) and paint.position.y > slab.end.y)
+	print("Bumper to stop line centres in metres ", -north.z - game.front_reach, " ", east.x - game.front_reach)
 	assert(game.mission_marker.visible and game.mission_marker.global_position.is_equal_approx(yard_stop))
 	# A longer boom must move the stopping point along each bay, even
 	# while the truck itself is still facing a different direction.

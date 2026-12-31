@@ -1065,7 +1065,13 @@ The local replacement uses the existing vacuum truck card and save ID 39. The or
 
 On Linux with Godot NG 26443087b, the first bridge sweep found up to 118.55 mm of tyre contact error. Increasing the suspension travel limit from 0.55 to 0.70 m for this rig reduced the maximum below 1 mm. The test samples eight wheel centres at 233 positions in each direction on two bridges. It compares the tyre contact point to the game surface. Radeon Compatibility captures cover both ramps and a crest.
 
-The complete assembly measures 4.265 m high against a 4.65 m wash entrance. This checks the entrance predicate only. Check overhead fixtures and the painted lines separately. The cab and equipment still need surface refinement. The service hatch remains closed during driving. The earlier actuator sweep used the separate workshop fixture.
+The complete assembly measures 4.265 m high against a 4.65 m wash entrance. See [drain markings and wash clearance](#drain-markings-and-wash-clearance) for the driving checks. The cab and equipment still need surface refinement. The service hatch remains closed during driving. The earlier actuator sweep used the separate workshop fixture.
+
+### Drain markings and wash clearance
+
+With the four-axle inlet centred on either grate, the original stop stripe sat 1.65 m behind the front bumper. Both stripes now use the same stopping points as the mission marker after the selected body is fitted. The centre of the stripe sits 150 mm ahead of the front extent. The yard extends one metre farther north to carry the paint. The approach ends at the revised pavement edge and the snow lane stays in place. The vacuum drain scenario checks the two offsets and the pavement under the entire stripe.
+
+In the Linux Radeon Compatibility run on Godot NG 26443087b the truck passed through the wash from both directions on the centreline. The lowest point of the retracted crown roller bounds was 4.700 m above world zero, leaving about 455 mm above the assembled truck on the apron at −0.020 m. The side brushes left over 700 mm per side. These measurements cover a straight pass with the boom stowed.
 
 ### Pump console
 

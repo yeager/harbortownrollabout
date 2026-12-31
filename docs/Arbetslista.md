@@ -12,7 +12,8 @@
 - [x] [Keep the suction coupling rigid and align drain markers with the inlet](model-reviews/local-bodies.md#suction-hose-and-drain-alignment). Test both stops with the original truck and the private four-axle fixture.
 - [x] [Fit and sweep the moving tank door, boom and lift arms](model-reviews/local-bodies.md#four-axle-service-door). Repeat the drain jobs and compare fixed hardware rendering costs.
 - [x] [Integrate the four-axle vacuum truck](model-reviews/local-bodies.md#four-axle-road-integration) and test selection, parking, bridge contact, wash entrance bounds and both drains.
-- [ ] Review physical stop lines and overhead obstacles along the truck route. Refine the hatch edge, hose bends and pump face.
+- [x] [Align both drain stripes with the fitted truck and check wash clearance](model-reviews/local-bodies.md#drain-markings-and-wash-clearance) in both directions.
+- [ ] Check overhead obstacles elsewhere on the truck route. Refine the hatch edge, hose bends and pump face.
 
 - [x] [Fit the ambulance cabin and fix the blue roof lights](model-reviews/local-bodies.md#ambulance-cabin). Check both drivers, wheel clearance and alternating flashes.
 - [ ] Verify converted ambulance dimensions, improve instruments and measure in city traffic on an idle Radeon.

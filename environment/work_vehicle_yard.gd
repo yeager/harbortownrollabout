@@ -41,7 +41,8 @@ const CENTERLINE_DASH_LENGTH := 1.0
 const CENTERLINE_SPACING := 2.0
 const CROSSWALK_BAR_Z := 4.0
 const GENTLE_PAINT_TOLERANCE := .55
-const YARD_HALF_DEPTH := 11.0
+const YARD_NORTH := 12.0
+const YARD_SOUTH := 11.0
 const BLOWER_LANE_START := 66.0
 const BLOWER_LANE_END := 72.0
 const VACUUM_BAY := Vector2(SITE.x+15, SITE.z+3)
@@ -110,6 +111,8 @@ var mill_roller_travel := 0.0
 var drain_iron_finish: ShaderMaterial
 var drain_asphalt_patch: ShaderMaterial
 var drain_bitumen_joint: ShaderMaterial
+var vacuum_line: MeshInstance3D
+var junction_line: MeshInstance3D
 var vacuum_puddle: MeshInstance3D
 var vacuum_water := 1.0
 var city_vacuum_water := 0.0
@@ -126,14 +129,15 @@ func build(world: Node3D) -> void:
 	name = "Work vehicle yard"
 	world.add_child(self)
 	position = SITE
-	_drain_pavement("Service yard",Vector3(40,.12,YARD_HALF_DEPTH*2),Vector3(0,-.078,0),VACUUM_DRAIN)
+	_drain_pavement("Service yard",Vector3(40,.12,YARD_NORTH + YARD_SOUTH),
+		Vector3(0,-.078,(YARD_SOUTH - YARD_NORTH) * .5),VACUUM_DRAIN)
 	world._make_driving_surface("Bucket truck bay", Vector3(12,.12,12),
 		Vector3(BUCKET_BAY.x-SITE.x,-.078,BUCKET_BAY.y-SITE.z), Color.WHITE, false, self).material_override = world.road_finish
 	world._make_driving_surface("Hooklift truck bay", Vector3(10, .12, 12),
 		Vector3(-37, -.078, 5), Color.WHITE, false, self).material_override = world.road_finish
 	world._make_driving_surface("Shared truck bay approach", Vector3(22, .12, 4),
 		Vector3(-31, -.078, -3), Color.WHITE, false, self).material_override = world.road_finish
-	var yard_front := SITE.z - YARD_HALF_DEPTH
+	var yard_front := SITE.z - YARD_NORTH
 	world._make_driving_surface("Service yard access",
 		Vector3(SERVICE_ACCESS_HALF_WIDTH * 2, .12, yard_front - AVENUE_EDGE_Z),
 		Vector3(SERVICE_ACCESS_X - SITE.x, -.078, (AVENUE_EDGE_Z + yard_front) * .5 - SITE.z),
@@ -323,8 +327,8 @@ func fit_crosswalk_bar(truck: Node3D) -> Node3D:
 func _build_blower_lane() -> void:
 	var lane_length := BLOWER_LANE_END - BLOWER_LANE_START
 	var lane_end := BLOWER_LANE_END - SITE.z
-	city._make_driving_surface("Snow clearing lane", Vector3(4.6,.12,lane_end-YARD_HALF_DEPTH),
-		Vector3(-3,-.078,(lane_end+YARD_HALF_DEPTH)*.5), WHITE, false, self).material_override = city.road_finish
+	city._make_driving_surface("Snow clearing lane", Vector3(4.6,.12,lane_end-YARD_SOUTH),
+		Vector3(-3,-.078,(lane_end+YARD_SOUTH)*.5), WHITE, false, self).material_override = city.road_finish
 	for edge in [-1,1]:
 		var line := _box(self,"Snow lane side stripe",Vector3(.09,.009,6.0),
 			Vector3(-3+edge*1.35,-.011,9),YELLOW)
@@ -438,10 +442,23 @@ func _build_sawmill() -> void:
 	city.roadside_solids.append(pile_bounds.grow(.05).expand(
 		Vector3(pile_bounds.position.x, TIMBER_DELIVERY.y - .2, pile_bounds.position.z)))
 
+func vacuum_stop(inlet: Vector3, junction: bool) -> Vector3:
+	# The lay-by faces east and the yard faces north.
+	if junction:
+		return CITY_VACUUM_DRAIN + Vector3(inlet.z, 0, -inlet.x)
+	return to_global(VACUUM_DRAIN - Vector3(inlet.x, -.02, inlet.z))
+
+func fit_vacuum_lines(inlet: Vector3, front: float) -> void:
+	# Leave the paint visible just beyond the bumper when the inlet meets the grate.
+	var yard := to_local(vacuum_stop(inlet, false))
+	var street := to_local(vacuum_stop(inlet, true))
+	vacuum_line.position = Vector3(yard.x, vacuum_line.position.y, yard.z - front - .15)
+	junction_line.position = Vector3(street.x + front + .15, junction_line.position.y, street.z)
+
 func _build_vacuum_drain() -> void:
-	var stop_line := _box(self, "Vacuum truck stop line", Vector3(2.9,.005,.12),
+	vacuum_line = _box(self, "Vacuum truck stop line", Vector3(2.9,.005,.12),
 		Vector3(15,-.013,-9.6), YELLOW)
-	stop_line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	vacuum_line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	vacuum_puddle = _make_vacuum_drain(self,VACUUM_DRAIN + Vector3.DOWN*.018)
 	set_vacuum_water(1.0)
 	var stop := CITY_VACUUM_STOP - SITE
@@ -449,9 +466,9 @@ func _build_vacuum_drain() -> void:
 		stop+Vector3.DOWN*.06,CITY_VACUUM_DRAIN-SITE)
 	city._make_driving_surface("Junction service access",Vector3(CITY_VACUUM_ACCESS_WIDTH,.12,CITY_VACUUM_ACCESS_END - AVENUE_EDGE_Z),
 		CITY_VACUUM_ACCESS-SITE,WHITE,false,self).material_override = city.road_finish
-	var city_line := _box(self,"Junction vacuum stop line",Vector3(.095,.006,2.9),
+	junction_line = _box(self,"Junction vacuum stop line",Vector3(.095,.006,2.9),
 		stop+Vector3(4.6,.005,0),YELLOW)
-	city_line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	junction_line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	city_vacuum_puddle = _make_vacuum_drain(self,CITY_VACUUM_DRAIN-SITE)
 	set_vacuum_water(0.0,true)
 
