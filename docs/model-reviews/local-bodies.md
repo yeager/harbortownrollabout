@@ -4,12 +4,12 @@ The local source launcher looks for a private Vehicle-body-reviews/Road director
 
 ## Replacement cards
 
-The local gallery offers 41 fitted road choices across 25 cards. All 25 cards drop their original exterior from selection when the local replacement is available. The arrow appears only when at least two choices remain. Each fitted road GLB needs a matching PNG.
+The local gallery offers 44 fitted road choices across 27 cards. All 27 cards drop their original exterior from selection when the local replacement is available. The arrow appears only when at least two choices remain. Each fitted road GLB needs a matching PNG.
 
 | Local menu | Cards |
 | --- | --- |
-| Single replacement | Ambulance, Pickup truck, Monster truck, Classic cruiser, Rally coupe, Family hatchback, Classic pickup, Sports sedan, Garbage truck, Family estate, Ladder truck, Vacuum truck, Supercar, V12 grand tourer |
-| Multiple local choices without the original | Electric sedan, Family sedan, Fire engine, Luxury SUV, Police SUV, Track coupe, Camper van, Classic estate, Classic fastback, Farm tractor, Muscle coupe |
+| Single replacement | Ambulance, Pickup truck, Monster truck, Classic cruiser, Rally coupe, Family hatchback, Classic pickup, Small convertible, A-tractor, Garbage truck, Family estate, Ladder truck, Vacuum truck, Supercar, V12 grand tourer |
+| Multiple local choices without the original | Sports sedan, Electric sedan, Family sedan, Fire engine, Luxury SUV, Police SUV, Track coupe, Camper van, Classic estate, Classic fastback, Farm tractor, Muscle coupe |
 
 Vehicle IDs, favorites, save files, physics and missions stay on the host. A card with no usable local pair keeps its original preview and vehicle. The original assets also supply the cockpit, equipment locker and certain winter implements. The station display and emergency response SUV use the default local patrol shell. The [parking system](#background-parking-bay-assembly) fits supported bays separately. Traffic retains its original meshes.
 
@@ -29,6 +29,9 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 
 | Key and reference | Shape | Detail | Colour | Material | Likeness | Integration | Score | Change and remaining work |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
+| [roadster](#roadster-coupe-and-a-tractor) | 78 | 72 | 80 | 68 | 64 | 83 | 64 | Mixed front and rear styling. Refine grille and fabric roof seams. |
+| [yellow](#roadster-coupe-and-a-tractor) | 82 | 74 | 72 | 68 | 77 | 84 | 68 | Soft side mouldings and pale highlights. Refine the metallic finish. |
+| [farmcab](#roadster-coupe-and-a-tractor) | 79 | 69 | 77 | 66 | 73 | 81 | 66 | Flat rear reflector and bed trim. The custom conversion lacks a measured drawing. |
 | [rtea](https://www.tamarvintagetractors.co.uk/product-page/massey-harris-22-2) | 78 | 70 | 81 | 66 | 73 | 68 | 66 | [Rebuilt wheels](#vintage-tractor-wheels). Inspect pedal reach and aged paint. |
 | [monsterst](https://bigfoot-4x4.myshopify.com/pages/bigfoot-19) | 72 | 72 | 84 | 65 | 68 | 72 | 65 | [Rebuilt paint and grille](#blue-pickup-paint). Check the tall cab, flat bumper and sparse chassis. |
 | [redx9](https://via.tt.se/pressmeddelande/537473/vagassistans-i-stockholm-firar-20-ar) | 75 | 72 | 80 | 64 | 68 | 66 | 64 | [Rebuilt the rear as a roadside warning board](#roadside-warning-board). Still shares fire service tasks. Clean the cab markings and panel seams. |
@@ -1090,3 +1093,15 @@ Testing a 0.5 bias instead of 1.0 across all parked shells, with 48 measured fra
 In two isolated comparisons the coupe stayed in the full city scene. Only its parked body changed. Each run used 16 alternating blocks in balanced order, with 12 settling and 64 measured frames per block. The second reversed the order and read the actual bias from the installed parked mesh. At the coupe camera, primitives fell from 718,790 to 649,734. The medians of the block means fell from 8.696 to 8.535 ms and from 8.986 to 8.856 ms. Each of the 16 adjacent pairs favoured the change. These local gains of 1.9% and 1.5% in equivalent FPS cover a stationary Linux camera only. Moving gameplay and Windows remain unmeasured.
 
 OpenCV found differences above 12 in any colour channel in 0.158% of the city frame. Five detached views with two lighting directions gave silhouette overlaps of 99.927%, 100%, 99.643%, 99.698% and 99.607% against the previous bias. This tests preservation of the existing model, not photographic accuracy.
+
+## Roadster, coupe and A-tractor
+
+The white soft top replaces the small convertible locally. Its [early roadster dimensions](vehicle-dimensions.md#optional-road-bodies) fit the short overhangs, although the low grille and side vents resemble a [different roadster](https://www.treffseiten.de/bmw/info/daten_Z8.pdf). The white pickup with the slow vehicle triangle uses the A-tractor card and its existing speed limit. The yellow coupe shares the sports sedan card with the older red body. The red one remains first. All three keep the host cockpit and physics.
+
+The original shells contained 4,983,046, 4,997,064 and 4,949,434 triangles respectively. The fitted versions use 56,855, 53,192 and 59,058 before moving wheel assemblies. All three passed glTF validation without warnings. Rebuilt wheel openings and liners let the steering pivots carry the new tyres. The roadster has no rear seats. The pickup moves the occupants forward and the coupe uses wider rear tyres. The measured axle tracks in millimetres are 1473/1523, 1460/1460 and 1508/1525.
+
+Linux Godot NG 26443087b, Compatibility, 960 × 760. Fixed orthographic comparisons used both sides, front, rear and two oblique views plus illuminated front and rear views. OpenCV side silhouette overlap against each previous host was 77%, 72% and 78%. These values measure how much the profiles changed. They cannot establish accuracy against a reference photograph. The scores are provisional visual assessments against the original Tripo projections and published dimensions. The host cockpit, baked surface detail and mixed styling limit fidelity.
+
+The first roadster brake mask reached the indicator. Narrowing the mask separated the signals. The side openings are unobstructed with the windows down. The pickup and coupe have transparent side panes. The yellow rear bench was narrowed to clear the wheel sweep. The gallery checks both drivers, steering contact, fitted hubs and lamp zones. The menu pictures use different streets and angles. Obstructed candidates were discarded.
+
+The complete local gallery run passed all 44 choices and assembled 21 parked bodies. A separate run with local assets disabled passed the three affected stock cards.

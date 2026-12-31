@@ -207,7 +207,7 @@ func check_local_steering(game, direction: int) -> void:
 	if not wheel:
 		local_failure(game, "missing steering wheel")
 		return
-	if game.local_bodies.shell.get_meta("body_key") in ["graphite", "pearl", "x5", "touring", "executive", "citrine", "patrol", "e30", "turboj", "rallyec", "medkl", "tridem"]:
+	if game.local_bodies.shell.get_meta("body_key") in ["graphite", "pearl", "x5", "touring", "executive", "roadster", "yellow", "farmcab", "citrine", "patrol", "e30", "turboj", "rallyec", "medkl", "tridem"]:
 		var arms: Array = game.road_driver.get_meta("arms")
 		for i in 2:
 			var hand: Node3D = arms[i].get_node("Hand")
@@ -1267,8 +1267,17 @@ func check_driving(game) -> void:
 				check_permanent_shell(unit.traffic.model, unit.traffic.model.get_node("Local patrol exterior"))
 		assert(game.emergency_traffic.any(func(unit): return unit.traffic.has("patrol_finish")))
 		await check_local_bays(game)
+		# Keep the preview and parking audits global, but allow a focused drive.
+		var requested := road_indices.duplicate()
+		for id in requested:
+			if not game.local_bodies.BODIES.has(id):
+				printerr("No local body for ", game.VEHICLE_NAMES_ALL[id])
+				quit(1)
+				return
 		road_indices.clear()
 		for id in game.local_bodies.BODIES:
+			if not requested.is_empty() and id not in requested:
+				continue
 			var card: Button = game.vehicle_selector.get_child(game._road_card(id))
 			var cycle := card.get_node_or_null("Body") as Button
 			var keys: Array = game.local_bodies.BODIES[id]
@@ -1483,7 +1492,11 @@ func check_driving(game) -> void:
 			if fastback:
 				var panel := game.local_bodies.shell.find_child("Orange fastback", true, false) as MeshInstance3D
 				assert(absf(panel.get_aabb().size.x - 1.690) < .001 and absf(panel.get_aabb().end.y - 1.419) < .001)
-			var fitted_car := electric or citrine or striped or sports_sedan or fastback or saloon or two_door or red_coupe or hatch
+			var roadster := local_keys[run_index] == "roadster"
+			var yellow := local_keys[run_index] == "yellow"
+			var farmcab := local_keys[run_index] == "farmcab"
+			var fitted_axles := roadster or yellow or farmcab
+			var fitted_car := fitted_axles or electric or citrine or striped or sports_sedan or fastback or saloon or two_door or red_coupe or hatch
 			var tyre_width := .232 if conversion_van else (.205 if red_coupe else .175)
 			var tyre_diameter := .73 if conversion_van else .64
 			if fitted_ambulance:
@@ -1508,6 +1521,26 @@ func check_driving(game) -> void:
 				assert(panel and absf(panel.get_aabb().size.z - 5.021) < .005)
 				assert(absf(panel.get_aabb().end.y - 1.430) < .005)
 				assert(absf(panel.get_aabb().size.x - 2.189) < .02)
+			if yellow or farmcab:
+				tyre_width = .225 if yellow else .195
+				tyre_diameter = .6597 if yellow else .626
+				var panel := local_coupe_panel(game, local_keys[run_index])
+				assert(index == (game.SPORT_SEDAN if yellow else game.A_TRACTOR))
+				assert(panel and panel.mesh.get_surface_count() == 3)
+				var bounds := panel.get_aabb()
+				assert(absf(bounds.size.z - (4.492 if yellow else 4.785)) < .005)
+				assert(absf(bounds.size.x - (1.924 if yellow else 2.020)) < .005)
+				assert(absf(bounds.end.y - (1.372 if yellow else 1.430)) < .005)
+			if roadster:
+				tyre_width = .225
+				tyre_diameter = .634
+				var panel := local_coupe_panel(game, "roadster")
+				assert(index == game.MINI_CABRIO and panel and panel.mesh.get_surface_count() == 3)
+				assert(game.vehicle_model.find_children("Mino rear legs", "Node3D", true, false).is_empty())
+				assert(panel.get_active_material(2).resource_name == "Roadster upholstery")
+				var bounds: AABB = (game.ambulance.global_transform.affine_inverse() * panel.global_transform) * panel.get_aabb()
+				assert(absf(bounds.size.z - 4.091) < .005 and absf(bounds.end.y - 1.299) < .005)
+				assert(absf(bounds.size.x - 1.904) < .005)
 			if executive:
 				tyre_width = .255
 				tyre_diameter = .712
@@ -1551,8 +1584,17 @@ func check_driving(game) -> void:
 				var height := 1.387 if local_keys[run_index] == "closedhood" else 1.359
 				assert(panel and absf(panel.get_aabb().size.z - 5.314) < .005)
 				assert(absf(panel.get_aabb().size.x - 1.935) < .005 and absf(panel.get_aabb().end.y - height) < .005)
-			var split_finish := electric or citrine or striped or sports_sedan or hatch or two_door or red_coupe or conversion_van or fitted_ambulance
-			if (fitted_car or fitted_ambulance) and not local_wheels_clear(game, true, true, tyre_width * .5 - .0001, .40 if hatch else (.47 if pearl else (.51 if electric else (.466 if executive else .45)))):
+			var split_finish := fitted_axles or electric or citrine or striped or sports_sedan or hatch or two_door or red_coupe or conversion_van or fitted_ambulance
+			var liner_x := .45
+			if farmcab:
+				liner_x = .409
+			elif hatch or roadster or yellow:
+				liner_x = .40
+			elif electric:
+				liner_x = .47 if pearl else .51
+			elif executive:
+				liner_x = .466
+			if (fitted_car or fitted_ambulance) and not local_wheels_clear(game, true, true, tyre_width * .5 - .0001, liner_x):
 				printerr("Check wheel clearance and liners on ", local_keys[run_index])
 				quit(1)
 				return
@@ -1577,6 +1619,15 @@ func check_driving(game) -> void:
 					var expected := Vector2(.73025, 1.385)
 					if electric:
 						expected = Vector2(.792, 1.4375) if pearl else Vector2(.845, 1.480)
+					elif yellow:
+						expected = Vector2(.754 if hub.z < 0 else .7625, 1.3655)
+						assert(absf(hub.y - (.32985 if hub.z < 0 else .3306)) < .001 and absf(hub.y - wheel.get_meta("radius")) < .001)
+					elif farmcab:
+						expected = Vector2(.730, 1.385)
+						assert(absf(hub.y - .313) < .001 and absf(hub.y - wheel.get_meta("radius")) < .001)
+					elif roadster:
+						expected = Vector2(.7365 if hub.z < 0 else .7615, 1.2475)
+						assert(absf(hub.y - .317) < .001 and absf(hub.y - wheel.get_meta("radius")) < .001)
 					elif executive:
 						expected = Vector2(.818, 1.825) if hub.z < 0 else Vector2(.812, 1.571)
 					elif sports_sedan:
@@ -1787,11 +1838,13 @@ func check_driving(game) -> void:
 						quit(1)
 						return
 					for rim in game.local_bodies.fitted_wheel_parts:
-						if electric or citrine or striped or hatch or sports_sedan or fastback:
+						if fitted_axles or electric or citrine or striped or hatch or sports_sedan or fastback:
 							var relative: Transform3D = game.ambulance.global_transform.affine_inverse() * rim.global_transform
 							assert(relative.basis.x.x * relative.origin.x > 0.0)
-						var rear: bool = citrine and game.ambulance.to_local(rim.global_position).z > 0
-						if not van and not check_fitted_wheel(game, rim, .285 if rear else tyre_width, .679 if rear else tyre_diameter):
+						var rear: bool = (citrine or yellow) and game.ambulance.to_local(rim.global_position).z > 0
+						var rear_width := .255 if yellow else .285
+						var rear_diameter := .6612 if yellow else .679
+						if not van and not check_fitted_wheel(game, rim, rear_width if rear else tyre_width, rear_diameter if rear else tyre_diameter):
 							printerr("Incorrect tyre size or pivot on ", local_keys[run_index])
 							quit(1)
 							return
@@ -1950,6 +2003,12 @@ func check_driving(game) -> void:
 					printerr("Check SUV seat height, passenger headroom and steering grip")
 					quit(1)
 					return
+			if local_keys[run_index] == "yellow":
+				assert(check_driver_glazing(game, local_coupe_panel(game, "yellow"), "Steering rim"))
+			if local_keys[run_index] == "farmcab":
+				assert(check_driver_glazing(game, local_coupe_panel(game, "farmcab"), "Cab steering rim"))
+			if local_keys[run_index] == "roadster":
+				assert(check_driver_glazing(game, local_coupe_panel(game, "roadster"), "Three spoke steering wheel"))
 			if local_keys[run_index] == "executive":
 				assert(check_driver_glazing(game, local_coupe_panel(game, "executive"), "Steering rim"))
 			if local_keys[run_index] == "medkl":
@@ -4271,7 +4330,7 @@ func check_electric_pickup_seat(game, alma: bool) -> void:
 		assert(hand.to_global(game.PALM_GRIP).distance_to(grip) < .005)
 
 func local_coupe_panel(game, key: String) -> MeshInstance3D:
-	var names := {"turboj": "Turbo saloon", "citrine": "Citrus coupe", "bluewing": "Striped coupe", "slate": "Sports sedan", "executive": "Executive saloon", "blower": "Supercharged coupe", "closedhood": "Closed hood coupe", "stripes": "Striped fastback"}
+	var names := {"turboj": "Turbo saloon", "citrine": "Citrus coupe", "bluewing": "Striped coupe", "slate": "Sports sedan", "executive": "Executive saloon", "roadster": "White roadster", "yellow": "Yellow sports coupe", "farmcab": "White farm pickup", "blower": "Supercharged coupe", "closedhood": "Closed hood coupe", "stripes": "Striped fastback"}
 	return game.local_bodies.shell.find_child(names[key], true, false) as MeshInstance3D
 
 
@@ -4397,7 +4456,7 @@ func check_driver_glazing(game, cab: MeshInstance3D, rim_name: String, glass_sur
 		var roof := shell.intersect_ray(head.get_center(), Vector3.UP)
 		valid = valid and not roof.is_empty() and roof.position.y > head.end.y + .025
 		var directions := [Vector3.FORWARD, Vector3.BACK]
-		if game.vehicle_index == game.DAM_PICKUP or cab.name in [&"Executive saloon", &"Ambulance van", &"Glazed silver sedan", &"Medium panel van", &"Patrol SUV", &"Glazed rally coupe", &"Red cross-spoke coupe", &"Turbo saloon", &"Citrus coupe", &"Graphite electric sedan", &"Pearl electric sedan", &"Fitted luxury SUV", &"Touring SUV"]:
+		if game.vehicle_index == game.DAM_PICKUP or cab.name in [&"Yellow sports coupe", &"White farm pickup", &"White roadster", &"Executive saloon", &"Ambulance van", &"Glazed silver sedan", &"Medium panel van", &"Patrol SUV", &"Glazed rally coupe", &"Red cross-spoke coupe", &"Turbo saloon", &"Citrus coupe", &"Graphite electric sedan", &"Pearl electric sedan", &"Fitted luxury SUV", &"Touring SUV"]:
 			# The headrest or cargo partition blocks a straight rearward ray.
 			directions = [Vector3.FORWARD, Vector3.LEFT, Vector3.RIGHT]
 		elif game.vehicle_index == game.CLASSIC_PICKUP:
@@ -4411,6 +4470,10 @@ func check_driver_glazing(game, cab: MeshInstance3D, rim_name: String, glass_sur
 			directions.append_array([Vector3.LEFT, Vector3.RIGHT])
 		for direction: Vector3 in directions:
 			var hit := shell.intersect_ray(eye, direction)
+			if cab.name == &"White roadster" and direction.x != 0:
+				# Both side windows are rolled down. The sightline must be unobstructed.
+				valid = valid and hit.is_empty()
+				continue
 			valid = valid and not hit.is_empty() and hit.face_index * 3 >= glass_start and hit.face_index * 3 < glass_end
 		var arms: Array = driver.get_meta("arms")
 		for i in 2:

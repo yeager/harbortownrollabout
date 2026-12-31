@@ -23804,7 +23804,7 @@ func _sync_player_passengers() -> void:
 						_build_driving_legs(passenger, "Estate rear legs",
 							Vector3(knee_offset,.75,-.30), Vector3(ankle_offset,.36,-.37))
 						passenger.get_node("Estate rear legs").show()
-			elif vehicle_index == MINI_CABRIO:
+			elif vehicle_index == MINI_CABRIO and not (local_bodies.shell and local_bodies.shell.get_meta("body_key", "") == "roadster"):
 				for side in [-1, 1]:
 					if traffic_occupant_random.randf() < .30:
 						var passenger := _add_seated_occupant(group, vehicle, Vector3.ZERO, false, false)
@@ -23845,6 +23845,8 @@ func _sync_player_passengers() -> void:
 			local_bodies.fit_pickup_passengers(group)
 		elif vehicle_index == SCHOOL_CAR:
 			local_bodies.fit_suv_passengers(group)
+		elif vehicle_index in [MINI_CABRIO, SPORT_SEDAN, A_TRACTOR]:
+			local_bodies.align_cabin_passengers(group)
 	if group:
 		group.visible = visible_in_cabin
 

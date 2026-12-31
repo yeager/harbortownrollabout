@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit the roadster, yellow sports coupe and white A-tractor](model-reviews/local-bodies.md#roadster-coupe-and-a-tractor). Check wheel travel, passenger seating, glazing, lamps and town previews.
+- [ ] Refine the roadster grille and roof seams, the coupe side mouldings and the A-tractor bed and rear reflectors.
 - [x] [Fit and compare two luxury vehicle shells](model-reviews/local-bodies.md#luxury-vehicle-prototypes). Check axle locations, body proportions and rendering cost.
 - [x] [Fit the second luxury SUV](model-reviews/local-bodies.md#touring-suv) with working wheels, lights, cabin and a city preview.
 - [ ] Refine the SUV panel transitions and measure city frame time on an idle GPU.

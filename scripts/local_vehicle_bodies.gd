@@ -1,10 +1,14 @@
 extends RefCounted
 
-# Width across the body, height above hubs and axle spacing. See the dimension audit.
 const Tridem := preload("res://scripts/local_tridem.gd")
 var tag_axle: Array[Node3D] = []
 
-# Width across the body, height above hubs and axle spacing. See the dimension audit.
+const FITTED_AXLES := {
+	# Front and rear half track, rolling radius, signed axle Z and tyre width in metres.
+	"roadster": [Vector4(.7365,.317,-1.2475,.225), Vector4(.7615,.317,1.2475,.225)],
+	"farmcab": [Vector4(.730,.313,-1.385,.195), Vector4(.730,.313,1.385,.195)],
+	"yellow": [Vector4(.754,.32985,-1.3655,.225), Vector4(.7625,.3306,1.3655,.255)],
+}
 const FITS := {
 	"silverm": Vector3(1750.0/1759.0, 1.0, 4785.0/4781.0),
 	"car1w": Vector3(1710.0/1873.0, 1120.0/1210.0, 1.0),
@@ -17,8 +21,8 @@ const FITS := {
 # Use the first installed pair on each card. Without a local pair, keep the host.
 const BODIES := {
 	0: ["medkl"], 2: ["fire", "redg9", "redx9"], 3: ["x5", "touring"],
-	6: ["e30"], 8: ["orange", "turboj"], 9: ["graphite", "pearl"], 12: ["patrol", "x5"], 13: ["wing", "bluewing", "citrine"],
-	17: ["monsterst"], 21: ["gtpy", "rtea"], 27: ["rallyec"],
+	6: ["e30", "yellow"], 8: ["orange", "turboj"], 9: ["graphite", "pearl"], 12: ["patrol", "x5"], 13: ["wing", "bluewing", "citrine"],
+	15: ["roadster"], 17: ["monsterst"], 18: ["farmcab"], 21: ["gtpy", "rtea"], 27: ["rallyec"],
 	7: ["car1w", "silverm"], 19: ["classs"], 81: ["muscleb", "muscleh", "blower", "closedhood", "stripes"], 82: ["truck2"],
 	24: ["refusev"], 26: ["crew"], 53: ["vanp", "vang"],
 	30: ["wagon"], 36: ["fireiq"], 39: ["tridem"], 45: ["sun"], 69: ["hatch"], 72: ["slate", "executive"], 84: ["red"],
@@ -28,6 +32,9 @@ var folder := OS.get_environment("HARBORTOWN_VEHICLE_BODIES") if OS.has_feature(
 # Centreline shift in pixels, then brake, indicator and reverse rectangles.
 # Each rectangle gives distance from the centreline, Y from top and half extents.
 const REAR_LAMPS := {
+	"farmcab": [0, Vector4(289,383,16,14), Vector4(289,348,14,9), Vector4(289,318,14,9)],
+	"yellow": [0, Vector4(252,284,42,18), Vector4(260,235,26,8), Vector4(186,277,14,7)],
+	"roadster": [0, Vector4(240,284,33,16), Vector4(293,284,17,12), Vector4(183,286,13,12)],
 	"citrine": [0, Vector4(223,276,66,8), Vector4(301,247,11,13), Vector4(189,253,17,6)],
 	"bluewing": [0, Vector4(262,251,35,42), Vector4(180,259,26,30), Vector4(126,401,21,12)],
 	"stripes": [0, Vector4(257,284,31,30), Vector4(317,284,11,30), Vector4(282,449,17,20)],
@@ -74,6 +81,9 @@ static func _rear_zone(rect: Vector4) -> Vector4:
 
 # Lens centre and radii on the front elevation. X spans -1 to 1, Y spans 0 to 1.
 const HEADLAMPS := {
+	"farmcab": Vector4(.49,.39,.128,.048),
+	"yellow": Vector4(.573,.421,.139,.032),
+	"roadster": Vector4(.618,.495,.112,.045),
 	"citrine": Vector4(.592,.418,.139,.035),
 	"bluewing": Vector4(.595,.434,.132,.043),
 	"stripes": Vector4(.805,.455,.079,.062),
@@ -115,6 +125,9 @@ const HEADLAMPS := {
 	"monsterst": Vector4(.721,.551,.055,.043),
 }
 const FRONT := {
+	"farmcab": Vector2(.716,.35),
+	"yellow": Vector2(.758,.42),
+	"roadster": Vector2(.649,.355),
 	"citrine": Vector2(.759,.446),
 	"bluewing": Vector2(.642,.27),
 	"stripes": Vector2(.48,.272),
@@ -364,13 +377,15 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	var sports_sedan := executive or key == "slate"
 	var long_coupe := key in ["blower", "closedhood", "stripes"]
 	var period_coupe := long_coupe or key in ["muscleb", "muscleh"]
+	var axles: Array = FITTED_AXLES.get(key, [])
+	var matched := not axles.is_empty()
 	var hatch := key == "hatch"
 	var red_coupe := key == "e30" and mesh.name == &"Red cross-spoke coupe"
 	var conversion_van := key == "vanp"
 	var medical_van := key == "medkl" and mesh.name == &"Ambulance van"
 	var stepside := key == "truck2" and mesh.name == &"Stepside pickup"
-	var replace_wheels := patrol or fitted_suv or stepside or electric or track_coupe or sports_sedan or hatch or turbo_saloon or fastback or two_door or red_coupe or conversion_van or medical_van
-	if patrol or fitted_suv or electric or track_coupe or long_coupe or sports_sedan or hatch or medium_van or red_coupe or fastback or key in ["wing", "crew"] or FITS.has(key):
+	var replace_wheels := patrol or fitted_suv or stepside or electric or track_coupe or sports_sedan or matched or hatch or turbo_saloon or fastback or two_door or red_coupe or conversion_van or medical_van
+	if patrol or fitted_suv or electric or track_coupe or long_coupe or sports_sedan or matched or hatch or medium_van or red_coupe or fastback or key in ["wing", "crew"] or FITS.has(key):
 		var fit: Vector3 = FITS.get(key, Vector3.ONE)
 		var radius: float = game.ambulance.to_local(game.player_wheels[0].global_position).y
 		body.scale = fit
@@ -389,6 +404,9 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 				var front := hub.z < 0
 				shift = Vector3(signf(hub.x) * (.8495 if front else .844),
 						.36995 if front else .37695, signf(hub.z) * 1.486) - hub
+			elif matched:
+				var axle: Vector4 = axles[0 if hub.z < 0 else 1]
+				shift = Vector3(signf(hub.x) * axle.x, axle.y, axle.z) - hub
 			elif hatch:
 				shift = Vector3(signf(hub.x) * (.715 if hub.z < 0 else .711), .29, signf(hub.z) * 1.2375) - hub
 			elif key == "crew":
@@ -457,17 +475,17 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	if key == "monsterst":
 		_fit_monster_truck(game, body, mesh)
 	var vintage := key == "rtea" and _fit_vintage_wheels(game, body)
-	seat_back = .19 if period_coupe else {"hatch": .09, "classs": .25}.get(key,0.0)
+	seat_back = .19 if period_coupe else {"farmcab": -.423, "yellow": .15, "roadster": .82, "hatch": .09, "classs": .25}.get(key,0.0)
 	seat_adjustment = {
-		"slate": -.015, "executive": -.015, "hatch": -.064, "classs": -.20, "stripes": -.025, "closedhood": -.012, "blower": -.012, "muscleb": -.012, "muscleh": -.046, "truck2": -.235,
+		"yellow": .059, "farmcab": -.21, "roadster": -.11, "slate": -.015, "executive": -.015, "hatch": -.064, "classs": -.20, "stripes": -.025, "closedhood": -.012, "blower": -.012, "muscleb": -.012, "muscleh": -.046, "truck2": -.235,
 		"car1w": -.09, "silverm": -.06,
 		"monsterst": -.085, "vanp": -.10, "wagon": -.13, "rallyec": -.14, "red": -.255,
 		"x5": -.13, "touring": -.13, "e30": -.065, "turboj": -.166, "orange": -.058, "patrol": -.055,
 	}.get(key,0.0)
 	var glazed_pickup := key == "crew" and mesh.mesh.get_surface_count() >= 4 and mesh.get_active_material(2) != null \
 			and mesh.get_active_material(2).resource_name == "Crew upholstery"
-	var glazed_car := (electric or executive or key in ["citrine", "rallyec", "medkl"] or red_coupe or turbo_saloon) and mesh.mesh.get_surface_count() == 3 and mesh.get_active_material(2) != null \
-			and mesh.get_active_material(2).resource_name in ["Pearl upholstery", "Graphite upholstery", "Citrus upholstery", "Red coupe upholstery", "Turbo column", "Rally trim", "Ambulance cabin", "Saloon upholstery"]
+	var glazed_car := (electric or executive or matched or key in ["citrine", "rallyec", "medkl"] or red_coupe or turbo_saloon) and mesh.mesh.get_surface_count() == 3 and mesh.get_active_material(2) != null \
+			and mesh.get_active_material(2).resource_name in ["Pearl upholstery", "Graphite upholstery", "Citrus upholstery", "Red coupe upholstery", "Turbo column", "Rally trim", "Ambulance cabin", "Saloon upholstery", "Roadster upholstery", "Yellow coupe upholstery", "Farm pickup upholstery"]
 	var glazed_van := medium_van and mesh.mesh.get_surface_count() == 3 and mesh.get_active_material(2) != null \
 			and mesh.get_active_material(2).resource_name == "Pressed cargo panels"
 	var glazed_tractor := key == "gtpy" and mesh.name == &"Panorama tractor"
@@ -513,10 +531,14 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 		seat_back = .30
 		for control: Node3D in [game.cabin_wheel, model.find_child("Steering column", true, false)]:
 			controls.append({"node":control, "rest":control.position, "offset":Vector3(0, -.17, -.28)})
-	elif seat_back > 0.0 and game.cabin_wheel:
+	elif (seat_back > 0.0 or matched) and game.cabin_wheel:
 		var wheel: Node3D = game.cabin_wheel
 		var shift := Vector3(0, seat_adjustment, seat_back)
-		if fitted_suv:
+		if key == "farmcab":
+			shift.y = -.255
+		elif key == "yellow":
+			shift.y = -.155
+		elif fitted_suv:
 			shift.y = .036
 		elif glazed_sedan:
 			shift.y = -.055
@@ -621,14 +643,14 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 			elif conversion_van:
 				rim.name = "Dished van wheel"
 				rim.mesh = preload("res://scripts/conversion_van_wheel.gd").mesh()
-			elif fitted_suv or red_coupe or hatch or electric or sports_sedan or track_coupe:
+			elif fitted_suv or red_coupe or hatch or electric or sports_sedan or matched or track_coupe:
 				rim.name = "Cross-spoke wheel"
 				var alloys = preload("res://scripts/cross_spoke_wheel.gd")
 				if executive:
 					rim.name = "Five-slot wheel"
 					rim.mesh = alloys.aero()
 				else:
-					rim.mesh = alloys.split_spoke() if fitted_suv else alloys.mesh()
+					rim.mesh = alloys.split_spoke() if fitted_suv or matched else alloys.mesh()
 				if fitted_suv:
 					var front: bool = game.ambulance.to_local(pivot.global_position).z < 0
 					var radius := .36995 if front else .37695
@@ -637,6 +659,9 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 						radius = .39045 if front else .3927
 						width = .275 if front else .315
 					rim.scale = Vector3(width / .205, radius / .32, radius / .32)
+				elif matched:
+					var axle: Vector4 = axles[0 if game.ambulance.to_local(pivot.global_position).z < 0 else 1]
+					rim.scale = Vector3(axle.w / .205, axle.y / .32, axle.y / .32)
 				elif hatch:
 					rim.scale = Vector3(.185 / .205, .29 / .32, .29 / .32)
 				elif key == "pearl":
@@ -658,7 +683,7 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 						rim_finish = rim.mesh.surface_get_material(1).duplicate() as StandardMaterial3D
 						rim_finish.albedo_color = Color("61656e") if key == "citrine" else Color("efbd75")
 					rim.set_surface_override_material(1, rim_finish)
-				if fitted_suv or hatch or electric or sports_sedan or track_coupe:
+				if fitted_suv or hatch or electric or sports_sedan or matched or track_coupe:
 					rim.set_meta("stock_radius", pivot.get_meta("radius"))
 			elif stepside:
 				rim.name = "Domed steel wheel"
@@ -748,7 +773,7 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 
 # Keep the selected car when the driver walks away or changes vehicles.
 # The original parked model still owns the gameplay footprint and door.
-const PARKABLE := [3, 6, 7, 8, 9, 12, 13, 19, 26, 27, 30, 39, 45, 53, 69, 72, 81, 82, 84]
+const PARKABLE := [3, 6, 7, 8, 9, 12, 13, 15, 18, 19, 26, 27, 30, 39, 45, 53, 69, 72, 81, 82, 84]
 
 # Decode one nearby car at a time. Only the main thread touches the live city.
 var decoder: Thread
@@ -1124,6 +1149,13 @@ func fit_patrol(model: Node3D) -> ShaderMaterial:
 
 
 # Passengers can spawn before or after the first exterior update.
+func align_cabin_passengers(group: Node3D) -> void:
+	if not group or not is_instance_valid(shell) or not FITTED_AXLES.has(shell.get_meta("body_key", "")):
+		return
+	# Passenger coordinates face +Z in the host, opposite the driver rig.
+	group.position = Vector3(0, seat_adjustment, -seat_back) if shell.visible else Vector3.ZERO
+
+
 func fit_suv_passengers(group: Node3D) -> void:
 	if group and is_instance_valid(shell) and shell.has_meta("suv_seats"):
 		group.position.y = seat_adjustment if shell.visible else 0.0
@@ -1143,6 +1175,8 @@ func _set_exterior(game, exterior: bool) -> void:
 		shell.visible = exterior
 		if rolling_shutter:
 			game.driven_fire_locker.set_fitted_shutter(rolling_shutter if exterior else null)
+		if FITTED_AXLES.has(shell.get_meta("body_key", "")):
+			align_cabin_passengers(game.vehicle_model.get_node_or_null("FreeDrivePassengers"))
 		if shell.has_meta("suv_seats"):
 			fit_suv_passengers(game.vehicle_model.get_node_or_null("FreeDrivePassengers"))
 		if shell.has_meta("crew_bench"):
