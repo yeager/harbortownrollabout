@@ -188,7 +188,7 @@ func check_local_steering(game, direction: int) -> void:
 	if not wheel:
 		local_failure(game, "missing steering wheel")
 		return
-	if game.local_bodies.shell.get_meta("body_key") in ["graphite", "pearl", "x5", "citrine"]:
+	if game.local_bodies.shell.get_meta("body_key") in ["graphite", "pearl", "x5", "citrine", "patrol"]:
 		var arms: Array = game.road_driver.get_meta("arms")
 		for i in 2:
 			var hand: Node3D = arms[i].get_node("Hand")
@@ -223,8 +223,35 @@ func check_local_cabin(game, character: String) -> void:
 	local_failure(game, "no visible steering rim for " + character)
 
 
+func check_patrol_hubs(shell: Node3D, rims: Array, moving: bool) -> void:
+	var corners := {}
+	for rim: MeshInstance3D in rims:
+		var hub := shell.to_local(rim.global_position)
+		var track := 1.653 if hub.z < 0 else 1.657
+		assert((shell.global_basis.inverse() * rim.global_basis.x).x * hub.x > 0)
+		assert(absf(absf(hub.x) * 2 - track) < .002)
+		assert(absf(absf(hub.z) - 1.4325) < .001 and absf(hub.y - .37055) < .001)
+		assert(rim.layers and rim.mesh == preload("res://scripts/cross_spoke_wheel.gd").split_spoke())
+		if moving:
+			assert(absf(rim.get_parent().get_meta("radius") - .37055) < .001)
+			assert(rim.position.length() < .001)
+		corners[Vector2(signf(hub.x), signf(hub.z))] = true
+	assert(corners.size() == 4)
+
+
 func check_permanent_shell(host: Node3D, shell: Node3D) -> void:
 	assert(shell and host.is_ancestor_of(shell))
+	if shell.find_child("Patrol SUV", true, false):
+		var moving := host.name != &"VolvaPatrolSUV"
+		check_patrol_hubs(shell, host.find_children("Performance tire*", "MeshInstance3D", true, false), moving)
+		if moving:
+			var driver := host.get_node("TrafficOccupants/Driver") as Node3D
+			var rim := host.find_child("Patrol steering rim", true, false) as MeshInstance3D
+			assert(rim.layers and driver.get_node("Hair").layers)
+			var bounds := (host.global_transform.affine_inverse() * rim.global_transform) * rim.get_aabb()
+			for arm in driver.get_meta("arms"):
+				var hand := arm.get_node("Hand") as Node3D
+				assert(bounds.grow(.005).has_point(host.to_local(hand.to_global(preload("res://scripts/main.gd").PALM_GRIP))))
 	var hidden := 0
 	var live := 0
 	for part: GeometryInstance3D in host.find_children("*", "GeometryInstance3D", true, false):
@@ -1289,6 +1316,16 @@ func check_driving(game) -> void:
 				printerr("Local body selection failed on ",tile.text)
 				quit(1)
 				return
+			if local_keys[run_index] == "patrol":
+				var fitted := game.local_bodies.shell.find_child("Patrol SUV", true, false) as MeshInstance3D
+				if fitted:
+					var bounds := fitted.get_aabb()
+					assert(absf(bounds.size.z - 4.688) < .002 and absf(bounds.size.x - 2.117) < .002)
+					assert(absf(bounds.end.y - 1.728) < .002)
+					check_patrol_hubs(game.local_bodies.shell, game.local_bodies.fitted_wheel_parts, true)
+					for rim in game.local_bodies.fitted_wheel_parts:
+						assert(check_fitted_wheel(game, rim, .235, .7411))
+					assert(local_wheels_clear(game, true, true, .1174, .466))
 			if local_keys[run_index] == "x5":
 				var police_variant: bool = index == game.XC60_POLICE
 				assert(game.local_bodies.finish.get_shader_parameter("patrol_wrap") == police_variant)
@@ -1793,8 +1830,9 @@ func check_driving(game) -> void:
 		if not local_keys.is_empty():
 			check_local_headlights(game)
 			check_local_parking(game)
-			if local_keys[run_index] == "x5":
-				var fitted := game.local_bodies.shell.find_child("Fitted luxury SUV", true, false) as MeshInstance3D
+			if local_keys[run_index] in ["patrol", "x5"]:
+				var body_name := "Patrol SUV" if local_keys[run_index] == "patrol" else "Fitted luxury SUV"
+				var fitted := game.local_bodies.shell.find_child(body_name, true, false) as MeshInstance3D
 				var rim_name := "Patrol steering rim" if index == game.XC60_POLICE else "Steering wheel rim"
 				if fitted and not check_driver_glazing(game, fitted, rim_name):
 					printerr("Check SUV seat height, passenger headroom and steering grip")
@@ -4201,7 +4239,7 @@ func check_driver_glazing(game, cab: MeshInstance3D, rim_name: String, glass_sur
 		var roof := shell.intersect_ray(head.get_center(), Vector3.UP)
 		valid = valid and not roof.is_empty() and roof.position.y > head.end.y + .025
 		var directions := [Vector3.FORWARD, Vector3.BACK]
-		if game.vehicle_index == game.DAM_PICKUP or cab.name in [&"Glazed silver sedan", &"Medium panel van", &"Citrus coupe", &"Graphite electric sedan", &"Pearl electric sedan", &"Fitted luxury SUV"]:
+		if game.vehicle_index == game.DAM_PICKUP or cab.name in [&"Glazed silver sedan", &"Medium panel van", &"Patrol SUV", &"Citrus coupe", &"Graphite electric sedan", &"Pearl electric sedan", &"Fitted luxury SUV"]:
 			# The headrest or cargo partition blocks a straight rearward ray.
 			directions = [Vector3.FORWARD, Vector3.LEFT, Vector3.RIGHT]
 		elif game.vehicle_index == game.CLASSIC_PICKUP:

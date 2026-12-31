@@ -16251,8 +16251,6 @@ func _build_police_yard(station: Node3D) -> void:
 	_fit_police_suv(suv)
 	_park_police_display(yard, patrol, "PatrolCar", -5.65, "Performance tire*")
 	_park_police_display(yard, suv, "VolvaPatrolSUV", -2.55, "Performance tire*")
-	_fit_rear_plate_lamps(suv, false, "Rear registration plate", true)
-	local_bodies.fit_patrol(suv)
 	var minibus := (load("res://vehicles/police_minibus.glb") as PackedScene).instantiate() as Node3D
 	police_motorcycle_home = yard.to_global(Vector3(3.85, -.06, -8.25))
 	sandcat_home = yard.to_global(Vector3(-1.6, -.06, -15.7))
@@ -16420,6 +16418,10 @@ func _park_police_display(yard: Node3D, model: Node3D, label: String, x: float, 
 	model.rotation.y = PI
 	yard.add_child(model)
 	parked_displays.append(model)
+	if label == "VolvaPatrolSUV":
+		# Measure the installed tyres before aligning the display to the asphalt.
+		_fit_rear_plate_lamps(model, false, "Rear registration plate", true)
+		local_bodies.fit_patrol(model)
 	var contact_height := INF
 	for part: MeshInstance3D in model.find_children(contact_pattern, "MeshInstance3D", true, false):
 		var contact := part.global_transform * part.get_aabb()

@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Refit the default patrol SUV](model-reviews/local-bodies.md#default-patrol-cabin). Check eight panes, the light bar, axle positions, steering grip and split spokes in the yard and on the road.
+- [ ] Refine the patrol bonnet and bumper seams. Repeat the moving city comparison on an idle Radeon.
 - [x] [Fit the yellow coupe cabin](model-reviews/local-bodies.md#yellow-coupe-cabin). Verify headroom, six panes, steering grip and revised floor clearance.
 - [ ] Reduce the yellow coupe's steering wheel draw calls and repeat the city replay on an idle Radeon. Clean up the bonnet and rear paint.
 - [x] [Fit the graphite sedan cabin](model-reviews/local-bodies.md#graphite-electric-sedan) with transparent windows, a working steering wheel and a new city preview.

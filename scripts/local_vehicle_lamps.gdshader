@@ -21,6 +21,7 @@ uniform bool roadside;
 uniform bool pumper;
 uniform bool medical_van;
 uniform bool patrol_wrap;
+uniform bool patrol_decals;
 uniform bool fitted_suv;
 uniform sampler2D service_panel : source_color, filter_linear_mipmap, repeat_disable;
 uniform bool rally_livery;
@@ -79,6 +80,19 @@ void fragment() {
 			float badge = 1.0 - smoothstep(.62, 1.0, length((body.yz - vec2(.87, -.923)) / vec2(.054, .15)));
 			ALBEDO = mix(ALBEDO, vec3(.14, .145, .153), badge);
 			ROUGHNESS = mix(ROUGHNESS, .55, badge);
+		}
+	}
+	if (patrol_decals) {
+		vec3 panel = origin + local * span;
+		// Follow the rising sill without touching the unit crest or the door text.
+		float stripe = panel.y - .024 * panel.z;
+		if (abs(panel.x) > .76 && abs(panel.z) < .96 && stripe > .415 && stripe < .645) {
+			float middle = abs(panel.z - .029);
+			vec3 vinyl = middle < .317 ? vec3(.90, .95, .012) : vec3(.024, .158, .57);
+			float edge = smoothstep(.415, .435, stripe) * (1.0 - smoothstep(.625, .645, stripe));
+			vinyl = mix(vec3(.83), vinyl, smoothstep(.002, .009, abs(stripe - .53)));
+			ALBEDO = mix(ALBEDO, vinyl * (.85 + .15 * base.g), edge);
+			ROUGHNESS = mix(ROUGHNESS, .41, edge);
 		}
 	}
 	if (patrol_wrap) {

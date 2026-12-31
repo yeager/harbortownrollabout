@@ -265,6 +265,7 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 		body.free()
 		return
 	var model: Node3D = game.vehicle_model
+	var patrol := key == "patrol" and mesh.name == &"Patrol SUV"
 	var fitted_suv := key == "x5" and mesh.name == &"Fitted luxury SUV"
 	var patrol_variant: bool = key == "x5" and game.vehicle_index == city.XC60_POLICE
 	var bar: Node3D
@@ -305,8 +306,8 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	var conversion_van := key == "vanp"
 	var medical_van := key == "medkl" and mesh.name == &"Ambulance van"
 	var stepside := key == "truck2" and mesh.name == &"Stepside pickup"
-	var replace_wheels := fitted_suv or stepside or electric or track_coupe or sports_sedan or hatch or turbo_saloon or fastback or two_door or red_coupe or conversion_van or medical_van
-	if fitted_suv or electric or track_coupe or long_coupe or sports_sedan or hatch or medium_van or red_coupe or fastback or key in ["wing", "crew"] or FITS.has(key):
+	var replace_wheels := patrol or fitted_suv or stepside or electric or track_coupe or sports_sedan or hatch or turbo_saloon or fastback or two_door or red_coupe or conversion_van or medical_van
+	if patrol or fitted_suv or electric or track_coupe or long_coupe or sports_sedan or hatch or medium_van or red_coupe or fastback or key in ["wing", "crew"] or FITS.has(key):
 		var fit: Vector3 = FITS.get(key, Vector3.ONE)
 		var radius: float = game.ambulance.to_local(game.player_wheels[0].global_position).y
 		body.scale = fit
@@ -315,7 +316,9 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 			var carrier := pivot.get_parent_node_3d()
 			var hub: Vector3 = game.ambulance.to_local(pivot.global_position)
 			var shift := Vector3(hub.x * (fit.x - 1.0), 0, hub.z * (fit.z - 1.0))
-			if fitted_suv:
+			if patrol:
+				shift = _patrol_hub(hub) - hub
+			elif fitted_suv:
 				var front := hub.z < 0
 				shift = Vector3(signf(hub.x) * (.8495 if front else .844),
 						.36995 if front else .37695, signf(hub.z) * 1.486) - hub
@@ -407,6 +410,9 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 			var wheel: Node3D = game.cabin_wheel
 			controls.append({"node":wheel, "rest":wheel.position,
 					"offset":wheel.get_parent_node_3d().global_basis.inverse() * movement})
+	if patrol:
+		seat_adjustment = PATROL_SEAT.y
+		seat_back = PATROL_SEAT.z
 	if fitted_suv and patrol_variant:
 		seat_adjustment = -.074
 		seat_back = .087
@@ -486,7 +492,7 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 				continue
 		if key == "refusev" and part.find_parent("LoadingCombPivot"):
 			continue
-		if not prepared and (fitted_suv or vintage or glazed_classic or glazed_sedan or stepside or glazed_tractor or glazed_pickup or glazed_van or glazed_car or key == "stripes"):
+		if not prepared and (patrol or fitted_suv or vintage or glazed_classic or glazed_sedan or stepside or glazed_tractor or glazed_pickup or glazed_van or glazed_car or key == "stripes"):
 			if game.cabin_wheel.is_ancestor_of(part) or part.name in [&"Steering column", &"Pickup steering column"]:
 				continue
 		if not vintage and game.player_wheels.any(func(w): return w.is_ancestor_of(part)):
@@ -502,7 +508,11 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 		var rim_finish: StandardMaterial3D
 		for pivot: Node3D in game.player_wheels:
 			var rim := MeshInstance3D.new()
-			if medical_van:
+			if patrol:
+				rim.name = "Patrol alloy"
+				_fit_patrol_rim(rim)
+				rim.set_meta("stock_radius", pivot.get_meta("radius"))
+			elif medical_van:
 				rim.name = "Eight-lug ambulance wheel"
 				rim.mesh = preload("res://scripts/conversion_van_wheel.gd").ambulance()
 				rim.scale = Vector3(.307 / .232, .47 / .365, .47 / .365)
@@ -852,6 +862,7 @@ static func _body_finish(key: String, mesh: MeshInstance3D, mat: StandardMateria
 	var coating := ShaderMaterial.new()
 	coating.shader = preload("res://scripts/local_vehicle_lamps.gdshader")
 	coating.set_shader_parameter("paint",mat.albedo_texture)
+	coating.set_shader_parameter("patrol_decals", key == "patrol" and mesh.name == &"Patrol SUV")
 	coating.set_shader_parameter("surface",mat.roughness_texture)
 	coating.set_shader_parameter("detail",mat.normal_texture)
 	var bounds := mesh.get_aabb()
@@ -912,7 +923,7 @@ static func _body_finish(key: String, mesh: MeshInstance3D, mat: StandardMateria
 	}.get(key,Vector2(-.01,.15)))
 	coating.set_shader_parameter("beacon",{
 		"medkl": Vector3(.46,.858,.18), "fire": Vector3(.49,.836,.26),
-		"fireiq": Vector3(.53,.69,.32), "patrol": Vector3(.38,.982,.46),
+		"fireiq": Vector3(.53,.69,.32), "patrol": Vector3(.45,.982,.66),
 		"redg9": Vector3(.665,.88,.25),
 		"gtpy": Vector3(.55,.965,.8),
 	}.get(key,Vector3.ZERO))
@@ -926,6 +937,34 @@ static func _retire_geometry(part: GeometryInstance3D) -> void:
 	part.layers = 0
 	part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	part.set_notify_transform(false)
+
+
+# Use the same axle centres in the gallery, yard and emergency fleet.
+const PATROL_RADIUS := .37055
+const PATROL_SEAT := Vector3(0, -.168, .082)
+
+
+static func _patrol_hub(point: Vector3) -> Vector3:
+	return Vector3(signf(point.x) * (.8265 if point.z < 0 else .8285),
+			PATROL_RADIUS, signf(point.z) * 1.4325)
+
+
+static func _fit_patrol_rim(rim: MeshInstance3D) -> void:
+	rim.mesh = preload("res://scripts/cross_spoke_wheel.gd").split_spoke()
+	rim.scale = Vector3(.235 / .205, PATROL_RADIUS / .32, PATROL_RADIUS / .32)
+
+
+static func _fit_fleet_rim(model: Node3D, rim: MeshInstance3D) -> void:
+	# Fleet models face +Z. Only moving units have a steering carrier and roll pivot.
+	var centre := model.to_local(rim.to_global(rim.get_aabb().get_center()))
+	var hub := _patrol_hub(Vector3(centre.x, 0, -centre.z))
+	hub.z = -hub.z
+	var pivot := rim.get_parent_node_3d()
+	if pivot.has_meta("radius"):
+		pivot.get_parent_node_3d().global_position = model.to_global(hub)
+		pivot.set_meta("radius", PATROL_RADIUS)
+	rim.global_transform = model.global_transform * Transform3D(Basis(Vector3.UP, PI if hub.x < 0 else 0.0), hub)
+	_fit_patrol_rim(rim)
 
 
 # The yard and response SUV share the same exterior as the default police card.
@@ -945,9 +984,23 @@ func fit_patrol(model: Node3D) -> ShaderMaterial:
 	if not mat or not mat.albedo_texture:
 		body.free()
 		return null
+	# Move the response crew and their controls together to keep the hands on the rim.
+	var crew := model.get_node_or_null("TrafficOccupants") as Node3D
+	var fitted := mesh.name == &"Patrol SUV"
+	var seat_offset := PATROL_SEAT * Vector3(1, 1, -1)
+	if fitted and crew:
+		crew.position += seat_offset
 	for part: GeometryInstance3D in model.find_children("*", "GeometryInstance3D", true, false):
 		if part.name.begins_with("Performance tire"):
+			if fitted and part is MeshInstance3D:
+				_fit_fleet_rim(model, part)
 			continue
+		if fitted and crew:
+			if crew.is_ancestor_of(part):
+				continue
+			if part.name in [&"Patrol steering rim", &"Patrol steering controls"]:
+				part.global_position += model.global_basis * seat_offset
+				continue
 		_retire_geometry(part)
 	var coating := _body_finish("patrol", mesh, mat)
 	mesh.set_surface_override_material(0, coating)
