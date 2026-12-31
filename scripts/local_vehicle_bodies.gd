@@ -426,8 +426,8 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	}.get(key,0.0)
 	var glazed_pickup := key == "crew" and mesh.mesh.get_surface_count() >= 4 and mesh.get_active_material(2) != null \
 			and mesh.get_active_material(2).resource_name == "Crew upholstery"
-	var glazed_car := (electric or key in ["citrine", "rallyec"] or red_coupe or turbo_saloon) and mesh.mesh.get_surface_count() == 3 and mesh.get_active_material(2) != null \
-			and mesh.get_active_material(2).resource_name in ["Pearl upholstery", "Graphite upholstery", "Citrus upholstery", "Red coupe upholstery", "Turbo column", "Rally trim"]
+	var glazed_car := (electric or key in ["citrine", "rallyec", "medkl"] or red_coupe or turbo_saloon) and mesh.mesh.get_surface_count() == 3 and mesh.get_active_material(2) != null \
+			and mesh.get_active_material(2).resource_name in ["Pearl upholstery", "Graphite upholstery", "Citrus upholstery", "Red coupe upholstery", "Turbo column", "Rally trim", "Ambulance cabin"]
 	var glazed_van := medium_van and mesh.mesh.get_surface_count() == 3 and mesh.get_active_material(2) != null \
 			and mesh.get_active_material(2).resource_name == "Pressed cargo panels"
 	var glazed_tractor := key == "gtpy" and mesh.name == &"Panorama tractor"
@@ -446,6 +446,8 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	if fitted_suv and patrol_variant:
 		seat_adjustment = -.074
 		seat_back = .087
+	if glazed_car and key == "medkl":
+		seat_adjustment = -.065
 	if glazed_car and key == "rallyec":
 		seat_adjustment = -.085
 	if glazed_car and turbo_saloon:
@@ -969,7 +971,7 @@ static func _body_finish(key: String, mesh: MeshInstance3D, mat: StandardMateria
 		"refusev":Vector2(-.01,.035),
 	}.get(key,Vector2(-.01,.15)))
 	coating.set_shader_parameter("beacon",{
-		"medkl": Vector3(.46,.858,.18), "fire": Vector3(.49,.836,.26),
+		"fire": Vector3(.49,.836,.26),
 		"fireiq": Vector3(.53,.69,.32), "patrol": Vector3(.45,.982,.66),
 		"redg9": Vector3(.665,.88,.25),
 		"gtpy": Vector3(.55,.965,.8),

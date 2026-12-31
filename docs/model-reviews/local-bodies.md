@@ -38,7 +38,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [e30](https://player.hu/auto-motor-2/bmw-m3-e30-sport-evolution-1990-red) | 80 | 72 | 74 | 68 | 77 | 83 | 68 | [Glazing and smoother sills](#red-coupe-cabin), [fitted wheels](#red-coupe-wheels). Refine arch lips, bumper edges and [paint](#red-coupe-paint) highlights. |
 | [combine](https://www.claas.com/fr-fr/machines-agricoles/moissonneuses-batteuses/trion-600) | 77 | 72 | 81 | 70 | 68 | 81 | 68 | [Rebuilt side covers](#combine-side-covers) with clean returns and matching enamel. Check the grain tank and rear running gear. |
 | [gtpy](https://www.fendt.com/at/landmaschinen/traktoren/fendt-700-vario-gen6) | 74 | 72 | 78 | 67 | 69 | 76 | 67 | [Glazed cab](#green-tractor-cab) and [winter equipment](#green-tractor-in-winter). Refine the lower doors and linkage surfaces. |
-| [medkl](https://www.regionstockholm.se/nyheter/2025/07/laget-i-ambulanssjukvarden3/) | 75 | 72 | 80 | 63 | 74 | 77 | 63 | [Straightened the side checks, recut arches and fitted eight-lug wheels](#ambulance-van). Refine the arch lips, small lettering and opaque windows. |
+| [medkl](https://www.regionstockholm.se/nyheter/2025/07/laget-i-ambulanssjukvarden3/) | 75 | 74 | 80 | 69 | 74 | 81 | 69 | [Fitted a transparent cabin and corrected the roof beacons](#ambulance-cabin). Refine arch lips, small lettering and dash instruments. |
 | [fire](https://salabrand.se/slackraddningsbil-typ-bas-4-levererad-till-ornskoldsviks-raddningstjanst/) | 77 | 76 | 81 | 68 | 74 | 84 | 68 | [Working right shutter](#working-pumper-locker). Refine the fixed bays and cab glazing. |
 | [orange](https://www.jpfrazier.com/vehicles/1006/1991-saab-900-turbo-convertible) | 80 | 74 | 77 | 64 | 75 | 76 | 64 | [Fitted alloy wheels and arch liners](#orange-fastback). Refine window openings, windscreen and overhangs. The linked convertible covers the lamp family only. |
 | [x5](https://www.press.bmwgroup.com/united-kingdom/photo/detail/P90400100/BMW-X5M) | 84 | 76 | 74 | 68 | 76 | 81 | 68 | [Refitted civilian and police SUVs](#shared-luxury-suv). Refine the textured bumpers and rippled sill trim. |
@@ -557,6 +557,14 @@ The original 48360 shell triangles retain their positions. Added 896 triangles f
 The first reflection bent across the uneven rear mesh. The final shader uses the door and side panel planes for the panorama and preserves the stripe. The windows remain opaque and cannot reflect passing traffic. The bumper still ripples, and the centre seam needs a separate sheet metal pass. Provisional rating rose from 59 to 65.
 
 Compared four whole vehicle views, two wheel close-ups and two rear glass angles at 960 × 760 in Compatibility on Mesa llvmpipe with eight workers. For each timed view, alternated the original and revised assemblies in four 12-frame blocks each, then repeated in reverse order. Skipped five settling frames per block. Front quarter draws fell from 369 to 313 and rear quarter draws from 322 to 266. Front FPS rose from 9.8 to 10.8 and 10.2 to 11.5. Rear FPS rose from 15.3 to 18.1 and 13.2 to 15.7. All four p95 frame times improved. These paused scene measurements cover software rendering under variable CPU load. Windows and live GPU performance remain unverified.
+
+## Ambulance cabin
+
+Used the [Stockholm ambulance photo](https://www.regionstockholm.se/nyheter/2025/07/laget-i-ambulanssjukvarden3/) for the roof lenses and cab outline. The old beacon test missed the lenses completely. Both ends now light only blue lens pixels within the roof corners. Across four fixed views, switching from off to steady changed 958–2132 pixels per view above the comparison threshold, previously zero. Each alternating phase lit a different subset.
+
+The private van now has a separate windscreen and side glass, two seats, dashboard, console and partition. Shortened the floor to clear the front tyres. Lowered the seats and driver by 65 mm to clear the window edge. Checked both drivers through three panes, roof clearance, the 18° grip while turning and all four wheel envelopes. Older single-surface vans retain their seat height.
+
+The local GLB fell from 47,046 to 29,650 triangles. Six fixed views retained at least 0.9995 outer silhouette IoU against the previous mesh. This measures shape preservation only. Four alternating blocks per version on Linux llvmpipe at 960 × 760 gave median frame times of 27.16 → 22.53 ms and 24.29 → 22.47 ms at two oblique angles. Draw calls rose from 86 to 90. These isolated results do not establish city, Radeon or Windows performance. The provisional material score rises from 63 to 69. The cab is still missing instrument detail and exact conversion measurements.
 
 ## Ambulance van
 

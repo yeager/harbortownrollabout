@@ -188,11 +188,15 @@ func check_local_steering(game, direction: int) -> void:
 	if not wheel:
 		local_failure(game, "missing steering wheel")
 		return
-	if game.local_bodies.shell.get_meta("body_key") in ["graphite", "pearl", "x5", "citrine", "patrol", "e30", "turboj", "rallyec"]:
+	if game.local_bodies.shell.get_meta("body_key") in ["graphite", "pearl", "x5", "citrine", "patrol", "e30", "turboj", "rallyec", "medkl"]:
 		var arms: Array = game.road_driver.get_meta("arms")
 		for i in 2:
 			var hand: Node3D = arms[i].get_node("Hand")
-			var target := wheel.to_global(Vector3.RIGHT * game.grip_radius * (-1 if i == 0 else 1))
+			var side := -1.0 if i == 0 else 1.0
+			var radial := Vector3.RIGHT * side
+			if game.vehicle_index == 0:
+				radial = radial.rotated(game.cabin_wheel_axis, side * deg_to_rad(18.0))
+			var target := wheel.to_global(radial * game.grip_radius)
 			if hand.to_global(game.PALM_GRIP).distance_to(target) >= .005:
 				local_failure(game, "Driver lost contact with the turning wheel")
 	var turn: Basis = game.cabin_wheel_rest_basis.inverse() * wheel.basis
@@ -1864,6 +1868,12 @@ func check_driving(game) -> void:
 				var rim_name := "Patrol steering rim" if index == game.XC60_POLICE else "Steering wheel rim"
 				if fitted and not check_driver_glazing(game, fitted, rim_name):
 					printerr("Check SUV seat height, passenger headroom and steering grip")
+					quit(1)
+					return
+			if local_keys[run_index] == "medkl":
+				var cabin := game.local_bodies.shell.find_child("Ambulance van", true, false) as MeshInstance3D
+				if cabin and cabin.mesh.get_surface_count() > 2 and not check_driver_glazing(game, cabin, "Ambulance steering rim"):
+					printerr("Check ambulance glazing, headroom and steering grip")
 					quit(1)
 					return
 			if local_keys[run_index] == "rallyec":
@@ -4305,7 +4315,7 @@ func check_driver_glazing(game, cab: MeshInstance3D, rim_name: String, glass_sur
 		var roof := shell.intersect_ray(head.get_center(), Vector3.UP)
 		valid = valid and not roof.is_empty() and roof.position.y > head.end.y + .025
 		var directions := [Vector3.FORWARD, Vector3.BACK]
-		if game.vehicle_index == game.DAM_PICKUP or cab.name in [&"Glazed silver sedan", &"Medium panel van", &"Patrol SUV", &"Glazed rally coupe", &"Red cross-spoke coupe", &"Turbo saloon", &"Citrus coupe", &"Graphite electric sedan", &"Pearl electric sedan", &"Fitted luxury SUV"]:
+		if game.vehicle_index == game.DAM_PICKUP or cab.name in [&"Ambulance van", &"Glazed silver sedan", &"Medium panel van", &"Patrol SUV", &"Glazed rally coupe", &"Red cross-spoke coupe", &"Turbo saloon", &"Citrus coupe", &"Graphite electric sedan", &"Pearl electric sedan", &"Fitted luxury SUV"]:
 			# The headrest or cargo partition blocks a straight rearward ray.
 			directions = [Vector3.FORWARD, Vector3.LEFT, Vector3.RIGHT]
 		elif game.vehicle_index == game.CLASSIC_PICKUP:
@@ -4325,7 +4335,9 @@ func check_driver_glazing(game, cab: MeshInstance3D, rim_name: String, glass_sur
 			var hand: Node3D = arms[i].get_node("Hand")
 			var side := -1.0 if i == 0 else 1.0
 			var radial := Vector3.RIGHT * side
-			if game.vehicle_index == game.FARM_TRACTOR:
+			if game.vehicle_index == 0:
+				radial = radial.rotated(game.cabin_wheel_axis, side * deg_to_rad(18.0))
+			elif game.vehicle_index == game.FARM_TRACTOR:
 				radial = radial.rotated(game.cabin_wheel_axis, -side * deg_to_rad(18.0))
 			var grip: Vector3 = game.cabin_wheel.to_global(radial * game.grip_radius)
 			if game.vehicle_index == game.CLASSIC_PICKUP:

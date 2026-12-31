@@ -393,6 +393,14 @@ void fragment() {
 			ROUGHNESS = 0.22;
 			NORMAL_MAP_DEPTH = 0.04;
 		}
+	} else if (medical_van && flash) {
+		// The van has two roof lenses at each end, above the service markings.
+		vec3 point = origin + local * span;
+		bool cab = point.z > -1.02 && point.z < -0.15 && point.y > 2.40;
+		bool rear = point.z > 2.08 && point.z < 2.78 && point.y > 2.59;
+		if ((cab || rear) && abs(point.x) > 0.30 && base.b > base.r * 1.18 && base.b > base.g * 1.10) {
+			EMISSION = vec3(0.04, 0.5, 4.0);
+		}
 	} else if (local.z < beacon.z && abs(x-beacon.x)<0.10 && abs(local.y-beacon.y)<0.023
 			&& flash) {
 		EMISSION = amber_beacon ? vec3(3.0,1.3,0.02) : vec3(0.04,0.5,4.0);
