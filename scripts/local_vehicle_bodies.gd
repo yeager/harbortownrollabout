@@ -113,7 +113,7 @@ var fixed_ladder := false
 var seat_adjustment := 0.0
 var seat_back := 0.0
 var coupe_wheels: Array[Dictionary] = []
-var van_rims: Array[MeshInstance3D] = []
+var fitted_wheel_parts: Array[MeshInstance3D] = []
 var monster_wheels: Array[Dictionary] = []
 var rolling: Array[Dictionary] = []
 var controls: Array[Dictionary] = []
@@ -168,7 +168,7 @@ func fit(game) -> void:
 	fixed_ladder = false
 	stock.clear()
 	coupe_wheels.clear()
-	van_rims.clear()
+	fitted_wheel_parts.clear()
 	monster_wheels.clear()
 	rolling.clear()
 	controls.clear()
@@ -196,6 +196,7 @@ func fit(game) -> void:
 	# Scale the shell about hub height and move the steering carriers with the arches.
 	# Earlier panel van shells still have the camper's short wheelbase.
 	var medium_van := key == "vang" and mesh.name == &"Medium panel van"
+	var turbo_saloon := key == "turboj" and mesh.name == &"Turbo saloon"
 	if medium_van or FITS.has(key):
 		var fit: Vector3 = FITS.get(key, Vector3.ONE)
 		var radius: float = game.ambulance.to_local(game.player_wheels[0].global_position).y
@@ -209,6 +210,8 @@ func fit(game) -> void:
 				var front := hub.z < 0.0
 				shift.x = signf(hub.x) * (.87 if front else .8625) - hub.x
 				shift.z = (-1.8375 if front else 1.7405) - hub.z
+			elif turbo_saloon:
+				shift.x = signf(hub.x) * (.705 if hub.z < 0.0 else .715) - hub.x
 			elif key == "silverm":
 				# Both tracks measure 57.5 inches on the 1988 sedan.
 				shift.x = signf(hub.x) * (57.5 * 0.0254 / 2.0) - hub.x
@@ -273,19 +276,23 @@ func fit(game) -> void:
 			if medium_van:
 				if part.name.begins_with("Road tire"):
 					continue
-			elif key != "monsterst" or not trim:
+			elif not turbo_saloon and (key != "monsterst" or not trim):
 				continue
 		stock.append({"piece":part,"layers":part.layers,"shadow":part.cast_shadow,
 				"notify":part.is_transform_notification_enabled()})
-	if medium_van:
+	if medium_van or turbo_saloon:
 		for pivot: Node3D in game.player_wheels:
 			var rim := MeshInstance3D.new()
-			rim.name = "Pressed steel van rim"
-			rim.mesh = preload("res://scripts/panel_van_rim.gd").mesh()
+			if turbo_saloon:
+				rim.name = "Turbo alloy and tyre"
+				rim.mesh = preload("res://scripts/turbo_saloon_wheel.gd").mesh()
+			else:
+				rim.name = "Pressed steel van rim"
+				rim.mesh = preload("res://scripts/panel_van_rim.gd").mesh()
 			if game.ambulance.to_local(pivot.global_position).x > 0.0:
 				rim.rotation.y = PI
 			pivot.add_child(rim)
-			van_rims.append(rim)
+			fitted_wheel_parts.append(rim)
 	# Some hosts have painted tail lights without separate lamp materials.
 	# Use the same brake and reverse signals as the native lens controllers.
 	if not game.player_brake_lens:
@@ -412,7 +419,7 @@ func update(game) -> void:
 		shell.visible = exterior
 		for control in controls:
 			control.node.position = control.rest + (control.offset if exterior else Vector3.ZERO)
-		for rim in van_rims:
+		for rim in fitted_wheel_parts:
 			rim.visible = exterior
 		for wheel in coupe_wheels:
 			wheel.node.mesh = wheel.fitted if exterior else wheel.original

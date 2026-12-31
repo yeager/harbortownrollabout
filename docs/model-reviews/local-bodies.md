@@ -33,7 +33,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [refusev](https://zaozst.ru/catalog/musorovozy-gpm/) | 74 | 72 | 76 | 64 | 71 | 77 | 64 | [Glazed the cab and cleared the lift and wheels](#glazed-rear-loader). Smooth the roof, mud flaps and window surrounds. |
 | [car1w](https://bilwebauctions.se/majauktion-2-2023/volvo-242-dl-b20-51896) | 79 | 68 | 79 | 59 | 75 | 68 | 59 | Matched front and rear registration. Refine door seams and rim material. |
 | [silverm](https://autocatalogarchive.com/wp-content/uploads/2019/07/Volvo-Range-1988-USA.pdf#page=14) | 80 | 71 | 79 | 62 | 79 | 72 | 62 | Moved both axles and [corrected the six-cell lamps](#silver-sedan-rear-lamps). Repair opaque glass and plate lettering. |
-| [turboj](https://www.caranddriver.com/news/a46343396/1978-saab-99-turbo-bring-a-trailer-auction/) | 77 | 64 | 78 | 58 | 67 | 67 | 58 | Restored plates and longer overhangs. Confirm saloon trim and clean side highlights. |
+| [turboj](https://www.caranddriver.com/news/a46343396/1978-saab-99-turbo-bring-a-trailer-auction/) | 78 | 72 | 78 | 63 | 71 | 76 | 63 | [Fitted stepped alloys, corrected tracks and lined the arches](#turbo-saloon-wheels). Smooth side highlights, sills and bumper. |
 | [classs](https://www.mecum.com/lots/1159851/1956-chevrolet-bel-air-custom/) | 78 | 65 | 75 | 59 | 71 | 66 | 59 | [Recut the wheel arches and separated paint from trim](#classic-coupe-paint-and-wheel-arches). Refine opaque windscreens and bumper ripples. |
 | [muscleb](https://www.autoevolution.com/news/this-1972-chevy-nova-underwent-a-full-restoration-will-sneak-up-on-you-with-mystery-v8-223551.html) | 80 | 72 | 79 | 65 | 76 | 78 | 65 | Recut the arches, fitted stamped wheels and separated enamel from chrome. Blend the old flare texture and check exhaust alignment. |
 | [muscleh](https://www.mecum.com/lots/1159512/1977-pontiac-trans-am-se/) | 80 | 75 | 78 | 64 | 77 | 78 | 64 | Fitted gold wheels and arch mouldings. Restore the scoop and reduce remaining glare. |
@@ -329,3 +329,16 @@ Two Linux Mesa Compatibility runs on the AMD integrated GPU used four fixed view
 | Night | 8.28 | 8.55 |
 
 The new model added 20–24 draws. The cab is a visual improvement with a cost in two views. These measurements do not establish an overall frame rate gain or Windows performance.
+
+## Turbo saloon wheels
+
+The [1978 Turbo brochure](https://www.vintagesaabmanuals.org/uploads/1/9/1/5/19154273/1978_saab_99_turbo_brochure.pdf.pdf) shows the cast wheel on both covers and page 4. The catalogue car is a hatchback. The private model has a separate boot, so this is a period comparison with uncertain market and trim. The [auction photos](https://www.caranddriver.com/news/a46343396/1978-saab-99-turbo-bring-a-trailer-auction/) also show a red hatchback with this wheel design.
+
+- Used the front and rear tracks of 1,410 and 1,430 mm from page 15. Both previously measured 1,272 mm. Kept the 2,473 mm wheelbase. The nominal 175/70 R15 tyre would measure 626 mm across. Kept the host's 640 mm rolling diameter for ground contact and handling, with 175 mm section width and a 15-inch bead seat.
+- Replaced six separate pieces per wheel with one shared mesh containing 1,680 triangles. Four stepped groups surround a raised centre cap and four fasteners. The recesses are shaded details. Rubber and alloy share one material, limiting the contrast in surface finish. Restored stock wheels in cockpit view and kept the earlier shell compatible.
+- Reprofiled the private arches and added recessed liners. Bob counted 49,668 shell triangles, up from 48,772. Open edges and non-manifold geometry remain. Side highlights, sill distortion and the uneven front bumper still need work.
+- Godot NG 26443087b passed all 25 local gallery drives. The scenario checks all four hub positions to 0.5 mm, the tyre dimensions separately from the cap, three liner sections per wheel and a conservative 5 mm clearance margin through ±33° steering. The runtime wheel triangles had a minimum area above 10 mm².
+
+OpenCV checked the upper front arches in matched 960 × 760 orthographic views. In the 330–353 mm radial band above 120 mm relative to the hub, pixels with every channel above 60 fell from 2,011 and 3,160 to zero on both sides (9,113 sampled per view). This detects bright background showing through the arch in these views only. Inspect the low driver position and side paint next. The provisional score rose from 58 to 63.
+
+Two interleaved Linux Mesa Compatibility runs on the AMD integrated GPU reversed the order of the variants. Each run covered side, front quarter, rear and night views with spinning wheels, eight blocks per view, 12 warmup and 48 measured frames per block. The fitted version saved 40–44 draws and 6,612–8,660 submitted primitives in each matched view. Concurrent workloads varied substantially. For example, the rear view went from 15.9 to 16.2 FPS in one run and 89.5 to 69.1 in the other. The draw reduction is repeatable. Frame rate improvement is unproven.

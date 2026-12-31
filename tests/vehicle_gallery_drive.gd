@@ -27,7 +27,7 @@ func check_roadside_flash(game, finish: ShaderMaterial) -> bool:
 	game.local_bodies.update(game)
 	return matched
 
-func local_wheels_clear(game, include_rear: bool, check_liners: bool = false) -> bool:
+func local_wheels_clear(game, include_rear: bool, check_liners: bool = false, half_width: float = .1) -> bool:
 	# Enclose each spinning wheel throughout the normal +/-33 degree steering range.
 	var panels: Array = game.local_bodies.shell.find_children("*", "MeshInstance3D", true, false)
 	if panels.size() != 1 or game.front_knuckles.size() != 2:
@@ -64,7 +64,7 @@ func local_wheels_clear(game, include_rear: bool, check_liners: bool = false) ->
 				radius = maxf(radius, p.length() if steers else rolling)
 		if check_liners:
 			# Check both the recessed backing and curved roof at three stations.
-			if radius < .292 or reach < (.23 if steers else .1):
+			if radius < .292 or reach < (.23 if steers else half_width):
 				return false
 			for offset in [-.10, 0.0, .10]:
 				var start := hub + Vector3(0, .22, offset)
@@ -91,6 +91,17 @@ func local_wheels_clear(game, include_rear: bool, check_liners: bool = false) ->
 				printerr("Local wheel envelope reaches shell triangle ", i / 3, " at hub ", hub)
 				return false
 	return true
+
+func check_saloon_wheel(game, wheel: MeshInstance3D) -> bool:
+	if wheel.get_parent() not in game.player_wheels:
+		return false
+	# Measure the rubber outside the alloy lip. The centre cap projects beyond it.
+	var bounds := AABB()
+	for point in wheel.mesh.get_faces():
+		if Vector2(point.y, point.z).length() > .21:
+			bounds = bounds.expand(point)
+	return bounds.size.is_equal_approx(Vector3(.175, .64, .64))
+
 
 func check_glazed_loader(game, cab: MeshInstance3D) -> bool:
 	if cab.mesh.get_surface_count() != 4:
@@ -931,12 +942,19 @@ func check_driving(game) -> void:
 				printerr("The local estate needs front and rear ARASH plates")
 				quit(1)
 				return
-			if local_keys[run_index] in ["silverm", "classs", "muscleb", "muscleh"]:
+			var saloon := local_keys[run_index] == "turboj" and game.local_bodies.shell.find_child("Turbo saloon", true, false) != null
+			if saloon and not local_wheels_clear(game, true, true, .0874):
+				printerr("Check turbo saloon wheel clearance and liners")
+				quit(1)
+				return
+			if saloon or local_keys[run_index] in ["silverm", "classs", "muscleb", "muscleh"]:
 				var corners := {}
 				for wheel: Node3D in game.player_wheels:
 					var hub: Vector3 = game.ambulance.to_local(wheel.global_position)
 					var expected := Vector2(.73025, 1.385)
-					if local_keys[run_index] == "classs":
+					if saloon:
+						expected = Vector2(.705 if hub.z < 0.0 else .715, 1.2365)
+					elif local_keys[run_index] == "classs":
 						expected = Vector2(.7366, 1.464943) if hub.z < 0.0 else Vector2(.74803, 1.456062)
 					elif local_keys[run_index] == "muscleb":
 						expected = Vector2(.75311, 1.37088) if hub.z < 0.0 else Vector2(.7493, 1.44812)
@@ -1045,14 +1063,18 @@ func check_driving(game) -> void:
 			for cockpit in [false, true, false]:
 				game.cockpit_view = cockpit
 				game.local_bodies.update(game)
-				if van:
-					if game.local_bodies.van_rims.size() != 4:
-						printerr("Panel van needs four steel rims")
+				if van or saloon:
+					if game.local_bodies.fitted_wheel_parts.size() != 4:
+						printerr("Missing wheel parts on ", local_keys[run_index])
 						quit(1)
 						return
-					for rim in game.local_bodies.van_rims:
+					for rim in game.local_bodies.fitted_wheel_parts:
+						if saloon and not check_saloon_wheel(game, rim):
+							printerr("Incorrect tyre size or pivot on turbo saloon")
+							quit(1)
+							return
 						if rim.visible == cockpit or rim.mesh.get_surface_count() != 1:
-							printerr("Check panel van rim visibility and surface count")
+							printerr("Check wheel visibility and surface count on ", local_keys[run_index])
 							quit(1)
 							return
 				if local_keys[run_index] in ["muscleb", "muscleh"]:
