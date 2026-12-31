@@ -1,0 +1,15 @@
+# Run python3 tools/build_workboat_wheelhouse.py to preserve triangulation and normals.
+# Metres from the forward bulkhead. Negative Y runs aft before the final rotation.
+_outer = [(-.46,0),(.46,0),(1.47,-.34),(1.47,-5.10),(-1.47,-5.10),(-1.47,-.34)]
+_inner = [(-.444,-.10),(.444,-.10),(1.37,-.412),(1.37,-5),(-1.37,-5),(-1.37,-.412)]
+_walls = extrude2d(_outer,.885,2.785) - extrude2d(_inner,.80,2.9)
+def pane(w,d,h=.79) = extrude2d(rect2d(w,h) | fillet2d(.055,segs=4),-.5*d,.5*d) | rot(90,0,0)
+_sides = pane(1.05,3.2) | rot(0,0,90) | move(0,-1.02,2.24) | array(4,(0,-1.15,0))
+_aft = pane(.72,.32) | move(.91,-5.05,2.24) | mirror(x)
+_middle = pane(.82,.32) | move(0,-.05,2.24)
+_wings = pane(.88,.32) | rot(0,0,-degrees(atan(.34/1.01))) | move(.965,-.17,2.24) | mirror(x)
+_door = box(.75,.085,1.72,at=(0,-5.1205,1.84))
+_port = pane(.53,.40,.60) | move(0,-5.07,2.25)
+cabin = (_walls + _door) - _sides - _aft - _middle - _wings - _port
+ | rot(-90,0,0)
+ | flat()

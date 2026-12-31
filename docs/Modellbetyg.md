@@ -213,7 +213,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [East quay mooring buoys](model-reviews/buoy-loops.md) | 75 | 70 | 70 | 65 | 65 | 75 | **65/100** |
 | [South quay bollards and ship lines](model-reviews/quay-bollard-eyes.md) | 75 | 70 | 70 | 65 | 65 | 75 | **65/100** |
 | [South quay passenger boat](test-reviews/south-quay-tubes.md#wheelhouse-roofs) | 70 | 65 | 70 | 65 | 65 | 70 | **65/100** |
-| [South quay workboat](test-reviews/south-quay-tubes.md#wheelhouse-roofs) | 70 | 65 | 70 | 65 | 60 | 70 | **60/100** |
+| [South quay workboat](model-reviews/workboat-wheelhouse.md) | 75 | 70 | 70 | 65 | 70 | 70 | **65/100** |
 | [Marina deck cleats and lines](model-reviews/deck-cleats.md) | 75 | 70 | 70 | 65 | 65 | 75 | **65/100** |
 | [East pontoon cleats and lines](model-reviews/deck-cleats.md#pontoon-ends) | 75 | 70 | 70 | 65 | 65 | 75 | **65/100** |
 | [Motorboat mooring eyes](model-reviews/special-fleet.md#motorboat-mooring-eyes) | 75 | 70 | 70 | 65 | 65 | 75 | **65/100** |

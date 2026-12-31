@@ -11568,73 +11568,80 @@ func _workboat_towline_mesh(finish: Material) -> ArrayMesh:
 				surface.add_index(index)
 	return surface.commit()
 
+func _workboat_glazing(boat: Node3D, label: String, center: Vector3, yaw: float, width: float,
+		glass: Material, seals: SurfaceTool, height := .79) -> void:
+	# The local positive Z axis points out of the cabin on every face.
+	var size := Vector2(width, height)
+	var pane := _make_box(label, Vector3(width, size.y, .022), center, Color.WHITE, false, boat, glass)
+	pane.rotation.y = yaw
+	pane.position -= pane.basis.z * .012
+	pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_append_workboat_seal(seals, Transform3D(pane.basis, center), size)
+
+
 func _build_workboat_wheelhouse(boat: Node3D, cabin_z: float, cabin_length: float, metal: Material) -> void:
-	var cream := Color("#e4e0cf")
 	var frame := Color("#35454b")
 	var front := cabin_z - cabin_length * .5
 	var rear := cabin_z + cabin_length * .5
-	var pitch := cabin_length / 4.0
-	var window_height := .79
-	var window_y := 2.24
+	var shell := MeshInstance3D.new()
+	shell.name = "Workboat cabin shell"
+	shell.mesh = preload("res://environment/workboat_wheelhouse.obj")
+	shell.position.z = front
+	var enamel := _material(Color("#b2bbb8"), .50)
+	enamel.normal_enabled = true
+	enamel.normal_texture = preload("res://art/surfaces/fine_grain_normal.png")
+	enamel.roughness_texture = preload("res://art/surfaces/fine_grain_rm.png")
+	enamel.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+	enamel.uv1_scale = Vector3(2, 2, 1)
+	shell.material_override = enamel
+	boat.add_child(shell)
 	var glass := _material(Color(.35, .57, .64, .29), .20)
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	var seal := _material(Color("#202a2d"),.87)
+	var seal := _material(Color("#202a2d"), .87)
+	var seals := SurfaceTool.new()
+	seals.begin(Mesh.PRIMITIVE_TRIANGLES)
+	seals.set_material(seal)
+	# Match the 14 rounded openings in tools/workboat_wheelhouse.pipe.
 	for side in [-1, 1]:
-		var x: float = side * 1.415
-		_make_box("Wheelhouse side plating %s" % side, Vector3(.11, .96, cabin_length),
-			Vector3(x, 1.365, cabin_z), cream, false, boat)
-		_make_box("Wheelhouse side header %s" % side, Vector3(.108, .249, cabin_length),
-			Vector3(x, 2.755, cabin_z), cream, false, boat)
-		for index in 5:
-			var z := front + clampf(index * pitch, .05, cabin_length - .05)
-			_make_box("Wheelhouse side mullion %s %d" % [side, index],
-				Vector3(.12, window_height + .008, .10), Vector3(x, window_y, z), frame, false, boat)
 		for index in 4:
-			var z := front + (index + .5) * pitch
-			var width := pitch - (.15 if index in [0, 3] else .10)
-			if index in [0, 3]:
-				z += .025 if index == 0 else -.025
-			var pane := _make_box("Wheelhouse side pane %s %d" % [side, index],
-				Vector3(.022, window_height, width), Vector3(x, window_y, z), cream, false, boat)
-			pane.material_override = glass
-			pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			_add_workboat_window_seal(boat,pane.position+Vector3.RIGHT*side*.013,
-				Vector2(width,window_height),side*PI*.5,seal)
-	_make_box("Wheelhouse forward plating", Vector3(2.72, .96, .105),
-		Vector3(0, 1.365, front + .053), cream, false, boat)
-	_make_box("Wheelhouse forward header", Vector3(2.72, .249, .103),
-		Vector3(0, 2.755, front + .053), cream, false, boat)
-	for x in [-.46, .46]:
-		_make_box("Wheelhouse forward mullion %s" % x, Vector3(.10, .797, .112),
-			Vector3(x, window_y, front + .054), frame, false, boat)
-	for x in [-.935, 0.0, .935]:
-		var width := .82 if is_zero_approx(x) else .85
-		var pane := _make_box("Wheelhouse end glazing fore %s" % x,
-			Vector3(width, window_height, .022), Vector3(x, window_y, front + .052), cream, false, boat)
-		pane.material_override = glass
-		pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_add_workboat_window_seal(boat,pane.position+Vector3.FORWARD*.013,
-			Vector2(width,window_height),PI,seal)
-		var pin := Vector3(x-.18,2.573,front+.011)
-		var arm_tip := pin+Vector3(.32,-.41,-.016)
-		_add_moored_round_fitting(boat,"Wiper drive spindle %s" % x,
-			pin+Vector3.BACK*.034,pin,.026,metal)
-		_add_moored_round_fitting(boat,"Parked marine wiper arm %s" % x,pin,arm_tip,.011,metal)
-		_add_moored_round_fitting(boat,"Marine wiper blade %s" % x,
-			arm_tip+Vector3(.035,-.23,-.009),arm_tip+Vector3(-.035,.23,-.009),.014,seal)
-	_make_box("Wheelhouse aft bulkhead", Vector3(2.72, 1.94, .102),
-		Vector3(0, 1.85, rear - .052), cream, false, boat)
+			var center := Vector3(side * 1.47, 2.24, front + 1.02 + index * 1.15)
+			_workboat_glazing(boat, "Wheelhouse side pane %s %d" % [side, index],
+				center, side * PI * .5, 1.05, glass, seals)
+		_workboat_glazing(boat, "Wheelhouse end glazing aft %s" % side,
+			Vector3(side * .91, 2.24, rear), 0, .72, glass, seals)
+	for side in [-1, 0, 1]:
+		var center := Vector3(side * .965, 2.24, front + (.17 if side else 0.0))
+		var yaw: float = -side * atan2(.34, 1.01)
+		_workboat_glazing(boat, "Wheelhouse end glazing fore %s" % side,
+			center, PI + yaw, .88 if side else .82, glass, seals)
+		# Lay out each parked wiper in its own windscreen plane.
+		var screen := Transform3D(Basis(Vector3.UP, yaw), center)
+		var pin := screen * Vector3(-.18, .333, -.046)
+		var tip := screen * Vector3(.14, -.077, -.031)
+		var blade := screen.basis * Vector3(.035, -.23, 0)
+		var contact := tip + screen.basis.z * .018
+		_add_moored_round_fitting(boat, "Wiper drive spindle %s" % side,
+			pin + screen.basis.z * .045, pin, .026, metal)
+		_add_moored_round_fitting(boat, "Parked marine wiper arm %s" % side, pin, tip, .011, metal)
+		_add_moored_round_fitting(boat, "Marine wiper blade %s" % side,
+			contact + blade, contact - blade, .014, seal)
+	_workboat_glazing(boat, "Aft door glazing", Vector3(0, 2.25, rear + .063), 0, .53, glass, seals, .60)
+	_append_workboat_seal(seals, Transform3D(Basis.IDENTITY, Vector3(0, 1.84, rear)), Vector2(.79, 1.76))
+	seals.index()
+	seals.generate_normals()
+	var gaskets := MeshInstance3D.new()
+	gaskets.name = "Wheelhouse glazing gaskets"
+	gaskets.mesh = seals.commit()
+	gaskets.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	boat.add_child(gaskets)
 	_build_workboat_aft_door(boat, rear, metal)
-	for x in [-.91, .91]:
-		_make_box("Wheelhouse aft window frame %s" % x, Vector3(.80, .88, .045),
-			Vector3(x, window_y, rear + .028), frame, false, boat)
-		_make_box("Wheelhouse end glazing aft %s" % x, Vector3(.72, .79, .035),
-			Vector3(x, window_y, rear + .057), Color("#345366"), false, boat)
 
-	_make_box("Workboat wheelhouse flooring", Vector3(2.69, .034, cabin_length - .23),
-		Vector3(0, .901, cabin_z), Color("#525b59"), false, boat)
+	# Keep the console and chair together behind the swept outer panes.
+	var helm_z := front + .73
+	_make_box("Workboat wheelhouse flooring", Vector3(2.69, .034, cabin_length - .52),
+		Vector3(0, .901, cabin_z + .15), Color("#525b59"), false, boat)
 	var console := _make_box("Workboat helm console", Vector3(2.38, .68, .64),
-		Vector3(0, 1.23, front + .43), frame, false, boat)
+		Vector3(0, 1.23, helm_z), frame, false, boat)
 	_make_box("Workboat helm counter", Vector3(2.42, .075, .69),
 		Vector3(0, .365, 0), Color("#586369"), false, console)
 	var monitor_graphics: Array[Texture2D] = [
@@ -11685,13 +11692,13 @@ func _build_workboat_wheelhouse(boat: Node3D, cabin_z: float, cabin_length: floa
 			rim.position, rim.position + spoke, .015, metal)
 	var chair := Color("#304344")
 	_make_box("Workboat seat pedestal", Vector3(.19, .45, .19),
-		Vector3(.1, 1.115, front + 1.43), frame, false, boat)
+		Vector3(.1, 1.115, helm_z + 1.0), frame, false, boat)
 	_make_box("Workboat helm seat", Vector3(.49, .10, .47),
-		Vector3(.1, 1.375, front + 1.43), chair, false, boat)
+		Vector3(.1, 1.375, helm_z + 1.0), chair, false, boat)
 	_make_box("Workboat helm backrest", Vector3(.48, .54, .12),
-		Vector3(.1, 1.62, front + 1.656), chair, false, boat)
+		Vector3(.1, 1.62, helm_z + 1.226), chair, false, boat)
 
-func _add_workboat_window_seal(boat: Node3D, at: Vector3, size: Vector2, yaw: float, finish: Material) -> void:
+func _append_workboat_seal(surface: SurfaceTool, frame: Transform3D, size: Vector2) -> void:
 	# Two bevels follow the closed rubber profile around each glazing opening.
 	var contours: Array[PackedVector3Array] = []
 	for section: Vector2 in [Vector2(-.008,-.006),Vector2(-.012,.013),
@@ -11704,10 +11711,8 @@ func _add_workboat_window_seal(boat: Node3D, at: Vector3, size: Vector2, yaw: fl
 			var centre := Vector2(signf(cos(heading)),signf(sin(heading)))*(half-Vector2.ONE*radius)
 			for step in 5:
 				var point := centre+Vector2.from_angle((corner+step*.25)*PI*.5)*radius
-				contour.append(Vector3(point.x,point.y,section.y))
+				contour.append(frame * Vector3(point.x,point.y,section.y))
 		contours.append(contour)
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for row in contours.size():
 		var outer := contours[row]
 		var inner := contours[(row+1)%contours.size()]
@@ -11715,15 +11720,6 @@ func _add_workboat_window_seal(boat: Node3D, at: Vector3, size: Vector2, yaw: fl
 			var next := (index+1)%outer.size()
 			for vertex: Vector3 in [outer[index],inner[next],outer[next],outer[index],inner[index],inner[next]]:
 				surface.add_vertex(vertex)
-	surface.index()
-	surface.generate_normals()
-	var gasket := MeshInstance3D.new()
-	gasket.name = "Rounded wheelhouse glazing gasket"
-	gasket.mesh = surface.commit()
-	gasket.material_override = finish
-	gasket.position = at
-	gasket.rotation.y = yaw
-	boat.add_child(gasket,true)
 
 func _detail_workboat_helm_controls(console: Node3D, metal: Material) -> void:
 	var charcoal := Color("#282f33")
@@ -11764,10 +11760,6 @@ func _detail_workboat_helm_controls(console: Node3D, metal: Material) -> void:
 			button, button + Vector3(0, .019, 0), .025, finish)
 
 func _build_workboat_aft_door(boat: Node3D, cabin_face: float, metal: Material) -> void:
-	_make_box("Aft door seal",Vector3(.82,1.79,.035),Vector3(0,1.84,cabin_face+.014),Color("#28333a"),false,boat)
-	_make_box("Aft weather door",Vector3(.75,1.72,.046),Vector3(0,1.84,cabin_face+.04),Color("#c6cbc4"),false,boat)
-	_make_box("Aft door window seal",Vector3(.59,.66,.025),Vector3(0,2.25,cabin_face+.066),Color("#263039"),false,boat)
-	_make_box("Aft door glazing",Vector3(.53,.60,.022),Vector3(0,2.25,cabin_face+.083),Color("#345366"),false,boat)
 	_make_box("Aft door threshold",Vector3(.85,.08,.23),Vector3(0,.935,cabin_face+.09),Color("#63727a"),false,boat)
 	var stainless := _material(Color("#a9b5b7"), .36, false, "brushed")
 	stainless.metallic = .72

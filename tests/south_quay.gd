@@ -23,17 +23,66 @@ func check_cabin_roof(boat: Node3D, length: float, center_z: float) -> void:
 	assert(roof.mesh.get_surface_count() == 1)
 	var paint := roof.get_active_material(0) as StandardMaterial3D
 	assert(paint.vertex_color_use_as_albedo and paint.normal_texture and paint.roughness_texture)
-	var arrays := roof.mesh.surface_get_arrays(0)
+	check_flat_panels(roof.mesh, 320)
+
+
+func check_flat_panels(mesh: Mesh, budget: int) -> void:
+	var arrays := mesh.surface_get_arrays(0)
 	var positions: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-	assert(indices.size() <= 320 * 3 and arrays[Mesh.ARRAY_TANGENT].size() == 4 * positions.size())
+	assert(not indices.is_empty() and indices.size() <= budget * 3 and arrays[Mesh.ARRAY_TANGENT].size() == 4 * positions.size())
 	for i in range(0, indices.size(), 3):
 		var a := indices[i]
 		var b := indices[i + 1]
 		var c := indices[i + 2]
 		var normal := (positions[c] - positions[a]).cross(positions[b] - positions[a]).normalized()
 		assert(normal.dot(normals[a]) > .95 and normal.dot(normals[b]) > .95 and normal.dot(normals[c]) > .95)
+
+
+func check_workboat_windows(boat: Node3D) -> void:
+	var shell := boat.get_node("Workboat cabin shell") as MeshInstance3D
+	check_flat_panels(shell.mesh, 1300)
+	var mesh := shell.mesh.generate_triangle_mesh()
+	var to_shell := shell.transform.affine_inverse()
+	var panes := boat.find_children("Wheelhouse side pane*", "MeshInstance3D", false, false)
+	panes.append_array(boat.find_children("Wheelhouse end glazing*", "MeshInstance3D", false, false))
+	panes.append(boat.get_node("Aft door glazing"))
+	assert(panes.size() == 14)
+	var seals := boat.get_node("Wheelhouse glazing gaskets") as MeshInstance3D
+	assert(seals.mesh.get_surface_count() == 1)
+	var rubber := seals.mesh.generate_triangle_mesh()
+	for pane: MeshInstance3D in panes:
+		var frame := to_shell * pane.transform
+		var half := pane.get_aabb().size * .5
+		assert(pane.get_active_material(0).transparency == BaseMaterial3D.TRANSPARENCY_ALPHA)
+		for x in [-half.x + .01, 0.0, half.x - .01]:
+			var probe := pane.transform * Vector3(x, 0, 0)
+			var hit := rubber.intersect_segment(probe + pane.basis.z * .05, probe - pane.basis.z * .05)
+			assert(hit.is_empty() == is_zero_approx(x))
+		# Each sight line must pass through the opening and meet metal just outside.
+		for point in [Vector3.ZERO, Vector3.RIGHT * half.x, Vector3.LEFT * half.x,
+				Vector3.UP * half.y, Vector3.DOWN * half.y]:
+			for margin in [-.025, .025]:
+				var probe: Vector3 = frame * (point + point.normalized() * margin)
+				var hit := mesh.intersect_segment(probe + frame.basis.z * .19, probe - frame.basis.z * .19)
+				assert(hit.is_empty() == (point == Vector3.ZERO or margin < 0))
+	for side in [-1, 0, 1]:
+		var pane := boat.get_node("Wheelhouse end glazing fore %s" % side) as MeshInstance3D
+		var blade := boat.get_node("Marine wiper blade %s" % side) as MeshInstance3D
+		var local := pane.transform.affine_inverse() * blade.transform
+		assert(absf(local.basis.y.z) < .001)
+		assert(is_equal_approx(local.origin.z, .025))
+		assert(is_equal_approx(pane.basis.z.x, side * sin(atan2(.34, 1.01))))
+	for label in ["Workboat helm console", "Workboat helm console/Workboat helm counter", "Workboat wheelhouse flooring"]:
+		var part := boat.get_node(label) as MeshInstance3D
+		var local := shell.global_transform.affine_inverse() * part.global_transform
+		var faces := part.mesh.get_faces()
+		for i in range(0, faces.size(), 3):
+			for edge in 3:
+				var a := local * faces[i + edge]
+				var b := local * faces[i + (edge + 1) % 3]
+				assert(mesh.intersect_segment(a, b).is_empty(), label)
 
 
 func verify() -> void:
@@ -106,6 +155,7 @@ func verify() -> void:
 	var passenger_boat: Node3D = game.get_node("Kajens passagerarbåt")
 	check_cabin_roof(passenger_boat, 12.89, .65)
 	check_cabin_roof(workboat, 5.45, 2.0)
+	check_workboat_windows(workboat)
 	assert(passenger_boat.has_node("Forward passenger deck") and passenger_boat.has_node("Aft passenger deck"))
 	var rails := passenger_boat.find_children("Passenger guardrail*", "MeshInstance3D", false, false)
 	assert(rails.size() == 20)

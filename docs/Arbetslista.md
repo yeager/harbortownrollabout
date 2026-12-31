@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Rebuild the workboat cabin in Bob](model-reviews/workboat-wheelhouse.md). Verified the imported shell, 14 clear openings, angled wipers and helm clearance.
 - [x] [Round both south quay wheelhouse roofs](test-reviews/south-quay-tubes.md#wheelhouse-roofs). Checked ten game views, surface finish, mast height and closed meshes.
 - [x] [Compare straight fittings at the south quay](test-reviews/south-quay-tubes.md). Reviewed both vessels against marine references and compared fixed and moving views on Linux.
 - [x] [Restore the US pumper side panels](model-reviews/local-bodies.md#us-pumper-side-panels). Compared two Engine 27 photographs, checked both sides and tested all 25 local vehicles.
