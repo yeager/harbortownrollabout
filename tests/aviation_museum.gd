@@ -182,6 +182,28 @@ func verify() -> void:
 						quit(1)
 						return
 	var dc3: Node3D = museum.get_node("Douglas DC-3")
+	var cabin: MeshInstance3D = dc3.get_node("Passenger windows")
+	var hull: MeshInstance3D = dc3.get_node("Fuselage")
+	assert(cabin.mesh.get_surface_count() == 2)
+	var skin := hull.mesh.get_faces()
+	var panes := {}
+	for vertex: Vector3 in cabin.mesh.surface_get_arrays(1)[Mesh.ARRAY_VERTEX]:
+		var point := hull.to_local(cabin.to_global(vertex))
+		var direction := Vector3.RIGHT * signf(point.x)
+		var origin := Vector3(0, point.y, point.z)
+		var hit := false
+		for i in range(0, skin.size(), 3):
+			var contact = Geometry3D.ray_intersects_triangle(origin, direction, skin[i], skin[i+1], skin[i+2])
+			if contact != null:
+				var offset := direction.dot(point - contact)
+				assert(offset > 0.0 and offset < .008, "Glazing must sit against the skin")
+				hit = true
+				break
+		assert(hit)
+		var slot := roundi((point.z + 2.21) / .49)
+		assert(slot in range(8))
+		panes[Vector2i(signi(int(direction.x)), slot)] = true
+	assert(panes.size() == 16)
 	var mustang: Node3D = museum.get_node("P-51 Mustang")
 	for side in [-1, 1]:
 		var beside := mustang.to_global(Vector3(side * 4.5, 0, -1.4))

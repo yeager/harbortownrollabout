@@ -217,18 +217,8 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 		var mark_z := 1.35 if kind in [Aircraft.DRAKEN,Aircraft.VIGGEN] else .14
 		_disc("Exhibit roundel", Vector3(side*3.56,wing_height+.124,mark_z), .42,.016,bright,plane)
 		_disc("Roundel centre", Vector3(side*3.56,wing_height+.137,mark_z), .28,.014,dark,plane)
-		if transport:
-			for window in 8:
-				var window_z := -2.21 + window * .49
-				var skin_start := _fuselage_half_width(stations, window_z - .14)
-				var skin_end := _fuselage_half_width(stations, window_z + .14)
-				var frame := city._make_box("Passenger window surround", Vector3(.045,.23,.28),
-					Vector3(side * (maxf(skin_start, skin_end) + .002), body_y + .10, window_z),
-					steel, false, plane) as MeshInstance3D
-				var window_center: Vector3 = frame.position + Vector3.RIGHT * side * .024
-				var cabin_window := city._make_box("Passenger window", Vector3(.012,.19,.24),
-					window_center, Color("#3d5662"), false, plane) as MeshInstance3D
-				cabin_window.material_override = glass
+	if transport:
+		_passenger_windows(plane, body_y, stations, city._material(steel, .36), glass)
 	var fin_mount := Node3D.new()
 	fin_mount.position = Vector3(0,body_y+.13,2.56)
 	fin_mount.rotation.z = PI*.5
@@ -348,16 +338,67 @@ func _wing_profile(kind: Aircraft) -> Array[Vector2]:
 		_:
 			return [Vector2(0,-1.53),Vector2(2.15,-1.23),Vector2(5.38,-.68),Vector2(5.64,-.47),Vector2(5.57,.39),Vector2(2.31,1.17),Vector2(0,1.34)]
 
-func _fuselage_half_width(profile: Array, z: float) -> float:
-	for index in range(profile.size() - 1):
-		var front: Vector3 = profile[index]
-		var rear: Vector3 = profile[index + 1]
-		if z <= rear.x:
-			return lerpf(front.y, rear.y, clampf(inverse_lerp(front.x, rear.x, z), 0.0, 1.0))
-	return profile.back().y
+const LOFT_SIDES := 20
+
+# The cabin spans the two facets adjoining the equator. Match the diagonal
+# used by _loft, which runs the other way on the opposite side of the hull.
+func _cabin_point(profile: Array, side: float, z: float, y: float, relief: float) -> Vector3:
+	var ring := 0
+	while ring < profile.size() - 2 and z > profile[ring + 1].x:
+		ring += 1
+	var front: Vector3 = profile[ring]
+	var rear: Vector3 = profile[ring + 1]
+	var t := inverse_lerp(front.x, rear.x, z)
+	var angle := TAU / LOFT_SIDES
+	var height := absf(y) / sin(angle)
+	var front_weight := minf(1.0 - t, height / front.z) if side * y >= 0.0 else maxf(0.0, (height - t * rear.z) / front.z)
+	var rear_weight := (height - front_weight * front.z) / rear.z
+	var inset := (1.0 - cos(angle)) * (front_weight * front.y + rear_weight * rear.y)
+	return Vector3(side * (lerpf(front.y, rear.y, t) - inset + relief), y, z)
+
+func _passenger_windows(parent: Node3D, body_y: float, profile: Array, steel: Material, glass: Material) -> void:
+	var frames := SurfaceTool.new()
+	var panes := SurfaceTool.new()
+	frames.begin(Mesh.PRIMITIVE_TRIANGLES)
+	panes.begin(Mesh.PRIMITIVE_TRIANGLES)
+	frames.set_material(steel)
+	panes.set_material(glass)
+	for side: float in [-1.0, 1.0]:
+		for window in 8:
+			var z := -2.21 + window * .49
+			var center := _cabin_point(profile, side, z, .10, .004)
+			var rim := PackedVector3Array()
+			var lip := PackedVector3Array()
+			var pane := PackedVector3Array()
+			for corner in 4:
+				var arc_center := Vector2(.10 if corner in [0, 3] else -.10, .075 if corner < 2 else -.075)
+				for step in 4:
+					var direction := Vector2.from_angle((corner + step / 3.0) * PI * .5)
+					# Sink the outer edge into the skin and bevel up to the glazing.
+					for band in 3:
+						var point: Vector2 = arc_center + direction * [.04, .033, .02][band]
+						var vertex := _cabin_point(profile, side, z + point.x, .10 + point.y, [-.002, .007, .004][band])
+						match band:
+							0: rim.append(vertex)
+							1: lip.append(vertex)
+							2: pane.append(vertex)
+			for i in rim.size():
+				var j := wrapi(i + int(side), 0, rim.size())
+				for vertex in [rim[i], rim[j], lip[i], lip[i], rim[j], lip[j],
+						lip[i], lip[j], pane[i], pane[i], lip[j], pane[j]]:
+					frames.add_vertex(vertex)
+				for vertex in [center, pane[i], pane[j]]:
+					panes.add_vertex(vertex)
+	frames.generate_normals()
+	panes.generate_normals()
+	var part := MeshInstance3D.new()
+	part.name = "Passenger windows"
+	part.mesh = panes.commit(frames.commit())
+	part.position.y = body_y
+	parent.add_child(part)
 
 func _loft(title: String, parent: Node3D, center: Vector3, profile: Array, finish: Material) -> void:
-	const SIDES := 20
+	const SIDES := LOFT_SIDES
 	var mesh := SurfaceTool.new()
 	mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
 	mesh.set_material(finish)

@@ -36,3 +36,9 @@ The Tempest wing reached local Z 17.412 m through a wall spanning 16.98 to 17.32
 The Linux Godot NG 26443087b museum scenario checks that each aircraft type appears exactly once, tests indoor mesh vertices against the hangar envelope and verifies the outdoor footprints and tyre contacts. All three routes from the entrance and parking area passed, along with suspension and exhibit separation checks.
 
 [Fixed camera pairs and difference maps](../verification/aviation-clearance.jpg) show the rear wall, the Tempest wing, the trainer tail and the view from the main aisle. Linux Compatibility at 960 × 760 with llvmpipe.
+
+## DC-3 passenger windows
+
+The [New England Air Museum side view](https://www.williammaloney.com/Aviation/NewEnglandAirMuseum/DouglasDC3/pages/04DouglasDC3.htm) shows low-profile passenger windows. The previous box surrounds projected beyond the taper and cast block-shaped shadows. One mesh now carries both rows of rounded frames and glazing on two surfaces. The museum scenario checks each pane vertex against the actual hull triangles and covers eight positions per side. All ten exhibits, walking routes and clearances passed.
+
+On Linux with Godot NG 26443087b, Radeon integrated graphics and Compatibility at 960 × 760, five fixed cameras compared both versions in the same paused scene. OpenCV differences showed the changed window outlines and shadows. The two grazing views include one partly obscured by a propeller. The clearest close-up shows the frames following the skin. Draw calls fell by 54–62 in the first run. Each run timed four 24-frame batches per version per view after six warm-up frames per batch. Mean frame time fell from 15.19 to 13.99 ms in the first run and stayed at 13.77 ms for both versions in reverse order. The draw reduction is clear. A repeatable frame-rate gain remains unproven.
