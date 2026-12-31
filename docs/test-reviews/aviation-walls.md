@@ -26,3 +26,13 @@ At x = −365.5, heading south from z = 39.5 into visitor parking, the same prot
 For a settled comparison, record the vehicle transform, camera transform and field of view at each of 49 successive positions on the visitor approach, two simulation ticks per position. Replay these poses with the city held fixed, the same 80 m far plane and 24 settling frames per block. Warm both states over the route and then record BAAB.
 
 The [parking approach](../verification/aviation-parking.jpg) covered z = 39.51 to 43.68. Settled draw counts fell from 1,956 to 1,750 and primitives from 244,540 to 209,539. Across 98 frames per state, rendering went from 18.22 to 18.54 FPS. The small timing difference is within run variation. Only the distant water strip varied in the 18 paired captures. The stronger result is specific to the [side-facing frontage sweep](../verification/aviation-frontage.jpg). Neither route measures hardware GPU or Windows performance.
+
+## Exhibit clearance
+
+[Hangar and display pads](../verification/aviation-exhibits.jpg). The DC-3 stands on the west apron. The Viggen and Draken share the east apron. The Mustang, Mosquito, Thunderbolt and Hurricane stand on the hangar floor. The Spitfire, Tempest and SK 60 hang above them. The [RAF Museum Midlands photograph on page 18](https://assets.rafmuseum.org.uk/app/uploads/2025/09/05100346/Cold_War_Answers_2025.pdf#page=18) shows the separation of the two display levels beneath exposed roof framing.
+
+The Tempest wing reached local Z 17.412 m through a wall spanning 16.98 to 17.32 m. Moving it 1.20 m toward the entrance leaves 0.768 m inside. The suspended models now top out at 9.049 m or lower, below the lamps at 9.425 m and beams at 9.51 m. The closest part of a suspended aircraft to the walking surface has 6.05 m of clearance.
+
+The Linux Godot NG 26443087b museum scenario checks that each aircraft type appears exactly once, tests indoor mesh vertices against the hangar envelope and verifies the outdoor footprints and tyre contacts. All three routes from the entrance and parking area passed, along with suspension and exhibit separation checks.
+
+[Fixed camera pairs and difference maps](../verification/aviation-clearance.jpg) show the rear wall, the Tempest wing, the trainer tail and the view from the main aisle. Linux Compatibility at 960 × 760 with llvmpipe.

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Keep all ten aircraft on museum display](test-reviews/aviation-walls.md#exhibit-clearance). Check both outdoor pads, the hangar envelope and visitor access.
 - [x] [Compare seven construction machines in four fixed views](model-reviews/local-bodies.md#construction-equipment). Check texture seams and measure isolated frame times before rigging.
 - [x] [Photograph all 105 menu entries in the city and refresh the 34 local choices](test-reviews/menu-city-portraits.md). Check randomized views, road contact, riders and obstructions.
 - [x] [Use the fitted bodies on all 23 matching local road cards](model-reviews/local-bodies.md#replacement-cards). Verify visible wheels for all 34 choices and the fallback gallery.

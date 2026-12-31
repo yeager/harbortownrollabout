@@ -118,13 +118,14 @@ func build(town: Node3D) -> void:
 	_display("Mosquito", Vector3(11.1,0,-1.8), .83, Aircraft.MOSQUITO, Color("#6f8d9d"), Color("#b94131"))
 	_display("P-47 Thunderbolt", Vector3(-11.2,0,10.1), -.06, Aircraft.THUNDERBOLT, Color("#9da7a7"), Color("#d7503b"))
 	_display("Hawker Hurricane", Vector3(11.2,0,10.1), .13, Aircraft.HURRICANE, Color("#645e40"), Color("#c4a867"))
-	_display("Spitfire", Vector3(-7.0,6.2,1.4), -.74, Aircraft.SPITFIRE, Color("#607657"), Color("#d6bd68"))
-	_display("Hawker Tempest", Vector3(0,6.25,11.8), 1.22, Aircraft.TEMPEST, Color("#54645a"), Color("#d8cda9"))
-	_display("SK 60", Vector3(8.8,6.45,3.1), .84, Aircraft.SK60, Color("#dcddd2"), Color("#b34438"))
+	_display("Spitfire", Vector3(-7.0,5.7,1.4), -.74, Aircraft.SPITFIRE, Color("#607657"), Color("#d6bd68"))
+	_display("Hawker Tempest", Vector3(0,5.75,10.6), 1.22, Aircraft.TEMPEST, Color("#54645a"), Color("#d8cda9"))
+	_display("SK 60", Vector3(8.8,5.6,3.1), .84, Aircraft.SK60, Color("#dcddd2"), Color("#b34438"))
 
 func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Color, accent: Color) -> void:
 	var plane := Node3D.new()
 	plane.name = title
+	plane.set_meta("aircraft_kind", kind)
 	plane.position = at
 	plane.rotation.y = yaw
 	add_child(plane)

@@ -46,6 +46,15 @@ func verify() -> void:
 		"P-51 Mustang", "Mosquito", "P-47 Thunderbolt", "Hawker Hurricane",
 		"Spitfire", "Hawker Tempest", "SK 60",
 	]
+	# Every fixed-wing model belongs to one museum display, including new types.
+	var kinds := {}
+	for exhibit in museum.get_children():
+		if exhibit.has_meta("aircraft_kind"):
+			var kind: int = exhibit.get_meta("aircraft_kind")
+			assert(kind in museum.Aircraft.values() and not kinds.has(kind))
+			assert(String(exhibit.name) in names and exhibit.is_visible_in_tree())
+			kinds[kind] = exhibit.name
+	assert(kinds.size() == museum.Aircraft.size() and kinds.size() == names.size())
 	var beam_bounds: Array[AABB] = []
 	for beam: MeshInstance3D in museum.find_children("Roof beam *", "MeshInstance3D", false, false):
 		beam_bounds.append(beam.global_transform * beam.get_aabb())
@@ -72,6 +81,11 @@ func verify() -> void:
 				quit(1)
 				return
 	TranslationServer.set_locale(previous_locale)
+	var west: MeshInstance3D = museum.get_node("Hangar west wall")
+	var rear: MeshInstance3D = museum.get_node("Hangar back wall")
+	var side_limit := -(west.transform * west.get_aabb()).end.x
+	var rear_limit := (rear.transform * rear.get_aabb()).position.z
+	var front_limit := (west.transform * west.get_aabb()).position.z
 	var minimum_suspended_clearance := INF
 	for index in names.size():
 		var title: String = names[index]
@@ -116,12 +130,21 @@ func verify() -> void:
 				printerr("Expected three ground contacts for ", title)
 				quit(1)
 				return
-		if index >= 7:
+		# Use actual vertices for the banked wings and tails, not the pivot.
+		if index >= 3:
 			for part: MeshInstance3D in plane.find_children("*", "MeshInstance3D", true, false):
 				for surface in part.mesh.get_surface_count():
 					var vertices: PackedVector3Array = part.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
 					for vertex in vertices:
 						var point := part.to_global(vertex)
+						var local := museum.to_local(point)
+						if absf(local.x) > side_limit - .3 or local.z < front_limit + .3 \
+								or local.z > rear_limit - .3 or local.y > museum.ROOF_BEAM_HEIGHT - .6:
+							printerr(title, " reaches the hangar wall or roof fittings at ", local)
+							quit(1)
+							return
+						if index < 7:
+							continue
 						var headroom: float = point.y - game._foot_height(point.x, point.z)
 						minimum_suspended_clearance = minf(minimum_suspended_clearance, headroom)
 						if headroom < 2.1:
