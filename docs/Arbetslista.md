@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit steel wheels to the local orange two-door](model-reviews/local-bodies.md#classic-two-door-steel-wheels). Correct both tracks, check steering and restore the stock cockpit.
 - [x] [Smooth the street oak leaves](model-reviews/street-oak.md) and check the crown at street level. Frame rate remains inconclusive.
 - [x] [Complete the early hatchback reference](model-reviews/vehicle-dimensions.md#reference-checks) for road 29 using the 1976 side view.
 - [x] [Check the early hatchback roof and driver](model-reviews/vehicle-dimensions.md#reference-checks) and [group the fixed trim](model-reviews/civic-fleet.md#classic-saloon-trim).

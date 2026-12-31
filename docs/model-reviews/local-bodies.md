@@ -31,7 +31,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [vanp](https://www.classic.com/s/pedersons-classics-mWjkZ7p/lots/1989-chevrolet-g20-conversion-van-pGJM2bW/) | 77 | 68 | 77 | 59 | 71 | 66 | 59 | Restored period striping and active rear lights. Improve rear door reflections and rim style. |
 | [vang](https://www.bidspotter.co.uk/en-gb/auction-catalogues/hfinternationalltd/catalogue-id-h-and-10116/lot-9f07fbe1-47a9-47f2-a35e-b153013c576b) | 80 | 68 | 74 | 62 | 74 | 72 | 62 | [Medium panel van](#medium-panel-van) on the camper card. Smooth rippled panel seams. |
 | [refusev](https://zaozst.ru/catalog/musorovozy-gpm/) | 74 | 72 | 76 | 64 | 71 | 77 | 64 | [Glazed the cab and cleared the lift and wheels](#glazed-rear-loader). Smooth the roof, mud flaps and window surrounds. |
-| [car1w](https://bilwebauctions.se/majauktion-2-2023/volvo-242-dl-b20-51896) | 79 | 68 | 79 | 59 | 75 | 68 | 59 | Matched front and rear registration. Refine door seams and rim material. |
+| [car1w](https://bilwebauctions.se/majauktion-2-2023/volvo-242-dl-b20-51896) | 79 | 73 | 79 | 64 | 78 | 76 | 64 | [Fitted steel wheels and closed the wheel wells](#classic-two-door-steel-wheels). Refine the door seams and sill edges. |
 | [silverm](https://autocatalogarchive.com/wp-content/uploads/2019/07/Volvo-Range-1988-USA.pdf#page=14) | 80 | 71 | 79 | 62 | 79 | 72 | 62 | Moved both axles and [corrected the six-cell lamps](#silver-sedan-rear-lamps). Repair opaque glass and plate lettering. |
 | [turboj](https://www.caranddriver.com/news/a46343396/1978-saab-99-turbo-bring-a-trailer-auction/) | 78 | 72 | 78 | 63 | 71 | 76 | 63 | [Fitted stepped alloys, corrected tracks and lined the arches](#turbo-saloon-wheels). Smooth side highlights, sills and bumper. |
 | [classs](https://www.mecum.com/lots/1159851/1956-chevrolet-bel-air-custom/) | 78 | 65 | 75 | 59 | 71 | 66 | 59 | [Recut the wheel arches and separated paint from trim](#classic-coupe-paint-and-wheel-arches). Refine opaque windscreens and bumper ripples. |
@@ -356,3 +356,30 @@ Bob counted 37,674 shell triangles and 1,660 module triangles versus 53,981 prev
 Godot NG 26443087b passed all 25 local gallery drives. OpenCV counted 0, 18, 18, 19 and 19 lit lenses across the off, alternating, steady and calm game captures. The two steady settings produced identical frames. The provisional score increased from 58 to 64.
 
 On Linux with Mesa llvmpipe at 960 × 760, the rear, rear quarter and night rear views each used two more draws and submitted 29,294 fewer primitives. Each view used eight alternating blocks with four warmup frames and twelve measured frames. Median frame times changed from 118.7 to 112.6 ms, 121.1 to 84.6 ms and 120.4 to 110.0 ms respectively. These software results do not predict hardware or Windows performance. The AMD run started during development, before the final shader revision, and reached the 480-second timeout. Its timings are excluded.
+
+## Classic two-door steel wheels
+
+The [1975 orange car](https://bilwebauctions.se/majauktion-2-2023/volvo-242-dl-b20-51896) and [rear wheel detail](https://d1d5up1bxajdjs.cloudfront.net/600x400/object/35Nct0j2dGUk7fmYpQiXE4OWsKIrhn1H.JPG) show a steel dish, five oval vents, exposed nuts and a bright outer ring. The [1975 US catalogue](https://www.auto-brochures.com/makes/Volvo/240/Volvo_US%20240_1975.pdf#page=18) specifies 175SR14 for the two-door car. Follow the photograph for the black sidewall. [FIA form 5626, page 5](https://historicdb.fia.com/sites/default/files/car_attachment/1601043001/homologation_form_number_5626_group_1.pdf#page=5) gives 1420 mm front track, 1350 mm rear and 2640 mm wheelbase.
+
+The previous host wheels measured 1351 mm between centres at both axles and used eight protruding alloy spokes. The revised fit uses the reference tracks, retains the wheelbase and 640 mm rolling diameter, and narrows the tyre from 210 to 175 mm. Rubber and steel have separate roughness and metallic values. The vents have shaded bottoms and raised edges. The bright ring shares the steel finish. Door seams and the jagged rear arch still need work.
+
+Each wheel now uses one shared mesh with two surfaces and 2800 triangles, down from eleven pieces and 6872 triangles. All normals face the expected side of their triangles. The smallest triangle measures 7.8 mm². Bob counted 47,755 → 48,651 triangles on the private shell after reshaping the arches and adding liners. The shell still has open boundaries and 78 non-manifold edges. Only the local shell named `Classic two-door` selects this wheel. Older shells and the stock estate keep their original wheels.
+
+### Clearance and visual review
+
+The first close-ups showed the street through the wheel wells. Extending the liners closed the view through the car but left dark ends below the sills. The final liners stop at 234 mm above ground. A stronger smoothing pass reversed two of the old triangles. The retained revision tapers the adjustment near the seam. Comparing the cross products of all 47,755 corresponding original triangles gave a minimum normalized dot product of 0.712. The added liner triangles are outside this comparison.
+
+The local gallery test measures track and wheelbase at each hub, clearance against a conservative tyre envelope through ±33 degrees of steering, backing and roof intersections at three sections per arch, steel and rubber material separation, and cockpit restoration. The host driving constants are unchanged.
+
+### Rendering checks
+
+Pinned Godot NG 26443087b on Linux Compatibility, Mesa llvmpipe with eight workers, 960 × 760. Compared eight fixed views in the running game, including each wheel and two changed sun angles. The new openings follow the tyre more closely, and the rear arch still has a visible kink near the lower edge. The score rises from 59 to 64 because the chrome lip, raised fasteners, rubber and steel now reflect light differently. The door seams still look uneven.
+
+Alternate the original shell and host wheels (A) with the revised shell and fitted wheels (B) at fixed camera and time, seed 74. Sample BAAB ABBA then reverse the order in a second launch. Each block has five settling frames and twelve measured frames. The camera looks at a point 710 mm above the vehicle origin with a 46-degree vertical field of view.
+
+| Camera offset in metres | Draws A → B | Repeat draws | Median ms A → B | Repeat ms |
+| --- | ---: | ---: | ---: | ---: |
+| Front quarter (−4, 1, −5) | 433 → 361 | 317 → 245 | 113.4 → 117.5 | 132.3 → 127.9 |
+| Rear quarter (3.2, 0.9, 5.6) | 331 → 259 | 243 → 171 | 106.1 → 103.6 | 95.7 → 102.4 |
+
+Both views saved 72 draws and 4440 submitted primitives per frame in both runs. Concurrent load and memory pressure make the timings noisy. No consistent FPS improvement was measured. Hardware rendering and Windows performance remain unverified. All 25 local gallery drives passed.

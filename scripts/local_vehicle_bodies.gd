@@ -197,6 +197,8 @@ func fit(game) -> void:
 	# Earlier panel van shells still have the camper's short wheelbase.
 	var medium_van := key == "vang" and mesh.name == &"Medium panel van"
 	var turbo_saloon := key == "turboj" and mesh.name == &"Turbo saloon"
+	var two_door := key == "car1w" and mesh.name == &"Classic two-door"
+	var replace_wheels := turbo_saloon or two_door
 	if medium_van or FITS.has(key):
 		var fit: Vector3 = FITS.get(key, Vector3.ONE)
 		var radius: float = game.ambulance.to_local(game.player_wheels[0].global_position).y
@@ -212,6 +214,8 @@ func fit(game) -> void:
 				shift.z = (-1.8375 if front else 1.7405) - hub.z
 			elif turbo_saloon:
 				shift.x = signf(hub.x) * (.705 if hub.z < 0.0 else .715) - hub.x
+			elif two_door:
+				shift.x = signf(hub.x) * (.710 if hub.z < 0.0 else .675) - hub.x
 			elif key == "silverm":
 				# Both tracks measure 57.5 inches on the 1988 sedan.
 				shift.x = signf(hub.x) * (57.5 * 0.0254 / 2.0) - hub.x
@@ -276,14 +280,17 @@ func fit(game) -> void:
 			if medium_van:
 				if part.name.begins_with("Road tire"):
 					continue
-			elif not turbo_saloon and (key != "monsterst" or not trim):
+			elif not replace_wheels and (key != "monsterst" or not trim):
 				continue
 		stock.append({"piece":part,"layers":part.layers,"shadow":part.cast_shadow,
 				"notify":part.is_transform_notification_enabled()})
-	if medium_van or turbo_saloon:
+	if medium_van or replace_wheels:
 		for pivot: Node3D in game.player_wheels:
 			var rim := MeshInstance3D.new()
-			if turbo_saloon:
+			if two_door:
+				rim.name = "Classic steel wheel"
+				rim.mesh = preload("res://scripts/classic_steel_wheel.gd").mesh()
+			elif turbo_saloon:
 				rim.name = "Turbo alloy and tyre"
 				rim.mesh = preload("res://scripts/turbo_saloon_wheel.gd").mesh()
 			else:
