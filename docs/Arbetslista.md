@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Shape stroller hood panels around raised bows](model-reviews/walking-aid-wheels.md#stroller). Check the exported shell, six views, wheel contact and hand poses.
+- [ ] Inspect stroller finger contact around the handle ends at close range. Refine the fabric grain and the transition from crown to side panels.
 - [x] [Light the apartments above Venue](model-reviews/venue-whole-building-20261227.md#residential-window-lighting). Compare six day and night views and check access.
 - [ ] Vary the rooms behind the Venue glazing and review street reflections on the balcony panels.
 - [x] [Transfer temporary parking parts instead of copying them twice](test-reviews/parked-branch-transfer.md). Check 20 fitted bodies, 40 render pairs and two driving runs.

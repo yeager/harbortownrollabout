@@ -13,14 +13,17 @@ def stroller_canopy(root, fabric, binding):
     # Closed, thin shell that curves from the head end to the brow of the hood.
     vertices, faces, edge_faces = [], [], []
     seams = (.60, 1.22, 1.85)
-    angles = sorted({.16+i*1.94/20 for i in range(21)} |
-                    {angle+offset for angle in seams for offset in (-.014,.014)})
+    # Sample tightly at each bow and more sparsely across the taut panels.
+    angles = sorted([.16, .257, .39, .81, 1.01, 1.43, 1.64, 2., 2.10] +
+                    [a+d for a in seams for d in (-.069, -.012, .012, .069)])
     half_ring = 7
     ring_size = half_ring*2
     for angle in angles:
-        width = .245 + .016 * math.sin(angle)
-        y = .830 + .271 * math.cos(angle)
-        z = .701 + .347 * math.sin(angle)
+        distance = min(abs(angle-a) for a in seams)
+        bow = .005 if distance < .02 else -.002 if distance < .08 else 0
+        width = .245 + .016 * math.sin(angle) + bow
+        y = .830 + (.271+bow) * math.cos(angle)
+        z = .701 + (.347+bow) * math.sin(angle)
         for inside in (False, True):
             across = range(half_ring-1,-1,-1) if inside else range(half_ring)
             for column in across:
@@ -38,6 +41,18 @@ def stroller_canopy(root, fabric, binding):
         folds[outer] = len(vertices)
         folds[inner] = len(vertices)+1
         vertices.extend([(side*.251, .848, .804), (side*.239, .848, .804)])
+    # Gather both layers toward the hinge. Keep the relief strongest near
+    # the middle of the side panel, fading into the rigid mounting point.
+    pleats = {}
+    for column, pivot in folds.items():
+        side = 1 if vertices[pivot][0] > 0 else -1
+        for ring in range(rim_ring, len(angles)):
+            vertex = ring*ring_size+column
+            point = Vector(vertices[pivot]).lerp(Vector(vertices[vertex]), .57)
+            distance = min(abs(angles[ring]-a) for a in seams)
+            point.x += side*(.004 if distance < .02 else -.006 if distance < .08 else -.002)
+            pleats[vertex] = len(vertices)
+            vertices.append(tuple(point))
     for ring, angle in enumerate(angles[:-1]):
         first = ring*ring_size
         is_seam = any(abs((angle+angles[ring+1])/2-seam) < .014 for seam in seams)
@@ -47,8 +62,10 @@ def stroller_canopy(root, fabric, binding):
             if ring >= rim_ring and across in (half_ring-1, ring_size-1):
                 for column in (across, (across+1)%ring_size):
                     vertex = first+column
-                    faces.append((vertex, vertex+ring_size, folds[column]))
-                    edge_faces.append(is_seam and column < half_ring)
+                    nxt = vertex+ring_size
+                    faces.append((vertex, nxt, pleats[nxt], pleats[vertex]))
+                    faces.append((pleats[vertex], pleats[nxt], folds[column]))
+                    edge_faces.extend([is_seam and column < half_ring]*2)
                 continue
             faces.append((a,b,b+ring_size,a+ring_size))
             edge_faces.append(across in (half_ring-1,ring_size-1) or
@@ -57,8 +74,9 @@ def stroller_canopy(root, fabric, binding):
     for ring in (rim_ring, len(angles)-1):
         first = ring*ring_size
         for a, b in ((0, ring_size-1), (half_ring-1, half_ring)):
-            faces.append((first+a, first+b, folds[b], folds[a]))
-            edge_faces.append(True)
+            faces.append((first+a, first+b, pleats[first+b], pleats[first+a]))
+            faces.append((pleats[first+a], pleats[first+b], folds[b], folds[a]))
+            edge_faces.extend([True, True])
     for end in (0,(len(angles)-1)*ring_size):
         for across in range(half_ring-1):
             faces.append((end+across,end+across+1,

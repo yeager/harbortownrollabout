@@ -48,7 +48,7 @@
 | [atlas_slab.obj](<../environment/atlas_slab.obj>) | 20 | — | — |
 | [bageri.glb](<../environment/bageri.glb>) | 38,080 | 28 | 0 |
 | [bakery_bracket.glb](<../environment/bakery_bracket.glb>) | 60 | 1 | 0 |
-| [barnvagn.glb](<../environment/barnvagn.glb>) | 27,484 | 10 | 0 |
+| [barnvagn.glb](<../environment/barnvagn.glb>) | 27,476 | 10 | 0 |
 | [bibliotek.glb](<../environment/bibliotek.glb>) | 59,668 | 20 | 0 |
 | [boule_scoreboard.glb](<../environment/boule_scoreboard.glb>) | 182 | 4 | 1 |
 | [boule_tape.glb](<../environment/boule_tape.glb>) | 668 | 6 | 0 |

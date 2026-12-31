@@ -2,7 +2,13 @@
 
 ## Stroller
 
-The [Emmaljunga SONIC](https://emmaljunga.com/products/sonic-stroller?variant=53061103714571) and [NXT Twin detail photographs](https://ombarnvagnar.com/2020/04/emmaljunga-nxt-twin/) informed the comparison of the hood, underbasket and wheel proportions. The game has a single carrycot, smaller front wheels, swept spokes and separate valves. The teal canopy is easy to distinguish from the dark tyres. The even finish on the hood and basket needs more visible fabric grain and folds along the seams. Material limits the score to 60/100.
+The [Emmaljunga SONIC](https://emmaljunga.com/products/sonic-stroller?variant=53061103714571) and [NXT Twin detail photographs](https://ombarnvagnar.com/2020/04/emmaljunga-nxt-twin/) informed the comparison of the hood, underbasket and wheel proportions. The game has a single carrycot, smaller front wheels, swept spokes and separate valves. The teal canopy is easy to distinguish from the dark tyres. The original hood looked rigid and scored 60 for material.
+
+The [NXT carrycot side photograph](https://www.babyland.se/emmaljunga-nxt-liggdel-outdoor-olive) shows how fabric follows the bows and gathers toward the pivot. Keep the existing colour and ripstop finish. Raise each binding by 5 mm and shape the fabric on both sides of the hinge folds. Fewer sections on the flatter parts of the crown reduce the shell from 760 to 752 triangles. The full stroller now has 27,476 triangles. Only the two canopy primitives changed vertex positions or triangle indices. Bob reports separate cloth and binding boundaries. After welding coincident vertices at 1 µm, Blender 5.3.1 found a closed, consistently wound shell with no non-adjacent triangle intersections in both the editable source and reimported GLB.
+
+[Six paired game views](../verification/stroller-hood.jpg) show the original, revision, amplified OpenCV difference and enlarged crops of the most changed teal area. Godot NG 26443087b on Linux used llvmpipe Compatibility at 960 × 760 and 48° vertical FOV. The final two views use a second sun angle. Draw counts matched in every pair. In the side panel at x 497–577 and y 338–417, the 5th to 95th percentile greyscale span widened from 10 to 18 levels. Teal mask IoU between versions ranges from 0.933 to 0.997. The mask includes other teal pixels and measures continuity only. The reference has a different camera and colour.
+
+Material rises to 66 for visible tension and softer shading across the panels. Likeness still limits the rating to 65/100. The top corners remain angular and the weave is faint. The wheel scenario passed forward and reverse travel, crossing and kerb contact. The gait scenario matched 270 poses. Joint positions alone cannot verify finger contact at the ends of the bar.
 
 ## Rollator
 
