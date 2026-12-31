@@ -327,3 +327,23 @@ All twelve pairs matched pixel for pixel. Both wheel close-ups improved consiste
 Raise road ID 59 materials from 55 to 60. The door still lacks a distinct lower seam and the chassis finish remains uniform. Raise integration from 55 to 65 based on both seated drivers, yard exit, steering, obstacle clearance, two deliveries, failed-write recovery, saved receipts and a loaded restart with a single payout. Overall 60/100. A loaded run through city traffic and wet paint inspection remain open.
 
 All four yard pairs retained draw and primitive counts. An isolated Linux llvmpipe Compatibility check on pinned 26443087b used directional shadows, moving camera, ABBA BAAB, four warmup frames and twelve measured per block. Median ms/frame before and after for rear, low rear, side, front, door and roof were 40.75 → 40.04, 55.68 → 54.45, 28.25 → 27.29, 38.78 → 37.22, 50.17 → 44.08 and 79.65 → 78.90. One pass with concurrent headless tests is a regression screen only. Small differences may be noise.
+
+## Classic saloon trim
+
+The [1976 side photograph and clearance audit](vehicle-dimensions.md#reference-checks) informed the side view. Road 29 keeps the same model rating of 60/100. The orange body and tapering rear window remain recognizable. The bumper projections, track and roof dimensions still need work.
+
+The player car now draws 74 cowl slots, grille pieces, quarter vents and side strips in four surfaces grouped by material. This uses the existing local-space mesh builder after rigging. Original nodes remain available with their render layers cleared. The gallery drive verifies triangle totals per finish and checks steering, wheels, wipers, lamps, pedals and headroom.
+
+### Fixed views
+
+Godot NG 26443087b on Linux Compatibility with Mesa llvmpipe, eight workers, 960 × 760, seed 74. Select Classic saloon, pause simulation and hide the UI. Set vertical FOV to 46 degrees and clip distances to 0.03 and 18 m. Aim 0.78 m above the vehicle origin. Compare original layers restored and batch hidden (A) with the grouped parts (B). The first run used the merge helper directly, the repeat used the installed player path. Sample BAAB ABBA then ABBA BAAB, five settling frames and twelve timed frames per block.
+
+| Camera offset (m) | Draws A → B, repeat | Median ms A → B | Repeat ms A → B |
+| --- | ---: | ---: | ---: |
+| Front (0, 1, −4) | 1098 → 958 | 112.8 → 94.9 | 141.7 → 155.2 |
+| Quarter (−3.3, 1.5, −4.5) | 1152 → 1012 | 122.5 → 117.7 | 136.6 → 114.2 |
+| Rear (0, 1.8, 7.3) | 1113 → 973 | 113.4 → 108.3 | 101.6 → 105.0 |
+
+The quarter view improved twice. Timing varied elsewhere under concurrent CPU load. No general FPS gain or Windows result is established. The three timed views each saved 140 draws, with 396 to 3704 more primitives as grouped parts change distance levels together. A tightly cropped front view added 19,024 primitives and saved 147 draws. Check hardware performance before extending this to more cars.
+
+Also inspected the side, rear quarter and close windscreen under changed sunlight. Across all six views OpenCV found at most 24 pixels per pair with an absolute channel change above 10 in either run. No visible trim gaps or duplicate reflections appeared.

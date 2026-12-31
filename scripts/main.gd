@@ -31464,6 +31464,22 @@ func _fit_ambulance_work_lights(model: Node3D) -> void:
 
 var local_bodies := preload("res://scripts/local_vehicle_bodies.gd").new()
 
+func _batch_hatchback_trim() -> void:
+	var body := vehicle_model.get_node_or_null("Vovlo 434") as Node3D
+	if not body or body.has_node("Fixed hatchback trim"):
+		return
+	# Only rigid body fittings share a transform. Leave the wipers and lamps independent.
+	var parts: Array[MeshInstance3D] = []
+	for child in body.get_children():
+		if child is MeshInstance3D and String(child.name).get_slice("_", 0) in [
+			"Cowl air slot", "Quarter pillar vent lip", "Quarter pillar vent opening",
+			"Grille horizontal blade", "Grille vertical support", "Side rubbing strip", "Bright side molding",
+		]:
+			parts.append(child)
+	# An empty selection would batch the entire vehicle.
+	if not parts.is_empty():
+		preload("res://scripts/parked_vehicle_batch.gd").build(body, "", [], false, true, parts, "Fixed hatchback trim")
+
 func _load_vehicle_model() -> void:
 	if wash_hall.mist.visible: _stop_wash()
 	if dumper_vehicle != null:
@@ -32604,6 +32620,8 @@ func _load_vehicle_model() -> void:
 	_update_emergency_lights()
 	if vehicle_index == 0:
 		preload("res://scripts/ambulance_trim_batch.gd").build(vehicle_model)
+	elif vehicle_index == VOVLO_434:
+		_batch_hatchback_trim()
 	if vehicle_index == DUMPER:
 		amber_optics.set_shader_parameter("base_emission", 1.8)
 		_fit_dumper_work_lights(vehicle_model)

@@ -1957,6 +1957,27 @@ func check_driving(game) -> void:
 					quit(1)
 					return
 		if index == game.VOVLO_434:
+			var trim := game.vehicle_model.find_child("Fixed hatchback trim", true, false) as MeshInstance3D
+			if not trim or not trim.is_visible_in_tree() or trim.mesh.get_surface_count() != 4:
+				printerr("Classic saloon trim must render all four finishes")
+				quit(1)
+				return
+			var counts := {}
+			for pattern in ["Cowl air slot*", "Quarter pillar vent lip*", "Quarter pillar vent opening*",
+					"Grille horizontal blade*", "Grille vertical support*", "Side rubbing strip*", "Bright side molding*"]:
+				for part: MeshInstance3D in trim.get_parent().find_children(pattern, "MeshInstance3D", false, false):
+					if part.layers != 0:
+						printerr("Duplicate saloon trim ", part.name)
+						quit(1)
+						return
+					var finish := part.get_active_material(0)
+					counts[finish] = counts.get(finish, 0) + part.mesh.get_faces().size()
+			for surface in trim.mesh.get_surface_count():
+				var finish := trim.get_active_material(surface)
+				if counts.get(finish, 0) != trim.mesh.surface_get_array_index_len(surface):
+					printerr("Classic saloon lost trim triangles or changed finish")
+					quit(1)
+					return
 			var glass := game.projector_finish as StandardMaterial3D
 			if not glass or not glass.albedo_texture or not glass.emission_texture \
 					or glass.emission_operator != BaseMaterial3D.EMISSION_OP_MULTIPLY:
