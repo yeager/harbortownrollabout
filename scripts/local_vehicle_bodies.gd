@@ -63,6 +63,7 @@ var shell: Node3D
 var stock: Array[Dictionary] = []
 var finish: ShaderMaterial
 var lens_finishes: Array[ShaderMaterial] = []
+var last_pickup_beam := -1.0
 var last_lamps := Vector4(-1,-1,-1,-1)
 
 
@@ -173,7 +174,8 @@ func fit(game) -> void:
 			continue
 		if not vintage and game.player_wheels.any(func(w): return w.is_ancestor_of(part)):
 			continue
-		stock.append({"piece":part,"layers":part.layers,"shadow":part.cast_shadow})
+		stock.append({"piece":part,"layers":part.layers,"shadow":part.cast_shadow,
+				"notify":part.is_transform_notification_enabled()})
 	# Some hosts have painted tail lights without separate lamp materials.
 	# Use the same brake and reverse signals as the native lens controllers.
 	if not game.player_brake_lens:
@@ -231,6 +233,7 @@ func fit(game) -> void:
 			lens.set_shader_parameter("tint",glass.albedo_color)
 			panel.set_surface_override_material(surface,lens)
 			lens_finishes.append(lens)
+	last_pickup_beam = -1.0
 	last_lamps = Vector4(-1,-1,-1,-1)
 	update(game)
 
@@ -257,10 +260,24 @@ func update(game) -> void:
 			wheel.pivot.position.y = wheel.rest + (wheel.radius - wheel.original if exterior else 0.0)
 			wheel.pivot.set_meta("radius", wheel.radius if exterior else wheel.original)
 		for entry in stock:
+			# A zero layer mask still sends every movement to the renderer.
+			# Synchronise the parked render transform before revealing the cab,
+			# even when the vehicle stopped before the camera changed.
+			if entry.notify:
+				entry.piece.set_notify_transform(not exterior)
+				if not exterior:
+					entry.piece.notification(Node3D.NOTIFICATION_TRANSFORM_CHANGED)
 			entry.piece.layers = 0 if exterior else entry.layers
 			entry.piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if exterior else entry.shadow
 	if not exterior:
 		return
+	if not monster_wheels.is_empty():
+		var beam := 3.0 * maxf(game.last_night, 0.0)
+		if is_instance_valid(game.player_high_beams) and game.player_high_beams.visible:
+			beam = 5.0
+		if beam != last_pickup_beam:
+			finish.set_shader_parameter("pickup_beam", beam)
+			last_pickup_beam = beam
 	var beacon := 0.0
 	if game.lights_on:
 		beacon = 2.0 if game.calm_mode or game.steady_player_lights else (1.0 if int(game.light_phase*2.0)%2 else -1.0)

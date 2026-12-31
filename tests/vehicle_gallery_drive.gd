@@ -811,6 +811,15 @@ func check_driving(game) -> void:
 						quit(1)
 						return
 			print("Driving local body ",local_keys[run_index])
+			for cockpit in [false, true, false]:
+				game.cockpit_view = cockpit
+				game.local_bodies.update(game)
+				for entry in game.local_bodies.stock:
+					if entry.piece.is_transform_notification_enabled() != (cockpit and entry.notify) \
+							or entry.piece.layers != (entry.layers if cockpit else 0):
+						printerr("Incorrect host mesh state on ", local_keys[run_index], " / ", entry.piece.name)
+						quit(1)
+						return
 			if local_keys[run_index] == "rtea":
 				var fitted: Array = game.local_bodies.rolling
 				if fitted.size() != 4 or not game.cabin_wheel.get_child(0).layers:

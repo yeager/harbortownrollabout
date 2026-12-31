@@ -13,6 +13,7 @@ uniform vec2 front_glass;
 uniform vec3 beacon;
 uniform bool amber_beacon;
 uniform bool pickup_lamps;
+uniform float pickup_beam;
 varying vec3 local;
 void vertex() {
 	local = (VERTEX - origin) / span;
@@ -64,6 +65,8 @@ void fragment() {
 			float rib = 0.04*cos(uv.x*31.4);
 			ALBEDO = mix(vec3(0.05),vec3(0.43,0.5,0.57)*(1.0-0.32*uv.y*uv.y+rib),glass);
 			ROUGHNESS = 0.24;
+			float focus = max(0.0, 1.0-dot(uv,uv));
+			EMISSION = vec3(1.0,0.93,0.78)*pickup_beam*glass*(0.10+rib+0.5*focus*focus);
 		}
 		if (abs(front.x)<0.041 && abs(front.y+0.060)<0.006) {
 			ALBEDO = vec3(0.85,0.28,0.015);

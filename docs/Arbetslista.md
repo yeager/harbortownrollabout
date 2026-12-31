@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Light the blue pickup lenses at dusk and on high beam](model-reviews/local-bodies.md#blue-pickup-dipped-beams). Checked daytime, night and the front indicator.
+- [x] [Skip movement updates for hidden original bodywork](model-reviews/local-bodies.md#hidden-body-movement). Checked 25 exterior and cockpit switches. Eight image pairs matched. Results varied by vehicle.
 - [x] [Fit the blue pickup tyres and restore both moving axles](model-reviews/local-bodies.md#blue-pickup-wheel-clearance). Both course variants and all 25 local road bodies passed. Overall width and height still need review.
 - [x] [Correct front and rear lamp placement on the blue monster truck](model-reviews/local-bodies.md#blue-monster-truck-lighting). Rechecked all 25 optional road bodies.
 - [x] [Merge 68 fixed crane fittings by finish](model-reviews/special-fleet.md#crane-stabilizer-draw-comparison). Saved 124–128 draws with identical indexed positions. Only the front-left view improved in both timing runs.

@@ -85,3 +85,26 @@ The steering tyres overlapped the old lower frame at full lock. The fitted shell
 - Sampled both ramp lanes every half metre from 2 m before to 14 m beyond each ramp. The largest measured vertical offsets were −341 and +284 mm, with less than 96 mm longitudinal travel.
 - A local geometry check compared every shell triangle with the swept rubber profile. For each separating axis it maximised the projected radius over wheel roll and front steering up to ±33°, allowing vertical travel from −360 to +300 mm and ±100 mm longitudinally. Every triangle cleared all four tyre envelopes by at least 35 mm. This covers the measured range and excludes rims and suspension links.
 - Reviewed matching side, turned front, straight front and night rear views with Linux OpenGL software rendering. No frame rate inference. Godot NG 26443087b passed the stock monster course and the fitted run with the local body directory configured and `-- --local-pickup` after the script. Both runs checked driver contact, suspension, jumps, race progress and save reload. The local gallery drive passed all 25 bodies.
+
+## Hidden body movement
+
+With a local exterior selected, the original geometry still used transform notifications despite its zero layer mask. Skip these notifications only on suppressed geometry. Keep steering, wheels and exposed parts live. When the original body is needed again, restore its notification state and send its current transform before restoring the render layers. This also covers a parked vehicle switching to the cockpit without another movement.
+
+Measured with Godot NG 26443087b on AMD Linux, OpenGL Compatibility under Xvfb and llvmpipe at 960 × 760. The ordinary headless run was paced at 6.9 ms and excluded. For the movement comparison, disable viewport 3D drawing, freeze game logic and use a fixed simulation step of 1/60 s. Toggle notifications on the same stock geometry in ABBA BAAB order. After 12 warmup frames per block, sample 120 frames with yaw increasing by 0.004 radians and position changing by (0.01, 0, −0.045) metres per frame. Reverse both orders in run two. Entries are median block times in microseconds per frame, enabled → suppressed.
+
+| Exterior | Suppressed parts | CPUs 0–7,16–23 | CPUs 8–15,24–31 |
+|---|---:|---:|---:|
+| Yellow truck | 1090 | 2579 → 1991 | 10075 → 7500 |
+| Blue pickup | 196 | 2008 → 1817 | 5234 → 4585 |
+| Estate | 453 | 2257 → 1842 | 10179 → 7748 |
+| SUV | 242 | 1991 → 1826 | 5636 → 5661 |
+
+The second CPU group had high timing variance. SUV results were mixed. This isolates movement and engine overhead. City FPS, Radeon rendering speed and Windows performance remain unmeasured.
+
+Before the separate light change, displaced each vehicle by (19, 5, 21) metres with yaw 1.1 radians, switched to the fitted shell, returned it to the original pose and stopped. Captured both the shell and the restored host from the same external camera. All eight RGB pairs matched exactly with notifications on versus suppressed. The local gallery test checks the layer and notification state through both switches on all 25 exteriors.
+
+## Blue pickup dipped beams
+
+The stock spotlights illuminated the road while the fitted lenses stayed dark. The fitted glass now follows the daylight value and high beam group, with a bright centre and ribbed edges. The isolated front camera at 960 × 760 compared the same pose with lens emission disabled and enabled. Daylight RGB matched exactly. At night the amber indicator remained separate. In two 18 × 40 pixel windows centred at (323,324) and (595,324), the fraction of pixels with all three channels at least 254 fell from 97.5% in the first uniform-looking trial to 27.3% on dipped beams. High beams reached 48.8%. These are display values. They do not measure beam intensity on the road.
+
+The fitted monster course checks daylight, dusk, night, high beams and return to daylight. Both the course and 25-body gallery drive passed. The distorted grille, hub width and roof height still limit the provisional rating.

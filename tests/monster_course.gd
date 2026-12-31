@@ -33,6 +33,18 @@ func verify() -> void:
 						or absf(pivot.scale.y*1.04995 - radius) > .001:
 					fail("Incorrect tyre fit after changing camera")
 					return
+		var prior_night: float = game.last_night
+		var prior_flash: bool = game.player_high_beams.visible
+		for state: Vector3 in [Vector3.ZERO, Vector3(.5,0,1.5), Vector3(1,0,3), Vector3(0,1,5), Vector3.ZERO]:
+			game.last_night = state.x
+			game.player_high_beams.visible = state.y > 0
+			game.local_bodies.update(game)
+			if game.local_bodies.finish.get_shader_parameter("pickup_beam") != state.z:
+				fail("Pickup lenses did not follow dusk, night or high beams")
+				return
+		game.last_night = prior_night
+		game.player_high_beams.visible = prior_flash
+		game.local_bodies.update(game)
 	var starting_pose: Transform3D = game.ambulance.global_transform
 	game.sound_on = true
 	game.vehicle_audio.update(game, 0.0)
