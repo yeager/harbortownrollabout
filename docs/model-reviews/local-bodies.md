@@ -1033,3 +1033,15 @@ The original truck stretched its metal coupling from 220 to 495 mm when the hose
 - The private four-axle fixture mounts the inlet 5.58 m behind the origin. The rear reach with the attachment is 5.719 m. The fitted truck drove to the yard grate, cleared it again after rain and reversed to the junction drain. The scenario verified pause, pump sound, checkpoint water levels and three 15-coin rewards. The inlet was 50 mm from the yard target and 214 mm from the junction target, within the 450 mm gameplay tolerance.
 
 The new boom still needs to swing aside for the service door. The static road markings and parking spaces need review with the attachment fitted. The original truck remains the playable model.
+
+### Four-axle service door
+
+The private fixture uses the [RAC vacuum and jetting truck](https://www.rac-germany.com/products/new_trucks/vacuumjetting_flushing_tank_truck.html) as a reference for the upper hinge and paired lifts. The dimensions are fitted to the imported tank. The original textured hatch now moves independently of the lights and bumper. The tank has a recessed bore, a seal and a separate inner door face. The 144,120-triangle GLB passed validation with zero errors and warnings.
+
+- Moved the hinge up 75 mm after finding contact between the closed linkage and the tank. Triangle checks sampled 59 boom positions and 96 hatch positions through 95°. The exposed boom and moving hatch cleared the fixed shell and lamps. Separate cylinder checks covered both rams over the same angles. These checks exclude intentional pivot contacts.
+- The city test moved the boom aside before raising the door and closed the door before returning the inlet. The first and last 960 × 760 frames matched pixel for pixel. The mechanism refused a service command with the hose lowered. The yard, rain refill and junction scenarios passed again.
+- Eight fixed views of the closed model retained at least 99.92% silhouette overlap with the uncut cab export. The hinge and boom are runtime fittings. The raised pipe needs an overhead clearance check before selection.
+
+**Rendering cost.** Grouping the fixed hardware removed 28 visible draw calls in each of six isolated views. In the stationary Linux Radeon yard replay, visible calls fell from 5,850 to 5,794. Each run used eight alternating ABBA/BAAB groups per pose with eight warmup and twenty measured frames per block. The second run reversed the pose order and first block. The grouping experiment won 12 of 32 paired groups. Median paired changes in frame time were +0.94% and −0.46% closed, +2.39% and +3.76% open. Keep this experiment out of production. These measurements do not establish gameplay or Windows performance.
+
+Provisional scores out of 100 are shape 74, detail 81, colour 71, materials 68 and likeness 73. The service motion and visible bore improve the model. The uneven hatch edge, segmented pipe bends and blurry pump face still need work. The mechanism is operated by a test script and remains outside the selector.
