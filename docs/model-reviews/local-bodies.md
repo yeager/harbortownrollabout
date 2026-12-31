@@ -15,7 +15,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [redx9](https://via.tt.se/pressmeddelande/537473/vagassistans-i-stockholm-firar-20-ar) | 72 | 65 | 78 | 58 | 62 | 66 | 58 | [Aligned amber lenses and replaced distorted cab and rear header lettering](#roadside-assistance-warning-panels). Still shares fire service equipment and tasks. |
 | [redg9](https://www.pinterest.com/pin/lafd-engine-27-kme-1500500-pumper--340725528035522066/) | 72 | 62 | 75 | 58 | 61 | 67 | 58 | Fitted axle spacing and stacked rear lamps. Repair distorted department lettering and lockers. |
 | [fireiq](https://salabrand.se/leverans-av-stegbil-typ-magirus-m32l-as-till-raddningstjanst-sydost-kalmar/) | 73 | 68 | 78 | 60 | 69 | 76 | 60 | [Fitted a working ladder, basket and six wheel openings](#ladder-truck-rescue). Refine the roof edge, shutter textures and deck fittings. |
-| [rallyec](#rally-coupe-side-panels) | 74 | 72 | 77 | 63 | 65 | 64 | 63 | Replaced distorted side lettering and reduced window glare. Repair the open wheel houses, wing edge and opaque glazing. |
+| [rallyec](#rally-coupe-wheel-houses) | 77 | 74 | 77 | 63 | 68 | 70 | 63 | Closed the wheel houses and restored door numbers. Repair the wing edge and opaque glazing. |
 | [e30](https://player.hu/auto-motor-2/bmw-m3-e30-sport-evolution-1990-red) | 72 | 59 | 74 | 60 | 69 | 67 | 59 | Lowered seat and [corrected red paint](#red-coupe-paint). Rebuild jagged arch edges and smooth rippled sills. |
 | [combine](https://www.claas.com/fr-fr/machines-agricoles/moissonneuses-batteuses/trion-600) | 77 | 72 | 81 | 70 | 68 | 81 | 68 | [Rebuilt side covers](#combine-side-covers) with clean returns and matching enamel. Check the grain tank and rear running gear. |
 | [gtpy](https://www.fendt.com/at/landmaschinen/traktoren/fendt-700-vario-gen6) | 72 | 65 | 78 | 60 | 66 | 59 | 59 | Aligned uneven hubs and rear lamps. Check hitch and winter attachment fit. |
@@ -269,3 +269,11 @@ Godot NG 26443087b, Compatibility, AMD Raphael at 960 × 760, seed 74. Compare t
 - For brakes, reverse with left signal and right signal alone, the rear lamp masks against the original each retained IoU 1.0 at the previous threshold. Whole-scene draw counts varied across launches. No performance gain established.
 
 The provisional score rose from 57 to 63. Light still shows through the open arches and the windscreen has baked lettering.
+
+## Rally coupe wheel houses
+
+The [1985 test car](https://commons.wikimedia.org/wiki/File:1985_Audi_Sport_Quattro_S1.jpg) and the [short rally car in profile](https://commons.wikimedia.org/wiki/File:W-Roehrl_(7).jpg) show dark recesses above the tyres. Use the existing hub positions for the fitted shell. The first return projected below the sill. Recess the flange and trim the bottom to 216 mm above the road. Keep the 4223 × 1880 × 1333 mm envelope and 2224 mm wheelbase. The private mesh grew from 39,624 to 40,964 triangles within the same surface. Bob still reports open and non-manifold edges.
+
+Repeat the ten Linux views above against c3f87e2a. In the positive X side view, sample the upper half of the 60–81 pixel annulus at (258,463) and (702,463). Count pixels within two levels per channel of the sky at column 920 on the same row. The counts fell from 2573 and 2300 to zero each. All three active lamp masks retained IoU 1.0. Draw counts matched in all captures. No frame rate claim.
+
+The exported runtime triangles cleared the spinning wheel envelopes by at least 26.9 mm at the front through ±33 degrees and 18.4 mm at the rear. The local gallery scenario checks clearance and casts rays towards the backing and roof at three stations per wheel. The old shell failed the new check. The material score still limits the overall rating to 63.

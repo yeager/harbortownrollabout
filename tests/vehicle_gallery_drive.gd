@@ -27,7 +27,7 @@ func check_roadside_flash(game, finish: ShaderMaterial) -> bool:
 	game.local_bodies.update(game)
 	return matched
 
-func local_wheels_clear(game, include_rear: bool) -> bool:
+func local_wheels_clear(game, include_rear: bool, rally: bool = false) -> bool:
 	# Enclose each spinning wheel throughout the normal +/-33 degree steering range.
 	var panels: Array = game.local_bodies.shell.find_children("*", "MeshInstance3D", true, false)
 	if panels.size() != 1 or game.front_knuckles.size() != 2:
@@ -36,6 +36,9 @@ func local_wheels_clear(game, include_rear: bool) -> bool:
 	var inverse: Transform3D = game.ambulance.global_transform.affine_inverse()
 	var faces := inverse * panel.global_transform * panel.mesh.get_faces()
 	if faces.is_empty():
+		return false
+	var shell := TriangleMesh.new() if rally else null
+	if rally and not shell.create_from_faces(faces):
 		return false
 	var pivots: Array = game.front_knuckles.duplicate()
 	if include_rear:
@@ -59,7 +62,17 @@ func local_wheels_clear(game, include_rear: bool) -> bool:
 				var angle := minf(deg_to_rad(33.0), atan2(rolling, lateral)) if steers else 0.0
 				reach = maxf(reach, lateral * cos(angle) + rolling * sin(angle))
 				radius = maxf(radius, p.length() if steers else rolling)
-		if radius < .35 or reach < (.25 if steers else .1):
+		if rally:
+			# Check both the recessed backing and curved roof at three stations.
+			if radius < .292 or reach < (.23 if steers else .1):
+				return false
+			for offset in [-.10, 0.0, .10]:
+				var start := hub + Vector3(0, .22, offset)
+				var back := shell.intersect_ray(start, Vector3.LEFT * signf(hub.x))
+				var roof := shell.intersect_ray(start, Vector3.UP)
+				if back.is_empty() or roof.is_empty() or absf(back.position.x - .45 * signf(hub.x)) > .001:
+					return false
+		elif radius < .35 or reach < (.25 if steers else .1):
 			return false
 		# Separate each triangle from the swept volume laterally or along
 		# a radial axis through its centre. Leave at least 5 mm of clearance.
@@ -985,8 +998,8 @@ func check_driving(game) -> void:
 				quit(1)
 				return
 			var truck := local_keys[run_index] in ["fire", "redg9", "redx9", "fireiq"]
-			if truck or local_keys[run_index] in ["classs", "muscleb", "muscleh"]:
-				if not local_wheels_clear(game, truck or local_keys[run_index] in ["muscleb", "muscleh"]):
+			if rally or truck or local_keys[run_index] in ["classs", "muscleb", "muscleh"]:
+				if not local_wheels_clear(game, local_keys[run_index] != "classs", rally):
 					printerr("Insufficient wheel clearance on ", local_keys[run_index])
 					quit(1)
 					return

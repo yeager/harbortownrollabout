@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Line the four rally coupe wheel houses](model-reviews/local-bodies.md#rally-coupe-wheel-houses). Check all four rotating wheel envelopes and reject open liners.
 - [x] [Repair the rally coupe side panels](model-reviews/local-bodies.md#rally-coupe-side-panels). Checked both door numbers, side windows and rear lamps in the running game.
 - [x] [Fit the black coupe wheels and arch trim](model-reviews/local-bodies.md#black-coupe-wheels). Restored factory tracks, reduced glare and checked steering clearance.
 - [x] [Compare the silver sedan with the 1988 UK side view](model-reviews/vehicle-dimensions.md). Wheel trim remains uncertain.
