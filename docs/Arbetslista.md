@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit the red coupe and cross-spoke wheels](model-reviews/local-bodies.md#red-coupe-wheels). Verify the body dimensions, steering sweep, cockpit and menu. Check the [silver sedan wheel options](model-reviews/vehicle-dimensions.md#reference-checks).
 - [x] [Fit steel wheels to the local orange two-door](model-reviews/local-bodies.md#classic-two-door-steel-wheels). Correct both tracks, check steering and restore the stock cockpit.
 - [x] [Smooth the street oak leaves](model-reviews/street-oak.md) and check the crown at street level. Frame rate remains inconclusive.
 - [x] [Complete the early hatchback reference](model-reviews/vehicle-dimensions.md#reference-checks) for road 29 using the 1976 side view.

@@ -136,7 +136,19 @@ func local_wheels_clear(game, include_rear: bool, check_liners: bool = false, ha
 				return false
 	return true
 
-func check_saloon_wheel(game, wheel: MeshInstance3D) -> bool:
+func check_red_coupe_size(game, panel: MeshInstance3D) -> bool:
+	var relative: Transform3D = game.ambulance.global_transform.affine_inverse() * panel.global_transform
+	# Measure the wings below the mirrors. The tyres set ground level.
+	var lower := AABB()
+	var roof := 0.0
+	for point: Vector3 in relative * panel.mesh.get_faces():
+		roof = maxf(roof, point.y)
+		if point.y < .8:
+			lower = lower.expand(point)
+	return absf(lower.size.z - 4.345) < .001 and absf(lower.size.x - 1.680) < .001 and absf(roof - 1.370) < .001
+
+
+func check_saloon_wheel(game, wheel: MeshInstance3D, width := .175) -> bool:
 	if wheel.get_parent() not in game.player_wheels:
 		return false
 	# Measure the rubber outside the alloy lip. The centre cap projects beyond it.
@@ -144,7 +156,7 @@ func check_saloon_wheel(game, wheel: MeshInstance3D) -> bool:
 	for point in wheel.mesh.get_faces():
 		if Vector2(point.y, point.z).length() > .21:
 			bounds = bounds.expand(point)
-	return bounds.size.is_equal_approx(Vector3(.175, .64, .64))
+	return bounds.size.is_equal_approx(Vector3(width, .64, .64))
 
 
 func check_glazed_loader(game, cab: MeshInstance3D) -> bool:
@@ -986,18 +998,28 @@ func check_driving(game) -> void:
 				printerr("The local estate needs front and rear ARASH plates")
 				quit(1)
 				return
+			var red_panel := game.local_bodies.shell.find_child("Red cross-spoke coupe", true, false) as MeshInstance3D
+			var red_coupe := local_keys[run_index] == "e30" and red_panel != null
+			if red_coupe and not check_red_coupe_size(game, red_panel):
+				printerr("Incorrect length, body width or roof height on red coupe")
+				quit(1)
+				return
 			var two_door := local_keys[run_index] == "car1w" and game.local_bodies.shell.find_child("Classic two-door", true, false) != null
 			var saloon := local_keys[run_index] == "turboj" and game.local_bodies.shell.find_child("Turbo saloon", true, false) != null
-			if (saloon or two_door) and not local_wheels_clear(game, true, true, .0874):
+			var fitted_car := saloon or two_door or red_coupe
+			var tyre_width := .205 if red_coupe else .175
+			if fitted_car and not local_wheels_clear(game, true, true, tyre_width * .5 - .0001):
 				printerr("Check wheel clearance and liners on ", local_keys[run_index])
 				quit(1)
 				return
-			if saloon or two_door or local_keys[run_index] in ["silverm", "classs", "muscleb", "muscleh"]:
+			if fitted_car or local_keys[run_index] in ["silverm", "classs", "muscleb", "muscleh"]:
 				var corners := {}
 				for wheel: Node3D in game.player_wheels:
 					var hub: Vector3 = game.ambulance.to_local(wheel.global_position)
 					var expected := Vector2(.73025, 1.385)
-					if two_door:
+					if red_coupe:
+						expected = Vector2(.706 if hub.z < 0.0 else .7165, 1.281)
+					elif two_door:
 						expected = Vector2(.710 if hub.z < 0.0 else .675, 1.32)
 					elif saloon:
 						expected = Vector2(.705 if hub.z < 0.0 else .715, 1.2365)
@@ -1110,25 +1132,25 @@ func check_driving(game) -> void:
 			for cockpit in [false, true, false]:
 				game.cockpit_view = cockpit
 				game.local_bodies.update(game)
-				if van or saloon or two_door:
+				if van or fitted_car:
 					if game.local_bodies.fitted_wheel_parts.size() != 4:
 						printerr("Missing wheel parts on ", local_keys[run_index])
 						quit(1)
 						return
 					for rim in game.local_bodies.fitted_wheel_parts:
-						if (saloon or two_door) and not check_saloon_wheel(game, rim):
+						if fitted_car and not check_saloon_wheel(game, rim, tyre_width):
 							printerr("Incorrect tyre size or pivot on ", local_keys[run_index])
 							quit(1)
 							return
-						if rim.visible == cockpit or rim.mesh.get_surface_count() != (2 if two_door else 1):
+						if rim.visible == cockpit or rim.mesh.get_surface_count() != (2 if two_door or red_coupe else 1):
 							printerr("Check wheel visibility and surface count on ", local_keys[run_index])
 							quit(1)
 							return
-						if two_door:
+						if two_door or red_coupe:
 							var rubber := rim.mesh.surface_get_material(0) as StandardMaterial3D
 							var steel := rim.mesh.surface_get_material(1) as StandardMaterial3D
 							if not rubber or not steel or rubber.metallic >= steel.metallic or rubber.roughness <= steel.roughness:
-								printerr("Classic steel rim needs a separate polished finish")
+								printerr("Wheel rim needs a separate polished finish")
 								quit(1)
 								return
 				if local_keys[run_index] in ["muscleb", "muscleh"]:

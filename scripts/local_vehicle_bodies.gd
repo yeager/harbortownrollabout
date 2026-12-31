@@ -198,8 +198,9 @@ func fit(game) -> void:
 	var medium_van := key == "vang" and mesh.name == &"Medium panel van"
 	var turbo_saloon := key == "turboj" and mesh.name == &"Turbo saloon"
 	var two_door := key == "car1w" and mesh.name == &"Classic two-door"
-	var replace_wheels := turbo_saloon or two_door
-	if medium_van or FITS.has(key):
+	var red_coupe := key == "e30" and mesh.name == &"Red cross-spoke coupe"
+	var replace_wheels := turbo_saloon or two_door or red_coupe
+	if medium_van or red_coupe or FITS.has(key):
 		var fit: Vector3 = FITS.get(key, Vector3.ONE)
 		var radius: float = game.ambulance.to_local(game.player_wheels[0].global_position).y
 		body.scale = fit
@@ -214,6 +215,9 @@ func fit(game) -> void:
 				shift.z = (-1.8375 if front else 1.7405) - hub.z
 			elif turbo_saloon:
 				shift.x = signf(hub.x) * (.705 if hub.z < 0.0 else .715) - hub.x
+			elif red_coupe:
+				shift.x = signf(hub.x) * (.706 if hub.z < 0.0 else .7165) - hub.x
+				shift.z = signf(hub.z) * 1.281 - hub.z
 			elif two_door:
 				shift.x = signf(hub.x) * (.710 if hub.z < 0.0 else .675) - hub.x
 			elif key == "silverm":
@@ -287,7 +291,10 @@ func fit(game) -> void:
 	if medium_van or replace_wheels:
 		for pivot: Node3D in game.player_wheels:
 			var rim := MeshInstance3D.new()
-			if two_door:
+			if red_coupe:
+				rim.name = "Cross-spoke wheel"
+				rim.mesh = preload("res://scripts/cross_spoke_wheel.gd").mesh()
+			elif two_door:
 				rim.name = "Classic steel wheel"
 				rim.mesh = preload("res://scripts/classic_steel_wheel.gd").mesh()
 			elif turbo_saloon:

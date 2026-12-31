@@ -16,7 +16,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [redg9](https://www.flickr.com/photos/34249366%40N03/8715311203/) | 72 | 71 | 79 | 63 | 70 | 67 | 63 | [Restored lettering and lockers](#us-pumper-side-panels). Refine the pump controls and window seals. |
 | [fireiq](https://salabrand.se/leverans-av-stegbil-typ-magirus-m32l-as-till-raddningstjanst-sydost-kalmar/) | 73 | 68 | 78 | 60 | 69 | 76 | 60 | [Fitted a working ladder, basket and six wheel openings](#ladder-truck-rescue). Refine the roof edge, shutter textures and deck fittings. |
 | [rallyec](#rally-coupe-wheel-houses) | 77 | 74 | 77 | 63 | 68 | 70 | 63 | Closed the wheel houses and restored door numbers. Repair the wing edge and opaque glazing. |
-| [e30](https://player.hu/auto-motor-2/bmw-m3-e30-sport-evolution-1990-red) | 72 | 59 | 74 | 60 | 69 | 67 | 59 | Lowered seat and [corrected red paint](#red-coupe-paint). Rebuild jagged arch edges and smooth rippled sills. |
+| [e30](https://player.hu/auto-motor-2/bmw-m3-e30-sport-evolution-1990-red) | 78 | 68 | 74 | 63 | 76 | 77 | 63 | [Fitted cross-spoke wheels and liners](#red-coupe-wheels). Refine faceted arch lips, rippled sills and [paint](#red-coupe-paint) highlights. |
 | [combine](https://www.claas.com/fr-fr/machines-agricoles/moissonneuses-batteuses/trion-600) | 77 | 72 | 81 | 70 | 68 | 81 | 68 | [Rebuilt side covers](#combine-side-covers) with clean returns and matching enamel. Check the grain tank and rear running gear. |
 | [gtpy](https://www.fendt.com/at/landmaschinen/traktoren/fendt-700-vario-gen6) | 72 | 65 | 78 | 60 | 66 | 59 | 59 | Aligned uneven hubs and rear lamps. Check hitch and winter attachment fit. |
 | [medkl](https://www.regionstockholm.se/nyheter/2025/07/laget-i-ambulanssjukvarden3/) | 73 | 65 | 79 | 59 | 70 | 61 | 59 | Offset lamp masks. Straighten side checks and lettering. |
@@ -383,3 +383,15 @@ Alternate the original shell and host wheels (A) with the revised shell and fitt
 | Rear quarter (3.2, 0.9, 5.6) | 331 → 259 | 243 → 171 | 106.1 → 103.6 | 95.7 → 102.4 |
 
 Both views saved 72 draws and 4440 submitted primitives per frame in both runs. Concurrent load and memory pressure make the timings noisy. No consistent FPS improvement was measured. Hardware rendering and Windows performance remain unverified. All 25 local gallery drives passed.
+
+## Red coupe wheels
+
+The [1988 close-up](https://hypebeast.com/2020/7/bmw-m3-e30-8k-miles-auction-collector-car) shows a bright outer lip, narrow interlaced spokes and a small recessed cap. The old wheel bolts projected 91 mm beyond the tyre face. Daylight showed through all four arches. The replacement uses 16 pairs of crossed spokes, a dark recessed disc and separate rubber and alloy finishes. The first liner broke through the front wing. The second left gaps near the sill. The final liner widens toward the ends with a lower crown.
+
+Using [BMW's base model data, page 1](https://www.ausmotive.com/downloads/BMW/M3-tech-specs-25yrs.pdf#page=1), shortened the overhangs and reduced the height about the axle line. Length went from 4553 to 4345 mm, roof height from 1429 to 1370 mm and wheelbase from 2560 to 2562 mm. Below 800 mm the mesh spans 1679.7 mm across the wings. Tracks changed from 1480 mm at both ends to 1412 front and 1433 rear. The tyre width is 205 mm. The game retains a 640 mm rolling diameter versus the nominal 606.5 mm for 205/55 R15.
+
+Each wheel now uses two surfaces and 2472 triangles in one shared mesh, down from twelve parts and 7968 triangles. No reversed or zero-area wheel triangles were found. The local shell grew from 42705 to 43601 triangles. Bob still reports 198 non-manifold edges. Arch edges remain uneven close up and highlights break across the lower panels. Provisional score rose from 59 to 63.
+
+Godot NG 26443087b on Linux passed the 25 local body drives, including the revised shell dimensions, axle positions, tyre size, liner rays, steering clearance through 33 degrees and cockpit switching. Compared front, oblique, side, rear quarter and four close views. Regenerated the private menu card from the fitted vehicle. The GLB and card stay local. Older shells retain the original wheels.
+
+In a paused 960 × 760 Compatibility scene on Mesa llvmpipe, sampled four blocks of 12 frames per configuration per view, then reversed the order. The baseline uses the original body and wheels. Draw calls dropped from 441 to 361 front and 339 to 259 rear. Front quarter FPS rose from 10.1 to 11.2 and 9.5 to 9.7. Rear quarter FPS rose from 10.3 to 11.9 and 8.6 to 11.2. Front p95 frame time worsened from 118 to 122 ms in the first run and improved from 132 to 123 ms in the repeat. Background CPU load varied. These are isolated software rendering measurements. Live driving, hardware GPU and Windows performance remain unverified.

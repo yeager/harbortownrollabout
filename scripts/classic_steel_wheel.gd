@@ -23,7 +23,7 @@ static func mesh() -> ArrayMesh:
 		Vector2(.057, .32), Vector2(-.057, .32), Vector2(-.074, .312),
 		Vector2(-.0875, .272), Vector2(-.075, .19), Vector2(-.075, 0)
 	], [TYRE, EDGE, TYRE, EDGE, TYRE, EDGE, TYRE, TYRE, TYRE, TYRE, WELL])
-	shared = _surface(tool, null, 0, .87)
+	shared = Profile.commit_surface(tool, null, 0, .87)
 	tool = SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	Profile.turn(tool, Vector3.ZERO, 40, [
@@ -42,18 +42,8 @@ static func mesh() -> ArrayMesh:
 			Vector2(.02, .012), Vector2(.009, .012), Vector2(.005, .019),
 			Vector2(-.003, .023)], [LIP, LIP, SHADE, WELL, PAINT])
 		_vent(tool, angle + PI / 5)
-	shared = _surface(tool, shared, .48, .34)
+	shared = Profile.commit_surface(tool, shared, .48, .34)
 	return shared
-
-
-static func _surface(tool: SurfaceTool, target: ArrayMesh, metal: float, rough: float) -> ArrayMesh:
-	tool.index()
-	var finish := StandardMaterial3D.new()
-	finish.vertex_color_use_as_albedo = true
-	finish.metallic = metal
-	finish.roughness = rough
-	tool.set_material(finish)
-	return tool.commit(target)
 
 
 static func _vent(tool: SurfaceTool, angle: float) -> void:

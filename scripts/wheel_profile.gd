@@ -18,3 +18,13 @@ static func turn(tool: SurfaceTool, centre: Vector3, sides: int, profile: Array[
 			for corner in order:
 				tool.set_normal(Vector3.RIGHT * normal.x + (start if corner % 2 == 0 else end) * normal.y)
 				tool.add_vertex(points[corner])
+
+
+static func commit_surface(tool: SurfaceTool, target: ArrayMesh, metal: float, rough: float) -> ArrayMesh:
+	tool.index()
+	var finish := StandardMaterial3D.new()
+	finish.vertex_color_use_as_albedo = true
+	finish.metallic = metal
+	finish.roughness = rough
+	tool.set_material(finish)
+	return tool.commit(target)
