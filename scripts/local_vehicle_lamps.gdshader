@@ -17,6 +17,7 @@ uniform bool blue_coupe;
 uniform bool black_coupe;
 uniform bool roadside;
 uniform bool pumper;
+uniform bool medical_van;
 uniform sampler2D service_panel : source_color, filter_linear_mipmap, repeat_disable;
 uniform bool rally_livery;
 uniform sampler2D rally_panel : source_color, filter_linear_mipmap, repeat_disable;
@@ -60,6 +61,29 @@ void fragment() {
 	}
 	float side = local.x*2.0-1.0;
 	float x = abs(side);
+	if (medical_van && x > 0.705) {
+		// Side elevation at 100 px/m, measured from road level.
+		vec2 p = vec2(480.0,300.0) - (origin.zy + local.zy * span.zy) * 100.0;
+		bool handles = (p.x > 248.0 && p.x < 380.0 && abs(p.y-175.0) < 1.7)
+				|| (p.x > 477.0 && p.x < 563.0 && abs(p.y-169.0) < 7.0);
+		float hardware = handles ? 1.0 - smoothstep(0.10, 0.40, base.r) : 0.0;
+		if (side < 0.0) {
+			if (p.x > 381.0 && p.x < 478.0 && p.y < 172.0) {
+				p.x = 862.0-p.x;
+			} else if (p.x > 654.0 && p.x < 719.0 && p.y < 188.0) {
+				p.x = 1373.0-p.x;
+			}
+		}
+		vec4 mark = texture(service_panel, (p - vec2(160.0,140.0))/vec2(600.0,120.0));
+		float coverage = mark.a * (1.0-hardware) * (1.0-smoothstep(0.71,0.94,abs(rear_facing)));
+		// Blend the edges of the film into the body above and below the stripe.
+		float margin = min(smoothstep(150.0,156.0,p.y),1.0-smoothstep(240.0,246.0,p.y));
+		coverage *= margin;
+		ALBEDO = mix(ALBEDO, mark.rgb, coverage);
+		METALLIC *= 1.0-coverage;
+		ROUGHNESS = mix(ROUGHNESS, 0.38, coverage);
+		NORMAL_MAP_DEPTH *= 1.0-coverage;
+	}
 	if (pumper && x > 0.65) {
 		// Side elevation at 100 px/m. Reverse only the lettering on the far side.
 		vec2 p = vec2(480.0,178.0) + (local.zy - vec2(0.5)) * span.zy * vec2(100.0,-100.0);

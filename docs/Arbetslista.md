@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Refit the local ambulance van](model-reviews/local-bodies.md#ambulance-van). Straighten side markings and verify wheel clearance, steering, lights and cockpit switching.
 - [x] [Refit the conversion van wheels and glazing](model-reviews/local-bodies.md#conversion-van-wheels-and-glazing). Check the steering envelope, liners, rear reflections and draw cost.
 - [x] [Fit the red coupe and cross-spoke wheels](model-reviews/local-bodies.md#red-coupe-wheels). Verify the body dimensions, steering sweep, cockpit and menu. Check the [silver sedan wheel options](model-reviews/vehicle-dimensions.md#reference-checks).
 - [x] [Fit steel wheels to the local orange two-door](model-reviews/local-bodies.md#classic-two-door-steel-wheels). Correct both tracks, check steering and restore the stock cockpit.

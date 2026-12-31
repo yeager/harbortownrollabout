@@ -161,7 +161,7 @@ func check_fitted_wheel(game, wheel: MeshInstance3D, width: float, diameter: flo
 	var bounds := AABB()
 	for point in wheel.mesh.get_faces():
 		if Vector2(point.y, point.z).length() > .21:
-			bounds = bounds.expand(point)
+			bounds = bounds.expand(point * wheel.scale)
 	return bounds.size.is_equal_approx(Vector3(width, diameter, diameter))
 
 
@@ -1012,6 +1012,8 @@ func check_driving(game) -> void:
 				return
 			var two_door := local_keys[run_index] == "car1w" and game.local_bodies.shell.find_child("Classic two-door", true, false) != null
 			var saloon := local_keys[run_index] == "turboj" and game.local_bodies.shell.find_child("Turbo saloon", true, false) != null
+			var medical_van := local_keys[run_index] == "medkl"
+			var fitted_ambulance := medical_van and game.local_bodies.shell.find_child("Ambulance van", true, false) != null
 			var conversion_van := local_keys[run_index] == "vanp"
 			var lined_van := conversion_van and game.local_bodies.shell.find_child("Conversion van", true, false) != null
 			if conversion_van and not local_wheels_clear(game, true, lined_van, .1159, .55):
@@ -1021,8 +1023,11 @@ func check_driving(game) -> void:
 			var fitted_car := saloon or two_door or red_coupe
 			var tyre_width := .232 if conversion_van else (.205 if red_coupe else .175)
 			var tyre_diameter := .73 if conversion_van else .64
-			var split_finish := two_door or red_coupe or conversion_van
-			if fitted_car and not local_wheels_clear(game, true, true, tyre_width * .5 - .0001):
+			if fitted_ambulance:
+				tyre_width = .307
+				tyre_diameter = .94
+			var split_finish := two_door or red_coupe or conversion_van or fitted_ambulance
+			if (fitted_car or fitted_ambulance) and not local_wheels_clear(game, true, true, tyre_width * .5 - .0001):
 				printerr("Check wheel clearance and liners on ", local_keys[run_index])
 				quit(1)
 				return
@@ -1062,8 +1067,13 @@ func check_driving(game) -> void:
 			var roadside := local_keys[run_index] == "redx9"
 			var pumper := local_keys[run_index] == "redg9"
 			var panels := finish.get_shader_parameter("service_panel") as Texture2D
-			if (finish.get_shader_parameter("roadside") == true) != roadside or (panels != null) != (roadside or pumper):
+			if (finish.get_shader_parameter("roadside") == true) != roadside or (panels != null) != (roadside or pumper or medical_van):
 				printerr("Incorrect service panels on ", tile.text)
+				quit(1)
+				return
+			if (finish.get_shader_parameter("medical_van") == true) != medical_van or (medical_van and
+					(panels.get_size() != Vector2(1200,240) or not panels.get_image().has_mipmaps())):
+				printerr("Incorrect ambulance side markings on ", tile.text)
 				quit(1)
 				return
 			if (finish.get_shader_parameter("pumper") == true) != pumper or (pumper and (panels.get_size() != Vector2(1536,448) or not panels.get_image().has_mipmaps())):
@@ -1151,7 +1161,7 @@ func check_driving(game) -> void:
 			for cockpit in [false, true, false]:
 				game.cockpit_view = cockpit
 				game.local_bodies.update(game)
-				if van or fitted_car or conversion_van:
+				if van or fitted_car or conversion_van or fitted_ambulance:
 					if game.local_bodies.fitted_wheel_parts.size() != 4:
 						printerr("Missing wheel parts on ", local_keys[run_index])
 						quit(1)

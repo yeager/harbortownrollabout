@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="240" viewBox="160 140 600 120">
+  <defs>
+    <path id="a" d="M0 10 3 0H5L8 10M1 7H7"/>
+    <path id="three" d="M0 0H6V4L4 5 6 6V10H0M2 5H4"/>
+    <path id="four" d="M6 7H0L4 0M5 3V10"/>
+    <rect id="zero" width="6" height="10" rx="2"/>
+    <linearGradient id="film" x2="0" y2="1">
+      <stop stop-color="#eaf451"/><stop offset="1" stop-color="#dce439"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#film)" d="M183 161H380V151H478V177H634V170L722 176V193L638 222V246H346V213H185Z"/>
+  <path fill="#07574f" d="M184 178H650V191H700L689 206H185Z"/>
+  <path fill="#e2ea45" d="M238 178H294V206H238ZM350 178H406V206H350ZM462 178H518V206H462ZM574 178H630V206H574Z"/>
+  <path fill="#07574f" d="M238 206H294V211H238ZM350 206H406V234H350ZM462 206H518V234H462ZM574 206H630V234H574Z"/>
+  <path fill="#292e36" d="M185 200H643V209H185Z"/><path stroke="#626974" d="M185 201H643"/>
+  <g stroke="#003c53" fill="none" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="square" transform="translate(385 158) scale(.96 1)">
+    <use xlink:href="#a"/>
+    <path d="M12 10V0L16 6 20 0V10M24 10V0H30L32 2V4L30 5 32 6V8L30 10ZM24 5H30M36 0V8L38 10H42L44 8V0M48 0V10H55"/>
+    <use xlink:href="#a" x="58"/>
+    <path d="M70 10V0L78 10V0M90 0H84L82 2V4L84 5H88L90 6V8L88 10H82"/>
+  </g>
+  <g transform="translate(662 178) scale(.71)" stroke="#123661" stroke-width="2" fill="none" stroke-linejoin="round">
+    <use xlink:href="#three"/><use xlink:href="#four" x="9"/><use xlink:href="#four" x="18"/>
+    <path d="M27 5H33"/><use xlink:href="#three" x="36"/><use xlink:href="#zero" x="45"/>
+    <use xlink:href="#three" x="54"/><use xlink:href="#zero" x="63"/>
+  </g>
+</svg>

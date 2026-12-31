@@ -200,7 +200,8 @@ func fit(game) -> void:
 	var two_door := key == "car1w" and mesh.name == &"Classic two-door"
 	var red_coupe := key == "e30" and mesh.name == &"Red cross-spoke coupe"
 	var conversion_van := key == "vanp"
-	var replace_wheels := turbo_saloon or two_door or red_coupe or conversion_van
+	var medical_van := key == "medkl" and mesh.name == &"Ambulance van"
+	var replace_wheels := turbo_saloon or two_door or red_coupe or conversion_van or medical_van
 	if medium_van or red_coupe or FITS.has(key):
 		var fit: Vector3 = FITS.get(key, Vector3.ONE)
 		var radius: float = game.ambulance.to_local(game.player_wheels[0].global_position).y
@@ -292,7 +293,11 @@ func fit(game) -> void:
 	if medium_van or replace_wheels:
 		for pivot: Node3D in game.player_wheels:
 			var rim := MeshInstance3D.new()
-			if conversion_van:
+			if medical_van:
+				rim.name = "Eight-lug ambulance wheel"
+				rim.mesh = preload("res://scripts/conversion_van_wheel.gd").ambulance()
+				rim.scale = Vector3(.307 / .232, .47 / .365, .47 / .365)
+			elif conversion_van:
 				rim.name = "Dished van wheel"
 				rim.mesh = preload("res://scripts/conversion_van_wheel.gd").mesh()
 			elif red_coupe:
@@ -400,7 +405,10 @@ func fit(game) -> void:
 		"gtpy": Vector3(.55,.965,.8),
 	}.get(key,Vector3.ZERO))
 	finish.set_shader_parameter("amber_beacon",key=="gtpy")
-	if key == "redg9":
+	if key == "medkl":
+		finish.set_shader_parameter("medical_van", true)
+		finish.set_shader_parameter("service_panel", preload("res://art/ambulance_checks.svg"))
+	elif key == "redg9":
 		finish.set_shader_parameter("pumper",true)
 		finish.set_shader_parameter("service_panel",preload("res://art/pumper_sides.svg"))
 	elif key == "redx9":

@@ -1,5 +1,5 @@
 extends RefCounted
-## Dished wheel with a bright trim ring and five recessed slots.
+## Dished van wheels with a bright trim ring and recessed slots.
 
 const Profile = preload("res://scripts/wheel_profile.gd")
 const RUBBER := Color("242427")
@@ -10,11 +10,23 @@ const PLATE := Color("e5e6e9")
 const SHADE := Color("707379")
 
 static var shared: ArrayMesh
+static var eight_lug: ArrayMesh
 
 
 static func mesh() -> ArrayMesh:
 	if shared:
 		return shared
+	shared = _build(5)
+	return shared
+
+
+static func ambulance() -> ArrayMesh:
+	if not eight_lug:
+		eight_lug = _build(8)
+	return eight_lug
+
+
+static func _build(lugs: int) -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	Profile.turn(tool, Vector3.ZERO, 40, [
@@ -27,7 +39,7 @@ static func mesh() -> ArrayMesh:
 		Vector2(-.096, 0)
 	], [RUBBER, EDGE, RUBBER, EDGE, RUBBER, EDGE, RUBBER, RUBBER, DARK,
 		DARK, RUBBER, DARK, DARK, RUBBER, RUBBER, RUBBER, RUBBER, DARK])
-	shared = Profile.commit_surface(tool, null, 0, .86)
+	var wheel := Profile.commit_surface(tool, null, 0, .86)
 	tool = SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	Profile.turn(tool, Vector3.ZERO, 40, [
@@ -39,12 +51,11 @@ static func mesh() -> ArrayMesh:
 		Vector2(.037, .182), Vector2(.037, 0)
 	], [STEEL, PLATE, SHADE, PLATE, DARK, SHADE, PLATE, STEEL, STEEL,
 		SHADE, STEEL, PLATE, PLATE, SHADE, DARK, DARK])
-	for i in 5:
-		var angle := TAU * i / 5
+	for i in lugs:
+		var angle := TAU * i / lugs
 		var lug := Vector3(.083, .065, 0).rotated(Vector3.RIGHT, angle)
 		Profile.turn(tool, lug, 6, [Vector2(.024, 0), Vector2(.024, .009),
 			Vector2(.021, .012), Vector2(.003, .012), Vector2(-.002, .016)],
 			[PLATE, STEEL, SHADE, DARK])
-		Profile.vent(tool, angle + PI / 5, Vector2(.062, .147), .27, DARK, SHADE)
-	shared = Profile.commit_surface(tool, shared, .58, .34)
-	return shared
+		Profile.vent(tool, angle + PI / lugs, Vector2(.062, .147), .16 if lugs == 8 else .27, DARK, SHADE)
+	return Profile.commit_surface(tool, wheel, .58, .34)
