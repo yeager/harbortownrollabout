@@ -5,6 +5,43 @@ func _initialize() -> void:
 	call_deferred("check_gallery")
 
 func check_roadside_flash(game, finish: ShaderMaterial) -> bool:
+	var carrier := game.local_bodies.shell.find_child("Roadside carrier", true, false) as MeshInstance3D
+	var board: ShaderMaterial
+	if carrier:
+		if carrier.mesh.get_surface_count() != 2:
+			printerr("Missing the warning board on the roadside carrier")
+			return false
+		board = carrier.get_active_material(1) as ShaderMaterial
+		if not board or board.shader != preload("res://scripts/roadside_board.gdshader"):
+			printerr("Missing the roadside warning light shader")
+			return false
+		# Check the actual lens positions and keep the module above the rear lights.
+		var arrays := carrier.mesh.surface_get_arrays(1)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var groups: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		var lights := {}
+		if points.size() != groups.size():
+			return false
+		for i in points.size():
+			var point := points[i]
+			if point.y < .79:
+				printerr("Warning board overlaps the lower light cluster")
+				return false
+			var group := roundi(groups[i].x)
+			if group > 3:
+				group -= 3
+			if group == 1:
+				var station := Vector2i(roundi(point.x / .172), roundi((point.y - 2.03) / .172))
+				if absi(station.x) != absi(station.y) or absi(station.x) > 4:
+					return false
+				lights[station] = true
+			elif group != 0:
+				if point.y < 3.0 or group != (2 if point.x < 0 else 3):
+					return false
+				lights[group] = true
+		if lights.size() != 19:
+			printerr("Expected seventeen cross lenses and two warning beacons")
+			return false
 	var prior_lights: bool = game.lights_on
 	var prior_steady: bool = game.steady_player_lights
 	var prior_calm: bool = game.calm_mode
@@ -17,6 +54,9 @@ func check_roadside_flash(game, finish: ShaderMaterial) -> bool:
 		game.light_phase = .6 if state == "right" else 0.0
 		game.local_bodies.update(game)
 		var lamps: Vector4 = finish.get_shader_parameter("lamps")
+		if board and board.get_shader_parameter("lamps") != lamps:
+			printerr("Roadside warning board out of sync in ", state)
+			matched = false
 		if lamps.w != {"off":0, "left":-1, "right":1, "steady":2, "calm":2}[state]:
 			printerr("Incorrect roadside warning lamps in ", state)
 			matched = false
@@ -83,6 +123,10 @@ func local_wheels_clear(game, include_rear: bool, check_liners: bool = false, ha
 			if minf(a.x, minf(b.x, c.x)) > reach + .005 or maxf(a.x, maxf(b.x, c.x)) < -reach - .005:
 				continue
 			if minf(a.y, minf(b.y, c.y)) > radius + .005:
+				continue
+			# A tall carrier panel can clear the entire sweep along the longitudinal
+			# axis even when its centre points well above the back edge of the tyre.
+			if minf(a.z, minf(b.z, c.z)) > radius + .005 or maxf(a.z, maxf(b.z, c.z)) < -radius - .005:
 				continue
 			var axis := a + b + c
 			axis.x = 0.0

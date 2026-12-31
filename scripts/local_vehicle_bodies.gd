@@ -383,6 +383,11 @@ func fit(game) -> void:
 		finish.set_shader_parameter("pumper",true)
 		finish.set_shader_parameter("service_panel",preload("res://art/pumper_sides.svg"))
 	elif key == "redx9":
+		if mesh.name == &"Roadside carrier" and mesh.mesh.get_surface_count() == 2:
+			var board := ShaderMaterial.new()
+			board.shader = preload("res://scripts/roadside_board.gdshader")
+			mesh.set_surface_override_material(1, board)
+			lens_finishes.append(board)
 		finish.set_shader_parameter("roadside",true)
 		finish.set_shader_parameter("service_panel",preload("res://art/roadside_panels.svg"))
 	mesh.set_surface_override_material(0,finish)

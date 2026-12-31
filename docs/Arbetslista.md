@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Replace the roadside truck pump with a warning board](model-reviews/local-bodies.md#roadside-warning-board). Verified wheel clearance, side markings, rear lights, alternating roof beacons and calm mode.
 - [x] [Refit the turbo saloon wheels](model-reviews/local-bodies.md#turbo-saloon-wheels). Verified front and rear tracks, rolling geometry, liners and steering clearance.
 - [x] [Glaze the local refuse truck](model-reviews/local-bodies.md#glazed-rear-loader). Check the six wheel wells, lights, cabin controls, lift travel and frame times.
 - [x] [Refit the medium panel van](model-reviews/local-bodies.md#medium-panel-van). Checked axle spacing, tracks, four arch liners, lamps and steel rims. Compared two rim configurations on Linux.
