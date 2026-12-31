@@ -188,6 +188,13 @@ func check_local_steering(game, direction: int) -> void:
 	if not wheel:
 		local_failure(game, "missing steering wheel")
 		return
+	if game.local_bodies.shell.get_meta("body_key") == "pearl":
+		var arms: Array = game.road_driver.get_meta("arms")
+		for i in 2:
+			var hand: Node3D = arms[i].get_node("Hand")
+			var target := wheel.to_global(Vector3.RIGHT * game.grip_radius * (-1 if i == 0 else 1))
+			if hand.to_global(game.PALM_GRIP).distance_to(target) >= .005:
+				local_failure(game, "Electric sedan driver lost contact with the turning wheel")
 	var turn: Basis = game.cabin_wheel_rest_basis.inverse() * wheel.basis
 	var angle := turn.get_rotation_quaternion().get_angle()
 	if direction == 0:
@@ -1762,6 +1769,12 @@ func check_driving(game) -> void:
 		if not local_keys.is_empty():
 			check_local_headlights(game)
 			check_local_parking(game)
+			if local_keys[run_index] == "pearl":
+				var electric_cab := game.local_bodies.shell.find_child("Pearl electric sedan", true, false) as MeshInstance3D
+				if electric_cab.mesh.get_surface_count() > 2 and not check_driver_glazing(game, electric_cab, "Teslo steering rim"):
+					printerr("Check electric sedan glazing, headroom and steering grip")
+					quit(1)
+					return
 			if local_keys[run_index] == "vang":
 				var panel_van := game.local_bodies.shell.find_child("Medium panel van", true, false) as MeshInstance3D
 				if panel_van and panel_van.mesh.get_surface_count() > 1 and not check_driver_glazing(game, panel_van, "Steering wheel rim"):
@@ -4141,7 +4154,7 @@ func check_driver_glazing(game, cab: MeshInstance3D, rim_name: String, glass_sur
 		var roof := shell.intersect_ray(head.get_center(), Vector3.UP)
 		valid = valid and not roof.is_empty() and roof.position.y > head.end.y + .025
 		var directions := [Vector3.FORWARD, Vector3.BACK]
-		if game.vehicle_index == game.DAM_PICKUP or cab.name in [&"Glazed silver sedan", &"Medium panel van"]:
+		if game.vehicle_index == game.DAM_PICKUP or cab.name in [&"Glazed silver sedan", &"Medium panel van", &"Pearl electric sedan"]:
 			# The headrest or cargo partition blocks a straight rearward ray.
 			directions = [Vector3.FORWARD, Vector3.LEFT, Vector3.RIGHT]
 		elif game.vehicle_index == game.CLASSIC_PICKUP:

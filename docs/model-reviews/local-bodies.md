@@ -49,7 +49,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [stripes](#striped-fastback) | 87 | 76 | 81 | 68 | 75 | 86 | 68 | Clean the sill trim, improve glass and match the alloy wheel pattern. |
 | [closedhood](#closed-hood-coupe) | 86 | 74 | 81 | 66 | 76 | 81 | 66 | Separate recessed bonnet, antenna and lamp layout. Refine the arch trim and glass. |
 | [crew](#crew-cab-pickup) | 79 | 75 | 74 | 68 | 74 | 82 | 68 | Separate windows, steering gear and matching plates. Improve the arch trim and glass reflections. |
-| [pearl](#pearl-electric-sedan) | 82 | 70 | 77 | 62 | 69 | 80 | 62 | Separate silver wheels, lined arches and working lamps. Refine the opaque glazing and older rear lamp outline. |
+| [pearl](#pearl-electric-sedan) | 82 | 76 | 77 | 69 | 69 | 83 | 69 | [Rebuilt cabin and glazing](#pearl-cabin). Refine the older rear lamp outline and front arch lips. |
 | [graphite](#graphite-electric-sedan) | 85 | 73 | 77 | 63 | 75 | 81 | 63 | Working bronze wheels and aligned lights. Improve opaque windows and baked reflections. |
 | [citrine](#yellow-track-coupe) | 82 | 70 | 77 | 63 | 74 | 81 | 63 | Corrected the front width and plate, fitted staggered wheels. Refine the opaque glazing, creased bonnet and rear paint. |
 | [bluewing](#striped-track-coupe) | 85 | 76 | 84 | 68 | 78 | 80 | 68 | Separate silver and blue body. Improve the bumper highlights, stripe edges and glass. |
@@ -666,9 +666,9 @@ For each choice a separate graphical check isolated the fitted body and compared
 
 ## Pearl electric sedan
 
-The second local choice on card 9 uses the [smaller sedan dimensions](vehicle-dimensions.md#optional-road-bodies). The [visual comparison](https://recharged.com/articles/tesla-model-3-highland-vs-pre-refresh) shows the mismatch between the narrow front lights and earlier rear clusters. Preserve the existing save ID and use the host cockpit until the window openings and cabin are rebuilt.
+The second local choice on card 9 uses the [smaller sedan dimensions](vehicle-dimensions.md#optional-road-bodies). The [visual comparison](https://recharged.com/articles/tesla-model-3-highland-vs-pre-refresh) shows the mismatch between the narrow front lights and earlier rear clusters. The first fit kept the original save ID and host cockpit. See the [revised cabin](#pearl-cabin).
 
-The private mesh has 48,000 body triangles and 1,056 liner triangles including 176 degenerate fan faces. Four invalid normals were repaired. Twelve fixed Linux camera comparisons gave 1.000 mask IoU across the badge and lighting changes. This measures silhouette stability only. Bob still reports 48 non-manifold edges on the body.
+The first private mesh had 48,000 body triangles and 1,056 liner triangles including 176 degenerate fan faces. Four invalid normals were repaired. Twelve fixed Linux camera comparisons gave 1.000 mask IoU across the badge and lighting changes. This measures silhouette stability only. Bob still reports 48 non-manifold edges on the body.
 
 Godot NG 26443087b passed all 35 local selections. The new choice checks both driver crowns, tyre clearance, track, wheelbase and 235 mm tyres with 334.35 mm radius. Separate lamp captures across the fleet cover headlights, braking, reverse and one indicator direction. The initial overlapping rear zones were narrowed. On pearl, the paired lamps changed at least 72 pixels per side at 480 × 380 and the indicator changed 114 on one side.
 
@@ -849,3 +849,13 @@ The [2007 reference](https://www.njuskalo.hr/dostavna-vozila/renault-master-dci-
 Six fixed Godot views at 960 × 760 gave silhouette overlap of 0.995 or better against the previous fit. In the sunlit side view, OpenCV measured the strongest downward grayscale drop in rows 270–295 at each column across each upper pressing. Edge height standard deviation fell from 0.65 to 0.40 px over columns 199–367 and from 0.84 to 0.50 px over 428–537. Both drivers had at least 290 mm of headroom, three clear sightlines and both palms within 5 mm of their steering targets. Lower sill shading and rear seams remain uneven.
 
 The model dropped from 51,397 to 50,749 triangles. Validation reported zero errors and a generated tangent warning. In isolated Linux Compatibility renders on llvmpipe, draw calls rose from 86 to 91. Median front and rear oblique frame times changed from 37.02 to 37.53 ms and 33.04 to 39.76 ms respectively across four interleaved blocks per version and angle, each with eight warmup and twenty timed frames. This software run shows a cost and cannot establish Radeon or Windows performance.
+
+## Pearl cabin
+
+The locally installed white electric sedan keeps the [manufacturer dimensions](https://www.tesla.com/ownersmanual/model3/en_gb/GUID-56562137-FC31-4110-A13C-9A9FC6657BF0.html) within 2 mm. The three side panes per flank, windscreen and rear glass reveal two front seats, a rear bench, dash, display and steering column. The driver's steering wheel follows the original rig. The host cockpit remains available in first person. The rear lights still use the earlier outline described in the [reference comparison](#pearl-electric-sedan).
+
+Bob supplied the cabin geometry. Removing 176 degenerate liner faces and simplifying the body and glass with [meshoptimizer](https://github.com/zeux/meshoptimizer) reduced the complete private mesh from 49,056 to 29,092 triangles. The wheel arches, mesh borders and dimension extremes were protected during simplification. Validation reported a generated tangent warning and no errors. Bob still reports 47 non-manifold body edges.
+
+In six fixed 960 × 760 views the filled outer contours including transparent glass retained at least 0.9994 IoU with the original. With alpha above 0.4 the raw masks reached a low of 0.9582 in the front oblique view as the glass became transparent. This only measures changes from the earlier model. The gallery checked all 38 local selections, both driver sightlines, headroom and grip, including hand contact during steering and return to centre on the active driver.
+
+The isolated Linux Compatibility view with llvmpipe submitted 61,966 primitives instead of 80,980, with 124 draw calls instead of 118. The short comparison (four interleaved blocks per version and angle, eight warmup and twenty timed frames) showed slower front and rear medians, 16.39 to 23.06 ms and 14.98 to 19.12 ms. Repeating on CPUs 8–15 with six software rasterizer threads, eight blocks per version and angle, twenty warmup and eighty timed frames gave 37.72 to 36.22 ms and 34.73 to 33.64 ms. The background workload varied. Neither comparison establishes a city driving, Radeon or Windows speedup.
