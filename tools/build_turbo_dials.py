@@ -1,0 +1,87 @@
+"""Generate the five instrument faces in driver order, with no external fonts."""
+from math import cos, radians, sin
+from pathlib import Path
+
+# Single-stroke numerals in a 10 by 16 grid.
+DIGITS = [
+    "M3 0H7L10 3V13L7 16H3L0 13V3Z",
+    "M2 4L6 0V16M2 16H10",
+    "M0 3L3 0H7L10 3V6L0 16H10",
+    "M0 2L3 0H7L10 3V5L7 8H4M7 8L10 11V13L7 16H3L0 14",
+    "M8 16V0L0 11H11",
+    "M10 0H0V7L3 6H7L10 9V13L7 16H3L0 14",
+    "M9 0H6L0 8V13L3 16H7L10 13V10L7 7H1",
+    "M0 0H10L3 16",
+    "M3 8L0 5V3L3 0H7L10 3V5L7 8H3L0 11V13L3 16H7L10 13V11L7 8",
+    "M1 16H4L10 8V3L7 0H3L0 3V6L3 9H9",
+]
+IVORY = "#eee9d9"
+RED = "#fa4821"
+svg = ['<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="384">',
+       '<rect width="1920" height="384" fill="#131519"/>']
+
+
+def stroke(path, width=3, colour=IVORY):
+    svg.append(f'<path d="{path}" fill="none" stroke="{colour}" stroke-width="{width}"/>')
+
+
+def number(value, x, y, scale):
+    x -= scale * (14 * len(str(value)) - 4) / 2
+    for char in str(value):
+        svg.append(f'<g transform="translate({x:.2f} {y-8*scale:.2f}) scale({scale})">')
+        stroke(DIGITS[int(char)], 2.3)
+        svg.append('</g>')
+        x += 14 * scale
+
+
+def tick(angle, start, end, width, colour=IVORY):
+    svg.append(f'<g transform="rotate({angle:.3f})">')
+    stroke(f'M0 {-start}V{-end}', width, colour)
+    svg.append('</g>')
+
+
+def scale_marks(sweep, steps, major, increment, size):
+    for i in range(steps + 1):
+        angle = sweep * (i / steps - .5)
+        big = i % major == 0
+        tick(angle, 144 if big else 157, 177, 5 if big else 2.8)
+        if big and not (steps == 34 and i == 32):
+            number(i // major * increment, 110*sin(radians(angle)),
+                   -110*cos(radians(angle)), size)
+
+
+for dial in range(5):
+    svg.append(f'<g transform="translate({192+384*dial} 192)">')
+    if dial == 0:
+        scale_marks(150, 8, 4, 50, 1.33)
+        tick(-75, 141, 177, 10, RED)
+        stroke("M-21 98H15M-16 98V58H10V98M-16 76H10M10 81H18V94H25V69L18 61", 4)
+    elif dial == 1:
+        scale_marks(200, 20, 4, 1, 1.8)
+        stroke("M-26 72L-13 85V97H13L24 75L39 70L10 77H-13ZM-4 77V66M-15 66H7", 4)
+        stroke("M36 82V92", 6, RED)
+    elif dial == 2:
+        scale_marks(240, 35, 5, 1, 1.85)
+        tick(110, 142, 177, 12, RED)
+        stroke("M-38 49L-28 59M-28 49L-38 59", 2)
+        number(1000, 7, 54, .95)
+        svg.append('<g transform="translate(0 145)">')
+        for i in range(6):
+            tick(-60 + i * 24, 42, 55, 4)
+        svg.append('<circle r="8" fill="#414244"/></g>')
+    elif dial == 3:
+        scale_marks(240, 34, 4, 40, 1.10)
+        tick(120, 144, 177, 5)
+        number(340, 95, 55, 1.10)
+        tick(-120 + 240*50/340, 144, 177, 5, RED)
+        stroke("M-29 64V47M-29 56L-21 48M-26 53L-20 64M-15 64V48L-9 58L-3 48V64M2 67L12 45M17 47V64M17 55H27M27 47V64", 2.6)
+    else:
+        for i in range(60):
+            tick(i*6, 141 if i % 5 == 0 else 163, 177, 5 if i % 5 == 0 else 2)
+        for i in range(1, 13):
+            number(i, 113*sin(radians(i*30)), -113*cos(radians(i*30)), 1.48)
+    for radius, colour in [(22, "#010101"), (19, "#404145"), (16, "#222327")]:
+        svg.append(f'<circle r="{radius}" fill="{colour}"/>')
+    svg.append('</g>')
+svg.append('</svg>')
+(Path(__file__).resolve().parents[1] / "art/turbo_dials.svg").write_text("\n".join(svg)+"\n")

@@ -1296,6 +1296,8 @@ var porsje_steering_links: Array[Dictionary] = []
 var moped_speed_needle: Node3D
 var quattro_speed_needle: Node3D
 var taxi_speed_needle: Node3D
+const TurboInstruments := preload("res://vehicles/turbo_instruments.gd")
+var turbo_instruments: TurboInstruments
 var patrol_speed_fill: MeshInstance3D
 var analog_speed_needle: Node3D
 var e33_tachometer_needle: Node3D
@@ -18147,6 +18149,8 @@ func _update_daylight(delta: float) -> void:
 		school_hour_hand.rotation.z = -clock_hours * TAU / 12
 		school_minute_hand.rotation.z = -fmod(clock_hours, 1.0) * TAU
 		tram.set_station_clocks(school_hour_hand.rotation.z, school_minute_hand.rotation.z)
+		if turbo_instruments:
+			turbo_instruments.set_clock(clock_hours)
 		if is_instance_valid(estate_clock_hour):
 			estate_clock_hour.rotation.z = school_hour_hand.rotation.z
 			estate_clock_minute.rotation.z = school_minute_hand.rotation.z
@@ -31559,6 +31563,7 @@ func _paired_lens_centers(lens: MeshInstance3D) -> Array[Vector3]:
 
 
 func _load_vehicle_model() -> void:
+	turbo_instruments = null
 	if wash_hall.mist.visible: _stop_wash()
 	if dumper_vehicle != null:
 		dumper_vehicle.detach_driver()
@@ -32333,6 +32338,12 @@ func _load_vehicle_model() -> void:
 	moped_speed_needle = vehicle_model.find_child("SpeedNeedle",true,false) if vehicle_index == PUCH_DAKOTA else null
 	quattro_speed_needle = vehicle_model.find_child("KvattroSpeedNeedle",true,false) if vehicle_index == QUATTRO else null
 	taxi_speed_needle = _fit_taxi_speed_needle() if vehicle_index == TAXI else null
+	if vehicle_index == TURBO_86:
+		var instruments := TurboInstruments.new()
+		if instruments.fit(vehicle_model):
+			turbo_instruments = instruments
+			instruments.set_clock(displayed_school_hour if is_finite(displayed_school_hour) else 12.0)
+			instruments.update(speed * 3.6, road_engine_load)
 	analog_speed_needle = vehicle_model.find_child("SpeedometerNeedle", true, false) if vehicle_index in [GULLWING, FAMILY_ESTATE, CLASSIC_FASTBACK] else null
 	estate_clock_hour = null
 	estate_clock_minute = null
@@ -42514,6 +42525,8 @@ func _update_porsje_engine_animation(delta: float) -> void:
 		porsje_oil_temperature.rotation_degrees.z = lerpf(angle, target_angle, 1.0 - exp(-delta / 45.0))
 
 func _update_road_speed_needles(metres_per_second: float) -> void:
+	if turbo_instruments:
+		turbo_instruments.update(metres_per_second * 3.6, road_engine_load)
 	if is_instance_valid(porsje_tachometer):
 		var rev_fraction := vehicle_audio.porsje_917_rev_fraction(metres_per_second)
 		porsje_tachometer.rotation_degrees.z = 270.0 * rev_fraction

@@ -1,0 +1,3 @@
+# Normalized instrument pointer. The spindle is at the origin and the tip at +Y.
+# Export with bob eval --out vehicles/turbo_pointer.obj tools/turbo_pointer.pipe
+Needle = extrude2d([(-.028,-.19),(.028,-.19),(.028,.22),(.014,.95),(0,1),(-.014,.95),(-.028,.22)],-.012,.012)

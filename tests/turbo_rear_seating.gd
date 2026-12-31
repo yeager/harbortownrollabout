@@ -68,7 +68,52 @@ func run() -> void:
 		quit(1)
 		return
 	print("PASS: Two compact rear seats")
+	check_instruments(game)
+	game._change_mission_vehicle(game.TAXI)
+	game._load_vehicle_model()
+	assert(game.turbo_instruments == null)
+	game._update_road_speed_needles(8.0)
+	print("Turbo instruments released on vehicle change.")
 	game._finish_quit(false)
+
+func check_instruments(game) -> void:
+	var cluster = game.turbo_instruments
+	assert(cluster != null)
+	var panel: Node3D = cluster.speedometer.get_parent()
+	assert(panel.find_children("Turbo dial tick*", "GeometryInstance3D", false, false).is_empty())
+	assert(panel.find_children("Turbo analog needle*", "MeshInstance3D", false, false).is_empty())
+	assert(panel.get_node("Turbo dial printing").mesh.get_surface_count() == 1)
+	assert(panel.find_children("Turbo gauge face*", "MeshInstance3D", false, false).is_empty())
+	assert(panel.get_node("Turbo dial printing").mesh.get_faces().size() == 5 * 40 * 9)
+	var hood := panel.get_node("Padded instrument hood") as MeshInstance3D
+	var case_bounds := hood.transform * hood.get_aabb()
+	assert(case_bounds.size.is_equal_approx(Vector3(.568, .178, .102)))
+	assert(cluster.tachometer.position.y > cluster.speedometer.position.y)
+	for ring: MeshInstance3D in panel.find_children("Turbo gauge bezel*", "MeshInstance3D", false, false):
+		var bezel := ring.transform * ring.get_aabb()
+		assert(case_bounds.intersects(bezel) and bezel.position.z < case_bounds.position.z)
+	for hand: MeshInstance3D in [cluster.tachometer, cluster.speedometer, cluster.hour, cluster.minute]:
+		assert(hand.get_aabb().end.y == 1.0)
+		assert(hand.position.z < panel.get_node("Turbo dial printing").get_aabb().position.z)
+	for speed in [0.0, 50.0, -50.0, 170.0, 340.0, 400.0]:
+		game._update_road_speed_needles(speed / 3.6)
+		var expected := -120.0 + 240.0 * minf(absf(speed) / 340, 1)
+		assert(absf(cluster.speedometer.rotation_degrees.z - expected) < .001)
+	game.road_engine_load = 0.0
+	game._update_road_speed_needles(10.0)
+	var revs: float = cluster.tachometer.rotation.z
+	var pressure: float = cluster.oil.rotation.z
+	var boost: float = cluster.boost.rotation.z
+	game.road_engine_load = 1.0
+	game._update_road_speed_needles(10.0)
+	assert(cluster.tachometer.rotation.z > revs and cluster.oil.rotation.z > pressure)
+	assert(cluster.boost.rotation.z > boost)
+	game.time_mode = 2
+	game.day_phase = .0625
+	game._update_daylight(0.0)
+	assert(absf(angle_difference(cluster.hour.rotation.z, deg_to_rad(45))) < .001)
+	assert(absf(angle_difference(cluster.minute.rotation.z, PI)) < .001)
+	print("Verified speed limits, reverse, load response and the 13:30 clock.")
 
 func bounds(car: Node3D, part: MeshInstance3D) -> AABB:
 	return (car.global_transform.affine_inverse() * part.global_transform) * part.get_aabb()

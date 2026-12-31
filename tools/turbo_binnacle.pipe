@@ -1,0 +1,4 @@
+# Dashboard hood seated inside the padded dashboard, metres in vehicle axes.
+# bob eval --out vehicles/turbo_binnacle.obj tools/turbo_binnacle.pipe
+_profile = [(-.284,.815),(.284,.815),(.284,.928),(.252,.952),(.128,.977),(.05,.993),(-.05,.993),(-.128,.977),(-.252,.952),(-.284,.928)]
+Hood = extrude2d(_profile | fillet2d(.027),.465,.567) | bevel(horizontal,.004,3) | smooth(55)

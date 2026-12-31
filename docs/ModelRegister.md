@@ -1,6 +1,6 @@
 # Runtime mesh source register
 
-343 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
+345 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
 
 ## Characters (32)
 
@@ -157,7 +157,7 @@
 | [wash_tower.glb](<../environment/wash_tower.glb>) | 2,004 | 4 | 0 |
 | [workboat_wheelhouse.obj](<../environment/workboat_wheelhouse.obj>) | 1,272 | — | — |
 
-## Vehicles (151)
+## Vehicles (153)
 
 | Source | Triangles | Materials | Images |
 | --- | ---: | ---: | ---: |
@@ -299,6 +299,8 @@
 | [tree_spade_reservoir.glb](<../vehicles/tree_spade_reservoir.glb>) | 116 | 1 | 0 |
 | [trionn_530.glb](<../vehicles/trionn_530.glb>) | 71,012 | 17 | 0 |
 | [tuk_tuk.glb](<../vehicles/tuk_tuk.glb>) | 15,058 | 7 | 0 |
+| [turbo_binnacle.obj](<../vehicles/turbo_binnacle.obj>) | 1,116 | — | — |
+| [turbo_pointer.obj](<../vehicles/turbo_pointer.obj>) | 24 | — | — |
 | [viarello_huntsman.glb](<../vehicles/viarello_huntsman.glb>) | 68,624 | 23 | 0 |
 | [voksmark_glimt.glb](<../vehicles/voksmark_glimt.glb>) | 12,276 | 6 | 0 |
 | [volva_sal.glb](<../vehicles/volva_sal.glb>) | 12,272 | 6 | 0 |
