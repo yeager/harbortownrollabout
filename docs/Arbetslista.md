@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Repair the rally coupe side panels](model-reviews/local-bodies.md#rally-coupe-side-panels). Checked both door numbers, side windows and rear lamps in the running game.
 - [x] [Fit the black coupe wheels and arch trim](model-reviews/local-bodies.md#black-coupe-wheels). Restored factory tracks, reduced glare and checked steering clearance.
 - [x] [Compare the silver sedan with the 1988 UK side view](model-reviews/vehicle-dimensions.md). Wheel trim remains uncertain.
 - [x] [Group fixed deck fittings on seven boats](test-reviews/marina-deck-fittings.md). Both wide views and the moving camera ran faster in both orders on Linux. The open boat close-up slowed slightly.

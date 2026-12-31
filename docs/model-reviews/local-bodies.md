@@ -15,7 +15,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [redx9](https://via.tt.se/pressmeddelande/537473/vagassistans-i-stockholm-firar-20-ar) | 72 | 65 | 78 | 58 | 62 | 66 | 58 | [Aligned amber lenses and replaced distorted cab and rear header lettering](#roadside-assistance-warning-panels). Still shares fire service equipment and tasks. |
 | [redg9](https://www.pinterest.com/pin/lafd-engine-27-kme-1500500-pumper--340725528035522066/) | 72 | 62 | 75 | 58 | 61 | 67 | 58 | Fitted axle spacing and stacked rear lamps. Repair distorted department lettering and lockers. |
 | [fireiq](https://salabrand.se/leverans-av-stegbil-typ-magirus-m32l-as-till-raddningstjanst-sydost-kalmar/) | 73 | 68 | 78 | 60 | 69 | 76 | 60 | [Fitted a working ladder, basket and six wheel openings](#ladder-truck-rescue). Refine the roof edge, shutter textures and deck fittings. |
-| [rallyec](#rally-coupe-rear-panel) | 74 | 63 | 72 | 57 | 60 | 61 | 57 | Rebuilt the rear plate, competition plaque and unlit lenses. Repair side lettering and glass. |
+| [rallyec](#rally-coupe-side-panels) | 74 | 72 | 77 | 63 | 65 | 64 | 63 | Replaced distorted side lettering and reduced window glare. Repair the open wheel houses, wing edge and opaque glazing. |
 | [e30](https://player.hu/auto-motor-2/bmw-m3-e30-sport-evolution-1990-red) | 72 | 59 | 74 | 60 | 69 | 67 | 59 | Lowered seat and [corrected red paint](#red-coupe-paint). Rebuild jagged arch edges and smooth rippled sills. |
 | [combine](https://www.claas.com/fr-fr/machines-agricoles/moissonneuses-batteuses/trion-600) | 77 | 72 | 81 | 70 | 68 | 81 | 68 | [Rebuilt side covers](#combine-side-covers) with clean returns and matching enamel. Check the grain tank and rear running gear. |
 | [gtpy](https://www.fendt.com/at/landmaschinen/traktoren/fendt-700-vario-gen6) | 72 | 65 | 78 | 60 | 66 | 59 | 59 | Aligned uneven hubs and rear lamps. Check hitch and winter attachment fit. |
@@ -253,3 +253,19 @@ The fitted muscleh tracks changed from 1370.0 mm to 1554.5 mm front and 1531.6 m
 Seven fixed 960 × 760 Linux Compatibility views with Godot NG 26443087b had identical draw counts before and after. Each wheel now uses 2100 triangles. No FPS gain established. With a 46° vertical field of view, camera at (−4, 1.95, −5) looking at (0, 0.68, 0) in vehicle coordinates, the bonnet sample at (230, 377) of size 110 × 36 dropped from 3009 to 1204 pixels with all three RGB channels above 240. The two dusk angles retained visible gold wheels.
 
 Provisional score 58 → 64. Sun glare still obscures the scoop and glass. The lower doors have uneven colour and the shell still has open boundaries and non-manifold edges. The local menu image and fitted GLB stay outside Git.
+
+## Rally coupe side panels
+
+Compared the [right-facing short rally car](https://commons.wikimedia.org/wiki/File:W-Roehrl_(7).jpg) and the [opposite side at the Ignition Festival](https://commons.wikimedia.org/wiki/File:1985_Audi_Sport_Quattro_S1_E2.jpg). Both have a warm yellow belt, a competition number towards the front of the door, a graphic behind it and a dark inlet ahead of the rear arch. The harbour pennant, chequers and 27 are original game graphics. The references illustrate different entries.
+
+Extended the rear texture to 800 × 512 with a side elevation below the original panel. Reverse only the number field across the car so both doors read 27. The side glass has a separate tint and roughness response. The first attempt cut across the narrowing cabin. The second follows the sill, pillars and roof. The panes remain opaque. The inlet is painted. The local menu thumbnail uses the fitted exterior.
+
+### Linux visual checks
+
+Godot NG 26443087b, Compatibility, AMD Raphael at 960 × 760, seed 74. Compare the same fitted shell on card 27 before and after the change. Centre two orthographic cameras on the shell bounds from ±6 m along X with 3.8 m vertical span. Also check the rear with four lamp states, the front and six perspective angles including two at dusk.
+
+- Compare dark strokes with every channel below 60 in 84 × 52 crops at (494,386) and (382,386). Before, neither side had a number. The final masks have IoU 0.970 without flipping. This measures agreement across doors only.
+- In the 95 × 41 window crops at (405,288) and (460,288), the worst adjacent row mean change fell from 56.5 and 49.6 levels in the first attempt to 2.4 and 1.7. The original had 14.3 and 14.2.
+- For brakes, reverse with left signal and right signal alone, the rear lamp masks against the original each retained IoU 1.0 at the previous threshold. Whole-scene draw counts varied across launches. No performance gain established.
+
+The provisional score rose from 57 to 63. Light still shows through the open arches and the windscreen has baked lettering.

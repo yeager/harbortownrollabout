@@ -56,6 +56,30 @@ void fragment() {
 	}
 	float side = local.x*2.0-1.0;
 	float x = abs(side);
+	if (rally_livery && x > 0.54) {
+		// Side elevation centred on the shell bounds, in pixels at 200 px/m.
+		vec2 p = vec2(480.0, 150.0) + (vec2(0.5) - local.zy) * span.zy * 200.0;
+		if (x > 0.69 && p.y > 110.0 && p.y < 250.0 && p.x > 96.0 && p.x < 817.0) {
+			if (side < 0.0 && p.x > 487.0 && p.x < 585.0 && p.y > 134.0 && p.y < 214.0) {
+				p.x = 1072.0 - p.x;
+			}
+			vec4 mark = texture(rally_panel, (p + vec2(-80.0,240.0))/vec2(800.0,512.0));
+			mark.a *= 1.0-smoothstep(0.52,0.83,abs(rear_facing));
+			mark.rgb *= vec3(0.88,0.87,0.85);
+			ALBEDO = mix(ALBEDO, mark.rgb, mark.a);
+			METALLIC *= 1.0-mark.a;
+			ROUGHNESS = mix(ROUGHNESS,0.42,mark.a);
+			NORMAL_MAP_DEPTH *= 1.0-mark.a;
+		} else if (p.y < 124.0 && p.y > 46.0 && p.x > 255.0 && p.x < 549.0) {
+			float sill = 110.0 + (p.x-255.0)*0.051;
+			float top = max(49.0,max(337.0-0.91*p.x, p.x-450.0));
+			float pane = smoothstep(0.0,4.0,min(sill-p.y,p.y-top)) * smoothstep(4.0,9.0,abs(p.x-382.0));
+			ALBEDO = mix(ALBEDO,vec3(0.074,0.135,0.183)+base*0.10+vec3(0.055)*(1.0-smoothstep(48.0,108.0,p.y)),pane);
+			ROUGHNESS = mix(ROUGHNESS,0.34,pane);
+			METALLIC *= 1.0-pane;
+			NORMAL_MAP_DEPTH *= 1.0-pane;
+		}
+	}
 	if (blue_coupe) {
 		// Blue enamel and plated trim share a high metallic channel in this scan.
 		float enamel = smoothstep(0.025, 0.12, base.b - base.r);
@@ -94,7 +118,7 @@ void fragment() {
 	if (local.z > rear_depth) {
 		// Project the competition panel onto the existing wing support.
 		if (rally_livery && rear_facing > 0.3 && local.z > 0.94 && local.y > 0.62 && local.y < 0.88 && abs(side) < 0.65) {
-			vec4 mark = texture(rally_panel, vec2(local.x, (1.0-local.y)*600.0/350.0));
+			vec4 mark = texture(rally_panel, vec2(local.x, (1.0-local.y)*600.0/512.0));
 			ALBEDO = mix(ALBEDO, mark.rgb, mark.a);
 			ROUGHNESS = mix(ROUGHNESS, 0.39, mark.a);
 			NORMAL_MAP_DEPTH *= 1.0-mark.a;

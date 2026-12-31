@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="350" viewBox="0 0 800 350">
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="512" viewBox="0 0 800 512">
   <!-- Rear elevation in the same 800 by 600 units as the lamp rectangles. -->
   <defs>
     <linearGradient id="white" x1="0" y1="0" x2="0" y2="1">
@@ -35,4 +35,36 @@
   </g>
   <path fill="#f3bd20" d="M145 199h510v25H145z"/>
   <path fill="#262931" d="M154 204h88l-9 15h-79zm95 0h13l-9 15h-13zm397 0h-88l9 15h79zm-95 0h-13l9 15h13z"/>
+  <!-- Side elevation at 200 pixels per metre. The door number reverses its
+       projection on the far side. Keep its frame symmetric about x=536. -->
+  <g transform="translate(-80 240)">
+    <path fill="#f3f2e9" d="M101 115L376 120V208H327C309 145 206 146 179 206H102Z"/>
+    <path fill="#ffbe14" d="M101 115L376 120V148L101 144Z"/>
+    <path fill="#20222a" d="M102 143L376 147V150L102 146Z"/>
+    <path fill="#1d2126" d="M114 121H190L183 137H114ZM197 121H211L204 137H190ZM218 121H226L219 137H211Z"/>
+    <path fill="#f1eee5" d="M120 124H127V131H120ZM127 131H134V138H127ZM134 124H141V131H134ZM141 131H148V138H141Z"/>
+    <path fill="#2c3036" d="M241 129L352 130L349 138L238 137ZM111 153H161L156 160H111ZM111 164H150L145 171H111Z"/>
+    <path fill="#ffbe14" d="M106 195H174L166 212H107Z"/>
+    <!-- Inlet behind the door, with a bright edge and a recessed grille. -->
+    <path fill="#242328" stroke="#6b6864" stroke-width="2" d="M334 151L367 128V224L334 217Z"/>
+    <path fill="none" stroke="#525259" stroke-width="2" d="M340 156H363M340 166H363M340 176H363M340 186H363M340 196H363M340 206H363"/>
+    <path fill="#f6f5eb" d="M385 125L597 131L600 218L385 213Z"/>
+    <path fill="#ffbf13" d="M385 124L597 130V154L385 149Z"/>
+    <path fill="#302d28" d="M433 134H464L460 140H433Z"/>
+    <path fill="#21242a" d="M385 148L599 153V156L385 151Z"/>
+    <!-- Harbour pennant with a white anchor and two waves. -->
+    <path fill="#b01b31" stroke="#fff4e2" stroke-width="2" d="M431 145L466 196H396Z"/>
+    <g fill="none" stroke="#fff4e2" stroke-width="3">
+      <circle cx="431" cy="162" r="3"/>
+      <path d="M431 165V185M422 170H440M417 176Q431 194 445 176M410 190H452"/>
+    </g>
+    <rect x="489" y="136" width="94" height="76" rx="2" fill="#faf9ef" stroke="#24242a" stroke-width="2"/>
+    <path fill="#bd1934" d="M490 137H582V153H490Z"/>
+    <path fill="#fff5df" d="M496 139H502V145H496ZM502 145H508V151H502ZM508 139H514V145H508ZM558 139H564V145H558ZM564 145H570V151H564ZM570 139H576V145H570Z"/>
+    <path fill="#16181d" d="M503 158H534L531 181L512 192L511 196H530L528 206H498L501 186L521 175L522 168H501ZM540 158H573L572 168L550 206H537L559 168H538Z"/>
+    <path fill="#ffbf13" d="M378 227H608V246H378Z"/>
+    <path fill="#2d2b2a" d="M406 232H539L536 238H403ZM546 232H560L557 238H543ZM567 232H577L574 238H564Z"/>
+    <path fill="#fcc11e" d="M607 134L742 141L764 159L610 151Z"/>
+    <path fill="#23252a" d="M611 151L734 154Q757 153 780 179L816 217L805 214L771 181Q752 160 733 160L611 155Z"/>
+  </g>
 </svg>

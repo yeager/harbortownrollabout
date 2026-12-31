@@ -902,6 +902,10 @@ func check_driving(game) -> void:
 				quit(1)
 				return
 			if rally:
+				if panel.get_size() != Vector2(800, 512) or not panel.get_image().has_mipmaps():
+					printerr("Rally side and tail markings require the full mipmapped atlas")
+					quit(1)
+					return
 				var frame: Vector4 = finish.get_shader_parameter("rear_frame")
 				var housing := Rect2(frame.x-frame.z, frame.y-frame.w, frame.z*2, frame.w*2)
 				for lamp in ["rear_glass", "rear_reverse", "rear_indicator"]:
