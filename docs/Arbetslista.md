@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Skip unreachable junctions before obstacle scans](test-reviews/traffic-lane-scan-20261227.md#bounding-the-upcoming-route). Traffic CPU medians fell 3.3–3.4% on Linux. Rendered FPS remained inconclusive.
 - [x] [Check seven additional vehicle references and measure the silver sedan below its mirrors](model-reviews/vehicle-dimensions.md#reference-checks).
 - [x] [Test sleeve batching and junction shortlists and retain the existing traffic implementation](test-reviews/traffic-sleeves-and-junctions.md).
 - [x] [Compare 135 vehicle configurations with online references and fit seven classic bodies](model-reviews/vehicle-dimensions.md).

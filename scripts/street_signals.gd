@@ -174,10 +174,24 @@ func junction_queue_gap(pos: Vector3, heading: Vector3, reach: float, length: fl
 	var route_length := route.get_baked_length() if route else 0.0
 	if obstacles.is_empty() or heading.is_zero_approx():
 		return nearest
+	# Linear baked distance bounds travel between samples. A wrapped open
+	# route can jump across the whole city, so scan every chord there.
+	var can_skip := route_length > 0 and distance >= 0.0 and distance + JUNCTION_LOOKAHEAD < route_length \
+			and route_length < 4096.0 and route.get_baked_points().size() <= 8192
+	# Every sampled point lies at most half the lookahead from the midpoint
+	# along the curve. Allow two metres for baked length rounding, then include
+	# the displaced car so the convex box also covers the first chord.
+	var corridor := AABB()
+	if can_skip:
+		var middle := route.sample_baked(distance + JUNCTION_LOOKAHEAD * .5)
+		middle.y = 0
+		corridor = AABB(middle, Vector3.ZERO).grow(JUNCTION_LOOKAHEAD * .5 + 2.0).expand(start).grow(.01)
 	var approach_cell := _junction_approach_cell(start)
 	for index: int in junction_approach_grid.get(approach_cell, []):
 		var zone := junction_boxes[index]
 		if zone.has_point(start) or not junction_approach_boxes[index].has_point(start):
+			continue
+		if can_skip and not corridor.intersects(zone):
 			continue
 		var vicinity := zone.grow(length + half_width + 1.0)
 		var approach: float = INF
@@ -187,10 +201,6 @@ func junction_queue_gap(pos: Vector3, heading: Vector3, reach: float, length: fl
 		if route_length > 0:
 			if not _has_junction_obstacle(vicinity, obstacles):
 				continue
-			# Linear baked distance bounds travel between samples. A wrapped open
-			# route can jump across the whole city, so scan every chord there.
-			var can_skip := distance >= 0.0 and distance + JUNCTION_LOOKAHEAD < route_length \
-					and route_length < 4096.0 and route.get_baked_points().size() <= 8192
 			# Always test the first chord from the actual (possibly displaced) car.
 			var previous := start
 			var step := 1

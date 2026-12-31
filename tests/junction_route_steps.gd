@@ -22,6 +22,14 @@ func _initialize() -> void:
 	gap = signals.junction_queue_gap(Vector3(3, 0, 0), Vector3.LEFT,
 			0, 3, 1, obstacles, route, 0, true, blocker)
 	assert(absf(gap - 2.75 / 56.5) < .001 and blocker == obstacles)
+	# The entire baked lookahead is on the far side of the junction. Only
+	# the chord from the displaced car crosses it, even on an elevated lane.
+	route.set_point_position(0, Vector3(20, 40, 0))
+	route.set_point_position(1, Vector3(100, 40, 0))
+	gap = signals.junction_queue_gap(Vector3(-5, 40, 0), Vector3.RIGHT,
+			0, 3, 1, obstacles, route, 0, true, blocker)
+	assert(absf(gap - 4.75 / 26.0) < .001 and blocker == obstacles)
+	route.set_point_position(0, Vector3(-54.5, 0, 0))
 	route.set_point_position(1, Vector3(60, 0, 20))
 	gap = signals.junction_queue_gap(route.get_point_position(0), Vector3.RIGHT,
 			0, 3, 1, obstacles, route, 0, true, blocker)

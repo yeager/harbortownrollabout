@@ -313,3 +313,40 @@ The two Linux Compatibility drives under llvmpipe produced identical 1,210-step 
 Starting from 95d78781, try reading a PackedVector3Array of obstacle positions before copying a Transform3D. Update the centres on forward and reverse motion. Retain the full transform for lane candidates and stopped queue checks. The existing snapshot also serves turn samples, so this extra array requires its own setup.
 
 On Linux Godot NG 26443087b, seed 74, night drive, 16 city and four avenue actors, ten warmup steps and 600 samples per version. ABBA BAAB changed median traffic update time from 1.832 to 1.835 ms and total time from 1097.582 to 1099.255 ms. Inverse order changed the median from 1.810 to 1.807 ms and the total from 1020.894 to 1022.411 ms. Both motion digests matched across the 128.81 m runs. Both totals increased, so keep the original snapshot.
+
+## Bounding the upcoming route
+
+Baseline 1a1ce6bd, Linux on Ryzen 9 9950X3D, Godot NG 26443087b. The rejected parked shortlist copied obstacles for every query. Instead, rule out junctions the next 55 m of the curve cannot touch before reading the obstacle array.
+
+On linear baked curves, the path distance from the middle sample to either end is 27.5 m. No individual horizontal axis can move farther than that. Use the existing two-metre allowance for baked distance rounding under the same length and point-count limits. Expand the box to include the actual car and pad by 1 cm for boundary contact. Every chord between those points stays in the box, including the first chord of a displaced car. Straight rays, wrapping routes, negative offsets and curves outside the precision limits retain their original scans. No persistent route data or invalidation hooks.
+
+### Traffic CPU time
+
+Seed 74, night drive, full throttle, radio disabled, 60 Hz simulation, CPUs 0–7 and 16–23. A temporary signal subclass alternated the previous implementation (A) and the new query (B) by step. Ten settling steps, then 600 measured steps per implementation in each run. Both orders covered 128.81 m and reproduced the baseline player, 16 traffic vehicles, pedestrians and four tram cars.
+
+| Order | Median ms A / B | p95 ms A / B | Total ms A / B |
+| --- | --- | --- | --- |
+| ABBA BAAB | 1.860 / 1.799 | 2.016 / 1.953 | 1077.665 / 1046.547 |
+| BAAB ABBA | 1.864 / 1.800 | 2.078 / 1.992 | 1094.916 / 1060.055 |
+
+### Rendered drive
+
+Daylight, fixed 960 × 760 Compatibility on integrated AMD Raphael under Weston and Xwayland, UI hidden, adaptive resolution and VSync disabled. Measure wall time from the start of the fixed update through the frame post-draw signal. Each launch settles for 96 frames and measures two blocks of 256 frames, reversing the alternating order at the midpoint. The second launch inverts both orders. Each cell below represents 128 frames.
+
+| Launch and block | Median ms A / B | p95 ms A / B | Mean ms A / B |
+| --- | --- | --- | --- |
+| 1 · 1 | 50.529 / 50.640 | 74.592 / 76.709 | 53.876 / 53.711 |
+| 1 · 2 | 46.580 / 43.583 | 71.791 / 67.733 | 47.918 / 46.646 |
+| 2 · 1 | 47.306 / 48.152 | 75.606 / 73.004 | 49.379 / 51.231 |
+| 2 · 2 | 48.932 / 48.484 | 64.400 / 70.008 | 49.653 / 49.651 |
+
+Pooled mean frame time moved from 50.206 to 50.310 ms (19.92 to 19.88 FPS).
+The two launches disagree on the direction of the frame time change. Keep the 3.3–3.4% traffic median reduction as a CPU improvement only. This evidence establishes neither a rendered frame rate gain nor Windows performance.
+
+### Behavior
+
+The comparison with the previous query matched gaps and first blockers in 65,536 cases, including 3,055 finite gaps. Seed 14791, 2,048 queries per route on the 16 city routes and 16 synthetic curves. The latter included different bake intervals, slopes and a route over 4 km. Alternate the clear-entry requirement with five randomized obstacle boxes and offsets spanning the wrap.
+
+The extended junction_route_steps scenario covers a displaced car whose first chord crosses a junction entirely outside the baked lookahead box. The junction_queue, junction_bumper_release, traffic_turn_probe_cache and traffic_network_contacts scenarios also passed.
+
+The everyday_traffic scenario reported zero moving and parked overlap. A separate 1,210-step graphical replay matched the baseline movement digest and all 960 × 760 RGB values at steps 125, 350, 600, 779, 930 and 1209. Reviewed the six views across the fire station junction, crosswalks and bridge approach.
