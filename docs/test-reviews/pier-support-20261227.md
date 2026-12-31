@@ -37,3 +37,22 @@ Both runs reproduced the player, pedestrian, traffic and tram traces above. Medi
 The street_tram test checks 16 points 2 mm inside the four platform corners and passed along with tram_meetings. A temporary grid probe compared the two limits at 31 × 283 points around each station at Y = 0, 0.29 and −1 m. All 105,276 results agreed, including missing surfaces.
 
 In the first Xvfb Compatibility pass, seven pixels near a distant signal differed at one stop and a train obscured part of another view. Repeat with scene processing disabled and a closer camera. Recompute the walker height at each stop for control, candidate and restored control. All four 960 × 760 triplets matched exactly in RGB using llvmpipe.
+
+## Ground checks between the two rows of stops
+
+At f460efe5, the stroller moved on every one of 650 driving steps. Keep all six height probes and the full wheel fit. Instead, use the four corners already projected onto world Y = 0 for each platform. The most central Z coordinate in each row, padded inward by 1 cm, bounds a strip that no projected platform can reach. If the rows overlap or any projection is unsafe, the strip is empty. Queries above and below Y = 0 keep the full tilted-platform check.
+
+On Linux Godot NG 26443087b, seed 74, start driving with mouse throttle and record the points passed from _foot_height to platform_height over 650 process steps at 60 Hz. The eastern limit left 3,900 of 16,948 points to search. The strip excluded another 2,600. Replay the same trace against the previous method and the revised method with the same station nodes and ramp heights. Discard four warm-up replays per order and measure 24 replays per method per order.
+
+| Order (A previous, B revised) | Median µs per trace A / B | p95 µs A / B | Total ms A / B |
+| --- | ---: | ---: | ---: |
+| BAAB | 2598 / 2264 | 3027 / 3289 | 63.699 / 58.938 |
+| ABBA | 2552 / 2113 | 3673 / 3577 | 67.490 / 57.453 |
+
+The median saving amounts to roughly 0.5–0.7 µs per driving step for these queries. Tail latency varied. This isolated CPU measurement cannot establish an FPS improvement or predict Windows performance.
+
+All 105,276 comparisons against the previous method agreed, including missing surfaces. Sample a 31 × 283 grid at 10 cm intervals around the local centre of each stop, then set world Y to 0, 0.29 and −1 m.
+
+[Six game views](../verification/platform-support.jpg) show the four stops and two points within the strip. Freeze simulation and recompute the actor height with the strip disabled, enabled and disabled again. OpenCV found identical RGB pixels in each 960 × 760 triplet under Compatibility on llvmpipe. Two extra triplets from the opposite side cleared a foreground pole and tram, also with exact matches. The sheet uses the clearer angles. These static poses check ground height only.
+
+The street_tram, tram_meetings and pedestrian_aid_wheels scenarios passed. The moving stroller reported 0.000 m maximum contact error at the crossing and dropped kerb at the test's printed precision.

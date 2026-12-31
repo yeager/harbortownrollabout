@@ -43,6 +43,11 @@ func verify() -> void:
 	if absf(migrated - (train.stops[0] + train.stops[1]) * .5) > .001:
 		fail("An older save must resume on the same interstation leg")
 		return
+	# The fast path must leave both rows of platforms reachable.
+	var platform_gap: Vector2 = train.ground_platform_gap
+	if platform_gap.x >= 0.0 or platform_gap.y <= 0.0:
+		fail("The central street should be clear of projected tram platforms")
+		return
 	for i in train.stations.size():
 		var station: Node3D = train.stations[i]
 		# Check the walking query just inside every platform corner, including tilted stops.
@@ -52,7 +57,9 @@ func verify() -> void:
 				var up := station.global_basis.y
 				ground -= up * (ground.y / up.y)
 				ground.y = 0.0
-				assert(is_finite(train.platform_height(ground)))
+				if (ground.z > platform_gap.x and ground.z < platform_gap.y) or not is_finite(train.platform_height(ground)):
+					fail("Missing ground support at a projected platform corner")
+					return
 		var walkway := station.get_node_or_null("Platform median walkway") as MeshInstance3D
 		if walkway == null:
 			fail("Missing paved pedestrian approach at stop " + str(i))
