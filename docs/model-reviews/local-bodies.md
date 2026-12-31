@@ -2,11 +2,23 @@
 
 The local source launcher looks for a private Vehicle-body-reviews/Road directory next to the source checkout. Set HARBORTOWN_VEHICLE_BODIES to an empty string to disable it. Exported games keep the stock models. Keep downloads, derivatives, screenshots and source identifiers outside the repository.
 
-Each fitted road GLB needs a matching PNG. Use the numbered arrow on a vehicle card to switch bodies for the current session. Twelve cards default to a replacement. Twenty-two additional exterior choices share existing cards, physics, save IDs and missions. The station display and emergency response SUV use the default local patrol shell. Other parked vehicles and traffic retain their original meshes. Cockpit view, opening the equipment locker and the vintage tractor's winter equipment use the original body.
+## Replacement cards
+
+The local gallery offers 34 fitted road choices across 23 cards. Twelve cards drop their original exterior from selection when the local replacement is available. The arrow appears only when at least two choices remain. Each fitted road GLB needs a matching PNG.
+
+| Local menu | Cards |
+| --- | --- |
+| Single replacement | Luxury SUV, Sports sedan, Electric sedan, Garbage truck, Family estate, Ladder truck, Supercar, V12 grand tourer |
+| Multiple local choices without the original | Fire engine, Police SUV, Track coupe, Camper van |
+| Distinct original plus local additions | Road IDs 0, 7, 8, 17, 19, 21, 27, 69, 72, 81 and 82 |
+
+Vehicle IDs, favorites, save files, physics and missions stay on the host. A card with no usable local pair keeps its original preview and vehicle. The original assets also supply the cockpit, equipment locker and certain winter implements. The station display and emergency response SUV use the default local patrol shell. Other parked vehicles and traffic retain their original meshes.
+
+Godot NG 26443087b on Linux passed the picture menu drive for all 34 local choices and a separate run with local bodies disabled for 86 road IDs and three special activities. A partial installation checked missing previews, missing bodies, a single patrol option and the additional ambulance. Two graphical checks in the Swedish emergency tab at 960 × 760 confirmed both patrol previews and the single ladder truck choice.
 
 ## Police SUV variants and exterior markings
 
-The first choice is the local patrol body. The second uses the civilian SUV with a separate police preview, localized door lettering, a roof bar and a blue and yellow wrap. The third restores the stock body. A missing variant preview skips that choice. Exterior wheel centres on the second choice are 2.975 m apart along the vehicle. Cockpit view restores the host wheel setup. The yard and response vehicles reuse the patrol mesh with separate lamp parameters.
+The first choice is the local patrol body. The second uses the civilian SUV with a separate police preview, localized door lettering, a roof bar and a blue and yellow wrap. Cycling again returns to the first patrol body. A missing variant preview skips that choice. Exterior wheel centres on the second choice are 2.975 m apart along the vehicle. Cockpit view restores the host wheel setup. The yard and response vehicles reuse the patrol mesh with separate lamp parameters.
 
 Visual references include the [Swedish police SUV](https://www.sverigesradio.se/artikel/kameror-inne-och-ute-sa-ser-polisens-nya-bilar-ut), [civilian SUV proportions](https://www.cars.com/research/bmw-x5_m-2020/) and the vehicle families below. The private review covered 28 local models in front, rear and side views. It removed visible manufacturer markings from 24 working copies, including the raised grille emblem on the patrol body. Service markings and ARASH plates remain. All 26 road previews were rendered again with environmental occlusion disabled. Small markings on hidden faces and interiors remain unverified.
 

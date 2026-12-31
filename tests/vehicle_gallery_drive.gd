@@ -967,23 +967,28 @@ func check_driving(game) -> void:
 			if unit.traffic.has("patrol_finish"):
 				check_permanent_shell(unit.traffic.model, unit.traffic.model.get_node("Local patrol exterior"))
 		assert(game.emergency_traffic.any(func(unit): return unit.traffic.has("patrol_finish")))
-		# Return each card to its original image for the standard atlas checks.
 		road_indices.clear()
+		var replacements := [2, 3, 6, 9, 12, 13, 24, 30, 36, 45, 53, 84]
 		for id in game.local_bodies.BODIES:
 			var card: Button = game.vehicle_selector.get_child(game._road_card(id))
 			var cycle := card.get_node_or_null("Body") as Button
-			if not cycle:
-				printerr("Missing local vehicle choices on ",card.text)
+			var keys: Array = game.local_bodies.BODIES[id]
+			if (cycle != null) != (keys.size() > 1) or ("" in keys) == (id in replacements):
+				printerr("Incorrect local body choices on ", card.text)
 				quit(1)
 				return
-			for key in game.local_bodies.BODIES[id]:
+			for key in keys:
+				if game.local_bodies.selected.get(id) != key:
+					printerr("Incorrect selection order on ", card.text)
+					quit(1)
+					return
 				if not key.is_empty():
 					road_indices.append(id)
 					local_keys.append(key)
-				if game.local_bodies.selected[id] != "":
+				if cycle:
 					cycle.pressed.emit()
-			if game.local_bodies.selected[id] != "" or game.local_bodies.shell != null and game.vehicle_index == id:
-				printerr("Could not restore the original body on ",card.text)
+			if game.local_bodies.selected[id] != keys[0]:
+				printerr("Could not restore the default body on ", card.text)
 				quit(1)
 				return
 	var filtered := not road_indices.is_empty()
@@ -997,8 +1002,23 @@ func check_driving(game) -> void:
 		return
 	var regions := {}
 	var site_pictures := {}
+	var local_legacy := 0
+	var local_extra := 0
 	for tile: Button in game.vehicle_selector.get_children():
 		var index := tile.get_index()
+		var road_id: int = tile.get_meta("road_id", -1)
+		var key: String = game.local_bodies.selected.get(road_id, "")
+		if not key.is_empty():
+			var preview := Image.load_from_file(game.local_bodies.folder.path_join(key + ".png"))
+			if not tile.icon or not preview or tile.icon.get_image().get_data() != preview.get_data():
+				printerr("Wrong local preview on ", tile.text)
+				quit(1)
+				return
+			if index < legacy_tiles:
+				local_legacy += 1
+			else:
+				local_extra += 1
+			continue
 		if index >= legacy_tiles:
 			var workplace: Dictionary
 			if tile.has_meta("road_id"):
@@ -1030,7 +1050,7 @@ func check_driving(game) -> void:
 			quit(1)
 			return
 		regions[picture.region] = true
-	if regions.size() != legacy_tiles or regions.size() + site_pictures.size() != expected_tiles:
+	if regions.size() + local_legacy != legacy_tiles or legacy_tiles + site_pictures.size() + local_extra != expected_tiles:
 		printerr("Gallery picture coverage mismatch")
 		quit(1)
 		return
