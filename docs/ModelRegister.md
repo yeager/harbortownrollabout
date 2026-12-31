@@ -353,7 +353,7 @@ See [optional fleet scores](model-reviews/local-bodies.md#visual-review).
 | [roadster.glb](<../vehicle_bodies/roadster.glb>) | 56,855 | 3 | 3 |
 | [rtea.glb](<../vehicle_bodies/rtea.glb>) | 56,937 | 4 | 3 |
 | [silverm.glb](<../vehicle_bodies/silverm.glb>) | 48,418 | 3 | 3 |
-| [slate.glb](<../vehicle_bodies/slate.glb>) | 49,056 | 2 | 3 |
+| [slate.glb](<../vehicle_bodies/slate.glb>) | 49,076 | 3 | 4 |
 | [stripes.glb](<../vehicle_bodies/stripes.glb>) | 49,055 | 2 | 3 |
 | [sun.glb](<../vehicle_bodies/sun.glb>) | 49,056 | 2 | 3 |
 | [touring.glb](<../vehicle_bodies/touring.glb>) | 40,900 | 3 | 3 |
