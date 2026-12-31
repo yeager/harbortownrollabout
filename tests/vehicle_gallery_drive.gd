@@ -4,6 +4,20 @@ extends SceneTree
 func _initialize() -> void:
 	call_deferred("check_gallery")
 
+func check_permanent_shell(host: Node3D, shell: Node3D) -> void:
+	assert(shell and host.is_ancestor_of(shell))
+	var hidden := 0
+	var live := 0
+	for part: GeometryInstance3D in host.find_children("*", "GeometryInstance3D", true, false):
+		if shell.is_ancestor_of(part):
+			assert(part.layers and part.is_transform_notification_enabled())
+			live += 1
+		elif not part.layers and part.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			assert(not part.is_transform_notification_enabled(), String(part.name))
+			hidden += 1
+	assert(hidden > 0 and live > 0)
+
+
 func check_roadside_flash(game, finish: ShaderMaterial) -> bool:
 	var carrier := game.local_bodies.shell.find_child("Roadside carrier", true, false) as MeshInstance3D
 	var board: ShaderMaterial
@@ -918,7 +932,12 @@ func check_driving(game) -> void:
 			return
 		assert(game.local_bodies.selected[game.XC60_POLICE] == "patrol")
 		var yard_suv := game.find_child("VolvaPatrolSUV", true, false) as Node3D
-		assert(yard_suv.has_node("Local patrol exterior"))
+		check_permanent_shell(yard_suv, yard_suv.get_node("Local patrol exterior"))
+		check_permanent_shell(game.helicopter, game.helicopter.get_node("Local patrol fuselage"))
+		check_permanent_shell(game.medical_helicopter, game.medical_helicopter.find_child("Local medical fuselage", true, false))
+		for unit in game.emergency_traffic:
+			if unit.traffic.has("patrol_finish"):
+				check_permanent_shell(unit.traffic.model, unit.traffic.model.get_node("Local patrol exterior"))
 		assert(game.emergency_traffic.any(func(unit): return unit.traffic.has("patrol_finish")))
 		# Return each card to its original image for the standard atlas checks.
 		road_indices.clear()
@@ -1300,6 +1319,12 @@ func check_driving(game) -> void:
 					quit(1)
 					return
 				for wheel in fitted:
+					if wheel.mesh.mesh.get_surface_count() > 1:
+						assert(wheel.mesh.material_override == null)
+						var bounds: AABB = wheel.mesh.get_aabb()
+						assert(absf(bounds.size.y * .5 - wheel.radius) < .002)
+						assert(absf(bounds.size.z * .5 - wheel.radius) < .002)
+						assert(wheel.mesh.get_active_material(0).roughness > wheel.mesh.get_active_material(1).roughness)
 					if not wheel.mesh.visible or wheel.mesh.get_parent() != wheel.pivot \
 							or not is_equal_approx(wheel.pivot.get_meta("radius"),wheel.radius):
 						printerr("Vintage wheel detached from its rolling pivot")

@@ -18,7 +18,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 
 | Key and reference | Shape | Detail | Colour | Material | Likeness | Integration | Score | Change and remaining work |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
-| [rtea](https://www.tamarvintagetractors.co.uk/product-page/massey-harris-22-2) | 76 | 65 | 81 | 60 | 73 | 68 | 60 | Fitted narrow front wheels, seat and steering. Clean up rim edges and hood lettering. |
+| [rtea](https://www.tamarvintagetractors.co.uk/product-page/massey-harris-22-2) | 78 | 70 | 81 | 66 | 73 | 68 | 66 | [Rebuilt wheels](#vintage-tractor-wheels). Inspect pedal reach and aged paint. |
 | [monsterst](https://bigfoot-4x4.myshopify.com/pages/bigfoot-19) | 72 | 69 | 80 | 62 | 61 | 72 | 61 | [Recessed rims and corrected width](#blue-pickup-rims). Check the tall cab and distorted graphics. |
 | [redx9](https://via.tt.se/pressmeddelande/537473/vagassistans-i-stockholm-firar-20-ar) | 75 | 72 | 80 | 64 | 68 | 66 | 64 | [Rebuilt the rear as a roadside warning board](#roadside-warning-board). Still shares fire service tasks. Clean the cab markings and panel seams. |
 | [redg9](https://www.flickr.com/photos/34249366%40N03/8715311203/) | 72 | 71 | 79 | 63 | 70 | 67 | 63 | [Restored lettering and lockers](#us-pumper-side-panels). Refine the pump controls and window seals. |
@@ -77,6 +77,14 @@ Linux Radeon Compatibility, pinned editor, 960 × 760, paused city, 14 m camera 
 | Rear quarter | 4.999 | 4.759 | 202 → 174 |
 
 Two additional night views were checked alongside daytime comparisons and OpenCV difference images. The 18-body driving test, tractor grit and refuse collection scenarios passed. The first van light probe exposed missing native brake materials. The fitted vehicles now use brake and reverse signals even on hosts with painted lamps. Repeated rear captures showed red changes on both sides of both vans and the refuse truck.
+
+### Vintage tractor wheels
+
+The previous left and right rear shells had different openings on their inner faces. Pieces of the steering assembly also turned with the front tyres. The [Tamar Vintage reference](https://www.tamarvintagetractors.co.uk/product-page/massey-harris-22-2) guided the narrow front profile, recessed red wheel centres and rear tread. The private replacement uses ribbed fronts and 32 alternating traction bars per rear wheel. Six front and eight rear steel fasteners per hub share a material separate from the enamel and rubber. Recess shading follows the wheel profile. The solid centres are a design choice. Exact hub dimensions and original bolt patterns remain estimates.
+
+The GLB contains 56,937 triangles, down from 56,951. The four wheels now use twelve material surfaces rather than four. The validator reported zero errors and one tangent generation warning on the unchanged body. Straight-on OpenCV masks measured the background visible inside 96% of the rolling radius. This included intentional gaps around the old centres. On the right rear inner face the background fraction fell from 29.04% to below 0.01%. The revised mesh bounds match the 0.604 m and 0.969 m rolling radii within 1 mm. The higher material score reflects the separate finishes. The earlier frame timings above predate this change.
+
+The pinned Linux editor loaded the final GLB on the tractor. Eight matched views included both sides, a low view at 0.56 radians of steering and two rear views. Silhouette IoU against the previous fit ranged from 0.949 to 0.980. This checks the extent of the change, not photographic likeness. The 26-choice drive scenario checked the rolling pivots and cockpit restoration.
 
 ## Blue monster truck lighting
 

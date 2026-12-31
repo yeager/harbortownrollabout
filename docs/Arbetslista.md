@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Skip render updates for permanently hidden emergency vehicle geometry](test-reviews/hidden-emergency-geometry.md). Compare both flight paths and the response SUV on Linux.
+- [x] [Rebuild the vintage tractor wheels](model-reviews/local-bodies.md#vintage-tractor-wheels). Check tyre continuity, separate materials, steering, cockpit restoration and the menu preview.
 - [x] [Fit the police SUV variants and review local exterior markings](model-reviews/local-bodies.md#police-suv-variants-and-exterior-markings). Check the station, response traffic, gallery previews and steering.
 - [ ] Inspect interior badges and the remaining small trim at close range. Separate wheels and reduce geometry on the open-frame racer and winged coupe before road testing.
 - [x] [Fit wraparound glass to the local classic coupe](model-reviews/local-bodies.md#classic-coupe-glazing). Verify both drivers, steering wheel visibility, grip and roof clearance.

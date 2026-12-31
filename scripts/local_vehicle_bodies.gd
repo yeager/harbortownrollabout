@@ -396,7 +396,9 @@ func fit(game) -> void:
 		rubber.roughness = .71
 		rubber.normal_enabled = false
 		for wheel in rolling:
-			wheel.mesh.material_override = rubber
+			# Legacy one-surface wheels use the body atlas. Preserve split rim materials.
+			if wheel.mesh.mesh.get_surface_count() == 1:
+				wheel.mesh.material_override = rubber
 			wheel.mesh.reparent(wheel.pivot, false)
 			wheel.mesh.rotation.y = PI
 	finish = _body_finish(key, mesh, mat, aerial, medium_van, conversion_van, glazed_loader)
@@ -508,6 +510,14 @@ static func _body_finish(key: String, mesh: MeshInstance3D, mat: StandardMateria
 	return coating
 
 
+# Permanent replacements only. The original nodes still drive lights and
+# translations, but their hidden geometry never needs another render pose.
+static func _retire_geometry(part: GeometryInstance3D) -> void:
+	part.layers = 0
+	part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	part.set_notify_transform(false)
+
+
 # The yard and response SUV share the same exterior as the default police card.
 # Keep the original rig, lights and collision dimensions under the shell.
 func fit_patrol(model: Node3D) -> ShaderMaterial:
@@ -528,8 +538,7 @@ func fit_patrol(model: Node3D) -> ShaderMaterial:
 	for part: GeometryInstance3D in model.find_children("*", "GeometryInstance3D", true, false):
 		if part.name.begins_with("Performance tire"):
 			continue
-		part.layers = 0
-		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_retire_geometry(part)
 	var coating := _body_finish("patrol", mesh, mat)
 	mesh.set_surface_override_material(0, coating)
 	body.name = "Local patrol exterior"
@@ -709,8 +718,7 @@ func fit_aircraft(aircraft: Node3D, main: Node3D, tail: Node3D, medical: bool) -
 			continue
 		# Locale changes toggle the original lettering and its translation.
 		# Keep both off the replacement fuselage regardless of visibility.
-		part.layers = 0
-		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_retire_geometry(part)
 	aircraft.add_child(body)
 	body.name = "Local medical fuselage" if medical else "Local patrol fuselage"
 
