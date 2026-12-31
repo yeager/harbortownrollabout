@@ -17,13 +17,14 @@ const BODIES := {
 	17: ["", "monsterst"], 21: ["", "gtpy", "rtea"], 27: ["", "rallyec"],
 	7: ["", "car1w", "silverm"], 19: ["", "classs"], 81: ["", "muscleb", "muscleh"], 82: ["", "truck2"],
 	24: ["refusev", ""], 53: ["vanp", "vang", ""],
-	30: ["wagon", ""], 36: ["fireiq", ""], 84: ["red", ""],
+	30: ["wagon", ""], 36: ["fireiq", ""], 45: ["sun", ""], 84: ["red", ""],
 }
 var folder := OS.get_environment("HARBORTOWN_VEHICLE_BODIES") if OS.has_feature("editor") else ""
 # Rear elevations mapped to an 800 x 600 frame around the mesh bounds.
 # Centreline shift in pixels, then brake, indicator and reverse rectangles.
 # Each rectangle gives distance from the centreline, Y from top and half extents.
 const REAR_LAMPS := {
+	"sun": [0, Vector4(251,204,33,11), Vector4(296,214,9,7), Vector4(187,188,11,8)],
 	"wing": [0, Vector4(247,271,37,5), Vector4(298,275,11,5), Vector4(228,287,19,4)],
 	"redx9": [0, Vector4(202,496,7,6), Vector4(219,496,9,6), Vector4(171,496,9,6)],
 	"fire": [-2, Vector4(256,531,12,6), Vector4(283,531,11,6), Vector4(236,531,6,6)],
@@ -57,6 +58,7 @@ static func _rear_zone(rect: Vector4) -> Vector4:
 
 # Lens centre and radii on the front elevation. X spans -1 to 1, Y spans 0 to 1.
 const HEADLAMPS := {
+	"sun": Vector4(.595,.484,.079,.047),
 	"wing": Vector4(.705,.493,.105,.087),
 	"redx9": Vector4(.65,.207,.088,.019),
 	"fire": Vector4(.65,.227,.077,.021),
@@ -85,6 +87,7 @@ const HEADLAMPS := {
 	"monsterst": Vector4(.721,.551,.055,.043),
 }
 const FRONT := {
+	"sun": Vector2(.645,.49),
 	"wing": Vector2(.59,.245),
 	"redx9": Vector2(.59,.13),
 	"fire": Vector2(.57,.14),

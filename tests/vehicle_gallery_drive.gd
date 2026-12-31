@@ -81,12 +81,17 @@ func check_roadside_flash(game, finish: ShaderMaterial) -> bool:
 	game.local_bodies.update(game)
 	return matched
 
-func check_winged_coupe(game) -> bool:
-	var body := game.local_bodies.shell.find_child("Winged coupe", true, false) as MeshInstance3D
+func check_winged_coupe(game, supercar: bool) -> bool:
+	var expected := "Yellow supercar" if supercar else "Winged coupe"
+	var body := game.local_bodies.shell.find_child(expected, true, false) as MeshInstance3D
 	if not body or body.mesh.get_faces().size() > 75000 * 3:
 		return false
 	var bounds := body.get_aabb()
-	if absf(bounds.size.z - 4.572) > .005 or absf(bounds.end.y - 1.322) > .005:
+	var length := 4.943 if supercar else 4.572
+	var height := 1.136 if supercar else 1.322
+	if supercar and (absf(bounds.size.x - 2.273) > .005 or absf(bounds.position.z + 2.581) > .005):
+		return false
+	if absf(bounds.size.z - length) > .005 or absf(bounds.end.y - height) > .005:
 		return false
 	# A reversed shell still fits the axles. Check both ends of the high wing in vehicle space.
 	var transform: Transform3D = game.ambulance.global_transform.affine_inverse() * body.global_transform
@@ -94,11 +99,11 @@ func check_winged_coupe(game) -> bool:
 	var vertices: PackedVector3Array = body.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	for point in vertices:
 		var local := transform * point
-		if local.y > 1.18 and absf(local.x) > .65:
+		if local.y > (1.0 if supercar else 1.18) and absf(local.x) > (.75 if supercar else .65):
 			if local.z < 1.7:
 				return false
 			corners[signf(local.x)] = true
-	return corners.size() == 2 and local_wheels_clear(game, true, true, .155)
+	return corners.size() == 2 and local_wheels_clear(game, true, true, .12 if supercar else .155)
 
 
 func local_wheels_clear(game, include_rear: bool, check_liners: bool = false, half_width: float = .1, liner_x := .45) -> bool:
@@ -1073,8 +1078,8 @@ func check_driving(game) -> void:
 				quit(1)
 				return
 			var winged := local_keys[run_index] == "wing"
-			if winged:
-				if not check_winged_coupe(game):
+			if winged or local_keys[run_index] == "sun":
+				if not check_winged_coupe(game, not winged):
 					printerr("Check track coupe proportions, orientation, liners and tyre sweep")
 					quit(1)
 					return
