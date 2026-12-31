@@ -1088,11 +1088,12 @@ func check_driving(game) -> void:
 					return
 			var hatch := local_keys[run_index] == "hatch"
 			var sports_sedan := local_keys[run_index] == "slate"
+			var striped := local_keys[run_index] == "bluewing"
 			var fastback := local_keys[run_index] == "orange" and game.local_bodies.shell.find_child("Orange fastback", true, false) != null
 			if fastback:
 				var panel := game.local_bodies.shell.find_child("Orange fastback", true, false) as MeshInstance3D
 				assert(absf(panel.get_aabb().size.x - 1.690) < .001 and absf(panel.get_aabb().end.y - 1.419) < .001)
-			var fitted_car := sports_sedan or fastback or saloon or two_door or red_coupe or hatch
+			var fitted_car := striped or sports_sedan or fastback or saloon or two_door or red_coupe or hatch
 			var tyre_width := .232 if conversion_van else (.205 if red_coupe else .175)
 			var tyre_diameter := .73 if conversion_van else .64
 			if fitted_ambulance:
@@ -1109,13 +1110,24 @@ func check_driving(game) -> void:
 				var panel := game.local_bodies.shell.find_child("Sports sedan", true, false) as MeshInstance3D
 				assert(panel and absf(panel.get_aabb().size.z - 5.096) < .005 and absf(panel.get_aabb().end.y - 1.51) < .005)
 				assert(absf(panel.get_aabb().size.x - 2.156) < .005)
+			if striped:
+				tyre_width = .245
+				tyre_diameter = .6532
+				var panel := game.local_bodies.shell.find_child("Striped coupe", true, false) as MeshInstance3D
+				assert(panel and absf(panel.get_aabb().size.z - 4.60) < .005)
+				assert(absf(panel.get_aabb().end.y - 1.36) < .005)
+				var lower := AABB()
+				for vertex in panel.mesh.get_faces():
+					if vertex.y < .85:
+						lower = lower.expand(vertex)
+				assert(absf(lower.size.x - 1.780) < .01)
 			var long_coupe := local_keys[run_index] in ["blower", "closedhood"]
 			if long_coupe:
 				var panel := local_coupe_panel(game, local_keys[run_index])
 				var height := 1.387 if local_keys[run_index] == "closedhood" else 1.359
 				assert(panel and absf(panel.get_aabb().size.z - 5.314) < .005)
 				assert(absf(panel.get_aabb().size.x - 1.935) < .005 and absf(panel.get_aabb().end.y - height) < .005)
-			var split_finish := sports_sedan or hatch or two_door or red_coupe or conversion_van or fitted_ambulance
+			var split_finish := striped or sports_sedan or hatch or two_door or red_coupe or conversion_van or fitted_ambulance
 			if (fitted_car or fitted_ambulance) and not local_wheels_clear(game, true, true, tyre_width * .5 - .0001, .40 if hatch else .45):
 				printerr("Check wheel clearance and liners on ", local_keys[run_index])
 				quit(1)
@@ -1127,6 +1139,8 @@ func check_driving(game) -> void:
 					var expected := Vector2(.73025, 1.385)
 					if sports_sedan:
 						expected = Vector2(.835, 1.503)
+					elif striped:
+						expected = Vector2(.740 if hub.z < 0 else .745, 1.3325)
 					elif hatch:
 						expected = Vector2(.715 if hub.z < 0.0 else .711, 1.2375)
 					elif red_coupe:
@@ -1161,6 +1175,7 @@ func check_driving(game) -> void:
 					quit(1)
 					return
 			var finish: ShaderMaterial = game.local_bodies.finish
+			assert(finish.get_shader_parameter("round_tail_pair") == striped)
 			var roadside := local_keys[run_index] == "redx9"
 			var pumper := local_keys[run_index] == "redg9"
 			var panels := finish.get_shader_parameter("service_panel") as Texture2D
@@ -1269,13 +1284,16 @@ func check_driving(game) -> void:
 						assert(absf(absf(hub.z) - (1.39 if cockpit else 1.2375)) < .001)
 						assert(absf(hub.y - (.388 if cockpit else .29)) < .001)
 						assert(absf(hub.y - pivot.get_meta("radius")) < .001)
-				if winged:
+				if winged or striped:
 					assert(game.player_wheels.size() == 4)
 					for wheel: Node3D in game.player_wheels:
 						var hub: Vector3 = game.ambulance.to_local(wheel.global_position)
 						var front := hub.z < 0
 						var track := (.805 if front else .835) if cockpit else (.815 if front else .791)
 						var axle := (1.18 if front else 1.27) if cockpit else 1.2285
+						if striped and not cockpit:
+							track = .740 if front else .745
+							axle = 1.3325
 						assert(absf(absf(hub.x) - track) < .0005 and absf(absf(hub.z) - axle) < .0005)
 						assert(absf(hub.y - wheel.get_meta("radius")) < .001)
 				if van or fitted_car or conversion_van or fitted_ambulance:
@@ -1284,7 +1302,7 @@ func check_driving(game) -> void:
 						quit(1)
 						return
 					for rim in game.local_bodies.fitted_wheel_parts:
-						if hatch or sports_sedan or fastback:
+						if striped or hatch or sports_sedan or fastback:
 							var relative: Transform3D = game.ambulance.global_transform.affine_inverse() * rim.global_transform
 							assert(relative.basis.x.x * relative.origin.x > 0.0)
 						if not van and not check_fitted_wheel(game, rim, tyre_width, tyre_diameter):
@@ -1444,7 +1462,7 @@ func check_driving(game) -> void:
 				printerr("Classic coupe glazing, driver sightline or grip failed")
 				quit(1)
 				return
-		if not local_keys.is_empty() and (index == game.MUSCLE_COUPE or local_keys[run_index] in ["hatch", "slate"]):
+		if not local_keys.is_empty() and (index == game.MUSCLE_COUPE or local_keys[run_index] in ["hatch", "slate", "bluewing"]):
 			check_low_coupe_driver(game, local_keys[run_index])
 		if index == game.CLASSIC_FASTBACK and not check_fastback_dials(game.vehicle_model):
 			printerr("Each fastback dial needs a centred pointer and 17 printed marks")
@@ -3617,7 +3635,7 @@ func check_electric_pickup_seat(game, alma: bool) -> void:
 		assert(hand.to_global(game.PALM_GRIP).distance_to(grip) < .005)
 
 func local_coupe_panel(game, key: String) -> MeshInstance3D:
-	var names := {"slate": "Sports sedan", "blower": "Supercharged coupe", "closedhood": "Closed hood coupe"}
+	var names := {"bluewing": "Striped coupe", "slate": "Sports sedan", "blower": "Supercharged coupe", "closedhood": "Closed hood coupe"}
 	return game.local_bodies.shell.find_child(names[key], true, false) as MeshInstance3D
 
 
@@ -3626,6 +3644,9 @@ func check_low_coupe_driver(game, key: String) -> void:
 	var driver: Node3D = game.road_driver
 	var floor_y := .30 if key in ["muscleb", "blower", "closedhood"] else .27
 	var roof_y := 1.29 if key in ["muscleb", "blower", "closedhood"] else 1.20
+	if key == "bluewing":
+		floor_y = .25
+		roof_y = 1.285
 	if key == "hatch":
 		roof_y = 1.34
 	elif key == "slate":
@@ -3635,7 +3656,10 @@ func check_low_coupe_driver(game, key: String) -> void:
 		game.play_as_alma = alma
 		game._apply_player_appearance()
 		game._refresh_ui()
-		var legs := driver.get_node("Low coupe legs")
+		var pose := "Low coupe legs"
+		if key == "bluewing":
+			pose = "Track coupe Alma legs" if alma else "Track coupe Axel legs"
+		var legs := driver.get_node(pose)
 		assert(legs.is_visible_in_tree())
 		assert(not driver.get_node("Everyday driver legs").visible and not driver.get_node("Alma everyday legs").visible)
 		var inverse: Transform3D = game.ambulance.global_transform.affine_inverse()
@@ -3646,7 +3670,7 @@ func check_low_coupe_driver(game, key: String) -> void:
 		var hair := driver.get_node("Hair") as MeshInstance3D
 		var head: AABB = inverse * hair.global_transform * hair.get_aabb()
 		assert(head.end.y < roof_y and head.end.y > roof_y - .15)
-		if key in ["slate", "blower", "closedhood"]:
+		if key in ["bluewing", "slate", "blower", "closedhood"]:
 			var panel := local_coupe_panel(game, key)
 			var shell := TriangleMesh.new()
 			assert(shell.create_from_faces(inverse * panel.global_transform * panel.mesh.get_faces()))
@@ -3657,7 +3681,11 @@ func check_low_coupe_driver(game, key: String) -> void:
 		var arms: Array = driver.get_meta("arms")
 		for i in 2:
 			var hand: Node3D = arms[i].get_node("Hand")
-			var grip: Vector3 = game.cabin_wheel.get_node("Left grip" if i == 0 else "Right grip").global_position
+			var grip: Vector3
+			if key == "bluewing":
+				grip = game.cabin_wheel.to_global(Vector3.RIGHT * game.grip_radius * (-1 if i == 0 else 1))
+			else:
+				grip = game.cabin_wheel.get_node("Left grip" if i == 0 else "Right grip").global_position
 			assert(hand.to_global(game.PALM_GRIP).distance_to(grip) < .005)
 	game.play_as_alma = original
 	game._apply_player_appearance()

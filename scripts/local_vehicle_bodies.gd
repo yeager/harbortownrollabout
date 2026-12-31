@@ -13,7 +13,7 @@ const FITS := {
 }
 const BODIES := {
 	0: ["", "medkl"], 2: ["fire", "redg9", "redx9", ""], 3: ["x5", ""],
-	6: ["e30", ""], 8: ["", "orange", "turboj"], 12: ["patrol", "x5", ""], 13: ["wing", ""],
+	6: ["e30", ""], 8: ["", "orange", "turboj"], 12: ["patrol", "x5", ""], 13: ["wing", "bluewing", ""],
 	17: ["", "monsterst"], 21: ["", "gtpy", "rtea"], 27: ["", "rallyec"],
 	7: ["", "car1w", "silverm"], 19: ["", "classs"], 81: ["", "muscleb", "muscleh", "blower", "closedhood"], 82: ["", "truck2"],
 	24: ["refusev", ""], 53: ["vanp", "vang", ""],
@@ -24,6 +24,7 @@ var folder := OS.get_environment("HARBORTOWN_VEHICLE_BODIES") if OS.has_feature(
 # Centreline shift in pixels, then brake, indicator and reverse rectangles.
 # Each rectangle gives distance from the centreline, Y from top and half extents.
 const REAR_LAMPS := {
+	"bluewing": [0, Vector4(262,251,35,42), Vector4(180,259,26,30), Vector4(126,401,21,12)],
 	"closedhood": [0, Vector4(190,338,69,12), Vector4(284,338,19,10), Vector4(225,487,15,12)],
 	"blower": [0, Vector4(181,315,75,12), Vector4(283,315,23,11), Vector4(229,469,14,12)],
 	"slate": [0, Vector4(226,242,49,10), Vector4(300,236,16,8), Vector4(159,246,12,7)],
@@ -62,6 +63,7 @@ static func _rear_zone(rect: Vector4) -> Vector4:
 
 # Lens centre and radii on the front elevation. X spans -1 to 1, Y spans 0 to 1.
 const HEADLAMPS := {
+	"bluewing": Vector4(.595,.434,.132,.043),
 	"closedhood": Vector4(.69,.352,.055,.048),
 	"blower": Vector4(.65,.426,.057,.046),
 	"slate": Vector4(.627,.461,.104,.025),
@@ -95,6 +97,7 @@ const HEADLAMPS := {
 	"monsterst": Vector4(.721,.551,.055,.043),
 }
 const FRONT := {
+	"bluewing": Vector2(.642,.27),
 	"closedhood": Vector2(.677,.123),
 	"blower": Vector2(.62,.178),
 	"slate": Vector2(.718,.49),
@@ -243,6 +246,7 @@ func fit(game) -> void:
 	var fastback := key == "orange" and mesh.name == &"Orange fastback"
 	var turbo_saloon := key == "turboj" and mesh.name == &"Turbo saloon"
 	var two_door := key == "car1w" and mesh.name == &"Classic two-door"
+	var striped := key == "bluewing"
 	var sports_sedan := key == "slate"
 	var long_coupe := key in ["blower", "closedhood"]
 	var period_coupe := long_coupe or key in ["muscleb", "muscleh"]
@@ -250,8 +254,8 @@ func fit(game) -> void:
 	var red_coupe := key == "e30" and mesh.name == &"Red cross-spoke coupe"
 	var conversion_van := key == "vanp"
 	var medical_van := key == "medkl" and mesh.name == &"Ambulance van"
-	var replace_wheels := sports_sedan or hatch or turbo_saloon or fastback or two_door or red_coupe or conversion_van or medical_van
-	if long_coupe or sports_sedan or hatch or medium_van or red_coupe or fastback or key == "wing" or FITS.has(key):
+	var replace_wheels := striped or sports_sedan or hatch or turbo_saloon or fastback or two_door or red_coupe or conversion_van or medical_van
+	if striped or long_coupe or sports_sedan or hatch or medium_van or red_coupe or fastback or key == "wing" or FITS.has(key):
 		var fit: Vector3 = FITS.get(key, Vector3.ONE)
 		var radius: float = game.ambulance.to_local(game.player_wheels[0].global_position).y
 		body.scale = fit
@@ -268,6 +272,8 @@ func fit(game) -> void:
 				var front := hub.z < 0.0
 				shift.x = signf(hub.x) * (.87 if front else .8625) - hub.x
 				shift.z = (-1.8375 if front else 1.7405) - hub.z
+			elif striped:
+				shift = Vector3(signf(hub.x) * (.740 if hub.z < 0.0 else .745), .3266, signf(hub.z) * 1.3325) - hub
 			elif key == "wing":
 				# Centre the host steering pivots in the staggered wheel openings.
 				shift.x = signf(hub.x) * (.815 if hub.z < 0.0 else .791) - hub.x
@@ -398,14 +404,16 @@ func fit(game) -> void:
 			elif conversion_van:
 				rim.name = "Dished van wheel"
 				rim.mesh = preload("res://scripts/conversion_van_wheel.gd").mesh()
-			elif red_coupe or hatch or sports_sedan:
+			elif red_coupe or hatch or sports_sedan or striped:
 				rim.name = "Cross-spoke wheel"
 				rim.mesh = preload("res://scripts/cross_spoke_wheel.gd").mesh()
 				if hatch:
 					rim.scale = Vector3(.185 / .205, .29 / .32, .29 / .32)
 				elif sports_sedan:
 					rim.scale = Vector3(.275 / .205, .36 / .32, .36 / .32)
-				if hatch or sports_sedan:
+				elif striped:
+					rim.scale = Vector3(.245 / .205, .3266 / .32, .3266 / .32)
+				if hatch or sports_sedan or striped:
 					rim.set_meta("stock_radius", pivot.get_meta("radius"))
 			elif two_door:
 				rim.name = "Classic steel wheel"
@@ -528,6 +536,7 @@ static func _body_finish(key: String, mesh: MeshInstance3D, mat: StandardMateria
 		coating.set_shader_parameter("skyline", load("res://environment/portland_landing_pad.exr"))
 	coating.set_shader_parameter("blue_coupe",key=="muscleb")
 	coating.set_shader_parameter("black_coupe",key=="muscleh")
+	coating.set_shader_parameter("round_tail_pair",key=="bluewing")
 	coating.set_shader_parameter("pickup_lamps",key=="monsterst")
 	coating.set_shader_parameter("rear_depth",{"refusev":.854 if glazed_loader else .91,"gtpy":.78,"rtea":.66,"medkl":.83}.get(key,.895))
 	coating.set_shader_parameter("span",bounds.size)

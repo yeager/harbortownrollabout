@@ -152,6 +152,7 @@ The first pass used host proportions. The revision moved wheel carriers, adjuste
 
 | ID | Reference | Game | Published | Δ L / H / span | Scope |
 |---|---|---|---|---|---|
+| bluewing | [Skyline GT-R V-spec II](https://www.nissan-global.com/EN/HERITAGE_COLLECTION/280_skyline_gt-r_v-spec_ii.html) | 4600 / 1946 / 1360 / 2665 | 4600 / 1780 / 1360 / 2665 | 0 / 0 / 0 | [Striped body](local-bodies.md#striped-track-coupe). Overall width includes mirrors. |
 | blower | [1970 Dodge Charger](<https://kurumacatalog.com/wp-content/uploads/2021/05/1970_Dodge_Charger_catalog.pdf#page=5>) | 5315 / 1935 / 1359 / 2972 | 5314 / 1935 / 1359 / 2972 | +1 / 0 / 0 | [Modified intake](local-bodies.md#supercharged-coupe). Front and rear tracks 1511 and 1504 mm. |
 | closedhood | [1970 Dodge Charger](<https://kurumacatalog.com/wp-content/uploads/2021/05/1970_Dodge_Charger_catalog.pdf#page=5>) | 5313 / 1935 / 1387 / 2972 | 5314 / 1935 / 1359 / 2972 | -1 / +28 / 0 | [Closed hood](local-bodies.md#closed-hood-coupe). Aerial above the roof. |
 | car1w | [Volvo 242 DL](<https://historicdb.fia.com/sites/default/files/car_attachment/1601043001/homologation_form_number_5626_group_1.pdf#page=5>) | 4898 / 1867 / 1440 / 2640 | 4898 / 1710 / 1440 / 2640 | +0 / +0 / +0 | FIA homologation 5626. Interpreted as mm using parallel inch column. Bumpers can vary by market. |

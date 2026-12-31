@@ -2,7 +2,7 @@
 
 The local source launcher looks for a private Vehicle-body-reviews/Road directory next to the source checkout. Set HARBORTOWN_VEHICLE_BODIES to an empty string to disable it. Exported games keep the stock models. Keep downloads, derivatives, screenshots and source identifiers outside the repository.
 
-Each fitted road GLB needs a matching PNG. Use the numbered arrow on a vehicle card to switch bodies for the current session. Eleven cards default to a replacement. Twenty-one additional exterior choices share existing cards, physics, save IDs and missions. The station display and emergency response SUV use the default local patrol shell. Other parked vehicles and traffic retain their original meshes. Cockpit view, opening the equipment locker and the vintage tractor's winter equipment use the original body.
+Each fitted road GLB needs a matching PNG. Use the numbered arrow on a vehicle card to switch bodies for the current session. Eleven cards default to a replacement. Twenty-two additional exterior choices share existing cards, physics, save IDs and missions. The station display and emergency response SUV use the default local patrol shell. Other parked vehicles and traffic retain their original meshes. Cockpit view, opening the equipment locker and the vintage tractor's winter equipment use the original body.
 
 ## Police SUV variants and exterior markings
 
@@ -36,6 +36,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [helicopter](https://www.aftonbladet.se/nyheter/a/0VlnK2/helikopter-forsvunnen-sju-ombord) | 78 | 73 | 81 | 65 | 75 | 72 | 65 | Removed baked blades and retained both animated rotors. Correct mirrored tail marks and check lamp mounts. |
 | [blower](#supercharged-coupe) | 85 | 76 | 82 | 67 | 77 | 81 | 67 | Fitted dark panels, period wheels and four headlights. Improve the windscreen reflections and underside. |
 | [closedhood](#closed-hood-coupe) | 86 | 74 | 81 | 66 | 76 | 81 | 66 | Separate recessed bonnet, antenna and lamp layout. Refine the arch trim and glass. |
+| [bluewing](#striped-track-coupe) | 85 | 76 | 84 | 68 | 78 | 80 | 68 | Separate silver and blue body. Improve the bumper highlights, stripe edges and glass. |
 | [slate](#grey-sports-sedan) | 83 | 72 | 77 | 64 | 74 | 79 | 64 | Rebuilt arches, wheels and lamp zones. Improve opaque glazing, bonnet highlights, blank plates and the front badge recess. |
 | [hatch](#classic-red-hatchback) | 81 | 73 | 77 | 66 | 75 | 78 | 66 | Fitted split-material cross-spoke wheels and four headlights. Improve the windscreen, side opening and lower arch returns. |
 | [sun](#yellow-supercar) | 82 | 70 | 74 | 65 | 68 | 80 | 65 | Fitted working wheels and lamps. Refine the opaque windows, exhaust layout and sill. |
@@ -586,3 +587,13 @@ The fifth choice on the muscle coupe card uses a separate scan with a longer rea
 The 4,974,514-triangle source retained its own body contours. Removed the fixed wheels, lined the arches, cleaned tail and grille lettering and reduced baked highlights. The converted shell with liners has 49,018 triangles. The glTF validator warned about generated tangent space. The isolated six-second acceleration check matched the original in both driving modes.
 
 All 32 installed choices passed the Linux gallery drive with Godot NG 26443087b. OpenCV silhouette overlap with the dense fitted shell ranged from 99.69% to 99.95% over the same twelve fixed views as the supercharged version. The aerial, window trim and front wheel arches still show sharp transitions.
+
+## Striped track coupe
+
+The [heritage collection](https://www.nissan-global.com/EN/HERITAGE_COLLECTION/280_skyline_gt-r_v-spec_ii.html) and its [front three-quarter photo](https://www.nissan-global.com/EN/HERITAGE_COLLECTION/img/modelDetail/280/low.jpg) provide the standard proportions. The private scan has different bumpers, blue side graphics, bonnet stripes and a taller wing. Keep the existing winged car first on card 13.
+
+Fit 245/40 R18 tyres to the track coupe pivots, with a 326.6 mm nominal radius, 1,480 mm front track, 1,490 mm rear track and 2,665 mm wheelbase. The first fitting showed the backs of the rims. The track coupe host has a different pivot basis from the sports sedan. Reorient the rims and check their outward axes in vehicle space. Return to the original pivots in the cockpit.
+
+The 4,953,916-triangle model became a 49,011-triangle shell with separate wheel liners. Removed the fixed wheels, grille and boot markings and distorted plate lettering. Smoothed the raised metal behind the tail emblem. Both round lenses on each side brake together. The inside pair also signals turns. Separate rectangular reverse lamps sit below the boot. The glTF validator found no errors and warned about generated tangent space.
+
+Godot NG 26443087b on Linux passed 33 installed exterior choices. With local assets disabled, all 86 road vehicles and three special activities passed. For both drivers the fitted car passed checks for foot placement, palm contact and roof clearance. OpenCV silhouette overlap with the dense conversion was 99.89–99.97% in 12 fixed views. In the straight acceleration test the stock and striped builds reached identical speeds at one second and peak, 8.505 and 25.000 m/s in gentle mode and 21.871 and 66.000 m/s in normal mode. Remaining visual differences include the cross-spoke wheels in place of five-spoke rims, blank plates and opaque glazing.

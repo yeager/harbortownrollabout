@@ -14,6 +14,7 @@ uniform bool classic_enamel;
 uniform bool conversion_van;
 uniform sampler2D skyline : source_color, filter_linear, repeat_enable;
 uniform bool blue_coupe;
+uniform bool round_tail_pair;
 uniform bool black_coupe;
 uniform bool roadside;
 uniform bool pumper;
@@ -244,6 +245,11 @@ void fragment() {
 			bool brake = inside_lens(rear,rear_glass);
 			bool indicator = inside_lens(rear,rear_indicator);
 			bool reverse = inside_lens(rear,rear_reverse);
+			if (round_tail_pair) {
+				brake = length((rear - rear_glass.xy) / rear_glass.zw) < 1.0;
+				indicator = length((rear - rear_indicator.xy) / rear_indicator.zw) < 1.0;
+				brake = brake || indicator;
+			}
 			// Keep the original wraparound lenses on the quarter panels.
 			if (sedan_lamps && rear_facing < 0.55) {
 				brake = false;
