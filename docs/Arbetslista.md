@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Correct red coupe paint and refresh its vehicle card](model-reviews/local-bodies.md#red-coupe-paint). Checked seven views, menu selection and 25 local driving cases.
 - [x] [Centre the three local truck bodies over their wheels](model-reviews/local-bodies.md#truck-wheel-clearance). Checked all four wheels and 25 local driving cases.
 - [x] [Fit the roadside truck warning panels and rear amber lights](model-reviews/local-bodies.md#roadside-assistance-warning-panels). Checked alternating and steady light masks and all 25 fitted road vehicles.
 - [x] [Reuse parked bounds across driving queries](test-reviews/traffic-lane-scan-20261227.md#reusing-parked-bounds-across-driving-queries). Standard Linux driving simulation time fell 1.40–2.41% across four paired runs. Six rendered frames matched.

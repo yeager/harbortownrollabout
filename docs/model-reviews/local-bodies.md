@@ -16,7 +16,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [redg9](https://www.pinterest.com/pin/lafd-engine-27-kme-1500500-pumper--340725528035522066/) | 72 | 62 | 75 | 58 | 61 | 67 | 58 | Fitted axle spacing and stacked rear lamps. Repair distorted department lettering and lockers. |
 | [fireiq](https://salabrand.se/leverans-av-stegbil-typ-magirus-m32l-as-till-raddningstjanst-sydost-kalmar/) | 70 | 63 | 78 | 55 | 66 | 57 | 55 | Matched rear clusters beside the ladder and cut three axle openings. Ladder geometry is static. |
 | [rallyec](#rally-coupe-rear-panel) | 74 | 63 | 72 | 57 | 60 | 61 | 57 | Rebuilt the rear plate, competition plaque and unlit lenses. Repair side lettering and glass. |
-| [e30](https://player.hu/auto-motor-2/bmw-m3-e30-sport-evolution-1990-red) | 72 | 59 | 61 | 55 | 66 | 67 | 55 | Lowered seat. Remove highlights baked into doors. |
+| [e30](https://player.hu/auto-motor-2/bmw-m3-e30-sport-evolution-1990-red) | 72 | 59 | 74 | 60 | 69 | 67 | 59 | Lowered seat and [corrected red paint](#red-coupe-paint). Rebuild jagged arch edges and smooth rippled sills. |
 | [combine](https://www.claas.com/fr-fr/machines-agricoles/moissonneuses-batteuses/trion-600) | 72 | 63 | 76 | 56 | 64 | 78 | 56 | Fitted side panels only. Blend panel seams and remove spurious lettering. |
 | [gtpy](https://www.fendt.com/at/landmaschinen/traktoren/fendt-700-vario-gen6) | 72 | 65 | 78 | 60 | 66 | 59 | 59 | Aligned uneven hubs and rear lamps. Check hitch and winter attachment fit. |
 | [medkl](https://www.regionstockholm.se/nyheter/2025/07/laget-i-ambulanssjukvarden3/) | 73 | 65 | 79 | 59 | 70 | 61 | 59 | Offset lamp masks. Straighten side checks and lettering. |
@@ -174,3 +174,11 @@ The rear lockers cut through the rims. Move the rear openings back by 410 mm on 
 On Linux with Godot NG 26443087b, compare both sides at fixed camera positions. Blender triangle overlap counts summed across straight rear wheels and front wheels at −33°, 0° and +33° fell from 1683, 2073 and 1616 to zero respectively. Six OpenCV silhouette comparisons per body gave 0.964–1.000 overlap against the previous mesh. This measures the extent of the edits, without scoring photographic likeness.
 
 The local gallery test now checks at least 5 mm of separation around all four truck wheels throughout rolling and steering. The original fire body failed on triangle 2902. All 25 revised-set driving cases passed. The private meshes remain outside exported builds.
+
+## Red coupe paint
+
+The red side view in the [Autoweek gallery](https://www.autoweek.com/car-life/g2149886/gallery-legendary-bmw-e30-m3/) shows the continuous body colour across the door and rear wing. The local e30 had pale pink doors and a nearly white bonnet in daylight. Reworked the base colour and packed roughness and metallic texture offline, protecting the lamps and plate areas. The second pass extended the roof mask and reduced saturation in shadow. No new runtime shader work. The GLB grew from 4,757,432 to 5,004,244 bytes. Normal map, vertices, UVs and indices matched byte for byte.
+
+Compared five daylight views and two additional evening angles with fixed cameras in Linux Godot NG 26443087b Compatibility. Median HSV saturation in the same sunlit door patch rose from 40% to 87.5% and on the bonnet from 7.8% to 52.9%. These are diagnostic readings, not a calibrated reference match. The rear bumper still has uneven highlights and a pole partly obscures one evening view.
+
+Blender validated the delivered mesh. All 25 local driving cases passed. Regenerated the 256 × 105 menu image with the fitted wheels and verified switching away and back on card 6. The provisional score moves from 55 to 59, limited by detail.
