@@ -19,7 +19,7 @@ profiles = {
     'Sal': (-.932,-.093,.915,1.687,1.882,.208,'526679'),
     'Juni': (-1.227,-.316,.828,1.829,2.034,.254,'dfad25'),
     'Dunge': (-1.167,-.295,1.477,2.068,1.912,.173,'616949'),
-    'Brygga': (-1.48,-.83,2.046,2.237,2.294,.096,'c7c4b8')
+    'Brygga': (-1.39,-.77,1.898,2.087,1.801,.092,'c7c4b8')
 }
 keys = ['fait_pinna','renaud_tindra','toya_ylva','voksmark_glimt','pejo_tour',
         'skova_otta','volva_sal','nissla_juni','dassa_dunge','citron_brygga']
@@ -181,7 +181,7 @@ def build(i,label,l,b,w,r,h,n,t):
         return sweep*(abs(x)/w)**3
     roof = trim if i in (1,2,7) else paint
     roof_colour = ['ffffff','fff3d4','201e2b','ffffff','ffffff','ffffff','ffffff','152338','ffffff','ffffff'][i]
-    lift = .09 if i in (7,8,9) else 0
+    lift = .09 if i in (7,8) else 0
     seat = .507+lift
     deck = seat-.377
     trim.box((0,deck-.024,0),(1.185,.048,1.63),DARK,.078)
@@ -231,7 +231,9 @@ def build(i,label,l,b,w,r,h,n,t):
             trim.box((s*(w-.028),.267,0),(.079,.097,b*2-r*2-.034),TYRE,.019)
         for z in [-b,b]:
             radius = r-.062
-            spin = pivot('Rolling wheel '+str(s)+' '+str(z),car.root,(s*(w-.104),radius,z))
+            # XL drawing, 1553 mm front track and 1567 mm rear track.
+            track = (.7765 if z < 0 else .7835) if label == "Brygga" else w-.104
+            spin = pivot('Rolling wheel '+str(s)+' '+str(z),car.root,(s*track,radius,z))
             if not car.wheels:
                 wheel = Batch()
                 section = [(-.09,.49),(-.106,.78),(-.074,.96),(-.049,1),
@@ -317,9 +319,10 @@ def build(i,label,l,b,w,r,h,n,t):
                             [(-.037,lo),(.037,lo),(.037,hi-.012),(.021,hi),
                              (-.023,hi),(-.037,hi-.012)]] for z,lo,hi in rail],TRIM)
             else:
+                rail_height = H-.028 if label == "Brygga" else H
                 for z in (f+.174,g-.17):
-                    trim.rod((s*(u-.109),H-.082,z),(s*(u-.109),H+.049,z),.029,DARK)
-                trim.rod((s*(u-.109),H+.046,f+.142),(s*(u-.109),H+.046,g-.134),.03,STEEL)
+                    trim.rod((s*(u-.109),H-.082,z),(s*(u-.109),rail_height+.049,z),.029,DARK)
+                trim.rod((s*(u-.109),rail_height+.046,f+.142),(s*(u-.109),rail_height+.046,g-.134),.03,STEEL)
         for z,lo in [(-.729,.30),(.417,.293)]:
             trim.rod((s*(w+.004),lo,z),(s*(w+.004),h-.203,z),.007,TRIM,5)
             trim.rod((s*(w+.004),h-.204,z),(s*(w+bulge(z)+.014),h-.106,z),.007,TRIM,5)
@@ -332,23 +335,27 @@ def build(i,label,l,b,w,r,h,n,t):
             # Segmented impact mouldings, sill insert and sliding-door track.
             for lo,hi in [(-.98,-.736),(-.713,.399),(.433,.972)]:
                 trim.loft([[(s*(w+dx),Y,z) for dx,Y in
-                            [(-.012,.338),(.024,.348),(.038,.39),(.038,.54),(.019,.573),(-.012,.584)]]
+                            [(-.012,.338),(.017,.348),(.022,.39),(.022,.54),(.019,.573),(-.012,.584)]]
                            for z in (lo,hi)],TYRE)
             for z in [-.54,-.185,.17,.59]:
-                trim.box((s*(w+.04),.46,z),(.014,.117,.25),STEEL if z==-.54 else TRIM)
-                trim.box((s*(w+.052),.46,z),(.016,.075,.207),DARK)
+                trim.box((s*(w+.027),.46,z),(.014,.117,.25),STEEL if z==-.54 else TRIM)
+                trim.box((s*(w+.032),.46,z),(.016,.075,.207),DARK)
             trim.loft([[(s*(w+bulge(z)+dx),belt(z)+dy,z) for dx,dy in
-                        [(-.015,-.17),(.016,-.17),(.023,-.15),(.022,-.122),(-.015,-.121)]]
-                       for z in (1.22,1.52,1.75,1.98,2.14)],TRIM)
+                        [(-.015,-.17),(.016,-.17),(.019,-.15),(.018,-.122),(-.015,-.121)]]
+                       for z in (1.22,1.52,1.75,1.91,2.03)],TRIM)
             trim.rod((s*(w+.015),.60,.412),(s*(w+.014),h-.177,.412),.012,DARK,6)
         elif i in (0,7):
             trim.box((s*w,.404,.011),(.033,.095,2*(b-r)-.043),TRIM,.014)
         for z in [.236,1.086]:
-            trim.box((s*(w+bulge(z)+.014),belt(z)-.115,z),(.047,.039,.159),LIGHT,.018)
+            handle = w+bulge(z)+.014
+            if label == "Brygga":
+                handle = min(handle,.9005)
+            trim.box((s*handle,belt(z)-.115,z),(.047,.039,.159),LIGHT,.018)
+        mirror = .9405 if label == "Brygga" else w+.112
         trim.rod((s*(w-.067),h,a+.225),(s*(w+.085),h+.099,a+.29),.032,TRIM)
-        trim.loft([[(s*(w+.112+dx*cos(k*pi/6)),h+.123+dy*sin(k*pi/6),a+z)
+        trim.loft([[(s*(mirror+dx*cos(k*pi/6)),h+.123+dy*sin(k*pi/6),a+z)
                     for k in range(12)] for dx,dy,z in [(.041,.032,.176),(.109,.065,.231),(.113,.066,.328),(.101,.057,.345)]],DARK)
-        trim.loft([[(s*(w+.112+.092*cos(k*pi/6)),h+.123+.048*sin(k*pi/6),a+z)
+        trim.loft([[(s*(mirror+.092*cos(k*pi/6)),h+.123+.048*sin(k*pi/6),a+z)
                    for k in range(12)] for z in (.34,.351)],LIGHT)
         first=len(trim.vertices)
         car.operator((s*.405,seat,.097),wheel=s<0,lever=False)
@@ -512,7 +519,7 @@ def build(i,label,l,b,w,r,h,n,t):
         (.386,.626,.547,.587),(.36,.612,.527,.414),(.328,.766,.669,.365),
         (.357,.604,.869,.792),(.389,.826,.277,.529),(.614,.856,.369,.482),
         (.575,.902,.369,.384),(.395,.949,.233,.519),(.696,.99,.645,.677),
-        (.369,.731,.664,.602)][i]
+        (.369,.731,.503,.452)][i]
     intake(lo-.02,hi+.022,base+.024,cap+.025,STEEL if i in (5,6,7) else TRIM)
     intake(lo,hi,base,cap,DARK,.036)
     if i in (4,5,6,8):
@@ -525,7 +532,7 @@ def build(i,label,l,b,w,r,h,n,t):
             Y=lo+(hi-lo)*j/4
             strip(trim,1,-1,[(k*width/4,Y,.018) for k in range(-4,5)],TRIM,.059)
     if i in (0,1,3,9):
-        intake(n-.271,n-.159,.47,.49,DARK)
+        intake(n-.271,n-.159,.47,.49,DARK,.014 if i == 9 else .022)
     if i in (5,6,8):
         intake(.365,.484,.761,.683,TYRE)
     trim.rod((0,n-.222,-l+.059),(0,n-.222,-l-.064),.054,LIGHT,10)
@@ -540,7 +547,7 @@ def build(i,label,l,b,w,r,h,n,t):
         [(.39,.807,.052),(.608,.827,.066),(.911,.862,.042)],
         [(.381,.952,.029),(.656,.955,.064),(.877,.991,.031)],
         [(.575,.819,.07),(.755,.856,.083),(.95,.86,.158)],
-        [(.417,.878,.045),(.77,.87,.062),(.931,.894,.04)]][i]
+        [(.351,.878,.045),(.646,.87,.062),(.79,.894,.04)]][i]
     tails = [
         [(.669,.898,.364),(.782,.913,.396),(.839,.936,.29)],
         [(.426,.842,.151),(.5,.837,.221),(.74,.837,.223),(.796,.849,.107)],
@@ -551,7 +558,7 @@ def build(i,label,l,b,w,r,h,n,t):
         [(.278,.976,.034),(.687,.992,.055),(.786,.955,.141),(.914,.924,.17),(.971,.931,.08)],
         [(.294,.971,.052),(.556,1.008,.147),(.861,1.092,.086),(.921,1.109,.021)],
         [(.552,.931,.082),(.733,.917,.175),(.949,.972,.091)],
-        [(.737,.914,.416),(.864,.918,.433),(.933,.905,.338)]][i]
+        [(.574,.854,.416),(.739,.858,.433),(.8,.845,.338)]][i]
     def pinna_optic(side):
         # The reflector follows the same chords as the working lens. Keep the
         # latter intact because its bounds anchor the in-game headlight beam.
@@ -594,7 +601,7 @@ def build(i,label,l,b,w,r,h,n,t):
             if label == "Pinna":
                 pinna_optic(s)
         if i in (1,7,9):
-            X=s*[0,.606,0,0,0,0,0,.684,0,.769][i]
+            X=s*[0,.606,0,0,0,0,0,.684,0,.659][i]
             Y=.721 if i!=7 else .666
             Z=-l+corner(X)+.036
             R=.139 if i!=9 else .096
@@ -637,7 +644,7 @@ def build(i,label,l,b,w,r,h,n,t):
                                (.692,.895,.025),(.719,.906,.009)],white,.034)
         else:
             strip(trim,s,1,[(x+(.01 if x!=tails[0][0] else -.01),v,width+.065) for x,v,width in tails],DARK,.034)
-            strip(stop,s,1,tails,white,.051)
+            strip(stop,s,1,tails,white,.047 if i == 9 else .051)
             if label in ("Tindra","Ylva","Dunge"):
                 lens = {
                     "Tindra":[(.463,.81,.02),(.493,.806,.044),(.664,.803,.042),(.708,.802,.018)],

@@ -10,6 +10,22 @@ func check(ok: bool, message: Variant) -> void:
 		printerr("Failure ", message)
 		failures += 1
 
+func check_van(body: Node3D, model: Node3D, wheels: Array) -> void:
+	# XL technical drawing. Overall width includes the two mirrors.
+	var inverse := body.global_transform.affine_inverse()
+	var bounds := AABB()
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		if not part.visible or not part.mesh:
+			continue
+		for point: Vector3 in (inverse * part.global_transform) * part.mesh.get_faces():
+			bounds = bounds.expand(point)
+	check(bounds.size.distance_to(Vector3(2.107, 1.849, 4.753)) < .003, ["van envelope", bounds])
+	for wheel: Node3D in wheels:
+		var hub := body.to_local(wheel.global_position)
+		var track := 1.553 if hub.z < 0 else 1.567
+		check(absf(absf(hub.x) * 2 - track) < .001, ["van track", hub])
+		check(absf(absf(hub.z) * 2 - 2.975) < .001, ["van axle", hub])
+
 func check_glass(model: Node3D, id: int) -> void:
 	var pane := model.find_child("Safety glazing", true, false) as MeshInstance3D
 	var finish := pane.get_active_material(0) as StandardMaterial3D
@@ -123,6 +139,9 @@ func run() -> void:
 				check_lenses(game.vehicle_model, id)
 			if not alma and id in game.EVERYDAY:
 				check_glass(game.vehicle_model, id)
+				if id == 75:
+					check_van(game.ambulance, game.vehicle_model, game.player_wheels)
+					check(is_equal_approx(game.VEHICLE_WHEELBASES[id], 2.975), "van wheelbase")
 				if id == 74:
 					check_suv_cladding(game.vehicle_model)
 				check_wheels(game.vehicle_model, id)

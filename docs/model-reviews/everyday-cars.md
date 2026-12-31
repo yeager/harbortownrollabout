@@ -17,7 +17,7 @@ The ten road models use original meshes, paint and instruments. The design refer
 |72|Volva Säl|[Volvo S60](https://commons.wikimedia.org/wiki/Category%3AVolvo_S60_%283rd_generation%29)|Long front, set-back cabin and separate boot|3.128|
 |73|Nissla Juni|[Nissan Juke](https://commons.wikimedia.org/wiki/File%3ANissan_Juke_%28F16%29_Auto_Zuerich_2021_IMG_0561.jpg)|Raised waist, contrasting roof, round headlamps|2.824|
 |74|Dassa Dunge|[Dacia Duster](https://commons.wikimedia.org/wiki/File%3ADacia_Duster_2025_Front_1_%28cropped%29.jpg)|Upright crossover, large wheels and dark sill protection|2.874|
-|75|Citron Brygga|[Citroën Berlingo](https://commons.wikimedia.org/wiki/File%3ACitro%C3%ABn_BERLINGO_MAX_BlueHDi_%283DA-K9CYH01%29_front.jpg)|Tall passenger van, short tapered front, extended roof|3.048|
+|75|Citron Brygga|[Citroën Berlingo](https://commons.wikimedia.org/wiki/File%3ACitro%C3%ABn_BERLINGO_MAX_BlueHDi_%283DA-K9CYH01%29_front.jpg)|Tall passenger van, short tapered front, extended roof|2.975|
 
 Additional visual references for the revised bodies informed the following details.
 

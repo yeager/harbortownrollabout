@@ -11,7 +11,7 @@ Measured with Godot NG 26443087b on Linux. All values in millimetres. Each row l
 
 ## Priority checks
 
-All ten everyday cars (66–75) exceed their reference lengths by 309–580 mm and heights by 319–527 mm. Check roof profiles in `tools/build_everyday.py` together with occupant clearance. The stock run reproduced all 86 road envelopes. Aircraft dimensions below use fitted bodies. Stock patrol and medical envelopes were 10738 / 8880 / 3274 and 11486 / 9910 / 3564. The combine envelope was unchanged.
+Nine everyday cars (66–74) exceed their reference lengths by 393–580 mm and heights by 319–527 mm. Check roof profiles in `tools/build_everyday.py` together with occupant clearance. The stock run reproduced all 86 road envelopes. Aircraft dimensions below use fitted bodies. Stock patrol and medical envelopes were 10738 / 8880 / 3274 and 11486 / 9910 / 3564. The combine envelope was unchanged.
 
 References supply four dimensions for 79 entries and one to three for 51. Five entries lack a single numeric target. The conventional tractor has a wheelbase range, the crane is deployed, and the police motorcycle, hooklift and highway support vehicle lack confirmed base vehicles.
 
@@ -108,7 +108,7 @@ The first pass used host proportions. The revision moved wheel carriers, adjuste
 | 72 | [Volvo S60 III Twin Engine](<https://www.volvocars.com/en-ca/support/car/s60-twin-engine/article/766ee075f0e03896c0a8015109ee0749/>) | 5341 / 2538 / 1890 / 3128 | 4761 / 1850 / 1437 / 2872 | +580 / +453 / +256 | Canadian Twin Engine representative. Exact game trim unspecified. |
 | 73 | [Nissan Juke F16](<https://www.nissan.co.uk/content/dam/Nissan/gb/brochures/Vehicles/Nissan_Juke_UK.pdf#page=18>) | 4757 / 2492 / 2042 / 2824 | 4210 / 1800 / 1593 / 2636 | +547 / +449 / +188 | UK technical sheet. Width excluding mirrors. Trim uncertain. |
 | 74 | [Dacia Duster III 4x2](<https://www.dacia.fr/faq-vehicules/duster/dimensions.html>) | 4913 / 2534 / 1975 / 2874 | 4343 / 1813 / 1656 / 2657 | +570 / +319 / +217 | French specifications. 4x4 height 1661 mm. Drive variant uncertain. |
-| 75 | [Citroën Berlingo K9 XL](<https://www.sueverkruep.de/citroen/wp-content/uploads/sites/6/2019/11/Preisliste_Berlingo.326550.pdf#page=12>) | 5062 / 2514 / 2370 / 3048 | 4753 / 1848 / 1849 / 2975 | +309 / +521 / +73 | 2019 German passenger XL drawing. Model blends Berlingo variants. |
+| 75 | [Citroën Berlingo K9 XL](<https://www.sueverkruep.de/citroen/wp-content/uploads/sites/6/2019/11/Preisliste_Berlingo.326550.pdf#page=12>) | 4753 / 2107 / 1849 / 2975 | 4753 / 2107 / 1849 / 2975 | +0 / +0 / +0 | [XL revision](road-fleet.md#passenger-van-dimensions). Mirrors included. Body width 1848 mm. |
 | 76 | [Club Car Onward 2 Passenger](<https://www.clubcar.com/en-us/personal/golf-carts/onward-2-passenger/specifications>) | 2780 / 1588 / 2152 / 1770 | 2320 / 1238 / 1800 / 1664 | +460 / +352 / +106 | Manufacturer metric values with canopy. |
 | 77 | [Bajaj RE 4S CNG](<https://www.bajajauto.com/en-tz/-/media/globalbajajauto/common-media/brochure/3wheelers/bajaj-re-4s-cng-nigeria-brochure.pdf#page=2>) | 2904 / 1587 / 2030 / 2050 | 2658 / 1300 / 1700 / 2000 | +246 / +330 / +50 | Nigeria brochure. Representative unladen CNG version. Game uses petrol audio. |
 | 78 | [Mercedes-AMG G 63 2019](<https://media.mbusa.com/news/2019-mercedes-amg-g-63-specifications>) | 4762 / 2204 / 2017 / 2890 | 4874 / 2014 / 1966 / 2891 | -112 / +51 / -1 | US specifications in inches rounded to mm. Width excludes mirrors. Photo year uncertain. |

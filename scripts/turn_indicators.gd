@@ -40,7 +40,7 @@ const LENS_FITS := {
 	"volva_sal.glb": [Vector3(24, 0, -19), Vector2(0.323, -0.02), Vector3(0, -16, 27), Vector2(0.233, 0.005)],
 	"nissla_juni.glb": [Vector3(48, -52, 44), Vector2(0, 0), Vector3(0, 0, -15), Vector2(0.42, -0.135)],
 	"dassa_dunge.glb": [Vector3(-36, 40, 4), Vector2(0.371, 0), Vector3(0, 8, -40), Vector2(0.253, -0.634)],
-	"citron_brygga.glb": [Vector3(0, 0, 13), Vector2(0, 0), Vector3(24, 8, -33), Vector2(0.275, -0.633)],
+	"citron_brygga.glb": [Vector3(-37, 62, 3), Vector2(0, 0), Vector3(-114.5, -140, -13), Vector2(.383, 0)],
 }
 
 func fit(actor: Node3D, model: Node3D, bounds: AABB) -> void:

@@ -278,3 +278,24 @@ Keep the first revision. The second recovered some rear coverage but increased t
 ![Original at left and revised at right under identical lighting](../verification/compact-suv-roof.jpg)
 
 Bob reported closed body and fittings. Source and GLB steering sweeps cleared 136 poses each. The 64 extra unique triangles bring the model to 12,560. The everyday car test measured 76 mm of overhead clearance for Axel and 192 mm for Alma. Traffic and picture-menu driving passed. The updated menu card uses the same road site at (-106, 2.35). No frame rate claim follows from the profile measurement.
+
+## Passenger van dimensions
+
+The [2019 passenger XL drawing, page 12](https://www.sueverkruep.de/citroen/wp-content/uploads/sites/6/2019/11/Preisliste_Berlingo.326550.pdf#page=12) shows the extended rear in pale grey. The short and long bodies share the front. I used the XL length and axle spacing.
+
+| Measurement in mm | Original | Revised | Drawing |
+|---|---:|---:|---:|
+| Length | 5062 | 4753 | 4753 |
+| Width including mirrors | 2514 | 2107 | 2107 |
+| Height including rails | 2370 | 1849 | 1849 |
+| Wheelbase | 3048 | 2975 | 2975 |
+
+The exported mesh spans 1848 mm excluding the mirror assemblies. The wheel centres are 1553 mm apart at the front and 1567 mm at the rear. The revised arches, pillars, rail mounts, sill panels and lamp housings follow the narrower pressing. Lowering the seat, wheel and floor together by 90 mm kept the original driver scales. The first prototype missed eight lens contact samples. The revised mounts passed all five samples per lamp.
+
+![Six fixed views with the earlier van above each revised view](../verification/passenger-van-fit.jpg)
+
+The same six camera positions cover both revisions, including two night views. An approximate OpenCV side silhouette check rose from 73.45% to 90.95% intersection over union. I traced the extended outline on a 3400 px rendering of page 12, filled external contours of the projected GLB triangles and used the same ground, axle midpoint and 1344 pixels per 4753 mm for both meshes. The drawing combines two variants. Treat this as a side profile estimate. The windscreen slope and underfloor still differ. The overall rating remains 60 because direct light washes out the warm grey paint.
+
+Bob 1.3.1 and Blender 5.3.1 rebuilt the van with `tools/build_everyday.py -- Brygga`. Both source and GLB passed 136 tyre sweep poses each and game mesh QA. Four random-colour and wireframe views covered the source. Total triangles remain 15,832 including all four wheel instances. The enamel uses 2,444, fittings 8,620, each wheel 880, glass 512, steering rim 416, headlights 216, tail lamps 64 and reversing lights 40. Retained coincident export vertices preserve face, colour and UV seams. Hidden opposing faces remain at closed fitting joints (25 pairs) and the tail lamp contact (two source pairs, one on export). They keep the assemblies closed and showed no visible flicker in the reviewed views.
+
+Pinned Godot NG on Linux measured 60 mm of minimum overhead clearance for Axel and 178 mm for Alma. Both passed seat, foot, steering grip and camera checks. The 2,400-step traffic run recorded zero parked and moving overlap, with maximum bridge error below 0.011 mm across 16,000 samples. These checks do not establish an FPS improvement.
