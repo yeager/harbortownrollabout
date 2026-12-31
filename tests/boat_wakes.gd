@@ -25,6 +25,30 @@ func check_berthed_pose(game: Node) -> void:
 	hull.free()
 
 
+func check_deck_fittings(game: Node) -> void:
+	assert(game.moorings.size() == 7)
+	for index: int in game.moorings.size():
+		var berth: Dictionary = game.moorings[index]
+		var boat: Node3D = berth.boat
+		var deck := boat.get_node("Fixed deck fittings") as MeshInstance3D
+		var open_boat := index % 3 == 2
+		assert(deck.transform == Transform3D.IDENTITY and deck.layers == 1)
+		assert(deck.get_meta("fixed_source_meshes") == (46 if open_boat else 26))
+		assert(deck.mesh.get_surface_count() == (5 if open_boat else 3))
+		# Each box retains twelve triangles. The twelve straight ten-sided
+		# tubes on a covered boat need forty each, including both caps.
+		assert(deck.mesh.get_faces().size() == 3 * (552 if open_boat else 648))
+		for surface in deck.mesh.get_surface_count():
+			var paint := deck.get_active_material(surface) as StandardMaterial3D
+			assert(paint.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
+		var pane := boat.get_node("Vindruta") as MeshInstance3D
+		assert(pane.layers != 0 and pane.get_active_material(0) == game.moored_windscreen)
+		var expected := Vector3(5.594, 1.336597, 2.04) if open_boat else Vector3(5.35, 1.6, 2.04)
+		var hull: AABB = berth.hull_bounds
+		assert(hull.position.distance_to(Vector3(-2.8, -.18, -1.02)) < .0001)
+		assert(hull.size.distance_to(expected) < .0001)
+
+
 func _initialize() -> void:
 	verify.call_deferred()
 
@@ -34,6 +58,7 @@ func verify() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	check_berthed_pose(game)
+	check_deck_fittings(game)
 	while not is_instance_valid(game.start_button):
 		await process_frame
 	if "--quay-fittings-candidate" in OS.get_cmdline_user_args():

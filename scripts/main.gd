@@ -13704,7 +13704,12 @@ func _build_marina(rail_metal: Material) -> void:
 	moored_windscreen.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var canopy_tube_material := _material(Color("#9aa4a7"), .31)
 	canopy_tube_material.metallic = .7
-	var windscreen_trim := Color("#323d43")
+	var windscreen_trim := _material(Color("#323d43"))
+	var canopy_plate := _material(Color("#3d494e"))
+	var seat_frame := _material(Color("#3b4244"))
+	var piping := _material(Color("#987e64"))
+	var cushion := _material(Color("#d7c2a9"))
+	var back_pad := _material(Color("#c8b094"))
 	for berth in MOORING_COUNT:
 		var z := MOORING_START_Z + berth*MOORING_SPACING
 		for side in [-1.0, 1.0]:
@@ -13777,11 +13782,13 @@ func _build_marina(rail_metal: Material) -> void:
 		pane.mesh = glazing.commit()
 		pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		boat.add_child(pane)
+		var fittings := Node3D.new()
+		boat.add_child(fittings)
 		for corner in 4:
-			_add_moored_windscreen_trim(boat, lower_glass[corner], upper_glass[corner], windscreen_trim)
+			_add_moored_windscreen_trim(fittings, lower_glass[corner], upper_glass[corner], windscreen_trim)
 		for panel in 3:
-			_add_moored_windscreen_trim(boat, lower_glass[panel], lower_glass[panel + 1], windscreen_trim)
-			_add_moored_windscreen_trim(boat, upper_glass[panel], upper_glass[panel + 1], windscreen_trim)
+			_add_moored_windscreen_trim(fittings, lower_glass[panel], lower_glass[panel + 1], windscreen_trim)
+			_add_moored_windscreen_trim(fittings, upper_glass[panel], upper_glass[panel + 1], windscreen_trim)
 		var hatch := MeshInstance3D.new()
 		hatch.name = "Foredeck hatch"
 		hatch.mesh = hatch_mesh
@@ -13792,31 +13799,29 @@ func _build_marina(rail_metal: Material) -> void:
 			_add_moored_boat_helm(boat, galvanised)
 			_add_moored_outboard(boat, galvanised)
 			for seat_x in [.10, 1.36]:
-				var frame_color := Color("#3b4244")
-				var piping_color := Color("#987e64")
 				for foot_z in [-.49, .49]:
 					_make_box("Bench mounting plate", Vector3(.28, .024, .13),
-						Vector3(seat_x, .592, foot_z), frame_color, false, boat)
+						Vector3(seat_x, .592, foot_z), seat_frame.albedo_color, false, fittings, seat_frame)
 					_make_box("Bench pedestal", Vector3(.19, .19, .082),
-						Vector3(seat_x, .675, foot_z), frame_color, false, boat)
+						Vector3(seat_x, .675, foot_z), seat_frame.albedo_color, false, fittings, seat_frame)
 				_make_box("Bench base", Vector3(.44, .055, 1.42),
-					Vector3(seat_x, .758, 0), frame_color, false, boat)
+					Vector3(seat_x, .758, 0), seat_frame.albedo_color, false, fittings, seat_frame)
 				var backrest := Node3D.new()
 				backrest.name = "Bench backrest"
 				backrest.position = Vector3(seat_x + .18, .788, 0)
 				backrest.rotation.z = -.14
-				boat.add_child(backrest)
+				fittings.add_child(backrest)
 				_make_box("Backrest shell", Vector3(.055, .34, 1.42),
-					Vector3(.042, .17, 0), frame_color, false, backrest)
+					Vector3(.042, .17, 0), seat_frame.albedo_color, false, backrest, seat_frame)
 				for seat_z in [-.47, 0.0, .47]:
 					_make_box("Seat cushion piping", Vector3(.417, .02, .451),
-						Vector3(seat_x - .01, .796, seat_z), piping_color, false, boat)
+						Vector3(seat_x - .01, .796, seat_z), piping.albedo_color, false, fittings, piping)
 					_make_box("Seat cushion", Vector3(.40, .077, .434),
-						Vector3(seat_x - .01, .832, seat_z), Color("#d7c2a9"), false, boat)
+						Vector3(seat_x - .01, .832, seat_z), cushion.albedo_color, false, fittings, cushion)
 					_make_box("Backrest piping", Vector3(.047, .317, .451),
-						Vector3(-.01, .178, seat_z), piping_color, false, backrest)
+						Vector3(-.01, .178, seat_z), piping.albedo_color, false, backrest, piping)
 					_make_box("Backrest cushion", Vector3(.066, .30, .434),
-						Vector3(-.035, .178, seat_z), Color("#c8b094"), false, backrest)
+						Vector3(-.035, .178, seat_z), back_pad.albedo_color, false, backrest, back_pad)
 		else:
 			var fabric := SurfaceTool.new()
 			fabric.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -13847,14 +13852,14 @@ func _build_marina(rail_metal: Material) -> void:
 				for corner: Vector3 in frames[frame_index]:
 					arch.append(corner - Vector3.UP * .045)
 				for segment in 4:
-					_add_moored_round_fitting(boat, "Canopy support tube", arch[segment],
+					_add_moored_round_fitting(fittings, "Canopy support tube", arch[segment],
 						arch[segment + 1], .017, canopy_tube_material)
 				for edge in [0, 4]:
 					var corner: Vector3 = arch[edge]
 					var foot := Vector3(corner.x + .13, .61, corner.z * .91)
-					_add_moored_round_fitting(boat, "Canopy support tube", foot, corner, .017, canopy_tube_material)
+					_add_moored_round_fitting(fittings, "Canopy support tube", foot, corner, .017, canopy_tube_material)
 					_make_box("Canopy mounting plate", Vector3(.12, .034, .075), foot,
-						Color("#3d494e"), false, boat)
+						canopy_plate.albedo_color, false, fittings, canopy_plate)
 		var buoy := MeshInstance3D.new()
 		buoy.mesh = buoy_shell
 		buoy.material_override = buoy_finish
@@ -13910,7 +13915,9 @@ func _build_marina(rail_metal: Material) -> void:
 			var pose := Transform3D(Basis(Vector3.UP, 2.48 * side), Vector3(85.198, -.485, along))
 			shore_poses.append(pose)
 			shore_ends.append(pose * DECK_EYE_TIP)
+		# Measure individual parts before grouping them for rendering.
 		var hull_bounds := _model_bounds(boat, boat)
+		_combine_moored_fittings(boat, fittings)
 		_mount_cleats(boat, deck_hardware, deck_loops, distant_hardware, 32.0)
 		var bow_line := Marker3D.new()
 		bow_line.position = deck_cleat_poses[0] * DECK_EYE_TIP
@@ -14240,10 +14247,22 @@ func _boardwalk_rope_mesh(finish: Material) -> ArrayMesh:
 	return surface.commit()
 
 
-func _add_moored_windscreen_trim(boat: Node3D, start: Vector3, end: Vector3, color: Color) -> void:
+func _combine_moored_fittings(boat: Node3D, fittings: Node3D) -> void:
+	var parts: Array[MeshInstance3D] = []
+	for part: MeshInstance3D in fittings.find_children("*", "MeshInstance3D", true, false):
+		# The canopy tubes are straight and have a constant radius.
+		if part.mesh is CylinderMesh:
+			part.mesh.rings = 0
+		parts.append(part)
+	preload("res://scripts/fixed_vehicle_assembly.gd").build(boat, parts, "Fixed deck fittings")
+	if parts.all(func(part: MeshInstance3D) -> bool: return part.layers == 0):
+		fittings.free()
+
+
+func _add_moored_windscreen_trim(boat: Node3D, start: Vector3, end: Vector3, trim: StandardMaterial3D) -> void:
 	var span := end - start
 	var frame := _make_box("Windscreen frame", Vector3(.031, .031, span.length() + .023),
-		(start + end) * .5, color, false, boat)
+		(start + end) * .5, trim.albedo_color, false, boat, trim)
 	frame.basis = Basis.looking_at(span)
 
 func _add_moored_boat_helm(boat: Node3D, metal: Material) -> void:

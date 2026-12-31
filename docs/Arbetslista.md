@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Group fixed deck fittings on seven boats](test-reviews/marina-deck-fittings.md). Both wide views and the moving camera ran faster in both orders on Linux. The open boat close-up slowed slightly.
 - [x] [Combine pitch and roll for the moving hulls and buoys](test-reviews/berthed-boat-writes.md#moving-hulls-and-buoys). The moorings phase used 3.1–3.3% less CPU time on Linux. Rendered FPS remained inconclusive.
 - [x] [Reject stop-line projection reuse](test-reviews/traffic-lane-scan-20261227.md#reusing-stop-line-projections) after both full traffic runs took slightly longer.
 - [x] [Fit period steel wheels to the blue coupe](model-reviews/local-bodies.md#blue-coupe-wheels). Verified front and rear track, steering clearance and seven fixed views.
