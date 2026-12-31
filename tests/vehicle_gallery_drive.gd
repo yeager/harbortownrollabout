@@ -188,7 +188,7 @@ func check_local_steering(game, direction: int) -> void:
 	if not wheel:
 		local_failure(game, "missing steering wheel")
 		return
-	if game.local_bodies.shell.get_meta("body_key") in ["pearl", "x5"]:
+	if game.local_bodies.shell.get_meta("body_key") in ["graphite", "pearl", "x5"]:
 		var arms: Array = game.road_driver.get_meta("arms")
 		for i in 2:
 			var hand: Node3D = arms[i].get_node("Hand")
@@ -1800,8 +1800,8 @@ func check_driving(game) -> void:
 					printerr("Check SUV seat height, passenger headroom and steering grip")
 					quit(1)
 					return
-			if local_keys[run_index] == "pearl":
-				var electric_cab := game.local_bodies.shell.find_child("Pearl electric sedan", true, false) as MeshInstance3D
+			if local_keys[run_index] in ["graphite", "pearl"]:
+				var electric_cab := game.local_bodies.shell.find_child(local_keys[run_index].capitalize() + " electric sedan", true, false) as MeshInstance3D
 				if electric_cab.mesh.get_surface_count() > 2 and not check_driver_glazing(game, electric_cab, "Teslo steering rim"):
 					printerr("Check electric sedan glazing, headroom and steering grip")
 					quit(1)
@@ -4195,7 +4195,7 @@ func check_driver_glazing(game, cab: MeshInstance3D, rim_name: String, glass_sur
 		var roof := shell.intersect_ray(head.get_center(), Vector3.UP)
 		valid = valid and not roof.is_empty() and roof.position.y > head.end.y + .025
 		var directions := [Vector3.FORWARD, Vector3.BACK]
-		if game.vehicle_index == game.DAM_PICKUP or cab.name in [&"Glazed silver sedan", &"Medium panel van", &"Pearl electric sedan", &"Fitted luxury SUV"]:
+		if game.vehicle_index == game.DAM_PICKUP or cab.name in [&"Glazed silver sedan", &"Medium panel van", &"Graphite electric sedan", &"Pearl electric sedan", &"Fitted luxury SUV"]:
 			# The headrest or cargo partition blocks a straight rearward ray.
 			directions = [Vector3.FORWARD, Vector3.LEFT, Vector3.RIGHT]
 		elif game.vehicle_index == game.CLASSIC_PICKUP:

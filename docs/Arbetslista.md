@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit the graphite sedan cabin](model-reviews/local-bodies.md#graphite-electric-sedan) with transparent windows, a working steering wheel and a new city preview.
+- [ ] Reduce the graphite sedan’s extra draw calls and retest rear views on an idle Radeon. Clean up the bright pillars and lower sills.
 - [x] [Refit the shared luxury SUV](model-reviews/local-bodies.md#shared-luxury-suv). Check civilian passengers, both steering rigs, lined arches, tyre sizes and police roof bar.
 - [ ] Refine the SUV grille, bumpers and sill trim, then repeat the driving comparison with an idle Radeon.
 - [x] [Fit and simplify the pearl electric sedan cabin](model-reviews/local-bodies.md#pearl-cabin). Check both drivers, steering contact, wheel clearance and the local menu image.
