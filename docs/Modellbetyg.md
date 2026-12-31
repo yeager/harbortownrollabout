@@ -19,7 +19,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 
 | Selectable model | S | D | C | M | L | I | Provisional overall | Gap to 100 | Main evidence and missing checks |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| Ambulance | 70 | 75 | 75 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 0](model-reviews/emergency-fleet.md) |
+| Ambulance | 70 | 75 | 75 | 65 | 60 | 75 | **60/100** | 40 | [Road ID 0](model-reviews/emergency-fleet.md#ambulance-yellow-paint) |
 | Police car | 75 | 75 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 1](model-reviews/emergency-fleet.md) |
 | Fire engine | 80 | 80 | 80 | 65 | 75 | 75 | **65/100** | 35 | [Road ID 2](model-reviews/emergency-fleet.md) |
 | Police SUV | 75 | 70 | 75 | 65 | 70 | 75 | **65/100** | 35 | [Glazing](model-reviews/emergency-fleet.md#police-suv-glass) |

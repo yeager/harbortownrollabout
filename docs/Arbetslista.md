@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Recover ambulance roof highlights and verify seven yellow panels in daylight and at night](model-reviews/emergency-fleet.md#ambulance-yellow-paint).
 - [x] [Raise the city bus tyre shoulder guards and verify the imported profile](model-reviews/early-fleet.md#city-bus-kerb-guards). Eight daylight and night views retained the baseline draw and primitive counts.
 - [x] [Group the parked city bus wheel fasteners](test-reviews/station-drive-draws-20261227.md#parked-city-bus-wheel-fasteners). Four depot views saved 58–78 draws with identical RGB captures.
 - [x] [Skip unreachable junctions before obstacle scans](test-reviews/traffic-lane-scan-20261227.md#bounding-the-upcoming-route). Traffic CPU medians fell 3.3–3.4% on Linux. Rendered FPS remained inconclusive.

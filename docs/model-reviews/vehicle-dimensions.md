@@ -39,7 +39,7 @@ The first pass used host proportions. The revision moved wheel carriers, adjuste
 
 | ID | Reference | Game | Published | Δ L / H / span | Scope |
 |---|---|---|---|---|---|
-| 0 | [Mercedes-Benz Sprinter Nidia ambulance](<https://www.nordicvehicle.se/produkt/mb-sprinter-nidia-ambulans/>) | 6626 / 2534 / 2742 / 3820 | 5932 / 2345 / 2500 / 3665 | +694 / +242 / +155 | Class proxy. Nordic Vehicle conversion, donor and mirror treatment uncertain. |
+| 0 | [Swedish pickup ambulance](https://www.ambulansproduktion.se/produkter/chevrolet-ambulans/) | 6626 / 2534 / 2742 / 3820 | 6620 / 2170 / 2650 / 3987 | +6 / +92 / -167 | Class proxy. [Mirror-free width and conflicting length limit](#pickup-ambulance). |
 | 1 | [BMW X5 G05 (2018)](<https://www.press.bmwgroup.com/italy/article/attachment/T0287349IT/419145#page=4>) | 5050 / 2203 / 2164 / 2965 | 4922 / 2004 / 1745 / 2975 | +128 / +419 / -10 | Police photo comparison, generation uncertain. Base vehicle excludes beacons. |
 | 2 | [Scania P114 CB4x4 Godiva pumper](<https://sprengelmeijertrucks.com/en/stock/scania-p114-cb4x4-hz75115-godivapump-1951-vd/pdf#page=1>) | 8100 / 2903 / 3382 / 4865 | 7130 / 2550 / — / — | +970 / — / — | P114 family proxy for P114G crew cab. Different body and driveline possible. |
 | 3 | [BMW X5 G05 (2018)](<https://www.press.bmwgroup.com/italy/article/attachment/T0287349IT/419145#page=4>) | 5001 / 2205 / 1843 / 2975 | 4922 / 2004 / 1745 / 2975 | +79 / +98 / +0 | Stock launch model. Generation uncertain. |
@@ -184,6 +184,12 @@ The first pass used host proportions. The revision moved wheel carriers, adjuste
 | tram | [SL A35](<https://www.sparvagssallskapet.se/vagnhallen/typ.php?typ_id=1035>) | 30800 / 2663 / 3900 / — | 30800 / 2650 / 3633 / — | +0 / +267 / — | Three game sections in starting pose. |
 | tree_spade | [Big John 90D](<https://big-john.com/wp-content/uploads/2023/02/90D-single-sheet-8-1-19_web.pdf#page=2>) | 8923 / 3660 / 3402 / — | — / 2584 / 4115 / — | — / -713 / — | Project reference. Closed transport width and height converted from 8 ft 5.75 in and 13 ft 6 in. Truck length and axle spacing depend on installation. |
 | wood_chipper | [BRUKS 806 ST truck installation](<https://sawcenter.fi/wp-content/uploads/2015/06/product-catalogue_en_806st_2014-11.pdf#page=17>) | 8505 / 2968 / 4009 / — | 10200 / — / 3950 / 4800 | -1695 / +59 / — | Proxy for truck-mounted chipper. Example with crane, front to first rear axle, rear spacing 1400 mm. Hopper and duct positions vary. |
+
+## Pickup ambulance
+
+The [builder’s photographs and specification](https://www.ambulansproduktion.se/produkter/chevrolet-ambulans/) show a long bonnet and separate patient module, a closer match than the earlier van reference. The page covers multiple generations. It lists 6620 mm closed and 7980 mm open, yet also gives a maximum of 6500 mm. Confirm the exact conversion before resizing.
+
+In Blender 5.3.1, transform the stock ambulance mesh vertices to world coordinates and exclude objects whose names contain `spegel` (case insensitive). The outer hinges reach ±1148 mm. This gives 2296 mm overall without mirrors, 126 mm wider than the specification. The patient box alone spans 2210 mm. The independent ambulance van retains its separate reference.
 
 ## Repeat the audit
 

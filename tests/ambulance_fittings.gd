@@ -5,6 +5,7 @@ const Trim = preload("res://scripts/ambulance_trim_batch.gd")
 
 func _initialize() -> void:
 	var model := preload("res://vehicles/ambulance.glb").instantiate()
+	_check_enamel(model)
 	var numbers := model.find_children("Enhetsnummer*", "MeshInstance3D", true, false)
 	assert(numbers.size() == 3)
 	for number: MeshInstance3D in numbers:
@@ -75,3 +76,22 @@ func _initialize() -> void:
 	print("Exterior parts ", grouped_exterior, " vertices ", corners, " match ", valid)
 	model.free()
 	quit(0 if valid else 1)
+
+
+func _check_enamel(model: Node3D) -> void:
+	var panels := 0
+	var textured := 0
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		for i in part.mesh.get_surface_count():
+			var paint := part.get_active_material(i) as StandardMaterial3D
+			if not paint or paint.resource_name != "Ambulans citrongul":
+				continue
+			panels += 1
+			assert(paint.metallic == 0.0 and is_equal_approx(paint.roughness, .4))
+			assert(paint.albedo_color.is_equal_approx(Color("#a6b63c")))
+			if part.mesh.surface_get_format(i) & Mesh.ARRAY_FORMAT_TEX_UV:
+				textured += 1
+				assert(paint.normal_enabled and paint.normal_texture and paint.roughness_texture)
+			else:
+				assert(not paint.normal_enabled and not paint.roughness_texture)
+	assert(panels == 7 and textured == 2)

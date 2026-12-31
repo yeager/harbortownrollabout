@@ -4,7 +4,7 @@ The [six-axis estimates](../Modellbetyg.md) cover the assembled vehicles. The Li
 
 ![Ambulance, police car, fire engine and police SUV](../verification/emergency-fleet-0.jpg)
 
-- 0. The compartment seams, green blocks and blue lamp housings read well. The long bonnet and square patient box differ from the [Swedish ambulance](https://commons.wikimedia.org/wiki/File:Ambulans.jpg). The yellow roof loses detail in sun.
+- 0. The compartment seams, green blocks and blue lamp housings read well. The long bonnet and square patient box differ from the [Swedish ambulance](https://commons.wikimedia.org/wiki/File:Ambulans.jpg). The original yellow roof lost detail in sun. See the [paint revision](#ambulance-yellow-paint).
 - 1. The [patrol SUV](https://commons.wikimedia.org/wiki/File:BMW_X5_Police.jpg) has a similar tall cabin and bumper treatment. The [Swedish police reference](https://commons.wikimedia.org/wiki/File:Polisbil_Volvo_V70.jpeg) supports the colour split. The dark wheels and bright rear glass obscure detail.
 - 2. Compare the [crew cab and lockers](https://commons.wikimedia.org/wiki/File:Fire_engine_Scania_P114G_front.jpg). The steps, shutters and ladder distinguish the equipment bays. The front trim is simpler and the shutters look uniformly clean.
 - 12. The [Stockholm patrol vehicle](https://commons.wikimedia.org/wiki/File:Stockholm,_Polis_31-9340_Volvo.jpg) has a similar blue bonnet stripe and bright flanks. Windshield reflections wash out the pillars, and the rear quarter graphics have blunt edges.
@@ -169,3 +169,13 @@ Both occupant lookups searched for a paint name instead of the imported cabin no
 Linux Godot NG 26443087b, Radeon Compatibility at 960 × 760. The initial start point placed a collectible star in front of the windscreen. Repeat both versions at x = −17 m, z = 2.35 m with the same camera and light per pair. One of eight views was obstructed and excluded from visual assessment. All eight pairs had equal primitive counts. In the daytime side crop (160,277) to (800,485), 26,815 pixels changed by at least two grayscale levels. Their mean fell from 141.88 to 118.14 on the 0–255 scale. The rear seat shapes and the driver remain visible. Reflections along the side are less distracting. The front and rear still share a tint and the rear quarter graphics need refinement.
 
 The gallery drive checks the actual material on the player, parked, station and traffic copies and exercises driving, steering and braking. Station gates and display distance scenarios passed. Material estimate 60 → 65. The overall estimate is now 65/100.
+
+## Ambulance yellow paint
+
+The [Swedish ambulance builder’s photos](https://www.ambulansproduktion.se/produkter/chevrolet-ambulans/) show yellow paint across the separate patient module in daylight. They guide the appearance only. The seven yellow panels now share a nonmetallic finish with lower specular intensity. Only the bonnet and patient module have UVs for the fine normal and roughness maps.
+
+![Six views with original paint on the left of each pair and revised paint on the right](../verification/ambulance-yellow-paint.jpg)
+
+Godot NG 26443087b on Linux, AMD Radeon Compatibility, seed 74, paused at 960 × 760 with a 43° camera. Reversing the comparison order with the imported finish reproduced all six pairs. In the overhead roof crop (x 240–689, y 120–599), green reached 255 in 216,000 of 216,000 pixels before and zero after. Mean RGB changed from (249, 255, 143) to (233, 244, 106). Decals, lights and seams stayed visible. Draw counts matched within every pair. No frame rate gain established.
+
+Material response rises from 60 to 65. Likeness holds the overall score at 60. The upper stripe, rear glazing, lamp layout and [dimensions](vehicle-dimensions.md#pickup-ambulance) still differ. The fittings, closed surfaces, wheels and seating scenarios passed.
