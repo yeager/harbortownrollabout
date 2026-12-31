@@ -162,3 +162,24 @@ Repeat the paired driving protocol above with both dial groups enabled throughou
 | BAAB ABBA | 250 | 10213.8 → 10126.7 | 22.874 → 23.551 |
 
 The motion digests matched. Each launch had five identical sample pairs and one pair differing at two pixels at step 250, frame 16. The draw reduction held in both orders. The timing reversed, so these Linux runs establish no consistent city FPS gain. Windows remains unmeasured.
+
+## Parked city bus wheel fasteners
+
+Baseline 9c5374cb. The [rolling hubs](../model-reviews/early-fleet.md#city-bus-wheel-fasteners) already instance ten nuts per wheel. The parked shell has no moving wheel pivots. It can share one group across its forty identical mounts while the player and moving models keep independent wheels.
+
+Godot NG 26443087b on Linux, AMD Raphael Compatibility, 960 × 760 under Weston and Xwayland. Seed 74, zero traffic colour offset, 60 initial steps and 360 throttle steps at 60 Hz. Compare the original nodes (A) with the group (B) on the same parked shell. At each held view, warm 25 frames, alternate ABBA BAAB and its inverse, settle six frames and measure 32 per block. Camera range 30 m, field of view 57°, aim at local (0, 1.58, 0) from offsets (±6, 2.7, −9.6).
+
+| View | Draws A / B | Mean ms A / B |
+| --- | --- | --- |
+| Day −X | 5082 / 5004 | 16.687 / 16.648 |
+| Day +X | 3961 / 3883 | 16.633 / 16.637 |
+| Night −X | 3893 / 3815 | 16.699 / 16.649 |
+| Night +X | 2938 / 2880 | 16.686 / 16.725 |
+
+All four RGB pairs matched. Draw counts repeated across all eight blocks per variant. Timings clustered near 60 Hz, with other tests overlapping some blocks. Use these results for draw attribution only.
+
+For the chase camera, advance three simulation steps per pair. Alternate the first variant in ABBA order and reverse on a second launch. At each of 32 positions per period settle one frame and measure three per variant. Mean daytime frame times changed from 16.399 to 15.790 ms and 20.104 to 19.670 ms. Night changed from 14.387 to 14.364 ms and 13.814 to 14.073 ms. The bus leaves the view and other draw counts fluctuate. All 16 sampled RGB pairs matched. No consistent city FPS gain established.
+
+The first close capture lost Xwayland and was discarded. All 12 repeat comparisons and restored controls matched. Nearby parked vehicles obscured one hub and one side. Repeated all four hub close-ups and both side views in both light periods on an isolated camera layer. All 12 isolated RGB comparisons and restored controls matched. The sidewalls remain flat in shade. Keep the existing visual rating.
+
+Headless bus_route, fleet_parking and parked_vehicle_batch passed. The graphical fastener portion of bus_route verified every instance transform, material, source mount and bounds on the parked shell and four rolling hubs.

@@ -46,20 +46,16 @@ func check_route() -> void:
 		return
 	for wheel: Node3D in game.player_wheels:
 		var group := wheel.get_node_or_null("Static detail instances 0") as MultiMeshInstance3D
-		if not group or group.multimesh.instance_count != 10 or not group.is_visible_in_tree():
-			printerr("Expected one visible set of ten fasteners on each bus hub")
+		if not group or not group.is_visible_in_tree() or not check_fasteners(group, 10):
+			printerr("Expected ten fasteners to follow each rolling bus hub")
 			quit(1)
 			return
-		var nuts: Array = group.get_meta("static_detail_sources")
-		for i in 10:
-			var nut: MeshInstance3D = nuts[i]
-			if nut.visible or nut.get_parent() != wheel or nut.mesh != group.multimesh.mesh \
-					or not group.multimesh.custom_aabb.grow(.00001).encloses(nut.transform * nut.get_aabb()) \
-					or (DisplayServer.get_name() != "headless" and not nut.transform.is_equal_approx(group.multimesh.get_instance_transform(i))) \
-					or nut.get_active_material(0) != group.material_override:
-				printerr("Bus wheel fastener lost its original mount or finish")
-				quit(1)
-				return
+	var parked: Node3D = game.parked_cars[game.BUS]
+	var fixed := parked.find_child("Static detail instances 0", true, false) as MultiMeshInstance3D
+	if not fixed or not fixed.visible or not check_fasteners(fixed, 40):
+		printerr("Expected all forty parked bus fasteners to share one fixed mount")
+		quit(1)
+		return
 	var mounts: Array[Vector3] = []
 	for side in [-1, 1]:
 		for z in [-2.18, -.56, 1.32]:
@@ -343,6 +339,19 @@ func check_route() -> void:
 	game.phone.take_job.pressed.emit()
 	TranslationServer.set_locale("sv")
 	check_route_stops.call_deferred(game)
+
+func check_fasteners(group: MultiMeshInstance3D, count: int) -> bool:
+	var nuts: Array = group.get_meta("static_detail_sources", [])
+	if nuts.size() != count or group.multimesh.instance_count != count:
+		return false
+	for i in count:
+		var nut: MeshInstance3D = nuts[i]
+		if not nut.name.begins_with("Wheel lug nut") or nut.visible or nut.get_parent() != group.get_parent() \
+				or nut.mesh != group.multimesh.mesh or nut.get_active_material(0) != group.material_override \
+				or not group.multimesh.custom_aabb.grow(.00001).encloses(nut.transform * nut.get_aabb()) \
+				or (DisplayServer.get_name() != "headless" and not nut.transform.is_equal_approx(group.multimesh.get_instance_transform(i))):
+			return false
+	return true
 
 func check_route_stops(game) -> void:
 	await process_frame
