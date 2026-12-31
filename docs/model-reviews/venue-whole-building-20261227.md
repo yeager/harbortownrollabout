@@ -221,3 +221,13 @@ The five daytime occlusion pairs were pixel-identical. The opaque core removed 2
 A discarded trial replaced the two solid layers of each window surround with open strips. It added 320 triangles without reducing draw calls. Median frame times improved in three views and regressed in three. The retained version uses six material batches and 2,534 triangles for the wing, excluding seasonal decorations.
 
 The Venue test checks those batches, four registered building solids, separation from adjacent properties and props, all 96 approach points and winter work reset. The city infill and occlusion scenarios passed with 39 destinations clear and 153 occluders inside their shells.
+
+## Glazed balcony guards
+
+The supplied night photograph shows dark-framed glass balconies above the salon. The [Lyngdal glass railing examples](https://www.lyngdalglassrekkverk.no/copy-of-toppmontert-med-stolper) informed the slender posts and clear returns. The model approximates the tint and panel sizes. Each slab carries three front panes and two side panes. The panes extend 5 mm into the frame, and the corner posts now sit fully on the slab. Winter lights follow the revised rail.
+
+[Six fixed camera comparisons](../verification/venue-balcony-glass.jpg) show the original, the revision and the OpenCV absolute difference at four times intensity. The daytime and night views retain the visible doors and salon. An additional winter inspection showed the bulbs along the outside edge of the rail.
+
+Godot NG 26443087b on Linux with llvmpipe Compatibility at 960 × 760 recorded 127 → 128, 99 → 100, 91 → 92, 114 → 115, 79 → 80 and 51 → 52 draws. The ten double-sided panes share one transparent batch with shadows disabled. The wing now uses seven batches and 2,530 triangles excluding decorations. These counts establish no frame rate improvement. The Venue scenario checks the 20 glass triangles against the ten openings, the channels, posts, materials and approach paths.
+
+Detail rises to 70 and likeness to 65. Shape 70, colour 70, materials 60 and integration 70 keep the provisional rating at **60/100**. The glass still lacks reflections of the surrounding street and the repeated rear windows remain simplified.

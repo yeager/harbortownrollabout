@@ -11,6 +11,34 @@ func surface(item: MeshInstance3D, label: String) -> int:
 	assert(false, "Missing Venue material " + label)
 	return -1
 
+func check_guards(lot: Node3D) -> void:
+	var parts: Dictionary = lot.get_meta("semantic_parts")
+	assert(parts["front guard pane"] == 6 and parts["side guard pane"] == 4)
+	assert(parts["balcony post"] == 8 and parts["wall channel"] == 4)
+	var panels := lot.get_node("Infill balcony glass") as MeshInstance3D
+	assert(panels.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	assert(panels.mesh.get_surface_count() == 1)
+	var tint := panels.mesh.surface_get_material(0) as StandardMaterial3D
+	assert(tint.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA)
+	assert(tint.cull_mode == BaseMaterial3D.CULL_DISABLED and tint.albedo_color.a > .2 and tint.albedo_color.a < .4)
+	# Each pair of triangles should fill a different opening, including the 5 mm channel overlap.
+	var openings: Array[AABB] = []
+	for base in [6.40, 9.46]:
+		for x in [.61, 1.51, 2.41]:
+			openings.append(AABB(Vector3(x - .4325, base + .1975, -1.12), Vector3(.865, .905, 0)))
+		for x in [.16, 2.86]:
+			openings.append(AABB(Vector3(x, base + .1975, -2.3875), Vector3(0, .905, 1.25)))
+	var faces := panels.mesh.get_faces()
+	assert(faces.size() == 60)
+	for i in range(0, faces.size(), 6):
+		var bounds := AABB(faces[i], Vector3.ZERO)
+		for j in range(1, 6):
+			bounds = bounds.expand(faces[i + j])
+		var index := openings.find_custom(func(opening: AABB): return opening.is_equal_approx(bounds))
+		assert(index >= 0, str(bounds))
+		openings.remove_at(index)
+	assert(openings.is_empty(), str(openings))
+
 func run() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -98,9 +126,16 @@ func run() -> void:
 	for prop: AABB in game.roadside_solids:
 		assert(not rear.intersects(prop))
 	var batches: Array[Node] = lot.find_children("Infill *", "MeshInstance3D", false, false)
-	assert(batches.size() == 6)
+	assert(batches.size() == 7)
+	check_guards(lot)
 	var triangles := 0
 	for batch: MeshInstance3D in batches:
+		var finish := batch.mesh.surface_get_material(0)
+		if batch.name != &"Infill balcony glass":
+			if finish is BaseMaterial3D:
+				assert(finish.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
+			else:
+				assert(finish is ShaderMaterial and finish.shader == preload("res://environment/infill_pane.gdshader"))
 		triangles += batch.mesh.get_faces().size() / 3
 	assert(triangles < 3000)
 	print("Venue residential wing triangles ", triangles)

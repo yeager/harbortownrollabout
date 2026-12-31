@@ -426,6 +426,9 @@ func build(city: Node3D) -> void:
 		if site.kind in ["rain", "pavilion"]:
 			for x in [-5.7, 5.7]: _young_tree(lot, Vector3(x, 0, -5.7), palette, city)
 		lot.finish()
+		if site.kind == "salon":
+			var panels := lot.get_node("Infill balcony glass") as MeshInstance3D
+			panels.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for bounds: AABB in lot.buildings: city.building_bounds.append(lot.global_transform * bounds)
 		for bounds: AABB in lot.props: city.roadside_solids.append(lot.global_transform * bounds)
 		# Every entrance connects to the EXISTING outer sidewalk edge, never the road.
@@ -469,6 +472,10 @@ func _venue_apartments(lot: Lot, plaster: Material, p: Dictionary) -> void:
 	lot.add(apartment_glass, panes[2], Transform3D(Basis.from_scale(Vector3(.94, 1.49, 1)),
 			Vector3(-4.87, 4.48, -2.277)), "landing glass")
 	lot.box(p.frame, Vector3(-4.32, 4.16, -2.24), Vector3(.04, .40, .09), "landing pull")
+	var guard := material("balcony glass", "#678995", .16, "")
+	guard.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	guard.albedo_color.a = .32
+	guard.cull_mode = BaseMaterial3D.CULL_DISABLED
 	for level in 4:
 		var y := 1.67 + 3.06 * level
 		for bay in 3:
@@ -479,7 +486,7 @@ func _venue_apartments(lot: Lot, plaster: Material, p: Dictionary) -> void:
 			_window(lot, Vector3(-4.63, y, -2.42), 0, p)
 			_window(lot, Vector3(-2.10, y, -2.42), 0, p, true)
 			var base := Vector3(1.51, y - 1.39, -2.42)
-			_balcony(lot, base, p)
+			_balcony(lot, base, p, guard)
 			_balcony_door(lot, base + Vector3.UP * .08, p)
 
 func _window(lot: Lot, at: Vector3, angle: float, p: Dictionary, wide := false) -> void:
@@ -640,10 +647,38 @@ func _rail(lot: Lot, at: Vector3, width: float, p: Dictionary) -> void:
 	for i in count + 1:
 		lot.box(p.steel, at + Vector3(-width * .5 + i * width / count, .53, 0), Vector3(.045, 1.08, .045), "balcony post")
 
-func _balcony(lot: Lot, at: Vector3, p: Dictionary) -> void:
-	Winter.string(lot,PackedVector3Array([at+Vector3(-1.445,1.10,.10),at+Vector3(-1.445,1.10,1.365),at+Vector3(1.445,1.10,1.365),at+Vector3(1.445,1.10,.10)]),roundi(at.x+at.y))
+func _glazed_guard(lot: Lot, at: Vector3, steel: Material, glass_panel: Material) -> void:
+	# Sink each pane 5 mm into the 45 mm channels on all four edges.
+	var pane := QuadMesh.new()
+	const INSET := .0175
+	const SPAN := .90
+	for i in 4:
+		var x := -1.35 + SPAN * i
+		lot.box(steel, at + Vector3(x, .59, 1.30), Vector3(.045, 1.03, .045), "balcony post")
+		if i < 3:
+			var size := Vector3(SPAN - 2 * INSET, .94 - 2 * INSET, 1)
+			lot.add(glass_panel, pane, Transform3D(Basis.from_scale(size),
+				at + Vector3(x + SPAN * .5, .65, 1.30)), "front guard pane")
+	for side in [-1, 1]:
+		lot.box(steel, at + Vector3(side * 1.35, .59, .015), Vector3(.045, 1.03, .045), "wall channel")
+		var size := Vector3(1.285 - 2 * INSET, .94 - 2 * INSET, 1)
+		lot.add(glass_panel, pane, Transform3D(Basis(Vector3.UP, side * PI * .5).scaled_local(size),
+			at + Vector3(side * 1.35, .65, .6575)), "side guard pane")
+	for y in [.18, 1.12]:
+		lot.box(steel, at + Vector3(0, y, 1.30), Vector3(2.756, .045, .056), "balcony horizontal rail")
+		for side in [-1, 1]:
+			lot.box(steel, at + Vector3(side * 1.35, y, .63), Vector3(.056, .045, 1.284), "balcony end rail")
+
+func _balcony(lot: Lot, at: Vector3, p: Dictionary, glass_panel: Material = null) -> void:
+	var x := 1.38 if glass_panel else 1.445
+	var z := 1.33 if glass_panel else 1.365
+	Winter.string(lot, PackedVector3Array([at + Vector3(-x,1.10,.10), at + Vector3(-x,1.10,z),
+		at + Vector3(x,1.10,z), at + Vector3(x,1.10,.10)]), roundi(at.x + at.y))
 	if at.x<0:Winter.wreath(lot,Transform3D(Basis.IDENTITY,at+Vector3(0,.65,1.38)))
 	lot.box(p.stone, at + Vector3(0, 0, .64), Vector3(2.8, .16, 1.45), "balcony slab")
+	if glass_panel:
+		_glazed_guard(lot, at, p.steel, glass_panel)
+		return
 	_rail(lot, at + Vector3(0, .08, 1.32), 2.8, p)
 	for side in [-1, 1]:
 		for y in [.26, .70, 1.12]:

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit ten framed glass panes to the two Venue balconies](model-reviews/venue-whole-building-20261227.md#glazed-balcony-guards). Check the runtime openings, winter lights and six fixed views.
 - [x] [Index upright walking poses](test-reviews/pedestrian-update-attribution-20261227.md#indexed-upright-poses). Check late portrait fitting, both player rigs, 7,200 paired updates and six driving views.
 - [x] [Fit continuous protective glass to all eight fuel meters](model-reviews/fuel-station.md#meter-lens). Check frame contact, readout coverage and the focused Radeon comparison of nozzle groups.
 - [x] [Seat the 24 fuel nozzle holders](model-reviews/fuel-station.md#mounting-the-holsters). Check both faces of each pump and record the separate draw-call experiment.
