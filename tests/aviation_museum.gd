@@ -181,6 +181,31 @@ func verify() -> void:
 						printerr("Aircraft parts overlap: ", first.name, "/", a.name, " and ", second.name, "/", b.name)
 						quit(1)
 						return
+	var twin: Node3D = museum.get_node("Mosquito")
+	var fitted := twin.has_node("Measured airframe")
+	var local_path: String = game.local_bodies.folder
+	assert(fitted == (not local_path.is_empty() and FileAccess.file_exists(local_path.path_join("museum_twin.glb"))))
+	var rotors: Array[MeshInstance3D] = []
+	for child in twin.get_children():
+		if child is MeshInstance3D and child.mesh is ArrayMesh and child.mesh.surface_get_material(0) is StandardMaterial3D \
+				and child.mesh.surface_get_material(0).vertex_color_use_as_albedo:
+			rotors.append(child)
+	assert(rotors.size() == 2 and rotors[0].mesh == rotors[1].mesh)
+	assert(rotors[0].position.x < 0 and rotors[1].position.x > 0)
+	if fitted:
+		assert(not twin.has_node("Fuselage"))
+		var airframe := twin.get_node("Measured airframe") as Node3D
+		var bounds: AABB = game._model_bounds(twin, airframe)
+		assert(bounds.size.distance_to(Vector3(16.51, 3.81, 12.55)) < .005)
+		var contacts := {}
+		for part: MeshInstance3D in airframe.find_children("*", "MeshInstance3D", true, false):
+			for surface in part.mesh.get_surface_count():
+				for vertex: Vector3 in part.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
+					var point := twin.to_local(part.to_global(vertex))
+					if point.y < .004:
+						contacts[0 if point.z > 3.0 else signi(roundi(point.x))] = true
+		assert(contacts.has_all([-1, 0, 1]))
+		print("Measured twin-engine exhibit and three ground contacts passed.")
 	var dc3: Node3D = museum.get_node("Douglas DC-3")
 	var cabin: MeshInstance3D = dc3.get_node("Passenger windows")
 	var hull: MeshInstance3D = dc3.get_node("Fuselage")

@@ -129,6 +129,9 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 	plane.position = at
 	plane.rotation.y = yaw
 	add_child(plane)
+	if kind == Aircraft.MOSQUITO and _fit_twin_exhibit(plane):
+		_ground_plaque(title, plane.position + Vector3(-.55, .78, -6.46), deg_to_rad(43.0))
+		return
 	var elevated := at.y > 1
 	var is_jet := kind in [Aircraft.VIGGEN, Aircraft.DRAKEN, Aircraft.SK60]
 	var transport := kind == Aircraft.DC3
@@ -261,6 +264,7 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 			mouth.rotation.x = PI * .5
 		var engine_x := [-2.22,2.22] if twin_prop else [0.0]
 		var blade_count := 4 if kind in [Aircraft.MUSTANG, Aircraft.THUNDERBOLT, Aircraft.TEMPEST] else 3
+		var mosquito_prop := _mosquito_propeller() if kind == Aircraft.MOSQUITO else null
 		for x: float in engine_x:
 			if transport:
 				var nacelle := Vector3(x, wing_height + .18, -.65)
@@ -271,6 +275,13 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 			elif twin_prop:
 				_loft("Inline engine nacelle", plane, Vector3(x,body_y-.13,-.65),
 					[Vector3(-2.0,.29,.31),Vector3(-1.66,.43,.56),Vector3(-.54,.49,.57),Vector3(.72,.35,.32),Vector3(1.40,.12,.14)], body)
+				var prop := MeshInstance3D.new()
+				prop.name = "Mosquito propeller"
+				prop.mesh = mosquito_prop
+				prop.position = Vector3(x, body_y - .13, -2.80)
+				prop.rotation.z = .34 if x < 0 else .83
+				plane.add_child(prop)
+				continue
 			var origin := Vector3(x, wing_height + .18 if transport else body_y, -2.75 if twin_prop else -4.45)
 			var spinner := _disc("Propeller spinner", origin, .26,.39,bright,plane)
 			spinner.rotation.x = PI*.5
@@ -309,11 +320,64 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 			plaque.z += .55
 			plaque.x -= signf(at.x) * .55
 			plaque_yaw = signf(at.x) * deg_to_rad(60.0)
-		var panel := _box("Exhibit plaque", Vector3(2.03,.59,.12), plaque, Color("#203a50"))
-		panel.rotation.y = plaque_yaw
-		_box("Plaque stand", Vector3(.10,.74,.10), plaque-Vector3(0,.39,0), Color("#687477"))
-		var face := Vector3.FORWARD.rotated(Vector3.UP, plaque_yaw)
-		_sign(title, plaque + face * .075, .007, 1.91).rotation.y += plaque_yaw
+		_ground_plaque(title, plaque, plaque_yaw)
+
+
+func _ground_plaque(title: String, plaque: Vector3, plaque_yaw: float) -> void:
+	var panel := _box("Exhibit plaque", Vector3(2.03,.59,.12), plaque, Color("#203a50"))
+	panel.rotation.y = plaque_yaw
+	_box("Plaque stand", Vector3(.10,.74,.10), plaque-Vector3(0,.39,0), Color("#687477"))
+	var face := Vector3.FORWARD.rotated(Vector3.UP, plaque_yaw)
+	_sign(title, plaque + face * .075, .007, 1.91).rotation.y += plaque_yaw
+
+# The full-span local airframe needs a straight bay. The stock exhibit keeps
+# its diagonal pose when there is no measured local model.
+func _fit_twin_exhibit(plane: Node3D) -> bool:
+	var airframe: Node3D = city.local_bodies._load_shell("museum_twin")
+	if not airframe:
+		return false
+	var body := airframe.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	var size := body.get_aabb().size
+	if not size.is_equal_approx(Vector3(16.51, 3.81, 12.55)):
+		airframe.free()
+		return false
+	plane.rotation.y = 0.0
+	plane.position = Vector3(11.1, -.011, -1.30)
+	airframe.name = "Measured airframe"
+	plane.add_child(airframe)
+	var shared := _mosquito_propeller()
+	for side in [-1, 1]:
+		var prop := MeshInstance3D.new()
+		prop.name = "Port propeller" if side < 0 else "Starboard propeller"
+		prop.mesh = shared
+		prop.scale = Vector3.ONE * 1.34
+		prop.position = Vector3(side * 2.47, 2.49, -5.51 if side < 0 else -5.48)
+		prop.rotation.z = .34 if side < 0 else .83
+		plane.add_child(prop)
+		_add_exhibit_bounds(plane, plane.global_transform * AABB(
+			Vector3(side * 2.47 - 1.65, -.15, -5.98), Vector3(3.30, 4.4, .78)))
+		_add_exhibit_bounds(plane, plane.global_transform * AABB(
+			Vector3(side * 2.47 - .66, -.15, -5.32), Vector3(1.32, 3.4, 4.52)))
+	# Keep the corners under the swept leading and trailing edges walkable.
+	for outline in [
+		PackedVector2Array([Vector2(-8.27,-4.40), Vector2(0,-4.48), Vector2(8.27,-5.22),
+			Vector2(8.27,-2.62), Vector2(2.6,-.64), Vector2(-2.6,-.60), Vector2(-8.27,-2.22)]),
+		PackedVector2Array([Vector2(-3.36,5.08), Vector2(0,3.55), Vector2(3.5,4.78),
+			Vector2(3.5,5.98), Vector2(-3.36,6.17)]),
+	]:
+		var points := PackedVector2Array()
+		var bounds: AABB
+		for point: Vector2 in outline:
+			var world := plane.to_global(Vector3(point.x, -.15, point.y))
+			if points.is_empty():
+				bounds = AABB(world, Vector3.UP * 3.25)
+			points.append(Vector2(world.x, world.z))
+			bounds = bounds.expand(world)
+		_add_exhibit_bounds(plane, bounds)
+		city.walking_obstacle_outlines[bounds] = points
+	_add_exhibit_bounds(plane, plane.global_transform * AABB(Vector3(-.68,-.15,-6.28),Vector3(1.36,4,12.56)))
+	return true
+
 
 func _wing_profile(kind: Aircraft) -> Array[Vector2]:
 	match kind:
@@ -456,6 +520,71 @@ func _plate(title: String, outline: PackedVector2Array, depth: float, at: Vector
 	part.position = at
 	parent.add_child(part)
 	return part
+
+# Rings wind around the positive shaft or blade axis. Single points close
+# the ends without collapsing a ring into a row of degenerate triangles.
+func _propeller_strip(tool: SurfaceTool, a: PackedVector3Array, b: PackedVector3Array, tint: Color) -> void:
+	tool.set_color(tint)
+	var count := maxi(a.size(), b.size())
+	for i in count:
+		var j := (i + 1) % count
+		if a.size() > 1:
+			tool.add_vertex(a[i])
+			tool.add_vertex(b[i % b.size()])
+			tool.add_vertex(a[j])
+		if b.size() > 1:
+			tool.add_vertex(a[j % a.size()])
+			tool.add_vertex(b[i])
+			tool.add_vertex(b[j])
+
+func _mosquito_propeller() -> ArrayMesh:
+	var finish := StandardMaterial3D.new()
+	finish.vertex_color_use_as_albedo = true
+	finish.roughness = .41
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_material(finish)
+	var silver := Color("#c1c6c5")
+	var last := PackedVector3Array([Vector3(0, 0, -.315)])
+	# Axial position and radius of the spinner, ending just inside the cowling.
+	for station in [Vector2(-.304, .058), Vector2(-.27, .112), Vector2(-.21, .17),
+			Vector2(-.13, .221), Vector2(-.035, .26), Vector2(.065, .282), Vector2(.158, .286)]:
+		var ring := PackedVector3Array()
+		for i in 24:
+			var point: Vector2 = Vector2.from_angle(TAU * i / 24) * station.y
+			ring.append(Vector3(point.x, point.y, station.x))
+		_propeller_strip(tool, last, ring, silver)
+		last = ring
+	_propeller_strip(tool, last, PackedVector3Array([Vector3(0, 0, .158)]), silver)
+
+	# Radius, half chord, half thickness and pitch in degrees.
+	var sections := [
+		Vector4(.18, .046, .039, 46), Vector4(.30, .061, .031, 42),
+		Vector4(.46, .089, .023, 33), Vector4(.66, .096, .018, 25),
+		Vector4(.89, .086, .014, 19), Vector4(1.07, .067, .011, 15),
+		Vector4(1.135, .058, .009, 14), Vector4(1.19, .044, .007, 13),
+		Vector4(1.218, .026, .005, 12)]
+	var yellow := Color("#f7c340")
+	for blade in 3:
+		var angle := TAU * blade / 3
+		var radial := Vector3(cos(angle), sin(angle), 0)
+		var tangent := Vector3(-radial.y, radial.x, 0)
+		last = PackedVector3Array([radial * .18])
+		for section: Vector4 in sections:
+			var chord := tangent.rotated(radial, deg_to_rad(section.w))
+			var normal := radial.cross(chord)
+			var ring := PackedVector3Array()
+			for i in 12:
+				var uv := Vector2.from_angle(TAU * i / 12)
+				# Full leading edge, thinner trailing edge and a cambered midline.
+				var depth := uv.y * (1.0 + .42 * uv.x) + .21 * (1.0 - uv.x * uv.x)
+				ring.append(radial * section.x + chord * section.y * uv.x + normal * section.z * depth)
+			_propeller_strip(tool, last, ring, yellow if section.x > 1.14 else Color("#20262a"))
+			last = ring
+		_propeller_strip(tool, last, PackedVector3Array([radial * 1.23]), yellow)
+	tool.generate_normals()
+	tool.index()
+	return tool.commit()
 
 func _rod(title: String, from: Vector3, to: Vector3, thickness: float, tint: Color, parent: Node3D) -> void:
 	var rod: MeshInstance3D = city._make_box(title, Vector3(thickness,thickness,from.distance_to(to)), (from+to)*.5,tint,false,parent)

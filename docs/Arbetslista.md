@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit the measured twin-engine museum replacement and rebuild both propellers](test-reviews/aviation-walls.md#twin-engine-exhibit). Verify contact, clearances and rendering cost.
 - [x] [Enable the six missing driver cameras and split joined headlights](model-reviews/local-bodies.md#road-lights-and-cockpit-checks). Exercise all 34 local choices and the standard fleet.
 - [x] [Fit the DC-3 passenger windows to the tapered fuselage](test-reviews/aviation-walls.md#dc-3-passenger-windows) and check all sixteen panes on both sides.
 - [x] [Clear the front crane tyres and connect the wire rope to the last turn on the winch](model-reviews/special-fleet.md#front-stabilizers-and-hoist). Check the lift and compare both winding meshes.
