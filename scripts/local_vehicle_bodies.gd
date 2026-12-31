@@ -198,6 +198,8 @@ func fit(game) -> void:
 			var hub: Vector3 = game.ambulance.to_local(pivot.global_position)
 			var shift := Vector3(hub.x * (fit.x - 1.0), 0, hub.z * (fit.z - 1.0))
 			if key == "silverm":
+				# Both tracks measure 57.5 inches on the 1988 sedan.
+				shift.x = signf(hub.x) * (57.5 * 0.0254 / 2.0) - hub.x
 				shift.z = signf(hub.z) * 1.385 - hub.z
 			var delta: Vector3 = game.ambulance.global_basis * shift
 			controls.append({"node":carrier, "rest":carrier.position,

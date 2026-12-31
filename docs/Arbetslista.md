@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Correct both silver sedan wheel tracks and check the police motorcycle height](model-reviews/vehicle-dimensions.md#reference-checks) against factory specifications.
 - [x] [Align rear signals and keep the refuse truck lights clear of the lift](model-reviews/local-bodies.md#rear-lighting-on-the-local-fleet). Checked 25 fitted bodies from the rear and the driving camera.
 - [x] [Fit and verify front lights across 25 local road bodies](model-reviews/local-bodies.md#front-lighting-on-the-local-fleet). Checked both directions, dipped beams and angled high-beam views.
 - [x] [Light the blue pickup lenses at dusk and on high beam](model-reviews/local-bodies.md#blue-pickup-dipped-beams). Checked daytime, night and the front indicator.

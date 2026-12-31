@@ -793,6 +793,19 @@ func check_driving(game) -> void:
 				printerr("The local estate needs front and rear ARASH plates")
 				quit(1)
 				return
+			if local_keys[run_index] == "silverm":
+				var corners := {}
+				for wheel: Node3D in game.player_wheels:
+					var hub: Vector3 = game.ambulance.to_local(wheel.global_position)
+					if absf(absf(hub.x) - .73025) > .0005 or absf(absf(hub.z) - 1.385) > .0005:
+						printerr("Incorrect silver sedan track or wheelbase at ", hub)
+						quit(1)
+						return
+					corners[Vector2(signf(hub.x), signf(hub.z))] = true
+				if corners.size() != 4:
+					printerr("Missing silver sedan wheel position")
+					quit(1)
+					return
 			var finish: ShaderMaterial = game.local_bodies.finish
 			var pickup := local_keys[run_index] == "monsterst"
 			if finish.get_shader_parameter("pickup_lamps") != pickup:
