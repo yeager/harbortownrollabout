@@ -820,6 +820,32 @@ func check_driving(game) -> void:
 						printerr("Incorrect host mesh state on ", local_keys[run_index], " / ", entry.piece.name)
 						quit(1)
 						return
+			var optics: Vector4 = finish.get_shader_parameter("headlamps")
+			var extra: float = finish.get_shader_parameter("second_pair")
+			if optics.z <= 0.0 or optics.w <= 0.0 or (extra > 0) != (local_keys[run_index] in ["e30","muscleh"]):
+				printerr("Incorrect headlight layout on ", local_keys[run_index])
+				quit(1)
+				return
+			if local_keys[run_index] == "classs":
+				# The round lamps occupy the upper wings, above the rectangular parking lamps.
+				var indicator_position: Vector2 = finish.get_shader_parameter("front_glass")
+				if absf(optics.y-.475)+optics.w > .084 or absf(indicator_position.y-.247) > .025:
+					printerr("Classic sedan confused parking lamps and headlights")
+					quit(1)
+					return
+			var prior_night: float = game.last_night
+			var prior_flash: bool = game.player_high_beams.visible
+			for state: Vector3 in [Vector3.ZERO, Vector3(.5,0,1.5), Vector3(1,0,3), Vector3(0,1,5), Vector3.ZERO]:
+				game.last_night = state.x
+				game.player_high_beams.visible = state.y > 0
+				game.local_bodies.update(game)
+				if finish.get_shader_parameter("front_beam") != state.z:
+					printerr("Incorrect front illumination on ", local_keys[run_index])
+					quit(1)
+					return
+			game.last_night = prior_night
+			game.player_high_beams.visible = prior_flash
+			game.local_bodies.update(game)
 			if local_keys[run_index] == "rtea":
 				var fitted: Array = game.local_bodies.rolling
 				if fitted.size() != 4 or not game.cabin_wheel.get_child(0).layers:

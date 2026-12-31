@@ -38,20 +38,60 @@ const LENSES := {
 	"gtpy": Vector4(.63,.47,.088,.034), "rtea": Vector4(.22,.215,.081,.055),
 	"rallyec": Vector4(.75,.49,.055,.061), "redx9": Vector4(.634,.171,.12,.015),
 }
-# Horizontal and vertical centres of the two front indicators.
+# Lens centre and radii on the front elevation. X spans -1 to 1, Y spans 0 to 1.
+const HEADLAMPS := {
+	"redx9": Vector4(.65,.207,.088,.019),
+	"fire": Vector4(.65,.227,.077,.021),
+	"redg9": Vector4(.527,.340,.043,.014),
+	"fireiq": Vector4(.66,.19,.085,.017),
+	"medkl": Vector4(.64,.298,.048,.014),
+	"patrol": Vector4(.57,.403,.097,.019),
+	"x5": Vector4(.59,.447,.090,.021),
+	"e30": Vector4(.46,.374,.063,.037),
+	"wagon": Vector4(.58,.415,.098,.026),
+	"red": Vector4(.485,.331,.040,.016),
+	"vanp": Vector4(.65,.396,.054,.027),
+	"vang": Vector4(.645,.348,.082,.027),
+	"silverm": Vector4(.47,.435,.119,.037),
+	"car1w": Vector4(.575,.422,.086,.053),
+	"classs": Vector4(.77,.475,.087,.071),
+	"orange": Vector4(.59,.38,.069,.035),
+	"turboj": Vector4(.54,.38,.112,.037),
+	"rallyec": Vector4(.664,.449,.064,.038),
+	"muscleb": Vector4(.71,.388,.071,.050),
+	"muscleh": Vector4(.65,.434,.078,.039),
+	"truck2": Vector4(.60,.29,.062,.044),
+	"gtpy": Vector4(.141,.389,.017,.012),
+	"rtea": Vector4(.50,.704,.06,.021),
+	"refusev": Vector4(.65,.244,.075,.016),
+	"monsterst": Vector4(.721,.551,.055,.043),
+}
 const FRONT := {
-	"turboj": Vector2(.78,.409),
-	"silverm": Vector2(.73,.38),
-	"car1w": Vector2(.78,.422),
-	"muscleb": Vector2(.728,.22), "muscleh": Vector2(.90,.35),
-	"classs": Vector2(.78,.28), "truck2": Vector2(.60,.246),
-	"vanp": Vector2(.66,.302), "vang": Vector2(.6,.326), "refusev": Vector2(.68,.198),
-	"wagon": Vector2(.70,.40),
-	"x5": Vector2(.728,.46), "e30": Vector2(.63,.22), "fire": Vector2(.72,.23),
-	"fireiq": Vector2(.716,.19), "red": Vector2(.738,.33), "patrol": Vector2(.71,.406),
-	"monsterst": Vector2(.721,.551), "medkl": Vector2(.68,.329), "orange": Vector2(.76,.38),
-	"redg9": Vector2(.666,.4), "gtpy": Vector2(.684,.56), "rtea": Vector2(.492,.67),
-	"rallyec": Vector2(.76,.415), "redx9": Vector2(.696,.207),
+	"redx9": Vector2(.59,.13),
+	"fire": Vector2(.57,.14),
+	"redg9": Vector2(.56,.472),
+	"fireiq": Vector2(.59,.122),
+	"medkl": Vector2(.715,.33),
+	"patrol": Vector2(.765,.427),
+	"x5": Vector2(.753,.461),
+	"e30": Vector2(.64,.22),
+	"wagon": Vector2(.735,.443),
+	"red": Vector2(.778,.332),
+	"vanp": Vector2(.65,.31),
+	"vang": Vector2(.64,.282),
+	"silverm": Vector2(.72,.373),
+	"car1w": Vector2(.775,.40),
+	"classs": Vector2(.77,.247),
+	"orange": Vector2(.80,.409),
+	"turboj": Vector2(.78,.413),
+	"rallyec": Vector2(.73,.358),
+	"muscleb": Vector2(.71,.215),
+	"muscleh": Vector2(.902,.351),
+	"truck2": Vector2(.60,.19),
+	"gtpy": Vector2(.676,.57),
+	"rtea": Vector2(.50,.704),
+	"refusev": Vector2(.65,.202),
+	"monsterst": Vector2(.721,.491),
 }
 var seat_adjustment := 0.0
 var seat_back := 0.0
@@ -63,7 +103,7 @@ var shell: Node3D
 var stock: Array[Dictionary] = []
 var finish: ShaderMaterial
 var lens_finishes: Array[ShaderMaterial] = []
-var last_pickup_beam := -1.0
+var last_front_beam := -1.0
 var last_lamps := Vector4(-1,-1,-1,-1)
 
 
@@ -211,7 +251,17 @@ func fit(game) -> void:
 	finish.set_shader_parameter("rear_depth",{"refusev":.80,"gtpy":.78,"rtea":.66,"medkl":.83}.get(key,.895))
 	finish.set_shader_parameter("span",bounds.size)
 	finish.set_shader_parameter("origin",bounds.position)
+	finish.set_shader_parameter("headlamps",HEADLAMPS[key])
 	finish.set_shader_parameter("front_glass",FRONT[key])
+	finish.set_shader_parameter("front_offset", {
+		"monsterst":.039, "medkl":-.043, "redg9":-.018, "gtpy":-.039, "rtea":-.054,
+	}.get(key,0.0))
+	finish.set_shader_parameter("second_pair", {"e30":.662, "muscleh":.394}.get(key,0.0))
+	# Keep the rearward tractor pods separate from the bonnet and tyres.
+	finish.set_shader_parameter("beam_depth", Vector2(.32,.40) if key == "rtea" else Vector2(-.01,.145))
+	finish.set_shader_parameter("signal_depth", {
+		"gtpy":Vector2(.29,.375), "rtea":Vector2(.32,.40),
+	}.get(key,Vector2(-.01,.15)))
 	finish.set_shader_parameter("beacon",{
 		"medkl": Vector3(.46,.858,.18), "fire": Vector3(.49,.836,.26),
 		"fireiq": Vector3(.53,.69,.32), "patrol": Vector3(.38,.982,.46),
@@ -233,7 +283,7 @@ func fit(game) -> void:
 			lens.set_shader_parameter("tint",glass.albedo_color)
 			panel.set_surface_override_material(surface,lens)
 			lens_finishes.append(lens)
-	last_pickup_beam = -1.0
+	last_front_beam = -1.0
 	last_lamps = Vector4(-1,-1,-1,-1)
 	update(game)
 
@@ -271,13 +321,12 @@ func update(game) -> void:
 			entry.piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if exterior else entry.shadow
 	if not exterior:
 		return
-	if not monster_wheels.is_empty():
-		var beam := 3.0 * maxf(game.last_night, 0.0)
-		if is_instance_valid(game.player_high_beams) and game.player_high_beams.visible:
-			beam = 5.0
-		if beam != last_pickup_beam:
-			finish.set_shader_parameter("pickup_beam", beam)
-			last_pickup_beam = beam
+	var beam := 3.0 * maxf(game.last_night, 0.0)
+	if is_instance_valid(game.player_high_beams) and game.player_high_beams.visible:
+		beam = 5.0
+	if beam != last_front_beam:
+		finish.set_shader_parameter("front_beam", beam)
+		last_front_beam = beam
 	var beacon := 0.0
 	if game.lights_on:
 		beacon = 2.0 if game.calm_mode or game.steady_player_lights else (1.0 if int(game.light_phase*2.0)%2 else -1.0)

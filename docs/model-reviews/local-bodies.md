@@ -12,9 +12,9 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | [rtea](https://www.tamarvintagetractors.co.uk/product-page/massey-harris-22-2) | 76 | 65 | 81 | 60 | 73 | 68 | 60 | Fitted narrow front wheels, seat and steering. Clean up rim edges and hood lettering. |
 | [monsterst](https://bigfoot-4x4.myshopify.com/pages/bigfoot-19) | 68 | 60 | 80 | 58 | 57 | 62 | 57 | Fitted tyres, axles and signals. Check the tall cab, projecting hubs and distorted graphics. |
-| [redx9](https://via.tt.se/pressmeddelande/537473/vagassistans-i-stockholm-firar-20-ar) | 69 | 61 | 75 | 56 | 60 | 50 | 50 | Amber roof lights fitted. Still shares fire service equipment and tasks. |
-| [redg9](https://www.pinterest.com/pin/lafd-engine-27-kme-1500500-pumper--340725528035522066/) | 69 | 62 | 75 | 58 | 61 | 52 | 52 | Fitted axle spacing. Repair distorted department lettering and lockers. |
-| [fireiq](https://salabrand.se/leverans-av-stegbil-typ-magirus-m32l-as-till-raddningstjanst-sydost-kalmar/) | 70 | 63 | 78 | 55 | 66 | 53 | 53 | Cut three axle openings. Ladder geometry is static. |
+| [redx9](https://via.tt.se/pressmeddelande/537473/vagassistans-i-stockholm-firar-20-ar) | 69 | 61 | 75 | 56 | 60 | 53 | 53 | Amber roof and front lights fitted. Still shares fire service equipment and tasks. |
+| [redg9](https://www.pinterest.com/pin/lafd-engine-27-kme-1500500-pumper--340725528035522066/) | 69 | 62 | 75 | 58 | 61 | 55 | 55 | Fitted axle spacing and front lamps. Repair distorted department lettering and lockers. |
+| [fireiq](https://salabrand.se/leverans-av-stegbil-typ-magirus-m32l-as-till-raddningstjanst-sydost-kalmar/) | 70 | 63 | 78 | 55 | 66 | 55 | 55 | Fitted front lamps and cut three axle openings. Ladder geometry is static. |
 | [rallyec](https://commons.wikimedia.org/wiki/File%3AAudi_Quattro_Red.jpg) | 74 | 58 | 72 | 54 | 60 | 61 | 54 | Corrected flattened cross section. Redraw distorted rear graphics and lenses. |
 | [e30](https://player.hu/auto-motor-2/bmw-m3-e30-sport-evolution-1990-red) | 72 | 59 | 61 | 55 | 66 | 67 | 55 | Lowered seat. Remove highlights baked into doors. |
 | [combine](https://www.claas.com/fr-fr/machines-agricoles/moissonneuses-batteuses/trion-600) | 72 | 63 | 76 | 56 | 64 | 78 | 56 | Fitted side panels only. Blend panel seams and remove spurious lettering. |
@@ -108,3 +108,15 @@ Before the separate light change, displaced each vehicle by (19, 5, 21) metres w
 The stock spotlights illuminated the road while the fitted lenses stayed dark. The fitted glass now follows the daylight value and high beam group, with a bright centre and ribbed edges. The isolated front camera at 960 × 760 compared the same pose with lens emission disabled and enabled. Daylight RGB matched exactly. At night the amber indicator remained separate. In two 18 × 40 pixel windows centred at (323,324) and (595,324), the fraction of pixels with all three channels at least 254 fell from 97.5% in the first uniform-looking trial to 27.3% on dipped beams. High beams reached 48.8%. These are display values. They do not measure beam intensity on the road.
 
 The fitted monster course checks daylight, dusk, night, high beams and return to daylight. Both the course and 25-body gallery drive passed. The distorted grille, hub width and roof height still limit the provisional rating.
+
+## Front lighting on the local fleet
+
+The blue pickup was the only fitted exterior whose glass followed the dipped and high beams. The other 24 now use individual lens centres and radii on the existing shader. The two four-lamp cars have a second pair. The green tractor uses its bonnet projectors and separate indicators on the cab arms. The vintage tractor shares a lamp between white and amber. The red grand tourer uses the lower front clusters while its pop-up covers remain closed.
+
+Used the private fitted models as placement references. Rendered unshaded front elevations and a depth pass at an 800 × 600 crop in body coordinates, then compared the paint, bezels and lamp depth on both sides. The vehicle-family references above still apply. The offsets describe the fitted meshes, without implying factory photometry or an exact trim match.
+
+With Godot NG 26443087b on Linux software OpenGL, compared 960 × 760 front frames with lens emission off, dipped beams, left turn and right turn. The camera and scene lighting were fixed within each set. Counted connected areas above 25 pixels with all three channels rising by more than 32 for dipped beams, or red minus blue increasing by more than 55 for amber. Also inspected the front at an angle with high beams and the opposite signal to the contact sheet. This checks light placement only. The existing road projectors and vehicle physics are unchanged.
+
+Across the final 100 straight-on frames, 23 bodies showed two white regions and two showed four. Every body produced a single amber region per direction. The initial sedan trial passed the counts while illuminating the lower parking lamps. After moving the white mask to the upper wings, the main lens centres were 114 pixels above the indicators. The 25 angled checks confirmed the revised round lights and the separate amber positions on the trucks. The local gallery drive verified dusk, high beam and return to daylight on all 25. The fitted pickup passed the course and save reload.
+
+Provisional integration changes reflect visible signals and working low and high beams. The yellow truck rises from 50 to 53, the US pumper from 52 to 55 and the ladder truck from 53 to 55. The yellow truck still takes fire missions, the pumper lettering is distorted and the ladder remains fixed. No frame rate measurement was made for this shader change.

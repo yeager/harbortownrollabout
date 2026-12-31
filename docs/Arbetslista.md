@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit and verify front lights across 25 local road bodies](model-reviews/local-bodies.md#front-lighting-on-the-local-fleet). Checked both directions, dipped beams and angled high-beam views.
 - [x] [Light the blue pickup lenses at dusk and on high beam](model-reviews/local-bodies.md#blue-pickup-dipped-beams). Checked daytime, night and the front indicator.
 - [x] [Skip movement updates for hidden original bodywork](model-reviews/local-bodies.md#hidden-body-movement). Checked 25 exterior and cockpit switches. Eight image pairs matched. Results varied by vehicle.
 - [x] [Fit the blue pickup tyres and restore both moving axles](model-reviews/local-bodies.md#blue-pickup-wheel-clearance). Both course variants and all 25 local road bodies passed. Overall width and height still need review.

@@ -39,7 +39,7 @@ func verify() -> void:
 			game.last_night = state.x
 			game.player_high_beams.visible = state.y > 0
 			game.local_bodies.update(game)
-			if game.local_bodies.finish.get_shader_parameter("pickup_beam") != state.z:
+			if game.local_bodies.finish.get_shader_parameter("front_beam") != state.z:
 				fail("Pickup lenses did not follow dusk, night or high beams")
 				return
 		game.last_night = prior_night

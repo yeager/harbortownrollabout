@@ -10,10 +10,15 @@ uniform vec4 rear_glass;
 uniform float rear_offset;
 uniform float rear_depth;
 uniform vec2 front_glass;
+uniform vec4 headlamps;
+uniform float front_offset;
+uniform float second_pair;
+uniform vec2 beam_depth;
+uniform vec2 signal_depth;
 uniform vec3 beacon;
 uniform bool amber_beacon;
 uniform bool pickup_lamps;
-uniform float pickup_beam;
+uniform float front_beam;
 varying vec3 local;
 void vertex() {
 	local = (VERTEX - origin) / span;
@@ -56,8 +61,8 @@ void fragment() {
 	}
 	if (pickup_lamps && local.z < 0.145) {
 		// The grille and tailgate are offset in opposite directions on this shell.
-		vec2 front = vec2(abs(side-0.039),local.y)-front_glass;
-		vec2 uv = front / vec2(0.055,0.043);
+		vec2 front = vec2(abs(side-front_offset),local.y)-headlamps.xy;
+		vec2 uv = front / headlamps.zw;
 		vec2 corner = max(abs(uv)-vec2(0.76),vec2(0.0));
 		float edge = length(corner);
 		if (edge < 0.36) {
@@ -66,7 +71,7 @@ void fragment() {
 			ALBEDO = mix(vec3(0.05),vec3(0.43,0.5,0.57)*(1.0-0.32*uv.y*uv.y+rib),glass);
 			ROUGHNESS = 0.24;
 			float focus = max(0.0, 1.0-dot(uv,uv));
-			EMISSION = vec3(1.0,0.93,0.78)*pickup_beam*glass*(0.10+rib+0.5*focus*focus);
+			EMISSION = vec3(1.0,0.93,0.78)*front_beam*glass*(0.10+rib+0.5*focus*focus);
 		}
 		if (abs(front.x)<0.041 && abs(front.y+0.060)<0.006) {
 			ALBEDO = vec3(0.85,0.28,0.015);
@@ -74,9 +79,23 @@ void fragment() {
 				EMISSION = vec3(2.5,0.83,0.02);
 			}
 		}
-	} else if (local.z < 0.11 && lamps.z*side > 0.0 && abs(x-front_glass.x)<0.065
-			&& abs(local.y-front_glass.y)<0.022) {
-		EMISSION = vec3(2.5,0.83,0.02);
+	} else if (!pickup_lamps && local.z < 0.4) {
+		float lateral = abs(side-front_offset);
+		if (front_beam > 0.0 && local.z > beam_depth.x && local.z < beam_depth.y) {
+			float dx = abs(lateral-headlamps.x);
+			if (second_pair > 0.0) {
+				dx = min(dx,abs(lateral-second_pair));
+			}
+			vec2 uv = vec2(dx,local.y-headlamps.y)/headlamps.zw;
+			float focus = max(0.0,1.0-dot(uv,uv));
+			EMISSION = vec3(1.0,0.94,0.84)*front_beam*focus*(0.24+0.46*focus);
+		}
+		if (lamps.z*side > 0.0 && local.z > signal_depth.x && local.z < signal_depth.y) {
+			vec2 signal_uv = (vec2(lateral,local.y)-front_glass)/vec2(0.039,0.011);
+			if (dot(signal_uv,signal_uv) < 1.0) {
+				EMISSION = vec3(2.5,0.83,0.02);
+			}
+		}
 	}
 	if (local.z < beacon.z && abs(x-beacon.x)<0.10 && abs(local.y-beacon.y)<0.023
 			&& (lamps.w == 2.0 || side*lamps.w > 0.0)) {
