@@ -1207,6 +1207,20 @@ func check_driving(game) -> void:
 					quit(1)
 					return
 			var hatch := local_keys[run_index] == "hatch"
+			if local_keys[run_index] == "crew":
+				var panel := game.local_bodies.shell.find_child("Crew cab pickup", true, false) as MeshInstance3D
+				assert(panel and absf(panel.get_aabb().size.z - 6.030) < .005)
+				assert(absf(panel.get_aabb().end.y - 2.027) < .005)
+				assert(absf(panel.get_aabb().size.x - 2.560) < .005)
+				for wheel: Node3D in game.player_wheels:
+					var centre: Vector3 = game.ambulance.to_local(wheel.global_position)
+					assert(absf(absf(centre.x) - .866) < .001)
+					assert(absf(absf(centre.z) - 1.89865) < .001)
+					assert(absf(centre.y - wheel.get_meta("radius")) < .001)
+				if not local_wheels_clear(game, true, true, .162, .45):
+					printerr("Check pickup liners and tyre sweep")
+					quit(1)
+					return
 			var pearl := local_keys[run_index] == "pearl"
 			var electric := local_keys[run_index] in ["graphite", "pearl"]
 			var sports_sedan := local_keys[run_index] == "slate"
@@ -1608,8 +1622,9 @@ func check_driving(game) -> void:
 				printerr("Classic coupe glazing, driver sightline or grip failed")
 				quit(1)
 				return
-		if not local_keys.is_empty() and local_keys[run_index] in ["graphite", "pearl"]:
-			var panel := game.local_bodies.shell.find_child("Pearl electric sedan" if local_keys[run_index] == "pearl" else "Graphite electric sedan", true, false) as MeshInstance3D
+		if not local_keys.is_empty() and local_keys[run_index] in ["graphite", "pearl", "crew"]:
+			var roofs := {"graphite": "Graphite electric sedan", "pearl": "Pearl electric sedan", "crew": "Crew cab pickup"}
+			var panel := game.local_bodies.shell.find_child(roofs[local_keys[run_index]], true, false) as MeshInstance3D
 			var ceiling := TriangleMesh.new()
 			assert(ceiling.create_from_faces(panel.mesh.get_faces()))
 			var original: bool = game.play_as_alma
@@ -1617,7 +1632,10 @@ func check_driving(game) -> void:
 				game.play_as_alma = alma
 				game._apply_player_appearance()
 				game._refresh_ui()
-				assert(game.road_driver.get_node("Teslo driver legs").visible)
+				var legs := "Teslo driver legs"
+				if index == game.DAM_PICKUP:
+					legs = "Alma pickup legs" if alma else "Pickup driver legs"
+				assert(game.road_driver.get_node(legs).visible)
 				var hair := game.road_driver.get_node("Hair") as MeshInstance3D
 				var head := panel.global_transform.affine_inverse() * hair.global_transform * hair.get_aabb()
 				for x in [head.position.x, head.get_center().x, head.end.x]:

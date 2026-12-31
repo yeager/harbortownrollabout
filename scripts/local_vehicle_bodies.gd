@@ -17,7 +17,7 @@ const BODIES := {
 	6: ["e30"], 8: ["orange", "turboj"], 9: ["graphite", "pearl"], 12: ["patrol", "x5"], 13: ["wing", "bluewing"],
 	17: ["monsterst"], 21: ["gtpy", "rtea"], 27: ["rallyec"],
 	7: ["car1w", "silverm"], 19: ["classs"], 81: ["muscleb", "muscleh", "blower", "closedhood"], 82: ["truck2"],
-	24: ["refusev"], 53: ["vanp", "vang"],
+	24: ["refusev"], 26: ["crew"], 53: ["vanp", "vang"],
 	30: ["wagon"], 36: ["fireiq"], 45: ["sun"], 69: ["hatch"], 72: ["slate"], 84: ["red"],
 }
 var folder := OS.get_environment("HARBORTOWN_VEHICLE_BODIES") if OS.has_feature("editor") else ""
@@ -28,6 +28,7 @@ const REAR_LAMPS := {
 	"bluewing": [0, Vector4(262,251,35,42), Vector4(180,259,26,30), Vector4(126,401,21,12)],
 	"closedhood": [0, Vector4(190,338,69,12), Vector4(284,338,19,10), Vector4(225,487,15,12)],
 	"blower": [0, Vector4(181,315,75,12), Vector4(283,315,23,11), Vector4(229,469,14,12)],
+	"crew": [0, Vector4(267,306,17,25), Vector4(267,266,16,10), Vector4(267,344,17,8)],
 	"pearl": [0, Vector4(232,241,41,9), Vector4(288,253,13,9), Vector4(172,252,14,8)],
 	"graphite": [0, Vector4(230,235,42,8), Vector4(289,239,14,7), Vector4(175,238,10,7)],
 	"slate": [0, Vector4(226,242,49,10), Vector4(300,236,16,8), Vector4(159,246,12,7)],
@@ -69,6 +70,7 @@ const HEADLAMPS := {
 	"bluewing": Vector4(.595,.434,.132,.043),
 	"closedhood": Vector4(.69,.352,.055,.048),
 	"blower": Vector4(.65,.426,.057,.046),
+	"crew": Vector4(.575,.51,.099,.039),
 	"pearl": Vector4(.632,.432,.154,.035),
 	"graphite": Vector4(.637,.458,.133,.043),
 	"slate": Vector4(.627,.461,.104,.025),
@@ -105,6 +107,7 @@ const FRONT := {
 	"bluewing": Vector2(.642,.27),
 	"closedhood": Vector2(.677,.123),
 	"blower": Vector2(.62,.178),
+	"crew": Vector2(.69,.49),
 	"pearl": Vector2(.76,.446),
 	"graphite": Vector2(.752,.496),
 	"slate": Vector2(.718,.49),
@@ -265,7 +268,7 @@ func fit(game) -> void:
 	var conversion_van := key == "vanp"
 	var medical_van := key == "medkl" and mesh.name == &"Ambulance van"
 	var replace_wheels := electric or striped or sports_sedan or hatch or turbo_saloon or fastback or two_door or red_coupe or conversion_van or medical_van
-	if electric or striped or long_coupe or sports_sedan or hatch or medium_van or red_coupe or fastback or key == "wing" or FITS.has(key):
+	if electric or striped or long_coupe or sports_sedan or hatch or medium_van or red_coupe or fastback or key in ["wing", "crew"] or FITS.has(key):
 		var fit: Vector3 = FITS.get(key, Vector3.ONE)
 		var radius: float = game.ambulance.to_local(game.player_wheels[0].global_position).y
 		body.scale = fit
@@ -276,6 +279,8 @@ func fit(game) -> void:
 			var shift := Vector3(hub.x * (fit.x - 1.0), 0, hub.z * (fit.z - 1.0))
 			if hatch:
 				shift = Vector3(signf(hub.x) * (.715 if hub.z < 0 else .711), .29, signf(hub.z) * 1.2375) - hub
+			elif key == "crew":
+				shift = Vector3(signf(hub.x) * .866, .433, signf(hub.z) * 1.89865) - hub
 			elif key == "pearl":
 				shift = Vector3(signf(hub.x) * .792, .33435, signf(hub.z) * 1.4375) - hub
 			elif electric:

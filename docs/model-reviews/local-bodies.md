@@ -4,11 +4,11 @@ The local source launcher looks for a private Vehicle-body-reviews/Road director
 
 ## Replacement cards
 
-The local gallery offers 35 fitted road choices across 23 cards. All 23 cards drop their original exterior from selection when the local replacement is available. The arrow appears only when at least two choices remain. Each fitted road GLB needs a matching PNG.
+The local gallery offers 36 fitted road choices across 24 cards. All 24 cards drop their original exterior from selection when the local replacement is available. The arrow appears only when at least two choices remain. Each fitted road GLB needs a matching PNG.
 
 | Local menu | Cards |
 | --- | --- |
-| Single replacement | Ambulance, Monster truck, Classic cruiser, Rally coupe, Family hatchback, Family sedan, Classic pickup, Luxury SUV, Sports sedan, Garbage truck, Family estate, Ladder truck, Supercar, V12 grand tourer |
+| Single replacement | Ambulance, Pickup truck, Monster truck, Classic cruiser, Rally coupe, Family hatchback, Family sedan, Classic pickup, Luxury SUV, Sports sedan, Garbage truck, Family estate, Ladder truck, Supercar, V12 grand tourer |
 | Multiple local choices without the original | Electric sedan, Fire engine, Police SUV, Track coupe, Camper van, Classic estate, Classic fastback, Farm tractor, Muscle coupe |
 
 Vehicle IDs, favorites, save files, physics and missions stay on the host. A card with no usable local pair keeps its original preview and vehicle. The original assets also supply the cockpit, equipment locker and certain winter implements. The station display and emergency response SUV use the default local patrol shell. Other parked vehicles and traffic retain their original meshes.
@@ -47,6 +47,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [helicopter](https://www.aftonbladet.se/nyheter/a/0VlnK2/helikopter-forsvunnen-sju-ombord) | 78 | 73 | 81 | 65 | 75 | 72 | 65 | Removed baked blades and retained both animated rotors. Correct mirrored tail marks and check lamp mounts. |
 | [blower](#supercharged-coupe) | 85 | 76 | 82 | 67 | 77 | 81 | 67 | Fitted dark panels, period wheels and four headlights. Improve the windscreen reflections and underside. |
 | [closedhood](#closed-hood-coupe) | 86 | 74 | 81 | 66 | 76 | 81 | 66 | Separate recessed bonnet, antenna and lamp layout. Refine the arch trim and glass. |
+| [crew](#crew-cab-pickup) | 79 | 70 | 72 | 61 | 71 | 77 | 61 | Working host wheels and separate lamp zones. Rebuild opaque windows, arch lips and blank plates. |
 | [pearl](#pearl-electric-sedan) | 82 | 70 | 77 | 62 | 69 | 80 | 62 | Separate silver wheels, lined arches and working lamps. Refine the opaque glazing and older rear lamp outline. |
 | [graphite](#graphite-electric-sedan) | 85 | 73 | 77 | 63 | 75 | 81 | 63 | Working bronze wheels and aligned lights. Improve opaque windows and baked reflections. |
 | [bluewing](#striped-track-coupe) | 85 | 76 | 84 | 68 | 78 | 80 | 68 | Separate silver and blue body. Improve the bumper highlights, stripe edges and glass. |
@@ -656,3 +657,11 @@ The second local choice on card 9 uses the [smaller sedan dimensions](vehicle-di
 The private mesh has 48,000 body triangles and 1,056 liner triangles including 176 degenerate fan faces. Four invalid normals were repaired. Twelve fixed Linux camera comparisons gave 1.000 mask IoU across the badge and lighting changes. This measures silhouette stability only. Bob still reports 48 non-manifold edges on the body.
 
 Godot NG 26443087b passed all 35 local selections. The new choice checks both driver crowns, tyre clearance, track, wheelbase and 235 mm tyres with 334.35 mm radius. Separate lamp captures across the fleet cover headlights, braking, reverse and one indicator direction. The initial overlapping rear zones were narrowed. On pearl, the paired lamps changed at least 72 pixels per side at 480 × 380 and the indicator changed 114 on one side.
+
+## Crew cab pickup
+
+Card 26 uses the existing pickup controls, suspension, steering and rolling tread. The private model follows the long four-door body, short open bed and tall dark grille in the [crew cab photographs](https://231cs.com/vdp/24601768/Used-2024-RAM-2500-Limited-Crew-Cab-SWB-4WD-for-sale-in-Lebanon-TN-37087). The [dimension comparison](vehicle-dimensions.md#optional-road-bodies) uses a related trim. The 1,732 mm track and 2,560 mm mirror span are fit estimates. The cockpit still uses the host interior.
+
+The source has 4,971,602 triangles. The local exterior has 43,921 plus 1,236 triangles for the liners and chassis rails. The first fit left fragments behind the tyres. A second cut clears the complete wheel sweep and adds inner arch returns. Removed the grille and tailgate badges, plate lettering and the baked building in the rear glass. Bob still reports 254 non-manifold body edges. Keep this score provisional.
+
+Godot NG 26443087b on Linux passed 36 local gallery selections. Both pickup drivers clear the roof. The 33-degree steering sweep clears the liners and all four hub heights match their rolling radii. Across 12 fixed views the initial and revised silhouettes overlap by 98.56–99.56%. At 480 × 380, switching the headlamps changed 400 and 403 pixels, brakes 524 and 519, reverse 105 on each side and one indicator 211 on its side only. These checks cover operation and alignment. The opaque cabin still needs separate glazing.
