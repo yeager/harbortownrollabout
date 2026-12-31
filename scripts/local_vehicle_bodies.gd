@@ -396,8 +396,8 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	}.get(key,0.0)
 	var glazed_pickup := key == "crew" and mesh.mesh.get_surface_count() >= 4 and mesh.get_active_material(2) != null \
 			and mesh.get_active_material(2).resource_name == "Crew upholstery"
-	var glazed_car := (electric or key == "citrine" or red_coupe) and mesh.mesh.get_surface_count() == 3 and mesh.get_active_material(2) != null \
-			and mesh.get_active_material(2).resource_name in ["Pearl upholstery", "Graphite upholstery", "Citrus upholstery", "Red coupe upholstery"]
+	var glazed_car := (electric or key == "citrine" or red_coupe or turbo_saloon) and mesh.mesh.get_surface_count() == 3 and mesh.get_active_material(2) != null \
+			and mesh.get_active_material(2).resource_name in ["Pearl upholstery", "Graphite upholstery", "Citrus upholstery", "Red coupe upholstery", "Turbo column"]
 	var glazed_van := medium_van and mesh.mesh.get_surface_count() == 3 and mesh.get_active_material(2) != null \
 			and mesh.get_active_material(2).resource_name == "Pressed cargo panels"
 	var glazed_tractor := key == "gtpy" and mesh.name == &"Panorama tractor"
@@ -416,6 +416,10 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	if fitted_suv and patrol_variant:
 		seat_adjustment = -.074
 		seat_back = .087
+	if glazed_car and turbo_saloon:
+		# The original seat put the eyes below the dashboard and door frames.
+		seat_adjustment = .055
+		seat_back = .065
 	# The original open-window shell uses its own static steering wheel.
 	if glazed_car and red_coupe:
 		seat_adjustment = .006
@@ -444,6 +448,8 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 			shift.y = -.055
 		elif glazed_car and red_coupe:
 			shift.y = -.153
+		elif glazed_car and turbo_saloon:
+			shift.y = .024
 		if period_coupe:
 			shift += Vector3(0, -.065, .21)
 		var offset: Vector3 = game.ambulance.global_basis * shift

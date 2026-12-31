@@ -188,7 +188,7 @@ func check_local_steering(game, direction: int) -> void:
 	if not wheel:
 		local_failure(game, "missing steering wheel")
 		return
-	if game.local_bodies.shell.get_meta("body_key") in ["graphite", "pearl", "x5", "citrine", "patrol", "e30"]:
+	if game.local_bodies.shell.get_meta("body_key") in ["graphite", "pearl", "x5", "citrine", "patrol", "e30", "turboj"]:
 		var arms: Array = game.road_driver.get_meta("arms")
 		for i in 2:
 			var hand: Node3D = arms[i].get_node("Hand")
@@ -1836,6 +1836,12 @@ func check_driving(game) -> void:
 				var rim_name := "Patrol steering rim" if index == game.XC60_POLICE else "Steering wheel rim"
 				if fitted and not check_driver_glazing(game, fitted, rim_name):
 					printerr("Check SUV seat height, passenger headroom and steering grip")
+					quit(1)
+					return
+			if local_keys[run_index] == "turboj":
+				var turbo := game.local_bodies.shell.find_child("Turbo saloon", true, false) as MeshInstance3D
+				if turbo and turbo.mesh.get_surface_count() > 2 and not check_driver_glazing(game, turbo, "Saav steering rim"):
+					printerr("Check turbo saloon glass, seat height and steering grip")
 					quit(1)
 					return
 			if local_keys[run_index] == "e30":
@@ -4221,6 +4227,18 @@ func check_driver_glazing(game, cab: MeshInstance3D, rim_name: String, glass_sur
 			var ceiling := shell.intersect_ray(box.get_center(), Vector3.UP)
 			if ceiling.is_empty() or ceiling.position.y < box.end.y + .025:
 				return false
+	if cab.name == &"Turbo saloon":
+		# Check the lower corners where the first windscreen and side panes missed the pillars.
+		for angles in [Vector2(-59.5, -7.5), Vector2(35, -18.5), Vector2(35.5, -18.5), Vector2(36, -18.5)]:
+			var ray := Vector3.FORWARD.rotated(Vector3.RIGHT, deg_to_rad(angles.y))
+			ray = ray.rotated(Vector3.UP, deg_to_rad(angles.x))
+			if shell.intersect_ray(Vector3(-.369, 1.198, .03), ray).is_empty():
+				return false
+		# The front headrests hide the rear panes from the driver.
+		for direction: Vector3 in [Vector3.BACK, Vector3.LEFT, Vector3.RIGHT]:
+			var rear_hit := shell.intersect_ray(Vector3(0, 1.22, .73), direction)
+			if rear_hit.is_empty() or rear_hit.face_index * 3 < glass_start or rear_hit.face_index * 3 >= glass_end:
+				return false
 	if cab.name == &"Medium panel van":
 		# Compare the two pressed sections with the upright between them on each flank.
 		for side in [-1.0, 1.0]:
@@ -4245,7 +4263,7 @@ func check_driver_glazing(game, cab: MeshInstance3D, rim_name: String, glass_sur
 		var roof := shell.intersect_ray(head.get_center(), Vector3.UP)
 		valid = valid and not roof.is_empty() and roof.position.y > head.end.y + .025
 		var directions := [Vector3.FORWARD, Vector3.BACK]
-		if game.vehicle_index == game.DAM_PICKUP or cab.name in [&"Glazed silver sedan", &"Medium panel van", &"Patrol SUV", &"Red cross-spoke coupe", &"Citrus coupe", &"Graphite electric sedan", &"Pearl electric sedan", &"Fitted luxury SUV"]:
+		if game.vehicle_index == game.DAM_PICKUP or cab.name in [&"Glazed silver sedan", &"Medium panel van", &"Patrol SUV", &"Red cross-spoke coupe", &"Turbo saloon", &"Citrus coupe", &"Graphite electric sedan", &"Pearl electric sedan", &"Fitted luxury SUV"]:
 			# The headrest or cargo partition blocks a straight rearward ray.
 			directions = [Vector3.FORWARD, Vector3.LEFT, Vector3.RIGHT]
 		elif game.vehicle_index == game.CLASSIC_PICKUP:
