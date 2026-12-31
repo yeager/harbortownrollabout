@@ -14,6 +14,7 @@ var station_hands := MultiMesh.new()
 var ground_platform_east := -INF
 var station_platform_bounds: Array[Rect2] = []
 var road_cars: Array[Dictionary] = []
+var platform_crossing_area: AABB
 var platform_crossing_pairs: Array[AABB] = []
 var platform_crossing_bounds: Array[AABB] = []
 var platform_crossing_lanes: Array[Vector2] = []
@@ -1182,6 +1183,12 @@ func _ready() -> void:
 		# Pad the merged box against rounding at its far edges.
 		platform_crossing_pairs.append(platform_crossing_bounds[-2].merge(platform_crossing_bounds[-1]).grow(.001))
 
+	# Skip distant street users once for all stations. Only lane boxes decide occupancy.
+	platform_crossing_area = platform_crossing_pairs[0]
+	for pair in platform_crossing_pairs:
+		platform_crossing_area = platform_crossing_area.merge(pair)
+	platform_crossing_area = platform_crossing_area.grow(.001)
+
 var _collector_meshes := {}
 
 func _fit_pantograph(world: Node3D, car: Node3D, full_length := false) -> void:
@@ -1756,12 +1763,18 @@ func _append_pedestrian(users: Array[AABB], actor: Node3D) -> void:
 
 func _occupied_platform_crossings(users: Array[AABB]) -> Array[Vector2]:
 	var occupied: Array[Vector2] = []
+	var nearby: Array[AABB] = []
+	for body in users:
+		if platform_crossing_area.intersects(body):
+			nearby.append(body)
+	if nearby.is_empty():
+		return occupied
 	for station in platform_crossing_pairs.size():
 		var pair := platform_crossing_pairs[station]
 		var first := station * 2
 		var left := false
 		var right := false
-		for body in users:
+		for body in nearby:
 			if not pair.intersects(body):
 				continue
 			left = left or platform_crossing_bounds[first].intersects(body)

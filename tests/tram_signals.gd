@@ -1225,6 +1225,20 @@ func check_platform_lanes(train) -> bool:
 	if bounds.size() != train.stations.size() * 2 or bounds.is_empty():
 		fail("Expected one crossing for each lane at each platform")
 		return false
+	# A long vehicle can touch the edge of a lane with its centre outside the area.
+	for lane in bounds:
+		for side in [-1, 1]:
+			var edge := lane.position.x if side < 0 else lane.end.x
+			var start := Vector3(edge - (12.0 if side < 0 else .01), lane.position.y, lane.get_center().z)
+			var body := AABB(start, Vector3(12.01, 1, .1))
+			var users: Array[AABB] = [body]
+			var expected: Array[Vector2] = []
+			for i in bounds.size():
+				if bounds[i].intersects(body):
+					expected.append(train.platform_crossing_lanes[i])
+			if expected.is_empty() or train._occupied_platform_crossings(users) != expected:
+				fail("Missed a vehicle overlapping the fringe of a platform crossing")
+				return false
 	# Reverse body order to check that the result still follows lane order.
 	for mask in 1 << bounds.size():
 		var users: Array[AABB] = []
