@@ -36,7 +36,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [turboj](https://www.caranddriver.com/news/a46343396/1978-saab-99-turbo-bring-a-trailer-auction/) | 77 | 64 | 78 | 58 | 67 | 67 | 58 | Restored plates and longer overhangs. Confirm saloon trim and clean side highlights. |
 | [classs](https://www.mecum.com/lots/1159851/1956-chevrolet-bel-air-custom/) | 78 | 65 | 75 | 59 | 71 | 66 | 59 | [Recut the wheel arches and separated paint from trim](#classic-coupe-paint-and-wheel-arches). Refine opaque windscreens and bumper ripples. |
 | [muscleb](https://www.autoevolution.com/news/this-1972-chevy-nova-underwent-a-full-restoration-will-sneak-up-on-you-with-mystery-v8-223551.html) | 80 | 72 | 79 | 65 | 76 | 78 | 65 | Recut the arches, fitted stamped wheels and separated enamel from chrome. Blend the old flare texture and check exhaust alignment. |
-| [muscleh](https://www.mecum.com/lots/1159512/1977-pontiac-trans-am-se/) | 77 | 65 | 73 | 58 | 71 | 72 | 58 | Repaired headlamps, plate and seated pose. Improve paint highlights and wheel arch lips. |
+| [muscleh](https://www.mecum.com/lots/1159512/1977-pontiac-trans-am-se/) | 80 | 75 | 78 | 64 | 77 | 78 | 64 | Fitted gold wheels and arch mouldings. Restore the scoop and reduce remaining glare. |
 | [truck2](https://classiccardb.com/ford/251140-1956-ford-f100-custom-cab-big-window-original-owner-ca-survivor-034-barn-find-034.html) | 76 | 67 | 78 | 62 | 72 | 65 | 62 | Raised tail lamps and narrowed wheel track. Refine bumper ends and tailgate lettering. |
 
 ## Checks
@@ -243,3 +243,13 @@ The private shell has recessed liners and rounded lips. Use the revised shell an
 On Linux with Godot NG 26443087b the exported runtime triangles cleared the rolling wheel envelopes by at least 25.0 mm at the front through ±33 degrees and 19.3 mm at the rear. The local driving test checks the four hubs, clearance, material selection and cockpit round trip. Seven fixed OpenCV comparisons showed the repaired front opening and unchanged draw counts. Each wheel now has 1934 triangles, up from 1196. No FPS gain established.
 
 The provisional score rose from 57 to 65. The main remaining material issues are a shadow from the old opening in the front wing texture and blown highlights on the bonnet. The shell still has open boundaries and non-manifold edges.
+
+## Black coupe wheels
+
+The [1977 factory brochure](https://xr793.com/wp-content/uploads/2019/05/1977-Pontiac-Firebird.pdf#page=7) gives front and rear tracks of 61.2 and 60.3 inches for the Trans Am. Page 2 shows the black and gold finish. Use the [15 × 7 wheel photograph](https://www.finishlinewheels.com/products/pontiac-trans-am-15x7-oem-alloy-rim-1977-1979-a-1118-lg07-ma) for the machined lattice over recessed gold faces. Trim choice is an interpretation.
+
+The fitted muscleh tracks changed from 1370.0 mm to 1554.5 mm front and 1531.6 mm rear. Recut the four arches and fit curved mouldings and recessed liners on the private shell. The assembled dimensions remain 4999 × 1854 × 1260 mm with a 2746 mm wheelbase. The rolling radius remains 352 mm. Projecting the exported Godot triangles against the swept wheel profiles gave lower bounds of 24.4 mm front through ±33 degrees and 19.4 mm rear. The driving scenario checks the four hubs, wheel clearance, paint and cockpit mesh restoration.
+
+Seven fixed 960 × 760 Linux Compatibility views with Godot NG 26443087b had identical draw counts before and after. Each wheel now uses 2100 triangles. No FPS gain established. With a 46° vertical field of view, camera at (−4, 1.95, −5) looking at (0, 0.68, 0) in vehicle coordinates, the bonnet sample at (230, 377) of size 110 × 36 dropped from 3009 to 1204 pixels with all three RGB channels above 240. The two dusk angles retained visible gold wheels.
+
+Provisional score 58 → 64. Sun glare still obscures the scoop and glass. The lower doors have uneven colour and the shell still has open boundaries and non-manifold edges. The local menu image and fitted GLB stay outside Git.

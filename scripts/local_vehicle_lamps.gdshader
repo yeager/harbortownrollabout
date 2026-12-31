@@ -12,6 +12,7 @@ uniform vec4 rear_reverse;
 uniform vec4 rear_frame = vec4(0.0);
 uniform bool classic_enamel;
 uniform bool blue_coupe;
+uniform bool black_coupe;
 uniform bool roadside;
 uniform sampler2D roadside_panel : source_color, filter_linear_mipmap, repeat_disable;
 uniform bool rally_livery;
@@ -62,6 +63,15 @@ void fragment() {
 		METALLIC = mix(0.035, 0.76, plated);
 		ROUGHNESS = mix(ROUGHNESS, clamp(orm.g, 0.29, 0.43), max(enamel, plated));
 		NORMAL_MAP_DEPTH = mix(0.16, 0.075, enamel);
+	}
+	if (black_coupe) {
+		// Keep the gold mouldings reflective without treating black lacquer as metal.
+		float gold = smoothstep(0.035, 0.18, base.r - base.b);
+		float trim = max(gold, smoothstep(0.38, 0.72, min(base.r, base.b))) * smoothstep(0.3, 0.7, orm.b);
+		METALLIC = trim * 0.68;
+		SPECULAR = mix(0.22, 0.38, trim);
+		ROUGHNESS = mix(clamp(orm.g, 0.42, 0.68), 0.34, trim);
+		NORMAL_MAP_DEPTH = 0.075;
 	}
 	if (classic_enamel) {
 		// The coupe's scan encodes both glazing and plating as metal.
