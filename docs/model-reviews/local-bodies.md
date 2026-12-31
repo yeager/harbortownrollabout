@@ -2,7 +2,7 @@
 
 The local source launcher looks for a private Vehicle-body-reviews/Road directory next to the source checkout. Set HARBORTOWN_VEHICLE_BODIES to an empty string to disable it. Exported games keep the stock models. Keep downloads, derivatives, screenshots and source identifiers outside the repository.
 
-Each fitted road GLB needs a matching PNG. Use the numbered arrow on a vehicle card to switch bodies for the current session. Seven cards default to a replacement. Eight additional exteriors share existing cards, physics, save IDs and missions. Parked vehicles and traffic retain their original meshes. Cockpit view, opening the equipment locker and the tractor's winter equipment use the original body.
+Each fitted road GLB needs a matching PNG. Use the numbered arrow on a vehicle card to switch bodies for the current session. Nine cards default to a replacement. Nine additional exteriors share existing cards, physics, save IDs and missions. Parked vehicles and traffic retain their original meshes. Cockpit view, opening the equipment locker and the tractor's winter equipment use the original body.
 
 ## Visual review
 
@@ -10,7 +10,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 
 | Key and reference | Shape | Detail | Colour | Material | Likeness | Integration | Score | Change and remaining work |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
-| [rtea](https://www.tamarvintagetractors.co.uk/product-page/massey-harris-22-2) | 62 | 53 | 77 | 56 | 54 | 46 | 46 | Levelled the frame. Resize front tyres and align open seat and hands. |
+| [rtea](https://www.tamarvintagetractors.co.uk/product-page/massey-harris-22-2) | 76 | 65 | 81 | 60 | 73 | 68 | 60 | Fitted narrow front wheels, seat and steering. Clean up rim edges and hood lettering. |
 | [monsterst](https://bigfoot-4x4.myshopify.com/pages/live-events) | 66 | 60 | 78 | 58 | 56 | 49 | 49 | Removed stray tread and levelled shell. Repair graphics and wheel clearance. |
 | [redx9](https://via.tt.se/pressmeddelande/537473/vagassistans-i-stockholm-firar-20-ar) | 69 | 61 | 75 | 56 | 60 | 50 | 50 | Amber roof lights fitted. Still shares fire service equipment and tasks. |
 | [redg9](https://www.pinterest.com/pin/lafd-engine-27-kme-1500500-pumper--340725528035522066/) | 69 | 62 | 75 | 58 | 61 | 52 | 52 | Fitted axle spacing. Repair distorted department lettering and lockers. |
@@ -28,6 +28,9 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [helicopter](https://www.aftonbladet.se/nyheter/a/0VlnK2/helikopter-forsvunnen-sju-ombord) | 78 | 73 | 81 | 65 | 75 | 72 | 65 | Removed baked blades and retained both animated rotors. Correct mirrored tail marks and check lamp mounts. |
 | [wagon](https://commons.wikimedia.org/wiki/File%3A2017_Volkswagen_Passat_Estate.jpg) | 82 | 73 | 81 | 66 | 78 | 77 | 66 | Fitted both ARASH plates. Smooth hood edges and improve dark windows. |
 | [medical](https://news.cision.com/se/airbus/r/svensk-luftambulans-far-forsta-leveransen-av-tre-nya-airbus-h145-helikoptrar%2Cc3382939) | 80 | 68 | 82 | 63 | 73 | 77 | 63 | Replaced the mirrored ambulance legend and removed the rigid rotors. Refine glazing, tail identification and small decals. |
+| [vanp](https://www.classic.com/s/pedersons-classics-mWjkZ7p/lots/1989-chevrolet-g20-conversion-van-pGJM2bW/) | 77 | 68 | 77 | 59 | 71 | 66 | 59 | Restored period striping and active rear lights. Improve rear door reflections and rim style. |
+| [vang](https://www.bidspotter.co.uk/en-gb/auction-catalogues/hfinternationalltd/catalogue-id-h-and-10116/lot-9f07fbe1-47a9-47f2-a35e-b153013c576b) | 75 | 61 | 73 | 58 | 69 | 65 | 58 | Parcel van option on the camper card. Smooth rippled panel seams. |
+| [refusev](https://zaozst.ru/catalog/musorovozy-gpm/) | 72 | 65 | 75 | 58 | 66 | 64 | 58 | Removed fixed bin, restored loading comb and cleared tandem tyres. Improve hopper edges and windscreen. |
 
 ## Checks
 
@@ -43,3 +46,17 @@ Godot NG 26443087b on Linux tested selection, motion, steering, braking and reve
 Blender reimported reduced inputs and fitted GLBs. All fitted files contain finite vertices. Open boundaries and non-manifold edges remain, including cut wheel wells. Clean the baked badges, plates and distorted text, restore transparent cabins, check for intersections and review redistribution rights before considering public assets. No frame rate claim follows from these checks.
 
 The ambulance helicopter uses the original moving rotors, landing gear, beacon and lamps. The local fuselage contains 35,383 faces after trimming. The hospital_helicopter scenario passed with and without the local models. Minimum vertical or lateral separation across three circuits was 15.54 m with both fitted aircraft. The two doors remained unavailable for boarding. Four hospital captures covered both sides at rest, approach and climb. Tail lettering was removed pending an accurate replacement.
+
+## Vintage tractor
+
+The original 46/100 fit reused wide modern tyres and a rigid steering wheel. Four separate red wheels now roll at the fitted radii. The steering column and rim move with the driving position. Cockpit and winter modes restore the stock running gear. Recheck pedal travel and seat contact with both driver sizes.
+
+Linux Radeon Compatibility, pinned editor, 960 × 760, paused city, 14 m camera range. Alternating old and revised bodies in ABBA BAAB order, each view had 15 settling frames and 101 measured frames per run. Values are medians of four run medians. These figures describe close views only.
+
+| View | Original ms | Revised ms | Draw calls |
+|---|---:|---:|---|
+| Side | 6.268 | 5.733 | 168 → 140 |
+| Front quarter | 5.789 | 5.667 | 277 → 249 |
+| Rear quarter | 4.999 | 4.759 | 202 → 174 |
+
+Two additional night views were checked alongside daytime comparisons and OpenCV difference images. The 18-body driving test, tractor grit and refuse collection scenarios passed. The first van light probe exposed missing native brake materials. The fitted vehicles now use brake and reverse signals even on hosts with painted lamps. Repeated rear captures showed red changes on both sides of both vans and the refuse truck.

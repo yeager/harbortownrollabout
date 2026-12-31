@@ -5,11 +5,14 @@ const BODIES := {
 	0: ["", "medkl"], 2: ["fire", "redg9", "redx9", ""], 3: ["x5", ""],
 	6: ["e30", ""], 8: ["", "orange"], 12: ["patrol", ""],
 	17: ["", "monsterst"], 21: ["", "gtpy", "rtea"], 27: ["", "rallyec"],
+	24: ["refusev", ""], 53: ["vanp", "vang", ""],
 	30: ["wagon", ""], 36: ["fireiq", ""], 84: ["red", ""],
 }
 var folder := OS.get_environment("HARBORTOWN_VEHICLE_BODIES") if OS.has_feature("editor") else ""
 # Lateral centre, height and half extents of the rear glass in body coordinates.
 const LENSES := {
+	"vanp": Vector4(.675,.416,.081,.036), "vang": Vector4(.73,.40,.051,.08),
+	"refusev": Vector4(.655,.51,.055,.026),
 	"wagon": Vector4(.575,.58,.175,.038),
 	"x5": Vector4(.546,.598,.212,.04), "e30": Vector4(.60,.43,.185,.049),
 	"fire": Vector4(.69,.113,.107,.022), "fireiq": Vector4(.747,.189,.064,.061),
@@ -21,6 +24,7 @@ const LENSES := {
 }
 # Horizontal and vertical centres of the two front indicators.
 const FRONT := {
+	"vanp": Vector2(.66,.302), "vang": Vector2(.6,.326), "refusev": Vector2(.68,.198),
 	"wagon": Vector2(.70,.40),
 	"x5": Vector2(.728,.46), "e30": Vector2(.63,.22), "fire": Vector2(.72,.23),
 	"fireiq": Vector2(.716,.19), "red": Vector2(.738,.33), "patrol": Vector2(.71,.406),
@@ -29,6 +33,9 @@ const FRONT := {
 	"rallyec": Vector2(.76,.415), "redx9": Vector2(.696,.207),
 }
 var seat_adjustment := 0.0
+var seat_back := 0.0
+var rolling: Array[Dictionary] = []
+var controls: Array[Dictionary] = []
 var selected := {}
 var shell: Node3D
 var stock: Array[Dictionary] = []
@@ -77,6 +84,9 @@ func configure(tile: Button, id: int) -> void:
 
 func fit(game) -> void:
 	stock.clear()
+	rolling.clear()
+	controls.clear()
+	seat_back = 0.0
 	lens_finishes.clear()
 	shell = null
 	finish = null
@@ -96,16 +106,43 @@ func fit(game) -> void:
 		body.free()
 		return
 	var model: Node3D = game.vehicle_model
+	var vintage := key == "rtea" and _fit_vintage_wheels(game, body)
+	if vintage:
+		seat_back = .30
+		for control: Node3D in [game.cabin_wheel, model.find_child("Steering column", true, false)]:
+			controls.append({"node":control, "rest":control.position})
 	for part: GeometryInstance3D in model.find_children("*","GeometryInstance3D",true,false):
-		if game.player_wheels.any(func(w): return w.is_ancestor_of(part)):
+		if key == "refusev" and part.find_parent("LoadingCombPivot"):
+			continue
+		if vintage and (game.cabin_wheel.is_ancestor_of(part) or part.name == &"Steering column"):
+			continue
+		if not vintage and game.player_wheels.any(func(w): return w.is_ancestor_of(part)):
 			continue
 		stock.append({"piece":part,"layers":part.layers,"shadow":part.cast_shadow})
-	seat_adjustment = {"wagon": -.13, "rallyec": -.14, "red": -.255, "x5": -.13, "e30": -.065, "orange": -.058, "patrol": -.055}.get(key,0.0)
+	seat_adjustment = {"vanp": -.10, "wagon": -.13, "rallyec": -.14, "red": -.255, "x5": -.13, "e30": -.065, "orange": -.058, "patrol": -.055}.get(key,0.0)
+	# Some hosts have painted tail lights without separate lamp materials.
+	# Use the same brake and reverse signals as the native lens controllers.
+	if not game.player_brake_lens:
+		game.player_brake_lens = StandardMaterial3D.new()
+		game._set_rear_lights(game.player_brake_lens, false)
+	if not game.reverse_lens:
+		game.reverse_lens = StandardMaterial3D.new()
+		game.reverse_lens.emission_energy_multiplier = 0.0
 	shell = body
 	model.add_child(shell)
 	shell.rotation.y = PI
 	shell.name = "Local coachwork"
 	shell.hide()
+	if not rolling.is_empty():
+		var rubber := mat.duplicate() as StandardMaterial3D
+		rubber.metallic = 0.0
+		rubber.roughness_texture = null
+		rubber.roughness = .71
+		rubber.normal_enabled = false
+		for wheel in rolling:
+			wheel.mesh.material_override = rubber
+			wheel.mesh.reparent(wheel.pivot, false)
+			wheel.mesh.rotation.y = PI
 	finish = ShaderMaterial.new()
 	finish.shader = preload("res://scripts/local_vehicle_lamps.gdshader")
 	finish.set_shader_parameter("paint",mat.albedo_texture)
@@ -114,7 +151,7 @@ func fit(game) -> void:
 	var bounds := mesh.get_aabb()
 	finish.set_shader_parameter("rear_glass",LENSES[key])
 	finish.set_shader_parameter("rear_offset",-.115 if key=="medkl" else 0.0)
-	finish.set_shader_parameter("rear_depth",{"gtpy":.78,"rtea":.66,"medkl":.83}.get(key,.895))
+	finish.set_shader_parameter("rear_depth",{"refusev":.80,"gtpy":.78,"rtea":.66,"medkl":.83}.get(key,.895))
 	finish.set_shader_parameter("span",bounds.size)
 	finish.set_shader_parameter("origin",bounds.position)
 	finish.set_shader_parameter("front_glass",FRONT[key])
@@ -153,6 +190,12 @@ func update(game) -> void:
 		exterior = false
 	if shell.visible != exterior:
 		shell.visible = exterior
+		for control in controls:
+			control.node.position = control.rest + (Vector3(0, -.17, -.28) if exterior else Vector3.ZERO)
+		for wheel in rolling:
+			wheel.mesh.visible = exterior
+			wheel.pivot.position.y = wheel.rest + (wheel.radius - wheel.original if exterior else 0.0)
+			wheel.pivot.set_meta("radius", wheel.radius if exterior else wheel.original)
 		for entry in stock:
 			entry.piece.layers = 0 if exterior else entry.layers
 			entry.piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if exterior else entry.shadow
@@ -169,6 +212,24 @@ func update(game) -> void:
 		for lens in lens_finishes:
 			lens.set_shader_parameter("lamps",lamps)
 		last_lamps = lamps
+
+
+# Keep the host steering knuckles. Only the roll radius and axle height
+# change, so the narrow fronts keep ground contact as they turn.
+func _fit_vintage_wheels(game, body: Node3D) -> bool:
+	if game.player_wheels.size() != 4:
+		return false
+	for pivot: Node3D in game.player_wheels:
+		var hub: Vector3 = game.ambulance.to_local(pivot.global_position)
+		var axle := "front" if hub.z < 0 else "rear"
+		var side := "right" if hub.x > 0 else "left"
+		var mesh := body.find_child("Rolling %s %s" % [axle,side],true,false) as MeshInstance3D
+		if not mesh:
+			rolling.clear()
+			return false
+		rolling.append({"mesh":mesh, "pivot":pivot, "original":pivot.get_meta("radius"),
+				"rest":pivot.position.y, "radius":.604 if hub.z < 0 else .969})
+	return true
 
 
 func fit_aircraft(aircraft: Node3D, main: Node3D, tail: Node3D, medical: bool) -> void:

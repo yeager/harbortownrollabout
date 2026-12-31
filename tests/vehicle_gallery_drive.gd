@@ -794,6 +794,31 @@ func check_driving(game) -> void:
 				quit(1)
 				return
 			print("Driving local body ",local_keys[run_index])
+			if local_keys[run_index] == "rtea":
+				var fitted: Array = game.local_bodies.rolling
+				if fitted.size() != 4 or not game.cabin_wheel.get_child(0).layers:
+					printerr("Vintage tractor needs four rotating wheels and a working rim")
+					quit(1)
+					return
+				for wheel in fitted:
+					if not wheel.mesh.visible or wheel.mesh.get_parent() != wheel.pivot \
+							or not is_equal_approx(wheel.pivot.get_meta("radius"),wheel.radius):
+						printerr("Vintage wheel detached from its rolling pivot")
+						quit(1)
+						return
+				game.cockpit_view = true
+				game.local_bodies.update(game)
+				for wheel in fitted:
+					if wheel.mesh.visible or not is_equal_approx(wheel.pivot.get_meta("radius"),wheel.original):
+						printerr("Cockpit failed to restore tractor running gear")
+						quit(1)
+						return
+				game.cockpit_view = false
+				game.local_bodies.update(game)
+			if index == game.CHEVRAY_G20 and (not game.player_brake_lens or not game.reverse_lens):
+				printerr("Local van needs both brake and reversing signals")
+				quit(1)
+				return
 		game.start_button.pressed.emit()
 		if index == game.CLASSIC_FASTBACK and not check_fastback_dials(game.vehicle_model):
 			printerr("Each fastback dial needs a centred pointer and 17 printed marks")

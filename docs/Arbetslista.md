@@ -1,7 +1,8 @@
 # Arbetslista för Full rulle i Sjöstaden
 
-- [x] [Review 18 local Tripo vehicles and verify 15 road variants, combine panels and two helicopter rigs](model-reviews/local-bodies.md).
-- [ ] Refine the vintage tractor driving position and monster truck wheel clearances first in the local vehicle review.
+- [x] [Review 21 local Tripo vehicles and verify 18 road variants, combine panels and two helicopter rigs](model-reviews/local-bodies.md).
+- [x] [Fit the vintage tractor seat, steering and rotating wheels and compare three views](model-reviews/local-bodies.md#vintage-tractor).
+- [ ] Refine monster truck wheel clearances in the local vehicle review.
 - [x] [Correct the grand tourer and classic fastback rear lights](model-reviews/city-and-course-vehicles.md#rear-light-pairs).
 - [x] [Correct police SUV window material selection and verify all four vehicle roles](model-reviews/emergency-fleet.md#police-suv-glass).
 - [x] [Skip unchanged docked hull transforms and verify wake response for both playable boats](test-reviews/berthed-boat-writes.md).
