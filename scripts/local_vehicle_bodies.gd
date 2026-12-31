@@ -36,7 +36,7 @@ const REAR_LAMPS := {
 	"red": [0, Vector4(234,324,85,29), Vector4(297,277,22,13), Vector4(171,277,22,13)],
 	"vanp": [0, Vector4(274,349,19,19), Vector4(241,359,7,8), Vector4(241,338,7,8)],
 	"vang": [0, Vector4(302,411,17,9), Vector4(302,355,16,7), Vector4(306,389,15,9)],
-	"silverm": [0, Vector4(221,341,50,17), Vector4(296,302,15,14), Vector4(145,323,19,32)],
+	"silverm": [0, Vector4(216,343,96,18), Vector4(271,303,39,17), Vector4(204,303,24,17)],
 	"car1w": [0, Vector4(244,352,60,13), Vector4(275,320,31,11), Vector4(205,320,25,11)],
 	"classs": [0, Vector4(330,346,21,12), Vector4(330,318,12,10), Vector4(330,380,20,10)],
 	"orange": [0, Vector4(256,376,75,13), Vector4(296,340,33,11), Vector4(215,340,32,11)],
@@ -306,7 +306,10 @@ func fit(game) -> void:
 		# The ladder side lacks a matching lens housing. The vintage tractor
 		# has a bare rear axle casting on both sides.
 		# Keep the refuse truck lights on the header above the moving lifter.
-		if key == "refusev":
+		if key == "silverm":
+			finish.set_shader_parameter("rear_frame",_rear_zone(Vector4(216,323,101,43)))
+			finish.set_shader_parameter("sedan_lamps",true)
+		elif key == "refusev":
 			finish.set_shader_parameter("rear_frame",_rear_zone(Vector4(175,92,55,14)))
 		elif key == "rallyec":
 			finish.set_shader_parameter("rear_frame",_rear_zone(Vector4(288,293,31,37)))

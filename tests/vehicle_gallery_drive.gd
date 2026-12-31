@@ -913,6 +913,20 @@ func check_driving(game) -> void:
 				printerr("Incorrect pumper panels on ", tile.text)
 				quit(1)
 				return
+			var sedan := local_keys[run_index] == "silverm"
+			if (finish.get_shader_parameter("sedan_lamps") == true) != sedan:
+				printerr("Incorrect six-cell tail lamp assignment on ", tile.text)
+				quit(1)
+				return
+			if sedan:
+				var stop_zone: Vector4 = finish.get_shader_parameter("rear_glass")
+				var clear_zone: Vector4 = finish.get_shader_parameter("rear_reverse")
+				var turn_zone: Vector4 = finish.get_shader_parameter("rear_indicator")
+				if clear_zone.x + clear_zone.z >= turn_zone.x - turn_zone.z or clear_zone.y != turn_zone.y \
+						or clear_zone.y - clear_zone.w <= stop_zone.y + stop_zone.w:
+					printerr("Reversing lens must sit above the brake row and inward of the indicator")
+					quit(1)
+					return
 			var rally := local_keys[run_index] == "rallyec"
 			var panel := finish.get_shader_parameter("rally_panel") as Texture2D
 			if (finish.get_shader_parameter("rally_livery") == true) != rally or (panel != null) != rally:
@@ -924,12 +938,13 @@ func check_driving(game) -> void:
 					printerr("Rally side and tail markings require the full mipmapped atlas")
 					quit(1)
 					return
+			if rally or sedan:
 				var frame: Vector4 = finish.get_shader_parameter("rear_frame")
 				var housing := Rect2(frame.x-frame.z, frame.y-frame.w, frame.z*2, frame.w*2)
 				for lamp in ["rear_glass", "rear_reverse", "rear_indicator"]:
 					var zone: Vector4 = finish.get_shader_parameter(lamp)
 					if not housing.encloses(Rect2(zone.x-zone.z, zone.y-zone.w, zone.z*2, zone.w*2)):
-						printerr("Rally tail lamp outside its housing, ", lamp)
+						printerr("Tail lamp outside its housing, ", lamp)
 						quit(1)
 						return
 			var pickup := local_keys[run_index] == "monsterst"

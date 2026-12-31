@@ -29,6 +29,7 @@ uniform vec2 signal_depth;
 uniform vec3 beacon;
 uniform bool amber_beacon;
 uniform bool pickup_lamps;
+uniform bool sedan_lamps;
 uniform float front_beam;
 varying vec3 local;
 varying float rear_facing;
@@ -158,7 +159,25 @@ void fragment() {
 			bool brake = inside_lens(rear,rear_glass);
 			bool indicator = inside_lens(rear,rear_indicator);
 			bool reverse = inside_lens(rear,rear_reverse);
-			if (inside_lens(rear,rear_frame) && (!rally_livery || rear_facing > 0.3)) {
+			// Keep the original wraparound lenses on the quarter panels.
+			if (sedan_lamps && rear_facing < 0.55) {
+				brake = false;
+				reverse = false;
+				indicator = false;
+			} else if (sedan_lamps && inside_lens(rear,rear_frame)) {
+				// The clear reversing lens sits above the middle red cell.
+				vec2 p = (rear - rear_frame.xy) * vec2(400.0,600.0);
+				float seam = min(abs(p.x+38.0),abs(p.x-14.0));
+				float edge = min(min(98.0-abs(p.x),39.0-abs(p.y)),min(seam,abs(p.y)));
+				float lens = smoothstep(0.5,2.4,edge);
+				vec3 colour = indicator ? vec3(0.78,0.19,0.007) : (reverse ? vec3(0.57,0.58,0.56) : vec3(0.42,0.006,0.012));
+				float rib = 0.94 + 0.06*cos(p.x*1.35);
+				ALBEDO = mix(vec3(0.018),colour*rib,lens);
+				METALLIC = 0.0;
+				ROUGHNESS = mix(0.48,0.27,lens);
+				NORMAL_MAP_DEPTH = 0.0;
+				brake = brake && lens > 0.5;
+			} else if (inside_lens(rear,rear_frame) && (!rally_livery || rear_facing > 0.3)) {
 				ALBEDO = vec3(0.035);
 				if (brake) {
 					ALBEDO = vec3(0.40,0.008,0.006);
