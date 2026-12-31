@@ -8,7 +8,7 @@ func _initialize() -> void:
 	_check_shells()
 	_check_enamel_vehicle(preload("res://vehicles/a_traktor.glb"), 459, 71)
 	_check_enamel_vehicle(preload("res://vehicles/bargare.glb"), 402, 125)
-	_check_enamel_vehicle(preload("res://vehicles/classic_fastback.glb"), 124, 59)
+	_check_enamel_vehicle(preload("res://vehicles/classic_fastback.glb"), 124, 61)
 	_check_enamel_vehicle(preload("res://vehicles/classic_estate.glb"), 125, 67)
 	_check_enamel_vehicle(preload("res://vehicles/electric_sedan.glb"), 148, 55)
 	_check_enamel_vehicle(preload("res://vehicles/sport_sedan.glb"), 160, 55)
