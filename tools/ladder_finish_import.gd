@@ -48,4 +48,23 @@ func _post_import(scene: Node) -> Object:
 			finishes[kind] = mat
 		part.mesh.surface_set_material(0, finishes[kind])
 	preload("res://tools/closed_enamel_import.gd").cull_closed_parts(scene, glazing)
+	_share_fittings(scene)
 	return scene
+
+# Retain independent mounts for the working ladder, wheels and lockers.
+static func _share_fittings(scene: Node) -> void:
+	var originals := {}
+	for part: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+		var mesh := part.mesh as ArrayMesh
+		if not mesh or mesh.get_surface_count() != 1 or mesh.get_blend_shape_count() or part.skin:
+			continue
+		var arrays := mesh.surface_get_arrays(0)
+		var key := [String(part.name).get_slice("_", 0), mesh.surface_get_material(0),
+			mesh.surface_get_primitive_type(0), hash(arrays)]
+		if not originals.has(key):
+			originals[key] = mesh
+			continue
+		var first: ArrayMesh = originals[key]
+		if first != mesh and first.surface_get_arrays(0) == arrays \
+				and preload("res://scripts/native_mesh_lods.gd").decode(first, 0) == preload("res://scripts/native_mesh_lods.gd").decode(mesh, 0):
+			part.mesh = first

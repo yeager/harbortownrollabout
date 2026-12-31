@@ -143,3 +143,13 @@ Keep both stowed groups active in the driving replay. Toggle only the 62 hidden 
 | Reverse 1 | 44.157 | 53.217 | 3 |
 
 The reverse run overlapped other local work and had much higher variance. Neither view showed a repeatable gain. Keep notifications unchanged. This test used the stock truck and gives no Windows result.
+
+## Shared imported fittings
+
+Reimport the unchanged ladder_truck.glb with Godot NG 26443087b after changing the import script. Compared with 74ce6d6e on Linux, the imported scene shrank from 4,707,894 to 2,185,055 bytes. Its 938 independent mesh nodes now use 343 meshes. Comparing by node path found identical transforms, surface arrays, material names, albedo colours and decoded LOD indices. Both versions have 153,190 triangles, including 112,040 with backface culling.
+
+With both scenes resident to warm dependencies, time 12 cycles per block of CACHE_MODE_IGNORE PackedScene load, instantiation, counting all 938 mesh nodes and freeing. On CPUs 0–7 and 16–23, headless median milliseconds per cycle fell from 41.266 to 16.876 in ABBA BAAB order and 40.381 to 16.157 in BAAB ABBA order. This measures isolated loading. Gameplay FPS and Windows performance remain unverified.
+
+Compatibility on Linux llvmpipe with five workers, seed 74 and traffic colour offset zero gave identical pixels, draws and primitives after five settling frames at 960 × 760. Capture each wheel and two wide shots by day and night. Of 16 pairs, 14 show the vehicle and one wide angle shows only the garage wall. Ladder finishes, fire engine driver, ladder lockers, pancake rescue and closed vehicle surfaces passed.
+
+Rejected batching 60 wheel nuts into 12 groups under the six wheel pivots. After eight warmups, use both orders above with two settling frames and five timed frames per block. The unobstructed whole truck dropped from 5,038 to 4,942 draws but median frame time rose from 138.68 to 142.55 ms and 122.14 to 123.72 ms. Wheel 4 alone improved from 1,095 to 1,037 draws and 101.25 to 99.73 ms and 105.15 to 104.32 ms. Keep individual mounts.
