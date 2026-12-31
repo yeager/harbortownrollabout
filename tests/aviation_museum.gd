@@ -203,9 +203,19 @@ func verify() -> void:
 				for vertex: Vector3 in part.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
 					var point := twin.to_local(part.to_global(vertex))
 					if point.y < .004:
-						contacts[0 if point.z > 3.0 else signi(roundi(point.x))] = true
+						contacts[0 if point.z > 3.0 else signi(roundi(point.x))] = point
 		assert(contacts.has_all([-1, 0, 1]))
-		print("Measured twin-engine exhibit and three ground contacts passed.")
+		var patches := twin.get_node("Tyre shadows") as MeshInstance3D
+		assert(patches.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		var corners := patches.mesh.get_faces()
+		assert(corners.size() == 18)
+		for i in 3:
+			var center := twin.to_local(patches.to_global((corners[i * 6] + corners[i * 6 + 2]) * .5))
+			assert(center.y > 0 and center.y < .01)
+			assert(center.distance_to(contacts[[-1, 1, 0][i]]) < .18)
+		print("Measured twin-engine exhibit, tyre contacts and shadows passed.")
+	else:
+		assert(not twin.has_node("Tyre shadows"))
 	var dc3: Node3D = museum.get_node("Douglas DC-3")
 	var cabin: MeshInstance3D = dc3.get_node("Passenger windows")
 	var hull: MeshInstance3D = dc3.get_node("Fuselage")

@@ -31,6 +31,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 
 | Key and reference | Shape | Detail | Colour | Material | Likeness | Integration | Score | Change and remaining work |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
+| [museum_twin](#twin-engine-exhibit) | 81 | 70 | 72 | 66 | 74 | 82 | 66 | Refine the cloudy canopy, uneven wing seams and distorted fuselage markings. |
 | [roadster](#roadster-coupe-and-a-tractor) | 78 | 72 | 80 | 68 | 64 | 83 | 64 | Mixed front and rear styling. Refine grille and fabric roof seams. |
 | [yellow](#roadster-coupe-and-a-tractor) | 82 | 74 | 72 | 68 | 77 | 84 | 68 | Soft side mouldings and pale highlights. Refine the metallic finish. |
 | [farmcab](#roadster-coupe-and-a-tractor) | 79 | 69 | 77 | 66 | 73 | 81 | 66 | Flat rear reflector and bed trim. The custom conversion lacks a measured drawing. |
@@ -77,6 +78,10 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [muscleb](https://www.autoevolution.com/news/this-1972-chevy-nova-underwent-a-full-restoration-will-sneak-up-on-you-with-mystery-v8-223551.html) | 80 | 72 | 79 | 65 | 76 | 78 | 65 | Recut the arches, fitted stamped wheels and separated enamel from chrome. Blend the old flare texture and check exhaust alignment. |
 | [muscleh](https://www.mecum.com/lots/1159512/1977-pontiac-trans-am-se/) | 82 | 79 | 78 | 68 | 80 | 78 | 68 | [Rebuilt the scoop and reduced glass glare](#black-coupe-scoop). The panes remain opaque. Clean up the seal and pillars. |
 | [truck2](https://classiccardb.com/ford/251140-1956-ford-f100-custom-cab-big-window-original-owner-ca-survivor-034-barn-find-034.html) | 79 | 78 | 78 | 68 | 76 | 84 | 68 | [Glazed cab, steel wheels and pressed tailgate](#short-wheelbase-pickup). Blend the tailgate finish and refine the grille. |
+
+### Twin-engine exhibit
+
+The [mounted aircraft](../test-reviews/aviation-walls.md#twin-engine-exhibit) retains the tapered wings, raised cockpit and twin nacelles visible in the [museum photograph](https://www.demobbed.org.uk/aircraft.php?type=781). The photograph shows a different finish. The colour estimate covers paint consistency and legibility of the markings. No exact livery match is claimed.
 
 ### Executive saloon
 

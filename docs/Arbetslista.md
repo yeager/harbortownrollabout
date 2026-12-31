@@ -1,5 +1,8 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Include all 47 fitted bodies in the [mesh register](ModelRegister.md) and check their [six-axis scores](model-reviews/local-bodies.md#visual-review) against tracked files.
+- [x] [Ground the museum twin visually](test-reviews/aviation-walls.md#tyre-contact-review) and compare ten fixed views.
+- [ ] Refine the museum twin canopy, wing seams and distorted markings.
 - [x] [Group matching hardware on parked pickup and rally wheels](test-reviews/parked-trim.md). Verify materials, instance transforms and eight fixed city views.
 - [x] [Remove duplicate parts from parked wheels](test-reviews/parked-wheel-copies.md). Check the pickup and rally coupe after background loading and parking from both camera modes.
 - [ ] Repeat the parked wheel timing comparison during a drive on an idle Radeon.

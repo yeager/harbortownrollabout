@@ -1,6 +1,6 @@
 # Runtime mesh source register
 
-296 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
+343 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
 
 ## Characters (32)
 
@@ -312,3 +312,57 @@
 | [wood_chipper_housing.glb](<../vehicles/wood_chipper_housing.glb>) | 444 | 1 | 0 |
 | [work_carrier_wheels.glb](<../vehicles/work_carrier_wheels.glb>) | 9,048 | 3 | 1 |
 | [workplace_spider.glb](<../vehicles/workplace_spider.glb>) | 442 | 1 | 0 |
+
+## Fitted vehicle bodies (47)
+
+See [optional fleet scores](model-reviews/local-bodies.md#visual-review).
+
+| Source | Triangles | Materials | Images |
+| --- | ---: | ---: | ---: |
+| [blower.glb](<../vehicle_bodies/blower.glb>) | 49,028 | 2 | 3 |
+| [bluewing.glb](<../vehicle_bodies/bluewing.glb>) | 49,011 | 2 | 3 |
+| [car1w.glb](<../vehicle_bodies/car1w.glb>) | 48,651 | 1 | 3 |
+| [citrine.glb](<../vehicle_bodies/citrine.glb>) | 35,105 | 3 | 3 |
+| [classs.glb](<../vehicle_bodies/classs.glb>) | 50,341 | 3 | 3 |
+| [closedhood.glb](<../vehicle_bodies/closedhood.glb>) | 49,018 | 2 | 3 |
+| [combine.glb](<../vehicle_bodies/combine.glb>) | 3,544 | 3 | 0 |
+| [crew.glb](<../vehicle_bodies/crew.glb>) | 48,315 | 4 | 3 |
+| [e30.glb](<../vehicle_bodies/e30.glb>) | 28,931 | 3 | 3 |
+| [executive.glb](<../vehicle_bodies/executive.glb>) | 36,749 | 3 | 3 |
+| [farmcab.glb](<../vehicle_bodies/farmcab.glb>) | 53,192 | 3 | 3 |
+| [fire.glb](<../vehicle_bodies/fire.glb>) | 53,484 | 2 | 3 |
+| [fireiq.glb](<../vehicle_bodies/fireiq.glb>) | 26,388 | 2 | 3 |
+| [graphite.glb](<../vehicle_bodies/graphite.glb>) | 34,286 | 3 | 3 |
+| [gtpy.glb](<../vehicle_bodies/gtpy.glb>) | 33,476 | 3 | 3 |
+| [hatch.glb](<../vehicle_bodies/hatch.glb>) | 43,055 | 2 | 3 |
+| [helicopter.glb](<../vehicle_bodies/helicopter.glb>) | 45,215 | 1 | 3 |
+| [medical.glb](<../vehicle_bodies/medical.glb>) | 35,499 | 1 | 3 |
+| [medkl.glb](<../vehicle_bodies/medkl.glb>) | 29,650 | 3 | 3 |
+| [monsterst.glb](<../vehicle_bodies/monsterst.glb>) | 41,747 | 1 | 3 |
+| [muscleb.glb](<../vehicle_bodies/muscleb.glb>) | 48,676 | 1 | 3 |
+| [muscleh.glb](<../vehicle_bodies/muscleh.glb>) | 50,483 | 1 | 3 |
+| [museum_twin.glb](<../vehicle_bodies/museum_twin.glb>) | 40,302 | 2 | 3 |
+| [orange.glb](<../vehicle_bodies/orange.glb>) | 57,662 | 9 | 3 |
+| [patrol.glb](<../vehicle_bodies/patrol.glb>) | 37,589 | 7 | 3 |
+| [pearl.glb](<../vehicle_bodies/pearl.glb>) | 29,092 | 3 | 3 |
+| [rallyec.glb](<../vehicle_bodies/rallyec.glb>) | 29,862 | 3 | 3 |
+| [red.glb](<../vehicle_bodies/red.glb>) | 77,256 | 6 | 3 |
+| [redg9.glb](<../vehicle_bodies/redg9.glb>) | 58,204 | 2 | 3 |
+| [redx9.glb](<../vehicle_bodies/redx9.glb>) | 39,335 | 2 | 3 |
+| [refusev.glb](<../vehicle_bodies/refusev.glb>) | 46,479 | 4 | 3 |
+| [roadster.glb](<../vehicle_bodies/roadster.glb>) | 56,855 | 3 | 3 |
+| [rtea.glb](<../vehicle_bodies/rtea.glb>) | 56,937 | 4 | 3 |
+| [silverm.glb](<../vehicle_bodies/silverm.glb>) | 48,418 | 3 | 3 |
+| [slate.glb](<../vehicle_bodies/slate.glb>) | 49,056 | 2 | 3 |
+| [stripes.glb](<../vehicle_bodies/stripes.glb>) | 49,055 | 2 | 3 |
+| [sun.glb](<../vehicle_bodies/sun.glb>) | 49,056 | 2 | 3 |
+| [touring.glb](<../vehicle_bodies/touring.glb>) | 40,900 | 3 | 3 |
+| [tridem.glb](<../vehicle_bodies/tridem.glb>) | 150,312 | 13 | 4 |
+| [truck2.glb](<../vehicle_bodies/truck2.glb>) | 49,730 | 5 | 3 |
+| [turboj.glb](<../vehicle_bodies/turboj.glb>) | 33,634 | 3 | 3 |
+| [vang.glb](<../vehicle_bodies/vang.glb>) | 50,749 | 3 | 3 |
+| [vanp.glb](<../vehicle_bodies/vanp.glb>) | 49,256 | 1 | 3 |
+| [wagon.glb](<../vehicle_bodies/wagon.glb>) | 41,984 | 5 | 3 |
+| [wing.glb](<../vehicle_bodies/wing.glb>) | 69,055 | 2 | 3 |
+| [x5.glb](<../vehicle_bodies/x5.glb>) | 27,789 | 3 | 3 |
+| [yellow.glb](<../vehicle_bodies/yellow.glb>) | 59,058 | 3 | 3 |

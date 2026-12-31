@@ -72,8 +72,37 @@ def check_mesh_register():
     print("Checked tracked mesh sources and geometry counts against the register.")
 
 
+def check_fitted_ratings(ledger):
+    files = subprocess.check_output(
+        ["git", "ls-files", "-z", "--", "vehicle_bodies/*.glb"], cwd=ROOT, text=True
+    ).split("\0")
+    expected = [Path(name).stem for name in files if name]
+    table = ledger.split("## Visual review\n", 1)[1].split("\n#", 1)[0]
+    anchors = {re.sub(r"[^\w -]", "", title.lower()).replace(" ", "-")
+               for title in re.findall(r"^#+ (.+)$", ledger, re.M)}
+    scores = {}
+    for line in table.splitlines():
+        if not line.startswith("| ["):
+            continue
+        row = [cell.strip() for cell in line.strip("|").split("|")]
+        link = re.fullmatch(r"\[([^]]+)\]\((https://.+|#.+)\)", row[0])
+        if not link or len(row) != 9 or not row[8]:
+            raise ValueError(f"Incomplete fitted review: {line}")
+        name, reference = link.groups()
+        if reference.startswith("#") and reference[1:] not in anchors:
+            raise ValueError(f"Missing review section for {name}: {reference}")
+        axes = tuple(map(int, row[1:7]))
+        if name in scores or min(axes) < 0 or max(axes) > 100 or row[7] != str(min(axes)):
+            raise ValueError(f"Duplicate or invalid fitted rating for {name}")
+        scores[name] = min(axes)
+    if sorted(scores) != sorted(expected):
+        raise ValueError(f"Fitted review mismatch: {sorted(set(expected) ^ scores.keys())}")
+    report_range(f"Fitted bodies ({len(scores)})", list(scores.values()))
+
+
 def check():
     check_mesh_register()
+    check_fitted_ratings((ROOT / "docs/model-reviews/local-bodies.md").read_text(encoding="utf-8"))
     names = constant("vehicle_labels.gd", "ROAD_NAMES")
     # The menu includes the bus route in the public label.
     main = (ROOT / "scripts/main.gd").read_text(encoding="utf-8")

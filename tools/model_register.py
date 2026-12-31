@@ -7,6 +7,9 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 
 
+FOLDERS = ("characters", "environment", "vehicles", "vehicle_bodies")
+
+
 def inspect(path):
     if path.suffix == ".obj":
         faces = [line.split()[1:] for line in path.read_text().splitlines() if line.startswith("f ")]
@@ -26,7 +29,7 @@ def inspect(path):
 
 def main():
     files = subprocess.check_output(
-        ["git", "ls-files", "-z", "characters", "environment", "vehicles"], cwd=ROOT
+        ["git", "ls-files", "-z", *FOLDERS], cwd=ROOT
     ).decode().split("\0")
     paths = [name for name in files if name.endswith((".obj", ".glb"))]
     print("# Runtime mesh source register\n")
@@ -34,9 +37,12 @@ def main():
           "Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. "
           "Material and image counts are GLB declarations. Runtime overrides, generated geometry "
           "and private local avatars fall outside this inventory. Counts do not measure quality.")
-    for folder in ("characters", "environment", "vehicles"):
+    for folder in FOLDERS:
         group = [name for name in paths if name.startswith(folder + "/")]
-        print(f"\n## {folder.title()} ({len(group)})\n")
+        title = "Fitted vehicle bodies" if folder == "vehicle_bodies" else folder.title()
+        print(f"\n## {title} ({len(group)})\n")
+        if folder == "vehicle_bodies":
+            print("See [optional fleet scores](model-reviews/local-bodies.md#visual-review).\n")
         print("| Source | Triangles | Materials | Images |")
         print("| --- | ---: | ---: | ---: |")
         for name in group:

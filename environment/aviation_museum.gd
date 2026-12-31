@@ -330,6 +330,37 @@ func _ground_plaque(title: String, plaque: Vector3, plaque_yaw: float) -> void:
 	var face := Vector3.FORWARD.rotated(Vector3.UP, plaque_yaw)
 	_sign(title, plaque + face * .075, .007, 1.91).rotation.y += plaque_yaw
 
+
+# Static indoor occlusion under the measured tyre patches, batched in one surface.
+func _twin_tyre_shadows(plane: Node3D) -> void:
+	var fade := GradientTexture2D.new()
+	fade.width = 64
+	fade.height = 64
+	fade.fill = GradientTexture2D.FILL_RADIAL
+	fade.fill_from = Vector2(.5, .5)
+	fade.fill_to = Vector2(1, .5)
+	fade.gradient = Gradient.new()
+	fade.gradient.colors = PackedColorArray([Color(0, 0, 0, .74), Color(0, 0, 0, 0)])
+	fade.gradient.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CUBIC
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_texture = fade
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_material(mat)
+	for center in [Vector2(-2.45, -4.27), Vector2(2.53, -4.44), Vector2(.04, 4.62)]:
+		var radius := Vector2(.32, .44) if center.y > 0 else Vector2(.67, .87)
+		for uv in [Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.ZERO, Vector2.ONE, Vector2.DOWN]:
+			var point: Vector2 = center + (uv * 2 - Vector2.ONE) * radius
+			surface.set_uv(uv)
+			surface.add_vertex(Vector3(point.x, .004, point.y))
+	var patches := MeshInstance3D.new()
+	patches.name = "Tyre shadows"
+	patches.mesh = surface.commit()
+	patches.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	plane.add_child(patches)
+
 # The full-span local airframe needs a straight bay. The stock exhibit keeps
 # its diagonal pose when there is no measured local model.
 func _fit_twin_exhibit(plane: Node3D) -> bool:
@@ -345,6 +376,7 @@ func _fit_twin_exhibit(plane: Node3D) -> bool:
 	plane.position = Vector3(11.1, -.011, -1.30)
 	airframe.name = "Measured airframe"
 	plane.add_child(airframe)
+	_twin_tyre_shadows(plane)
 	var shared := _mosquito_propeller()
 	for side in [-1, 1]:
 		var prop := MeshInstance3D.new()
