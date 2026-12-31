@@ -274,7 +274,8 @@ def build(pram):
     def pad(label,loc,size,mat,bevel):
         return cube(label,loc,size,mat,bevel,root)
     def wheel_ring(name, centre, outer, section, half_width, finish):
-        bpy.ops.mesh.primitive_torus_add(major_segments=40, minor_segments=10,
+        segments = (40, 10) if name == "Tyre" else (32, 8)
+        bpy.ops.mesh.primitive_torus_add(major_segments=segments[0], minor_segments=segments[1],
                                         major_radius=outer-section, minor_radius=section,
                                         location=centre)
         ring = bpy.context.object
@@ -286,14 +287,17 @@ def build(pram):
         ring.rotation_euler.y = math.pi/2
         ring.data.materials.append(finish)
         ring.parent = root
+        return ring
+    dishes = []
     for side in [-1,1]:
         x=side*.26
         for y,radius in [(.35,.14 if pram else .10),(.99,.105 if pram else .09)]:
+            spokes = []
             if pram:
                 center = (x,y,radius)
                 wheel_ring("Tyre",center,radius,radius*.20,.026,RUBBER)
-                wheel_ring("Wheel dish outer rim",center,radius*.79,radius*.107,.020,DARK)
-                cylinder("Hub casting",center,radius*.33,.064,DARK,True,24,root)
+                rim = wheel_ring("Wheel dish outer rim",center,radius*.79,radius*.107,.020,DARK)
+                hub = cylinder("Hub casting",center,radius*.33,.064,DARK,True,24,root)
                 for spoke in range(5):
                     angle = spoke*math.tau/5
                     radial = Vector((0,math.sin(angle),math.cos(angle)))
@@ -307,18 +311,21 @@ def build(pram):
                         ])
                     rib = profile_loft("Wheel dish swept spoke",sections,DARK,root,unwrap=True)
                     rib.location = center
+                    spokes.append(rib)
                 cylinder("Hub badge inset",(x+side*.042,y,radius),radius*.142,.023,METAL,True,20,root)
             else:
                 wheel_ring("Tyre",(x,y,radius),radius,.017,.026,RUBBER)
-                wheel_ring("Wheel dish outer rim",(x,y,radius),radius-.024,.008,.015,METAL)
-                cylinder("Hub casting",(x,y,radius),radius*.32,.073,METAL,True,24,root)
+                rim = wheel_ring("Wheel dish outer rim",(x,y,radius),radius-.024,.008,.015,METAL)
+                hub = cylinder("Hub casting",(x,y,radius),radius*.32,.073,METAL,True,24,root)
                 for spoke in range(5):
                     angle = spoke*math.tau/5
                     middle = (radius-.024+radius*.24)/2
-                    casting = pad("Wheel dish spoke",
+                    casting = cube("Wheel dish spoke",
                                   (x,y+middle*math.sin(angle),radius+middle*math.cos(angle)),
-                                  (.021,.015,radius*.76-.024),METAL,.004)
+                                  (.021,.015,radius*.76-.024),METAL,.004,root,bevel_segments=2)
                     casting.rotation_euler.x = -angle
+                    spokes.append(casting)
+            dishes.append((rim, hub, spokes))
             hub_depth = .019 if pram else .023
             hub_offset = .035 if pram else .041
             cylinder("Hub",(x+side*hub_offset,y,radius),radius*.27,hub_depth,DARK,True,16,root)
@@ -492,9 +499,19 @@ def build(pram):
             for start, end in zip(cable_route, cable_route[1:]):
                 bar(start,end,.006,RUBBER)
             pad("Rear brake shoe", (x,.378,.202), (.045,.043,.027), DARK,.008)
-    export(root,str(Path(OUT)/(name.lower()+".glb")))
     bpy.context.preferences.filepaths.save_version=0
     bpy.ops.wm.save_as_mainfile(filepath=str(Path(SOURCE_DIR)/(name+".blend")))
+
+    # Keep spokes editable in the source. Only the exported rigid dish shares
+    # one surface and rotates about the rim centre. Tyres and caps stay separate.
+    for rim, hub, spokes in dishes:
+        bpy.ops.object.select_all(action="DESELECT")
+        for piece in [rim, hub, *spokes]:
+            piece.select_set(True)
+        bpy.context.view_layer.objects.active = rim
+        bpy.ops.object.join()
+        rim.name = "Wheel dish five spokes"
+    export(root,str(Path(OUT)/(name.lower()+".glb")))
 
 if __name__ == "__main__":
     requested = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []

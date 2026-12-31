@@ -48,7 +48,7 @@
 | [atlas_slab.obj](<../environment/atlas_slab.obj>) | 20 | — | — |
 | [bageri.glb](<../environment/bageri.glb>) | 38,080 | 28 | 0 |
 | [bakery_bracket.glb](<../environment/bakery_bracket.glb>) | 60 | 1 | 0 |
-| [barnvagn.glb](<../environment/barnvagn.glb>) | 28,636 | 10 | 0 |
+| [barnvagn.glb](<../environment/barnvagn.glb>) | 27,484 | 10 | 0 |
 | [bibliotek.glb](<../environment/bibliotek.glb>) | 59,668 | 20 | 0 |
 | [boule_scoreboard.glb](<../environment/boule_scoreboard.glb>) | 182 | 4 | 1 |
 | [boule_tape.glb](<../environment/boule_tape.glb>) | 668 | 6 | 0 |
@@ -122,7 +122,7 @@
 | [road_mill_engine_housing.glb](<../environment/road_mill_engine_housing.glb>) | 128 | 1 | 0 |
 | [road_mill_louvers.glb](<../environment/road_mill_louvers.glb>) | 144 | 1 | 0 |
 | [road_mill_roller.glb](<../environment/road_mill_roller.glb>) | 348 | 1 | 0 |
-| [rullator.glb](<../environment/rullator.glb>) | 37,232 | 8 | 0 |
+| [rullator.glb](<../environment/rullator.glb>) | 34,480 | 8 | 0 |
 | [rymdhamnen.glb](<../environment/rymdhamnen.glb>) | 141,496 | 23 | 1 |
 | [school.glb](<../environment/school.glb>) | 16,240 | 18 | 0 |
 | [service_cart.glb](<../environment/service_cart.glb>) | 1,048 | 4 | 0 |

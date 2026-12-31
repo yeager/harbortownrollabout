@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Reduce wheel draws for the stroller and rollator](model-reviews/walking-aid-wheels.md) and check the five spokes on every moving axle.
 - [x] [Compare joint reuse on a drive](test-reviews/pedestrian-update-attribution-20261227.md#joint-reuse-trials). Keep the original solver and check cuff alignment on both legs.
 - [x] [Fit the graphite electric sedan](model-reviews/local-bodies.md#graphite-electric-sedan) with moving bronze wheels, corrected lamp positions and checks for both drivers.
 - [x] [Fit ten framed glass panes to the two Venue balconies](model-reviews/venue-whole-building-20261227.md#glazed-balcony-guards). Check the runtime openings, winter lights and six fixed views.

@@ -25,6 +25,29 @@ func verify() -> void:
 		return
 	game._finish_quit(false)
 
+func check_dish(pivot: Node3D) -> bool:
+	var parts := pivot.find_children("Wheel dish*", "MeshInstance3D", false, false)
+	if parts.size() != 1:
+		return false
+	var dish := parts[0] as MeshInstance3D
+	if not dish.visible or dish.position.length() > .0001 or dish.mesh.get_surface_count() != 1:
+		return false
+	# Count the actual spokes across a circle between the hub and rim.
+	var shell := TriangleMesh.new()
+	if not shell.create_from_faces(dish.transform * dish.mesh.get_faces()):
+		return false
+	var radius := float(pivot.get_meta("radius")) * .5
+	var previous := false
+	var spokes := 0
+	for i in 181:
+		var angle := TAU * (i % 180) / 180.0
+		var point := Vector3(.1, cos(angle) * radius, sin(angle) * radius)
+		var filled := not shell.intersect_ray(point, Vector3.LEFT).is_empty()
+		if i > 0 and filled and not previous:
+			spokes += 1
+		previous = filled
+	return spokes == 5
+
 func check_wheels(game: Node3D, aids: Array[Dictionary]) -> bool:
 	var directions := [{}, {}]
 	for item in aids:
@@ -33,7 +56,7 @@ func check_wheels(game: Node3D, aids: Array[Dictionary]) -> bool:
 			return false
 		var solid: bool = item.actor.find_child("Shopping bag", true, false) != null
 		for pivot: Node3D in item.wheels:
-			if pivot.find_children("Wheel dish *spoke*", "MeshInstance3D", false, false).size() != 5:
+			if not check_dish(pivot):
 				printerr(item.actor.name, " needs five spokes attached to each wheel pivot")
 				return false
 			var tyre := pivot.find_child("Tyre*", false, false) as MeshInstance3D
