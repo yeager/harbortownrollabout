@@ -793,6 +793,23 @@ func check_driving(game) -> void:
 				printerr("The local estate needs front and rear ARASH plates")
 				quit(1)
 				return
+			var finish: ShaderMaterial = game.local_bodies.finish
+			var pickup := local_keys[run_index] == "monsterst"
+			if finish.get_shader_parameter("pickup_lamps") != pickup:
+				printerr("Vertical pickup lamps must only apply to the blue monster truck")
+				quit(1)
+				return
+			if pickup:
+				# Check the measured painted strips on both sides, including the offset tailgate.
+				var lens: Vector4 = finish.get_shader_parameter("rear_glass")
+				var offset: float = finish.get_shader_parameter("rear_offset")
+				for center: float in [-.767,.719]:
+					if absf(absf(center-offset)-lens.x)+lens.z > .029 \
+							or lens.y+lens.w > .620 or lens.y-lens.w < .501 \
+							or absf(lens.y-.90*lens.w-.510) > .005:
+						printerr("Pickup lamp mask misses the glass or the lower reversing strip")
+						quit(1)
+						return
 			print("Driving local body ",local_keys[run_index])
 			if local_keys[run_index] == "rtea":
 				var fitted: Array = game.local_bodies.rolling

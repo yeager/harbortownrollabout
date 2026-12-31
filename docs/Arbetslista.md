@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Correct front and rear lamp placement on the blue monster truck](model-reviews/local-bodies.md#blue-monster-truck-lighting). Rechecked all 25 optional road bodies.
 - [x] [Merge 68 fixed crane fittings by finish](model-reviews/special-fleet.md#crane-stabilizer-draw-comparison). Saved 124–128 draws with identical indexed positions. Only the front-left view improved in both timing runs.
 - [x] [Remeasure 135 vehicle entries on the graphical renderer](model-reviews/vehicle-dimensions.md). Corrected 15 bounds, checked the four crane axles and added a three-axle hooklift reference.
 - [x] [Skip distant signal posts in turn samples](test-reviews/traffic-lane-scan-20261227.md#turn-samples-against-standing-supports). Six matching views, mixed whole-traffic timings.

@@ -33,7 +33,7 @@ const LENSES := {
 	"x5": Vector4(.546,.598,.212,.04), "e30": Vector4(.60,.43,.185,.049),
 	"fire": Vector4(.69,.113,.107,.022), "fireiq": Vector4(.747,.189,.064,.061),
 	"red": Vector4(.585,.49,.234,.088), "patrol": Vector4(.68,.535,.096,.051),
-	"monsterst": Vector4(.74,.608,.034,.054), "medkl": Vector4(.75,.386,.052,.059),
+	"monsterst": Vector4(.743,.561,.024,.056), "medkl": Vector4(.75,.386,.052,.059),
 	"orange": Vector4(.64,.403,.206,.066), "redg9": Vector4(.65,.25,.056,.073),
 	"gtpy": Vector4(.63,.47,.088,.034), "rtea": Vector4(.22,.215,.081,.055),
 	"rallyec": Vector4(.75,.49,.055,.061), "redx9": Vector4(.634,.171,.12,.015),
@@ -49,7 +49,7 @@ const FRONT := {
 	"wagon": Vector2(.70,.40),
 	"x5": Vector2(.728,.46), "e30": Vector2(.63,.22), "fire": Vector2(.72,.23),
 	"fireiq": Vector2(.716,.19), "red": Vector2(.738,.33), "patrol": Vector2(.71,.406),
-	"monsterst": Vector2(.72,.595), "medkl": Vector2(.68,.329), "orange": Vector2(.76,.38),
+	"monsterst": Vector2(.721,.551), "medkl": Vector2(.68,.329), "orange": Vector2(.76,.38),
 	"redg9": Vector2(.666,.4), "gtpy": Vector2(.684,.56), "rtea": Vector2(.492,.67),
 	"rallyec": Vector2(.76,.415), "redx9": Vector2(.696,.207),
 }
@@ -198,7 +198,8 @@ func fit(game) -> void:
 	finish.set_shader_parameter("detail",mat.normal_texture)
 	var bounds := mesh.get_aabb()
 	finish.set_shader_parameter("rear_glass",LENSES[key])
-	finish.set_shader_parameter("rear_offset",-.115 if key=="medkl" else 0.0)
+	finish.set_shader_parameter("rear_offset",{"medkl":-.115,"monsterst":-.024}.get(key,0.0))
+	finish.set_shader_parameter("pickup_lamps",key=="monsterst")
 	finish.set_shader_parameter("rear_depth",{"refusev":.80,"gtpy":.78,"rtea":.66,"medkl":.83}.get(key,.895))
 	finish.set_shader_parameter("span",bounds.size)
 	finish.set_shader_parameter("origin",bounds.position)

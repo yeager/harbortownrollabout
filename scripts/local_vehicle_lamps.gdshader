@@ -12,6 +12,7 @@ uniform float rear_depth;
 uniform vec2 front_glass;
 uniform vec3 beacon;
 uniform bool amber_beacon;
+uniform bool pickup_lamps;
 varying vec3 local;
 void vertex() {
 	local = (VERTEX - origin) / span;
@@ -35,7 +36,16 @@ void fragment() {
 	float x = abs(side);
 	vec2 lens = (vec2(abs(side-rear_offset),local.y)-rear_glass.xy)/rear_glass.zw;
 	if (local.z > rear_depth && max(abs(lens.x),abs(lens.y)) < 1.0) {
-		if (lamps.z*side > 0.0 && lens.x > 0.24 && lens.y > 0.05) {
+		if (pickup_lamps) {
+			// The pickup has a separate white strip below each tall red lens.
+			if (lens.y < -0.81) {
+				EMISSION = vec3(lamps.y);
+			} else if (lens.y > 0.56 && lamps.z*side > 0.0) {
+				EMISSION = vec3(2.5,0.83,0.02);
+			} else if (lens.y > -0.74) {
+				EMISSION = vec3(1.0,0.025,0.01)*lamps.x;
+			}
+		} else if (lamps.z*side > 0.0 && lens.x > 0.24 && lens.y > 0.05) {
 			EMISSION = vec3(2.5,0.83,0.02);
 		} else if (lens.x < -0.46 && lens.y > 0.05 && lamps.y > 0.0) {
 			EMISSION = vec3(lamps.y);
@@ -43,7 +53,25 @@ void fragment() {
 			EMISSION = vec3(1.0,0.025,0.01)*lamps.x;
 		}
 	}
-	if (local.z < 0.11 && lamps.z*side > 0.0 && abs(x-front_glass.x)<0.065
+	if (pickup_lamps && local.z < 0.145) {
+		// The grille and tailgate are offset in opposite directions on this shell.
+		vec2 front = vec2(abs(side-0.039),local.y)-front_glass;
+		vec2 uv = front / vec2(0.055,0.043);
+		vec2 corner = max(abs(uv)-vec2(0.76),vec2(0.0));
+		float edge = length(corner);
+		if (edge < 0.36) {
+			float glass = 1.0-smoothstep(0.18,0.23,edge);
+			float rib = 0.04*cos(uv.x*31.4);
+			ALBEDO = mix(vec3(0.05),vec3(0.43,0.5,0.57)*(1.0-0.32*uv.y*uv.y+rib),glass);
+			ROUGHNESS = 0.24;
+		}
+		if (abs(front.x)<0.041 && abs(front.y+0.060)<0.006) {
+			ALBEDO = vec3(0.85,0.28,0.015);
+			if (lamps.z*side > 0.0) {
+				EMISSION = vec3(2.5,0.83,0.02);
+			}
+		}
+	} else if (local.z < 0.11 && lamps.z*side > 0.0 && abs(x-front_glass.x)<0.065
 			&& abs(local.y-front_glass.y)<0.022) {
 		EMISSION = vec3(2.5,0.83,0.02);
 	}

@@ -11,7 +11,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | Key and reference | Shape | Detail | Colour | Material | Likeness | Integration | Score | Change and remaining work |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | [rtea](https://www.tamarvintagetractors.co.uk/product-page/massey-harris-22-2) | 76 | 65 | 81 | 60 | 73 | 68 | 60 | Fitted narrow front wheels, seat and steering. Clean up rim edges and hood lettering. |
-| [monsterst](https://bigfoot-4x4.myshopify.com/pages/live-events) | 66 | 60 | 78 | 58 | 56 | 49 | 49 | Removed stray tread and levelled shell. Repair graphics and wheel clearance. |
+| [monsterst](https://bigfoot-4x4.myshopify.com/pages/live-events) | 66 | 60 | 80 | 58 | 56 | 53 | 53 | Corrected headlamp colour and signal placement. Repair graphics and check wheel clearance at full steering lock. |
 | [redx9](https://via.tt.se/pressmeddelande/537473/vagassistans-i-stockholm-firar-20-ar) | 69 | 61 | 75 | 56 | 60 | 50 | 50 | Amber roof lights fitted. Still shares fire service equipment and tasks. |
 | [redg9](https://www.pinterest.com/pin/lafd-engine-27-kme-1500500-pumper--340725528035522066/) | 69 | 62 | 75 | 58 | 61 | 52 | 52 | Fitted axle spacing. Repair distorted department lettering and lockers. |
 | [fireiq](https://salabrand.se/leverans-av-stegbil-typ-magirus-m32l-as-till-raddningstjanst-sydost-kalmar/) | 70 | 63 | 78 | 55 | 66 | 53 | 53 | Cut three axle openings. Ladder geometry is static. |
@@ -69,3 +69,9 @@ Linux Radeon Compatibility, pinned editor, 960 × 760, paused city, 14 m camera 
 | Rear quarter | 4.999 | 4.759 | 202 → 174 |
 
 Two additional night views were checked alongside daytime comparisons and OpenCV difference images. The 18-body driving test, tractor grit and refuse collection scenarios passed. The first van light probe exposed missing native brake materials. The fitted vehicles now use brake and reverse signals even on hosts with painted lamps. Repeated rear captures showed red changes on both sides of both vans and the refuse truck.
+
+## Blue monster truck lighting
+
+The fitted shell has a tailgate offset from the mesh centre and a grille offset in the opposite direction. Measured each side separately in orthographic views. The previous left indicator extended above the housing onto the blue bed and the reverse mask missed the white strip. One front headlamp was painted red. Both front lenses now use the same fluted glass finish with amber indicators underneath.
+
+Godot NG 26443087b on Linux, Radeon OpenGL Compatibility at 960 × 760. Checked the fitted shell from the menu, cockpit return, front and rear signals, combined braking and left turn, right turn alone, both reverse strips and two oblique views under changed lighting. A second pickup retained the standard shader path. The local gallery scenario drove all 25 road bodies. The score reflects lamp integration only. The BIGFOOT family reference does not establish an exact year or lamp layout for this shell.
