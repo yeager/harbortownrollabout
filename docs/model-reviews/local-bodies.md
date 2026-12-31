@@ -1014,3 +1014,12 @@ The private fixture adds a single indexed surface with 20 housing and lens secti
 - Compared six states from each end using fixed orthographic cameras. At 960 × 760, the brake test changed 1,979 pixels per side, reverse 565 per side and dipped beams 1,172 per side above the eight-level channel threshold. Indicator changes stayed on the requested side. Both halves of the beacon were visible from both ends.
 - The city fixture ran driving and traffic updates together. The game supplied left, off and right indicator states, reverse energy 2.0 and brake energy 2.4. At midnight the steady beacon and dipped headlamps were visible. These checks cover lens response. Road illumination and driver placement after toggling the warning lights still need verification.
 - Provisional detail rises from 74 to 77 and materials from 65 to 67. The roof housing, mirrors and pump fittings still look uneven. The model remains outside the selector. Software OpenGL captures provide no city frame rate measurement.
+
+### Four-axle driving checks
+
+The private city fixture now uses the game’s local body controller. A warning-light toggle previously reset a manually placed driver to the factory seat. With the seat offsets registered, six toggles per character preserved the fitted position. Four camera changes restored the original first-person cab and returned to the fitted exterior. Both hands tracked the wheel. The game intentionally hides the driver in first person.
+
+- Moved the two dipped and two high beam origins 414 mm forward, 47 mm down and 29 mm outwards per side. The beam axes intersect level ground 8.51 m and 29.92 m ahead of the lenses respectively. The high beam check was geometric. Switching on the dipped beams increased mean grayscale values by 17.12 and 17.43 in two 120 × 400 road samples on Linux software OpenGL.
+- The factory footprint ended 0.70 m short at the front and 0.53 m short at the rear. The fitted shell uses 5.40 m at both ends and a 1.467 m half-width including mirrors. Tested 20 mm gaps and overlaps on all four sides at 24 headings, once after fitting and after each camera change. All 960 planar overlap checks passed.
+
+These results apply to the private fixture only. The original truck remains selectable. The open tank, hose, parking, bridge and drain scenarios still need testing on the fitted truck.
