@@ -84,7 +84,13 @@ func verify() -> void:
 	assert(workboat_bounds.size.x <= 4.01 and workboat_bounds.size.z <= 15.01)
 	var passenger_boat: Node3D = game.get_node("Kajens passagerarbåt")
 	assert(passenger_boat.has_node("Forward passenger deck") and passenger_boat.has_node("Aft passenger deck"))
-	assert(passenger_boat.find_children("Passenger guardrail*", "MeshInstance3D", false, false).size() == 20)
+	var rails := passenger_boat.find_children("Passenger guardrail*", "MeshInstance3D", false, false)
+	assert(rails.size() == 20)
+	for rail: MeshInstance3D in rails:
+		var tube := rail.mesh as CylinderMesh
+		assert(tube and tube.cap_top and tube.cap_bottom and tube.radial_segments == 10)
+		assert(is_equal_approx(tube.top_radius, .021) and is_equal_approx(tube.bottom_radius, .021))
+		assert(tube.get_faces().size() == 40 * 3)
 	assert(passenger_boat.has_node("Lifebuoy -1") and passenger_boat.has_node("Lifebuoy 1"))
 	assert(passenger_boat.find_children("Saloon end window*", "MeshInstance3D", true, false).size() == 6)
 	assert(passenger_boat.find_children("Saloon deck door*", "Node3D", false, false).size() == 2)

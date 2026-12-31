@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Compare straight fittings at the south quay](test-reviews/south-quay-tubes.md). Reviewed both vessels against marine references and compared fixed and moving views on Linux.
 - [x] [Restore the US pumper side panels](model-reviews/local-bodies.md#us-pumper-side-panels). Compared two Engine 27 photographs, checked both sides and tested all 25 local vehicles.
 - [x] [Test rolling spoke instancing](test-reviews/rolling-spokes.md). Keep the original pickup and rally coupe wheels after mixed Radeon frame times in opposite orders.
 - [x] [Line the four rally coupe wheel houses](model-reviews/local-bodies.md#rally-coupe-wheel-houses). Check all four rotating wheel envelopes and reject open liners.

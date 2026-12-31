@@ -14250,9 +14250,6 @@ func _boardwalk_rope_mesh(finish: Material) -> ArrayMesh:
 func _combine_moored_fittings(boat: Node3D, fittings: Node3D) -> void:
 	var parts: Array[MeshInstance3D] = []
 	for part: MeshInstance3D in fittings.find_children("*", "MeshInstance3D", true, false):
-		# The canopy tubes are straight and have a constant radius.
-		if part.mesh is CylinderMesh:
-			part.mesh.rings = 0
 		parts.append(part)
 	preload("res://scripts/fixed_vehicle_assembly.gd").build(boat, parts, "Fixed deck fittings")
 	if parts.all(func(part: MeshInstance3D) -> bool: return part.layers == 0):
@@ -14336,6 +14333,8 @@ func _add_moored_round_fitting(parent: Node3D, part_name: String, start: Vector3
 	tube.bottom_radius = radius
 	tube.height = span.length() + radius
 	tube.radial_segments = 10
+	# Straight, constant-radius fittings only need the two end circles.
+	tube.rings = 0
 	tube.material = material
 	var support := MeshInstance3D.new()
 	support.name = part_name
