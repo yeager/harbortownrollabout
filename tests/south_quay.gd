@@ -15,6 +15,27 @@ func touch_pad(pad: TouchScreenButton, finger: int, pressed: bool) -> void:
 	root.push_input(event, true)
 	Input.flush_buffered_events()
 
+func check_cabin_roof(boat: Node3D, length: float, center_z: float) -> void:
+	var roof := boat.get_node("Wheelhouse roof") as MeshInstance3D
+	var bounds := roof.transform * roof.get_aabb()
+	assert(bounds.size.is_equal_approx(Vector3(3.16, .19, length)))
+	assert(bounds.get_center().is_equal_approx(Vector3(0, 2.88, center_z)))
+	assert(roof.mesh.get_surface_count() == 1)
+	var paint := roof.get_active_material(0) as StandardMaterial3D
+	assert(paint.vertex_color_use_as_albedo and paint.normal_texture and paint.roughness_texture)
+	var arrays := roof.mesh.surface_get_arrays(0)
+	var positions: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	assert(indices.size() <= 320 * 3 and arrays[Mesh.ARRAY_TANGENT].size() == 4 * positions.size())
+	for i in range(0, indices.size(), 3):
+		var a := indices[i]
+		var b := indices[i + 1]
+		var c := indices[i + 2]
+		var normal := (positions[c] - positions[a]).cross(positions[b] - positions[a]).normalized()
+		assert(normal.dot(normals[a]) > .95 and normal.dot(normals[b]) > .95 and normal.dot(normals[c]) > .95)
+
+
 func verify() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -83,6 +104,8 @@ func verify() -> void:
 	var workboat_bounds: AABB = game._model_bounds(workboat, workboat)
 	assert(workboat_bounds.size.x <= 4.01 and workboat_bounds.size.z <= 15.01)
 	var passenger_boat: Node3D = game.get_node("Kajens passagerarbåt")
+	check_cabin_roof(passenger_boat, 12.89, .65)
+	check_cabin_roof(workboat, 5.45, 2.0)
 	assert(passenger_boat.has_node("Forward passenger deck") and passenger_boat.has_node("Aft passenger deck"))
 	var rails := passenger_boat.find_children("Passenger guardrail*", "MeshInstance3D", false, false)
 	assert(rails.size() == 20)

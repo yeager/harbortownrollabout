@@ -10581,6 +10581,81 @@ const QUAY_SPLICE_BEND := .040
 var quay_bollard_mesh: ArrayMesh
 var quay_eye_mesh: ArrayMesh
 
+func _quay_wheelhouse_roof(length: float, passenger: bool) -> ArrayMesh:
+	# Round the plan corners and roll the fascia into the roof without
+	# moving the ceiling or the level mounting surface under the mast.
+	const RADIUS := .24
+	const STEPS := 4
+	var edge := Color("#a4aca7")
+	var stripe := Color("#30584c") if passenger else Color("#284559")
+	var top := Color("#7f8985") if passenger else Color("#2e5a49")
+	# Inset and height at each change of slope, measured from the roof centre.
+	var profile := PackedVector2Array([
+		Vector2(.018,-.095), Vector2(0,-.077), Vector2(0,-.043),
+		Vector2(0,.026), Vector2(.012,.06), Vector2(.045,.085),
+		Vector2(.090,.095), Vector2(.167,.095)])
+	var bands := [Color("#48575a"), stripe, edge, edge, edge, edge, edge]
+	var centers := PackedVector3Array()
+	var outward := PackedVector3Array()
+	for corner in 4:
+		var x := 1.58 - RADIUS
+		var z := length * .5 - RADIUS
+		var center := Vector3(x if corner in [0,3] else -x, 0, z if corner < 2 else -z)
+		for step in STEPS + 1:
+			var angle := (corner + float(step) / STEPS) * PI * .5
+			centers.append(center)
+			outward.append(Vector3(cos(angle), 0, sin(angle)))
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var paint := _material(Color.WHITE, .62)
+	paint.albedo_texture = preload("res://art/surfaces/paint.png")
+	paint.normal_enabled = true
+	paint.normal_texture = preload("res://art/surfaces/fine_grain_normal.png")
+	paint.roughness_texture = preload("res://art/surfaces/fine_grain_rm.png")
+	paint.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+	paint.uv1_scale = Vector3(2, 2, 1)
+	paint.vertex_color_use_as_albedo = true
+	paint.vertex_color_is_srgb = true
+	surface.set_material(paint)
+	var count := centers.size()
+	var rings: Array[PackedVector3Array] = []
+	for section in profile:
+		var ring := PackedVector3Array()
+		for i in count:
+			ring.append(centers[i] + outward[i] * (RADIUS - section.x) + Vector3.UP * section.y)
+		rings.append(ring)
+	# Unwrap the edge continuously around the corners. The caps use plan coordinates.
+	var across := 0.0
+	for band in bands.size():
+		var slope := (profile[band + 1] - profile[band]).normalized()
+		surface.set_color(bands[band])
+		var distance := 0.0
+		var width := profile[band].distance_to(profile[band + 1])
+		for i in count:
+			var next := (i + 1) % count
+			var step := rings[1][i].distance_to(rings[1][next])
+			for corner in [i, next, next + count, i, next + count, i + count]:
+				var index: int = corner % count
+				surface.set_uv(Vector2(distance + (step if index == next else 0.0),
+					across + (width if corner >= count else 0.0)))
+				surface.set_normal(outward[index] * slope.y + Vector3.UP * slope.x)
+				surface.add_vertex(rings[band + int(corner >= count)][index])
+			distance += step
+		across += width
+	for upper in [false, true]:
+		var cap := rings[-1] if upper else rings[0]
+		surface.set_color(top if upper else Color("#afb6b4"))
+		surface.set_normal(Vector3.UP if upper else Vector3.DOWN)
+		for i in count:
+			var next := (i + 1) % count
+			for point in [Vector3.UP * cap[0].y, cap[i] if upper else cap[next], cap[next] if upper else cap[i]]:
+				surface.set_uv(Vector2(point.x, point.z))
+				surface.add_vertex(point)
+	surface.generate_tangents()
+	surface.index()
+	return surface.commit()
+
+
 func _build_quay_vessel(origin: Vector3, length: float, color: Color, ferry_style: bool, metal: StandardMaterial3D) -> void:
 	var boat := Node3D.new()
 	boat.name = "Kajens passagerarbåt" if ferry_style else "Kajens arbetsbåt"
@@ -10592,7 +10667,11 @@ func _build_quay_vessel(origin: Vector3, length: float, color: Color, ferry_styl
 		_build_quay_workboat_hull(boat, length, color)
 	var cabin_length := length * (.66 if ferry_style else .34)
 	var cabin_z := .65 if ferry_style else 2.0
-	_make_box("Wheelhouse roof",Vector3(3.16,.19,cabin_length+.35),Vector3(0,2.88,cabin_z),Color("#323d42"),false,boat)
+	var roof := MeshInstance3D.new()
+	roof.name = "Wheelhouse roof"
+	roof.mesh = _quay_wheelhouse_roof(cabin_length + .35, ferry_style)
+	roof.position = Vector3(0, 2.88, cabin_z)
+	boat.add_child(roof)
 	if ferry_style:
 		_detail_quay_passenger_boat(boat, cabin_z, cabin_length, metal)
 		_limit_boat_interior_detail(boat, ["Passenger boat helm", "Saloon table ", "Saloon seat "])
