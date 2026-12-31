@@ -497,9 +497,17 @@ func fit_combine(model: Node3D) -> void:
 	var body := _load_shell("combine")
 	if not body:
 		return
-	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		if part.name in ["Leaf panel", "Upper side cover", "Service door seams", "Service latches"]:
-			part.hide()
+	# The rebuilt skin replaces only the green pressing. Keep the articulated
+	# machine's service hatch and reuse its height-dependent enamel.
+	var covers := body.find_child("Swept leaf covers", true, false) as MeshInstance3D
+	var panel := model.find_child("Leaf panel", true, false) as MeshInstance3D
+	panel.hide()
+	if covers:
+		covers.set_surface_override_material(0, panel.get_active_material(0))
+	else:
+		# Older local exports include the white service cover.
+		for label in ["Upper side cover", "Service door seams", "Service latches"]:
+			model.find_child(label, true, false).hide()
 	model.add_child(body)
 	body.name = "Local combine panels"
 

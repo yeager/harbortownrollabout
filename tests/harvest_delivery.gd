@@ -706,3 +706,15 @@ func _check_panel_enamel(combine: Node3D) -> void:
 		assert(source is StandardMaterial3D and finishes.get(source, paint) == paint)
 		finishes[source] = paint
 	assert(finishes.size() == 2)
+	var covers := combine.find_child("Swept leaf covers", true, false) as MeshInstance3D
+	var local := combine.find_child("Local combine panels", true, false)
+	var leaf := combine.find_child("Leaf panel", true, false) as MeshInstance3D
+	assert(leaf.visible == (local == null))
+	for label in ["Upper side cover", "Service door seams", "Service latches"]:
+		assert(combine.find_child(label, true, false).visible == (local == null or covers != null))
+	if covers:
+		assert(covers.visible and covers.get_active_material(0) == leaf.get_active_material(0))
+		assert(covers.mesh.get_surface_count() == 3)
+		var seal := covers.get_active_material(1) as StandardMaterial3D
+		var tab := covers.get_active_material(2) as StandardMaterial3D
+		assert(seal.albedo_color.v < .35 and tab.metallic > .6)
