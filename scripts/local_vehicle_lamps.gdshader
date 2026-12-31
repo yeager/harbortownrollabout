@@ -21,6 +21,7 @@ uniform bool roadside;
 uniform bool pumper;
 uniform bool medical_van;
 uniform bool patrol_wrap;
+uniform bool fitted_suv;
 uniform sampler2D service_panel : source_color, filter_linear_mipmap, repeat_disable;
 uniform bool rally_livery;
 uniform sampler2D rally_panel : source_color, filter_linear_mipmap, repeat_disable;
@@ -69,6 +70,17 @@ void fragment() {
 	}
 	float side = local.x*2.0-1.0;
 	float x = abs(side);
+	if (fitted_suv) {
+		// Tone down the baked highlights on the pressed doors and remove the fender badge.
+		vec3 body = origin + local * span;
+		if (abs(body.x) > .84 && body.y < 1.1 && abs(body.z) < 2.08) {
+			float paint_weight = smoothstep(.032, .10, base.g) * (1.0 - smoothstep(.94, 1.10, body.y));
+			ALBEDO = mix(ALBEDO, vec3(.145, .15, .16), .56 * paint_weight);
+			float badge = 1.0 - smoothstep(.62, 1.0, length((body.yz - vec2(.87, -.923)) / vec2(.054, .15)));
+			ALBEDO = mix(ALBEDO, vec3(.14, .145, .153), badge);
+			ROUGHNESS = mix(ROUGHNESS, .55, badge);
+		}
+	}
 	if (patrol_wrap) {
 		// Body-space vinyl stays registered on both sides, independent of atlas seams.
 		vec3 panel = origin + local * span;
@@ -93,7 +105,7 @@ void fragment() {
 		} else if (tail && y < 0.57) {
 			wrap = mod(floor(panel.x * 2.6), 2.0) < 1.0 ? blue : yellow;
 		}
-		if (flank || bonnet || tail || y > 1.54) {
+		if (flank || bonnet || tail || y > (fitted_suv ? 1.637 : 1.54)) {
 			float mask = smoothstep(0.027, 0.10, min(base.r, min(base.g, base.b)));
 			ALBEDO = mix(ALBEDO, wrap * clamp(base.g * 1.6 + 0.61, 0.65, 1.0), mask);
 			METALLIC *= 1.0 - mask;

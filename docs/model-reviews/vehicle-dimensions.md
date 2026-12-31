@@ -187,7 +187,7 @@ The first pass used host proportions. The revision moved wheel carriers, adjuste
 | slate | [M5 Saloon technical data](https://www.bmw.co.uk/en/all-models/m-models/m5-series/bmw-m5-saloon-technical-data.html/bmw-m5-saloon.bmw) | 5096 / 2156 / 1510 / 3006 | 5096 / 2156 / 1510 / 3006 | 0 / 0 / 0 | Both widths include mirrors. [Optional body on 72](local-bodies.md#grey-sports-sedan). Track and tyre fit are estimates. |
 | sun | [Aventador SVJ specifications](https://www.auto-brochures.com/makes/Lamborghini/aventador/Lamborghini_int%20Aventador_2019-svj.pdf#page=43) | 4943 / 2273 / 1136 / 2700 | 4943 / 2273 / 1136 / 2700 | 0 / 0 / 0 | Both widths include mirrors. Fitted to the reference dimensions. The central exhaust differs. |
 | wing | [911 GT3 RS, 2022 technical sheet](https://download.newsroom.porsche.com/dam/jcr%3A1d390f77-93c3-49c0-89c7-634f5f02b26a/S22_3515_en.pdf#page=3) | 4572 / 1982 / 1322 / 2457 | 4572 / 2027 / 1322 / 2457 | 0 / 0 / 0 | Both widths include mirrors. The fitted mirrors span 45 mm less. |
-| x5 | [BMW X5 M F95](<https://www.press.bmwgroup.com/global/article/attachment/T0301292EN/439567#page=1>) | 4993 / 2200 / 1657 / 2975 | 4938 / 2015 / 1747 / 2972 | +55 / -90 / +3 | 2019 launch specifications. Exact Tripo trim and facelift uncertain. |
+| x5 | [BMW X5 M F95](<https://www.press.bmwgroup.com/global/article/attachment/T0301292EN/439567#page=1>) | 4938 / 2218 / 1747 / 2972 | 4938 / 2218 / 1747 / 2972 | +0 / +0 / +0 | [Mirrors included](https://www.press.bmwgroup.com/global/article/attachment/T0301292EN/439567#page=7). Body 2014 vs 2015 mm. Excludes the police bar. Exact trim uncertain. |
 
 ## Work sites, rail, water and air
 

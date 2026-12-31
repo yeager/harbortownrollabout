@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Refit the shared luxury SUV](model-reviews/local-bodies.md#shared-luxury-suv). Check civilian passengers, both steering rigs, lined arches, tyre sizes and police roof bar.
+- [ ] Refine the SUV grille, bumpers and sill trim, then repeat the driving comparison with an idle Radeon.
 - [x] [Fit and simplify the pearl electric sedan cabin](model-reviews/local-bodies.md#pearl-cabin). Check both drivers, steering contact, wheel clearance and the local menu image.
 - [ ] Compare the revised sedan on an idle Radeon. Revisit the older rear lights and front arch lips.
 - [x] [Refit the medium panel van](model-reviews/local-bodies.md#panel-van-glazing-and-cargo-doors). Check cargo recesses, clear glass and both drivers in the running vehicle.

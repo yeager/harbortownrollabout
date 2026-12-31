@@ -265,23 +265,25 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 		body.free()
 		return
 	var model: Node3D = game.vehicle_model
+	var fitted_suv := key == "x5" and mesh.name == &"Fitted luxury SUV"
 	var patrol_variant: bool = key == "x5" and game.vehicle_index == city.XC60_POLICE
 	var bar: Node3D
 	if patrol_variant:
 		bar = model.get_node("Roof warning bar")
-		controls.append({"node":bar, "rest":bar.position, "offset":Vector3(0, 1.64, -.20) - bar.position})
-		# Match the civilian shell's wheel centres without moving the cockpit rig.
-		for pivot: Node3D in game.player_wheels:
-			var carrier := pivot.get_parent_node_3d()
-			var hub: Vector3 = game.ambulance.to_local(pivot.global_position)
-			var radius: float = pivot.get_meta("radius")
-			var offset := Vector3(signf(hub.x) * .812, .3655, signf(hub.z) * 1.4875) - hub
-			var shift: Vector3 = game.ambulance.global_basis * offset
-			controls.append({"node":carrier, "rest":carrier.position,
-					"offset":carrier.get_parent_node_3d().global_basis.inverse() * shift})
-			patrol_wheels.append({"node":pivot, "scale":pivot.scale, "radius":radius})
+		controls.append({"node":bar, "rest":bar.position, "offset":Vector3(0, 1.758 if fitted_suv else 1.64, -.20) - bar.position})
+		if not fitted_suv:
+			# Match the civilian shell's wheel centres without moving the cockpit rig.
+			for pivot: Node3D in game.player_wheels:
+				var carrier := pivot.get_parent_node_3d()
+				var hub: Vector3 = game.ambulance.to_local(pivot.global_position)
+				var radius: float = pivot.get_meta("radius")
+				var offset := Vector3(signf(hub.x) * .812, .3655, signf(hub.z) * 1.4875) - hub
+				var shift: Vector3 = game.ambulance.global_basis * offset
+				controls.append({"node":carrier, "rest":carrier.position,
+						"offset":carrier.get_parent_node_3d().global_basis.inverse() * shift})
+				patrol_wheels.append({"node":pivot, "scale":pivot.scale, "radius":radius})
 		for side in [-1, 1]:
-			var label: Label3D = city._station_sign("Police", Vector3(.957 * side, .807, -.338),
+			var label: Label3D = city._station_sign("Police", Vector3((.985 if fitted_suv else .957) * side, .807, -.338),
 					.0034, Color("#133f84"), side * PI * .5, body)
 			label.uppercase = true
 			label.double_sided = false
@@ -303,8 +305,8 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	var conversion_van := key == "vanp"
 	var medical_van := key == "medkl" and mesh.name == &"Ambulance van"
 	var stepside := key == "truck2" and mesh.name == &"Stepside pickup"
-	var replace_wheels := stepside or electric or track_coupe or sports_sedan or hatch or turbo_saloon or fastback or two_door or red_coupe or conversion_van or medical_van
-	if electric or track_coupe or long_coupe or sports_sedan or hatch or medium_van or red_coupe or fastback or key in ["wing", "crew"] or FITS.has(key):
+	var replace_wheels := fitted_suv or stepside or electric or track_coupe or sports_sedan or hatch or turbo_saloon or fastback or two_door or red_coupe or conversion_van or medical_van
+	if fitted_suv or electric or track_coupe or long_coupe or sports_sedan or hatch or medium_van or red_coupe or fastback or key in ["wing", "crew"] or FITS.has(key):
 		var fit: Vector3 = FITS.get(key, Vector3.ONE)
 		var radius: float = game.ambulance.to_local(game.player_wheels[0].global_position).y
 		body.scale = fit
@@ -313,7 +315,11 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 			var carrier := pivot.get_parent_node_3d()
 			var hub: Vector3 = game.ambulance.to_local(pivot.global_position)
 			var shift := Vector3(hub.x * (fit.x - 1.0), 0, hub.z * (fit.z - 1.0))
-			if hatch:
+			if fitted_suv:
+				var front := hub.z < 0
+				shift = Vector3(signf(hub.x) * (.8495 if front else .844),
+						.36995 if front else .37695, signf(hub.z) * 1.486) - hub
+			elif hatch:
 				shift = Vector3(signf(hub.x) * (.715 if hub.z < 0 else .711), .29, signf(hub.z) * 1.2375) - hub
 			elif key == "crew":
 				shift = Vector3(signf(hub.x) * .866, .433, signf(hub.z) * 1.89865) - hub
@@ -401,6 +407,9 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 			var wheel: Node3D = game.cabin_wheel
 			controls.append({"node":wheel, "rest":wheel.position,
 					"offset":wheel.get_parent_node_3d().global_basis.inverse() * movement})
+	if fitted_suv and patrol_variant:
+		seat_adjustment = -.074
+		seat_back = .087
 	if glazed_sedan:
 		# Place the eyes above the wipers and the hips forward of the seat back.
 		seat_back = .115
@@ -419,7 +428,9 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	elif seat_back > 0.0 and game.cabin_wheel:
 		var wheel: Node3D = game.cabin_wheel
 		var shift := Vector3(0, seat_adjustment, seat_back)
-		if glazed_sedan:
+		if fitted_suv:
+			shift.y = .036
+		elif glazed_sedan:
 			shift.y = -.055
 		if period_coupe:
 			shift += Vector3(0, -.065, .21)
@@ -475,7 +486,7 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 				continue
 		if key == "refusev" and part.find_parent("LoadingCombPivot"):
 			continue
-		if not prepared and (vintage or glazed_classic or glazed_sedan or stepside or glazed_tractor or glazed_pickup or glazed_van or glazed_pearl or key == "stripes"):
+		if not prepared and (fitted_suv or vintage or glazed_classic or glazed_sedan or stepside or glazed_tractor or glazed_pickup or glazed_van or glazed_pearl or key == "stripes"):
 			if game.cabin_wheel.is_ancestor_of(part) or part.name in [&"Steering column", &"Pickup steering column"]:
 				continue
 		if not vintage and game.player_wheels.any(func(w): return w.is_ancestor_of(part)):
@@ -498,10 +509,15 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 			elif conversion_van:
 				rim.name = "Dished van wheel"
 				rim.mesh = preload("res://scripts/conversion_van_wheel.gd").mesh()
-			elif red_coupe or hatch or electric or sports_sedan or track_coupe:
+			elif fitted_suv or red_coupe or hatch or electric or sports_sedan or track_coupe:
 				rim.name = "Cross-spoke wheel"
-				rim.mesh = preload("res://scripts/cross_spoke_wheel.gd").mesh()
-				if hatch:
+				var alloys = preload("res://scripts/cross_spoke_wheel.gd")
+				rim.mesh = alloys.split_spoke() if fitted_suv else alloys.mesh()
+				if fitted_suv:
+					var front: bool = game.ambulance.to_local(pivot.global_position).z < 0
+					var radius := .36995 if front else .37695
+					rim.scale = Vector3((.295 if front else .315) / .205, radius / .32, radius / .32)
+				elif hatch:
 					rim.scale = Vector3(.185 / .205, .29 / .32, .29 / .32)
 				elif key == "pearl":
 					rim.scale = Vector3(.235 / .205, .33435 / .32, .33435 / .32)
@@ -520,7 +536,7 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 						rim_finish = rim.mesh.surface_get_material(1).duplicate() as StandardMaterial3D
 						rim_finish.albedo_color = Color("61656e") if key == "citrine" else Color("efbd75")
 					rim.set_surface_override_material(1, rim_finish)
-				if hatch or electric or sports_sedan or track_coupe:
+				if fitted_suv or hatch or electric or sports_sedan or track_coupe:
 					rim.set_meta("stock_radius", pivot.get_meta("radius"))
 			elif stepside:
 				rim.name = "Domed steel wheel"
@@ -548,6 +564,10 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 		game.reverse_lens.emission_energy_multiplier = 0.0
 	shell = body
 	shell.set_meta("body_key", key)
+	if patrol_variant:
+		shell.set_meta("patrol_bar", true)
+	if fitted_suv and not patrol_variant:
+		shell.set_meta("suv_seats", true)
 	if stepside:
 		shell.set_meta("stepside_bench", true)
 	if glazed_pickup:
@@ -571,7 +591,8 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	finish = _body_finish(key, mesh, mat, aerial, medium_van, conversion_van, glazed_loader)
 	if key == "x5":
 		finish.set_shader_parameter("patrol_wrap", patrol_variant)
-	if patrol_variant:
+		finish.set_shader_parameter("fitted_suv", fitted_suv)
+	if patrol_variant and not fitted_suv:
 		seat_adjustment = -.25
 	if key == "medkl":
 		finish.set_shader_parameter("medical_van", true)
@@ -813,7 +834,7 @@ func park(city, parked: Node3D, parked_rig: Dictionary = {}) -> void:
 				var piece := part.duplicate(0) as MeshInstance3D
 				piece.transform = pivot.global_transform.affine_inverse() * part.global_transform
 				wheel.add_child(piece)
-	if not patrol_wheels.is_empty():
+	if shell.has_meta("patrol_bar"):
 		var bar: Node3D = game.vehicle_model.get_node("Roof warning bar")
 		var roof := bar.duplicate(0) as Node3D
 		roof.transform = inverse * bar.global_transform
@@ -937,6 +958,11 @@ func fit_patrol(model: Node3D) -> ShaderMaterial:
 
 
 # Passengers can spawn before or after the first exterior update.
+func fit_suv_passengers(group: Node3D) -> void:
+	if group and is_instance_valid(shell) and shell.has_meta("suv_seats"):
+		group.position.y = seat_adjustment if shell.visible else 0.0
+
+
 func fit_pickup_passengers(group: Node3D) -> void:
 	if not group or not is_instance_valid(shell) or not shell.has_meta("crew_bench"):
 		return
@@ -951,6 +977,8 @@ func _set_exterior(game, exterior: bool) -> void:
 		shell.visible = exterior
 		if rolling_shutter:
 			game.driven_fire_locker.set_fitted_shutter(rolling_shutter if exterior else null)
+		if shell.has_meta("suv_seats"):
+			fit_suv_passengers(game.vehicle_model.get_node_or_null("FreeDrivePassengers"))
 		if shell.has_meta("crew_bench"):
 			fit_pickup_passengers(game.vehicle_model.get_node_or_null("FreeDrivePassengers"))
 		for control in controls:
