@@ -1,5 +1,8 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Smooth the street oak leaves](model-reviews/street-oak.md) and check the crown at street level. Frame rate remains inconclusive.
+- [x] [Complete the early hatchback reference](model-reviews/vehicle-dimensions.md#reference-checks) for road 29 using the 1976 side view.
+- [ ] Check road 29 seat, roof and ground clearance against the 1392 mm reference height.
 - [x] [Replace the roadside truck pump with a warning board](model-reviews/local-bodies.md#roadside-warning-board). Verified wheel clearance, side markings, rear lights, alternating roof beacons and calm mode.
 - [x] [Refit the turbo saloon wheels](model-reviews/local-bodies.md#turbo-saloon-wheels). Verified front and rear tracks, rolling geometry, liners and steering clearance.
 - [x] [Glaze the local refuse truck](model-reviews/local-bodies.md#glazed-rear-loader). Check the six wheel wells, lights, cabin controls, lift travel and frame times.

@@ -13,7 +13,7 @@ Measured with Godot NG 26443087b on Linux. All values in millimetres. Each row l
 
 Nine everyday cars (66–74) exceed their reference lengths by 393–580 mm and heights by 319–527 mm. Check roof profiles in `tools/build_everyday.py` together with occupant clearance. The stock run reproduced all 86 road envelopes. Aircraft dimensions below use fitted bodies. Stock patrol and medical envelopes were 10738 / 8880 / 3274 and 11486 / 9910 / 3564. The combine envelope was unchanged.
 
-References supply four dimensions for 84 entries and one to three for 49. The conventional tractor has a wheelbase range and the highway support vehicle lacks a confirmed chassis.
+References supply four dimensions for 85 entries and one to three for 48. The conventional tractor has a wheelbase range and the highway support vehicle lacks a confirmed chassis.
 
 The crane has four axles. The earlier two-axle reference was unsuitable. The four rendered axle centres sit at −2900, −1470, 1560 and 2950 mm. The three gaps are 1430 / 3030 / 1390 mm versus 1650 / 2050 / 1650 in the [four-axle drawing](https://assets-cdn.liebherr.com/versions/01a216c0-87fd-7bec-bf10-6a29216cae3a/original/#page=3). The outer span is 500 mm longer. Confirm the intended carrier before moving the wheels or stabilizers.
 
@@ -27,7 +27,7 @@ The [Swedish 1988 740 GL gallery, photos 1–6](https://bilwebauctions.se/juliau
 
 The 1988 US brochure gives 57.5 inches (1460.5 mm) for both tracks. On card 7 with silverm selected, the player wheel centres were 1472.4 mm apart. Moving each carrier inward by 5.96 mm brought both tracks to 1460.5 mm. Godot NG on Linux measured the same 2770 mm wheelbase and exterior envelope after the change. Six fixed camera pairs showed no new visible tyre interference. The gallery driving test checks all four hub positions with a 0.5 mm tolerance when run with the local models and `--local-bodies`.
 
-For road 29, the [club history](https://www.volvoclub.org.uk/history/343.shtml) gives 4140 × 1661 × 1392 mm with the same 2395 mm wheelbase. Volvo lists 4190 mm length. Keep these variants separate until the bumper version is known.
+For road 29, the [club history](https://www.volvoclub.org.uk/history/343.shtml) gives 4140 × 1661 × 1392 mm with the same 2395 mm wheelbase. The [1976 side photograph and specifications](https://sd34975d48f5da47f.jimcontent.com/download/version/1492933706/module/14108384622/name/Illustrierter-Motorsport_11-1976.pdf#page=1) give 4190 × 1660 × 1392 mm. Both the length and wheelbase agree with Volvo’s archive. Use this complete set for the early hatchback and keep the shorter variant separate. Check the roofline and ground clearance before resizing the body.
 
 ### Configuration checks
 
@@ -82,7 +82,7 @@ The first pass used host proportions. The revision moved wheel carriers, adjuste
 | 26 | [RAM 1500 Crew Cab 4x4 (2019)](<https://www.media.stellantis.com/uploads/me/ME/2018/RAM/Technical-Sheet/1806_Ram_1500.pdf#page=9>) | 6206 / 2584 / 2136 / 3740 | 5916 / 2084 / 1971 / 3672 | +290 / +165 / +68 | 5 ft 7 in box, conventional suspension, page 9. |
 | 27 | [Audi Sport quattro](<https://www.ultimatecarpage.com/spec/26/Audi-Sport-quattro.html>) | 4223 / 1880 / 1345 / 2224 | 4160 / 1800 / 1340 / 2224 | +63 / +5 / +0 | Short-wheelbase road car comparison, not long-wheelbase quattro. |
 | 28 | [Fiat Multipla 186 1.9 JTD (1999)](<https://www.auto-data.net/en/fiat-multipla-186-1.9-jtd-105hp-43621>) | 4202 / 2107 / 2277 / 2580 | 3994 / 1871 / 1670 / 2666 | +208 / +607 / -86 | Pre-facelift body, excludes mirrors. |
-| 29 | [Volvo 343 (1976–1990)](<https://www.volvocars.com/us/media/press-releases/99B670F1E6574CD1/>) | 4425 / 1860 / 1756 / 2430 | 4190 / — / — / 2395 | +235 / — / +35 | Three-door hatchback reference despite game label. |
+| 29 | [Volvo 343 (1976–1990)](<https://www.volvocars.com/us/media/press-releases/99B670F1E6574CD1/>) | 4425 / 1860 / 1756 / 2430 | 4190 / 1660 / 1392 / 2395 | +235 / +364 / +35 | Three-door hatchback reference despite game label. |
 | 30 | [Volkswagen Passat Estate 2017](<https://autocatalogarchive.com/wp-content/uploads/2019/06/VW-Passat-2017-UK-.pdf#page=36>) | 4885 / 2248 / 1565 / 2830 | 4767 / 2083 / 1516 / 2786 | +118 / +49 / +44 | UK estate. Width includes mirrors. Maximum height. |
 | 31 | [Scania P 360 CB6x4EHZ Gulf tipper](<https://www.scania.com/content/dam/scanianoe/market/ae/pdf/SME_Tipper_Flyer.pdf#page=2>) | 8268 / 3100 / 3672 / 5730 | 8408 / 2500 / 3721 / 3900 | -140 / -49 / — | Three-axle example matching game layout. Cab photos show R440 8x4. Axles 1–2 then 1445 mm tandem. |
 | 32 | [Caterpillar D6 6 SU](<https://www.plmcat.com/docs/default-source/track-type-tractors/d6-techspec-aexq2470-01.pdf#page=4>) | 5271 / 3480 / 3306 / — | 5436 / 3312 / 3172 / — | -165 / +134 / — | D6 example, straight SU blade included, no rear ripper. Track width 2540 mm. Cat AEXQ2470-01 pp. 4–5. |

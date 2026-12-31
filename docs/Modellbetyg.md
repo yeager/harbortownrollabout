@@ -162,6 +162,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Herb garden](model-reviews/garden-furniture.md#folded-basil-leaves) | 65 | 65 | 65 | 60 | 60 | 65 | **60/100** |
 | [Rain garden](model-reviews/garden-furniture.md#tapered-sedge-spikes) | 65 | 60 | 65 | 60 | 60 | 65 | **60/100** |
 | [North pavilion](model-reviews/north-pavilion.md#post-and-roof-joints) | 65 | 60 | 65 | 60 | 60 | 70 | **60/100** |
+| [Street oak](model-reviews/street-oak.md) | 65 | 60 | 65 | 65 | 60 | 70 | **60/100** |
 | [Young oak](model-reviews/north-pavilion.md#young-oak) | 60 | 60 | 65 | 60 | 60 | 70 | **60/100** |
 | [Garden spruces](model-reviews/villa-timber.md#spruce-needles-and-snow) | 70 | 60 | 65 | 60 | 60 | 70 | **60/100** |
 | [Green courtyard house](model-reviews/courtyard-houses.md#standing-seams) | 65 | 65 | 65 | 60 | 60 | 65 | **60/100** |

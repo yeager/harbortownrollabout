@@ -1217,10 +1217,9 @@ def build_deciduous_tree(seed=9310, spread=1.0):
     for surface in [bark,GREEN,GREEN_DARK,GREEN_LIGHT]:
         mesh.materials.append(surface)
     mesh.polygons.foreach_set("material_index",palette)
-    trunk_faces = (len(trunk_rings)-1) * trunk_sides
+    # Each leaf is a separate fan. Share its normals without blending adjacent leaves.
     for face in mesh.polygons:
-        if not broad_crown or (face.material_index == 0 and (face.index >= trunk_faces or bark != BARK)):
-            face.use_smooth = True
+        face.use_smooth = True
     tree = bpy.data.objects.new("Kajträd",mesh)
     bpy.context.collection.objects.link(tree)
     tree.parent = root
