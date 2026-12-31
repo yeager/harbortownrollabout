@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Photograph all 105 menu entries in the city and refresh the 34 local choices](test-reviews/menu-city-portraits.md). Check randomized views, road contact, riders and obstructions.
 - [x] [Use the fitted bodies on all 23 matching local road cards](model-reviews/local-bodies.md#replacement-cards). Verify visible wheels for all 34 choices and the fallback gallery.
 - [ ] Match the new road and work vehicles to reference dimensions. Separate moving parts and verify glazing, cabin controls, driver fit and lamps before activation.
 - [x] [Fit both hands before pedestrians start walking](model-reviews/walking-aid-wheels.md#initial-hand-contact). Verify all four palms and record the rejected zipper batching trial.

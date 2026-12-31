@@ -26,10 +26,10 @@ func run() -> void:
 		quit(1)
 		return
 	var origin := Vector2i(expected_region.position)
-	var sky := image.get_pixelv(origin + Vector2i(233, 27))
-	var vehicle := image.get_pixelv(origin + Vector2i(120, 72))
+	var verge := image.get_pixelv(origin + Vector2i(230, 35))
+	var vehicle := image.get_pixelv(origin + Vector2i(130, 69))
 	var road := image.get_pixelv(origin + Vector2i(17, 108))
-	if sky.a < .99 or sky.b < .5 or vehicle.a < .99 or vehicle.get_luminance() > .27 \
+	if verge.a < .99 or verge.g <= verge.b or verge.g < .5 or vehicle.a < .99 or vehicle.get_luminance() > .27 \
 			or road.a < .99 or absf(road.r - road.g) > .04 or road.r < .25:
 		printerr("The SandCat atlas region no longer shows the vehicle on a road")
 		quit(1)

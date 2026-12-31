@@ -20,9 +20,9 @@ func run() -> void:
 		quit(1)
 		return
 	var origin := Vector2i(region.position)
-	var motorcycle := image.get_pixelv(origin + Vector2i(115, 65))
+	var motorcycle := image.get_pixelv(origin + Vector2i(148, 74))
 	var road := image.get_pixelv(origin + Vector2i(20, 110))
-	if motorcycle.a < .99 or motorcycle.b <= motorcycle.r or road.a < .99 or absf(road.r - road.g) > .04:
+	if motorcycle.a < .99 or motorcycle.b <= motorcycle.r + .4 or road.a < .99 or absf(road.r - road.g) > .04:
 		printerr("Police motorcycle gallery tile no longer shows the motorcycle on a road")
 		quit(1)
 		return

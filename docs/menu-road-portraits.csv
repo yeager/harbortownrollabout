@@ -1,0 +1,87 @@
+road_id,name,file,site_x_m,site_y_m,site_z_m,camera_x_m,camera_y_m,camera_z_m
+0,Ambulance,vehicle-00.png,-485.0,-0.02,2.35,-480.7413,5.139743,13.299
+1,Police car,vehicle-01.png,-455.0,-0.02,2.35,-450.0838,3.364006,-5.322504
+2,Fire engine,vehicle-02.png,-425.0,0.028,2.35,-414.5332,6.187871,-9.60182
+3,Luxury SUV,vehicle-03.png,-395.0,-0.02,2.35,-388.478,3.671172,9.243092
+4,Taxi,vehicle-04.png,-365.0,-0.02,2.35,-357.1739,4.28038,-3.678397
+5,Recovery truck,vehicle-05.png,-335.0,-0.02,2.35,-329.5912,3.916152,13.99392
+6,Sports sedan,vehicle-06.png,-147.0,0.028,2.35,-141.5123,3.261205,8.10875
+7,Classic estate,vehicle-07.png,-140.0,-0.02,2.35,-145.0562,2.454404,-2.952041
+8,Classic fastback,vehicle-08.png,-268.0,-0.02,2.35,-263.8933,2.061167,-3.108543
+9,Electric sedan,vehicle-09.png,-215.0,-0.02,2.35,-208.093,2.516979,-2.411366
+10,City bus,vehicle-10.png,-185.0,-0.02,2.35,-202.8207,9.763911,-9.554527
+11,Snowmobile,vehicle-11.png,-115.0,-0.02,2.35,-111.2847,1.97806,-3.185297
+12,Police SUV,vehicle-12.png,-125.0,-0.02,2.35,-115.8286,5.851549,10.34482
+13,Track coupe,vehicle-13.png,-95.0,-0.02,2.35,-100.5754,3.126171,-3.282469
+14,Ice cream van,vehicle-14.png,-65.0,-0.02,2.35,-75.15373,5.498714,10.267
+15,Small convertible,vehicle-15.png,-35.0,-0.02,2.35,-30.50201,3.221058,8.840713
+16,Moped,vehicle-16.png,-107.0,-0.02,2.35,-108.8819,2.945834,7.47142
+17,Monster truck,vehicle-17.png,-397.0,-0.02,2.35,-389.5355,5.26235,-11.17152
+18,A-tractor,vehicle-18.png,-20.0,-0.02,2.35,-13.11933,2.193196,-2.097335
+19,Classic cruiser,vehicle-19.png,-329.0,-0.02,2.35,-324.572,2.693086,9.597131
+20,Wheel loader,vehicle-20.png,-485.0,-0.02,-45.65,-486.9963,4.028552,-58.30409
+21,Farm tractor,vehicle-21.png,-470.0,-0.02,-45.65,-461.7041,3.741126,-56.34537
+22,Food truck,vehicle-22.png,-445.0,-0.02,-45.65,-438.4733,4.437564,-57.02229
+23,Ride-on mower,vehicle-23.png,-466.0,-0.02,2.35,-462.2167,1.825177,-2.955822
+24,Garbage truck,vehicle-24.png,-351.0,-0.02,2.35,-339.8041,6.280958,-5.134809
+25,Shopping trike,vehicle-25.png,-376.0,-0.02,2.35,-371.3242,2.064239,6.491119
+26,Pickup truck,vehicle-26.png,-382.0,-0.02,2.35,-377.2876,2.963274,10.77773
+27,Rally coupe,vehicle-27.png,-117.0,-0.02,2.35,-111.7378,1.684713,-1.302828
+28,Compact MPV,vehicle-28.png,-322.0,-0.02,2.35,-320.1268,3.782279,-5.180014
+29,Classic saloon,vehicle-29.png,-211.0,-0.02,2.35,-206.5807,1.951446,-2.806462
+30,Family estate,vehicle-30.png,-259.0,-0.02,2.35,-252.8704,4.184674,-4.510736
+31,Tipper truck,vehicle-31.png,-224.0,-0.02,2.35,-232.2063,5.094866,-7.360974
+32,Bulldozer,vehicle-32.png,-110.0,-0.02,37.35,-98.54718,6.781662,47.48546
+33,Gullwing coupe,vehicle-33.png,-183.0,-0.02,2.35,-181.1315,2.866508,-4.839713
+34,Asphalt paver,vehicle-34.png,-450.0,-0.02,-48.0,-442.8062,4.328713,-36.92849
+35,Concrete mixer,vehicle-35.png,-145.0,-0.02,-45.65,-136.1907,7.711717,-30.97721
+36,Ladder truck,vehicle-36.png,-125.0,-0.02,-45.65,-117.9673,5.641991,-33.06723
+37,Road milling machine,vehicle-37.png,-105.0,-0.02,2.35,-118.1786,4.857989,-8.389648
+38,Road marking truck,vehicle-38.png,-127.0,-0.02,2.35,-118.09,6.326371,-9.497025
+39,Vacuum truck,vehicle-39.png,-144.0,0.028,2.35,-148.0244,4.598691,-7.886741
+40,Snow blower,vehicle-40.png,-485.0,-0.02,32.65,-475.8445,4.047475,26.03085
+41,Timber truck,vehicle-41.png,-368.0,-0.02,2.35,-360.8806,7.143675,-11.28524
+42,Concrete pump truck,vehicle-42.png,-445.0,-0.02,32.65,-437.6315,5.627053,46.37349
+43,Street sweeper,vehicle-43.png,-196.0,-0.02,2.35,-198.3551,3.86158,-5.203016
+44,Vintage car,vehicle-44.png,-135.0,-0.02,-45.65,-129.1508,2.599924,-41.23008
+45,Supercar,vehicle-45.png,-326.0,-0.02,2.35,-318.6586,3.863697,-3.592972
+46,Classic sports car,vehicle-46.png,-352.0,-0.02,2.35,-346.3423,2.058932,-1.930758
+47,Off-road vehicle,vehicle-47.png,-388.0,-0.02,2.35,-383.8727,2.147774,7.857239
+48,Grand tourer,vehicle-48.png,-132.0,-0.02,-45.65,-126.7245,2.849885,-51.65949
+49,Motorhome,vehicle-49.png,-401.0,-0.02,2.35,-393.5192,3.668144,-7.732558
+50,All-terrain vehicle,vehicle-50.png,-367.0,-0.02,2.35,-362.2035,2.953366,-1.493558
+51,Long-nose truck,vehicle-51.png,-333.0,-0.02,2.35,-327.8446,6.995443,20.36713
+52,Motorhome with caravan,vehicle-52.png,-325.5,-0.02,2.35,-314.4156,6.722772,-8.713778
+53,Camper van,vehicle-53.png,-214.0,-0.02,2.35,-207.7397,4.006677,-5.557689
+54,Electric pickup,vehicle-54.png,-66.0,-0.02,-45.65,-74.21159,3.251206,-51.84513
+55,Heavy recovery truck,vehicle-55.png,-146.0,0.028,2.35,-158.2944,5.676284,-5.371433
+56,Racing sports car,vehicle-56.png,-164.0,-0.018,-45.65,-159.263,1.84576,-51.04714
+57,Luxury saloon,vehicle-57.png,-189.0,-0.02,2.35,-194.6942,2.074083,-3.650886
+58,Bucket truck,vehicle-58.png,-287.0,-0.02,2.35,-292.9678,5.30032,-6.916705
+59,Hooklift truck,vehicle-59.png,-121.0,-0.02,2.35,-116.4959,3.24094,-7.168372
+60,Police motorcycle,vehicle-60.png,-249.0,-0.02,2.35,-247.2054,2.637913,8.238731
+61,Emergency doctor SUV,vehicle-61.png,-211.5,-0.02,2.35,-206.6561,3.476882,-5.231706
+62,Armoured police vehicle,vehicle-62.png,-130.0,-0.02,2.35,-122.2851,3.766699,-5.536888
+63,Three-axle hooklift truck,vehicle-63.png,-228.0,-0.02,2.35,-217.9444,3.503527,-3.682534
+64,Articulated dumper,vehicle-64.png,-275.0,-0.02,2.35,-264.3279,4.287018,-5.283401
+65,Cruiser motorcycle,vehicle-65.png,-318.5,-0.02,2.35,-315.249,1.919489,-2.257866
+66,City hatchback,fait_pinna_thumbnail.png,-132.0,-0.02,2.35,-126.486,3.338538,-5.937802
+67,Mini hatchback,renaud_tindra_thumbnail.png,-138.0,-0.02,-45.65,-146.0928,3.725419,-51.9903
+68,Hybrid hatchback,toya_ylva_thumbnail.png,-169.0,-0.02,2.35,-171.7321,2.916374,-5.660456
+69,Family hatchback,voksmark_glimt_thumbnail.png,-142.0,-0.02,-45.65,-150.9089,3.951445,-51.75828
+70,Compact estate,pejo_tour_thumbnail.png,-176.0,-0.02,2.35,-166.4489,3.76418,-3.835457
+71,Large estate,skova_otta_thumbnail.png,-229.0,-0.02,2.35,-220.6994,2.58694,-3.379372
+72,Family sedan,volva_sal_thumbnail.png,-237.0,-0.02,2.35,-229.6927,2.699298,-4.81222
+73,Compact crossover,nissla_juni_thumbnail.png,-301.0,-0.018,-45.65,-297.9183,2.362039,-53.799
+74,Compact SUV,dassa_dunge_thumbnail.png,-122.0,-0.02,2.35,-115.9733,3.959519,-6.184633
+75,Passenger van,citron_brygga_thumbnail.png,-89.0,-0.02,-45.65,-84.29813,2.824612,-37.79187
+76,Golf cart,golf_cart_thumbnail.png,-348.5,-0.02,2.35,-343.8156,3.001523,9.394154
+77,Tuk-tuk,tuk_tuk_thumbnail.png,-102.0,-0.02,-45.65,-98.62161,2.735915,-52.47679
+78,Performance 4x4,performance_4x4_thumbnail.png,-438.0,-0.02,2.35,-433.5893,3.590454,-6.030375
+79,Motocross bike,motocross_thumbnail.png,-137.0,-0.02,-45.65,-134.8972,2.746814,-51.3387
+80,Trail buggy,trail_buggy_thumbnail.png,-181.0,-0.02,2.35,-173.4636,2.819361,-2.424311
+81,Muscle coupe,muscle_coupe_thumbnail.png,-243.0,-0.02,2.35,-236.2421,2.785818,9.110514
+82,Classic pickup,classic_pickup_thumbnail.png,-284.0,-0.02,2.35,-274.3448,5.236063,-4.357812
+83,Trail SUV,trail_suv_thumbnail.png,-124.0,-0.02,2.35,-118.7438,3.761502,-5.713081
+84,V12 grand tourer,grand_tourer_thumbnail.png,-62.0,-0.02,2.35,-53.73586,3.084997,-3.971133
+85,Stainless coupe,stainless_coupe_thumbnail.png,-218.0,-0.02,2.35,-210.4451,2.554186,-2.892862
