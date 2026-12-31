@@ -12,15 +12,15 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | [rtea](https://www.tamarvintagetractors.co.uk/product-page/massey-harris-22-2) | 76 | 65 | 81 | 60 | 73 | 68 | 60 | Fitted narrow front wheels, seat and steering. Clean up rim edges and hood lettering. |
 | [monsterst](https://bigfoot-4x4.myshopify.com/pages/bigfoot-19) | 68 | 60 | 80 | 58 | 57 | 62 | 57 | Fitted tyres, axles and signals. Check the tall cab, projecting hubs and distorted graphics. |
-| [redx9](https://via.tt.se/pressmeddelande/537473/vagassistans-i-stockholm-firar-20-ar) | 69 | 65 | 78 | 58 | 62 | 56 | 56 | [Aligned amber lenses and replaced distorted cab and rear header lettering](#roadside-assistance-warning-panels). Still shares fire service equipment and tasks. |
-| [redg9](https://www.pinterest.com/pin/lafd-engine-27-kme-1500500-pumper--340725528035522066/) | 69 | 62 | 75 | 58 | 61 | 57 | 57 | Fitted axle spacing and stacked rear lamps. Repair distorted department lettering and lockers. |
+| [redx9](https://via.tt.se/pressmeddelande/537473/vagassistans-i-stockholm-firar-20-ar) | 72 | 65 | 78 | 58 | 62 | 66 | 58 | [Aligned amber lenses and replaced distorted cab and rear header lettering](#roadside-assistance-warning-panels). Still shares fire service equipment and tasks. |
+| [redg9](https://www.pinterest.com/pin/lafd-engine-27-kme-1500500-pumper--340725528035522066/) | 72 | 62 | 75 | 58 | 61 | 67 | 58 | Fitted axle spacing and stacked rear lamps. Repair distorted department lettering and lockers. |
 | [fireiq](https://salabrand.se/leverans-av-stegbil-typ-magirus-m32l-as-till-raddningstjanst-sydost-kalmar/) | 70 | 63 | 78 | 55 | 66 | 57 | 55 | Matched rear clusters beside the ladder and cut three axle openings. Ladder geometry is static. |
 | [rallyec](#rally-coupe-rear-panel) | 74 | 63 | 72 | 57 | 60 | 61 | 57 | Rebuilt the rear plate, competition plaque and unlit lenses. Repair side lettering and glass. |
 | [e30](https://player.hu/auto-motor-2/bmw-m3-e30-sport-evolution-1990-red) | 72 | 59 | 61 | 55 | 66 | 67 | 55 | Lowered seat. Remove highlights baked into doors. |
 | [combine](https://www.claas.com/fr-fr/machines-agricoles/moissonneuses-batteuses/trion-600) | 72 | 63 | 76 | 56 | 64 | 78 | 56 | Fitted side panels only. Blend panel seams and remove spurious lettering. |
 | [gtpy](https://www.fendt.com/at/landmaschinen/traktoren/fendt-700-vario-gen6) | 72 | 65 | 78 | 60 | 66 | 59 | 59 | Aligned uneven hubs and rear lamps. Check hitch and winter attachment fit. |
 | [medkl](https://www.regionstockholm.se/nyheter/2025/07/laget-i-ambulanssjukvarden3/) | 73 | 65 | 79 | 59 | 70 | 61 | 59 | Offset lamp masks. Straighten side checks and lettering. |
-| [fire](https://salabrand.se/slackraddningsbil-typ-bas-4-levererad-till-ornskoldsviks-raddningstjanst/) | 74 | 68 | 80 | 62 | 72 | 60 | 60 | Restored silver shutters. Fit moving locker doors. |
+| [fire](https://salabrand.se/slackraddningsbil-typ-bas-4-levererad-till-ornskoldsviks-raddningstjanst/) | 77 | 68 | 80 | 62 | 72 | 70 | 62 | Restored silver shutters. Fit moving locker doors. |
 | [orange](https://www.jpfrazier.com/vehicles/1006/1991-saab-900-turbo-convertible) | 76 | 69 | 77 | 61 | 72 | 69 | 61 | Separate raised rear lenses. Refine window openings. Reference covers lamp family only. |
 | [x5](https://www.press.bmwgroup.com/united-kingdom/photo/detail/P90400100/BMW-X5M) | 78 | 67 | 72 | 62 | 74 | 69 | 62 | Lowered driver. Smooth rippled trim. |
 | [patrol](https://commons.wikimedia.org/wiki/File:Stockholm,_Polis_31-9340_Volvo.jpg) | 78 | 70 | 78 | 63 | 74 | 68 | 63 | Corrected grille. Repair side markings and glass. |
@@ -164,3 +164,13 @@ Remaining issues include distorted markings on the ladder side, a rough roof att
 Godot NG 26443087b on Linux Compatibility, software OpenGL, 960 × 760. The original front flashes were centred 24 pixels above the new lenses on the orthographic drawing. With a difference threshold of 12 on any RGB channel, all changed pixels in the final orthographic flash pairs were inside the four light apertures. The in-game night views showed 2,124 changed pixels at the front and 2,327 at the rear in steady mode. For each end, the alternating masks had zero overlap and their union matched the steady mask exactly. Paired draw counts stayed equal. No FPS claim.
 
 Both side views and the front and rear obliques were inspected with the vehicle assembled. A wall obscured the initial side view. The repeat used identical near clipping for both versions, clear of the truck. Check rear wheel clearance separately. All 25 local menu selections passed vehicle_gallery_drive, including the roadside warning phase, calm mode and steady mode checks.
+
+## Truck wheel clearance
+
+Use the [Sala Brand BAS 4](https://salabrand.se/slackraddningsbil-typ-bas-4-levererad-till-ornskoldsviks-raddningstjanst/) and [Los Angeles Engine 27](https://5280fire.com/home/other-states-fire-apparatus-stations/california/los-angeles-fire-department/los-angeles-station-27/) to compare the painted and bright arch edges. The [Trafikverket roadside truck](https://www.trafikverket.se/om-oss/nyheter/lansnyheter/stockholm/20262/2026-05/vagassistans---vagens-hjaltar-i-30-ar/) shows the yellow cab and dark front wheel opening. These photographs establish appearance only. All three still use the same 4865 mm game wheelbase.
+
+The rear lockers cut through the rims. Move the rear openings back by 410 mm on fire, 420 mm on redg9 and 360 mm on redx9. Move the front openings forward by 86, 110 and 86 mm respectively. Carry the locker seams with the arch to prevent the slant seen in the first pass. Add charcoal liners using the existing material. The side panels still show texture distortion and the materials limit the scores.
+
+On Linux with Godot NG 26443087b, compare both sides at fixed camera positions. Blender triangle overlap counts summed across straight rear wheels and front wheels at −33°, 0° and +33° fell from 1683, 2073 and 1616 to zero respectively. Six OpenCV silhouette comparisons per body gave 0.964–1.000 overlap against the previous mesh. This measures the extent of the edits, without scoring photographic likeness.
+
+The local gallery test now checks at least 5 mm of separation around all four truck wheels throughout rolling and steering. The original fire body failed on triangle 2902. All 25 revised-set driving cases passed. The private meshes remain outside exported builds.

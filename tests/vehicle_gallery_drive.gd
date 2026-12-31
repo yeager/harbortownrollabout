@@ -27,7 +27,7 @@ func check_roadside_flash(game, finish: ShaderMaterial) -> bool:
 	game.local_bodies.update(game)
 	return matched
 
-func classic_wheels_clear(game) -> bool:
+func local_wheels_clear(game, include_rear: bool) -> bool:
 	# Enclose each spinning wheel throughout the normal +/-33 degree steering range.
 	var panels: Array = game.local_bodies.shell.find_children("*", "MeshInstance3D", true, false)
 	if panels.size() != 1 or game.front_knuckles.size() != 2:
@@ -37,21 +37,29 @@ func classic_wheels_clear(game) -> bool:
 	var faces := inverse * panel.global_transform * panel.mesh.get_faces()
 	if faces.is_empty():
 		return false
-	for knuckle: Node3D in game.front_knuckles:
-		var hub := inverse * knuckle.global_position
+	var pivots: Array = game.front_knuckles.duplicate()
+	if include_rear:
+		for wheel: Node3D in game.player_wheels:
+			if (inverse * wheel.global_position).z > 0.0:
+				pivots.append(wheel)
+		if pivots.size() != 4:
+			return false
+	for pivot: Node3D in pivots:
+		var hub := inverse * pivot.global_position
+		var steers := hub.z < 0.0
 		var radius := 0.0
 		var reach := 0.0
-		for part: MeshInstance3D in knuckle.find_children("*", "MeshInstance3D", true, false):
+		for part: MeshInstance3D in pivot.find_children("*", "MeshInstance3D", true, false):
 			if not part.layers or not part.is_visible_in_tree():
 				continue
 			for vertex: Vector3 in inverse * part.global_transform * part.mesh.get_faces():
 				var p := vertex - hub
 				var rolling := Vector2(p.y, p.z).length()
 				var lateral := absf(p.x)
-				var angle := minf(deg_to_rad(33.0), atan2(rolling, lateral))
+				var angle := minf(deg_to_rad(33.0), atan2(rolling, lateral)) if steers else 0.0
 				reach = maxf(reach, lateral * cos(angle) + rolling * sin(angle))
-				radius = maxf(radius, p.length())
-		if radius < .35 or reach < .25:
+				radius = maxf(radius, p.length() if steers else rolling)
+		if radius < .35 or reach < (.25 if steers else .1):
 			return false
 		# Separate each triangle from the swept volume laterally or along
 		# a radial axis through its centre. Leave at least 5 mm of clearance.
@@ -65,7 +73,7 @@ func classic_wheels_clear(game) -> bool:
 			axis.x = 0.0
 			axis = axis.normalized()
 			if minf(axis.dot(a), minf(axis.dot(b), axis.dot(c))) < radius + .005:
-				printerr("Classic wheel envelope reaches shell triangle ", i / 3, " at hub ", hub)
+				printerr("Local wheel envelope reaches shell triangle ", i / 3, " at hub ", hub)
 				return false
 	return true
 
@@ -953,11 +961,13 @@ func check_driving(game) -> void:
 				printerr("Classic enamel assigned to the wrong exterior on ", tile.text)
 				quit(1)
 				return
-			if local_keys[run_index] == "classs":
-				if not classic_wheels_clear(game):
-					printerr("Insufficient classic coupe wheel clearance")
+			var truck := local_keys[run_index] in ["fire", "redg9", "redx9"]
+			if truck or local_keys[run_index] == "classs":
+				if not local_wheels_clear(game, truck):
+					printerr("Insufficient wheel clearance on ", local_keys[run_index])
 					quit(1)
 					return
+			if local_keys[run_index] == "classs":
 				# The round lamps occupy the upper wings, above the rectangular parking lamps.
 				var indicator_position: Vector2 = finish.get_shader_parameter("front_glass")
 				if absf(optics.y-.475)+optics.w > .084 or absf(indicator_position.y-.247) > .025:
