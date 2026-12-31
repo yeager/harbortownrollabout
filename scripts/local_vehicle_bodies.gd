@@ -113,6 +113,7 @@ var fixed_ladder := false
 var seat_adjustment := 0.0
 var seat_back := 0.0
 var coupe_wheels: Array[Dictionary] = []
+var van_rims: Array[MeshInstance3D] = []
 var monster_wheels: Array[Dictionary] = []
 var rolling: Array[Dictionary] = []
 var controls: Array[Dictionary] = []
@@ -167,6 +168,7 @@ func fit(game) -> void:
 	fixed_ladder = false
 	stock.clear()
 	coupe_wheels.clear()
+	van_rims.clear()
 	monster_wheels.clear()
 	rolling.clear()
 	controls.clear()
@@ -192,8 +194,10 @@ func fit(game) -> void:
 	var model: Node3D = game.vehicle_model
 	# Fitted exteriors share the host's tyre radius and steering mechanics.
 	# Scale the shell about hub height and move the steering carriers with the arches.
-	if FITS.has(key):
-		var fit: Vector3 = FITS[key]
+	# Earlier panel van shells still have the camper's short wheelbase.
+	var medium_van := key == "vang" and mesh.name == &"Medium panel van"
+	if medium_van or FITS.has(key):
+		var fit: Vector3 = FITS.get(key, Vector3.ONE)
 		var radius: float = game.ambulance.to_local(game.player_wheels[0].global_position).y
 		body.scale = fit
 		body.position.y = radius * (1.0 - fit.y)
@@ -201,7 +205,11 @@ func fit(game) -> void:
 			var carrier := pivot.get_parent_node_3d()
 			var hub: Vector3 = game.ambulance.to_local(pivot.global_position)
 			var shift := Vector3(hub.x * (fit.x - 1.0), 0, hub.z * (fit.z - 1.0))
-			if key == "silverm":
+			if medium_van:
+				var front := hub.z < 0.0
+				shift.x = signf(hub.x) * (.87 if front else .8625) - hub.x
+				shift.z = (-1.8375 if front else 1.7405) - hub.z
+			elif key == "silverm":
 				# Both tracks measure 57.5 inches on the 1988 sedan.
 				shift.x = signf(hub.x) * (57.5 * 0.0254 / 2.0) - hub.x
 				shift.z = signf(hub.z) * 1.385 - hub.z
@@ -258,10 +266,22 @@ func fit(game) -> void:
 			continue
 		if not vintage and game.player_wheels.any(func(w): return w.is_ancestor_of(part)):
 			var trim := part.name.begins_with("Wheel hub") or part.name.begins_with("Wheel bolt")
-			if key != "monsterst" or not trim:
+			if medium_van:
+				if part.name.begins_with("Road tire"):
+					continue
+			elif key != "monsterst" or not trim:
 				continue
 		stock.append({"piece":part,"layers":part.layers,"shadow":part.cast_shadow,
 				"notify":part.is_transform_notification_enabled()})
+	if medium_van:
+		for pivot: Node3D in game.player_wheels:
+			var rim := MeshInstance3D.new()
+			rim.name = "Pressed steel van rim"
+			rim.mesh = preload("res://scripts/panel_van_rim.gd").mesh()
+			if game.ambulance.to_local(pivot.global_position).x > 0.0:
+				rim.rotation.y = PI
+			pivot.add_child(rim)
+			van_rims.append(rim)
 	# Some hosts have painted tail lights without separate lamp materials.
 	# Use the same brake and reverse signals as the native lens controllers.
 	if not game.player_brake_lens:
@@ -299,6 +319,9 @@ func fit(game) -> void:
 		finish.set_shader_parameter("rear_offset",-.024)
 	else:
 		var zones: Array = REAR_LAMPS[key]
+		if medium_van:
+			# The revised roof height changes normalized lens positions.
+			zones = [0, Vector4(302,396,17,9), Vector4(302,342,16,7), Vector4(306,375,15,9)]
 		finish.set_shader_parameter("rear_offset",zones[0]/400.0)
 		finish.set_shader_parameter("rear_glass",_rear_zone(zones[1]))
 		finish.set_shader_parameter("rear_indicator",_rear_zone(zones[2]))
@@ -326,8 +349,8 @@ func fit(game) -> void:
 	finish.set_shader_parameter("rear_depth",{"refusev":.91,"gtpy":.78,"rtea":.66,"medkl":.83}.get(key,.895))
 	finish.set_shader_parameter("span",bounds.size)
 	finish.set_shader_parameter("origin",bounds.position)
-	finish.set_shader_parameter("headlamps",HEADLAMPS[key])
-	finish.set_shader_parameter("front_glass",FRONT[key])
+	finish.set_shader_parameter("headlamps",Vector4(.645,.371,.082,.026) if medium_van else HEADLAMPS[key])
+	finish.set_shader_parameter("front_glass",Vector2(.64,.308) if medium_van else FRONT[key])
 	finish.set_shader_parameter("front_offset", {
 		"monsterst":.039, "medkl":-.043, "redg9":-.018, "gtpy":-.039, "rtea":-.054,
 	}.get(key,0.0))
@@ -384,6 +407,8 @@ func update(game) -> void:
 		shell.visible = exterior
 		for control in controls:
 			control.node.position = control.rest + (control.offset if exterior else Vector3.ZERO)
+		for rim in van_rims:
+			rim.visible = exterior
 		for wheel in coupe_wheels:
 			wheel.node.mesh = wheel.fitted if exterior else wheel.original
 		if not monster_wheels.is_empty():

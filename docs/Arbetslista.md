@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Refit the medium panel van](model-reviews/local-bodies.md#medium-panel-van). Checked axle spacing, tracks, four arch liners, lamps and steel rims. Compared two rim configurations on Linux.
 - [x] [Correct the silver sedan rear lamps](model-reviews/local-bodies.md#silver-sedan-rear-lamps). Verified lens placement, quarter panels and signal separation on the local model.
 - [x] [Rebuild the workboat cabin in Bob](model-reviews/workboat-wheelhouse.md). Verified the imported shell, 14 clear openings, angled wipers and helm clearance.
 - [x] [Round both south quay wheelhouse roofs](test-reviews/south-quay-tubes.md#wheelhouse-roofs). Checked ten game views, surface finish, mast height and closed meshes.

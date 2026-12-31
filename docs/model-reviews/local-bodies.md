@@ -29,7 +29,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [wagon](https://commons.wikimedia.org/wiki/File%3A2017_Volkswagen_Passat_Estate.jpg) | 82 | 73 | 81 | 66 | 78 | 77 | 66 | Fitted both ARASH plates. Smooth hood edges and improve dark windows. |
 | [medical](https://news.cision.com/se/airbus/r/svensk-luftambulans-far-forsta-leveransen-av-tre-nya-airbus-h145-helikoptrar%2Cc3382939) | 80 | 68 | 82 | 63 | 73 | 77 | 63 | Replaced the mirrored ambulance legend and removed the rigid rotors. Refine glazing, tail identification and small decals. |
 | [vanp](https://www.classic.com/s/pedersons-classics-mWjkZ7p/lots/1989-chevrolet-g20-conversion-van-pGJM2bW/) | 77 | 68 | 77 | 59 | 71 | 66 | 59 | Restored period striping and active rear lights. Improve rear door reflections and rim style. |
-| [vang](https://www.bidspotter.co.uk/en-gb/auction-catalogues/hfinternationalltd/catalogue-id-h-and-10116/lot-9f07fbe1-47a9-47f2-a35e-b153013c576b) | 75 | 61 | 73 | 58 | 69 | 65 | 58 | Parcel van option on the camper card. Smooth rippled panel seams. |
+| [vang](https://www.bidspotter.co.uk/en-gb/auction-catalogues/hfinternationalltd/catalogue-id-h-and-10116/lot-9f07fbe1-47a9-47f2-a35e-b153013c576b) | 80 | 68 | 74 | 62 | 74 | 72 | 62 | [Medium panel van](#medium-panel-van) on the camper card. Smooth rippled panel seams. |
 | [refusev](https://zaozst.ru/catalog/musorovozy-gpm/) | 72 | 65 | 75 | 58 | 66 | 67 | 58 | Moved rear signals above the working lift and cleared tandem tyres. Improve hopper edges and windscreen. |
 | [car1w](https://bilwebauctions.se/majauktion-2-2023/volvo-242-dl-b20-51896) | 79 | 68 | 79 | 59 | 75 | 68 | 59 | Matched front and rear registration. Refine door seams and rim material. |
 | [silverm](https://autocatalogarchive.com/wp-content/uploads/2019/07/Volvo-Range-1988-USA.pdf#page=14) | 80 | 71 | 79 | 62 | 79 | 72 | 62 | Moved both axles and [corrected the six-cell lamps](#silver-sedan-rear-lamps). Repair opaque glass and plate lettering. |
@@ -291,3 +291,22 @@ Compared 11 fixed Linux Compatibility views before and after each pass, includin
 Photos 3–6 of the [Swedish 1988 GL](https://bilwebauctions.se/juliauktion-2-2023/volvo-740-gl-b23-52126) show one clear upper middle lens on each side, amber outer corners and a red lower row. The original scan had two clear inner cells stacked vertically. The revised shader gives each cluster six ribbed cells and keeps the original side wrap. The first projection darkened the quarter panel. Rejecting surfaces with a rear normal component below 0.55 reduced side pixels changing by more than ten channel levels from 528 to 52. A small uneven edge remains at the corner.
 
 Linux Godot NG Compatibility on AMD, 960 × 760. Compared seven fixed cameras including two higher rear views under different lighting, plus three signal pairs. OpenCV found two 44 × 27 reversing regions above the brake row, replacing two 35 × 50 regions that crossed both rows. Each indicator illuminated only its intended side. The front oblique had no changes above the same threshold. All ten pairs retained their draw counts. Frame time was not measured. The local gallery scenario passed all 25 bodies and checks the sedan assignment, housing bounds and signal order. The provisional material score rises from 60 to 62 for the lens finish. Glass, distorted lettering and uneven bodywork still limit the result.
+
+## Medium panel van
+
+The low headlamp clusters with amber strips, short bonnet and side recesses fit the [2007 van](https://www.njuskalo.hr/dostavna-vozila/renault-master-dci-120-oglas-27003556) better than the later long high-roof proxy. Treat this as a family match. The wheelbase to length ratio in the source side view is 258/392, closer to the [medium 3578 mm wheelbase](https://www.caradisiac.com/VUL-Renault-Master-la-fiche-technique-28776.htm) over 5399 mm than the long model. Use the [2007 dimensions](https://www.carexpert.com.au/renault/master/2007-2-5l-panel-van-fwd-diesel-manual-joaoo5am20080814) for the front and rear overhangs of 862 and 959 mm and tracks of 1740 and 1725 mm. Godot reports a roof at 2488 mm and tyre bottoms at 2 mm. Keep the host rolling radius and driving physics. Earlier downloads keep their original fit.
+
+The private medium-van recipe adjusts the overhangs and the panel between arches independently. It preserves the lower shell height through 850 mm and adds four recessed liners in the same surface. Bob reports 51,397 triangles, 425 boundary edges and 169 non-manifold edges. The revised return sits 81 mm further inboard than the first trial to keep it behind the sill. The steel faces have twelve simulated vents. One shared mesh replaces the five spokes, hub and rim parts at each pivot. Door seams, white glare and opaque glass still limit the rating.
+
+Checked seven fixed game views at 960 × 760 and both ends with active lamps. At the side camera's 760/5.3 pixels per metre, sample the upper half of the 368–397 mm ring around each hub. OpenCV grayscale values above 120 dropped from 493 front and 464 rear to zero and one. The local gallery passed all 25 selections with both the original and revised van, including cockpit switching. The revised body also passed the 5 mm wheel envelope check through ±33 degrees and backing and roof ray tests.
+
+Linux Radeon Compatibility comparison on the same revised body, switching only between camper and steel rim parts. Four fixed views, eight interleaved blocks per view, 18 warmup and 64 measured frames per block. Reversed the order for the second run. The two runs total 4096 measured frames. Draw counts fell by 70 side-on and 56 elsewhere. Rendered primitives increased by 484–2480 per view.
+
+| View | First median ms, camper → steel | Reversed median ms, camper → steel |
+| --- | ---: | ---: |
+| Side | 6.420 → 6.415 | 6.503 → 6.416 |
+| Front oblique | 8.484 → 8.389 | 8.386 → 8.326 |
+| Rear oblique | 7.722 → 7.699 | 7.704 → 7.686 |
+| Opposite side at night | 8.973 → 8.929 | 8.955 → 8.918 |
+
+The first side mean increased from 6.208 to 6.273 ms. The other seven means fell. These small differences do not establish an improvement on a moving route or on Windows.

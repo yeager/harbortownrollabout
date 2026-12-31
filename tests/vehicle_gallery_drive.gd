@@ -27,7 +27,7 @@ func check_roadside_flash(game, finish: ShaderMaterial) -> bool:
 	game.local_bodies.update(game)
 	return matched
 
-func local_wheels_clear(game, include_rear: bool, rally: bool = false) -> bool:
+func local_wheels_clear(game, include_rear: bool, check_liners: bool = false) -> bool:
 	# Enclose each spinning wheel throughout the normal +/-33 degree steering range.
 	var panels: Array = game.local_bodies.shell.find_children("*", "MeshInstance3D", true, false)
 	if panels.size() != 1 or game.front_knuckles.size() != 2:
@@ -37,8 +37,8 @@ func local_wheels_clear(game, include_rear: bool, rally: bool = false) -> bool:
 	var faces := inverse * panel.global_transform * panel.mesh.get_faces()
 	if faces.is_empty():
 		return false
-	var shell := TriangleMesh.new() if rally else null
-	if rally and not shell.create_from_faces(faces):
+	var shell := TriangleMesh.new() if check_liners else null
+	if check_liners and not shell.create_from_faces(faces):
 		return false
 	var pivots: Array = game.front_knuckles.duplicate()
 	if include_rear:
@@ -62,7 +62,7 @@ func local_wheels_clear(game, include_rear: bool, rally: bool = false) -> bool:
 				var angle := minf(deg_to_rad(33.0), atan2(rolling, lateral)) if steers else 0.0
 				reach = maxf(reach, lateral * cos(angle) + rolling * sin(angle))
 				radius = maxf(radius, p.length() if steers else rolling)
-		if rally:
+		if check_liners:
 			# Check both the recessed backing and curved roof at three stations.
 			if radius < .292 or reach < (.23 if steers else .1):
 				return false
@@ -985,9 +985,20 @@ func check_driving(game) -> void:
 						return
 					zones.append(bounds)
 			print("Driving local body ",local_keys[run_index])
+			var van := local_keys[run_index] == "vang" and game.local_bodies.shell.find_child("Medium panel van",true,false) != null
 			for cockpit in [false, true, false]:
 				game.cockpit_view = cockpit
 				game.local_bodies.update(game)
+				if van:
+					if game.local_bodies.van_rims.size() != 4:
+						printerr("Panel van needs four steel rims")
+						quit(1)
+						return
+					for rim in game.local_bodies.van_rims:
+						if rim.visible == cockpit or rim.mesh.get_surface_count() != 1:
+							printerr("Check panel van rim visibility and surface count")
+							quit(1)
+							return
 				if local_keys[run_index] in ["muscleb", "muscleh"]:
 					assert(game.local_bodies.coupe_wheels.size() == 4)
 					for wheel in game.local_bodies.coupe_wheels:
@@ -1018,8 +1029,18 @@ func check_driving(game) -> void:
 				quit(1)
 				return
 			var truck := local_keys[run_index] in ["fire", "redg9", "redx9", "fireiq"]
-			if rally or truck or local_keys[run_index] in ["classs", "muscleb", "muscleh"]:
-				if not local_wheels_clear(game, local_keys[run_index] != "classs", rally):
+			if van:
+				for pivot: Node3D in game.player_wheels:
+					var centre: Vector3 = game.ambulance.to_local(pivot.global_position)
+					var front := centre.z < 0
+					var target := Vector3(signf(centre.x) * (.87 if front else .8625), .367, -1.8375 if front else 1.7405)
+					var rim := pivot.get_node_or_null("Pressed steel van rim") as MeshInstance3D
+					if not rim or not rim.is_visible_in_tree() or centre.distance_to(target) > .0005:
+						printerr("Incorrect panel van track, wheelbase or steel face")
+						quit(1)
+						return
+			if van or rally or truck or local_keys[run_index] in ["classs", "muscleb", "muscleh"]:
+				if not local_wheels_clear(game, local_keys[run_index] != "classs", rally or van):
 					printerr("Insufficient wheel clearance on ", local_keys[run_index])
 					quit(1)
 					return
