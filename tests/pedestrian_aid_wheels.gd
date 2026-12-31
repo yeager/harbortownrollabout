@@ -55,6 +55,13 @@ func check_wheels(game: Node3D, aids: Array[Dictionary]) -> bool:
 			printerr(item.actor.name, " needs four wheel pivots")
 			return false
 		var solid: bool = item.actor.find_child("Shopping bag", true, false) != null
+		var grip: Vector3 = item.actor.get_meta("aid_right_grip")
+		var arms: Array = item.actor.get_meta("arms")
+		for side in 2:
+			var target: Vector3 = item.actor.to_global(grip * Vector3(-1 if side == 0 else 1, 1, 1))
+			if arms[side].get_child(1).global_position.distance_to(target) > .02:
+				printerr(item.actor.name, " must hold both handles before walking")
+				return false
 		for pivot: Node3D in item.wheels:
 			if not check_dish(pivot):
 				printerr(item.actor.name, " needs five spokes attached to each wheel pivot")

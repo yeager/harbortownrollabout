@@ -26362,6 +26362,8 @@ func _equip_walker(scene: PackedScene, pace: float, stretch: Vector2, right_grip
 	for shoulder: Node3D in person.get_meta("arms"):
 		var palm := shoulder.get_child(1) as MeshInstance3D
 		palm.mesh = preload("res://characters/GrippingHand.obj")
+	# Seat both hands before the menu or a paused first frame can show the resting pose.
+	_animate_steps(person, 0.0, 0.0, true, float(neighbour.phase) / TAU)
 
 func _fit_stroller_parking_brake(aid: Node3D) -> void:
 	var pedal := aid.find_child("Rear brake pedal", true, false) as MeshInstance3D

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit both hands before pedestrians start walking](model-reviews/walking-aid-wheels.md#initial-hand-contact). Verify all four palms and record the rejected zipper batching trial.
 - [x] [Remove superseded vehicle choices from 12 local gallery cards](model-reviews/local-bodies.md#replacement-cards). Keep distinct additions and verify local and standard drives.
 - [x] [Reduce wheel draws for the stroller and rollator](model-reviews/walking-aid-wheels.md) and check the five spokes on every moving axle.
 - [x] [Compare joint reuse on a drive](test-reviews/pedestrian-update-attribution-20261227.md#joint-reuse-trials). Keep the original solver and check cuff alignment on both legs.
