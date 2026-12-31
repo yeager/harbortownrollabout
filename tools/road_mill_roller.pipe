@@ -1,0 +1,2 @@
+# Axle along Bob Z. The mounting boss reaches 6 mm into the frame.
+Roller = revolve([(.029,-.021),(.029,-.013),(.072,-.013),(.075,-.010),(.075,.006),(.071,.010),(.054,.010),(.050,.005),(.037,.005),(.034,.012),(.030,.016)],segs=16) | smooth(angle=36) | mat("Roller steel",color=(1,1,1),roughness=.54,metallic=.24)

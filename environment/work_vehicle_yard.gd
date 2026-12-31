@@ -2870,6 +2870,9 @@ func build_milling_machine(parent: Node3D) -> void:
 		for cell in range(3):
 			_box(lamp,"Mill forward lamp LED %s" % cell,Vector3(.048,.089,.012),Vector3((cell-1)*.059,0,-.075),WHITE)
 	_build_mill_operator_station(parent)
+	var roller_scene := preload("res://environment/road_mill_roller.glb").instantiate()
+	var roller_mesh := (roller_scene.find_child("Roller", true, false) as MeshInstance3D).mesh
+	roller_scene.free()
 	for side in [-1,1]:
 		_warning_beacon(parent, Vector3(side*.91,3.095,-.05))
 	for side in [-1,1]:
@@ -2880,7 +2883,7 @@ func build_milling_machine(parent: Node3D) -> void:
 			pod.name = "Crawler unit %s %s" % [side, z]
 			pod.position = Vector3(side*.89,.3175,z)
 			parent.add_child(pod)
-			_build_milling_track(pod, side)
+			_build_milling_track(pod, side, roller_mesh)
 		_box(parent, "Intake surround", Vector3(.026,.55,1.76), Vector3(side*1.14,1.75,1.02), FRAME)
 		var fins := preload("res://environment/road_mill_louvers.glb").instantiate()
 		fins.name = "Cooling fins %s" % side
@@ -2965,7 +2968,7 @@ func _build_mill_operator_station(parent: Node3D) -> void:
 		for rib in range(3):
 			_box(ladder, "Step grip rib", Vector3(.013,.012,.44), Vector3((rib-1)*.067,height+.032,0), FRAME)
 
-func _build_milling_track(pod: WorkBeltLoop, side: float) -> void:
+func _build_milling_track(pod: WorkBeltLoop, side: float, roller_mesh: Mesh) -> void:
 	const END := .61
 	const SHOE := Vector3(.47,.055,.119)
 	pod.straight_length = 2 * END
@@ -2979,10 +2982,17 @@ func _build_milling_track(pod: WorkBeltLoop, side: float) -> void:
 		pod.drums.append(sprocket)
 	for i in range(36):
 		pod.links.append(_box(pod, "Track shoe", SHOE, Vector3.ZERO, FRAME))
-	pod.support_roller_radius = .136
+	# Five 150 mm rollers clear both sprockets and touch the inside of the shoes.
+	pod.support_roller_radius = .075
+	var axle_y := -pod.drum_radius + SHOE.y * .5 + pod.support_roller_radius
 	for index in range(5):
-		var roller := _pivot(pod, "Support roller %d" % index, Vector3(side*.215,-.128,(index-2)*.22))
-		_cylinder(roller, "Lower support roller", pod.support_roller_radius,.055,Vector3.ZERO,FRAME,Vector3.RIGHT)
+		var axle := Vector3(side * .225, axle_y, (index - 2) * .16)
+		var roller := _pivot(pod, "Support roller %d" % index, axle)
+		var wheel := MeshInstance3D.new()
+		wheel.name = "Lower support roller"
+		wheel.mesh = roller_mesh
+		wheel.quaternion = Quaternion(Vector3.UP, Vector3.RIGHT * side)
+		roller.add_child(wheel)
 		pod.support_rollers.append(roller)
 	pod.advance(0.0)
 

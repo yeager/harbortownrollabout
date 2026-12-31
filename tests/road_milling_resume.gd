@@ -97,6 +97,7 @@ func verify() -> void:
 	var roller_radii: Dictionary[Node3D, float] = {}
 	for track in game.mill_tracks:
 		assert(track.drums.size() == 2 and track.support_rollers.size() == 5)
+		check_roller_clearances(track)
 		for wheel: Node3D in track.drums:
 			roller_radii[wheel] = track.drum_radius
 		for wheel: Node3D in track.support_rollers:
@@ -361,3 +362,22 @@ func check_belt_links(game: Node3D) -> void:
 		for roller in loop.drums + loop.support_rollers:
 			roller.transform = roller_poses[roller]
 	reference.free()
+
+
+func check_roller_clearances(track: Node3D) -> void:
+	var shoe := track.moving_links.mesh as BoxMesh
+	var contact_y: float = -track.drum_radius + shoe.size.y * .5
+	for roller: Node3D in track.support_rollers:
+		var wheel := roller.get_node("Lower support roller") as MeshInstance3D
+		var radius := wheel.mesh.get_aabb().size.x * .5
+		assert(is_equal_approx(radius, track.support_roller_radius))
+		assert(is_equal_approx(roller.position.y - radius, contact_y))
+		assert(wheel.basis.y.x * signf(track.position.x) > .999)
+		for neighbour: Node3D in track.support_rollers:
+			if neighbour != roller:
+				assert(neighbour.position.distance_to(roller.position) > 2.0 * radius)
+		for end: Node3D in track.drums:
+			var sprocket := end.get_node("Track sprocket") as MeshInstance3D
+			var centre_distance := Vector2(end.position.y, end.position.z).distance_to(
+				Vector2(roller.position.y, roller.position.z))
+			assert(centre_distance > radius + sprocket.mesh.get_aabb().size.x * .5)
