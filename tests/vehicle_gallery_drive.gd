@@ -1306,6 +1306,12 @@ func check_driving(game) -> void:
 				quit(1)
 				return
 		game.start_button.pressed.emit()
+		if index == game.CLASSIC_CRUISER and not local_keys.is_empty():
+			var coupe := game.vehicle_model.find_child("Glazed classic coupe", true, false) as MeshInstance3D
+			if coupe and not check_classic_glazing(game, coupe):
+				printerr("Classic coupe glazing, driver sightline or grip failed")
+				quit(1)
+				return
 		if index == game.MUSCLE_COUPE and not local_keys.is_empty():
 			check_low_coupe_driver(game, local_keys[run_index])
 		if index == game.CLASSIC_FASTBACK and not check_fastback_dials(game.vehicle_model):
@@ -3506,3 +3512,40 @@ func check_low_coupe_driver(game, key: String) -> void:
 	game.play_as_alma = original
 	game._apply_player_appearance()
 	game._refresh_ui()
+
+func check_classic_glazing(game, coupe: MeshInstance3D) -> bool:
+	var rim := game.cabin_wheel.find_child("Cruiser steering rim", true, false) as MeshInstance3D
+	if not rim or not rim.layers or not rim.is_visible_in_tree() or coupe.mesh.get_surface_count() < 2:
+		return false
+	var pane := coupe.get_active_material(1) as StandardMaterial3D
+	if not pane or pane.transparency not in [BaseMaterial3D.TRANSPARENCY_ALPHA, BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS] or pane.albedo_color.a >= .6:
+		return false
+	var shell := TriangleMesh.new()
+	var glass_start: int = coupe.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX].size()
+	var glass_end: int = glass_start + coupe.mesh.surface_get_arrays(1)[Mesh.ARRAY_INDEX].size()
+	if not shell.create_from_faces(coupe.mesh.get_faces()):
+		return false
+	var original: bool = game.play_as_alma
+	var valid := true
+	for alma in [false, true]:
+		game.play_as_alma = alma
+		game._apply_player_appearance()
+		game._refresh_ui()
+		var driver: Node3D = game.road_driver
+		var eye := coupe.to_local(driver.get_node("Face").to_global(Vector3(0, .0139, -.1073)))
+		var hair := driver.get_node("Hair") as MeshInstance3D
+		var head := (coupe.global_transform.affine_inverse() * hair.global_transform) * hair.get_aabb()
+		var roof := shell.intersect_ray(head.get_center(), Vector3.UP)
+		valid = valid and not roof.is_empty() and roof.position.y > head.end.y + .025
+		for direction: Vector3 in [Vector3.FORWARD, Vector3.BACK]:
+			var hit := shell.intersect_ray(eye, direction)
+			valid = valid and not hit.is_empty() and hit.face_index * 3 >= glass_start and hit.face_index * 3 < glass_end
+		var arms: Array = driver.get_meta("arms")
+		for i in 2:
+			var hand: Node3D = arms[i].get_node("Hand")
+			var grip: Vector3 = game.cabin_wheel.to_global(Vector3.RIGHT * game.grip_radius * (-1 if i == 0 else 1))
+			valid = valid and hand.to_global(game.PALM_GRIP).distance_to(grip) < .005
+	game.play_as_alma = original
+	game._apply_player_appearance()
+	game._refresh_ui()
+	return valid

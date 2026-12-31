@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit wraparound glass to the local classic coupe](model-reviews/local-bodies.md#classic-coupe-glazing). Verify both drivers, steering wheel visibility, grip and roof clearance.
 - [x] [Keep the green tractor in winter](model-reviews/local-bodies.md#green-tractor-in-winter). Check hydraulic mounts, spinner clearance and the vintage fallback.
 - [x] [Refit the local ambulance van](model-reviews/local-bodies.md#ambulance-van). Straighten side markings and verify wheel clearance, steering, lights and cockpit switching.
 - [x] [Refit the conversion van wheels and glazing](model-reviews/local-bodies.md#conversion-van-wheels-and-glazing). Check the steering envelope, liners, rear reflections and draw cost.

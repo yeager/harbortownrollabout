@@ -256,7 +256,15 @@ func fit(game) -> void:
 		"monsterst": -.085, "vanp": -.10, "wagon": -.13, "rallyec": -.14, "red": -.255,
 		"x5": -.13, "e30": -.065, "turboj": -.166, "orange": -.058, "patrol": -.055,
 	}.get(key,0.0)
-	if vintage:
+	var glazed_classic := key == "classs" and mesh.name == &"Glazed classic coupe"
+	if glazed_classic:
+		# Align the driver with the passenger bench and the controls with the new cowl.
+		seat_adjustment = 0.0
+		for control: Node3D in [game.cabin_wheel, model.find_child("Steering column", true, false)]:
+			var movement: Vector3 = game.ambulance.global_basis * Vector3(0, -.035, .21)
+			controls.append({"node":control, "rest":control.position,
+					"offset":control.get_parent_node_3d().global_basis.inverse() * movement})
+	elif vintage:
 		seat_back = .30
 		for control: Node3D in [game.cabin_wheel, model.find_child("Steering column", true, false)]:
 			controls.append({"node":control, "rest":control.position, "offset":Vector3(0, -.17, -.28)})
@@ -305,7 +313,7 @@ func fit(game) -> void:
 				continue
 		if key == "refusev" and part.find_parent("LoadingCombPivot"):
 			continue
-		if vintage and (game.cabin_wheel.is_ancestor_of(part) or part.name == &"Steering column"):
+		if (vintage or glazed_classic) and (game.cabin_wheel.is_ancestor_of(part) or part.name == &"Steering column"):
 			continue
 		if not vintage and game.player_wheels.any(func(w): return w.is_ancestor_of(part)):
 			var trim := part.name.begins_with("Wheel hub") or part.name.begins_with("Wheel bolt")
