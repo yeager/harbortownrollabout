@@ -2780,6 +2780,8 @@ func _save_checkpoint() -> void:
 		}
 		var workplace := workplace_activities.checkpoint(self)
 		if not workplace.is_empty(): road_checkpoint["workplace_activity_v1"] = workplace
+		if not local_bodies.selected.is_empty():
+			road_checkpoint["local_bodies_v1"] = local_bodies.checkpoint(_fleet_keys)
 		CheckpointVehicles.stamp(road_checkpoint, VEHICLE_SCENES_ALL)
 		road_checkpoint["fleet_parked_v1"] = _fleet_parked_snapshot()
 		if fleet_apron_route and fleet_apron_route.cursor > 0 and fleet_apron_route.cursor < fleet_apron_route.count:
@@ -37071,6 +37073,7 @@ func _build_overlay() -> void:
 			if had_focus and not tile.visible and category_tabs.visible:
 				category_tabs.get_child(-1).grab_focus()
 		)
+	local_bodies.restore(road_checkpoint.get("local_bodies_v1"), _fleet_keys)
 	_mark_selected_vehicle(_road_card(vehicle_index))
 	category_tabs.columns = 6
 	category_tabs.add_theme_constant_override("h_separation", 6)
@@ -39108,6 +39111,7 @@ func _resume_road_checkpoint() -> void:
 	map_goal_address = {}
 	_restore_gravel_progress()
 	restoring_radio = true
+	local_bodies.restore(road_checkpoint.get("local_bodies_v1"), _fleet_keys)
 	_on_vehicle_selected(road_checkpoint.vehicle)
 	# A resumed drive starts without emergency alerts; civilian engine preferences persist.
 	lights_on = false
@@ -40150,6 +40154,10 @@ func _select_player_profile(alma: bool, separate: bool) -> void:
 		var config := ConfigFile.new()
 		config.load(SETTINGS_PATH)
 		_load_player_progress(config, _profile_section())
+		var previous_body: String = local_bodies.selected.get(vehicle_index, "")
+		local_bodies.restore(road_checkpoint.get("local_bodies_v1"), _fleet_keys)
+		if previous_body != local_bodies.selected.get(vehicle_index, ""):
+			_load_vehicle_model()
 		_restore_gravel_progress()
 		var saved_harvest: Variant = road_checkpoint.get("kornvik_harvest")
 		harvest_landmark.restore(saved_harvest if saved_harvest is Dictionary else {}, false)

@@ -154,6 +154,7 @@ var rolling: Array[Dictionary] = []
 var controls: Array[Dictionary] = []
 var patrol_wheels: Array[Dictionary] = []
 var selected := {}
+var alternatives := {}
 var shell: Node3D
 var stock: Array[Dictionary] = []
 var finish: ShaderMaterial
@@ -191,16 +192,41 @@ func configure(tile: Button, id: int) -> void:
 	cycle.size = Vector2(49,32)
 	cycle.add_theme_font_size_override("font_size",12)
 	tile.add_child(cycle)
-	cycle.text = "1/%d ↻" % choices.size()
+	alternatives[id] = {"tile": tile, "choices": choices, "pictures": pictures}
+	_show_choice(id, 0)
 	cycle.pressed.connect(func():
 		if tile.disabled:
 			return
-		var i := (choices.find(selected[id])+1) % choices.size()
-		selected[id] = choices[i]
-		tile.icon = pictures[i]
-		cycle.text = "%d/%d ↻" % [i+1,choices.size()]
+		_show_choice(id, (choices.find(selected[id]) + 1) % choices.size())
 		tile.pressed.emit()
 	)
+
+
+func _show_choice(id: int, index: int) -> void:
+	var entry: Dictionary = alternatives[id]
+	var tile: Button = entry.tile
+	selected[id] = entry.choices[index]
+	tile.icon = entry.pictures[index]
+	tile.get_node("Body").text = "%d/%d ↻" % [index + 1, entry.choices.size()]
+
+
+# Save stable names. Card positions and the set of installed files can change.
+func checkpoint(keys: PackedStringArray) -> Dictionary:
+	var result := {}
+	# A card may have only one installed body today and more on the next run.
+	for id: int in selected:
+		if BODIES[id].size() > 1:
+			result[keys[id]] = selected[id]
+	return result
+
+
+func restore(saved: Variant, keys: PackedStringArray) -> void:
+	for id: int in alternatives:
+		var key: Variant = saved.get(keys[id]) if saved is Dictionary else null
+		var choices: Array = alternatives[id].choices
+		# Only an installed choice for this specific card may reach the loader.
+		var index := choices.find(key) if key is String else -1
+		_show_choice(id, maxi(0, index))
 
 
 func fit(game) -> void:

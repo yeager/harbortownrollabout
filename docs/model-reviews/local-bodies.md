@@ -692,7 +692,7 @@ All eight paired start and end captures matched byte for byte. Scene draw totals
 
 ## Parking a fitted road vehicle
 
-The player can leave a fitted car, pickup or van and see the same exterior in the parking space. The parking copy shares the body mesh and textures. It keeps the fitted wheels and the optional police roof bar, with independent lamp settings so braking or reversing cannot leave the parked lenses lit. The standard parking footprint and door logic remain in use. This applies after parking within the session. Untouched bays and reloads can still show the original model. The ambulance, fire vehicles, tractors, refuse truck and monster truck retain the previous parking system.
+The player can leave a fitted car, pickup or van and see the same exterior in the parking space. The parking copy shares the body mesh and textures. It keeps the fitted wheels and the optional police roof bar, with independent lamp settings so braking or reversing cannot leave the parked lenses lit. The standard parking footprint and door logic remain in use. This applies after parking within the session. Untouched bays can still show the original model. See [restoring local vehicle choices](#restoring-local-vehicle-choices) for checkpoint behaviour. The ambulance, fire vehicles, tractors, refuse truck and monster truck retain the previous parking system.
 
 On Linux with the private pairs installed, run the vehicle gallery with `-- --local-bodies`. It checks the parked mesh, wheel positions and idle lamps after both cockpit and exterior use. A separate street test exited from the cockpit and re-entered each of 28 choices on 18 cards at the same road position. Compare 56 pairs of driven and parked images in two fixed views. The retained police bar and estate lettering are visible. The idle images differ slightly from the driving views, including the rear lamps.
 
@@ -703,3 +703,13 @@ Compare the existing and reordered first body surface for 34 local models across
 Run the pinned Linux build on Radeon OpenGL Compatibility at 960 × 760 with vsync off and fixed 60 Hz simulation steps. Hold the city still and replay 20 moving poses after six settle frames per block in ABBA BAAB order from front and rear angles. Compare median block means within each view. Require equal draw totals per view, identical start and end images, lower time in both views and at least 3% reduction across their combined times for every use of a file.
 
 Sixteen files passed, saving 2,389,784 bytes. The median reduction across this selected subset was 8.2% (range 4.1–15.1%). The test does not measure citywide FPS or Windows performance. The shared SUV stayed unchanged because the police fit did not repeat the civilian gain. Three choices had capture differences and kept their originals. The private replay folder retains the source copies and individual results.
+
+## Restoring local vehicle choices
+
+Store the body choice for each multi-body card in the road checkpoint. Use the same stable vehicle key as the rest of the checkpoint and an installed body name. Neither the order of the previews nor the number of installed variants is a save identifier. Only names from the current card's installed list can be restored. An older save, missing model, wrong type or name from another card falls back to the first installed choice. With no local pairs the regular vehicle remains available.
+
+Run `tests/profile_resume.gd` with `-- --local-bodies` in a fresh profile with the local pairs. Choose the second police SUV and third coupe, leave the coupe, save on foot, switch profiles and change the preview before continuing. Check the restored icon, counter, parked body, re-entry and invalid choices. Run the ordinary profile scenario without local assets as well.
+
+Three separate Linux launches saved on foot beside the yellow coupe, restored it with the counter at 3/3, and reopened the same checkpoint with that GLB absent from a separate test directory. The first installed coupe appeared at 1/2. Both 960 × 760 captures showed the player beside the car.
+
+This restores the gallery choices and the active vehicle on foot or behind the wheel. Other bays still need their own parked geometry when loading an entire fleet.

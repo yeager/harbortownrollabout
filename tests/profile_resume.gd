@@ -2,7 +2,9 @@ extends SceneTree
 ## Run with an isolated user data directory, starting without saved progress.
 
 func _initialize() -> void:
-	if "--recover-saved-position" in OS.get_cmdline_user_args():
+	if "--local-bodies" in OS.get_cmdline_user_args():
+		check_local_bodies.call_deferred()
+	elif "--recover-saved-position" in OS.get_cmdline_user_args():
 		check_position_recovery.call_deferred()
 	else:
 		check_profiles.call_deferred()
@@ -384,4 +386,57 @@ func check_profiles() -> void:
 		game._help_at_target()
 	assert(game.mode == "complete" and game.wallet == coins_before_patrol + 30 and game.road_checkpoint.is_empty())
 	print("Continue restored the parked police motorcycle and resumed the patrol with no duplicate payment.")
+	game._finish_quit(false)
+
+func check_local_bodies() -> void:
+	var game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	while not is_instance_valid(game.start_button):
+		await process_frame
+	game.set_process(false)
+	game.traffic_data.clear()
+	game._select_player_profile(false, true)
+	var id: int = game.PORSCHE
+	var card: Button = game.vehicle_selector.get_child(game._road_card(id))
+	var cycle := card.get_node("Body") as Button
+	var police: Button = game.vehicle_selector.get_child(game._road_card(game.XC60_POLICE))
+	police.get_node("Body").pressed.emit()
+	cycle.pressed.emit()
+	cycle.pressed.emit()
+	var picture := card.icon
+	assert(game.local_bodies.selected[id] == "citrine")
+	game.start_button.pressed.emit()
+	game.ambulance.position = Vector3(28, game._surface_height(28, 0), 0)
+	game.ambulance.rotation.y = .3
+	game._change_seat()
+	assert(game.walker.visible)
+	game._save_checkpoint()
+	var key: String = game._fleet_keys[id]
+	assert(game.road_checkpoint.local_bodies_v1[key] == "citrine")
+	# Preserve a sole installed option if more bodies are added next launch.
+	var partial := preload("res://scripts/local_vehicle_bodies.gd").new()
+	partial.selected[id] = "citrine"
+	assert(partial.checkpoint(game._fleet_keys)[key] == "citrine")
+	game.mode = "menu"
+	game._select_player_profile(true, true)
+	assert(game.local_bodies.selected[id] == "wing" and card.icon != picture)
+	assert(game.local_bodies.selected[game.XC60_POLICE] == "patrol")
+	game._select_player_profile(false, true)
+	assert(game.local_bodies.selected[id] == "citrine" and card.icon == picture)
+	assert(game.local_bodies.selected[game.XC60_POLICE] == "x5")
+	# A preview change cannot rewrite a saved drive.
+	cycle.pressed.emit()
+	assert(game.local_bodies.selected[id] == "wing")
+	game._resume_road_checkpoint()
+	var parked: Node3D = game.parked_cars[id]
+	assert(game.walker.visible and parked.visible)
+	assert(parked.get_node("Parked exterior").find_child("Citrus coupe", true, false).is_visible_in_tree())
+	assert(card.icon == picture and cycle.text.begins_with("3/3"))
+	game._change_seat()
+	assert(game.ambulance.visible and not game.walker.visible)
+	assert(game.local_bodies.shell.find_child("Citrus coupe", true, false).is_visible_in_tree())
+	for invalid in [null, 8, {}, {key: "x5"}, {key: "missing"}, {key: []}]:
+		game.local_bodies.restore(invalid, game._fleet_keys)
+		assert(game.local_bodies.selected[id] == "wing" and cycle.text.begins_with("1/3"))
+	print("Restored local choices, gallery pictures, parked exterior and re-entry across profiles.")
 	game._finish_quit(false)
