@@ -152,6 +152,7 @@ The first pass used host proportions. The revision moved wheel carriers, adjuste
 
 | ID | Reference | Game | Published | Δ L / H / span | Scope |
 |---|---|---|---|---|---|
+| blower | [1970 Dodge Charger](<https://kurumacatalog.com/wp-content/uploads/2021/05/1970_Dodge_Charger_catalog.pdf#page=5>) | 5315 / 1935 / 1359 / 2972 | 5314 / 1935 / 1359 / 2972 | +1 / 0 / 0 | [Modified intake](local-bodies.md#supercharged-coupe). Front and rear tracks 1511 and 1504 mm. |
 | car1w | [Volvo 242 DL](<https://historicdb.fia.com/sites/default/files/car_attachment/1601043001/homologation_form_number_5626_group_1.pdf#page=5>) | 4898 / 1867 / 1440 / 2640 | 4898 / 1710 / 1440 / 2640 | +0 / +0 / +0 | FIA homologation 5626. Interpreted as mm using parallel inch column. Bumpers can vary by market. |
 | classs | [1956 Chevrolet Bel Air sport coupe](<https://over-drive-magazine.com/wp-content/uploads/2023/05/1956-Chevrolet-Factory-Specifications-1-54.pdf#page=6>) | 5017 / 1872 / 1542 / 2921 | 5017 / 1872 / 1542 / 2921 | +0 / +0 / +0 | Factory 2154/2454 row. Length 197.5 in, maximum body width 73.7 in, unloaded roof 60.7 in, wheelbase 115 in. Front and rear tracks 58.0 and 58.9 in. |
 | e30 | [BMW M3 E30 1986–1990](<https://www.ausmotive.com/downloads/BMW/M3-tech-specs-25yrs.pdf#page=1>) | 4345 / 1761 / 1370 / 2562 | 4345 / 1680 / 1370 / 2562 | +0 / +0 / +0 | [Revised local coupe](local-bodies.md#red-coupe-wheels). Body width 1680 below mirrors. Base model benchmark. |

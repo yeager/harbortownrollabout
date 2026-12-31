@@ -15,7 +15,7 @@ const BODIES := {
 	0: ["", "medkl"], 2: ["fire", "redg9", "redx9", ""], 3: ["x5", ""],
 	6: ["e30", ""], 8: ["", "orange", "turboj"], 12: ["patrol", "x5", ""], 13: ["wing", ""],
 	17: ["", "monsterst"], 21: ["", "gtpy", "rtea"], 27: ["", "rallyec"],
-	7: ["", "car1w", "silverm"], 19: ["", "classs"], 81: ["", "muscleb", "muscleh"], 82: ["", "truck2"],
+	7: ["", "car1w", "silverm"], 19: ["", "classs"], 81: ["", "muscleb", "muscleh", "blower"], 82: ["", "truck2"],
 	24: ["refusev", ""], 53: ["vanp", "vang", ""],
 	30: ["wagon", ""], 36: ["fireiq", ""], 45: ["sun", ""], 69: ["", "hatch"], 72: ["", "slate"], 84: ["red", ""],
 }
@@ -24,6 +24,7 @@ var folder := OS.get_environment("HARBORTOWN_VEHICLE_BODIES") if OS.has_feature(
 # Centreline shift in pixels, then brake, indicator and reverse rectangles.
 # Each rectangle gives distance from the centreline, Y from top and half extents.
 const REAR_LAMPS := {
+	"blower": [0, Vector4(181,315,75,12), Vector4(283,315,23,11), Vector4(229,469,14,12)],
 	"slate": [0, Vector4(226,242,49,10), Vector4(300,236,16,8), Vector4(159,246,12,7)],
 	"hatch": [0, Vector4(281,354,32,12), Vector4(298,328,16,8), Vector4(233,328,11,8)],
 	"sun": [0, Vector4(251,204,33,11), Vector4(296,214,9,7), Vector4(187,188,11,8)],
@@ -60,6 +61,7 @@ static func _rear_zone(rect: Vector4) -> Vector4:
 
 # Lens centre and radii on the front elevation. X spans -1 to 1, Y spans 0 to 1.
 const HEADLAMPS := {
+	"blower": Vector4(.65,.426,.057,.046),
 	"slate": Vector4(.627,.461,.104,.025),
 	"hatch": Vector4(.637,.402,.080,.056),
 	"sun": Vector4(.595,.484,.079,.047),
@@ -91,6 +93,7 @@ const HEADLAMPS := {
 	"monsterst": Vector4(.721,.551,.055,.043),
 }
 const FRONT := {
+	"blower": Vector2(.62,.178),
 	"slate": Vector2(.718,.49),
 	"hatch": Vector2(.69,.281),
 	"sun": Vector2(.645,.49),
@@ -243,7 +246,7 @@ func fit(game) -> void:
 	var conversion_van := key == "vanp"
 	var medical_van := key == "medkl" and mesh.name == &"Ambulance van"
 	var replace_wheels := sports_sedan or hatch or turbo_saloon or fastback or two_door or red_coupe or conversion_van or medical_van
-	if sports_sedan or hatch or medium_van or red_coupe or fastback or key == "wing" or FITS.has(key):
+	if key == "blower" or sports_sedan or hatch or medium_van or red_coupe or fastback or key == "wing" or FITS.has(key):
 		var fit: Vector3 = FITS.get(key, Vector3.ONE)
 		var radius: float = game.ambulance.to_local(game.player_wheels[0].global_position).y
 		body.scale = fit
@@ -278,12 +281,15 @@ func fit(game) -> void:
 				# Both tracks measure 57.5 inches on the 1988 sedan.
 				shift.x = signf(hub.x) * (57.5 * 0.0254 / 2.0) - hub.x
 				shift.z = signf(hub.z) * 1.385 - hub.z
-			elif key in ["muscleb", "muscleh"]:
+			elif key in ["muscleb", "muscleh", "blower"]:
 				# Optional 14 x 6 steel wheels have different front and rear tracks.
 				var inches := 59.3 if hub.z < 0.0 else 59.0
 				var rims := preload("res://scripts/coupe_wheel.gd")
 				if key == "muscleh":
 					inches = 61.2 if hub.z < 0.0 else 60.3
+				elif key == "blower":
+					inches = 59.5 if hub.z < 0.0 else 59.2
+					shift.z = signf(hub.z) * 1.486 - hub.z
 				shift.x = signf(hub.x) * (inches * 0.0254 / 2.0) - hub.x
 				var wheel := pivot.find_child("Tire and alloy*", true, false) as MeshInstance3D
 				if wheel:
@@ -299,9 +305,9 @@ func fit(game) -> void:
 	if key == "monsterst":
 		_fit_monster_truck(game, body, mesh)
 	var vintage := key == "rtea" and _fit_vintage_wheels(game, body)
-	seat_back = {"hatch": .09, "classs": .25, "muscleb": .19, "muscleh": .19}.get(key,0.0)
+	seat_back = {"hatch": .09, "classs": .25, "blower": .19, "muscleb": .19, "muscleh": .19}.get(key,0.0)
 	seat_adjustment = {
-		"slate": -.015, "hatch": -.064, "classs": -.20, "muscleb": -.012, "muscleh": -.046, "truck2": -.235,
+		"slate": -.015, "hatch": -.064, "classs": -.20, "blower": -.012, "muscleb": -.012, "muscleh": -.046, "truck2": -.235,
 		"car1w": -.09, "silverm": -.06,
 		"monsterst": -.085, "vanp": -.10, "wagon": -.13, "rallyec": -.14, "red": -.255,
 		"x5": -.13, "e30": -.065, "turboj": -.166, "orange": -.058, "patrol": -.055,
@@ -322,7 +328,7 @@ func fit(game) -> void:
 	elif seat_back > 0.0 and game.cabin_wheel:
 		var wheel: Node3D = game.cabin_wheel
 		var shift := Vector3(0, seat_adjustment, seat_back)
-		if key in ["muscleb", "muscleh"]:
+		if key in ["muscleb", "muscleh", "blower"]:
 			shift += Vector3(0, -.065, .21)
 		var offset: Vector3 = game.ambulance.global_basis * shift
 		controls.append({"node":wheel, "rest":wheel.position,
@@ -526,7 +532,7 @@ static func _body_finish(key: String, mesh: MeshInstance3D, mat: StandardMateria
 	coating.set_shader_parameter("front_offset", {
 		"monsterst":.039, "medkl":-.043, "redg9":-.018, "gtpy":-.039, "rtea":-.054, "refusev":.010,
 	}.get(key,0.0))
-	coating.set_shader_parameter("second_pair", {"hatch":.412, "e30":.662, "muscleh":.394}.get(key,0.0))
+	coating.set_shader_parameter("second_pair", {"hatch":.412, "e30":.662, "muscleh":.394, "blower":.494}.get(key,0.0))
 	# Keep the rearward tractor pods separate from the bonnet and tyres.
 	coating.set_shader_parameter("beam_depth", Vector2(.32,.40) if key == "rtea" else Vector2(-.01,.035 if key == "refusev" else .145))
 	coating.set_shader_parameter("signal_depth", {

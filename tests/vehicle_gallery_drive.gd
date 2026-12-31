@@ -1109,12 +1109,16 @@ func check_driving(game) -> void:
 				var panel := game.local_bodies.shell.find_child("Sports sedan", true, false) as MeshInstance3D
 				assert(panel and absf(panel.get_aabb().size.z - 5.096) < .005 and absf(panel.get_aabb().end.y - 1.51) < .005)
 				assert(absf(panel.get_aabb().size.x - 2.156) < .005)
+			if local_keys[run_index] == "blower":
+				var panel := game.local_bodies.shell.find_child("Supercharged coupe", true, false) as MeshInstance3D
+				assert(panel and absf(panel.get_aabb().size.z - 5.314) < .005)
+				assert(absf(panel.get_aabb().size.x - 1.935) < .005 and absf(panel.get_aabb().end.y - 1.359) < .005)
 			var split_finish := sports_sedan or hatch or two_door or red_coupe or conversion_van or fitted_ambulance
 			if (fitted_car or fitted_ambulance) and not local_wheels_clear(game, true, true, tyre_width * .5 - .0001, .40 if hatch else .45):
 				printerr("Check wheel clearance and liners on ", local_keys[run_index])
 				quit(1)
 				return
-			if fitted_car or local_keys[run_index] in ["silverm", "classs", "muscleb", "muscleh"]:
+			if fitted_car or local_keys[run_index] in ["silverm", "classs", "muscleb", "muscleh", "blower"]:
 				var corners := {}
 				for wheel: Node3D in game.player_wheels:
 					var hub: Vector3 = game.ambulance.to_local(wheel.global_position)
@@ -1133,6 +1137,8 @@ func check_driving(game) -> void:
 						expected = Vector2(.705 if hub.z < 0.0 else .715, 1.2365)
 					elif local_keys[run_index] == "classs":
 						expected = Vector2(.7366, 1.464943) if hub.z < 0.0 else Vector2(.74803, 1.456062)
+					elif local_keys[run_index] == "blower":
+						expected = Vector2(.75565 if hub.z < 0.0 else .75184, 1.486)
 					elif local_keys[run_index] == "muscleb":
 						expected = Vector2(.75311, 1.37088) if hub.z < 0.0 else Vector2(.7493, 1.44812)
 					elif local_keys[run_index] == "muscleh":
@@ -1294,7 +1300,7 @@ func check_driving(game) -> void:
 								printerr("Wheel rim needs a separate polished finish")
 								quit(1)
 								return
-				if local_keys[run_index] in ["muscleb", "muscleh"]:
+				if local_keys[run_index] in ["muscleb", "muscleh", "blower"]:
 					assert(game.local_bodies.coupe_wheels.size() == 4)
 					for wheel in game.local_bodies.coupe_wheels:
 						var rims := preload("res://scripts/coupe_wheel.gd")
@@ -1310,7 +1316,7 @@ func check_driving(game) -> void:
 						return
 			var optics: Vector4 = finish.get_shader_parameter("headlamps")
 			var extra: float = finish.get_shader_parameter("second_pair")
-			if optics.z <= 0.0 or optics.w <= 0.0 or (extra > 0) != (local_keys[run_index] in ["e30","muscleh","hatch"]):
+			if optics.z <= 0.0 or optics.w <= 0.0 or (extra > 0) != (local_keys[run_index] in ["e30","muscleh","blower","hatch"]):
 				printerr("Incorrect headlight layout on ", local_keys[run_index])
 				quit(1)
 				return
@@ -1334,8 +1340,8 @@ func check_driving(game) -> void:
 						printerr("Incorrect panel van track, wheelbase or steel face")
 						quit(1)
 						return
-			if van or rally or truck or local_keys[run_index] in ["classs", "muscleb", "muscleh"]:
-				if not local_wheels_clear(game, local_keys[run_index] != "classs", rally or van):
+			if van or rally or truck or local_keys[run_index] in ["classs", "muscleb", "muscleh", "blower"]:
+				if not local_wheels_clear(game, local_keys[run_index] != "classs", rally or van or local_keys[run_index] == "blower"):
 					printerr("Insufficient wheel clearance on ", local_keys[run_index])
 					quit(1)
 					return
@@ -3611,8 +3617,8 @@ func check_electric_pickup_seat(game, alma: bool) -> void:
 func check_low_coupe_driver(game, key: String) -> void:
 	var original: bool = game.play_as_alma
 	var driver: Node3D = game.road_driver
-	var floor_y := .30 if key == "muscleb" else .27
-	var roof_y := 1.29 if key == "muscleb" else 1.20
+	var floor_y := .30 if key in ["muscleb", "blower"] else .27
+	var roof_y := 1.29 if key in ["muscleb", "blower"] else 1.20
 	if key == "hatch":
 		roof_y = 1.34
 	elif key == "slate":
@@ -3633,8 +3639,8 @@ func check_low_coupe_driver(game, key: String) -> void:
 		var hair := driver.get_node("Hair") as MeshInstance3D
 		var head: AABB = inverse * hair.global_transform * hair.get_aabb()
 		assert(head.end.y < roof_y and head.end.y > roof_y - .15)
-		if key == "slate":
-			var panel := game.local_bodies.shell.find_child("Sports sedan", true, false) as MeshInstance3D
+		if key in ["slate", "blower"]:
+			var panel := game.local_bodies.shell.find_child("Sports sedan" if key == "slate" else "Supercharged coupe", true, false) as MeshInstance3D
 			var shell := TriangleMesh.new()
 			assert(shell.create_from_faces(inverse * panel.global_transform * panel.mesh.get_faces()))
 			for x in [head.position.x, head.get_center().x, head.end.x]:
