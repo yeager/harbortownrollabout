@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit the rally coupe cabin and wing](model-reviews/local-bodies.md#rally-coupe-cabin). Check the six panes, grip, wheel clearance, cockpit switching and grouped spokes.
+- [ ] Repeat the final rally comparison on an idle Radeon in the city. Refine the wing ends, auxiliary lamps and mudflaps.
 - [x] [Fit the red coupe cabin](model-reviews/local-bodies.md#red-coupe-cabin). Check both drivers, steering grip, six panes, lower panels and the waterfront preview.
 - [ ] Refine the red coupe bumper and arch lips. Measure the revised glass and steering costs on an idle Radeon.
 - [x] [Fit the turbo saloon cabin](model-reviews/local-bodies.md#turbo-saloon-cabin). Raise both drivers above the sill, fit six panes and verify steering, headroom and sightlines.

@@ -188,7 +188,7 @@ func check_local_steering(game, direction: int) -> void:
 	if not wheel:
 		local_failure(game, "missing steering wheel")
 		return
-	if game.local_bodies.shell.get_meta("body_key") in ["graphite", "pearl", "x5", "citrine", "patrol", "e30", "turboj"]:
+	if game.local_bodies.shell.get_meta("body_key") in ["graphite", "pearl", "x5", "citrine", "patrol", "e30", "turboj", "rallyec"]:
 		var arms: Array = game.road_driver.get_meta("arms")
 		for i in 2:
 			var hand: Node3D = arms[i].get_node("Hand")
@@ -429,6 +429,28 @@ func local_wheels_clear(game, include_rear: bool, check_liners: bool = false, ha
 				printerr("Local wheel envelope reaches shell triangle ", i / 3, " at hub ", hub)
 				return false
 	return true
+
+func check_rally_trim(pivot: Node3D, cockpit: bool) -> bool:
+	var trim := pivot.get_node_or_null("Rally wheel trim") as MeshInstance3D
+	if not trim or trim.visible == cockpit or not trim.layers or trim.mesh.get_surface_count() != 2:
+		return false
+	var combined := trim.mesh.get_faces()
+	var offset := 0
+	var inverse := pivot.global_transform.affine_inverse()
+	for surface in 2:
+		var pieces := pivot.find_children("Wheel spoke*" if surface == 0 else "Wheel bolt*", "MeshInstance3D", true, false)
+		if pieces.size() != (15 if surface == 0 else 5):
+			return false
+		for part: MeshInstance3D in pieces:
+			if (part.layers != 0) != cockpit or part.get_active_material(0) != trim.get_active_material(surface):
+				return false
+			var points := inverse * part.global_transform * part.mesh.get_faces()
+			for point in points:
+				if offset >= combined.size() or point.distance_to(combined[offset]) > .0005:
+					return false
+				offset += 1
+	return offset == combined.size()
+
 
 func check_red_coupe_size(game, panel: MeshInstance3D) -> bool:
 	var relative: Transform3D = game.ambulance.global_transform.affine_inverse() * panel.global_transform
@@ -1637,6 +1659,12 @@ func check_driving(game) -> void:
 			for cockpit in [false, true, false]:
 				game.cockpit_view = cockpit
 				game.local_bodies.update(game)
+				if rally and game.local_bodies.shell.find_child("Glazed rally coupe", true, false):
+					for pivot: Node3D in game.player_wheels:
+						if not check_rally_trim(pivot, cockpit):
+							printerr("Rally wheel trim changed geometry, finish or cockpit visibility")
+							quit(1)
+							return
 				if electric:
 					for pivot: Node3D in game.player_wheels:
 						var hub: Vector3 = game.ambulance.to_local(pivot.global_position)
@@ -1836,6 +1864,12 @@ func check_driving(game) -> void:
 				var rim_name := "Patrol steering rim" if index == game.XC60_POLICE else "Steering wheel rim"
 				if fitted and not check_driver_glazing(game, fitted, rim_name):
 					printerr("Check SUV seat height, passenger headroom and steering grip")
+					quit(1)
+					return
+			if local_keys[run_index] == "rallyec":
+				var rally_cab := game.local_bodies.shell.find_child("Glazed rally coupe", true, false) as MeshInstance3D
+				if rally_cab and not check_driver_glazing(game, rally_cab, "Steering wheel rim"):
+					printerr("Check rally coupe glazing, wing edge, headroom and steering grip")
 					quit(1)
 					return
 			if local_keys[run_index] == "turboj":
@@ -4227,6 +4261,12 @@ func check_driver_glazing(game, cab: MeshInstance3D, rim_name: String, glass_sur
 			var ceiling := shell.intersect_ray(box.get_center(), Vector3.UP)
 			if ceiling.is_empty() or ceiling.position.y < box.end.y + .025:
 				return false
+	if cab.name == &"Glazed rally coupe":
+		# Sample the fitted trailing edge across both supports and the centre.
+		for station in range(-7, 8):
+			var edge := shell.intersect_ray(Vector3(station * .1, 1.29, 2.2), Vector3.FORWARD)
+			if edge.is_empty() or absf(edge.position.z - 2.111) > .001:
+				return false
 	if cab.name == &"Turbo saloon":
 		# Check the lower corners where the first windscreen and side panes missed the pillars.
 		for angles in [Vector2(-59.5, -7.5), Vector2(35, -18.5), Vector2(35.5, -18.5), Vector2(36, -18.5)]:
@@ -4234,9 +4274,11 @@ func check_driver_glazing(game, cab: MeshInstance3D, rim_name: String, glass_sur
 			ray = ray.rotated(Vector3.UP, deg_to_rad(angles.x))
 			if shell.intersect_ray(Vector3(-.369, 1.198, .03), ray).is_empty():
 				return false
+	if cab.name in [&"Turbo saloon", &"Glazed rally coupe"]:
 		# The front headrests hide the rear panes from the driver.
+		var origin := Vector3(0, 1.15, .66) if cab.name == &"Glazed rally coupe" else Vector3(0, 1.22, .73)
 		for direction: Vector3 in [Vector3.BACK, Vector3.LEFT, Vector3.RIGHT]:
-			var rear_hit := shell.intersect_ray(Vector3(0, 1.22, .73), direction)
+			var rear_hit := shell.intersect_ray(origin, direction)
 			if rear_hit.is_empty() or rear_hit.face_index * 3 < glass_start or rear_hit.face_index * 3 >= glass_end:
 				return false
 	if cab.name == &"Medium panel van":
@@ -4263,7 +4305,7 @@ func check_driver_glazing(game, cab: MeshInstance3D, rim_name: String, glass_sur
 		var roof := shell.intersect_ray(head.get_center(), Vector3.UP)
 		valid = valid and not roof.is_empty() and roof.position.y > head.end.y + .025
 		var directions := [Vector3.FORWARD, Vector3.BACK]
-		if game.vehicle_index == game.DAM_PICKUP or cab.name in [&"Glazed silver sedan", &"Medium panel van", &"Patrol SUV", &"Red cross-spoke coupe", &"Turbo saloon", &"Citrus coupe", &"Graphite electric sedan", &"Pearl electric sedan", &"Fitted luxury SUV"]:
+		if game.vehicle_index == game.DAM_PICKUP or cab.name in [&"Glazed silver sedan", &"Medium panel van", &"Patrol SUV", &"Glazed rally coupe", &"Red cross-spoke coupe", &"Turbo saloon", &"Citrus coupe", &"Graphite electric sedan", &"Pearl electric sedan", &"Fitted luxury SUV"]:
 			# The headrest or cargo partition blocks a straight rearward ray.
 			directions = [Vector3.FORWARD, Vector3.LEFT, Vector3.RIGHT]
 		elif game.vehicle_index == game.CLASSIC_PICKUP:

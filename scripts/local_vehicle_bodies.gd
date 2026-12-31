@@ -233,6 +233,36 @@ func restore(saved: Variant, keys: PackedStringArray) -> void:
 		_show_choice(id, maxi(0, index))
 
 
+# Spokes and bolts are rigid in hub space. Keep the originals for cockpit view.
+func _fit_rally_trim(pivot: Node3D) -> void:
+	var combined := ImporterMesh.new()
+	var inverse := pivot.global_transform.affine_inverse()
+	var originals: Array[MeshInstance3D] = []
+	for pattern in ["Wheel spoke*", "Wheel bolt*"]:
+		var pieces := pivot.find_children(pattern, "MeshInstance3D", true, false)
+		if pieces.is_empty():
+			return
+		var surface := SurfaceTool.new()
+		var material: Material = pieces[0].get_active_material(0)
+		for part: MeshInstance3D in pieces:
+			if part.mesh.get_surface_count() != 1 or part.get_active_material(0) != material:
+				return
+			surface.append_from(part.mesh, 0, inverse * part.global_transform)
+			originals.append(part)
+		combined.add_surface(Mesh.PRIMITIVE_TRIANGLES, surface.commit_to_arrays(), [], {}, material)
+	for part in originals:
+		stock.append({"piece":part,"layers":part.layers,"shadow":part.cast_shadow,
+				"notify":part.is_transform_notification_enabled()})
+	var trim := MeshInstance3D.new()
+	trim.name = "Rally wheel trim"
+	combined.generate_lods(60.0, 0.0, [])
+	trim.mesh = combined.get_mesh()
+	trim.cast_shadow = originals[0].cast_shadow
+	trim.layers = originals[0].layers
+	pivot.add_child(trim)
+	fitted_wheel_parts.append(trim)
+
+
 func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	var game = city if parked_rig.is_empty() else parked_rig
 	plough_mount = null
@@ -396,8 +426,8 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	}.get(key,0.0)
 	var glazed_pickup := key == "crew" and mesh.mesh.get_surface_count() >= 4 and mesh.get_active_material(2) != null \
 			and mesh.get_active_material(2).resource_name == "Crew upholstery"
-	var glazed_car := (electric or key == "citrine" or red_coupe or turbo_saloon) and mesh.mesh.get_surface_count() == 3 and mesh.get_active_material(2) != null \
-			and mesh.get_active_material(2).resource_name in ["Pearl upholstery", "Graphite upholstery", "Citrus upholstery", "Red coupe upholstery", "Turbo column"]
+	var glazed_car := (electric or key in ["citrine", "rallyec"] or red_coupe or turbo_saloon) and mesh.mesh.get_surface_count() == 3 and mesh.get_active_material(2) != null \
+			and mesh.get_active_material(2).resource_name in ["Pearl upholstery", "Graphite upholstery", "Citrus upholstery", "Red coupe upholstery", "Turbo column", "Rally trim"]
 	var glazed_van := medium_van and mesh.mesh.get_surface_count() == 3 and mesh.get_active_material(2) != null \
 			and mesh.get_active_material(2).resource_name == "Pressed cargo panels"
 	var glazed_tractor := key == "gtpy" and mesh.name == &"Panorama tractor"
@@ -416,6 +446,8 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	if fitted_suv and patrol_variant:
 		seat_adjustment = -.074
 		seat_back = .087
+	if glazed_car and key == "rallyec":
+		seat_adjustment = -.085
 	if glazed_car and turbo_saloon:
 		# The original seat put the eyes below the dashboard and door frames.
 		seat_adjustment = .055
@@ -516,6 +548,9 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 				continue
 		stock.append({"piece":part,"layers":part.layers,"shadow":part.cast_shadow,
 				"notify":part.is_transform_notification_enabled()})
+	if glazed_car and key == "rallyec" and not prepared:
+		for pivot: Node3D in game.player_wheels:
+			_fit_rally_trim(pivot)
 	if medium_van or replace_wheels:
 		var rim_finish: StandardMaterial3D
 		for pivot: Node3D in game.player_wheels:
