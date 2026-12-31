@@ -8,7 +8,7 @@ The ten road models use original meshes, paint and instruments. The design refer
 
 | Road ID | Model | Shape reference | Characteristic | Wheelbase, m |
 |---|---|---|---|---:|
-|66|Fait Pinna|[Fiat Panda](https://commons.wikimedia.org/wiki/File%3ALe_tre_Fiat_Panda.jpg)|Short high roof, almost upright tail, raised rails|2.520|
+|66|Fait Pinna|[Fiat Panda](https://commons.wikimedia.org/wiki/File%3ALe_tre_Fiat_Panda.jpg)|Short high roof, almost upright tail, raised rails, [Cross dimensions](road-fleet.md#city-hatchback-dimensions)|2.300|
 |67|Renaud Tindra|[Renault Twingo](https://commons.wikimedia.org/wiki/File%3ARenault_Twingo_3.jpg)|Short hood, two-tone dome and large round lights|2.580|
 |68|Toya Ylva|[Toyota Yaris](https://commons.wikimedia.org/wiki/File%3AToyota_Yaris_XP210.jpg)|Tapering five-door shell and steep backlight|2.674|
 |69|Voksmark Glimt|[Volkswagen Golf](https://commons.wikimedia.org/wiki/File%3AVolkswagen_Golf_VIII_IMG_3829.jpg)|Broad low grille, upright hatch and thick rear pillar|2.780|

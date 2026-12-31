@@ -10,7 +10,7 @@ from specialist_parts import attach, Vehicle, bob_parts, Batch, pivot, finish, s
 
 # Nose glass, roof start/end, backlight, roof crest, tumblehome, default enamel.
 profiles = {
-    'Pinna': (-.987,-.55,1.602,1.782,2.035,.112,'95b947'),
+    'Pinna': (-1.026,-.495,1.388,1.566,1.618,.102,'95b947'),
     'Tindra': (-1.30,-.31,1.015,1.684,1.974,.206,'e36c40'),
     'Ylva': (-1.151,-.265,.895,1.657,1.916,.235,'bc243c'),
     'Glimt': (-1.078,-.312,1.385,1.965,1.877,.164,'3053a2'),
@@ -182,8 +182,9 @@ def build(i,label,l,b,w,r,h,n,t):
     roof = trim if i in (1,2,7) else paint
     roof_colour = ['ffffff','fff3d4','201e2b','ffffff','ffffff','ffffff','ffffff','152338','ffffff','ffffff'][i]
     lift = .09 if i in (7,8) else 0
-    seat = .507+lift
-    deck = seat-.377
+    compact = label == "Pinna"
+    seat = .38 if compact else .507+lift
+    deck = .12 if compact else seat-.377
     trim.box((0,deck-.024,0),(1.185,.048,1.63),DARK,.078)
     # Close the open sides and toe end between the floor pan and the sills.
     for side in (-1, 1):
@@ -233,21 +234,28 @@ def build(i,label,l,b,w,r,h,n,t):
             radius = r-.062
             # XL drawing, 1553 mm front track and 1567 mm rear track.
             track = (.7765 if z < 0 else .7835) if label == "Brygga" else w-.104
+            if compact:
+                track = .7015 if z < 0 else .703
             spin = pivot('Rolling wheel '+str(s)+' '+str(z),car.root,(s*track,radius,z))
             if not car.wheels:
                 wheel = Batch()
                 section = [(-.09,.49),(-.106,.78),(-.074,.96),(-.049,1),
                            (.049,1),(.074,.96),(.106,.78),(.09,.49)]
+                if compact:
+                    # 185/65 R15, with the bead meeting the 15-inch rim.
+                    section = [(x*.0925/.106, .59 if m == .49 else m) for x,m in section]
                 wheel.loft([[(x,radius*m*sin(j*pi/12),radius*m*cos(j*pi/12)) for x,m in section]
                             for j in range(24)],TYRE,True)
-                wheel.rod((-.087,0,0),(.085,0,0),radius*.565,DARK,24)
-                wheel.ring((.091,0,0),(1,0,0),radius*.532,.016,LIGHT,24,5)
+                rim = .1905 if compact else radius*.532
+                wheel.rod((-.087,0,0),(.085,0,0),rim+.01 if compact else radius*.565,DARK,24)
+                wheel.ring((.091,0,0),(1,0,0),rim,.016,LIGHT,24,5)
                 spokes = 10 if i in (5,6) else 5+i%4
                 # Keep the thick spoke roots behind the 116 mm hub face.
                 root_x = .088 if i in (5,6) else .082
+                spoke_end = rim if compact else radius*.533
                 for k in range(spokes):
                     angle = 2*pi*k/spokes + (.128*(-1)**k if i == 6 else 0)
-                    wheel.rod((root_x,0,0),(.094,radius*.533*cos(angle),radius*.533*sin(angle)),
+                    wheel.rod((root_x,0,0),(.094,spoke_end*cos(angle),spoke_end*sin(angle)),
                               .018 if i in (5,6) else .029,STEEL if i in (2,7,8) else LIGHT,6)
                 wheel.rod((.076,0,0),(.116,0,0),.068,STEEL,12)
                 obj=wheel.build('Tire and alloy',spin,car.paint,smooth=True)
@@ -259,9 +267,10 @@ def build(i,label,l,b,w,r,h,n,t):
             # Form a continuous wheel lip instead of a chain of straight rods.
             band = [.046,.031,.061,.025,.039,.024,.021,.093,.083,.04][i]
             surround = trim if i in (0,7,8,9) else paint
+            lip_width = .043 if compact else .026+flare*.56
             def lip(angle):
                 return [(s*(w+x),radius+R*sin(angle),z+R*cos(angle)) for R,x in
-                    [(r-.014,-.055),(r-.014,.014),(r+band*.35,.026+flare*.56),
+                    [(r-.014,-.055),(r-.014,.014),(r+band*.35,lip_width),
                      (r+band,.012+flare*.28),(r+band+.01,-.065)]]
             # Recessed mudguard closes the view into the opposite wheel well.
             trim.loft([[(s*(w-dx),radius+R*sin(angle),z+R*cos(angle))
@@ -320,6 +329,8 @@ def build(i,label,l,b,w,r,h,n,t):
                              (-.023,hi),(-.037,hi-.012)]] for z,lo,hi in rail],TRIM)
             else:
                 rail_height = H-.028 if label == "Brygga" else H
+                if compact:
+                    rail_height = H-.037
                 for z in (f+.174,g-.17):
                     trim.rod((s*(u-.109),H-.082,z),(s*(u-.109),rail_height+.049,z),.029,DARK)
                 trim.rod((s*(u-.109),rail_height+.046,f+.142),(s*(u-.109),rail_height+.046,g-.134),.03,STEEL)
@@ -344,21 +355,32 @@ def build(i,label,l,b,w,r,h,n,t):
                         [(-.015,-.17),(.016,-.17),(.019,-.15),(.018,-.122),(-.015,-.121)]]
                        for z in (1.22,1.52,1.75,1.91,2.03)],TRIM)
             trim.rod((s*(w+.015),.60,.412),(s*(w+.014),h-.177,.412),.012,DARK,6)
-        elif i in (0,7):
+        elif compact:
+            for start,end in [(-.713,.399),(.431,.706)]:
+                trim.loft([[(s*(w+dx),Y,z) for dx,Y in
+                            [(-.012,.302),(.019,.311),(.027,.494),(.02,.53),(-.012,.537)]]
+                           for z in (start,end)],TYRE)
+                trim.box((s*(w+.026),.475,(start+end)*.5),(.014,.073,end-start-.017),STEEL)
+        elif i == 7:
             trim.box((s*w,.404,.011),(.033,.095,2*(b-r)-.043),TRIM,.014)
         for z in [.236,1.086]:
             handle = w+bulge(z)+.014
             if label == "Brygga":
                 handle = min(handle,.9005)
+            if compact:
+                handle = min(handle,.8075)
             trim.box((s*handle,belt(z)-.115,z),(.047,.039,.159),LIGHT,.018)
         mirror = .9405 if label == "Brygga" else w+.112
+        if compact:
+            mirror = .828
         trim.rod((s*(w-.067),h,a+.225),(s*(w+.085),h+.099,a+.29),.032,TRIM)
         trim.loft([[(s*(mirror+dx*cos(k*pi/6)),h+.123+dy*sin(k*pi/6),a+z)
                     for k in range(12)] for dx,dy,z in [(.041,.032,.176),(.109,.065,.231),(.113,.066,.328),(.101,.057,.345)]],DARK)
         trim.loft([[(s*(mirror+.092*cos(k*pi/6)),h+.123+.048*sin(k*pi/6),a+z)
                    for k in range(12)] for z in (.34,.351)],LIGHT)
         first=len(trim.vertices)
-        car.operator((s*.405,seat,.097),wheel=s<0,lever=False)
+        seat_x = .363 if compact else .405
+        car.operator((s*seat_x,seat,.097),wheel=s<0,lever=False)
         for j in range(first,len(trim.vertices)):
             x,Y,z=trim.vertices[j]
             trim.vertices[j]=(x,max(Y,deck-.007),z)
@@ -377,6 +399,12 @@ def build(i,label,l,b,w,r,h,n,t):
         crown.append([(x*W,high-dy,z) for x,dy in [(-1,.103),(-.986,.067),(-.923,.034),
                   (-.733,.013),(-.41,.003),(0,0),(.41,.003),(.733,.013),(.923,.034),
                   (.986,.067),(1,.103),(.965,.134),(.843,.097),(0,.077),(-.843,.097),(-.965,.134)]])
+    if compact:
+        # A shallower headliner leaves room over both seated occupants.
+        for ring in crown:
+            for index in (12,13,14):
+                x,Y,z = ring[index]
+                ring[index] = (x,Y+.03,z)
     roof.loft(crown,roof_colour)
     for sign in (-1,1):
         rings=[]
@@ -387,7 +415,7 @@ def build(i,label,l,b,w,r,h,n,t):
             rings.append([(x*X,high,z+sign*(dz+.056*(1-X**2))) for dz,path in
                          [(-.009,range(-4,5)),(.009,range(4,-5,-1))] for j in path for X in [j*.246]])
         glass.loft(rings,'9cc5db')
-    if label in ("Tindra","Ylva","Dunge"):
+    if label in ("Pinna","Tindra","Ylva","Dunge"):
         # Follow the outer facet boundaries of the first full backlight row.
         # The rubber lip seats 0.4 mm into the glass across its entire length.
         edge = rings[1][9:14]
@@ -417,22 +445,6 @@ def build(i,label,l,b,w,r,h,n,t):
         trim.loft([[(x*.98,y0+dy,z0+dz) for dy,dz in
                     [(-.059,-.014),(-.052,.046),(.014,.014),(.017,-.015)]]
                    for x,y0,z0 in seal],DARK)
-    if label == "Pinna":
-        # The short, upright backlight curves away from the centre pivot.
-        trim.loft([[(x,y,d+.063-.056*(x/(w-.074))**2+dz)
-                    for y,dz in [(1.147,-.013),(1.147,.014),(1.18,.011),(1.194,.004),(1.194,-.01)]]
-                   for x in (-.79,-.634,-.423,-.212,0,.212,.423,.634,.79)], DARK)
-        trim.rod((0,1.121,1.862),(0,1.121,1.931),.034,TYRE,12)
-        trim.loft([[(x,y+dy,z+dz) for dy,dz in
-                    [(-r,-.012),(-r,.012),(r,.012),(r,-.012)]]
-                   for x,y,z,r in [(0,1.121,1.914,.021),(-.084,1.182,1.909,.017),
-                                   (-.317,1.236,1.863,.012)]], DARK)
-        # Match the glass facet breaks. The thin rubber edge seats against
-        # the pane while the deeper spine carries the arm.
-        trim.loft([[(-x,1.236+dy,z+dz) for dy,dz in
-                    [(-.002,-.0004),(-.011,.019),(-.008,.026),
-                     (.008,.026),(.011,.019),(.002,-.0004)]]
-                   for x,z in [(.09,1.8392),(.212,1.8373),(.424,1.8272),(.54,1.818)]], TYRE)
     if label == "Glimt":
         # Follow the backlight's camber, including the lip above the tailgate.
         sill = belt(d) + .032
@@ -444,7 +456,9 @@ def build(i,label,l,b,w,r,h,n,t):
         trim.loft([[(x,sill+.084+dy,d-.026-.056*(x/(w-.074))**2+dz)
                     for dy,dz in [(-.011,-.014),(-.011,.012),(.011,.009),(.011,-.014)]]
                    for x in (.12,.34,.57)], TYRE)
-    trim.box((0,seat+.25,-.873),(1.012,.367,.336),DARK,.075)
+    # The short wheelbase brings the front arches under the dash and the
+    # rear arches alongside the bench. Keep both out of the swept tyres.
+    trim.box((0,seat+.25,-.873),(.856 if compact else 1.012,.367,.336),DARK,.075)
     trim.box((0,seat+.445,-.831),(1.352,.089,.37),TRIM,.081)
     trim.box((0,seat+.373,-.697),(.315,.199,.063),DARK,.031)
     trim.box((0,seat+.383,-.658),(.276,.153,.021),'428494')
@@ -452,10 +466,10 @@ def build(i,label,l,b,w,r,h,n,t):
         trim.rod((x,seat+.38,-.716),(x,seat+.38,-.681),.061,STEEL,16)
         trim.rod((x,seat+.38,-.686),(x,seat+.38,-.67),.052,DARK,16)
         trim.rod((x,seat+.38,-.668),(x-.027,seat+.409,-.668),.005,'ed6951',5)
-    trim.box((0,seat-.104,1.05),(1.34,.24,.546),TRIM,.073)
-    trim.box((0,seat+.24,1.31),(1.341,.697,.19),DARK,.08)
+    trim.box((0,seat-.104,1.05),(1.14 if compact else 1.34,.24,.546),TRIM,.073)
+    trim.box((0,seat+.24,1.31),(1.14 if compact else 1.341,.697,.19),DARK,.08)
     for s in (-1,1):
-        trim.box((s*.459,seat+.61,1.312),(.304,.152,.135),TRIM,.058)
+        trim.box((s*(.395 if compact else .459),seat+.61,1.312),(.304,.152,.135),TRIM,.058)
     # Record the front plate strip before unwrapping so the fittings UVs stay stable.
     plate_offsets = {}
     def plate_box(center, size, colour):
@@ -502,7 +516,8 @@ def build(i,label,l,b,w,r,h,n,t):
             trim.box((0,.553,-l-.03),(.479,.086,.093),TRIM)
         trim.box((0,.557,sign*plate),(.505,.111,.025),'f4f3e7',.011)
         plate_box((-.225,.558,sign*(plate+.017)),(.042,.104,.012),'24518d')
-        trim.box((0,.334,sign*(l+.014)),(.963,.032,.022),LIGHT)
+        if not compact or sign > 0:
+            trim.box((0,.334,sign*(l+.014)),(.963,.032,.022),LIGHT)
         registration_plate(trim, sign, plate, i)
     # Bands follow the actual rounded fascias on both ends. Coordinates give
     # lateral station, centre height and lens thickness at each station.
@@ -514,9 +529,32 @@ def build(i,label,l,b,w,r,h,n,t):
         trim.loft([[(x,Y,-l+corner(x)+dz-depth) for Y,W in [(low,base),(high,cap)]
                    for x,dz in ([(p*W,.082),(p*W,0)] if Y==low else [(p*W,0),(p*W,.082)])]
                    for p in [-1,-.923,-.71,-.39,0,.39,.71,.923,1]],finish)
+    if compact:
+        # Wrap the lower skid plate around the bumper. The vent returns
+        # and lamp pods use the same material batches as the surrounding trim.
+        def front_pad(batch, x, y, width, height, depth, colour):
+            shape = [(-.8,-1),(.8,-1),(1,-.55),(1,.55),(.8,1),(-.8,1),(-1,.55),(-1,-.55)]
+            batch.loft([[(x+i*width*k, y+j*height*k, -l+corner(x+i*width*k)-dz)
+                         for i,j in shape] for k,dz in [(1,depth-.037),(.96,depth)]], colour)
+        guard = [(.206,.344,.142),(.39,.342,.148),(.476,.348,.172),
+                 (.63,.354,.17),(.68,.356,.072)]
+        strip(trim,1,-1,[(-x,y,h0) for x,y,h0 in reversed(guard)]+guard,STEEL,.061)
+        for side in (-1,1):
+            for col in range(3):
+                for row in range(2):
+                    front_pad(trim,side*(.064+.126*col),.313+.061*row,.054,.021,.068,DARK)
+            front_pad(trim,side*.541,.373,.108,.043,.069,DARK)
+            front_pad(head,side*.541,.373,.082,.014,.078,white)
+            trim.ring((side*.546,.303,-l-.026),(0,0,1),.033,.011,'b72b21',10,5)
+            front_pad(trim,side*.553,.535,.115,.129,.027,TYRE)
+            x = side*.397
+            trim.rod((x,.654,-l+.031),(x,.654,-l-.043),.077,TYRE,12)
+            trim.rod((x,.654,-l-.038),(x,.654,-l-.049),.053,STEEL,12)
+            head.rod((x,.654,-l-.046),(x,.654,-l-.055),.039,white,12)
+        trim.box((0,.711,l+.0065),(.731,.065,.037),TYRE,.018)
     # Different air dams, lattice orientation and radiator openings.
     lo,hi,base,cap = [
-        (.386,.626,.547,.587),(.36,.612,.527,.414),(.328,.766,.669,.365),
+        (.44,.49,.368,.372),(.36,.612,.527,.414),(.328,.766,.669,.365),
         (.357,.604,.869,.792),(.389,.826,.277,.529),(.614,.856,.369,.482),
         (.575,.902,.369,.384),(.395,.949,.233,.519),(.696,.99,.645,.677),
         (.369,.731,.503,.452)][i]
@@ -526,13 +564,14 @@ def build(i,label,l,b,w,r,h,n,t):
         for j in range(-6,7):
             x=j*min(base,cap)/7
             trim.rod((x,lo+.005,-l+corner(x)-.041),(x,hi-.005,-l+corner(x)-.041),.009,STEEL,5)
-    else:
+    elif not compact:
         for j in range(1,4):
             width=(base+(cap-base)*j/4)-.042
             Y=lo+(hi-lo)*j/4
             strip(trim,1,-1,[(k*width/4,Y,.018) for k in range(-4,5)],TRIM,.059)
     if i in (0,1,3,9):
-        intake(n-.271,n-.159,.47,.49,DARK,.014 if i == 9 else .022)
+        base, cap = (.36,.38) if compact else (.47,.49)
+        intake(n-.271,n-.159,base,cap,DARK,.014 if i == 9 else .022)
     if i in (5,6,8):
         intake(.365,.484,.761,.683,TYRE)
     trim.rod((0,n-.222,-l+.059),(0,n-.222,-l-.064),.054,LIGHT,10)
@@ -559,10 +598,13 @@ def build(i,label,l,b,w,r,h,n,t):
         [(.294,.971,.052),(.556,1.008,.147),(.861,1.092,.086),(.921,1.109,.021)],
         [(.552,.931,.082),(.733,.917,.175),(.949,.972,.091)],
         [(.574,.854,.416),(.739,.858,.433),(.8,.845,.338)]][i]
+    if compact:
+        beams = [(x*.84, y-.094, width) for x,y,width in beams]
     def pinna_optic(side):
         # The reflector follows the same chords as the working lens. Keep the
         # latter intact because its bounds anchor the in-game headlight beam.
         def point(x, y, depth):
+            x, y = x*.84, y-.094
             for (a,_,_), (b,_,_) in zip(beams, beams[1:]):
                 if x <= b or b == beams[-1][0]:
                     def front(u):
@@ -598,7 +640,7 @@ def build(i,label,l,b,w,r,h,n,t):
         if beams:
             strip(trim,s,-1,[(x+(.009 if x!=beams[0][0] else -.009),v,width+.058) for x,v,width in beams],TYRE,.033)
             strip(head,s,-1,beams,white,.049)
-            if label == "Pinna":
+            if compact:
                 pinna_optic(s)
         if i in (1,7,9):
             X=s*[0,.606,0,0,0,0,0,.684,0,.659][i]
@@ -625,15 +667,15 @@ def build(i,label,l,b,w,r,h,n,t):
             strip(head,s,-1,[(.674,.836,.142),(.718,.843,.167)],white,.041)
         if i==8:
             strip(head,s,-1,[(.58,.961,.065),(.757,.873,.067)],white,.043)
-        if label == "Pinna":
+        if compact:
             # Round the vertical lens into the rear corner. Keep the amber
             # mount above the reversing strip and inside the red perimeter.
-            strip(trim,s,1,[(.632,.904,.24),(.646,.91,.393),(.683,.915,.45),
-                            (.799,.924,.434),(.843,.928,.362),(.862,.926,.225)],DARK,.034)
-            strip(stop,s,1,[(.646,.903,.23),(.664,.909,.364),(.691,.917,.413),
-                            (.789,.923,.395),(.828,.927,.331),(.848,.925,.218)],white,.051)
-            strip(reverse,s,1,[(.681,.838,.025),(.691,.837,.049),(.789,.841,.049),
-                               (.807,.844,.023)],white,.061)
+            strip(trim,s,1,[(0.531,0.789,0.216),(0.543,0.795,0.354),(0.574,0.800,0.405),
+                            (0.671,0.809,0.391),(0.708,0.813,0.326),(0.724,0.811,0.203)],DARK,.034)
+            strip(stop,s,1,[(0.543,0.788,0.207),(0.558,0.794,0.328),(0.580,0.802,0.372),
+                            (0.663,0.808,0.356),(0.696,0.812,0.298),(0.712,0.810,0.196)],white,.051)
+            strip(reverse,s,1,[(0.572,0.723,0.023),(0.580,0.722,0.044),(0.663,0.726,0.044),
+                               (0.678,0.729,0.021)],white,.061)
         elif label == "Glimt":
             # A common recessed surround carries both working lamp meshes.
             strip(trim,s,1,[(.315,.895,.078),(.348,.883,.147),(.622,.9,.211),

@@ -162,7 +162,9 @@
 - [x] [Test sleeve batching and junction shortlists and retain the existing traffic implementation](test-reviews/traffic-sleeves-and-junctions.md).
 - [x] [Compare 135 vehicle configurations with online references and fit seven classic bodies](model-reviews/vehicle-dimensions.md).
 - [x] [Fit the passenger van to the XL drawing and verify both occupants, lamps, steering and traffic](model-reviews/road-fleet.md#passenger-van-dimensions).
-- [ ] Rebuild the remaining nine everyday car profiles (66–74) with matching seats, steering, collision and traffic geometry.
+- [x] [Fit the city hatchback](model-reviews/road-fleet.md#city-hatchback-dimensions) to the Cross drawing and check the seated drivers, steering clearance, traffic and gallery image.
+- [ ] Refine the hatchback windscreen rake, rounded rear pillars, painted plastic and lower grille.
+- [ ] Rebuild the remaining eight everyday car profiles (67–74) with matching seats, steering, collision and traffic geometry.
 - [ ] Confirm missing chassis specifications and equipment poses before rescaling work vehicles.
 - [x] [Review 21 local Tripo vehicles and verify 18 road variants, combine panels and two helicopter rigs](model-reviews/local-bodies.md).
 - [x] [Close the local air ambulance nose and restore tail markings](model-reviews/local-bodies.md#air-ambulance-nose). Compare fixed hospital views, check the landing lamps and test both aircraft configurations.

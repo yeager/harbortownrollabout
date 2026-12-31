@@ -201,7 +201,7 @@
 | [electric_sedan.glb](<../vehicles/electric_sedan.glb>) | 71,300 | 28 | 0 |
 | [emergency_front_module.glb](<../vehicles/emergency_front_module.glb>) | 864 | 3 | 0 |
 | [emergency_roof_bar.glb](<../vehicles/emergency_roof_bar.glb>) | 9,504 | 5 | 0 |
-| [fait_pinna.glb](<../vehicles/fait_pinna.glb>) | 12,942 | 6 | 0 |
+| [fait_pinna.glb](<../vehicles/fait_pinna.glb>) | 13,720 | 6 | 0 |
 | [family_estate.glb](<../vehicles/family_estate.glb>) | 292,878 | 31 | 0 |
 | [farm_tractor.glb](<../vehicles/farm_tractor.glb>) | 163,192 | 17 | 2 |
 | [food_truck.glb](<../vehicles/food_truck.glb>) | 109,003 | 21 | 0 |

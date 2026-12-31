@@ -196,7 +196,7 @@ Export triangles per object, with wheel counts per wheel.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | citron_brygga | 2444 | 8620 | 216 | 40 | 880 | 512 | 416 | 64 |
 | dassa_dunge | 2444 | 7816 | 104 | 40 | 860 | 512 | 416 | 104 |
-| fait_pinna | 2444 | 8132 | 88 | 40 | 860 | 512 | 416 | 64 |
+| fait_pinna | 2444 | 9032 | 232 | 88 | 860 | 512 | 416 | 136 |
 | nissla_juni | 1960 | 8688 | 216 | 40 | 920 | 512 | 416 | 88 |
 | pejo_tour | 3028 | 7076 | 104 | 40 | 860 | 512 | 416 | 184 |
 | renaud_tindra | 2544 | 7988 | 152 | 40 | 880 | 512 | 416 | 88 |
@@ -224,6 +224,16 @@ Blender 5.3.1 game QA passed on source and reimported GLB. Four random-colour an
 The first game check found both rear indicators buried by up to 10.39 mm at a corner. Moving their mounts outward 4 mm passed the unchanged five samples per lens with a 9 mm limit. Everyday cars and traffic passed with both driver sizes and zero moving or parked overlap. All 244 imports verified. All ten source and ten GLB wheel sweeps were clear.
 
 Blender game QA passed for the source and reimported GLB with four random-colour and wire views. Retained closed component contacts account for 19 opposing fitting pairs and two enamel contacts (four after export). Split export vertices carry UV and shading seams. The assembled car gained 168 triangles to 15,036, with no additional materials. No performance gain is claimed.
+
+## City hatchback dimensions
+
+Road ID 66 uses the [2014 Cross specification, page 2](https://www.media.stellantis.com/uploads/em/2014/schede_tecniche/140714_Fiat-Panda-Cross_ENG.pdf#page=2). Bob and Blender rebuilt the arch openings, roof, glazing, interior and running gear. The imported body measures 3705 × 1882 × 1657 mm including mirrors, down from 4098 × 2318 × 2111 mm. Wheelbase is 2300 mm, front and rear tracks are 1403 and 1406 mm, and the 185/65 R15 tyre radius is 310.75 mm. The [Cross photos](https://newatlas.com/fiat-off-road-panda-cross-suv/33127/) informed the steel skid plate, paired recovery eyes, lamp pods and two-tone side guards.
+
+[Fixed views and outline comparison](../verification/city-hatch-fit.jpg) show the former car on the left and the new one on the right. The last row compares projected GLB triangles with a hand trace of the [side photograph](https://s1.cdn.autoevolution.com/images/gallery/FIAT-Panda-Cross-5335_67.jpg). Both use the same axle midpoint, road plane and 302 pixels per metre derived from the wheelbase. OpenCV silhouette IoU rose from 61.1% to 84.1%. Blue marks agreement, red excess and teal missing area. The photo has perspective and the trace omits the antenna. The windscreen is still steep, the rear shoulder square and the vent inserts shallow. Material response limits the provisional rating to 65/100. The new guards separate metallic edges from dark polymer but still lack wear and surface texture.
+
+The first steering sweep found contact with the bench and dash. Narrowing both and moving the front seats inward cleared all 136 poses in both the source and GLB using the larger standard test tyre envelope. Both drivers keep their existing scale. The headliner clears the sampled crown by 33 mm for Axel and 150 mm for Alma. The floor is 260 mm below the seat anchor for player and traffic. The backlight now uses the shared blade profile. Compression measured 0.326–0.327 mm at 101 stations in each format. The compact SUV test also needed its sample height updated after its earlier roof change.
+
+On Linux with Godot NG 26443087b, the everyday car and traffic tests, rendered hub and tread checks passed. The hatchback travelled 551 m and the fleet recorded no parked or moving overlap. The near traffic assembly retained 46 surfaces and rose from 64,006 to 64,784 triangles. No FPS conclusion follows from those counts. The GLB validator reported zero errors and warnings. Blender reported four internal face pairs in the fittings and split vertices after import.
 
 ## City hatchback tailgate
 

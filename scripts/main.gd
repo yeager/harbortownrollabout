@@ -119,7 +119,7 @@ const FLEET_RIGID_ROAD_CARS := [SCHOOL_CAR, TAXI, SPORT_SEDAN, CLASSIC_ESTATE,
 	PORSJE_917, MAYBAR, DOCTOR_CAR, SANDCAT, GOLF_CART] + CAR_SEAT_DRIVERS
 const FLEET_RESERVED_PURPOSE := [FLEET_AMBULANCE, FLEET_POLICE_CAR,
 	FLEET_FIRE_ENGINE, TAXI, XC60_POLICE, DOCTOR_CAR]
-const VEHICLE_WHEELBASES := [3.7, 2.75, 4.1, 2.975, 2.85, 4.0, 2.56, 2.64, 2.46, 2.96, 6.06, 1.65, 2.865, 2.457, 3.81, 2.495, 1.14, 3.37, 2.84, 3.1, 3.2, 2.61, 3.8, 1.01, 4.52, 1.61, 3.74, 2.224, 2.58, 2.43, 2.83, 4.51, 2.9, 2.68, 2.6, 4.51, 4.735, 3.45, 5.16, 4.98, 2.50, 5.22, 4.16, 1.75, 2.54, 2.70, 2.27, 2.032, 2.85, 4.035, 1.34, 5.40, 4.035, 3.175, 3.635, 6.17, 2.30, 3.396, 5.2, 5.725, 1.56, 2.984, 3.36 * (5.20 / 6.23), 4.62, 5.598, 1.665, 2.52, 2.58, 2.674, 2.78, 2.976, 2.916, 3.128, 2.824, 2.874, 2.975, 1.77, 2.05, 2.89, 1.488, 2.16, 2.92, 2.98, 2.89, 2.92, 2.49]
+const VEHICLE_WHEELBASES := [3.7, 2.75, 4.1, 2.975, 2.85, 4.0, 2.56, 2.64, 2.46, 2.96, 6.06, 1.65, 2.865, 2.457, 3.81, 2.495, 1.14, 3.37, 2.84, 3.1, 3.2, 2.61, 3.8, 1.01, 4.52, 1.61, 3.74, 2.224, 2.58, 2.43, 2.83, 4.51, 2.9, 2.68, 2.6, 4.51, 4.735, 3.45, 5.16, 4.98, 2.50, 5.22, 4.16, 1.75, 2.54, 2.70, 2.27, 2.032, 2.85, 4.035, 1.34, 5.40, 4.035, 3.175, 3.635, 6.17, 2.30, 3.396, 5.2, 5.725, 1.56, 2.984, 3.36 * (5.20 / 6.23), 4.62, 5.598, 1.665, 2.30, 2.58, 2.674, 2.78, 2.976, 2.916, 3.128, 2.824, 2.874, 2.975, 1.77, 2.05, 2.89, 1.488, 2.16, 2.92, 2.98, 2.89, 2.92, 2.49]
 const SPORT_SEDAN := 6
 const CLASSIC_ESTATE := 7
 const CLASSIC_FASTBACK := 8
@@ -549,7 +549,8 @@ var selected_activity := ""
 # Keep legacy activity slots stable as more road cars and workplaces are appended.
 var everyday_seat := Vector3.ZERO
 const LEGACY_ROAD_COUNT := 66
-const EVERYDAY := [66,67,68,69,70,71,72,73,74,75]
+const CITY_HATCHBACK := 66
+const EVERYDAY := [CITY_HATCHBACK,67,68,69,70,71,72,73,74,75]
 const GOLF_CART := 76
 const TUK_TUK := 77
 const PERFORMANCE_4X4 := 78
@@ -18819,11 +18820,11 @@ func _update_walker_cuffs(fabric: StandardMaterial3D) -> void:
 				var tab := attachment.find_child("CuffAdjustmentTab", true, false) as MeshInstance3D
 				tab.material_override = _material(fabric.albedo_color.darkened(.29), .88, false, "avatar_jacket_twill")
 
-func _build_everyday_legs(figure: Node3D, pose_name: String, stature: float) -> void:
-	# The floor in tools/build_everyday.py is 377 mm below the seat anchor.
+func _build_everyday_legs(figure: Node3D, pose_name: String, stature: float, compact := false) -> void:
+	# Match the floor below each seat anchor in tools/build_everyday.py.
 	var sole := preload("res://characters/Trainer.obj").get_aabb().position.y
-	var ankle_y := .66 - .377 / stature + .045 - sole
-	_build_driving_legs(figure, pose_name, Vector3(.149,.789,-.367), Vector3(.095,ankle_y,-.56))
+	var ankle_y := .66 - (.26 if compact else .377) / stature + .045 - sole
+	_build_driving_legs(figure, pose_name, Vector3(.149,.829 if compact else .789,-.367), Vector3(.095,ankle_y,-.63 if compact else -.56))
 
 func _build_driving_legs(figure: Node3D, pose_name: String, right_knee: Vector3, right_ankle: Vector3) -> void:
 	var riding_legs := Node3D.new()
@@ -22968,7 +22969,7 @@ func _fit_everyday_traffic(model: Node3D, id: int) -> void:
 	person.scale = Vector3.ONE
 	var seat := model.find_child("Operator seat",true,false) as Node3D
 	person.position = model.to_local(seat.global_position) - Vector3.UP*.66
-	_build_everyday_legs(person, "Seated legs", 1.0)
+	_build_everyday_legs(person, "Seated legs", 1.0, id == CITY_HATCHBACK)
 	person.get_node("Seated legs").show()
 	_add_gripping_hands(person)
 	var arms: Array = person.get_meta("arms")
@@ -41811,7 +41812,14 @@ func _refresh_ui() -> void:
 			coupe_legs = road_driver.get_node("Low coupe legs")
 		if coupe_legs:
 			coupe_legs.visible = low_coupe
-		var everyday := vehicle_index in CAR_SEAT_DRIVERS and not low_coupe
+		var compact := vehicle_index == CITY_HATCHBACK
+		if compact and not road_driver.has_node("City driver legs"):
+			_build_everyday_legs(road_driver, "City driver legs", 1.0, true)
+			_build_everyday_legs(road_driver, "Alma city legs", .88, true)
+		if road_driver.has_node("City driver legs"):
+			road_driver.get_node("City driver legs").visible = compact and not play_as_alma
+			road_driver.get_node("Alma city legs").visible = compact and play_as_alma
+		var everyday := vehicle_index in CAR_SEAT_DRIVERS and not low_coupe and not compact
 		road_driver.get_node("Everyday driver legs").visible = everyday and not play_as_alma
 		road_driver.get_node("Alma everyday legs").visible = everyday and play_as_alma
 		if vehicle_index in SEAT_ANCHOR_DRIVERS:

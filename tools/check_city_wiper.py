@@ -39,7 +39,7 @@ def check(key, height, start, end, extension, sill=None):
 
 
 for extension in ("blend", "glb"):
-    check("fait_pinna", 1.236, -.091, -.539, extension)
+    check("fait_pinna", 1.10742, .077, .509, extension, .971)
     check("renaud_tindra", 1.30911845, .077, .509, extension, 1.148)
     check("toya_ylva", 1.37407292, .077, .509, extension, 1.261)
-    check("dassa_dunge", 1.43294770, .077, .579, extension, 1.243)
+    check("dassa_dunge", 1.38271258, .077, .579, extension, 1.243)

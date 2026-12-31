@@ -104,7 +104,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Track tamping machine | 65 | 60 | 60 | 60 | 60 | 75 | **60/100** | 40 | [Rail cabs](model-reviews/rail-cabs.md) |
 | Amphibious rescue vehicle | 70 | 60 | 70 | 60 | 65 | 75 | **60/100** | 40 | [Cockpit and paddle wheels](model-reviews/amphibious-rescue-20261226.md#cockpit-and-paddle-wheels) |
 | Rescue hovercraft | 70 | 65 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Cockpit and skirt](model-reviews/rescue-hovercraft-20261226.md#cockpit-and-skirt) |
-| City hatchback | 70 | 60 | 70 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 66](model-reviews/road-fleet.md#city-hatchback-tailgate) |
+| City hatchback | 80 | 70 | 70 | 65 | 70 | 80 | **65/100** | 35 | [Road ID 66](model-reviews/road-fleet.md#city-hatchback-dimensions) |
 | Mini hatchback | 65 | 60 | 75 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 67](model-reviews/road-fleet.md#rear-window-fittings) |
 | Hybrid hatchback | 60 | 60 | 70 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 68](model-reviews/road-fleet.md#rear-window-fittings) |
 | Family hatchback | 65 | 60 | 70 | 60 | 60 | 75 | **60/100** | 40 | [Road ID 69](model-reviews/road-fleet.md#family-hatchback-rear-lamps) |
@@ -331,7 +331,7 @@ All 105 gallery slots have a provisional six-axis review. Links in the final col
 | 83 | Track tamping machine | Site `track_tamper` | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 84 | Amphibious rescue vehicle | Site `amphibious_rescue` | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 85 | Rescue hovercraft | Site `rescue_hovercraft` | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 86 | City hatchback | Road ID 66 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 86 | City hatchback | Road ID 66 | [Provisional 65/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 87 | Mini hatchback | Road ID 67 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 88 | Hybrid hatchback | Road ID 68 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 89 | Family hatchback | Road ID 69 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |

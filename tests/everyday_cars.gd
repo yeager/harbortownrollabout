@@ -10,8 +10,8 @@ func check(ok: bool, message: Variant) -> void:
 		printerr("Failure ", message)
 		failures += 1
 
-func check_van(body: Node3D, model: Node3D, wheels: Array) -> void:
-	# XL technical drawing. Overall width includes the two mirrors.
+func check_dimensions(body: Node3D, model: Node3D, wheels: Array, city: bool) -> void:
+	# Overall width includes both mirrors.
 	var inverse := body.global_transform.affine_inverse()
 	var bounds := AABB()
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
@@ -19,12 +19,17 @@ func check_van(body: Node3D, model: Node3D, wheels: Array) -> void:
 			continue
 		for point: Vector3 in (inverse * part.global_transform) * part.mesh.get_faces():
 			bounds = bounds.expand(point)
-	check(bounds.size.distance_to(Vector3(2.107, 1.849, 4.753)) < .003, ["van envelope", bounds])
+	var size := Vector3(1.882, 1.657, 3.705) if city else Vector3(2.107, 1.849, 4.753)
+	var wheelbase := 2.30 if city else 2.975
+	check(bounds.size.distance_to(size) < .003, ["envelope", model.name, bounds])
 	for wheel: Node3D in wheels:
 		var hub := body.to_local(wheel.global_position)
 		var track := 1.553 if hub.z < 0 else 1.567
-		check(absf(absf(hub.x) * 2 - track) < .001, ["van track", hub])
-		check(absf(absf(hub.z) * 2 - 2.975) < .001, ["van axle", hub])
+		if city:
+			track = 1.403 if hub.z < 0 else 1.406
+			check(absf(hub.y - .31075) < .001, ["185/65 R15", hub])
+		check(absf(absf(hub.x) * 2 - track) < .001, ["track", model.name, hub])
+		check(absf(absf(hub.z) * 2 - wheelbase) < .001, ["axle", model.name, hub])
 
 func check_glass(model: Node3D, id: int) -> void:
 	var pane := model.find_child("Safety glazing", true, false) as MeshInstance3D
@@ -139,9 +144,9 @@ func run() -> void:
 				check_lenses(game.vehicle_model, id)
 			if not alma and id in game.EVERYDAY:
 				check_glass(game.vehicle_model, id)
-				if id == 75:
-					check_van(game.ambulance, game.vehicle_model, game.player_wheels)
-					check(is_equal_approx(game.VEHICLE_WHEELBASES[id], 2.975), "van wheelbase")
+				if id in [66, 75]:
+					check_dimensions(game.ambulance, game.vehicle_model, game.player_wheels, id == 66)
+					check(is_equal_approx(game.VEHICLE_WHEELBASES[id], 2.30 if id == 66 else 2.975), ["wheelbase", id])
 				if id == 74:
 					check_suv_cladding(game.vehicle_model)
 				check_wheels(game.vehicle_model, id)
@@ -163,11 +168,14 @@ func run() -> void:
 			var hip := driver.to_global(Vector3.UP*.66)
 			check(hip.distance_to(seat.global_position)<.001, ["seat",id])
 			if id in game.CAR_SEAT_DRIVERS:
-				var legs := driver.get_node("Alma everyday legs" if alma else "Everyday driver legs") as Node3D
+				var pose := "Alma everyday legs" if alma else "Everyday driver legs"
+				if id == 66:
+					pose = "Alma city legs" if alma else "City driver legs"
+				var legs := driver.get_node(pose) as Node3D
 				for side in ["Left boot", "Right boot"]:
 					var boot := legs.get_node(side) as MeshInstance3D
 					var sole := (body.global_transform.affine_inverse() * boot.global_transform * boot.get_aabb()).position.y
-					check(boot.is_visible_in_tree() and absf(sole - body.to_local(seat.global_position).y + .377) < .001, ["floor", id, alma, side, sole])
+					check(boot.is_visible_in_tree() and absf(sole - body.to_local(seat.global_position).y + (.26 if id == 66 else .377)) < .001, ["floor", id, alma, side, sole])
 					var footprint := body.global_transform.affine_inverse() * boot.global_transform * boot.get_aabb()
 					check(footprint.position.x > -.5925 and footprint.end.x < .5925 and footprint.position.z > (-1.09 if id == game.TUK_TUK else -.815), ["footwell", id, alma, side])
 			var crown := 0.0
