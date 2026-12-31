@@ -70,10 +70,42 @@ func instruction(city: Node3D) -> String:
 		Stage.READY: return FLIP
 	return TITLE
 
+const ROAD_GROUPS := &"stowed_ladder_groups"
+const Instances := preload("res://scripts/static_mesh_instances.gd")
+const Hardware := preload("res://scripts/mixer_hardware_instances.gd")
+
+# Only the two large sets of identical bars have no distance-dependent geometry.
+# Leave the section guides and all moving joints on their original render path.
+func prepare_stowed_ladder(model: Node3D) -> void:
+	var bars: Array[MeshInstance3D] = []
+	for part: MeshInstance3D in model.find_children("Ladder *", "MeshInstance3D", true, false):
+		if not (part.name.begins_with("Ladder rung") or part.name.begins_with("Ladder web")):
+			continue
+		if part.mesh is ArrayMesh and Instances._eligible(part) \
+				and RenderingServer.mesh_get_surface(part.mesh.get_rid(), 0).get("lods", []).is_empty():
+			bars.append(part)
+	if bars.is_empty():
+		return
+	Hardware.share_meshes(bars)
+	if Instances.build(model, Hardware.HARDWARE_FINISHES, bars, 20).y == 0:
+		return
+	var groups: Array[MultiMeshInstance3D] = []
+	for group: MultiMeshInstance3D in model.find_children("*", "MultiMeshInstance3D", true, false):
+		if group.has_meta(Instances.SOURCES_META) and group.get_meta(Instances.SOURCES_META)[0] in bars:
+			groups.append(group)
+	model.set_meta(ROAD_GROUPS, groups)
+
+func set_stowed_groups(model: Node3D, stowed: bool) -> void:
+	for group: MultiMeshInstance3D in model.get_meta(ROAD_GROUPS, []):
+		group.visible = stowed
+		for source: MeshInstance3D in group.get_meta(Instances.SOURCES_META):
+			source.visible = not stowed
+
 func raise(model: Node3D, driver: Node3D) -> bool:
 	var floor_part := model.find_child("Rescue basket floor", true, false) as Node3D
 	if floor_part == null:
 		return false
+	set_stowed_groups(model, false)
 	basket_rest = model.to_local(floor_part.global_position)
 	movable_ladder = Node3D.new()
 	level_basket = Node3D.new()
@@ -197,6 +229,8 @@ func _restore_ladder() -> void:
 			held.part.reparent(held.parent, false)
 			held.part.transform = held.pose
 	movable_parts.clear()
+	if is_instance_valid(movable_ladder) and movable_ladder.get_parent_node_3d():
+		set_stowed_groups(movable_ladder.get_parent_node_3d(), true)
 	for section in [movable_ladder, level_basket, turntable]:
 		if is_instance_valid(section):
 			section.queue_free()

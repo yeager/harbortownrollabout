@@ -103,3 +103,30 @@ Compute each relative change within one permutation, then take the median across
 | Off | B → C | −6.45% | +1.93% | −8.60% | 55/72 |
 
 The median paired wall and GPU times for C were lower than A in each of the six processes with either shadow setting. The material split alone had a small cost with shadows on. The isolated side-view slowdown did not recur under this longer balanced protocol. The test cannot attribute the earlier variation to any single cause. It leaves the city result unchanged.
+
+## Stowed player ladder
+
+The new local chassis exposes 174 moving and supporting parts previously covered by the fixed exterior. Removing the entire assembly for diagnosis saved about 350 draws, but also removed the working ladder. Suppressing render-server visibility on 822 already masked stock pieces saved no draws and did not improve mean frame time. Neither control is a gameplay change.
+
+The earlier 90-part station experiment included section guides with several native detail levels and moved groups through the rescue. This test instead targets the driven truck. Share the 20 identical rungs and the 42 matching braces in two groups under their existing parent while stowed. Each mesh has 24 vertices and no detail levels. Compare the full geometry, surface format and finish before sharing. Leave six slightly different braces, guides, rails, joints and the basket alone. Switch to individual pieces before reparenting for a rescue. After restoring their original transforms, show the two groups again. Parked trucks and older local shells with a fixed ladder are excluded.
+
+### Driving replay
+
+Run [the probe](../../tools/stowed_ladder_profile.gd) in fresh data, config and cache directories, with the same warm Mesa shader cache. Use Godot NG 26443087b on Linux with Radeon integrated graphics, Compatibility, private Weston GL and Xwayland, 960 × 760, dummy audio, VSync off and a fixed 60 Hz simulation step. Use the local body directory and then an empty one, each first in default order and then with `-- --reverse`. The timing run saved images outside the timed blocks. The checked-in probe compares them in memory.
+
+Seed 74. Freeze gameplay after startup, disable adaptive resolution and use a 65 m far plane. The two fixed cameras look at the same moving truck from opposite quarters. For each view alternate individual A and grouped B as ABBA BAAB six times or in reverse. Each block resets the pose, warms up for 12 frames, then rotates the truck by 0.003 radians and translates it by 22 mm per step for 48 frames. The last step is 47. Measure elapsed wall time between rendered frames. This tests close driving views with the surrounding scene present. It does not measure city simulation, the standard camera range or Windows performance.
+
+[Raw timing blocks](stowed-ladder.csv) include total draws per 48-frame block. All 18,432 timed frames were in focused blocks. FPS is 1000 divided by mean frame time in milliseconds. Each pair compares adjacent blocks from the same view. The camera, movement, render settings and mesh resources remain fixed between modes.
+
+| Body | Order | Mean ms, A → B | FPS, A → B | B faster |
+| --- | --- | ---: | ---: | ---: |
+| Local | Forward | 6.831 → 6.774 | 146.39 → 147.63 | 23/48 |
+| Local | Reverse | 7.093 → 6.926 | 140.98 → 144.38 | 25/48 |
+| Stock | Forward | 9.193 → 8.547 | 108.78 → 117.00 | 31/48 |
+| Stock | Reverse | 9.925 → 9.427 | 100.75 → 106.08 | 22/48 |
+
+The two groups saved 120 draws per frame in every pair. Start and end images from the first block of each mode matched in all 16 comparisons. Combined throughput rose 1.64% for the local body and 6.37% for stock. Timing was noisy. The local front-quarter mean in the forward run increased from 6.995 to 7.043 ms. Across both orders the stock 95th percentile of block means increased from 14.218 to 14.435 ms.
+
+For a sensitivity check, resample six eight-block cycles with replacement within each order and view, retaining paired timings. Over 10,000 resamples with NumPy default_rng seed 744, local first then stock, the middle 95% of FPS changes ranged from −2.81% to +6.25% and −2.36% to +16.12% respectively. The draw reduction is consistent. These measurements do not establish a reliable FPS gain beyond the captured runs.
+
+Stock and local rescues passed, including the separate instanced rescue test over two cycles. Three local rescue frames matched pixel for pixel before, during and after deployment on llvmpipe. Mixer grouping, locker clearance, finishes and all 25 local driving checks passed. The checked-in replay completed 96 blocks with its image assertions enabled.

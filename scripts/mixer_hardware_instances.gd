@@ -11,8 +11,12 @@ static func build(mixer: Node3D) -> Vector2i:
 static func build_assembly(assembly: Node3D) -> Vector2i:
 	if assembly == null or not assembly.is_inside_tree() or assembly.has_meta(StaticMeshInstances.PREPARED_META):
 		return Vector2i.ZERO
+	share_meshes(assembly.find_children("*", "MeshInstance3D", true, false))
+	return StaticMeshInstances.build(assembly, HARDWARE_FINISHES)
+
+static func share_meshes(parts: Array) -> void:
 	var candidates := {}
-	for part: MeshInstance3D in assembly.find_children("*", "MeshInstance3D", true, false):
+	for part: MeshInstance3D in parts:
 		if not StaticMeshInstances._eligible(part):
 			continue
 		var finish := part.get_active_material(0)
@@ -37,4 +41,3 @@ static func build_assembly(assembly: Node3D) -> Vector2i:
 				break
 		if not match_found:
 			candidates[key].append(part)
-	return StaticMeshInstances.build(assembly, HARDWARE_FINISHES)

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Group matching rungs and braces while driving the ladder truck](test-reviews/ladder-station.md#stowed-player-ladder). Saved 120 draws per frame across four Linux replays. All 16 image pairs matched. Timing remained variable.
 - [x] [Keep the ladder and rescue basket visible on the local truck](model-reviews/local-bodies.md#ladder-truck-rescue). Verified rescue, six wheel clearances, revised dimensions and menu image.
 - [x] [Correct red coupe paint and refresh its vehicle card](model-reviews/local-bodies.md#red-coupe-paint). Checked seven views, menu selection and 25 local driving cases.
 - [x] [Centre the three local truck bodies over their wheels](model-reviews/local-bodies.md#truck-wheel-clearance). Checked all four wheels and 25 local driving cases.

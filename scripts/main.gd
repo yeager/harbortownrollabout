@@ -32545,6 +32545,8 @@ func _load_vehicle_model() -> void:
 		dumper_vehicle.follow_road(self)
 		if is_instance_valid(road_driver): dumper_vehicle.refresh_driver(self,road_driver,play_as_alma)
 	local_bodies.fit(self)
+	if vehicle_index == LADDER_TRUCK and not local_bodies.fixed_ladder:
+		pancake_rescue.prepare_stowed_ladder(vehicle_model)
 
 
 func _finish_snowmobile_panels(model: Node3D) -> void:

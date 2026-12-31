@@ -149,17 +149,37 @@ func _initialize() -> void:
 	verify.call_deferred()
 
 func check_ladder_exterior(game, deployed: bool) -> void:
-	if not game.local_bodies.shell:
-		return
 	# Processing is disabled during this scenario. Run the normal exterior sync.
-	game.local_bodies.update(game)
+	var job = game.pancake_rescue
+	var model: Node3D = game.vehicle_model
 	var articulated: bool = not game.local_bodies.fixed_ladder
-	assert(game.local_bodies.shell.visible == (articulated or not deployed))
+	if game.local_bodies.shell:
+		game.local_bodies.update(game)
+		assert(game.local_bodies.shell.visible == (articulated or not deployed))
+	var groups: Array = model.get_meta(job.ROAD_GROUPS, [])
+	var total := 0
+	for group: MultiMeshInstance3D in groups:
+		assert(group.is_visible_in_tree() == (not deployed))
+		var sources: Array = group.get_meta(job.Instances.SOURCES_META)
+		assert(group.multimesh.instance_count == sources.size())
+		for i in sources.size():
+			var source: MeshInstance3D = sources[i]
+			assert(source.is_visible_in_tree() == deployed)
+			assert(source.mesh == group.multimesh.mesh)
+			assert(source.get_active_material(0) == group.material_override)
+			if deployed:
+				assert(job.movable_ladder.is_ancestor_of(source))
+			elif DisplayServer.get_name() != "headless":
+				assert((group.global_transform * group.multimesh.get_instance_transform(i)).is_equal_approx(source.global_transform))
+		total += sources.size()
+	if articulated and not model.has_meta(&"ladder_structure_candidate"):
+		assert(groups.size() == 2 and total == 62)
 	for pattern in ["Ladder rung*", "Rescue basket floor"]:
-		var part: GeometryInstance3D = game.vehicle_model.find_child(pattern, true, false)
+		var part: GeometryInstance3D = model.find_child(pattern, true, false)
 		assert(part and ((part.layers & game.camera.cull_mask) != 0) == (articulated or deployed))
-		if articulated or deployed:
-			assert(part.is_visible_in_tree() and part.is_transform_notification_enabled())
+		if pattern == "Rescue basket floor" or (deployed and not model.has_meta(&"ladder_structure_candidate")):
+			if articulated or deployed:
+				assert(part.is_visible_in_tree() and part.is_transform_notification_enabled())
 
 func verify() -> void:
 	seed(74)
@@ -197,6 +217,11 @@ func verify() -> void:
 	var instance_groups: Array=[]
 	var instance_rest:={}
 	if "--instanced-ladder" in OS.get_cmdline_user_args():
+		# The full experimental set includes the deployed ladder. Isolate it
+		# from the smaller production groups used only for road travel.
+		game.pancake_rescue.set_stowed_groups(game.vehicle_model, false)
+		if game.vehicle_model.has_meta(game.pancake_rescue.ROAD_GROUPS):
+			game.vehicle_model.remove_meta(game.pancake_rescue.ROAD_GROUPS)
 		var candidate:=preload("res://tools/ladder_structure_candidate.gd").prepare(game.vehicle_model)
 		assert(candidate.counts==Vector2i(90,11), "Current structural candidate must retain all 90 selected sources")
 		instance_groups=candidate.groups
