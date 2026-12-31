@@ -28438,7 +28438,22 @@ func _group_quattro_marks(model: Node3D) -> void:
 			groups[length_um] = []
 		groups[length_um].append(tick)
 	for length_um in groups:
-		_instance_quattro_parts(groups[length_um], "Gauge ticks %d" % length_um)
+		_instance_fixed_parts(groups[length_um], "Gauge ticks %d" % length_um)
+
+
+func _group_instrument_marks(model: Node3D, prefix: String) -> void:
+	var groups := {}
+	for tick: MeshInstance3D in model.find_children(prefix + "*", "MeshInstance3D", true, false):
+		var key := [tick.get_parent(), tick.mesh, tick.get_active_material(0)]
+		if not groups.has(key):
+			groups[key] = []
+		groups[key].append(tick)
+	var group_index := 0
+	for parts: Array in groups.values():
+		# Older imports may still contain unique meshes. Keep those nodes intact.
+		if parts.size() > 1:
+			_instance_fixed_parts(parts, prefix + "s " + str(group_index))
+			group_index += 1
 
 
 func _group_quattro_intakes(model: Node3D) -> void:
@@ -28452,10 +28467,10 @@ func _group_quattro_intakes(model: Node3D) -> void:
 			groups[key] = []
 		groups[key].append(bar)
 	for key in groups:
-		_instance_quattro_parts(groups[key], key)
+		_instance_fixed_parts(groups[key], key)
 
 
-func _instance_quattro_parts(parts: Array, label: String) -> void:
+func _instance_fixed_parts(parts: Array, label: String) -> void:
 	var first: MeshInstance3D = parts[0]
 	var instances := MultiMesh.new()
 	instances.transform_format = MultiMesh.TRANSFORM_3D
@@ -30168,6 +30183,10 @@ func _build_road_model(index: int) -> Node3D:
 		_fit_quattro_footwell_liner(model)
 		_group_quattro_marks(model)
 		_group_quattro_intakes(model)
+	elif index == TAXI:
+		_group_instrument_marks(model, "Taxi instrument graduation")
+	elif index == TURBO_86:
+		_group_instrument_marks(model, "Turbo dial tick")
 	if index in [MATREX, AIRSTRIM, CHEVRAY_G20]:
 		if not camper_glazing:
 			camper_glazing = ShaderMaterial.new()

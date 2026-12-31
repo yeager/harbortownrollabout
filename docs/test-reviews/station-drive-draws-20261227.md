@@ -212,3 +212,27 @@ The draw saving is consistent. The timing varies by view. No general FPS or Wind
 A separate headless test held external dependencies warm and bypassed the scene cache. Each block loaded, instantiated, counted the 369 nodes and freed the bus 12 times. Median time per cycle fell from 16.71 to 14.51 ms in ABBA BAAB order and 15.73 to 13.21 ms in reverse. This excludes gameplay setup and does not measure total startup.
 
 Passed bus_route including six stops and three journeys, closed_vehicle_surfaces, parked_vehicle_batch and fleet_parking. The first test expectation included the scaled pillars and uprights. The corrected test checks the actual grouped families, material, bounds and source mounts.
+
+## Taxi and turbo coupe instruments
+
+A fresh survey at d6d9593a found 81 separate instrument marks in the driving frustum within 100 m of the camera. The two taxi sizes are 4.06 and 7.28 mm. The 45 coupe marks all measure 7 mm but their vertex data falls into two groups of 26 and 19. Grouping by length alone would lose that distinction. Share matching meshes at import and use their identity to create instances under the original parent at assembly. Retain the separate needle nodes. Older caches retain individual marks until both vehicles are reimported.
+
+With pinned Linux Godot NG 26443087b, compare the pre-change imported scenes with new imports. Every mesh node matched in local transform, surface arrays, decoded LOD indices and material name. The two cached scenes together fell from 5,980,718 to 5,587,865 bytes. Source GLBs are unchanged.
+
+Use Compatibility on llvmpipe with seven workers and isolated user directories. For each car compare original, grouped and restored geometry in a 960 × 760 viewport at 39° vertical field of view. Use three cabin angles at ambient energies 0.85 and 0.16. All twelve restored RGB images matched exactly. OpenCV found zero to two changed pixels per grouped image, with a maximum channel change of 30/255. The nearer views isolate parts of the dial cluster. The steering wheel partially obscures the taxi in the wide angle. Visible draw counts dropped from 125 to 91 for the wider taxi view and 97 to 72 for the coupe.
+
+### Station approach
+
+Load the published vehicle directory, seed 74 and traffic colour offset 0. Start with the ambulance, run 60 idle steps and 360 throttle steps at 60 Hz. Freeze simulation, hide the HUD and disable adaptive scaling. Compare loose instances reconstructed from the four groups with the groups enabled and then the loose instances restored. Keep the same lens and transforms for each triplet. Use a far plane of 130 m for the driving camera and 28 m for the parked cars.
+
+| View | Day draws loose → grouped | Night draws loose → grouped | Changed RGB pixels day / night |
+| --- | ---: | ---: | ---: |
+| Chase | 11,797 → 11,729 | 7,398 → 7,364 | 0 / 2 |
+| Coupe | 6,194 → 6,074 | 3,482 → 3,396 | 2 / 5 |
+| Taxi | 2,871 → 2,803 | 2,361 → 2,293 | 0 / 0 |
+
+[City comparisons](../verification/station-instruments.jpg) show the grouped views in table order from left to right. At the coupe window, two daylight pixels on the tiny instrument marks changed by up to 118/255. The same area changed at night. The restored daytime chase differed by up to 7/255. The other five restored views matched exactly. These results establish fewer draw calls. The Radeon was busy with another workload, so there is no hardware FPS or Windows claim.
+
+The first version of the expanded test also required equal vertex arrays for the unrelated rally intake bars. Those existing meshes have equal faces but different UV coordinates and small normal and tangent differences. Keep their face, LOD and shadow tests and require full surface arrays for the new instrument groups.
+
+The final graphical rally_gauge_marks test matched all 81 additional marks. The taxi_dispatch and turbo_rear_seating scenarios passed, along with the model import and gallery inventory checks.

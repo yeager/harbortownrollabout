@@ -1,5 +1,8 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Group matching taxi and turbo coupe dial marks](test-reviews/station-drive-draws-20261227.md#taxi-and-turbo-coupe-instruments). Compare the imports, dashboard close-ups and station drive.
+- [ ] Fit independent moving needles and centre caps to the turbo coupe gauges. Check the taxi steering wheel sightline from the actual driver camera.
+- [ ] Review the rally bumper bars’ differing UVs against their active finish before changing the established intake groups.
 - [x] [Skip tram platform searches between rows of stops](test-reviews/pier-support-20261227.md#ground-checks-between-the-two-rows-of-stops). Compare driving queries, ground support and six rendered views.
 - [x] [Fit the rollator grips to both palms](model-reviews/walking-aid-wheels.md#rollator-hand-contact). Check wrist alignment through the turn, arm reach and brake clearance.
 - [x] [Shape the rollator canvas bag and separate the knob cap finish](model-reviews/walking-aid-wheels.md#rollator-canvas-bag). Verify pocket and zipper geometry and compare six views.

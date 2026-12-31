@@ -13,6 +13,8 @@ func verify() -> void:
 	var game = preload("res://main.tscn").instantiate()
 	root.add_child(game)
 	game.process_mode = Node.PROCESS_MODE_DISABLED
+	check_dial_groups(game, preload("res://vehicles/taxi.glb"), "Taxi instrument graduation", 36)
+	check_dial_groups(game, preload("res://vehicles/porsje_911_turbo86.glb"), "Turbo dial tick", 45)
 	var view := SubViewport.new()
 	view.own_world_3d = true
 	view.size = Vector2i(960, 760)
@@ -68,6 +70,18 @@ func verify() -> void:
 					assert(bright > 500 and changed < 80)
 	game._finish_quit(false)
 
+func check_dial_groups(game, source: PackedScene, prefix: String, count: int) -> void:
+	var original := source.instantiate() as Node3D
+	var revised := source.instantiate() as Node3D
+	game._group_instrument_marks(revised, prefix)
+	var pattern := prefix + "*"
+	assert(revised.find_children(pattern, "MultiMeshInstance3D", true, false).size() == 2)
+	assert(revised.find_children(pattern, "MeshInstance3D", true, false).is_empty())
+	check_instances(original, revised, pattern, count)
+	original.free()
+	revised.free()
+	print(prefix, " matched all ", count, " marks across two groups.")
+
 func check_instances(original: Node3D, revised: Node3D, pattern: String, count: int) -> void:
 	const LODs := preload("res://scripts/native_mesh_lods.gd")
 	var remaining := original.find_children(pattern, "MeshInstance3D", true, false)
@@ -83,6 +97,10 @@ func check_instances(original: Node3D, revised: Node3D, pattern: String, count: 
 					assert(part.get_active_material(0) == batch.material_override)
 					if pattern == "Bumper intake*":
 						assert(part.mesh.get_faces() == marks.mesh.get_faces())
+						assert(LODs.decode(part.mesh, 0) == LODs.decode(marks.mesh, 0))
+						assert(part.cast_shadow == batch.cast_shadow)
+					elif pattern in ["Taxi instrument graduation*", "Turbo dial tick*"]:
+						assert(part.mesh.surface_get_arrays(0) == marks.mesh.surface_get_arrays(0))
 						assert(LODs.decode(part.mesh, 0) == LODs.decode(marks.mesh, 0))
 						assert(part.cast_shadow == batch.cast_shadow)
 					remaining.erase(part)

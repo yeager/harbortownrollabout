@@ -82,7 +82,27 @@ func _post_import(scene: Node) -> Object:
 				mesh.set_surface_override_material(i, masonry_finishes[label])
 			elif mat and not mat.detail_enabled and not mat.albedo_texture:
 				apply_finish(mat)
+	match get_source_file().get_file():
+		"taxi.glb":
+			_share_dial_marks(scene, "Taxi instrument graduation*")
+		"porsje_911_turbo86.glb":
+			_share_dial_marks(scene, "Turbo dial tick*")
 	return scene
+
+# Identical dimensions can hide differences in the exported vertex data.
+# Compare at import so assembling a parked car needs no GPU mesh readback.
+func _share_dial_marks(scene: Node, pattern: String) -> void:
+	var originals := {}
+	for mark: MeshInstance3D in scene.find_children(pattern, "MeshInstance3D", true, false):
+		var mesh := mark.mesh as ArrayMesh
+		if not mesh or mesh.get_surface_count() != 1 or mesh.get_blend_shape_count() != 0:
+			continue
+		var key := [mesh.surface_get_material(0), mesh.surface_get_primitive_type(0),
+			mesh.surface_get_arrays(0), preload("res://scripts/native_mesh_lods.gd").decode(mesh, 0)]
+		if originals.has(key):
+			mark.mesh = originals[key]
+		else:
+			originals[key] = mesh
 
 func _apply_mower_finish(mat: StandardMaterial3D) -> bool:
 	# Use the authored UVs on the closed covers instead of projecting a colour tile.
