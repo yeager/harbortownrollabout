@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Check seven additional vehicle references and measure the silver sedan below its mirrors](model-reviews/vehicle-dimensions.md#reference-checks).
+- [x] [Test sleeve batching and junction shortlists and retain the existing traffic implementation](test-reviews/traffic-sleeves-and-junctions.md).
 - [x] [Compare 135 vehicle configurations with online references and fit seven classic bodies](model-reviews/vehicle-dimensions.md).
 - [x] [Fit the passenger van to the XL drawing and verify both occupants, lamps, steering and traffic](model-reviews/road-fleet.md#passenger-van-dimensions).
 - [ ] Rebuild the remaining nine everyday car profiles (66–74) with matching seats, steering, collision and traffic geometry.
