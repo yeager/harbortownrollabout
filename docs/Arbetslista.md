@@ -2,7 +2,7 @@
 
 - [x] [Rebuild the local green tractor cab](model-reviews/local-bodies.md#green-tractor-cab). Verify both drivers, steering and winter gritting.
 - [x] [Fit the yellow supercar](model-reviews/local-bodies.md#yellow-supercar). Check dimensions, steering, lamps and isolated rendering cost.
-- [ ] Fit the classic red hatchback as a separate choice. Check badges, scale and steering clearance.
+- [x] [Fit the classic red hatchback](model-reviews/local-bodies.md#classic-red-hatchback) as a separate choice. Check badges, scale, driver fit and steering clearance.
 - [x] [Rebuild the local ladder truck shutters and deck](model-reviews/local-bodies.md#ladder-truck-rescue). Check the rescue cycle, menu and eight fixed views.
 - [x] [Test transform notifications on hidden ladder bars](test-reviews/ladder-station.md#hidden-bar-notifications). Keep the existing behaviour after inconsistent timings.
 - [x] [Skip render updates for permanently hidden emergency vehicle geometry](test-reviews/hidden-emergency-geometry.md). Compare both flight paths and the response SUV on Linux.

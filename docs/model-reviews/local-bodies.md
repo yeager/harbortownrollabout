@@ -2,7 +2,7 @@
 
 The local source launcher looks for a private Vehicle-body-reviews/Road directory next to the source checkout. Set HARBORTOWN_VEHICLE_BODIES to an empty string to disable it. Exported games keep the stock models. Keep downloads, derivatives, screenshots and source identifiers outside the repository.
 
-Each fitted road GLB needs a matching PNG. Use the numbered arrow on a vehicle card to switch bodies for the current session. Eleven cards default to a replacement. Seventeen additional exterior choices share existing cards, physics, save IDs and missions. The station display and emergency response SUV use the default local patrol shell. Other parked vehicles and traffic retain their original meshes. Cockpit view, opening the equipment locker and the vintage tractor's winter equipment use the original body.
+Each fitted road GLB needs a matching PNG. Use the numbered arrow on a vehicle card to switch bodies for the current session. Eleven cards default to a replacement. Eighteen additional exterior choices share existing cards, physics, save IDs and missions. The station display and emergency response SUV use the default local patrol shell. Other parked vehicles and traffic retain their original meshes. Cockpit view, opening the equipment locker and the vintage tractor's winter equipment use the original body.
 
 ## Police SUV variants and exterior markings
 
@@ -34,6 +34,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [patrol](https://commons.wikimedia.org/wiki/File:Stockholm,_Polis_31-9340_Volvo.jpg) | 78 | 70 | 78 | 63 | 74 | 68 | 63 | Corrected grille. Repair side markings and glass. |
 | [red](https://www.iconicauctioneers.com/1995-bmw-850-csi-rec12760-1-silverston-0823) | 80 | 72 | 78 | 64 | 76 | 72 | 64 | Rebuilt light clusters and lowered driver. Improve opaque windows. |
 | [helicopter](https://www.aftonbladet.se/nyheter/a/0VlnK2/helikopter-forsvunnen-sju-ombord) | 78 | 73 | 81 | 65 | 75 | 72 | 65 | Removed baked blades and retained both animated rotors. Correct mirrored tail marks and check lamp mounts. |
+| [hatch](#classic-red-hatchback) | 81 | 73 | 77 | 66 | 75 | 78 | 66 | Fitted split-material cross-spoke wheels and four headlights. Improve the windscreen, side opening and lower arch returns. |
 | [sun](#yellow-supercar) | 82 | 70 | 74 | 65 | 68 | 80 | 65 | Fitted working wheels and lamps. Refine the opaque windows, exhaust layout and sill. |
 | [wing](#winged-track-coupe) | 84 | 73 | 79 | 67 | 79 | 78 | 67 | Fitted working wheels and light masks. Soften the bonnet patch, open the glazing and refine the mirrors. |
 | [wagon](https://commons.wikimedia.org/wiki/File%3A2017_Volkswagen_Passat_Estate.jpg) | 82 | 73 | 81 | 66 | 78 | 77 | 66 | Fitted both ARASH plates. Smooth hood edges and improve dark windows. |
@@ -48,6 +49,25 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [muscleb](https://www.autoevolution.com/news/this-1972-chevy-nova-underwent-a-full-restoration-will-sneak-up-on-you-with-mystery-v8-223551.html) | 80 | 72 | 79 | 65 | 76 | 78 | 65 | Recut the arches, fitted stamped wheels and separated enamel from chrome. Blend the old flare texture and check exhaust alignment. |
 | [muscleh](https://www.mecum.com/lots/1159512/1977-pontiac-trans-am-se/) | 80 | 75 | 78 | 64 | 77 | 78 | 64 | Fitted gold wheels and arch mouldings. Restore the scoop and reduce remaining glare. |
 | [truck2](https://classiccardb.com/ford/251140-1956-ford-f100-custom-cab-big-window-original-owner-ca-survivor-034-barn-find-034.html) | 76 | 67 | 78 | 62 | 72 | 65 | 62 | Raised tail lamps and narrowed wheel track. Refine bumper ends and tailgate lettering. |
+
+## Classic red hatchback
+
+Select the second body on card 69. The modern hatchback remains the default. Used the [period exterior](https://www.carandclassic.com/car/C1755779) and [factory ranges](https://www.volkswagen-newsroom.com/en/vehicle-data-golf-2-gti-profile-19503) for the four round lamps, black trim and proportions. The year and trim are uncertain. The 185 mm wide tyres and tracks are visual fits. The [measured dimensions](vehicle-dimensions.md#optional-road-bodies) include a 2,475 mm wheelbase. Cockpit view restores the original 2,780 mm span and 388 mm rolling radius.
+
+The first fit put the alloy faces inside the arches and both drivers above the roof. The revised fit uses outward-facing alloys and a lower seated pose. Vertical rays at the hair centres gave 77 mm clearance for Axel and 126 mm for Alma. The gallery checked grip contact, boots, rolling radius, liners and tyre sweep through 33 degrees of steering each way. All 29 local choices passed and the stock everyday scenario reported zero failures. Gentle and regular modes matched the original acceleration after one second and peak speeds over six seconds.
+
+The fitted dense shell had 562,712 triangles. The reduced version has 43,055 including the liners. Colour, surface and tangent normal maps use a new atlas. Validation reported no errors and a generated tangent warning. Eight fixed views, two close-ups and two lamp views showed 99.86–99.97% silhouette overlap between these versions. The bright windscreen, open side window and rough arch edges still limit the score. The overlap measures preservation during simplification only.
+
+### Classic hatchback rendering cost
+
+Repeated the [isolated coupe procedure](#isolated-rendering-cost) on Linux Godot NG 26443087b. The reduced model was faster in all 16 adjacent comparisons with the same draw totals per view. The [32 timed blocks](../test-reviews/classic-hatchback.csv) include some concurrent scenario load. These results cover the two local shells on llvmpipe only. City FPS, stock comparison, hardware GPU and Windows performance remain unmeasured.
+
+| Linux llvmpipe mean ms/frame | Dense | Reduced |
+|---|---:|---:|
+| Rear quarter | 145.79 | 45.61 |
+| Front quarter | 192.08 | 66.87 |
+| Reverse order, rear quarter | 144.33 | 40.35 |
+| Reverse order, front quarter | 179.43 | 62.57 |
 
 ## Yellow supercar
 
@@ -91,7 +111,7 @@ The reduced version was faster in 16 of 16 adjacent pairs with equal draw totals
 
 ## Checks
 
-The [dimension audit](vehicle-dimensions.md) covers 86 stock road vehicles, 27 fitted road bodies and 24 further assemblies. Seven classic exteriors share five cards. The silver sedan is an alternative on card 7. Card 18 keeps its converted pickup bed.
+The [dimension audit](vehicle-dimensions.md) covers 86 stock road vehicles, 28 fitted road bodies and 24 further assemblies. Seven classic exteriors share five cards. The silver sedan is an alternative on card 7. Card 18 keeps its converted pickup bed.
 
 Run the following with the complete private set and the pinned Linux editor from the project root.
 

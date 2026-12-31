@@ -143,7 +143,9 @@ func local_wheels_clear(game, include_rear: bool, check_liners: bool = false, ha
 				radius = maxf(radius, p.length() if steers else rolling)
 		if check_liners:
 			# Check both the recessed backing and curved roof at three stations.
-			if radius < .292 or reach < (.23 if steers else half_width):
+			var hatch: bool = game.local_bodies.selected.get(game.vehicle_index, "") == "hatch"
+			var min_reach := .215 if hatch else .23
+			if radius < (.289 if hatch else .292) or reach < (min_reach if steers else half_width):
 				return false
 			for offset in [-.10, 0.0, .10]:
 				var start := hub + Vector3(0, .22, offset)
@@ -1083,14 +1085,20 @@ func check_driving(game) -> void:
 					printerr("Check track coupe proportions, orientation, liners and tyre sweep")
 					quit(1)
 					return
-			var fitted_car := saloon or two_door or red_coupe
+			var hatch := local_keys[run_index] == "hatch"
+			var fitted_car := saloon or two_door or red_coupe or hatch
 			var tyre_width := .232 if conversion_van else (.205 if red_coupe else .175)
 			var tyre_diameter := .73 if conversion_van else .64
 			if fitted_ambulance:
 				tyre_width = .307
 				tyre_diameter = .94
-			var split_finish := two_door or red_coupe or conversion_van or fitted_ambulance
-			if (fitted_car or fitted_ambulance) and not local_wheels_clear(game, true, true, tyre_width * .5 - .0001):
+			if hatch:
+				tyre_width = .185
+				tyre_diameter = .58
+				var panel := game.local_bodies.shell.find_child("Classic hatchback", true, false) as MeshInstance3D
+				assert(panel and absf(panel.get_aabb().size.z - 4.04) < .005 and absf(panel.get_aabb().end.y - 1.405) < .005)
+			var split_finish := hatch or two_door or red_coupe or conversion_van or fitted_ambulance
+			if (fitted_car or fitted_ambulance) and not local_wheels_clear(game, true, true, tyre_width * .5 - .0001, .40 if hatch else .45):
 				printerr("Check wheel clearance and liners on ", local_keys[run_index])
 				quit(1)
 				return
@@ -1099,7 +1107,9 @@ func check_driving(game) -> void:
 				for wheel: Node3D in game.player_wheels:
 					var hub: Vector3 = game.ambulance.to_local(wheel.global_position)
 					var expected := Vector2(.73025, 1.385)
-					if red_coupe:
+					if hatch:
+						expected = Vector2(.715 if hub.z < 0.0 else .711, 1.2375)
+					elif red_coupe:
 						expected = Vector2(.706 if hub.z < 0.0 else .7165, 1.281)
 					elif two_door:
 						expected = Vector2(.710 if hub.z < 0.0 else .675, 1.32)
@@ -1224,6 +1234,12 @@ func check_driving(game) -> void:
 			for cockpit in [false, true, false]:
 				game.cockpit_view = cockpit
 				game.local_bodies.update(game)
+				if hatch:
+					for pivot: Node3D in game.player_wheels:
+						var hub: Vector3 = game.ambulance.to_local(pivot.global_position)
+						assert(absf(absf(hub.z) - (1.39 if cockpit else 1.2375)) < .001)
+						assert(absf(hub.y - (.388 if cockpit else .29)) < .001)
+						assert(absf(hub.y - pivot.get_meta("radius")) < .001)
 				if winged:
 					assert(game.player_wheels.size() == 4)
 					for wheel: Node3D in game.player_wheels:
@@ -1239,6 +1255,9 @@ func check_driving(game) -> void:
 						quit(1)
 						return
 					for rim in game.local_bodies.fitted_wheel_parts:
+						if hatch:
+							var relative: Transform3D = game.ambulance.global_transform.affine_inverse() * rim.global_transform
+							assert(relative.basis.x.x * relative.origin.x > 0.0)
 						if not van and not check_fitted_wheel(game, rim, tyre_width, tyre_diameter):
 							printerr("Incorrect tyre size or pivot on ", local_keys[run_index])
 							quit(1)
@@ -1270,7 +1289,7 @@ func check_driving(game) -> void:
 						return
 			var optics: Vector4 = finish.get_shader_parameter("headlamps")
 			var extra: float = finish.get_shader_parameter("second_pair")
-			if optics.z <= 0.0 or optics.w <= 0.0 or (extra > 0) != (local_keys[run_index] in ["e30","muscleh"]):
+			if optics.z <= 0.0 or optics.w <= 0.0 or (extra > 0) != (local_keys[run_index] in ["e30","muscleh","hatch"]):
 				printerr("Incorrect headlight layout on ", local_keys[run_index])
 				quit(1)
 				return
@@ -1396,7 +1415,7 @@ func check_driving(game) -> void:
 				printerr("Classic coupe glazing, driver sightline or grip failed")
 				quit(1)
 				return
-		if index == game.MUSCLE_COUPE and not local_keys.is_empty():
+		if not local_keys.is_empty() and (index == game.MUSCLE_COUPE or local_keys[run_index] == "hatch"):
 			check_low_coupe_driver(game, local_keys[run_index])
 		if index == game.CLASSIC_FASTBACK and not check_fastback_dials(game.vehicle_model):
 			printerr("Each fastback dial needs a centred pointer and 17 printed marks")
@@ -3573,6 +3592,8 @@ func check_low_coupe_driver(game, key: String) -> void:
 	var driver: Node3D = game.road_driver
 	var floor_y := .30 if key == "muscleb" else .27
 	var roof_y := 1.29 if key == "muscleb" else 1.20
+	if key == "hatch":
+		roof_y = 1.34
 	for alma in [false, true]:
 		game.play_as_alma = alma
 		game._apply_player_appearance()
