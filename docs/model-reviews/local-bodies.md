@@ -70,6 +70,19 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [muscleh](https://www.mecum.com/lots/1159512/1977-pontiac-trans-am-se/) | 80 | 75 | 78 | 64 | 77 | 78 | 64 | Fitted gold wheels and arch mouldings. Restore the scoop and reduce remaining glare. |
 | [truck2](https://classiccardb.com/ford/251140-1956-ford-f100-custom-cab-big-window-original-owner-ca-survivor-034-barn-find-034.html) | 79 | 78 | 78 | 68 | 76 | 84 | 68 | [Glazed cab, steel wheels and pressed tailgate](#short-wheelbase-pickup). Blend the tailgate finish and refine the grille. |
 
+### Luxury vehicle prototypes
+
+These private candidates are outside the 38 selectable vehicles. The styling suggests the [V167 SUV](https://www.mercedes-benz.de/passengercars/services/manuals.html/gle-suv-2023-09-v167-mbux/fahrzeugdaten/fahrzeugmae) and [Z223 saloon](https://www.mercedes-benz-mena.com/ksa/en/services/manuals/s-class-saloon-2024-03-z223-mbux/vehicle-data/vehicle-dimensions/). Exact trims remain uncertain. Using steel suspension and non-hybrid reference figures respectively, the fitted lengths, widths across mirrors, heights and wheelbases are 4924 / 2157 / 1797 / 2995 mm and 5469 / 2109 / 1510 / 3396 mm. Measured axle spacing from 80 horizontal slices per tyre, rounded to millimetres. Scaling by length alone left the saloon axles about 46 mm too close.
+
+| Candidate | Shape | Detail | Colour | Material | Likeness | Remaining issues |
+|---|---:|---:|---:|---:|---:|---|
+| SUV | 78 | 72 | 77 | 67 | 72 | Reflective opaque windows and baked wheels |
+| Saloon | 74 | 65 | 69 | 61 | 70 | Bronze paint improved panel visibility from a material score of 44. Dark wheel faces and opaque glass remain. |
+
+These provisional exterior ratings omit driving integration. Both still need badge removal. Reducing the SUV from 609,204 to 74,996 triangles and the saloon from 715,228 to 75,000 retained at least 0.9969 and 0.9988 silhouette overlap across five fixed views. The saloon material adjustment preserved all five silhouettes. Both GLBs passed validation with a generated tangent warning.
+
+At 960 × 760 on Linux llvmpipe the median side-view frame time dropped from 86.39 to 24.94 ms for the SUV and 82.11 to 17.38 ms for the saloon before recolouring. Four sequential blocks per version used six warm-up frames and 18 timed frames each. Load varied. Repeat with the completed rigs in the city on hardware before drawing gameplay conclusions.
+
 ## Grey sports sedan
 
 Select the second body on card 72 in the local source launcher. The original sedan remains the default. The supplied grey model has a twin grille, slim lamps and four exhaust tips. The [M5 Saloon specifications](https://www.bmw.co.uk/en/all-models/m-models/m5-series/bmw-m5-saloon-technical-data.html/bmw-m5-saloon.bmw) provided the dimensions. Exact trim is uncertain. Track, 275 mm tyres and cross-spoke wheels are visual approximations. The cockpit, collision bounds, motion and save ID come from the original car.
