@@ -25,6 +25,38 @@ func local_failure(game, problem: String) -> void:
 	printerr("Local body ", game.vehicle_index, "/", game.local_bodies.selected[game.vehicle_index], " ", problem)
 
 
+# Exercise the background path before selecting any vehicle from the gallery.
+func check_local_bays(game) -> void:
+	var local = game.local_bodies
+	var original: Node3D = game.vehicle_model
+	var original_wheels: Array = game.player_wheels.duplicate()
+	var limited: bool = game.limit_parked_vehicle_view
+	game.limit_parked_vehicle_view = false
+	game._update_parked_render_distance()
+	var deadline := Time.get_ticks_msec() + 45000
+	while Time.get_ticks_msec() < deadline:
+		local.prepare_bays(game, .25)
+		if not local.decoder and local.pending_id < 0:
+			break
+		await process_frame
+	assert(not local.decoder and local.failed.is_empty())
+	assert(game.vehicle_model == original and game.player_wheels == original_wheels)
+	var count := 0
+	for id: int in local.PARKABLE:
+		var parked: Node3D = game.parked_cars[id]
+		if not parked.visible:
+			continue
+		var exterior := parked.get_node("Parked exterior")
+		assert(exterior.get_meta("body_key") == local.selected[id])
+		assert(not parked.get_child(0).visible)
+		assert(exterior.find_children("Parked wheel*", "Node3D", false, false).size() == 4)
+		count += 1
+	assert(count >= local.PARKABLE.size() - 1)
+	game.limit_parked_vehicle_view = limited
+	game._update_parked_render_distance()
+	print("Prepared ", count, " parked bodies without changing the driving rig.")
+
+
 func check_local_parking(game) -> void:
 	var id: int = game.vehicle_index
 	if id not in game.local_bodies.PARKABLE:
@@ -1102,6 +1134,7 @@ func check_driving(game) -> void:
 			if unit.traffic.has("patrol_finish"):
 				check_permanent_shell(unit.traffic.model, unit.traffic.model.get_node("Local patrol exterior"))
 		assert(game.emergency_traffic.any(func(unit): return unit.traffic.has("patrol_finish")))
+		await check_local_bays(game)
 		road_indices.clear()
 		for id in game.local_bodies.BODIES:
 			var card: Button = game.vehicle_selector.get_child(game._road_card(id))

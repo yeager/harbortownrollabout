@@ -2295,6 +2295,8 @@ func _sync_flight_audio() -> void:
 var update_phase_probe: RefCounted
 
 func _process(delta: float) -> void:
+	if not local_bodies.selected.is_empty() and parked_cars.size() == VEHICLE_SCENES_ALL.size():
+		local_bodies.prepare_bays(self, delta)
 	if local_bodies.shell:
 		local_bodies.update(self)
 	var capture_start := Time.get_ticks_usec() if performance_capture != null else 0
@@ -20093,7 +20095,9 @@ func _build_depot() -> void:
 			_fit_rear_plate_lamps(model, false, "Registration plate", i == TAXI)
 		if i == FAMILY_ESTATE:
 			_fit_estate_windscreen(model)
-			preload("res://scripts/estate_wheel_geometry.gd").fit(_rig_wheels(model))
+			var estate_pivots := _rig_wheels(model)
+			preload("res://scripts/estate_wheel_geometry.gd").fit(estate_pivots)
+			model.set_meta("bay_pivots", estate_pivots)
 		if i in [FAMILY_ESTATE, XC60_POLICE, CLASSIC_FASTBACK]:
 			_fit_rear_plate_lamps(model, false, "Rear registration plate", true)
 		_park_at_home(body, i)
@@ -40761,6 +40765,7 @@ func _flush_star_save() -> void:
 		push_warning("Kunde inte spara spelinställningarna: " + error_string(result))
 
 func _exit_tree() -> void:
+	local_bodies.stop_loading()
 	wheel_controls.restore_actions()
 	_flush_star_save()
 

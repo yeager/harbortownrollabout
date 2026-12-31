@@ -229,7 +229,8 @@ func restore(saved: Variant, keys: PackedStringArray) -> void:
 		_show_choice(id, maxi(0, index))
 
 
-func fit(game) -> void:
+func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
+	var game = city if parked_rig.is_empty() else parked_rig
 	plough_mount = null
 	fixed_ladder = false
 	stock.clear()
@@ -246,7 +247,7 @@ func fit(game) -> void:
 	var key: String = selected.get(game.vehicle_index,"")
 	if key.is_empty():
 		return
-	var body := _load_shell(key)
+	var body := prepared if prepared else _load_shell(key)
 	if not body:
 		return
 	var parts := body.find_children("*","MeshInstance3D",true,false)
@@ -259,7 +260,7 @@ func fit(game) -> void:
 		body.free()
 		return
 	var model: Node3D = game.vehicle_model
-	var patrol_variant: bool = key == "x5" and game.vehicle_index == game.XC60_POLICE
+	var patrol_variant: bool = key == "x5" and game.vehicle_index == city.XC60_POLICE
 	var bar: Node3D
 	if patrol_variant:
 		bar = model.get_node("Roof warning bar")
@@ -275,11 +276,11 @@ func fit(game) -> void:
 					"offset":carrier.get_parent_node_3d().global_basis.inverse() * shift})
 			patrol_wheels.append({"node":pivot, "scale":pivot.scale, "radius":radius})
 		for side in [-1, 1]:
-			var label: Label3D = game._station_sign("Police", Vector3(.957 * side, .807, -.338),
+			var label: Label3D = city._station_sign("Police", Vector3(.957 * side, .807, -.338),
 					.0034, Color("#133f84"), side * PI * .5, body)
 			label.uppercase = true
 			label.double_sided = false
-			game._size_world_sign(label, .83)
+			city._size_world_sign(label, .83)
 	# Fitted exteriors share the host's tyre radius and steering mechanics.
 	# Scale the shell about hub height and move the steering carriers with the arches.
 	# Earlier panel van shells still have the camper's short wheelbase.
@@ -377,7 +378,7 @@ func fit(game) -> void:
 	}.get(key,0.0)
 	var glazed_tractor := key == "gtpy" and mesh.name == &"Panorama tractor"
 	var glazed_classic := key == "classs" and mesh.name == &"Glazed classic coupe"
-	if glazed_classic:
+	if glazed_classic and not prepared:
 		# Align the driver with the passenger bench and the controls with the new cowl.
 		seat_adjustment = 0.0
 		for control: Node3D in [game.cabin_wheel, model.find_child("Steering column", true, false)]:
@@ -435,7 +436,7 @@ func fit(game) -> void:
 				continue
 		if key == "refusev" and part.find_parent("LoadingCombPivot"):
 			continue
-		if (vintage or glazed_classic or glazed_tractor) and (game.cabin_wheel.is_ancestor_of(part) or part.name == &"Steering column"):
+		if not prepared and (vintage or glazed_classic or glazed_tractor) and (game.cabin_wheel.is_ancestor_of(part) or part.name == &"Steering column"):
 			continue
 		if not vintage and game.player_wheels.any(func(w): return w.is_ancestor_of(part)):
 			var trim := part.name.begins_with("Wheel hub") or part.name.begins_with("Wheel bolt")
@@ -496,13 +497,14 @@ func fit(game) -> void:
 			fitted_wheel_parts.append(rim)
 	# Some hosts have painted tail lights without separate lamp materials.
 	# Use the same brake and reverse signals as the native lens controllers.
-	if not game.player_brake_lens:
+	if not prepared and not game.player_brake_lens:
 		game.player_brake_lens = StandardMaterial3D.new()
 		game._set_rear_lights(game.player_brake_lens, false)
-	if not game.reverse_lens:
+	if not prepared and not game.reverse_lens:
 		game.reverse_lens = StandardMaterial3D.new()
 		game.reverse_lens.emission_energy_multiplier = 0.0
 	shell = body
+	shell.set_meta("body_key", key)
 	model.add_child(shell)
 	shell.rotation.y = PI
 	shell.name = "Local coachwork"
@@ -554,18 +556,166 @@ func fit(game) -> void:
 			lens_finishes.append(lens)
 	last_front_beam = -1.0
 	last_lamps = Vector4(-1,-1,-1,-1)
-	update(game)
+	if prepared:
+		_set_exterior(game, true)
+	else:
+		update(game)
 
 
 # Keep the selected car when the driver walks away or changes vehicles.
 # The original parked model still owns the gameplay footprint and door.
 const PARKABLE := [3, 6, 7, 8, 9, 12, 13, 19, 26, 27, 30, 45, 53, 69, 72, 81, 82, 84]
 
-func park(game, parked: Node3D) -> void:
+# Decode one nearby car at a time. Only the main thread touches the live city.
+var decoder: Thread
+var pending_id := -1
+var pending_key := ""
+var scan_left := 0.0
+var failed := {}
+
+
+static func _decode(path: String) -> PackedScene:
+	var state := GLTFState.new()
+	var document := GLTFDocument.new()
+	if document.append_from_file(path, state) != OK:
+		return null
+	# Build the mip chain from embedded images without a GPU readback.
+	var textures := state.get_images()
+	var buffers := state.get_buffers()
+	var views := state.get_buffer_views()
+	var images: Array = state.json.get("images", [])
+	for i in mini(images.size(), textures.size()):
+		if not textures[i] is ImageTexture or not images[i].has("bufferView"):
+			continue
+		var index := int(images[i].bufferView)
+		var mime: String = images[i].get("mimeType", "")
+		if index < 0 or index >= views.size() or mime not in ["image/jpeg", "image/png"]:
+			continue
+		var view: GLTFBufferView = views[index]
+		if view.buffer < 0 or view.buffer >= buffers.size():
+			continue
+		var bytes: PackedByteArray = buffers[view.buffer].slice(view.byte_offset, view.byte_offset + view.byte_length)
+		var image := Image.new()
+		var result := image.load_jpg_from_buffer(bytes) if mime == "image/jpeg" else image.load_png_from_buffer(bytes)
+		if result != OK:
+			continue
+		while maxi(image.get_width(), image.get_height()) > 1024:
+			image.shrink_x2()
+		if image.generate_mipmaps() == OK:
+			textures[i].set_image(image)
+	# Keep the importer alive for both stages. Pass only a resource between
+	# threads, with no detached nodes to clean up on cancellation or quit.
+	var body := document.generate_scene(state)
+	if not body:
+		return null
+	var packed := PackedScene.new()
+	var packed_result := packed.pack(body)
+	body.free()
+	return packed if packed_result == OK else null
+
+
+func stop_loading() -> void:
+	if decoder:
+		decoder.wait_to_finish()
+		decoder = null
+
+
+func _needs_body(game, id: int, key: String) -> bool:
+	var parked: Node3D = game.parked_cars[id]
+	if not parked.visible or game.culled_parked_layers.has(parked) or failed.has(key):
+		return false
+	var exterior := parked.get_node_or_null("Parked exterior")
+	return not exterior or exterior.get_meta("body_key", "") != key
+
+
+func prepare_bays(game, delta: float) -> void:
+	if decoder:
+		if decoder.is_alive():
+			return
+		var packed := decoder.wait_to_finish() as PackedScene
+		decoder = null
+		if selected.get(pending_id) == pending_key and _needs_body(game, pending_id, pending_key):
+			if not packed or not _build_bay(game, pending_id, packed):
+				failed[pending_key] = true
+		return
+	scan_left -= delta
+	if scan_left > 0.0:
+		return
+	scan_left = .2
+	var nearest := INF
+	pending_id = -1
+	for id: int in PARKABLE:
+		if not selected.has(id) or not _needs_body(game, id, selected[id]):
+			continue
+		var distance: float = game.camera.global_position.distance_squared_to(game.parked_cars[id].global_position)
+		if distance < nearest:
+			nearest = distance
+			pending_id = id
+	if pending_id >= 0:
+		pending_key = selected[pending_id]
+		decoder = Thread.new()
+		if decoder.start(_decode.bind(folder.path_join(pending_key + ".glb")), Thread.PRIORITY_LOW) != OK:
+			decoder = null
+			failed[pending_key] = true
+
+
+func _build_bay(game, id: int, packed: PackedScene) -> bool:
+	var body := packed.instantiate() as Node3D
+	if not body:
+		return false
+	# Reuse the parked host's wheel geometry. Rebuilding the whole host here
+	# also built its interior, glazing and trim during a driving frame.
+	var parked: Node3D = game.parked_cars[id]
+	var host := parked.get_child(0) as Node3D
+	if not host.has_meta("bay_pivots"):
+		host.set_meta("bay_pivots", game._rig_wheels(host))
+	var source: Array = host.get_meta("bay_pivots")
+	if source.size() != 4:
+		body.free()
+		return false
+	var fixture := Node3D.new()
+	fixture.hide()
+	game.add_child(fixture)
+	var model := Node3D.new()
+	model.rotation.y = PI
+	fixture.add_child(model)
+	# Copy the intrinsic shadow flags, even when the distant bay is suppressed.
+	var suppressed: Array = game.suppressed_parked_shadows.get(parked, [])
+	for part in suppressed:
+		if is_instance_valid(part):
+			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	if id == game.XC60_POLICE and selected[id] == "x5":
+		model.add_child(host.get_node("Roof warning bar").duplicate(0))
+	var wheels: Array[Node3D] = []
+	for pivot: Node3D in source:
+		var carrier := Node3D.new()
+		model.add_child(carrier)
+		carrier.transform = host.global_transform.affine_inverse() * pivot.get_parent_node_3d().global_transform
+		var copy := pivot.duplicate(0) as Node3D
+		carrier.add_child(copy)
+		wheels.append(copy)
+	for part in suppressed:
+		if is_instance_valid(part):
+			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var rig := {"vehicle_index":id, "vehicle_model":model, "ambulance":fixture,
+		"player_wheels":wheels, "cabin_wheel":null, "cockpit_view":false}
+	var fitter = get_script().new()
+	fitter.selected[id] = selected[id]
+	fitter.fit(game, rig, body)
+	var ready := is_instance_valid(fitter.shell)
+	if ready:
+		fitter.park(game, parked, rig)
+	fixture.free()
+	return ready
+
+
+func park(city, parked: Node3D, parked_rig: Dictionary = {}) -> void:
+	var game = city if parked_rig.is_empty() else parked_rig
 	if game.vehicle_index not in PARKABLE:
 		return
 	var previous := parked.get_node_or_null("Parked exterior")
 	if previous:
+		city._move_parked_render_state(previous, parked, null)
 		previous.free()
 		parked.get_child(0).show()
 	if not is_instance_valid(shell) or shell.get_parent() != game.vehicle_model:
@@ -577,6 +727,7 @@ func park(game, parked: Node3D) -> void:
 		update(game)
 	var exterior := Node3D.new()
 	exterior.name = "Parked exterior"
+	exterior.set_meta("body_key", shell.get_meta("body_key"))
 	var inverse: Transform3D = game.ambulance.global_transform.affine_inverse()
 	var panels := shell.duplicate(0) as Node3D
 	panels.transform = inverse * shell.global_transform
@@ -610,6 +761,7 @@ func park(game, parked: Node3D) -> void:
 		update(game)
 	parked.get_child(0).hide()
 	parked.add_child(exterior)
+	city._move_parked_render_state(exterior, null, parked)
 
 
 static func _body_finish(key: String, mesh: MeshInstance3D, mat: StandardMaterial3D,
@@ -721,22 +873,7 @@ func fit_patrol(model: Node3D) -> ShaderMaterial:
 	return coating
 
 
-func update(game) -> void:
-	if not is_instance_valid(shell):
-		return
-	var exterior: bool = not game.cockpit_view
-	# Older local downloads still include a fixed ladder.
-	if fixed_ladder and game.pancake_rescue.deployed():
-		exterior = false
-	if game.driven_fire_locker and game.driven_fire_locker.lift > .001:
-		exterior = false
-	if game.vehicle_index == game.FARM_TRACTOR:
-		var winter: bool = game.weather.season == 4
-		if plough_mount and winter != plough_mount.visible:
-			plough_mount.visible = winter
-			finish.set_shader_parameter("retract_hitch", winter)
-		if winter and not plough_mount:
-			exterior = false
+func _set_exterior(game, exterior: bool) -> void:
 	if shell.visible != exterior:
 		shell.visible = exterior
 		for control in controls:
@@ -771,6 +908,25 @@ func update(game) -> void:
 					entry.piece.notification(Node3D.NOTIFICATION_TRANSFORM_CHANGED)
 			entry.piece.layers = 0 if exterior else entry.layers
 			entry.piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if exterior else entry.shadow
+
+
+func update(game) -> void:
+	if not is_instance_valid(shell):
+		return
+	var exterior: bool = not game.cockpit_view
+	# Older local downloads still include a fixed ladder.
+	if fixed_ladder and game.pancake_rescue.deployed():
+		exterior = false
+	if game.driven_fire_locker and game.driven_fire_locker.lift > .001:
+		exterior = false
+	if game.vehicle_index == game.FARM_TRACTOR:
+		var winter: bool = game.weather.season == 4
+		if plough_mount and winter != plough_mount.visible:
+			plough_mount.visible = winter
+			finish.set_shader_parameter("retract_hitch", winter)
+		if winter and not plough_mount:
+			exterior = false
+	_set_exterior(game, exterior)
 	if not exterior:
 		return
 	var beam := 3.0 * maxf(game.last_night, 0.0)

@@ -692,7 +692,7 @@ All eight paired start and end captures matched byte for byte. Scene draw totals
 
 ## Parking a fitted road vehicle
 
-The player can leave a fitted car, pickup or van and see the same exterior in the parking space. The parking copy shares the body mesh and textures. It keeps the fitted wheels and the optional police roof bar, with independent lamp settings so braking or reversing cannot leave the parked lenses lit. The standard parking footprint and door logic remain in use. This applies after parking within the session. Untouched bays can still show the original model. See [restoring local vehicle choices](#restoring-local-vehicle-choices) for checkpoint behaviour. The ambulance, fire vehicles, tractors, refuse truck and monster truck retain the previous parking system.
+The player can leave a fitted car, pickup or van and see the same exterior in the parking space. The parking copy shares the body mesh and textures. It keeps the fitted wheels and the optional police roof bar, with independent lamp settings so braking or reversing cannot leave the parked lenses lit. The standard parking footprint and door logic remain in use. This applies after parking within the session. Bays show the original model until background fitting completes. See [restoring local vehicle choices](#restoring-local-vehicle-choices) for checkpoint behaviour. The ambulance, fire vehicles, tractors, refuse truck and monster truck retain the previous parking system.
 
 On Linux with the private pairs installed, run the vehicle gallery with `-- --local-bodies`. It checks the parked mesh, wheel positions and idle lamps after both cockpit and exterior use. A separate street test exited from the cockpit and re-entered each of 28 choices on 18 cards at the same road position. Compare 56 pairs of driven and parked images in two fixed views. The retained police bar and estate lettering are visible. The idle images differ slightly from the driving views, including the rear lamps.
 
@@ -712,4 +712,36 @@ Run `tests/profile_resume.gd` with `-- --local-bodies` in a fresh profile with t
 
 Three separate Linux launches saved on foot beside the yellow coupe, restored it with the counter at 3/3, and reopened the same checkpoint with that GLB absent from a separate test directory. The first installed coupe appeared at 1/2. Both 960 × 760 captures showed the player beside the car.
 
-This restores the gallery choices and the active vehicle on foot or behind the wheel. Other bays still need their own parked geometry when loading an entire fleet.
+This restores the gallery choices and the active vehicle on foot or behind the wheel. See [background parking bay assembly](#background-parking-bay-assembly) for the other bays.
+
+## Background parking bay assembly
+
+The optional editor fleet now fills visible parking bays in camera-distance order. A single worker decodes a GLB at a time. The main thread checks the selected key, bay visibility and distance culling again before installing the result. Unavailable bodies leave the existing vehicle usable. The game keeps the original host, door location, collision footprint and save ID. On entry, the driving rig uses its own steering and lights. Specialist rigs remain separate.
+
+Use the private gallery driving scenario with `-- --local-bodies`. Check that loading the 18 parked cars leaves the active player model and its wheel nodes unchanged. Exercise all 37 road choices. In a separate graphical comparison, align each of the 28 supported variants with its driving rig and compare front and rear views. All 112 hub positions agreed within 1 mm. Capture differences include the driver and idle lamp state. The private checks do not qualify these assets for public distribution.
+
+### Main thread assembly cost
+
+Measure one main-thread installation per bay with the Linux Radeon Compatibility renderer, 960 × 760, vsync disabled, fixed 60 Hz simulation. Force all 18 bays visible. These figures exclude worker time and refer to the installation call, not the complete frame.
+
+| Approach | Median ms | Maximum ms |
+|---|---:|---:|
+| Import on worker, create scene and rebuild host on main thread | 21.53 | 67.02 |
+| Pack on worker, rebuild host on main thread | 7.44 | 65.96 |
+| Pack on worker, reuse parked wheel geometry | 3.64 | 10.52 |
+
+Generating extra mesh levels in the worker did not consistently improve the five parking views and was dropped.
+
+Background imports cap parked textures at 1024 pixels and add mipmaps. Driving textures retain their original resolution. Five fixed views showed little visual change relative to full-size mipmapped textures. The final installation took 4.16 ms median and 11.73 ms maximum. A simplified shader helped only one view and was discarded.
+
+### Parking rendering cost
+
+Compare all original and all fitted bays in ABBA BAAB order. Each block settles for 12 frames and measures 32 frames. These are medians of four block means per condition on Linux, with the same renderer and all bays visible. Four views were slower despite fewer draw calls. Windows remains unmeasured.
+
+| Camera | Original ms | Fitted ms |
+|---|---:|---:|
+| Civilian SUV | 10.33 | 10.07 |
+| Police SUV | 10.00 | 11.89 |
+| Wing coupe | 9.27 | 11.11 |
+| Estate | 10.76 | 11.68 |
+| Muscle coupe | 8.46 | 11.04 |
