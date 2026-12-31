@@ -75,7 +75,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [turboj](https://www.caranddriver.com/news/a46343396/1978-saab-99-turbo-bring-a-trailer-auction/) | 79 | 75 | 78 | 68 | 71 | 82 | 68 | [Glazed cabin](#turbo-saloon-cabin) and [stepped alloys](#turbo-saloon-wheels). Refine side highlights, bonnet glare and bumper edges. |
 | [classs](https://www.mecum.com/lots/1159851/1956-chevrolet-bel-air-custom/) | 78 | 67 | 75 | 65 | 73 | 74 | 65 | [Recut the arches](#classic-coupe-paint-and-wheel-arches) and [glazed the cabin](#classic-coupe-glazing). Refine bumper ripples, pillar corners and upholstery. |
 | [muscleb](https://www.autoevolution.com/news/this-1972-chevy-nova-underwent-a-full-restoration-will-sneak-up-on-you-with-mystery-v8-223551.html) | 80 | 72 | 79 | 65 | 76 | 78 | 65 | Recut the arches, fitted stamped wheels and separated enamel from chrome. Blend the old flare texture and check exhaust alignment. |
-| [muscleh](https://www.mecum.com/lots/1159512/1977-pontiac-trans-am-se/) | 80 | 75 | 78 | 64 | 77 | 78 | 64 | Fitted gold wheels and arch mouldings. Restore the scoop and reduce remaining glare. |
+| [muscleh](https://www.mecum.com/lots/1159512/1977-pontiac-trans-am-se/) | 82 | 79 | 78 | 68 | 80 | 78 | 68 | [Rebuilt the scoop and reduced glass glare](#black-coupe-scoop). The panes remain opaque. Clean up the seal and pillars. |
 | [truck2](https://classiccardb.com/ford/251140-1956-ford-f100-custom-cab-big-window-original-owner-ca-survivor-034-barn-find-034.html) | 79 | 78 | 78 | 68 | 76 | 84 | 68 | [Glazed cab, steel wheels and pressed tailgate](#short-wheelbase-pickup). Blend the tailgate finish and refine the grille. |
 
 ### Executive saloon
@@ -424,6 +424,25 @@ The fitted muscleh tracks changed from 1370.0 mm to 1554.5 mm front and 1531.6 m
 Seven fixed 960 × 760 Linux Compatibility views with Godot NG 26443087b had identical draw counts before and after. Each wheel now uses 2100 triangles. No FPS gain established. With a 46° vertical field of view, camera at (−4, 1.95, −5) looking at (0, 0.68, 0) in vehicle coordinates, the bonnet sample at (230, 377) of size 110 × 36 dropped from 3009 to 1204 pixels with all three RGB channels above 240. The two dusk angles retained visible gold wheels.
 
 Provisional score 58 → 64. Sun glare still obscures the scoop and glass. The lower doors have uneven colour and the shell still has open boundaries and non-manifold edges. The local menu image and fitted GLB stay outside Git.
+
+## Black coupe scoop
+
+Page 2 of the [1977 factory brochure](https://xr793.com/wp-content/uploads/2019/05/1977-Pontiac-Firebird.pdf#page=2) shows the dark raised housing against the bonnet. The [period parts discussion](https://forums.maxperformanceinc.com/forums/printthread.php?t=457594) describes two profiles. I chose the taller version and used the reported 1½ inch rear recess as a guide. The centre section from lip to sill spans 49 source millimetres, or 38.2 mm after vertical scaling. The remaining contours are estimates.
+
+Export both parts with `bob eval --scene --out scoop.stl tools/black_coupe_scoop.pipe` using Bob 1.3.1. The fitted shell lowers 164 vertices beneath the new housing. The loft and seal add 386 triangles, bringing the exterior to 50,483. Both use the existing atlas. All three embedded textures, materials and original triangle indices matched the previous file. Khronos validation reported zero errors and the existing tangent generation warning.
+
+The scan assigned metallic highlights to sky reflections on both panes. Reduce that response only on the black coupe and convert the glass tint for Compatibility. The first attempt made the night view too dark. The final pass also treats the rear pane. The opaque glass still obscures the driver from the front. The seal needs a smoother transition into the bonnet, and reflections remain uneven at the pillars. The provisional material score rises from 64 to 68 and still limits the overall score.
+
+![Original, revised and OpenCV difference heatmap in seven views](../verification/black-coupe-scoop.jpg)
+
+Godot NG 26443087b on Linux with llvmpipe Compatibility, 960 × 760, perspective 46°. Hold the camera and lighting fixed within each pair. The last two rows use night lighting. Pixel differences include minor changes in the wheel shadows. For the windscreen, count grayscale values at or above 245 in the original frames using OpenCV.
+
+| View | Left, top | Width × height | Bright pixels before → after | Median before → after |
+| --- | --- | --- | --- | --- |
+| Front | 432, 301 | 96 × 39 | 1263 → 0 | 242 → 113 |
+| Three-quarter | 445, 312 | 80 × 40 | 2216 → 0 | 255 → 163 |
+
+The assembled envelope remained 4999 × 1854 × 1260 mm with a 2746 mm wheelbase. Draw counts matched in every pair. In image order they were 266, 387, 446, 383, 199, 218 and 208. This checks submission counts only. There is no FPS claim.
 
 ## Rally coupe side panels
 

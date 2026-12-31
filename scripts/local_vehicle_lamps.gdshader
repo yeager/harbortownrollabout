@@ -216,6 +216,18 @@ void fragment() {
 		SPECULAR = mix(0.22, 0.38, trim);
 		ROUGHNESS = mix(clamp(orm.g, 0.42, 0.68), 0.34, trim);
 		NORMAL_MAP_DEPTH = 0.075;
+		// The scan baked a bright sky into both panes and marked them as chrome.
+		bool windshield = local.z > 0.37 && local.z < 0.51;
+		bool backlight = local.z > 0.77 && local.z < 0.88;
+		if ((windshield || backlight) && local.y > 0.65 && x < 0.76) {
+			float facing = windshield ? -rear_facing : rear_facing;
+			float pane = smoothstep(0.18, 0.46, facing) * (1.0 - smoothstep(0.63, 0.76, x));
+			vec3 glass = vec3(0.012, 0.024, 0.033) + base * 0.085;
+			ALBEDO = mix(ALBEDO, OUTPUT_IS_SRGB ? sqrt(glass) : glass, pane);
+			METALLIC *= 1.0 - pane;
+			SPECULAR = mix(SPECULAR, 0.20, pane);
+			ROUGHNESS = mix(ROUGHNESS, 0.38, pane);
+		}
 	}
 	if (conversion_van) {
 		// Isolate neutral glazing from the brown stripe and cream door panels.

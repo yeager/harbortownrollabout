@@ -1,0 +1,23 @@
+# Rear-facing scoop and perimeter seal in millimetres, before the fitted body scale.
+# The bonnet points toward negative Z. Export both parts with --scene.
+# x is lateral position, s sets the rounded nose setback and h shapes the crown.
+def arch(x,s,h) = [
+    (x,984,-1700+s), (x,1036,-1700+s), (x,1068,-1680+s),
+    (x,1091+h,-1630+s), (x,1118+h,-1530+s), (x,1141+h,-1360),
+    (x,1154+h,-1140), (x,1156+h,-957-s*.2), (x,1146+h,-958-s*.2),
+    (x,1143+h,-1000-s*.2), (x,1098,-1000-s*.2), (x,1094,-970-s*.2),
+    (x,984,-970-s*.2)
+]
+Shell = loft([
+    arch(-179,120,-26), arch(-173,85,-21), arch(-161,60,-10),
+    arch(-140,36,-5), arch(-70,9,0), arch(0,0,4), arch(70,9,0),
+    arch(140,36,-5), arch(161,60,-10), arch(173,85,-21), arch(179,120,-26)
+]) | flat()
+def flange(x,t) = [
+    (x,975,-1730+t), (x,1037-t*.09,-1730+t), (x,1046-t*.09,-1715+t),
+    (x,1097-t*.087,-957-t*.24), (x,1086-t*.087,-938-t*.24), (x,975,-938-t*.24)
+]
+Gasket = loft([
+    flange(-201,182), flange(-195,115), flange(-180,70), flange(-140,30),
+    flange(0,0), flange(140,30), flange(180,70), flange(195,115), flange(201,182)
+])
