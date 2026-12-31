@@ -56,60 +56,7 @@ func build(town: Node3D, at: Vector3) -> void:
 		Vector3(0,.92,0),DARK,false,self)
 	carrier.mesh = _carrier_frame()
 	_build_carrier_wheels()
-	var foot_scene := preload("res://environment/crane_foot.glb").instantiate()
-	var foot_mesh := (foot_scene.get_child(0) as MeshInstance3D).mesh
-	foot_scene.free()
-	for z in [-2.26,3.85]:
-		_solid("Extended stabilizer",Vector3(7.10,.24,.31),Vector3(0,.54,z),STEEL)
-		for side in [-1,1]:
-			var x := float(side)*3.40
-			var edge := float(side)
-			_box("Stabilizer chassis cassette",Vector3(.58,.42,.46),
-				Vector3(edge*1.30,.64,z),DARK)
-			_box("Stabilizer slide collar",Vector3(.13,.33,.41),
-				Vector3(edge*1.61,.55,z),GOLD)
-			_box("Outer stabilizer sleeve",Vector3(1.11,.276,.362),
-				Vector3(edge*2.08,.54,z),Color("#727b77"))
-			_box("Stabilizer sleeve end guide",Vector3(.092,.305,.386),
-				Vector3(edge*2.65,.54,z),DARK)
-			for offset in [-.151,.151]:
-				_cylinder("Cassette retaining bolt",Vector3(edge*1.687,.68,z+offset),
-					.027,.041,STEEL,true)
-			var pad_world := to_global(Vector3(x,0,z))
-			var ground: float = to_local(Vector3(pad_world.x,city._surface_height(pad_world.x,pad_world.z),pad_world.z)).y
-			var pad_top := .065
-			var stabilizer_id := "%s %s" % ["rear" if z > 0 else "front", "left" if side < 0 else "right"]
-			_box("Composite stabilizer pad "+stabilizer_id,
-				Vector3(.66,pad_top-ground,.63),Vector3(x,(pad_top+ground)*.5,z),DARK)
-			var foot := MeshInstance3D.new()
-			foot.name = "Round stabilizer foot " + stabilizer_id
-			foot.mesh = foot_mesh
-			foot.position = Vector3(x,pad_top,z)
-			add_child(foot)
-			_cylinder("Foot swivel socket",Vector3(x,.178,z),.106,.037,DARK)
-			for offset in [-.264,.264]:
-				var grip := Vector3(x+offset,.092,z)
-				_link("Pad carry handle",grip+Vector3.FORWARD*.083,
-					grip+Vector3.BACK*.083,.024,STEEL,self)
-				for end in [-.084,.084]:
-					_box("Pad handle mount",Vector3(.034,.039,.037),
-						grip+Vector3(0,-.013,end),STEEL)
-			_cylinder("Stabilizer jack",Vector3(x,.34,z),.09,.61,STEEL)
-			_cylinder("Stabilizer piston gland",Vector3(x,.449,z),.116,.046,DARK)
-			_cylinder("Stabilizer gland collar",Vector3(x,.419,z),.102,.021,STEEL)
-			_cylinder("Foot keeper pin",Vector3(x,.178,z),.025,.288,STEEL,true)
-			for pin_end in [-1,1]:
-				_cylinder("Foot keeper washer",Vector3(x+pin_end*.143,.178,z),.037,.018,DARK,true)
-			_box("Stabilizer jack housing "+stabilizer_id,
-				Vector3(.32,.33,.32),Vector3(x,.62,z),GOLD)
-			_build_stabilizer_hydraulics(Vector3(x,0,z), edge)
-			var marker_face := -1.0 if z < 0 else 1.0
-			var marker := Vector3(x,.62,z+marker_face*.169)
-			_box("Stabilizer warning backing",Vector3(.27,.112,.018),marker,Color("#9a402c"))
-			for stripe_index in range(3):
-				var stripe := _box("Stabilizer warning stripe",Vector3(.026,.095,.006),
-					marker+Vector3((stripe_index-1)*.075,0,marker_face*.012),Color("#eee9da"))
-				stripe.rotation.z = edge * marker_face * .55
+	_build_stabilizers()
 	_build_carrier_cab()
 	_box("Front bumper",Vector3(2.77,.23,.22),Vector3(0,.86,-4.16),DARK)
 	_build_carrier_front()
@@ -483,6 +430,96 @@ func _build_winch_drive(drum: Vector3) -> void:
 		drive.add_child(hose, true)
 
 
+func _build_stabilizers() -> void:
+	var foot_scene := preload("res://environment/crane_foot.glb").instantiate()
+	var foot_mesh := (foot_scene.get_child(0) as MeshInstance3D).mesh
+	foot_scene.free()
+	# Group rigid fittings by finish. Pads and collision beams stay independent.
+	var steel := SurfaceTool.new()
+	var dark := SurfaceTool.new()
+	var grips := SurfaceTool.new()
+	var paint := SurfaceTool.new()
+	var bolt := _fitting(.027,.041)
+	var jack := _fitting(.09,.61)
+	var gland := _fitting(.116,.046)
+	var collar := _fitting(.102,.021)
+	var pin := _fitting(.025,.288)
+	var washer := _fitting(.037,.018)
+	var handle := BoxMesh.new()
+	handle.size = Vector3(.024,.024,.166)
+	var mount := BoxMesh.new()
+	mount.size = Vector3(.034,.039,.037)
+	var stripe := BoxMesh.new()
+	stripe.size = Vector3(.026,.095,.006)
+	var crosswise := Basis(Vector3.BACK,PI*.5)
+	for z in [-2.26,3.85]:
+		_solid("Extended stabilizer",Vector3(7.10,.24,.31),Vector3(0,.54,z),STEEL)
+		for side in [-1,1]:
+			var x := float(side)*3.40
+			var edge := float(side)
+			_box("Stabilizer chassis cassette",Vector3(.58,.42,.46),
+				Vector3(edge*1.30,.64,z),DARK)
+			_box("Stabilizer slide collar",Vector3(.13,.33,.41),
+				Vector3(edge*1.61,.55,z),GOLD)
+			_box("Outer stabilizer sleeve",Vector3(1.11,.276,.362),
+				Vector3(edge*2.08,.54,z),Color("#727b77"))
+			_box("Stabilizer sleeve end guide",Vector3(.092,.305,.386),
+				Vector3(edge*2.65,.54,z),DARK)
+			for offset in [-.151,.151]:
+				steel.append_from(bolt,0,Transform3D(crosswise,Vector3(edge*1.687,.68,z+offset)))
+			var pad_world := to_global(Vector3(x,0,z))
+			var ground: float = to_local(Vector3(pad_world.x,city._surface_height(pad_world.x,pad_world.z),pad_world.z)).y
+			var pad_top := .065
+			var stabilizer_id := "%s %s" % ["rear" if z > 0 else "front", "left" if side < 0 else "right"]
+			_box("Composite stabilizer pad "+stabilizer_id,
+				Vector3(.66,pad_top-ground,.63),Vector3(x,(pad_top+ground)*.5,z),DARK)
+			var foot := MeshInstance3D.new()
+			foot.name = "Round stabilizer foot " + stabilizer_id
+			foot.mesh = foot_mesh
+			foot.position = Vector3(x,pad_top,z)
+			add_child(foot)
+			_cylinder("Foot swivel socket",Vector3(x,.178,z),.106,.037,DARK)
+			for offset in [-.264,.264]:
+				var grip := Vector3(x+offset,.092,z)
+				grips.append_from(handle,0,Transform3D(Basis.looking_at(Vector3.BACK),grip))
+				for end in [-.084,.084]:
+					grips.append_from(mount,0,Transform3D(Basis.IDENTITY,grip+Vector3(0,-.013,end)))
+			steel.append_from(jack,0,Transform3D(Basis.IDENTITY,Vector3(x,.34,z)))
+			dark.append_from(gland,0,Transform3D(Basis.IDENTITY,Vector3(x,.449,z)))
+			steel.append_from(collar,0,Transform3D(Basis.IDENTITY,Vector3(x,.419,z)))
+			steel.append_from(pin,0,Transform3D(crosswise,Vector3(x,.178,z)))
+			for pin_end in [-1,1]:
+				dark.append_from(washer,0,Transform3D(crosswise,Vector3(x+pin_end*.143,.178,z)))
+			_box("Stabilizer jack housing "+stabilizer_id,
+				Vector3(.32,.33,.32),Vector3(x,.62,z),GOLD)
+			_build_stabilizer_hydraulics(Vector3(x,0,z), edge)
+			var marker_face := -1.0 if z < 0 else 1.0
+			var marker := Vector3(x,.62,z+marker_face*.169)
+			_box("Stabilizer warning backing",Vector3(.27,.112,.018),marker,Color("#9a402c"))
+			for stripe_index in range(3):
+				var at := marker+Vector3((stripe_index-1)*.075,0,marker_face*.012)
+				paint.append_from(stripe,0,Transform3D(Basis(Vector3.BACK,edge*marker_face*.55),at))
+	steel.set_material(city._material(STEEL,.45))
+	dark.set_material(city._material(DARK,.45))
+	grips.set_material(city._material(STEEL))
+	paint.set_material(city._material(Color("#eee9da")))
+	var hardware := MeshInstance3D.new()
+	hardware.name = "Stabilizer hardware"
+	var mesh := ArrayMesh.new()
+	for finish: SurfaceTool in [steel,dark,grips,paint]:
+		finish.commit(mesh)
+	hardware.mesh = mesh
+	add_child(hardware)
+
+func _fitting(radius: float, length: float) -> CylinderMesh:
+	var shape := CylinderMesh.new()
+	shape.top_radius = radius
+	shape.bottom_radius = radius
+	shape.height = length
+	shape.radial_segments = 24
+	shape.rings = 0 # Rigid constant-radius surface, retaining caps and UVs.
+	return shape
+
 func _build_stabilizer_hydraulics(jack: Vector3, side: float) -> void:
 	var assembly := Node3D.new()
 	assembly.name = "Stabilizer hydraulic lines"
@@ -784,12 +821,7 @@ func _build_carrier_wheels() -> void:
 	_wheel_instances("Crane wheel nuts",nut_mesh,nuts)
 
 func _axle_instances(label: String, radius: float, length: float, color: Color, poses: Array[Transform3D]) -> void:
-	var shape := CylinderMesh.new()
-	shape.top_radius = radius
-	shape.bottom_radius = radius
-	shape.height = length
-	shape.radial_segments = 24
-	shape.rings = 0
+	var shape := _fitting(radius,length)
 	shape.material = city._material(color,.45)
 	_wheel_instances(label,shape,poses)
 
@@ -1106,12 +1138,7 @@ func _box(label: String, size: Vector3, at: Vector3, color: Color, parent: Node3
 	return city._make_box(label,size,at,color,false,parent)
 
 func _cylinder(label: String, at: Vector3, radius: float, length: float, color: Color, crosswise := false, parent: Node3D = self) -> MeshInstance3D:
-	var shape := CylinderMesh.new()
-	shape.top_radius = radius
-	shape.bottom_radius = radius
-	shape.height = length
-	shape.radial_segments = 24
-	shape.rings = 0 # Rigid constant-radius surface; retain profile, caps and UV field.
+	var shape := _fitting(radius,length)
 	var part := MeshInstance3D.new()
 	part.name = label
 	part.mesh = shape

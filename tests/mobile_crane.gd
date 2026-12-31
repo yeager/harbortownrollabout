@@ -26,6 +26,27 @@ func hoist_lines_follow(crane) -> bool:
 			return false
 	return true
 
+func check_stabilizer_batches(crane: Node3D) -> void:
+	var hardware := crane.get_node("Stabilizer hardware") as MeshInstance3D
+	assert(hardware.is_visible_in_tree() and hardware.mesh.get_surface_count() == 4)
+	# Per foot, five steel cylinders, three dark cylinders, six handle boxes and three stripes.
+	var expected := [5*96, 3*96, 6*12, 3*12]
+	for surface in 4:
+		var arrays := hardware.mesh.surface_get_arrays(surface)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var counts := [0,0,0,0]
+		for index in indices:
+			var pos := vertices[index]
+			var foot := (2 if pos.z > 0 else 0) + (1 if pos.x > 0 else 0)
+			counts[foot] += 1
+			var z := 3.85 if pos.z > 0 else -2.26
+			assert(absf(pos.z-z) < .20)
+			if surface == 3:
+				assert(absf(absf(pos.z-z-.181*signf(z))-.003) < .00001)
+		assert(counts.count(expected[surface]*3) == 4)
+
+
 func check_service_deck(crane: Node3D) -> void:
 	var frame := crane.get_node("Crane carrier") as MeshInstance3D
 	var bounds := frame.transform * frame.get_aabb()
@@ -150,6 +171,7 @@ func verify() -> void:
 		initial_tyres.append(tyre.global_transform)
 		var tyre_bounds: AABB = (crane.global_transform.affine_inverse() * tyre.global_transform) * tyre.get_aabb()
 		rear_tyre_edge = maxf(rear_tyre_edge, tyre_bounds.end.z)
+	check_stabilizer_batches(crane)
 	var rear_jacks := 0
 	for jack: MeshInstance3D in crane.find_children("Stabilizer jack housing*", "MeshInstance3D", true, false):
 		if jack.position.z <= 0.0:

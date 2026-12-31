@@ -72,6 +72,25 @@ The parked carrier uses nine shared meshes for 64 fixed cylinders across four ax
 Draws fell in all views. Side and cycle-mode timings regressed. Neither a whole-game improvement nor full recovery of the previous cab cost is established. The comparison harness reported three orphan objects on exit. The second crane built only its wheels, leaving its turret, hook and boom marker unattached.
 The full crane test passed with and without graphics and had no orphan warnings. The graphical run also checked axle orientations and wheel centers because the headless dummy renderer returns identity transforms.
 
+## Crane stabilizer draw comparison
+
+The four stabilizers share one mesh with four surfaces for 68 rigid parts. Each retains two cassette bolts, two carry handles, four mounts, one jack, one piston gland, one collar, one keeper pin, two washers and three angled warning stripes. Ground pads still fit the local surface individually. The collision beams, foot meshes, hoses and jack housings remain independent. No change to the visual score.
+
+Compared against the original parts from 6f6e221b in the same paused construction site. Linux, Godot NG 26443087b, Radeon Raphael, OpenGL Compatibility, 960 × 760, VSync off. Camera and target in local metres for each row below. Alternate original and revised in ABBA BAAB order and reverse the order on a second launch. Each block settled for four frames before timing twelve frames. Times are medians of block averages. Counts include shadow passes.
+
+| View | Camera → target | Draws saved | Extra primitives | Median ms before → after | Changed pixels |
+|---|---|---:|---:|---|---:|
+| Site | (9,5,-10) → (0,1.1,0) | 128 | 0 | 29.831 → 28.184 | 0 |
+| Front left | (-4.4,1,-3.3) → (-3.4,.4,-2.26) | 124 | 3504 | 29.401 → 24.937 | 21 |
+| Rear right | (4,1.1,5) → (3.4,.4,3.85) | 126 | 3312 | 20.445 → 17.093 | 68 |
+| Night | (-8,3,9) → (0,1,0) | 128 | 0 | 22.156 → 22.312 | 1 |
+
+[Matched views, original left](../verification/crane-stabilizers.jpg). Larger shared bounds submit some extra geometry in close-ups. The front left improved in both runs (31.053 → 24.937 and 26.910 → 25.161 ms). The other three views changed direction between runs. Background load varied. These measurements do not establish city-wide or Windows performance.
+
+An earlier nine-MultiMesh trial matched every pixel but saved only 109–118 draws and slowed both wide daytime runs. Use the four static surfaces for this fixed assembly.
+
+All 10,512 indexed triangle corners matched the original transformed render positions exactly when grouped by albedo and roughness. Use surface_get_arrays on both sides. Comparing get_faces on one side gave an apparent 0.057 mm deviation because Godot NG snaps TriangleMesh positions to a 0.1 mm grid. Reviewed all four views. No missing or displaced parts were visible. The mobile_crane scenario passed headless and on graphical llvmpipe, including the per-foot triangle counts, tire clearance, lift, drop and saved completion.
+
 ## Motorboat bench panels
 
 [Berth comparison](../verification/motorboat-seats.jpg). Original left, revised right. The Century photo in row 69 informs the hull and trim contrast. The blue inserts and piping are original design choices for the existing open boat. Both 1.42 m shells use one mipmapped panel texture. The channels line up with the front seams at ±430 mm. These are shaded details without relief. The white deck and outboard still clip under direct sun. Material estimate rises provisionally to 55. The hull needs further work.

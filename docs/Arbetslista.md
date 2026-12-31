@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Merge 68 fixed crane fittings by finish](model-reviews/special-fleet.md#crane-stabilizer-draw-comparison). Saved 124–128 draws with identical indexed positions. Only the front-left view improved in both timing runs.
 - [x] [Remeasure 135 vehicle entries on the graphical renderer](model-reviews/vehicle-dimensions.md). Corrected 15 bounds, checked the four crane axles and added a three-axle hooklift reference.
 - [x] [Skip distant signal posts in turn samples](test-reviews/traffic-lane-scan-20261227.md#turn-samples-against-standing-supports). Six matching views, mixed whole-traffic timings.
 - [x] [Review both faces of all six route 74 flags and clear the square, clinic and western stop approaches](model-reviews/bus-flag-20261220.md#stop-visibility). Refreshed the [294-file mesh register](ModelRegister.md).
