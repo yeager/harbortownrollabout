@@ -619,3 +619,21 @@ The original 4,946,168 triangles include fixed wheels. The fitted shell uses 48,
 Twelve fixed views on Linux with Godot NG 26443087b and llvmpipe Compatibility at 960 × 760 exposed inward-facing alloys, misplaced lamps and dark badge patches in early passes. The corrected views include a steering sweep and illuminated front and rear close-ups. The gallery scenario checks wheel clearance through 33 degrees each way, tyre size, hub placement, both drivers’ roof clearance and cockpit transitions. The opaque glazing and baked highlights remain the main limitations. No FPS gain is inferred from triangle counts.
 
 The installed gallery passed all 34 local road choices. With the optional directory disabled, all 86 road vehicles and three special activities passed. OpenCV silhouette overlap between the first and final fit ranged from 0.99950 to 1.00000 across twelve views. This measures silhouette stability during corrections, without assessing photographic accuracy.
+
+## Construction equipment
+
+Seven private exports remain outside the game. These provisional exterior scores add five judgements out of 20 in order of shape, colour, material, detail and resemblance. The photographs guide comparisons by machine type. Exact scale, operation, driver fit and lighting remain unverified.
+
+| Machine | Scores | Total | Reference and next correction |
+|---|---|---:|---|
+| Blue mobile crane | 14/13/10/12/12 | 61 | Replace garbled lettering and separate the hook block. The [folded boom](https://www.liebherr.com/en-int/mobile-and-crawler-cranes/mobile-cranes/ltm-mobile-cranes/ltm-1090-4-2-5387258) informs the layout only. The model has an extra axle. |
+| Bulldozer | 15/16/14/14/13 | 72 | Preserve the worn cutting edge. Check the low tracks before adapting the [high sprocket layout](https://www.cat.com/en_US/products/new/equipment/dozers/medium-dozers/15969751.html). |
+| Articulated hauler | 16/16/13/14/15 | 74 | Recover rear panel contrast. Compare tyre span and cab height separately from mirrors and beacon against [the dimension drawing](https://www.volvoce.com/-/media/aprimo/pdf/articulated-haulers/a40/product-guide-a40-stv-en-21-20064351-c.pdf?v=bIJ4Pw#page=9). |
+| Wheel loader | 16/15/13/15/14 | 73 | Separate the steps from the [handrails](https://www.volvoce.com/-/media/aprimo/pdf/large-wheel-loaders/l120h/product-guide-l120h-t4f-en-22-20062971-e.pdf). |
+| Crawler A | 15/15/13/14/14 | 71 | Check blade clearance and [boom hoses](https://www.volvoce.com/-/media/aprimo/pdf/crawler-excavators/ec220/product-guide-ec220-t3-en-a8-for-asia-20063554-c.pdf?v=Xsd1Pw). |
+| Compact B | 15/15/10/13/14 | 67 | Reduce cyan reflections and verify the [compact cab and blade](https://www.volvoce.com/global/en/products-and-services/past-products/compact-excavators/volvo-c-d-d-pro-series/ec20d/). |
+| Crawler C | 16/15/13/15/15 | 74 | Inspect the [track openings and hydraulic lines](https://www.volvoce.com/-/media/aprimo/pdf/crawler-excavators/ec220/product-guide-ec220-t3-en-a8-for-asia-20063554-c.pdf?v=Xsd1Pw) in motion. |
+
+The initial review meshes had 261,042 to 664,122 triangles each. Reducing them to roughly 120,000 with permissive meshoptimizer collapses introduced dark streaks on the dozer blade and hauler. Protecting vertices with UV discontinuities removed those streaks. Rotating C’s node translation together with its geometry raised its minimum silhouette overlap from 98.565% to 99.738%. This measures agreement with the first review mesh across four fixed views, not resemblance to a real machine.
+
+Godot NG 26443087b on Linux with eight llvmpipe workers in Compatibility at 960 × 760 alternated the isolated meshes in ABBA BAAB order. Each oblique block settled for three frames and measured eight. Across 224 frames per version the mean fell from 48.09 to 21.99 ms. C used a separate paired run after the translation fix. These numbers do not establish driving or Windows performance.

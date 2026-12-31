@@ -60,6 +60,8 @@ The first night close block took 58.85 ms per frame and the three subsequent dis
 
 The first trial shared the curtain and display tint and reused UV for the projected coordinates. On an isolated glass layer the median oblique block rose from 2.46 to 3.17 ms and front from 2.64 to 3.04 ms. The shader remains unchanged.
 
+Two subsequent trials on the same isolated glass layer also failed to improve both targets. With flat curtain colour and blind depth and vertex reflection scaling, mean oblique and street frame times rose 5.1% and 2.2% respectively. With a vertex-relative blind edge and flat curtain colour, oblique rose 6.6% and street fell 5.1%. The second run overlapped other CPU work. Neither result warrants changing the shader. Both used eight llvmpipe workers at 960 × 760 with four settling frames, eight blocks per material and 12 or 40 timed frames per block respectively.
+
 The solid upper storey and five opaque walls now participate in building occlusion. The two front walls stop short of the entrance. The thin wall boxes use only their central half in depth. The building test checks the opaque finish, keeps a 4.5 m central passage clear and tests all corners against the actual mesh faces. The shopping test also passed.
 
 Linux Compatibility on pinned Godot NG with llvmpipe, eight workers and 960 × 760. The same paused scene switched only the six arcade occluders. Each block settled for four frames. First pass BAAB ABBA with six timed frames per block. B enables the occluders. Cameras use 55 degrees and a 52 m far plane. The first side view was obstructed by a neighbouring building.
