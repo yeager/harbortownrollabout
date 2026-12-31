@@ -41,6 +41,8 @@ var elbows: Array[Skeleton3D] = []
 var wrist_angles := PackedFloat32Array([0.0, 0.0])
 var palms: Array[Node3D] = []
 var palm_rest: Array[Transform3D] = []
+var handle_bases: Array[Basis] = []
+var handle_frame: Node3D
 var pelvis: Node3D
 var jacket: Node3D
 var legs: Array
@@ -467,8 +469,15 @@ func reach_with_hand(index: int, world_grip: Vector3) -> void:
 	reach_local(index, actor.to_local(world_grip))
 
 # Stroller and rollator handles already share the shoulder's parent space.
-func reach_local(index: int, grip: Vector3, pitch := INF) -> void:
+func reach_local(index: int, grip: Vector3, holding_handle := false) -> void:
 	var shoulder: Node3D = arms[index]
+	# The stroller pitches and lifts independently as its wheels cross kerbs.
+	var fixed := Basis.IDENTITY
+	if holding_handle:
+		fixed = handle_bases[index]
+		if handle_frame:
+			grip = handle_frame.transform * grip
+			fixed = handle_frame.basis * fixed
 	var target := grip - shoulder.position
 	var axis := target.normalized()
 	var upper := Vector3.DOWN * UPPER_ARM
@@ -481,8 +490,8 @@ func reach_local(index: int, grip: Vector3, pitch := INF) -> void:
 	var forearm := shoulder.basis.inverse() * (axis*span-elbow)
 	var turn := Quaternion(lower.normalized(), forearm.normalized())
 	elbows[index].set_bone_pose_rotation(1, turn)
-	var hand := Basis(turn) if pitch == INF else shoulder.basis.inverse() * Basis(Vector3.RIGHT, pitch)
-	palms[index].transform = Transform3D(hand * palm_rest[index].basis, upper + turn * lower)
+	var hand := shoulder.basis.inverse() * fixed if holding_handle else Basis(turn) * palm_rest[index].basis
+	palms[index].transform = Transform3D(hand, upper + turn * lower)
 
 func _align_cuff(index: int, knee_bend: float) -> void:
 	var ankle_rotation := Basis(Vector3.RIGHT, knee_bend) * shoes[index].basis

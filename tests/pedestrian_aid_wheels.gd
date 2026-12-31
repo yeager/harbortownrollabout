@@ -55,6 +55,8 @@ func check_wheels(game: Node3D, aids: Array[Dictionary]) -> bool:
 			printerr(item.actor.name, " needs four wheel pivots")
 			return false
 		var solid: bool = item.actor.find_child("Shopping bag", true, false) != null
+		if item.has("stroller") and not check_push_bar(item):
+			return false
 		var grip: Vector3 = item.actor.get_meta("aid_right_grip")
 		var arms: Array = item.actor.get_meta("arms")
 		for side in 2:
@@ -99,6 +101,35 @@ func check_wheels(game: Node3D, aids: Array[Dictionary]) -> bool:
 			return false
 	return true
 
+func check_push_bar(item: Dictionary) -> bool:
+	var person: Node3D = item.actor
+	var bar := item.stroller.find_child("Stroller push bar", true, false) as MeshInstance3D
+	if not bar:
+		printerr("Missing push bar")
+		return false
+	var local: Transform3D = item.stroller.global_transform.affine_inverse()
+	var bounds := local * bar.global_transform * bar.get_aabb()
+	var centre := bounds.get_center()
+	var radius := bounds.size.y * .5
+	for hand: MeshInstance3D in person.get_meta("gait").palms:
+		var pose := local * hand.global_transform
+		# Sample the thumb and four finger lanes across the gripping hand.
+		var lanes := [-.046, -.026, -.006, .014, .034]
+		var nearest := [INF, INF, INF, INF, INF]
+		for vertex: Vector3 in hand.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			var point := pose * vertex - centre
+			var gap := Vector2(point.y, point.z).length() - radius
+			if gap < -.004 or absf(point.x) > bounds.size.x * .5:
+				printerr("Hand penetrates or overhangs the push bar at ", point, " gap ", gap)
+				return false
+			for i in lanes.size():
+				if absf(vertex.z - lanes[i]) < .008:
+					nearest[i] = minf(nearest[i], gap)
+		if nearest.max() > .004:
+			printerr("Fingers do not close around push bar: ", nearest)
+			return false
+	return true
+
 func check_stroller_crossing(game: Node3D, aids: Array[Dictionary]) -> bool:
 	var stroller: Dictionary = aids.filter(func(item: Dictionary) -> bool:
 		return String(item.actor.name).contains("pushchair"))[0]
@@ -120,6 +151,8 @@ func check_stroller_crossing(game: Node3D, aids: Array[Dictionary]) -> bool:
 	var largest_error := 0.0
 	for tick in 170:
 		game._update_pedestrians(.05)
+		if tick % 10 == 0 and not check_push_bar(stroller):
+			return false
 		for wheel: Node3D in front_wheels:
 			var point := wheel.global_position
 			var ground: float = game._foot_height(point.x, point.z)
@@ -160,6 +193,8 @@ func check_dropped_kerb(game: Node3D, aids: Array[Dictionary]) -> bool:
 	var max_error := 0.0
 	for tick in 90:
 		game._update_pedestrians(.05)
+		if tick % 10 == 0 and not check_push_bar(stroller):
+			return false
 		for wheel: Node3D in stroller.wheels:
 			var center := wheel.global_position
 			var radius := float(wheel.get_meta("radius")) * wheel.global_basis.y.length()

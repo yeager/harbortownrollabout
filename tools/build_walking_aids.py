@@ -402,7 +402,7 @@ def build(pram):
             bar((x,.924,.220),(side*.218,.961,.188),.017,DARK)
             bar((side*.218,.961,.188),(side*.218,.990,.105),.017,DARK)
             bar((side*.213,.990,.105),(x,.990,.105),.013,METAL)
-        bar((-.26,.32,.93),(.26,.32,.93),.027,RUBBER)
+        bar((-.26,.32,.93),(.26,.32,.93),.016,RUBBER,"Stroller push bar")
         pad("Carrycot base",(0,.74,.56),(.51,.77,.15),DARK,.066)
         for side in [-1,1]:
             pad("Cot side",(side*.238,.74,.68),(.055,.76,.22),finish,.024)
