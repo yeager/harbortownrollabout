@@ -1207,7 +1207,8 @@ func check_driving(game) -> void:
 					quit(1)
 					return
 			var hatch := local_keys[run_index] == "hatch"
-			var electric := local_keys[run_index] == "graphite"
+			var pearl := local_keys[run_index] == "pearl"
+			var electric := local_keys[run_index] in ["graphite", "pearl"]
 			var sports_sedan := local_keys[run_index] == "slate"
 			var striped := local_keys[run_index] == "bluewing"
 			var fastback := local_keys[run_index] == "orange" and game.local_bodies.shell.find_child("Orange fastback", true, false) != null
@@ -1225,7 +1226,14 @@ func check_driving(game) -> void:
 				tyre_diameter = .58
 				var panel := game.local_bodies.shell.find_child("Classic hatchback", true, false) as MeshInstance3D
 				assert(panel and absf(panel.get_aabb().size.z - 4.04) < .005 and absf(panel.get_aabb().end.y - 1.405) < .005)
-			if electric:
+			if pearl:
+				tyre_width = .235
+				tyre_diameter = .6687
+				var panel := game.local_bodies.shell.find_child("Pearl electric sedan", true, false) as MeshInstance3D
+				assert(panel and absf(panel.get_aabb().size.z - 4.720) < .005)
+				assert(absf(panel.get_aabb().end.y - 1.440) < .005)
+				assert(absf(panel.get_aabb().size.x - 2.089) < .005)
+			elif electric:
 				tyre_width = .265
 				tyre_diameter = .708
 				var panel := game.local_bodies.shell.find_child("Graphite electric sedan", true, false) as MeshInstance3D
@@ -1256,7 +1264,7 @@ func check_driving(game) -> void:
 				assert(panel and absf(panel.get_aabb().size.z - 5.314) < .005)
 				assert(absf(panel.get_aabb().size.x - 1.935) < .005 and absf(panel.get_aabb().end.y - height) < .005)
 			var split_finish := electric or striped or sports_sedan or hatch or two_door or red_coupe or conversion_van or fitted_ambulance
-			if (fitted_car or fitted_ambulance) and not local_wheels_clear(game, true, true, tyre_width * .5 - .0001, .40 if hatch else (.51 if electric else .45)):
+			if (fitted_car or fitted_ambulance) and not local_wheels_clear(game, true, true, tyre_width * .5 - .0001, .40 if hatch else (.47 if pearl else (.51 if electric else .45))):
 				printerr("Check wheel clearance and liners on ", local_keys[run_index])
 				quit(1)
 				return
@@ -1266,7 +1274,7 @@ func check_driving(game) -> void:
 					var hub: Vector3 = game.ambulance.to_local(wheel.global_position)
 					var expected := Vector2(.73025, 1.385)
 					if electric:
-						expected = Vector2(.845, 1.480)
+						expected = Vector2(.792, 1.4375) if pearl else Vector2(.845, 1.480)
 					elif sports_sedan:
 						expected = Vector2(.835, 1.503)
 					elif striped:
@@ -1408,7 +1416,7 @@ func check_driving(game) -> void:
 						var hub: Vector3 = game.ambulance.to_local(pivot.global_position)
 						assert(absf(hub.y - pivot.get_meta("radius")) < .001)
 						if not cockpit:
-							assert(absf(hub.y - .354) < .001)
+							assert(absf(hub.y - (.33435 if pearl else .354)) < .001)
 				if sports_sedan:
 					for pivot: Node3D in game.player_wheels:
 						var hub: Vector3 = game.ambulance.to_local(pivot.global_position)
@@ -1600,8 +1608,8 @@ func check_driving(game) -> void:
 				printerr("Classic coupe glazing, driver sightline or grip failed")
 				quit(1)
 				return
-		if not local_keys.is_empty() and local_keys[run_index] == "graphite":
-			var panel := game.local_bodies.shell.find_child("Graphite electric sedan", true, false) as MeshInstance3D
+		if not local_keys.is_empty() and local_keys[run_index] in ["graphite", "pearl"]:
+			var panel := game.local_bodies.shell.find_child("Pearl electric sedan" if local_keys[run_index] == "pearl" else "Graphite electric sedan", true, false) as MeshInstance3D
 			var ceiling := TriangleMesh.new()
 			assert(ceiling.create_from_faces(panel.mesh.get_faces()))
 			var original: bool = game.play_as_alma

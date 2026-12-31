@@ -14,7 +14,7 @@ const FITS := {
 # Use the first installed pair on each card. Without a local pair, keep the host.
 const BODIES := {
 	0: ["medkl"], 2: ["fire", "redg9", "redx9"], 3: ["x5"],
-	6: ["e30"], 8: ["orange", "turboj"], 9: ["graphite"], 12: ["patrol", "x5"], 13: ["wing", "bluewing"],
+	6: ["e30"], 8: ["orange", "turboj"], 9: ["graphite", "pearl"], 12: ["patrol", "x5"], 13: ["wing", "bluewing"],
 	17: ["monsterst"], 21: ["gtpy", "rtea"], 27: ["rallyec"],
 	7: ["car1w", "silverm"], 19: ["classs"], 81: ["muscleb", "muscleh", "blower", "closedhood"], 82: ["truck2"],
 	24: ["refusev"], 53: ["vanp", "vang"],
@@ -28,6 +28,7 @@ const REAR_LAMPS := {
 	"bluewing": [0, Vector4(262,251,35,42), Vector4(180,259,26,30), Vector4(126,401,21,12)],
 	"closedhood": [0, Vector4(190,338,69,12), Vector4(284,338,19,10), Vector4(225,487,15,12)],
 	"blower": [0, Vector4(181,315,75,12), Vector4(283,315,23,11), Vector4(229,469,14,12)],
+	"pearl": [0, Vector4(232,241,41,9), Vector4(288,253,13,9), Vector4(172,252,14,8)],
 	"graphite": [0, Vector4(230,235,42,8), Vector4(289,239,14,7), Vector4(175,238,10,7)],
 	"slate": [0, Vector4(226,242,49,10), Vector4(300,236,16,8), Vector4(159,246,12,7)],
 	"hatch": [0, Vector4(281,354,32,12), Vector4(298,328,16,8), Vector4(233,328,11,8)],
@@ -68,6 +69,7 @@ const HEADLAMPS := {
 	"bluewing": Vector4(.595,.434,.132,.043),
 	"closedhood": Vector4(.69,.352,.055,.048),
 	"blower": Vector4(.65,.426,.057,.046),
+	"pearl": Vector4(.632,.432,.154,.035),
 	"graphite": Vector4(.637,.458,.133,.043),
 	"slate": Vector4(.627,.461,.104,.025),
 	"hatch": Vector4(.637,.402,.080,.056),
@@ -103,6 +105,7 @@ const FRONT := {
 	"bluewing": Vector2(.642,.27),
 	"closedhood": Vector2(.677,.123),
 	"blower": Vector2(.62,.178),
+	"pearl": Vector2(.76,.446),
 	"graphite": Vector2(.752,.496),
 	"slate": Vector2(.718,.49),
 	"hatch": Vector2(.69,.281),
@@ -253,7 +256,7 @@ func fit(game) -> void:
 	var turbo_saloon := key == "turboj" and mesh.name == &"Turbo saloon"
 	var two_door := key == "car1w" and mesh.name == &"Classic two-door"
 	var striped := key == "bluewing"
-	var electric := key == "graphite"
+	var electric := key in ["graphite", "pearl"]
 	var sports_sedan := key == "slate"
 	var long_coupe := key in ["blower", "closedhood"]
 	var period_coupe := long_coupe or key in ["muscleb", "muscleh"]
@@ -273,6 +276,8 @@ func fit(game) -> void:
 			var shift := Vector3(hub.x * (fit.x - 1.0), 0, hub.z * (fit.z - 1.0))
 			if hatch:
 				shift = Vector3(signf(hub.x) * (.715 if hub.z < 0 else .711), .29, signf(hub.z) * 1.2375) - hub
+			elif key == "pearl":
+				shift = Vector3(signf(hub.x) * .792, .33435, signf(hub.z) * 1.4375) - hub
 			elif electric:
 				shift = Vector3(signf(hub.x) * .845, .354, signf(hub.z) * 1.480) - hub
 			elif sports_sedan:
@@ -419,6 +424,8 @@ func fit(game) -> void:
 				rim.mesh = preload("res://scripts/cross_spoke_wheel.gd").mesh()
 				if hatch:
 					rim.scale = Vector3(.185 / .205, .29 / .32, .29 / .32)
+				elif key == "pearl":
+					rim.scale = Vector3(.235 / .205, .33435 / .32, .33435 / .32)
 				elif electric:
 					if not bronze:
 						bronze = rim.mesh.surface_get_material(1).duplicate() as StandardMaterial3D

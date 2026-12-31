@@ -4,12 +4,12 @@ The local source launcher looks for a private Vehicle-body-reviews/Road director
 
 ## Replacement cards
 
-The local gallery offers 34 fitted road choices across 23 cards. All 23 cards drop their original exterior from selection when the local replacement is available. The arrow appears only when at least two choices remain. Each fitted road GLB needs a matching PNG.
+The local gallery offers 35 fitted road choices across 23 cards. All 23 cards drop their original exterior from selection when the local replacement is available. The arrow appears only when at least two choices remain. Each fitted road GLB needs a matching PNG.
 
 | Local menu | Cards |
 | --- | --- |
-| Single replacement | Ambulance, Monster truck, Classic cruiser, Rally coupe, Family hatchback, Family sedan, Classic pickup, Luxury SUV, Sports sedan, Electric sedan, Garbage truck, Family estate, Ladder truck, Supercar, V12 grand tourer |
-| Multiple local choices without the original | Fire engine, Police SUV, Track coupe, Camper van, Classic estate, Classic fastback, Farm tractor, Muscle coupe |
+| Single replacement | Ambulance, Monster truck, Classic cruiser, Rally coupe, Family hatchback, Family sedan, Classic pickup, Luxury SUV, Sports sedan, Garbage truck, Family estate, Ladder truck, Supercar, V12 grand tourer |
+| Multiple local choices without the original | Electric sedan, Fire engine, Police SUV, Track coupe, Camper van, Classic estate, Classic fastback, Farm tractor, Muscle coupe |
 
 Vehicle IDs, favorites, save files, physics and missions stay on the host. A card with no usable local pair keeps its original preview and vehicle. The original assets also supply the cockpit, equipment locker and certain winter implements. The station display and emergency response SUV use the default local patrol shell. Other parked vehicles and traffic retain their original meshes.
 
@@ -47,6 +47,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [helicopter](https://www.aftonbladet.se/nyheter/a/0VlnK2/helikopter-forsvunnen-sju-ombord) | 78 | 73 | 81 | 65 | 75 | 72 | 65 | Removed baked blades and retained both animated rotors. Correct mirrored tail marks and check lamp mounts. |
 | [blower](#supercharged-coupe) | 85 | 76 | 82 | 67 | 77 | 81 | 67 | Fitted dark panels, period wheels and four headlights. Improve the windscreen reflections and underside. |
 | [closedhood](#closed-hood-coupe) | 86 | 74 | 81 | 66 | 76 | 81 | 66 | Separate recessed bonnet, antenna and lamp layout. Refine the arch trim and glass. |
+| [pearl](#pearl-electric-sedan) | 82 | 70 | 77 | 62 | 69 | 80 | 62 | Separate silver wheels, lined arches and working lamps. Refine the opaque glazing and older rear lamp outline. |
 | [graphite](#graphite-electric-sedan) | 85 | 73 | 77 | 63 | 75 | 81 | 63 | Working bronze wheels and aligned lights. Improve opaque windows and baked reflections. |
 | [bluewing](#striped-track-coupe) | 85 | 76 | 84 | 68 | 78 | 80 | 68 | Separate silver and blue body. Improve the bumper highlights, stripe edges and glass. |
 | [slate](#grey-sports-sedan) | 83 | 72 | 77 | 64 | 74 | 79 | 64 | Rebuilt arches, wheels and lamp zones. Improve opaque glazing, bonnet highlights, blank plates and the front badge recess. |
@@ -612,7 +613,7 @@ Godot NG 26443087b on Linux passed 33 installed exterior choices. With local ass
 
 ## Graphite electric sedan
 
-The black four-door with gold wheels uses the existing Electric sedan card and save ID 9. The original body remains selectable. Only the local installation supplies the GLB and matching preview. The [manufacturer’s dimension drawing](https://www.tesla.com/ownersmanual/models/en_us/GUID-91E5877F-3CD2-4B3B-B2B8-B5DB4A6C0A05.html) provides a family reference. The exact trim is uncertain. Target length, mirror width and height are 5,021 × 2,189 × 1,430 mm. The fitted shell measures approximately 5,018 × 2,203 × 1,430 mm. Axle spacing is 2,960 mm with 1,690 mm tracks.
+The black four-door with gold wheels uses the existing Electric sedan card and save ID 9. The local card now cycles between graphite and pearl. Only the local installation supplies the GLB and matching preview. The [manufacturer’s dimension drawing](https://www.tesla.com/ownersmanual/models/en_us/GUID-91E5877F-3CD2-4B3B-B2B8-B5DB4A6C0A05.html) provides a family reference. The exact trim is uncertain. Target length, mirror width and height are 5,021 × 2,189 × 1,430 mm. The fitted shell measures approximately 5,018 × 2,203 × 1,430 mm. Axle spacing is 2,960 mm with 1,690 mm tracks.
 
 The original 4,946,168 triangles include fixed wheels. The fitted shell uses 48,000 body triangles and 1,056 for four recessed liners, excluding the moving wheels. The rebaked finish replaces nose and tail badges and rear lettering with nearby paint. A shared bronze override leaves other vehicles’ alloys unchanged. Cockpit mode restores the original body and rolling radius.
 
@@ -647,3 +648,11 @@ Eight choices on IDs 69, 72, 81, 82 and 84 previously projected a single dipped 
 On AMD Linux with Godot NG 26443087b the local vehicle gallery scenario drove all 34 choices, checking visible rolling tyres, front steering, steering-wheel rotation, dipped beams, brake, reverse and signal states and both driver cameras. With private assets disabled the gallery passed 86 road IDs and three special activities. The everyday car scenario reported zero failures. Twelve 960 × 760 cockpit views covered both drivers on the six newly enabled cards. The startup overlay temporarily overlaps the lower wheel in some views.
 
 For each choice a separate graphical check isolated the fitted body and compared front off/on and rear off/brake/reverse/right signal frames. At 480 × 380, each expected half had at least 26 pixels differing by more than 28 channel levels. The right signal left the opposite half unchanged at that threshold. This measures working visible light zones, without certifying exact correspondence to the real lenses or full vehicle accuracy.
+
+## Pearl electric sedan
+
+The second local choice on card 9 uses the [smaller sedan dimensions](vehicle-dimensions.md#optional-road-bodies). The [visual comparison](https://recharged.com/articles/tesla-model-3-highland-vs-pre-refresh) shows the mismatch between the narrow front lights and earlier rear clusters. Preserve the existing save ID and use the host cockpit until the window openings and cabin are rebuilt.
+
+The private mesh has 48,000 body triangles and 1,056 liner triangles including 176 degenerate fan faces. Four invalid normals were repaired. Twelve fixed Linux camera comparisons gave 1.000 mask IoU across the badge and lighting changes. This measures silhouette stability only. Bob still reports 48 non-manifold edges on the body.
+
+Godot NG 26443087b passed all 35 local selections. The new choice checks both driver crowns, tyre clearance, track, wheelbase and 235 mm tyres with 334.35 mm radius. Separate lamp captures across the fleet cover headlights, braking, reverse and one indicator direction. The initial overlapping rear zones were narrowed. On pearl, the paired lamps changed at least 72 pixels per side at 480 × 380 and the indicator changed 114 on one side.

@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit the smaller white electric sedan](model-reviews/local-bodies.md#pearl-electric-sedan) on card 9 and check 35 road choices.
+- [ ] Match the classic pickup on card 82 to the requested square 1976 body. The current private replacement follows the rounded 1956 profile.
 - [x] [Fit the measured twin-engine museum replacement and rebuild both propellers](test-reviews/aviation-walls.md#twin-engine-exhibit). Verify contact, clearances and rendering cost.
 - [x] [Enable the six missing driver cameras and split joined headlights](model-reviews/local-bodies.md#road-lights-and-cockpit-checks). Exercise all 34 local choices and the standard fleet.
 - [x] [Fit the DC-3 passenger windows to the tapered fuselage](test-reviews/aviation-walls.md#dc-3-passenger-windows) and check all sixteen panes on both sides.
