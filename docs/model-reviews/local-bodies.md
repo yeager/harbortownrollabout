@@ -35,8 +35,8 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [silverm](https://autocatalogarchive.com/wp-content/uploads/2019/07/Volvo-Range-1988-USA.pdf#page=14) | 80 | 68 | 77 | 60 | 76 | 69 | 60 | Moved both axles and aligned rear lamps. Repair opaque glass and plate lettering. |
 | [turboj](https://www.caranddriver.com/news/a46343396/1978-saab-99-turbo-bring-a-trailer-auction/) | 77 | 64 | 78 | 58 | 67 | 67 | 58 | Restored plates and longer overhangs. Confirm saloon trim and clean side highlights. |
 | [classs](https://www.mecum.com/lots/1159851/1956-chevrolet-bel-air-custom/) | 78 | 65 | 75 | 59 | 71 | 66 | 59 | [Recut the wheel arches and separated paint from trim](#classic-coupe-paint-and-wheel-arches). Refine opaque windscreens and bumper ripples. |
-| [muscleb](https://www.autoevolution.com/news/this-1972-chevy-nova-underwent-a-full-restoration-will-sneak-up-on-you-with-mystery-v8-223551.html) | 76 | 62 | 79 | 57 | 69 | 64 | 57 | Shortened overhangs and lowered the driving position. Replace modern rims and check exhaust alignment. |
-| [muscleh](https://www.mecum.com/lots/1159512/1977-pontiac-trans-am-se/) | 77 | 65 | 73 | 58 | 71 | 64 | 58 | Repaired headlamps and plate. Improve paint highlights and wheel arch lips. |
+| [muscleb](https://www.autoevolution.com/news/this-1972-chevy-nova-underwent-a-full-restoration-will-sneak-up-on-you-with-mystery-v8-223551.html) | 76 | 62 | 79 | 57 | 69 | 72 | 57 | Shortened overhangs and raised the driver into the cabin. Replace modern rims and check exhaust alignment. |
+| [muscleh](https://www.mecum.com/lots/1159512/1977-pontiac-trans-am-se/) | 77 | 65 | 73 | 58 | 71 | 72 | 58 | Repaired headlamps, plate and seated pose. Improve paint highlights and wheel arch lips. |
 | [truck2](https://classiccardb.com/ford/251140-1956-ford-f100-custom-cab-big-window-original-owner-ca-survivor-034-barn-find-034.html) | 76 | 67 | 78 | 62 | 72 | 65 | 62 | Raised tail lamps and narrowed wheel track. Refine bumper ends and tailgate lettering. |
 
 ## Checks
@@ -225,3 +225,11 @@ Held the revised track and frame fixed while switching between the twelve origin
 | Side | 572 → 484 | 141.65 → 141.75 | 133.77 → 134.33 |
 
 Over 6144 measured frames the pooled rate was 162.00 → 162.69 FPS. Resampling paired eight-block cycles within each view and order 10000 times with NumPy default_rng seed 744 gives a middle 95% change range of −0.23% to +0.96%. The draw reduction is consistent. No reliable FPS increase established. The scripts, timing logs, geometry, comparisons and menu card remain in the private review folder `Tripo-20261231/blue-rims`.
+
+## Coupe footwells
+
+The [1972 Nova interior](https://journal.classiccars.com/2025/07/31/pick-of-the-day-1972-chevrolet-nova-ss-3/) and [1977 Trans Am gallery](https://sandboxmotors.com/stock/details/1977-pontiac-firebird-trans-am-y82/1047) provide visual references for wheel placement relative to the front seats. The fit uses game geometry. Neither photo provides calibrated seat measurements.
+
+Lowering the entire driver to clear the roof put the boots below road level. Both local exteriors now use bent knees, higher hips and a closer wheel. The exterior driver rig is scaled to 67% for muscleb and 61% for muscleh, with a further factor of 0.94 for Alma. This remains a visual compromise. Check torso proportions again when revising the cabins.
+
+Compared seven fixed Linux views per body with OpenCV differences. The boots disappeared from beneath both sills. The local gallery test checks both drivers' boot and hair bounds and requires each palm to be within 5 mm of its grip at startup. All 25 local road variants passed the driving scenario. Integration rose from 64 to 72 for both. Materials still set the overall scores.

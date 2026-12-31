@@ -215,7 +215,7 @@ func fit(game) -> void:
 	var vintage := key == "rtea" and _fit_vintage_wheels(game, body)
 	seat_back = {"classs": .25, "muscleb": .19, "muscleh": .19}.get(key,0.0)
 	seat_adjustment = {
-		"classs": -.20, "muscleb": -.415, "muscleh": -.49, "truck2": -.235,
+		"classs": -.20, "muscleb": -.012, "muscleh": -.046, "truck2": -.235,
 		"car1w": -.09, "silverm": -.06,
 		"monsterst": -.085, "vanp": -.10, "wagon": -.13, "rallyec": -.14, "red": -.255,
 		"x5": -.13, "e30": -.065, "turboj": -.166, "orange": -.058, "patrol": -.055,
@@ -226,7 +226,10 @@ func fit(game) -> void:
 			controls.append({"node":control, "rest":control.position, "offset":Vector3(0, -.17, -.28)})
 	elif seat_back > 0.0 and game.cabin_wheel:
 		var wheel: Node3D = game.cabin_wheel
-		var offset: Vector3 = game.ambulance.global_basis * Vector3(0, seat_adjustment, seat_back)
+		var shift := Vector3(0, seat_adjustment, seat_back)
+		if key in ["muscleb", "muscleh"]:
+			shift += Vector3(0, -.065, .21)
+		var offset: Vector3 = game.ambulance.global_basis * shift
 		controls.append({"node":wheel, "rest":wheel.position,
 				"offset":wheel.get_parent_node_3d().global_basis.inverse() * offset})
 	var aerial := key == "fireiq" and mesh.name == &"Aerial chassis"

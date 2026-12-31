@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Keep both drivers inside the two local coupe footwells](model-reviews/local-bodies.md#coupe-footwells). Checked steering grips, boots and headroom for Axel and Alma.
 - [x] [Recess the blue monster truck rims and correct its width](model-reviews/local-bodies.md#blue-pickup-rims). Checked tyre travel, two jumps, cockpit return and the local menu card.
 - [x] [Rebuild the local combine side covers and restore the service hatch](model-reviews/local-bodies.md#combine-side-covers). Checked seven fixed views, two farm views and the assembled dimensions.
 - [x] [Check factory references for sedan trim, combine widths and monster truck tyres](model-reviews/vehicle-dimensions.md#configuration-checks).

@@ -1018,6 +1018,8 @@ func check_driving(game) -> void:
 				quit(1)
 				return
 		game.start_button.pressed.emit()
+		if index == game.MUSCLE_COUPE and not local_keys.is_empty():
+			check_low_coupe_driver(game, local_keys[run_index])
 		if index == game.CLASSIC_FASTBACK and not check_fastback_dials(game.vehicle_model):
 			printerr("Each fastback dial needs a centred pointer and 17 printed marks")
 			quit(1)
@@ -3166,3 +3168,32 @@ func check_electric_pickup_seat(game, alma: bool) -> void:
 		var hand: Node3D = arms[i].get_node("Hand")
 		var grip: Vector3 = game.cabin_wheel.to_global(Vector3.RIGHT * game.grip_radius * (-1 if i == 0 else 1))
 		assert(hand.to_global(game.PALM_GRIP).distance_to(grip) < .005)
+
+func check_low_coupe_driver(game, key: String) -> void:
+	var original: bool = game.play_as_alma
+	var driver: Node3D = game.road_driver
+	var floor_y := .30 if key == "muscleb" else .27
+	var roof_y := 1.29 if key == "muscleb" else 1.20
+	for alma in [false, true]:
+		game.play_as_alma = alma
+		game._apply_player_appearance()
+		game._refresh_ui()
+		var legs := driver.get_node("Low coupe legs")
+		assert(legs.is_visible_in_tree())
+		assert(not driver.get_node("Everyday driver legs").visible and not driver.get_node("Alma everyday legs").visible)
+		var inverse: Transform3D = game.ambulance.global_transform.affine_inverse()
+		for name in ["Left boot", "Right boot"]:
+			var boot := legs.get_node(name) as MeshInstance3D
+			var bounds: AABB = inverse * boot.global_transform * boot.get_aabb()
+			assert(bounds.position.y >= floor_y and bounds.position.y < floor_y + .04)
+		var hair := driver.get_node("Hair") as MeshInstance3D
+		var head: AABB = inverse * hair.global_transform * hair.get_aabb()
+		assert(head.end.y < roof_y and head.end.y > roof_y - .15)
+		var arms: Array = driver.get_meta("arms")
+		for i in 2:
+			var hand: Node3D = arms[i].get_node("Hand")
+			var grip: Vector3 = game.cabin_wheel.get_node("Left grip" if i == 0 else "Right grip").global_position
+			assert(hand.to_global(game.PALM_GRIP).distance_to(grip) < .005)
+	game.play_as_alma = original
+	game._apply_player_appearance()
+	game._refresh_ui()
