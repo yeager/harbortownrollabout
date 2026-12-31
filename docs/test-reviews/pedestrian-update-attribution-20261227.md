@@ -61,3 +61,32 @@ Baseline 516f70a9, pinned Godot NG 26443087b on AMD Linux. The torso rotated the
 The gait regression checks the fitted transforms through 240 poses including skipped updates. The 270 grip comparisons, quay walkers and local portrait fitting also passed. Two separate 960-step headless drives with ten warmup steps matched traffic, tram and portrait traces over 98.54 m. The median pedestrian phase changed from 1.496 to 1.389 ms and p95 from 2.006 to 1.722 ms. Background load varied between processes. These are CPU measurements only and establish neither rendered FPS nor Windows performance.
 
 For the paired comparison, two groups of 12 walkers used the original and revised construction blocks in one headless process on CPUs 8–15 and 24–31. During 400 steps of walking, running, stopping and reversing with intermittent off-camera updates, maximum displacement from the resting face-relative anchor fell from 3.397 mm to 0.004 mm across 24 ears. Face, hair, eyelids, features, jacket and pelvis transforms matched. Each timed block averaged 300 walking steps across all 12 actors. Median block times for ABBA BAAB changed from 137.24 to 128.95 µs per step and for BAAB ABBA from 135.19 to 126.19 µs.
+
+## Typed limb references
+
+Baseline 3257d2cb on AMD Linux with Godot NG 26443087b. A fresh seed 74 driving profile attributed 239 ms across 490 updates to the ordinary pedestrian loop's _animate_steps calls. A second instrumented run measured 241 ms there and 7.6 ms in the moving traffic loop of _on_foot_clear. Timers add overhead. Use these samples for prioritisation only.
+
+The gait receives untyped arrays from character metadata. Resolve each leg or arm once as a Node3D before reading and conditionally writing its pose. The same transform and rotation comparisons remain in place. A separate trial also bypassed comparisons for moving joints. It produced a smaller total saving in one order and can send redundant notifications, so it was discarded.
+
+### Paired pedestrian updates
+
+Run tools/update_phase_profile.gd with --drive --samples=1200, local bodies disabled, fresh profile directories and CPUs 0–7 and 16–23. A temporary copy of the gait class selected the original or candidate advance method for all actors together. Time the entire pedestrian update for 600 steps per version after ten warmups. Hash the walker and upper body transforms, legs, shoes, palms and knee and elbow skeleton poses outside the timer alongside the player and moving traffic.
+
+| Candidate | First eight measured calls | Median µs old / new | p95 µs old / new | Total ms old / new |
+| --- | --- | ---: | ---: | ---: |
+| Typed limbs | ABBA BAAB | 1442 / 1409 | 1745 / 1743 | 844.620 / 834.835 |
+| Typed limbs | BAAB ABBA | 1391.5 / 1374 | 1804 / 1709 | 825.174 / 813.620 |
+| Also bypass comparisons | BAAB ABBA | 1197 / 1176.5 | 1622 / 1588 | 687.282 / 673.287 |
+| Also bypass comparisons | ABBA BAAB | 1412 / 1408 | 1815 / 1743 | 818.009 / 817.282 |
+
+All four runs matched both hashes across 128.81 m, 16 city vehicles and four avenue vehicles. Total pedestrian CPU time fell 1.16–1.40% with typed limbs. This does not establish a rendered FPS gain or Windows performance.
+
+### Pose verification
+
+Two groups of twelve walkers matched exactly across 600 steps each, covering walking, running, stopping, reversing, pushing and intermittent skipped poses. Compared upper bodies, legs, shoes, palms and all knee and elbow skeleton poses. The player_gait, gait_grip_equivalence, quay_walkers and pedestrian_aid_wheels scenarios passed, including 270 grip comparisons and both quay pivot directions.
+
+Separate stock and revised Linux Compatibility runs with llvmpipe advanced 300 updates at 60 Hz. The camera, player, traffic, walkers, limb and joint trace matched. OpenCV found zero differing RGB values across [eight views](../verification/typed-limbs.jpg) at 960 × 760. The 24 m camera limit isolates nearby characters. The parent is partly occluded and the drive view excludes the distant city, so these checks cover visible changes only.
+
+### Isolated animation cost
+
+A short four-block sample varied with order. Repeated with 40 blocks per version per order after 200 warmup steps. Each block averaged 300 calls across the same group of twelve walkers. Median group times in µs for the two orders were 112.23 → 112.91 and 110.91 → 109.93 while walking, 47.43 → 47.88 and 47.91 → 47.25 at rest. Copying metadata to typed arrays at construction instead gave 116.09 → 116.29 and 113.26 → 113.58 while walking. Retain the local references and the original metadata arrays. The isolated test showed no consistent improvement, so the small savings above apply only to the measured drive.

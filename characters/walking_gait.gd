@@ -377,7 +377,8 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 			var bend := acos(clampf((length ** 2 - THIGH ** 2 - SHIN ** 2) / (2.0 * THIGH * SHIN), -1.0, 1.0))
 			var leg_basis := Basis(Vector3.BACK, lateral_angle) * Basis(Vector3.RIGHT, thigh_angle)
 			var leg_pose := Transform3D(leg_basis, Vector3(hip_centres[i], hip_y, 0) + hip_offsets[i])
-			if legs[i].transform != leg_pose: legs[i].transform = leg_pose
+			var leg: Node3D = legs[i]
+			if leg.transform != leg_pose: leg.transform = leg_pose
 			var knee_rotation := Quaternion(Vector3.RIGHT, -bend)
 			var shin_rotation := Quaternion(Vector3.RIGHT, -.5 * bend)
 			if knees[i].get_bone_pose_rotation(1) != knee_rotation: knees[i].set_bone_pose_rotation(1, knee_rotation)
@@ -398,7 +399,8 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 			# Compare the final float32 pose rather than writing each Euler component.
 			var arm_rotation := Vector3(-arm_swing * lerpf(.34, .68, running) - .30 * running + .40 * tuck + forward_lean,
 				shoulder_yaw, signf(hip_centres[i]) * .10)
-			if arms[i].rotation != arm_rotation: arms[i].rotation = arm_rotation
+			var arm: Node3D = arms[i]
+			if arm.rotation != arm_rotation: arm.rotation = arm_rotation
 		var palm := palms[i] as MeshInstance3D
 		# Keep authored grip meshes on the hands that hold equipment.
 		if palm.mesh == RELAXED_HAND and running >= .48:
