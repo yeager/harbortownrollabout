@@ -954,6 +954,21 @@ The [1977 model listing](https://www.carandclassic.com/l/C1943842) and the [peri
 - Six fixed views and OpenCV difference maps gave exterior silhouette IoU from 0.9845 to 0.9972 against the previous mesh. The underside changed deliberately. This measures shape retention, not similarity to a photograph. Material quality still limits the provisional score to 68 because of uneven rear quarter reflections and bright bonnet highlights.
 - Meshoptimizer reduced the revised shell to 33,634 triangles including glazing and trim, down from 49,668 on the old model. Validation reported zero errors and a warning about runtime tangents. Godot NG 26443087b on Linux with llvmpipe at 960 × 760 submitted 62,702 primitives instead of 78,024 and 120 calls instead of 113. Four interleaved blocks per version per view with eight warmup and 20 measured frames gave median front three-quarter times of 26.96 to 25.92 ms and rear three-quarter times of 24.59 to 28.47 ms. The latter regressed in this run. Other work shared the CPU. Repeat on an idle Radeon before drawing conclusions about city performance. Windows remains unmeasured.
 
+### Steering and road wheel rendering
+
+The [brochure cover and wheel photographs](https://www.vintagesaabmanuals.org/uploads/1/9/1/5/19154273/1978_saab_99_turbo_brochure.pdf.pdf) show the stepped alloy ribs. Keep the 1,680-triangle close wheel and generate distance levels once for the turbo saloon and orange fastback. In the glazed turbo cabin, draw the three spokes and hub together on the rotating pivot. Keep the rubber rim independent for hand placement. Cockpit view restores the original parts. The gallery checks faces within 0.5 mm, materials and visibility before, during and after a camera switch for this assembly and the rally wheels. All 40 local driving choices passed.
+
+Tested Godot NG 26443087b on Linux with Radeon integrated graphics, Compatibility at 960 × 760. The same loaded car alternated between original parts with full road wheels and grouped steering with wheel detail levels. A first pass added 288 primitives in street views. Using a 0.5 detail bias on the exterior steering assembly reduced both counts. In six isolated OpenCV comparisons, all silhouette masks matched and maximum channel change was 7/255. Front and rear street captures had 3 and 15 pixels respectively with channel differences over 10/255.
+
+| Fixed street camera | Draw calls | Submitted primitives | Median ms before → after |
+|---|---:|---:|---:|
+| Front quarter | 807 → 801 | 412,826 → 412,738 | 11.207 → 11.073 |
+| Rear quarter | 737 → 731 | 188,629 → 188,541 | 12.106 → 12.101 |
+
+Each camera used ten alternating ABBA and BAAB groups, eight warmup frames per block and 20 measured frames per block. The revised car won five groups out of ten in each view. Background traffic was hidden and simulation stopped. These results establish a smaller rendering workload. They do not establish a reliable driving FPS gain. The earlier software run with repeated vehicle loading was slower, and switching in place gave mixed timings.
+
+A longer isolated Radeon replay used 40 blocks per version and angle, 96 measured frames each. Median front quarter time went from 1.424 to 1.418 ms, rear quarter from 1.429 to 1.446 ms and distant rear from 1.197 to 1.167 ms. Calls fell from 120 to 117. Near primitive counts fell from 62,702 to 62,658 and distant counts from 54,826 to 51,400. The small rear-quarter slowdown warrants checking during normal driving. Windows remains unmeasured.
+
 ## Rally coupe cabin
 
 The [museum entry](https://www.petersen.org/vehicle-spotlights/audi-quattro-s1-e2-9d5r4-ttnff-yw2fg), [profile](https://commons.wikimedia.org/wiki/File:W-Roehrl_(7).jpg) and [festival car](https://commons.wikimedia.org/wiki/File:1985_Audi_Sport_Quattro_S1_E2.jpg) provide period references for the competition cabin, glazing and raised wing. The trim and original game livery are interpretations. The wing ends, rough auxiliary light surrounds and thin mudflaps still limit the result.

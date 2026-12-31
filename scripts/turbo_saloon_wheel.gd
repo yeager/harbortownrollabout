@@ -59,8 +59,12 @@ static func mesh() -> ArrayMesh:
 	finish.metallic = .18
 	finish.roughness = .6
 	finish.metallic_specular = .32
-	tool.set_material(finish)
-	shared = tool.commit()
+	# Generate once for all four wheels and parked copies. Keep the full
+	# profile near the camera and let the renderer select distant indices.
+	var imported := ImporterMesh.new()
+	imported.add_surface(Mesh.PRIMITIVE_TRIANGLES, tool.commit_to_arrays(), [], {}, finish)
+	imported.generate_lods(60.0, 0.0, [])
+	shared = imported.get_mesh()
 	return shared
 
 

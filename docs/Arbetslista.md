@@ -14,7 +14,8 @@
 - [x] [Fit the red coupe cabin](model-reviews/local-bodies.md#red-coupe-cabin). Check both drivers, steering grip, six panes, lower panels and the waterfront preview.
 - [ ] Refine the red coupe bumper and arch lips. Measure the revised glass and steering costs on an idle Radeon.
 - [x] [Fit the turbo saloon cabin](model-reviews/local-bodies.md#turbo-saloon-cabin). Raise both drivers above the sill, fit six panes and verify steering, headroom and sightlines.
-- [ ] Reduce the turbo saloon steering draw calls, investigate the rear-view slowdown and retest on an idle Radeon. Refine the bonnet glare and rear quarters.
+- [x] [Group the turbo saloon steering parts and add road wheel detail levels](model-reviews/local-bodies.md#steering-and-road-wheel-rendering). Check geometry, both cameras and fixed Radeon street views.
+- [ ] Recheck rear-quarter frame time in moving traffic on an idle Radeon. Refine the turbo saloon bonnet glare and rear quarters.
 - [x] [Refit the default patrol SUV](model-reviews/local-bodies.md#default-patrol-cabin). Check eight panes, the light bar, axle positions, steering grip and split spokes in the yard and on the road.
 - [ ] Refine the patrol bonnet and bumper seams. Repeat the moving city comparison on an idle Radeon.
 - [x] [Fit the yellow coupe cabin](model-reviews/local-bodies.md#yellow-coupe-cabin). Verify headroom, six panes, steering grip and revised floor clearance.

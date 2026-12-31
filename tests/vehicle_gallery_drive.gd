@@ -436,16 +436,22 @@ func local_wheels_clear(game, include_rear: bool, check_liners: bool = false, ha
 				return false
 	return true
 
-func check_rally_trim(pivot: Node3D, cockpit: bool) -> bool:
-	var trim := pivot.get_node_or_null("Rally wheel trim") as MeshInstance3D
-	if not trim or trim.visible == cockpit or not trim.layers or trim.mesh.get_surface_count() != 2:
+func check_wheel_trim(pivot: Node3D, cockpit: bool, steering: bool) -> bool:
+	var trim := pivot.get_node_or_null("Steering hub and spokes" if steering else "Rally wheel trim") as MeshInstance3D
+	var counts := [4] if steering else [15, 5]
+	if steering and (not trim or trim.lod_bias != .5):
+		return false
+	if not trim or trim.visible == cockpit or not trim.layers or trim.mesh.get_surface_count() != counts.size():
 		return false
 	var combined := trim.mesh.get_faces()
 	var offset := 0
 	var inverse := pivot.global_transform.affine_inverse()
-	for surface in 2:
-		var pieces := pivot.find_children("Wheel spoke*" if surface == 0 else "Wheel bolt*", "MeshInstance3D", true, false)
-		if pieces.size() != (15 if surface == 0 else 5):
+	for surface in counts.size():
+		var pattern := "Wheel spoke*" if surface == 0 else "Wheel bolt*"
+		var pieces := pivot.find_children("Saav steering spoke*" if steering else pattern, "MeshInstance3D", true, false)
+		if steering:
+			pieces.append(pivot.get_node("Saav steering hub"))
+		if pieces.size() != counts[surface]:
 			return false
 		for part: MeshInstance3D in pieces:
 			if (part.layers != 0) != cockpit or part.get_active_material(0) != trim.get_active_material(surface):
@@ -1691,9 +1697,14 @@ func check_driving(game) -> void:
 			for cockpit in [false, true, false]:
 				game.cockpit_view = cockpit
 				game.local_bodies.update(game)
+				if saloon and local_coupe_panel(game, "turboj").mesh.get_surface_count() > 2:
+					if not check_wheel_trim(game.cabin_wheel, cockpit, true):
+						printerr("Turbo steering trim changed geometry, finish or cockpit visibility")
+						quit(1)
+						return
 				if rally and game.local_bodies.shell.find_child("Glazed rally coupe", true, false):
 					for pivot: Node3D in game.player_wheels:
-						if not check_rally_trim(pivot, cockpit):
+						if not check_wheel_trim(pivot, cockpit, false):
 							printerr("Rally wheel trim changed geometry, finish or cockpit visibility")
 							quit(1)
 							return
@@ -4227,7 +4238,7 @@ func check_electric_pickup_seat(game, alma: bool) -> void:
 		assert(hand.to_global(game.PALM_GRIP).distance_to(grip) < .005)
 
 func local_coupe_panel(game, key: String) -> MeshInstance3D:
-	var names := {"citrine": "Citrus coupe", "bluewing": "Striped coupe", "slate": "Sports sedan", "executive": "Executive saloon", "blower": "Supercharged coupe", "closedhood": "Closed hood coupe", "stripes": "Striped fastback"}
+	var names := {"turboj": "Turbo saloon", "citrine": "Citrus coupe", "bluewing": "Striped coupe", "slate": "Sports sedan", "executive": "Executive saloon", "blower": "Supercharged coupe", "closedhood": "Closed hood coupe", "stripes": "Striped fastback"}
 	return game.local_bodies.shell.find_child(names[key], true, false) as MeshInstance3D
 
 

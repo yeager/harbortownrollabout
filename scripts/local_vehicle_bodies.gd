@@ -158,6 +158,7 @@ var rolling_shutter: ShaderMaterial
 var seat_adjustment := 0.0
 var seat_back := 0.0
 var coupe_wheels: Array[Dictionary] = []
+var steering_trim: MeshInstance3D
 var fitted_wheel_parts: Array[MeshInstance3D] = []
 var monster_wheels: Array[Dictionary] = []
 var rolling: Array[Dictionary] = []
@@ -239,20 +240,19 @@ func restore(saved: Variant, keys: PackedStringArray) -> void:
 		_show_choice(id, maxi(0, index))
 
 
-# Spokes and bolts are rigid in hub space. Keep the originals for cockpit view.
-func _fit_rally_trim(pivot: Node3D) -> void:
+# Group only rigid parts sharing a pivot. Each group keeps its own material.
+func _fit_trim(pivot: Node3D, groups: Array, label: String) -> MeshInstance3D:
 	var combined := ImporterMesh.new()
 	var inverse := pivot.global_transform.affine_inverse()
 	var originals: Array[MeshInstance3D] = []
-	for pattern in ["Wheel spoke*", "Wheel bolt*"]:
-		var pieces := pivot.find_children(pattern, "MeshInstance3D", true, false)
+	for pieces in groups:
 		if pieces.is_empty():
-			return
+			return null
 		var surface := SurfaceTool.new()
 		var material: Material = pieces[0].get_active_material(0)
 		for part: MeshInstance3D in pieces:
 			if part.mesh.get_surface_count() != 1 or part.get_active_material(0) != material:
-				return
+				return null
 			surface.append_from(part.mesh, 0, inverse * part.global_transform)
 			originals.append(part)
 		combined.add_surface(Mesh.PRIMITIVE_TRIANGLES, surface.commit_to_arrays(), [], {}, material)
@@ -260,13 +260,14 @@ func _fit_rally_trim(pivot: Node3D) -> void:
 		stock.append({"piece":part,"layers":part.layers,"shadow":part.cast_shadow,
 				"notify":part.is_transform_notification_enabled()})
 	var trim := MeshInstance3D.new()
-	trim.name = "Rally wheel trim"
+	trim.name = label
 	combined.generate_lods(60.0, 0.0, [])
 	trim.mesh = combined.get_mesh()
 	trim.cast_shadow = originals[0].cast_shadow
 	trim.layers = originals[0].layers
 	pivot.add_child(trim)
-	fitted_wheel_parts.append(trim)
+	trim.hide()
+	return trim
 
 
 func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
@@ -277,6 +278,7 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	stock.clear()
 	coupe_wheels.clear()
 	fitted_wheel_parts.clear()
+	steering_trim = null
 	monster_wheels.clear()
 	rolling.clear()
 	controls.clear()
@@ -567,7 +569,20 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 				"notify":part.is_transform_notification_enabled()})
 	if glazed_car and key == "rallyec" and not prepared:
 		for pivot: Node3D in game.player_wheels:
-			_fit_rally_trim(pivot)
+			var trim := _fit_trim(pivot, [pivot.find_children("Wheel spoke*", "MeshInstance3D", true, false),
+					pivot.find_children("Wheel bolt*", "MeshInstance3D", true, false)], "Rally wheel trim")
+			if trim:
+				fitted_wheel_parts.append(trim)
+	if glazed_car and turbo_saloon and not prepared and game.cabin_wheel:
+		var wheel: Node3D = game.cabin_wheel
+		var spokes := wheel.find_children("Saav steering spoke*", "MeshInstance3D", true, false)
+		var hub := wheel.get_node_or_null("Saav steering hub") as MeshInstance3D
+		if hub and spokes.size() == 3:
+			spokes.append(hub)
+			steering_trim = _fit_trim(wheel, [spokes], "Steering hub and spokes")
+			if steering_trim:
+				# Match the separate parts' detail budget through the windscreen.
+				steering_trim.lod_bias = .5
 	if medium_van or replace_wheels:
 		var rim_finish: StandardMaterial3D
 		for pivot: Node3D in game.player_wheels:
@@ -1114,6 +1129,8 @@ func _set_exterior(game, exterior: bool) -> void:
 		for wheel in patrol_wheels:
 			wheel.node.scale = wheel.scale * (.3655 / wheel.radius) if exterior else wheel.scale
 			wheel.node.set_meta("radius", .3655 if exterior else wheel.radius)
+		if steering_trim:
+			steering_trim.visible = exterior
 		for rim in fitted_wheel_parts:
 			rim.visible = exterior
 			if rim.has_meta("stock_radius"):
