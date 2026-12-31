@@ -19,7 +19,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | Key and reference | Shape | Detail | Colour | Material | Likeness | Integration | Score | Change and remaining work |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | [rtea](https://www.tamarvintagetractors.co.uk/product-page/massey-harris-22-2) | 78 | 70 | 81 | 66 | 73 | 68 | 66 | [Rebuilt wheels](#vintage-tractor-wheels). Inspect pedal reach and aged paint. |
-| [monsterst](https://bigfoot-4x4.myshopify.com/pages/bigfoot-19) | 72 | 69 | 80 | 62 | 61 | 72 | 61 | [Recessed rims and corrected width](#blue-pickup-rims). Check the tall cab and distorted graphics. |
+| [monsterst](https://bigfoot-4x4.myshopify.com/pages/bigfoot-19) | 72 | 72 | 84 | 65 | 68 | 72 | 65 | [Rebuilt paint and grille](#blue-pickup-paint). Check the tall cab, flat bumper and sparse chassis. |
 | [redx9](https://via.tt.se/pressmeddelande/537473/vagassistans-i-stockholm-firar-20-ar) | 75 | 72 | 80 | 64 | 68 | 66 | 64 | [Rebuilt the rear as a roadside warning board](#roadside-warning-board). Still shares fire service tasks. Clean the cab markings and panel seams. |
 | [redg9](https://www.flickr.com/photos/34249366%40N03/8715311203/) | 72 | 71 | 79 | 63 | 70 | 67 | 63 | [Restored lettering and lockers](#us-pumper-side-panels). Refine the pump controls and window seals. |
 | [fireiq](https://salabrand.se/leverans-av-stegbil-typ-magirus-m32l-as-till-raddningstjanst-sydost-kalmar/) | 73 | 76 | 78 | 68 | 71 | 76 | 68 | [Fitted aluminium shutters and a divided deck](#ladder-truck-rescue). Smooth the roof corners and straighten the painted checks over the rear wheels. |
@@ -299,6 +299,16 @@ The first export lost the dark recess finish. The second used explicit material 
 Godot NG 26443087b on Linux, Compatibility with llvmpipe at 960 × 760. Fixed orthographic size 8, five inspection angles and two reserved obliques with changed lighting. OpenCV compared alpha above 127 against the stock silhouette, a check for hanging fragments and lost coverage. Side overlap rose from 0.97884 and 0.97978 to 1.0. Across seven views at most five silhouette pixels per view differed from stock. This does not measure agreement with photographs. All seven integrated renders matched the final candidate exactly. Two additional views at the farm showed the vents, service door and folded discharge pipe. Provisional score 56 → 68. The tank outline and rear undercarriage still look simplified.
 
 The harvest scenario passed with the rebuilt panels, archived input and stock body. It covered boarding, forward and reverse travel, harvesting and delivery. The local gallery scenario also drove all 25 road variants.
+
+## Blue pickup paint
+
+The [team photograph](https://cdn.shopify.com/s/files/1/0022/6469/4854/files/bf19-2025.jpg?v=1739997677) shows a gold grille, a continuous waist stripe and gold wheels. The [team dimensions](https://bigfoot-4x4.myshopify.com/pages/bigfoot-19) describe a different build. The local truck retains its own cab, twin intakes and light bar. The 822 mm height difference and the sparse chassis still limit likeness.
+
+Earlier badge removal left rectangular patches over the bed sides, doors and rear lamps. Rebuilt those regions using body coordinates across UV seams. Added diagonal door bands, a grille grid, a tailgate recess and a bumper strip. The ring and recessed wheel dish now share gold paint. The wheel change is in source. The body maps and new menu picture are private local files on card 17. The provisional score rose from 61 to 65. The grille and bumper still rely on texture detail.
+
+Godot NG 26443087b on Linux Compatibility, llvmpipe at 960 × 760. OpenCV found identical alpha masks across eight fixed views. The first pass painted across the grille. After correcting that and removing residual red areas, three additional dusk views showed the front beams, brake lamps, reverse strips and turn signal. No geometry, UV or index changes in the shell. The validator reported zero errors and the same runtime tangent warning. Stock and local monster courses passed both jumps, twelve checkpoints, the prize and save reload. The local gallery passed all 30 drives.
+
+The colour atlas stays at 2048². The surface and normal maps now use 1024², reducing the file from 17,365,704 to 10,410,476 bytes. With two warmups per order and [eight measured loads per version per order](../test-reviews/blue-pickup-load.csv), median headless shell load time fell from 133.92 to 75.87 ms and from 137.13 to 78.44 ms. These timings exclude fitting, rendering and the rest of vehicle selection. Gameplay FPS and Windows performance remain unmeasured.
 
 ## Blue pickup rims
 

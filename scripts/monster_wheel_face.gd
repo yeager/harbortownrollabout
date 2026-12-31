@@ -5,7 +5,7 @@ const RUBBER := Color("28282c")
 const SEAL := Color("181a1d")
 const ALLOY := Color("bcc3cb")
 const STEEL := Color("676f78")
-const PAINT := Color("a9201a")
+const PAINT := Color("e9ac32")
 
 static var shared: ArrayMesh
 
@@ -26,7 +26,7 @@ static func mesh() -> ArrayMesh:
 		Vector2(.511, .339), Vector2(.545, .382), Vector2(.546, .391),
 		Vector2(.438, .391), Vector2(.438, .33), Vector2(.36, .262),
 		Vector2(.36, 0)
-	], [STEEL, ALLOY, STEEL, SEAL, STEEL, SEAL, ALLOY, ALLOY, STEEL, SEAL,
+	], [STEEL, ALLOY, STEEL, SEAL, STEEL, SEAL, PAINT, PAINT, STEEL, SEAL,
 			PAINT, PAINT, PAINT, SEAL, SEAL, RUBBER, RUBBER, RUBBER, SEAL, STEEL, STEEL])
 	for ring in [[8, .165, .403, .024], [16, .295, .525, .012]]:
 		var radius: float = ring[3]

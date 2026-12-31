@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Repair the blue pickup paint](model-reviews/local-bodies.md#blue-pickup-paint) and match the rim finish. Verify dusk lighting, shell loading and both course variants.
 - [x] [Fit the optional grey sports sedan](model-reviews/local-bodies.md#grey-sports-sedan) on card 72. Check both drivers, lamps, steering and rendering cost.
 - [x] [Reuse parked obstacles near junctions](test-reviews/traffic-lane-scan-20261227.md#shared-parked-obstacles). Check queue order, cache invalidation and six replay views.
 - [x] [Rebuild the local green tractor cab](model-reviews/local-bodies.md#green-tractor-cab). Verify both drivers, steering and winter gritting.
