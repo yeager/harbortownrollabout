@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Combine pitch and roll for the moving hulls and buoys](test-reviews/berthed-boat-writes.md#moving-hulls-and-buoys). The moorings phase used 3.1–3.3% less CPU time on Linux. Rendered FPS remained inconclusive.
+- [x] [Reject stop-line projection reuse](test-reviews/traffic-lane-scan-20261227.md#reusing-stop-line-projections) after both full traffic runs took slightly longer.
 - [x] [Fit period steel wheels to the blue coupe](model-reviews/local-bodies.md#blue-coupe-wheels). Verified front and rear track, steering clearance and seven fixed views.
 - [x] [Keep both drivers inside the two local coupe footwells](model-reviews/local-bodies.md#coupe-footwells). Checked steering grips, boots and headroom for Axel and Alma.
 - [x] [Recess the blue monster truck rims and correct its width](model-reviews/local-bodies.md#blue-pickup-rims). Checked tyre travel, two jumps, cockpit return and the local menu card.

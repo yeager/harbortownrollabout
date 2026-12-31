@@ -14588,9 +14588,11 @@ func _update_moorings(delta: float) -> void:
 			rendered_wake_courses = boat_wakes.courses.duplicate()
 			water_finish.set_shader_parameter("wake_courses", rendered_wake_courses)
 	var ferry_wave := boat_wakes.bounded_surface(ferry.position, wake_bounds, 1)
-	ferry.position.y += clampf(ferry_wave.y * .32, -.10, .10)
-	ferry.rotation.x = clampf(-ferry_wave.z * .16, -.045, .045)
-	ferry.rotation.z = (288.0 / Mass.FERRY_KG)*sin(wave_time*.88) + clampf(ferry_wave.x * .16, -.045, .045)
+	# The travel pose already includes heave. Only a passing wake adds lift.
+	if ferry_wave.y != 0.0:
+		ferry.position.y += clampf(ferry_wave.y * .32, -.10, .10)
+	ferry.rotation = Vector3(clampf(-ferry_wave.z * .16, -.045, .045), ferry.rotation.y,
+			(288.0 / Mass.FERRY_KG)*sin(wave_time*.88) + clampf(ferry_wave.x * .16, -.045, .045))
 	if ferry_wave.y < .008:
 		ferry_crest_active = false
 	elif not ferry_crest_active and ferry_wave.y >= .025:
@@ -14650,8 +14652,8 @@ func _update_moorings(delta: float) -> void:
 		# Keep the rounded shoulder immersed at the crest on the flat canal mesh.
 		var buoy_heave := 0.049*sin(phase+0.5) + clampf(buoy_wave.y, -.21, .21)
 		buoy.position.y = -0.73 + minf(buoy_heave, .08)
-		buoy.rotation.x = clampf(-buoy_wave.z * .65, -.28, .28)
-		buoy.rotation.z = 0.085*sin(phase+0.9) + clampf(buoy_wave.x * .65, -.28, .28)
+		buoy.rotation = Vector3(clampf(-buoy_wave.z * .65, -.28, .28), buoy.rotation.y,
+				0.085*sin(phase+0.9) + clampf(buoy_wave.x * .65, -.28, .28))
 		var cap_center := MOORING_BUOY_HEIGHT*.5 - MOORING_BUOY_RADIUS
 		buoy_tops.append(buoy.to_global(Vector3.UP*cap_center).y + MOORING_BUOY_RADIUS)
 		var bow_start: Vector3 = berth.bow_line.global_position
@@ -14708,8 +14710,8 @@ func _apply_boat_waves(wake_bounds: Rect2) -> void:
 	# Convert the surface gradient into hull axes, then lift the uphill side of the hull.
 	var launch_wave := boat_wakes.bounded_surface(launch.position, wake_bounds, -1 if boating else 0).rotated(Vector3.UP, -launch.rotation.y)
 	launch.position.y = -.94 + .026*sin(wave_time*1.7) + clampf(launch_wave.y * .75, -.20, .20)
-	launch.rotation.x = clampf(-launch_wave.z * .22, -.12, .12)
-	launch.rotation.z = (launch_steering_roll if boating else 0.0) + clampf(launch_wave.x * .22, -.12, .12)
+	launch.rotation = Vector3(clampf(-launch_wave.z * .22, -.12, .12), launch.rotation.y,
+			(launch_steering_roll if boating else 0.0) + clampf(launch_wave.x * .22, -.12, .12))
 	_sound_incoming_wake(launch_wave)
 	if police_boating:
 		var civilian_wave := boat_wakes.bounded_surface(civilian_launch_pose.origin, wake_bounds).rotated(Vector3.UP, -parked_launch.rotation.y)
@@ -14728,8 +14730,7 @@ func _apply_boat_waves(wake_bounds: Rect2) -> void:
 		if is_equal_approx(vessel.position.y, height) and is_equal_approx(vessel.rotation.x, pitch) and is_equal_approx(vessel.rotation.z, roll):
 			continue
 		vessel.position.y = height
-		vessel.rotation.x = pitch
-		vessel.rotation.z = roll
+		vessel.rotation = Vector3(pitch, vessel.rotation.y, roll)
 		for rope: Dictionary in berth.lines:
 			var line: MeshInstance3D = rope.node
 			var start := vessel.to_global(rope.attachment)

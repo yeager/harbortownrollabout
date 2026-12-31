@@ -408,3 +408,9 @@ The checked-in driving probe repeated the standard run with 21 exact reference c
 Passed parked_snapshot_cost, fleet_parking, fleet_automatic, fleet_home_registry, north_parking_restore, junction_queue, traffic_network_contacts and tram_road_yield.
 
 The independent baseline and revised game scripts produced matching movement digests across 1,210 steps. All RGB pixels matched at steps 40, 180, 360, 600, 900 and 1209 in 960 × 760 Linux Compatibility renders with Xvfb and llvmpipe. Reviewed the six views from the depot to the bridge.
+
+## Reusing stop-line projections
+
+Rejected on 46b6ffab with Godot NG 26443087b on AMD Linux. A scratch version of red_clearance reused the two tram heading projections in the stop-line calculation, delayed the occupied-entry lookup until a green signal and reused the eastbound projection for all five central lines. Emergency vehicles still checked blocked crossings. A seed 4179 comparison varied crossing angles, stages, blocked flags, approach and reach over 8192 inputs with all eight combinations of red-only, signals-only and emergency flags. All 65536 results matched exactly, including 22367 finite distances.
+
+Four blocks per variant of 32768 normal queries on the same six-crossing fixture took 110.892–112.439 ms before and 102.205–104.179 ms after. For the full traffic phase use the seed 74 night drive, ten warmup steps and 600 updates per variant, CPUs 0–7 and 16–23. The ABBA BAAB order took 1043.029 → 1044.106 ms, the inverse 916.322 → 917.897 ms. Both runs matched player, traffic, walker and tram traces over 128.81 m. Keep the existing implementation given the two slightly higher totals. No city frame rate inference.
