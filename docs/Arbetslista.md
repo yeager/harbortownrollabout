@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Reuse parked bounds across driving queries](test-reviews/traffic-lane-scan-20261227.md#reusing-parked-bounds-across-driving-queries). Standard Linux driving simulation time fell 1.40–2.41% across four paired runs. Six rendered frames matched.
 - [x] [Clear the front tyres at full steering lock](model-reviews/local-bodies.md#classic-coupe-steering-clearance). Recess the local coupe liners and check the swept wheels during the gallery drive.
 - [x] [Refine the local classic coupe paint and wheel arches](model-reviews/local-bodies.md#classic-coupe-paint-and-wheel-arches). Correct the roof height and both wheel tracks from the factory drawing.
 - [x] [Rebuild the fitted rally coupe rear panel and lenses](model-reviews/local-bodies.md#rally-coupe-rear-panel). Checked seven angles and all 25 local road bodies. No additional draw calls.

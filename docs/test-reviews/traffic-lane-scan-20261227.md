@@ -381,3 +381,30 @@ These are traffic CPU measurements under concurrent local workloads. Whole-frame
 Passed contact_yield_probe with a stale lateral target inside a junction, emergency_traffic, scooter_emergency_yield, traffic_network_contacts, traffic_projection, everyday_traffic, junction_queue and traffic_turn_body.
 
 The independent 1,210-step graphical replay matched the original player, traffic and walker digest. Every RGB pixel matched in all six 960 × 760 captures at steps 40, 180, 360, 600, 900 and 1209. Reviewed the junctions, pedestrian crossings and bridge approach on Linux using Xvfb, OpenGL Compatibility and llvmpipe.
+
+## Reusing parked bounds across driving queries
+
+Baseline 6e9471ab, Godot NG 26443087b on AMD Linux. The fleet now has 86 parked roots. Traffic, trams, signals and collision checks repeatedly asked for the same bounds. The roots notify the game synchronously on local movement and visibility changes. Equipment changes invalidate the same snapshot in `_set_parked_footprint`. Keep the roots in the tree and route footprint changes through that setter. Each caller gets its own array in parking order. Grounded cargo is appended on demand, so a moving container never depends on a parked vehicle notification.
+
+A separate trial reused reverse state from the active driver loop and skipped empty blocking chains. Traffic phase time changed by +1.66% and −0.37% with responders, −0.28% and +0.43% without. That change was discarded.
+
+### Paired simulation cost
+
+Run `tests/parked_snapshot_cost.gd` via `tools/run_godot_scenario.py` headless on CPUs 0–7 and 16–23. Use `-- --drive` then `-- --drive --flip` for the two orders. With seed 74, colour offset zero, daylight and held throttle, alternate the old preallocated loop and the cache within the same process in ABBA BAAB order or its inverse. Each run skips 10 warmups and measures 600 calls per variant to the full game `_process(1.0 / 60)`. The notification mechanism stays active in both paths. Every 60 steps compare the cached array with a fresh ordered scan outside the timed interval.
+
+An independent paired harness also hashed vehicle and pedestrian motion. The quiet fixture disabled lights and siren and cleared the emergency flags. Each pair of orders produced matching movement digests.
+
+| Fixture | Order | Median µs before / after | p95 µs before / after | Total ms before / after | Reduction |
+|---|---|---:|---:|---:|---:|
+| Standard | ABBA BAAB | 2892 / 2835.5 | 4286 / 4136 | 1850.908 / 1807.321 | 2.35% |
+| Standard | BAAB ABBA | 2806 / 2769 | 3508 / 3417 | 1733.294 / 1702.190 | 1.79% |
+| Quiet | ABBA BAAB | 2802.5 / 2735 | 3748 / 3758 | 1758.805 / 1720.238 | 2.19% |
+| Quiet | BAAB ABBA | 2776.5 / 2731.5 | 3363 / 3318 | 1709.832 / 1677.305 | 1.90% |
+
+One quiet run had a slightly higher p95. Other workloads were active. These timings cover Linux simulation CPU work only. Rendered FPS and Windows performance remain unverified.
+
+The checked-in driving probe repeated the standard run with 21 exact reference checks in each order. Totals were 2090.643 → 2040.273 ms (2.41%) and 2397.222 → 2363.625 ms (1.40%). A separate counter run on the revised path saw 4,600 requests and one rebuild during 1,210 steps. This route left the fleet largely stationary. The default probe also exercises rotation, translation, visibility, replacing a footprint, editing the returned array, and moving a grounded container independently.
+
+Passed parked_snapshot_cost, fleet_parking, fleet_automatic, fleet_home_registry, north_parking_restore, junction_queue, traffic_network_contacts and tram_road_yield.
+
+The independent baseline and revised game scripts produced matching movement digests across 1,210 steps. All RGB pixels matched at steps 40, 180, 360, 600, 900 and 1209 in 960 × 760 Linux Compatibility renders with Xvfb and llvmpipe. Reviewed the six views from the depot to the bridge.

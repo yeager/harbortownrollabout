@@ -595,6 +595,20 @@ var fleet_restore_retry := 0.0
 # Station displays are scenery. Share rendering limits without assigning playable vehicle IDs.
 var parked_displays: Array[Node3D] = []
 var parked_footprints: Array[Rect2] = []
+# Parked roots stay in the scene. The traffic snapshot follows their local
+# transforms synchronously, including a relocation earlier in the same tick.
+class ParkedBody extends Node3D:
+	signal footprint_changed
+
+	func _init() -> void:
+		set_notify_local_transform(true)
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_LOCAL_TRANSFORM_CHANGED or what == NOTIFICATION_VISIBILITY_CHANGED:
+			footprint_changed.emit()
+
+var parked_snapshot: Array[AABB] = []
+var parked_snapshot_dirty := true
 var parked_local_bounds: Array[AABB] = []
 var tractor_bare_bounds: AABB
 var tractor_plough_bounds: AABB
@@ -19946,7 +19960,8 @@ func _build_depot() -> void:
 		elif i == second_vehicle_batch:
 			await _startup_step(49, "Preparing vehicles and traffic…")
 		var vehicle_started_usec := Time.get_ticks_usec() if trace_vehicles else 0
-		var body := Node3D.new()
+		var body := ParkedBody.new()
+		body.footprint_changed.connect(_invalidate_parked_bounds)
 		add_child(body)
 		var model := _instantiate_road_model(i)
 		if i == SNOWMOBILE:
@@ -20344,7 +20359,12 @@ func _build_depot() -> void:
 	add_child(entry_marker)
 
 
+func _invalidate_parked_bounds() -> void:
+	parked_snapshot_dirty = true
+
+
 func _set_parked_footprint(index: int, bounds: AABB) -> void:
+	_invalidate_parked_bounds()
 	var local := AABB(Vector3(bounds.position.x, -1.0, bounds.position.z),
 		Vector3(bounds.size.x, 4.0, bounds.size.z))
 	var footprint := Rect2(local.position.x, local.position.z, local.size.x, local.size.z)
@@ -24324,19 +24344,18 @@ func _parked_vehicle_in(zone: AABB) -> bool:
 
 
 func _visible_parked_bounds(include_ground_container := true) -> Array[AABB]:
-	var bounds: Array[AABB] = []
-	# Reserve the fleet once, then compact visible entries in parking order.
-	bounds.resize(parked_cars.size())
-	var count := 0
-	var slot := -1
-	for car in parked_cars:
-		slot += 1
-		if car.visible:
-			bounds[count] = car.transform * parked_local_bounds[slot]
-			count += 1
-	bounds.resize(count)
-	# A grounded container occupies the road like a parked vehicle. Share
-	# one snapshot across junction queues, trams and vehicle sweeps.
+	if parked_snapshot_dirty:
+		parked_snapshot.resize(parked_cars.size())
+		var count := 0
+		for i in parked_cars.size():
+			var car := parked_cars[i]
+			if car.visible:
+				parked_snapshot[count] = car.transform * parked_local_bounds[i]
+				count += 1
+		parked_snapshot.resize(count)
+		parked_snapshot_dirty = false
+	# Callers append their own obstacles. The container can move independently.
+	var bounds := parked_snapshot.duplicate()
 	if include_ground_container and container_jobs.on_ground():
 		bounds.append(container_jobs.ground_bounds())
 	return bounds
