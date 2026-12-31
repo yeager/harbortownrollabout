@@ -2,7 +2,7 @@
 
 The local source launcher looks for a private Vehicle-body-reviews/Road directory next to the source checkout. Set HARBORTOWN_VEHICLE_BODIES to an empty string to disable it. Exported games keep the stock models. Keep downloads, derivatives, screenshots and source identifiers outside the repository.
 
-Each fitted road GLB needs a matching PNG. Use the numbered arrow on a vehicle card to switch bodies for the current session. Eleven cards default to a replacement. Twenty-two additional exterior choices share existing cards, physics, save IDs and missions. The station display and emergency response SUV use the default local patrol shell. Other parked vehicles and traffic retain their original meshes. Cockpit view, opening the equipment locker and the vintage tractor's winter equipment use the original body.
+Each fitted road GLB needs a matching PNG. Use the numbered arrow on a vehicle card to switch bodies for the current session. Twelve cards default to a replacement. Twenty-two additional exterior choices share existing cards, physics, save IDs and missions. The station display and emergency response SUV use the default local patrol shell. Other parked vehicles and traffic retain their original meshes. Cockpit view, opening the equipment locker and the vintage tractor's winter equipment use the original body.
 
 ## Police SUV variants and exterior markings
 
@@ -36,6 +36,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [helicopter](https://www.aftonbladet.se/nyheter/a/0VlnK2/helikopter-forsvunnen-sju-ombord) | 78 | 73 | 81 | 65 | 75 | 72 | 65 | Removed baked blades and retained both animated rotors. Correct mirrored tail marks and check lamp mounts. |
 | [blower](#supercharged-coupe) | 85 | 76 | 82 | 67 | 77 | 81 | 67 | Fitted dark panels, period wheels and four headlights. Improve the windscreen reflections and underside. |
 | [closedhood](#closed-hood-coupe) | 86 | 74 | 81 | 66 | 76 | 81 | 66 | Separate recessed bonnet, antenna and lamp layout. Refine the arch trim and glass. |
+| [graphite](#graphite-electric-sedan) | 85 | 73 | 77 | 63 | 75 | 81 | 63 | Working bronze wheels and aligned lights. Improve opaque windows and baked reflections. |
 | [bluewing](#striped-track-coupe) | 85 | 76 | 84 | 68 | 78 | 80 | 68 | Separate silver and blue body. Improve the bumper highlights, stripe edges and glass. |
 | [slate](#grey-sports-sedan) | 83 | 72 | 77 | 64 | 74 | 79 | 64 | Rebuilt arches, wheels and lamp zones. Improve opaque glazing, bonnet highlights, blank plates and the front badge recess. |
 | [hatch](#classic-red-hatchback) | 81 | 73 | 77 | 66 | 75 | 78 | 66 | Fitted split-material cross-spoke wheels and four headlights. Improve the windscreen, side opening and lower arch returns. |
@@ -597,3 +598,13 @@ Fit 245/40 R18 tyres to the track coupe pivots, with a 326.6 mm nominal radius, 
 The 4,953,916-triangle model became a 49,011-triangle shell with separate wheel liners. Removed the fixed wheels, grille and boot markings and distorted plate lettering. Smoothed the raised metal behind the tail emblem. Both round lenses on each side brake together. The inside pair also signals turns. Separate rectangular reverse lamps sit below the boot. The glTF validator found no errors and warned about generated tangent space.
 
 Godot NG 26443087b on Linux passed 33 installed exterior choices. With local assets disabled, all 86 road vehicles and three special activities passed. For both drivers the fitted car passed checks for foot placement, palm contact and roof clearance. OpenCV silhouette overlap with the dense conversion was 99.89–99.97% in 12 fixed views. In the straight acceleration test the stock and striped builds reached identical speeds at one second and peak, 8.505 and 25.000 m/s in gentle mode and 21.871 and 66.000 m/s in normal mode. Remaining visual differences include the cross-spoke wheels in place of five-spoke rims, blank plates and opaque glazing.
+
+## Graphite electric sedan
+
+The black four-door with gold wheels uses the existing Electric sedan card and save ID 9. The original body remains selectable. Only the local installation supplies the GLB and matching preview. The [manufacturer’s dimension drawing](https://www.tesla.com/ownersmanual/models/en_us/GUID-91E5877F-3CD2-4B3B-B2B8-B5DB4A6C0A05.html) provides a family reference. The exact trim is uncertain. Target length, mirror width and height are 5,021 × 2,189 × 1,430 mm. The fitted shell measures approximately 5,018 × 2,203 × 1,430 mm. Axle spacing is 2,960 mm with 1,690 mm tracks.
+
+The original 4,946,168 triangles include fixed wheels. The fitted shell uses 48,000 body triangles and 1,056 for four recessed liners, excluding the moving wheels. The rebaked finish replaces nose and tail badges and rear lettering with nearby paint. A shared bronze override leaves other vehicles’ alloys unchanged. Cockpit mode restores the original body and rolling radius.
+
+Twelve fixed views on Linux with Godot NG 26443087b and llvmpipe Compatibility at 960 × 760 exposed inward-facing alloys, misplaced lamps and dark badge patches in early passes. The corrected views include a steering sweep and illuminated front and rear close-ups. The gallery scenario checks wheel clearance through 33 degrees each way, tyre size, hub placement, both drivers’ roof clearance and cockpit transitions. The opaque glazing and baked highlights remain the main limitations. No FPS gain is inferred from triangle counts.
+
+The installed gallery passed all 34 local road choices. With the optional directory disabled, all 86 road vehicles and three special activities passed. OpenCV silhouette overlap between the first and final fit ranged from 0.99950 to 1.00000 across twelve views. This measures silhouette stability during corrections, without assessing photographic accuracy.
