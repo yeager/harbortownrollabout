@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Refit the medium panel van](model-reviews/local-bodies.md#panel-van-glazing-and-cargo-doors). Check cargo recesses, clear glass and both drivers in the running vehicle.
+- [ ] Reduce van draw calls and measure the rear view on an idle Radeon. Clean the lower sills and rear door seams.
 - [x] [Fit the classic pickup bench, arches, tailgate and steel wheels](model-reviews/local-bodies.md#short-wheelbase-pickup). Verify both drivers, boot height, grip points, rolling radius and clearance.
 - [x] [Fit the silver sedan cabin and wheel liners](model-reviews/local-bodies.md#silver-sedan-cabin). Check sightlines and steering grip for both drivers, tyre clearance through 33 degrees and front and rear registration plates.
 - [ ] Measure the glazed sedan on the Radeon with an idle GPU. Reduce the extra rendering cost while preserving the visible interior.

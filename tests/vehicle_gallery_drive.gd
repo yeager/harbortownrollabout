@@ -1762,6 +1762,12 @@ func check_driving(game) -> void:
 		if not local_keys.is_empty():
 			check_local_headlights(game)
 			check_local_parking(game)
+			if local_keys[run_index] == "vang":
+				var panel_van := game.local_bodies.shell.find_child("Medium panel van", true, false) as MeshInstance3D
+				if panel_van and panel_van.mesh.get_surface_count() > 1 and not check_driver_glazing(game, panel_van, "Steering wheel rim"):
+					printerr("Check van glazing, steering grip and cargo recesses")
+					quit(1)
+					return
 			if local_keys[run_index] == "fire":
 				check_pumper_locker(game)
 		if index == game.FARM_TRACTOR and not local_keys.is_empty() and local_keys[run_index] == "gtpy":
@@ -4111,6 +4117,17 @@ func check_driver_glazing(game, cab: MeshInstance3D, rim_name: String, glass_sur
 	var glass_end: int = glass_start + cab.mesh.surface_get_arrays(glass_surface)[Mesh.ARRAY_INDEX].size()
 	if not shell.create_from_faces(cab.mesh.get_faces()):
 		return false
+	if cab.name == &"Medium panel van":
+		# Compare the two pressed sections with the upright between them on each flank.
+		for side in [-1.0, 1.0]:
+			var inward: Vector3 = Vector3.LEFT * side
+			var post := shell.intersect_ray(Vector3(1.2 * side, 1.68, .63), inward)
+			if post.is_empty():
+				return false
+			for z in [0.0, 1.44]:
+				var recess := shell.intersect_ray(Vector3(1.2 * side, 1.68, z), inward)
+				if recess.is_empty() or (post.position.x - recess.position.x) * side < .008:
+					return false
 	var original: bool = game.play_as_alma
 	var valid := true
 	for alma in [false, true]:
@@ -4124,8 +4141,8 @@ func check_driver_glazing(game, cab: MeshInstance3D, rim_name: String, glass_sur
 		var roof := shell.intersect_ray(head.get_center(), Vector3.UP)
 		valid = valid and not roof.is_empty() and roof.position.y > head.end.y + .025
 		var directions := [Vector3.FORWARD, Vector3.BACK]
-		if game.vehicle_index == game.DAM_PICKUP or cab.name == &"Glazed silver sedan":
-			# The driver's headrest blocks a straight rearward ray.
+		if game.vehicle_index == game.DAM_PICKUP or cab.name in [&"Glazed silver sedan", &"Medium panel van"]:
+			# The headrest or cargo partition blocks a straight rearward ray.
 			directions = [Vector3.FORWARD, Vector3.LEFT, Vector3.RIGHT]
 		elif game.vehicle_index == game.CLASSIC_PICKUP:
 			directions.append_array([Vector3.LEFT, Vector3.RIGHT])
