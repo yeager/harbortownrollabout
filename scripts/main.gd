@@ -24886,6 +24886,7 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 	var poses: Array[Transform3D] = []
 	var sizes := PackedVector2Array()
 	var max_span := 0.0
+	var largest_vehicle := 0.0
 	for vehicle in road_vehicles:
 		var transform_now: Transform3D = vehicle.actor.transform
 		var width := float(vehicle.width)
@@ -24895,7 +24896,9 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 		poses.append(transform_now)
 		sizes.append(half)
 		max_span = maxf(max_span, _traffic_span(transform_now.basis, half))
-	_append_junction_obstacles(junction_obstacles, null, parked_bounds)
+		largest_vehicle = maxf(largest_vehicle, 2.0 * length + width)
+	var near_junction := parked_traffic.junction_candidates(street_signals.junction_boxes, largest_vehicle)
+	_append_junction_obstacles(junction_obstacles, null, near_junction)
 	for driver in city_count:
 		var item := road_vehicles[driver]
 		var actor: Node3D = item.actor

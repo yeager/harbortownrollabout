@@ -63,6 +63,29 @@ const TURN_MARGIN := 8.0
 var _turn_cells: Dictionary[Vector2i, Array] = {}
 var _empty: Array[AABB] = []
 
+var _junction_zones: Array[AABB] = []
+var _junction_margin := -1.0
+var _junction_bounds: Array[AABB] = []
+
+# All city drivers share one ordered list. Include both the entry vicinity
+# and the extra millimetre used for the outlet test in junction_queue_gap.
+func junction_candidates(zones: Array[AABB], largest_vehicle: float) -> Array[AABB]:
+	if largest_vehicle <= _junction_margin and zones == _junction_zones:
+		return _junction_bounds
+	_junction_margin = ceilf(largest_vehicle)
+	_junction_zones = zones.duplicate()
+	var areas: Array[AABB] = []
+	for zone in zones:
+		areas.append(zone.grow(_junction_margin + 1.01))
+	_junction_bounds = []
+	for box in _bounds:
+		for area in areas:
+			if area.intersects(box):
+				_junction_bounds.append(box)
+				break
+	_junction_bounds.make_read_only()
+	return _junction_bounds
+
 func refresh(boxes: Array[AABB]) -> Array[AABB]:
 	if _bounds.is_read_only() and boxes == _bounds:
 		return _bounds
@@ -72,6 +95,7 @@ func refresh(boxes: Array[AABB]) -> Array[AABB]:
 	for center in _centers:
 		_extent = maxf(_extent, center.length())
 	_lanes.clear()
+	_junction_margin = -1.0
 	_bounds.make_read_only()
 	_turn_cells.clear()
 	for box in _bounds:

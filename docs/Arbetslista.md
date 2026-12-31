@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Reuse parked obstacles near junctions](test-reviews/traffic-lane-scan-20261227.md#shared-parked-obstacles). Check queue order, cache invalidation and six replay views.
 - [x] [Rebuild the local green tractor cab](model-reviews/local-bodies.md#green-tractor-cab). Verify both drivers, steering and winter gritting.
 - [x] [Fit the yellow supercar](model-reviews/local-bodies.md#yellow-supercar). Check dimensions, steering, lamps and isolated rendering cost.
 - [x] [Fit the classic red hatchback](model-reviews/local-bodies.md#classic-red-hatchback) as a separate choice. Check badges, scale, driver fit and steering clearance.

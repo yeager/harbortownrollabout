@@ -3,6 +3,7 @@ extends SceneTree
 
 func _initialize() -> void:
 	check_vehicle_zones()
+	check_parked_junction_candidates()
 	var signals := preload("res://scripts/street_signals.gd").new()
 	signals.junction_grid_size = 100.0
 	for x in range(-1, 2):
@@ -141,3 +142,26 @@ func check_vehicle_zones() -> void:
 	signals._index_vehicle_zones()
 	assert(not signals.vehicle_in_junction(origin))
 	signals.free()
+
+func check_parked_junction_candidates() -> void:
+	var parked := preload("res://scripts/parked_traffic.gd").new()
+	var zone := AABB(Vector3(-3, -1, -3), Vector3(6, 3, 6))
+	var remote := AABB(Vector3(100, 0, 0), Vector3.ONE)
+	var zones: Array[AABB] = [zone, remote, zone]
+	var fringe := AABB(Vector3(9.0005, 0, 0), Vector3.ONE)
+	var distant := AABB(Vector3(12, 0, 0), Vector3.ONE)
+	var boxes: Array[AABB] = [remote, distant, fringe, zone]
+	parked.refresh(boxes)
+	var candidates := parked.junction_candidates(zones, 5.0)
+	# Keep the outlet fringe and input order even across overlapping junctions.
+	assert(candidates == [remote, fringe, zone] and candidates.is_read_only())
+	parked.refresh(boxes.duplicate())
+	assert(is_same(candidates, parked.junction_candidates(zones, 4.5)))
+	assert(parked.junction_candidates(zones, 9.0) == boxes)
+	zones[1] = zone
+	assert(parked.junction_candidates(zones, 5.0) == [fringe, zone])
+	boxes[2] = remote
+	parked.refresh(boxes)
+	assert(parked.junction_candidates(zones, 5.0) == [zone])
+	zones.clear()
+	assert(parked.junction_candidates(zones, 5.0).is_empty())
