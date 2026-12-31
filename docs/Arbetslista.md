@@ -1,5 +1,8 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Compare 135 vehicle configurations with online references and fit seven classic bodies](model-reviews/vehicle-dimensions.md).
+- [ ] Rebuild the ten everyday car profiles with matching seats, steering, collision and traffic geometry. Review all heights against the reference table.
+- [ ] Confirm missing chassis specifications and equipment poses before rescaling work vehicles.
 - [x] [Review 21 local Tripo vehicles and verify 18 road variants, combine panels and two helicopter rigs](model-reviews/local-bodies.md).
 - [x] [Fit the vintage tractor seat, steering and rotating wheels and compare three views](model-reviews/local-bodies.md#vintage-tractor).
 - [ ] Refine monster truck wheel clearances in the local vehicle review.

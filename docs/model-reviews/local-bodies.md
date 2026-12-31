@@ -2,7 +2,7 @@
 
 The local source launcher looks for a private Vehicle-body-reviews/Road directory next to the source checkout. Set HARBORTOWN_VEHICLE_BODIES to an empty string to disable it. Exported games keep the stock models. Keep downloads, derivatives, screenshots and source identifiers outside the repository.
 
-Each fitted road GLB needs a matching PNG. Use the numbered arrow on a vehicle card to switch bodies for the current session. Nine cards default to a replacement. Nine additional exteriors share existing cards, physics, save IDs and missions. Parked vehicles and traffic retain their original meshes. Cockpit view, opening the equipment locker and the tractor's winter equipment use the original body.
+Each fitted road GLB needs a matching PNG. Use the numbered arrow on a vehicle card to switch bodies for the current session. Nine cards default to a replacement. Sixteen additional exteriors share existing cards, physics, save IDs and missions. Parked vehicles and traffic retain their original meshes. Cockpit view, opening the equipment locker and the tractor's winter equipment use the original body.
 
 ## Visual review
 
@@ -31,8 +31,17 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [vanp](https://www.classic.com/s/pedersons-classics-mWjkZ7p/lots/1989-chevrolet-g20-conversion-van-pGJM2bW/) | 77 | 68 | 77 | 59 | 71 | 66 | 59 | Restored period striping and active rear lights. Improve rear door reflections and rim style. |
 | [vang](https://www.bidspotter.co.uk/en-gb/auction-catalogues/hfinternationalltd/catalogue-id-h-and-10116/lot-9f07fbe1-47a9-47f2-a35e-b153013c576b) | 75 | 61 | 73 | 58 | 69 | 65 | 58 | Parcel van option on the camper card. Smooth rippled panel seams. |
 | [refusev](https://zaozst.ru/catalog/musorovozy-gpm/) | 72 | 65 | 75 | 58 | 66 | 64 | 58 | Removed fixed bin, restored loading comb and cleared tandem tyres. Improve hopper edges and windscreen. |
+| [car1w](https://bilwebauctions.se/majauktion-2-2023/volvo-242-dl-b20-51896) | 79 | 68 | 79 | 59 | 75 | 68 | 59 | Matched front and rear registration. Refine door seams and rim material. |
+| [silverm](https://autocatalogarchive.com/wp-content/uploads/2019/07/Volvo-Range-1988-USA.pdf#page=14) | 80 | 68 | 77 | 60 | 76 | 69 | 60 | Moved both axles and aligned rear lamps. Repair opaque glass and plate lettering. |
+| [turboj](https://www.caranddriver.com/news/a46343396/1978-saab-99-turbo-bring-a-trailer-auction/) | 77 | 64 | 78 | 58 | 67 | 67 | 58 | Restored plates and longer overhangs. Confirm saloon trim and clean side highlights. |
+| [classs](https://www.mecum.com/lots/1159851/1956-chevrolet-bel-air-custom/) | 76 | 61 | 72 | 54 | 68 | 64 | 54 | Corrected wheel spacing and rear lights. Pale paint loses trim detail in sunlight. |
+| [muscleb](https://www.autoevolution.com/news/this-1972-chevy-nova-underwent-a-full-restoration-will-sneak-up-on-you-with-mystery-v8-223551.html) | 76 | 62 | 79 | 57 | 69 | 64 | 57 | Shortened overhangs and lowered the driving position. Replace modern rims and check exhaust alignment. |
+| [muscleh](https://www.mecum.com/lots/1159512/1977-pontiac-trans-am-se/) | 77 | 65 | 73 | 58 | 71 | 64 | 58 | Repaired headlamps and plate. Improve paint highlights and wheel arch lips. |
+| [truck2](https://classiccardb.com/ford/251140-1956-ford-f100-custom-cab-big-window-original-owner-ca-survivor-034-barn-find-034.html) | 76 | 67 | 78 | 62 | 72 | 65 | 62 | Raised tail lamps and narrowed wheel track. Refine bumper ends and tailgate lettering. |
 
 ## Checks
+
+The [dimension audit](vehicle-dimensions.md) covers 86 stock road vehicles, 25 fitted road bodies and 24 further assemblies. Seven classic exteriors share five cards. The silver sedan is an alternative on card 7. Card 18 keeps its converted pickup bed.
 
 Run the following with the complete private set and the pinned Linux editor from the project root.
 

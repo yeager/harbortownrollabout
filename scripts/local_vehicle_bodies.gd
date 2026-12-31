@@ -1,16 +1,32 @@
 extends RefCounted
 
-# Optional, fitted local shells. Save IDs, wheel pivots and controls stay on the host.
+# Optional local shells. Save IDs and driving physics stay on the host.
+# Width across the body, height above hubs and axle spacing. See the dimension audit.
+const FITS := {
+	"silverm": Vector3(1750.0/1759.0, 1.0, 4785.0/4781.0),
+	"car1w": Vector3(1710.0/1873.0, 1120.0/1210.0, 1.0),
+	"turboj": Vector3(1690.0/1780.0, 1120.0/1216.0, 2473.0/2460.0),
+	"classs": Vector3(1872.0/2130.0, 1194.0/1350.0, 2921.0/3290.0),
+	"muscleb": Vector3(1839.0/2129.0, 982.0/1206.0, 2819.0/2920.0),
+	"muscleh": Vector3(1854.0/2130.0, 908.0/1164.0, 2746.0/2920.0),
+	"truck2": Vector3(1930.0/2187.0, 1545.0/1650.0, 2794.0/2980.0),
+}
 const BODIES := {
 	0: ["", "medkl"], 2: ["fire", "redg9", "redx9", ""], 3: ["x5", ""],
-	6: ["e30", ""], 8: ["", "orange"], 12: ["patrol", ""],
+	6: ["e30", ""], 8: ["", "orange", "turboj"], 12: ["patrol", ""],
 	17: ["", "monsterst"], 21: ["", "gtpy", "rtea"], 27: ["", "rallyec"],
+	7: ["", "car1w", "silverm"], 19: ["", "classs"], 81: ["", "muscleb", "muscleh"], 82: ["", "truck2"],
 	24: ["refusev", ""], 53: ["vanp", "vang", ""],
 	30: ["wagon", ""], 36: ["fireiq", ""], 84: ["red", ""],
 }
 var folder := OS.get_environment("HARBORTOWN_VEHICLE_BODIES") if OS.has_feature("editor") else ""
 # Lateral centre, height and half extents of the rear glass in body coordinates.
 const LENSES := {
+	"turboj": Vector4(.586,.418,.18,.054),
+	"silverm": Vector4(.627,.45,.17,.043),
+	"car1w": Vector4(.61,.433,.15,.046),
+	"muscleb": Vector4(.69,.46,.184,.035), "muscleh": Vector4(.54,.46,.249,.034),
+	"classs": Vector4(.83,.46,.051,.041), "truck2": Vector4(.743,.366,.066,.038),
 	"vanp": Vector4(.675,.416,.081,.036), "vang": Vector4(.73,.40,.051,.08),
 	"refusev": Vector4(.655,.51,.055,.026),
 	"wagon": Vector4(.575,.58,.175,.038),
@@ -24,6 +40,11 @@ const LENSES := {
 }
 # Horizontal and vertical centres of the two front indicators.
 const FRONT := {
+	"turboj": Vector2(.78,.409),
+	"silverm": Vector2(.73,.38),
+	"car1w": Vector2(.78,.422),
+	"muscleb": Vector2(.728,.22), "muscleh": Vector2(.90,.35),
+	"classs": Vector2(.78,.28), "truck2": Vector2(.60,.246),
 	"vanp": Vector2(.66,.302), "vang": Vector2(.6,.326), "refusev": Vector2(.68,.198),
 	"wagon": Vector2(.70,.40),
 	"x5": Vector2(.728,.46), "e30": Vector2(.63,.22), "fire": Vector2(.72,.23),
@@ -106,11 +127,39 @@ func fit(game) -> void:
 		body.free()
 		return
 	var model: Node3D = game.vehicle_model
+	# Fitted exteriors share the host's tyre radius and steering mechanics.
+	# Scale the shell about hub height and move the steering carriers with the arches.
+	if FITS.has(key):
+		var fit: Vector3 = FITS[key]
+		var radius: float = game.ambulance.to_local(game.player_wheels[0].global_position).y
+		body.scale = fit
+		body.position.y = radius * (1.0 - fit.y)
+		for pivot: Node3D in game.player_wheels:
+			var carrier := pivot.get_parent_node_3d()
+			var hub: Vector3 = game.ambulance.to_local(pivot.global_position)
+			var shift := Vector3(hub.x * (fit.x - 1.0), 0, hub.z * (fit.z - 1.0))
+			if key == "silverm":
+				shift.z = signf(hub.z) * 1.385 - hub.z
+			var delta: Vector3 = game.ambulance.global_basis * shift
+			controls.append({"node":carrier, "rest":carrier.position,
+					"offset":carrier.get_parent_node_3d().global_basis.inverse() * delta})
 	var vintage := key == "rtea" and _fit_vintage_wheels(game, body)
+	seat_back = {"classs": .25, "muscleb": .19, "muscleh": .19}.get(key,0.0)
+	seat_adjustment = {
+		"classs": -.20, "muscleb": -.415, "muscleh": -.49, "truck2": -.235,
+		"car1w": -.09, "silverm": -.06,
+		"vanp": -.10, "wagon": -.13, "rallyec": -.14, "red": -.255,
+		"x5": -.13, "e30": -.065, "turboj": -.166, "orange": -.058, "patrol": -.055,
+	}.get(key,0.0)
 	if vintage:
 		seat_back = .30
 		for control: Node3D in [game.cabin_wheel, model.find_child("Steering column", true, false)]:
-			controls.append({"node":control, "rest":control.position})
+			controls.append({"node":control, "rest":control.position, "offset":Vector3(0, -.17, -.28)})
+	elif seat_back > 0.0 and game.cabin_wheel:
+		var wheel: Node3D = game.cabin_wheel
+		var offset: Vector3 = game.ambulance.global_basis * Vector3(0, seat_adjustment, seat_back)
+		controls.append({"node":wheel, "rest":wheel.position,
+				"offset":wheel.get_parent_node_3d().global_basis.inverse() * offset})
 	for part: GeometryInstance3D in model.find_children("*","GeometryInstance3D",true,false):
 		if key == "refusev" and part.find_parent("LoadingCombPivot"):
 			continue
@@ -119,7 +168,6 @@ func fit(game) -> void:
 		if not vintage and game.player_wheels.any(func(w): return w.is_ancestor_of(part)):
 			continue
 		stock.append({"piece":part,"layers":part.layers,"shadow":part.cast_shadow})
-	seat_adjustment = {"vanp": -.10, "wagon": -.13, "rallyec": -.14, "red": -.255, "x5": -.13, "e30": -.065, "orange": -.058, "patrol": -.055}.get(key,0.0)
 	# Some hosts have painted tail lights without separate lamp materials.
 	# Use the same brake and reverse signals as the native lens controllers.
 	if not game.player_brake_lens:
@@ -191,7 +239,7 @@ func update(game) -> void:
 	if shell.visible != exterior:
 		shell.visible = exterior
 		for control in controls:
-			control.node.position = control.rest + (Vector3(0, -.17, -.28) if exterior else Vector3.ZERO)
+			control.node.position = control.rest + (control.offset if exterior else Vector3.ZERO)
 		for wheel in rolling:
 			wheel.mesh.visible = exterior
 			wheel.pivot.position.y = wheel.rest + (wheel.radius - wheel.original if exterior else 0.0)
