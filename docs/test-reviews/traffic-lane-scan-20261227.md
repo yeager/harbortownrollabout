@@ -429,3 +429,21 @@ Godot NG 26443087b on AMD Linux, seed 74, local shells disabled. Alternated the 
 A is the original. Total traffic CPU time fell 1.0–1.6%. Tail latency was mixed. Gameplay FPS and Windows performance remain unmeasured. Both vehicle traces matched over 128.81 m. The 1,210-step Compatibility replay on llvmpipe matched the original player, traffic, camera and pedestrian trace. OpenCV found zero differing RGB values in [six 960 × 760 frames](../verification/junction-parked-union.jpg) at steps 40, 180, 360, 600, 900 and 1209.
 
 Passed junction_route_steps, parked_clearance_cost, junction_queue, traffic_network_contacts, tram_road_yield and everyday_traffic. Coverage includes the outlet fringe, overlapping zones, stable order, larger vehicles and edited parking or junction bounds.
+
+## Junction filtering trials
+
+Keep the shared parked list from 9db8dabf. Two alternatives failed to reduce total traffic CPU time consistently.
+
+- Single lookup moved driver exclusion and route setup inside the first matching junction. It also reused the post-yield pose for the rail query.
+- Approach cache kept a smaller ordered subset of parked obstacles for each distinct list of junctions in the approach grid. Each driver appended that subset and the player and incident obstacles, then trimmed the list after querying.
+
+AMD Linux, Godot NG 26443087b, local bodies disabled. Run the seed 74 headless drive in tools/update_phase_profile.gd with 1,200 samples, fresh profile directories and CPUs 0–7 and 16–23. Alternate the full traffic update between A (baseline) and B (trial) after ten warmup calls. Each row measures 600 calls per version.
+
+| Trial | First eight measured calls | Median µs A / B | p95 µs A / B | Total ms A / B |
+| --- | --- | ---: | ---: | ---: |
+| Single lookup | ABBA BAAB | 1792 / 1773 | 2284 / 2148 | 1044.661 / 1028.438 |
+| Single lookup | BAAB ABBA | 1789 / 1782 | 2218 / 2210 | 1034.308 / 1042.522 |
+| Approach cache | ABBA BAAB | 1741 / 1750.5 | 2221 / 2215 | 1020.187 / 1033.372 |
+| Approach cache | BAAB ABBA | 1748 / 1755.5 | 2283 / 2248 | 1024.217 / 1026.695 |
+
+The single lookup saved 1.55% in one order and cost 0.79% in reverse. The approach cache cost 1.29% and 0.24%. All four drives matched both baseline vehicle traces over 128.81 m. Both trials were discarded before graphical testing. These timings do not measure rendered FPS or Windows performance.
