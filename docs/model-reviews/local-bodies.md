@@ -1,6 +1,8 @@
 # Local Tripo vehicle review
 
-The local source launcher looks for a private Vehicle-body-reviews/Road directory next to the source checkout. Set HARBORTOWN_VEHICLE_BODIES to an empty string to disable it. Exported games keep the stock models. Keep downloads, derivatives, screenshots and source identifiers outside the repository.
+The Linux source launcher uses the reviewed runtime models and menu portraits in [vehicle_bodies](../../vehicle_bodies) on a normal launch. Set `HARBORTOWN_VEHICLE_BODIES` to an absolute directory to test a different set, or to an empty string to disable it. Explicit command lines and tests opt in through that variable. The directory uses `.gdignore` because the runtime decodes the files directly. Exported games keep the stock models. Original downloads, private project links and working files stay outside Git.
+
+The 47 game-ready Tripo models comprise 43 road bodies shared across 44 choices, two helicopter bodies, the combine and a museum aircraft. The 44 road portraits include a separate police SUV view. The conversion retains generated-content provenance and uses generic node names in place of source UUIDs. The roadside carrier and museum twin had non-unit vertex normals. After normalization, the Khronos validator reported zero errors across all 47 models. For 41 models it warns that the renderer generates tangents for the normal maps. Check shading again before changing rendering backends.
 
 ## Replacement cards
 
@@ -1105,3 +1107,7 @@ Linux Godot NG 26443087b, Compatibility, 960 × 760. Fixed orthographic comparis
 The first roadster brake mask reached the indicator. Narrowing the mask separated the signals. The side openings are unobstructed with the windows down. The pickup and coupe have transparent side panes. The yellow rear bench was narrowed to clear the wheel sweep. The gallery checks both drivers, steering contact, fitted hubs and lamp zones. The menu pictures use different streets and angles. Obstructed candidates were discarded.
 
 The complete local gallery run passed all 44 choices and assembled 21 parked bodies. A separate run with local assets disabled passed the three affected stock cards.
+
+## Source fleet verification
+
+Godot NG 26443087b on Linux loaded the checked-in folder via HARBORTOWN_VEHICLE_BODIES. The vehicle gallery drove all 44 choices with 21 parked bodies. The aviation museum, hospital helicopter and harvest delivery scenarios passed with the same folder. Two fixed 960 × 760 views per repaired model showed no visible silhouette change after normalizing the normals. The largest mean absolute colour difference across these views was below 0.001 on a 0–255 scale, taking the maximum RGB channel per pixel. The gallery and three other scenarios verify the source configuration only.

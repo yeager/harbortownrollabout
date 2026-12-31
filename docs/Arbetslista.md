@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Include reviewed Tripo vehicles and menu portraits in the source checkout](model-reviews/local-bodies.md). Keep original downloads and character models separate.
 - [x] [Fit the roadster, yellow sports coupe and white A-tractor](model-reviews/local-bodies.md#roadster-coupe-and-a-tractor). Check wheel travel, passenger seating, glazing, lamps and town previews.
 - [ ] Refine the roadster grille and roof seams, the coupe side mouldings and the A-tractor bed and rear reflectors.
 - [x] [Fit and compare two luxury vehicle shells](model-reviews/local-bodies.md#luxury-vehicle-prototypes). Check axle locations, body proportions and rendering cost.

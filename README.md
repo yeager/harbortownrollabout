@@ -43,6 +43,8 @@ Linux packages require glibc 2.35 or later.
 
 On the Ryzen 9 9950X3D Linux workstation, run `tools/run_local_x3d.sh` from the source checkout. It starts pinned Godot NG on the processor's [larger L3 cache cluster](docs/test-reviews/x3d-cache-affinity-amd-20261219.md), using X11/OpenGL Compatibility and Separate rendering. Other rendering paths default to Safe unless a thread mode is requested. Godot marks Separate as experimental. Use `HARBORTOWN_RENDER_THREAD=safe tools/run_local_x3d.sh` or `tools/run_local_x3d.sh --render-thread safe` for the Safe fallback. The [current Bakery and startup comparison](docs/test-reviews/gl-only-x3d-thread-amd-20261222.md) covers this local launcher; installed-game defaults remain Safe.
 
+The Linux source launcher uses the [fitted Tripo vehicles](docs/model-reviews/local-bodies.md) in `vehicle_bodies/` when run without arguments. Use `HARBORTOWN_VEHICLE_BODIES="" tools/run_local_x3d.sh` for the stock fleet. To load the fitted models with the pinned editor executable directly, run `HARBORTOWN_VEHICLE_BODIES="$PWD/vehicle_bodies" godot-4.8 --path .` from the checkout. Packaged games retain the stock fleet.
+
 The Apple Silicon package requires macOS 13 or later; the Intel package requires macOS 11 or later. Both use ad-hoc signing.
 
 On a Mac, open **Apple menu → About This Mac** if you’re unsure which download to choose. If you see an M-series chip, choose Apple Silicon. These are preview builds. The Windows installer and both Mac downloads pass an automated start check on their respective systems.

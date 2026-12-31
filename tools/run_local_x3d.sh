@@ -57,7 +57,7 @@ esac
 # Local source runs can use the private Tripo cast without packaging their files.
 # Explicit command lines (including tests and review scripts) keep their own scene.
 if (( $# == 0 )); then
-  bodies="${HARBORTOWN_VEHICLE_BODIES-$(dirname "$project_root")/Vehicle-body-reviews/Road}"
+  bodies="${HARBORTOWN_VEHICLE_BODIES-$project_root/vehicle_bodies}"
   if [[ "$bodies" = /* && -d "$bodies" ]]; then
     export HARBORTOWN_VEHICLE_BODIES="$bodies"
   fi
