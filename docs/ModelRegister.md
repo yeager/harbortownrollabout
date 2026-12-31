@@ -123,7 +123,7 @@
 | [road_mill_engine_housing.glb](<../environment/road_mill_engine_housing.glb>) | 128 | 1 | 0 |
 | [road_mill_louvers.glb](<../environment/road_mill_louvers.glb>) | 144 | 1 | 0 |
 | [road_mill_roller.glb](<../environment/road_mill_roller.glb>) | 348 | 1 | 0 |
-| [rullator.glb](<../environment/rullator.glb>) | 34,480 | 8 | 0 |
+| [rullator.glb](<../environment/rullator.glb>) | 33,488 | 8 | 0 |
 | [rymdhamnen.glb](<../environment/rymdhamnen.glb>) | 141,496 | 23 | 1 |
 | [school.glb](<../environment/school.glb>) | 16,240 | 18 | 0 |
 | [service_cart.glb](<../environment/service_cart.glb>) | 1,048 | 4 | 0 |

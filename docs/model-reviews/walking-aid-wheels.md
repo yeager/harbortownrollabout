@@ -63,3 +63,23 @@ The [ABC Design push bar photograph](https://www.abc-design.co.uk/double-strolle
 [Before and after, heatmap and close-ups](../verification/stroller-push-bar.jpg) compare six fixed views at 960 × 760 with a 34° vertical field of view on Godot NG 26443087b, Linux llvmpipe Compatibility. Draw counts matched in each pair. The rear view is partially obscured by the sleeve. The last two views use a second sun angle. The [crossing view](../verification/stroller-hands-crossing.jpg) shows both wrists following the handle at 2.46° of pitch.
 
 Given the game transforms and the 802 OBJ positions per hand, the deepest sampled overlap with the cylindrical envelope fell from 22.6 to 3.0 mm. The new scenario checks imported hand vertices against the bar in stroller space, including thumb and finger bands, at startup and every tenth step across two kerbs. A first pass with fixed wrists failed at the crossing. Applying the moving handle transform to both targets and palm orientations passed. This allows 4 mm of soft contact and does not check every point on a triangle. The wheel, player gait, grip equivalence and quay walker scenarios passed. Integration rises from 75 to 80. The overall estimate stays at 65 because reference likeness still limits it.
+
+## Rollator hand contact
+
+The [Arrex MR50 brake detail](https://bombaysurgical.com/products/mr50) shows fingers curling around a grip above the brake hardware. Use this as a shape reference. Dimensions fit the in-game hands.
+
+The prior 80 mm wide palm swell hid most of the fingers. The new grip rises 11 mm over 150 mm and measures about 33 mm across the palm. Keep the four moulded finger channels and bring the upper edge of the brake housing down 20 mm. Reducing the grip ring resolution from 32 to 24 brings the rollator from 34,480 to 33,488 triangles. Bob and Blender 5.3.1 found closed grips and mounts. The height tubes intersect both parts on each side in the editable model and reimported GLB. No self-intersections were found on those six parts.
+
+The grip now follows the centre of the finger curl. A first fitting exposed the wrist cap. Solving the elbow to the cuff and directing the forearm down into it keeps the sleeve over the wrist. Moving the rollator 110 mm forward and narrowing the elbow spread brought the hands and sleeves into better alignment in the [whole pose](../verification/rollator-reach.jpg). The turn test samples both imported grip sections, hand angles, sleeve distance, elbow spread and forearm direction on 14 turning frames.
+
+[Six fixed camera comparisons](../verification/rollator-grips.jpg) show the original and revised game views, amplified absolute differences and local crops. The last two views use a second sun angle. The sleeve obscures most of the rear view. Godot NG 26443087b on Linux used llvmpipe Compatibility at 960 × 760 with a 34° vertical field of view. No frame rate claim follows from the triangle reduction.
+
+Sample signed distance from 802 hand vertices per side using the game transforms and exported triangles. Both sides gave the same minima in millimetres. Negative values indicate overlap.
+
+| Surface | Original | Revised |
+| --- | ---: | ---: |
+| Rubber grip | −26.35 | −3.25 |
+| Brake lever mount | −29.55 | +2.14 |
+| Inner tube | −12.46 | +0.55 |
+
+The measurement covers the stated surfaces at rest. It cannot rule out every triangle crossing. The grip still allows slight soft contact. Shape rises to 74 and integration to 80. The bag fabric and cap finishes still limit the overall rating to 60.

@@ -213,6 +213,50 @@ func check_dropped_kerb(game: Node3D, aids: Array[Dictionary]) -> bool:
 	print("Workshop dropped kerb maximum wheel contact error: %.3f m" % max_error)
 	return true
 
+func check_rollator_contact(person: Node3D) -> bool:
+	var local := person.global_transform.affine_inverse()
+	var gait = person.get_meta("gait")
+	for i in 2:
+		var side := 2 * i - 1
+		var grip := person.find_child("Contoured rollator grip %d" % side, true, false) as MeshInstance3D
+		if not grip:
+			printerr("Missing rollator grip on side ", side)
+			return false
+		# Measure the cross section at the palm, independently of the wrist target.
+		var grip_pose := local * grip.global_transform
+		var section := AABB()
+		var found := false
+		for vertex: Vector3 in grip.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			var point := grip_pose * vertex
+			if absf(point.z + .423) < .003:
+				section = section.expand(point) if found else AABB(point, Vector3.ZERO)
+				found = true
+		if not found or absf(section.size.x - .033) > .002:
+			printerr("Unexpected rollator grip section ", section)
+			return false
+		var palm: Transform3D = local * gait.palms[i].global_transform
+		var contact := palm * Vector3(-.031, -.035, 0)
+		if contact.distance_to(section.get_center()) > .004:
+			printerr("Finger curl missed the rollator handle ", contact, " ", section)
+			return false
+		# Sleeve.obj ends at local Y -0.350, Z -0.025 on the forearm.
+		var arm: Node3D = gait.arms[i]
+		var elbow: Vector3 = Vector3.DOWN * gait.UPPER_ARM
+		var rest_cuff: Vector3 = arm.get_child(0).position + Vector3(0, -.350, -.025)
+		var bend: Quaternion = gait.elbows[i].get_bone_pose_rotation(1)
+		var cuff := arm.transform * (elbow + bend * (rest_cuff - elbow))
+		if cuff.distance_to(palm * Vector3(0, .042, 0)) > .005:
+			printerr("Rollator wrist separated from sleeve")
+			return false
+		var forearm := (arm.transform * elbow - cuff).normalized()
+		if absf((arm.transform * elbow).x) > .34:
+			printerr("Rollator elbow flares away from the handle")
+			return false
+		if forearm.dot(palm.basis.y.normalized()) < .75:
+			printerr("Rollator wrist bends out through the sleeve")
+			return false
+	return true
+
 func check_rollator_turn(game: Node3D, aids: Array[Dictionary]) -> bool:
 	var rollator: Dictionary = aids.filter(func(item: Dictionary) -> bool:
 		return String(item.actor.name).contains("rollator"))[0]
@@ -229,12 +273,14 @@ func check_rollator_turn(game: Node3D, aids: Array[Dictionary]) -> bool:
 		wheel_offsets.append(person.to_local(wheel.global_position))
 	var turn_samples := 0
 	var max_grip_error := 0.0
-	var handle_pitch := Basis(Vector3.RIGHT, float(person.get_meta(&"aid_grip_pitch")))
+	var handle_pitch := Basis(Vector3.RIGHT, -atan2(.011, .15))
 	for tick in 100:
 		var heading := person.rotation.y
 		game._update_pedestrians(.05)
 		if absf(angle_difference(heading, person.rotation.y)) > .01:
 			turn_samples += 1
+			if not check_rollator_contact(person):
+				return false
 			for i in rollator.wheels.size():
 				var wheel: Node3D = rollator.wheels[i]
 				if wheel.global_position.distance_to(person.to_global(wheel_offsets[i])) > .002:

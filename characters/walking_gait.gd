@@ -43,6 +43,7 @@ var palms: Array[Node3D] = []
 var palm_rest: Array[Transform3D] = []
 var handle_bases: Array[Basis] = []
 var handle_frame: Node3D
+var handle_wrist := Vector3.ZERO
 var pelvis: Node3D
 var jacket: Node3D
 var legs: Array
@@ -479,19 +480,28 @@ func reach_local(index: int, grip: Vector3, holding_handle := false) -> void:
 			grip = handle_frame.transform * grip
 			fixed = handle_frame.basis * fixed
 	var target := grip - shoulder.position
-	var axis := target.normalized()
 	var upper := Vector3.DOWN * UPPER_ARM
 	var lower := palm_rest[index].origin - upper
+	if holding_handle:
+		# Solve to the cuff, then recover the palm origin after wrist rotation.
+		target += fixed * handle_wrist
+		lower += handle_wrist
+	var axis := target.normalized()
 	var span := clampf(target.length(), absf(UPPER_ARM-lower.length())+.001, UPPER_ARM+lower.length()-.001)
 	var along := (span*span + upper.length_squared() - lower.length_squared()) / (2.0*span)
-	var outward := Vector3(signf(shoulder.position.x)*.45, -1, 0).slide(axis).normalized()
+	# A forearm resting on a rollator reaches down to the cuff from above.
+	var hint_y := 1.5 if holding_handle and handle_wrist != Vector3.ZERO else -1.0
+	var outward := Vector3(signf(shoulder.position.x)*.45, hint_y, 0).slide(axis).normalized()
 	var elbow := axis * along + outward * sqrt(maxf(0, UPPER_ARM*UPPER_ARM-along*along))
 	shoulder.basis = Basis(Quaternion(upper.normalized(), elbow.normalized()))
 	var forearm := shoulder.basis.inverse() * (axis*span-elbow)
 	var turn := Quaternion(lower.normalized(), forearm.normalized())
 	elbows[index].set_bone_pose_rotation(1, turn)
 	var hand := shoulder.basis.inverse() * fixed if holding_handle else Basis(turn) * palm_rest[index].basis
-	palms[index].transform = Transform3D(hand, upper + turn * lower)
+	var origin := upper + turn * lower
+	if holding_handle:
+		origin -= hand * handle_wrist
+	palms[index].transform = Transform3D(hand, origin)
 
 func _align_cuff(index: int, knee_bend: float) -> void:
 	var ankle_rotation := Basis(Vector3.RIGHT, knee_bend) * shoes[index].basis

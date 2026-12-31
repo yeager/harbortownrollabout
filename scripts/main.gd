@@ -25517,7 +25517,7 @@ func _build_pedestrians() -> void:
 	_make_walker("Neighbour with pushchair",-26,-6.7,1,Color("#87633f"),Color("#465662"), true, STREET_TRAINER)
 	_equip_walker(preload("res://environment/barnvagn.glb"),.97,Vector2(-43,-16),Vector3(.18,.93,-.32))
 	_make_walker("Neighbour with rollator",22,7.0,-1,Color("#567375"),Color("#51495b"))
-	_equip_walker(preload("res://environment/rullator.glb"),.61,Vector2(12,40),Vector3(.26,.90,-.36))
+	_equip_walker(preload("res://environment/rullator.glb"),.61,Vector2(12,40),Vector3(.262,.9079,-.312))
 	var senior: Node3D=walker_data.back().actor
 	senior.get_node("Hair").material_override=_material(Color("#bcbab3"))
 	_make_walker("Santa",26,6.65,-1,Color("#b12531"),Color("#89202b"))
@@ -26346,8 +26346,12 @@ func _equip_walker(scene: PackedScene, pace: float, stretch: Vector2, right_grip
 	var gait := Gait.new(person, float(neighbour.phase) / TAU, Callable())
 	person.set_meta("gait", gait)
 	if solid_rollator:
-		person.set_meta("aid_grip_pitch", -atan2(.08,.10))
-		var pitch := Basis(Vector3.RIGHT, float(person.get_meta("aid_grip_pitch")))
+		# Leave room for a natural reach without flaring the elbows.
+		aid.position.z = -.11
+		right_grip += aid.position
+		# Follow the grip's 11 mm rise and bend the wrist at the sleeve opening.
+		var pitch := Basis(Vector3.RIGHT, -atan2(.011, .15))
+		gait.handle_wrist = Vector3.UP * .042
 		for rest in gait.palm_rest:
 			gait.handle_bases.append(pitch * rest.basis)
 		_fit_rollator_brakes(aid)
@@ -26379,8 +26383,6 @@ func _equip_walker(scene: PackedScene, pace: float, stretch: Vector2, right_grip
 		# Across the bar, both thumbs point inward and the wrists slope up.
 		for side in [-1, 1]:
 			gait.handle_bases.append(Basis(Vector3.UP, Vector3.BACK, Vector3.RIGHT * side).rotated(Vector3.RIGHT, -.27))
-		# Offset the palm origin so the bar passes inside the finger curl.
-		right_grip -= gait.handle_bases[1] * Vector3(-.031, -.035, 0)
 		var canopy := aid.find_child("Curved fabric canopy", true, false) as MeshInstance3D
 		var cloth := canopy.get_active_material(0).duplicate() as StandardMaterial3D
 		preload("res://art/surfaces/model_finish.gd").apply(cloth, "jacket_ripstop")
@@ -26399,6 +26401,8 @@ func _equip_walker(scene: PackedScene, pace: float, stretch: Vector2, right_grip
 		for hem: MeshInstance3D in aid.find_children("Basket * hem*", "MeshInstance3D", true, false):
 			hem.set_surface_override_material(0, binding)
 		_fit_stroller_parking_brake(aid)
+	# Both handles pass inside the finger curl of GrippingHand.obj.
+	right_grip -= gait.handle_bases[1] * Vector3(-.031, -.035, 0)
 	person.set_meta("aid_right_grip", right_grip)
 	vehicle_audio.walking_aids.append(neighbour)
 	for shoulder: Node3D in person.get_meta("arms"):

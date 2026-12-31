@@ -190,17 +190,17 @@ def rollator_backrest(root, seat, binding):
 
 
 def rollator_grip(root, side):
-    start = Vector((side * .26, .41, .84))
-    span = Vector((0, -.10, .08))
+    start = Vector((side * .26, .42, .90))
+    span = Vector((0, -.15, .011))
     across = Vector((1, 0, 0))
     upward = across.cross(span).normalized() * -1
     sections = [
-        (-.035, .019, .018, 0), (0, .027, .026, 0),
-        (.09, .029, .027, 0), (.16, .025, .024, 0),
-        (.24, .029, .027, .002), (.47, .036, .029, .005),
-        (.64, .040, .028, .007), (.80, .035, .027, .005),
-        (.91, .029, .026, .002), (1.01, .024, .023, 0),
-        (1.06, .016, .016, 0),
+        (-.035, .012, .012, 0), (0, .019, .019, 0),
+        (.09, .021, .020, 0), (.16, .019, .018, 0),
+        (.24, .015, .015, .001), (.47, .016, .016, .002),
+        (.64, .017, .017, .002), (.80, .016, .015, .002),
+        (.91, .017, .016, .001), (1.01, .020, .019, 0),
+        (1.06, .012, .012, 0),
     ]
     # Taper the moulded finger channels out toward the sides of each grip.
     channels = (.35,.51,.67,.83)
@@ -220,8 +220,8 @@ def rollator_grip(root, side):
             max(0.0,1.0-((position-channel)/.036)**2)**2 for channel in channels
         )
         ring = []
-        for index in range(32):
-            angle = math.tau * index / 32
+        for index in range(24):
+            angle = math.tau * index / 24
             underside = max(0.0,-math.sin(angle))
             radial = 1.0 - channel_depth * underside**2 / height
             ring.append(tuple(center + radial * (
@@ -504,7 +504,7 @@ def build(pram):
                         pivot+Vector((side*.030,.019,.050)), (.039,.051,.035), finish,.010)
             latch.rotation_euler.x = -.29
             # Brake levers lie under the existing hand grips.
-            pad("Brake lever mount", (x,.352,.864), (.070,.073,.060), DARK,.016)
+            pad("Brake lever mount", (x,.352,.854), (.070,.073,.040), DARK,.012)
             bar((x,.349,.854),(x,.390,.809),.010,METAL)
             bar((x,.390,.809),(x,.291,.820),.010,DARK)
             # The cable loops around the folding joint and brakes the rear wheel.
