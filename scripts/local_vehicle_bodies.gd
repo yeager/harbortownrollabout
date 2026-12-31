@@ -199,7 +199,8 @@ func fit(game) -> void:
 	var turbo_saloon := key == "turboj" and mesh.name == &"Turbo saloon"
 	var two_door := key == "car1w" and mesh.name == &"Classic two-door"
 	var red_coupe := key == "e30" and mesh.name == &"Red cross-spoke coupe"
-	var replace_wheels := turbo_saloon or two_door or red_coupe
+	var conversion_van := key == "vanp"
+	var replace_wheels := turbo_saloon or two_door or red_coupe or conversion_van
 	if medium_van or red_coupe or FITS.has(key):
 		var fit: Vector3 = FITS.get(key, Vector3.ONE)
 		var radius: float = game.ambulance.to_local(game.player_wheels[0].global_position).y
@@ -291,7 +292,10 @@ func fit(game) -> void:
 	if medium_van or replace_wheels:
 		for pivot: Node3D in game.player_wheels:
 			var rim := MeshInstance3D.new()
-			if red_coupe:
+			if conversion_van:
+				rim.name = "Dished van wheel"
+				rim.mesh = preload("res://scripts/conversion_van_wheel.gd").mesh()
+			elif red_coupe:
 				rim.name = "Cross-spoke wheel"
 				rim.mesh = preload("res://scripts/cross_spoke_wheel.gd").mesh()
 			elif two_door:
@@ -368,6 +372,9 @@ func fit(game) -> void:
 		elif key == "rtea":
 			finish.set_shader_parameter("rear_frame",_rear_zone(Vector4(155,447,23,22)))
 	finish.set_shader_parameter("classic_enamel",key=="classs")
+	if conversion_van:
+		finish.set_shader_parameter("conversion_van", true)
+		finish.set_shader_parameter("skyline", load("res://environment/portland_landing_pad.exr"))
 	finish.set_shader_parameter("blue_coupe",key=="muscleb")
 	finish.set_shader_parameter("black_coupe",key=="muscleh")
 	finish.set_shader_parameter("pickup_lamps",key=="monsterst")

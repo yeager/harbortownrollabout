@@ -41,32 +41,6 @@ static func mesh() -> ArrayMesh:
 		Profile.turn(tool, lug, 8, [Vector2(.025, 0), Vector2(.025, .009),
 			Vector2(.02, .012), Vector2(.009, .012), Vector2(.005, .019),
 			Vector2(-.003, .023)], [LIP, LIP, SHADE, WELL, PAINT])
-		_vent(tool, angle + PI / 5)
+		Profile.vent(tool, angle + PI / 5, Vector2(.060, .151), .22, Color("101114"), SHADE)
 	shared = Profile.commit_surface(tool, shared, .48, .34)
 	return shared
-
-
-static func _vent(tool: SurfaceTool, angle: float) -> void:
-	# Bend the two rounded ends around the circular pressing.
-	var slot := Color("101114").srgb_to_linear()
-	var bevel := SHADE.srgb_to_linear()
-	var centre := Vector3(.060, .151, 0).rotated(Vector3.RIGHT, angle)
-	for i in 16:
-		var a := _edge(i, angle, .012, .060)
-		var b := _edge((i + 1) % 16, angle, .012, .060)
-		var c := _edge(i, angle, .016, .063)
-		var d := _edge((i + 1) % 16, angle, .016, .063)
-		tool.set_color(slot)
-		tool.set_normal(Vector3.RIGHT)
-		for point in [centre, b, a]:
-			tool.add_vertex(point)
-		tool.set_color(bevel)
-		tool.set_normal((c - a).cross(b - a).normalized())
-		for point in [a, b, c, c, b, d]:
-			tool.add_vertex(point)
-
-
-static func _edge(index: int, angle: float, radius: float, depth: float) -> Vector3:
-	var t := TAU * index / 16
-	var arc := angle + .22 * sin(t)
-	return Vector3(depth, .151 + radius * cos(t), 0).rotated(Vector3.RIGHT, arc)

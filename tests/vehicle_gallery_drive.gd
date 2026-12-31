@@ -67,7 +67,7 @@ func check_roadside_flash(game, finish: ShaderMaterial) -> bool:
 	game.local_bodies.update(game)
 	return matched
 
-func local_wheels_clear(game, include_rear: bool, check_liners: bool = false, half_width: float = .1) -> bool:
+func local_wheels_clear(game, include_rear: bool, check_liners: bool = false, half_width: float = .1, liner_x := .45) -> bool:
 	# Enclose each spinning wheel throughout the normal +/-33 degree steering range.
 	var panels: Array = game.local_bodies.shell.find_children("*", "MeshInstance3D", true, false)
 	if panels.size() != 1 or game.front_knuckles.size() != 2:
@@ -110,7 +110,7 @@ func local_wheels_clear(game, include_rear: bool, check_liners: bool = false, ha
 				var start := hub + Vector3(0, .22, offset)
 				var back := shell.intersect_ray(start, Vector3.LEFT * signf(hub.x))
 				var roof := shell.intersect_ray(start, Vector3.UP)
-				if back.is_empty() or roof.is_empty() or absf(back.position.x - .45 * signf(hub.x)) > .001:
+				if back.is_empty() or roof.is_empty() or absf(back.position.x - liner_x * signf(hub.x)) > .001:
 					return false
 		elif radius < .35 or reach < (.25 if steers else .1):
 			return false
@@ -129,6 +129,12 @@ func local_wheels_clear(game, include_rear: bool, check_liners: bool = false, ha
 			if minf(a.z, minf(b.z, c.z)) > radius + .005 or maxf(a.z, maxf(b.z, c.z)) < -radius - .005:
 				continue
 			var axis := a + b + c
+			# The steering radius encloses the whole wheel in a sphere.
+			# Try a 3D separating plane for recessed corners before the radial test.
+			if steers:
+				var direction := axis.normalized()
+				if minf(direction.dot(a), minf(direction.dot(b), direction.dot(c))) >= radius + .005:
+					continue
 			axis.x = 0.0
 			axis = axis.normalized()
 			if minf(axis.dot(a), minf(axis.dot(b), axis.dot(c))) < radius + .005:
@@ -148,7 +154,7 @@ func check_red_coupe_size(game, panel: MeshInstance3D) -> bool:
 	return absf(lower.size.z - 4.345) < .001 and absf(lower.size.x - 1.680) < .001 and absf(roof - 1.370) < .001
 
 
-func check_saloon_wheel(game, wheel: MeshInstance3D, width := .175) -> bool:
+func check_fitted_wheel(game, wheel: MeshInstance3D, width: float, diameter: float) -> bool:
 	if wheel.get_parent() not in game.player_wheels:
 		return false
 	# Measure the rubber outside the alloy lip. The centre cap projects beyond it.
@@ -156,7 +162,7 @@ func check_saloon_wheel(game, wheel: MeshInstance3D, width := .175) -> bool:
 	for point in wheel.mesh.get_faces():
 		if Vector2(point.y, point.z).length() > .21:
 			bounds = bounds.expand(point)
-	return bounds.size.is_equal_approx(Vector3(width, .64, .64))
+	return bounds.size.is_equal_approx(Vector3(width, diameter, diameter))
 
 
 func check_glazed_loader(game, cab: MeshInstance3D) -> bool:
@@ -1006,8 +1012,16 @@ func check_driving(game) -> void:
 				return
 			var two_door := local_keys[run_index] == "car1w" and game.local_bodies.shell.find_child("Classic two-door", true, false) != null
 			var saloon := local_keys[run_index] == "turboj" and game.local_bodies.shell.find_child("Turbo saloon", true, false) != null
+			var conversion_van := local_keys[run_index] == "vanp"
+			var lined_van := conversion_van and game.local_bodies.shell.find_child("Conversion van", true, false) != null
+			if conversion_van and not local_wheels_clear(game, true, lined_van, .1159, .55):
+				printerr("Conversion van tyre reaches body")
+				quit(1)
+				return
 			var fitted_car := saloon or two_door or red_coupe
-			var tyre_width := .205 if red_coupe else .175
+			var tyre_width := .232 if conversion_van else (.205 if red_coupe else .175)
+			var tyre_diameter := .73 if conversion_van else .64
+			var split_finish := two_door or red_coupe or conversion_van
 			if fitted_car and not local_wheels_clear(game, true, true, tyre_width * .5 - .0001):
 				printerr("Check wheel clearance and liners on ", local_keys[run_index])
 				quit(1)
@@ -1090,6 +1104,11 @@ func check_driving(game) -> void:
 						printerr("Tail lamp outside its housing, ", lamp)
 						quit(1)
 						return
+			if (finish.get_shader_parameter("conversion_van") == true) != conversion_van or (conversion_van and
+					finish.get_shader_parameter("skyline") != preload("res://environment/portland_landing_pad.exr")):
+				printerr("Incorrect conversion van reflection setup")
+				quit(1)
+				return
 			var pickup := local_keys[run_index] == "monsterst"
 			if finish.get_shader_parameter("pickup_lamps") != pickup:
 				printerr("Vertical pickup lamps must only apply to the blue monster truck")
@@ -1132,21 +1151,21 @@ func check_driving(game) -> void:
 			for cockpit in [false, true, false]:
 				game.cockpit_view = cockpit
 				game.local_bodies.update(game)
-				if van or fitted_car:
+				if van or fitted_car or conversion_van:
 					if game.local_bodies.fitted_wheel_parts.size() != 4:
 						printerr("Missing wheel parts on ", local_keys[run_index])
 						quit(1)
 						return
 					for rim in game.local_bodies.fitted_wheel_parts:
-						if fitted_car and not check_saloon_wheel(game, rim, tyre_width):
+						if not van and not check_fitted_wheel(game, rim, tyre_width, tyre_diameter):
 							printerr("Incorrect tyre size or pivot on ", local_keys[run_index])
 							quit(1)
 							return
-						if rim.visible == cockpit or rim.mesh.get_surface_count() != (2 if two_door or red_coupe else 1):
+						if rim.visible == cockpit or rim.mesh.get_surface_count() != (2 if split_finish else 1):
 							printerr("Check wheel visibility and surface count on ", local_keys[run_index])
 							quit(1)
 							return
-						if two_door or red_coupe:
+						if split_finish:
 							var rubber := rim.mesh.surface_get_material(0) as StandardMaterial3D
 							var steel := rim.mesh.surface_get_material(1) as StandardMaterial3D
 							if not rubber or not steel or rubber.metallic >= steel.metallic or rubber.roughness <= steel.roughness:

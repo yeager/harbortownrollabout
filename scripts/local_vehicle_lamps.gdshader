@@ -11,6 +11,8 @@ uniform vec4 rear_indicator;
 uniform vec4 rear_reverse;
 uniform vec4 rear_frame = vec4(0.0);
 uniform bool classic_enamel;
+uniform bool conversion_van;
+uniform sampler2D skyline : source_color, filter_linear, repeat_enable;
 uniform bool blue_coupe;
 uniform bool black_coupe;
 uniform bool roadside;
@@ -117,6 +119,29 @@ void fragment() {
 		SPECULAR = mix(0.22, 0.38, trim);
 		ROUGHNESS = mix(clamp(orm.g, 0.42, 0.68), 0.34, trim);
 		NORMAL_MAP_DEPTH = 0.075;
+	}
+	if (conversion_van) {
+		// Isolate neutral glazing from the brown stripe and cream door panels.
+		bool doors = local.z > 0.94 && x < 0.56 && local.y > 0.57 && local.y < 0.91;
+		bool sides = x > 0.72 && local.z > 0.31 && local.z < 0.87 && local.y > 0.40 && local.y < 0.91;
+		float brightness = OUTPUT_IS_SRGB ? base.r : sqrt(base.r);
+		float pane = (1.0 - smoothstep(0.50, 0.63, brightness)) * smoothstep(0.06, 0.16, brightness);
+		pane *= 1.0 - smoothstep(0.028, 0.085, abs(base.r - base.b));
+		if ((doors || sides) && pane > 0.0) {
+			// Use the panel planes so ripples in the scanned mesh do not bend the horizon.
+			vec3 plane = doors ? vec3(0.0, 0.13, 1.0) : vec3(sign(side), 0.10, 0.0);
+			vec3 normal = normalize(mat3(MODEL_MATRIX) * plane);
+			vec3 ray = reflect(mat3(INV_VIEW_MATRIX) * -VIEW, normal);
+			NORMAL = normalize(mix(NORMAL, mat3(VIEW_MATRIX) * normal, pane));
+			vec2 uv = vec2(atan(ray.x, -ray.z) / TAU + 0.5, acos(clamp(ray.y, -1.0, 1.0)) / PI);
+			vec3 sky = textureLod(skyline, uv, 0.0).rgb;
+			vec3 glass = vec3(0.014, 0.026, 0.035) + sky / (1.0 + sky) * 0.24;
+			glass = OUTPUT_IS_SRGB ? sqrt(glass) : glass;
+			ALBEDO = mix(ALBEDO, glass, pane);
+			ROUGHNESS = mix(ROUGHNESS, 0.19, pane);
+			METALLIC *= 1.0 - pane;
+			NORMAL_MAP_DEPTH *= 1.0 - pane;
+		}
 	}
 	if (classic_enamel) {
 		// The coupe's scan encodes both glazing and plating as metal.

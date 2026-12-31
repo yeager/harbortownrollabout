@@ -28,3 +28,29 @@ static func commit_surface(tool: SurfaceTool, target: ArrayMesh, metal: float, r
 	finish.roughness = rough
 	tool.set_material(finish)
 	return tool.commit(target)
+
+
+static func vent(tool: SurfaceTool, angle: float, centre: Vector2, arc: float, slot: Color, bevel: Color) -> void:
+	# Bend the two rounded ends around the circular pressing.
+	slot = slot.srgb_to_linear()
+	bevel = bevel.srgb_to_linear()
+	var mid := Vector3(centre.x, centre.y, 0).rotated(Vector3.RIGHT, angle)
+	for i in 16:
+		var a := _edge(i, angle, centre, arc, .012, 0.0)
+		var b := _edge((i + 1) % 16, angle, centre, arc, .012, 0.0)
+		var c := _edge(i, angle, centre, arc, .016, .003)
+		var d := _edge((i + 1) % 16, angle, centre, arc, .016, .003)
+		tool.set_color(slot)
+		tool.set_normal(Vector3.RIGHT)
+		for point in [mid, b, a]:
+			tool.add_vertex(point)
+		tool.set_color(bevel)
+		tool.set_normal((c - a).cross(b - a).normalized())
+		for point in [a, b, c, c, b, d]:
+			tool.add_vertex(point)
+
+
+static func _edge(index: int, angle: float, centre: Vector2, sweep: float, radius: float, depth: float) -> Vector3:
+	var t := TAU * index / 16
+	var arc := angle + sweep * sin(t)
+	return Vector3(centre.x + depth, centre.y + radius * cos(t), 0).rotated(Vector3.RIGHT, arc)
