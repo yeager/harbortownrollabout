@@ -48,7 +48,8 @@
 - [ ] Extend parking to specialist vehicles without losing working equipment.
 - [x] Load 18 parking bays in the background and compare [28 local variants with the driving rigs](model-reviews/local-bodies.md#background-parking-bay-assembly).
 - [x] [Decode parking textures once and generate distance detail](model-reviews/local-bodies.md#single-pass-parking-textures-and-distance-detail). Compare all 28 bodies and test shutdown during import.
-- [ ] Repeat the five parking views on an idle Radeon. Confirm whether lower primitive counts improve frame time and address the four slower views against the original fleet.
+- [x] [Compare parked detail in five Radeon views](model-reviews/local-bodies.md#parked-coupe-detail) and check the winged coupe separately.
+- [ ] Compare the four slower parking views against the original fleet again after further work. Keep distant silhouettes and close detail under review.
 - [x] [Fit the yellow track coupe as the third body on card 13](model-reviews/local-bodies.md#yellow-track-coupe). Check staggered wheels, both drivers and lamp placement. [Reordered mesh replay](model-reviews/local-bodies.md#triangle-order-on-the-yellow-coupe) cut median block frame time 6–11% in two Linux views.
 - [x] [Integrate the crew cab pickup on road card 26](model-reviews/local-bodies.md#crew-cab-pickup). Check both drivers, rolling tyres, full steering sweep, lamp zones and city preview.
 - [x] [Fit the smaller white electric sedan](model-reviews/local-bodies.md#pearl-electric-sedan) on card 9 and check 35 road choices.
@@ -114,6 +115,8 @@
 - [x] [Round both south quay wheelhouse roofs](test-reviews/south-quay-tubes.md#wheelhouse-roofs). Checked ten game views, surface finish, mast height and closed meshes.
 - [x] [Compare straight fittings at the south quay](test-reviews/south-quay-tubes.md). Reviewed both vessels against marine references and compared fixed and moving views on Linux.
 - [x] [Restore the US pumper side panels](model-reviews/local-bodies.md#us-pumper-side-panels). Compared two Engine 27 photographs, checked both sides and tested all 25 local vehicles.
+- [x] [Rebuild the US pump console](model-reviews/local-bodies.md#pump-console) and check cab clearance, both side elevations and light masks.
+- [ ] Rebuild the lower hose connections and window seals on the US fire engine.
 - [x] [Test rolling spoke instancing](test-reviews/rolling-spokes.md). Keep the original pickup and rally coupe wheels after mixed Radeon frame times in opposite orders.
 - [x] [Line the four rally coupe wheel houses](model-reviews/local-bodies.md#rally-coupe-wheel-houses). Check all four rotating wheel envelopes and reject open liners.
 - [x] [Repair the rally coupe side panels](model-reviews/local-bodies.md#rally-coupe-side-panels). Checked both door numbers, side windows and rear lamps in the running game.

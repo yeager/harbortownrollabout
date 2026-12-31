@@ -32,7 +32,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [rtea](https://www.tamarvintagetractors.co.uk/product-page/massey-harris-22-2) | 78 | 70 | 81 | 66 | 73 | 68 | 66 | [Rebuilt wheels](#vintage-tractor-wheels). Inspect pedal reach and aged paint. |
 | [monsterst](https://bigfoot-4x4.myshopify.com/pages/bigfoot-19) | 72 | 72 | 84 | 65 | 68 | 72 | 65 | [Rebuilt paint and grille](#blue-pickup-paint). Check the tall cab, flat bumper and sparse chassis. |
 | [redx9](https://via.tt.se/pressmeddelande/537473/vagassistans-i-stockholm-firar-20-ar) | 75 | 72 | 80 | 64 | 68 | 66 | 64 | [Rebuilt the rear as a roadside warning board](#roadside-warning-board). Still shares fire service tasks. Clean the cab markings and panel seams. |
-| [redg9](https://www.flickr.com/photos/34249366%40N03/8715311203/) | 72 | 71 | 79 | 63 | 70 | 67 | 63 | [Restored lettering and lockers](#us-pumper-side-panels). Refine the pump controls and window seals. |
+| [redg9](https://www.flickr.com/photos/34249366%40N03/8715311203/) | 72 | 79 | 79 | 65 | 72 | 67 | 65 | [Rebuilt pump controls](#pump-console). Refine the lower hose connections and window seals. |
 | [fireiq](https://salabrand.se/leverans-av-stegbil-typ-magirus-m32l-as-till-raddningstjanst-sydost-kalmar/) | 73 | 76 | 78 | 68 | 71 | 76 | 68 | [Fitted aluminium shutters and a divided deck](#ladder-truck-rescue). Smooth the roof corners and straighten the painted checks over the rear wheels. |
 | [rallyec](#rally-coupe-cabin) | 79 | 78 | 77 | 68 | 70 | 80 | 68 | [Wheel houses](#rally-coupe-wheel-houses), six panes, seats, cage and wing lip. Refine the blistered wing ends, auxiliary lamps and mudflaps. |
 | [e30](https://player.hu/auto-motor-2/bmw-m3-e30-sport-evolution-1990-red) | 80 | 72 | 74 | 68 | 77 | 83 | 68 | [Glazing and smoother sills](#red-coupe-cabin), [fitted wheels](#red-coupe-wheels). Refine arch lips, bumper edges and [paint](#red-coupe-paint) highlights. |
@@ -1054,3 +1054,21 @@ The local replacement uses the existing vacuum truck card and save ID 39. The or
 On Linux with Godot NG 26443087b, the first bridge sweep found up to 118.55 mm of tyre contact error. Increasing the suspension travel limit from 0.55 to 0.70 m for this rig reduced the maximum below 1 mm. The test samples eight wheel centres at 233 positions in each direction on two bridges. It compares the tyre contact point to the game surface. Radeon Compatibility captures cover both ramps and a crest.
 
 The complete assembly measures 4.265 m high against a 4.65 m wash entrance. This checks the entrance predicate only. Check overhead fixtures and the painted lines separately. The cab and equipment still need surface refinement. The service hatch remains closed during driving. The earlier actuator sweep used the separate workshop fixture.
+
+### Pump console
+
+The driver's side of the US engine had a dark recess and distorted fittings. The [manufacturer's pump panel photo](https://www.piercemfg.com/july-2021) shows paired gauges, colour-coded discharge controls and a vertical level indicator. The [side elevation](https://www.flickr.com/photos/34249366@N03/8715311203/) informed the location behind the cab. The instrument layout is an adaptation to this truck's opening. The controls are static.
+
+Bob built the gauge housings, controls, switch bank and supports. The private mesh combines these with individual ticks and needles in one vertex-coloured surface. The first fit left a gap above the shelf. The second added a lower flange and replaced the misshapen switches. The addition costs 6,180 triangles, bringing the exterior to 58,204. The fitted dimensions remain 7,453 × 2,940 × 2,931 mm with a 4,865 mm wheelbase. The validator reported zero errors and the same tangent generation warning on the original paint surface.
+
+Compared 13 fixed Linux Radeon views including two close views, opposite sides and night. All eight front and rear light difference masks matched the baseline at a channel increase above 80, including the two empty masks. Provisional detail rises from 71 to 79. Material remains the limiting score at 65 because the lower fittings and window seals still have uneven surfaces.
+
+### Parked coupe detail
+
+Linux Radeon Compatibility, Godot NG 26443087b at 960 × 760. The stationary city replay waits for all 19 parked exteriors, enables their shadows, disables adaptive resolution and alternates ABBA BAAB. It measures the same five viewpoints as the earlier parking study. With 12 settling frames and 32 measured frames per block, changing the main panel from forced full detail to the default reduced median block time from 9.62 to 9.27 ms at the police SUV and 9.45 to 9.23 ms at the winged coupe. The other three views changed by less than 0.1 ms each.
+
+Testing a 0.5 bias instead of 1.0 across all parked shells, with 48 measured frames per block and a second run in reverse order, produced mixed results. Changing one shell at a time isolated 69,056 primitives in the coupe view. Only the background-loaded winged coupe now uses the lower bias. Driving meshes, wheels and other variants retain their previous settings.
+
+In two isolated comparisons the coupe stayed in the full city scene. Only its parked body changed. Each run used 16 alternating blocks in balanced order, with 12 settling and 64 measured frames per block. The second reversed the order and read the actual bias from the installed parked mesh. At the coupe camera, primitives fell from 718,790 to 649,734. The medians of the block means fell from 8.696 to 8.535 ms and from 8.986 to 8.856 ms. Each of the 16 adjacent pairs favoured the change. These local gains of 1.9% and 1.5% in equivalent FPS cover a stationary Linux camera only. Moving gameplay and Windows remain unmeasured.
+
+OpenCV found differences above 12 in any colour channel in 0.158% of the city frame. Five detached views with two lighting directions gave silhouette overlaps of 99.927%, 100%, 99.643%, 99.698% and 99.607% against the previous bias. This tests preservation of the existing model, not photographic accuracy.

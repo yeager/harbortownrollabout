@@ -49,6 +49,8 @@ func check_local_bays(game) -> void:
 		var exterior := parked.get_node("Parked exterior")
 		assert(exterior.get_meta("body_key") == local.selected[id])
 		var panel: MeshInstance3D = exterior.get_child(0).find_children("*", "MeshInstance3D", true, false)[0]
+		if local.selected[id] == "wing":
+			assert(is_equal_approx(panel.lod_bias, .5))
 		if id == game.VACUUM_TRUCK:
 			assert(exterior.find_children("Rolling wheel*", "Node3D", true, false).size() == 8)
 			assert(is_equal_approx(game._parked_driver_door_z(id), -4.06))
@@ -81,6 +83,8 @@ func check_local_parking(game) -> void:
 	var parked: Node3D = game.parked_cars[id]
 	var shell: Node3D = game.local_bodies.shell
 	var live: MeshInstance3D = shell.find_children("*", "MeshInstance3D", true, false)[0]
+	if shell.get_meta("body_key") == "wing":
+		assert(is_equal_approx(live.lod_bias, 1.0))
 	var hubs: Array[Vector3] = []
 	for pivot: Node3D in game.player_wheels:
 		hubs.append(game.ambulance.to_local(pivot.global_position))
@@ -1622,6 +1626,15 @@ func check_driving(game) -> void:
 			assert(finish.get_shader_parameter("round_tail_pair") == striped)
 			var roadside := local_keys[run_index] == "redx9"
 			var pumper := local_keys[run_index] == "redg9"
+			if pumper:
+				var console := game.local_bodies.shell.find_child("US pump engine", true, false) as MeshInstance3D
+				if console:
+					assert(console.mesh.get_surface_count() == 2)
+					assert(console.get_active_material(1).resource_name == "Control panel")
+					var points: PackedVector3Array = console.mesh.surface_get_arrays(1)[Mesh.ARRAY_VERTEX]
+					assert(not points.is_empty())
+					for point in points:
+						assert(AABB(Vector3(-1.25, 1.61, -.83), Vector3(.38, .79, 1.23)).has_point(point))
 			var panels := finish.get_shader_parameter("service_panel") as Texture2D
 			if (finish.get_shader_parameter("roadside") == true) != roadside or (panels != null) != (roadside or pumper or medical_van):
 				printerr("Incorrect service panels on ", tile.text)

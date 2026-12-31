@@ -322,6 +322,10 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 		body.free()
 		return
 	var model: Node3D = game.vehicle_model
+	# The background importer builds LODs for the main shell only.
+	# Keep the driving mesh, wheel hardware and other coupe variants unchanged.
+	if prepared and key == "wing":
+		mesh.lod_bias = .5
 	var patrol := key == "patrol" and mesh.name == &"Patrol SUV"
 	var touring := key == "touring" and mesh.name == &"Touring SUV"
 	var fitted_suv := touring or (key == "x5" and mesh.name == &"Fitted luxury SUV")
