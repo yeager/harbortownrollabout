@@ -1379,9 +1379,15 @@ func check_driving(game) -> void:
 				quit(1)
 				return
 		game.start_button.pressed.emit()
+		if index == game.FARM_TRACTOR and not local_keys.is_empty() and local_keys[run_index] == "gtpy":
+			var cab := game.local_bodies.shell.find_child("Panorama tractor", true, false) as MeshInstance3D
+			if cab and not check_driver_glazing(game, cab, "Steering wheel"):
+				printerr("Check tractor roof clearance, glass and steering grip")
+				quit(1)
+				return
 		if index == game.CLASSIC_CRUISER and not local_keys.is_empty():
 			var coupe := game.vehicle_model.find_child("Glazed classic coupe", true, false) as MeshInstance3D
-			if coupe and not check_classic_glazing(game, coupe):
+			if coupe and not check_driver_glazing(game, coupe, "Cruiser steering rim"):
 				printerr("Classic coupe glazing, driver sightline or grip failed")
 				quit(1)
 				return
@@ -3586,17 +3592,17 @@ func check_low_coupe_driver(game, key: String) -> void:
 	game._apply_player_appearance()
 	game._refresh_ui()
 
-func check_classic_glazing(game, coupe: MeshInstance3D) -> bool:
-	var rim := game.cabin_wheel.find_child("Cruiser steering rim", true, false) as MeshInstance3D
-	if not rim or not rim.layers or not rim.is_visible_in_tree() or coupe.mesh.get_surface_count() < 2:
+func check_driver_glazing(game, cab: MeshInstance3D, rim_name: String) -> bool:
+	var rim := game.cabin_wheel.find_child(rim_name, true, false) as MeshInstance3D
+	if not rim or not rim.layers or not rim.is_visible_in_tree() or cab.mesh.get_surface_count() < 2:
 		return false
-	var pane := coupe.get_active_material(1) as StandardMaterial3D
+	var pane := cab.get_active_material(1) as StandardMaterial3D
 	if not pane or pane.transparency not in [BaseMaterial3D.TRANSPARENCY_ALPHA, BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS] or pane.albedo_color.a >= .6:
 		return false
 	var shell := TriangleMesh.new()
-	var glass_start: int = coupe.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX].size()
-	var glass_end: int = glass_start + coupe.mesh.surface_get_arrays(1)[Mesh.ARRAY_INDEX].size()
-	if not shell.create_from_faces(coupe.mesh.get_faces()):
+	var glass_start: int = cab.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX].size()
+	var glass_end: int = glass_start + cab.mesh.surface_get_arrays(1)[Mesh.ARRAY_INDEX].size()
+	if not shell.create_from_faces(cab.mesh.get_faces()):
 		return false
 	var original: bool = game.play_as_alma
 	var valid := true
@@ -3605,18 +3611,25 @@ func check_classic_glazing(game, coupe: MeshInstance3D) -> bool:
 		game._apply_player_appearance()
 		game._refresh_ui()
 		var driver: Node3D = game.road_driver
-		var eye := coupe.to_local(driver.get_node("Face").to_global(Vector3(0, .0139, -.1073)))
+		var eye := cab.to_local(driver.get_node("Face").to_global(Vector3(0, .0139, -.1073)))
 		var hair := driver.get_node("Hair") as MeshInstance3D
-		var head := (coupe.global_transform.affine_inverse() * hair.global_transform) * hair.get_aabb()
+		var head := (cab.global_transform.affine_inverse() * hair.global_transform) * hair.get_aabb()
 		var roof := shell.intersect_ray(head.get_center(), Vector3.UP)
 		valid = valid and not roof.is_empty() and roof.position.y > head.end.y + .025
-		for direction: Vector3 in [Vector3.FORWARD, Vector3.BACK]:
+		var directions := [Vector3.FORWARD, Vector3.BACK]
+		if game.vehicle_index == game.FARM_TRACTOR:
+			directions.append_array([Vector3.LEFT, Vector3.RIGHT])
+		for direction: Vector3 in directions:
 			var hit := shell.intersect_ray(eye, direction)
 			valid = valid and not hit.is_empty() and hit.face_index * 3 >= glass_start and hit.face_index * 3 < glass_end
 		var arms: Array = driver.get_meta("arms")
 		for i in 2:
 			var hand: Node3D = arms[i].get_node("Hand")
-			var grip: Vector3 = game.cabin_wheel.to_global(Vector3.RIGHT * game.grip_radius * (-1 if i == 0 else 1))
+			var side := -1.0 if i == 0 else 1.0
+			var radial := Vector3.RIGHT * side
+			if game.vehicle_index == game.FARM_TRACTOR:
+				radial = radial.rotated(game.cabin_wheel_axis, -side * deg_to_rad(18.0))
+			var grip: Vector3 = game.cabin_wheel.to_global(radial * game.grip_radius)
 			valid = valid and hand.to_global(game.PALM_GRIP).distance_to(grip) < .005
 	game.play_as_alma = original
 	game._apply_player_appearance()

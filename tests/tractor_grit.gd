@@ -11,6 +11,10 @@ func check() -> void:
 	game.weather.tick(160)
 	game._process(0)
 	game._on_vehicle_selected(game.FARM_TRACTOR)
+	if "--local-bodies" in OS.get_cmdline_user_args():
+		game.vehicle_selector.get_child(game._road_card(game.FARM_TRACTOR)).get_node("Body").pressed.emit()
+		assert(game.local_bodies.selected[game.FARM_TRACTOR] == "gtpy")
+		assert(game.local_bodies.shell.visible and game.local_bodies.plough_mount.visible)
 	game.start_button.pressed.emit()
 	game.set_process(false)
 	assert(game.phone.current_job == game.SCHOOL_PLOUGH_JOB and not game.phone.take_job.visible)
