@@ -13,7 +13,7 @@ const FITS := {
 }
 # Use the first installed pair on each card. Without a local pair, keep the host.
 const BODIES := {
-	0: ["medkl"], 2: ["fire", "redg9", "redx9"], 3: ["x5"],
+	0: ["medkl"], 2: ["fire", "redg9", "redx9"], 3: ["x5", "touring"],
 	6: ["e30"], 8: ["orange", "turboj"], 9: ["graphite", "pearl"], 12: ["patrol", "x5"], 13: ["wing", "bluewing", "citrine"],
 	17: ["monsterst"], 21: ["gtpy", "rtea"], 27: ["rallyec"],
 	7: ["car1w", "silverm"], 19: ["classs"], 81: ["muscleb", "muscleh", "blower", "closedhood", "stripes"], 82: ["truck2"],
@@ -43,6 +43,7 @@ const REAR_LAMPS := {
 	"fireiq": [9, Vector4(307,472,17,13), Vector4(307,522,15,9), Vector4(307,501,16,6)],
 	"medkl": [-52, Vector4(300,383,14,8), Vector4(300,355,12,6), Vector4(300,404,14,4)],
 	"patrol": [0, Vector4(272,291,29,10), Vector4(292,267,12,5), Vector4(253,267,12,5)],
+	"touring": [0, Vector4(238,254,68,8), Vector4(288,238,24,6), Vector4(180,271,22,6)],
 	"x5": [0, Vector4(218,247,70,7), Vector4(267,234,22,5), Vector4(169,234,22,5)],
 	"e30": [0, Vector4(231,342,53,24), Vector4(309,341,13,22), Vector4(155,342,13,23)],
 	"wagon": [0, Vector4(229,259,59,7), Vector4(272,244,17,6), Vector4(190,244,17,6)],
@@ -87,6 +88,7 @@ const HEADLAMPS := {
 	"fireiq": Vector4(.66,.19,.085,.017),
 	"medkl": Vector4(.64,.298,.048,.014),
 	"patrol": Vector4(.57,.403,.097,.019),
+	"touring": Vector4(.674,.461,.104,.030),
 	"x5": Vector4(.59,.447,.090,.021),
 	"e30": Vector4(.46,.374,.063,.037),
 	"wagon": Vector4(.58,.415,.098,.026),
@@ -126,6 +128,7 @@ const FRONT := {
 	"fireiq": Vector2(.59,.122),
 	"medkl": Vector2(.715,.33),
 	"patrol": Vector2(.765,.427),
+	"touring": Vector2(.767,.473),
 	"x5": Vector2(.753,.461),
 	"e30": Vector2(.64,.22),
 	"wagon": Vector2(.735,.443),
@@ -296,7 +299,8 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 		return
 	var model: Node3D = game.vehicle_model
 	var patrol := key == "patrol" and mesh.name == &"Patrol SUV"
-	var fitted_suv := key == "x5" and mesh.name == &"Fitted luxury SUV"
+	var touring := key == "touring" and mesh.name == &"Touring SUV"
+	var fitted_suv := touring or (key == "x5" and mesh.name == &"Fitted luxury SUV")
 	var patrol_variant: bool = key == "x5" and game.vehicle_index == city.XC60_POLICE
 	var bar: Node3D
 	if patrol_variant:
@@ -348,6 +352,10 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 			var shift := Vector3(hub.x * (fit.x - 1.0), 0, hub.z * (fit.z - 1.0))
 			if patrol:
 				shift = _patrol_hub(hub) - hub
+			elif touring:
+				var front := hub.z < 0
+				shift = Vector3(signf(hub.x) * (.842 if front else .829),
+						.39045 if front else .3927, -1.5578 if front else 1.4373) - hub
 			elif fitted_suv:
 				var front := hub.z < 0
 				shift = Vector3(signf(hub.x) * (.8495 if front else .844),
@@ -422,7 +430,7 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 		"slate": -.015, "hatch": -.064, "classs": -.20, "stripes": -.025, "closedhood": -.012, "blower": -.012, "muscleb": -.012, "muscleh": -.046, "truck2": -.235,
 		"car1w": -.09, "silverm": -.06,
 		"monsterst": -.085, "vanp": -.10, "wagon": -.13, "rallyec": -.14, "red": -.255,
-		"x5": -.13, "e30": -.065, "turboj": -.166, "orange": -.058, "patrol": -.055,
+		"x5": -.13, "touring": -.13, "e30": -.065, "turboj": -.166, "orange": -.058, "patrol": -.055,
 	}.get(key,0.0)
 	var glazed_pickup := key == "crew" and mesh.mesh.get_surface_count() >= 4 and mesh.get_active_material(2) != null \
 			and mesh.get_active_material(2).resource_name == "Crew upholstery"
@@ -575,7 +583,11 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 				if fitted_suv:
 					var front: bool = game.ambulance.to_local(pivot.global_position).z < 0
 					var radius := .36995 if front else .37695
-					rim.scale = Vector3((.295 if front else .315) / .205, radius / .32, radius / .32)
+					var width := .295 if front else .315
+					if touring:
+						radius = .39045 if front else .3927
+						width = .275 if front else .315
+					rim.scale = Vector3(width / .205, radius / .32, radius / .32)
 				elif hatch:
 					rim.scale = Vector3(.185 / .205, .29 / .32, .29 / .32)
 				elif key == "pearl":

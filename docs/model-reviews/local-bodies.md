@@ -4,12 +4,12 @@ The local source launcher looks for a private Vehicle-body-reviews/Road director
 
 ## Replacement cards
 
-The local gallery offers 38 fitted road choices across 24 cards. All 24 cards drop their original exterior from selection when the local replacement is available. The arrow appears only when at least two choices remain. Each fitted road GLB needs a matching PNG.
+The local gallery offers 39 fitted road choices across 24 cards. All 24 cards drop their original exterior from selection when the local replacement is available. The arrow appears only when at least two choices remain. Each fitted road GLB needs a matching PNG.
 
 | Local menu | Cards |
 | --- | --- |
-| Single replacement | Ambulance, Pickup truck, Monster truck, Classic cruiser, Rally coupe, Family hatchback, Family sedan, Classic pickup, Luxury SUV, Sports sedan, Garbage truck, Family estate, Ladder truck, Supercar, V12 grand tourer |
-| Multiple local choices without the original | Electric sedan, Fire engine, Police SUV, Track coupe, Camper van, Classic estate, Classic fastback, Farm tractor, Muscle coupe |
+| Single replacement | Ambulance, Pickup truck, Monster truck, Classic cruiser, Rally coupe, Family hatchback, Family sedan, Classic pickup, Sports sedan, Garbage truck, Family estate, Ladder truck, Supercar, V12 grand tourer |
+| Multiple local choices without the original | Electric sedan, Fire engine, Luxury SUV, Police SUV, Track coupe, Camper van, Classic estate, Classic fastback, Farm tractor, Muscle coupe |
 
 Vehicle IDs, favorites, save files, physics and missions stay on the host. A card with no usable local pair keeps its original preview and vehicle. The original assets also supply the cockpit, equipment locker and certain winter implements. The station display and emergency response SUV use the default local patrol shell. The [parking system](#background-parking-bay-assembly) fits supported bays separately. Traffic retains its original meshes.
 
@@ -41,6 +41,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [medkl](https://www.regionstockholm.se/nyheter/2025/07/laget-i-ambulanssjukvarden3/) | 75 | 74 | 80 | 69 | 74 | 81 | 69 | [Fitted a transparent cabin and corrected the roof beacons](#ambulance-cabin). Refine arch lips, small lettering and dash instruments. |
 | [fire](https://salabrand.se/slackraddningsbil-typ-bas-4-levererad-till-ornskoldsviks-raddningstjanst/) | 77 | 76 | 81 | 68 | 74 | 84 | 68 | [Working right shutter](#working-pumper-locker). Refine the fixed bays and cab glazing. |
 | [orange](https://www.jpfrazier.com/vehicles/1006/1991-saab-900-turbo-convertible) | 80 | 74 | 77 | 64 | 75 | 76 | 64 | [Fitted alloy wheels and arch liners](#orange-fastback). Refine window openings, windscreen and overhangs. The linked convertible covers the lamp family only. |
+| [touring](https://www.mercedes-benz.de/passengercars/services/manuals.html/gle-suv-2023-09-v167-mbux/fahrzeugdaten/fahrzeugmae) | 79 | 75 | 76 | 68 | 72 | 80 | 68 | [Touring SUV](#touring-suv). Refine the arch ends, panel reflections and cabin trim. |
 | [x5](https://www.press.bmwgroup.com/united-kingdom/photo/detail/P90400100/BMW-X5M) | 84 | 76 | 74 | 68 | 76 | 81 | 68 | [Refitted civilian and police SUVs](#shared-luxury-suv). Refine the textured bumpers and rippled sill trim. |
 | [patrol](https://commons.wikimedia.org/wiki/File:Stockholm,_Polis_31-9340_Volvo.jpg) | 84 | 77 | 79 | 69 | 77 | 84 | 69 | [Revised patrol cabin](#default-patrol-cabin), dimensions, rocker stripe, warning bar and split spokes. Refine the bonnet, bumper seams and crest. |
 | [red](https://www.iconicauctioneers.com/1995-bmw-850-csi-rec12760-1-silverston-0823) | 80 | 72 | 78 | 64 | 76 | 72 | 64 | Rebuilt light clusters and lowered driver. Improve opaque windows. |
@@ -72,16 +73,24 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 
 ### Luxury vehicle prototypes
 
-These private candidates are outside the 38 selectable vehicles. The styling suggests the [V167 SUV](https://www.mercedes-benz.de/passengercars/services/manuals.html/gle-suv-2023-09-v167-mbux/fahrzeugdaten/fahrzeugmae) and [Z223 saloon](https://www.mercedes-benz-mena.com/ksa/en/services/manuals/s-class-saloon-2024-03-z223-mbux/vehicle-data/vehicle-dimensions/). Exact trims remain uncertain. Using steel suspension and non-hybrid reference figures respectively, the fitted lengths, widths across mirrors, heights and wheelbases are 4924 / 2157 / 1797 / 2995 mm and 5469 / 2109 / 1510 / 3396 mm. Measured axle spacing from 80 horizontal slices per tyre, rounded to millimetres. Scaling by length alone left the saloon axles about 46 mm too close.
+Initial private comparison before fitting the SUV to its road host. The saloon is still a prototype. The styling suggests the [V167 SUV](https://www.mercedes-benz.de/passengercars/services/manuals.html/gle-suv-2023-09-v167-mbux/fahrzeugdaten/fahrzeugmae) and [Z223 saloon](https://www.mercedes-benz-mena.com/ksa/en/services/manuals/s-class-saloon-2024-03-z223-mbux/vehicle-data/vehicle-dimensions/). Exact trims remain uncertain. Using steel suspension and non-hybrid reference figures respectively, the fitted lengths, widths across mirrors, heights and wheelbases are 4924 / 2157 / 1797 / 2995 mm and 5469 / 2109 / 1510 / 3396 mm. Measured axle spacing from 80 horizontal slices per tyre, rounded to millimetres. Scaling by length alone left the saloon axles about 46 mm too close.
 
 | Candidate | Shape | Detail | Colour | Material | Likeness | Remaining issues |
 |---|---:|---:|---:|---:|---:|---|
 | SUV | 78 | 72 | 77 | 67 | 72 | Reflective opaque windows and baked wheels |
 | Saloon | 74 | 65 | 69 | 61 | 70 | Bronze paint improved panel visibility from a material score of 44. Dark wheel faces and opaque glass remain. |
 
-These provisional exterior ratings omit driving integration. Both still need badge removal. Reducing the SUV from 609,204 to 74,996 triangles and the saloon from 715,228 to 75,000 retained at least 0.9969 and 0.9988 silhouette overlap across five fixed views. The saloon material adjustment preserved all five silhouettes. Both GLBs passed validation with a generated tangent warning.
+These provisional exterior ratings omit driving integration. Both still had badges at this stage. Reducing the SUV from 609,204 to 74,996 triangles and the saloon from 715,228 to 75,000 retained at least 0.9969 and 0.9988 silhouette overlap across five fixed views. The saloon material adjustment preserved all five silhouettes. Both GLBs passed validation with a generated tangent warning.
 
 At 960 × 760 on Linux llvmpipe the median side-view frame time dropped from 86.39 to 24.94 ms for the SUV and 82.11 to 17.38 ms for the saloon before recolouring. Four sequential blocks per version used six warm-up frames and 18 timed frames each. Load varied. Repeat with the completed rigs in the city on hardware before drawing gameplay conclusions.
+
+## Touring SUV
+
+The second luxury SUV option keeps the first civilian choice and the two police choices intact. The optional exterior shares the existing host controls, collision shape and audio. Cut the four wells, fitted recessed liners and replaced the fixed wheels with independent split-spoke assemblies. The [V167 tyre table](https://www.kunzmann.de/produkt/amg-22-inch-forged-wheel-set-gle-v167-cross-spoke-genuine-mercedes-amg%2C35711%2CBR167_20-24.pdf#page=6) lists 275/45 R21 front and 315/40 R21 rear. These give rolling radii of 390.45 and 392.7 mm before tyre deflection. The offsets fit the arches and do not establish factory track widths.
+
+The three-surface shell has 40,900 triangles excluding wheels and occupants. Separate glazing, seats, console and dashboard expose the host steering wheel. A slatted grille replaces the front emblem. Reworked the rear and side markings and fitted two matching fictional plates. Some panel transitions and the upper windscreen edge still need refinement.
+
+Checked both drivers through the front and side glass, passenger headroom, palm contact through turns, the 33° steering sweep, cockpit radius restoration and parking. Direct front and rear captures separately exercise dipped beams, brake lights, reverse and each indicator. Triangle reduction excludes independent moving parts. No in-city performance claim.
 
 ## Grey sports sedan
 

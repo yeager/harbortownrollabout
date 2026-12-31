@@ -1,7 +1,8 @@
 # Arbetslista för Full rulle i Sjöstaden
 
 - [x] [Fit and compare two luxury vehicle shells](model-reviews/local-bodies.md#luxury-vehicle-prototypes). Check axle locations, body proportions and rendering cost.
-- [ ] Remove badges, separate the wheels, fit cabins and lights, then test both prototypes in city traffic before enabling selection.
+- [x] [Fit the second luxury SUV](model-reviews/local-bodies.md#touring-suv) with working wheels, lights, cabin and a city preview.
+- [ ] Refine the SUV panel transitions and measure city frame time on an idle GPU. Complete the equivalent wheel, lighting, cabin and badge work on the luxury saloon.
 
 - [x] [Fit the ambulance cabin and fix the blue roof lights](model-reviews/local-bodies.md#ambulance-cabin). Check both drivers, wheel clearance and alternating flashes.
 - [ ] Verify converted ambulance dimensions, improve instruments and measure in city traffic on an idle Radeon.
