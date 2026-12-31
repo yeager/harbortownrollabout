@@ -11,7 +11,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | Key and reference | Shape | Detail | Colour | Material | Likeness | Integration | Score | Change and remaining work |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | [rtea](https://www.tamarvintagetractors.co.uk/product-page/massey-harris-22-2) | 76 | 65 | 81 | 60 | 73 | 68 | 60 | Fitted narrow front wheels, seat and steering. Clean up rim edges and hood lettering. |
-| [monsterst](https://bigfoot-4x4.myshopify.com/pages/bigfoot-19) | 68 | 60 | 80 | 58 | 57 | 62 | 57 | Fitted tyres, axles and signals. Check the tall cab, projecting hubs and distorted graphics. |
+| [monsterst](https://bigfoot-4x4.myshopify.com/pages/bigfoot-19) | 72 | 69 | 80 | 62 | 61 | 72 | 61 | [Recessed rims and corrected width](#blue-pickup-rims). Check the tall cab and distorted graphics. |
 | [redx9](https://via.tt.se/pressmeddelande/537473/vagassistans-i-stockholm-firar-20-ar) | 72 | 65 | 78 | 58 | 62 | 66 | 58 | [Aligned amber lenses and replaced distorted cab and rear header lettering](#roadside-assistance-warning-panels). Still shares fire service equipment and tasks. |
 | [redg9](https://www.pinterest.com/pin/lafd-engine-27-kme-1500500-pumper--340725528035522066/) | 72 | 62 | 75 | 58 | 61 | 67 | 58 | Fitted axle spacing and stacked rear lamps. Repair distorted department lettering and lockers. |
 | [fireiq](https://salabrand.se/leverans-av-stegbil-typ-magirus-m32l-as-till-raddningstjanst-sydost-kalmar/) | 73 | 68 | 78 | 60 | 69 | 76 | 60 | [Fitted a working ladder, basket and six wheel openings](#ladder-truck-rescue). Refine the roof edge, shutter textures and deck fittings. |
@@ -78,7 +78,7 @@ Godot NG 26443087b on Linux, Radeon OpenGL Compatibility at 960 × 760. Checked 
 
 ## Blue pickup wheel clearance
 
-The [team specifications](https://bigfoot-4x4.myshopify.com/pages/bigfoot-19) give a 66-inch tyre diameter and 43-inch width. Those are the fitted tread dimensions to the nearest millimetre. The exact pickup variant remains unidentified. The [assembled envelope](vehicle-dimensions.md) still exceeds this comparison truck by 544 mm in width including hub caps and 822 mm in height. The reference gives no wheelbase.
+The [team specifications](https://bigfoot-4x4.myshopify.com/pages/bigfoot-19) give a 66-inch tyre diameter and 43-inch width. Those are the fitted tread dimensions to the nearest millimetre. The exact pickup variant remains unidentified. Before the [rim revision](#blue-pickup-rims), the [assembled envelope](vehicle-dimensions.md) exceeded this comparison truck by 544 mm in width including hub caps and 822 mm in height. The reference gives no wheelbase.
 
 The steering tyres overlapped the old lower frame at full lock. The fitted shell now narrows below the bodywork. The axles follow the hubs, and the seat, wheel and footboard move with the cab. The cockpit restores the original assembly.
 
@@ -204,3 +204,24 @@ The first export lost the dark recess finish. The second used explicit material 
 Godot NG 26443087b on Linux, Compatibility with llvmpipe at 960 × 760. Fixed orthographic size 8, five inspection angles and two reserved obliques with changed lighting. OpenCV compared alpha above 127 against the stock silhouette, a check for hanging fragments and lost coverage. Side overlap rose from 0.97884 and 0.97978 to 1.0. Across seven views at most five silhouette pixels per view differed from stock. This does not measure agreement with photographs. All seven integrated renders matched the final candidate exactly. Two additional views at the farm showed the vents, service door and folded discharge pipe. Provisional score 56 → 68. The tank outline and rear undercarriage still look simplified.
 
 The harvest scenario passed with the rebuilt panels, archived input and stock body. It covered boarding, forward and reverse travel, harvesting and delivery. The local gallery scenario also drove all 25 road variants.
+
+## Blue pickup rims
+
+Compare the [team dimensions](https://bigfoot-4x4.myshopify.com/pages/bigfoot-19) and [blue truck gallery](https://monstertruck.fandom.com/wiki/Bigfoot_19). The game truck has a different cab and paint scheme. The team lists a 25 inch rim and 43 inch wide tyre. Choosing the corresponding 635 mm bead seat and moving each wheel inward by 135.4 mm brings the outside width from 4125 to 3581 mm. The single shared mesh includes a recessed disc, eight studs, red retaining ring and sixteen ring bolts. Their pattern is an interpretation. The cab still exceeds the reference height by 822 mm. Provisional score 57 → 61.
+
+A first trial left the rubber caps over the new rims. Opening the outer cap exposed the centre but initially dropped the separate tread surface. Preserve every additional surface and the native levels of detail. Bob checked Godot's runtime triangles. Each sampled face assembly has 2784 triangles and no boundary or non-manifold edges. The tyre has 48 intentional boundary edges at the rim. The cockpit restores all twelve original pieces per wheel and the closed tyre.
+
+At rest there were no shell intersections in Blender across 23 front steering positions from −33° to +33° and four roll angles per wheel. Allowing suspension movement exposed five left rear shell triangles without proven clearance. Raised the lower frame transition by 130 mm. For each triangle, test separating directions against the full wheel profile including the rim, rounded outward to 0.1 mm. Maximise the projection over continuous wheel roll and front steering. Allow −360 to +300 mm vertical and ±100 mm longitudinal movement. The smallest certified gap was 45.6 mm at the left rear. This covers the measured jump range and excludes suspension link clearances.
+
+Godot NG 26443087b on Linux. Reviewed five fixed views and two night views with OpenCV difference maps at 960 × 760 on llvmpipe. Recaptured the private menu card on Radeon. Both stock and local course tests passed, including two jumps, twelve checkpoints, prize and save reload. The local run also checked the camera round trip. Stock tread, cushion party and all 25 local gallery drives passed.
+
+### Wheel rendering cost
+
+Held the revised track and frame fixed while switching between the twelve original fittings per wheel with closed tyres and the shared rim with open tyres. Used the integrated Radeon, Linux OpenGL Compatibility, 960 × 760, Weston and Xwayland, VSync off and a fixed 60 Hz simulation step. Seed 74, frozen city, camera field of view 46°, far plane 30 m. Rotate the wheels by 0.04 radians per frame and steer the front pair through a sine cycle of amplitude 0.57 radians. In each view use four ABBA BAAB cycles, then repeat in a fresh process with reversed order. Each block has 12 warmup and 48 measured frames. All four corresponding capture pairs matched across runs.
+
+| View | Draws per frame | FPS forward order | FPS reverse order |
+|---|---:|---:|---:|
+| Front quarter | 500 → 412 | 196.64 → 197.73 | 197.22 → 198.80 |
+| Side | 572 → 484 | 141.65 → 141.75 | 133.77 → 134.33 |
+
+Over 6144 measured frames the pooled rate was 162.00 → 162.69 FPS. Resampling paired eight-block cycles within each view and order 10000 times with NumPy default_rng seed 744 gives a middle 95% change range of −0.23% to +0.96%. The draw reduction is consistent. No reliable FPS increase established. The scripts, timing logs, geometry, comparisons and menu card remain in the private review folder `Tripo-20261231/blue-rims`.

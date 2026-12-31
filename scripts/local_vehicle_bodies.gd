@@ -241,7 +241,9 @@ func fit(game) -> void:
 		if vintage and (game.cabin_wheel.is_ancestor_of(part) or part.name == &"Steering column"):
 			continue
 		if not vintage and game.player_wheels.any(func(w): return w.is_ancestor_of(part)):
-			continue
+			var trim := part.name.begins_with("Wheel hub") or part.name.begins_with("Wheel bolt")
+			if key != "monsterst" or not trim:
+				continue
 		stock.append({"piece":part,"layers":part.layers,"shadow":part.cast_shadow,
 				"notify":part.is_transform_notification_enabled()})
 	# Some hosts have painted tail lights without separate lamp materials.
@@ -360,6 +362,8 @@ func update(game) -> void:
 			control.node.position = control.rest + (control.offset if exterior else Vector3.ZERO)
 		if not monster_wheels.is_empty():
 			for wheel in monster_wheels:
+				wheel.face.visible = exterior
+				wheel.tyre.mesh = wheel.open if exterior else wheel.closed
 				wheel.pivot.scale = wheel.scale if exterior else Vector3.ONE
 				wheel.pivot.set_meta("radius", MONSTER_RADIUS if exterior else wheel.radius)
 			game._pose_monster_axles(game.vehicle_model, game.player_wheels)
@@ -413,9 +417,19 @@ func _fit_monster_truck(game, body: Node3D, mesh: MeshInstance3D) -> void:
 		var rest := carrier.position
 		var radius: float = pivot.get_meta("radius")
 		var radial := MONSTER_RADIUS/radius
-		monster_wheels.append({"pivot":pivot, "radius":radius, "scale":Vector3(1.0922/.96, radial, radial)})
+		var stretch := Vector3(1.0922/.96, radial, radial)
+		var tyre := pivot.find_child("All terrain tire*", true, false) as MeshInstance3D
+		var opened := preload("res://scripts/monster_wheel_face.gd").open_tyre(tyre, pivot, signf(rest.x))
+		var face := MeshInstance3D.new()
+		face.name = "Recessed wheel face"
+		face.mesh = preload("res://scripts/monster_wheel_face.gd").mesh()
+		face.rotation.y = PI if rest.x < 0 else 0.0
+		face.scale = stretch.inverse()
+		pivot.add_child(face)
+		monster_wheels.append({"pivot":pivot, "radius":radius, "scale":stretch, "face":face,
+				"tyre":tyre, "open":opened, "closed":tyre.mesh})
 		controls.append({"node":carrier, "rest":rest,
-				"offset":Vector3(signf(rest.x)*1.38-rest.x, MONSTER_RADIUS-rest.y, 0)})
+				"offset":Vector3(signf(rest.x)*1.2446-rest.x, MONSTER_RADIUS-rest.y, 0)})
 
 	# Taper the lower frame inside the turning circle, leaving the painted
 	# upper body and its lamp coordinates intact. Transform normals by the
@@ -426,11 +440,11 @@ func _fit_monster_truck(game, body: Node3D, mesh: MeshInstance3D) -> void:
 	var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
 	for i in points.size():
 		var v := points[i]
-		if v.y >= 2.0:
+		if v.y >= 2.13:
 			continue
-		var t := clampf((v.y-1.74)/.26,0,1)
-		var width := .70 + .30*t*t*(3.0-2.0*t)
-		var slope := v.x*1.8*t*(1.0-t)/.26
+		var t := clampf((v.y-1.87)/.26,0,1)
+		var width := .50 + .50*t*t*(3.0-2.0*t)
+		var slope := v.x*3.0*t*(1.0-t)/.26
 		points[i].x *= width
 		var n := normals[i]
 		n.x /= width

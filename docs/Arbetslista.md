@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Recess the blue monster truck rims and correct its width](model-reviews/local-bodies.md#blue-pickup-rims). Checked tyre travel, two jumps, cockpit return and the local menu card.
 - [x] [Rebuild the local combine side covers and restore the service hatch](model-reviews/local-bodies.md#combine-side-covers). Checked seven fixed views, two farm views and the assembled dimensions.
 - [x] [Check factory references for sedan trim, combine widths and monster truck tyres](model-reviews/vehicle-dimensions.md#configuration-checks).
 - [x] [Group matching rungs and braces while driving the ladder truck](test-reviews/ladder-station.md#stowed-player-ladder). Saved 120 draws per frame across four Linux replays. All 16 image pairs matched. Timing remained variable.

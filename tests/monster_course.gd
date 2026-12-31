@@ -28,11 +28,27 @@ func verify() -> void:
 			for pivot: Node3D in game.player_wheels:
 				var hub: Vector3 = game.ambulance.to_local(pivot.global_position)
 				if absf(float(pivot.get_meta("radius")) - radius) > .001 or absf(hub.y-radius) > .011 \
-						or absf(absf(hub.x) - (1.48 if cockpit else 1.38)) > .001 \
+						or absf(absf(hub.x) - (1.48 if cockpit else 1.2446)) > .001 \
 						or absf(pivot.scale.x*.96 - (.96 if cockpit else 1.0922)) > .001 \
 						or absf(pivot.scale.y*1.04995 - radius) > .001:
 					fail("Incorrect tyre fit after changing camera")
 					return
+			for wheel in game.local_bodies.monster_wheels:
+				var face: MeshInstance3D = wheel.face
+				var tyre: MeshInstance3D = wheel.tyre
+				assert(face.visible != cockpit and face.get_parent() == wheel.pivot)
+				assert(tyre.mesh == (wheel.closed if cockpit else wheel.open))
+				assert(wheel.closed.get_surface_count() == wheel.open.get_surface_count())
+				assert(wheel.closed.get_faces().size() - wheel.open.get_faces().size() == 46 * 3)
+				for surface in wheel.closed.get_surface_count():
+					assert(wheel.open.surface_get_material(surface) == wheel.closed.surface_get_material(surface))
+				for part in wheel.pivot.find_children("Wheel *", "MeshInstance3D", true, false):
+					assert((part.layers != 0) == cockpit)
+				if not cockpit:
+					assert(face.mesh == game.local_bodies.monster_wheels[0].face.mesh)
+					var bounds: AABB = game.ambulance.global_transform.affine_inverse() * face.global_transform * face.get_aabb()
+					assert(maxf(absf(bounds.position.x), absf(bounds.end.x)) < 1.791)
+					assert(absf(bounds.size.y - .782) < .001)
 		var prior_night: float = game.last_night
 		var prior_flash: bool = game.player_high_beams.visible
 		for state: Vector3 in [Vector3.ZERO, Vector3(.5,0,1.5), Vector3(1,0,3), Vector3(0,1,5), Vector3.ZERO]:
