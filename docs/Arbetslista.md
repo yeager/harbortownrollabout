@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Group the driven road mill’s 181 moving links into five belts](test-reviews/road-mill-belts.md). Linux belt animation CPU time fell 20–33% with mixed frame times.
 - [x] [Recover ambulance roof highlights and verify seven yellow panels in daylight and at night](model-reviews/emergency-fleet.md#ambulance-yellow-paint).
 - [x] [Raise the city bus tyre shoulder guards and verify the imported profile](model-reviews/early-fleet.md#city-bus-kerb-guards). Eight daylight and night views retained the baseline draw and primitive counts.
 - [x] [Group the parked city bus wheel fasteners](test-reviews/station-drive-draws-20261227.md#parked-city-bus-wheel-fasteners). Four depot views saved 58–78 draws with identical RGB captures.

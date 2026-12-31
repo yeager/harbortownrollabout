@@ -4722,7 +4722,9 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 	if not mill_tracks.is_empty():
 		var yaw := previous_pose.basis.z.signed_angle_to(ambulance.basis.z, Vector3.UP)
 		for track: Node3D in mill_tracks:
-			track.advance(distance_travelled + yaw * track.position.x)
+			var travel := distance_travelled + yaw * track.position.x
+			if travel != 0.0:
+				track.advance(travel)
 		if distance_travelled > 0.0001:
 			# The top run carries material toward the discharge hood.
 			mill_drum.rotate_x(delta * TAU * 1.8)
@@ -32157,6 +32159,9 @@ func _load_vehicle_model() -> void:
 		mill_tracks = vehicle_model.find_children("Crawler unit*", "Node3D", false, false)
 		mill_drum = vehicle_model.get_node("Milling drum spindle")
 		mill_conveyor = vehicle_model.get_node("Conveyor slew pivot/Conveyor frame")
+		for track in mill_tracks:
+			track.bind_moving_links()
+		mill_conveyor.bind_moving_links()
 		mill_discharge = work_vehicle_yard.fit_milling_discharge(mill_conveyor.get_node("Discharge hood"))
 	paver_augers.clear()
 	paver_conveyor.clear()

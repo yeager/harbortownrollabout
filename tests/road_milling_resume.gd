@@ -21,6 +21,7 @@ func verify() -> void:
 	game.set_process(false)
 	var car: Node3D = game.ambulance
 	assert(game.mill_tracks.size() == 4)
+	check_belt_links(game)
 	assert(not game.parked_cars[game.ROAD_MILL].visible)
 	var coins: int = game.wallet
 	var original := car.position
@@ -324,3 +325,39 @@ func check_milling_rollers(angles: Dictionary[Node3D, float], radii: Dictionary[
 			quit(1)
 			return false
 	return true
+
+
+func check_belt_links(game: Node3D) -> void:
+	var reference := Node3D.new()
+	game.work_vehicle_yard.build_milling_machine(reference)
+	var loops: Array = game.mill_tracks.duplicate()
+	loops.append(game.mill_conveyor)
+	for loop in loops:
+		var original = reference.get_node(game.vehicle_model.get_path_to(loop))
+		var group: MultiMesh = loop.moving_links
+		assert(loop.links.is_empty() and group.instance_count == original.links.size())
+		assert(group.instance_count == (37 if loop == game.mill_conveyor else 36))
+		var view := loop.find_child("* instances", false, false) as MultiMeshInstance3D
+		assert(view and view.multimesh == group)
+		for part in original.links:
+			assert(part.mesh == group.mesh and part.material_override == view.material_override)
+		if DisplayServer.get_name() == "headless":
+			continue
+		var initial_phase: float = loop.phase
+		var roller_poses: Dictionary[Node3D, Transform3D] = {}
+		for roller in loop.drums + loop.support_rollers:
+			roller_poses[roller] = roller.transform
+		original.advance(initial_phase)
+		for motion in [Vector2.ZERO, Vector2(.48, .13), Vector2(-1.3, -.07), Vector2(9.2, 0)]:
+			var distance: float = motion.x + motion.y * loop.position.x
+			loop.advance(distance)
+			original.advance(distance)
+			for i in group.instance_count:
+				var actual := group.get_instance_transform(i)
+				assert(actual.is_equal_approx(original.links[i].transform))
+				assert(group.custom_aabb.grow(.00001).encloses(actual * group.mesh.get_aabb()))
+		loop.phase = initial_phase
+		loop.advance(0.0)
+		for roller in loop.drums + loop.support_rollers:
+			roller.transform = roller_poses[roller]
+	reference.free()
