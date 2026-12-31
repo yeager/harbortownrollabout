@@ -35,7 +35,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [silverm](https://autocatalogarchive.com/wp-content/uploads/2019/07/Volvo-Range-1988-USA.pdf#page=14) | 80 | 68 | 77 | 60 | 76 | 69 | 60 | Moved both axles and aligned rear lamps. Repair opaque glass and plate lettering. |
 | [turboj](https://www.caranddriver.com/news/a46343396/1978-saab-99-turbo-bring-a-trailer-auction/) | 77 | 64 | 78 | 58 | 67 | 67 | 58 | Restored plates and longer overhangs. Confirm saloon trim and clean side highlights. |
 | [classs](https://www.mecum.com/lots/1159851/1956-chevrolet-bel-air-custom/) | 78 | 65 | 75 | 59 | 71 | 66 | 59 | [Recut the wheel arches and separated paint from trim](#classic-coupe-paint-and-wheel-arches). Refine opaque windscreens and bumper ripples. |
-| [muscleb](https://www.autoevolution.com/news/this-1972-chevy-nova-underwent-a-full-restoration-will-sneak-up-on-you-with-mystery-v8-223551.html) | 76 | 62 | 79 | 57 | 69 | 72 | 57 | Shortened overhangs and raised the driver into the cabin. Replace modern rims and check exhaust alignment. |
+| [muscleb](https://www.autoevolution.com/news/this-1972-chevy-nova-underwent-a-full-restoration-will-sneak-up-on-you-with-mystery-v8-223551.html) | 80 | 72 | 79 | 65 | 76 | 78 | 65 | Recut the arches, fitted stamped wheels and separated enamel from chrome. Blend the old flare texture and check exhaust alignment. |
 | [muscleh](https://www.mecum.com/lots/1159512/1977-pontiac-trans-am-se/) | 77 | 65 | 73 | 58 | 71 | 72 | 58 | Repaired headlamps, plate and seated pose. Improve paint highlights and wheel arch lips. |
 | [truck2](https://classiccardb.com/ford/251140-1956-ford-f100-custom-cab-big-window-original-owner-ca-survivor-034-barn-find-034.html) | 76 | 67 | 78 | 62 | 72 | 65 | 62 | Raised tail lamps and narrowed wheel track. Refine bumper ends and tailgate lettering. |
 
@@ -233,3 +233,13 @@ The [1972 Nova interior](https://journal.classiccars.com/2025/07/31/pick-of-the-
 Lowering the entire driver to clear the roof put the boots below road level. Both local exteriors now use bent knees, higher hips and a closer wheel. The exterior driver rig is scaled to 67% for muscleb and 61% for muscleh, with a further factor of 0.94 for Alma. This remains a visual compromise. Check torso proportions again when revising the cabins.
 
 Compared seven fixed Linux views per body with OpenCV differences. The boots disappeared from beneath both sills. The local gallery test checks both drivers' boot and hair bounds and requires each palm to be within 5 mm of its grip at startup. All 25 local road variants passed the driving scenario. Integration rose from 64 to 72 for both. Materials still set the overall scores.
+
+## Blue coupe wheels
+
+Used the [factory dimensions and track options on page 14](https://news.chevrolet.com/content/dam/company/no_search/heritage-archive-docs/vehicle-information-kits/chevrolet/1972-Chevrolet-Nova.pdf#page=14) and the [six-hole wheel photograph](https://digital.allchevyperformance.com/assets/2024/06/acp-aug2024-rolling-stock-img-11.jpg) in the [steel wheel guide](https://digital.allchevyperformance.com/issue/august-2024hf/history-and-guide-to-chevy-steel-wheels/). Selected the 14 × 6 option for muscleb. Original trim is uncertain. Front and rear tracks changed from 1359.6 mm to 1506.2 and 1498.6 mm respectively. The 352 mm rolling radius and 2819 mm wheelbase remain unchanged.
+
+The private shell has recessed liners and rounded lips. Use the revised shell and menu image together. The original download has uneven openings that cut through the tyres. The shared mesh uses bevelled dark discs to suggest stamped openings. The driven exterior uses a blue paint mask to separate enamel from plated metal. Cockpit view restores the host wheels.
+
+On Linux with Godot NG 26443087b the exported runtime triangles cleared the rolling wheel envelopes by at least 25.0 mm at the front through ±33 degrees and 19.3 mm at the rear. The local driving test checks the four hubs, clearance, material selection and cockpit round trip. Seven fixed OpenCV comparisons showed the repaired front opening and unchanged draw counts. Each wheel now has 1934 triangles, up from 1196. No FPS gain established.
+
+The provisional score rose from 57 to 65. The main remaining material issues are a shadow from the old opening in the front wing texture and blown highlights on the bonnet. The shell still has open boundaries and non-manifold edges.

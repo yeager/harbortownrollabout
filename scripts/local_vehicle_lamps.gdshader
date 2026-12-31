@@ -11,6 +11,7 @@ uniform vec4 rear_indicator;
 uniform vec4 rear_reverse;
 uniform vec4 rear_frame = vec4(0.0);
 uniform bool classic_enamel;
+uniform bool blue_coupe;
 uniform bool roadside;
 uniform sampler2D roadside_panel : source_color, filter_linear_mipmap, repeat_disable;
 uniform bool rally_livery;
@@ -54,6 +55,14 @@ void fragment() {
 	}
 	float side = local.x*2.0-1.0;
 	float x = abs(side);
+	if (blue_coupe) {
+		// Blue enamel and plated trim share a high metallic channel in this scan.
+		float enamel = smoothstep(0.025, 0.12, base.b - base.r);
+		float plated = (1.0 - enamel) * smoothstep(0.72, 0.95, orm.b);
+		METALLIC = mix(0.035, 0.76, plated);
+		ROUGHNESS = mix(ROUGHNESS, clamp(orm.g, 0.29, 0.43), max(enamel, plated));
+		NORMAL_MAP_DEPTH = mix(0.16, 0.075, enamel);
+	}
 	if (classic_enamel) {
 		// The coupe's scan encodes both glazing and plating as metal.
 		// Preserve the two paint colours and recover the washed-out side spear.

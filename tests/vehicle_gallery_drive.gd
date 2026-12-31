@@ -868,13 +868,15 @@ func check_driving(game) -> void:
 				printerr("The local estate needs front and rear ARASH plates")
 				quit(1)
 				return
-			if local_keys[run_index] in ["silverm", "classs"]:
+			if local_keys[run_index] in ["silverm", "classs", "muscleb"]:
 				var corners := {}
 				for wheel: Node3D in game.player_wheels:
 					var hub: Vector3 = game.ambulance.to_local(wheel.global_position)
 					var expected := Vector2(.73025, 1.385)
 					if local_keys[run_index] == "classs":
 						expected = Vector2(.7366, 1.464943) if hub.z < 0.0 else Vector2(.74803, 1.456062)
+					elif local_keys[run_index] == "muscleb":
+						expected = Vector2(.75311, 1.37088) if hub.z < 0.0 else Vector2(.7493, 1.44812)
 					if absf(absf(hub.x) - expected.x) > .0005 or absf(absf(hub.z) - expected.y) > .0005:
 						printerr("Incorrect track or wheelbase for ", local_keys[run_index], " at ", hub)
 						quit(1)
@@ -947,6 +949,12 @@ func check_driving(game) -> void:
 			for cockpit in [false, true, false]:
 				game.cockpit_view = cockpit
 				game.local_bodies.update(game)
+				if local_keys[run_index] == "muscleb":
+					assert(game.local_bodies.coupe_wheels.size() == 4)
+					for wheel in game.local_bodies.coupe_wheels:
+						var expected_mesh: Mesh = wheel.original if cockpit else preload("res://scripts/coupe_wheel.gd").mesh()
+						assert(wheel.node.mesh == expected_mesh)
+						assert(cockpit or is_equal_approx(expected_mesh.get_aabb().size.y, .704))
 				for entry in game.local_bodies.stock:
 					if entry.piece.is_transform_notification_enabled() != (cockpit and entry.notify) \
 							or entry.piece.layers != (entry.layers if cockpit else 0):
@@ -959,13 +967,17 @@ func check_driving(game) -> void:
 				printerr("Incorrect headlight layout on ", local_keys[run_index])
 				quit(1)
 				return
+			if finish.get_shader_parameter("blue_coupe") != (local_keys[run_index] == "muscleb"):
+				printerr("Incorrect coupe paint on ", local_keys[run_index])
+				quit(1)
+				return
 			if finish.get_shader_parameter("classic_enamel") != (local_keys[run_index] == "classs"):
 				printerr("Classic enamel assigned to the wrong exterior on ", tile.text)
 				quit(1)
 				return
 			var truck := local_keys[run_index] in ["fire", "redg9", "redx9", "fireiq"]
-			if truck or local_keys[run_index] == "classs":
-				if not local_wheels_clear(game, truck):
+			if truck or local_keys[run_index] in ["classs", "muscleb"]:
+				if not local_wheels_clear(game, truck or local_keys[run_index] == "muscleb"):
 					printerr("Insufficient wheel clearance on ", local_keys[run_index])
 					quit(1)
 					return

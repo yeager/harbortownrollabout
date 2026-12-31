@@ -112,6 +112,7 @@ const FRONT := {
 var fixed_ladder := false
 var seat_adjustment := 0.0
 var seat_back := 0.0
+var coupe_wheels: Array[Dictionary] = []
 var monster_wheels: Array[Dictionary] = []
 var rolling: Array[Dictionary] = []
 var controls: Array[Dictionary] = []
@@ -165,6 +166,7 @@ func configure(tile: Button, id: int) -> void:
 func fit(game) -> void:
 	fixed_ladder = false
 	stock.clear()
+	coupe_wheels.clear()
 	monster_wheels.clear()
 	rolling.clear()
 	controls.clear()
@@ -203,6 +205,13 @@ func fit(game) -> void:
 				# Both tracks measure 57.5 inches on the 1988 sedan.
 				shift.x = signf(hub.x) * (57.5 * 0.0254 / 2.0) - hub.x
 				shift.z = signf(hub.z) * 1.385 - hub.z
+			elif key == "muscleb":
+				# Optional 14 x 6 steel wheels have different front and rear tracks.
+				var inches := 59.3 if hub.z < 0.0 else 59.0
+				shift.x = signf(hub.x) * (inches * 0.0254 / 2.0) - hub.x
+				var wheel := pivot.find_child("Tire and alloy*", true, false) as MeshInstance3D
+				if wheel:
+					coupe_wheels.append({"node":wheel, "original":wheel.mesh})
 			elif key == "classs":
 				# Factory front and rear tread in inches, measured between tyre centres.
 				var track_inches := 58.0 if hub.z < 0.0 else 58.9
@@ -304,6 +313,7 @@ func fit(game) -> void:
 		elif key == "rtea":
 			finish.set_shader_parameter("rear_frame",_rear_zone(Vector4(155,447,23,22)))
 	finish.set_shader_parameter("classic_enamel",key=="classs")
+	finish.set_shader_parameter("blue_coupe",key=="muscleb")
 	finish.set_shader_parameter("pickup_lamps",key=="monsterst")
 	finish.set_shader_parameter("rear_depth",{"refusev":.91,"gtpy":.78,"rtea":.66,"medkl":.83}.get(key,.895))
 	finish.set_shader_parameter("span",bounds.size)
@@ -363,6 +373,8 @@ func update(game) -> void:
 		shell.visible = exterior
 		for control in controls:
 			control.node.position = control.rest + (control.offset if exterior else Vector3.ZERO)
+		for wheel in coupe_wheels:
+			wheel.node.mesh = preload("res://scripts/coupe_wheel.gd").mesh() if exterior else wheel.original
 		if not monster_wheels.is_empty():
 			for wheel in monster_wheels:
 				wheel.face.visible = exterior

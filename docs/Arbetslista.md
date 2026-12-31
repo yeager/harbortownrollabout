@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit period steel wheels to the blue coupe](model-reviews/local-bodies.md#blue-coupe-wheels). Verified front and rear track, steering clearance and seven fixed views.
 - [x] [Keep both drivers inside the two local coupe footwells](model-reviews/local-bodies.md#coupe-footwells). Checked steering grips, boots and headroom for Axel and Alma.
 - [x] [Recess the blue monster truck rims and correct its width](model-reviews/local-bodies.md#blue-pickup-rims). Checked tyre travel, two jumps, cockpit return and the local menu card.
 - [x] [Rebuild the local combine side covers and restore the service hatch](model-reviews/local-bodies.md#combine-side-covers). Checked seven fixed views, two farm views and the assembled dimensions.

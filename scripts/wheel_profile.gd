@@ -1,0 +1,20 @@
+extends RefCounted
+## Revolve an axial section around X with a colour per band.
+
+static func turn(tool: SurfaceTool, centre: Vector3, sides: int, profile: Array[Vector2], colours: Array[Color]) -> void:
+	for band in profile.size() - 1:
+		var a := profile[band]
+		var b := profile[band + 1]
+		var normal := Vector2(b.y - a.y, a.x - b.x).normalized()
+		tool.set_color(colours[band].srgb_to_linear())
+		for i in sides:
+			var start := Vector3.UP.rotated(Vector3.RIGHT, TAU * i / sides)
+			var end := Vector3.UP.rotated(Vector3.RIGHT, TAU * ((i + 1) % sides) / sides)
+			var points := [centre + Vector3.RIGHT * a.x + start * a.y,
+					centre + Vector3.RIGHT * a.x + end * a.y,
+					centre + Vector3.RIGHT * b.x + start * b.y,
+					centre + Vector3.RIGHT * b.x + end * b.y]
+			var order := [2, 1, 3] if a.y == 0 else ([0, 1, 2] if b.y == 0 else [0, 1, 2, 2, 1, 3])
+			for corner in order:
+				tool.set_normal(Vector3.RIGHT * normal.x + (start if corner % 2 == 0 else end) * normal.y)
+				tool.add_vertex(points[corner])
