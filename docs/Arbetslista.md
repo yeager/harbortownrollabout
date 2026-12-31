@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit the yellow coupe cabin](model-reviews/local-bodies.md#yellow-coupe-cabin). Verify headroom, six panes, steering grip and revised floor clearance.
+- [ ] Reduce the yellow coupe's steering wheel draw calls and repeat the city replay on an idle Radeon. Clean up the bonnet and rear paint.
 - [x] [Fit the graphite sedan cabin](model-reviews/local-bodies.md#graphite-electric-sedan) with transparent windows, a working steering wheel and a new city preview.
 - [ ] Reduce the graphite sedan’s extra draw calls and retest rear views on an idle Radeon. Clean up the bright pillars and lower sills.
 - [x] [Refit the shared luxury SUV](model-reviews/local-bodies.md#shared-luxury-suv). Check civilian passengers, both steering rigs, lined arches, tyre sizes and police roof bar.

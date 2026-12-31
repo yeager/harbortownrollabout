@@ -51,7 +51,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [crew](#crew-cab-pickup) | 79 | 75 | 74 | 68 | 74 | 82 | 68 | Separate windows, steering gear and matching plates. Improve the arch trim and glass reflections. |
 | [pearl](#pearl-electric-sedan) | 82 | 76 | 77 | 69 | 69 | 83 | 69 | [Rebuilt cabin and glazing](#pearl-cabin). Refine the older rear lamp outline and front arch lips. |
 | [graphite](#graphite-electric-sedan) | 85 | 78 | 77 | 69 | 77 | 85 | 69 | Eight transparent panes and a fitted interior. Refine the bright pillars, baked paint highlights and jagged sill edges. |
-| [citrine](#yellow-track-coupe) | 82 | 70 | 77 | 63 | 74 | 81 | 63 | Corrected the front width and plate, fitted staggered wheels. Refine the opaque glazing, creased bonnet and rear paint. |
+| [citrine](#yellow-track-coupe) | 82 | 76 | 77 | 69 | 76 | 85 | 69 | Fitted six clear panes, bucket seats and the steering wheel. Refine the creased bonnet, lower arch edges and rear paint. |
 | [bluewing](#striped-track-coupe) | 85 | 76 | 84 | 68 | 78 | 80 | 68 | Separate silver and blue body. Improve the bumper highlights, stripe edges and glass. |
 | [slate](#grey-sports-sedan) | 83 | 72 | 77 | 64 | 74 | 79 | 64 | Rebuilt arches, wheels and lamp zones. Improve opaque glazing, bonnet highlights, blank plates and the front badge recess. |
 | [hatch](#classic-red-hatchback) | 81 | 73 | 77 | 66 | 75 | 78 | 66 | Fitted split-material cross-spoke wheels and four headlights. Improve the windscreen, side opening and lower arch returns. |
@@ -700,9 +700,17 @@ Run the isolated pickup with identical passenger seeds in ABBA BAAB order on Lin
 
 The third body on card 13 retains the previous two choices. Use the [manufacturer drawings, page 4](https://www.press.bmwgroup.com/france/article/attachment/T0317563FR/461206#page=4) for the front and rear overhangs of 860 and 1077 mm and the tracks of 1617 and 1605 mm. The [wheel guide, page 7](https://www.bmw.com/content/dam/bmw/marketAU/bmw_com/all-models/specification_guide_2021/August/BMW_M4_Coupe_Specification_Guide-G82.pdf.asset.1629454606360.pdf#page=7) shows the dark double-spoke finish and 275/35 R19 front and 285/30 R20 rear tyres. The shared cross-spoke design approximates those wheels.
 
-The front fenders were too narrow relative to the rear. Widened the shoulders without expanding the mirrors, removed the baked wheels, installed four liners and cleared the mirrored text, badges and duplicate plate. The exterior still has opaque glass and uses the existing cockpit. Bob reports 90 non-manifold body edges. The twelve fixed camera comparisons retain 98.75–100% silhouette overlap after the changes. This measures the extent of the edit, not photographic likeness.
+The front fenders were too narrow relative to the rear. Widened the shoulders without expanding the mirrors, removed the baked wheels, installed four liners and cleared the mirrored text, badges and duplicate plate. The first exterior retained opaque glass and the existing cockpit. Bob reported 90 non-manifold body edges at that stage. The twelve fixed camera comparisons retain 98.75–100% silhouette overlap after the changes. This measures the extent of the edit, not photographic likeness.
 
 Godot NG 26443087b on Linux passed 37 road choices from the menu. Both drivers retained hand contact and roof clearance. Checked the swept tyre volume through 33 degrees of steering, separate front and rear sizes, axle positions and restoration of the host wheels in cockpit view. At 480 × 380 the headlamps changed 452 and 453 pixels, brakes 613 and 608, reverse 60 on each side and a single indicator 144 on the selected side.
+
+### Yellow coupe cabin
+
+The [coupe gallery](https://www.completecar.ie/car-news/article/10417/2021-BMW-M4-Coupe-image-gallery) and [bucket seat reference](https://www.autoscout24.ch/de/d/bmw-m4-competition-xdrive-coupe-20869588) guided the window outline and bolstered seat design. Bob produced the cabin around the measured steering centre at (−347, 865, −250) mm. Six panes replace opaque sections of the shell. The first cabin floor reached the rear tyre clearance margin. Moving its back edge from 1,116 to 1,057 mm cleared both wheels without moving the hubs. The stock cockpit remains available.
+
+Meshoptimizer reduced the shell from 42,879 to 35,105 triangles including the new cabin and liners. Reordering preserved every oriented triangle and vertex attribute. The GLB validator reported one tangent generation warning and zero errors. OpenCV outer contour IoU including glass was at least 0.99961 across six fixed Godot NG views versus the previous body. The gallery checks both drivers' forward and side sightlines, headroom and hand contact, plus steering and wheel clearance. The menu uses a new daylight road capture.
+
+In a Linux llvmpipe Compatibility replay at 960 × 760, the installed mesh used 60,609 primitives versus 67,951 and 92 draw calls versus 87. Four interleaved blocks per version per view used eight warm-up frames and twenty measured frames each. Median block frame time changed from 34.79 to 28.14 ms front three-quarter and 30.48 to 29.54 ms rear three-quarter. Shared CPU load varied. These isolated software results cannot establish city FPS or hardware performance.
 
 ### Triangle order on the yellow coupe
 
