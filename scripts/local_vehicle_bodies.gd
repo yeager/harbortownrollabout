@@ -16,7 +16,7 @@ const BODIES := {
 	0: ["medkl"], 2: ["fire", "redg9", "redx9"], 3: ["x5"],
 	6: ["e30"], 8: ["orange", "turboj"], 9: ["graphite", "pearl"], 12: ["patrol", "x5"], 13: ["wing", "bluewing", "citrine"],
 	17: ["monsterst"], 21: ["gtpy", "rtea"], 27: ["rallyec"],
-	7: ["car1w", "silverm"], 19: ["classs"], 81: ["muscleb", "muscleh", "blower", "closedhood"], 82: ["truck2"],
+	7: ["car1w", "silverm"], 19: ["classs"], 81: ["muscleb", "muscleh", "blower", "closedhood", "stripes"], 82: ["truck2"],
 	24: ["refusev"], 26: ["crew"], 53: ["vanp", "vang"],
 	30: ["wagon"], 36: ["fireiq"], 45: ["sun"], 69: ["hatch"], 72: ["slate"], 84: ["red"],
 }
@@ -27,6 +27,7 @@ var folder := OS.get_environment("HARBORTOWN_VEHICLE_BODIES") if OS.has_feature(
 const REAR_LAMPS := {
 	"citrine": [0, Vector4(223,276,66,8), Vector4(301,247,11,13), Vector4(189,253,17,6)],
 	"bluewing": [0, Vector4(262,251,35,42), Vector4(180,259,26,30), Vector4(126,401,21,12)],
+	"stripes": [0, Vector4(257,284,31,30), Vector4(317,284,11,30), Vector4(282,449,17,20)],
 	"closedhood": [0, Vector4(190,338,69,12), Vector4(284,338,19,10), Vector4(225,487,15,12)],
 	"blower": [0, Vector4(181,315,75,12), Vector4(283,315,23,11), Vector4(229,469,14,12)],
 	"crew": [0, Vector4(267,306,17,25), Vector4(267,266,16,10), Vector4(267,344,17,8)],
@@ -70,6 +71,7 @@ static func _rear_zone(rect: Vector4) -> Vector4:
 const HEADLAMPS := {
 	"citrine": Vector4(.592,.418,.139,.035),
 	"bluewing": Vector4(.595,.434,.132,.043),
+	"stripes": Vector4(.805,.455,.079,.062),
 	"closedhood": Vector4(.69,.352,.055,.048),
 	"blower": Vector4(.65,.426,.057,.046),
 	"crew": Vector4(.575,.51,.099,.039),
@@ -108,6 +110,7 @@ const HEADLAMPS := {
 const FRONT := {
 	"citrine": Vector2(.759,.446),
 	"bluewing": Vector2(.642,.27),
+	"stripes": Vector2(.48,.272),
 	"closedhood": Vector2(.677,.123),
 	"blower": Vector2(.62,.178),
 	"crew": Vector2(.69,.49),
@@ -291,7 +294,7 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	var track_coupe := key in ["bluewing", "citrine"]
 	var electric := key in ["graphite", "pearl"]
 	var sports_sedan := key == "slate"
-	var long_coupe := key in ["blower", "closedhood"]
+	var long_coupe := key in ["blower", "closedhood", "stripes"]
 	var period_coupe := long_coupe or key in ["muscleb", "muscleh"]
 	var hatch := key == "hatch"
 	var red_coupe := key == "e30" and mesh.name == &"Red cross-spoke coupe"
@@ -351,6 +354,9 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 				var rims := preload("res://scripts/coupe_wheel.gd")
 				if key == "muscleh":
 					inches = 61.2 if hub.z < 0.0 else 60.3
+				elif key == "stripes":
+					inches = 58.0
+					shift.z = signf(hub.z) * 1.3715 - hub.z
 				elif long_coupe:
 					inches = 59.5 if hub.z < 0.0 else 59.2
 					shift.z = signf(hub.z) * 1.486 - hub.z
@@ -371,7 +377,7 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	var vintage := key == "rtea" and _fit_vintage_wheels(game, body)
 	seat_back = .19 if period_coupe else {"hatch": .09, "classs": .25}.get(key,0.0)
 	seat_adjustment = {
-		"slate": -.015, "hatch": -.064, "classs": -.20, "closedhood": -.012, "blower": -.012, "muscleb": -.012, "muscleh": -.046, "truck2": -.235,
+		"slate": -.015, "hatch": -.064, "classs": -.20, "stripes": -.025, "closedhood": -.012, "blower": -.012, "muscleb": -.012, "muscleh": -.046, "truck2": -.235,
 		"car1w": -.09, "silverm": -.06,
 		"monsterst": -.085, "vanp": -.10, "wagon": -.13, "rallyec": -.14, "red": -.255,
 		"x5": -.13, "e30": -.065, "turboj": -.166, "orange": -.058, "patrol": -.055,
@@ -436,7 +442,7 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 				continue
 		if key == "refusev" and part.find_parent("LoadingCombPivot"):
 			continue
-		if not prepared and (vintage or glazed_classic or glazed_tractor) and (game.cabin_wheel.is_ancestor_of(part) or part.name == &"Steering column"):
+		if not prepared and (vintage or glazed_classic or glazed_tractor or key == "stripes") and (game.cabin_wheel.is_ancestor_of(part) or part.name == &"Steering column"):
 			continue
 		if not vintage and game.player_wheels.any(func(w): return w.is_ancestor_of(part)):
 			var trim := part.name.begins_with("Wheel hub") or part.name.begins_with("Wheel bolt")
@@ -824,6 +830,7 @@ static func _body_finish(key: String, mesh: MeshInstance3D, mat: StandardMateria
 		coating.set_shader_parameter("skyline", load("res://environment/portland_landing_pad.exr"))
 	coating.set_shader_parameter("blue_coupe",key=="muscleb")
 	coating.set_shader_parameter("black_coupe",key=="muscleh")
+	coating.set_shader_parameter("striped_fastback",key=="stripes")
 	coating.set_shader_parameter("round_tail_pair",key=="bluewing")
 	coating.set_shader_parameter("pickup_lamps",key=="monsterst")
 	coating.set_shader_parameter("rear_depth",{"refusev":.854 if glazed_loader else .91,"gtpy":.78,"rtea":.66,"medkl":.83}.get(key,.895))

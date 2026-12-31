@@ -4,14 +4,14 @@ The local source launcher looks for a private Vehicle-body-reviews/Road director
 
 ## Replacement cards
 
-The local gallery offers 37 fitted road choices across 24 cards. All 24 cards drop their original exterior from selection when the local replacement is available. The arrow appears only when at least two choices remain. Each fitted road GLB needs a matching PNG.
+The local gallery offers 38 fitted road choices across 24 cards. All 24 cards drop their original exterior from selection when the local replacement is available. The arrow appears only when at least two choices remain. Each fitted road GLB needs a matching PNG.
 
 | Local menu | Cards |
 | --- | --- |
 | Single replacement | Ambulance, Pickup truck, Monster truck, Classic cruiser, Rally coupe, Family hatchback, Family sedan, Classic pickup, Luxury SUV, Sports sedan, Garbage truck, Family estate, Ladder truck, Supercar, V12 grand tourer |
 | Multiple local choices without the original | Electric sedan, Fire engine, Police SUV, Track coupe, Camper van, Classic estate, Classic fastback, Farm tractor, Muscle coupe |
 
-Vehicle IDs, favorites, save files, physics and missions stay on the host. A card with no usable local pair keeps its original preview and vehicle. The original assets also supply the cockpit, equipment locker and certain winter implements. The station display and emergency response SUV use the default local patrol shell. Other parked vehicles and traffic retain their original meshes.
+Vehicle IDs, favorites, save files, physics and missions stay on the host. A card with no usable local pair keeps its original preview and vehicle. The original assets also supply the cockpit, equipment locker and certain winter implements. The station display and emergency response SUV use the default local patrol shell. The [parking system](#background-parking-bay-assembly) fits supported bays separately. Traffic retains its original meshes.
 
 Godot NG 26443087b on Linux passed the picture menu drive for all 34 local choices and a separate run with local bodies disabled for 86 road IDs and three special activities. Each driven local wheel must have visible mesh geometry covering at least 85% of its nominal diameter during the forward roll check. The Swedish emergency tab at 960 × 760 showed the ambulance without a body switch and retained the fire and police switches. This verifies selection and wheel attachment. Verify cabin fit, lamp placement and dimensions separately for each model.
 
@@ -46,6 +46,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [red](https://www.iconicauctioneers.com/1995-bmw-850-csi-rec12760-1-silverston-0823) | 80 | 72 | 78 | 64 | 76 | 72 | 64 | Rebuilt light clusters and lowered driver. Improve opaque windows. |
 | [helicopter](https://www.aftonbladet.se/nyheter/a/0VlnK2/helikopter-forsvunnen-sju-ombord) | 78 | 73 | 81 | 65 | 75 | 72 | 65 | Removed baked blades and retained both animated rotors. Correct mirrored tail marks and check lamp mounts. |
 | [blower](#supercharged-coupe) | 85 | 76 | 82 | 67 | 77 | 81 | 67 | Fitted dark panels, period wheels and four headlights. Improve the windscreen reflections and underside. |
+| [stripes](#striped-fastback) | 87 | 76 | 81 | 68 | 75 | 86 | 68 | Clean the sill trim, improve glass and match the alloy wheel pattern. |
 | [closedhood](#closed-hood-coupe) | 86 | 74 | 81 | 66 | 76 | 81 | 66 | Separate recessed bonnet, antenna and lamp layout. Refine the arch trim and glass. |
 | [crew](#crew-cab-pickup) | 79 | 70 | 72 | 61 | 71 | 77 | 61 | Working host wheels and separate lamp zones. Rebuild opaque windows, arch lips and blank plates. |
 | [pearl](#pearl-electric-sedan) | 82 | 70 | 77 | 62 | 69 | 80 | 62 | Separate silver wheels, lined arches and working lamps. Refine the opaque glazing and older rear lamp outline. |
@@ -718,7 +719,7 @@ This restores the gallery choices and the active vehicle on foot or behind the w
 
 The optional editor fleet now fills visible parking bays in camera-distance order. A single worker decodes a GLB at a time. The main thread checks the selected key, bay visibility and distance culling again before installing the result. Unavailable bodies leave the existing vehicle usable. The game keeps the original host, door location, collision footprint and save ID. On entry, the driving rig uses its own steering and lights. Specialist rigs remain separate.
 
-Use the private gallery driving scenario with `-- --local-bodies`. Check that loading the 18 parked cars leaves the active player model and its wheel nodes unchanged. Exercise all 37 road choices. In a separate graphical comparison, align each of the 28 supported variants with its driving rig and compare front and rear views. All 112 hub positions agreed within 1 mm. Capture differences include the driver and idle lamp state. The private checks do not qualify these assets for public distribution.
+Use the private gallery driving scenario with `-- --local-bodies`. Check that loading the 18 parked cars leaves the active player model and its wheel nodes unchanged. Exercise all 38 road choices. In a separate graphical comparison, align each of the 28 supported variants with its driving rig and compare front and rear views. All 112 hub positions agreed within 1 mm. Capture differences include the driver and idle lamp state. The private checks do not qualify these assets for public distribution.
 
 ### Main thread assembly cost
 
@@ -771,3 +772,15 @@ In the full city, enable all 18 bays and shadows and compare just the primary pa
 Frame times varied even at identical primitive counts. Both the shorter ABBA pass and the longer run reduced primitives in the same three views. The police SUV frame-time change reversed sign. These software measurements establish a geometry reduction and faster background preparation. Overall city FPS on the Radeon and Windows performance still need measurement.
 
 The local gallery scenario verified 18 occupied bays and exercised all 37 road choices through selection, motion, steering, braking and reverse. With the parking hook registered, unmarked imports retained 27 paint maps at 2048 pixels wide and one at 1536.
+
+## Striped fastback
+
+The fifth local choice on the muscle coupe card uses the [1967 GT500 dimensions](https://www.ultimatecarpage.com/spec/204/Ford-Shelby-Mustang-GT500.html), [period specifications](https://www.1967shelbyresearch.com/reference/1967-shelby-gt-specifcations.asp) and [road test](https://www.caranddriver.com/reviews/a15142285/1967-ford-mustang-shelby-gt500-road-test/) as family references. The low driving lights and spoiler follow the [custom body](https://www.classicdriver.com/de/car/ford/mustang/1967/706184). The [period inboard lights](https://rmsothebys.com/auctions/as13/lots/r122-1967-shelby-gt500/) differ from this conversion.
+
+Scaling the download by length alone produced a 2,015 mm wide, 1,412 mm tall car. The fitted shell measures 4,740 × 1,801 × 1,311 mm. The wheel pivots give a 2,743 mm wheelbase and 1,473 mm tracks. Separate rolling wheels replace the static tyres. Liners close the arches. The driver sits lower and keeps the moving steering wheel. Both sides have two brake cells, an outer indicator and a round reversing light.
+
+Mesh simplification and rebaking colour, normal and metallic/roughness maps reduced a 4,961,632-triangle source to a 49,055-triangle fitted shell including liners. The GLB validator reported one warning about runtime tangent generation and zero errors. In twelve fixed Linux Radeon views, alpha-mask intersection over union against the dense fitted version ranged from 0.99157 to 0.99848. This measures simplification fidelity only. The visual score still reflects uneven lower trim, window edges and wheel design.
+
+Godot NG 26443087b on Linux prepared 18 parking bays and passed selection, driving, steering, braking and reverse for all 38 installed choices. The fastback checks include both drivers, wheel clearance and the four pivot positions. The city thumbnail uses the clear side of the street by the pizzeria.
+
+In a separate isolated vehicle replay, alternate the dense fitted shell and installed shell in ABBA BAAB order. Use Linux llvmpipe with eight workers at 960 × 760, settle eight frames and measure 24 frames per view per block. Median block means fell from 69.46 to 25.33 ms at the front three-quarter angle and from 68.88 to 22.85 ms at the rear three-quarter angle. The renderer reported 551,595 and 65,371 primitives per frame respectively for the dense and installed versions. These timings apply only to this vehicle comparison. Full city Radeon and Windows performance remain unverified.

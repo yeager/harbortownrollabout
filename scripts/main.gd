@@ -41802,6 +41802,7 @@ func _refresh_ui() -> void:
 				match low_body:
 					"hatch": stature = .72
 					"slate": stature = .80
+					"stripes": stature = .64
 					"muscleb", "blower", "closedhood": stature = .67
 					_: stature = .61
 				if play_as_alma:

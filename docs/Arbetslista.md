@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit the striped fastback to the muscle coupe card](model-reviews/local-bodies.md#striped-fastback). Verify the four wheel pivots, driver clearance, lights and 38 local driving choices.
 - [x] [Restore local vehicle choices per checkpoint and profile](model-reviews/local-bodies.md#restoring-local-vehicle-choices). Verify the selected picture, counter, parked coupe and re-entry.
 - [x] [Keep 28 local body choices visible after parking](model-reviews/local-bodies.md#parking-a-fitted-road-vehicle). Test cockpit and exterior parking, exit and re-entry.
 - [x] [Check mesh ordering on 35 road choices](model-reviews/local-bodies.md#fleet-mesh-replay). Retain the 16 files with faster frames in both views and identical captures.

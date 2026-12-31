@@ -15,6 +15,7 @@ uniform bool conversion_van;
 uniform sampler2D skyline : source_color, filter_linear, repeat_enable;
 uniform bool blue_coupe;
 uniform bool round_tail_pair;
+uniform bool striped_fastback;
 uniform bool black_coupe;
 uniform bool roadside;
 uniform bool pumper;
@@ -245,6 +246,12 @@ void fragment() {
 			bool brake = inside_lens(rear,rear_glass);
 			bool indicator = inside_lens(rear,rear_indicator);
 			bool reverse = inside_lens(rear,rear_reverse);
+			if (striped_fastback) {
+				// Three vertical red cells per side with a separate lower reversing pod.
+				float column = abs(rear.x - rear_glass.x);
+				brake = brake && abs(column-0.05) < 0.026;
+				reverse = length((rear-rear_reverse.xy)/rear_reverse.zw) < 1.0;
+			}
 			if (round_tail_pair) {
 				brake = length((rear - rear_glass.xy) / rear_glass.zw) < 1.0;
 				indicator = length((rear - rear_indicator.xy) / rear_indicator.zw) < 1.0;
@@ -322,10 +329,14 @@ void fragment() {
 			}
 			vec2 uv = vec2(dx,local.y-headlamps.y)/headlamps.zw;
 			float focus = max(0.0,1.0-dot(uv,uv));
+			if (striped_fastback) {
+				vec2 lower = (vec2(lateral,local.y)-vec2(.105,.273))/vec2(.071,.064);
+				focus = max(focus,1.0-dot(lower,lower));
+			}
 			EMISSION = vec3(1.0,0.94,0.84)*front_beam*focus*(0.24+0.46*focus);
 		}
 		if (lamps.z*side > 0.0 && local.z > signal_depth.x && local.z < signal_depth.y) {
-			vec2 signal_uv = (vec2(lateral,local.y)-front_glass)/vec2(0.039,0.011);
+			vec2 signal_uv = (vec2(lateral,local.y)-front_glass)/vec2(0.039,striped_fastback ? .028 : .011);
 			if (dot(signal_uv,signal_uv) < 1.0) {
 				EMISSION = vec3(2.5,0.83,0.02);
 			}
