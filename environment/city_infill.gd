@@ -427,6 +427,8 @@ func build(city: Node3D) -> void:
 			for x in [-5.7, 5.7]: _young_tree(lot, Vector3(x, 0, -5.7), palette, city)
 		lot.finish()
 		if site.kind == "salon":
+			var windows := lot.get_node("Infill apartment panes") as MeshInstance3D
+			windows.set_instance_shader_parameter("residential_interior", true)
 			var panels := lot.get_node("Infill balcony glass") as MeshInstance3D
 			panels.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for bounds: AABB in lot.buildings: city.building_bounds.append(lot.global_transform * bounds)

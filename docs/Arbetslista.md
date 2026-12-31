@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Light the apartments above Venue](model-reviews/venue-whole-building-20261227.md#residential-window-lighting). Compare six day and night views and check access.
+- [ ] Vary the rooms behind the Venue glazing and review street reflections on the balcony panels.
 - [x] [Transfer temporary parking parts instead of copying them twice](test-reviews/parked-branch-transfer.md). Check 20 fitted bodies, 40 render pairs and two driving runs.
 - [x] [Restore the grey sports sedan registration and smooth its paint](model-reviews/local-bodies.md#grey-sports-sedan). Verify six views and replace the menu portrait.
 - [ ] Fit transparent windows to the grey sedan and blend the badge recess and boot trim.

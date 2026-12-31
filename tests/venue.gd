@@ -60,14 +60,27 @@ func run() -> void:
 	var lamps := shell.get_surface_override_material(lamp_slot) as StandardMaterial3D
 	var original := shell.mesh.surface_get_material(lamp_slot) as StandardMaterial3D
 	assert(lamps != original and lamps.emission_enabled and original.emission_energy_multiplier > 1.0)
+	var windows := lot.get_node("Infill apartment panes") as MeshInstance3D
+	assert(windows.get_instance_shader_parameter("residential_interior") == true)
+	var rooms := windows.get_active_material(0) as ShaderMaterial
+	assert(rooms == game.city_infill.apartment_glass)
+	var occupancy: PackedVector2Array = windows.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV2]
+	var lit := 0
+	for corner in occupancy:
+		assert(corner.x >= 0.0, "Residential windows must not use shop entrance decals")
+		if corner.y > 0.0:
+			lit += 1
+	assert(lit == 21 * 4 and occupancy.size() == 43 * 4)
 	var energy := original.emission_energy_multiplier
 	game.city_infill.update_lights(.525)
+	assert(is_equal_approx(rooms.get_shader_parameter("night"), .5))
 	assert(is_equal_approx(steps.get_shader_parameter("lamp_light"), .5))
 	assert(is_equal_approx(lamps.emission_energy_multiplier, energy * .5))
 	for mode in [1, 0]:
 		game.time_mode = mode
 		game._update_daylight(0)
 		var spill: float = stone.get_shader_parameter("window_light")
+		assert(is_equal_approx(rooms.get_shader_parameter("night"), spill))
 		assert(is_equal_approx(steps.get_shader_parameter("lamp_light"), spill))
 		assert(is_equal_approx(lamps.emission_energy_multiplier, energy * spill))
 		assert(original.emission_energy_multiplier == energy)

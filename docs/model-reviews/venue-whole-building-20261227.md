@@ -231,3 +231,15 @@ The supplied night photograph shows dark-framed glass balconies above the salon.
 Godot NG 26443087b on Linux with llvmpipe Compatibility at 960 × 760 recorded 127 → 128, 99 → 100, 91 → 92, 114 → 115, 79 → 80 and 51 → 52 draws. The ten double-sided panes share one transparent batch with shadows disabled. The wing now uses seven batches and 2,530 triangles excluding decorations. These counts establish no frame rate improvement. The Venue scenario checks the 20 glass triangles against the ten openings, the channels, posts, materials and approach paths.
 
 Detail rises to 70 and likeness to 65. Shape 70, colour 70, materials 60 and integration 70 keep the provisional rating at **60/100**. The glass still lacks reflections of the surrounding street and the repeated rear windows remain simplified.
+
+## Residential window lighting
+
+In the supplied night photograph, warm window light breaks up the dark storeys behind the salon. [Mikael Olsson's HG7 photographs](https://divisare.com/projects/496568-dinelljohansson-mikael-olsson-hg7) show residential glazing behind deep balconies. The [Årstid floor lamp](https://www.ikea.co.id/en/products/luminaires/floor-lamps/arstid-art-00321317) informed the tapered shade and thin stem. The room layouts are invented.
+
+The apartment pane shader now projects a wall behind the near curtain and blind. Light colour and lamp position vary with the existing blind layout. The first pass left the shades suspended. The retained revision adds stems that fade below pixel scale. Only the Venue residential batch enables this effect. Of 43 glazed openings, 21 have warm interiors at night. These are shallow shader interiors with no new room geometry, dynamic lights or street reflections.
+
+[Six comparisons](../verification/venue-residential-light.jpg) show the original, revised view and OpenCV absolute difference. Six fixed cameras ran by day and night on Godot NG 26443087b, Linux Compatibility with llvmpipe at 960 × 760. All twelve draw counts matched, with seven wing batches and 2,530 triangles. The additional fragment work has no measured GPU timing yet.
+
+From local (−3, 10, 7) looking at (0.4, 8, −2) with 48° vertical field of view, a lit pane at night changed from mean RGB (95, 78, 91) to (185, 151, 113) in the 33 × 25 pixel patch starting at (215, 426). The unlit pane above stayed blue at (18, 50, 85) in the 50 × 60 patch starting at (145, 80). The Venue test checks occupancy, dusk, day and night settings and all 96 approach points. The infill access test retained clearance for 39 destinations.
+
+Materials rise from 60 to 65 for improved depth, fabric response and warm illumination. Shape 70, detail 70, colour 70, likeness 65 and integration 70 give **65/100** overall. The repeated room layouts and missing street reflections remain visible.
