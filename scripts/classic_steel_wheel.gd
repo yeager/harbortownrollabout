@@ -10,6 +10,7 @@ const TYRE := Color("28282b")
 const EDGE := Color("343437")
 
 static var shared: ArrayMesh
+static var pickup_wheel: ArrayMesh
 
 
 static func mesh() -> ArrayMesh:
@@ -44,3 +45,23 @@ static func mesh() -> ArrayMesh:
 		Profile.vent(tool, angle + PI / 5, Vector2(.060, .151), .22, Color("101114"), SHADE)
 	shared = Profile.commit_surface(tool, shared, .48, .34)
 	return shared
+
+
+## Domed cap, dished rim and thin ivory sidewall on a 373 mm rolling radius.
+static func stepside() -> ArrayMesh:
+	if pickup_wheel:
+		return pickup_wheel
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	Profile.turn(tool, Vector3.ZERO, 36, [
+		Vector2(.126, 0), Vector2(.118, .067), Vector2(.10, .105),
+		Vector2(.078, .119), Vector2(.056, .122), Vector2(.046, .148),
+		Vector2(.045, .18), Vector2(.089, .193), Vector2(.092, .208),
+		Vector2(.097, .238), Vector2(.10, .253), Vector2(.101, .276),
+		Vector2(.099, .307), Vector2(.082, .356), Vector2(.061, .373),
+		Vector2(-.061, .373), Vector2(-.09, .345), Vector2(-.101, .278),
+		Vector2(-.08, .196), Vector2(-.063, 0)
+	], [LIP, PAINT, SHADE, WELL, Color("536471"), WELL, SHADE, LIP, TYRE,
+		EDGE, Color("e4dfce"), TYRE, EDGE, TYRE, TYRE, TYRE, EDGE, TYRE, WELL])
+	pickup_wheel = Profile.commit_surface(tool, null, .22, .52)
+	return pickup_wheel

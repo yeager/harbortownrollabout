@@ -1408,7 +1408,21 @@ func check_driving(game) -> void:
 				printerr("Check wheel clearance and liners on ", local_keys[run_index])
 				quit(1)
 				return
-			if fitted_car or long_coupe or striped_fastback or local_keys[run_index] in ["silverm", "classs", "muscleb", "muscleh"]:
+			if local_keys[run_index] == "truck2":
+				var stepside := game.local_bodies.shell.find_child("Stepside pickup", true, false) as MeshInstance3D
+				if stepside:
+					var fitted_box: AABB = (game.ambulance.global_transform.affine_inverse() * stepside.global_transform) * stepside.get_aabb()
+					assert(absf(fitted_box.size.z - 4.801) < .001 and absf(fitted_box.size.x - 1.930) < .001)
+					assert(absf(fitted_box.end.y - 1.918) < .001)
+					assert(local_wheels_clear(game, true, true, .10, .401))
+					for pivot: Node3D in game.player_wheels:
+						var steel := pivot.get_node("Domed steel wheel") as MeshInstance3D
+						assert(steel.is_visible_in_tree() and steel.layers != 0)
+						var hub: Vector3 = game.ambulance.to_local(pivot.global_position)
+						var cap: Vector3 = game.ambulance.to_local(steel.to_global(Vector3(.126, 0, 0)))
+						assert(absf(cap.x) > absf(hub.x) + .12)
+						assert(absf(steel.get_aabb().size.y * .5 - pivot.get_meta("radius")) < .001)
+			if fitted_car or long_coupe or striped_fastback or local_keys[run_index] in ["truck2", "silverm", "classs", "muscleb", "muscleh"]:
 				var corners := {}
 				for wheel: Node3D in game.player_wheels:
 					var hub: Vector3 = game.ambulance.to_local(wheel.global_position)
@@ -1431,6 +1445,8 @@ func check_driving(game) -> void:
 						expected = Vector2(.7185 if hub.z < 0.0 else .720, 1.2585)
 					elif saloon:
 						expected = Vector2(.705 if hub.z < 0.0 else .715, 1.2365)
+					elif local_keys[run_index] == "truck2":
+						expected = Vector2(.706, 1.397)
 					elif local_keys[run_index] == "classs":
 						expected = Vector2(.7366, 1.464943) if hub.z < 0.0 else Vector2(.74803, 1.456062)
 					elif striped_fastback:
@@ -1754,6 +1770,10 @@ func check_driving(game) -> void:
 				printerr("Check tractor roof clearance, glass and steering grip")
 				quit(1)
 				return
+		if not local_keys.is_empty() and local_keys[run_index] == "truck2":
+			var pickup_cab := game.vehicle_model.find_child("Stepside pickup", true, false) as MeshInstance3D
+			if pickup_cab:
+				assert(check_driver_glazing(game, pickup_cab, "Steering rim"))
 		if not local_keys.is_empty() and local_keys[run_index] == "silverm":
 			var sedan := game.vehicle_model.find_child("Glazed silver sedan", true, false) as MeshInstance3D
 			if sedan:
@@ -4107,6 +4127,13 @@ func check_driver_glazing(game, cab: MeshInstance3D, rim_name: String, glass_sur
 		if game.vehicle_index == game.DAM_PICKUP or cab.name == &"Glazed silver sedan":
 			# The driver's headrest blocks a straight rearward ray.
 			directions = [Vector3.FORWARD, Vector3.LEFT, Vector3.RIGHT]
+		elif game.vehicle_index == game.CLASSIC_PICKUP:
+			directions.append_array([Vector3.LEFT, Vector3.RIGHT])
+			var legs := driver.get_node("Alma everyday legs" if alma else "Everyday driver legs")
+			for side in ["Left boot", "Right boot"]:
+				var boot := legs.get_node(side) as MeshInstance3D
+				var bounds := (cab.global_transform.affine_inverse() * boot.global_transform) * boot.get_aabb()
+				valid = valid and boot.is_visible_in_tree() and bounds.position.y >= .511 and bounds.position.y < .55
 		elif game.vehicle_index == game.FARM_TRACTOR:
 			directions.append_array([Vector3.LEFT, Vector3.RIGHT])
 		for direction: Vector3 in directions:
@@ -4120,6 +4147,8 @@ func check_driver_glazing(game, cab: MeshInstance3D, rim_name: String, glass_sur
 			if game.vehicle_index == game.FARM_TRACTOR:
 				radial = radial.rotated(game.cabin_wheel_axis, -side * deg_to_rad(18.0))
 			var grip: Vector3 = game.cabin_wheel.to_global(radial * game.grip_radius)
+			if game.vehicle_index == game.CLASSIC_PICKUP:
+				grip = game.cabin_wheel.get_node("Left grip" if i == 0 else "Right grip").global_position
 			valid = valid and hand.to_global(game.PALM_GRIP).distance_to(grip) < .005
 	game.play_as_alma = original
 	game._apply_player_appearance()

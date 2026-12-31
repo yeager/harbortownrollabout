@@ -68,7 +68,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [classs](https://www.mecum.com/lots/1159851/1956-chevrolet-bel-air-custom/) | 78 | 67 | 75 | 65 | 73 | 74 | 65 | [Recut the arches](#classic-coupe-paint-and-wheel-arches) and [glazed the cabin](#classic-coupe-glazing). Refine bumper ripples, pillar corners and upholstery. |
 | [muscleb](https://www.autoevolution.com/news/this-1972-chevy-nova-underwent-a-full-restoration-will-sneak-up-on-you-with-mystery-v8-223551.html) | 80 | 72 | 79 | 65 | 76 | 78 | 65 | Recut the arches, fitted stamped wheels and separated enamel from chrome. Blend the old flare texture and check exhaust alignment. |
 | [muscleh](https://www.mecum.com/lots/1159512/1977-pontiac-trans-am-se/) | 80 | 75 | 78 | 64 | 77 | 78 | 64 | Fitted gold wheels and arch mouldings. Restore the scoop and reduce remaining glare. |
-| [truck2](https://classiccardb.com/ford/251140-1956-ford-f100-custom-cab-big-window-original-owner-ca-survivor-034-barn-find-034.html) | 76 | 67 | 78 | 62 | 72 | 65 | 62 | Raised tail lamps and narrowed wheel track. Refine bumper ends and tailgate lettering. |
+| [truck2](https://classiccardb.com/ford/251140-1956-ford-f100-custom-cab-big-window-original-owner-ca-survivor-034-barn-find-034.html) | 79 | 78 | 78 | 68 | 76 | 84 | 68 | [Glazed cab, steel wheels and pressed tailgate](#short-wheelbase-pickup). Blend the tailgate finish and refine the grille. |
 
 ## Grey sports sedan
 
@@ -827,3 +827,17 @@ Linux Godot NG 26443087b, Compatibility, llvmpipe with eight workers, 960 × 760
 Open draw calls dropped from 1,082 to 179 because the fitted body stays in place. Closed draws rose from 149 to 150 with no consistent timing gain. Two earlier distant runs at the station hid the rear wheel and hose even with occlusion disabled on the second attempt. Both were excluded. Moving both versions clear of the buildings restored the full truck at the same camera offset. These isolated software timings do not establish city frame rates, Radeon performance or Windows results.
 
 The installed fleet passed all 38 driving choices and 18 parked setups. The gallery checks partial and full travel, work lights, equipment clearance, cockpit changes and closure. A separate local marina run opened the bay during the hose test and closed it after driving seven metres away. The stock locker scenario still passed. The shutter does not resolve the [reference dimension differences](vehicle-dimensions.md) or the existing non-manifold edges on the body skin.
+
+## Short wheelbase pickup
+
+The [museum pickup](https://www.thehenryford.org/collections/explore/artifact/366637) supplies a 110-inch wheelbase and the [1956 auction gallery](https://bringatrailer.com/listing/1956-ford-f-100-163/) provides a second period comparison. This is the short-bed 1956-style Tripo option on card 82. The original host remains a different pickup. The domed hubcaps, narrow ivory sidewalls and plain pressed panel are design choices. No lettering was copied.
+
+The first version had open wheel wells, a distorted rear bumper and unreadable tailgate lettering. The revised bed has a rolled upper rail, hinges, a recessed centre and a rounded step bumper. Six transparent panes reveal a bench and instruments. The bench position and driver size keep both shoes above the footwell. The steering wheel moves 178 mm towards the seat and 44 mm up for the exterior. The original rim and seat positions remain available in the cockpit.
+
+The old mesh failed 391 triangle checks against the conservative wheel envelope. This counts triangles inside the safety margin, not separate collisions. The revised arches have curved liners and recessed backing. The steel wheels use the existing rolling pivots. The first rim trial faced inward, so the gallery now checks which way the caps face.
+
+Six fixed OpenCV comparisons gave silhouette IoU from 0.9190 to 0.9877 with the previous version. The frontal comparison includes the newly transparent glass and removal of the boots that previously extended below the cab. The GLB now has 49,730 triangles, down from 50,150. Validation found no errors and one generated-tangent warning. Bob reports residual non-manifold edges on the body and glazing. The replacement tailgate looks cleaner than the surrounding paint and the grille still needs work. Material quality limits the provisional score to 68.
+
+Linux Compatibility with eight llvmpipe workers at 960 × 760, isolated truck, fixed lighting and ABBA BAAB order. Each view used eight settling frames and 20 timed frames per block. The median of four block means changed from 28.63 to 27.26 ms at the front quarter and 26.10 to 25.53 ms at the rear quarter. The changes are small compared with the timing spread. Submitted primitives dropped from 67,228 to 65,236 and draw calls rose from 53 to 56. This does not establish a hardware, city or Windows frame rate improvement.
+
+The installed gallery passed all 38 driving choices and 18 parked setups. The pickup checks cover the 4,801 × 1,930 × 1,918 mm exterior, 2,794 mm wheelbase, 373 mm rolling radius, clearance through 33 degrees of steering, four sightlines per driver, both feet above the floor and both palms on their grip markers. A new menu image shows the finished truck at the crossroads.

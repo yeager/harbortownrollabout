@@ -302,7 +302,8 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	var red_coupe := key == "e30" and mesh.name == &"Red cross-spoke coupe"
 	var conversion_van := key == "vanp"
 	var medical_van := key == "medkl" and mesh.name == &"Ambulance van"
-	var replace_wheels := electric or track_coupe or sports_sedan or hatch or turbo_saloon or fastback or two_door or red_coupe or conversion_van or medical_van
+	var stepside := key == "truck2" and mesh.name == &"Stepside pickup"
+	var replace_wheels := stepside or electric or track_coupe or sports_sedan or hatch or turbo_saloon or fastback or two_door or red_coupe or conversion_van or medical_van
 	if electric or track_coupe or long_coupe or sports_sedan or hatch or medium_van or red_coupe or fastback or key in ["wing", "crew"] or FITS.has(key):
 		var fit: Vector3 = FITS.get(key, Vector3.ONE)
 		var radius: float = game.ambulance.to_local(game.player_wheels[0].global_position).y
@@ -389,6 +390,13 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	var glazed_tractor := key == "gtpy" and mesh.name == &"Panorama tractor"
 	var glazed_classic := key == "classs" and mesh.name == &"Glazed classic coupe"
 	var glazed_sedan := key == "silverm" and mesh.name == &"Glazed silver sedan"
+	if stepside:
+		seat_adjustment = .08
+		if not prepared:
+			var movement: Vector3 = game.ambulance.global_basis * Vector3(0, .044, .178)
+			var wheel: Node3D = game.cabin_wheel
+			controls.append({"node":wheel, "rest":wheel.position,
+					"offset":wheel.get_parent_node_3d().global_basis.inverse() * movement})
 	if glazed_sedan:
 		# Place the eyes above the wipers and the hips forward of the seat back.
 		seat_back = .115
@@ -463,7 +471,7 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 				continue
 		if key == "refusev" and part.find_parent("LoadingCombPivot"):
 			continue
-		if not prepared and (vintage or glazed_classic or glazed_sedan or glazed_tractor or glazed_pickup or key == "stripes"):
+		if not prepared and (vintage or glazed_classic or glazed_sedan or stepside or glazed_tractor or glazed_pickup or key == "stripes"):
 			if game.cabin_wheel.is_ancestor_of(part) or part.name in [&"Steering column", &"Pickup steering column"]:
 				continue
 		if not vintage and game.player_wheels.any(func(w): return w.is_ancestor_of(part)):
@@ -510,6 +518,9 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 					rim.set_surface_override_material(1, rim_finish)
 				if hatch or electric or sports_sedan or track_coupe:
 					rim.set_meta("stock_radius", pivot.get_meta("radius"))
+			elif stepside:
+				rim.name = "Domed steel wheel"
+				rim.mesh = preload("res://scripts/classic_steel_wheel.gd").stepside()
 			elif two_door:
 				rim.name = "Classic steel wheel"
 				rim.mesh = preload("res://scripts/classic_steel_wheel.gd").mesh()
@@ -519,7 +530,7 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 			else:
 				rim.name = "Pressed steel van rim"
 				rim.mesh = preload("res://scripts/panel_van_rim.gd").mesh()
-			if (game.ambulance.to_local(pivot.global_position).x > 0.0) != (hatch or sports_sedan):
+			if (game.ambulance.to_local(pivot.global_position).x > 0.0) != (hatch or sports_sedan or stepside):
 				rim.rotation.y = PI
 			pivot.add_child(rim)
 			fitted_wheel_parts.append(rim)
@@ -533,6 +544,8 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 		game.reverse_lens.emission_energy_multiplier = 0.0
 	shell = body
 	shell.set_meta("body_key", key)
+	if stepside:
+		shell.set_meta("stepside_bench", true)
 	if glazed_pickup:
 		shell.set_meta("crew_bench", true)
 	model.add_child(shell)

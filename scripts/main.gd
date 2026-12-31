@@ -41799,6 +41799,8 @@ func _refresh_ui() -> void:
 		road_driver.get_node("Alma everyday legs").visible = everyday and play_as_alma
 		if vehicle_index in SEAT_ANCHOR_DRIVERS:
 			var stature := .88 if play_as_alma else 1.0
+			if vehicle_index == CLASSIC_PICKUP and local_bodies.shell and local_bodies.shell.visible and local_bodies.shell.has_meta("stepside_bench"):
+				stature = .72 if play_as_alma else .77
 			if low_coupe:
 				# Keep both hips above the floor while clearing each roof profile.
 				match low_body:

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit the classic pickup bench, arches, tailgate and steel wheels](model-reviews/local-bodies.md#short-wheelbase-pickup). Verify both drivers, boot height, grip points, rolling radius and clearance.
 - [x] [Fit the silver sedan cabin and wheel liners](model-reviews/local-bodies.md#silver-sedan-cabin). Check sightlines and steering grip for both drivers, tyre clearance through 33 degrees and front and rear registration plates.
 - [ ] Measure the glazed sedan on the Radeon with an idle GPU. Reduce the extra rendering cost while preserving the visible interior.
 - [x] [Keep the fitted fire engine visible during hose use](model-reviews/local-bodies.md#working-pumper-locker). Verify the rolling shutter, equipment clearance and work lights at the marina.
