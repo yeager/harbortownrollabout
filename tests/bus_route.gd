@@ -46,16 +46,30 @@ func check_route() -> void:
 		return
 	for wheel: Node3D in game.player_wheels:
 		var group := wheel.get_node_or_null("Static detail instances 0") as MultiMeshInstance3D
-		if not group or not group.is_visible_in_tree() or not check_fasteners(group, 10):
+		if not group or not group.is_visible_in_tree() or not check_bus_group(group, 10, "Wheel lug nut"):
 			printerr("Expected ten fasteners to follow each rolling bus hub")
 			quit(1)
 			return
 	var parked: Node3D = game.parked_cars[game.BUS]
-	var fixed := parked.find_child("Static detail instances 0", true, false) as MultiMeshInstance3D
-	if not fixed or not fixed.visible or not check_fasteners(fixed, 40):
-		printerr("Expected all forty parked bus fasteners to share one fixed mount")
-		quit(1)
-		return
+	var expected := {"Wheel lug nut": 40, "Passenger door cross rail": 18,
+		"Passenger door lower panel": 6, "Skirt mounting trim": 8}
+	for group: MultiMeshInstance3D in parked.find_children("Static detail instances *", "MultiMeshInstance3D", true, false):
+		var sources: Array = group.get_meta("static_detail_sources", [])
+		if sources.is_empty():
+			continue
+		var family := String(sources[0].name).get_slice("_", 0)
+		if not expected.has(family):
+			continue
+		if not group.visible or not check_bus_group(group, sources.size(), family):
+			printerr("Incorrect parked bus group ", family)
+			quit(1)
+			return
+		expected[family] -= sources.size()
+	for family in expected:
+		if expected[family] != 0:
+			printerr("Unexpected parked bus instance count for ", family, ". Reimport city_bus.glb.")
+			quit(1)
+			return
 	var mounts: Array[Vector3] = []
 	for side in [-1, 1]:
 		for z in [-2.18, -.56, 1.32]:
@@ -340,16 +354,16 @@ func check_route() -> void:
 	TranslationServer.set_locale("sv")
 	check_route_stops.call_deferred(game)
 
-func check_fasteners(group: MultiMeshInstance3D, count: int) -> bool:
-	var nuts: Array = group.get_meta("static_detail_sources", [])
-	if nuts.size() != count or group.multimesh.instance_count != count:
+func check_bus_group(group: MultiMeshInstance3D, count: int, family: String) -> bool:
+	var sources: Array = group.get_meta("static_detail_sources", [])
+	if sources.size() != count or group.multimesh.instance_count != count:
 		return false
 	for i in count:
-		var nut: MeshInstance3D = nuts[i]
-		if not nut.name.begins_with("Wheel lug nut") or nut.visible or nut.get_parent() != group.get_parent() \
-				or nut.mesh != group.multimesh.mesh or nut.get_active_material(0) != group.material_override \
-				or not group.multimesh.custom_aabb.grow(.00001).encloses(nut.transform * nut.get_aabb()) \
-				or (DisplayServer.get_name() != "headless" and not nut.transform.is_equal_approx(group.multimesh.get_instance_transform(i))):
+		var part: MeshInstance3D = sources[i]
+		if not part.name.begins_with(family) or part.visible or part.get_parent() != group.get_parent() \
+				or part.mesh != group.multimesh.mesh or part.get_active_material(0) != group.material_override \
+				or not group.multimesh.custom_aabb.grow(.00001).encloses(part.transform * part.get_aabb()) \
+				or (DisplayServer.get_name() != "headless" and not part.transform.is_equal_approx(group.multimesh.get_instance_transform(i))):
 			return false
 	return true
 

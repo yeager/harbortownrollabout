@@ -20076,7 +20076,7 @@ func _build_depot() -> void:
 		if i == BUS:
 			_fit_bus_exterior(model)
 			# The parked shell moves as one piece and has no rolling pivots.
-			_group_bus_fasteners(model)
+			_group_bus_details(model, true)
 			_add_bus_destination_boards(model)
 		if i == REFUSE:
 			_fit_refuse_plate_lamps(model)
@@ -27525,14 +27525,19 @@ func _rig_wheels(model: Node3D) -> Array[Node3D]:
 			preload("res://scripts/ambulance_trim_batch.gd").group_bolts(pivot)
 	elif model.scene_file_path == VEHICLE_SCENES_ALL[BUS]:
 		for pivot in pivots:
-			_group_bus_fasteners(pivot)
+			_group_bus_details(pivot)
 	return pivots
 
-func _group_bus_fasteners(mount: Node3D) -> void:
-	var nuts: Array[MeshInstance3D] = []
-	nuts.assign(mount.find_children("Wheel lug nut*", "MeshInstance3D", true, false))
-	if not nuts.is_empty():
-		StaticMeshInstances.build(mount, [], nuts)
+func _group_bus_details(mount: Node3D, parked := false) -> void:
+	var parts: Array[MeshInstance3D] = []
+	parts.assign(mount.find_children("Wheel lug nut*", "MeshInstance3D", true, false))
+	if parked:
+		# Door leaves move independently on the service bus. Pillars and uprights
+		# have nonuniform scale, so they keep their original render nodes.
+		for pattern in ["Passenger door cross rail*", "Passenger door lower panel*", "Skirt mounting trim*"]:
+			parts.append_array(mount.find_children(pattern, "MeshInstance3D", true, false))
+	if not parts.is_empty():
+		StaticMeshInstances.build(mount, [], parts)
 
 func _fit_porsje_tire_marking(wheel: Node3D, tire: MeshInstance3D, radius: float, side: float) -> void:
 	var bounds := tire.transform * tire.get_aabb()

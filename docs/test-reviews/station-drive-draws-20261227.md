@@ -189,3 +189,26 @@ Headless bus_route, fleet_parking and parked_vehicle_batch passed. The graphical
 The earlier approach hid vehicles behind the building. A new side view tested exposed stock vehicles before the local patrol replacement. Linux llvmpipe with six workers, NG 26443087b, 960 × 760, daylight, seed 74, paused city, full parked shadows, adaptive resolution off. The camera moved from station-relative (8.5, 1.8, −5.3) to (8.5, 1.8, −13.1), aimed at (−2.55, 1.04, −8.25). Each direction used four warmups and eight paired blocks with three settling frames and eight measured frames per sample.
 
 Grouping 93 small parts into 16 surfaces reduced mean draws from 3537.5 to 3383.5. Mean frame time changed from 197.32 to 195.22 ms forward and 168.31 to 172.57 ms in reverse. Ten of sixteen pairs improved. Three warmup comparisons differed by 10, 4 and 19 pixels. Reject the change because the timing result reversed. Hardware GPU and Windows performance remain unmeasured.
+
+## City bus door rails and skirt trim
+
+Baseline 94f02e1d. The earlier inspection looked for parts with the same mesh resource. The exporter also made separate resources with identical surface arrays. Reimport vehicles/city_bus.glb with Godot NG 26443087b to share matching pieces within each family. Keep the two rail lengths distinct. Nonuniformly scaled window pillars and door uprights still render separately. On the parked model only, submit 18 cross rails, six lower door panels and eight skirt mounts in four groups. The service bus keeps its individual moving door nodes.
+
+A comparison of all 369 mesh nodes by path found identical transforms, surface arrays and material names. Unique meshes fell from 330 to 279. The imported scene fell from 2,690,985 to 2,335,849 bytes (13.2%). The source GLB is unchanged.
+
+Linux Compatibility on llvmpipe with five workers, 960 × 760 under Weston and Xwayland. Seed 74, zero traffic colour offset, 60 initial steps and 360 throttle steps. Ten fixed views included the driving camera, both sides and two close views by day and night. Both driving views matched exactly. The other views differed by at most 20 pixels per image with a peak channel change of 14/255. One near view is partly obscured by street furniture. The driving camera saved 44 draws by day and 16 at night.
+
+For the paired run, toggle just those 32 parts and four groups in one scene. Warm ten frames, then ABBA BAAB with three settling frames and six timed frames per block. The check compared the stored transforms for every instance including the wheel nuts. The table shows median block times and the last RGB pair. Other CPU tests overlapped this run.
+
+| Side | Draws before → after | ms/frame before → after | Changed pixels |
+| --- | ---: | ---: | ---: |
+| Day −X | 4604 → 4548 | 132.67 → 138.46 | 0 |
+| Day +X | 5089 → 5033 | 108.74 → 98.70 | 21 |
+| Night −X | 3170 → 3114 | 124.23 → 120.49 | 0 |
+| Night +X | 3707 → 3652 | 132.23 → 129.48 | 9 |
+
+The draw saving is consistent. The timing varies by view. No general FPS or Windows claim follows.
+
+A separate headless test held external dependencies warm and bypassed the scene cache. Each block loaded, instantiated, counted the 369 nodes and freed the bus 12 times. Median time per cycle fell from 16.71 to 14.51 ms in ABBA BAAB order and 15.73 to 13.21 ms in reverse. This excludes gameplay setup and does not measure total startup.
+
+Passed bus_route including six stops and three journeys, closed_vehicle_surfaces, parked_vehicle_batch and fleet_parking. The first test expectation included the scaled pillars and uprights. The corrected test checks the actual grouped families, material, bounds and source mounts.

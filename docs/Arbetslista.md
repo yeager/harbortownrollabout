@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Share repeated city bus geometry](test-reviews/station-drive-draws-20261227.md#city-bus-door-rails-and-skirt-trim). Verify door motion, parked draw counts, import size and load time.
 - [x] [Filter distant street users at tram platforms](test-reviews/platform-crossing-pairs-20261227.md#shared-platform-bounds). Verify lane edges, both drive orders and six rendered views.
 - [x] [Refit the Villa 16 garden windows](model-reviews/villa-timber.md#villa-16-garden-glazing). Check roof clearance, shared blinds, hospital panes and fixed daytime and winter views.
 - [x] [Measure pedestrian limb updates](test-reviews/pedestrian-update-attribution-20261227.md#typed-limb-references). Compare both drive orders, 7,200 paired poses and eight graphical views.
