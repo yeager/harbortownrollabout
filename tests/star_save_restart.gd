@@ -32,6 +32,8 @@ func run() -> void:
 		game._select_player_profile(false, false)
 		assert(game.collected_stars == stars and game.wallet == 64)
 		print("Profile switch preserved independent star collections.")
+		game._select_player_profile(true, true)
+		check_sightline_and_sweep(game)
 	else:
 		var original := ConfigFile.new()
 		original.set_value("future", "unmanaged", "retain")
@@ -73,3 +75,27 @@ func run() -> void:
 		game.update_phase_probe = null
 		print("Verified 63 saves and queued final snapshot for exit.")
 	game._finish_quit(false)
+
+func check_sightline_and_sweep(game) -> void:
+	var star: Label3D = game.star_markers.main_street
+	var anchor := star.global_position
+	var camera: Camera3D = game.camera
+	for fov in [38.0, 58.0, 82.0]:
+		camera.fov = fov
+		for distance in [1.0, 4.0, 30.0]:
+			camera.look_at_from_position(anchor + Vector3.BACK * distance, anchor)
+			game._size_nearby_stars()
+			assert(star.global_position == anchor)
+			var view_height: float = 2.0 * distance * tan(deg_to_rad(fov * .5))
+			assert(star.pixel_size * star.font_size * star.scale.x <= .07001 * view_height)
+			if distance == 30.0:
+				assert(star.scale == Vector3.ONE)
+	# Exercise the exact pickup boundary and two removals in a single fast pass.
+	star.global_position = Vector3(0, 1.35, 202)
+	game.star_markers.park.global_position = Vector3(5, 1.35, 200)
+	game.star_markers.canal.global_position = Vector3(8, 1.35, 202.01)
+	game._collect_stars(Vector3(-10, 0, 200), Vector3(10, 0, 200))
+	assert(game.collected_stars == PackedStringArray(["main_street", "park"]))
+	assert(game.active_star_labels == game.star_markers.values())
+	game._size_nearby_stars()
+	print("Star height, distance recovery and multi-pickup boundary verified.")

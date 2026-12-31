@@ -1586,7 +1586,13 @@ const POINTS_PER_FOOT_QUEST := 10
 var foot_quest_points := 0
 var delivery_points := 0
 var collected_stars := PackedStringArray()
+const STAR_FONT_SIZE := 96
+const STAR_PIXEL_SIZE := .008
+const STAR_HEIGHT := 1.35
+const STAR_RADIUS := 2.0
 var star_markers := {}
+# Replace the snapshot on pickup or profile switch so a sweep can collect several.
+var active_star_labels: Array = []
 var wallet := 0
 const MEMORY_SHEETS := {
 	"vehicle": preload("res://branding/vehicle-job-actions.svg"),
@@ -6210,11 +6216,25 @@ func _build_stars() -> void:
 		star.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		star.modulate = Color("#ffdb5280")
 		star.outline_modulate = Color("#79451080")
-		star.font_size = 96
-		star.pixel_size = .008
-		star.position = Vector3(site.x, _surface_height(site.x, site.y) + 1.35, site.y)
+		star.font_size = STAR_FONT_SIZE
+		star.pixel_size = STAR_PIXEL_SIZE
+		star.position = Vector3(site.x, _surface_height(site.x, site.y) + STAR_HEIGHT, site.y)
 		add_child(star)
 		star_markers[id] = star
+	active_star_labels = star_markers.values()
+
+func _size_nearby_stars() -> void:
+	if star_markers.is_empty():
+		return
+	# Limit the 96 px label's em square to 7% of the perspective view height.
+	# Scale the billboard without rebuilding its glyphs or moving the pickup.
+	var eye := camera.global_transform
+	var scale_per_metre := 2.0 * tan(deg_to_rad(camera.fov * .5)) * .07 / (STAR_PIXEL_SIZE * STAR_FONT_SIZE)
+	for marker: Label3D in active_star_labels:
+		var depth := (eye.origin - marker.global_position).dot(eye.basis.z)
+		var factor := clampf(depth * scale_per_metre, .001, 1.0) if depth > 0 else 1.0
+		if not is_equal_approx(marker.scale.x, factor):
+			marker.scale = Vector3.ONE * factor
 
 func _open_road_vehicle() -> bool:
 	return vehicle_index in [SNOWMOBILE, MINI_CABRIO,
@@ -6439,11 +6459,18 @@ func _player_actor() -> Node3D:
 	return walker if walker.visible else ambulance
 
 func _collect_stars(start: Vector3, finish: Vector3) -> void:
-	for id: String in star_markers.keys():
-		var marker: Label3D = star_markers[id]
-		var target := marker.global_position - Vector3.UP * 1.35
+	if active_star_labels.is_empty():
+		return
+	# Every possible pickup is within the travel distance plus its radius.
+	var reach := start.distance_to(finish) + STAR_RADIUS + .001
+	var reach_squared := reach * reach
+	for marker: Label3D in active_star_labels:
+		var target := marker.global_position - Vector3.UP * STAR_HEIGHT
+		if start.distance_squared_to(target) > reach_squared:
+			continue
 		var nearest := start if start.is_equal_approx(finish) else Geometry3D.get_closest_point_to_segment(target, start, finish)
-		if nearest.distance_squared_to(target) > 4.0: continue
+		if nearest.distance_squared_to(target) > STAR_RADIUS * STAR_RADIUS: continue
+		var id: String = star_markers.find_key(marker)
 		collected_stars.append(id)
 		job_call_driving_time = 0.0
 		var probe := update_phase_probe if update_phase_probe != null and update_phase_probe.has_method("record_pickup") else null
@@ -6453,6 +6480,7 @@ func _collect_stars(start: Vector3, finish: Vector3) -> void:
 			probe.record_pickup("audio", started)
 			started = Time.get_ticks_usec()
 		star_markers.erase(id)
+		active_star_labels = star_markers.values()
 		marker.hide()
 		marker.queue_free()
 		if probe:
@@ -34856,6 +34884,7 @@ func _update_camera(delta: float, snap_to_car := false) -> void:
 	if is_instance_valid(camera) and is_instance_valid(walker):
 		local_portraits.pose(walker)
 		graphics_quality.optics.update(self, delta)
+		_size_nearby_stars()
 	if previous_cabin != cabin_first_person:
 		if cabin_first_person:
 			cabin_layer_visible = camera.get_cull_mask_value(CABIN_PASSENGER_LAYER)
