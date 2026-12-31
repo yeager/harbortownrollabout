@@ -8457,8 +8457,8 @@ func _build_petrol_station(center: Vector3) -> void:
 						Vector3(edge * .314, 1.30, -.376), graphite, false, surround).material_override = rubber
 					_make_box("Meter horizontal lip", Vector3(.604, .020, .048),
 						Vector3(0, 1.30 + edge * .198, -.376), graphite, false, surround).material_override = rubber
-				_make_box("Meter divider", Vector3(.598, .018, .046),
-					Vector3(0, 1.282, -.378), graphite, false, surround).material_override = rubber
+				_make_box("Meter divider", Vector3(.604, .018, .034),
+					Vector3(0, 1.282, -.372), graphite, false, surround).material_override = rubber
 				_make_box("Meter top trim", Vector3(.640, .008, .016),
 					Vector3(0, 1.506, -.377), cream, false, surround).material_override = steel
 				_make_box("Transaction LCD",Vector3(.60,.19,.012),Vector3(0,1.394,-.375),meter_backlight.albedo_color,false,face).material_override = meter_backlight
@@ -8466,12 +8466,10 @@ func _build_petrol_station(center: Vector3) -> void:
 				_station_sign("volume",Vector3(0,1.352,-.384),.00125,lcd_ink,PI,face,true)
 				_make_box("Unit price LCD",Vector3(.60,.14,.012),Vector3(0,1.194,-.375),Color("#21353a"),false,face)
 				_station_sign("unit_" + grade,Vector3(0,1.194,-.384),.00175,Color("#b5f2cc"),PI,face,true)
-				for opening: Vector2 in [Vector2(1.386, .186), Vector2(1.194, .140)]:
-					var pane_name := "Fuel meter protective glass total" if opening.x > 1.28 else "Fuel meter protective glass price"
-					var glass := _make_box(pane_name, Vector3(.600, opening.y, .004),
-						Vector3(0, opening.x, -.393), Color.WHITE, false, surround)
-					glass.material_override = meter_glass
-					glass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				# Seat one lens 1 mm into all four lips with the divider behind it.
+				var glass := _make_box("Fuel meter protective glass", Vector3(.604, .378, .004),
+					Vector3(0, 1.30, -.393), Color.WHITE, false, surround, meter_glass)
+				glass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				_make_box("Fuel grade badge",Vector3(.25,.28,.02),Vector3(-.19,.92,-.35),grip,false,face)
 				_station_sign(grade,Vector3(-.19,.966,-.363),.0018,cream,PI,face)
 				var fuel_name := "Diesel" if grade == "D" else "Petrol"

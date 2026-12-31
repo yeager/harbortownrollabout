@@ -38,13 +38,34 @@ func check_prices() -> void:
 		return
 	for face: Node3D in faces:
 		var panes := face.find_children("Fuel meter protective glass*", "MeshInstance3D", false, false)
-		if panes.size() != 2 or not panes.all(func(pane: MeshInstance3D) -> bool:
-			var finish := pane.material_override as StandardMaterial3D
-			return finish != null and finish.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA \
-				and pane.position.z < -.384 and pane.position.z > -.40):
-			printerr("Each pair of meter panes must be transparent and sit between the readout and frame")
-			quit(1)
-			return
+		assert(panes.size() == 1)
+		var pane := panes[0] as MeshInstance3D
+		var finish := pane.material_override as StandardMaterial3D
+		assert(finish != null and finish.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA)
+		assert(pane.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		var lens := pane.transform * pane.get_aabb()
+		assert(lens.end.z < -.384 and lens.position.z > -.40)
+		var divider := face.get_node("Meter divider") as MeshInstance3D
+		var bar := divider.transform * divider.get_aabb()
+		assert(bar.position.z > lens.end.z)
+		var seats := 0
+		for edge: MeshInstance3D in face.find_children("*", "MeshInstance3D", false, false):
+			if edge == pane or edge == divider or edge.name == "Meter top trim":
+				continue
+			var lip := edge.transform * edge.get_aabb()
+			var overlap := lip.intersection(lens)
+			assert(absf(minf(overlap.size.x, overlap.size.y) - .001) < .00001)
+			assert(is_equal_approx(overlap.size.z, lens.size.z))
+			if lip.size.x < lip.size.y:
+				assert(lip.intersects(bar))
+			seats += 1
+		assert(seats == 4)
+		for label in ["Transaction LCD", "Unit price LCD"]:
+			var lcd := face.get_parent().get_node(label) as MeshInstance3D
+			var panel := lcd.transform * lcd.get_aabb()
+			assert(panel.position.z > lens.end.z)
+			assert(panel.position.x >= lens.position.x and panel.end.x <= lens.end.x)
+			assert(panel.position.y >= lens.position.y and panel.end.y <= lens.end.y + .00001)
 	for locale in ["sv", "de", "es", "fi", "fr", "nb", "en"]:
 		TranslationServer.set_locale(locale)
 		await process_frame

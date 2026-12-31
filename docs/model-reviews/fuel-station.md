@@ -314,3 +314,28 @@ The pump price scenario now checks the full contact rectangle in pump coordinate
 On main at 285719d6, group only the repeated full-range boxes, tubes and guards across the three holders on each face. This crosses the parent boundary of the earlier experiment. The prototype replaced 288 submissions with 88 groups before shadow passes and culling. The hoses, coloured grips and distance-filtered fittings remained separate.
 
 Godot NG 26443087b, Linux Radeon Compatibility, 960 × 760, paused daylight city, seed 74, adaptive resolution disabled, far plane 45 m. Aim at (−137, 1.295, 12.79) and sweep laterally at west offsets of 2.2, 6 and 14 m. Draw counts fell by about 369, 400 and 400 respectively. Paired RGB captures differed at 37, 9 and 3 pixels with maximum channel deltas of 12, 2 and 2. The desktop window lost focus during the first sequence, invalidating the timing comparison. The prototype was discarded. A repeat needs uninterrupted focus and night lighting checks before drawing a performance conclusion.
+
+#### Focused Radeon follow-up
+
+Replayed the above grouping on 3d236533 in a separate Weston/Xwayland session with direct Radeon rendering and fixed 60 Hz simulation. All timed frames retained focus. Each block swept eight camera positions four times after nine settling frames. After warming both modes, take the median of four blocks per mode in ABBA BAAB order. A uses individual parts. B uses the 88 groups.
+
+| Lighting | West offset | Frame ms A → B | GPU ms A → B | Pixels changed out of 729,600 |
+|---|---:|---:|---:|---:|
+| Day | 2.2 m | 26.35 → 27.96 | 19.85 → 20.25 | 37 |
+| Day | 6 m | 22.38 → 23.30 | 17.50 → 17.31 | 9 |
+| Day | 14 m | 24.39 → 23.51 | 15.01 → 15.43 | 3 |
+| Night | 2.2 m | 17.18 → 16.90 | 15.84 → 15.54 | 19 |
+| Night | 6 m | 14.39 → 15.11 | 13.47 → 13.56 | 3 |
+| Night | 14 m | 11.95 → 10.60 | 9.98 → 9.58 | 1 |
+
+Grouping saved about 300–400 draws. Three sample medians increased, including both 6 m views. A concurrent compute job triggered an AMD GPU compute ring reset during the run, between the final daylight and first night capture timestamps. Treat these timing samples as contaminated and keep independent holders until runs on an idle GPU establish a repeatable gain. These paused-city samples do not predict Windows or whole-route frame rates.
+
+### Meter lens
+
+The [SK700-II meter examples on page 3](https://www.gilbarco.com/eu/sites/gilbarco.com.eu/files/pdfs/sk700-ii-brochure-digital.pdf#page=3) informed the stacked display and contrasting border. The lens dimensions are original to the game. Both panes previously stopped 1 mm short of each side lip. The upper one ended 10 mm below the top of the LCD. The divider also stopped 2 mm short of each side.
+
+A single 604 × 378 × 4 mm cover now seats 1 mm into all four lips. The divider spans both side lips with 2 mm clearance behind the glass. The two LCDs retain their positions, lighting and text. This reduces 16 transparent boxes to eight across four two-sided dispensers.
+
+[Day and night comparison](../verification/meter-lens.jpg). Each row shows the old panes, the continuous lens and the largest RGB channel difference amplified tenfold. Godot NG 26443087b on Linux Compatibility with llvmpipe rendered 960 × 760 views at 48° vertical FOV. Compare the first two faces at local offsets (0, 0, −.66), (.61, .20, −.61) and (.46, .22, −2.16) from the lens centre, alternating sides. Changes follow the perimeter and divider. The text remains legible. In the wide daylight view the original, revised, revised and original draw counts were 3306, 3300, 3300 and 3306. Counts drifted in some other views. This is a geometry and fit correction with no measured FPS claim. The provisional cabinet score stays at 60/100.
+
+The pump price scenario passed graphically on llvmpipe and headless with both instancing settings. All eight lenses passed the fit checks and all seven languages matched the nozzle prices. Two Radeon verification runs stalled waiting for GPU synchronization and were stopped.
