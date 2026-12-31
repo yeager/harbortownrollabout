@@ -4,7 +4,8 @@ extends RefCounted
 const SOURCES_META := &"static_detail_sources"
 const PREPARED_META := &"static_details_prepared"
 
-static func build(root: Node3D, allowed_finishes: Array = [], only_parts: Array[MeshInstance3D] = [], minimum_count := 2) -> Vector2i:
+static func build(root: Node3D, allowed_finishes: Array = [], only_parts: Array[MeshInstance3D] = [], minimum_count := 2,
+		verified_mesh_groups: Dictionary = {}) -> Vector2i:
 	if not root.is_inside_tree() or root.has_meta(PREPARED_META):
 		return Vector2i.ZERO
 	var groups := {}
@@ -19,7 +20,7 @@ static func build(root: Node3D, allowed_finishes: Array = [], only_parts: Array[
 		var parent := part.get_parent() as Node3D
 		if parent == null or not parent.global_basis.is_conformal():
 			continue
-		var key := [parent, part.mesh, part.get_active_material(0), part.lod_bias,
+		var key := [parent, verified_mesh_groups.get(part.mesh, part.mesh), part.get_active_material(0), part.lod_bias,
 			part.gi_mode, part.ignore_occlusion_culling]
 		if not groups.has(key):
 			groups[key] = []

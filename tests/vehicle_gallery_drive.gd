@@ -40,6 +40,35 @@ func check_parked_wheel_parts(exterior: Node3D) -> void:
 				assert(wheel.find_children("Tyre valve cap*", "MeshInstance3D", true, false).size() == 1)
 
 
+func check_parked_trim(exterior: Node3D) -> void:
+	var key: String = exterior.get_meta("body_key")
+	if key not in ["crew", "rallyec"]:
+		return
+	var covered := {}
+	for batch: MultiMeshInstance3D in exterior.find_children("Static detail instances*", "MultiMeshInstance3D", true, false):
+		var sources: Array = batch.get_meta("static_detail_sources")
+		assert(batch.visible and batch.multimesh.instance_count == sources.size())
+		var finish := batch.material_override as BaseMaterial3D
+		assert(finish and not finish.vertex_color_use_as_albedo)
+		for slot in BaseMaterial3D.TEXTURE_MAX:
+			assert(not finish.get_texture(slot))
+		var mesh := batch.multimesh.mesh
+		var faces := mesh.get_faces()
+		var normals: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
+		for index in sources.size():
+			var part: MeshInstance3D = sources[index]
+			assert(not covered.has(part) and not part.visible and part.get_parent() == batch.get_parent())
+			covered[part] = true
+			assert(part.get_active_material(0) == finish and part.mesh.get_faces() == faces)
+			var other: PackedVector3Array = part.mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
+			assert(normals.size() == other.size())
+			for i in normals.size():
+				assert(normals[i].distance_to(other[i]) < .001)
+			if DisplayServer.get_name() != "headless":
+				assert(part.transform.is_equal_approx(batch.multimesh.get_instance_transform(index)))
+	assert(covered.size() == (56 if key == "crew" else 79))
+
+
 func check_local_bays(game) -> void:
 	var local = game.local_bodies
 	var original: Node3D = game.vehicle_model
@@ -75,6 +104,7 @@ func check_local_bays(game) -> void:
 		assert(paint and maxi(paint.get_width(), paint.get_height()) <= 1024)
 		assert(not parked.get_child(0).visible)
 		check_parked_wheel_parts(exterior)
+		check_parked_trim(exterior)
 		count += 1
 	assert(count >= local.PARKABLE.size() - 1)
 	# Exercise shutdown while the renderer is no longer advancing frames.

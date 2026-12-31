@@ -949,6 +949,24 @@ static func _copy_wheel_parts(parent: Node3D, wheel: Node3D, inverse: Transform3
 			_copy_wheel_parts(child, wheel, inverse)
 
 
+# The two stock hosts use untextured spokes and fasteners. The gallery test
+# compares all triangles within a group, including the two rally spoke variants.
+static func _instance_parked_trim(exterior: Node3D) -> void:
+	var key: String = exterior.get_meta("body_key")
+	if key not in ["crew", "rallyec"] or not exterior.is_visible_in_tree():
+		return
+	var parts: Array[MeshInstance3D] = []
+	var groups := {}
+	for wheel in exterior.find_children("Parked wheel*", "Node3D", false, false):
+		for pattern in ["Wheel spoke*", "Wheel bolt*" if key == "rallyec" else "Wheel lug fastener*"]:
+			for part: MeshInstance3D in wheel.find_children(pattern, "MeshInstance3D", true, false):
+				if part.layers and part.visible and part.mesh is ArrayMesh:
+					groups[part.mesh] = [pattern, part.mesh.surface_get_array_len(0)]
+					parts.append(part)
+	if not parts.is_empty():
+		preload("res://scripts/static_mesh_instances.gd").build(exterior, [], parts, 2, groups)
+
+
 func park(city, parked: Node3D, parked_rig: Dictionary = {}) -> void:
 	var game = city if parked_rig.is_empty() else parked_rig
 	if game.vehicle_index not in PARKABLE:
@@ -1001,6 +1019,7 @@ func park(city, parked: Node3D, parked_rig: Dictionary = {}) -> void:
 		update(game)
 	parked.get_child(0).hide()
 	parked.add_child(exterior)
+	_instance_parked_trim(exterior)
 	city._move_parked_render_state(exterior, null, parked)
 
 
