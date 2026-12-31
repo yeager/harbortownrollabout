@@ -13,6 +13,7 @@
 - [ ] Refine the museum twin canopy, wing seams and distorted markings.
 - [x] [Group matching hardware on parked pickup and rally wheels](test-reviews/parked-trim.md). Verify materials, instance transforms and eight fixed city views.
 - [x] [Remove duplicate parts from parked wheels](test-reviews/parked-wheel-copies.md). Check the pickup and rally coupe after background loading and parking from both camera modes.
+- [x] [Compare parked wheels during two moving-camera replays on Radeon](test-reviews/parked-trim.md#moving-camera-on-radeon). Draw counts fell, but frame times depended on run order.
 - [ ] Repeat the parked wheel timing comparison during a drive on an idle Radeon.
 - [x] [Rebuild the black coupe scoop and reduce glass glare](model-reviews/local-bodies.md#black-coupe-scoop). Compare seven views and refresh the menu portrait.
 - [ ] Fit transparent panes, refine pillar reflections and blend the scoop seal into the black coupe bonnet.

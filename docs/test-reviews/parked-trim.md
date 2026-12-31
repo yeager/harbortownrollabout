@@ -37,3 +37,22 @@ Alternate ABBA BAAB and reverse the order for the second vehicle. Swap the order
 These are medians of block means. Results changed with scheduling and order. The verified benefit is fewer submissions. Recheck real driving on an idle Radeon before inferring an FPS gain. No Windows measurements were made.
 
 The isolated vehicle gallery passed 44 driving choices and 21 background bays with the fitted fleet installed. The mixer hardware regression passed with the default mesh identity rule, 105 chassis parts per mixer in 31 groups and all six shared wheel assemblies rotating.
+
+## Moving camera on Radeon
+
+On Linux at 412c8701, use Godot NG 26443087b Compatibility on the Ryzen 9 9950X3D integrated Radeon at 960 × 760. Seed 74, daylight, adaptive resolution and VSync off, fixed 60 Hz simulation. Load the fitted fleet with all parking bays and shadows enabled, freeze the city and hide the HUD. Place one parked vehicle at a time at road height at XZ (−130, 2.35), yaw −90°. The first exploratory path missed the vehicles and was discarded.
+
+Move the camera in vehicle space from (−4.3, 1.65, −10) to (−4.3, 1.65, 2) over 24 frames, looking along (0.7, −0.14, 1) with a 48° vertical field of view, near 0.1 and far 80. The path isolates rendering cost during a pass. It excludes driving physics, moving traffic and loading stalls.
+
+Each vehicle has two untimed screenshot passes followed by 16 timed passes, each with five extra lead-in frames. Compare original parts (A) with instances (B), alternating ABABBABA twice for the pickup and the opposite order for the rally coupe. Reverse vehicle and treatment order on the second run. [Raw observations](parked-radeon.csv) use elapsed wall time between frame completion signals and renderer draw counts. The table shows medians of pass averages.
+
+| Run | Vehicle | Draws A → B | ms/frame A → B |
+| --- | --- | ---: | ---: |
+| 1 | Pickup | 4977 → 4908 | 13.93 → 14.84 |
+| 1 | Rally coupe | 5015 → 4923 | 11.86 → 12.22 |
+| 2 | Rally coupe | 5015 → 4923 | 11.76 → 11.30 |
+| 2 | Pickup | 4977 → 4908 | 14.55 → 13.94 |
+
+Another GPU workload was present during the first startup. It was absent from process samples during both sets of measured passes. Both runs reduced draw counts, but the timing effect reversed. Keep the draw count result. A repeatable FPS gain during normal driving remains unverified.
+
+[OpenCV differences](../verification/parked-radeon.jpg) mark changed pixels in magenta, dilated by a 7 × 7 kernel for visibility. Each run shows pickup then rally coupe at frames 3, 11 and 17. Ten of twelve pairs differ by at most 15 pixels each. The two pickup rear views differ by 242 of 729,600 pixels each, with a maximum channel difference of 174/255. The [enlarged rear hub](../verification/parked-radeon-hub.png) retains the spokes and hub in both versions. Check for shimmer in motion before expanding this technique.
