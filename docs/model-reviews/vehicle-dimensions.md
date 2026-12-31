@@ -34,7 +34,7 @@ The first pass used host proportions. The revision moved wheel carriers, adjuste
 | silverm | 4781 / 2035 / 1410 / 2770 | 4785 / 2025 / 1410 / 2770 |
 | car1w | 4902 / 2045 / 1530 / 2640 | 4898 / 1867 / 1440 / 2640 |
 | turboj | 4354 / 1940 / 1536 / 2460 | 4550 / 1842 / 1440 / 2473 |
-| classs | 5605 / 2130 / 1700 / 3290 | 5017 / 1893 / 1544 / 2921 |
+| classs | 5605 / 2130 / 1700 / 3290 | 5017 / 1872 / 1542 / 2921 |
 | muscleb | 5184 / 2129 / 1558 / 2920 | 4811 / 1839 / 1334 / 2819 |
 | muscleh | 5180 / 2130 / 1516 / 2920 | 4999 / 1854 / 1260 / 2746 |
 | truck2 | 5195 / 2187 / 2023 / 2980 | 4801 / 1930 / 1918 / 2794 |
@@ -135,7 +135,7 @@ The first pass used host proportions. The revision moved wheel carriers, adjuste
 | ID | Reference | Game | Published | Δ L / H / span | Scope |
 |---|---|---|---|---|---|
 | car1w | [Volvo 242 DL](<https://historicdb.fia.com/sites/default/files/car_attachment/1601043001/homologation_form_number_5626_group_1.pdf#page=5>) | 4898 / 1867 / 1440 / 2640 | 4898 / 1710 / 1440 / 2640 | +0 / +0 / +0 | FIA homologation 5626. Interpreted as mm using parallel inch column. Bumpers can vary by market. |
-| classs | [1956 Chevrolet Bel Air sport coupe](<https://over-drive-magazine.com/wp-content/uploads/2023/05/1956-Chevrolet-Factory-Specifications-1-54.pdf#page=6>) | 5017 / 1893 / 1544 / 2921 | 5017 / 1872 / 1544 / 2921 | +0 / +0 / +0 | Factory 2154/2454 row. Length 197.5 in, maximum body width 73.7 in, unloaded roof 60.8 in, wheelbase 115 in. |
+| classs | [1956 Chevrolet Bel Air sport coupe](<https://over-drive-magazine.com/wp-content/uploads/2023/05/1956-Chevrolet-Factory-Specifications-1-54.pdf#page=6>) | 5017 / 1872 / 1542 / 2921 | 5017 / 1872 / 1542 / 2921 | +0 / +0 / +0 | Factory 2154/2454 row. Length 197.5 in, maximum body width 73.7 in, unloaded roof 60.7 in, wheelbase 115 in. Front and rear tracks 58.0 and 58.9 in. |
 | e30 | [BMW M3 E30 1986–1990](<https://www.ausmotive.com/downloads/BMW/M3-tech-specs-25yrs.pdf#page=1>) | 4553 / 2000 / 1429 / 2560 | 4345 / 1680 / 1370 / 2562 | +208 / +59 / -2 | Base M3 family benchmark. Evolution variants have different wheelbases. |
 | fire | [Scania P360 4x2 CP28L rescue pumper](<https://www.wiss.com.pl/en/pojazd/ciezki-samochod-ratowniczo-gasniczy-scania-p360-4x2-wiss/>) | 7446 / 2910 / 3084 / 4865 | 8300 / 2550 / 3000 / 4500 | -854 / +84 / +365 | WISS crew cab example with 3000 L tank. Swedish BAS 4 body may differ. |
 | fireiq | [Magirus M32L-AS Scania P370 Stockholm](<https://www.magirusgroup.com/de/en/serving-heroes/deliveries/detail/delivery/two-turntable-ladders-for-stockholm-06-2017/>) | 8519 / 2980 / 3320 / 5270 | 10100 / 2500 / 3350 / 4900 | -1581 / -30 / — | Manufacturer reference is a two-axle version. Three-axle Tripo chassis differs. Do not fit axles to this wheelbase. |

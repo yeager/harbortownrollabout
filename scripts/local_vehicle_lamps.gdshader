@@ -10,6 +10,7 @@ uniform vec4 rear_glass;
 uniform vec4 rear_indicator;
 uniform vec4 rear_reverse;
 uniform vec4 rear_frame = vec4(0.0);
+uniform bool classic_enamel;
 uniform bool rally_livery;
 uniform sampler2D rally_panel : source_color, filter_linear_mipmap, repeat_disable;
 uniform float rear_offset;
@@ -51,6 +52,24 @@ void fragment() {
 	}
 	float side = local.x*2.0-1.0;
 	float x = abs(side);
+	if (classic_enamel) {
+		// The coupe's scan encodes both glazing and plating as metal.
+		// Preserve the two paint colours and recover the washed-out side spear.
+		float yellow = smoothstep(0.06, 0.25, base.r-base.b);
+		float enamel = smoothstep(0.32, 0.75, base.g);
+		float glass = smoothstep(0.60, 0.68, local.y) * smoothstep(0.19, 0.37, orm.b)
+				* (1.0-smoothstep(0.54, 0.78, orm.b));
+		float spear = step(0.83, x) * step(0.09, local.z) * step(local.z, 0.605)
+				* step(0.375, local.y) * step(local.y, 0.46) * (1.0-yellow);
+		float chrome = max(spear, smoothstep(0.22, 0.80, orm.b)) * (1.0-glass);
+		vec3 enamel_tint = mix(vec3(0.72,0.72,0.71),vec3(0.84,0.81,0.69),yellow);
+		ALBEDO = base * mix(vec3(0.88),enamel_tint,enamel);
+		ALBEDO = mix(ALBEDO,base*vec3(0.82,0.85,0.90),chrome);
+		ALBEDO = mix(ALBEDO,base*vec3(0.36,0.43,0.50),glass);
+		METALLIC = chrome * 0.51;
+		ROUGHNESS = mix(0.51,0.32,enamel) - 0.11*chrome - 0.09*glass;
+		NORMAL_MAP_DEPTH = 0.07;
+	}
 	if (local.z > rear_depth) {
 		// Project the competition panel onto the existing wing support.
 		if (rally_livery && rear_facing > 0.3 && local.z > 0.94 && local.y > 0.62 && local.y < 0.88 && abs(side) < 0.65) {

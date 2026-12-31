@@ -793,17 +793,20 @@ func check_driving(game) -> void:
 				printerr("The local estate needs front and rear ARASH plates")
 				quit(1)
 				return
-			if local_keys[run_index] == "silverm":
+			if local_keys[run_index] in ["silverm", "classs"]:
 				var corners := {}
 				for wheel: Node3D in game.player_wheels:
 					var hub: Vector3 = game.ambulance.to_local(wheel.global_position)
-					if absf(absf(hub.x) - .73025) > .0005 or absf(absf(hub.z) - 1.385) > .0005:
-						printerr("Incorrect silver sedan track or wheelbase at ", hub)
+					var expected := Vector2(.73025, 1.385)
+					if local_keys[run_index] == "classs":
+						expected = Vector2(.7366, 1.464943) if hub.z < 0.0 else Vector2(.74803, 1.456062)
+					if absf(absf(hub.x) - expected.x) > .0005 or absf(absf(hub.z) - expected.y) > .0005:
+						printerr("Incorrect track or wheelbase for ", local_keys[run_index], " at ", hub)
 						quit(1)
 						return
 					corners[Vector2(signf(hub.x), signf(hub.z))] = true
 				if corners.size() != 4:
-					printerr("Missing silver sedan wheel position")
+					printerr("Missing wheel position for ", local_keys[run_index])
 					quit(1)
 					return
 			var finish: ShaderMaterial = game.local_bodies.finish
@@ -873,6 +876,10 @@ func check_driving(game) -> void:
 			var extra: float = finish.get_shader_parameter("second_pair")
 			if optics.z <= 0.0 or optics.w <= 0.0 or (extra > 0) != (local_keys[run_index] in ["e30","muscleh"]):
 				printerr("Incorrect headlight layout on ", local_keys[run_index])
+				quit(1)
+				return
+			if finish.get_shader_parameter("classic_enamel") != (local_keys[run_index] == "classs"):
+				printerr("Classic enamel assigned to the wrong exterior on ", tile.text)
 				quit(1)
 				return
 			if local_keys[run_index] == "classs":

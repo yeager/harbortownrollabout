@@ -6,7 +6,7 @@ const FITS := {
 	"silverm": Vector3(1750.0/1759.0, 1.0, 4785.0/4781.0),
 	"car1w": Vector3(1710.0/1873.0, 1120.0/1210.0, 1.0),
 	"turboj": Vector3(1690.0/1780.0, 1120.0/1216.0, 2473.0/2460.0),
-	"classs": Vector3(1872.0/2130.0, 1194.0/1350.0, 2921.0/3290.0),
+	"classs": Vector3(1872.0/2130.0, 1192.0/1350.0, 2921.0/3290.0),
 	"muscleb": Vector3(1839.0/2129.0, 982.0/1206.0, 2819.0/2920.0),
 	"muscleh": Vector3(1854.0/2130.0, 908.0/1164.0, 2746.0/2920.0),
 	"truck2": Vector3(1930.0/2187.0, 1545.0/1650.0, 2794.0/2980.0),
@@ -201,6 +201,10 @@ func fit(game) -> void:
 				# Both tracks measure 57.5 inches on the 1988 sedan.
 				shift.x = signf(hub.x) * (57.5 * 0.0254 / 2.0) - hub.x
 				shift.z = signf(hub.z) * 1.385 - hub.z
+			elif key == "classs":
+				# Factory front and rear tread in inches, measured between tyre centres.
+				var track_inches := 58.0 if hub.z < 0.0 else 58.9
+				shift.x = signf(hub.x) * (track_inches * 0.0254 / 2.0) - hub.x
 			var delta: Vector3 = game.ambulance.global_basis * shift
 			controls.append({"node":carrier, "rest":carrier.position,
 					"offset":carrier.get_parent_node_3d().global_basis.inverse() * delta})
@@ -285,6 +289,7 @@ func fit(game) -> void:
 			finish.set_shader_parameter("rear_frame",_rear_zone(Vector4(307,493,21,43)))
 		elif key == "rtea":
 			finish.set_shader_parameter("rear_frame",_rear_zone(Vector4(155,447,23,22)))
+	finish.set_shader_parameter("classic_enamel",key=="classs")
 	finish.set_shader_parameter("pickup_lamps",key=="monsterst")
 	finish.set_shader_parameter("rear_depth",{"refusev":.91,"gtpy":.78,"rtea":.66,"medkl":.83}.get(key,.895))
 	finish.set_shader_parameter("span",bounds.size)
