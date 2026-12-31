@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Store street crossing limits at construction](test-reviews/pedestrian-crosswalk-broadphase-20261226.md#packed-street-limits). Check recorded permissions, boundary cases and six drive views.
 - [x] [Fit the striped track coupe](model-reviews/local-bodies.md#striped-track-coupe). Verify the four round rear lights, rim orientation, both drivers and stock gallery.
 - [x] [Fit the separate closed hood coupe](model-reviews/local-bodies.md#closed-hood-coupe). Check all 32 local choices and compare the two bonnet profiles.
 - [x] [Fit the supercharged coupe to the local gallery](model-reviews/local-bodies.md#supercharged-coupe). Check steering clearance, driver fit, lamps and silhouette retention.

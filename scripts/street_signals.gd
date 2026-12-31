@@ -33,6 +33,8 @@ var tram_crossings: Array[Dictionary] = []
 var warning_sign_finish: ShaderMaterial
 var warning_sign_yellow: ShaderMaterial
 var street_crosswalks: Array[Dictionary] = []
+# Static X/Z limits in street_crosswalks order. Permissions stay live.
+var street_walk_limits := PackedVector4Array()
 const JUNCTION_LOOKAHEAD := 55.0
 const VEHICLE_MARGIN := 8.0
 var junction_vehicle_grid: Dictionary[Vector2i, Array] = {}
@@ -418,6 +420,7 @@ func _street_crosswalk(center: Vector3, east_west: bool, curb_distance := 4.0) -
 	var axis := Vector3.RIGHT if east_west else Vector3.BACK
 	var half_span := axis.abs() * curb_distance + axis.cross(Vector3.UP).abs() * 1.45 + Vector3.UP * 2.0
 	var zone := AABB(center + Vector3.UP - half_span, half_span * 2.0)
+	street_walk_limits.append(Vector4(zone.position.x, zone.position.z, zone.end.x, zone.end.z))
 	street_crosswalks.append({"center":center, "axis":axis, "occupancy_zone":zone,
 		"walk_phase":0 if east_west else 3, "curb_distance":curb_distance, "signals":signals})
 	return signals
@@ -1301,12 +1304,12 @@ func pedestrian_step_clear(from: Vector3, to: Vector3, closed: PackedVector3Arra
 	var high_x := maxf(from.x, to.x)
 	var low_z := minf(from.z, to.z)
 	var high_z := maxf(from.z, to.z)
-	for zebra in street_crosswalks:
-		var zone: AABB = zebra.occupancy_zone
-		var end := zone.end
-		if high_x < zone.position.x - .001 or low_x > end.x + .001 \
-				or high_z < zone.position.z - .001 or low_z > end.z + .001:
+	for i in street_walk_limits.size():
+		var limits := street_walk_limits[i]
+		if high_x < limits.x - .001 or low_x > limits.z + .001 \
+				or high_z < limits.y - .001 or low_z > limits.w + .001:
 			continue
+		var zebra := street_crosswalks[i]
 		if _enters_crosswalk(from,to,zebra.center,zebra.axis,zebra.curb_distance) and not _street_walk_green(zebra):
 			return false
 	for i in range(0, closed.size(), 2):

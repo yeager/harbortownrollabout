@@ -18,6 +18,11 @@ func run() -> void:
 	root.add_child(game)
 	game.set_process(false)
 	var lights = game.street_signals
+	assert(not lights.street_crosswalks.is_empty())
+	assert(lights.street_walk_limits.size() == lights.street_crosswalks.size())
+	for i in lights.street_crosswalks.size():
+		var zone: AABB = lights.street_crosswalks[i].occupancy_zone
+		assert(lights.street_walk_limits[i] == Vector4(zone.position.x, zone.position.z, zone.end.x, zone.end.z))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 82731
 	var starts := PackedVector3Array()
