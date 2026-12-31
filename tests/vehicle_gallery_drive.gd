@@ -26,6 +26,20 @@ func local_failure(game, problem: String) -> void:
 
 
 # Exercise the background path before selecting any vehicle from the gallery.
+# Each tyre already owns its nested fittings. Check both parking paths.
+func check_parked_wheel_parts(exterior: Node3D) -> void:
+	var wheels := exterior.find_children("Parked wheel*", "Node3D", false, false)
+	assert(wheels.size() == 4)
+	for wheel in wheels:
+		match exterior.get_meta("body_key"):
+			"crew":
+				assert(wheel.find_children("Staggered tire tread*", "MeshInstance3D", true, false).size() == 1)
+				assert(wheel.find_children("Brake rotor behind spokes*", "MeshInstance3D", true, false).size() == 1)
+			"rallyec":
+				assert(wheel.find_children("Moulded sidewall line*", "MeshInstance3D", true, false).size() == 2)
+				assert(wheel.find_children("Tyre valve cap*", "MeshInstance3D", true, false).size() == 1)
+
+
 func check_local_bays(game) -> void:
 	var local = game.local_bodies
 	var original: Node3D = game.vehicle_model
@@ -60,7 +74,7 @@ func check_local_bays(game) -> void:
 		var paint: Texture2D = panel.get_active_material(0).get_shader_parameter("paint")
 		assert(paint and maxi(paint.get_width(), paint.get_height()) <= 1024)
 		assert(not parked.get_child(0).visible)
-		assert(exterior.find_children("Parked wheel*", "Node3D", false, false).size() == 4)
+		check_parked_wheel_parts(exterior)
 		count += 1
 	assert(count >= local.PARKABLE.size() - 1)
 	# Exercise shutdown while the renderer is no longer advancing frames.
@@ -110,7 +124,8 @@ func check_local_parking(game) -> void:
 		assert(idle.get_shader_parameter("lamps") == Vector4.ZERO)
 		assert(idle.get_shader_parameter("front_beam") == 0.0)
 		var wheels := exterior.find_children("Parked wheel*", "Node3D", false, false)
-		assert(wheels.size() == 4 and hubs.size() == 4)
+		check_parked_wheel_parts(exterior)
+		assert(hubs.size() == 4)
 		for i in wheels.size():
 			var wheel := wheels[i] as Node3D
 			assert(wheel.position.distance_to(hubs[i]) < .001)

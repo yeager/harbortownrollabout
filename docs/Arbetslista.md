@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Remove duplicate parts from parked wheels](test-reviews/parked-wheel-copies.md). Check the pickup and rally coupe after background loading and parking from both camera modes.
+- [ ] Repeat the parked wheel timing comparison during a drive on an idle Radeon.
 - [x] [Rebuild the black coupe scoop and reduce glass glare](model-reviews/local-bodies.md#black-coupe-scoop). Compare seven views and refresh the menu portrait.
 - [ ] Fit transparent panes, refine pillar reflections and blend the scoop seal into the black coupe bonnet.
 - [x] [Test deferred wheel travel and combined hull transforms](test-reviews/vehicle-pose-trials.md). Retain existing updates after both trials.

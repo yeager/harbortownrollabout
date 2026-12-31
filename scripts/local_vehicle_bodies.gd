@@ -935,6 +935,20 @@ func _build_bay(game, id: int, packed: PackedScene) -> bool:
 	return ready
 
 
+# duplicate() includes descendants such as the pickup tread and rally spokes.
+# Walk through mounting nodes, stopping at the first drawable mesh per branch.
+static func _copy_wheel_parts(parent: Node3D, wheel: Node3D, inverse: Transform3D) -> void:
+	for child in parent.get_children():
+		if not child is Node3D or not child.visible:
+			continue
+		if child is MeshInstance3D and child.layers and child.mesh:
+			var piece := child.duplicate(0) as MeshInstance3D
+			piece.transform = inverse * child.global_transform
+			wheel.add_child(piece)
+		else:
+			_copy_wheel_parts(child, wheel, inverse)
+
+
 func park(city, parked: Node3D, parked_rig: Dictionary = {}) -> void:
 	var game = city if parked_rig.is_empty() else parked_rig
 	if game.vehicle_index not in PARKABLE:
@@ -976,11 +990,7 @@ func park(city, parked: Node3D, parked_rig: Dictionary = {}) -> void:
 		wheel.name = "Parked wheel"
 		wheel.transform = inverse * pivot.global_transform
 		exterior.add_child(wheel, true)
-		for part: MeshInstance3D in pivot.find_children("*", "MeshInstance3D", true, false):
-			if part.layers and part.visible and part.mesh:
-				var piece := part.duplicate(0) as MeshInstance3D
-				piece.transform = pivot.global_transform.affine_inverse() * part.global_transform
-				wheel.add_child(piece)
+		_copy_wheel_parts(pivot, wheel, pivot.global_transform.affine_inverse())
 	if shell.has_meta("patrol_bar"):
 		var bar: Node3D = game.vehicle_model.get_node("Roof warning bar")
 		var roof := bar.duplicate(0) as Node3D
