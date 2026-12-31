@@ -69,7 +69,38 @@ func check_parked_trim(exterior: Node3D) -> void:
 	assert(covered.size() == (56 if key == "crew" else 79))
 
 
+# Background fixtures surrender their branches. Parking the live car must
+# instead leave its wheels intact for the next driving frame.
+func check_wheel_transfer(game) -> void:
+	var pivot := Node3D.new()
+	game.add_child(pivot)
+	pivot.position = Vector3(3, 1, -5)
+	var mount := Node3D.new()
+	pivot.add_child(mount)
+	mount.rotation.y = .3
+	var tyre := MeshInstance3D.new()
+	tyre.mesh = CylinderMesh.new()
+	tyre.position.x = .27
+	mount.add_child(tyre)
+	var hub := MeshInstance3D.new()
+	hub.mesh = BoxMesh.new()
+	tyre.add_child(hub)
+	var inverse := pivot.global_transform.affine_inverse()
+	var expected := inverse * tyre.global_transform
+	for transfer in [false, true]:
+		var wheel := Node3D.new()
+		game.local_bodies._park_wheel_parts(pivot, wheel, inverse, transfer)
+		assert(wheel.get_child_count() == 1)
+		var parked := wheel.get_child(0) as MeshInstance3D
+		assert(parked.transform.is_equal_approx(expected) and parked.mesh == tyre.mesh)
+		assert((parked == tyre) == transfer and (parked.get_child(0) == hub) == transfer)
+		assert(mount.get_child_count() == (0 if transfer else 1))
+		wheel.free()
+	pivot.free()
+
+
 func check_local_bays(game) -> void:
+	check_wheel_transfer(game)
 	var local = game.local_bodies
 	var original: Node3D = game.vehicle_model
 	var original_wheels: Array = game.player_wheels.duplicate()
@@ -137,6 +168,7 @@ func check_local_parking(game) -> void:
 		game.local_bodies.update(game)
 		game._set_parked_pose(id, parked.transform)
 		assert(game.cockpit_view == interior and shell.visible != interior)
+		assert(shell.get_parent() == game.vehicle_model)
 		var exterior := parked.get_node("Parked exterior")
 		assert(not parked.get_child(0).visible)
 		var panels := exterior.get_node("Local coachwork")

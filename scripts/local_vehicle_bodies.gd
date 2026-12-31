@@ -935,18 +935,28 @@ func _build_bay(game, id: int, packed: PackedScene) -> bool:
 	return ready
 
 
-# duplicate() includes descendants such as the pickup tread and rally spokes.
+# A background fixture is discarded immediately after parking. Transfer its
+# branches once. The live driving rig must retain its own independent nodes.
+static func _park_branch(source: Node3D, parent: Node3D, inverse: Transform3D, transfer: bool) -> Node3D:
+	var pose := inverse * source.global_transform
+	var branch := source if transfer else source.duplicate(0) as Node3D
+	if transfer:
+		source.get_parent().remove_child(source)
+	branch.transform = pose
+	parent.add_child(branch)
+	return branch
+
+
+# Each branch includes descendants such as the pickup tread and rally spokes.
 # Walk through mounting nodes, stopping at the first drawable mesh per branch.
-static func _copy_wheel_parts(parent: Node3D, wheel: Node3D, inverse: Transform3D) -> void:
+static func _park_wheel_parts(parent: Node3D, wheel: Node3D, inverse: Transform3D, transfer: bool) -> void:
 	for child in parent.get_children():
 		if not child is Node3D or not child.visible:
 			continue
 		if child is MeshInstance3D and child.layers and child.mesh:
-			var piece := child.duplicate(0) as MeshInstance3D
-			piece.transform = inverse * child.global_transform
-			wheel.add_child(piece)
+			_park_branch(child, wheel, inverse, transfer)
 		else:
-			_copy_wheel_parts(child, wheel, inverse)
+			_park_wheel_parts(child, wheel, inverse, transfer)
 
 
 # The two stock hosts use untextured spokes and fasteners. The gallery test
@@ -991,9 +1001,8 @@ func park(city, parked: Node3D, parked_rig: Dictionary = {}) -> void:
 	exterior.name = "Parked exterior"
 	exterior.set_meta("body_key", shell.get_meta("body_key"))
 	var inverse: Transform3D = game.ambulance.global_transform.affine_inverse()
-	var panels := shell.duplicate(0) as Node3D
-	panels.transform = inverse * shell.global_transform
-	exterior.add_child(panels)
+	var transfer := not parked_rig.is_empty()
+	var panels := _park_branch(shell, exterior, inverse, transfer)
 	# Share textures and meshes, but never leave the brakes or reverse lamps on.
 	for panel: MeshInstance3D in panels.find_children("*", "MeshInstance3D", true, false):
 		for surface in panel.mesh.get_surface_count():
@@ -1008,12 +1017,10 @@ func park(city, parked: Node3D, parked_rig: Dictionary = {}) -> void:
 		wheel.name = "Parked wheel"
 		wheel.transform = inverse * pivot.global_transform
 		exterior.add_child(wheel, true)
-		_copy_wheel_parts(pivot, wheel, pivot.global_transform.affine_inverse())
+		_park_wheel_parts(pivot, wheel, pivot.global_transform.affine_inverse(), transfer)
 	if shell.has_meta("patrol_bar"):
 		var bar: Node3D = game.vehicle_model.get_node("Roof warning bar")
-		var roof := bar.duplicate(0) as Node3D
-		roof.transform = inverse * bar.global_transform
-		exterior.add_child(roof)
+		_park_branch(bar, exterior, inverse, transfer)
 	if interior:
 		game.cockpit_view = true
 		update(game)

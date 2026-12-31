@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Transfer temporary parking parts instead of copying them twice](test-reviews/parked-branch-transfer.md). Check 20 fitted bodies, 40 render pairs and two driving runs.
 - [x] [Restore the grey sports sedan registration and smooth its paint](model-reviews/local-bodies.md#grey-sports-sedan). Verify six views and replace the menu portrait.
 - [ ] Fit transparent windows to the grey sedan and blend the badge recess and boot trim.
 - [x] Include all 47 fitted bodies in the [mesh register](ModelRegister.md) and check their [six-axis scores](model-reviews/local-bodies.md#visual-review) against tracked files.
