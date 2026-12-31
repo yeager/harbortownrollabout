@@ -689,3 +689,17 @@ Use the moving vehicle replay at 960 × 760 on Linux Radeon OpenGL Compatibility
 | Reverse | Front | 12.831 | 11.412 | 131032 |
 
 All eight paired start and end captures matched byte for byte. Scene draw totals varied between processes, so compare only within a row. This supports retaining the optimized coupe locally. Full gameplay and Windows performance remain unmeasured.
+
+## Parking a fitted road vehicle
+
+The player can leave a fitted car, pickup or van and see the same exterior in the parking space. The parking copy shares the body mesh and textures. It keeps the fitted wheels and the optional police roof bar, with independent lamp settings so braking or reversing cannot leave the parked lenses lit. The standard parking footprint and door logic remain in use. This applies after parking within the session. Untouched bays and reloads can still show the original model. The ambulance, fire vehicles, tractors, refuse truck and monster truck retain the previous parking system.
+
+On Linux with the private pairs installed, run the vehicle gallery with `-- --local-bodies`. It checks the parked mesh, wheel positions and idle lamps after both cockpit and exterior use. A separate street test exited from the cockpit and re-entered each of 28 choices on 18 cards at the same road position. Compare 56 pairs of driven and parked images in two fixed views. The retained police bar and estate lettering are visible. The idle images differ slightly from the driving views, including the rear lamps.
+
+## Fleet mesh replay
+
+Compare the existing and reordered first body surface for 34 local models across 35 road choices. The two SUV roles share one file. One earlier coupe was already optimized and a classic body had shared accessors, so both stayed out of this run. Compare sorted triangle records including winding, positions, UVs and normals on every primitive. Check embedded image bytes, materials, nodes and mesh assignments separately.
+
+Run the pinned Linux build on Radeon OpenGL Compatibility at 960 × 760 with vsync off and fixed 60 Hz simulation steps. Hold the city still and replay 20 moving poses after six settle frames per block in ABBA BAAB order from front and rear angles. Compare median block means within each view. Require equal draw totals per view, identical start and end images, lower time in both views and at least 3% reduction across their combined times for every use of a file.
+
+Sixteen files passed, saving 2,389,784 bytes. The median reduction across this selected subset was 8.2% (range 4.1–15.1%). The test does not measure citywide FPS or Windows performance. The shared SUV stayed unchanged because the police fit did not repeat the civilian gain. Three choices had capture differences and kept their originals. The private replay folder retains the source copies and individual results.

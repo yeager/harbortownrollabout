@@ -25,6 +25,39 @@ func local_failure(game, problem: String) -> void:
 	printerr("Local body ", game.vehicle_index, "/", game.local_bodies.selected[game.vehicle_index], " ", problem)
 
 
+func check_local_parking(game) -> void:
+	var id: int = game.vehicle_index
+	if id not in game.local_bodies.PARKABLE:
+		return
+	var parked: Node3D = game.parked_cars[id]
+	var shell: Node3D = game.local_bodies.shell
+	var live: MeshInstance3D = shell.find_children("*", "MeshInstance3D", true, false)[0]
+	var hubs: Array[Vector3] = []
+	for pivot: Node3D in game.player_wheels:
+		hubs.append(game.ambulance.to_local(pivot.global_position))
+	for interior in [true, false]:
+		game.cockpit_view = interior
+		game.local_bodies.update(game)
+		game._set_parked_pose(id, parked.transform)
+		assert(game.cockpit_view == interior and shell.visible != interior)
+		var exterior := parked.get_node("Parked exterior")
+		assert(not parked.get_child(0).visible)
+		var panels := exterior.get_node("Local coachwork")
+		var body: MeshInstance3D = panels.find_children("*", "MeshInstance3D", true, false)[0]
+		assert(body.mesh == live.mesh)
+		var idle := body.get_active_material(0) as ShaderMaterial
+		assert(idle and idle != game.local_bodies.finish)
+		assert(idle.get_shader_parameter("lamps") == Vector4.ZERO)
+		assert(idle.get_shader_parameter("front_beam") == 0.0)
+		var wheels := exterior.find_children("Parked wheel*", "Node3D", false, false)
+		assert(wheels.size() == 4 and hubs.size() == 4)
+		for i in wheels.size():
+			var wheel := wheels[i] as Node3D
+			assert(wheel.position.distance_to(hubs[i]) < .001)
+			assert(wheel.get_child_count() > 0)
+		assert(exterior.has_node("Roof warning bar") == (id == game.XC60_POLICE and game.local_bodies.selected[id] == "x5"))
+
+
 func check_local_headlights(game) -> void:
 	# Several hosts batch both lenses in a single mesh. A beam at the
 	# combined bounding-box centre would light the road from the grille.
@@ -1625,6 +1658,7 @@ func check_driving(game) -> void:
 		game.start_button.pressed.emit()
 		if not local_keys.is_empty():
 			check_local_headlights(game)
+			check_local_parking(game)
 		if index == game.FARM_TRACTOR and not local_keys.is_empty() and local_keys[run_index] == "gtpy":
 			var cab := game.local_bodies.shell.find_child("Panorama tractor", true, false) as MeshInstance3D
 			if cab and not check_driver_glazing(game, cab, "Steering wheel"):

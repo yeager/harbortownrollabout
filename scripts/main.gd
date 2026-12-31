@@ -19650,6 +19650,8 @@ func _sync_parked_timber_load() -> void:
 
 func _set_parked_pose(index: int, pose: Transform3D) -> void:
 	var body := parked_cars[index]
+	if index == vehicle_index and not local_bodies.folder.is_empty():
+		local_bodies.park(self, body)
 	body.transform = pose
 	if index == DUMPER and dumper_vehicle != null:
 		var rig: RefCounted = body.get_meta("ax40_rig")

@@ -531,6 +531,61 @@ func fit(game) -> void:
 	update(game)
 
 
+# Keep the selected car when the driver walks away or changes vehicles.
+# The original parked model still owns the gameplay footprint and door.
+const PARKABLE := [3, 6, 7, 8, 9, 12, 13, 19, 26, 27, 30, 45, 53, 69, 72, 81, 82, 84]
+
+func park(game, parked: Node3D) -> void:
+	if game.vehicle_index not in PARKABLE:
+		return
+	var previous := parked.get_node_or_null("Parked exterior")
+	if previous:
+		previous.free()
+		parked.get_child(0).show()
+	if not is_instance_valid(shell) or shell.get_parent() != game.vehicle_model:
+		return
+	# A cockpit hides the shell and restores the original wheel offsets.
+	var interior: bool = game.cockpit_view
+	if interior:
+		game.cockpit_view = false
+		update(game)
+	var exterior := Node3D.new()
+	exterior.name = "Parked exterior"
+	var inverse: Transform3D = game.ambulance.global_transform.affine_inverse()
+	var panels := shell.duplicate(0) as Node3D
+	panels.transform = inverse * shell.global_transform
+	exterior.add_child(panels)
+	# Share textures and meshes, but never leave the brakes or reverse lamps on.
+	for panel: MeshInstance3D in panels.find_children("*", "MeshInstance3D", true, false):
+		for surface in panel.mesh.get_surface_count():
+			var material := panel.get_surface_override_material(surface)
+			if material == finish or material in lens_finishes:
+				var idle := material.duplicate() as ShaderMaterial
+				idle.set_shader_parameter("lamps", Vector4.ZERO)
+				idle.set_shader_parameter("front_beam", 0.0)
+				panel.set_surface_override_material(surface, idle)
+	for pivot: Node3D in game.player_wheels:
+		var wheel := Node3D.new()
+		wheel.name = "Parked wheel"
+		wheel.transform = inverse * pivot.global_transform
+		exterior.add_child(wheel, true)
+		for part: MeshInstance3D in pivot.find_children("*", "MeshInstance3D", true, false):
+			if part.layers and part.visible and part.mesh:
+				var piece := part.duplicate(0) as MeshInstance3D
+				piece.transform = pivot.global_transform.affine_inverse() * part.global_transform
+				wheel.add_child(piece)
+	if not patrol_wheels.is_empty():
+		var bar: Node3D = game.vehicle_model.get_node("Roof warning bar")
+		var roof := bar.duplicate(0) as Node3D
+		roof.transform = inverse * bar.global_transform
+		exterior.add_child(roof)
+	if interior:
+		game.cockpit_view = true
+		update(game)
+	parked.get_child(0).hide()
+	parked.add_child(exterior)
+
+
 static func _body_finish(key: String, mesh: MeshInstance3D, mat: StandardMaterial3D,
 		aerial := false, medium_van := false, conversion_van := false, glazed_loader := false) -> ShaderMaterial:
 	var coating := ShaderMaterial.new()
