@@ -48,7 +48,8 @@ var arms: Array
 var upper_body: Array[Node3D] = []
 var rest_positions: Array[Vector3] = []
 var arm_parts: Array[bool] = []
-var upright_bases: Dictionary = {}
+var jacket_index := -1
+var upright_bases: Array[Basis] = []
 var knees: Array[Skeleton3D] = []
 var shoes: Array[Node3D] = []
 
@@ -84,6 +85,8 @@ func _init(person: Node3D, initial_phase: float, terrain := Callable()) -> void:
 func register_body_part(part: Node3D) -> void:
 	var index := upper_body.find(part)
 	if index < 0:
+		if part == jacket:
+			jacket_index = upper_body.size()
 		upper_body.append(part)
 		rest_positions.append(part.position)
 		arm_parts.append(part in arms)
@@ -180,12 +183,20 @@ func _taper_trouser_cuff(arrays: Array, vertices: PackedVector3Array, joint_y: f
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_TANGENT] = tangents
 
-## Set hands_will_be_fitted only when the caller immediately fits both hands.
-func _restore_upright() -> void:
-	for part: Node3D in upright_bases:
-		part.basis = upright_bases[part]
+# Keep the saved orientations aligned with upper_body, including portraits
+# registered during a lean. Arms and pelvis have separate pose solvers.
+func _save_upright() -> void:
+	for index in range(upright_bases.size(), upper_body.size()):
+		upright_bases.append(upper_body[index].basis)
+
+func _restore_upright(jacket_restored := false) -> void:
+	for index in upright_bases.size():
+		var part := upper_body[index]
+		if not arm_parts[index] and part != pelvis and not (jacket_restored and part == jacket):
+			part.basis = upright_bases[index]
 	upright_bases.clear()
 
+## Set hands_will_be_fitted only when the caller immediately fits both hands.
 func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch := 0.0, apply_pose := true, hands_will_be_fitted := false, motion := Vector3.INF) -> void:
 	if delta <= 0.0:
 		_restore_upright()
@@ -248,9 +259,8 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 		shoulder_yaw *= .2
 	# Only the jacket needs its original orientation to calculate yaw.
 	# Head pieces can move directly from the previous tilt to the new one.
-	if upright_bases.has(jacket):
-		jacket.basis = upright_bases[jacket]
-		upright_bases.erase(jacket)
+	if jacket_index >= 0 and jacket_index < upright_bases.size():
+		jacket.basis = upright_bases[jacket_index]
 	var jacket_rotation := jacket.rotation
 	jacket_rotation.y = shoulder_yaw
 	if jacket.rotation != jacket_rotation: jacket.rotation = jacket_rotation
@@ -338,8 +348,11 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 	if pushing:
 		shoulder_roll = 0.0
 	var leans := crouch > 0 or not is_zero_approx(forward_lean) or not is_zero_approx(shoulder_roll)
-	if not leans and not upright_bases.is_empty():
-		_restore_upright()
+	if leans:
+		if upright_bases.size() < upper_body.size():
+			_save_upright()
+	elif not upright_bases.is_empty():
+		_restore_upright(true)
 	var body_pitch := forward_lean - .95 * crouch
 	var lean := Basis(Vector3.BACK, shoulder_roll) * Basis(Vector3.RIGHT, body_pitch)
 	var head_lean := Basis(Vector3.BACK, shoulder_roll * .28) * Basis(Vector3.RIGHT, body_pitch * .36)
@@ -354,14 +367,13 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 		if child != pelvis and leans:
 			rest = Vector3.UP * HIP_HEIGHT + lean * (rest - Vector3.UP * HIP_HEIGHT)
 			if not is_arm:
-				if not upright_bases.has(child):
-					upright_bases[child] = child.basis
 				# The head follows the torso while keeping the gaze nearer level.
 				if child == jacket:
+					upright_bases[index] = child.basis
 					child.rotation = Vector3(body_pitch, child.rotation.y, shoulder_roll)
 				else:
 					# Apply the tilt and walking offset with one transform notification.
-					child.transform = Transform3D(head_lean * upright_bases[child], rest + body_offset)
+					child.transform = Transform3D(head_lean * upright_bases[index], rest + body_offset)
 					continue
 		var body_position := rest + body_offset
 		if child.position != body_position: child.position = body_position
@@ -482,6 +494,7 @@ func _align_cuff(index: int, knee_bend: float) -> void:
 ## Bend the trunk about the hip and let the gaze remain closer to level.
 ## A boarding tween can evaluate this from either end without accumulating roll.
 func hip_hinge(angle: float, side_roll := 0.0, seated := 0.0) -> void:
+	_save_upright()
 	var hinge := Basis(Vector3.BACK, side_roll) * Basis(Vector3.RIGHT, angle)
 	var pivot := Vector3.UP * HIP_HEIGHT
 	for index in upper_body.size():
@@ -491,10 +504,8 @@ func hip_hinge(angle: float, side_roll := 0.0, seated := 0.0) -> void:
 		if arm_parts[index]:
 			part.position.x = lerpf(rest.x, signf(rest.x)*.22, seated)
 		elif part != pelvis:
-			if not upright_bases.has(part):
-				upright_bases[part] = part.basis
 			var turn := hinge if part == jacket else Basis.IDENTITY.slerp(hinge, .35)
-			part.basis = turn * upright_bases[part]
+			part.basis = turn * upright_bases[index]
 
 ## Use the same footwell targets for the moving leg and the parked driver.
 static func trike_foot(scale_y: float) -> Vector3:

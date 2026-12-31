@@ -90,3 +90,24 @@ Separate stock and revised Linux Compatibility runs with llvmpipe advanced 300 u
 ### Isolated animation cost
 
 A short four-block sample varied with order. Repeated with 40 blocks per version per order after 200 warmup steps. Each block averaged 300 calls across the same group of twelve walkers. Median group times in µs for the two orders were 112.23 → 112.91 and 110.91 → 109.93 while walking, 47.43 → 47.88 and 47.91 → 47.25 at rest. Copying metadata to typed arrays at construction instead gave 116.09 → 116.29 and 113.26 → 113.58 while walking. Retain the local references and the original metadata arrays. The isolated test showed no consistent improvement, so the small savings above apply only to the measured drive.
+
+## Indexed upright poses
+
+On e1d29fa2, the walking solver looked up each leaning head part in a dictionary and removed and reinserted the jacket on each posed step. Keep the saved orientations in upper-body registration order. During a lean, append newly registered attachments without recapturing tilted heads. Restore the jacket before calculating yaw and refresh its upright basis before applying the next lean. The arms and pelvis still use their own solvers.
+
+### Walking cost
+
+AMD Linux, pinned Godot NG 26443087b headless, CPUs 0–7 and 16–23. Start the game, disable regular updates and make two sets of twelve pedestrians with seed 74 and initial phases i/12. Use shared heads except at indices divisible by three. Compare the old and revised scripts on their own sets. After the pose checks below, warm each set for 200 updates. Each timed block averaged 200 group updates walking 0.021 m per step at 60 Hz. Repeat each eight-block order eight times. A is the original and B the indexed version.
+
+| Block order | Median µs per group A → B | Mean µs per group A → B |
+|---|---:|---:|
+| ABBA BAAB | 195.08 → 168.79 | 201.74 → 174.56 |
+| BAAB ABBA | 186.55 → 161.04 | 188.72 → 165.19 |
+
+Median time for twelve walking poses fell by 13.5% and 13.7%. These are isolated animation measurements. Whole-frame and Windows performance remain unverified. An initial detached fixture leaked resources at shutdown and is excluded. The measurements above used normal scene startup and shutdown.
+
+### Pose and route checks
+
+All 7,200 paired updates matched exactly for upper-body, leg, shoe, arm and palm transforms and every knee and elbow bone pose. The 600-step sequence used 120 updates each at 0.024, 0.083, 0, −0.02 and 0 m per step. It included turning, paused and skipped poses, a walker pushing, repeated hip hinges and a new attachment at step nine. The grip regression also exercises fitting a portrait mid-lean and restoring both portrait and face.
+
+Two fresh Linux Compatibility runs at 960 × 760 with five llvmpipe workers used daylight, seed 74, traffic colour offset zero, adaptive scaling off and full throttle. The player, camera, road traffic, walkers and gait upper-body transform trace matched through 1,210 fixed updates at 60 Hz. OpenCV detected zero differing RGB values at steps 40, 180, 360, 600, 900 and 1209. The player gait, grip equivalence, quay walker and local portrait scenarios passed. The portrait test passed both with an empty profile and with the local heads and walking rigs for Axel and Alma.

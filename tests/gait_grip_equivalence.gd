@@ -40,7 +40,7 @@ func snapshot(person: Node3D, gait) -> Dictionary:
 	var result := {"state": {}, "poses": {}, "bones": {}, "meshes": {}}
 	for key in STATE:
 		var value = gait.get(key)
-		result.state[key] = value.duplicate() if value is Dictionary or value is PackedFloat32Array else value
+		result.state[key] = value.duplicate() if value is Array or value is PackedFloat32Array else value
 	for part: Node3D in person.find_children("*", "Node3D", true, false):
 		result.poses[part] = part.transform
 		if part is Skeleton3D:
@@ -55,7 +55,7 @@ func snapshot(person: Node3D, gait) -> Dictionary:
 func restore(saved: Dictionary, gait) -> void:
 	for key in STATE:
 		var value = saved.state[key]
-		gait.set(key, value.duplicate() if value is Dictionary or value is PackedFloat32Array else value)
+		gait.set(key, value.duplicate() if value is Array or value is PackedFloat32Array else value)
 	for part in saved.poses:
 		part.transform = saved.poses[part]
 	for rig: Skeleton3D in saved.bones:
@@ -101,6 +101,19 @@ func run() -> void:
 		assert(not head.basis.is_equal_approx(upright))
 		resting.advance(.025, 0.0 if pause else 1.0/60, false, 0.0, 0.0, false)
 		assert(head.basis == upright and resting.upright_bases.is_empty())
+	# A portrait may be fitted after the first leaning frame.
+	resting.advance(.025, 1.0 / 60, false)
+	var portrait := Node3D.new()
+	medic.add_child(portrait)
+	portrait.position = Vector3(0, 1.5, 0)
+	portrait.rotation.y = .27
+	var original := portrait.basis
+	resting.register_body_part(portrait)
+	resting.hip_hinge(.24)
+	assert(not portrait.basis.is_equal_approx(original))
+	resting.advance(.025, 1.0 / 60, false)
+	resting.advance(0.0, 0.0, false)
+	assert(portrait.basis == original and head.basis == upright)
 	var people: Array[Node3D] = [game.walker]
 	for item in game.walker_data:
 		if item.get("pushing", false):
