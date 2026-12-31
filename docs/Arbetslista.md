@@ -1,7 +1,8 @@
 # Arbetslista för Full rulle i Sjöstaden
 
 - [x] [Fit the rollator grips to both palms](model-reviews/walking-aid-wheels.md#rollator-hand-contact). Check wrist alignment through the turn, arm reach and brake clearance.
-- [ ] Soften the rollator bag and separate the plastic caps from the frame finish. Review the high elbow position during walking.
+- [x] [Shape the rollator canvas bag and separate the knob cap finish](model-reviews/walking-aid-wheels.md#rollator-canvas-bag). Verify pocket and zipper geometry and compare six views.
+- [ ] Review the rollator walker’s high elbow position in motion and refine the fabric folds and zipper spacing.
 - [x] [Shape stroller hood panels around raised bows](model-reviews/walking-aid-wheels.md#stroller). Check the exported shell, six views, wheel contact and hand poses.
 - [x] [Fit both hands to the stroller crossbar](model-reviews/walking-aid-wheels.md#stroller-handle-contact) and check finger clearance on level ground and kerbs.
 - [ ] Refine stroller fabric grain, the crown corners and the junctions between the crossbar and uprights.

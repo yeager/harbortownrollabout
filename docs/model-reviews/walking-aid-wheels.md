@@ -12,7 +12,7 @@ Material rises to 66 for visible tension and softer shading across the panels. L
 
 ## Rollator
 
-Compare the [TOPRO Troja 5G](https://topromobility.com/en/product/topro-troja-5g-rollator/) and [backrest review](rollator-backrest-20261219.md). The open frame, shopping bag, brake hardware and solid tyres read clearly. Red rails separate the structure from the grey joints. The caps and frame still look similarly smooth, and the bag needs softer edges and more cloth texture. Material limits the score to 60/100. Both scores assess generic designs without claiming exact manufacturer dimensions.
+Compare the [TOPRO Troja 5G](https://topromobility.com/en/product/topro-troja-5g-rollator/) and [backrest review](rollator-backrest-20261219.md). The open frame, shopping bag, brake hardware and solid tyres read clearly. Red rails separate the structure from the grey joints. The [revised canvas bag](#rollator-canvas-bag) has a tapered base and a raised pocket. Likeness limits the score to 65/100. Both scores assess generic designs without claiming exact manufacturer dimensions.
 
 ## Geometry and checks
 
@@ -82,4 +82,16 @@ Sample signed distance from 802 hand vertices per side using the game transforms
 | Brake lever mount | −29.55 | +2.14 |
 | Inner tube | −12.46 | +0.55 |
 
-The measurement covers the stated surfaces at rest. It cannot rule out every triangle crossing. The grip still allows slight soft contact. Shape rises to 74 and integration to 80. The bag fabric and cap finishes still limit the overall rating to 60.
+The measurement covers the stated surfaces at rest. It cannot rule out every triangle crossing. The grip still allows slight soft contact. Shape rises to 74 and integration to 80. Before the bag revision, the fabric and cap finishes limited the overall rating to 60.
+
+## Rollator canvas bag
+
+The [Let's Fly rollator bag photograph](https://assistmobility.co.uk/products/trust-care-lets-fly-rollator-bag) informed the rounded corners, dark fabric and pale edge trim. Preserve the existing front pocket and rear opening. Taper the base, gather the sides under the lid and give the pocket a raised gusset. Woven colour and normal detail on the three fabric surfaces separates them from the smoother vinyl seat and metallic fasteners. The two knob caps have a matte rubber finish.
+
+The earlier zipper experiment grouped the old teeth at runtime. This revision replaces the runtime CSG pocket, sixteen piping segments and individual zipper nodes with authored surfaces. The editable model keeps all 58 teeth separate. Each exported tooth uses twelve triangles and the two rows share one mesh. The GLB falls from 1,155,968 to 975,916 bytes and from 33,488 to 29,800 triangles. These counts exclude the old pocket generated during play.
+
+Bob inspected the exported meshes. Blender checked the editable and reimported bag parts for contiguous edges, positive volume and self-intersection. The first rear tape barely touched the flap. Moving it 1.5 mm inward and 1 mm up made the surfaces intersect in both files. Both straps meet the bag. Each slider meets its tape and pull. The wheel scenario checks fabric normal maps and both tooth counts on the imported mesh.
+
+[Six paired game views](../verification/rollator-canvas.jpg) show the original, revision, amplified OpenCV differences and enlarged local crops. The final two angles use a second sun direction. Linux Godot NG 26443087b rendered the frozen city with llvmpipe Compatibility at 960 × 760, 38° vertical FOV, seed 74 and adaptive resolution off. The front, oblique, side, rear and two alternate views recorded 1,569 → 1,429, 1,523 → 1,383, 2,368 → 2,228, 8,114 → 7,974, 1,819 → 1,679 and 1,239 → 1,099 draws respectively. Total submitted primitives fell by 4,516 to 8,840. These counters do not establish a frame rate gain.
+
+The wheel and quay walker scenarios passed. Material rises to 67 for visible weave, normal relief and distinct trim. Likeness limits the overall score to 65. The bag still has regular folds and widely spaced teeth. Review those details and the raised elbows in motion.

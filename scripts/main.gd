@@ -26355,7 +26355,7 @@ func _equip_walker(scene: PackedScene, pace: float, stretch: Vector2, right_grip
 		for rest in gait.palm_rest:
 			gait.handle_bases.append(pitch * rest.basis)
 		_fit_rollator_brakes(aid)
-		_finish_rollator_bag(aid)
+		_finish_rollator_bag(pieces)
 		var seat := aid.find_child("Padded seat upper", true, false) as MeshInstance3D
 		var seat_vinyl := seat.get_active_material(0).duplicate() as StandardMaterial3D
 		preload("res://art/surfaces/model_finish.gd").apply(seat_vinyl, "rubber")
@@ -26436,60 +26436,32 @@ func _fit_stroller_parking_brake(aid: Node3D) -> void:
 			bar_center + outward * .219, bar_center + outward * .227, .013, metal)
 
 
-func _finish_rollator_bag(aid: Node3D) -> void:
-	var bag := aid.find_child("Shopping bag", true, false) as MeshInstance3D
-	var canvas := bag.get_active_material(0).duplicate() as StandardMaterial3D
-	canvas.albedo_color = Color("#405258")
-	canvas.roughness = .91
-	preload("res://art/surfaces/model_finish.gd").apply(canvas, "jacket_ripstop")
-	canvas.uv2_scale = Vector3.ONE * 12.0
-	bag.set_surface_override_material(0, canvas)
-	var flap := aid.find_child("Shopping bag flap", true, false) as MeshInstance3D
-	var bound_canvas := canvas.duplicate() as StandardMaterial3D
-	bound_canvas.albedo_color = Color("#303c40")
-	flap.set_surface_override_material(0, bound_canvas)
-	var zipper := _material(Color("#737e82"), .51)
+func _finish_rollator_bag(pieces: Array[Node]) -> void:
+	var canvas := _material(Color("#536873"), .91, false, "denim_fabric_04")
+	canvas.uv2_scale = Vector3.ONE * 3.0
+	var flap := canvas.duplicate() as StandardMaterial3D
+	flap.albedo_color = Color("#374a53")
+	var pocket := canvas.duplicate() as StandardMaterial3D
+	pocket.albedo_color = Color("#657f89")
+	var binding := _material(Color("#283337"), .88, false, "avatar_jacket_twill")
+	var zipper := _material(Color("#a2adb1"), .51)
 	zipper.metallic = .48
-	for part: MeshInstance3D in aid.find_children("Zipper tooth*", "MeshInstance3D", true, false):
-		part.set_surface_override_material(0, zipper)
-	_fit_rollator_bag_pocket(bag, canvas, zipper)
-
-func _fit_rollator_bag_pocket(bag: MeshInstance3D, canvas: StandardMaterial3D,
-		zipper: StandardMaterial3D) -> void:
-	var pocket := Node3D.new()
-	pocket.name = "Rollator bag front pocket"
-	pocket.position.z = bag.get_aabb().position.z
-	bag.add_child(pocket)
-	var outline := PackedVector2Array()
-	for corner in 4:
-		var angle := corner * PI * .5
-		var diagonal := Vector2.from_angle(angle + PI * .25)
-		var center := Vector2(signf(diagonal.x) * .128, signf(diagonal.y) * .051 - .012)
-		for step in 4:
-			outline.append(center + Vector2.from_angle(angle + step * PI / 6.0) * .018)
-	var panel := CSGPolygon3D.new()
-	panel.name = "Rounded pocket panel"
-	panel.polygon = outline
-	panel.depth = .012
-	panel.position.z = .002
-	var cloth := canvas.duplicate() as StandardMaterial3D
-	cloth.albedo_color = Color("#57686e")
-	panel.material = cloth
-	pocket.add_child(panel)
-	var piping := _material(Color("#283337"), .88)
-	for index in outline.size():
-		var a := outline[index]
-		var b := outline[(index + 1) % outline.size()]
-		_tube_between(pocket, Vector3(a.x, a.y, -.009), Vector3(b.x, b.y, -.009), .0027, piping)
-	_make_box("Pocket zipper tape", Vector3(.244, .018, .003),
-		Vector3(0, .029, -.011), Color("#293437"), false, pocket)
-	for index in 31:
-		_make_box("Pocket zipper tooth %02d" % index, Vector3(.004, .004, .002),
-			Vector3((index - 15) * .0074, .029, -.013), Color.WHITE, false, pocket).material_override = zipper
-	_make_box("Pocket zipper slider", Vector3(.012, .010, .007),
-		Vector3(.107, .029, -.017), Color.WHITE, false, pocket).material_override = zipper
-	_make_box("Pocket pull tab", Vector3(.007, .019, .003),
-		Vector3(.107, .017, -.020), Color("#bd7650"), false, pocket)
+	var cap := _material(Color("#394044"), .78, false, "rubber")
+	for part: MeshInstance3D in pieces:
+		match String(part.name):
+			"Shopping bag":
+				part.material_override = canvas
+			"Shopping bag flap":
+				part.material_override = flap
+			"Rounded pocket panel":
+				part.material_override = pocket
+			"Pocket binding", "Pocket zipper tape", "Zipper tape":
+				part.material_override = binding
+			"Zipper teeth":
+				part.material_override = zipper
+			_:
+				if String(part.name).begins_with("Height adjustment knob cap"):
+					part.material_override = cap
 
 func _fit_rollator_brakes(aid: Node3D) -> void:
 	var steel := _material(Color("#979c9b"), .41)

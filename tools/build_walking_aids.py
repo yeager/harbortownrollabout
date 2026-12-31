@@ -278,6 +278,70 @@ def rollator_height_adjuster(root, side, lower, upper):
              .013,.006,DARK,True,20,root)
 
 
+def rollator_bag(root, canvas, webbing, binding):
+    def corners(width, depth, radius):
+        for corner in range(4):
+            cx = (width-radius) * (1 if corner in (0,3) else -1)
+            cy = (depth-radius) * (1 if corner < 2 else -1)
+            for step in range(5):
+                angle = (corner+step/4)*math.pi*.5
+                yield cx+radius*math.cos(angle), cy+radius*math.sin(angle)
+
+    # The fabric pulls in above the reinforced base and under the lid.
+    rings = []
+    for z, width, depth in (
+        (.278,.134,.048), (.283,.153,.065), (.296,.167,.076),
+        (.314,.174,.083), (.327,.174,.082), (.341,.182,.090),
+        (.390,.189,.096), (.456,.192,.096), (.475,.190,.091),
+        (.489,.193,.094), (.507,.196,.095), (.526,.191,.090),
+    ):
+        rings.append([(x,.8+y,z) for x,y in corners(width,depth,.036)])
+    profile_loft("Shopping bag", rings, canvas, root, unwrap=True)
+
+    def lid(name, rows, finish):
+        rings = [[(x,.8+y,z) for x,y in corners(w,d,.039)] for z,w,d in rows]
+        profile_loft(name, rings, finish, root, unwrap=True)
+
+    lid("Shopping bag flap", [
+        (.513,.196,.096), (.518,.204,.102), (.530,.205,.103),
+        (.539,.196,.098), (.545,.173,.086), (.548,.140,.060),
+    ], binding)
+    lid("Flap bound edge", [
+        (.513,.197,.097), (.515,.204,.103), (.518,.206,.104), (.521,.204,.102),
+    ], webbing)
+
+    # Rounded gusset and fabric face overlap the bag at its narrowest point.
+    def pocket(name, rows, finish):
+        rings = [[(x,y,.403+z) for x,z in corners(w,h,.026)] for y,w,h in rows]
+        profile_loft(name, rings, finish, root, unwrap=True)
+
+    pocket("Pocket binding", [
+        (.876,.143,.070), (.895,.155,.078), (.904,.154,.077), (.908,.150,.074),
+    ], binding)
+    pocket("Rounded pocket panel", [
+        (.905,.148,.072), (.911,.147,.071), (.915,.137,.063), (.916,.114,.052),
+    ], canvas)
+    pull = material("Copper pull loop", (.63,.225,.065), .23,.45)
+    teeth = []
+    for front, count, y, z, spacing in (
+        (True,31,.917,.438,.0074), (False,27,.6965,.529,.012),
+    ):
+        facing = 1 if front else -1
+        length = (count+2)*spacing
+        cube("Pocket zipper tape" if front else "Zipper tape",
+             (0,y,z),(length,.004,.015),binding,.001,root,bevel_segments=1)
+        for i in range(count):
+            x = (i-count//2)*spacing
+            teeth.append(cube("Zipper tooth",(x,y+facing*.0025,z+(-1)**i*.001),
+                              (spacing*.65,.002,.005),METAL,0,root))
+        x = (count//2-1)*spacing
+        cube("Zipper slider",(x,y+facing*.005,z),(.014,.007,.010),METAL,.002,root,bevel_segments=1)
+        tab = cube("Zip pull",(x-.004,y+facing*.009,z-.012),
+                   (.008,.004,.025),pull,.001,root,bevel_segments=1)
+        tab.rotation_euler.y = .32
+    return teeth
+
+
 def build(pram):
     clear_scene()
     name="Barnvagn" if pram else "Rullator"
@@ -476,12 +540,7 @@ def build(pram):
                 for across, depth in ((-1,-1),(1,-1),(1,1),(-1,1))
             ])
         profile_loft("Arched folding pull strap",strap_rings,webbing,root,unwrap=True)
-        pad("Shopping bag", (0,.80,.405), (.39,.192,.253), pouch,.036)
-        pad("Shopping bag flap", (0,.80,.534), (.409,.205,.032), DARK,.014)
-        pad("Zipper tape", (0,.698,.527), (.353,.008,.018), webbing,.003)
-        for tooth in range(-13,14):
-            pad("Zipper tooth", (tooth*.012,.692,.527), (.006,.007,.006), METAL,.002)
-        pad("Zip pull", (.13,.688,.514), (.036,.012,.022), METAL,.004)
+        teeth = rollator_bag(root, pouch, webbing, edge_binding)
         rollator_backrest(root, seat, edge_binding)
         for side in (-1, 1):
             x = side*.26
@@ -529,6 +588,14 @@ def build(pram):
         bpy.context.view_layer.objects.active = rim
         bpy.ops.object.join()
         rim.name = "Wheel dish five spokes"
+    if not pram:
+        # Keep individual teeth editable, but export a single fixed zipper mesh.
+        bpy.ops.object.select_all(action="DESELECT")
+        for tooth in teeth:
+            tooth.select_set(True)
+        bpy.context.view_layer.objects.active = teeth[0]
+        bpy.ops.object.join()
+        teeth[0].name = "Zipper teeth"
     export(root,str(Path(OUT)/(name.lower()+".glb")))
 
 if __name__ == "__main__":

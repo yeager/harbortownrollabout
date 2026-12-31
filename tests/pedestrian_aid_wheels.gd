@@ -55,6 +55,8 @@ func check_wheels(game: Node3D, aids: Array[Dictionary]) -> bool:
 			printerr(item.actor.name, " needs four wheel pivots")
 			return false
 		var solid: bool = item.actor.find_child("Shopping bag", true, false) != null
+		if solid and not check_rollator_bag(item.actor):
+			return false
 		if item.has("stroller") and not check_push_bar(item):
 			return false
 		var grip: Vector3 = item.actor.get_meta("aid_right_grip")
@@ -99,6 +101,28 @@ func check_wheels(game: Node3D, aids: Array[Dictionary]) -> bool:
 		if directions[index].size() != 2:
 			printerr(aids[index].actor.name, " did not walk both ways")
 			return false
+	return true
+
+func check_rollator_bag(person: Node3D) -> bool:
+	for label in ["Shopping bag", "Shopping bag flap", "Rounded pocket panel"]:
+		var part := person.find_child(label, true, false) as MeshInstance3D
+		var cloth := part.get_active_material(0) as StandardMaterial3D if part else null
+		if not cloth or not cloth.detail_enabled or not cloth.detail_normal:
+			printerr("Missing woven rollator surface on ", label)
+			return false
+	var teeth := person.find_child("Zipper teeth", true, false) as MeshInstance3D
+	if not teeth or teeth.mesh.get_surface_count() != 1:
+		printerr("Both zipper rows should share one exported surface")
+		return false
+	var faces := teeth.mesh.get_faces()
+	var front := 0
+	for vertex in faces:
+		if (teeth.transform * vertex).z < -.8:
+			front += 1
+	# Each tooth is a closed box, twelve triangles with three corners each.
+	if front != 31 * 36 or faces.size() - front != 27 * 36:
+		printerr("Incomplete zipper rows on the rollator")
+		return false
 	return true
 
 func check_push_bar(item: Dictionary) -> bool:

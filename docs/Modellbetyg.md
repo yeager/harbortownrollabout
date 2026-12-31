@@ -145,7 +145,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Route 74 sign at Västra Torget](model-reviews/bus-flag-20261220.md#stop-visibility) | 75 | 70 | 70 | 65 | 65 | 70 | **65/100** |
 | [Route 74 sign at Sickla Udde](model-reviews/bus-flag-20261220.md#stop-visibility) | 75 | 70 | 70 | 65 | 65 | 70 | **65/100** |
 | [Stroller](model-reviews/walking-aid-wheels.md#stroller) | 70 | 70 | 70 | 66 | 65 | 80 | **65/100** |
-| [Rollator](model-reviews/walking-aid-wheels.md#rollator) | 74 | 75 | 70 | 60 | 65 | 80 | **60/100** |
+| [Rollator](model-reviews/walking-aid-wheels.md#rollator) | 74 | 75 | 70 | 67 | 65 | 80 | **65/100** |
 | [Central zebra approaches](model-reviews/central-kerbs.md) | 65 | 60 | 70 | 65 | 60 | 70 | **60/100** |
 | [Komodo dragon](model-reviews/komodo.md#jaw-harness-and-gait) | 65 | 65 | 60 | 60 | 60 | 60 | **60/100** |
 | [Townhouse 1](model-reviews/townhouses.md#street-canopies-and-ridge) | 65 | 60 | 65 | 60 | 60 | 60 | **60/100** |
