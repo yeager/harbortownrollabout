@@ -1006,3 +1006,11 @@ The private prototype now has five transparent panes, two bolstered seats, a rai
 - The 139,864-triangle export passed glTF validation without errors or warnings. The closest sampled wheel clearance was 22.1 mm. Eight fixed views retained at least 99.90% outer silhouette overlap with the unglazed chassis. This checks for unintended exterior changes, not accuracy against a photograph.
 
 Provisional scores out of 100 are shape 73, detail 74, colour 71, materials 65 and likeness 70. Cab visibility and interior detail improved. Rough mirror edges, window surrounds and indistinct pump fittings remain. The fixture still supplies the native steering controls. Check live driver changes, lamps, collisions and collection equipment before enabling the model.
+
+### Four-axle lamps
+
+The private fixture adds a single indexed surface with 20 housing and lens sections. Placement follows the painted fittings on the source truck and the [tridem reference](https://ats.no/en/item/23514). The replacement rear clusters have matching red, clear and amber sections. Rear-facing amber lenses corrected a warning bar that initially lit only on the front.
+
+- Compared six states from each end using fixed orthographic cameras. At 960 × 760, the brake test changed 1,979 pixels per side, reverse 565 per side and dipped beams 1,172 per side above the eight-level channel threshold. Indicator changes stayed on the requested side. Both halves of the beacon were visible from both ends.
+- The city fixture ran driving and traffic updates together. The game supplied left, off and right indicator states, reverse energy 2.0 and brake energy 2.4. At midnight the steady beacon and dipped headlamps were visible. These checks cover lens response. Road illumination and driver placement after toggling the warning lights still need verification.
+- Provisional detail rises from 74 to 77 and materials from 65 to 67. The roof housing, mirrors and pump fittings still look uneven. The model remains outside the selector. Software OpenGL captures provide no city frame rate measurement.
