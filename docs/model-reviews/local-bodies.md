@@ -12,7 +12,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | [rtea](https://www.tamarvintagetractors.co.uk/product-page/massey-harris-22-2) | 76 | 65 | 81 | 60 | 73 | 68 | 60 | Fitted narrow front wheels, seat and steering. Clean up rim edges and hood lettering. |
 | [monsterst](https://bigfoot-4x4.myshopify.com/pages/bigfoot-19) | 68 | 60 | 80 | 58 | 57 | 62 | 57 | Fitted tyres, axles and signals. Check the tall cab, projecting hubs and distorted graphics. |
-| [redx9](https://via.tt.se/pressmeddelande/537473/vagassistans-i-stockholm-firar-20-ar) | 69 | 61 | 75 | 56 | 60 | 54 | 54 | Fitted amber lights and moved rear lights off the bumper. Still shares fire service equipment and tasks. |
+| [redx9](https://via.tt.se/pressmeddelande/537473/vagassistans-i-stockholm-firar-20-ar) | 69 | 65 | 78 | 58 | 62 | 56 | 56 | [Aligned amber lenses and replaced distorted cab and rear header lettering](#roadside-assistance-warning-panels). Still shares fire service equipment and tasks. |
 | [redg9](https://www.pinterest.com/pin/lafd-engine-27-kme-1500500-pumper--340725528035522066/) | 69 | 62 | 75 | 58 | 61 | 57 | 57 | Fitted axle spacing and stacked rear lamps. Repair distorted department lettering and lockers. |
 | [fireiq](https://salabrand.se/leverans-av-stegbil-typ-magirus-m32l-as-till-raddningstjanst-sydost-kalmar/) | 70 | 63 | 78 | 55 | 66 | 57 | 55 | Matched rear clusters beside the ladder and cut three axle openings. Ladder geometry is static. |
 | [rallyec](#rally-coupe-rear-panel) | 74 | 63 | 72 | 57 | 60 | 61 | 57 | Rebuilt the rear plate, competition plaque and unlit lenses. Repair side lettering and glass. |
@@ -152,3 +152,15 @@ Godot NG 26443087b on Linux, Compatibility renderer at 960 × 760. The finish us
 At 32° the front wheels cleared the private shell. At 33° the tyres reached 2.9 mm into the liners. Recessing the front backing panels by 31 mm kept the arches, steering limits, wheel positions and triangle count unchanged. Blender triangle intersections on the assembled Godot meshes dropped from 21–25 pairs per wheel at either lock to zero. Checked both sides at −33°, 0° and +33° in the game.
 
 Run `tests/vehicle_gallery_drive.gd` with `--local-bodies` and the revised private GLB. The test bounds the spinning wheels at all steering angles through ±33° using maximum lateral reach and distance from the hub. Each shell triangle must clear that envelope by 5 mm along at least one tested axis. A failure flags a possible collision for mesh inspection. The previous shell failed on triangle 50273. The revised shell passed with all 25 fitted road vehicles.
+
+## Roadside assistance warning panels
+
+The [Stockholm service photograph from Trafikverket](https://www.trafikverket.se/om-oss/nyheter/lansnyheter/stockholm/20262/2026-05/vagassistans---vagens-hjaltar-i-30-ar/) shows a fluorescent yellow cab, red and blue blocks, a dark windscreen and warning lights. It depicts another chassis. Keep the existing amber response colour and use original spanner graphics and rear chevrons. The image provides a visual reference only.
+
+On the private redx9 body, the old front flash covered the yellow paint above the lights. The rear header had no working warning lamps. Project the two ends of the vehicle separately onto the existing material using a mipmapped SVG. The 560-unit drawing uses a scale of 190 units per metre about the shell centre. The cab faces the opposite direction to the rear, so reverse its horizontal mapping. The rear header occupies the lower part of the drawing with a vertical offset of 350. Keep the service compartment and lower brake and direction lamps clear.
+
+Remaining issues include distorted markings on the ladder side, a rough roof attachment and the fire appliance equipment and missions inherited from card 2. The exact dimensions remain unconfirmed.
+
+Godot NG 26443087b on Linux Compatibility, software OpenGL, 960 × 760. The original front flashes were centred 24 pixels above the new lenses on the orthographic drawing. With a difference threshold of 12 on any RGB channel, all changed pixels in the final orthographic flash pairs were inside the four light apertures. The in-game night views showed 2,124 changed pixels at the front and 2,327 at the rear in steady mode. For each end, the alternating masks had zero overlap and their union matched the steady mask exactly. Paired draw counts stayed equal. No FPS claim.
+
+Both side views and the front and rear obliques were inspected with the vehicle assembled. A wall obscured the initial side view. The repeat used identical near clipping for both versions, clear of the truck. Check rear wheel clearance separately. All 25 local menu selections passed vehicle_gallery_drive, including the roadside warning phase, calm mode and steady mode checks.

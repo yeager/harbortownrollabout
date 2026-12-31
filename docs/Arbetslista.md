@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit the roadside truck warning panels and rear amber lights](model-reviews/local-bodies.md#roadside-assistance-warning-panels). Checked alternating and steady light masks and all 25 fitted road vehicles.
 - [x] [Reuse parked bounds across driving queries](test-reviews/traffic-lane-scan-20261227.md#reusing-parked-bounds-across-driving-queries). Standard Linux driving simulation time fell 1.40–2.41% across four paired runs. Six rendered frames matched.
 - [x] [Clear the front tyres at full steering lock](model-reviews/local-bodies.md#classic-coupe-steering-clearance). Recess the local coupe liners and check the swept wheels during the gallery drive.
 - [x] [Refine the local classic coupe paint and wheel arches](model-reviews/local-bodies.md#classic-coupe-paint-and-wheel-arches). Correct the roof height and both wheel tracks from the factory drawing.

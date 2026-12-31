@@ -11,6 +11,8 @@ uniform vec4 rear_indicator;
 uniform vec4 rear_reverse;
 uniform vec4 rear_frame = vec4(0.0);
 uniform bool classic_enamel;
+uniform bool roadside;
+uniform sampler2D roadside_panel : source_color, filter_linear_mipmap, repeat_disable;
 uniform bool rally_livery;
 uniform sampler2D rally_panel : source_color, filter_linear_mipmap, repeat_disable;
 uniform float rear_offset;
@@ -156,8 +158,33 @@ void fragment() {
 			}
 		}
 	}
-	if (local.z < beacon.z && abs(x-beacon.x)<0.10 && abs(local.y-beacon.y)<0.023
-			&& (lamps.w == 2.0 || side*lamps.w > 0.0)) {
+	bool flash = lamps.w == 2.0 || side*lamps.w > 0.0;
+	if (roadside) {
+		// Project from opposite ends onto the two header panels. Coordinates
+		// follow the 190 px/m elevation drawing in roadside_panels.svg.
+		bool front = local.z < 0.13;
+		bool header = local.z > 0.85 && local.y > 0.71 && local.y < 0.82;
+		bool cab = front && ((local.y > 0.70 && local.y < 0.85) || (local.y > 0.30 && local.y < 0.45));
+		if (cab || header) {
+			vec2 pixel = vec2(280.0 + (front ? -side : side)*275.5, 310.0+(0.5-local.y)*595.17);
+			vec2 uv = (pixel + vec2(0.0, front ? 0.0 : 350.0))/560.0;
+			vec4 mark = texture(roadside_panel, uv);
+			ALBEDO = mix(ALBEDO, mark.rgb, mark.a);
+			NORMAL_MAP_DEPTH *= 1.0-mark.a;
+			ROUGHNESS = mix(ROUGHNESS,0.38,mark.a);
+			vec2 lens = front ? vec2(pixel.x < 280.0 ? 125.0 : 430.0,137.0)
+					: vec2(pixel.x < 280.0 ? 177.0 : 384.0,154.0);
+			vec2 offset = abs(pixel-lens);
+			if (flash && offset.x < 19.0 && offset.y < 8.0) {
+				EMISSION = vec3(2.6,0.53,0.008)*(0.80+0.20*cos(offset.x*0.898));
+			}
+		} else if (front && x < 0.72 && local.y > 0.46 && local.y < 0.69 && rear_facing < -0.5) {
+			ALBEDO *= vec3(0.48,0.66,0.84);
+			ROUGHNESS = 0.22;
+			NORMAL_MAP_DEPTH = 0.04;
+		}
+	} else if (local.z < beacon.z && abs(x-beacon.x)<0.10 && abs(local.y-beacon.y)<0.023
+			&& flash) {
 		EMISSION = amber_beacon ? vec3(3.0,1.3,0.02) : vec3(0.04,0.5,4.0);
 	}
 }

@@ -4,6 +4,29 @@ extends SceneTree
 func _initialize() -> void:
 	call_deferred("check_gallery")
 
+func check_roadside_flash(game, finish: ShaderMaterial) -> bool:
+	var prior_lights: bool = game.lights_on
+	var prior_steady: bool = game.steady_player_lights
+	var prior_calm: bool = game.calm_mode
+	var prior_phase: float = game.light_phase
+	var matched := true
+	for state in ["off", "left", "right", "steady", "calm", "off"]:
+		game.lights_on = state != "off"
+		game.steady_player_lights = state == "steady"
+		game.calm_mode = state == "calm"
+		game.light_phase = .6 if state == "right" else 0.0
+		game.local_bodies.update(game)
+		var lamps: Vector4 = finish.get_shader_parameter("lamps")
+		if lamps.w != {"off":0, "left":-1, "right":1, "steady":2, "calm":2}[state]:
+			printerr("Incorrect roadside warning lamps in ", state)
+			matched = false
+	game.lights_on = prior_lights
+	game.steady_player_lights = prior_steady
+	game.calm_mode = prior_calm
+	game.light_phase = prior_phase
+	game.local_bodies.update(game)
+	return matched
+
 func classic_wheels_clear(game) -> bool:
 	# Enclose each spinning wheel throughout the normal +/-33 degree steering range.
 	var panels: Array = game.local_bodies.shell.find_children("*", "MeshInstance3D", true, false)
@@ -852,6 +875,12 @@ func check_driving(game) -> void:
 					quit(1)
 					return
 			var finish: ShaderMaterial = game.local_bodies.finish
+			var roadside := local_keys[run_index] == "redx9"
+			var panels := finish.get_shader_parameter("roadside_panel") as Texture2D
+			if (finish.get_shader_parameter("roadside") == true) != roadside or (panels != null) != roadside:
+				printerr("Incorrect roadside warning panels on ", tile.text)
+				quit(1)
+				return
 			var rally := local_keys[run_index] == "rallyec"
 			var panel := finish.get_shader_parameter("rally_panel") as Texture2D
 			if (finish.get_shader_parameter("rally_livery") == true) != rally or (panel != null) != rally:
@@ -935,6 +964,9 @@ func check_driving(game) -> void:
 					printerr("Classic sedan confused parking lamps and headlights")
 					quit(1)
 					return
+			if roadside and not check_roadside_flash(game, finish):
+				quit(1)
+				return
 			var prior_night: float = game.last_night
 			var prior_flash: bool = game.player_high_beams.visible
 			for state: Vector3 in [Vector3.ZERO, Vector3(.5,0,1.5), Vector3(1,0,3), Vector3(0,1,5), Vector3.ZERO]:

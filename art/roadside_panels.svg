@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="560" viewBox="0 0 560 560">
+  <!-- Front elevation, then the rear header translated 350 units down. -->
+  <defs>
+    <linearGradient id="yellow" x2="0%" y2="100%">
+      <stop stop-color="#f8f57a"/>
+      <stop offset="1" stop-color="#d7dd25"/>
+    </linearGradient>
+    <linearGradient id="glass" x2="0%" y2="100%">
+      <stop stop-color="#ffec94"/>
+      <stop offset=".5" stop-color="#f99118"/>
+      <stop offset="1" stop-color="#ba4409"/>
+    </linearGradient>
+    <g id="lens">
+      <rect x="-24" y="-13" width="48" height="26" rx="5" fill="#192434"/>
+      <rect x="-20" y="-9" width="40" height="18" rx="3" fill="url(#glass)"/>
+      <path d="M-14 -6v12m7 -12v12M0 -6v12m7 -12v12m7 -12v12" stroke="#fff1b0" stroke-width="3"/>
+    </g>
+    <g id="tool" fill="#fafafa">
+      <path d="M-16 6A10 10 0 0 0-5 18L11 2A11 11 0 0 0 21-12L14-5 8-7 6-13 13-20A11 11 0 0 0-1-8Z"/>
+      <circle cx="-10" cy="12" r="3" fill="#142b4c"/>
+    </g>
+    <path id="stripe" d="M0 0h17l19 13H19zm19 17h17L17 30H0z"/>
+  </defs>
+  <rect x="91" y="115" width="377" height="40" rx="6" fill="url(#yellow)"/>
+  <rect x="147" y="117" width="266" height="37" rx="6" fill="#163456"/>
+  <g fill="#e5ee42">
+    <use href="#stripe" x="160" y="120"/>
+    <use href="#stripe" x="196" y="120"/>
+    <use href="#stripe" transform="translate(400 120) scale(-1 1)"/>
+    <use href="#stripe" transform="translate(364 120) scale(-1 1)"/>
+  </g>
+  <use href="#tool" transform="translate(278 136) scale(.8)"/>
+  <use href="#lens" x="125" y="137"/>
+  <use href="#lens" x="430" y="137"/>
+  <rect x="214" y="168" width="132" height="18" rx="3" fill="#222835"/>
+  <path d="M235 177h26m6 0h26m6 0h26" stroke="#bac8d1" stroke-width="4"/>
+  <path fill="url(#yellow)" d="M186 344H373L352 375H207Z"/>
+  <path d="M232 361h96" stroke="#233246" stroke-width="11" stroke-linecap="round"/>
+  <path d="M232 359h96" stroke="#aab9bf" stroke-width="2"/>
+  <rect x="211" y="377" width="144" height="45" rx="6" fill="#112d4f" stroke="#c3cdd5" stroke-width="3"/>
+  <use href="#tool" transform="translate(281 400) scale(.9)"/>
+  <path d="M222 398h32m58 0h32" stroke="#fff249" stroke-width="6"/>
+  <g transform="translate(0 350)">
+    <rect x="144" y="132" width="274" height="44" rx="5" fill="#172333"/>
+    <path fill="#f3f53d" d="M212 140h138v28H212Z"/>
+    <path fill="#c62628" d="M212 154l25-14h28l-50 28h-3zm26 14 43-25 43 25h-28l-15-9-15 9zm59-28h28l25 14v14h-3z"/>
+    <use href="#lens" x="177" y="154"/>
+    <use href="#lens" x="384" y="154"/>
+  </g>
+</svg>
