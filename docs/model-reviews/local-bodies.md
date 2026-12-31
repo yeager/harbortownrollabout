@@ -996,3 +996,13 @@ Replaced the fused wheels with eight rolling hubs, twelve tyres and separate lin
 - Reviewed five fixed studio angles, turns and three city views. A first material correction removed mirror-like tank reflections but left the sunlit surface too bright. The final pass reduced pixels with all three channels above 245 from 18,418 to 7,721 in the same 427 × 222 front-quarter crop. The other two counts fell from 3 to 0 and 10 to 6.
 
 Provisional exterior ratings out of 100 moved from 66 to 73 for shape, 54 to 68 for detail, 69 to 71 for colour, 43 to 60 for materials and 61 to 67 for likeness. The blurry pump fittings, opaque glass and uneven tank reflections remain visible. Do not count this as a fitted road choice until the cabin, lamps, collision footprint, working rear closure and suction equipment pass the driving and drain scenarios.
+
+### Four-axle cab
+
+The private prototype now has five transparent panes, two bolstered seats, a raised floor, a dashboard and cab lining. The [G-series brochure, page 9](https://manuals.plus/m/d92242853b7b553ad02665ba6106494d27ac9da2a3cc6dcd2cb73728fe5e2803.pdf#page=9) informed the interior colours and seat shapes. The driving position is fitted to the game characters. The city fixture moves the driver, steering column and wheel 0.84 m up and 0.74 m forward after character selection.
+
+- On Linux with Godot NG 26443087b and software OpenGL, both drivers had clear forward and lateral sight lines through glass. Reviewed six cab views and three city views.
+- Tested 17 steering positions per driver from −1.2 to +1.2 radians, two returns to centre and four driving inputs. Maximum palm target error across the 40 checks was 0.013 mm. This measures the grip points only.
+- The 139,864-triangle export passed glTF validation without errors or warnings. The closest sampled wheel clearance was 22.1 mm. Eight fixed views retained at least 99.90% outer silhouette overlap with the unglazed chassis. This checks for unintended exterior changes, not accuracy against a photograph.
+
+Provisional scores out of 100 are shape 73, detail 74, colour 71, materials 65 and likeness 70. Cab visibility and interior detail improved. Rough mirror edges, window surrounds and indistinct pump fittings remain. The fixture still supplies the native steering controls. Check live driver changes, lamps, collisions and collection equipment before enabling the model.

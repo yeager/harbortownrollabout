@@ -6,7 +6,8 @@
 - [x] [Fit the executive saloon](model-reviews/local-bodies.md#executive-saloon) and check both drivers, lamps and rotating wheels.
 - [ ] Smooth the saloon sills and rear pillar inserts.
 - [x] [Fit and test the four-axle vacuum truck chassis](model-reviews/local-bodies.md#four-axle-vacuum-truck-study). Check ground contact, opposing steering, wheel clearance and tank reflections.
-- [ ] Fit the vacuum truck cockpit, lamps, collision footprint, tank door and suction hose before enabling selection. Check the drain job and bridge contact.
+- [x] [Test the glazed vacuum truck cab](model-reviews/local-bodies.md#four-axle-cab) with both drivers and check steering grip.
+- [ ] Integrate the cab and fit the vacuum truck lamps, collision footprint, tank door and suction hose before enabling selection. Check the drain job and bridge contact.
 
 - [x] [Fit the ambulance cabin and fix the blue roof lights](model-reviews/local-bodies.md#ambulance-cabin). Check both drivers, wheel clearance and alternating flashes.
 - [ ] Verify converted ambulance dimensions, improve instruments and measure in city traffic on an idle Radeon.
