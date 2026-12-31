@@ -39,7 +39,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [combine](https://www.claas.com/fr-fr/machines-agricoles/moissonneuses-batteuses/trion-600) | 77 | 72 | 81 | 70 | 68 | 81 | 68 | [Rebuilt side covers](#combine-side-covers) with clean returns and matching enamel. Check the grain tank and rear running gear. |
 | [gtpy](https://www.fendt.com/at/landmaschinen/traktoren/fendt-700-vario-gen6) | 74 | 72 | 78 | 67 | 69 | 76 | 67 | [Glazed cab](#green-tractor-cab) and [winter equipment](#green-tractor-in-winter). Refine the lower doors and linkage surfaces. |
 | [medkl](https://www.regionstockholm.se/nyheter/2025/07/laget-i-ambulanssjukvarden3/) | 75 | 72 | 80 | 63 | 74 | 77 | 63 | [Straightened the side checks, recut arches and fitted eight-lug wheels](#ambulance-van). Refine the arch lips, small lettering and opaque windows. |
-| [fire](https://salabrand.se/slackraddningsbil-typ-bas-4-levererad-till-ornskoldsviks-raddningstjanst/) | 77 | 68 | 80 | 62 | 72 | 70 | 62 | Restored silver shutters. Fit moving locker doors. |
+| [fire](https://salabrand.se/slackraddningsbil-typ-bas-4-levererad-till-ornskoldsviks-raddningstjanst/) | 77 | 76 | 81 | 68 | 74 | 84 | 68 | [Working right shutter](#working-pumper-locker). Refine the fixed bays and cab glazing. |
 | [orange](https://www.jpfrazier.com/vehicles/1006/1991-saab-900-turbo-convertible) | 80 | 74 | 77 | 64 | 75 | 76 | 64 | [Fitted alloy wheels and arch liners](#orange-fastback). Refine window openings, windscreen and overhangs. The linked convertible covers the lamp family only. |
 | [x5](https://www.press.bmwgroup.com/united-kingdom/photo/detail/P90400100/BMW-X5M) | 78 | 67 | 72 | 62 | 74 | 69 | 62 | Lowered driver. Smooth rippled trim. |
 | [patrol](https://commons.wikimedia.org/wiki/File:Stockholm,_Polis_31-9340_Volvo.jpg) | 78 | 70 | 78 | 63 | 74 | 68 | 63 | Corrected grille. Repair side markings and glass. |
@@ -794,3 +794,24 @@ Mesh simplification and rebaking colour, normal and metallic/roughness maps redu
 Godot NG 26443087b on Linux prepared 18 parking bays and passed selection, driving, steering, braking and reverse for all 38 installed choices. The fastback checks include both drivers, wheel clearance and the four pivot positions. The city thumbnail uses the clear side of the street by the pizzeria.
 
 In a separate isolated vehicle replay, alternate the dense fitted shell and installed shell in ABBA BAAB order. Use Linux llvmpipe with eight workers at 960 × 760, settle eight frames and measure 24 frames per view per block. Median block means fell from 69.46 to 25.33 ms at the front three-quarter angle and from 68.88 to 22.85 ms at the rear three-quarter angle. The renderer reported 551,595 and 65,371 primitives per frame respectively for the dense and installed versions. These timings apply only to this vehicle comparison. Full city Radeon and Windows performance remain unverified.
+
+## Working pumper locker
+
+The driven local fire engine used to switch to the stock exterior as soon as the hose came out. The revised private body has a recessed right-hand bay. Thirty slats follow the original lift over 1.46 m and turn under the roof. The hose, equipment case and couplings sit behind the blind. Both work lights follow the original controller. Cockpit view restores the native positions. Older files keep their previous fallback. This change covers the default driven pumper only.
+
+The [Sala Brand BAS 4 delivery](https://salabrand.se/slackraddningsbil-typ-bas-4-levererad-till-ornskoldsviks-raddningstjanst/) informed the silver shutter and compartment layout. The game keeps its coiled canvas hose and adds folded spares instead of reproducing the two high-pressure reels. The provisional score rises from 62 to 68. Surface finish remains the weakest aspect, especially around the windows and adjacent painted shutters.
+
+Six fixed closed views gave silhouette IoU from 0.997144 to 1 against the previous body. The opposite side stayed identical. The closed frame after a full cycle matched the initial closed frame byte for byte. The new mesh has 53,484 triangles, up from 51,545.
+
+### Locker rendering checks
+
+Linux Godot NG 26443087b, Compatibility, llvmpipe with eight workers, 960 × 760. The camera kept the same orthographic framing at two distances. The city was frozen and masked. Each result is the median of four block means, alternating old and new in ABBA BAAB order with eight settling frames and 24 timed frames per state.
+
+| View | Closed before → after (ms) | Open before → after (ms) |
+|---|---:|---:|
+| Near | 35.31 → 36.13 | 61.89 → 38.25 |
+| Farther, clear of buildings | 38.47 → 37.05 | 63.95 → 37.08 |
+
+Open draw calls dropped from 1,082 to 179 because the fitted body stays in place. Closed draws rose from 149 to 150 with no consistent timing gain. Two earlier distant runs at the station hid the rear wheel and hose even with occlusion disabled on the second attempt. Both were excluded. Moving both versions clear of the buildings restored the full truck at the same camera offset. These isolated software timings do not establish city frame rates, Radeon performance or Windows results.
+
+The installed fleet passed all 38 driving choices and 18 parked setups. The gallery checks partial and full travel, work lights, equipment clearance, cockpit changes and closure. A separate local marina run opened the bay during the hose test and closed it after driving seven metres away. The stock locker scenario still passed. The shutter does not resolve the [reference dimension differences](vehicle-dimensions.md) or the existing non-manifold edges on the body skin.

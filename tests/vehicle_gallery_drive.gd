@@ -101,6 +101,40 @@ func check_local_parking(game) -> void:
 		assert(exterior.has_node("Roof warning bar") == (id == game.XC60_POLICE and game.local_bodies.selected[id] == "x5"))
 
 
+func check_pumper_locker(game) -> void:
+	var locker = game.driven_fire_locker
+	var shell: Node3D = game.local_bodies.shell
+	var panel := shell.find_child("Rescue pumper", true, false) as MeshInstance3D
+	assert(panel and panel.mesh.get_surface_count() == 2)
+	var shutter := panel.get_active_material(1) as ShaderMaterial
+	assert(shutter and shutter == locker.fitted_shutter and is_zero_approx(locker.lift))
+	var coil: MeshInstance3D = locker.hose_pack.get_node("Continuous wound hose")
+	for delta in [.15, .32, 1.0]:
+		locker.advance(delta, true)
+		game.local_bodies.update(game)
+		assert(shell.visible and not locker.panel.layers and coil.layers and coil.is_visible_in_tree())
+		assert(is_equal_approx(shutter.get_shader_parameter("lift"), locker.lift))
+		assert(locker.work_lights.all(func(lamp): return lamp.visible))
+	assert(locker.lift > 1.4 and locker.equipment_case.visible and locker.couplings.visible)
+	for group in [locker.hose_pack, locker.couplings, locker.equipment_case]:
+		for part: MeshInstance3D in group.find_children("*", "MeshInstance3D", true, false):
+			var box := panel.global_transform.affine_inverse() * part.global_transform * part.get_aabb()
+			assert(box.position.x > .77 and box.end.x < 1.198)
+			assert(box.position.y > .59 and box.end.y < .59 + locker.lift)
+			assert(box.position.z > .02 and box.end.z < 1.69)
+	game.cockpit_view = true
+	game.local_bodies.update(game)
+	assert(not shell.visible and not locker.fitted_shutter and locker.position.is_zero_approx())
+	locker.advance(.24, false)
+	game.cockpit_view = false
+	game.local_bodies.update(game)
+	assert(shell.visible and is_equal_approx(shutter.get_shader_parameter("lift"), locker.lift))
+	locker.advance(2.0, false)
+	game.local_bodies.update(game)
+	assert(shell.visible and is_zero_approx(shutter.get_shader_parameter("lift")))
+	assert(not coil.is_visible_in_tree() and not locker.couplings.visible and not locker.equipment_case.visible)
+
+
 func check_local_headlights(game) -> void:
 	# Several hosts batch both lenses in a single mesh. A beam at the
 	# combined bounding-box centre would light the road from the grille.
@@ -1712,6 +1746,8 @@ func check_driving(game) -> void:
 		if not local_keys.is_empty():
 			check_local_headlights(game)
 			check_local_parking(game)
+			if local_keys[run_index] == "fire":
+				check_pumper_locker(game)
 		if index == game.FARM_TRACTOR and not local_keys.is_empty() and local_keys[run_index] == "gtpy":
 			var cab := game.local_bodies.shell.find_child("Panorama tractor", true, false) as MeshInstance3D
 			if cab and not check_driver_glazing(game, cab, "Steering wheel"):

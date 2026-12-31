@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Keep the fitted fire engine visible during hose use](model-reviews/local-bodies.md#working-pumper-locker). Verify the rolling shutter, equipment clearance and work lights at the marina.
 - [x] [Glaze the crew cab pickup and seat rear passengers](model-reviews/local-bodies.md#crew-cab-glazing-and-seating). Verify both drivers, sightlines, hand contact and rear seat positions after switching views.
 - [x] [Fit the striped fastback to the muscle coupe card](model-reviews/local-bodies.md#striped-fastback). Verify the four wheel pivots, driver clearance, lights and 38 local driving choices.
 - [x] [Restore local vehicle choices per checkpoint and profile](model-reviews/local-bodies.md#restoring-local-vehicle-choices). Verify the selected picture, counter, parked coupe and re-entry.

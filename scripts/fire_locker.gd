@@ -15,6 +15,7 @@ var gauge_marks: StandardMaterial3D
 var gauge_needles: StandardMaterial3D
 var dispatch_screen: StandardMaterial3D
 var lift := 0.0
+var fitted_shutter: ShaderMaterial
 
 func fit(model: Node3D) -> void:
 	# The service steps sit below the fog lamps on both bumper corners.
@@ -412,9 +413,7 @@ func advance(delta: float, opening: bool, reversing := false) -> void:
 	var next := move_toward(lift,closed_height-.055 if opening else 0.0,delta*1.6)
 	if next == lift: return
 	lift = next
-	couplings.visible = lift > .45
-	equipment_case.visible = lift > .65
-	hose_pack.visible = lift > .38
+	_sync_equipment()
 	var centre := float(panel.get_meta("closed_y"))
 	var top := centre + closed_height*.5
 	panel.position.y = centre + lift*.5
@@ -422,3 +421,21 @@ func advance(delta: float, opening: bool, reversing := false) -> void:
 	for part in fittings:
 		part.position.y = float(part.get_meta("closed_y"))+lift
 		part.visible = part.position.y < top
+
+
+func set_fitted_shutter(material: ShaderMaterial) -> void:
+	fitted_shutter = material
+	_sync_equipment()
+
+
+func _sync_equipment() -> void:
+	if fitted_shutter:
+		fitted_shutter.set_shader_parameter("lift", lift)
+		# The recessed bay occludes the equipment as the blind rolls down.
+		couplings.visible = lift > 0.0
+		equipment_case.visible = lift > 0.0
+		hose_pack.visible = lift > 0.0
+	else:
+		couplings.visible = lift > .45
+		equipment_case.visible = lift > .65
+		hose_pack.visible = lift > .38

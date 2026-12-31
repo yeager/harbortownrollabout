@@ -148,6 +148,7 @@ const FRONT := {
 }
 var plough_mount: MeshInstance3D
 var fixed_ladder := false
+var rolling_shutter: ShaderMaterial
 var seat_adjustment := 0.0
 var seat_back := 0.0
 var coupe_wheels: Array[Dictionary] = []
@@ -236,6 +237,7 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	var game = city if parked_rig.is_empty() else parked_rig
 	plough_mount = null
 	fixed_ladder = false
+	rolling_shutter = null
 	stock.clear()
 	coupe_wheels.clear()
 	fitted_wheel_parts.clear()
@@ -406,6 +408,14 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 		controls.append({"node":wheel, "rest":wheel.position,
 				"offset":wheel.get_parent_node_3d().global_basis.inverse() * offset})
 	var glazed_loader := key == "refusev" and mesh.name == &"Glazed rear loader"
+	var pumper := key == "fire" and mesh.name == &"Rescue pumper" and mesh.mesh.get_surface_count() == 2
+	if pumper and not prepared:
+		var locker = game.driven_fire_locker
+		rolling_shutter = ShaderMaterial.new()
+		rolling_shutter.shader = preload("res://scripts/locker_shutter.gdshader")
+		mesh.set_surface_override_material(1, rolling_shutter)
+		controls.append({"node":locker, "rest":locker.position, "offset":Vector3(.080, -.54, -.38)})
+		controls.append({"node":locker.couplings, "rest":locker.couplings.position, "offset":Vector3(0, .12, 0)})
 	var aerial := key == "fireiq" and mesh.name == &"Aerial chassis"
 	fixed_ladder = key == "fireiq" and not aerial
 	# Keep both implements under the season controller, including the spinner and particles.
@@ -438,6 +448,8 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 		if aerial and preload("res://environment/pancake_rescue.gd").is_aerial_part(part.name):
 			continue
 		if key == "monsterst" and part.name.begins_with("Solid axle"):
+			continue
+		if pumper and not prepared and game.driven_fire_locker.is_ancestor_of(part):
 			continue
 		if glazed_loader:
 			if part.name in [&"Cab dashboard", &"Driver seat back"] or (game.cabin_wheel and game.cabin_wheel.is_ancestor_of(part)):
@@ -913,6 +925,8 @@ func fit_pickup_passengers(group: Node3D) -> void:
 func _set_exterior(game, exterior: bool) -> void:
 	if shell.visible != exterior:
 		shell.visible = exterior
+		if rolling_shutter:
+			game.driven_fire_locker.set_fitted_shutter(rolling_shutter if exterior else null)
 		if shell.has_meta("crew_bench"):
 			fit_pickup_passengers(game.vehicle_model.get_node_or_null("FreeDrivePassengers"))
 		for control in controls:
@@ -956,7 +970,7 @@ func update(game) -> void:
 	# Older local downloads still include a fixed ladder.
 	if fixed_ladder and game.pancake_rescue.deployed():
 		exterior = false
-	if game.driven_fire_locker and game.driven_fire_locker.lift > .001:
+	if game.driven_fire_locker and not rolling_shutter and game.driven_fire_locker.lift > .001:
 		exterior = false
 	if game.vehicle_index == game.FARM_TRACTOR:
 		var winter: bool = game.weather.season == 4
