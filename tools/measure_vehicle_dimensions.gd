@@ -9,6 +9,7 @@ func measure(actor: Node3D, model: Node3D, key: String, wheels: Array = [], sect
 	var inverse := actor.global_transform.affine_inverse()
 	var bounds := AABB()
 	var started := false
+	var axles: Array[float] = []
 	var parts := model.find_children("*", "GeometryInstance3D", true, false)
 	for section in sections:
 		parts.append_array(section.find_children("*", "GeometryInstance3D", true, false))
@@ -27,6 +28,8 @@ func measure(actor: Node3D, model: Node3D, key: String, wheels: Array = [], sect
 			var count := multi.visible_instance_count
 			for i in multi.instance_count if count < 0 else count:
 				instances.append(frame * multi.get_instance_transform(i))
+				if key == "crane" and node.name == &"Axle":
+					axles.append(snappedf(instances[-1].origin.z * 1000, 0.1))
 		if not mesh:
 			continue
 		var faces := mesh.get_faces()
@@ -36,18 +39,23 @@ func measure(actor: Node3D, model: Node3D, key: String, wheels: Array = [], sect
 					bounds.position = vertex
 					started = true
 				bounds = bounds.expand(vertex)
-	var axles: Array[float] = []
 	for wheel: Node3D in wheels:
 		var z := snappedf(actor.to_local(wheel.global_position).z * 1000, 0.1)
 		if z not in axles:
 			axles.append(z)
 	axles.sort()
+	if key == "crane":
+		assert(axles.size() == 4 and axles.front() < axles.back(), "Expected four visible carrier axles")
 	assert(started, "No visible triangles on " + key)
 	var size := bounds.size * 1000
 	print("DIM ", JSON.stringify([key, roundi(size.z), roundi(size.x), roundi(size.y), axles]))
 
 
 func run() -> void:
+	if DisplayServer.get_name() == "headless":
+		push_error("Headless MultiMesh transforms are identity. Use a graphical renderer for assembled dimensions.")
+		quit(1)
+		return
 	var game = load("res://main.tscn").instantiate()
 	root.disable_3d = true
 	root.add_child(game)
