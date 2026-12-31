@@ -22977,13 +22977,18 @@ func _fit_everyday_traffic(model: Node3D, id: int) -> void:
 		var grip := model.find_child("Left grip" if i == 0 else "Right grip",true,false) as Node3D
 		arms[i].rotation = Vector3.ZERO
 		_fit_driver_arm(arms[i],grip.global_position)
-	# The closed footwell hides the shoes and trousers from street cameras.
-	var legs := person.get_node("Seated legs")
-	for part: MeshInstance3D in occupants.find_children("*","MeshInstance3D",true,false):
+	_fit_traffic_crew_rendering(occupants, true, person.get_node("Seated legs"))
+
+func _fit_traffic_crew_rendering(occupants: Node3D, enclosed: bool, everyday_legs: Node3D = null) -> void:
+	for part: MeshInstance3D in occupants.find_children("*", "MeshInstance3D", true, false):
 		part.visibility_range_end = 65.0
 		part.visibility_range_end_margin = 4.0
-		if legs.is_ancestor_of(part) or part.name == &"TrouserSeat":
+		if everyday_legs and (part.get_parent() == everyday_legs or part.name == &"TrouserSeat"):
 			part.visibility_range_end = 18.0
+		# The cabin floor already casts the shadow below the shoes. Keep the
+		# shoes visible through glass and let the knees shade the footwell.
+		if enclosed and part.name in [&"Left boot", &"Right boot"]:
+			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 var traffic_colour_offset := RandomNumberGenerator.new().randi_range(0, TRAFFIC_PALETTE.size()-1)
 
@@ -23035,10 +23040,8 @@ func _add_traffic_occupants(model: Node3D, scene_path: String) -> void:
 	if vehicle == "city_bus":
 		_add_bus_saloon_passengers(occupants, model)
 
-	# Keep distant traffic cabins cheap while keeping each vehicle's assigned crew.
-	for part: MeshInstance3D in occupants.find_children("*", "MeshInstance3D", true, false):
-		part.visibility_range_end = 65.0
-		part.visibility_range_end_margin = 4.0
+	_fit_traffic_crew_rendering(occupants, road_id in [FLEET_AMBULANCE, FLEET_POLICE_CAR,
+			FLEET_FIRE_ENGINE, XC60_POLICE, A_TRACTOR, CLASSIC_CRUISER])
 	var cabin_glass := {
 		"ambulance": ["Förarhytt", "Röktonat glas"],
 		"traffic_suv_blue": ["Roof and cabin", "Graphite solar glass"],

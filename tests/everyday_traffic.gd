@@ -1,5 +1,22 @@
 extends SceneTree
 ## Exercise the same full traffic, pedestrian, tram and signal loop as gameplay.
+func check_footwell_shadows(model: Node3D, everyday: bool) -> void:
+	var crew := model.get_node("TrafficOccupants")
+	for person in crew.get_children():
+		var shoes := 0
+		var knees := 0
+		for part: MeshInstance3D in person.find_children("*", "MeshInstance3D", true, false):
+			if not part.get_parent().name.ends_with(" legs"):
+				continue
+			assert(part.visible and part.layers and part.visibility_range_end == (18.0 if everyday else 65.0))
+			if part.name in [&"Left boot", &"Right boot"]:
+				assert(part.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+				shoes += 1
+			else:
+				assert(part.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+				knees += 1
+		assert(shoes == 2 and knees == 2, model.scene_file_path)
+
 func _initialize() -> void:
 	run.call_deferred()
 
@@ -21,8 +38,12 @@ func run() -> void:
 	var parked_depth := 0.0
 	var moving_depth := 0.0
 	var first_overlap := ""
+	var checked_cabs := {}
 	for car in items:
 		var id: int = game.VEHICLE_SCENES_ALL.find(car.model.scene_file_path)
+		if id in [0, 1, 2, 12, 18, 19] or id in game.EVERYDAY:
+			check_footwell_shadows(car.model, id in game.EVERYDAY)
+			checked_cabs[id] = true
 		if id not in game.EVERYDAY: continue
 		metres[id] = 0.0
 		car.review_id = id
@@ -92,6 +113,7 @@ func run() -> void:
 					if not parked.visible or parked.position.distance_squared_to(car.actor.position)>110: continue
 					parked_depth = maxf(parked_depth,game._traffic_footprint_depth(car.actor.transform,
 						Vector2(car.width,car.length),parked.transform,game.parked_sizes[index]))
+	assert(checked_cabs.size() == 16)
 	elapsed.sort()
 	print("Moving overlap ", moving_depth," ",first_overlap)
 	print("Travel ",metres," steered ",turns," coats ",coats.size()," parked overlap ",parked_depth," bridge contacts ",contacts," worst ",worst," median us ",elapsed[1200])

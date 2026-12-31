@@ -294,6 +294,7 @@
 - [x] [Cull hidden backfaces on nine new vehicles and check both drivers and the parking row](test-reviews/closed-vehicle-surfaces.md)
 - [x] [Add nine playable vehicles, individual engines, street cards and three more course entrants](model-reviews/city-and-course-vehicles.md)
 - [x] [Reduce distant traffic footwell draws and compare six views](test-reviews/traffic-footwell.md)
+- [x] [Skip redundant shoe shadows in 16 traffic models](test-reviews/traffic-footwell.md#traffic-shoe-shadows). Twenty paired views matched. FPS remains inconclusive.
 - [x] [Seat the city hatchback rear wiper and integrate its signal and reversing lamps](model-reviews/road-fleet.md#city-hatchback-tailgate)
 - [x] [Add rotating phone requests from the bakery, school and marina](test-reviews/city-errands.md)
 - [x] [Limit distant rooftop service hardware and check hatch contacts](model-reviews/hospital-ward.md#distant-service-hardware)
