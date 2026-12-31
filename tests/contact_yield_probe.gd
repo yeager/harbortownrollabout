@@ -55,6 +55,11 @@ func check() -> void:
 	game.ambulance.position = item.actor.position + item.actor.basis.z * (float(item.length) + game.front_reach + .12)
 	game.speed = 0.0
 	item.contact_yield_time = 3.0
+	# No active sirens. A stale request must clear even with contact recovery pending.
+	game.lights_on = false
+	game.sound_on = false
+	assert(game._responding_road_vehicles().is_empty())
+	item.yield_target = 1.5
 	assert(game.street_signals.vehicle_in_junction(game._traffic_bounds(item)))
 	var before_junction: Vector3 = item.actor.position
 	game._update_traffic(.1)

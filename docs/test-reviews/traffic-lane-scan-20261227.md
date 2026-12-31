@@ -360,3 +360,24 @@ Compared with e93139cd on Linux, Godot NG 26443087b, seed 74, default drive at 6
 Whole traffic medians over 1,200 steps after 10 warmups went from 2.853 → 2.873 ms in ABBA BAAB order and 2.583 → 2.575 ms in reverse order. Some runs overlapped other checks on the host. No demonstrated FPS gain.
 
 The turn probe passed 48 new edge cases and 7,200 reference searches. Traffic network contacts, junction queue and everyday traffic passed. The graphical replay matched the movement digest over 1,210 steps and every RGB pixel at steps 40, 180, 360, 600, 900 and 1209. Reviewed all six views at 960 × 760 on Radeon OpenGL Compatibility.
+
+## Reusing vehicle positions when yielding
+
+Baseline 153239b2 on AMD Linux with Godot NG 26443087b. Each driver now uses its current pose and the projected extents already computed for the junction box. The player travel frame is constant during the traffic update, including when reversing. Skip lateral movement only when both the current offset and target are zero. With no responding vehicles, check junction membership only for a nonzero avoidance request. Drivers already displaced still check clearance on returning to their lane.
+
+Two other experiments against this baseline were discarded. Caching parked obstacles by outlet box and scanning moving, parked and trailing groups separately changed total traffic time by +1.87% and −0.08%. Reading the tram crossings into typed objects once per update changed it by −0.35% and +0.36%. Neither consistently reduced cost.
+
+A temporary paired script alternated the original and revised `_update_traffic` in the same headless process. Use fresh profiles, CPUs 0–7 and 16–23, seed 74, traffic colour offset zero, daylight, throttle held and 1,210 calls to `_process(1.0 / 60)` with automatic processing disabled. After ten warmups each order gives 600 updates per version. For the second fixture, switch off lights and siren and set each city driver's emergency flag to false before the drive. A is baseline. The p95 column uses nearest rank.
+
+| Fixture | Order | Median µs A / B | p95 µs A / B | Total ms A / B | Reduction |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Standard | ABBA BAAB | 1083.5 / 1067.5 | 1509 / 1501 | 710.066 / 704.105 | 0.84% |
+| Standard | BAAB ABBA | 1024 / 1016 | 1442 / 1398 | 653.214 / 641.772 | 1.75% |
+| No responders | ABBA BAAB | 1041 / 1009 | 1325 / 1300 | 643.117 / 622.880 | 3.15% |
+| No responders | BAAB ABBA | 1024 / 992 | 1115 / 1080 | 621.104 / 603.272 | 2.87% |
+
+These are traffic CPU measurements under concurrent local workloads. Whole-frame and Windows performance remain unmeasured. Both orders matched the movement digest within each fixture. A separate seed 924 comparison matched all 65,536 lateral offsets, including 15,890 nonzero results, across both sides, forward and reverse travel and contact recovery.
+
+Passed contact_yield_probe with a stale lateral target inside a junction, emergency_traffic, scooter_emergency_yield, traffic_network_contacts, traffic_projection, everyday_traffic, junction_queue and traffic_turn_body.
+
+The independent 1,210-step graphical replay matched the original player, traffic and walker digest. Every RGB pixel matched in all six 960 × 760 captures at steps 40, 180, 360, 600, 900 and 1209. Reviewed the junctions, pedestrian crossings and bridge approach on Linux using Xvfb, OpenGL Compatibility and llvmpipe.

@@ -24237,30 +24237,30 @@ func _emergency_yield(item: Dictionary, responding: Array[Node3D], in_junction: 
 	item.yield_target = float(item.width) + 1.65 if pull_over else 0.0
 	return clearance
 
-func _player_avoidance_offset(item: Dictionary, player_size: Vector2, side_sign: float) -> float:
+func _player_avoidance_offset(item: Dictionary, player_size: Vector2, side_sign: float,
+		pose: Transform3D, bounds: AABB, intercept_pose: Transform3D, current_offset: float) -> float:
 	var contact_yield := float(item.get("contact_yield_time", 0.0)) > 0.0
 	if item.has("rider") or (absf(speed) < 2.0 and not contact_yield):
 		return 0.0
-	var actor: Node3D = item.actor
-	if vehicle_index == DUMPER and _dumper_decks_separate(actor.position.y, actor.position.y):
+	if vehicle_index == DUMPER and _dumper_decks_separate(pose.origin.y, pose.origin.y):
 		return 0.0
-	var direction := -ambulance.basis.z * (1.0 if speed >= 0.0 else -1.0)
-	var heading := -actor.basis.z
+	var direction := -intercept_pose.basis.z
+	var heading := -pose.basis.z
 	var closing_speed := absf(speed) - heading.dot(direction) * float(item.speed)
 	var contact_recovery := contact_yield and (absf(speed) < 2.0 or closing_speed < 2.5)
 	if closing_speed < 2.5 and not contact_recovery:
 		return 0.0
-	if contact_recovery and actor.position.distance_squared_to(ambulance.position) > 100.0:
+	if contact_recovery and pose.origin.distance_squared_to(intercept_pose.origin) > 100.0:
 		return 0.0
-	var intercept_pose := Transform3D(Basis(ambulance.basis.x, Vector3.UP, -direction), ambulance.position)
 	var reach := front_reach if speed >= 0.0 else rear_reach
-	var current_offset := float(item.get("yield_offset", 0.0))
-	var lane_position := actor.position - actor.basis.x * current_offset
-	var gap := _forward_traffic_gap(intercept_pose, reach, player_half_size.x + .25, lane_position, _traffic_extent(item))
+	var lane_position := pose.origin - pose.basis.x * current_offset
+	# The junction box already contains this driver's projected half extents.
+	var extent := Vector2(bounds.size.x, bounds.size.z) * .5
+	var gap := _forward_traffic_gap(intercept_pose, reach, player_half_size.x + .25, lane_position, extent)
 	if gap > (6.0 if contact_recovery else clampf(closing_speed * 1.7, 7.0, 23.0)):
 		return 0.0
-	var side := actor.basis.x.dot(lane_position - ambulance.position)
-	var clearance := float(item.width) + absf(actor.basis.x.x) * player_size.x + absf(actor.basis.x.z) * player_size.y + .35
+	var side := pose.basis.x.dot(lane_position - intercept_pose.origin)
+	var clearance := float(item.width) + absf(pose.basis.x.x) * player_size.x + absf(pose.basis.x.z) * player_size.y + .35
 	# A slightly angled ambulance can still catch a wide car at the usual limit.
 	# Only extend after contact. Each step still goes through _move_traffic_yield.
 	var limit := 3.2 if contact_recovery else 2.8
@@ -24736,6 +24736,9 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 	var walker_visible := walker.is_visible_in_tree()
 	var walker_position := walker.position
 	var walker_projected := walker_position + walking_velocity * .8
+	# All drivers see the same player travel direction until this tick ends.
+	var player_back := ambulance.basis.z * (1.0 if speed >= 0.0 else -1.0)
+	var intercept_pose := Transform3D(Basis(ambulance.basis.x, Vector3.UP, player_back), ambulance.position)
 	var responding := _responding_road_vehicles()
 	var parked_bounds := _visible_parked_bounds()
 	parked_bounds.append_array(bucket_jobs.support_clearances)
@@ -24787,18 +24790,28 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 		var clearance := street_signals.red_clearance(actor.position, -actor.basis.z, reach, false, false, emergency) + 1.0
 		if not emergency:
 			var bounds := junction_obstacles[junction_slot]
-			var in_junction := street_signals.vehicle_in_junction(bounds)
-			clearance = minf(clearance, _emergency_yield(item, responding, in_junction))
-			var emergency_pull_over: bool = item.yield_target > 0.0
-			if player_driving and not emergency_pull_over and not in_junction:
-				var offset := float(item.get("yield_offset", 0.0))
-				var preferred_side := -1.0 if offset < -.001 else 1.0
-				item.yield_target = _player_avoidance_offset(item, player_size, preferred_side)
-				if not _move_traffic_yield(item, delta, parked_bounds) and item.yield_target > 0.0 and offset < .08:
-					item.yield_target = _player_avoidance_offset(item, player_size, -1.0)
-					_move_traffic_yield(item, delta, parked_bounds)
+			var emergency_pull_over := false
+			var in_junction := false
+			if not responding.is_empty():
+				in_junction = street_signals.vehicle_in_junction(bounds)
+				clearance = minf(clearance, _emergency_yield(item, responding, in_junction))
+				emergency_pull_over = item.yield_target > 0.0
 			else:
-				_move_traffic_yield(item, delta, parked_bounds)
+				item.yield_target = 0.0
+			var offset := float(item.get("yield_offset", 0.0))
+			if player_driving and not emergency_pull_over and not in_junction:
+				var preferred_side := -1.0 if offset < -.001 else 1.0
+				item.yield_target = _player_avoidance_offset(item, player_size, preferred_side,
+						poses[driver], bounds, intercept_pose, offset)
+				# Without a responder, only a new lateral request needs a junction check.
+				if responding.is_empty() and item.yield_target != 0.0 and street_signals.vehicle_in_junction(bounds):
+					item.yield_target = 0.0
+			if offset != 0.0 or item.yield_target != 0.0:
+				if not _move_traffic_yield(item, delta, parked_bounds) and not emergency_pull_over \
+						and item.yield_target > 0.0 and offset < .08:
+					item.yield_target = _player_avoidance_offset(item, player_size, -1.0,
+							poses[driver], bounds, intercept_pose, offset)
+					_move_traffic_yield(item, delta, parked_bounds)
 			if emergency_pull_over and float(item.get("yield_offset", 0.0)) > .001:
 				# A scooter cannot use the pavement as a refuge. Keep moving
 				# predictably until it can pull over fully, instead of pinning
