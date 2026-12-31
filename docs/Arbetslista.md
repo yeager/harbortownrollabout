@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Clear the front tyres at full steering lock](model-reviews/local-bodies.md#classic-coupe-steering-clearance). Recess the local coupe liners and check the swept wheels during the gallery drive.
 - [x] [Refine the local classic coupe paint and wheel arches](model-reviews/local-bodies.md#classic-coupe-paint-and-wheel-arches). Correct the roof height and both wheel tracks from the factory drawing.
 - [x] [Rebuild the fitted rally coupe rear panel and lenses](model-reviews/local-bodies.md#rally-coupe-rear-panel). Checked seven angles and all 25 local road bodies. No additional draw calls.
 - [x] [Reuse driver positions and projected bounds when yielding](test-reviews/traffic-lane-scan-20261227.md#reusing-vehicle-positions-when-yielding). Standard traffic CPU time fell by 0.84–1.75% across the two Linux drive orders. Six captures matched.

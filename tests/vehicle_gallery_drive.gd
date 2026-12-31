@@ -4,6 +4,48 @@ extends SceneTree
 func _initialize() -> void:
 	call_deferred("check_gallery")
 
+func classic_wheels_clear(game) -> bool:
+	# Enclose each spinning wheel throughout the normal +/-33 degree steering range.
+	var panels: Array = game.local_bodies.shell.find_children("*", "MeshInstance3D", true, false)
+	if panels.size() != 1 or game.front_knuckles.size() != 2:
+		return false
+	var panel: MeshInstance3D = panels[0]
+	var inverse: Transform3D = game.ambulance.global_transform.affine_inverse()
+	var faces := inverse * panel.global_transform * panel.mesh.get_faces()
+	if faces.is_empty():
+		return false
+	for knuckle: Node3D in game.front_knuckles:
+		var hub := inverse * knuckle.global_position
+		var radius := 0.0
+		var reach := 0.0
+		for part: MeshInstance3D in knuckle.find_children("*", "MeshInstance3D", true, false):
+			if not part.layers or not part.is_visible_in_tree():
+				continue
+			for vertex: Vector3 in inverse * part.global_transform * part.mesh.get_faces():
+				var p := vertex - hub
+				var rolling := Vector2(p.y, p.z).length()
+				var lateral := absf(p.x)
+				var angle := minf(deg_to_rad(33.0), atan2(rolling, lateral))
+				reach = maxf(reach, lateral * cos(angle) + rolling * sin(angle))
+				radius = maxf(radius, p.length())
+		if radius < .35 or reach < .25:
+			return false
+		# Separate each triangle from the swept volume laterally or along
+		# a radial axis through its centre. Leave at least 5 mm of clearance.
+		for i in range(0, faces.size(), 3):
+			var a := faces[i] - hub
+			var b := faces[i+1] - hub
+			var c := faces[i+2] - hub
+			if minf(a.x, minf(b.x, c.x)) > reach + .005 or maxf(a.x, maxf(b.x, c.x)) < -reach - .005:
+				continue
+			var axis := a + b + c
+			axis.x = 0.0
+			axis = axis.normalized()
+			if minf(axis.dot(a), minf(axis.dot(b), axis.dot(c))) < radius + .005:
+				printerr("Classic wheel envelope reaches shell triangle ", i / 3, " at hub ", hub)
+				return false
+	return true
+
 func check_rally_wells(car: Node3D) -> bool:
 	var wells := car.find_child("Rally wheel wells", true, false) as MeshInstance3D
 	var liner := TriangleMesh.new()
@@ -883,6 +925,10 @@ func check_driving(game) -> void:
 				quit(1)
 				return
 			if local_keys[run_index] == "classs":
+				if not classic_wheels_clear(game):
+					printerr("Insufficient classic coupe wheel clearance")
+					quit(1)
+					return
 				# The round lamps occupy the upper wings, above the rectangular parking lamps.
 				var indicator_position: Vector2 = finish.get_shader_parameter("front_glass")
 				if absf(optics.y-.475)+optics.w > .084 or absf(indicator_position.y-.247) > .025:
