@@ -183,3 +183,9 @@ For the chase camera, advance three simulation steps per pair. Alternate the fir
 The first close capture lost Xwayland and was discarded. All 12 repeat comparisons and restored controls matched. Nearby parked vehicles obscured one hub and one side. Repeated all four hub close-ups and both side views in both light periods on an isolated camera layer. All 12 isolated RGB comparisons and restored controls matched. The sidewalls remain flat in shade. Keep the existing visual rating.
 
 Headless bus_route, fleet_parking and parked_vehicle_batch passed. The graphical fastener portion of bus_route verified every instance transform, material, source mount and bounds on the parked shell and four rolling hubs.
+
+## Exposed yard view at c6bd39f8
+
+The earlier approach hid vehicles behind the building. A new side view tested exposed stock vehicles before the local patrol replacement. Linux llvmpipe with six workers, NG 26443087b, 960 × 760, daylight, seed 74, paused city, full parked shadows, adaptive resolution off. The camera moved from station-relative (8.5, 1.8, −5.3) to (8.5, 1.8, −13.1), aimed at (−2.55, 1.04, −8.25). Each direction used four warmups and eight paired blocks with three settling frames and eight measured frames per sample.
+
+Grouping 93 small parts into 16 surfaces reduced mean draws from 3537.5 to 3383.5. Mean frame time changed from 197.32 to 195.22 ms forward and 168.31 to 172.57 ms in reverse. Ten of sixteen pairs improved. Three warmup comparisons differed by 10, 4 and 19 pixels. Reject the change because the timing result reversed. Hardware GPU and Windows performance remain unmeasured.

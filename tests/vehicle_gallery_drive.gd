@@ -916,6 +916,10 @@ func check_driving(game) -> void:
 			printerr("Missing local patrol fuselage or combine panels")
 			quit(1)
 			return
+		assert(game.local_bodies.selected[game.XC60_POLICE] == "patrol")
+		var yard_suv := game.find_child("VolvaPatrolSUV", true, false) as Node3D
+		assert(yard_suv.has_node("Local patrol exterior"))
+		assert(game.emergency_traffic.any(func(unit): return unit.traffic.has("patrol_finish")))
 		# Return each card to its original image for the standard atlas checks.
 		road_indices.clear()
 		for id in game.local_bodies.BODIES:
@@ -1000,6 +1004,15 @@ func check_driving(game) -> void:
 				printerr("Local body selection failed on ",tile.text)
 				quit(1)
 				return
+			if local_keys[run_index] == "x5":
+				var police_variant: bool = index == game.XC60_POLICE
+				assert(game.local_bodies.finish.get_shader_parameter("patrol_wrap") == police_variant)
+				if police_variant:
+					assert(game.local_bodies.patrol_wheels.size() == 4)
+					for pivot in game.player_wheels:
+						var hub: Vector3 = game.ambulance.to_local(pivot.global_position)
+						assert(absf(absf(hub.z) - 1.4875) < .001)
+						assert(absf(hub.y - pivot.get_meta("radius")) < .001)
 			if local_keys[run_index] == "wagon" and game.local_bodies.shell.find_children("Estate ARASH lettering*", "MeshInstance3D", true, false).size() != 2:
 				printerr("The local estate needs front and rear ARASH plates")
 				quit(1)

@@ -16250,6 +16250,7 @@ func _build_police_yard(station: Node3D) -> void:
 	_park_police_display(yard, patrol, "PatrolCar", -5.65, "Performance tire*")
 	_park_police_display(yard, suv, "VolvaPatrolSUV", -2.55, "Performance tire*")
 	_fit_rear_plate_lamps(suv, false, "Rear registration plate", true)
+	local_bodies.fit_patrol(suv)
 	var minibus := (load("res://vehicles/police_minibus.glb") as PackedScene).instantiate() as Node3D
 	police_motorcycle_home = yard.to_global(Vector3(3.85, -.06, -8.25))
 	sandcat_home = yard.to_global(Vector3(-1.6, -.06, -15.7))
@@ -22809,6 +22810,10 @@ func _spawn_emergency_traffic(index: int, x: float, lane: float, direction: floa
 	var dipped := traffic_data.back().model.get_node("Traffic headlights/Dipped beam") as SpotLight3D
 	var high_beams := _add_emergency_high_beams(actor, traffic_data.back().model, index, [dipped.position])
 	_set_response_projection(high_beams, last_night)
+	if index == XC60_POLICE:
+		var coating := local_bodies.fit_patrol(traffic_data.back().model)
+		if coating:
+			traffic_data.back().patrol_finish = coating
 	emergency_traffic.append({"high_beams": high_beams, "traffic": traffic_data.back(), "first_lamps": first_lamps, "second_lamps": second_lamps, "spill": spill, "siren": siren, "phase": index * 0.21})
 	return actor
 
@@ -22875,6 +22880,18 @@ func _update_traffic_signals(delta: float) -> void:
 				lamp.visible = second_visible
 		var high_beams: Node3D = unit.high_beams
 		var high_beams_visible := first_visible and not steady_lights and phase < .18
+		if unit.traffic.has("patrol_finish"):
+			var beacon := 2.0 if first_visible and second_visible else float(int(first_visible) - int(second_visible))
+			var brake: StandardMaterial3D = unit.traffic.brake_lens
+			var lamps := Vector4(brake.emission_energy_multiplier if brake else 0.0, 0.0,
+					unit.traffic.turn_signals.visible_direction, beacon)
+			var beam := 5.0 if high_beams_visible else 3.0 * maxf(last_night, 0.0)
+			if unit.traffic.get("patrol_lamps") != lamps:
+				unit.traffic.patrol_finish.set_shader_parameter("lamps", lamps)
+				unit.traffic.patrol_lamps = lamps
+			if unit.traffic.get("patrol_beam") != beam:
+				unit.traffic.patrol_finish.set_shader_parameter("front_beam", beam)
+				unit.traffic.patrol_beam = beam
 		if high_beams.visible != high_beams_visible:
 			high_beams.visible = high_beams_visible
 		var siren: AudioStreamPlayer3D = unit.siren

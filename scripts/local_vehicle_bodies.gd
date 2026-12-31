@@ -13,7 +13,7 @@ const FITS := {
 }
 const BODIES := {
 	0: ["", "medkl"], 2: ["fire", "redg9", "redx9", ""], 3: ["x5", ""],
-	6: ["e30", ""], 8: ["", "orange", "turboj"], 12: ["patrol", ""],
+	6: ["e30", ""], 8: ["", "orange", "turboj"], 12: ["patrol", "x5", ""],
 	17: ["", "monsterst"], 21: ["", "gtpy", "rtea"], 27: ["", "rallyec"],
 	7: ["", "car1w", "silverm"], 19: ["", "classs"], 81: ["", "muscleb", "muscleh"], 82: ["", "truck2"],
 	24: ["refusev", ""], 53: ["vanp", "vang", ""],
@@ -118,6 +118,7 @@ var fitted_wheel_parts: Array[MeshInstance3D] = []
 var monster_wheels: Array[Dictionary] = []
 var rolling: Array[Dictionary] = []
 var controls: Array[Dictionary] = []
+var patrol_wheels: Array[Dictionary] = []
 var selected := {}
 var shell: Node3D
 var stock: Array[Dictionary] = []
@@ -136,9 +137,10 @@ func configure(tile: Button, id: int) -> void:
 		var picture := tile.icon
 		if not key.is_empty():
 			var base := folder.path_join(key)
-			if not FileAccess.file_exists(base+".glb") or not FileAccess.file_exists(base+".png"):
+			var preview := base + ("-patrol.png" if id == 12 and key == "x5" else ".png")
+			if not FileAccess.file_exists(base + ".glb") or not FileAccess.file_exists(preview):
 				continue
-			var image := Image.load_from_file(base+".png")
+			var image := Image.load_from_file(preview)
 			if not image or image.is_empty():
 				continue
 			picture = ImageTexture.create_from_image(image)
@@ -174,6 +176,7 @@ func fit(game) -> void:
 	monster_wheels.clear()
 	rolling.clear()
 	controls.clear()
+	patrol_wheels.clear()
 	seat_back = 0.0
 	lens_finishes.clear()
 	shell = null
@@ -194,6 +197,27 @@ func fit(game) -> void:
 		body.free()
 		return
 	var model: Node3D = game.vehicle_model
+	var patrol_variant: bool = key == "x5" and game.vehicle_index == game.XC60_POLICE
+	var bar: Node3D
+	if patrol_variant:
+		bar = model.get_node("Roof warning bar")
+		controls.append({"node":bar, "rest":bar.position, "offset":Vector3(0, 1.64, -.20) - bar.position})
+		# Match the civilian shell's wheel centres without moving the cockpit rig.
+		for pivot: Node3D in game.player_wheels:
+			var carrier := pivot.get_parent_node_3d()
+			var hub: Vector3 = game.ambulance.to_local(pivot.global_position)
+			var radius: float = pivot.get_meta("radius")
+			var offset := Vector3(signf(hub.x) * .812, .3655, signf(hub.z) * 1.4875) - hub
+			var shift: Vector3 = game.ambulance.global_basis * offset
+			controls.append({"node":carrier, "rest":carrier.position,
+					"offset":carrier.get_parent_node_3d().global_basis.inverse() * shift})
+			patrol_wheels.append({"node":pivot, "scale":pivot.scale, "radius":radius})
+		for side in [-1, 1]:
+			var label: Label3D = game._station_sign("Police", Vector3(.957 * side, .807, -.338),
+					.0034, Color("#133f84"), side * PI * .5, body)
+			label.uppercase = true
+			label.double_sided = false
+			game._size_world_sign(label, .83)
 	# Fitted exteriors share the host's tyre radius and steering mechanics.
 	# Scale the shell about hub height and move the steering carriers with the arches.
 	# Earlier panel van shells still have the camper's short wheelbase.
@@ -302,6 +326,8 @@ func fit(game) -> void:
 			plough_mount.hide()
 			body.add_child(plough_mount)
 	for part: GeometryInstance3D in model.find_children("*","GeometryInstance3D",true,false):
+		if bar and bar.is_ancestor_of(part):
+			continue
 		if plough_mount and (implements[0].is_ancestor_of(part) or implements[1].is_ancestor_of(part)):
 			continue
 		if aerial and preload("res://environment/pancake_rescue.gd").is_aerial_part(part.name):
@@ -373,72 +399,11 @@ func fit(game) -> void:
 			wheel.mesh.material_override = rubber
 			wheel.mesh.reparent(wheel.pivot, false)
 			wheel.mesh.rotation.y = PI
-	finish = ShaderMaterial.new()
-	finish.shader = preload("res://scripts/local_vehicle_lamps.gdshader")
-	finish.set_shader_parameter("paint",mat.albedo_texture)
-	finish.set_shader_parameter("surface",mat.roughness_texture)
-	finish.set_shader_parameter("detail",mat.normal_texture)
-	var bounds := mesh.get_aabb()
-	if aerial:
-		# Lens coordinates were measured before removing the baked ladder and basket.
-		bounds = AABB(Vector3(-1.488723,.152119,-4.259216),Vector3(2.98,3.167583,8.51912))
-	if key == "monsterst":
-		finish.set_shader_parameter("rear_glass",Vector4(.743,.561,.024,.056))
-		finish.set_shader_parameter("rear_offset",-.024)
-	else:
-		var zones: Array = REAR_LAMPS[key]
-		if medium_van:
-			# The revised roof height changes normalized lens positions.
-			zones = [0, Vector4(302,396,17,9), Vector4(302,342,16,7), Vector4(306,375,15,9)]
-		finish.set_shader_parameter("rear_offset",zones[0]/400.0)
-		finish.set_shader_parameter("rear_glass",_rear_zone(zones[1]))
-		finish.set_shader_parameter("rear_indicator",_rear_zone(zones[2]))
-		finish.set_shader_parameter("rear_reverse",_rear_zone(zones[3]))
-		# The ladder side lacks a matching lens housing. The vintage tractor
-		# has a bare rear axle casting on both sides.
-		# Keep the refuse truck lights on the header above the moving lifter.
-		if key == "silverm":
-			finish.set_shader_parameter("rear_frame",_rear_zone(Vector4(216,323,101,43)))
-			finish.set_shader_parameter("sedan_lamps",true)
-		elif key == "refusev":
-			finish.set_shader_parameter("rear_frame",_rear_zone(Vector4(175,92,55,14)))
-		elif key == "rallyec":
-			finish.set_shader_parameter("rear_frame",_rear_zone(Vector4(288,293,31,37)))
-			finish.set_shader_parameter("rally_panel",preload("res://art/rally_tail.svg"))
-			finish.set_shader_parameter("rally_livery",true)
-		elif key == "fireiq":
-			finish.set_shader_parameter("rear_frame",_rear_zone(Vector4(307,493,21,43)))
-		elif key == "rtea":
-			finish.set_shader_parameter("rear_frame",_rear_zone(Vector4(155,447,23,22)))
-	finish.set_shader_parameter("classic_enamel",key=="classs")
-	if conversion_van:
-		finish.set_shader_parameter("conversion_van", true)
-		finish.set_shader_parameter("skyline", load("res://environment/portland_landing_pad.exr"))
-	finish.set_shader_parameter("blue_coupe",key=="muscleb")
-	finish.set_shader_parameter("black_coupe",key=="muscleh")
-	finish.set_shader_parameter("pickup_lamps",key=="monsterst")
-	finish.set_shader_parameter("rear_depth",{"refusev":.854 if glazed_loader else .91,"gtpy":.78,"rtea":.66,"medkl":.83}.get(key,.895))
-	finish.set_shader_parameter("span",bounds.size)
-	finish.set_shader_parameter("origin",bounds.position)
-	finish.set_shader_parameter("headlamps",Vector4(.645,.371,.082,.026) if medium_van else HEADLAMPS[key])
-	finish.set_shader_parameter("front_glass",Vector2(.64,.308) if medium_van else FRONT[key])
-	finish.set_shader_parameter("front_offset", {
-		"monsterst":.039, "medkl":-.043, "redg9":-.018, "gtpy":-.039, "rtea":-.054, "refusev":.010,
-	}.get(key,0.0))
-	finish.set_shader_parameter("second_pair", {"e30":.662, "muscleh":.394}.get(key,0.0))
-	# Keep the rearward tractor pods separate from the bonnet and tyres.
-	finish.set_shader_parameter("beam_depth", Vector2(.32,.40) if key == "rtea" else Vector2(-.01,.035 if key == "refusev" else .145))
-	finish.set_shader_parameter("signal_depth", {
-		"gtpy":Vector2(.29,.375), "rtea":Vector2(.32,.40),
-		"refusev":Vector2(-.01,.035),
-	}.get(key,Vector2(-.01,.15)))
-	finish.set_shader_parameter("beacon",{
-		"medkl": Vector3(.46,.858,.18), "fire": Vector3(.49,.836,.26),
-		"fireiq": Vector3(.53,.69,.32), "patrol": Vector3(.38,.982,.46),
-		"redg9": Vector3(.665,.88,.25),
-		"gtpy": Vector3(.55,.965,.8),
-	}.get(key,Vector3.ZERO))
-	finish.set_shader_parameter("amber_beacon",key=="gtpy")
+	finish = _body_finish(key, mesh, mat, aerial, medium_van, conversion_van, glazed_loader)
+	if key == "x5":
+		finish.set_shader_parameter("patrol_wrap", patrol_variant)
+	if patrol_variant:
+		seat_adjustment = -.25
 	if key == "medkl":
 		finish.set_shader_parameter("medical_van", true)
 		finish.set_shader_parameter("service_panel", preload("res://art/ambulance_checks.svg"))
@@ -472,6 +437,107 @@ func fit(game) -> void:
 	update(game)
 
 
+static func _body_finish(key: String, mesh: MeshInstance3D, mat: StandardMaterial3D,
+		aerial := false, medium_van := false, conversion_van := false, glazed_loader := false) -> ShaderMaterial:
+	var coating := ShaderMaterial.new()
+	coating.shader = preload("res://scripts/local_vehicle_lamps.gdshader")
+	coating.set_shader_parameter("paint",mat.albedo_texture)
+	coating.set_shader_parameter("surface",mat.roughness_texture)
+	coating.set_shader_parameter("detail",mat.normal_texture)
+	var bounds := mesh.get_aabb()
+	if aerial:
+		# Lens coordinates were measured before removing the baked ladder and basket.
+		bounds = AABB(Vector3(-1.488723,.152119,-4.259216),Vector3(2.98,3.167583,8.51912))
+	if key == "monsterst":
+		coating.set_shader_parameter("rear_glass",Vector4(.743,.561,.024,.056))
+		coating.set_shader_parameter("rear_offset",-.024)
+	else:
+		var zones: Array = REAR_LAMPS[key]
+		if medium_van:
+			# The revised roof height changes normalized lens positions.
+			zones = [0, Vector4(302,396,17,9), Vector4(302,342,16,7), Vector4(306,375,15,9)]
+		coating.set_shader_parameter("rear_offset",zones[0]/400.0)
+		coating.set_shader_parameter("rear_glass",_rear_zone(zones[1]))
+		coating.set_shader_parameter("rear_indicator",_rear_zone(zones[2]))
+		coating.set_shader_parameter("rear_reverse",_rear_zone(zones[3]))
+		# The ladder side lacks a matching lens housing. The vintage tractor
+		# has a bare rear axle casting on both sides.
+		# Keep the refuse truck lights on the header above the moving lifter.
+		if key == "silverm":
+			coating.set_shader_parameter("rear_frame",_rear_zone(Vector4(216,323,101,43)))
+			coating.set_shader_parameter("sedan_lamps",true)
+		elif key == "refusev":
+			coating.set_shader_parameter("rear_frame",_rear_zone(Vector4(175,92,55,14)))
+		elif key == "rallyec":
+			coating.set_shader_parameter("rear_frame",_rear_zone(Vector4(288,293,31,37)))
+			coating.set_shader_parameter("rally_panel",preload("res://art/rally_tail.svg"))
+			coating.set_shader_parameter("rally_livery",true)
+		elif key == "fireiq":
+			coating.set_shader_parameter("rear_frame",_rear_zone(Vector4(307,493,21,43)))
+		elif key == "rtea":
+			coating.set_shader_parameter("rear_frame",_rear_zone(Vector4(155,447,23,22)))
+	coating.set_shader_parameter("classic_enamel",key=="classs")
+	if conversion_van:
+		coating.set_shader_parameter("conversion_van", true)
+		coating.set_shader_parameter("skyline", load("res://environment/portland_landing_pad.exr"))
+	coating.set_shader_parameter("blue_coupe",key=="muscleb")
+	coating.set_shader_parameter("black_coupe",key=="muscleh")
+	coating.set_shader_parameter("pickup_lamps",key=="monsterst")
+	coating.set_shader_parameter("rear_depth",{"refusev":.854 if glazed_loader else .91,"gtpy":.78,"rtea":.66,"medkl":.83}.get(key,.895))
+	coating.set_shader_parameter("span",bounds.size)
+	coating.set_shader_parameter("origin",bounds.position)
+	coating.set_shader_parameter("headlamps",Vector4(.645,.371,.082,.026) if medium_van else HEADLAMPS[key])
+	coating.set_shader_parameter("front_glass",Vector2(.64,.308) if medium_van else FRONT[key])
+	coating.set_shader_parameter("front_offset", {
+		"monsterst":.039, "medkl":-.043, "redg9":-.018, "gtpy":-.039, "rtea":-.054, "refusev":.010,
+	}.get(key,0.0))
+	coating.set_shader_parameter("second_pair", {"e30":.662, "muscleh":.394}.get(key,0.0))
+	# Keep the rearward tractor pods separate from the bonnet and tyres.
+	coating.set_shader_parameter("beam_depth", Vector2(.32,.40) if key == "rtea" else Vector2(-.01,.035 if key == "refusev" else .145))
+	coating.set_shader_parameter("signal_depth", {
+		"gtpy":Vector2(.29,.375), "rtea":Vector2(.32,.40),
+		"refusev":Vector2(-.01,.035),
+	}.get(key,Vector2(-.01,.15)))
+	coating.set_shader_parameter("beacon",{
+		"medkl": Vector3(.46,.858,.18), "fire": Vector3(.49,.836,.26),
+		"fireiq": Vector3(.53,.69,.32), "patrol": Vector3(.38,.982,.46),
+		"redg9": Vector3(.665,.88,.25),
+		"gtpy": Vector3(.55,.965,.8),
+	}.get(key,Vector3.ZERO))
+	coating.set_shader_parameter("amber_beacon",key=="gtpy")
+	return coating
+
+
+# The yard and response SUV share the same exterior as the default police card.
+# Keep the original rig, lights and collision dimensions under the shell.
+func fit_patrol(model: Node3D) -> ShaderMaterial:
+	if folder.is_empty() or not FileAccess.file_exists(folder.path_join("patrol.png")):
+		return null
+	var body := _load_shell("patrol")
+	if not body:
+		return null
+	var parts := body.find_children("*", "MeshInstance3D", true, false)
+	if parts.is_empty():
+		body.free()
+		return null
+	var mesh := parts[0] as MeshInstance3D
+	var mat := mesh.get_active_material(0) as StandardMaterial3D
+	if not mat or not mat.albedo_texture:
+		body.free()
+		return null
+	for part: GeometryInstance3D in model.find_children("*", "GeometryInstance3D", true, false):
+		if part.name.begins_with("Performance tire"):
+			continue
+		part.layers = 0
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var coating := _body_finish("patrol", mesh, mat)
+	mesh.set_surface_override_material(0, coating)
+	body.name = "Local patrol exterior"
+	body.rotation.y = PI
+	model.add_child(body)
+	return coating
+
+
 func update(game) -> void:
 	if not is_instance_valid(shell):
 		return
@@ -492,6 +558,9 @@ func update(game) -> void:
 		shell.visible = exterior
 		for control in controls:
 			control.node.position = control.rest + (control.offset if exterior else Vector3.ZERO)
+		for wheel in patrol_wheels:
+			wheel.node.scale = wheel.scale * (.3655 / wheel.radius) if exterior else wheel.scale
+			wheel.node.set_meta("radius", .3655 if exterior else wheel.radius)
 		for rim in fitted_wheel_parts:
 			rim.visible = exterior
 		for wheel in coupe_wheels:
@@ -638,7 +707,10 @@ func fit_aircraft(aircraft: Node3D, main: Node3D, tail: Node3D, medical: bool) -
 			continue
 		if part.name.begins_with("Landing lamp lens"):
 			continue
-		part.hide()
+		# Locale changes toggle the original lettering and its translation.
+		# Keep both off the replacement fuselage regardless of visibility.
+		part.layers = 0
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	aircraft.add_child(body)
 	body.name = "Local medical fuselage" if medical else "Local patrol fuselage"
 
@@ -662,7 +734,12 @@ func fit_combine(model: Node3D) -> void:
 	body.name = "Local combine panels"
 
 
+var patrol_scene: PackedScene
+
+
 func _load_shell(key: String) -> Node3D:
+	if key == "patrol" and patrol_scene:
+		return patrol_scene.instantiate()
 	if folder.is_empty() or not FileAccess.file_exists(folder.path_join("%s.glb" % key)):
 		return null
 	var doc := GLTFDocument.new()
@@ -675,4 +752,9 @@ func _load_shell(key: String) -> Node3D:
 	if body.find_children("*", "MeshInstance3D", true, false).is_empty():
 		body.free()
 		return null
+	if key == "patrol":
+		# Share textures and meshes. Each instance gets independent lamp uniforms.
+		var packed := PackedScene.new()
+		if packed.pack(body) == OK:
+			patrol_scene = packed
 	return body

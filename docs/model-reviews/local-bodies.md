@@ -2,7 +2,15 @@
 
 The local source launcher looks for a private Vehicle-body-reviews/Road directory next to the source checkout. Set HARBORTOWN_VEHICLE_BODIES to an empty string to disable it. Exported games keep the stock models. Keep downloads, derivatives, screenshots and source identifiers outside the repository.
 
-Each fitted road GLB needs a matching PNG. Use the numbered arrow on a vehicle card to switch bodies for the current session. Nine cards default to a replacement. Sixteen additional exteriors share existing cards, physics, save IDs and missions. Parked vehicles and traffic retain their original meshes. Cockpit view, opening the equipment locker and the vintage tractor's winter equipment use the original body.
+Each fitted road GLB needs a matching PNG. Use the numbered arrow on a vehicle card to switch bodies for the current session. Nine cards default to a replacement. Seventeen additional exterior choices share existing cards, physics, save IDs and missions. The station display and emergency response SUV use the default local patrol shell. Other parked vehicles and traffic retain their original meshes. Cockpit view, opening the equipment locker and the vintage tractor's winter equipment use the original body.
+
+## Police SUV variants and exterior markings
+
+The first choice is the local patrol body. The second uses the civilian SUV with a separate police preview, localized door lettering, a roof bar and a blue and yellow wrap. The third restores the stock body. A missing variant preview skips that choice. Exterior wheel centres on the second choice are 2.975 m apart along the vehicle. Cockpit view restores the host wheel setup. The yard and response vehicles reuse the patrol mesh with separate lamp parameters.
+
+Visual references include the [Swedish police SUV](https://www.sverigesradio.se/artikel/kameror-inne-och-ute-sa-ser-polisens-nya-bilar-ut), [civilian SUV proportions](https://www.cars.com/research/bmw-x5_m-2020/) and the vehicle families below. The private review covered 28 local models in front, rear and side views. It removed visible manufacturer markings from 24 working copies, including the raised grille emblem on the patrol body. Service markings and ARASH plates remain. All 26 road previews were rendered again with environmental occlusion disabled. Small markings on hidden faces and interiors remain unverified.
+
+Linux Godot NG 26443087b passed the local gallery drive, station gates, display distance and seven-language vehicle checks. Display distance and vehicle localization also passed without local bodies. Software-rendered views are visual evidence only.
 
 ## Visual review
 

@@ -18,6 +18,7 @@ uniform bool black_coupe;
 uniform bool roadside;
 uniform bool pumper;
 uniform bool medical_van;
+uniform bool patrol_wrap;
 uniform sampler2D service_panel : source_color, filter_linear_mipmap, repeat_disable;
 uniform bool rally_livery;
 uniform sampler2D rally_panel : source_color, filter_linear_mipmap, repeat_disable;
@@ -66,6 +67,36 @@ void fragment() {
 	}
 	float side = local.x*2.0-1.0;
 	float x = abs(side);
+	if (patrol_wrap) {
+		// Body-space vinyl stays registered on both sides, independent of atlas seams.
+		vec3 panel = origin + local * span;
+		float y = panel.y;
+		float z = panel.z;
+		vec3 blue = vec3(0.008, 0.079, 0.395);
+		vec3 yellow = vec3(0.92, 0.97, 0.024);
+		vec3 enamel = vec3(0.89, 0.92, 0.95);
+		bool flank = abs(panel.x) > 0.82 && y < 1.015 && abs(z) < 2.19;
+		bool bonnet = z < -1.02 && y > 0.91 && x < 0.73;
+		bool tail = z > 2.29 && y > 0.43 && y < 0.94;
+		vec3 wrap = enamel;
+		if (flank) {
+			float stripe = y - 0.045 * z;
+			if (stripe > 0.385 && stripe < 0.637) {
+				wrap = mod(floor((z + 0.83) / 0.54) + floor((stripe - 0.385) / 0.126), 2.0) < 1.0 ? blue : yellow;
+			} else if (z > 0.61 || z < -0.91) {
+				wrap = stripe > 0.823 ? blue : yellow;
+			}
+		} else if (bonnet && x > 0.38 && x < 0.62) {
+			wrap = blue;
+		} else if (tail && y < 0.57) {
+			wrap = mod(floor(panel.x * 2.6), 2.0) < 1.0 ? blue : yellow;
+		}
+		if (flank || bonnet || tail || y > 1.54) {
+			float mask = smoothstep(0.027, 0.10, min(base.r, min(base.g, base.b)));
+			ALBEDO = mix(ALBEDO, wrap * clamp(base.g * 1.6 + 0.61, 0.65, 1.0), mask);
+			METALLIC *= 1.0 - mask;
+		}
+	}
 	if (medical_van && x > 0.705) {
 		// Side elevation at 100 px/m, measured from road level.
 		vec2 p = vec2(480.0,300.0) - (origin.zy + local.zy * span.zy) * 100.0;
