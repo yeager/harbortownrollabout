@@ -64,6 +64,12 @@ func restore(saved: Dictionary, gait) -> void:
 	for palm in saved.meshes:
 		palm.mesh = saved.meshes[palm]
 
+func check_cuff_alignment(gait) -> void:
+	for i in 2:
+		var rig: Skeleton3D = gait.knees[i]
+		var cuff := rig.get_bone_global_pose(rig.find_bone("Cuff"))
+		assert(cuff.basis.is_equal_approx(gait.shoes[i].basis))
+
 func _initialize() -> void:
 	run.call_deferred()
 
@@ -82,6 +88,7 @@ func run() -> void:
 	resting.advance(0, 1.0/60, false)
 	assert(resting.standing_legs)
 	resting.sit()
+	check_cuff_alignment(resting)
 	assert(not resting.standing_legs)
 	resting.advance(0, 1.0/60, false)
 	for part in resting.legs + resting.shoes:
@@ -89,7 +96,12 @@ func run() -> void:
 	for rig in resting.knees:
 		for bone in rig.get_bone_count():
 			assert(rig.get_bone_pose(bone) == standing.bones[rig][bone])
+	for step in [0.0, .35, 1.0]:
+		for i in 2:
+			resting.trike_step(i, step, 1.0)
+		check_cuff_alignment(resting)
 	resting.advance(.025, 1.0/60, false)
+	check_cuff_alignment(resting)
 	assert(not resting.standing_legs)
 	print("Medic waves, sits, restores standing joints and starts walking")
 	# A second lean must still restore the original head orientation.

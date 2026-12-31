@@ -111,3 +111,20 @@ Median time for twelve walking poses fell by 13.5% and 13.7%. These are isolated
 All 7,200 paired updates matched exactly for upper-body, leg, shoe, arm and palm transforms and every knee and elbow bone pose. The 600-step sequence used 120 updates each at 0.024, 0.083, 0, −0.02 and 0 m per step. It included turning, paused and skipped poses, a walker pushing, repeated hip hinges and a new attachment at step nine. The grip regression also exercises fitting a portrait mid-lean and restoring both portrait and face.
 
 Two fresh Linux Compatibility runs at 960 × 760 with five llvmpipe workers used daylight, seed 74, traffic colour offset zero, adaptive scaling off and full throttle. The player, camera, road traffic, walkers and gait upper-body transform trace matched through 1,210 fixed updates at 60 Hz. OpenCV detected zero differing RGB values at steps 40, 180, 360, 600, 900 and 1209. The player gait, grip equivalence, quay walker and local portrait scenarios passed. The portrait test passed both with an empty profile and with the local heads and walking rigs for Axel and Alma.
+
+## Joint reuse trials
+
+At 0bb3083d, trial A reused the hip rotation basis, knee and shoe references, a wrist damping factor and the solved shoe basis for the cuff. It skipped the second wrist rotation at zero running weight. Trial B also moved both wrist calculations before the off-camera return and reused the pelvis and jacket Euler reads.
+
+Both matched the 7,200 paired updates above. For A, the 1,210-step route trace matched and all six 960 × 760 Linux software-rendered RGB captures were identical. Median group times fell by 3.42% and 6.79% for A and 2.55% and 3.14% for B. Measure the larger pedestrian phase before retaining either change.
+
+Using the pinned Linux engine, the same CPU set and local bodies disabled, run update_phase_profile with driving enabled and 1,920 measured steps after ten warmups. In a private test copy, dispatch the two versions of advance for every actor in an eight-step ABBA BAAB cycle starting at frame zero, then repeat with the order inverted. Extend the traffic trace with walker transforms and upper-body poses. Each comparison has 960 samples per implementation.
+
+| Trial | Order at frame zero | Mean pedestrian µs original → trial | Mean entire process µs original → trial |
+|---|---|---:|---:|
+| A | Original first | 1532.2 → 1540.1 | 7593 → 7646 |
+| A | Trial first | 1572.5 → 1573.0 | 7741 → 7763 |
+| B | Original first | 1336.9 → 1343.6 | 6615 → 6703 |
+| B | Trial first | 1305.3 → 1309.4 | 6427 → 6435 |
+
+The four 169.91 m runs matched both traffic and tram hashes. Trial A overlapped other checks. B ran sequentially. Neither demonstrated a route saving. Retain the original solver and the new cuff-to-shoe alignment regression for sitting, stepping onto a trike and walking.
