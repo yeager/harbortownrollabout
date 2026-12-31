@@ -4,7 +4,9 @@
 - [x] [Fit the second luxury SUV](model-reviews/local-bodies.md#touring-suv) with working wheels, lights, cabin and a city preview.
 - [ ] Refine the SUV panel transitions and measure city frame time on an idle GPU.
 - [x] [Fit the executive saloon](model-reviews/local-bodies.md#executive-saloon) and check both drivers, lamps and rotating wheels.
-- [ ] Smooth the saloon sills and rear pillar inserts. Fit the four-axle vacuum truck with a working tank door, hose and independent wheels.
+- [ ] Smooth the saloon sills and rear pillar inserts.
+- [x] [Fit and test the four-axle vacuum truck chassis](model-reviews/local-bodies.md#four-axle-vacuum-truck-study). Check ground contact, opposing steering, wheel clearance and tank reflections.
+- [ ] Fit the vacuum truck cockpit, lamps, collision footprint, tank door and suction hose before enabling selection. Check the drain job and bridge contact.
 
 - [x] [Fit the ambulance cabin and fix the blue roof lights](model-reviews/local-bodies.md#ambulance-cabin). Check both drivers, wheel clearance and alternating flashes.
 - [ ] Verify converted ambulance dimensions, improve instruments and measure in city traffic on an idle Radeon.
