@@ -23825,6 +23825,8 @@ func _sync_player_passengers() -> void:
 							passenger.position = seat_head - passenger.basis * Vector3(0, 1.635, -.003)
 						if vehicle_index == TAXI:
 							_fit_taxi_passenger_cushion(passenger, vehicle_model, true, side < 0, .42)
+		if vehicle_index == DAM_PICKUP:
+			local_bodies.fit_pickup_passengers(group)
 	if group:
 		group.visible = visible_in_cabin
 

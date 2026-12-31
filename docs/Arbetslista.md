@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Glaze the crew cab pickup and seat rear passengers](model-reviews/local-bodies.md#crew-cab-glazing-and-seating). Verify both drivers, sightlines, hand contact and rear seat positions after switching views.
 - [x] [Fit the striped fastback to the muscle coupe card](model-reviews/local-bodies.md#striped-fastback). Verify the four wheel pivots, driver clearance, lights and 38 local driving choices.
 - [x] [Restore local vehicle choices per checkpoint and profile](model-reviews/local-bodies.md#restoring-local-vehicle-choices). Verify the selected picture, counter, parked coupe and re-entry.
 - [x] [Keep 28 local body choices visible after parking](model-reviews/local-bodies.md#parking-a-fitted-road-vehicle). Test cockpit and exterior parking, exit and re-entry.

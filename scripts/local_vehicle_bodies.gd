@@ -382,6 +382,8 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 		"monsterst": -.085, "vanp": -.10, "wagon": -.13, "rallyec": -.14, "red": -.255,
 		"x5": -.13, "e30": -.065, "turboj": -.166, "orange": -.058, "patrol": -.055,
 	}.get(key,0.0)
+	var glazed_pickup := key == "crew" and mesh.mesh.get_surface_count() >= 4 and mesh.get_active_material(2) != null \
+			and mesh.get_active_material(2).resource_name == "Crew upholstery"
 	var glazed_tractor := key == "gtpy" and mesh.name == &"Panorama tractor"
 	var glazed_classic := key == "classs" and mesh.name == &"Glazed classic coupe"
 	if glazed_classic and not prepared:
@@ -442,8 +444,9 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 				continue
 		if key == "refusev" and part.find_parent("LoadingCombPivot"):
 			continue
-		if not prepared and (vintage or glazed_classic or glazed_tractor or key == "stripes") and (game.cabin_wheel.is_ancestor_of(part) or part.name == &"Steering column"):
-			continue
+		if not prepared and (vintage or glazed_classic or glazed_tractor or glazed_pickup or key == "stripes"):
+			if game.cabin_wheel.is_ancestor_of(part) or part.name in [&"Steering column", &"Pickup steering column"]:
+				continue
 		if not vintage and game.player_wheels.any(func(w): return w.is_ancestor_of(part)):
 			var trim := part.name.begins_with("Wheel hub") or part.name.begins_with("Wheel bolt")
 			if medium_van:
@@ -511,6 +514,8 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 		game.reverse_lens.emission_energy_multiplier = 0.0
 	shell = body
 	shell.set_meta("body_key", key)
+	if glazed_pickup:
+		shell.set_meta("crew_bench", true)
 	model.add_child(shell)
 	shell.rotation.y = PI
 	shell.name = "Local coachwork"
@@ -895,9 +900,21 @@ func fit_patrol(model: Node3D) -> ShaderMaterial:
 	return coating
 
 
+# Passengers can spawn before or after the first exterior update.
+func fit_pickup_passengers(group: Node3D) -> void:
+	if not group or not is_instance_valid(shell) or not shell.has_meta("crew_bench"):
+		return
+	for passenger: Node3D in group.get_children():
+		if passenger.has_node("Pickup rear legs"):
+			# The pickup model faces +Z. Move the hips clear of the new seat back.
+			passenger.position.z = -.488 if shell.visible else -.753
+
+
 func _set_exterior(game, exterior: bool) -> void:
 	if shell.visible != exterior:
 		shell.visible = exterior
+		if shell.has_meta("crew_bench"):
+			fit_pickup_passengers(game.vehicle_model.get_node_or_null("FreeDrivePassengers"))
 		for control in controls:
 			control.node.position = control.rest + (control.offset if exterior else Vector3.ZERO)
 		for wheel in patrol_wheels:

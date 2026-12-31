@@ -1725,6 +1725,30 @@ func check_driving(game) -> void:
 				quit(1)
 				return
 		if not local_keys.is_empty() and local_keys[run_index] in ["graphite", "pearl", "crew"]:
+			if local_keys[run_index] == "crew":
+				var pickup := game.vehicle_model.find_child("Crew cab pickup", true, false) as MeshInstance3D
+				assert(check_driver_glazing(game, pickup, "Pickup steering rim", 3))
+				var rear_riders: Array[Node] = []
+				var rng: RandomNumberGenerator = game.traffic_occupant_random
+				var previous_state := rng.state
+				rng.seed = 426
+				for attempt in 32:
+					var old: Node = game.vehicle_model.get_node_or_null("FreeDrivePassengers")
+					if old:
+						old.free()
+					game._sync_player_passengers()
+					var group: Node = game.vehicle_model.get_node("FreeDrivePassengers")
+					rear_riders = group.find_children("Pickup rear legs", "Node3D", true, false)
+					if rear_riders.size() >= 2:
+						break
+				rng.state = previous_state
+				assert(rear_riders.size() >= 2)
+				for cockpit in [false, true, false]:
+					game.cockpit_view = cockpit
+					game.local_bodies.update(game)
+					for legs in rear_riders:
+						var rider := legs.get_parent() as Node3D
+						assert(is_equal_approx(rider.position.z, -.753 if cockpit else -.488))
 			var roofs := {"graphite": "Graphite electric sedan", "pearl": "Pearl electric sedan", "crew": "Crew cab pickup"}
 			var panel := game.local_bodies.shell.find_child(roofs[local_keys[run_index]], true, false) as MeshInstance3D
 			var ceiling := TriangleMesh.new()
@@ -4007,16 +4031,18 @@ func check_low_coupe_driver(game, key: String) -> void:
 	game._apply_player_appearance()
 	game._refresh_ui()
 
-func check_driver_glazing(game, cab: MeshInstance3D, rim_name: String) -> bool:
+func check_driver_glazing(game, cab: MeshInstance3D, rim_name: String, glass_surface := 1) -> bool:
 	var rim := game.cabin_wheel.find_child(rim_name, true, false) as MeshInstance3D
-	if not rim or not rim.layers or not rim.is_visible_in_tree() or cab.mesh.get_surface_count() < 2:
+	if not rim or not rim.layers or not rim.is_visible_in_tree() or cab.mesh.get_surface_count() <= glass_surface:
 		return false
-	var pane := cab.get_active_material(1) as StandardMaterial3D
+	var pane := cab.get_active_material(glass_surface) as StandardMaterial3D
 	if not pane or pane.transparency not in [BaseMaterial3D.TRANSPARENCY_ALPHA, BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS] or pane.albedo_color.a >= .6:
 		return false
 	var shell := TriangleMesh.new()
-	var glass_start: int = cab.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX].size()
-	var glass_end: int = glass_start + cab.mesh.surface_get_arrays(1)[Mesh.ARRAY_INDEX].size()
+	var glass_start := 0
+	for surface in glass_surface:
+		glass_start += cab.mesh.surface_get_arrays(surface)[Mesh.ARRAY_INDEX].size()
+	var glass_end: int = glass_start + cab.mesh.surface_get_arrays(glass_surface)[Mesh.ARRAY_INDEX].size()
 	if not shell.create_from_faces(cab.mesh.get_faces()):
 		return false
 	var original: bool = game.play_as_alma
@@ -4032,7 +4058,10 @@ func check_driver_glazing(game, cab: MeshInstance3D, rim_name: String) -> bool:
 		var roof := shell.intersect_ray(head.get_center(), Vector3.UP)
 		valid = valid and not roof.is_empty() and roof.position.y > head.end.y + .025
 		var directions := [Vector3.FORWARD, Vector3.BACK]
-		if game.vehicle_index == game.FARM_TRACTOR:
+		if game.vehicle_index == game.DAM_PICKUP:
+			# The driver's headrest blocks a straight rearward ray.
+			directions = [Vector3.FORWARD, Vector3.LEFT, Vector3.RIGHT]
+		elif game.vehicle_index == game.FARM_TRACTOR:
 			directions.append_array([Vector3.LEFT, Vector3.RIGHT])
 		for direction: Vector3 in directions:
 			var hit := shell.intersect_ray(eye, direction)
