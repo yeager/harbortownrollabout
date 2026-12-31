@@ -14,7 +14,8 @@ uniform bool classic_enamel;
 uniform bool blue_coupe;
 uniform bool black_coupe;
 uniform bool roadside;
-uniform sampler2D roadside_panel : source_color, filter_linear_mipmap, repeat_disable;
+uniform bool pumper;
+uniform sampler2D service_panel : source_color, filter_linear_mipmap, repeat_disable;
 uniform bool rally_livery;
 uniform sampler2D rally_panel : source_color, filter_linear_mipmap, repeat_disable;
 uniform float rear_offset;
@@ -56,6 +57,25 @@ void fragment() {
 	}
 	float side = local.x*2.0-1.0;
 	float x = abs(side);
+	if (pumper && x > 0.65) {
+		// Side elevation at 100 px/m. Reverse only the lettering on the far side.
+		vec2 p = vec2(480.0,178.0) + (local.zy - vec2(0.5)) * span.zy * vec2(100.0,-100.0);
+		if (side > 0.0) {
+			if (p.y < 117.0 && p.x > 585.0 && p.x < 810.0) {
+				p.x = 1395.0 - p.x;
+			} else if (p.x > 285.0 && p.x < 366.0) {
+				p.x = 651.0 - p.x;
+			} else if (p.x > 783.0 && p.x < 823.0 && p.y > 150.0 && p.y < 210.0) {
+				p.x = 1606.0 - p.x;
+			}
+		}
+		vec4 mark = texture(service_panel, (p - vec2(96.0,64.0))/vec2(768.0,224.0));
+		mark.a *= 1.0-smoothstep(0.52,0.86,abs(rear_facing));
+		ALBEDO = mix(ALBEDO,mark.rgb,mark.a);
+		METALLIC *= 1.0-mark.a;
+		ROUGHNESS = mix(ROUGHNESS,0.39,mark.a);
+		NORMAL_MAP_DEPTH *= 1.0-mark.a;
+	}
 	if (rally_livery && x > 0.54) {
 		// Side elevation centred on the shell bounds, in pixels at 200 px/m.
 		vec2 p = vec2(480.0, 150.0) + (vec2(0.5) - local.zy) * span.zy * 200.0;
@@ -211,7 +231,7 @@ void fragment() {
 		if (cab || header) {
 			vec2 pixel = vec2(280.0 + (front ? -side : side)*275.5, 310.0+(0.5-local.y)*595.17);
 			vec2 uv = (pixel + vec2(0.0, front ? 0.0 : 350.0))/560.0;
-			vec4 mark = texture(roadside_panel, uv);
+			vec4 mark = texture(service_panel, uv);
 			ALBEDO = mix(ALBEDO, mark.rgb, mark.a);
 			NORMAL_MAP_DEPTH *= 1.0-mark.a;
 			ROUGHNESS = mix(ROUGHNESS,0.38,mark.a);

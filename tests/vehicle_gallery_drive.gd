@@ -903,9 +903,14 @@ func check_driving(game) -> void:
 					return
 			var finish: ShaderMaterial = game.local_bodies.finish
 			var roadside := local_keys[run_index] == "redx9"
-			var panels := finish.get_shader_parameter("roadside_panel") as Texture2D
-			if (finish.get_shader_parameter("roadside") == true) != roadside or (panels != null) != roadside:
-				printerr("Incorrect roadside warning panels on ", tile.text)
+			var pumper := local_keys[run_index] == "redg9"
+			var panels := finish.get_shader_parameter("service_panel") as Texture2D
+			if (finish.get_shader_parameter("roadside") == true) != roadside or (panels != null) != (roadside or pumper):
+				printerr("Incorrect service panels on ", tile.text)
+				quit(1)
+				return
+			if (finish.get_shader_parameter("pumper") == true) != pumper or (pumper and (panels.get_size() != Vector2(1536,448) or not panels.get_image().has_mipmaps())):
+				printerr("Incorrect pumper panels on ", tile.text)
 				quit(1)
 				return
 			var rally := local_keys[run_index] == "rallyec"

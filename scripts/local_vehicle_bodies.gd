@@ -341,9 +341,12 @@ func fit(game) -> void:
 		"gtpy": Vector3(.55,.965,.8),
 	}.get(key,Vector3.ZERO))
 	finish.set_shader_parameter("amber_beacon",key=="gtpy")
-	if key == "redx9":
+	if key == "redg9":
+		finish.set_shader_parameter("pumper",true)
+		finish.set_shader_parameter("service_panel",preload("res://art/pumper_sides.svg"))
+	elif key == "redx9":
 		finish.set_shader_parameter("roadside",true)
-		finish.set_shader_parameter("roadside_panel",preload("res://art/roadside_panels.svg"))
+		finish.set_shader_parameter("service_panel",preload("res://art/roadside_panels.svg"))
 	mesh.set_surface_override_material(0,finish)
 	# The corrected coupe and fastback have raised, separately coloured lenses.
 	# Share the body coordinates so the same lamp mask reaches the outer glass.
