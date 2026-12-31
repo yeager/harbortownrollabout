@@ -31,6 +31,7 @@ uniform vec2 beam_depth;
 uniform vec2 signal_depth;
 uniform vec3 beacon;
 uniform bool amber_beacon;
+uniform bool retract_hitch;
 uniform bool pickup_lamps;
 uniform bool sedan_lamps;
 uniform float front_beam;
@@ -39,6 +40,10 @@ varying float rear_facing;
 void vertex() {
 	local = (VERTEX - origin) / span;
 	rear_facing = NORMAL.z;
+	// Retract the green tractor's lower arms into the spreader crossmember.
+	if (retract_hitch && VERTEX.z > 2.0 && VERTEX.y < 0.75 && abs(VERTEX.x) < 0.45) {
+		VERTEX.z = 2.0 + (VERTEX.z - 2.0) * 0.25;
+	}
 }
 bool inside_lens(vec2 point, vec4 zone) {
 	return all(lessThan(abs(point-zone.xy),zone.zw));

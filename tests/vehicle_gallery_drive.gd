@@ -1250,6 +1250,36 @@ func check_driving(game) -> void:
 			game.last_night = prior_night
 			game.player_high_beams.visible = prior_flash
 			game.local_bodies.update(game)
+			if index == game.FARM_TRACTOR:
+				var modern := local_keys[run_index] == "gtpy"
+				var saved_season: int = game.weather.season
+				for season in [4, 2, saved_season]:
+					game.weather.season = season
+					game.local_bodies.update(game)
+					if game.local_bodies.shell.visible != (modern or season != 4) or (modern and finish.get_shader_parameter("retract_hitch") != (season == 4)):
+						printerr("Incorrect tractor body or hitch in season ", season)
+						quit(1)
+						return
+					if modern and season == 4:
+						var rail := game.local_bodies.plough_mount as MeshInstance3D
+						var pins: Array[Node] = game.vehicle_model.find_children("Piston pivot pin*", "MeshInstance3D", true, false)
+						if not rail or not rail.is_visible_in_tree() or pins.size() != 2:
+							printerr("Missing blade mount or hydraulic pins")
+							quit(1)
+							return
+						for pin: MeshInstance3D in pins:
+							var point := rail.to_local(pin.to_global(pin.get_aabb().get_center()))
+							if not rail.get_aabb().has_point(point):
+								printerr("Blade pivot misses crossmember at ", point)
+								quit(1)
+								return
+					if season == 4:
+						for part in ["Rubber cutting edge*", "Spreader disc"]:
+							var tool_mesh := game.vehicle_model.find_child(part, true, false) as MeshInstance3D
+							if not tool_mesh or not tool_mesh.layers:
+								printerr("Hidden winter equipment on ", tile.text, " ", part)
+								quit(1)
+								return
 			if local_keys[run_index] == "rtea":
 				var fitted: Array = game.local_bodies.rolling
 				if fitted.size() != 4 or not game.cabin_wheel.get_child(0).layers:

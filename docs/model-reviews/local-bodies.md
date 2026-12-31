@@ -2,7 +2,7 @@
 
 The local source launcher looks for a private Vehicle-body-reviews/Road directory next to the source checkout. Set HARBORTOWN_VEHICLE_BODIES to an empty string to disable it. Exported games keep the stock models. Keep downloads, derivatives, screenshots and source identifiers outside the repository.
 
-Each fitted road GLB needs a matching PNG. Use the numbered arrow on a vehicle card to switch bodies for the current session. Nine cards default to a replacement. Sixteen additional exteriors share existing cards, physics, save IDs and missions. Parked vehicles and traffic retain their original meshes. Cockpit view, opening the equipment locker and the tractor's winter equipment use the original body.
+Each fitted road GLB needs a matching PNG. Use the numbered arrow on a vehicle card to switch bodies for the current session. Nine cards default to a replacement. Sixteen additional exteriors share existing cards, physics, save IDs and missions. Parked vehicles and traffic retain their original meshes. Cockpit view, opening the equipment locker and the vintage tractor's winter equipment use the original body.
 
 ## Visual review
 
@@ -18,7 +18,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [rallyec](#rally-coupe-wheel-houses) | 77 | 74 | 77 | 63 | 68 | 70 | 63 | Closed the wheel houses and restored door numbers. Repair the wing edge and opaque glazing. |
 | [e30](https://player.hu/auto-motor-2/bmw-m3-e30-sport-evolution-1990-red) | 78 | 68 | 74 | 63 | 76 | 77 | 63 | [Fitted cross-spoke wheels and liners](#red-coupe-wheels). Refine faceted arch lips, rippled sills and [paint](#red-coupe-paint) highlights. |
 | [combine](https://www.claas.com/fr-fr/machines-agricoles/moissonneuses-batteuses/trion-600) | 77 | 72 | 81 | 70 | 68 | 81 | 68 | [Rebuilt side covers](#combine-side-covers) with clean returns and matching enamel. Check the grain tank and rear running gear. |
-| [gtpy](https://www.fendt.com/at/landmaschinen/traktoren/fendt-700-vario-gen6) | 72 | 65 | 78 | 60 | 66 | 59 | 59 | Aligned uneven hubs and rear lamps. Check hitch and winter attachment fit. |
+| [gtpy](https://www.fendt.com/at/landmaschinen/traktoren/fendt-700-vario-gen6) | 72 | 65 | 78 | 60 | 66 | 70 | 60 | Aligned hubs and rear lamps. [Mounted winter equipment](#green-tractor-in-winter). Refine opaque glass and linkage surfaces. |
 | [medkl](https://www.regionstockholm.se/nyheter/2025/07/laget-i-ambulanssjukvarden3/) | 75 | 72 | 80 | 63 | 74 | 77 | 63 | [Straightened the side checks, recut arches and fitted eight-lug wheels](#ambulance-van). Refine the arch lips, small lettering and opaque windows. |
 | [fire](https://salabrand.se/slackraddningsbil-typ-bas-4-levererad-till-ornskoldsviks-raddningstjanst/) | 77 | 68 | 80 | 62 | 72 | 70 | 62 | Restored silver shutters. Fit moving locker doors. |
 | [orange](https://www.jpfrazier.com/vehicles/1006/1991-saab-900-turbo-convertible) | 76 | 69 | 77 | 61 | 72 | 69 | 61 | Separate raised rear lenses. Refine window openings. Reference covers lamp family only. |
@@ -288,6 +288,8 @@ Compared 11 fixed Linux Compatibility views before and after each pass, includin
 
 ## Silver sedan rear lamps
 
+The [silver 1988 auction car](https://auctionet.com/en/1409231-volvo-740-gl-1988/images) also shows the dark side strip and upright rear pillar. [Volvo Cars](https://www.volvocars.com/en-ca/cars/legacy-models/740-sedan/) confirms the fitted 4785 mm length and 2770 mm wheelbase.
+
 Photos 3–6 of the [Swedish 1988 GL](https://bilwebauctions.se/juliauktion-2-2023/volvo-740-gl-b23-52126) show one clear upper middle lens on each side, amber outer corners and a red lower row. The original scan had two clear inner cells stacked vertically. The revised shader gives each cluster six ribbed cells and keeps the original side wrap. The first projection darkened the quarter panel. Rejecting surfaces with a rear normal component below 0.55 reduced side pixels changing by more than ten channel levels from 528 to 52. A small uneven edge remains at the corner.
 
 Linux Godot NG Compatibility on AMD, 960 × 760. Compared seven fixed cameras including two higher rear views under different lighting, plus three signal pairs. OpenCV found two 44 × 27 reversing regions above the brake row, replacing two 35 × 50 regions that crossed both rows. Each indicator illuminated only its intended side. The front oblique had no changes above the same threshold. All ten pairs retained their draw counts. Frame time was not measured. The local gallery scenario passed all 25 bodies and checks the sedan assignment, housing bounds and signal order. The provisional material score rises from 60 to 62 for the lens finish. Glass, distorted lettering and uneven bodywork still limit the result.
@@ -421,3 +423,11 @@ In two 960 × 760 side views, OpenCV sampled 14-pixel strips across the upper ch
 Extending the liner behind the rear tyre closed a daylight gap. A 35 × 42 pixel crop at (754, 455) in the side view had 373 pixels with all three colour channels above 126 originally, 283 on the shorter liner and zero on the final one. Reviewed both sides, front, rear quarter, wheel close-ups and the regenerated menu card. The GLB and card remain local.
 
 Godot NG 26443087b on Linux, Compatibility with eight llvmpipe workers at 960 × 760. Alternated original and revised assemblies in a paused scene, four blocks of 12 frames each after five settling frames per block. Repeated with the order reversed. Front quarter draws fell from 312 to 264 and rear quarter draws from 208 to 160. Front FPS rose from 10.5 to 13.7 and 8.7 to 9.6. Rear FPS rose from 10.9 to 13.9 and 10.1 to 12.2. The p95 frame time decreased in all four comparisons. CPU load varied. These measurements do not establish live driving, hardware GPU or Windows performance.
+
+## Green tractor in winter
+
+Compared the [front plough](https://www.frankenpost.de/inhalt.lange-arbeitstage-unterwegs-mit-dem-winterdienst.cb0a53b6-e2e5-4dab-b77a-f11e69848ee8.html) and [rear spreader](https://www.matev.eu/de/winterdienst/sand-und-salzstreuer) with the two implements in the game. The [manufacturer dimensions](https://api.fendt.com/techdata/GB/en/1153736) give a 2783 mm wheelbase. The game retains its 2611 mm host wheelbase pending an arch and steering refit.
+
+Winter previously switched the entire tractor back to the stock body. The green exterior now retains both working implements. Both blade pivot centres lie inside the angled crossmember. The lower hitch ends at 2.131 m in winter, leaving 399 mm along the vehicle axis to the disc centre and about 49 mm to its edge. Cockpit view and the vintage winter fallback retain stock equipment. The dark windows and rough linkage surfaces still limit the score.
+
+Compared four exterior views and four attachment close-ups with OpenCV on Linux Godot NG 26443087b, Compatibility, llvmpipe, 960 × 760. The rear view has a foreground sign. With the scene paused, alternating the original stock fallback and fitted exterior reduced front quarter draws from 928 to 771 and rear quarter draws from 860 to 703. Two 48-frame samples per variant per angle gave 9.6 → 10.3 and 9.1 → 9.4 FPS at the front, 13.5 → 14.6 and 15.1 → 17.9 at the rear. Background test load varied. These are local rendering samples only. All 25 local driving checks and both stock and green winter grit scenarios passed.

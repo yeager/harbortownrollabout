@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Keep the green tractor in winter](model-reviews/local-bodies.md#green-tractor-in-winter). Check hydraulic mounts, spinner clearance and the vintage fallback.
 - [x] [Refit the local ambulance van](model-reviews/local-bodies.md#ambulance-van). Straighten side markings and verify wheel clearance, steering, lights and cockpit switching.
 - [x] [Refit the conversion van wheels and glazing](model-reviews/local-bodies.md#conversion-van-wheels-and-glazing). Check the steering envelope, liners, rear reflections and draw cost.
 - [x] [Fit the red coupe and cross-spoke wheels](model-reviews/local-bodies.md#red-coupe-wheels). Verify the body dimensions, steering sweep, cockpit and menu. Check the [silver sedan wheel options](model-reviews/vehicle-dimensions.md#reference-checks).

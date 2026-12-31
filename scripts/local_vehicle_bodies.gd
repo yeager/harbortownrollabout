@@ -109,6 +109,7 @@ const FRONT := {
 	"refusev": Vector2(.662,.188),
 	"monsterst": Vector2(.721,.491),
 }
+var plough_mount: MeshInstance3D
 var fixed_ladder := false
 var seat_adjustment := 0.0
 var seat_back := 0.0
@@ -165,6 +166,7 @@ func configure(tile: Button, id: int) -> void:
 
 
 func fit(game) -> void:
+	plough_mount = null
 	fixed_ladder = false
 	stock.clear()
 	coupe_wheels.clear()
@@ -269,7 +271,31 @@ func fit(game) -> void:
 	var glazed_loader := key == "refusev" and mesh.name == &"Glazed rear loader"
 	var aerial := key == "fireiq" and mesh.name == &"Aerial chassis"
 	fixed_ladder = key == "fireiq" and not aerial
+	# Keep both implements under the season controller, including the spinner and particles.
+	var implements: Array[Node3D] = []
+	if key == "gtpy":
+		for attachment: Node3D in game.ploughs:
+			if attachment.get_parent() == model:
+				implements.append(attachment)
+		if implements.size() == 2:
+			# Bridge the two hydraulic eyes at the blade's fixed 13 degree angle.
+			var rail := BoxMesh.new()
+			rail.size = Vector3(.90, .235, .18)
+			var steel := StandardMaterial3D.new()
+			steel.albedo_color = Color("#40494e")
+			steel.metallic = .65
+			steel.roughness = .52
+			rail.material = steel
+			plough_mount = MeshInstance3D.new()
+			plough_mount.name = "Blade crossmember"
+			plough_mount.mesh = rail
+			plough_mount.rotation.y = deg_to_rad(13)
+			plough_mount.position = Vector3(.163, .535, -2.175)
+			plough_mount.hide()
+			body.add_child(plough_mount)
 	for part: GeometryInstance3D in model.find_children("*","GeometryInstance3D",true,false):
+		if plough_mount and (implements[0].is_ancestor_of(part) or implements[1].is_ancestor_of(part)):
+			continue
 		if aerial and preload("res://environment/pancake_rescue.gd").is_aerial_part(part.name):
 			continue
 		if key == "monsterst" and part.name.begins_with("Solid axle"):
@@ -447,8 +473,13 @@ func update(game) -> void:
 		exterior = false
 	if game.driven_fire_locker and game.driven_fire_locker.lift > .001:
 		exterior = false
-	if game.vehicle_index == game.FARM_TRACTOR and game.weather.season == 4:
-		exterior = false
+	if game.vehicle_index == game.FARM_TRACTOR:
+		var winter: bool = game.weather.season == 4
+		if plough_mount and winter != plough_mount.visible:
+			plough_mount.visible = winter
+			finish.set_shader_parameter("retract_hitch", winter)
+		if winter and not plough_mount:
+			exterior = false
 	if shell.visible != exterior:
 		shell.visible = exterior
 		for control in controls:
