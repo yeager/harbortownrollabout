@@ -27,6 +27,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [red](https://www.iconicauctioneers.com/1995-bmw-850-csi-rec12760-1-silverston-0823) | 80 | 72 | 78 | 64 | 76 | 72 | 64 | Rebuilt light clusters and lowered driver. Improve opaque windows. |
 | [helicopter](https://www.aftonbladet.se/nyheter/a/0VlnK2/helikopter-forsvunnen-sju-ombord) | 78 | 73 | 81 | 65 | 75 | 72 | 65 | Removed baked blades and retained both animated rotors. Correct mirrored tail marks and check lamp mounts. |
 | [wagon](https://commons.wikimedia.org/wiki/File%3A2017_Volkswagen_Passat_Estate.jpg) | 82 | 73 | 81 | 66 | 78 | 77 | 66 | Fitted both ARASH plates. Smooth hood edges and improve dark windows. |
+| [medical](https://news.cision.com/se/airbus/r/svensk-luftambulans-far-forsta-leveransen-av-tre-nya-airbus-h145-helikoptrar%2Cc3382939) | 80 | 68 | 82 | 63 | 73 | 77 | 63 | Replaced the mirrored ambulance legend and removed the rigid rotors. Refine glazing, tail identification and small decals. |
 
 ## Checks
 
@@ -40,3 +41,5 @@ python3 tools/run_godot_scenario.py --timeout 220 -- godot-4.8 --headless --scri
 Godot NG 26443087b on Linux tested selection, motion, steering, braking and reverse. In AMD Compatibility captures each road body showed changed red pixels on both rear sides when braking with a turn signal. This check cannot prove exact lamp alignment. Inspect day and night views as well. Front and rear estate views show readable ARASH lettering. Harvest delivery and hospital helicopter scenarios passed. The game rendered the new panels in the field and the police fuselage in flight.
 
 Blender reimported reduced inputs and fitted GLBs. All fitted files contain finite vertices. Open boundaries and non-manifold edges remain, including cut wheel wells. Clean the baked badges, plates and distorted text, restore transparent cabins, check for intersections and review redistribution rights before considering public assets. No frame rate claim follows from these checks.
+
+The ambulance helicopter uses the original moving rotors, landing gear, beacon and lamps. The local fuselage contains 35,383 faces after trimming. The hospital_helicopter scenario passed with and without the local models. Minimum vertical or lateral separation across three circuits was 15.54 m with both fitted aircraft. The two doors remained unavailable for boarding. Four hospital captures covered both sides at rest, approach and climb. Tail lettering was removed pending an accurate replacement.

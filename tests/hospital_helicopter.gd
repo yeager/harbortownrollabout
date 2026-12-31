@@ -39,6 +39,12 @@ func check_landing() -> void:
 	assert(pod_bounds.position.y > .2 and pod_bounds.end.y < .9 and pod_bounds.position.z > 2.6)
 	var patrol_mesh: AABB = game._model_bounds(patrol, patrol)
 	var medical_mesh: AABB = game._model_bounds(aircraft, aircraft)
+	if FileAccess.file_exists(game.local_bodies.folder.path_join("medical.glb")) and not game.local_bodies.folder.is_empty():
+		var fitted := aircraft.find_child("Local medical fuselage", true, false) as Node3D
+		if not fitted or not fitted.is_visible_in_tree() or not aircraft.main_rotor.is_visible_in_tree() or not aircraft.tail_rotor.is_visible_in_tree():
+			printerr("Medical body and both animated rotors must be visible together")
+			quit(1)
+			return
 	var initial_patrol := patrol.transform * patrol_mesh
 	var initial_medical := aircraft.transform * medical_mesh
 	if initial_patrol.position.y - initial_medical.end.y < 8.0 and initial_patrol.position.z - initial_medical.end.z < 8.0:

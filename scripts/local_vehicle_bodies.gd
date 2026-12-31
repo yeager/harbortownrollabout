@@ -171,18 +171,29 @@ func update(game) -> void:
 		last_lamps = lamps
 
 
-func fit_patrol(aircraft: Node3D, main: Node3D, tail: Node3D) -> void:
-	var body := _load_shell("helicopter")
+func fit_aircraft(aircraft: Node3D, main: Node3D, tail: Node3D, medical: bool) -> void:
+	var body := _load_shell("medical" if medical else "helicopter")
 	if not body:
 		return
 	for part: GeometryInstance3D in aircraft.find_children("*", "GeometryInstance3D", true, false):
 		if part == main or part == tail or main.is_ancestor_of(part) or tail.is_ancestor_of(part):
 			continue
+		if medical and part.name in ["Rotor mast", "Fan hub", "Fenestron gearbox support", "Fenestron gearbox cover"]:
+			continue
+		if medical and part.name.begins_with("Skid ") and part is MeshInstance3D:
+			# Move the rear clamps and braces under the shorter cabin together.
+			if (part.name.begins_with("Skid clamp") or part.name.begins_with("Skid saddle") or part.name.begins_with("Skid cross")) \
+					and (part.transform * part.get_aabb()).get_center().z < -.85:
+				part.position.z += .91
+		if medical and (part.name.begins_with("Skid ") or part.name.begins_with("Black tubular skid") \
+				or part.name.begins_with("Chamfered polymer skid pad") or part.name.begins_with("Landing lamp ") \
+				or part.name.begins_with("Belly beacon ") or part.name.contains("fenestron shroud")):
+			continue
 		if part.name.begins_with("Landing lamp lens"):
 			continue
 		part.hide()
 	aircraft.add_child(body)
-	body.name = "Local patrol fuselage"
+	body.name = "Local medical fuselage" if medical else "Local patrol fuselage"
 
 
 func fit_combine(model: Node3D) -> void:

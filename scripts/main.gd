@@ -6612,7 +6612,7 @@ func _build_world() -> void:
 			blade.set_surface_override_material(0, blade_finish)
 	RotorMotion.fit(main_rotor, 4.44, 4)
 	RotorMotion.fit(tail_rotor, .631, 4, true)
-	local_bodies.fit_patrol(helicopter, main_rotor, tail_rotor)
+	local_bodies.fit_aircraft(helicopter, main_rotor, tail_rotor, false)
 	add_child(medical_helicopter)
 	var medical_aircraft: Node3D = medical_helicopter.configure(HOSPITAL_HELIPAD)
 	_finish_helicopter_paint(medical_aircraft, {
@@ -6631,6 +6631,7 @@ func _build_world() -> void:
 	helicopter.add_child(patrol_rotor_audio)
 
 	medical_flight_readouts = _fit_flight_crew(medical_aircraft, "Glazed ambulance fuselage", "Blue-black cockpit glazing", Vector3(.46, 2.02, 2.11))
+	local_bodies.fit_aircraft(medical_aircraft, medical_helicopter.main_rotor, medical_helicopter.tail_rotor, true)
 	_update_patrol(0)
 	await _startup_step(75, "Finishing town setup…")
 	add_child(street_signals)
