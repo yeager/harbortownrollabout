@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit the silver sedan cabin and wheel liners](model-reviews/local-bodies.md#silver-sedan-cabin). Check sightlines and steering grip for both drivers, tyre clearance through 33 degrees and front and rear registration plates.
+- [ ] Measure the glazed sedan on the Radeon with an idle GPU. Reduce the extra rendering cost while preserving the visible interior.
 - [x] [Keep the fitted fire engine visible during hose use](model-reviews/local-bodies.md#working-pumper-locker). Verify the rolling shutter, equipment clearance and work lights at the marina.
 - [x] [Glaze the crew cab pickup and seat rear passengers](model-reviews/local-bodies.md#crew-cab-glazing-and-seating). Verify both drivers, sightlines, hand contact and rear seat positions after switching views.
 - [x] [Fit the striped fastback to the muscle coupe card](model-reviews/local-bodies.md#striped-fastback). Verify the four wheel pivots, driver clearance, lights and 38 local driving choices.

@@ -388,6 +388,11 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 			and mesh.get_active_material(2).resource_name == "Crew upholstery"
 	var glazed_tractor := key == "gtpy" and mesh.name == &"Panorama tractor"
 	var glazed_classic := key == "classs" and mesh.name == &"Glazed classic coupe"
+	var glazed_sedan := key == "silverm" and mesh.name == &"Glazed silver sedan"
+	if glazed_sedan:
+		# Place the eyes above the wipers and the hips forward of the seat back.
+		seat_back = .115
+		seat_adjustment = .055
 	if glazed_classic and not prepared:
 		# Align the driver with the passenger bench and the controls with the new cowl.
 		seat_adjustment = 0.0
@@ -402,6 +407,8 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	elif seat_back > 0.0 and game.cabin_wheel:
 		var wheel: Node3D = game.cabin_wheel
 		var shift := Vector3(0, seat_adjustment, seat_back)
+		if glazed_sedan:
+			shift.y = -.055
 		if period_coupe:
 			shift += Vector3(0, -.065, .21)
 		var offset: Vector3 = game.ambulance.global_basis * shift
@@ -456,7 +463,7 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 				continue
 		if key == "refusev" and part.find_parent("LoadingCombPivot"):
 			continue
-		if not prepared and (vintage or glazed_classic or glazed_tractor or glazed_pickup or key == "stripes"):
+		if not prepared and (vintage or glazed_classic or glazed_sedan or glazed_tractor or glazed_pickup or key == "stripes"):
 			if game.cabin_wheel.is_ancestor_of(part) or part.name in [&"Steering column", &"Pickup steering column"]:
 				continue
 		if not vintage and game.player_wheels.any(func(w): return w.is_ancestor_of(part)):

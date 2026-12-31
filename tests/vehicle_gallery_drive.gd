@@ -1754,6 +1754,16 @@ func check_driving(game) -> void:
 				printerr("Check tractor roof clearance, glass and steering grip")
 				quit(1)
 				return
+		if not local_keys.is_empty() and local_keys[run_index] == "silverm":
+			var sedan := game.vehicle_model.find_child("Glazed silver sedan", true, false) as MeshInstance3D
+			if sedan:
+				var bounds: AABB = (game.ambulance.global_transform.affine_inverse() * sedan.global_transform) * sedan.get_aabb()
+				assert(absf(bounds.size.z - 4.785) < .001 and absf(bounds.end.y - 1.410) < .001)
+				assert(local_wheels_clear(game, true, true, .16, .433))
+			if sedan and not check_driver_glazing(game, sedan, "Steering rim"):
+				printerr("Silver sedan glazing, driver sightline or grip failed")
+				quit(1)
+				return
 		if index == game.CLASSIC_CRUISER and not local_keys.is_empty():
 			var coupe := game.vehicle_model.find_child("Glazed classic coupe", true, false) as MeshInstance3D
 			if coupe and not check_driver_glazing(game, coupe, "Cruiser steering rim"):
@@ -4094,7 +4104,7 @@ func check_driver_glazing(game, cab: MeshInstance3D, rim_name: String, glass_sur
 		var roof := shell.intersect_ray(head.get_center(), Vector3.UP)
 		valid = valid and not roof.is_empty() and roof.position.y > head.end.y + .025
 		var directions := [Vector3.FORWARD, Vector3.BACK]
-		if game.vehicle_index == game.DAM_PICKUP:
+		if game.vehicle_index == game.DAM_PICKUP or cab.name == &"Glazed silver sedan":
 			# The driver's headrest blocks a straight rearward ray.
 			directions = [Vector3.FORWARD, Vector3.LEFT, Vector3.RIGHT]
 		elif game.vehicle_index == game.FARM_TRACTOR:
