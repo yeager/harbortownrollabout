@@ -164,6 +164,8 @@
 - [ ] Rebuild the remaining nine everyday car profiles (66–74) with matching seats, steering, collision and traffic geometry.
 - [ ] Confirm missing chassis specifications and equipment poses before rescaling work vehicles.
 - [x] [Review 21 local Tripo vehicles and verify 18 road variants, combine panels and two helicopter rigs](model-reviews/local-bodies.md).
+- [x] [Close the local air ambulance nose and restore tail markings](model-reviews/local-bodies.md#air-ambulance-nose). Compare fixed hospital views, check the landing lamps and test both aircraft configurations.
+- [ ] Refine the local air ambulance glazing and inspect open seams at the belly, rotor and skid mounts.
 - [x] [Fit the vintage tractor seat, steering and rotating wheels and compare three views](model-reviews/local-bodies.md#vintage-tractor).
 - [ ] Refine monster truck wheel clearances in the local vehicle review.
 - [x] [Correct the grand tourer and classic fastback rear lights](model-reviews/city-and-course-vehicles.md#rear-light-pairs).

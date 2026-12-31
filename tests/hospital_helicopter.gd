@@ -45,6 +45,11 @@ func check_landing() -> void:
 			printerr("Medical body and both animated rotors must be visible together")
 			quit(1)
 			return
+		var panels := fitted.find_children("*", "MeshInstance3D", true, false)
+		assert(not panels.is_empty())
+		var shell := panels[0] as MeshInstance3D
+		assert(shell != null)
+		_check_medical_nose(shell, aircraft)
 	var initial_patrol := patrol.transform * patrol_mesh
 	var initial_medical := aircraft.transform * medical_mesh
 	if initial_patrol.position.y - initial_medical.end.y < 8.0 and initial_patrol.position.z - initial_medical.end.z < 8.0:
@@ -545,3 +550,32 @@ func _check_plant(game: Node3D, pad: Vector3) -> void:
 					assert(pose.basis.z.y < -.5 and pose.basis.z.z * pose.origin.z > 0)
 					forward += int(pose.origin.z > 0)
 		assert(forward == 16)
+
+
+func _check_medical_nose(shell: MeshInstance3D, aircraft: Node3D) -> void:
+	# The original skid cut also removed the chin. Count geometric edges
+	# across UV splits, since the renderer duplicates vertices at seams.
+	var faces := shell.mesh.get_faces()
+	var counts := {}
+	var step := Vector3.ONE * .00001
+	for i in range(0, faces.size(), 3):
+		for j in 3:
+			var a := faces[i + j]
+			var b := faces[i + (j + 1) % 3]
+			if minf(a.z, b.z) <= 3.22:
+				continue
+			a = a.snapped(step)
+			b = b.snapped(step)
+			if a == b:
+				continue
+			var edge := [a, b] if a < b else [b, a]
+			counts[edge] = counts.get(edge, 0) + 1
+	assert(not counts.is_empty())
+	for edge in counts:
+		assert(counts[edge] == 2, "Expected two faces at nose edge %s" % [edge])
+	var lenses := aircraft.find_children("Landing lamp lens*", "MeshInstance3D", true, false)
+	assert(lenses.size() == 2)
+	for lens: MeshInstance3D in lenses:
+		var bounds := shell.global_transform.affine_inverse() * lens.global_transform * lens.get_aabb()
+		assert(bounds.end.z < 3.22 and lens.is_visible_in_tree() and lens.layers != 0)
+	print("Checked ", counts.size(), " nose edges and both landing lamp lenses.")

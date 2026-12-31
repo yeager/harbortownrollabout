@@ -61,7 +61,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [sun](#yellow-supercar) | 82 | 70 | 74 | 65 | 68 | 80 | 65 | Fitted working wheels and lamps. Refine the opaque windows, exhaust layout and sill. |
 | [wing](#winged-track-coupe) | 84 | 73 | 79 | 67 | 79 | 78 | 67 | Fitted working wheels and light masks. Soften the bonnet patch, open the glazing and refine the mirrors. |
 | [wagon](https://commons.wikimedia.org/wiki/File%3A2017_Volkswagen_Passat_Estate.jpg) | 82 | 73 | 81 | 66 | 78 | 77 | 66 | Fitted both ARASH plates. Smooth hood edges and improve dark windows. |
-| [medical](https://news.cision.com/se/airbus/r/svensk-luftambulans-far-forsta-leveransen-av-tre-nya-airbus-h145-helikoptrar%2Cc3382939) | 80 | 68 | 82 | 63 | 73 | 77 | 63 | Replaced the mirrored ambulance legend and removed the rigid rotors. Refine glazing, tail identification and small decals. |
+| [medical](https://news.cision.com/se/airbus/r/svensk-luftambulans-far-forsta-leveransen-av-tre-nya-airbus-h145-helikoptrar%2Cc3382939) | 82 | 74 | 84 | 66 | 76 | 78 | 66 | [Closed the nose and renewed the livery](#air-ambulance-nose). Improve the opaque cockpit glazing and skid attachments. |
 | [vanp](https://www.classic.com/s/pedersons-classics-mWjkZ7p/lots/1989-chevrolet-g20-conversion-van-pGJM2bW/) | 78 | 74 | 77 | 65 | 74 | 75 | 65 | [Recessed rims, lined arches and reflected windows](#conversion-van-wheels-and-glazing). Refine the bumper, rear door split and front glazing. |
 | [vang](https://www.bidspotter.co.uk/en-gb/auction-catalogues/hfinternationalltd/catalogue-id-h-and-10116/lot-9f07fbe1-47a9-47f2-a35e-b153013c576b) | 82 | 76 | 75 | 68 | 76 | 79 | 68 | [Panel van glazing and cargo doors](#panel-van-glazing-and-cargo-doors). Clean the lower sills and rear doors. |
 | [refusev](https://zaozst.ru/catalog/musorovozy-gpm/) | 74 | 72 | 76 | 64 | 71 | 77 | 64 | [Glazed the cab and cleared the lift and wheels](#glazed-rear-loader). Smooth the roof, mud flaps and window surrounds. |
@@ -186,7 +186,19 @@ Godot NG 26443087b on Linux tested selection, motion, steering, braking and reve
 
 Blender reimported reduced inputs and fitted GLBs. All fitted files contain finite vertices. Open boundaries and non-manifold edges remain, including cut wheel wells. Clean the baked badges, plates and distorted text, restore transparent cabins, check for intersections and review redistribution rights before considering public assets. No frame rate claim follows from these checks.
 
-The ambulance helicopter uses the original moving rotors, landing gear, beacon and lamps. The local fuselage contains 35,383 faces after trimming. The hospital_helicopter scenario passed with and without the local models. Minimum vertical or lateral separation across three circuits was 15.54 m with both fitted aircraft. The two doors remained unavailable for boarding. Four hospital captures covered both sides at rest, approach and climb. Tail lettering was removed pending an accurate replacement.
+The ambulance helicopter retains its animated rotors, landing gear, beacon and lamps. The first local adaptation removed the tail lettering. See the [subsequent nose and tail review](#air-ambulance-nose).
+
+### Air ambulance nose
+
+A front view exposed the sky through the lower nose. The landing gear cut had removed part of the fairing. Restoring the entire cut brought back a distorted frame below the windscreen. The fitted repair reuses 76 source triangles, closes six remaining openings, removes coincident faces and separates intersecting edge connections. It preserves the visible mesh bounds. The installed exterior has 35,499 triangles and 24,141 vertex entries after compaction, tangent generation and meshoptimizer reordering. The glTF validator returned zero errors and zero warnings.
+
+The [Swedish air ambulance photograph](https://www.kuriren.nu/nyheter/norrbotten/artikel/nya-ambulanshelikoptern-klarar-inte-sno-sjuktransport-i-norge-var-nara-krasch/l71wk5xl) guided the green roof, stripe, yellow tail and flag placement. H-05 is a fictional unit code. Removed distorted roof lettering. The cabin glass still has baked reflections.
+
+Eight fixed Linux Radeon views included both sides of the tail and two alternate lighting angles. OpenCV found three enclosed background regions of 1,188, 148 and 4 pixels at the nose before repair and none afterward. Beyond local Z 3.22 m, the original had 82 single-face edges and 15 with more than two faces. All 3,546 measured edges now have two faces. The rest of the shell still has 805 boundary edges and 117 edges shared by more than two faces, including cuts around the moving assemblies.
+
+The hospital scenario rejected the original local mesh. It passed with the revised shell and separately with the stock helicopter. The two landing lamp lenses clear the repair. Three circuits retained at least 15.54 m of vertical or lateral separation with local aircraft and 15.66 m with stock aircraft. Landing, liftoff, audio, pause, flight displays and refusal of boarding passed.
+
+The city comparison swapped the two bodies on the same actor at four fixed poses. Godot NG 26443087b Compatibility on Linux Radeon ran at 960 × 760 in ABBA BAAB order with ten settling and 32 measured frames per block. Median block means in milliseconds were 18.78 to 18.83 on the pad, 7.25 to 6.81 on approach, 7.48 to 7.22 climbing and 16.55 to 14.81 facing the nose. These results vary by view and do not establish a general gameplay or Windows speed gain.
 
 ## Vintage tractor
 
