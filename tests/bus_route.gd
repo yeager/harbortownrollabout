@@ -709,6 +709,27 @@ func check_finished_route(game, starting_balance: int, stop_count: int, opening_
 		quit(1)
 		return
 	for post: Node3D in posts:
+		var stop_id: int = game.BUS_STOP_NAMES.find(post.get_node("StopNameFront").get_meta("stop_name"))
+		var waiting: Vector3 = game._stop_pavement(stop_id)
+		var gap := Vector2(post.position.x - waiting.x, post.position.z - waiting.z).length()
+		var pole := AABB(game._stop_flag_position(stop_id) - Vector3(.04, 2.005, .04), Vector3(.08, 4.65, .08))
+		if gap < .8 or gap > 2.0 or not pole in game.roadside_solids or not pole.has_point(post.position):
+			printerr("Stop pole must clear the waiting passenger and match its obstacle at ", post.position)
+			quit(1)
+			return
+		if stop_id == 0:
+			# Check the last six metres of the approach from the west.
+			var curb: Vector3 = game._stop_curb(stop_id)
+			var sign_position := Vector2(post.position.x, post.position.z)
+			for offset in [0, 3, 6]:
+				var eye := Vector2(curb.x - offset, curb.z)
+				for tree: Vector3 in game.trunks:
+					var centre := Vector2(tree.x, tree.z)
+					var near := Geometry2D.get_closest_point_to_segment(centre, eye, sign_position)
+					if centre.distance_to(near) < tree.y + 1.0:
+						printerr("Tree in the square stop sightline at ", centre)
+						quit(1)
+						return
 		var flag := post.find_child("Bus stop flag", true, false) as MeshInstance3D
 		var ground: float = game._foot_height(post.position.x, post.position.z)
 		if not flag or absf((flag.global_transform * flag.get_aabb()).position.y - ground) > .001:

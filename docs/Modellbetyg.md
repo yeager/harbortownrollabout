@@ -138,6 +138,12 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Amphibious training lifebuoy](model-reviews/amphibious-lifebuoy.md) | 75 | 65 | 75 | 65 | 70 | 65 | **65/100** |
 | [Tracked rescue carrier](model-reviews/tracked-carrier.md#district-driving) | 65 | 70 | 70 | 60 | 60 | 65 | **60/100** |
 | [Mobile vacuum waste truck](model-reviews/mobile-waste.md) | 75 | 70 | 75 | 60 | 65 | 65 | **60/100** |
+| [Route 74 sign at The Square](model-reviews/bus-flag-20261220.md#stop-visibility) | 75 | 70 | 70 | 65 | 65 | 70 | **65/100** |
+| [Route 74 sign at Harbor Town School](model-reviews/bus-flag-20261220.md#stop-visibility) | 75 | 70 | 70 | 65 | 65 | 70 | **65/100** |
+| [Route 74 sign at Marina](model-reviews/bus-flag-20261220.md#stop-visibility) | 75 | 70 | 70 | 65 | 65 | 70 | **65/100** |
+| [Route 74 sign at Health Centre](model-reviews/bus-flag-20261220.md#stop-visibility) | 75 | 70 | 70 | 65 | 65 | 70 | **65/100** |
+| [Route 74 sign at Västra Torget](model-reviews/bus-flag-20261220.md#stop-visibility) | 75 | 70 | 70 | 65 | 65 | 70 | **65/100** |
+| [Route 74 sign at Sickla Udde](model-reviews/bus-flag-20261220.md#stop-visibility) | 75 | 70 | 70 | 65 | 65 | 70 | **65/100** |
 | [Central zebra approaches](model-reviews/central-kerbs.md) | 65 | 60 | 70 | 65 | 60 | 70 | **60/100** |
 | [Komodo dragon](model-reviews/komodo.md#jaw-harness-and-gait) | 65 | 65 | 60 | 60 | 60 | 60 | **60/100** |
 | [Townhouse 1](model-reviews/townhouses.md#street-canopies-and-ridge) | 65 | 60 | 65 | 60 | 60 | 60 | **60/100** |

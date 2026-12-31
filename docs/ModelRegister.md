@@ -1,6 +1,6 @@
 # Runtime mesh source register
 
-293 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
+294 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
 
 ## Characters (32)
 
@@ -39,7 +39,7 @@
 | [UpperSleeve.obj](<../characters/UpperSleeve.obj>) | 768 | — | — |
 | [commuter.glb](<../characters/commuter.glb>) | 24,472 | 1 | 3 |
 
-## Environment (110)
+## Environment (111)
 
 | Source | Triangles | Materials | Images |
 | --- | ---: | ---: | ---: |
@@ -121,6 +121,7 @@
 | [road_mill_canopy.glb](<../environment/road_mill_canopy.glb>) | 196 | 1 | 0 |
 | [road_mill_engine_housing.glb](<../environment/road_mill_engine_housing.glb>) | 128 | 1 | 0 |
 | [road_mill_louvers.glb](<../environment/road_mill_louvers.glb>) | 144 | 1 | 0 |
+| [road_mill_roller.glb](<../environment/road_mill_roller.glb>) | 348 | 1 | 0 |
 | [rullator.glb](<../environment/rullator.glb>) | 37,232 | 8 | 0 |
 | [rymdhamnen.glb](<../environment/rymdhamnen.glb>) | 141,496 | 23 | 1 |
 | [school.glb](<../environment/school.glb>) | 16,240 | 18 | 0 |
@@ -186,7 +187,7 @@
 | [city_bus_tyre.glb](<../vehicles/city_bus_tyre.glb>) | 1,280 | 1 | 0 |
 | [classic_estate.glb](<../vehicles/classic_estate.glb>) | 55,177 | 16 | 0 |
 | [classic_estate_mirror.glb](<../vehicles/classic_estate_mirror.glb>) | 336 | 2 | 0 |
-| [classic_fastback.glb](<../vehicles/classic_fastback.glb>) | 69,702 | 23 | 0 |
+| [classic_fastback.glb](<../vehicles/classic_fastback.glb>) | 68,878 | 23 | 0 |
 | [classic_moped.glb](<../vehicles/classic_moped.glb>) | 103,953 | 16 | 0 |
 | [classic_pickup.glb](<../vehicles/classic_pickup.glb>) | 10,416 | 6 | 1 |
 | [compact_convertible.glb](<../vehicles/compact_convertible.glb>) | 198,280 | 20 | 0 |
@@ -208,7 +209,7 @@
 | [forestry_harvester_hood.glb](<../vehicles/forestry_harvester_hood.glb>) | 388 | 1 | 0 |
 | [forestry_harvester_tandem_guard.glb](<../vehicles/forestry_harvester_tandem_guard.glb>) | 100 | 1 | 0 |
 | [golf_cart.glb](<../vehicles/golf_cart.glb>) | 8,840 | 6 | 1 |
-| [grand_tourer.glb](<../vehicles/grand_tourer.glb>) | 9,548 | 6 | 0 |
+| [grand_tourer.glb](<../vehicles/grand_tourer.glb>) | 9,156 | 6 | 0 |
 | [gullwing.glb](<../vehicles/gullwing.glb>) | 31,780 | 18 | 0 |
 | [harly.glb](<../vehicles/harly.glb>) | 47,276 | 11 | 0 |
 | [heavy_recovery.glb](<../vehicles/heavy_recovery.glb>) | 158,280 | 20 | 0 |

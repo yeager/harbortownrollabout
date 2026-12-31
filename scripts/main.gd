@@ -5151,6 +5151,16 @@ func _stop_pavement(stop: int) -> Vector3:
 	if stop >= 4: return WEST_STOPS[stop-4] + Vector3.BACK*3.9
 	return SCHOOL_GATE if stop == SCHOOL else WALK_TARGETS[stop]
 
+# Keep the faces clear of the square and clinic trees and the western speed
+# sign. Boarding points also serve taxi passengers and stay in place.
+func _stop_flag_position(stop: int) -> Vector3:
+	var pavement := _stop_pavement(stop)
+	match stop:
+		0: return pavement + Vector3(-.6, 0, .7)
+		1: return pavement + Vector3(-.25, 0, 1.45)
+		4: return pavement + Vector3(.9, 0, -.55)
+		_: return pavement + Vector3.RIGHT * .9
+
 func _stop_curb(stop: int) -> Vector3:
 	if stop >= 4: return WEST_STOPS[stop-4]
 	return SCHOOL_CURB if stop == SCHOOL else TARGETS[stop]
@@ -15130,7 +15140,7 @@ func _build_city_blocks() -> void:
 	_build_school_bus_bay(courtyard_edge)
 	for stop in BUS_STOPS:
 		var plate := preload("res://environment/bus_flag.glb").instantiate() as Node3D
-		plate.position = _stop_pavement(stop) + Vector3.RIGHT * .9
+		plate.position = _stop_flag_position(stop)
 		add_child(plate)
 		plate.add_to_group("bus_stop_posts")
 		# Only the 80 mm post blocks vehicles, including sweeps below raised paving.
@@ -17383,7 +17393,8 @@ func _build_trees() -> void:
 			elif x in [8, 16]:
 				north_tree.x += 20.0
 			_make_tree(north_tree, 0.95)
-		var tree_x: float = x + 3.2
+		# Leave the west approach to the square stop visible from the bus lane.
+		var tree_x: float = 24.2 if x == 24 else x + 3.2
 		if tree_x < -40.0 or tree_x > -8.0:
 			_make_tree(Vector3(tree_x, 0, 8.6), 0.82)
 	for z in range(-31, 22, 8):
