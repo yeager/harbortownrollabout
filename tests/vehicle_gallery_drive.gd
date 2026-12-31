@@ -42,7 +42,7 @@ func local_wheels_clear(game, include_rear: bool) -> bool:
 		for wheel: Node3D in game.player_wheels:
 			if (inverse * wheel.global_position).z > 0.0:
 				pivots.append(wheel)
-		if pivots.size() != 4:
+		if pivots.size() != (6 if game.vehicle_index == game.LADDER_TRUCK else 4):
 			return false
 	for pivot: Node3D in pivots:
 		var hub := inverse * pivot.global_position
@@ -68,6 +68,8 @@ func local_wheels_clear(game, include_rear: bool) -> bool:
 			var b := faces[i+1] - hub
 			var c := faces[i+2] - hub
 			if minf(a.x, minf(b.x, c.x)) > reach + .005 or maxf(a.x, maxf(b.x, c.x)) < -reach - .005:
+				continue
+			if minf(a.y, minf(b.y, c.y)) > radius + .005:
 				continue
 			var axis := a + b + c
 			axis.x = 0.0
@@ -961,7 +963,7 @@ func check_driving(game) -> void:
 				printerr("Classic enamel assigned to the wrong exterior on ", tile.text)
 				quit(1)
 				return
-			var truck := local_keys[run_index] in ["fire", "redg9", "redx9"]
+			var truck := local_keys[run_index] in ["fire", "redg9", "redx9", "fireiq"]
 			if truck or local_keys[run_index] == "classs":
 				if not local_wheels_clear(game, truck):
 					printerr("Insufficient wheel clearance on ", local_keys[run_index])

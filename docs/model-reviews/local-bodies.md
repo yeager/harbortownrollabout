@@ -14,7 +14,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [monsterst](https://bigfoot-4x4.myshopify.com/pages/bigfoot-19) | 68 | 60 | 80 | 58 | 57 | 62 | 57 | Fitted tyres, axles and signals. Check the tall cab, projecting hubs and distorted graphics. |
 | [redx9](https://via.tt.se/pressmeddelande/537473/vagassistans-i-stockholm-firar-20-ar) | 72 | 65 | 78 | 58 | 62 | 66 | 58 | [Aligned amber lenses and replaced distorted cab and rear header lettering](#roadside-assistance-warning-panels). Still shares fire service equipment and tasks. |
 | [redg9](https://www.pinterest.com/pin/lafd-engine-27-kme-1500500-pumper--340725528035522066/) | 72 | 62 | 75 | 58 | 61 | 67 | 58 | Fitted axle spacing and stacked rear lamps. Repair distorted department lettering and lockers. |
-| [fireiq](https://salabrand.se/leverans-av-stegbil-typ-magirus-m32l-as-till-raddningstjanst-sydost-kalmar/) | 70 | 63 | 78 | 55 | 66 | 57 | 55 | Matched rear clusters beside the ladder and cut three axle openings. Ladder geometry is static. |
+| [fireiq](https://salabrand.se/leverans-av-stegbil-typ-magirus-m32l-as-till-raddningstjanst-sydost-kalmar/) | 73 | 68 | 78 | 60 | 69 | 76 | 60 | [Fitted a working ladder, basket and six wheel openings](#ladder-truck-rescue). Refine the roof edge, shutter textures and deck fittings. |
 | [rallyec](#rally-coupe-rear-panel) | 74 | 63 | 72 | 57 | 60 | 61 | 57 | Rebuilt the rear plate, competition plaque and unlit lenses. Repair side lettering and glass. |
 | [e30](https://player.hu/auto-motor-2/bmw-m3-e30-sport-evolution-1990-red) | 72 | 59 | 74 | 60 | 69 | 67 | 59 | Lowered seat and [corrected red paint](#red-coupe-paint). Rebuild jagged arch edges and smooth rippled sills. |
 | [combine](https://www.claas.com/fr-fr/machines-agricoles/moissonneuses-batteuses/trion-600) | 72 | 63 | 76 | 56 | 64 | 78 | 56 | Fitted side panels only. Blend panel seams and remove spurious lettering. |
@@ -182,3 +182,13 @@ The red side view in the [Autoweek gallery](https://www.autoweek.com/car-life/g2
 Compared five daylight views and two additional evening angles with fixed cameras in Linux Godot NG 26443087b Compatibility. Median HSV saturation in the same sunlit door patch rose from 40% to 87.5% and on the bonnet from 7.8% to 52.9%. These are diagnostic readings, not a calibrated reference match. The rear bumper still has uneven highlights and a pole partly obscures one evening view.
 
 Blender validated the delivered mesh. All 25 local driving cases passed. Regenerated the 256 × 105 menu image with the fitted wheels and verified switching away and back on card 6. The provisional score moves from 55 to 59, limited by detail.
+
+## Ladder truck rescue
+
+The [Magirus three-axle reference](https://interschutz.magirusgroup.com/en/products/m42l-as-sc) shows the rescue cage above the cab, open metal truss, rear turntable and tandem axle layout. Use it for proportions and materials. The game version is shorter and has a crew cab.
+
+At the café the helper appeared above an invisible basket. The imported shell had a fixed ladder and hid the moving parts. Removing the whole shell during the rescue changed the cab and markings. The revised private mesh named `Aerial chassis` keeps the cab, closes the roof and deck, and uses the host's moving metal rails, basket, lift, cradle and turntable throughout. Its lamp masks retain the original coordinate frame. Older shells still switch to the working stock truck while deployed.
+
+The front arches moved forward 153 mm. The middle and rear openings moved back 186 and 67 mm respectively. Blender triangle intersections against the fitted wheels fell from 1,245 to zero across both front wheels at −33°, 0° and +33° and four straight rear wheels on level ground. The gallery checks a 5 mm margin around each rolling envelope. Uneven ground and suspension extremes remain unmeasured.
+
+Godot NG 26443087b on Linux passed the stock, legacy and revised rescue scenarios and all 25 fitted road drives. Run `tests/pancake_rescue.gd` with `-- --local-bodies` and the local body directory configured to require the articulated version. Fixed-camera captures confirmed the helper stands in the basket and the same cab remains after stowing. Card 36 restored the new 256 × 139 picture after cycling. The private shell shrank from 53,534 to 22,812 triangles, but the assembly now shows 174 additional host pieces. Frame cost has not been measured.

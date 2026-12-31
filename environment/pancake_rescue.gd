@@ -145,15 +145,26 @@ func advance(city: Node3D, delta: float) -> void:
 			city.message_timer = 8.0
 			city._refresh_ui()
 
+const TURNTABLE_PARTS := ["Turntable housing", "Ladder pivot cheek", "Ladder lift"]
+const SUPPORT_PARTS := ["Slew ring", "Ladder transport", "Transport cradle"]
+
+static func _matches(label: String, prefixes: Array) -> bool:
+	for prefix: String in prefixes:
+		if label.begins_with(prefix):
+			return true
+	return false
+
+static func is_aerial_part(label: String) -> bool:
+	return _matches(label, LADDER_PARTS) or _matches(label, BASKET_PARTS) \
+		or _matches(label, TURNTABLE_PARTS) or _matches(label, SUPPORT_PARTS)
+
 func _section(label: String) -> Node3D:
-	if label.begins_with("Turntable housing") or label.begins_with("Ladder pivot cheek") or label.begins_with("Ladder lift"):
+	if _matches(label, TURNTABLE_PARTS):
 		return turntable
-	for prefix: String in LADDER_PARTS:
-		if label.begins_with(prefix):
-			return movable_ladder
-	for prefix: String in BASKET_PARTS:
-		if label.begins_with(prefix):
-			return level_basket
+	if _matches(label, LADDER_PARTS):
+		return movable_ladder
+	if _matches(label, BASKET_PARTS):
+		return level_basket
 	return null
 
 func _pose_ladder(amount: float) -> void:

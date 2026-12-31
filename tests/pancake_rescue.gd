@@ -148,6 +148,19 @@ func _initialize() -> void:
 	create_timer(300,true,false,true).timeout.connect(func():quit(1))
 	verify.call_deferred()
 
+func check_ladder_exterior(game, deployed: bool) -> void:
+	if not game.local_bodies.shell:
+		return
+	# Processing is disabled during this scenario. Run the normal exterior sync.
+	game.local_bodies.update(game)
+	var articulated: bool = not game.local_bodies.fixed_ladder
+	assert(game.local_bodies.shell.visible == (articulated or not deployed))
+	for pattern in ["Ladder rung*", "Rescue basket floor"]:
+		var part: GeometryInstance3D = game.vehicle_model.find_child(pattern, true, false)
+		assert(part and ((part.layers & game.camera.cull_mask) != 0) == (articulated or deployed))
+		if articulated or deployed:
+			assert(part.is_visible_in_tree() and part.is_transform_notification_enabled())
+
 func verify() -> void:
 	seed(74)
 	var game = load("res://main.tscn").instantiate()
@@ -206,9 +219,14 @@ func verify() -> void:
 	game._refresh_status()
 	var rung: Node3D = game.vehicle_model.find_child("Ladder rung*", true, false)
 	var rung_pose := rung.global_transform
+	if "--local-bodies" in OS.get_cmdline_user_args():
+		assert(game.local_bodies.shell and game.local_bodies.selected[game.LADDER_TRUCK] == "fireiq")
+		assert(not game.local_bodies.fixed_ladder)
+	check_ladder_exterior(game, false)
 	game.phone.open_button.pressed.emit()
 	game.phone.town_activity.pressed.emit()
 	assert(job.stage == job.Stage.RAISING and job.movable_parts.size() > 35)
+	check_ladder_exterior(game, true)
 	game._update_siren()
 	assert(not game.siren_player.playing)
 	job.advance(game, 1.4)
@@ -221,6 +239,7 @@ func verify() -> void:
 	game.vehicle_audio.update(game, .016)
 	assert(not lift.playing)
 	assert(job.stage == job.Stage.READY and job.spatula.visible and job.helper.visible)
+	check_ladder_exterior(game, true)
 	assert(not rung.global_transform.is_equal_approx(rung_pose))
 	assert(job.level_basket.global_basis.y.normalized().dot(Vector3.UP) > .999)
 	for group: MultiMeshInstance3D in instance_groups:
@@ -235,6 +254,7 @@ func verify() -> void:
 	game.phone.open_button.pressed.emit()
 	game.phone.town_activity.pressed.emit()
 	assert(job.stage == job.Stage.FLIPPING)
+	check_ladder_exterior(game, true)
 	var roof_pose: Transform3D = job.level_basket.global_transform
 	var stop_pose: Transform3D = game.ambulance.global_transform
 	var blade_start: Vector3 = job.spatula.position
@@ -265,6 +285,7 @@ func verify() -> void:
 		root.get_texture().get_image().save_jpg(".cache/pancake-rescue.jpg")
 	job.advance(game, 1.0)
 	assert(job.stage == job.Stage.LOWERING and job.pancake.position.distance_to(job.PLATE) < .15)
+	check_ladder_exterior(game, true)
 	assert(not job.sweep.playing and job.landing.playing and job.chime.playing)
 	assert(job.landing.global_position.is_equal_approx(job.PLATE))
 	job.advance(game, 1.175)
@@ -274,6 +295,7 @@ func verify() -> void:
 	game.vehicle_audio.update(game, .016)
 	assert(not lift.playing)
 	assert(job.stage == job.Stage.DONE and rung.global_transform.is_equal_approx(rung_pose))
+	check_ladder_exterior(game, false)
 	for group: MultiMeshInstance3D in instance_groups:
 		assert((game.vehicle_model.global_transform.affine_inverse()*group.global_transform).is_equal_approx(instance_rest[group]) and group.is_visible_in_tree())
 	await capture_structure(game,instance_groups,"first-stowed")

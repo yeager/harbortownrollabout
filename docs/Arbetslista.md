@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Keep the ladder and rescue basket visible on the local truck](model-reviews/local-bodies.md#ladder-truck-rescue). Verified rescue, six wheel clearances, revised dimensions and menu image.
 - [x] [Correct red coupe paint and refresh its vehicle card](model-reviews/local-bodies.md#red-coupe-paint). Checked seven views, menu selection and 25 local driving cases.
 - [x] [Centre the three local truck bodies over their wheels](model-reviews/local-bodies.md#truck-wheel-clearance). Checked all four wheels and 25 local driving cases.
 - [x] [Fit the roadside truck warning panels and rear amber lights](model-reviews/local-bodies.md#roadside-assistance-warning-panels). Checked alternating and steady light masks and all 25 fitted road vehicles.

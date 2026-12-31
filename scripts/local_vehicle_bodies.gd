@@ -109,6 +109,7 @@ const FRONT := {
 	"refusev": Vector2(.65,.202),
 	"monsterst": Vector2(.721,.491),
 }
+var fixed_ladder := false
 var seat_adjustment := 0.0
 var seat_back := 0.0
 var monster_wheels: Array[Dictionary] = []
@@ -162,6 +163,7 @@ func configure(tile: Button, id: int) -> void:
 
 
 func fit(game) -> void:
+	fixed_ladder = false
 	stock.clear()
 	monster_wheels.clear()
 	rolling.clear()
@@ -227,7 +229,11 @@ func fit(game) -> void:
 		var offset: Vector3 = game.ambulance.global_basis * Vector3(0, seat_adjustment, seat_back)
 		controls.append({"node":wheel, "rest":wheel.position,
 				"offset":wheel.get_parent_node_3d().global_basis.inverse() * offset})
+	var aerial := key == "fireiq" and mesh.name == &"Aerial chassis"
+	fixed_ladder = key == "fireiq" and not aerial
 	for part: GeometryInstance3D in model.find_children("*","GeometryInstance3D",true,false):
+		if aerial and preload("res://environment/pancake_rescue.gd").is_aerial_part(part.name):
+			continue
 		if key == "monsterst" and part.name.begins_with("Solid axle"):
 			continue
 		if key == "refusev" and part.find_parent("LoadingCombPivot"):
@@ -267,6 +273,9 @@ func fit(game) -> void:
 	finish.set_shader_parameter("surface",mat.roughness_texture)
 	finish.set_shader_parameter("detail",mat.normal_texture)
 	var bounds := mesh.get_aabb()
+	if aerial:
+		# Lens coordinates were measured before removing the baked ladder and basket.
+		bounds = AABB(Vector3(-1.488723,.152119,-4.259216),Vector3(2.98,3.167583,8.51912))
 	if key == "monsterst":
 		finish.set_shader_parameter("rear_glass",Vector4(.743,.561,.024,.056))
 		finish.set_shader_parameter("rear_offset",-.024)
@@ -338,6 +347,9 @@ func update(game) -> void:
 	if not is_instance_valid(shell):
 		return
 	var exterior: bool = not game.cockpit_view
+	# Older local downloads still include a fixed ladder.
+	if fixed_ladder and game.pancake_rescue.deployed():
+		exterior = false
 	if game.driven_fire_locker and game.driven_fire_locker.lift > .001:
 		exterior = false
 	if game.vehicle_index == game.FARM_TRACTOR and game.weather.season == 4:
