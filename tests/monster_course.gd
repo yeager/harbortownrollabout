@@ -12,8 +12,27 @@ func verify() -> void:
 	root.add_child(game)
 	game.set_process(false)
 	game.set_physics_process(false)
+	var fitted := "--local-pickup" in OS.get_cmdline_user_args()
+	if fitted:
+		game.local_bodies.selected[game.MONSTER_TRUCK] = "monsterst"
 	game._on_vehicle_selected(game.MONSTER_TRUCK)
 	game._start_game()
+	if fitted:
+		if not game.local_bodies.shell or game.player_wheels.size() != 4:
+			fail("Expected the local blue pickup and four wheels")
+			return
+		for cockpit in [false, true, false]:
+			game.cockpit_view = cockpit
+			game.local_bodies.update(game)
+			var radius := 1.04995 if cockpit else .8382
+			for pivot: Node3D in game.player_wheels:
+				var hub: Vector3 = game.ambulance.to_local(pivot.global_position)
+				if absf(float(pivot.get_meta("radius")) - radius) > .001 or absf(hub.y-radius) > .011 \
+						or absf(absf(hub.x) - (1.48 if cockpit else 1.38)) > .001 \
+						or absf(pivot.scale.x*.96 - (.96 if cockpit else 1.0922)) > .001 \
+						or absf(pivot.scale.y*1.04995 - radius) > .001:
+					fail("Incorrect tyre fit after changing camera")
+					return
 	var starting_pose: Transform3D = game.ambulance.global_transform
 	game.sound_on = true
 	game.vehicle_audio.update(game, 0.0)

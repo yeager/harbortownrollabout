@@ -55,6 +55,7 @@ const FRONT := {
 }
 var seat_adjustment := 0.0
 var seat_back := 0.0
+var monster_wheels: Array[Dictionary] = []
 var rolling: Array[Dictionary] = []
 var controls: Array[Dictionary] = []
 var selected := {}
@@ -105,6 +106,7 @@ func configure(tile: Button, id: int) -> void:
 
 func fit(game) -> void:
 	stock.clear()
+	monster_wheels.clear()
 	rolling.clear()
 	controls.clear()
 	seat_back = 0.0
@@ -143,12 +145,14 @@ func fit(game) -> void:
 			var delta: Vector3 = game.ambulance.global_basis * shift
 			controls.append({"node":carrier, "rest":carrier.position,
 					"offset":carrier.get_parent_node_3d().global_basis.inverse() * delta})
+	if key == "monsterst":
+		_fit_monster_truck(game, body, mesh)
 	var vintage := key == "rtea" and _fit_vintage_wheels(game, body)
 	seat_back = {"classs": .25, "muscleb": .19, "muscleh": .19}.get(key,0.0)
 	seat_adjustment = {
 		"classs": -.20, "muscleb": -.415, "muscleh": -.49, "truck2": -.235,
 		"car1w": -.09, "silverm": -.06,
-		"vanp": -.10, "wagon": -.13, "rallyec": -.14, "red": -.255,
+		"monsterst": -.085, "vanp": -.10, "wagon": -.13, "rallyec": -.14, "red": -.255,
 		"x5": -.13, "e30": -.065, "turboj": -.166, "orange": -.058, "patrol": -.055,
 	}.get(key,0.0)
 	if vintage:
@@ -161,6 +165,8 @@ func fit(game) -> void:
 		controls.append({"node":wheel, "rest":wheel.position,
 				"offset":wheel.get_parent_node_3d().global_basis.inverse() * offset})
 	for part: GeometryInstance3D in model.find_children("*","GeometryInstance3D",true,false):
+		if key == "monsterst" and part.name.begins_with("Solid axle"):
+			continue
 		if key == "refusev" and part.find_parent("LoadingCombPivot"):
 			continue
 		if vintage and (game.cabin_wheel.is_ancestor_of(part) or part.name == &"Steering column"):
@@ -241,6 +247,11 @@ func update(game) -> void:
 		shell.visible = exterior
 		for control in controls:
 			control.node.position = control.rest + (control.offset if exterior else Vector3.ZERO)
+		if not monster_wheels.is_empty():
+			for wheel in monster_wheels:
+				wheel.pivot.scale = wheel.scale if exterior else Vector3.ONE
+				wheel.pivot.set_meta("radius", MONSTER_RADIUS if exterior else wheel.radius)
+			game._pose_monster_axles(game.vehicle_model, game.player_wheels)
 		for wheel in rolling:
 			wheel.mesh.visible = exterior
 			wheel.pivot.position.y = wheel.rest + (wheel.radius - wheel.original if exterior else 0.0)
@@ -261,6 +272,58 @@ func update(game) -> void:
 		for lens in lens_finishes:
 			lens.set_shader_parameter("lamps",lamps)
 		last_lamps = lamps
+
+
+# 66 by 43 inch tyres. Keep the steering and suspension pivots, including
+# their live spring travel, when switching back to the original cockpit.
+const MONSTER_RADIUS := .8382
+
+func _fit_monster_truck(game, body: Node3D, mesh: MeshInstance3D) -> void:
+	body.position.y = -.085
+	for control: Node3D in [game.cabin_wheel, game.vehicle_model.find_child("Seat cushion", true, false),
+			game.vehicle_model.find_child("Monster footboard", true, false)]:
+		controls.append({"node":control, "rest":control.position, "offset":body.position})
+	body.scale.x = .94
+	for pivot: Node3D in game.player_wheels:
+		var carrier := pivot.get_parent_node_3d()
+		var rest := carrier.position
+		var radius: float = pivot.get_meta("radius")
+		var radial := MONSTER_RADIUS/radius
+		monster_wheels.append({"pivot":pivot, "radius":radius, "scale":Vector3(1.0922/.96, radial, radial)})
+		controls.append({"node":carrier, "rest":rest,
+				"offset":Vector3(signf(rest.x)*1.38-rest.x, MONSTER_RADIUS-rest.y, 0)})
+
+	# Taper the lower frame inside the turning circle, leaving the painted
+	# upper body and its lamp coordinates intact. Transform normals by the
+	# inverse transpose of the local deformation.
+	var arrays := mesh.mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
+	for i in points.size():
+		var v := points[i]
+		if v.y >= 2.0:
+			continue
+		var t := clampf((v.y-1.74)/.26,0,1)
+		var width := .70 + .30*t*t*(3.0-2.0*t)
+		var slope := v.x*1.8*t*(1.0-t)/.26
+		points[i].x *= width
+		var n := normals[i]
+		n.x /= width
+		n.y -= slope*n.x
+		normals[i] = n.normalized()
+		if not tangents.is_empty():
+			var j := i*4
+			var tangent := Vector3(tangents[j]*width+slope*tangents[j+1], tangents[j+1], tangents[j+2]).normalized()
+			tangents[j] = tangent.x
+			tangents[j+1] = tangent.y
+			tangents[j+2] = tangent.z
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TANGENT] = tangents
+	var fitted := ArrayMesh.new()
+	fitted.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.mesh = fitted
 
 
 # Keep the host steering knuckles. Only the roll radius and axle height
