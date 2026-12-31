@@ -745,3 +745,29 @@ Compare all original and all fitted bays in ABBA BAAB order. Each block settles 
 | Wing coupe | 9.27 | 11.11 |
 | Estate | 10.76 | 11.68 |
 | Muscle coupe | 8.46 | 11.04 |
+
+### Single-pass parking textures and distance detail
+
+Only the background importer tags its GLTFState for smaller textures. A GLTFDocumentExtension builds the mip chain during decoding, before the first upload. Unmarked imports keep their original texture handling. Drain pending renderer work while joining the worker at shutdown. A blocked main thread could otherwise leave a worker waiting for the next frame. In a separate graphical shutdown replay, all 28 imports finished when stopped 30 ms into each job without another frame.
+
+The pinned engine's ImporterMesh uses [meshoptimizer](https://github.com/zeux/meshoptimizer) to generate detail levels for the first mesh of each background car. Existing detail levels are preserved. Wheel assemblies, separate fittings and driving meshes keep their geometry. A car copied directly from the player on exit still shares the driving mesh.
+
+The earlier five-view comparison against original vehicles could not isolate the effect of distance. These checks compare the same local bodies at full detail and at the renderer's selected detail. No source GLBs were changed.
+
+- Linux headless, same five bodies in ABBA BAAB order. Across 20 calls per condition, median decode and pack time fell from 240.42 to 133.92 ms with single-pass textures alone. Repeating against the original importer with distance geometry included measured 255.33 to 195.84 ms. These are preparation times, not frame times.
+- Compatibility with llvmpipe at 960 × 760. All 84 texture data hashes matched and five texture-only render pairs were byte-identical. Compare each of the 28 detached bodies at five fixed angles, with different light on the last two. At a 1 px threshold the lowest silhouette overlap was 99.96% in the near view and 98.94% across 140 pairs. The latter was the distant yellow sports car. This measures fidelity to the existing meshes, not to real vehicles.
+- A separate row of five shells at 40 m dropped from 245,717 to 111,843 rendered primitives. Median frame time across four 12-frame blocks fell from 65.91 to 47.99 ms. At 7 m both drew 235,161 primitives with identical pixels and the second condition was slower (33.61 to 40.84 ms). The isolated row excludes the city and wheels.
+
+In the full city, enable all 18 bays and shadows and compare just the primary panel at full detail (LOD bias 1000) with normal selection (bias 1). The camera, all other meshes and the 1 px viewport threshold remain fixed. On Linux llvmpipe with ten workers, alternate ABBA BAAB, settle two frames and measure eight per block. The table gives median block means. Differences exceeding 12 in any colour channel covered at most 0.023% of each frame.
+
+| Camera | Full primitives | Selected primitives | Full ms | Selected ms |
+|---|---:|---:|---:|---:|
+| Civilian SUV | 774,782 | 774,782 | 142.72 | 148.83 |
+| Police SUV | 958,202 | 782,494 | 131.02 | 134.92 |
+| Wing coupe | 866,812 | 751,970 | 122.49 | 120.46 |
+| Estate | 722,100 | 722,100 | 100.31 | 95.90 |
+| Muscle coupe | 559,809 | 513,753 | 102.75 | 96.47 |
+
+Frame times varied even at identical primitive counts. Both the shorter ABBA pass and the longer run reduced primitives in the same three views. The police SUV frame-time change reversed sign. These software measurements establish a geometry reduction and faster background preparation. Overall city FPS on the Radeon and Windows performance still need measurement.
+
+The local gallery scenario verified 18 occupied bays and exercised all 37 road choices through selection, motion, steering, braking and reverse. With the parking hook registered, unmarked imports retained 27 paint maps at 2048 pixels wide and one at 1536.

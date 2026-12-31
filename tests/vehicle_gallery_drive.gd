@@ -48,10 +48,21 @@ func check_local_bays(game) -> void:
 			continue
 		var exterior := parked.get_node("Parked exterior")
 		assert(exterior.get_meta("body_key") == local.selected[id])
+		var panel: MeshInstance3D = exterior.get_child(0).find_children("*", "MeshInstance3D", true, false)[0]
+		var paint: Texture2D = panel.get_active_material(0).get_shader_parameter("paint")
+		assert(paint and maxi(paint.get_width(), paint.get_height()) <= 1024)
 		assert(not parked.get_child(0).visible)
 		assert(exterior.find_children("Parked wheel*", "Node3D", false, false).size() == 4)
 		count += 1
 	assert(count >= local.PARKABLE.size() - 1)
+	# Exercise shutdown while the renderer is no longer advancing frames.
+	assert(local.parking_images)
+	local.decoder = Thread.new()
+	var path: String = local.folder.path_join(local.selected[game.FAMILY_ESTATE] + ".glb")
+	var started: Error = local.decoder.start(local._decode.bind(path))
+	assert(started == OK)
+	local.stop_loading()
+	assert(not local.decoder and not local.parking_images)
 	game.limit_parked_vehicle_view = limited
 	game._update_parked_render_distance()
 	print("Prepared ", count, " parked bodies without changing the driving rig.")

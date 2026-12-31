@@ -574,35 +574,39 @@ var scan_left := 0.0
 var failed := {}
 
 
+# Decode directly into the importer's image before it uploads a texture.
+# GLTFDocument registers extensions globally, so opt in per parking job.
+class ParkingImages extends GLTFDocumentExtension:
+	func _import_preflight(state: GLTFState, _extensions: PackedStringArray) -> Error:
+		return OK if state.has_meta(&"parking_textures") else ERR_SKIP
+
+	func _parse_image_data(_state: GLTFState, bytes: PackedByteArray, mime: String, image: Image) -> Error:
+		if mime not in ["image/jpeg", "image/png"]:
+			return OK
+		var result := image.load_jpg_from_buffer(bytes) if mime == "image/jpeg" else image.load_png_from_buffer(bytes)
+		if result != OK:
+			return result
+		while maxi(image.get_width(), image.get_height()) > 1024:
+			image.shrink_x2()
+		return image.generate_mipmaps()
+
+
+var parking_images: ParkingImages
+
+
 static func _decode(path: String) -> PackedScene:
 	var state := GLTFState.new()
+	state.set_meta(&"parking_textures", true)
 	var document := GLTFDocument.new()
 	if document.append_from_file(path, state) != OK:
 		return null
-	# Build the mip chain from embedded images without a GPU readback.
-	var textures := state.get_images()
-	var buffers := state.get_buffers()
-	var views := state.get_buffer_views()
-	var images: Array = state.json.get("images", [])
-	for i in mini(images.size(), textures.size()):
-		if not textures[i] is ImageTexture or not images[i].has("bufferView"):
-			continue
-		var index := int(images[i].bufferView)
-		var mime: String = images[i].get("mimeType", "")
-		if index < 0 or index >= views.size() or mime not in ["image/jpeg", "image/png"]:
-			continue
-		var view: GLTFBufferView = views[index]
-		if view.buffer < 0 or view.buffer >= buffers.size():
-			continue
-		var bytes: PackedByteArray = buffers[view.buffer].slice(view.byte_offset, view.byte_offset + view.byte_length)
-		var image := Image.new()
-		var result := image.load_jpg_from_buffer(bytes) if mime == "image/jpeg" else image.load_png_from_buffer(bytes)
-		if result != OK:
-			continue
-		while maxi(image.get_width(), image.get_height()) > 1024:
-			image.shrink_x2()
-		if image.generate_mipmaps() == OK:
-			textures[i].set_image(image)
+	# Only simplify the main parked shell. Keep wheel hardware, plates and
+	# lamp inserts intact. The renderer selects detail by projected error.
+	var meshes := state.get_meshes()
+	if not meshes.is_empty():
+		var shell_mesh: ImporterMesh = meshes[0].mesh
+		if shell_mesh and shell_mesh.get_surface_count() and not shell_mesh.get_surface_lod_count(0):
+			shell_mesh.generate_lods(60.0, 25.0, [])
 	# Keep the importer alive for both stages. Pass only a resource between
 	# threads, with no detached nodes to clean up on cancellation or quit.
 	var body := document.generate_scene(state)
@@ -616,8 +620,16 @@ static func _decode(path: String) -> PackedScene:
 
 func stop_loading() -> void:
 	if decoder:
+		# The importer can be waiting on a render command. During shutdown
+		# there may be no next frame to service that command.
+		while decoder.is_alive():
+			RenderingServer.force_sync()
+			OS.delay_msec(2)
 		decoder.wait_to_finish()
 		decoder = null
+	if parking_images:
+		GLTFDocument.unregister_gltf_document_extension(parking_images)
+		parking_images = null
 
 
 func _needs_body(game, id: int, key: String) -> bool:
@@ -653,6 +665,9 @@ func prepare_bays(game, delta: float) -> void:
 			pending_id = id
 	if pending_id >= 0:
 		pending_key = selected[pending_id]
+		if not parking_images:
+			parking_images = ParkingImages.new()
+			GLTFDocument.register_gltf_document_extension(parking_images)
 		decoder = Thread.new()
 		if decoder.start(_decode.bind(folder.path_join(pending_key + ".glb")), Thread.PRIORITY_LOW) != OK:
 			decoder = null

@@ -5,7 +5,8 @@
 - [x] [Check mesh ordering on 35 road choices](model-reviews/local-bodies.md#fleet-mesh-replay). Retain the 16 files with faster frames in both views and identical captures.
 - [ ] Extend parking to specialist vehicles without losing working equipment.
 - [x] Load 18 parking bays in the background and compare [28 local variants with the driving rigs](model-reviews/local-bodies.md#background-parking-bay-assembly).
-- [ ] Reduce the rendering cost of fitted parked cars in the four slower parking views.
+- [x] [Decode parking textures once and generate distance detail](model-reviews/local-bodies.md#single-pass-parking-textures-and-distance-detail). Compare all 28 bodies and test shutdown during import.
+- [ ] Repeat the five parking views on an idle Radeon. Confirm whether lower primitive counts improve frame time and address the four slower views against the original fleet.
 - [x] [Fit the yellow track coupe as the third body on card 13](model-reviews/local-bodies.md#yellow-track-coupe). Check staggered wheels, both drivers and lamp placement. [Reordered mesh replay](model-reviews/local-bodies.md#triangle-order-on-the-yellow-coupe) cut median block frame time 6–11% in two Linux views.
 - [x] [Integrate the crew cab pickup on road card 26](model-reviews/local-bodies.md#crew-cab-pickup). Check both drivers, rolling tyres, full steering sweep, lamp zones and city preview.
 - [x] [Fit the smaller white electric sedan](model-reviews/local-bodies.md#pearl-electric-sedan) on card 9 and check 35 road choices.
