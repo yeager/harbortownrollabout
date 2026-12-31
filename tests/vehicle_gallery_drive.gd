@@ -188,7 +188,7 @@ func check_local_steering(game, direction: int) -> void:
 	if not wheel:
 		local_failure(game, "missing steering wheel")
 		return
-	if game.local_bodies.shell.get_meta("body_key") in ["graphite", "pearl", "x5", "citrine", "patrol"]:
+	if game.local_bodies.shell.get_meta("body_key") in ["graphite", "pearl", "x5", "citrine", "patrol", "e30"]:
 		var arms: Array = game.road_driver.get_meta("arms")
 		for i in 2:
 			var hand: Node3D = arms[i].get_node("Hand")
@@ -1836,6 +1836,12 @@ func check_driving(game) -> void:
 				var rim_name := "Patrol steering rim" if index == game.XC60_POLICE else "Steering wheel rim"
 				if fitted and not check_driver_glazing(game, fitted, rim_name):
 					printerr("Check SUV seat height, passenger headroom and steering grip")
+					quit(1)
+					return
+			if local_keys[run_index] == "e30":
+				var red_cab := game.local_bodies.shell.find_child("Red cross-spoke coupe", true, false) as MeshInstance3D
+				if red_cab and red_cab.mesh.get_surface_count() > 2 and not check_driver_glazing(game, red_cab, "Steering rim"):
+					printerr("Check red coupe glazing, headroom and steering grip")
 					quit(1)
 					return
 			if local_keys[run_index] == "citrine":
@@ -4239,7 +4245,7 @@ func check_driver_glazing(game, cab: MeshInstance3D, rim_name: String, glass_sur
 		var roof := shell.intersect_ray(head.get_center(), Vector3.UP)
 		valid = valid and not roof.is_empty() and roof.position.y > head.end.y + .025
 		var directions := [Vector3.FORWARD, Vector3.BACK]
-		if game.vehicle_index == game.DAM_PICKUP or cab.name in [&"Glazed silver sedan", &"Medium panel van", &"Patrol SUV", &"Citrus coupe", &"Graphite electric sedan", &"Pearl electric sedan", &"Fitted luxury SUV"]:
+		if game.vehicle_index == game.DAM_PICKUP or cab.name in [&"Glazed silver sedan", &"Medium panel van", &"Patrol SUV", &"Red cross-spoke coupe", &"Citrus coupe", &"Graphite electric sedan", &"Pearl electric sedan", &"Fitted luxury SUV"]:
 			# The headrest or cargo partition blocks a straight rearward ray.
 			directions = [Vector3.FORWARD, Vector3.LEFT, Vector3.RIGHT]
 		elif game.vehicle_index == game.CLASSIC_PICKUP:

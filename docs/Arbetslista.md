@@ -1,5 +1,8 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit the red coupe cabin](model-reviews/local-bodies.md#red-coupe-cabin). Check both drivers, steering grip, six panes, lower panels and the waterfront preview.
+- [ ] Refine the red coupe bumper and arch lips. Measure the revised glass and steering costs on an idle Radeon.
+- [ ] Raise the turbo saloon driver above the window sill and fit glazing to the empty openings. Verify visibility and steering with both characters.
 - [x] [Refit the default patrol SUV](model-reviews/local-bodies.md#default-patrol-cabin). Check eight panes, the light bar, axle positions, steering grip and split spokes in the yard and on the road.
 - [ ] Refine the patrol bonnet and bumper seams. Repeat the moving city comparison on an idle Radeon.
 - [x] [Fit the yellow coupe cabin](model-reviews/local-bodies.md#yellow-coupe-cabin). Verify headroom, six panes, steering grip and revised floor clearance.
