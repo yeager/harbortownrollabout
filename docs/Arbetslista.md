@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Check factory references for sedan trim, combine widths and monster truck tyres](model-reviews/vehicle-dimensions.md#configuration-checks).
 - [x] [Group matching rungs and braces while driving the ladder truck](test-reviews/ladder-station.md#stowed-player-ladder). Saved 120 draws per frame across four Linux replays. All 16 image pairs matched. Timing remained variable.
 - [x] [Keep the ladder and rescue basket visible on the local truck](model-reviews/local-bodies.md#ladder-truck-rescue). Verified rescue, six wheel clearances, revised dimensions and menu image.
 - [x] [Correct red coupe paint and refresh its vehicle card](model-reviews/local-bodies.md#red-coupe-paint). Checked seven views, menu selection and 25 local driving cases.
