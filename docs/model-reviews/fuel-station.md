@@ -300,3 +300,17 @@ A separate fixture arranged the six fasteners from each of 24 holders in one row
 | 10 m | 288 → 48 | 7.45 → 6.65 | 6.81 → 6.04 |
 
 The gain was most consistent at 10 m, about 11% for this isolated fixture. The dispenser score remains 60/100. The improved fasteners do not change the remaining limitations of the main cabinet, controls and surface finish.
+
+### Mounting the holsters
+
+The [SK700-II reference, page 3](https://www.gilbarco.com/eu/sites/gilbarco.com.eu/files/pdfs/sk700-ii-brochure-digital.pdf#page=3) shows grouped nozzles seated against a recessed cabinet. The following dimensions come from the game. Rotating the holder by 90 degrees and accounting for its 83 mm offset puts the rear face of its flange 214 mm from the rack centre. The panel only reached 190 mm. It now reaches 215 mm on each side, seating each flange by 1 mm. Its upper edge also used to extend 2.5 mm into the fascia. The revised flange ends 1 mm below it. The grip, bolt seats, hoses, spouts and controls retain their positions.
+
+[Four daylight views and two night views](../verification/nozzle-seats.jpg) show the original, the revision and the maximum RGB channel difference amplified tenfold. Fixed cameras on both sides of the first rack used 48° vertical FOV and 960 × 760 Linux Compatibility with llvmpipe. The heatmaps show the narrow edges of the recesses. The contact test checks the hidden joint directly.
+
+The pump price scenario now checks the full contact rectangle in pump coordinates on all 24 mounts. It passed headless with and without experimental pump instancing and graphically in the default configuration, including the fastener clearance checks and all seven languages. The cabinet stays at 60/100 pending work on finish and control detail.
+
+### Rejected grouping across nozzle holders
+
+On main at 285719d6, group only the repeated full-range boxes, tubes and guards across the three holders on each face. This crosses the parent boundary of the earlier experiment. The prototype replaced 288 submissions with 88 groups before shadow passes and culling. The hoses, coloured grips and distance-filtered fittings remained separate.
+
+Godot NG 26443087b, Linux Radeon Compatibility, 960 × 760, paused daylight city, seed 74, adaptive resolution disabled, far plane 45 m. Aim at (−137, 1.295, 12.79) and sweep laterally at west offsets of 2.2, 6 and 14 m. Draw counts fell by about 369, 400 and 400 respectively. Paired RGB captures differed at 37, 9 and 3 pixels with maximum channel deltas of 12, 2 and 2. The desktop window lost focus during the first sequence, invalidating the timing comparison. The prototype was discarded. A repeat needs uninterrupted focus and night lighting checks before drawing a performance conclusion.

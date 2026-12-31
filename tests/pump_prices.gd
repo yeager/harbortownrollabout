@@ -340,6 +340,14 @@ func _check_nozzles(game: Node3D) -> void:
 		var holder := fittings.get_parent()
 		var mount := holder.get_node("Holster mounting flange") as MeshInstance3D
 		var backing := mount.transform * mount.get_aabb()
+		# Compare both sides of the rack in pump space, before the pump's street rotation.
+		var face := holder.get_parent() as Node3D
+		var rack := face.get_parent().get_node("Recess backing") as MeshInstance3D
+		var flange: AABB = face.transform * holder.transform * backing
+		var panel := rack.transform * rack.get_aabb()
+		var contact := panel.intersection(flange)
+		assert(is_equal_approx(contact.size.x, flange.size.x))
+		assert(is_equal_approx(contact.size.y, flange.size.y) and absf(contact.size.z - .001) < .00001)
 		var bolts := fittings.get_node("Mounting bolts") as MultiMeshInstance3D
 		assert(bolts.visibility_range_end == 13.0 and bolts.visibility_range_end_margin == 1.0)
 		assert(bolts.multimesh == shared and shared.instance_count == 6)

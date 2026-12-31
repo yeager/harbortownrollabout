@@ -8009,8 +8009,8 @@ func _add_pump_nozzle(face: Node3D, hose_mesh: Mesh, geometry: NozzleGeometry,
 	var detail := Node3D.new()
 	detail.name = "Nozzle fine fittings"
 	face.add_child(detail)
-	_make_box("Holster mounting flange",Vector3(.020,.395,.246),
-		Vector3(.307,1.165,-.14),graphite,false,face)
+	_make_box("Holster mounting flange",Vector3(.020,.392,.246),
+		Vector3(.307,1.163,-.14),graphite,false,face)
 	_make_box("Holster recessed liner",Vector3(.014,.359,.192),
 		Vector3(.318,1.165,-.14),Color("#161d20"),false,face)
 	for lip_z: float in [-.246,-.034]:
@@ -8397,7 +8397,7 @@ func _build_petrol_station(center: Vector3) -> void:
 			fascia.position = Vector3(.865,0,.335)
 			fascia.material = enamel
 			pump.add_child(fascia)
-			_make_box("Recess backing",Vector3(.89,.41,.38),Vector3(.865,1.155,0),graphite,false,pump)
+			_make_box("Recess backing",Vector3(.89,.41,.43),Vector3(.865,1.155,0),graphite,false,pump)
 			for edge in 4:
 				_make_box("Rack upright",Vector3(.024,.41,.67),Vector3(.43+edge*.29,1.155,0),cream,false,pump)
 			_make_box("Rack plinth",Vector3(.91,.38,.70),Vector3(.865,.19,0),graphite,false,pump)
