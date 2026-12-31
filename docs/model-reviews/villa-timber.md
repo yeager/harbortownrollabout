@@ -243,3 +243,24 @@ The veranda uses two batches with 66 boxes in place of two posts. This adds 768 
 | Winter lights | 286 → 244 | 72.24 → 78.98 |
 
 A separate paused-city run switched only the bench between the original 29 nodes and the revised eight. Each ABBA BAAB block settled for four frames and timed eight. Street, garden, bench close-up, driveway and winter each saved 42 draws except the close-up, which saved 54. Median frame times changed from 62.45 to 54.39 ms, 91.94 to 94.04 ms, 62.10 to 61.73 ms, 70.68 to 76.21 ms and 77.89 to 73.43 ms respectively. Across the five pairs only one pixel differed by more than three levels in any RGB channel. The comparison helper initially left two unparented seasonal nodes from the old script at shutdown. A minimal reproduction confirmed that freeing them cleared the warning. Both normal game captures exited cleanly. No general FPS or Windows claim follows.
+
+## Villa 16 garden glazing
+
+The garden wall had two small horizontal openings under a tall roof. The revised wall uses the broad glazing of [Blink Hus Lunner](https://www.blink-hus.no/hus/lunner), the pale trim against horizontal boards of [Villa 4420](https://byggingenjorsbyran.se/referensprojekt/villa-4420/) and the [AChoice single-pitch roof](https://achoice.se/stenhus-modeller/taktyper/pulpettak/) as design references. The extra upper window is an original interpretation of the space under the high end of the roof.
+
+Two 3.38 × 2.16 m frames have slim sidelights, sloped caps and projecting sills. The upper frame shares its blind and light with the room below. An initial daylight render made the panes look almost black. Only these three panes now pick up a view-dependent sky and lawn tint that fades at night. It approximates outdoor light without rendering a reflected scene.
+
+[Six fixed views with OpenCV absolute differences](../verification/villa16-garden.jpg) show the original, revision and heatmap from left to right. The street view stayed pixel-identical. Detail rises from 60 to 65. Material response and reference likeness remain at 60, limiting the overall score to 60/100. The panes lack reflected garden detail and the garden still has no terrace or path.
+
+The pinned Linux engine passed suburban_villas and hospital_handoff headlessly and with the Compatibility renderer initialized. Checks cover cap clearance, mullions, paired blinds and isolation of the glass effect from other villas and hospital windows.
+
+The revision adds 194 triangles in the existing three batches. At 960 × 760 on Linux llvmpipe the original and revised windows alternated in the same scene (ABBA BAAB, five warmup frames and eight timed frames per block). All eight final captures matched their respective standalone images exactly.
+
+| View | Draws in both versions | Original median ms/frame | Revised median ms/frame |
+| --- | ---: | ---: | ---: |
+| Garden | 963 | 73.57 | 71.14 |
+| Close | 541 | 60.53 | 58.34 |
+| Street | 580 | 81.50 | 78.39 |
+| Winter night | 402 | 61.14 | 62.91 |
+
+The hospital scenario ran concurrently. The unchanged street view varied by more than the other differences. These timings do not demonstrate an FPS gain or predict Windows performance.

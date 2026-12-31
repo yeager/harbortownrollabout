@@ -202,6 +202,7 @@ func verify() -> void:
 		for index in windows.instance_count:
 			var pose := windows.get_instance_transform(index)
 			var flags := windows.get_instance_custom_data(index)
+			assert(is_zero_approx(flags.b)) # Ward panes do not use the garden reflection.
 			lit += int(flags.r)
 			blinds += int(flags.g)
 			var normal := pose.basis.z

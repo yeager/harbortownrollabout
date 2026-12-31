@@ -105,6 +105,29 @@ func _check_villa18_trim(group: MultiMesh, panes: MultiMesh, joint: float) -> vo
 		assert(surround.basis.x.length() > pane.basis.x.length())
 		assert((pane.origin - surround.origin).dot(pane.basis.z) > surround.basis.z.length() * .5)
 
+func _check_picture_windows(lot: Node3D, panes: MultiMesh, frames: MultiMesh, sills: MultiMesh) -> void:
+	var roof := lot.get_node("Single-slope metal roof") as MeshInstance3D
+	var lower := _part(panes, 2)
+	var upper := _part(panes, 4)
+	assert(is_equal_approx(lower.origin.x, upper.origin.x))
+	assert(lower.basis.x.is_equal_approx(upper.basis.x))
+	assert(lower.basis.y.length() > 1.9 and upper.basis.y.length() > .8)
+	var lower_cap := _part(frames, 3 * panes.instance_count + 3) * frames.mesh.get_aabb()
+	var upper_sill := _part(sills, 4) * sills.mesh.get_aabb()
+	assert(lower_cap.end.y < upper_sill.position.y)
+	var cap := _part(frames, frames.instance_count - 1)
+	var local := roof.transform.affine_inverse() * cap * frames.mesh.get_aabb()
+	assert(local.end.y < roof.get_aabb().position.y)
+	for i in range(2, 5):
+		var glass := _part(panes, i)
+		for side in 2:
+			var bar := _part(frames, i * 3 + side + 1)
+			assert(is_equal_approx(bar.origin.x - glass.origin.x, -1.04 if side == 0 else 1.04))
+			assert(bar.basis.y.length() > glass.basis.y.length())
+			assert((bar * frames.mesh.get_aabb()).position.z < glass.origin.z)
+	if DisplayServer.get_name() != "headless":
+		assert(panes.get_instance_custom_data(2) == panes.get_instance_custom_data(4))
+
 func _check_garden_doors(panes: MultiMesh, frames: MultiMesh, sills: MultiMesh) -> void:
 	var door := panes.instance_count - 1
 	var glass := _part(panes, door)
@@ -364,13 +387,15 @@ func check_villas() -> void:
 					assert(absf(bounds.size.z - span - .04) < .001)
 				else:
 					_check_hip_caps(batch, straight)
-		var counts := {12: 5, 14: 8, 16: 4, 18: 10}
+		var counts := {12: 5, 14: 8, 16: 5, 18: 10}
 		assert(panes.instance_count == counts[number])
 		assert(panes.mesh is QuadMesh and panes.use_custom_data)
 		assert(panes.mesh.material == game.ward_glass)
 		assert(game.ward_glass.shader == preload("res://environment/ward_glass.gdshader"))
-		assert(frames.instance_count == panes.instance_count * 3 + {14: 16, 18: 5}.get(number, 0))
+		assert(frames.instance_count == panes.instance_count * 3 + {14: 16, 16: 12, 18: 5}.get(number, 0))
 		assert(sills.instance_count == panes.instance_count + (2 if number == 18 else 0))
+		if number == 16:
+			_check_picture_windows(lot, panes, frames, sills)
 		if number == 18:
 			_check_garden_doors(panes, frames, sills)
 		var rear := 0
@@ -379,9 +404,12 @@ func check_villas() -> void:
 			var frame := _part(frames, i * 3)
 			var sill := _part(sills, i)
 			var facing := signf(pane.origin.z)
+			if DisplayServer.get_name() != "headless":
+				var garden: bool = number == 16 and facing < 0
+				assert(panes.get_instance_custom_data(i).b == float(garden))
 			if facing < 0:
 				rear += 1
-				if number == 14:
+				if number in [14, 16]:
 					var offset := 3 * panes.instance_count + (rear - 1) * 4
 					var sash := frame * frames.mesh.get_aabb()
 					var ledge := sill * sills.mesh.get_aabb()
@@ -400,7 +428,7 @@ func check_villas() -> void:
 			assert(pane.basis.z.is_equal_approx(Vector3.BACK * facing))
 			assert(pane.basis.determinant() > 0.0)
 			assert(is_equal_approx(sill.origin.y, frame.origin.y - frame.basis.y.length() * .5))
-		assert(rear == {14: 4, 18: 5}.get(number, 2))
+		assert(rear == {14: 4, 16: 3, 18: 5}.get(number, 2))
 		var door := lot.get_node("Front door") as MeshInstance3D
 		var glazed := false
 		for surface in door.mesh.get_surface_count():

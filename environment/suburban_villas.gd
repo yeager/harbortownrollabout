@@ -174,13 +174,20 @@ func _build_lot(index: int) -> void:
 		windows.add(Vector3(-1.65, eave + .55, .066), Vector2(.74, .67))
 	# Face the rear glazing away from the lot, clear of the vertical battens.
 	var rear_z := -depth - .06
-	for x in [-3.96, .66]:
-		var lower: Vector2 = [Vector2(1.48, 1.26), Vector2(1.36, 1.65),
-			Vector2(2.21, .99), Vector2(1.70, 1.42)][index]
-		windows.add(Vector3(x, 1.86, rear_z), lower, -1)
+	if index == 2:
+		# The taller end of the single-pitch roof leaves space for a clerestory.
+		for x in [-3.96, .66]:
+			windows.add_picture_window(Vector3(x, 1.63, rear_z), 2.16)
+		windows.add_picture_window(Vector3(-3.96, 3.58, rear_z), 1.06)
+	else:
+		var lower := Vector2(1.48, 1.26)
 		if two_storeys:
-			windows.add(Vector3(x, 4.34, rear_z), Vector2(1.32, 1.24), -1)
-	if index == 1:
+			lower = Vector2(1.36, 1.65) if index == 1 else Vector2(1.70, 1.42)
+		for x in [-3.96, .66]:
+			windows.add(Vector3(x, 1.86, rear_z), lower, -1)
+			if two_storeys:
+				windows.add(Vector3(x, 4.34, rear_z), Vector2(1.32, 1.24), -1)
+	if index in [1, 2]:
 		windows.add_rear_casings()
 	elif index == 3:
 		windows.add_garden_doors(Vector3(-1.65, 1.53, rear_z))
@@ -645,6 +652,13 @@ class WindowBatch:
 		sills.append(Transform3D(Basis.from_scale(Vector3(size.x + .19, .088, .22)),
 			at + Vector3.DOWN * size.y * .50 + out * .07))
 
+	func add_picture_window(at: Vector3, height: float) -> void:
+		add(at, Vector2(3.38, height), -1)
+		# Two slim sidelights frame an uninterrupted central view.
+		for side in 2:
+			var mullion := at + Vector3(-1.04 if side == 0 else 1.04, 0, -.085)
+			frames[-2 + side] = Transform3D(Basis.from_scale(Vector3(.074, height - .04, .056)), mullion)
+
 	func add_garden_doors(at: Vector3) -> void:
 		# A single pane keeps the light and blind continuous across both leaves.
 		add(at, Vector2(1.80, 2.30), -1)
@@ -697,9 +711,13 @@ class WindowBatch:
 			var room := i - 1 if house == 3 and i >= 2 else i
 			if house == 3 and i == panes.size() - 1:
 				room -= 2 # Garden doors share the adjacent ground floor room.
+			var picture := house == 2 and i >= 2
+			if picture:
+				# Match the clerestory light and blind to the window below.
+				room = 4 if i != 3 else 3
 			var light := [1.0, 0.0, 0.42, 0.82, 0.0][(house * 2 + room) % 5] as float
 			var blind := float((room + house) % 3 == 0)
-			rooms.set_instance_custom_data(i, Color(light, blind, 0))
+			rooms.set_instance_custom_data(i, Color(light, blind, float(picture)))
 		var glazing := MultiMeshInstance3D.new()
 		glazing.name = "Window panes"
 		glazing.multimesh = rooms
