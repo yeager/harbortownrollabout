@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Use the fitted bodies on all 23 matching local road cards](model-reviews/local-bodies.md#replacement-cards). Verify visible wheels for all 34 choices and the fallback gallery.
+- [ ] Match the new road and work vehicles to reference dimensions. Separate moving parts and verify glazing, cabin controls, driver fit and lamps before activation.
 - [x] [Fit both hands before pedestrians start walking](model-reviews/walking-aid-wheels.md#initial-hand-contact). Verify all four palms and record the rejected zipper batching trial.
 - [x] [Remove superseded vehicle choices from 12 local gallery cards](model-reviews/local-bodies.md#replacement-cards). Keep distinct additions and verify local and standard drives.
 - [x] [Reduce wheel draws for the stroller and rollator](model-reviews/walking-aid-wheels.md) and check the five spokes on every moving axle.

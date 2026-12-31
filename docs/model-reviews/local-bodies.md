@@ -4,17 +4,16 @@ The local source launcher looks for a private Vehicle-body-reviews/Road director
 
 ## Replacement cards
 
-The local gallery offers 34 fitted road choices across 23 cards. Twelve cards drop their original exterior from selection when the local replacement is available. The arrow appears only when at least two choices remain. Each fitted road GLB needs a matching PNG.
+The local gallery offers 34 fitted road choices across 23 cards. All 23 cards drop their original exterior from selection when the local replacement is available. The arrow appears only when at least two choices remain. Each fitted road GLB needs a matching PNG.
 
 | Local menu | Cards |
 | --- | --- |
-| Single replacement | Luxury SUV, Sports sedan, Electric sedan, Garbage truck, Family estate, Ladder truck, Supercar, V12 grand tourer |
-| Multiple local choices without the original | Fire engine, Police SUV, Track coupe, Camper van |
-| Distinct original plus local additions | Road IDs 0, 7, 8, 17, 19, 21, 27, 69, 72, 81 and 82 |
+| Single replacement | Ambulance, Monster truck, Classic cruiser, Rally coupe, Family hatchback, Family sedan, Classic pickup, Luxury SUV, Sports sedan, Electric sedan, Garbage truck, Family estate, Ladder truck, Supercar, V12 grand tourer |
+| Multiple local choices without the original | Fire engine, Police SUV, Track coupe, Camper van, Classic estate, Classic fastback, Farm tractor, Muscle coupe |
 
 Vehicle IDs, favorites, save files, physics and missions stay on the host. A card with no usable local pair keeps its original preview and vehicle. The original assets also supply the cockpit, equipment locker and certain winter implements. The station display and emergency response SUV use the default local patrol shell. Other parked vehicles and traffic retain their original meshes.
 
-Godot NG 26443087b on Linux passed the picture menu drive for all 34 local choices and a separate run with local bodies disabled for 86 road IDs and three special activities. A partial installation checked missing previews, missing bodies, a single patrol option and the additional ambulance. Two graphical checks in the Swedish emergency tab at 960 × 760 confirmed both patrol previews and the single ladder truck choice.
+Godot NG 26443087b on Linux passed the picture menu drive for all 34 local choices and a separate run with local bodies disabled for 86 road IDs and three special activities. Each driven local wheel must have visible mesh geometry covering at least 85% of its nominal diameter during the forward roll check. The Swedish emergency tab at 960 × 760 showed the ambulance without a body switch and retained the fire and police switches. This verifies selection and wheel attachment. Verify cabin fit, lamp placement and dimensions separately for each model.
 
 ## Police SUV variants and exterior markings
 

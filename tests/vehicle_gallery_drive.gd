@@ -4,6 +4,18 @@ extends SceneTree
 func _initialize() -> void:
 	call_deferred("check_gallery")
 
+# Spinning an empty hub would pass the distance check even with a missing tyre.
+func visible_wheel(pivot: Node3D) -> bool:
+	var diameter := 2.0 * float(pivot.get_meta("radius"))
+	for part: MeshInstance3D in pivot.find_children("*", "MeshInstance3D", true, false):
+		if not part.layers or not part.is_visible_in_tree() or not part.mesh:
+			continue
+		var size := (part.global_transform * part.get_aabb()).size
+		if size.y >= diameter * .85:
+			return true
+	return false
+
+
 func check_permanent_shell(host: Node3D, shell: Node3D) -> void:
 	assert(shell and host.is_ancestor_of(shell))
 	var hidden := 0
@@ -968,12 +980,11 @@ func check_driving(game) -> void:
 				check_permanent_shell(unit.traffic.model, unit.traffic.model.get_node("Local patrol exterior"))
 		assert(game.emergency_traffic.any(func(unit): return unit.traffic.has("patrol_finish")))
 		road_indices.clear()
-		var replacements := [2, 3, 6, 9, 12, 13, 24, 30, 36, 45, 53, 84]
 		for id in game.local_bodies.BODIES:
 			var card: Button = game.vehicle_selector.get_child(game._road_card(id))
 			var cycle := card.get_node_or_null("Body") as Button
 			var keys: Array = game.local_bodies.BODIES[id]
-			if (cycle != null) != (keys.size() > 1) or ("" in keys) == (id in replacements):
+			if (cycle != null) != (keys.size() > 1) or "" in keys or keys.is_empty():
 				printerr("Incorrect local body choices on ", card.text)
 				quit(1)
 				return
@@ -982,9 +993,8 @@ func check_driving(game) -> void:
 					printerr("Incorrect selection order on ", card.text)
 					quit(1)
 					return
-				if not key.is_empty():
-					road_indices.append(id)
-					local_keys.append(key)
+				road_indices.append(id)
+				local_keys.append(key)
 				if cycle:
 					cycle.pressed.emit()
 			if game.local_bodies.selected[id] != keys[0]:
@@ -1847,6 +1857,11 @@ func check_driving(game) -> void:
 		if index == game.VOVLO_434 and not check_vovlo_speed_needle(game, Vector2(forward_step.x, forward_step.z).length() * 60.0):
 			quit(1)
 			return
+		if not local_keys.is_empty():
+			if game.player_wheels.is_empty() or not game.player_wheels.all(visible_wheel):
+				printerr("Missing visible rolling tyre on ", local_keys[run_index])
+				quit(1)
+				return
 		var forward_distance: float = forward_step.dot(-game.ambulance.global_basis.z)
 		if not check_roll(game.player_wheels,forward_roll,forward_distance,-game.ambulance.global_basis.z,tile.text) \
 				or not check_belt_roll(track_group,forward_belt,1.0,tile.text):

@@ -11,15 +11,14 @@ const FITS := {
 	"muscleh": Vector3(1854.0/2130.0, 908.0/1164.0, 2746.0/2920.0),
 	"truck2": Vector3(1930.0/2187.0, 1545.0/1650.0, 2794.0/2980.0),
 }
-# An empty first choice retains a distinct original alongside additions.
-# Replacement cards only expose fitted bodies when available.
+# Use the first installed pair on each card. Without a local pair, keep the host.
 const BODIES := {
-	0: ["", "medkl"], 2: ["fire", "redg9", "redx9"], 3: ["x5"],
-	6: ["e30"], 8: ["", "orange", "turboj"], 9: ["graphite"], 12: ["patrol", "x5"], 13: ["wing", "bluewing"],
-	17: ["", "monsterst"], 21: ["", "gtpy", "rtea"], 27: ["", "rallyec"],
-	7: ["", "car1w", "silverm"], 19: ["", "classs"], 81: ["", "muscleb", "muscleh", "blower", "closedhood"], 82: ["", "truck2"],
+	0: ["medkl"], 2: ["fire", "redg9", "redx9"], 3: ["x5"],
+	6: ["e30"], 8: ["orange", "turboj"], 9: ["graphite"], 12: ["patrol", "x5"], 13: ["wing", "bluewing"],
+	17: ["monsterst"], 21: ["gtpy", "rtea"], 27: ["rallyec"],
+	7: ["car1w", "silverm"], 19: ["classs"], 81: ["muscleb", "muscleh", "blower", "closedhood"], 82: ["truck2"],
 	24: ["refusev"], 53: ["vanp", "vang"],
-	30: ["wagon"], 36: ["fireiq"], 45: ["sun"], 69: ["", "hatch"], 72: ["", "slate"], 84: ["red"],
+	30: ["wagon"], 36: ["fireiq"], 45: ["sun"], 69: ["hatch"], 72: ["slate"], 84: ["red"],
 }
 var folder := OS.get_environment("HARBORTOWN_VEHICLE_BODIES") if OS.has_feature("editor") else ""
 # Rear elevations mapped to an 800 x 600 frame around the mesh bounds.
