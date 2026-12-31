@@ -19,13 +19,17 @@ func verify() -> void:
 	game.set_process(false)
 	var car: Node3D = game.ambulance
 	var yard = game.work_vehicle_yard
+	if game.local_bodies.shell:
+		check_bridge_contact(game)
 	for drain: Vector3 in [yard.to_global(yard.VACUUM_DRAIN),yard.CITY_VACUUM_DRAIN]:
 		var over_grate: float = game._surface_height(drain.x,drain.z)
 		var adjacent: float = game._surface_height(drain.x+.45,drain.z)
 		assert(is_equal_approx(over_grate, adjacent) and over_grate > -.03)
 	var coins: int = game.wallet
 	assert(game.phone.current_job == game.VACUUM_JOB)
-	var yard_stop: Vector3 = yard.SITE + Vector3(15, .02, -5)
+	var extension := .85 if game.local_bodies.shell else 0.0
+	var city_stop: Vector3 = yard.CITY_VACUUM_STOP + Vector3.RIGHT * extension
+	var yard_stop: Vector3 = yard.SITE + Vector3(15, .02, -5 - extension)
 	assert(game.mission_marker.visible and game.mission_marker.global_position.is_equal_approx(yard_stop))
 	# A longer boom must move the stopping point along each bay, even
 	# while the truck itself is still facing a different direction.
@@ -35,7 +39,7 @@ func verify() -> void:
 	assert(game.mission_marker.global_position.is_equal_approx(yard_stop + Vector3.FORWARD * .85))
 	yard.set_vacuum_water(1.0, true)
 	game._update_mission_marker()
-	assert(game.mission_marker.global_position.is_equal_approx(yard.CITY_VACUUM_STOP + Vector3.RIGHT * .85))
+	assert(game.mission_marker.global_position.is_equal_approx(city_stop + Vector3.RIGHT * .85))
 	yard.set_vacuum_water(0.0, true)
 	game.vacuum_hose.position = mount
 	game._update_mission_marker()
@@ -46,12 +50,12 @@ func verify() -> void:
 	Input.action_press("ui_up", .20)
 	for frame in range(720):
 		game._drive(1.0/60)
-		if car.position.z <= 55.25:
+		if car.position.z <= yard_stop.z + .25:
 			break
 	Input.action_release("ui_up")
 	for frame in range(120):
 		game._drive(1.0/60)
-	assert(absf(car.position.z - 55.0) < .44, str(car.position))
+	assert(absf(car.position.z - yard_stop.z) < .44, str(car.position))
 	game._refresh_status()
 	assert(game.status_label.text.begins_with(tr("Empty the drain")))
 	game.phone.open_button.pressed.emit()
@@ -140,14 +144,14 @@ func verify() -> void:
 	game._update_mission_marker()
 	game._refresh_dispatch()
 	assert(game.phone.current_job == game.CITY_VACUUM_JOB)
-	assert(game.mission_marker.global_position.is_equal_approx(yard.CITY_VACUUM_STOP))
-	car.position = yard.CITY_VACUUM_STOP + Vector3.RIGHT * 3.2
+	assert(game.mission_marker.global_position.is_equal_approx(city_stop))
+	car.position = city_stop + Vector3.RIGHT * 3.2
 	car.rotation.y = -PI * .5
 	game.speed = 0.0
 	Input.action_press("ui_down", .35)
 	for frame in 340:
 		game._drive(1.0 / 60.0)
-		if car.position.x <= yard.CITY_VACUUM_STOP.x + .26:
+		if car.position.x <= city_stop.x + .26:
 			break
 	Input.action_release("ui_down")
 	for frame in 120:
@@ -169,3 +173,27 @@ func verify() -> void:
 	print("Sun did not refill the drain. Heavy rain returned the job and the partial pond drained a second time.")
 	print("Vacuum truck reached the drain, lowered and retracted its hose, emptied the water and saved its work.")
 	game._finish_quit(false)
+
+
+func check_bridge_contact(game) -> void:
+	var actor: Node3D = game.ambulance
+	var start := actor.transform
+	assert(game.player_wheels.size() == 8)
+	assert(absf(game.wash_hall.vehicle_height - 4.2653) < .002 and not game.wash_hall.too_large)
+	var worst := 0.0
+	for z in [-48.0, 0.0]:
+		for direction in [-1, 1]:
+			actor.rotation.y = direction * PI * .5
+			for i in range(184, 417):
+				var x := i * .25
+				actor.position = Vector3(x, game._surface_height(x, z), z)
+				game._align_model_to_bridge(actor, game.vehicle_model,
+						game.VEHICLE_WHEELBASES[game.vehicle_index], game.player_wheels)
+				for wheel: Node3D in game.player_wheels:
+					var hub := wheel.global_position
+					var slope: float = (game._bridge_rise(hub.x + .01, z) - game._bridge_rise(hub.x - .01, z)) / .02
+					var tip := hub - Vector3(-slope, 1, 0).normalized() * .536
+					worst = maxf(worst, absf(tip.y - game._surface_height(tip.x, z)))
+	actor.transform = start
+	print("Maximum bridge tyre contact error in metres ", worst)
+	assert(worst < .001)

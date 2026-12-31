@@ -49,6 +49,12 @@ func check_local_bays(game) -> void:
 		var exterior := parked.get_node("Parked exterior")
 		assert(exterior.get_meta("body_key") == local.selected[id])
 		var panel: MeshInstance3D = exterior.get_child(0).find_children("*", "MeshInstance3D", true, false)[0]
+		if id == game.VACUUM_TRUCK:
+			assert(exterior.find_children("Rolling wheel*", "Node3D", true, false).size() == 8)
+			assert(is_equal_approx(game._parked_driver_door_z(id), -4.06))
+			assert(not parked.get_child(0).visible)
+			count += 1
+			continue
 		var paint: Texture2D = panel.get_active_material(0).get_shader_parameter("paint")
 		assert(paint and maxi(paint.get_width(), paint.get_height()) <= 1024)
 		assert(not parked.get_child(0).visible)
@@ -86,6 +92,13 @@ func check_local_parking(game) -> void:
 		var exterior := parked.get_node("Parked exterior")
 		assert(not parked.get_child(0).visible)
 		var panels := exterior.get_node("Local coachwork")
+		if id == game.VACUUM_TRUCK:
+			var optics := panels.find_child("Tanker optics", true, false) as MeshInstance3D
+			var dark := optics.get_active_material(0) as ShaderMaterial
+			assert(dark and dark != game.local_bodies.finish)
+			assert(dark.get_shader_parameter("lamps") == Vector4.ZERO)
+			assert(hubs.size() == 8 and game.local_bodies.tag_axle.size() == 2)
+			continue
 		var body: MeshInstance3D = panels.find_children("*", "MeshInstance3D", true, false)[0]
 		assert(body.mesh == live.mesh)
 		var idle := body.get_active_material(0) as ShaderMaterial
@@ -172,6 +185,8 @@ func check_local_lamps(game, brake: bool, reverse: bool, indicator: int) -> void
 
 
 func check_local_steering(game, direction: int) -> void:
+	for joint: Node3D in game.local_bodies.tag_axle:
+		assert(signf(joint.rotation.y) == direction)
 	if signf(game.steering) != direction:
 		local_failure(game, "unexpected steering input %s" % game.steering)
 	var sides := {}
@@ -188,7 +203,7 @@ func check_local_steering(game, direction: int) -> void:
 	if not wheel:
 		local_failure(game, "missing steering wheel")
 		return
-	if game.local_bodies.shell.get_meta("body_key") in ["graphite", "pearl", "x5", "touring", "executive", "citrine", "patrol", "e30", "turboj", "rallyec", "medkl"]:
+	if game.local_bodies.shell.get_meta("body_key") in ["graphite", "pearl", "x5", "touring", "executive", "citrine", "patrol", "e30", "turboj", "rallyec", "medkl", "tridem"]:
 		var arms: Array = game.road_driver.get_meta("arms")
 		for i in 2:
 			var hand: Node3D = arms[i].get_node("Hand")
@@ -1350,6 +1365,11 @@ func check_driving(game) -> void:
 				printerr("Local body selection failed on ",tile.text)
 				quit(1)
 				return
+		if not local_keys.is_empty() and local_keys[run_index] == "tridem":
+			assert(game.local_bodies.shell.find_child("Tanker optics", true, false))
+			assert(game.vacuum_hose.has_node("Suction coupling"))
+			print("Driving local body tridem")
+		elif not local_keys.is_empty():
 			if local_keys[run_index] == "patrol":
 				var fitted := game.local_bodies.shell.find_child("Patrol SUV", true, false) as MeshInstance3D
 				if fitted:
@@ -2260,7 +2280,7 @@ func check_driving(game) -> void:
 			game.PUCH_DAKOTA: 2, game.POLICE_MOTORCYCLE: 2, game.HARLY: 2, game.SHOPPER: 3, game.TUK_TUK: 3, game.MOTOCROSS: 2, game.SNOWMOBILE: 8, game.MOWER: 6,
 			game.DUMPER: 6, game.REFUSE: 6, game.TIPPER: 6, game.MIXER_TRUCK: 6, game.LADDER_TRUCK: 6,
 			game.HEAVY_RECOVERY: 8, game.HOOKLIFT_TRUCK: 6, game.CONTAINER_TRUCK: 6,
-			game.BULLDOZER: 0, game.PAVER: 0, game.ROAD_MILL: 0, game.ROAD_MARKER: 7, game.VACUUM_TRUCK: 6, game.TIMBER_TRUCK: 6, game.PUMP_TRUCK: 8, game.PETERBILD: 10,
+			game.BULLDOZER: 0, game.PAVER: 0, game.ROAD_MILL: 0, game.ROAD_MARKER: 7, game.VACUUM_TRUCK: 8 if game.local_bodies.tag_axle else 6, game.TIMBER_TRUCK: 6, game.PUMP_TRUCK: 8, game.PETERBILD: 10,
 		}.get(index,4)
 		# The articulated rig owns its six independent wheel paths.
 		var rig_wheels: Array[Node3D] = []

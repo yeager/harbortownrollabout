@@ -1,6 +1,9 @@
 extends RefCounted
 
-# Optional local shells. Save IDs and driving physics stay on the host.
+# Width across the body, height above hubs and axle spacing. See the dimension audit.
+const Tridem := preload("res://scripts/local_tridem.gd")
+var tag_axle: Array[Node3D] = []
+
 # Width across the body, height above hubs and axle spacing. See the dimension audit.
 const FITS := {
 	"silverm": Vector3(1750.0/1759.0, 1.0, 4785.0/4781.0),
@@ -18,7 +21,7 @@ const BODIES := {
 	17: ["monsterst"], 21: ["gtpy", "rtea"], 27: ["rallyec"],
 	7: ["car1w", "silverm"], 19: ["classs"], 81: ["muscleb", "muscleh", "blower", "closedhood", "stripes"], 82: ["truck2"],
 	24: ["refusev"], 26: ["crew"], 53: ["vanp", "vang"],
-	30: ["wagon"], 36: ["fireiq"], 45: ["sun"], 69: ["hatch"], 72: ["slate", "executive"], 84: ["red"],
+	30: ["wagon"], 36: ["fireiq"], 39: ["tridem"], 45: ["sun"], 69: ["hatch"], 72: ["slate", "executive"], 84: ["red"],
 }
 var folder := OS.get_environment("HARBORTOWN_VEHICLE_BODIES") if OS.has_feature("editor") else ""
 # Rear elevations mapped to an 800 x 600 frame around the mesh bounds.
@@ -270,6 +273,17 @@ func _fit_trim(pivot: Node3D, groups: Array, label: String) -> MeshInstance3D:
 	return trim
 
 
+func _ensure_signals(game) -> void:
+	# Some hosts have painted tail lights without separate lamp materials.
+	# Use the same brake and reverse signals as the native lens controllers.
+	if not game.player_brake_lens:
+		game.player_brake_lens = StandardMaterial3D.new()
+		game._set_rear_lights(game.player_brake_lens, false)
+	if not game.reverse_lens:
+		game.reverse_lens = StandardMaterial3D.new()
+		game.reverse_lens.emission_energy_multiplier = 0.0
+
+
 func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	var game = city if parked_rig.is_empty() else parked_rig
 	plough_mount = null
@@ -282,6 +296,7 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	monster_wheels.clear()
 	rolling.clear()
 	controls.clear()
+	tag_axle.clear()
 	patrol_wheels.clear()
 	seat_back = 0.0
 	lens_finishes.clear()
@@ -292,6 +307,10 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 		return
 	var body := prepared if prepared else _load_shell(key)
 	if not body:
+		return
+	if key == Tridem.KEY:
+		_ensure_signals(game)
+		Tridem.fit(game, self, body)
 		return
 	var parts := body.find_children("*","MeshInstance3D",true,false)
 	if parts.is_empty():
@@ -653,14 +672,8 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 				rim.rotation.y = PI
 			pivot.add_child(rim)
 			fitted_wheel_parts.append(rim)
-	# Some hosts have painted tail lights without separate lamp materials.
-	# Use the same brake and reverse signals as the native lens controllers.
-	if not prepared and not game.player_brake_lens:
-		game.player_brake_lens = StandardMaterial3D.new()
-		game._set_rear_lights(game.player_brake_lens, false)
-	if not prepared and not game.reverse_lens:
-		game.reverse_lens = StandardMaterial3D.new()
-		game.reverse_lens.emission_energy_multiplier = 0.0
+	if not prepared:
+		_ensure_signals(game)
 	shell = body
 	shell.set_meta("body_key", key)
 	if patrol_variant:
@@ -731,7 +744,7 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 
 # Keep the selected car when the driver walks away or changes vehicles.
 # The original parked model still owns the gameplay footprint and door.
-const PARKABLE := [3, 6, 7, 8, 9, 12, 13, 19, 26, 27, 30, 45, 53, 69, 72, 81, 82, 84]
+const PARKABLE := [3, 6, 7, 8, 9, 12, 13, 19, 26, 27, 30, 39, 45, 53, 69, 72, 81, 82, 84]
 
 # Decode one nearby car at a time. Only the main thread touches the live city.
 var decoder: Thread
@@ -848,6 +861,8 @@ func _build_bay(game, id: int, packed: PackedScene) -> bool:
 	# Reuse the parked host's wheel geometry. Rebuilding the whole host here
 	# also built its interior, glazing and trim during a driving frame.
 	var parked: Node3D = game.parked_cars[id]
+	if id == game.VACUUM_TRUCK:
+		return Tridem.park(game, parked, body)
 	var host := parked.get_child(0) as Node3D
 	if not host.has_meta("bay_pivots"):
 		host.set_meta("bay_pivots", game._rig_wheels(host))
@@ -894,6 +909,10 @@ func _build_bay(game, id: int, packed: PackedScene) -> bool:
 func park(city, parked: Node3D, parked_rig: Dictionary = {}) -> void:
 	var game = city if parked_rig.is_empty() else parked_rig
 	if game.vehicle_index not in PARKABLE:
+		return
+	# The tanker includes all axles. Its independently loaded bay copy stays
+	# level and unlit even when the driver exits on a ramp or mid-turn.
+	if game.vehicle_index == city.VACUUM_TRUCK:
 		return
 	var previous := parked.get_node_or_null("Parked exterior")
 	if previous:

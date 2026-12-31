@@ -4268,6 +4268,12 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 			if vehicle_index in [HARLY, MOTOCROSS]:
 				player_half_size.x = parked_sizes[vehicle_index].x if wheel_angle == 0.0 else MopedRider.cruiser_half_width(wheel_angle)
 				moped_pose.follow_grips()
+	if not local_bodies.tag_axle.is_empty():
+		# The fourth axle steers around the centre of the two rigid axles.
+		var tag_angle := atan(tan(steering * deg_to_rad(33.0)) * (3.70 - 1.61) / (3.45 + 1.61))
+		for joint in local_bodies.tag_axle:
+			if joint.rotation.y != tag_angle:
+				joint.rotation.y = tag_angle
 	_update_porsje_steering_links()
 	driving_controls.set_controls(steering, throttle > 0, brake_held, throttle < 0 and not brake_held)
 	var wheelbase: float = VEHICLE_WHEELBASES[vehicle_index]
@@ -12544,6 +12550,8 @@ func _align_model_to_bridge(actor: Node3D, model: Node3D, wheelbase: float, whee
 	var clearance := pos.y - _surface_height(pos.x, pos.z)
 	# The middle axle of long three-axle trucks needs extra droop where a ramp meets the deck.
 	var travel := .55 if wheels.size() > 6 else .42 if wheels.size() == 6 else .09
+	if actor == ambulance and not local_bodies.tag_axle.is_empty():
+		travel = .70
 	for wheel in wheels:
 		if wheel.has_meta("equipment_wheel"):
 			continue
@@ -20514,6 +20522,8 @@ func _parked_bounds(i: int) -> AABB:
 	return parked_cars[i].transform * parked_local_bounds[i]
 
 func _parked_driver_door_z(index: int) -> float:
+	if index == VACUUM_TRUCK and parked_cars[index].has_node("Parked exterior"):
+		return -4.06
 	if index == TUK_TUK: return -.21
 	if index == GOLF_CART: return -.27
 	if index in EVERYDAY: return -.16

@@ -4,11 +4,11 @@ The local source launcher looks for a private Vehicle-body-reviews/Road director
 
 ## Replacement cards
 
-The local gallery offers 40 fitted road choices across 24 cards. All 24 cards drop their original exterior from selection when the local replacement is available. The arrow appears only when at least two choices remain. Each fitted road GLB needs a matching PNG.
+The local gallery offers 41 fitted road choices across 25 cards. All 25 cards drop their original exterior from selection when the local replacement is available. The arrow appears only when at least two choices remain. Each fitted road GLB needs a matching PNG.
 
 | Local menu | Cards |
 | --- | --- |
-| Single replacement | Ambulance, Pickup truck, Monster truck, Classic cruiser, Rally coupe, Family hatchback, Classic pickup, Sports sedan, Garbage truck, Family estate, Ladder truck, Supercar, V12 grand tourer |
+| Single replacement | Ambulance, Pickup truck, Monster truck, Classic cruiser, Rally coupe, Family hatchback, Classic pickup, Sports sedan, Garbage truck, Family estate, Ladder truck, Vacuum truck, Supercar, V12 grand tourer |
 | Multiple local choices without the original | Electric sedan, Family sedan, Fire engine, Luxury SUV, Police SUV, Track coupe, Camper van, Classic estate, Classic fastback, Farm tractor, Muscle coupe |
 
 Vehicle IDs, favorites, save files, physics and missions stay on the host. A card with no usable local pair keeps its original preview and vehicle. The original assets also supply the cockpit, equipment locker and certain winter implements. The station display and emergency response SUV use the default local patrol shell. The [parking system](#background-parking-bay-assembly) fits supported bays separately. Traffic retains its original meshes.
@@ -55,6 +55,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [citrine](#yellow-track-coupe) | 82 | 76 | 77 | 69 | 76 | 85 | 69 | Fitted six clear panes, bucket seats and the steering wheel. Refine the creased bonnet, lower arch edges and rear paint. |
 | [bluewing](#striped-track-coupe) | 85 | 76 | 84 | 68 | 78 | 80 | 68 | Separate silver and blue body. Improve the bumper highlights, stripe edges and glass. |
 | [executive](https://www.mercedes-benz-mena.com/ksa/en/services/manuals/s-class-saloon-2024-03-z223-mbux/vehicle-data/vehicle-dimensions/) | 79 | 75 | 76 | 65 | 73 | 80 | 65 | [Executive saloon](#executive-saloon). Smooth sill reflections and blend rear pillar inserts. |
+| [tridem](https://ats.no/en/item/23514) | 74 | 81 | 71 | 68 | 73 | 79 | 68 | [Four-axle vacuum truck](#four-axle-road-integration). Improve the tank edge, pipe bends and pump panel. |
 | [slate](#grey-sports-sedan) | 83 | 72 | 77 | 64 | 74 | 79 | 64 | Rebuilt arches, wheels and lamp zones. Improve opaque glazing, bonnet highlights, blank plates and the front badge recess. |
 | [hatch](#classic-red-hatchback) | 81 | 73 | 77 | 66 | 75 | 78 | 66 | Fitted split-material cross-spoke wheels and four headlights. Improve the windscreen, side opening and lower arch returns. |
 | [sun](#yellow-supercar) | 82 | 70 | 74 | 65 | 68 | 80 | 65 | Fitted working wheels and lamps. Refine the opaque windows, exhaust layout and sill. |
@@ -1045,3 +1046,11 @@ The private fixture uses the [RAC vacuum and jetting truck](https://www.rac-germ
 **Rendering cost.** Grouping the fixed hardware removed 28 visible draw calls in each of six isolated views. In the stationary Linux Radeon yard replay, visible calls fell from 5,850 to 5,794. Each run used eight alternating ABBA/BAAB groups per pose with eight warmup and twenty measured frames per block. The second run reversed the pose order and first block. The grouping experiment won 12 of 32 paired groups. Median paired changes in frame time were +0.94% and −0.46% closed, +2.39% and +3.76% open. Keep this experiment out of production. These measurements do not establish gameplay or Windows performance.
 
 Provisional scores out of 100 are shape 74, detail 81, colour 71, materials 68 and likeness 73. The service motion and visible bore improve the model. The uneven hatch edge, segmented pipe bends and blurry pump face still need work. The mechanism is operated by a test script and remains outside the selector.
+
+### Four-axle road integration
+
+The local replacement uses the existing vacuum truck card and save ID 39. The original six-wheel truck remains available without the private files. The new body carries eight rolling assemblies, twin tyres on both drive axles, counter-steering on the last axle, a raised driving position and separate lamp circuits. An independently loaded parked copy keeps the working lights off. The gallery test drove all 41 choices and prepared 19 parked replacements. Both trucks completed the yard and junction drain tests. The four-axle inlet moves both stopping targets by 0.85 m.
+
+On Linux with Godot NG 26443087b, the first bridge sweep found up to 118.55 mm of tyre contact error. Increasing the suspension travel limit from 0.55 to 0.70 m for this rig reduced the maximum below 1 mm. The test samples eight wheel centres at 233 positions in each direction on two bridges. It compares the tyre contact point to the game surface. Radeon Compatibility captures cover both ramps and a crest.
+
+The complete assembly measures 4.265 m high against a 4.65 m wash entrance. This checks the entrance predicate only. Check overhead fixtures and the painted lines separately. The cab and equipment still need surface refinement. The service hatch remains closed during driving. The earlier actuator sweep used the separate workshop fixture.
