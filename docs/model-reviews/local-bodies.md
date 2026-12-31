@@ -4,7 +4,7 @@ The local source launcher looks for a private Vehicle-body-reviews/Road director
 
 ## Replacement cards
 
-The local gallery offers 36 fitted road choices across 24 cards. All 24 cards drop their original exterior from selection when the local replacement is available. The arrow appears only when at least two choices remain. Each fitted road GLB needs a matching PNG.
+The local gallery offers 37 fitted road choices across 24 cards. All 24 cards drop their original exterior from selection when the local replacement is available. The arrow appears only when at least two choices remain. Each fitted road GLB needs a matching PNG.
 
 | Local menu | Cards |
 | --- | --- |
@@ -50,6 +50,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [crew](#crew-cab-pickup) | 79 | 70 | 72 | 61 | 71 | 77 | 61 | Working host wheels and separate lamp zones. Rebuild opaque windows, arch lips and blank plates. |
 | [pearl](#pearl-electric-sedan) | 82 | 70 | 77 | 62 | 69 | 80 | 62 | Separate silver wheels, lined arches and working lamps. Refine the opaque glazing and older rear lamp outline. |
 | [graphite](#graphite-electric-sedan) | 85 | 73 | 77 | 63 | 75 | 81 | 63 | Working bronze wheels and aligned lights. Improve opaque windows and baked reflections. |
+| [citrine](#yellow-track-coupe) | 82 | 70 | 77 | 63 | 74 | 81 | 63 | Corrected the front width and plate, fitted staggered wheels. Refine the opaque glazing, creased bonnet and rear paint. |
 | [bluewing](#striped-track-coupe) | 85 | 76 | 84 | 68 | 78 | 80 | 68 | Separate silver and blue body. Improve the bumper highlights, stripe edges and glass. |
 | [slate](#grey-sports-sedan) | 83 | 72 | 77 | 64 | 74 | 79 | 64 | Rebuilt arches, wheels and lamp zones. Improve opaque glazing, bonnet highlights, blank plates and the front badge recess. |
 | [hatch](#classic-red-hatchback) | 81 | 73 | 77 | 66 | 75 | 78 | 66 | Fitted split-material cross-spoke wheels and four headlights. Improve the windscreen, side opening and lower arch returns. |
@@ -665,3 +666,26 @@ Card 26 uses the existing pickup controls, suspension, steering and rolling trea
 The source has 4,971,602 triangles. The local exterior has 43,921 plus 1,236 triangles for the liners and chassis rails. The first fit left fragments behind the tyres. A second cut clears the complete wheel sweep and adds inner arch returns. Removed the grille and tailgate badges, plate lettering and the baked building in the rear glass. Bob still reports 254 non-manifold body edges. Keep this score provisional.
 
 Godot NG 26443087b on Linux passed 36 local gallery selections. Both pickup drivers clear the roof. The 33-degree steering sweep clears the liners and all four hub heights match their rolling radii. Across 12 fixed views the initial and revised silhouettes overlap by 98.56–99.56%. At 480 × 380, switching the headlamps changed 400 and 403 pixels, brakes 524 and 519, reverse 105 on each side and one indicator 211 on its side only. These checks cover operation and alignment. The opaque cabin still needs separate glazing.
+
+## Yellow track coupe
+
+The third body on card 13 retains the previous two choices. Use the [manufacturer drawings, page 4](https://www.press.bmwgroup.com/france/article/attachment/T0317563FR/461206#page=4) for the front and rear overhangs of 860 and 1077 mm and the tracks of 1617 and 1605 mm. The [wheel guide, page 7](https://www.bmw.com/content/dam/bmw/marketAU/bmw_com/all-models/specification_guide_2021/August/BMW_M4_Coupe_Specification_Guide-G82.pdf.asset.1629454606360.pdf#page=7) shows the dark double-spoke finish and 275/35 R19 front and 285/30 R20 rear tyres. The shared cross-spoke design approximates those wheels.
+
+The front fenders were too narrow relative to the rear. Widened the shoulders without expanding the mirrors, removed the baked wheels, installed four liners and cleared the mirrored text, badges and duplicate plate. The exterior still has opaque glass and uses the existing cockpit. Bob reports 90 non-manifold body edges. The twelve fixed camera comparisons retain 98.75–100% silhouette overlap after the changes. This measures the extent of the edit, not photographic likeness.
+
+Godot NG 26443087b on Linux passed 37 road choices from the menu. Both drivers retained hand contact and roof clearance. Checked the swept tyre volume through 33 degrees of steering, separate front and rear sizes, axle positions and restoration of the host wheels in cockpit view. At 480 × 380 the headlamps changed 452 and 453 pixels, brakes 613 and 608, reverse 60 on each side and a single indicator 144 on the selected side.
+
+### Triangle order on the yellow coupe
+
+The 4,899,252-triangle input became 41,999 body and 880 liner triangles. Compare that same fitted mesh before and after meshoptimizer vertex-cache and fetch reordering with 16-bit body indices. All triangle records match including winding, positions, normals and UVs. The file shrank from 9,166,412 to 8,914,420 bytes.
+
+Use the moving vehicle replay at 960 × 760 on Linux Radeon OpenGL Compatibility, vsync off and fixed 60 Hz simulation steps. Hold the city and move the coupe through the same 48 poses after 12 settle frames. Compare eight blocks per version per view in ABBA BAAB order repeated twice, then reverse the order in a fresh process. Values are median block means in milliseconds.
+
+| Run | View | Original | Reordered | Draws per block for both |
+|---|---|---:|---:|---:|
+| First | Rear | 11.792 | 11.040 | 148368 |
+| First | Front | 8.943 | 8.008 | 133822 |
+| Reverse | Rear | 13.479 | 12.226 | 145728 |
+| Reverse | Front | 12.831 | 11.412 | 131032 |
+
+All eight paired start and end captures matched byte for byte. Scene draw totals varied between processes, so compare only within a row. This supports retaining the optimized coupe locally. Full gameplay and Windows performance remain unmeasured.

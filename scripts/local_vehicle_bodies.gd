@@ -14,7 +14,7 @@ const FITS := {
 # Use the first installed pair on each card. Without a local pair, keep the host.
 const BODIES := {
 	0: ["medkl"], 2: ["fire", "redg9", "redx9"], 3: ["x5"],
-	6: ["e30"], 8: ["orange", "turboj"], 9: ["graphite", "pearl"], 12: ["patrol", "x5"], 13: ["wing", "bluewing"],
+	6: ["e30"], 8: ["orange", "turboj"], 9: ["graphite", "pearl"], 12: ["patrol", "x5"], 13: ["wing", "bluewing", "citrine"],
 	17: ["monsterst"], 21: ["gtpy", "rtea"], 27: ["rallyec"],
 	7: ["car1w", "silverm"], 19: ["classs"], 81: ["muscleb", "muscleh", "blower", "closedhood"], 82: ["truck2"],
 	24: ["refusev"], 26: ["crew"], 53: ["vanp", "vang"],
@@ -25,6 +25,7 @@ var folder := OS.get_environment("HARBORTOWN_VEHICLE_BODIES") if OS.has_feature(
 # Centreline shift in pixels, then brake, indicator and reverse rectangles.
 # Each rectangle gives distance from the centreline, Y from top and half extents.
 const REAR_LAMPS := {
+	"citrine": [0, Vector4(223,276,66,8), Vector4(301,247,11,13), Vector4(189,253,17,6)],
 	"bluewing": [0, Vector4(262,251,35,42), Vector4(180,259,26,30), Vector4(126,401,21,12)],
 	"closedhood": [0, Vector4(190,338,69,12), Vector4(284,338,19,10), Vector4(225,487,15,12)],
 	"blower": [0, Vector4(181,315,75,12), Vector4(283,315,23,11), Vector4(229,469,14,12)],
@@ -67,6 +68,7 @@ static func _rear_zone(rect: Vector4) -> Vector4:
 
 # Lens centre and radii on the front elevation. X spans -1 to 1, Y spans 0 to 1.
 const HEADLAMPS := {
+	"citrine": Vector4(.592,.418,.139,.035),
 	"bluewing": Vector4(.595,.434,.132,.043),
 	"closedhood": Vector4(.69,.352,.055,.048),
 	"blower": Vector4(.65,.426,.057,.046),
@@ -104,6 +106,7 @@ const HEADLAMPS := {
 	"monsterst": Vector4(.721,.551,.055,.043),
 }
 const FRONT := {
+	"citrine": Vector2(.759,.446),
 	"bluewing": Vector2(.642,.27),
 	"closedhood": Vector2(.677,.123),
 	"blower": Vector2(.62,.178),
@@ -258,7 +261,7 @@ func fit(game) -> void:
 	var fastback := key == "orange" and mesh.name == &"Orange fastback"
 	var turbo_saloon := key == "turboj" and mesh.name == &"Turbo saloon"
 	var two_door := key == "car1w" and mesh.name == &"Classic two-door"
-	var striped := key == "bluewing"
+	var track_coupe := key in ["bluewing", "citrine"]
 	var electric := key in ["graphite", "pearl"]
 	var sports_sedan := key == "slate"
 	var long_coupe := key in ["blower", "closedhood"]
@@ -267,8 +270,8 @@ func fit(game) -> void:
 	var red_coupe := key == "e30" and mesh.name == &"Red cross-spoke coupe"
 	var conversion_van := key == "vanp"
 	var medical_van := key == "medkl" and mesh.name == &"Ambulance van"
-	var replace_wheels := electric or striped or sports_sedan or hatch or turbo_saloon or fastback or two_door or red_coupe or conversion_van or medical_van
-	if electric or striped or long_coupe or sports_sedan or hatch or medium_van or red_coupe or fastback or key in ["wing", "crew"] or FITS.has(key):
+	var replace_wheels := electric or track_coupe or sports_sedan or hatch or turbo_saloon or fastback or two_door or red_coupe or conversion_van or medical_van
+	if electric or track_coupe or long_coupe or sports_sedan or hatch or medium_van or red_coupe or fastback or key in ["wing", "crew"] or FITS.has(key):
 		var fit: Vector3 = FITS.get(key, Vector3.ONE)
 		var radius: float = game.ambulance.to_local(game.player_wheels[0].global_position).y
 		body.scale = fit
@@ -291,7 +294,11 @@ func fit(game) -> void:
 				var front := hub.z < 0.0
 				shift.x = signf(hub.x) * (.87 if front else .8625) - hub.x
 				shift.z = (-1.8375 if front else 1.7405) - hub.z
-			elif striped:
+			elif key == "citrine":
+				var front := hub.z < 0
+				shift = Vector3(signf(hub.x) * (.8085 if front else .8025),
+						.33755 if front else .3395, signf(hub.z) * 1.4285) - hub
+			elif track_coupe:
 				shift = Vector3(signf(hub.x) * (.740 if hub.z < 0.0 else .745), .3266, signf(hub.z) * 1.3325) - hub
 			elif key == "wing":
 				# Centre the host steering pivots in the staggered wheel openings.
@@ -414,7 +421,7 @@ func fit(game) -> void:
 		stock.append({"piece":part,"layers":part.layers,"shadow":part.cast_shadow,
 				"notify":part.is_transform_notification_enabled()})
 	if medium_van or replace_wheels:
-		var bronze: StandardMaterial3D
+		var rim_finish: StandardMaterial3D
 		for pivot: Node3D in game.player_wheels:
 			var rim := MeshInstance3D.new()
 			if medical_van:
@@ -424,7 +431,7 @@ func fit(game) -> void:
 			elif conversion_van:
 				rim.name = "Dished van wheel"
 				rim.mesh = preload("res://scripts/conversion_van_wheel.gd").mesh()
-			elif red_coupe or hatch or electric or sports_sedan or striped:
+			elif red_coupe or hatch or electric or sports_sedan or track_coupe:
 				rim.name = "Cross-spoke wheel"
 				rim.mesh = preload("res://scripts/cross_spoke_wheel.gd").mesh()
 				if hatch:
@@ -432,16 +439,21 @@ func fit(game) -> void:
 				elif key == "pearl":
 					rim.scale = Vector3(.235 / .205, .33435 / .32, .33435 / .32)
 				elif electric:
-					if not bronze:
-						bronze = rim.mesh.surface_get_material(1).duplicate() as StandardMaterial3D
-						bronze.albedo_color = Color("efbd75")
-					rim.set_surface_override_material(1, bronze)
 					rim.scale = Vector3(.265 / .205, .354 / .32, .354 / .32)
 				elif sports_sedan:
 					rim.scale = Vector3(.275 / .205, .36 / .32, .36 / .32)
-				elif striped:
+				elif key == "citrine":
+					var front: bool = game.ambulance.to_local(pivot.global_position).z < 0
+					var radius := .33755 if front else .3395
+					rim.scale = Vector3((.275 if front else .285) / .205, radius / .32, radius / .32)
+				elif track_coupe:
 					rim.scale = Vector3(.245 / .205, .3266 / .32, .3266 / .32)
-				if hatch or electric or sports_sedan or striped:
+				if key in ["graphite", "citrine"]:
+					if not rim_finish:
+						rim_finish = rim.mesh.surface_get_material(1).duplicate() as StandardMaterial3D
+						rim_finish.albedo_color = Color("61656e") if key == "citrine" else Color("efbd75")
+					rim.set_surface_override_material(1, rim_finish)
+				if hatch or electric or sports_sedan or track_coupe:
 					rim.set_meta("stock_radius", pivot.get_meta("radius"))
 			elif two_door:
 				rim.name = "Classic steel wheel"

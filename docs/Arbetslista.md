@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit the yellow track coupe as the third body on card 13](model-reviews/local-bodies.md#yellow-track-coupe). Check staggered wheels, both drivers and lamp placement. [Reordered mesh replay](model-reviews/local-bodies.md#triangle-order-on-the-yellow-coupe) cut median block frame time 6–11% in two Linux views.
 - [x] [Integrate the crew cab pickup on road card 26](model-reviews/local-bodies.md#crew-cab-pickup). Check both drivers, rolling tyres, full steering sweep, lamp zones and city preview.
 - [x] [Fit the smaller white electric sedan](model-reviews/local-bodies.md#pearl-electric-sedan) on card 9 and check 35 road choices.
 - [ ] Match the classic pickup on card 82 to the requested square 1976 body. The current private replacement follows the rounded 1956 profile.
