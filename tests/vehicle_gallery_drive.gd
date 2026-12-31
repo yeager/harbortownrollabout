@@ -109,11 +109,12 @@ func check_winged_coupe(game, supercar: bool) -> bool:
 func local_wheels_clear(game, include_rear: bool, check_liners: bool = false, half_width: float = .1, liner_x := .45) -> bool:
 	# Enclose each spinning wheel throughout the normal +/-33 degree steering range.
 	var panels: Array = game.local_bodies.shell.find_children("*", "MeshInstance3D", true, false)
-	if panels.size() != 1 or game.front_knuckles.size() != 2:
+	if panels.is_empty() or game.front_knuckles.size() != 2:
 		return false
-	var panel: MeshInstance3D = panels[0]
 	var inverse: Transform3D = game.ambulance.global_transform.affine_inverse()
-	var faces := inverse * panel.global_transform * panel.mesh.get_faces()
+	var faces := PackedVector3Array()
+	for panel: MeshInstance3D in panels:
+		faces.append_array(inverse * panel.global_transform * panel.mesh.get_faces())
 	if faces.is_empty():
 		return false
 	var shell := TriangleMesh.new() if check_liners else null
@@ -1087,7 +1088,11 @@ func check_driving(game) -> void:
 					return
 			var hatch := local_keys[run_index] == "hatch"
 			var sports_sedan := local_keys[run_index] == "slate"
-			var fitted_car := sports_sedan or saloon or two_door or red_coupe or hatch
+			var fastback := local_keys[run_index] == "orange" and game.local_bodies.shell.find_child("Orange fastback", true, false) != null
+			if fastback:
+				var panel := game.local_bodies.shell.find_child("Orange fastback", true, false) as MeshInstance3D
+				assert(absf(panel.get_aabb().size.x - 1.690) < .001 and absf(panel.get_aabb().end.y - 1.419) < .001)
+			var fitted_car := sports_sedan or fastback or saloon or two_door or red_coupe or hatch
 			var tyre_width := .232 if conversion_van else (.205 if red_coupe else .175)
 			var tyre_diameter := .73 if conversion_van else .64
 			if fitted_ambulance:
@@ -1122,6 +1127,8 @@ func check_driving(game) -> void:
 						expected = Vector2(.706 if hub.z < 0.0 else .7165, 1.281)
 					elif two_door:
 						expected = Vector2(.710 if hub.z < 0.0 else .675, 1.32)
+					elif fastback:
+						expected = Vector2(.7185 if hub.z < 0.0 else .720, 1.2585)
 					elif saloon:
 						expected = Vector2(.705 if hub.z < 0.0 else .715, 1.2365)
 					elif local_keys[run_index] == "classs":
@@ -1269,7 +1276,7 @@ func check_driving(game) -> void:
 						quit(1)
 						return
 					for rim in game.local_bodies.fitted_wheel_parts:
-						if hatch or sports_sedan:
+						if hatch or sports_sedan or fastback:
 							var relative: Transform3D = game.ambulance.global_transform.affine_inverse() * rim.global_transform
 							assert(relative.basis.x.x * relative.origin.x > 0.0)
 						if not van and not check_fitted_wheel(game, rim, tyre_width, tyre_diameter):

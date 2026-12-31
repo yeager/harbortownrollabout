@@ -234,6 +234,7 @@ func fit(game) -> void:
 	# Scale the shell about hub height and move the steering carriers with the arches.
 	# Earlier panel van shells still have the camper's short wheelbase.
 	var medium_van := key == "vang" and mesh.name == &"Medium panel van"
+	var fastback := key == "orange" and mesh.name == &"Orange fastback"
 	var turbo_saloon := key == "turboj" and mesh.name == &"Turbo saloon"
 	var two_door := key == "car1w" and mesh.name == &"Classic two-door"
 	var sports_sedan := key == "slate"
@@ -241,8 +242,8 @@ func fit(game) -> void:
 	var red_coupe := key == "e30" and mesh.name == &"Red cross-spoke coupe"
 	var conversion_van := key == "vanp"
 	var medical_van := key == "medkl" and mesh.name == &"Ambulance van"
-	var replace_wheels := sports_sedan or hatch or turbo_saloon or two_door or red_coupe or conversion_van or medical_van
-	if sports_sedan or hatch or medium_van or red_coupe or key == "wing" or FITS.has(key):
+	var replace_wheels := sports_sedan or hatch or turbo_saloon or fastback or two_door or red_coupe or conversion_van or medical_van
+	if sports_sedan or hatch or medium_van or red_coupe or fastback or key == "wing" or FITS.has(key):
 		var fit: Vector3 = FITS.get(key, Vector3.ONE)
 		var radius: float = game.ambulance.to_local(game.player_wheels[0].global_position).y
 		body.scale = fit
@@ -263,6 +264,9 @@ func fit(game) -> void:
 				# Centre the host steering pivots in the staggered wheel openings.
 				shift.x = signf(hub.x) * (.815 if hub.z < 0.0 else .791) - hub.x
 				shift.z = signf(hub.z) * 1.2285 - hub.z
+			elif fastback:
+				shift.x = signf(hub.x) * (.7185 if hub.z < 0.0 else .720) - hub.x
+				shift.z = signf(hub.z) * 1.2585 - hub.z
 			elif turbo_saloon:
 				shift.x = signf(hub.x) * (.705 if hub.z < 0.0 else .715) - hub.x
 			elif red_coupe:
@@ -395,7 +399,7 @@ func fit(game) -> void:
 			elif two_door:
 				rim.name = "Classic steel wheel"
 				rim.mesh = preload("res://scripts/classic_steel_wheel.gd").mesh()
-			elif turbo_saloon:
+			elif turbo_saloon or fastback:
 				rim.name = "Turbo alloy and tyre"
 				rim.mesh = preload("res://scripts/turbo_saloon_wheel.gd").mesh()
 			else:

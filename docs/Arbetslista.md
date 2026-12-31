@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Refit the orange fastback](model-reviews/local-bodies.md#orange-fastback). Verify assembled dimensions, steering clearance, lamp views and shell loading.
 - [x] [Compare two junction filters](test-reviews/traffic-lane-scan-20261227.md#junction-filtering-trials). Keep the shared parked list after reversed-order traffic tests.
 - [x] [Repair the blue pickup paint](model-reviews/local-bodies.md#blue-pickup-paint) and match the rim finish. Verify dusk lighting, shell loading and both course variants.
 - [x] [Fit the optional grey sports sedan](model-reviews/local-bodies.md#grey-sports-sedan) on card 72. Check both drivers, lamps, steering and rendering cost.

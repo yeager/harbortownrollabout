@@ -29,7 +29,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [gtpy](https://www.fendt.com/at/landmaschinen/traktoren/fendt-700-vario-gen6) | 74 | 72 | 78 | 67 | 69 | 76 | 67 | [Glazed cab](#green-tractor-cab) and [winter equipment](#green-tractor-in-winter). Refine the lower doors and linkage surfaces. |
 | [medkl](https://www.regionstockholm.se/nyheter/2025/07/laget-i-ambulanssjukvarden3/) | 75 | 72 | 80 | 63 | 74 | 77 | 63 | [Straightened the side checks, recut arches and fitted eight-lug wheels](#ambulance-van). Refine the arch lips, small lettering and opaque windows. |
 | [fire](https://salabrand.se/slackraddningsbil-typ-bas-4-levererad-till-ornskoldsviks-raddningstjanst/) | 77 | 68 | 80 | 62 | 72 | 70 | 62 | Restored silver shutters. Fit moving locker doors. |
-| [orange](https://www.jpfrazier.com/vehicles/1006/1991-saab-900-turbo-convertible) | 76 | 69 | 77 | 61 | 72 | 69 | 61 | Separate raised rear lenses. Refine window openings. Reference covers lamp family only. |
+| [orange](https://www.jpfrazier.com/vehicles/1006/1991-saab-900-turbo-convertible) | 80 | 74 | 77 | 64 | 75 | 76 | 64 | [Fitted alloy wheels and arch liners](#orange-fastback). Refine window openings, windscreen and overhangs. The linked convertible covers the lamp family only. |
 | [x5](https://www.press.bmwgroup.com/united-kingdom/photo/detail/P90400100/BMW-X5M) | 78 | 67 | 72 | 62 | 74 | 69 | 62 | Lowered driver. Smooth rippled trim. |
 | [patrol](https://commons.wikimedia.org/wiki/File:Stockholm,_Polis_31-9340_Volvo.jpg) | 78 | 70 | 78 | 63 | 74 | 68 | 63 | Corrected grille. Repair side markings and glass. |
 | [red](https://www.iconicauctioneers.com/1995-bmw-850-csi-rec12760-1-silverston-0823) | 80 | 72 | 78 | 64 | 76 | 72 | 64 | Rebuilt light clusters and lowered driver. Improve opaque windows. |
@@ -436,6 +436,18 @@ Two Linux Mesa Compatibility runs on the AMD integrated GPU used four fixed view
 | Night | 8.28 | 8.55 |
 
 The new model added 20–24 draws. The cab is a visual improvement with a cost in two views. These measurements do not establish an overall frame rate gain or Windows performance.
+
+## Orange fastback
+
+The [hatchback dimensions on page 1](https://z90.pl/saab/pdf/SAAB%20900%2079-88/0%20-%20Technical%20Data.pdf?download=1) set the roof height, width, wheelbase and front and rear tracks. The [three-door photos](https://www.usedcarsaustin.com/vehicle/used-1983-saab-900-turbo-sedan-3dr-sedan-turbo-5-spd-5180936) and [period alloy reference](https://www.caranddriver.com/news/a46343396/1978-saab-99-turbo-bring-a-trailer-auction/) inform the profile and wheel design. Exact year and trim remain uncertain.
+
+The local card 8 variant now uses the shared stepped alloy wheels instead of the flat host faces. Only the revised shell opts in. The private model has smoother door normals, four recessed wheel housings and smaller texture maps. The first lining left jagged openings. The second trim widened the car to 1,708 mm. Recessing the wings under the lip brought it to 1,690 mm. The assembled car measures 4,453 × 1,690 × 1,419 mm with 2,517 mm between axles and tracks of 1,437 and 1,440 mm. Length is still 234 mm short. The driver appears low through the side opening and the windscreen highlights remain uneven.
+
+Godot NG 26443087b on AMD Linux, Compatibility via llvmpipe. Compared twelve fixed views at 960 × 760 including two lamp views, two wheel crops and two reserved oblique views. OpenCV silhouette overlap with the previous model was 89.2–95.9%, including 95.1% and 95.8% in the reserved views. These measure the extent of the reshape, not photographic likeness. The GLB validator found no errors and warned about runtime tangent generation.
+
+The local gallery scenario passed all 30 drives, including a 5 mm clearance margin through ±33 degrees of steering against the shell and rear light clusters. Stock and fitted speeds matched after one second and at peak over 360 steps in gentle and normal driving.
+
+The file shrank from 13,646,804 to 8,030,840 bytes. Two headless runs timed _load_shell on CPUs 0–7 and 16–23. After one warmup per model, alternate ABBA BAAB for 12 loads each and reverse the order for the second run. Median load times fell from 111.95 to 57.86 ms and from 111.14 to 57.30 ms. This measures local shell loading only. Gameplay FPS and Windows performance remain unverified.
 
 ## Turbo saloon wheels
 
