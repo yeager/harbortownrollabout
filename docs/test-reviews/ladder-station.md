@@ -130,3 +130,16 @@ The two groups saved 120 draws per frame in every pair. Start and end images fro
 For a sensitivity check, resample six eight-block cycles with replacement within each order and view, retaining paired timings. Over 10,000 resamples with NumPy default_rng seed 744, local first then stock, the middle 95% of FPS changes ranged from −2.81% to +6.25% and −2.36% to +16.12% respectively. The draw reduction is consistent. These measurements do not establish a reliable FPS gain beyond the captured runs.
 
 Stock and local rescues passed, including the separate instanced rescue test over two cycles. Three local rescue frames matched pixel for pixel before, during and after deployment on llvmpipe. Mixer grouping, locker clearance, finishes and all 25 local driving checks passed. The checked-in replay completed 96 blocks with its image assertions enabled.
+
+### Hidden bar notifications
+
+Keep both stowed groups active in the driving replay. Toggle only the 62 hidden sources with `part.set_notify_transform(not disabled)` before settling each block. On Linux with Godot NG 26443087b and AMD integrated graphics at 960 × 760, repeat ABBA BAAB three times per view and reverse the order in a second process. Allow 12 settling frames and measure 48 moving frames per block. [All 96 blocks](ladder-notifications.csv) have equal draw totals within each view. Start and end captures matched byte for byte.
+
+| Run and view | Normal mean ms | Disabled mean ms | Faster pairs out of 12 |
+|---|---:|---:|---:|
+| First 0 | 13.345 | 13.315 | 8 |
+| First 1 | 18.698 | 18.192 | 7 |
+| Reverse 0 | 34.838 | 35.736 | 5 |
+| Reverse 1 | 44.157 | 53.217 | 3 |
+
+The reverse run overlapped other local work and had much higher variance. Neither view showed a repeatable gain. Keep notifications unchanged. This test used the stock truck and gives no Windows result.

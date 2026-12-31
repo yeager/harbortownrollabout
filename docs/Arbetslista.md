@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Rebuild the local ladder truck shutters and deck](model-reviews/local-bodies.md#ladder-truck-rescue). Check the rescue cycle, menu and eight fixed views.
+- [x] [Test transform notifications on hidden ladder bars](test-reviews/ladder-station.md#hidden-bar-notifications). Keep the existing behaviour after inconsistent timings.
 - [x] [Skip render updates for permanently hidden emergency vehicle geometry](test-reviews/hidden-emergency-geometry.md). Compare both flight paths and the response SUV on Linux.
 - [x] [Rebuild the vintage tractor wheels](model-reviews/local-bodies.md#vintage-tractor-wheels). Check tyre continuity, separate materials, steering, cockpit restoration and the menu preview.
 - [x] [Fit the police SUV variants and review local exterior markings](model-reviews/local-bodies.md#police-suv-variants-and-exterior-markings). Check the station, response traffic, gallery previews and steering.

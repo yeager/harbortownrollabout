@@ -22,7 +22,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [monsterst](https://bigfoot-4x4.myshopify.com/pages/bigfoot-19) | 72 | 69 | 80 | 62 | 61 | 72 | 61 | [Recessed rims and corrected width](#blue-pickup-rims). Check the tall cab and distorted graphics. |
 | [redx9](https://via.tt.se/pressmeddelande/537473/vagassistans-i-stockholm-firar-20-ar) | 75 | 72 | 80 | 64 | 68 | 66 | 64 | [Rebuilt the rear as a roadside warning board](#roadside-warning-board). Still shares fire service tasks. Clean the cab markings and panel seams. |
 | [redg9](https://www.flickr.com/photos/34249366%40N03/8715311203/) | 72 | 71 | 79 | 63 | 70 | 67 | 63 | [Restored lettering and lockers](#us-pumper-side-panels). Refine the pump controls and window seals. |
-| [fireiq](https://salabrand.se/leverans-av-stegbil-typ-magirus-m32l-as-till-raddningstjanst-sydost-kalmar/) | 73 | 68 | 78 | 60 | 69 | 76 | 60 | [Fitted a working ladder, basket and six wheel openings](#ladder-truck-rescue). Refine the roof edge, shutter textures and deck fittings. |
+| [fireiq](https://salabrand.se/leverans-av-stegbil-typ-magirus-m32l-as-till-raddningstjanst-sydost-kalmar/) | 73 | 76 | 78 | 68 | 71 | 76 | 68 | [Fitted aluminium shutters and a divided deck](#ladder-truck-rescue). Smooth the roof corners and straighten the painted checks over the rear wheels. |
 | [rallyec](#rally-coupe-wheel-houses) | 77 | 74 | 77 | 63 | 68 | 70 | 63 | Closed the wheel houses and restored door numbers. Repair the wing edge and opaque glazing. |
 | [e30](https://player.hu/auto-motor-2/bmw-m3-e30-sport-evolution-1990-red) | 78 | 68 | 74 | 63 | 76 | 77 | 63 | [Fitted cross-spoke wheels and liners](#red-coupe-wheels). Refine faceted arch lips, rippled sills and [paint](#red-coupe-paint) highlights. |
 | [combine](https://www.claas.com/fr-fr/machines-agricoles/moissonneuses-batteuses/trion-600) | 77 | 72 | 81 | 70 | 68 | 81 | 68 | [Rebuilt side covers](#combine-side-covers) with clean returns and matching enamel. Check the grain tank and rear running gear. |
@@ -200,6 +200,10 @@ Compared five daylight views and two additional evening angles with fixed camera
 Blender validated the delivered mesh. All 25 local driving cases passed. Regenerated the 256 × 105 menu image with the fitted wheels and verified switching away and back on card 6. The provisional score moves from 55 to 59, limited by detail.
 
 ## Ladder truck rescue
+
+The [Kalmar truck](https://salabrand.se/leverans-av-stegbil-typ-magirus-m32l-as-till-raddningstjanst-sydost-kalmar/) informed the side markings and the [Schlaubetal delivery](https://www.magirusgroup.com/de/en/serving-heroes/deliveries/detail/delivery/m32l-as-for-brandenburg-schlaubetal-08-2023/) informed the deck and equipment compartments. The private body now has four ribbed shutters with grab bars, steps, deck panels, marker inserts and roof ribs. Removed mirrored lettering from the cab. The aluminium uses a separate vertex-coloured surface so the lamp shader stays on the paint. This adds 3,576 triangles to the original 22,812. The GLB validator reported zero errors and one generated tangent space warning.
+
+Eight fixed-camera Linux comparisons with the ladder mounted showed silhouette overlap of 97.9–100% against the previous body. This measures shape preservation only. The new hardware improves detail and the material score rises from 60 to 68. The roof edge remains square and parts of the original rear chequer pattern are warped. Updated card 36 and drove all 26 local choices. The rescue scenario passed with both stock and local bodies, including deployment, stowing and replay. No frame rate claim for the new mesh.
 
 The [Magirus three-axle reference](https://interschutz.magirusgroup.com/en/products/m42l-as-sc) shows the rescue cage above the cab, open metal truss, rear turntable and tandem axle layout. Use it for proportions and materials. The game version is shorter and has a crew cab.
 

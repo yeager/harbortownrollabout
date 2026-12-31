@@ -156,6 +156,15 @@ func check_ladder_exterior(game, deployed: bool) -> void:
 	if game.local_bodies.shell:
 		game.local_bodies.update(game)
 		assert(game.local_bodies.shell.visible == (articulated or not deployed))
+		if articulated:
+			var chassis: MeshInstance3D = game.local_bodies.shell.find_child("Aerial chassis", true, false)
+			assert(chassis and chassis.is_visible_in_tree())
+			assert(chassis.get_active_material(0) == game.local_bodies.finish)
+			# Earlier articulated bodies have only the painted surface.
+			if chassis.mesh.get_surface_count() > 1:
+				var shutters := chassis.get_active_material(1) as StandardMaterial3D
+				assert(shutters and shutters == chassis.mesh.surface_get_material(1))
+				assert(shutters.vertex_color_use_as_albedo and shutters.metallic > 0.0)
 	var groups: Array = model.get_meta(job.ROAD_GROUPS, [])
 	var total := 0
 	for group: MultiMeshInstance3D in groups:
