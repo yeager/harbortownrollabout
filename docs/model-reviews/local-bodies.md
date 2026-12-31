@@ -637,3 +637,13 @@ Seven private exports remain outside the game. These provisional exterior scores
 The initial review meshes had 261,042 to 664,122 triangles each. Reducing them to roughly 120,000 with permissive meshoptimizer collapses introduced dark streaks on the dozer blade and hauler. Protecting vertices with UV discontinuities removed those streaks. Rotating C’s node translation together with its geometry raised its minimum silhouette overlap from 98.565% to 99.738%. This measures agreement with the first review mesh across four fixed views, not resemblance to a real machine.
 
 Godot NG 26443087b on Linux with eight llvmpipe workers in Compatibility at 960 × 760 alternated the isolated meshes in ABBA BAAB order. Each oblique block settled for three frames and measured eight. Across 224 frames per version the mean fell from 48.09 to 21.99 ms. C used a separate paired run after the translation fix. These numbers do not establish driving or Windows performance.
+
+## Road lights and cockpit checks
+
+All 34 fitted choices on 23 road cards now support a driver camera. The ambulance, police SUV, track coupe, monster truck, family hatchback and family sedan previously lacked this option. Switching views now changes the fitted exterior and host cockpit together. The dashboard and steering rig come from the host. This does not open or rebuild the opaque cabin of a downloaded exterior.
+
+Eight choices on IDs 69, 72, 81, 82 and 84 previously projected a single dipped beam from between the lamps. Their host lens mesh combines two separate parts. At load time each half now supplies a centre in vehicle coordinates. Single central lamps retain their original centre.
+
+On AMD Linux with Godot NG 26443087b the local vehicle gallery scenario drove all 34 choices, checking visible rolling tyres, front steering, steering-wheel rotation, dipped beams, brake, reverse and signal states and both driver cameras. With private assets disabled the gallery passed 86 road IDs and three special activities. The everyday car scenario reported zero failures. Twelve 960 × 760 cockpit views covered both drivers on the six newly enabled cards. The startup overlay temporarily overlaps the lower wheel in some views.
+
+For each choice a separate graphical check isolated the fitted body and compared front off/on and rear off/brake/reverse/right signal frames. At 480 × 380, each expected half had at least 26 pixels differing by more than 28 channel levels. The right signal left the opposite half unchanged at that threshold. This measures working visible light zones, without certifying exact correspondence to the real lenses or full vehicle accuracy.

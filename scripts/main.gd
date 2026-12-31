@@ -779,7 +779,7 @@ var spreader_audio: AudioStreamPlayer3D
 var spreader_button: Button
 var spreader_enabled := true
 const SPREADER_EDGE := Vector3(1.72,0,-3.18)
-const DRIVER_VIEW_VEHICLES := TOURING_CARS + [MOTOCROSS, TRAIL_BUGGY, TUK_TUK, HARLY, DUMPER, CONTAINER_TRUCK, SANDCAT, HOOKLIFT_TRUCK, HEAVY_RECOVERY, PORSJE_917, MAYBAR, AVENTARO, TURBO_86, 1, 2, 3, TAXI, PUCH_DAKOTA, FOOD_TRUCK, ICE_CREAM, SNOWMOBILE, FARM_TRACTOR, BUS, REFUSE, QUATTRO, GULLWING, FAMILY_ESTATE, CLASSIC_FASTBACK, ELECTRIC_SEDAN, VOVLO_434, CLASSIC_CRUISER, MINI_CABRIO, CLASSIC_ESTATE, SPORT_SEDAN, A_TRACTOR, MULTUM, DAM_PICKUP, CHEVRAY_G20, FOORD_T, TIPPER, MIXER_TRUCK, LADDER_TRUCK, WILLIS_JIP, PAVER, ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, SYBERTRAK, MATREX, AIRSTRIM, CONTINENTALE, BUCKET_TRUCK]
+const DRIVER_VIEW_VEHICLES := TOURING_CARS + [0, XC60_POLICE, PORSCHE, MONSTER_TRUCK, 69, 72, MOTOCROSS, TRAIL_BUGGY, TUK_TUK, HARLY, DUMPER, CONTAINER_TRUCK, SANDCAT, HOOKLIFT_TRUCK, HEAVY_RECOVERY, PORSJE_917, MAYBAR, AVENTARO, TURBO_86, 1, 2, 3, TAXI, PUCH_DAKOTA, FOOD_TRUCK, ICE_CREAM, SNOWMOBILE, FARM_TRACTOR, BUS, REFUSE, QUATTRO, GULLWING, FAMILY_ESTATE, CLASSIC_FASTBACK, ELECTRIC_SEDAN, VOVLO_434, CLASSIC_CRUISER, MINI_CABRIO, CLASSIC_ESTATE, SPORT_SEDAN, A_TRACTOR, MULTUM, DAM_PICKUP, CHEVRAY_G20, FOORD_T, TIPPER, MIXER_TRUCK, LADDER_TRUCK, WILLIS_JIP, PAVER, ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, SYBERTRAK, MATREX, AIRSTRIM, CONTINENTALE, BUCKET_TRUCK]
 const SLED_SEAT_Z := .05
 const SHARED_WORK_TRUCK_CAB := [CONTAINER_TRUCK, ROAD_MARKER, VACUUM_TRUCK, TIMBER_TRUCK, PUMP_TRUCK, BUCKET_TRUCK]
 const MopedRider := preload("res://vehicles/moped_rider.gd")
@@ -21679,6 +21679,7 @@ func _change_seat() -> void:
 		walker.rotation.y = ambulance.rotation.y
 		walker.visible = true
 		cockpit_view = false
+		local_bodies.update(self)
 		ambulance.visible = false
 		headlight_flash.reset()
 		_update_player_high_beams()
@@ -31505,6 +31506,23 @@ func _batch_hatchback_trim() -> void:
 	if not parts.is_empty():
 		preload("res://scripts/parked_vehicle_batch.gd").build(body, "", [], false, true, parts, "Fixed hatchback trim")
 
+# Some car exports batch both optical lenses into one mesh. Resolve each
+# half once during loading so the beams originate at the lamps, not the grille.
+func _paired_lens_centers(lens: MeshInstance3D) -> Array[Vector3]:
+	var local := ambulance.global_transform.affine_inverse() * lens.global_transform
+	var halves: Array[AABB] = [AABB(), AABB()]
+	var found := [false, false]
+	for surface in lens.mesh.get_surface_count():
+		for vertex: Vector3 in lens.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
+			var point := local * vertex
+			var index := int(point.x > 0.0)
+			halves[index] = halves[index].expand(point) if found[index] else AABB(point, Vector3.ZERO)
+			found[index] = true
+	if not found[0] or not found[1] or halves[0].end.x > -.1 or halves[1].position.x < .1:
+		return []
+	return [halves[0].get_center(), halves[1].get_center()]
+
+
 func _load_vehicle_model() -> void:
 	if wash_hall.mist.visible: _stop_wash()
 	if dumper_vehicle != null:
@@ -32159,6 +32177,12 @@ func _load_vehicle_model() -> void:
 		var lens_pattern: String = "Headlight lens*" if vehicle_index in SEAT_ANCHOR_DRIVERS else {ICE_CREAM:"Headlight lens*", DOCTOR_CAR:"Clear curved headlamp lens*", PETERBILD:"Peterbild dipped beam lens*", CONTAINER_TRUCK:"Clear headlamp cover*", PORSJE_917:"Headlamp optical lens*", MAYBAR:"Maybar dipped beam lens*", 2:"Swept transparent headlamp cover*", TAXI:"Estate Dipped beam bulb*", ELECTRIC_SEDAN:"Headlight lens*", PORSCHE:"Headlight lens*", SNOWMOBILE:"Headlight strip*", FARM_TRACTOR:"Projector lens*", SHOPPER:"Headlight lens*", REFUSE:"Headlight lens*", BUS:"Bus headlight lens*", DAM_PICKUP:"Projector lens*", QUATTRO:"Headlight lens*", A_TRACTOR:"Headlight lens*", MINI_CABRIO:"Projector lens*", MONSTER_TRUCK:"Headlight lens*", MULTUM:"Lower headlight lens*", VOVLO_434:"Headlight lens*", FAMILY_ESTATE:"Headlight lens*", TIPPER:"Projector headlight*", HOOKLIFT_TRUCK:"Projector headlight*", GULLWING:"Headlight lens*", MIXER_TRUCK:"Mixer headlamp outer lens*", LADDER_TRUCK:"Headlamp projector lens*", CONTINENTALE:"Headlamp lens*", MATREX:"Swept headlamp lens*", AIRSTRIM:"Swept headlamp lens*", HUNTSMAN:"Convex lamp lens*", CHEVRAY_G20:"Headlamp lens*", SYBERTRAK:"Headlamp lens*", HEAVY_RECOVERY:"Heavy headlamp clear cover*"}[vehicle_index]
 		var lenses := vehicle_model.find_children(lens_pattern, "MeshInstance3D", true, false)
 		for lens: MeshInstance3D in lenses:
+			if lenses.size() == 1 and (vehicle_index in EVERYDAY or vehicle_index in TOURING_CARS):
+				var centers := _paired_lens_centers(lens)
+				if not centers.is_empty():
+					for origin in centers:
+						beam_origins.append(origin + Vector3.FORWARD * .035)
+					continue
 			var center := ambulance.to_local(lens.to_global(lens.get_aabb().get_center()))
 			if vehicle_index != BUS or absf(center.x) > .89:
 				beam_origins.append(center + Vector3.FORWARD * .035)
@@ -34490,12 +34514,14 @@ func _toggle_camera_view() -> void:
 	elif vehicle_index in DRIVER_VIEW_VEHICLES:
 		cockpit_look = Vector2.ZERO
 		cockpit_view = not cockpit_view
+		local_bodies.update(self)
 	else:
 		return
+	# Restore the stock seat and driver pose before sampling the eye position.
+	_refresh_ui()
 	_update_camera(0,true)
 	if vehicle_index == PAVER:
 		_update_mission_marker()
-	_refresh_ui()
 	get_viewport().gui_release_focus()
 
 func _set_tram_cab_driver_visible(show_driver: bool) -> void:
@@ -35172,6 +35198,21 @@ func _frame_camera(delta: float, snap_to_car: bool) -> void:
 				camera.global_position = road_driver.get_node("Face").to_global(Vector3(0, .0139, -.1073))
 				camera.fov = 75
 				pitch = -1.6225
+			0, XC60_POLICE, PORSCHE, MONSTER_TRUCK:
+				# Keep the hub in view below the horizon, clear of the low roof headers.
+				var eye: Vector3
+				match vehicle_index:
+					0: eye = Vector3(-.50, 1.86, -.915)
+					XC60_POLICE: eye = Vector3(-.43, 1.46, -.21)
+					PORSCHE: eye = Vector3(-.356, 1.04, .05)
+					MONSTER_TRUCK: eye = Vector3(0, 3.26, .055)
+				camera.global_position = ambulance.to_global(eye)
+				camera.fov = 78
+				pitch = -1.32
+			69, 72:
+				camera.global_position = road_driver.get_node("Face").to_global(Vector3(0, .0139, -.1073))
+				camera.fov = 82
+				pitch = -2.05
 			TUK_TUK, TRAIL_BUGGY, PERFORMANCE_4X4, MUSCLE_COUPE, CLASSIC_PICKUP, TRAIL_SUV, GRAND_TOURER, STAINLESS_COUPE, SANDCAT:
 				camera.global_position = road_driver.get_node("Face").to_global(Vector3(0, .0139, -.1073))
 				camera.fov = 74
@@ -39435,8 +39476,9 @@ func _resume_road_checkpoint() -> void:
 	if fleet_staged:
 		_finalize_fleet_restore(staged_fleet)
 		fleet_apron.restore(self)
-	_update_camera(0.0, true)
+	local_bodies.update(self)
 	_refresh_ui()
+	_update_camera(0.0, true)
 	if road_checkpoint.has("radio") and radio_button.visible:
 		var station: Dictionary = road_checkpoint.radio
 		radio_enabled = station.enabled

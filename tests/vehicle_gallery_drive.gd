@@ -16,6 +16,96 @@ func visible_wheel(pivot: Node3D) -> bool:
 	return false
 
 
+# The gallery drives synchronously, so flush the same body update as _process
+# after each input change. Keep checking the fleet if one variant fails.
+var local_failures := 0
+
+func local_failure(game, problem: String) -> void:
+	local_failures += 1
+	printerr("Local body ", game.vehicle_index, "/", game.local_bodies.selected[game.vehicle_index], " ", problem)
+
+
+func check_local_headlights(game) -> void:
+	# Several hosts batch both lenses in a single mesh. A beam at the
+	# combined bounding-box centre would light the road from the grille.
+	var sides := {}
+	for beam: SpotLight3D in game.headlights:
+		var origin: Vector3 = game.ambulance.to_local(beam.global_position)
+		if origin.z < 0 and absf(origin.x) > .1:
+			sides[signf(origin.x)] = true
+	if not sides.has_all([-1.0, 1.0]):
+		local_failure(game, "expected dipped beams on both sides, got %d beams" % game.headlights.size())
+	var previous_time: int = game.time_mode
+	for night in [true, false]:
+		game.time_mode = 1 if night else 0
+		game._update_daylight(0)
+		game.local_bodies.update(game)
+		var beam_energy: float = game.local_bodies.finish.get_shader_parameter("front_beam")
+		if (beam_energy > 0) != night or not game.headlights.all(
+				func(beam: SpotLight3D): return beam.is_visible_in_tree() == night and (beam.light_energy > 0) == night):
+			local_failure(game, "dipped beams and fitted headlights must follow daylight")
+	game.time_mode = previous_time
+	game._update_daylight(0)
+	game.local_bodies.update(game)
+
+
+func check_local_lamps(game, brake: bool, reverse: bool, indicator: int) -> void:
+	var bodies = game.local_bodies
+	bodies.update(game)
+	var lamps: Vector4 = bodies.finish.get_shader_parameter("lamps")
+	if not bodies.shell.is_visible_in_tree() or (lamps.x < 2.39 if brake else lamps.x >= 1.0) \
+			or (lamps.y < 1.99 if reverse else lamps.y > 0) or lamps.z != indicator:
+		local_failure(game, "expected brake=%s reverse=%s indicator=%d, got %s" % [brake, reverse, indicator, lamps])
+	for lens in bodies.lens_finishes:
+		if lens.get_shader_parameter("lamps") != lamps:
+			local_failure(game, "rear lens did not follow the body lamps")
+
+
+func check_local_steering(game, direction: int) -> void:
+	if signf(game.steering) != direction:
+		local_failure(game, "unexpected steering input %s" % game.steering)
+	var sides := {}
+	for pivot: Node3D in game.player_wheels:
+		var joint := pivot.get_parent() as Node3D
+		if joint not in game.front_knuckles:
+			continue
+		var hub: Vector3 = game.ambulance.to_local(pivot.global_position)
+		if hub.z < 0 and visible_wheel(pivot) and is_equal_approx(joint.rotation.y, -game.steering * deg_to_rad(33)):
+			sides[signf(hub.x)] = true
+	if not sides.has_all([-1.0, 1.0]):
+		local_failure(game, "both visible front tyres must follow steering %s" % game.steering)
+	var wheel: Node3D = game.cabin_wheel
+	if not wheel:
+		local_failure(game, "missing steering wheel")
+		return
+	var turn: Basis = game.cabin_wheel_rest_basis.inverse() * wheel.basis
+	var angle := turn.get_rotation_quaternion().get_angle()
+	if direction == 0:
+		if angle > .001:
+			local_failure(game, "steering wheel did not centre")
+	elif angle < .01 or turn.get_rotation_quaternion().get_axis().dot(game.cabin_wheel_axis) * direction > -.99:
+		local_failure(game, "steering wheel did not follow steering %s" % game.steering)
+
+
+func check_local_cabin(game, character: String) -> void:
+	var wheel: Node3D = game.cabin_wheel
+	if not wheel or game.local_bodies.shell.is_visible_in_tree():
+		local_failure(game, "missing cockpit or obstructing exterior for " + character)
+		return
+	var eye: Vector3 = game.ambulance.to_local(game.camera.global_position)
+	var hub: Vector3 = game.ambulance.to_local(wheel.global_position)
+	if eye.y <= hub.y or eye.z <= hub.z or absf(eye.x - hub.x) > .15:
+		local_failure(game, "%s camera at %s is not behind the steering wheel at %s" % [character, eye, hub])
+	var parts := wheel.find_children("*", "MeshInstance3D", true, false)
+	if wheel is MeshInstance3D:
+		parts.append(wheel)
+	for part: MeshInstance3D in parts:
+		if part.mesh and part.is_visible_in_tree() and (part.layers & game.camera.cull_mask) \
+				and (part.global_transform * part.get_aabb()).size.length() > .2:
+			return
+	local_failure(game, "no visible steering rim for " + character)
+
+
 func check_permanent_shell(host: Node3D, shell: Node3D) -> void:
 	assert(shell and host.is_ancestor_of(shell))
 	var hidden := 0
@@ -1496,6 +1586,8 @@ func check_driving(game) -> void:
 				quit(1)
 				return
 		game.start_button.pressed.emit()
+		if not local_keys.is_empty():
+			check_local_headlights(game)
 		if index == game.FARM_TRACTOR and not local_keys.is_empty() and local_keys[run_index] == "gtpy":
 			var cab := game.local_bodies.shell.find_child("Panorama tractor", true, false) as MeshInstance3D
 			if cab and not check_driver_glazing(game, cab, "Steering wheel"):
@@ -1858,7 +1950,8 @@ func check_driving(game) -> void:
 			quit(1)
 			return
 		if not local_keys.is_empty():
-			if game.player_wheels.is_empty() or not game.player_wheels.all(visible_wheel):
+			check_local_steering(game, 1)
+			if game.player_wheels.size() < 4 or not game.player_wheels.all(visible_wheel):
 				printerr("Missing visible rolling tyre on ", local_keys[run_index])
 				quit(1)
 				return
@@ -2177,6 +2270,8 @@ func check_driving(game) -> void:
 			printerr("Turning right did not light only the right side of ", tile.text)
 			quit(1)
 			return
+		if not local_keys.is_empty():
+			check_local_lamps(game, false, false, 1)
 		if not check_left_indicator_cycle(game):
 			printerr("Left indicator failed to flash or cancel on ", tile.text)
 			quit(1)
@@ -2588,6 +2683,8 @@ func check_driving(game) -> void:
 			printerr("Holding the brake did not stop ", tile.text, " speed=", game.speed)
 			quit(1)
 			return
+		if not local_keys.is_empty():
+			check_local_lamps(game, true, false, 0)
 		if index == game.TAXI and not is_zero_approx(game.taxi_speed_needle.rotation.z):
 			printerr("Taxi dashboard speedometer did not return to zero")
 			quit(1)
@@ -2775,6 +2872,8 @@ func check_driving(game) -> void:
 				or not check_belt_roll(track_group,reverse_belt,-1.0,tile.text):
 			quit(1)
 			return
+		if not local_keys.is_empty():
+			check_local_lamps(game, false, true, 0)
 		var reverse_travel: float = (game.ambulance.position - stopped.origin).dot(stopped.basis.z)
 		if reverse_travel < .3 or game.speed >= 0:
 			printerr("Reverse failed for ", tile.text, " distance=", reverse_travel)
@@ -2818,6 +2917,9 @@ func check_driving(game) -> void:
 			game._drive(1.0 / 60.0)
 		Input.action_release("ui_left")
 		game._update_traffic(0.0)
+		if not local_keys.is_empty():
+			check_local_steering(game, -1)
+			check_local_lamps(game, false, game.speed < -.01, -1)
 		if signals.direction != -1 or not signals.left.all(func(lamp: MeshInstance3D): return lamp.visible) or signals.right.any(func(lamp: MeshInstance3D): return lamp.visible):
 			printerr("Turning left did not light only the left side of ", tile.text)
 			quit(1)
@@ -2825,6 +2927,11 @@ func check_driving(game) -> void:
 		for frame in 45:
 			game._drive(1.0 / 60.0)
 		game._update_traffic(0.0)
+		if not local_keys.is_empty():
+			check_local_steering(game, 0)
+			check_local_lamps(game, false, game.speed < -.01, 0)
+			if index not in game.DRIVER_VIEW_VEHICLES:
+				local_failure(game, "driver camera unavailable")
 		if signals.direction != 0:
 			printerr("Indicators did not cancel after straightening ", tile.text)
 			quit(1)
@@ -2865,6 +2972,8 @@ func check_driving(game) -> void:
 						# Test the 960 × 760 cockpit even on a square headless viewport.
 						var half_height := -point.z * tan(deg_to_rad(game.camera.fov * .5))
 						assert(absf(point.x) < half_height * 960.0 / 760.0 and absf(point.y) < half_height)
+				if not local_keys.is_empty():
+					check_local_cabin(game, character)
 				if not game.cockpit_view or game.road_driver.is_visible_in_tree():
 					printerr("Driver camera must hide the seated player on ", tile.text, " for ", character)
 					quit(1)
@@ -2903,6 +3012,9 @@ func check_driving(game) -> void:
 							quit(1)
 							return
 				game.camera_button.pressed.emit()
+				if not local_keys.is_empty():
+					if not game.local_bodies.shell.is_visible_in_tree() or not game.player_wheels.all(visible_wheel):
+						local_failure(game, "exterior or tyres missing after leaving the cockpit")
 				if game.cockpit_view or not game.road_driver.is_visible_in_tree() \
 						or not is_equal_approx(game.road_driver.scale.y, driver_scale):
 					printerr("Exterior camera must restore the seated player on ", tile.text, " for ", character)
@@ -2971,6 +3083,10 @@ func check_driving(game) -> void:
 				printerr("Could not re-enter the parked gullwing coupe")
 				quit(1)
 				return
+	if local_failures:
+		printerr(local_failures, " local vehicle checks failed")
+		quit(1)
+		return
 	print("Checked ",road_indices.size()," road vehicles that started, moved, steered, braked and reversed from the picture menu.")
 	if filtered:
 		game._finish_quit(false)
