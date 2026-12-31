@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit the separate closed hood coupe](model-reviews/local-bodies.md#closed-hood-coupe). Check all 32 local choices and compare the two bonnet profiles.
 - [x] [Fit the supercharged coupe to the local gallery](model-reviews/local-bodies.md#supercharged-coupe). Check steering clearance, driver fit, lamps and silhouette retention.
 - [x] [Share ladder truck fittings at import](test-reviews/ladder-station.md#shared-imported-fittings). Check geometry, both loading orders, gameplay and wheel views.
 - [x] [Share repeated city bus geometry](test-reviews/station-drive-draws-20261227.md#city-bus-door-rails-and-skirt-trim). Verify door motion, parked draw counts, import size and load time.

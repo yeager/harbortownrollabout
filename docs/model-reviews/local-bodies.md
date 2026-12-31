@@ -2,7 +2,7 @@
 
 The local source launcher looks for a private Vehicle-body-reviews/Road directory next to the source checkout. Set HARBORTOWN_VEHICLE_BODIES to an empty string to disable it. Exported games keep the stock models. Keep downloads, derivatives, screenshots and source identifiers outside the repository.
 
-Each fitted road GLB needs a matching PNG. Use the numbered arrow on a vehicle card to switch bodies for the current session. Eleven cards default to a replacement. Twenty additional exterior choices share existing cards, physics, save IDs and missions. The station display and emergency response SUV use the default local patrol shell. Other parked vehicles and traffic retain their original meshes. Cockpit view, opening the equipment locker and the vintage tractor's winter equipment use the original body.
+Each fitted road GLB needs a matching PNG. Use the numbered arrow on a vehicle card to switch bodies for the current session. Eleven cards default to a replacement. Twenty-one additional exterior choices share existing cards, physics, save IDs and missions. The station display and emergency response SUV use the default local patrol shell. Other parked vehicles and traffic retain their original meshes. Cockpit view, opening the equipment locker and the vintage tractor's winter equipment use the original body.
 
 ## Police SUV variants and exterior markings
 
@@ -35,6 +35,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [red](https://www.iconicauctioneers.com/1995-bmw-850-csi-rec12760-1-silverston-0823) | 80 | 72 | 78 | 64 | 76 | 72 | 64 | Rebuilt light clusters and lowered driver. Improve opaque windows. |
 | [helicopter](https://www.aftonbladet.se/nyheter/a/0VlnK2/helikopter-forsvunnen-sju-ombord) | 78 | 73 | 81 | 65 | 75 | 72 | 65 | Removed baked blades and retained both animated rotors. Correct mirrored tail marks and check lamp mounts. |
 | [blower](#supercharged-coupe) | 85 | 76 | 82 | 67 | 77 | 81 | 67 | Fitted dark panels, period wheels and four headlights. Improve the windscreen reflections and underside. |
+| [closedhood](#closed-hood-coupe) | 86 | 74 | 81 | 66 | 76 | 81 | 66 | Separate recessed bonnet, antenna and lamp layout. Refine the arch trim and glass. |
 | [slate](#grey-sports-sedan) | 83 | 72 | 77 | 64 | 74 | 79 | 64 | Rebuilt arches, wheels and lamp zones. Improve opaque glazing, bonnet highlights, blank plates and the front badge recess. |
 | [hatch](#classic-red-hatchback) | 81 | 73 | 77 | 66 | 75 | 78 | 66 | Fitted split-material cross-spoke wheels and four headlights. Improve the windscreen, side opening and lower arch returns. |
 | [sun](#yellow-supercar) | 82 | 70 | 74 | 65 | 68 | 80 | 65 | Fitted working wheels and lamps. Refine the opaque windows, exhaust layout and sill. |
@@ -577,3 +578,11 @@ The original has 4,948,768 triangles. The road shell has 49,028 including liners
 Godot NG 26443087b on Linux passed all 31 installed local gallery choices. In six seconds of full throttle on an isolated straight, after one second and at peak the original and modified car both reached 2.773 and 8.333 m/s in gentle mode, 7.130 and 42.783 m/s otherwise. At 960 × 760, OpenCV alpha masks above 120 overlapped by 99.79–99.96% across eight fixed views, two wheel closeups and two lamp views against the fitted 4,138,435-triangle comparison. This measures silhouette retention. It cannot establish fidelity to a real car.
 
 [Rendering comparison](../test-reviews/supercharged-coupe.csv) on Compatibility with five llvmpipe workers. After eight warmups, alternate the dense and road bodies in ABBA BAAB order and the reverse. Reset the pose, settle two frames and time five moving frames per block. Mean milliseconds per frame fell from 1396.52 to 81.76 and 1312.23 to 122.13 across two views, then 1380.45 to 71.35 and 1473.26 to 89.03 in reverse. Draw counts matched within each view. The first run preceded the final track adjustment. Other local tests overlapped portions of both runs. These are isolated software rendering measurements against an impractical reference mesh. They do not measure an FPS change against the previous game or on Windows.
+
+## Closed hood coupe
+
+The fifth choice on the muscle coupe card uses a separate scan with a longer rear overhang, hood recesses, red grille stripe and aerial. It shares the [factory axle and track measurements](https://kurumacatalog.com/wp-content/uploads/2021/05/1970_Dodge_Charger_catalog.pdf#page=5) with the supercharged version. The roof measures 1,359 mm and the aerial reaches 1,387 mm. The higher rear lamp strip and lower headlamp centres require different lens masks from the fourth choice.
+
+The 4,974,514-triangle source retained its own body contours. Removed the fixed wheels, lined the arches, cleaned tail and grille lettering and reduced baked highlights. The converted shell with liners has 49,018 triangles. The glTF validator warned about generated tangent space. The isolated six-second acceleration check matched the original in both driving modes.
+
+All 32 installed choices passed the Linux gallery drive with Godot NG 26443087b. OpenCV silhouette overlap with the dense fitted shell ranged from 99.69% to 99.95% over the same twelve fixed views as the supercharged version. The aerial, window trim and front wheel arches still show sharp transitions.
