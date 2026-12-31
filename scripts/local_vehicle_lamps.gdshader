@@ -23,6 +23,7 @@ uniform bool medical_van;
 uniform bool patrol_wrap;
 uniform bool patrol_decals;
 uniform bool fitted_suv;
+uniform bool executive_paint;
 uniform sampler2D service_panel : source_color, filter_linear_mipmap, repeat_disable;
 uniform bool rally_livery;
 uniform sampler2D rally_panel : source_color, filter_linear_mipmap, repeat_disable;
@@ -71,6 +72,14 @@ void fragment() {
 	}
 	float side = local.x*2.0-1.0;
 	float x = abs(side);
+	if (executive_paint) {
+		vec3 body = origin + local * span;
+		float upper = smoothstep(.957, 1.016, body.y - .026 * body.z);
+		ALBEDO *= mix(vec3(1.0), vec3(.26, .31, .38), upper);
+		if (abs(body.x) > .84 && body.z > -1.42 && body.z < 1.12) {
+			ALBEDO = mix(ALBEDO, vec3(.53, .34, .24), .6 * (1.0 - smoothstep(.21, .39, body.y)));
+		}
+	}
 	if (fitted_suv) {
 		// Tone down the baked highlights on the pressed doors and remove the fender badge.
 		vec3 body = origin + local * span;

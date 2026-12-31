@@ -188,7 +188,7 @@ func check_local_steering(game, direction: int) -> void:
 	if not wheel:
 		local_failure(game, "missing steering wheel")
 		return
-	if game.local_bodies.shell.get_meta("body_key") in ["graphite", "pearl", "x5", "touring", "citrine", "patrol", "e30", "turboj", "rallyec", "medkl"]:
+	if game.local_bodies.shell.get_meta("body_key") in ["graphite", "pearl", "x5", "touring", "executive", "citrine", "patrol", "e30", "turboj", "rallyec", "medkl"]:
 		var arms: Array = game.road_driver.get_meta("arms")
 		for i in 2:
 			var hand: Node3D = arms[i].get_node("Hand")
@@ -197,6 +197,8 @@ func check_local_steering(game, direction: int) -> void:
 			if game.vehicle_index == 0:
 				radial = radial.rotated(game.cabin_wheel_axis, side * deg_to_rad(18.0))
 			var target := wheel.to_global(radial * game.grip_radius)
+			if game.local_bodies.shell.get_meta("body_key") == "executive":
+				target = wheel.get_node("Left grip" if i == 0 else "Right grip").global_position
 			if hand.to_global(game.PALM_GRIP).distance_to(target) >= .005:
 				local_failure(game, "Driver lost contact with the turning wheel")
 	var turn: Basis = game.cabin_wheel_rest_basis.inverse() * wheel.basis
@@ -1443,7 +1445,8 @@ func check_driving(game) -> void:
 					return
 			var pearl := local_keys[run_index] == "pearl"
 			var electric := local_keys[run_index] in ["graphite", "pearl"]
-			var sports_sedan := local_keys[run_index] == "slate"
+			var executive := local_keys[run_index] == "executive"
+			var sports_sedan := executive or local_keys[run_index] == "slate"
 			var citrine := local_keys[run_index] == "citrine"
 			var striped := local_keys[run_index] == "bluewing"
 			var fastback := local_keys[run_index] == "orange" and game.local_bodies.shell.find_child("Orange fastback", true, false) != null
@@ -1475,7 +1478,13 @@ func check_driving(game) -> void:
 				assert(panel and absf(panel.get_aabb().size.z - 5.021) < .005)
 				assert(absf(panel.get_aabb().end.y - 1.430) < .005)
 				assert(absf(panel.get_aabb().size.x - 2.189) < .02)
-			if sports_sedan:
+			if executive:
+				tyre_width = .255
+				tyre_diameter = .712
+				var panel := local_coupe_panel(game, "executive")
+				assert(panel and absf(panel.get_aabb().size.z - 5.469) < .003)
+				assert(absf(panel.get_aabb().size.x - 2.109) < .003 and absf(panel.get_aabb().end.y - 1.510) < .003)
+			elif sports_sedan:
 				tyre_width = .275
 				tyre_diameter = .72
 				var panel := game.local_bodies.shell.find_child("Sports sedan", true, false) as MeshInstance3D
@@ -1513,7 +1522,7 @@ func check_driving(game) -> void:
 				assert(panel and absf(panel.get_aabb().size.z - 5.314) < .005)
 				assert(absf(panel.get_aabb().size.x - 1.935) < .005 and absf(panel.get_aabb().end.y - height) < .005)
 			var split_finish := electric or citrine or striped or sports_sedan or hatch or two_door or red_coupe or conversion_van or fitted_ambulance
-			if (fitted_car or fitted_ambulance) and not local_wheels_clear(game, true, true, tyre_width * .5 - .0001, .40 if hatch else (.47 if pearl else (.51 if electric else .45))):
+			if (fitted_car or fitted_ambulance) and not local_wheels_clear(game, true, true, tyre_width * .5 - .0001, .40 if hatch else (.47 if pearl else (.51 if electric else (.466 if executive else .45)))):
 				printerr("Check wheel clearance and liners on ", local_keys[run_index])
 				quit(1)
 				return
@@ -1538,6 +1547,8 @@ func check_driving(game) -> void:
 					var expected := Vector2(.73025, 1.385)
 					if electric:
 						expected = Vector2(.792, 1.4375) if pearl else Vector2(.845, 1.480)
+					elif executive:
+						expected = Vector2(.818, 1.825) if hub.z < 0 else Vector2(.812, 1.571)
 					elif sports_sedan:
 						expected = Vector2(.835, 1.503)
 					elif citrine:
@@ -1700,7 +1711,10 @@ func check_driving(game) -> void:
 				if sports_sedan:
 					for pivot: Node3D in game.player_wheels:
 						var hub: Vector3 = game.ambulance.to_local(pivot.global_position)
-						assert(absf(absf(hub.z) - (1.564 if cockpit else 1.503)) < .001)
+						var axle := 1.564 if cockpit else 1.503
+						if executive and not cockpit:
+							axle = 1.825 if hub.z < 0 else 1.571
+						assert(absf(absf(hub.z) - axle) < .001)
 						assert(absf(hub.y - pivot.get_meta("radius")) < .001)
 				if hatch:
 					for pivot: Node3D in game.player_wheels:
@@ -1892,6 +1906,8 @@ func check_driving(game) -> void:
 					printerr("Check SUV seat height, passenger headroom and steering grip")
 					quit(1)
 					return
+			if local_keys[run_index] == "executive":
+				assert(check_driver_glazing(game, local_coupe_panel(game, "executive"), "Steering rim"))
 			if local_keys[run_index] == "medkl":
 				var cabin := game.local_bodies.shell.find_child("Ambulance van", true, false) as MeshInstance3D
 				if cabin and cabin.mesh.get_surface_count() > 2 and not check_driver_glazing(game, cabin, "Ambulance steering rim"):
@@ -2009,7 +2025,7 @@ func check_driving(game) -> void:
 			game.play_as_alma = original
 			game._apply_player_appearance()
 			game._refresh_ui()
-		if not local_keys.is_empty() and (index == game.MUSCLE_COUPE or local_keys[run_index] in ["hatch", "slate", "bluewing", "citrine"]):
+		if not local_keys.is_empty() and (index == game.MUSCLE_COUPE or local_keys[run_index] in ["hatch", "slate", "executive", "bluewing", "citrine"]):
 			check_low_coupe_driver(game, local_keys[run_index])
 		if index == game.CLASSIC_FASTBACK and not check_fastback_dials(game.vehicle_model):
 			printerr("Each fastback dial needs a centred pointer and 17 printed marks")
@@ -4211,7 +4227,7 @@ func check_electric_pickup_seat(game, alma: bool) -> void:
 		assert(hand.to_global(game.PALM_GRIP).distance_to(grip) < .005)
 
 func local_coupe_panel(game, key: String) -> MeshInstance3D:
-	var names := {"citrine": "Citrus coupe", "bluewing": "Striped coupe", "slate": "Sports sedan", "blower": "Supercharged coupe", "closedhood": "Closed hood coupe", "stripes": "Striped fastback"}
+	var names := {"citrine": "Citrus coupe", "bluewing": "Striped coupe", "slate": "Sports sedan", "executive": "Executive saloon", "blower": "Supercharged coupe", "closedhood": "Closed hood coupe", "stripes": "Striped fastback"}
 	return game.local_bodies.shell.find_child(names[key], true, false) as MeshInstance3D
 
 
@@ -4227,7 +4243,7 @@ func check_low_coupe_driver(game, key: String) -> void:
 		roof_y = 1.285
 	if key == "hatch":
 		roof_y = 1.34
-	elif key == "slate":
+	elif key in ["slate", "executive"]:
 		floor_y = .31
 		roof_y = 1.445
 	for alma in [false, true]:
@@ -4248,7 +4264,7 @@ func check_low_coupe_driver(game, key: String) -> void:
 		var hair := driver.get_node("Hair") as MeshInstance3D
 		var head: AABB = inverse * hair.global_transform * hair.get_aabb()
 		assert(head.end.y < roof_y and head.end.y > roof_y - .15)
-		if key in ["bluewing", "citrine", "slate", "blower", "closedhood", "stripes"]:
+		if key in ["bluewing", "citrine", "slate", "executive", "blower", "closedhood", "stripes"]:
 			var panel := local_coupe_panel(game, key)
 			var shell := TriangleMesh.new()
 			assert(shell.create_from_faces(inverse * panel.global_transform * panel.mesh.get_faces()))
@@ -4337,7 +4353,7 @@ func check_driver_glazing(game, cab: MeshInstance3D, rim_name: String, glass_sur
 		var roof := shell.intersect_ray(head.get_center(), Vector3.UP)
 		valid = valid and not roof.is_empty() and roof.position.y > head.end.y + .025
 		var directions := [Vector3.FORWARD, Vector3.BACK]
-		if game.vehicle_index == game.DAM_PICKUP or cab.name in [&"Ambulance van", &"Glazed silver sedan", &"Medium panel van", &"Patrol SUV", &"Glazed rally coupe", &"Red cross-spoke coupe", &"Turbo saloon", &"Citrus coupe", &"Graphite electric sedan", &"Pearl electric sedan", &"Fitted luxury SUV", &"Touring SUV"]:
+		if game.vehicle_index == game.DAM_PICKUP or cab.name in [&"Executive saloon", &"Ambulance van", &"Glazed silver sedan", &"Medium panel van", &"Patrol SUV", &"Glazed rally coupe", &"Red cross-spoke coupe", &"Turbo saloon", &"Citrus coupe", &"Graphite electric sedan", &"Pearl electric sedan", &"Fitted luxury SUV", &"Touring SUV"]:
 			# The headrest or cargo partition blocks a straight rearward ray.
 			directions = [Vector3.FORWARD, Vector3.LEFT, Vector3.RIGHT]
 		elif game.vehicle_index == game.CLASSIC_PICKUP:
@@ -4362,7 +4378,7 @@ func check_driver_glazing(game, cab: MeshInstance3D, rim_name: String, glass_sur
 			elif game.vehicle_index == game.FARM_TRACTOR:
 				radial = radial.rotated(game.cabin_wheel_axis, -side * deg_to_rad(18.0))
 			var grip: Vector3 = game.cabin_wheel.to_global(radial * game.grip_radius)
-			if game.vehicle_index == game.CLASSIC_PICKUP:
+			if game.vehicle_index == game.CLASSIC_PICKUP or cab.name == &"Executive saloon":
 				grip = game.cabin_wheel.get_node("Left grip" if i == 0 else "Right grip").global_position
 			valid = valid and hand.to_global(game.PALM_GRIP).distance_to(grip) < .005
 	game.play_as_alma = original

@@ -18,7 +18,7 @@ const BODIES := {
 	17: ["monsterst"], 21: ["gtpy", "rtea"], 27: ["rallyec"],
 	7: ["car1w", "silverm"], 19: ["classs"], 81: ["muscleb", "muscleh", "blower", "closedhood", "stripes"], 82: ["truck2"],
 	24: ["refusev"], 26: ["crew"], 53: ["vanp", "vang"],
-	30: ["wagon"], 36: ["fireiq"], 45: ["sun"], 69: ["hatch"], 72: ["slate"], 84: ["red"],
+	30: ["wagon"], 36: ["fireiq"], 45: ["sun"], 69: ["hatch"], 72: ["slate", "executive"], 84: ["red"],
 }
 var folder := OS.get_environment("HARBORTOWN_VEHICLE_BODIES") if OS.has_feature("editor") else ""
 # Rear elevations mapped to an 800 x 600 frame around the mesh bounds.
@@ -33,6 +33,7 @@ const REAR_LAMPS := {
 	"crew": [0, Vector4(267,306,17,25), Vector4(267,266,16,10), Vector4(267,344,17,8)],
 	"pearl": [0, Vector4(232,241,41,9), Vector4(288,253,13,9), Vector4(172,252,14,8)],
 	"graphite": [0, Vector4(230,235,42,8), Vector4(289,239,14,7), Vector4(175,238,10,7)],
+	"executive": [0, Vector4(251,257,55,9), Vector4(283,239,24,6), Vector4(176,251,15,6)],
 	"slate": [0, Vector4(226,242,49,10), Vector4(300,236,16,8), Vector4(159,246,12,7)],
 	"hatch": [0, Vector4(281,354,32,12), Vector4(298,328,16,8), Vector4(233,328,11,8)],
 	"sun": [0, Vector4(251,204,33,11), Vector4(296,214,9,7), Vector4(187,188,11,8)],
@@ -78,6 +79,7 @@ const HEADLAMPS := {
 	"crew": Vector4(.575,.51,.099,.039),
 	"pearl": Vector4(.632,.432,.154,.035),
 	"graphite": Vector4(.637,.458,.133,.043),
+	"executive": Vector4(.667,.445,.11,.029),
 	"slate": Vector4(.627,.461,.104,.025),
 	"hatch": Vector4(.637,.402,.080,.056),
 	"sun": Vector4(.595,.484,.079,.047),
@@ -118,6 +120,7 @@ const FRONT := {
 	"crew": Vector2(.69,.49),
 	"pearl": Vector2(.76,.446),
 	"graphite": Vector2(.752,.496),
+	"executive": Vector2(.779,.48),
 	"slate": Vector2(.718,.49),
 	"hatch": Vector2(.69,.281),
 	"sun": Vector2(.645,.49),
@@ -332,7 +335,8 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	var two_door := key == "car1w" and mesh.name == &"Classic two-door"
 	var track_coupe := key in ["bluewing", "citrine"]
 	var electric := key in ["graphite", "pearl"]
-	var sports_sedan := key == "slate"
+	var executive := key == "executive"
+	var sports_sedan := executive or key == "slate"
 	var long_coupe := key in ["blower", "closedhood", "stripes"]
 	var period_coupe := long_coupe or key in ["muscleb", "muscleh"]
 	var hatch := key == "hatch"
@@ -368,6 +372,9 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 				shift = Vector3(signf(hub.x) * .792, .33435, signf(hub.z) * 1.4375) - hub
 			elif electric:
 				shift = Vector3(signf(hub.x) * .845, .354, signf(hub.z) * 1.480) - hub
+			elif executive:
+				var front := hub.z < 0
+				shift = Vector3(signf(hub.x) * (.818 if front else .812), .356, -1.825 if front else 1.571) - hub
 			elif sports_sedan:
 				shift = Vector3(signf(hub.x) * .835, .36, signf(hub.z) * 1.503) - hub
 			elif medium_van:
@@ -427,15 +434,15 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	var vintage := key == "rtea" and _fit_vintage_wheels(game, body)
 	seat_back = .19 if period_coupe else {"hatch": .09, "classs": .25}.get(key,0.0)
 	seat_adjustment = {
-		"slate": -.015, "hatch": -.064, "classs": -.20, "stripes": -.025, "closedhood": -.012, "blower": -.012, "muscleb": -.012, "muscleh": -.046, "truck2": -.235,
+		"slate": -.015, "executive": -.015, "hatch": -.064, "classs": -.20, "stripes": -.025, "closedhood": -.012, "blower": -.012, "muscleb": -.012, "muscleh": -.046, "truck2": -.235,
 		"car1w": -.09, "silverm": -.06,
 		"monsterst": -.085, "vanp": -.10, "wagon": -.13, "rallyec": -.14, "red": -.255,
 		"x5": -.13, "touring": -.13, "e30": -.065, "turboj": -.166, "orange": -.058, "patrol": -.055,
 	}.get(key,0.0)
 	var glazed_pickup := key == "crew" and mesh.mesh.get_surface_count() >= 4 and mesh.get_active_material(2) != null \
 			and mesh.get_active_material(2).resource_name == "Crew upholstery"
-	var glazed_car := (electric or key in ["citrine", "rallyec", "medkl"] or red_coupe or turbo_saloon) and mesh.mesh.get_surface_count() == 3 and mesh.get_active_material(2) != null \
-			and mesh.get_active_material(2).resource_name in ["Pearl upholstery", "Graphite upholstery", "Citrus upholstery", "Red coupe upholstery", "Turbo column", "Rally trim", "Ambulance cabin"]
+	var glazed_car := (electric or executive or key in ["citrine", "rallyec", "medkl"] or red_coupe or turbo_saloon) and mesh.mesh.get_surface_count() == 3 and mesh.get_active_material(2) != null \
+			and mesh.get_active_material(2).resource_name in ["Pearl upholstery", "Graphite upholstery", "Citrus upholstery", "Red coupe upholstery", "Turbo column", "Rally trim", "Ambulance cabin", "Saloon upholstery"]
 	var glazed_van := medium_van and mesh.mesh.get_surface_count() == 3 and mesh.get_active_material(2) != null \
 			and mesh.get_active_material(2).resource_name == "Pressed cargo panels"
 	var glazed_tractor := key == "gtpy" and mesh.name == &"Panorama tractor"
@@ -579,7 +586,11 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 			elif fitted_suv or red_coupe or hatch or electric or sports_sedan or track_coupe:
 				rim.name = "Cross-spoke wheel"
 				var alloys = preload("res://scripts/cross_spoke_wheel.gd")
-				rim.mesh = alloys.split_spoke() if fitted_suv else alloys.mesh()
+				if executive:
+					rim.name = "Five-slot wheel"
+					rim.mesh = alloys.aero()
+				else:
+					rim.mesh = alloys.split_spoke() if fitted_suv else alloys.mesh()
 				if fitted_suv:
 					var front: bool = game.ambulance.to_local(pivot.global_position).z < 0
 					var radius := .36995 if front else .37695
@@ -594,6 +605,8 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 					rim.scale = Vector3(.235 / .205, .33435 / .32, .33435 / .32)
 				elif electric:
 					rim.scale = Vector3(.265 / .205, .354 / .32, .354 / .32)
+				elif executive:
+					rim.scale = Vector3(.255 / .205, .356 / .32, .356 / .32)
 				elif sports_sedan:
 					rim.scale = Vector3(.275 / .205, .36 / .32, .36 / .32)
 				elif key == "citrine":
@@ -923,6 +936,7 @@ static func _body_finish(key: String, mesh: MeshInstance3D, mat: StandardMateria
 	var coating := ShaderMaterial.new()
 	coating.shader = preload("res://scripts/local_vehicle_lamps.gdshader")
 	coating.set_shader_parameter("paint",mat.albedo_texture)
+	coating.set_shader_parameter("executive_paint", key == "executive")
 	coating.set_shader_parameter("patrol_decals", key == "patrol" and mesh.name == &"Patrol SUV")
 	coating.set_shader_parameter("surface",mat.roughness_texture)
 	coating.set_shader_parameter("detail",mat.normal_texture)

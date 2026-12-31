@@ -4,12 +4,12 @@ The local source launcher looks for a private Vehicle-body-reviews/Road director
 
 ## Replacement cards
 
-The local gallery offers 39 fitted road choices across 24 cards. All 24 cards drop their original exterior from selection when the local replacement is available. The arrow appears only when at least two choices remain. Each fitted road GLB needs a matching PNG.
+The local gallery offers 40 fitted road choices across 24 cards. All 24 cards drop their original exterior from selection when the local replacement is available. The arrow appears only when at least two choices remain. Each fitted road GLB needs a matching PNG.
 
 | Local menu | Cards |
 | --- | --- |
-| Single replacement | Ambulance, Pickup truck, Monster truck, Classic cruiser, Rally coupe, Family hatchback, Family sedan, Classic pickup, Sports sedan, Garbage truck, Family estate, Ladder truck, Supercar, V12 grand tourer |
-| Multiple local choices without the original | Electric sedan, Fire engine, Luxury SUV, Police SUV, Track coupe, Camper van, Classic estate, Classic fastback, Farm tractor, Muscle coupe |
+| Single replacement | Ambulance, Pickup truck, Monster truck, Classic cruiser, Rally coupe, Family hatchback, Classic pickup, Sports sedan, Garbage truck, Family estate, Ladder truck, Supercar, V12 grand tourer |
+| Multiple local choices without the original | Electric sedan, Family sedan, Fire engine, Luxury SUV, Police SUV, Track coupe, Camper van, Classic estate, Classic fastback, Farm tractor, Muscle coupe |
 
 Vehicle IDs, favorites, save files, physics and missions stay on the host. A card with no usable local pair keeps its original preview and vehicle. The original assets also supply the cockpit, equipment locker and certain winter implements. The station display and emergency response SUV use the default local patrol shell. The [parking system](#background-parking-bay-assembly) fits supported bays separately. Traffic retains its original meshes.
 
@@ -54,6 +54,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [graphite](#graphite-electric-sedan) | 85 | 78 | 77 | 69 | 77 | 85 | 69 | Eight transparent panes and a fitted interior. Refine the bright pillars, baked paint highlights and jagged sill edges. |
 | [citrine](#yellow-track-coupe) | 82 | 76 | 77 | 69 | 76 | 85 | 69 | Fitted six clear panes, bucket seats and the steering wheel. Refine the creased bonnet, lower arch edges and rear paint. |
 | [bluewing](#striped-track-coupe) | 85 | 76 | 84 | 68 | 78 | 80 | 68 | Separate silver and blue body. Improve the bumper highlights, stripe edges and glass. |
+| [executive](https://www.mercedes-benz-mena.com/ksa/en/services/manuals/s-class-saloon-2024-03-z223-mbux/vehicle-data/vehicle-dimensions/) | 79 | 75 | 76 | 65 | 73 | 80 | 65 | [Executive saloon](#executive-saloon). Smooth sill reflections and blend rear pillar inserts. |
 | [slate](#grey-sports-sedan) | 83 | 72 | 77 | 64 | 74 | 79 | 64 | Rebuilt arches, wheels and lamp zones. Improve opaque glazing, bonnet highlights, blank plates and the front badge recess. |
 | [hatch](#classic-red-hatchback) | 81 | 73 | 77 | 66 | 75 | 78 | 66 | Fitted split-material cross-spoke wheels and four headlights. Improve the windscreen, side opening and lower arch returns. |
 | [sun](#yellow-supercar) | 82 | 70 | 74 | 65 | 68 | 80 | 65 | Fitted working wheels and lamps. Refine the opaque windows, exhaust layout and sill. |
@@ -71,9 +72,15 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [muscleh](https://www.mecum.com/lots/1159512/1977-pontiac-trans-am-se/) | 80 | 75 | 78 | 64 | 77 | 78 | 64 | Fitted gold wheels and arch mouldings. Restore the scoop and reduce remaining glare. |
 | [truck2](https://classiccardb.com/ford/251140-1956-ford-f100-custom-cab-big-window-original-owner-ca-survivor-034-barn-find-034.html) | 79 | 78 | 78 | 68 | 76 | 84 | 68 | [Glazed cab, steel wheels and pressed tailgate](#short-wheelbase-pickup). Blend the tailgate finish and refine the grille. |
 
+### Executive saloon
+
+Card 72 keeps the shorter sedan first. The second local option has separate glazing, seats, dashboard, steering rim, two-tone paint and five-slot wheels. The [wheel design](https://cargym.com/products/20-mercedes-benz-maybach-5-holes-oem-complete-wheel-set) uses the [255/40 R20 option](https://www.kunzmann.de/produkt/20-inch-wheels-s-class-maybach-z223-dark-platinum-gloss-genuine-mercedes-benz%2C29487%2CBR223Maybach_04-09.pdf#page=3) on both axles. Hub centres are 1.825 m ahead and 1.571 m behind the origin. Track and seat positions are estimates.
+
+The gallery test checks body dimensions, wheel travel and steering, both drivers and glazing. Fixed front and rear views showed separate indicator sides, paired driving and brake lights and rear-only reversing lights. Across six fixed views the final paint, wheel and bonnet changes retained at least 0.9996 silhouette IoU against the first fitted version. This measures stability, not photographic accuracy. The city preview uses Linux software rendering. No hardware frame-rate claim.
+
 ### Luxury vehicle prototypes
 
-Initial private comparison before fitting the SUV to its road host. The saloon is still a prototype. The styling suggests the [V167 SUV](https://www.mercedes-benz.de/passengercars/services/manuals.html/gle-suv-2023-09-v167-mbux/fahrzeugdaten/fahrzeugmae) and [Z223 saloon](https://www.mercedes-benz-mena.com/ksa/en/services/manuals/s-class-saloon-2024-03-z223-mbux/vehicle-data/vehicle-dimensions/). Exact trims remain uncertain. Using steel suspension and non-hybrid reference figures respectively, the fitted lengths, widths across mirrors, heights and wheelbases are 4924 / 2157 / 1797 / 2995 mm and 5469 / 2109 / 1510 / 3396 mm. Measured axle spacing from 80 horizontal slices per tyre, rounded to millimetres. Scaling by length alone left the saloon axles about 46 mm too close.
+Initial private comparison before fitting either vehicle. The styling suggests the [V167 SUV](https://www.mercedes-benz.de/passengercars/services/manuals.html/gle-suv-2023-09-v167-mbux/fahrzeugdaten/fahrzeugmae) and [Z223 saloon](https://www.mercedes-benz-mena.com/ksa/en/services/manuals/s-class-saloon-2024-03-z223-mbux/vehicle-data/vehicle-dimensions/). Exact trims remain uncertain. Using steel suspension and non-hybrid reference figures respectively, the fitted lengths, widths across mirrors, heights and wheelbases are 4924 / 2157 / 1797 / 2995 mm and 5469 / 2109 / 1510 / 3396 mm. Measured axle spacing from 80 horizontal slices per tyre, rounded to millimetres. Scaling by length alone left the saloon axles about 46 mm too close.
 
 | Candidate | Shape | Detail | Colour | Material | Likeness | Remaining issues |
 |---|---:|---:|---:|---:|---:|---|
