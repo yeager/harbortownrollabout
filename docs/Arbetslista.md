@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Compare the silver sedan with the 1988 UK side view](model-reviews/vehicle-dimensions.md). Wheel trim remains uncertain.
 - [x] [Group fixed deck fittings on seven boats](test-reviews/marina-deck-fittings.md). Both wide views and the moving camera ran faster in both orders on Linux. The open boat close-up slowed slightly.
 - [x] [Combine pitch and roll for the moving hulls and buoys](test-reviews/berthed-boat-writes.md#moving-hulls-and-buoys). The moorings phase used 3.1–3.3% less CPU time on Linux. Rendered FPS remained inconclusive.
 - [x] [Reject stop-line projection reuse](test-reviews/traffic-lane-scan-20261227.md#reusing-stop-line-projections) after both full traffic runs took slightly longer.
