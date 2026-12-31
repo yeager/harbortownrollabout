@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Align rear signals and keep the refuse truck lights clear of the lift](model-reviews/local-bodies.md#rear-lighting-on-the-local-fleet). Checked 25 fitted bodies from the rear and the driving camera.
 - [x] [Fit and verify front lights across 25 local road bodies](model-reviews/local-bodies.md#front-lighting-on-the-local-fleet). Checked both directions, dipped beams and angled high-beam views.
 - [x] [Light the blue pickup lenses at dusk and on high beam](model-reviews/local-bodies.md#blue-pickup-dipped-beams). Checked daytime, night and the front indicator.
 - [x] [Skip movement updates for hidden original bodywork](model-reviews/local-bodies.md#hidden-body-movement). Checked 25 exterior and cockpit switches. Eight image pairs matched. Results varied by vehicle.

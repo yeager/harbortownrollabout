@@ -810,6 +810,27 @@ func check_driving(game) -> void:
 						printerr("Pickup lamp mask misses the glass or the lower reversing strip")
 						quit(1)
 						return
+			else:
+				var zones: Array[Rect2] = []
+				var shift: float = finish.get_shader_parameter("rear_offset")
+				for uniform_name in ["rear_glass","rear_reverse","rear_indicator"]:
+					var area: Vector4 = finish.get_shader_parameter(uniform_name)
+					var bounds := Rect2(area.x-area.z,area.y-area.w,area.z*2,area.w*2)
+					if not bounds.has_area() or bounds.position.x <= absf(shift) or bounds.end.x+absf(shift) > 1.0 \
+							or bounds.position.y < 0.0 or bounds.end.y > 1.0:
+						printerr("Rear lamp outside body on ", local_keys[run_index])
+						quit(1)
+						return
+					for prior in zones:
+						if bounds.intersects(prior):
+							printerr("Overlapping rear lights on ", local_keys[run_index])
+							quit(1)
+							return
+					if local_keys[run_index] == "refusev" and bounds.position.y < .8:
+						printerr("Refuse truck lamps must clear the loading arms")
+						quit(1)
+						return
+					zones.append(bounds)
 			print("Driving local body ",local_keys[run_index])
 			for cockpit in [false, true, false]:
 				game.cockpit_view = cockpit

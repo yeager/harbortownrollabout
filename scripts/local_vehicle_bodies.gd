@@ -20,24 +20,40 @@ const BODIES := {
 	30: ["wagon", ""], 36: ["fireiq", ""], 84: ["red", ""],
 }
 var folder := OS.get_environment("HARBORTOWN_VEHICLE_BODIES") if OS.has_feature("editor") else ""
-# Lateral centre, height and half extents of the rear glass in body coordinates.
-const LENSES := {
-	"turboj": Vector4(.586,.418,.18,.054),
-	"silverm": Vector4(.627,.45,.17,.043),
-	"car1w": Vector4(.61,.433,.15,.046),
-	"muscleb": Vector4(.69,.46,.184,.035), "muscleh": Vector4(.54,.46,.249,.034),
-	"classs": Vector4(.83,.46,.051,.041), "truck2": Vector4(.743,.366,.066,.038),
-	"vanp": Vector4(.675,.416,.081,.036), "vang": Vector4(.73,.40,.051,.08),
-	"refusev": Vector4(.655,.51,.055,.026),
-	"wagon": Vector4(.575,.58,.175,.038),
-	"x5": Vector4(.546,.598,.212,.04), "e30": Vector4(.60,.43,.185,.049),
-	"fire": Vector4(.69,.113,.107,.022), "fireiq": Vector4(.747,.189,.064,.061),
-	"red": Vector4(.585,.49,.234,.088), "patrol": Vector4(.68,.535,.096,.051),
-	"monsterst": Vector4(.743,.561,.024,.056), "medkl": Vector4(.75,.386,.052,.059),
-	"orange": Vector4(.64,.403,.206,.066), "redg9": Vector4(.65,.25,.056,.073),
-	"gtpy": Vector4(.63,.47,.088,.034), "rtea": Vector4(.22,.215,.081,.055),
-	"rallyec": Vector4(.75,.49,.055,.061), "redx9": Vector4(.634,.171,.12,.015),
+# Rear elevations mapped to an 800 x 600 frame around the mesh bounds.
+# Centreline shift in pixels, then brake, indicator and reverse rectangles.
+# Each rectangle gives distance from the centreline, Y from top and half extents.
+const REAR_LAMPS := {
+	"redx9": [0, Vector4(202,496,7,6), Vector4(219,496,9,6), Vector4(171,496,9,6)],
+	"fire": [-2, Vector4(256,531,12,6), Vector4(283,531,11,6), Vector4(236,531,6,6)],
+	"redg9": [-20, Vector4(259,487,20,8), Vector4(259,410,19,8), Vector4(259,455,18,7)],
+	"fireiq": [9, Vector4(307,472,17,13), Vector4(307,522,15,9), Vector4(307,501,16,6)],
+	"medkl": [-52, Vector4(300,383,14,8), Vector4(300,355,12,6), Vector4(300,404,14,4)],
+	"patrol": [0, Vector4(272,291,29,10), Vector4(292,267,12,5), Vector4(253,267,12,5)],
+	"x5": [0, Vector4(218,247,70,7), Vector4(267,234,22,5), Vector4(169,234,22,5)],
+	"e30": [0, Vector4(231,342,53,24), Vector4(309,341,13,22), Vector4(155,342,13,23)],
+	"wagon": [0, Vector4(229,259,59,7), Vector4(272,244,17,6), Vector4(190,244,17,6)],
+	"red": [0, Vector4(234,324,85,29), Vector4(297,277,22,13), Vector4(171,277,22,13)],
+	"vanp": [0, Vector4(274,349,19,19), Vector4(241,359,7,8), Vector4(241,338,7,8)],
+	"vang": [0, Vector4(302,411,17,9), Vector4(302,355,16,7), Vector4(306,389,15,9)],
+	"silverm": [0, Vector4(221,341,50,17), Vector4(296,302,15,14), Vector4(145,323,19,32)],
+	"car1w": [0, Vector4(244,352,60,13), Vector4(275,320,31,11), Vector4(205,320,25,11)],
+	"classs": [0, Vector4(330,346,21,12), Vector4(330,318,12,10), Vector4(330,380,20,10)],
+	"orange": [0, Vector4(256,376,75,13), Vector4(296,340,33,11), Vector4(215,340,32,11)],
+	"turboj": [0, Vector4(239,350,26,31), Vector4(291,332,16,14), Vector4(183,332,21,14)],
+	"rallyec": [0, Vector4(288,298,26,17), Vector4(288,273,26,6), Vector4(288,321,26,4)],
+	"muscleb": [-2, Vector4(277,341,67,4), Vector4(327,318,14,14), Vector4(277,320,14,12)],
+	"muscleh": [0, Vector4(216,332,88,8), Vector4(284,313,20,7), Vector4(143,313,18,7)],
+	"truck2": [0, Vector4(297,387,18,7), Vector4(308,374,7,5), Vector4(286,374,7,5)],
+	"gtpy": [-17, Vector4(242,328,38,8), Vector4(261,305,16,8), Vector4(221,305,16,8)],
+	"rtea": [0, Vector4(155,457,20,9), Vector4(166,435,9,8), Vector4(144,435,9,8)],
+	"refusev": [15, Vector4(175,92,22,10), Vector4(214,92,12,10), Vector4(136,92,12,10)],
 }
+
+static func _rear_zone(rect: Vector4) -> Vector4:
+	return Vector4(rect.x/400.0, 1.0-rect.y/600.0, rect.z/400.0, rect.w/600.0)
+
+
 # Lens centre and radii on the front elevation. X spans -1 to 1, Y spans 0 to 1.
 const HEADLAMPS := {
 	"redx9": Vector4(.65,.207,.088,.019),
@@ -245,10 +261,26 @@ func fit(game) -> void:
 	finish.set_shader_parameter("surface",mat.roughness_texture)
 	finish.set_shader_parameter("detail",mat.normal_texture)
 	var bounds := mesh.get_aabb()
-	finish.set_shader_parameter("rear_glass",LENSES[key])
-	finish.set_shader_parameter("rear_offset",{"medkl":-.115,"monsterst":-.024}.get(key,0.0))
+	if key == "monsterst":
+		finish.set_shader_parameter("rear_glass",Vector4(.743,.561,.024,.056))
+		finish.set_shader_parameter("rear_offset",-.024)
+	else:
+		var zones: Array = REAR_LAMPS[key]
+		finish.set_shader_parameter("rear_offset",zones[0]/400.0)
+		finish.set_shader_parameter("rear_glass",_rear_zone(zones[1]))
+		finish.set_shader_parameter("rear_indicator",_rear_zone(zones[2]))
+		finish.set_shader_parameter("rear_reverse",_rear_zone(zones[3]))
+		# The ladder side lacks a matching lens housing. The vintage tractor
+		# has a bare rear axle casting on both sides.
+		# Keep the refuse truck lights on the header above the moving lifter.
+		if key == "refusev":
+			finish.set_shader_parameter("rear_frame",_rear_zone(Vector4(175,92,55,14)))
+		elif key == "fireiq":
+			finish.set_shader_parameter("rear_frame",_rear_zone(Vector4(307,493,21,43)))
+		elif key == "rtea":
+			finish.set_shader_parameter("rear_frame",_rear_zone(Vector4(155,447,23,22)))
 	finish.set_shader_parameter("pickup_lamps",key=="monsterst")
-	finish.set_shader_parameter("rear_depth",{"refusev":.80,"gtpy":.78,"rtea":.66,"medkl":.83}.get(key,.895))
+	finish.set_shader_parameter("rear_depth",{"refusev":.91,"gtpy":.78,"rtea":.66,"medkl":.83}.get(key,.895))
 	finish.set_shader_parameter("span",bounds.size)
 	finish.set_shader_parameter("origin",bounds.position)
 	finish.set_shader_parameter("headlamps",HEADLAMPS[key])

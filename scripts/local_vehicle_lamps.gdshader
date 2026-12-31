@@ -7,6 +7,9 @@ uniform vec3 origin;
 uniform vec3 span;
 uniform vec4 lamps;
 uniform vec4 rear_glass;
+uniform vec4 rear_indicator;
+uniform vec4 rear_reverse;
+uniform vec4 rear_frame = vec4(0.0);
 uniform float rear_offset;
 uniform float rear_depth;
 uniform vec2 front_glass;
@@ -23,6 +26,10 @@ varying vec3 local;
 void vertex() {
 	local = (VERTEX - origin) / span;
 }
+bool inside_lens(vec2 point, vec4 zone) {
+	return all(lessThan(abs(point-zone.xy),zone.zw));
+}
+
 void fragment() {
 	vec3 base = texture(paint, UV).rgb;
 	vec3 orm = texture(surface, UV).rgb;
@@ -40,9 +47,10 @@ void fragment() {
 	}
 	float side = local.x*2.0-1.0;
 	float x = abs(side);
-	vec2 lens = (vec2(abs(side-rear_offset),local.y)-rear_glass.xy)/rear_glass.zw;
-	if (local.z > rear_depth && max(abs(lens.x),abs(lens.y)) < 1.0) {
-		if (pickup_lamps) {
+	if (local.z > rear_depth) {
+		vec2 rear = vec2(abs(side-rear_offset),local.y);
+		if (pickup_lamps && inside_lens(rear,rear_glass)) {
+			vec2 lens = (rear-rear_glass.xy)/rear_glass.zw;
 			// The pickup has a separate white strip below each tall red lens.
 			if (lens.y < -0.81) {
 				EMISSION = vec3(lamps.y);
@@ -51,12 +59,28 @@ void fragment() {
 			} else if (lens.y > -0.74) {
 				EMISSION = vec3(1.0,0.025,0.01)*lamps.x;
 			}
-		} else if (lamps.z*side > 0.0 && lens.x > 0.24 && lens.y > 0.05) {
-			EMISSION = vec3(2.5,0.83,0.02);
-		} else if (lens.x < -0.46 && lens.y > 0.05 && lamps.y > 0.0) {
-			EMISSION = vec3(lamps.y);
-		} else if (lens.y < 0.05) {
-			EMISSION = vec3(1.0,0.025,0.01)*lamps.x;
+		} else if (!pickup_lamps) {
+			bool brake = inside_lens(rear,rear_glass);
+			bool indicator = inside_lens(rear,rear_indicator);
+			bool reverse = inside_lens(rear,rear_reverse);
+			if (inside_lens(rear,rear_frame)) {
+				ALBEDO = vec3(0.035);
+				if (brake) {
+					ALBEDO = vec3(0.40,0.008,0.006);
+				} else if (indicator) {
+					ALBEDO = vec3(0.64,0.16,0.01);
+				} else if (reverse) {
+					ALBEDO = vec3(0.42);
+				}
+				ROUGHNESS = 0.29;
+			}
+			if (indicator && lamps.z*side > 0.0) {
+				EMISSION = vec3(2.5,0.83,0.02);
+			} else if (reverse && lamps.y > 0.0) {
+				EMISSION = vec3(lamps.y);
+			} else if (brake) {
+				EMISSION = vec3(1.0,0.025,0.01)*lamps.x;
+			}
 		}
 	}
 	if (pickup_lamps && local.z < 0.145) {
