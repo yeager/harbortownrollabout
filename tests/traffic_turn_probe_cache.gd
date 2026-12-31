@@ -8,6 +8,7 @@ func run() -> void:
 	root.add_child(game)
 	game.set_process(false)
 	game.ambulance.hide()
+	check_support_edges(game)
 	var reference:=preload("res://tools/traffic_turn_uncached_reference.gd").new(game)
 	var actor:=Node3D.new()
 	var blocker:=Node3D.new()
@@ -123,3 +124,23 @@ func check_tick(game, item: Dictionary, vehicles: Array[Dictionary], travel: flo
 	var snapshot: Array[AABB] = game.parked_traffic.refresh(parked)
 	assert(game._traffic_turn_limit(item, travel, snapshot, supports, poses, sizes, driver,
 			length, point, direction) == expected, "Tick snapshot changed allowed travel")
+
+
+func check_support_edges(game: Node3D) -> void:
+	var item := {"width": 1.0, "length": 2.0}
+	var parked: Array[AABB] = []
+	var poses: Array[Transform3D] = []
+	var center := Vector3(-206, 0, 64)
+	var before := Transform3D(Basis.IDENTITY, center + Vector3.RIGHT * 10)
+	for heading: Vector3 in [Vector3.FORWARD, Vector3.RIGHT]:
+		for side: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+			var span := 2.0 if absf(heading.dot(side)) > .5 else 1.0
+			for gap: float in [-.002, -.0005, 0.0, .0005, .002, 12.0]:
+				var post := center + side * (span + .125 + gap)
+				var supports: Array[AABB] = [
+					AABB(center + Vector3(15, 0, 15), Vector3.ONE),
+					AABB(post - Vector3(.125, 1, .125), Vector3(.25, 4, .25)),
+				]
+				var clear: bool = game._traffic_turn_sample_clear(item, center, heading,
+					parked, supports, before, poses, PackedVector2Array(), -1)
+				assert(clear == (gap >= 0.0), str(heading, side, gap))

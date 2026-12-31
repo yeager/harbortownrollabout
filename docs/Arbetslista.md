@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Skip distant signal posts in turn samples](test-reviews/traffic-lane-scan-20261227.md#turn-samples-against-standing-supports). Six matching views, mixed whole-traffic timings.
 - [x] [Review both faces of all six route 74 flags and clear the square, clinic and western stop approaches](model-reviews/bus-flag-20261220.md#stop-visibility). Refreshed the [294-file mesh register](ModelRegister.md).
 - [x] [Separate the road mill’s overlapping support rollers and model the bearing caps](model-reviews/road-mill-track-rollers-20261227.md#roller-clearance-and-bearing-caps). All six views retained the original draw counts.
 - [x] [Group the driven road mill’s 181 moving links into five belts](test-reviews/road-mill-belts.md). Linux belt animation CPU time fell 20–33% with mixed frame times.

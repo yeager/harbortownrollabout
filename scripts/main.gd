@@ -24636,7 +24636,11 @@ func _traffic_turn_sample_clear(item: Dictionary, position: Vector3, direction: 
 		var depth := _traffic_footprint_depth(pose, half, other, other_half)
 		if depth > .0001 and depth > maxf(.0001, _traffic_footprint_depth(before, half, other, other_half)):
 			return false
+	# The support query covers the whole approach. Reject boxes outside
+	# this sample using the same padded X/Z extent as parked vehicles.
 	for box: AABB in supports:
+		if box.position.x > high.x or box.end.x < low.x or box.position.z > high.z or box.end.z < low.z:
+			continue
 		var other := Transform3D(Basis.IDENTITY, box.get_center())
 		var other_half := Vector2(box.size.x, box.size.z) * .5
 		var depth := _traffic_footprint_depth(pose, half, other, other_half)

@@ -350,3 +350,13 @@ The comparison with the previous query matched gaps and first blockers in 65,536
 The extended junction_route_steps scenario covers a displaced car whose first chord crosses a junction entirely outside the baked lookahead box. The junction_queue, junction_bumper_release, traffic_turn_probe_cache and traffic_network_contacts scenarios also passed.
 
 The everyday_traffic scenario reported zero moving and parked overlap. A separate 1,210-step graphical replay matched the baseline movement digest and all 960 × 760 RGB values at steps 125, 350, 600, 779, 930 and 1209. Reviewed the six views across the fire station junction, crosswalks and bridge approach.
+
+## Turn samples against standing supports
+
+Each turn sample now skips signal post boxes outside its padded X/Z bounds before testing oriented overlap. The original penetration check still handles nearby posts.
+
+Compared with e93139cd on Linux, Godot NG 26443087b, seed 74, default drive at 60 simulation steps per second. Paired both versions on every turn sample, 12 calls each, alternating which ran first and reversing that order on the second drive. All 6,952 decisions agreed per drive. The 2,531 samples with supports took 200.87 → 179.73 ms and 190.85 → 172.24 ms cumulatively across repeats. Including empty samples, the savings were 4.9% and 5.6%.
+
+Whole traffic medians over 1,200 steps after 10 warmups went from 2.853 → 2.873 ms in ABBA BAAB order and 2.583 → 2.575 ms in reverse order. Some runs overlapped other checks on the host. No demonstrated FPS gain.
+
+The turn probe passed 48 new edge cases and 7,200 reference searches. Traffic network contacts, junction queue and everyday traffic passed. The graphical replay matched the movement digest over 1,210 steps and every RGB pixel at steps 40, 180, 360, 600, 900 and 1209. Reviewed all six views at 960 × 760 on Radeon OpenGL Compatibility.
