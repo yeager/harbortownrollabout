@@ -807,6 +807,21 @@ func check_driving(game) -> void:
 					quit(1)
 					return
 			var finish: ShaderMaterial = game.local_bodies.finish
+			var rally := local_keys[run_index] == "rallyec"
+			var panel := finish.get_shader_parameter("rally_panel") as Texture2D
+			if (finish.get_shader_parameter("rally_livery") == true) != rally or (panel != null) != rally:
+				printerr("Competition panel assigned to the wrong exterior on ", tile.text)
+				quit(1)
+				return
+			if rally:
+				var frame: Vector4 = finish.get_shader_parameter("rear_frame")
+				var housing := Rect2(frame.x-frame.z, frame.y-frame.w, frame.z*2, frame.w*2)
+				for lamp in ["rear_glass", "rear_reverse", "rear_indicator"]:
+					var zone: Vector4 = finish.get_shader_parameter(lamp)
+					if not housing.encloses(Rect2(zone.x-zone.z, zone.y-zone.w, zone.z*2, zone.w*2)):
+						printerr("Rally tail lamp outside its housing, ", lamp)
+						quit(1)
+						return
 			var pickup := local_keys[run_index] == "monsterst"
 			if finish.get_shader_parameter("pickup_lamps") != pickup:
 				printerr("Vertical pickup lamps must only apply to the blue monster truck")

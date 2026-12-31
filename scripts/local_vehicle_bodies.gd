@@ -277,6 +277,10 @@ func fit(game) -> void:
 		# Keep the refuse truck lights on the header above the moving lifter.
 		if key == "refusev":
 			finish.set_shader_parameter("rear_frame",_rear_zone(Vector4(175,92,55,14)))
+		elif key == "rallyec":
+			finish.set_shader_parameter("rear_frame",_rear_zone(Vector4(288,293,31,37)))
+			finish.set_shader_parameter("rally_panel",preload("res://art/rally_tail.svg"))
+			finish.set_shader_parameter("rally_livery",true)
 		elif key == "fireiq":
 			finish.set_shader_parameter("rear_frame",_rear_zone(Vector4(307,493,21,43)))
 		elif key == "rtea":

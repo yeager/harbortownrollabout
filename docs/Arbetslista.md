@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Rebuild the fitted rally coupe rear panel and lenses](model-reviews/local-bodies.md#rally-coupe-rear-panel). Checked seven angles and all 25 local road bodies. No additional draw calls.
 - [x] [Reuse driver positions and projected bounds when yielding](test-reviews/traffic-lane-scan-20261227.md#reusing-vehicle-positions-when-yielding). Standard traffic CPU time fell by 0.84–1.75% across the two Linux drive orders. Six captures matched.
 - [x] [Correct both silver sedan wheel tracks and check the police motorcycle height](model-reviews/vehicle-dimensions.md#reference-checks) against factory specifications.
 - [x] [Align rear signals and keep the refuse truck lights clear of the lift](model-reviews/local-bodies.md#rear-lighting-on-the-local-fleet). Checked 25 fitted bodies from the rear and the driving camera.

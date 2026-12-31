@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="350" viewBox="0 0 800 350">
+  <!-- Rear elevation in the same 800 by 600 units as the lamp rectangles. -->
+  <defs>
+    <linearGradient id="white" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#b6bbc3"/>
+      <stop offset=".25" stop-color="#f7f6ed"/>
+      <stop offset=".92" stop-color="#eae9df"/>
+      <stop offset="1" stop-color="#bbc0c4"/>
+    </linearGradient>
+    <path id="bolt" d="M-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0" fill="#747780" stroke="#dededd"/>
+  </defs>
+  <rect x="144" y="80" width="512" height="107" rx="4" fill="url(#white)"/>
+  <!-- Registration plate HRB 085 -->
+  <rect x="158" y="113" width="224" height="65" rx="6" fill="#272832"/>
+  <rect x="162" y="117" width="216" height="57" rx="3" fill="#fafaf3"/>
+  <path fill="#17478f" d="M162 117h19v57h-19z"/>
+  <path fill="#ffdb53" d="M171 122l6 8-6 8-6-8z"/>
+  <g fill="none" stroke="#141924" stroke-width="6" stroke-linejoin="round">
+    <path d="M192 125v41m19-41v41m-19-21h19"/>
+    <path d="M223 166v-38h14l5 5v8l-5 5h-14m9 0 11 20"/>
+    <path d="M254 128h14l5 5v7l-5 5h-14m14 0 5 5v8l-5 5h-14v-35"/>
+    <rect x="292" y="128" width="19" height="35" rx="6"/>
+    <rect x="322" y="128" width="19" height="35" rx="6"/>
+    <path d="M322 145h19m30-17h-18v16h13l5 5v9l-5 5h-14"/>
+  </g>
+  <use href="#bolt" x="283" y="122"/>
+  <use href="#bolt" x="283" y="169"/>
+  <!-- Competition plaque and chequered end bands -->
+  <path fill="#901a29" d="M420 111h47l16-17h71l16 17h48v65H420z"/>
+  <path fill="#ce2835" stroke="#fff4e5" stroke-width="2" d="M425 116h45l16-17h65l16 17h46v55H425z"/>
+  <g fill="#fff5df">
+    <path d="M431 123h14v14h-14zm14 14h14v14h-14zm-14 14h14v14h-14zm28-28h14v14h-14zm0 28h14v14h-14z"/>
+    <path d="M566 123h14v14h-14zm14 14h14v14h-14zm-14 14h14v14h-14zm28-28h14v14h-14zm0 28h14v14h-14z"/>
+    <path d="M487 113h31l-3 25-20 12-1 5h19l-2 10h-32l3-21 21-13 1-7h-19zm36 0h35l-1 10-24 42h-14l25-41h-22z"/>
+  </g>
+  <path fill="#f3bd20" d="M145 199h510v25H145z"/>
+  <path fill="#262931" d="M154 204h88l-9 15h-79zm95 0h13l-9 15h-13zm397 0h-88l9 15h79zm-95 0h-13l9 15h13z"/>
+</svg>

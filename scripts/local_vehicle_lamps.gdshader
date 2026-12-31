@@ -10,6 +10,8 @@ uniform vec4 rear_glass;
 uniform vec4 rear_indicator;
 uniform vec4 rear_reverse;
 uniform vec4 rear_frame = vec4(0.0);
+uniform bool rally_livery;
+uniform sampler2D rally_panel : source_color, filter_linear_mipmap, repeat_disable;
 uniform float rear_offset;
 uniform float rear_depth;
 uniform vec2 front_glass;
@@ -23,8 +25,10 @@ uniform bool amber_beacon;
 uniform bool pickup_lamps;
 uniform float front_beam;
 varying vec3 local;
+varying float rear_facing;
 void vertex() {
 	local = (VERTEX - origin) / span;
+	rear_facing = NORMAL.z;
 }
 bool inside_lens(vec2 point, vec4 zone) {
 	return all(lessThan(abs(point-zone.xy),zone.zw));
@@ -48,6 +52,13 @@ void fragment() {
 	float side = local.x*2.0-1.0;
 	float x = abs(side);
 	if (local.z > rear_depth) {
+		// Project the competition panel onto the existing wing support.
+		if (rally_livery && rear_facing > 0.3 && local.z > 0.94 && local.y > 0.62 && local.y < 0.88 && abs(side) < 0.65) {
+			vec4 mark = texture(rally_panel, vec2(local.x, (1.0-local.y)*600.0/350.0));
+			ALBEDO = mix(ALBEDO, mark.rgb, mark.a);
+			ROUGHNESS = mix(ROUGHNESS, 0.39, mark.a);
+			NORMAL_MAP_DEPTH *= 1.0-mark.a;
+		}
 		vec2 rear = vec2(abs(side-rear_offset),local.y);
 		if (pickup_lamps && inside_lens(rear,rear_glass)) {
 			vec2 lens = (rear-rear_glass.xy)/rear_glass.zw;
@@ -63,7 +74,7 @@ void fragment() {
 			bool brake = inside_lens(rear,rear_glass);
 			bool indicator = inside_lens(rear,rear_indicator);
 			bool reverse = inside_lens(rear,rear_reverse);
-			if (inside_lens(rear,rear_frame)) {
+			if (inside_lens(rear,rear_frame) && (!rally_livery || rear_facing > 0.3)) {
 				ALBEDO = vec3(0.035);
 				if (brake) {
 					ALBEDO = vec3(0.40,0.008,0.006);
@@ -71,6 +82,11 @@ void fragment() {
 					ALBEDO = vec3(0.64,0.16,0.01);
 				} else if (reverse) {
 					ALBEDO = vec3(0.42);
+				}
+				if (rally_livery && (brake || indicator || reverse)) {
+					float rib = 0.91 + 0.09*cos(rear.x*490.0);
+					ALBEDO *= rib;
+					NORMAL_MAP_DEPTH = 0.0;
 				}
 				ROUGHNESS = 0.29;
 			}
