@@ -28452,7 +28452,8 @@ func _fit_bus_exterior(model: Node3D) -> void:
 			bus_tyre_mesh = casing.mesh
 			source.free()
 		tyre.mesh = bus_tyre_mesh
-		tyre.lod_bias = .5
+		# The kerb guard doubles the first imported LOD error distance.
+		tyre.lod_bias = .25
 	var floor_finish := ShaderMaterial.new()
 	floor_finish.shader = preload("res://environment/city_bus_floor.gdshader")
 	var floor_panel := model.find_child("Passenger saloon floor",true,false) as MeshInstance3D

@@ -29,7 +29,7 @@ def build():
     rubber = tyre.active_material
     rubber.name = "Tire rubber"
     shader = next(n for n in rubber.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-    shader.inputs["Base Color"].default_value = (.025, .032, .034, 1)
+    shader.inputs["Base Color"].default_value = (.041, .047, .049, 1)
     shader.inputs["Metallic"].default_value = 0
     shader.inputs["Roughness"].default_value = .87
     bpy.ops.export_scene.gltf(filepath=str(TOOLS.parent / "vehicles/city_bus_tyre.glb"),

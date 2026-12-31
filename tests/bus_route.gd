@@ -1028,9 +1028,21 @@ func check_tyres(game: Node, model: Node3D) -> bool:
 		printerr("Expected four city bus tyres")
 		return false
 	for casing: MeshInstance3D in casings:
-		if casing.mesh != game.bus_tyre_mesh or casing.lod_bias != .5 \
+		if casing.mesh != game.bus_tyre_mesh or casing.lod_bias != .25 \
 				or not casing.get_aabb().size.is_equal_approx(Vector3(.92,.21,.92)):
 			printerr("Bus tyre lost its shared mesh or original rolling dimensions")
+			return false
+	# Check the actual imported shoulder on both faces of the shared tyre.
+	var vertices: PackedVector3Array = game.bus_tyre_mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for side in [-1, 1]:
+		var recess := false
+		var guard := false
+		for point in vertices:
+			var profile := Vector2(Vector2(point.x, point.z).length(), point.y * side)
+			recess = recess or profile.distance_to(Vector2(.389, .099)) < .0001
+			guard = guard or profile.distance_to(Vector2(.399, .104)) < .0001
+		if not recess or not guard:
+			printerr("Missing the raised kerb guard on bus tyre side ", side)
 			return false
 	var rubber := game.bus_tyre_mesh.surface_get_material(0) as StandardMaterial3D
 	if not rubber or rubber.metallic != 0.0 or not rubber.uv2_triplanar or not rubber.detail_normal or not rubber.roughness_texture:

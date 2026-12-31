@@ -1,3 +1,9 @@
 # Bus 74. Metres, spindle on local Y in glTF. Keep the 460 mm rolling radius.
-# The shallow raised band sits just outside the original 277 mm steel rim.
-Tyre = revolve([(0,-.091),(.279,-.091),(.296,-.101),(.303,-.101),(.306,-.097),(.36,-.105),(.417,-.099),(.446,-.091),(.46,-.069),(.46,.069),(.446,.091),(.417,.099),(.36,.105),(.306,.097),(.303,.101),(.296,.101),(.279,.091),(0,.091)],segs=40) | smooth(angle=38)
+# The bead rises outside the 277 mm steel rim. Recess the sidewall just
+# before the raised kerb guard, then turn the shoulder into the tread.
+Tyre = revolve([
+    (0,-.091),(.279,-.091),(.299,-.101),(.306,-.097),(.353,-.105),
+    (.389,-.099),(.399,-.104),(.445,-.089),(.46,-.067),
+    (.46,.067),(.445,.089),(.399,.104),(.389,.099),
+    (.353,.105),(.306,.097),(.299,.101),(.279,.091),(0,.091)
+],segs=40) | smooth(angle=38)

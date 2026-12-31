@@ -31,7 +31,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Classic estate | 65 | 65 | 70 | 60 | 60 | 70 | **60/100** | 40 | [Cargo trim](model-reviews/early-fleet.md#classic-estate-cargo-trim) |
 | Classic fastback | 70 | 70 | 65 | 60 | 65 | 65 | **60/100** | 40 | [Wheel well finish](model-reviews/early-fleet.md#fastback-wheel-well-finish) [Rear lamps](model-reviews/city-and-course-vehicles.md#rear-light-pairs) |
 | Electric sedan | 70 | 60 | 65 | 60 | 65 | 70 | **60/100** | 40 | [Paint](model-reviews/early-fleet.md#solid-enamel) |
-| City bus 74 | 75 | 75 | 75 | 60 | 70 | 70 | **60/100** | 40 | [Enamel](model-reviews/early-fleet.md#city-bus-enamel-and-indicators) |
+| City bus 74 | 75 | 75 | 75 | 60 | 70 | 70 | **60/100** | 40 | [Enamel](model-reviews/early-fleet.md#city-bus-enamel-and-indicators) and [tyres](model-reviews/early-fleet.md#city-bus-kerb-guards) |
 | Snowmobile | 60 | 60 | 60 | 60 | 60 | 60 | **60/100** | 40 | [Skis](model-reviews/mixed-fleet.md#snowmobile-skis) |
 | Track coupe | 80 | 80 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Road ID 13](model-reviews/mixed-fleet.md) |
 | Ice cream van | 65 | 70 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Freezer enamel](model-reviews/mixed-fleet.md#ice-cream-van-enamel) |

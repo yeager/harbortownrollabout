@@ -468,3 +468,17 @@ Use the [reflector camera sweep protocol](#radeon-camera-sweeps) above with the 
 | Forward | Rear | 4,796 → 4,759 | 22.803 → 24.463 | 18.183 → 18.611 |
 
 Both runs were unfocused throughout measurement. The counts fell in every view but mean frame time increased in every pair. Baseline times varied substantially between processes. Keep the visual correction and the 65/100 rating. The [focused station drive](../test-reviews/sedan-station-route.md) confirmed fewer draws but timing varied with run order. No Windows measurements were made.
+
+## City bus kerb guards
+
+[Before on the left and after on the right](../verification/city-bus-kerb-guards.jpg). The [X InCity Z photograph](https://advantagetyres.co.nz/commercial/michelin/x-incity-z/) and the earlier Continental reference guided the reinforced shoulder. The shared tyre now has a raised ring on each side between the curved wall and the shoulder. The 389 mm radius recess and 399 mm radius rib differ by 5 mm axially. Slightly lighter rubber separates the shoulder from the wheel well. Keep the current 60/100 after the enamel revision. Tread details and skirt seams still need work.
+
+Bob 1.3.1 found one watertight solid, 1,280 triangles, 40 radial segments, 460 mm rolling radius and 210 mm width. Two Blender 5.3.1 exports matched byte for byte. The Blender game profile passed on both source and reimport. The axle origin accounts for the −105 mm minimum Z in Blender. Split normals and UV seams account for the duplicate vertex warnings (240 source, 336 reimport). The welded Bob geometry has no open boundaries. Inspected colour, wireframe and in-game views.
+
+The first version cut three drainage grooves into the tread. At 2,232 triangles it cost 3,020 extra submitted primitives in each whole-bus view with little visible change beneath the arches. A 36-segment sidewall trial without grooves added 1,976. Keep 40 segments and redistribute the existing profile rings. The first imported detail threshold changed from 0.00528 to 0.01077. At bias 0.5 the new tyre added 2,560 primitives. A sweep from 0.5 to 0.08 found that 0.25 preserved the two checked close-up images exactly relative to 0.5 while matching the previous whole-bus primitive counts. At 0.12 one close-up changed by over ten levels on 5,702 pixels.
+
+Baseline c00d3d0b. Linux, pinned Godot NG 26443087b Compatibility on AMD Raphael, 960 × 760. Repeat the sidewall procedure above with camera offsets of (±1.6, .18, .38) and (±1.18, .15, 1.08) for the four hubs and (±9, 2, 7) for both whole views. Across three sun angles, OpenCV grayscale row means in the shaded first hub patch (x 465–495, y 92–156) rose from 22.11 to 28.03 and their standard deviation rose from 1.95 to 2.67. This measures local contrast only.
+
+Draws and primitives matched within all six daylight pairs. Whole views retained 2,123 and 2,075 draws with 306,812 and 332,576 primitives respectively. Mean ms across 48 frames per variant changed from 11.978 to 11.846 and 11.948 to 12.089. No consistent speed gain.
+
+Two further night checks covered an oblique hub and the side of the bus. A building obscured the first wide pair, so repeat both versions from the road at offset (side × 8, 3, 5). The hub and replacement wide views matched their controls at 572 and 1,847 draws, 81,676 and 258,592 primitives. The headless bus_route test passed for the shared imported profile, all six stops, three receipts and opposing clearance of 1.89 m.
