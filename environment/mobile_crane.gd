@@ -374,7 +374,7 @@ func _build_ballast_mounts() -> void:
 
 func _build_hoist_winch(base: Vector3, tip: Vector3) -> void:
 	var drum := Vector3(.04,1.20,-.94)
-	_cylinder("Hoist winch drum",drum,.171,.35,DARK,true,turret)
+	var barrel := _cylinder("Hoist winch drum",drum,.171,.35,DARK,true,turret)
 	for edge in [-1,1]:
 		var x := float(edge)
 		_cylinder("Winch drum flange",drum+Vector3.RIGHT*x*.191,.213,.043,STEEL,true,turret)
@@ -382,22 +382,27 @@ func _build_hoist_winch(base: Vector3, tip: Vector3) -> void:
 			drum+Vector3(x*.249,-.117,0),GOLD,turret)
 	_cylinder("Winch axle",drum,.067,.61,STEEL,true,turret)
 	_build_winch_drive(drum)
-	var wrap := TorusMesh.new()
-	wrap.inner_radius = .160
-	wrap.outer_radius = .183
-	wrap.rings = 24
-	wrap.ring_segments = 8
-	wrap.material = city._material(Color("#555b57"),.57)
-	for winding in range(12):
-		var cable_wrap := MeshInstance3D.new()
-		cable_wrap.name = "Wire rope winding"
-		cable_wrap.mesh = wrap
-		cable_wrap.position = drum+Vector3.RIGHT*(-.157+winding*.0285)
-		cable_wrap.rotation.z = PI*.5
-		turret.add_child(cable_wrap)
 	var above_boom := base.direction_to(tip).cross(Vector3.RIGHT)
-	var line_start := drum+Vector3.UP*.174
 	var guide := base.lerp(tip,.43)+above_boom*.407
+	# Rotate the last turn so the outgoing line leaves the drum tangentially.
+	const WINDING_RADIUS := .18
+	var offset := guide - drum
+	var exit_angle := asin(WINDING_RADIUS / Vector2(offset.y, offset.z).length()) - atan2(offset.y, offset.z)
+	var winding := preload("res://environment/crane_winding.glb").instantiate()
+	winding.name = "Wire rope winding"
+	winding.position = drum
+	winding.rotation.x = exit_angle
+	turret.add_child(winding)
+	var cable := winding.get_child(0) as MeshInstance3D
+	cable.material_override = city._material(Color("#555b57"),.57)
+	# At five metres the individual wraps approach two pixels at 720p.
+	var distant := _cylinder("Distant wound drum", drum, .189, .338, DARK, true, turret)
+	distant.material_override = cable.material_override
+	cable.custom_aabb = AABB(Vector3(-.17,-.19,-.19), Vector3(.34,.38,.38))
+	cable.visibility_range_end = 5.0
+	barrel.visibility_range_end = 5.0
+	distant.visibility_range_begin = 5.0
+	var line_start: Vector3 = winding.transform * Vector3(.16,WINDING_RADIUS,0)
 	var tip_guide := tip+Vector3(HOIST_SHEAVE_EXIT.x,.220,-.235)
 	_link("Winch rope to boom guide",line_start,guide,.018,DARK,turret)
 	_link("Boom guide to tip rope",guide,tip_guide,.018,DARK,turret)
@@ -452,14 +457,17 @@ func _build_stabilizers() -> void:
 	var stripe := BoxMesh.new()
 	stripe.size = Vector3(.026,.095,.006)
 	var crosswise := Basis(Vector3.BACK,PI*.5)
-	for z in [-2.26,3.85]:
-		_solid("Extended stabilizer",Vector3(7.10,.24,.31),Vector3(0,.54,z),STEEL)
+	# Only the inner beam and cassette pass between the two steering axles.
+	for z in [-2.185,3.85]:
+		var axle_end := "front" if z < 0 else "rear"
+		_solid("Extended stabilizer "+axle_end,Vector3(7.10,.24,.20 if z < 0 else .31),Vector3(0,.54,z),STEEL)
 		for side in [-1,1]:
 			var x := float(side)*3.40
 			var edge := float(side)
-			_box("Stabilizer chassis cassette",Vector3(.58,.42,.46),
+			var stabilizer_id := axle_end + (" left" if side < 0 else " right")
+			_box("Stabilizer chassis cassette "+stabilizer_id,Vector3(.58,.42,.24 if z < 0 else .46),
 				Vector3(edge*1.30,.64,z),DARK)
-			_box("Stabilizer slide collar",Vector3(.13,.33,.41),
+			_box("Stabilizer slide collar "+stabilizer_id,Vector3(.13,.33,.41),
 				Vector3(edge*1.61,.55,z),GOLD)
 			_box("Outer stabilizer sleeve",Vector3(1.11,.276,.362),
 				Vector3(edge*2.08,.54,z),Color("#727b77"))
@@ -470,7 +478,6 @@ func _build_stabilizers() -> void:
 			var pad_world := to_global(Vector3(x,0,z))
 			var ground: float = to_local(Vector3(pad_world.x,city._surface_height(pad_world.x,pad_world.z),pad_world.z)).y
 			var pad_top := .065
-			var stabilizer_id := "%s %s" % ["rear" if z > 0 else "front", "left" if side < 0 else "right"]
 			_box("Composite stabilizer pad "+stabilizer_id,
 				Vector3(.66,pad_top-ground,.63),Vector3(x,(pad_top+ground)*.5,z),DARK)
 			var foot := MeshInstance3D.new()

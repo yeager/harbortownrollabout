@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Clear the front crane tyres and connect the wire rope to the last turn on the winch](model-reviews/special-fleet.md#front-stabilizers-and-hoist). Check the lift and compare both winding meshes.
 - [x] [Keep all ten aircraft on museum display](test-reviews/aviation-walls.md#exhibit-clearance). Check both outdoor pads, the hangar envelope and visitor access.
 - [x] [Compare seven construction machines in four fixed views](model-reviews/local-bodies.md#construction-equipment). Check texture seams and measure isolated frame times before rigging.
 - [x] [Photograph all 105 menu entries in the city and refresh the 34 local choices](test-reviews/menu-city-portraits.md). Check randomized views, road contact, riders and obstructions.

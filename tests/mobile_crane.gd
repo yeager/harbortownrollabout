@@ -40,11 +40,49 @@ func check_stabilizer_batches(crane: Node3D) -> void:
 			var pos := vertices[index]
 			var foot := (2 if pos.z > 0 else 0) + (1 if pos.x > 0 else 0)
 			counts[foot] += 1
-			var z := 3.85 if pos.z > 0 else -2.26
+			var z := 3.85 if pos.z > 0 else -2.185
 			assert(absf(pos.z-z) < .20)
 			if surface == 3:
 				assert(absf(absf(pos.z-z-.181*signf(z))-.003) < .00001)
 		assert(counts.count(expected[surface]*3) == 4)
+
+
+func check_clearances(crane: Node3D) -> void:
+	var fittings: Array[AABB] = []
+	for label in ["Extended stabilizer*", "Stabilizer chassis cassette*", "Stabilizer slide collar*"]:
+		for part: MeshInstance3D in crane.find_children(label, "MeshInstance3D", false, false):
+			fittings.append((part.transform * part.get_aabb()).grow(.005))
+	assert(fittings.size() == 10)
+	for tyre: MeshInstance3D in crane.find_children("Road tyre*", "MeshInstance3D", false, false):
+		for fitting in fittings:
+			assert(not fitting.intersects(tyre.transform * tyre.get_aabb()))
+	for label in ["Crane tread blocks", "Crane wheel arch guards"]:
+		var batch := crane.get_node(label) as MultiMeshInstance3D
+		var pattern := batch.multimesh
+		if DisplayServer.get_name() == "headless": continue
+		for i in pattern.instance_count:
+			var bounds := batch.transform * pattern.get_instance_transform(i) * pattern.mesh.get_aabb()
+			for fitting in fittings:
+				assert(not fitting.intersects(bounds), label + " touches a stabilizer")
+
+	var winding := crane.turret.get_node("Wire rope winding") as Node3D
+	var cable := winding.get_child(0) as MeshInstance3D
+	var barrel := crane.turret.get_node("Hoist winch drum") as MeshInstance3D
+	var distant := crane.turret.get_node("Distant wound drum") as MeshInstance3D
+	assert(cable.visibility_range_end == distant.visibility_range_begin and distant.visibility_range_begin > 0)
+	assert(barrel.visibility_range_end == cable.visibility_range_end)
+	assert(winding.position == barrel.position and barrel.position == distant.position)
+	assert(distant.material_override == cable.material_override)
+	var line := crane.turret.get_node("Winch rope to boom guide") as MeshInstance3D
+	var start := line.transform * (Vector3.BACK * line.get_aabb().size.z * .5)
+	var exit := winding.to_local(crane.turret.to_global(start))
+	assert(exit.distance_to(Vector3(.16,.18,0)) < .001)
+	var radial := winding.basis.y
+	assert(absf(radial.dot(line.basis.z)) < .001)
+	var nearest := INF
+	for point in cable.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		nearest = minf(nearest, exit.distance_to(cable.transform * point))
+	assert(nearest < .010)
 
 
 func check_service_deck(crane: Node3D) -> void:
@@ -172,6 +210,7 @@ func verify() -> void:
 		var tyre_bounds: AABB = (crane.global_transform.affine_inverse() * tyre.global_transform) * tyre.get_aabb()
 		rear_tyre_edge = maxf(rear_tyre_edge, tyre_bounds.end.z)
 	check_stabilizer_batches(crane)
+	check_clearances(crane)
 	var rear_jacks := 0
 	for jack: MeshInstance3D in crane.find_children("Stabilizer jack housing*", "MeshInstance3D", true, false):
 		if jack.position.z <= 0.0:

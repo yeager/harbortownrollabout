@@ -365,3 +365,25 @@ Godot NG 26443087b ran in Linux Compatibility mode with llvmpipe at 960 × 760. 
 Beyond 38 m with a 3 m margin the five metal assemblies use 36 triangles each, retaining the bar and both feet. The loops remain visible. In the same paused city, four six-frame blocks per mode with three settling frames showed 6,380 fewer primitives at both 48 and 65 m. Only seven and three pixels respectively changed by more than ten channel levels. Median frame time changed from 119.28 to 124.62 ms at 48 m and 96.21 to 86.28 ms at 65 m. These results do not establish an overall gameplay FPS improvement or predict Windows performance.
 
 With the city hidden, the same meshes used seven draws in both modes. Across eight 48-frame blocks per mode, the medians changed from 18.14 to 17.36 ms at 48 m and 14.56 to 16.16 ms at 65 m. The primitive reduction repeated, while the timing changes reversed direction.
+
+## Front stabilizers and hoist
+
+[Original, revision and difference map](../verification/crane-winding.jpg). The [four-axle reference](https://www.liebherr.com/en-us/mobile-and-crawler-cranes/mobile-cranes/ltm-mobile-cranes/ltm-1090-4-2-4407343) informs the carrier layout. The [winch drum photographs on page one](https://lebus-germany.com/wp-content/uploads/2024/10/dl-international-cranes-0510_web.pdf#page=1) show closely spaced turns leaving the drum toward a guide.
+
+The front cassette extended from Z −2.49 to −2.03 m. The first tyre reaches −2.379 m before tread, so the two overlapped by 111 mm. A 240 mm cassette around a 200 mm beam now sits midway between the first two axles. The four jack pads still follow the ground. The graphical crane scenario tests all 448 tread blocks and 48 wheel guard segments against ten fittings with a 5 mm margin. It also checks the rope exit, the two drum visibility ranges, pickup, swing, delivery and saved completion.
+
+Rebuild with `bob eval --out environment/crane_winding.glb tools/crane_winding.bob` using Bob 1.3.1. The winding is one continuous helix with 17 turns. Its last turn meets the outgoing line at a tangent. Beyond five metres a single cylinder replaces the drum and winding. The line remains attached during turret rotation. The winding does not pay out dynamically.
+
+The first closed round profile used 4,496 triangles and was slower in isolated software close-ups. The revised shoulder profile uses 2,996. Comparing the startup crane to an original built later was also slower in the two Radeon close-ups (6.63 to 8.58 ms and 5.50 to 7.84 ms). The next comparison built both versions after loading the same paused city.
+
+Two matched runs used Godot NG 26443087b on Linux with Radeon integrated graphics in Compatibility mode at 960 × 760. Hide the startup crane and build both versions at the site, reversing creation order on the second run. Alternate ABBA BAAB BAAB ABBA with four settling and eighteen timed frames per block. The two close-ups use turret-local offsets from the winch centre of (0.32, 0.54, −0.54) and (−0.20, 0.33, −0.40) m. The carrier cameras use local (2.15, 0.84, −2.62), (−2.31, 0.53, −1.70) and (7, 4.7, −8) m.
+
+| Camera | Original built first, ms | Revision built first, ms |
+|---|---:|---:|
+| Winch right | 7.322 → 7.235 | 7.474 → 7.120 |
+| Winch left | 5.720 → 5.576 | 5.768 → 5.675 |
+| Front right | 7.331 → 7.525 | 7.562 → 7.374 |
+| Front left | 7.609 → 7.402 | 7.270 → 7.683 |
+| Whole crane | 6.483 → 6.157 | 7.284 → 6.969 |
+
+Across 1,440 frames per version, the mean fell from 6.982 to 6.872 ms (143.2 to 145.5 FPS). Both close-ups saved 22 draws and the whole crane saved 24 draws and 9,216 submitted triangles. The wheel views changed direction. This is a local paused comparison, with no conclusion about driving or Windows. Integration rises from 60 to 65 for the front tyre clearance and rope connection. Material and likeness remain at 60, limiting the overall score to 60/100.

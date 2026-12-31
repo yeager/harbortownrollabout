@@ -1,0 +1,6 @@
+# The drum hides the inward half of the helix. Two shoulders flank a shallow crown.
+_turns = 17
+_steps = 22 * _turns
+def point(t,dx,r) = (-.16 + .32*t+dx, -r*sin(2*pi*_turns*t), r*cos(2*pi*_turns*t))
+def section(t) = [point(t,-.009,.175),point(t,-.004,.188),point(t,.004,.188),point(t,.009,.175)]
+Cable = loft([section(i/_steps) for i in range(_steps+1)]) | smooth(75)

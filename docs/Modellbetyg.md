@@ -85,7 +85,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Tram | 70 | 75 | 75 | 60 | 65 | 70 | **60/100** | 40 | [Slot 68](model-reviews/special-fleet.md) |
 | Motorboat | 65 | 65 | 65 | 60 | 60 | 60 | **60/100** | 40 | [Three-bow canopy](model-reviews/special-fleet.md#motorboat-sunshade) |
 | Combine harvester | 70 | 70 | 70 | 60 | 65 | 65 | **60/100** | 40 | [Panel enamel](model-reviews/special-fleet.md#combine-panel-enamel) |
-| Mobile crane | 65 | 75 | 65 | 60 | 60 | 60 | **60/100** | 40 | [Wheel wells and deck](model-reviews/special-fleet.md#carrier-wheel-wells-and-service-deck) |
+| Mobile crane | 65 | 75 | 65 | 60 | 60 | 65 | **60/100** | 40 | [Wheel wells and deck](model-reviews/special-fleet.md#carrier-wheel-wells-and-service-deck) and [hoist](model-reviews/special-fleet.md#front-stabilizers-and-hoist) |
 | Warehouse forklift | 65 | 65 | 70 | 60 | 60 | 60 | **60/100** | 40 | [Counterweight and grille](model-reviews/special-fleet.md#forklift-counterweight) |
 | Ice resurfacer | 75 | 75 | 75 | 60 | 70 | 65 | **60/100** | 40 | [Slot 73](model-reviews/special-fleet.md) |
 | Emergency doctor SUV | 75 | 70 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Body paint](model-reviews/emergency-fleet.md#doctor-suv-paint) |

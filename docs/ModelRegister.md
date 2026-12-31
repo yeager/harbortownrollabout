@@ -1,6 +1,6 @@
 # Runtime mesh source register
 
-295 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
+296 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
 
 ## Characters (32)
 
@@ -39,7 +39,7 @@
 | [UpperSleeve.obj](<../characters/UpperSleeve.obj>) | 768 | — | — |
 | [commuter.glb](<../characters/commuter.glb>) | 24,472 | 1 | 3 |
 
-## Environment (112)
+## Environment (113)
 
 | Source | Triangles | Materials | Images |
 | --- | ---: | ---: | ---: |
@@ -66,6 +66,7 @@
 | [clinic_hood.glb](<../environment/clinic_hood.glb>) | 54 | 1 | 0 |
 | [courier_carton.glb](<../environment/courier_carton.glb>) | 588 | 5 | 0 |
 | [crane_foot.glb](<../environment/crane_foot.glb>) | 764 | 1 | 0 |
+| [crane_winding.glb](<../environment/crane_winding.glb>) | 2,996 | 1 | 0 |
 | [cyklist.glb](<../environment/cyklist.glb>) | 25,064 | 8 | 0 |
 | [dax_entrance.glb](<../environment/dax_entrance.glb>) | 544 | 4 | 0 |
 | [dax_intercom.glb](<../environment/dax_intercom.glb>) | 1,190 | 3 | 0 |
