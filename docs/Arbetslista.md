@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Glaze the local refuse truck](model-reviews/local-bodies.md#glazed-rear-loader). Check the six wheel wells, lights, cabin controls, lift travel and frame times.
 - [x] [Refit the medium panel van](model-reviews/local-bodies.md#medium-panel-van). Checked axle spacing, tracks, four arch liners, lamps and steel rims. Compared two rim configurations on Linux.
 - [x] [Correct the silver sedan rear lamps](model-reviews/local-bodies.md#silver-sedan-rear-lamps). Verified lens placement, quarter panels and signal separation on the local model.
 - [x] [Rebuild the workboat cabin in Bob](model-reviews/workboat-wheelhouse.md). Verified the imported shell, 14 clear openings, angled wipers and helm clearance.

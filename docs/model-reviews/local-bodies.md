@@ -30,7 +30,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [medical](https://news.cision.com/se/airbus/r/svensk-luftambulans-far-forsta-leveransen-av-tre-nya-airbus-h145-helikoptrar%2Cc3382939) | 80 | 68 | 82 | 63 | 73 | 77 | 63 | Replaced the mirrored ambulance legend and removed the rigid rotors. Refine glazing, tail identification and small decals. |
 | [vanp](https://www.classic.com/s/pedersons-classics-mWjkZ7p/lots/1989-chevrolet-g20-conversion-van-pGJM2bW/) | 77 | 68 | 77 | 59 | 71 | 66 | 59 | Restored period striping and active rear lights. Improve rear door reflections and rim style. |
 | [vang](https://www.bidspotter.co.uk/en-gb/auction-catalogues/hfinternationalltd/catalogue-id-h-and-10116/lot-9f07fbe1-47a9-47f2-a35e-b153013c576b) | 80 | 68 | 74 | 62 | 74 | 72 | 62 | [Medium panel van](#medium-panel-van) on the camper card. Smooth rippled panel seams. |
-| [refusev](https://zaozst.ru/catalog/musorovozy-gpm/) | 72 | 65 | 75 | 58 | 66 | 67 | 58 | Moved rear signals above the working lift and cleared tandem tyres. Improve hopper edges and windscreen. |
+| [refusev](https://zaozst.ru/catalog/musorovozy-gpm/) | 74 | 72 | 76 | 64 | 71 | 77 | 64 | [Glazed the cab and cleared the lift and wheels](#glazed-rear-loader). Smooth the roof, mud flaps and window surrounds. |
 | [car1w](https://bilwebauctions.se/majauktion-2-2023/volvo-242-dl-b20-51896) | 79 | 68 | 79 | 59 | 75 | 68 | 59 | Matched front and rear registration. Refine door seams and rim material. |
 | [silverm](https://autocatalogarchive.com/wp-content/uploads/2019/07/Volvo-Range-1988-USA.pdf#page=14) | 80 | 71 | 79 | 62 | 79 | 72 | 62 | Moved both axles and [corrected the six-cell lamps](#silver-sedan-rear-lamps). Repair opaque glass and plate lettering. |
 | [turboj](https://www.caranddriver.com/news/a46343396/1978-saab-99-turbo-bring-a-trailer-auction/) | 77 | 64 | 78 | 58 | 67 | 67 | 58 | Restored plates and longer overhangs. Confirm saloon trim and clean side highlights. |
@@ -310,3 +310,22 @@ Linux Radeon Compatibility comparison on the same revised body, switching only b
 | Opposite side at night | 8.973 → 8.929 | 8.955 → 8.918 |
 
 The first side mean increased from 6.208 to 6.273 ms. The other seven means fell. These small differences do not establish an improvement on a moving route or on Windows.
+
+## Glazed rear loader
+
+The [Belgrade municipal truck photo](https://commons.wikimedia.org/wiki/File:MAN_TGS_26-320_JKP_Gradska_%C4%8Disto%C4%87a_Beograd_458.jpg) shows the broad windscreen and angled door glass. Keep the local green paint. The [Terberg OmniTRADE brochure](https://www.terbergenvironmental.com/globalassets/te/portals/shared/sales/brochures/bin-lifts/omnitrade_en_2024---te.pdf#page=1) illustrates the relationship between the comb and hopper. The exact chassis and lift remain unidentified. The [dimensions](vehicle-dimensions.md) still differ from the longer comparison vehicle.
+
+The private replacement has three transparent panes, dark seals, seat and steering details, six lined wheel wells, a recessed hopper, pivot supports and a steel lip. The game retains the dashboard, moving wheel and seat back for this shell. Narrower light masks keep the indicator off the wheel arch. The older opaque shell still works. The local model increased from 46,267 to 46,479 triangles. Roof distortion, rough mud flaps, uneven paint around the seals and open mesh boundaries remain. The provisional score rose from 58 to 64.
+
+The local gallery test samples eight sight lines and checks cabin controls. It checks all six wheel envelopes with a 5 mm margin including front steering to ±33°. The lift test samples 21 positions across the carrier at every degree from 0 to 145 against the painted shell and steel. It covers the crossbar only. The previous shell intruded by up to 146 mm at full lift.
+
+Two Linux Mesa Compatibility runs on the AMD integrated GPU used four fixed views at 960 × 760 with spinning wheels. Each view alternated eight blocks of 12 warmup and 48 measured frames, reversing the sequence in the second run. The first run may overlap scenario tests. Both runs showed the same direction of change. Median frame times in the isolated repeat were as follows.
+
+| View | Previous (ms) | Glazed (ms) |
+|---|---:|---:|
+| Side | 6.56 | 6.52 |
+| Front quarter | 7.70 | 7.97 |
+| Rear | 7.57 | 7.40 |
+| Night | 8.28 | 8.55 |
+
+The new model added 20–24 draws. The cab is a visual improvement with a cost in two views. These measurements do not establish an overall frame rate gain or Windows performance.

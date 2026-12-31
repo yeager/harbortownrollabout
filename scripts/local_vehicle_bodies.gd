@@ -79,7 +79,7 @@ const HEADLAMPS := {
 	"truck2": Vector4(.60,.29,.062,.044),
 	"gtpy": Vector4(.141,.389,.017,.012),
 	"rtea": Vector4(.50,.704,.06,.021),
-	"refusev": Vector4(.65,.244,.075,.016),
+	"refusev": Vector4(.665,.233,.080,.024),
 	"monsterst": Vector4(.721,.551,.055,.043),
 }
 const FRONT := {
@@ -106,7 +106,7 @@ const FRONT := {
 	"truck2": Vector2(.60,.19),
 	"gtpy": Vector2(.676,.57),
 	"rtea": Vector2(.50,.704),
-	"refusev": Vector2(.65,.202),
+	"refusev": Vector2(.662,.188),
 	"monsterst": Vector2(.721,.491),
 }
 var fixed_ladder := false
@@ -253,6 +253,7 @@ func fit(game) -> void:
 		var offset: Vector3 = game.ambulance.global_basis * shift
 		controls.append({"node":wheel, "rest":wheel.position,
 				"offset":wheel.get_parent_node_3d().global_basis.inverse() * offset})
+	var glazed_loader := key == "refusev" and mesh.name == &"Glazed rear loader"
 	var aerial := key == "fireiq" and mesh.name == &"Aerial chassis"
 	fixed_ladder = key == "fireiq" and not aerial
 	for part: GeometryInstance3D in model.find_children("*","GeometryInstance3D",true,false):
@@ -260,6 +261,9 @@ func fit(game) -> void:
 			continue
 		if key == "monsterst" and part.name.begins_with("Solid axle"):
 			continue
+		if glazed_loader:
+			if part.name in [&"Cab dashboard", &"Driver seat back"] or (game.cabin_wheel and game.cabin_wheel.is_ancestor_of(part)):
+				continue
 		if key == "refusev" and part.find_parent("LoadingCombPivot"):
 			continue
 		if vintage and (game.cabin_wheel.is_ancestor_of(part) or part.name == &"Steering column"):
@@ -346,19 +350,20 @@ func fit(game) -> void:
 	finish.set_shader_parameter("blue_coupe",key=="muscleb")
 	finish.set_shader_parameter("black_coupe",key=="muscleh")
 	finish.set_shader_parameter("pickup_lamps",key=="monsterst")
-	finish.set_shader_parameter("rear_depth",{"refusev":.91,"gtpy":.78,"rtea":.66,"medkl":.83}.get(key,.895))
+	finish.set_shader_parameter("rear_depth",{"refusev":.854 if glazed_loader else .91,"gtpy":.78,"rtea":.66,"medkl":.83}.get(key,.895))
 	finish.set_shader_parameter("span",bounds.size)
 	finish.set_shader_parameter("origin",bounds.position)
 	finish.set_shader_parameter("headlamps",Vector4(.645,.371,.082,.026) if medium_van else HEADLAMPS[key])
 	finish.set_shader_parameter("front_glass",Vector2(.64,.308) if medium_van else FRONT[key])
 	finish.set_shader_parameter("front_offset", {
-		"monsterst":.039, "medkl":-.043, "redg9":-.018, "gtpy":-.039, "rtea":-.054,
+		"monsterst":.039, "medkl":-.043, "redg9":-.018, "gtpy":-.039, "rtea":-.054, "refusev":.010,
 	}.get(key,0.0))
 	finish.set_shader_parameter("second_pair", {"e30":.662, "muscleh":.394}.get(key,0.0))
 	# Keep the rearward tractor pods separate from the bonnet and tyres.
-	finish.set_shader_parameter("beam_depth", Vector2(.32,.40) if key == "rtea" else Vector2(-.01,.145))
+	finish.set_shader_parameter("beam_depth", Vector2(.32,.40) if key == "rtea" else Vector2(-.01,.035 if key == "refusev" else .145))
 	finish.set_shader_parameter("signal_depth", {
 		"gtpy":Vector2(.29,.375), "rtea":Vector2(.32,.40),
+		"refusev":Vector2(-.01,.035),
 	}.get(key,Vector2(-.01,.15)))
 	finish.set_shader_parameter("beacon",{
 		"medkl": Vector3(.46,.858,.18), "fire": Vector3(.49,.836,.26),

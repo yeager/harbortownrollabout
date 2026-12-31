@@ -45,7 +45,7 @@ func local_wheels_clear(game, include_rear: bool, check_liners: bool = false) ->
 		for wheel: Node3D in game.player_wheels:
 			if (inverse * wheel.global_position).z > 0.0:
 				pivots.append(wheel)
-		if pivots.size() != (6 if game.vehicle_index == game.LADDER_TRUCK else 4):
+		if pivots.size() != (6 if game.vehicle_index in [game.LADDER_TRUCK, game.REFUSE] else 4):
 			return false
 	for pivot: Node3D in pivots:
 		var hub := inverse * pivot.global_position
@@ -90,6 +90,56 @@ func local_wheels_clear(game, include_rear: bool, check_liners: bool = false) ->
 			if minf(axis.dot(a), minf(axis.dot(b), axis.dot(c))) < radius + .005:
 				printerr("Local wheel envelope reaches shell triangle ", i / 3, " at hub ", hub)
 				return false
+	return true
+
+func check_glazed_loader(game, cab: MeshInstance3D) -> bool:
+	if cab.mesh.get_surface_count() != 4:
+		return false
+	var glass := cab.get_active_material(2) as StandardMaterial3D
+	if not glass or glass.transparency not in [BaseMaterial3D.TRANSPARENCY_ALPHA, BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS] \
+			or glass.albedo_color.a <= .1 or glass.albedo_color.a >= .7:
+		return false
+	var to_vehicle: Transform3D = game.ambulance.global_transform.affine_inverse() * cab.global_transform
+	# Sight lines from outside must cross glass before any opaque panel.
+	for surface in 4:
+		var arrays := cab.mesh.surface_get_arrays(surface)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var faces := PackedVector3Array()
+		for index in arrays[Mesh.ARRAY_INDEX]:
+			faces.append(to_vehicle * points[index])
+		var panel := TriangleMesh.new()
+		if not panel.create_from_faces(faces):
+			return false
+		if surface == 0 or surface == 3:
+			var comb := game.vehicle_model.find_child("LoadingCombPivot", true, false) as Node3D
+			if not comb:
+				return false
+			var pivot: Vector3 = game.ambulance.to_local(comb.global_position)
+			var carrier := comb.find_child("Loading comb carrier", true, false) as MeshInstance3D
+			if not carrier or not carrier.layers:
+				return false
+			var arm: Vector3 = game.ambulance.to_local(carrier.global_position) - pivot
+			# Test the crossbar at each degree, including the rest and dump poses.
+			for degree in 146:
+				var centre := pivot + arm.rotated(Vector3.LEFT, deg_to_rad(degree))
+				for station in range(-10, 11):
+					var rear := centre + Vector3(station * .1, 0, -.105)
+					if not panel.intersect_segment(rear + Vector3.BACK * 2, rear).is_empty():
+						printerr("Loading comb blocked at ", degree, " degrees, station ", station)
+						return false
+		for side in [-1.0, 1.0]:
+			for height in [2.4, 2.61]:
+				var front := Vector3(side * .55, height, -4.25)
+				var door := Vector3(side * 1.6, height, -3.32)
+				# Stop the lower ray in front of the steering column.
+				var depth := .70 if height < 2.5 else 1.15
+				for ray in [[front, Vector3.BACK * depth], [door, Vector3.LEFT * side]]:
+					if panel.intersect_segment(ray[0], ray[0] + ray[1]).is_empty() == (surface == 2):
+						return false
+	for label in ["Driver seat back", "Cab dashboard", "Steering wheel rim"]:
+		var part := game.vehicle_model.find_child(label, true, false) as MeshInstance3D
+		if not part or not part.layers or not part.is_visible_in_tree():
+			return false
 	return true
 
 func check_rally_wells(car: Node3D) -> bool:
@@ -899,6 +949,12 @@ func check_driving(game) -> void:
 					corners[Vector2(signf(hub.x), signf(hub.z))] = true
 				if corners.size() != 4:
 					printerr("Missing wheel position for ", local_keys[run_index])
+					quit(1)
+					return
+			if local_keys[run_index] == "refusev":
+				var glazed := game.local_bodies.shell.find_child("Glazed rear loader", true, false) as MeshInstance3D
+				if glazed and (not check_glazed_loader(game, glazed) or not local_wheels_clear(game, true, true)):
+					printerr("Check rear loader glazing, cab interior and lift clearance")
 					quit(1)
 					return
 			var finish: ShaderMaterial = game.local_bodies.finish
