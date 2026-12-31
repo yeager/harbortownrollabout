@@ -9,7 +9,8 @@
 - [x] [Test the glazed vacuum truck cab](model-reviews/local-bodies.md#four-axle-cab) with both drivers and check steering grip.
 - [x] [Fit and test vacuum truck lamp clusters](model-reviews/local-bodies.md#four-axle-lamps) in the private city fixture.
 - [x] [Verify four-axle truck seating, beams and collision bounds](model-reviews/local-bodies.md#four-axle-driving-checks) through UI and camera changes in the private fixture.
-- [ ] Fit the tank door and hose. Check the drain job, bridge contact, parking and live selection before enabling the four-axle truck.
+- [x] [Keep the suction coupling rigid and align drain markers with the inlet](model-reviews/local-bodies.md#suction-hose-and-drain-alignment). Test both stops with the original truck and the private four-axle fixture.
+- [ ] Park the boom clear of the tank door, fit the moving door and check bridge contact, parking, stop lines and live selection before enabling the four-axle truck.
 
 - [x] [Fit the ambulance cabin and fix the blue roof lights](model-reviews/local-bodies.md#ambulance-cabin). Check both drivers, wheel clearance and alternating flashes.
 - [ ] Verify converted ambulance dimensions, improve instruments and measure in city traffic on an idle Radeon.

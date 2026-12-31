@@ -27,6 +27,18 @@ func verify() -> void:
 	assert(game.phone.current_job == game.VACUUM_JOB)
 	var yard_stop: Vector3 = yard.SITE + Vector3(15, .02, -5)
 	assert(game.mission_marker.visible and game.mission_marker.global_position.is_equal_approx(yard_stop))
+	# A longer boom must move the stopping point along each bay, even
+	# while the truck itself is still facing a different direction.
+	var mount: Vector3 = game.vacuum_hose.position
+	game.vacuum_hose.position = mount + Vector3.BACK * .85
+	game._update_mission_marker()
+	assert(game.mission_marker.global_position.is_equal_approx(yard_stop + Vector3.FORWARD * .85))
+	yard.set_vacuum_water(1.0, true)
+	game._update_mission_marker()
+	assert(game.mission_marker.global_position.is_equal_approx(yard.CITY_VACUUM_STOP + Vector3.RIGHT * .85))
+	yard.set_vacuum_water(0.0, true)
+	game.vacuum_hose.position = mount
+	game._update_mission_marker()
 	assert(not game.phone.take_job.visible)
 	game._help_at_target()
 	assert(is_zero_approx(game.vacuum_elapsed))

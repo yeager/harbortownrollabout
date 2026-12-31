@@ -1023,3 +1023,13 @@ The private city fixture now uses the game’s local body controller. A warning-
 - The factory footprint ended 0.70 m short at the front and 0.53 m short at the rear. The fitted shell uses 5.40 m at both ends and a 1.467 m half-width including mirrors. Tested 20 mm gaps and overlaps on all four sides at 24 headings, once after fitting and after each camera change. All 960 planar overlap checks passed.
 
 These results apply to the private fixture only. The original truck remains selectable. The open tank, hose, parking, bridge and drain scenarios still need testing on the fitted truck.
+
+### Suction hose and drain alignment
+
+The original truck stretched its metal coupling from 220 to 495 mm when the hose descended. The new hollow fitting has rolled lips and keeps its 220 mm length throughout the stroke. The flexible section takes up the difference, leaving the mouth 25 mm above the road at full extension. The [vacuum tube manual](https://www.vactor.com/hubfs/6860826/512374_TV_HXX%20manual_r14.pdf#page=93) is a component reference. The dimensions follow the existing game model.
+
+- Checked the actual coupling bounds at 101 extensions and after retraction. Reviewed matching Linux city views before, during and after lowering with OpenCV difference images. The original door clearance, hydraulic motion and cached assembly scenarios passed.
+- The mission marker uses the inlet location in truck coordinates and the intended approach direction of each bay. The standard drain scenario checked both targets with a temporary 850 mm extension, restored the original boom and completed the jobs.
+- The private four-axle fixture mounts the inlet 5.58 m behind the origin. The rear reach with the attachment is 5.719 m. The fitted truck drove to the yard grate, cleared it again after rain and reversed to the junction drain. The scenario verified pause, pump sound, checkpoint water levels and three 15-coin rewards. The inlet was 50 mm from the yard target and 214 mm from the junction target, within the 450 mm gameplay tolerance.
+
+The new boom still needs to swing aside for the service door. The static road markings and parking spaces need review with the attachment fitted. The original truck remains the playable model.

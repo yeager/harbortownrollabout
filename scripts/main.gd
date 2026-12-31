@@ -5867,7 +5867,7 @@ func _vacuum_drain_ready(junction: bool) -> bool:
 func _advance_vacuum(delta: float) -> void:
 	vacuum_elapsed += delta
 	var lowered := smoothstep(0.0, 1.15, vacuum_elapsed) * (1.0 - smoothstep(4.5, VACUUM_CYCLE_SECONDS, vacuum_elapsed))
-	vacuum_hose.scale.y = lerpf(1.0, 2.25, lowered)
+	WorkVehicleYard.pose_vacuum_hose(vacuum_hose, lowered)
 	work_vehicle_yard.set_vacuum_water(vacuum_water_at_start * (1.0 - smoothstep(1.15, 4.5, vacuum_elapsed)), vacuum_at_junction)
 	if vacuum_elapsed >= VACUUM_CYCLE_SECONDS:
 		vacuum_elapsed = 0.0
@@ -35823,9 +35823,13 @@ func _update_mission_marker() -> void:
 		mission_marker.show()
 		return
 	if mode == "playing" and vehicle_index == VACUUM_TRUCK and not walker.visible \
-			and not boating and tram_mode == 0 and _vacuum_job_available():
+			and not boating and tram_mode == 0 and is_instance_valid(vacuum_hose) and _vacuum_job_available():
 		var junction := work_vehicle_yard.vacuum_drain_flooded(true)
-		mission_marker.global_position = WorkVehicleYard.CITY_VACUUM_STOP if junction else WorkVehicleYard.SITE + Vector3(15,.02,-5)
+		# The lay-by faces east and the yard faces north. Align the actual
+		# suction inlet with the grate regardless of the current steering angle.
+		var inlet := ambulance.to_local(vacuum_hose.global_position)
+		mission_marker.global_position = WorkVehicleYard.CITY_VACUUM_DRAIN + Vector3(inlet.z, 0, -inlet.x) if junction \
+				else work_vehicle_yard.to_global(WorkVehicleYard.VACUUM_DRAIN - Vector3(inlet.x, -.02, inlet.z))
 		curb_bay.hide()
 		var stop_zone := mission_marker.get_node("ArrivalZone") as MeshInstance3D
 		stop_zone.scale = Vector3(.65,.4,.65)

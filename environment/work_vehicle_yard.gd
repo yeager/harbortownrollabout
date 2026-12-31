@@ -45,6 +45,8 @@ const YARD_HALF_DEPTH := 11.0
 const BLOWER_LANE_START := 66.0
 const BLOWER_LANE_END := 72.0
 const VACUUM_BAY := Vector2(SITE.x+15, SITE.z+3)
+const SUCTION_DROP_LENGTH := 1.27
+const SUCTION_DROP_HEIGHT := 3.13
 const VACUUM_DRAIN := Vector3(15.79, 0, -.27)
 const CITY_VACUUM_STOP := Vector3(-230,-.018,50)
 const CITY_VACUUM_ACCESS_END := 46.5
@@ -79,6 +81,7 @@ var outrigger_stripes: Dictionary[int, ArrayMesh] = {}
 var box_finishes: Dictionary[Color, StandardMaterial3D] = {}
 var cylinder_finishes: Dictionary[Color, StandardMaterial3D] = {}
 var end_hose_mesh: ArrayMesh
+var suction_coupling_mesh: ArrayMesh
 var mudguard_mesh: ArrayMesh
 var milling_lane: Node3D
 var milled_surface: MeshInstance3D
@@ -3278,12 +3281,26 @@ func build_vacuum_truck(parent: Node3D) -> void:
 		_mount_vacuum_door(door,_box(parent, "Reel cradle", Vector3(.095,.49,.43), Vector3(.30+side*.37,1.63,4.17),FRAME))
 	_cylinder(parent, "Vacuum boom bearing", .31,.19,Vector3(0,3.23,1.75),FRAME)
 	var boom := _pivot(parent, "Suction boom pivot", Vector3(0,3.35,1.75))
-	var points := [Vector3.ZERO, Vector3(.25,.20,2.05), Vector3(.79,-.22,2.98), Vector3(.79,-1.49,2.98)]
+	var points := [Vector3.ZERO, Vector3(.25,.20,2.05), Vector3(.79,SUCTION_DROP_HEIGHT-boom.position.y,2.98)]
 	for i in range(1,3):
 		_shaft(boom,"Suction hose",points[i-1],points[i],.105,TIRE)
 	var drop := _pivot(boom, "Suction hose drop", points[2])
-	_shaft(drop,"Suction hose",Vector3.ZERO,points[3]-points[2],.105,TIRE)
-	_cylinder(drop,"Suction coupling",.139,.22,points[3]-points[2],STEEL)
+	_shaft(drop,"Suction hose",Vector3.ZERO,Vector3.DOWN * SUCTION_DROP_LENGTH,.105,TIRE)
+	# A hollow ferrule with two rolled lips. Local +Z points down the hose.
+	if not suction_coupling_mesh:
+		suction_coupling_mesh = preload("res://vehicles/dished_tank_head.gd").lathe(PackedVector2Array([
+			Vector2(.106,-.11), Vector2(.126,-.11), Vector2(.139,-.098),
+			Vector2(.139,-.078), Vector2(.119,-.065), Vector2(.119,.067),
+			Vector2(.137,.079), Vector2(.139,.102), Vector2(.131,.11),
+			Vector2(.098,.11), Vector2(.092,.102), Vector2(.092,.005),
+			Vector2(.106,0), Vector2(.106,-.11)]))
+	var coupling := MeshInstance3D.new()
+	coupling.name = "Suction coupling"
+	coupling.mesh = suction_coupling_mesh
+	coupling.position = Vector3.DOWN * SUCTION_DROP_LENGTH
+	coupling.rotation.x = PI * .5
+	coupling.material_override = city._material(STEEL, .36)
+	drop.add_child(coupling)
 	if not Fixed.restore_lod_cached(drop, "Suction hose ribs", "vacuum-ribs/v1"):
 		var ribs: Array[MeshInstance3D] = []
 		for rib in range(12):
@@ -3305,6 +3322,16 @@ func build_vacuum_truck(parent: Node3D) -> void:
 	for part:MeshInstance3D in feed.find_children("*","MeshInstance3D",true,false):feed_parts.append(part)
 	preload("res://scripts/fixed_vehicle_assembly.gd").build_lod_cached(feed,feed_parts,"Grouped reel inlet hardware","vacuum-reel-feed/v1")
 	preload("res://vehicles/vacuum_door_hydraulics.gd").build(self,parent,door)
+
+static func pose_vacuum_hose(drop: Node3D, lowered: float) -> void:
+	# Keep the mouth 25 mm above the road at full extension. Only the rubber stretches.
+	const FULL_EXTENSION := (SUCTION_DROP_HEIGHT - .11 - .025) / SUCTION_DROP_LENGTH
+	var extension := lerpf(1.0, FULL_EXTENSION, lowered)
+	if is_equal_approx(drop.scale.y, extension):
+		return
+	drop.scale.y = extension
+	var coupling := drop.get_node("Suction coupling") as MeshInstance3D
+	coupling.scale.z = 1.0 / extension
 
 static func pose_vacuum_service_door(model:Node3D,degrees:float) -> void:
 	assert(degrees>=0 and degrees<=95)

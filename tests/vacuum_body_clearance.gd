@@ -18,6 +18,16 @@ func verify() -> void:
 	assert(door.get_node("Door bolt circle").get_meta("fixed_source_meshes") == 12)
 	assert(door.get_node("Hose reel spindle/Jetting hose coil").get_meta("fixed_source_meshes") == 8)
 	assert(model.get_node("Suction boom pivot/Suction hose drop/Suction hose ribs").get_meta("fixed_source_meshes") == 12)
+	var drop := model.get_node("Suction boom pivot/Suction hose drop") as Node3D
+	var coupling := drop.get_node("Suction coupling") as MeshInstance3D
+	for step in range(101):
+		var lowered := step / 100.0
+		builder.pose_vacuum_hose(drop, lowered)
+		var bounds := coupling.global_transform * coupling.get_aabb()
+		assert(bounds.size.is_equal_approx(Vector3(.278, .22, .278)))
+		assert(is_equal_approx(bounds.position.y, lerpf(1.75, .025, lowered)))
+	builder.pose_vacuum_hose(drop, 0.0)
+	assert(coupling.scale.is_equal_approx(Vector3.ONE) and drop.scale.is_equal_approx(Vector3.ONE))
 	var enamel := model.get_node("Vacuum tank").material_override as StandardMaterial3D
 	assert(not enamel.clearcoat_enabled and is_equal_approx(enamel.roughness, .54))
 	assert(enamel.albedo_color.is_equal_approx(Color("#557583")))
