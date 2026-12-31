@@ -41722,8 +41722,8 @@ func _refresh_ui() -> void:
 		road_driver.get_node("AlmaMonsterLegs").visible = vehicle_index == MONSTER_TRUCK and play_as_alma
 		road_driver.get_node("Taxi driver legs").visible = vehicle_index == TAXI
 		road_driver.get_node("Golf cart legs").visible = vehicle_index in [GOLF_CART, TRAIL_BUGGY]
-		var classic_hatch: bool = local_bodies.selected.get(vehicle_index, "") == "hatch"
-		var low_coupe: bool = (vehicle_index == MUSCLE_COUPE or classic_hatch) and local_bodies.shell and local_bodies.shell.visible
+		var low_body: String = local_bodies.selected.get(vehicle_index, "")
+		var low_coupe: bool = (vehicle_index == MUSCLE_COUPE or low_body == "hatch" or low_body == "slate") and local_bodies.shell and local_bodies.shell.visible
 		var coupe_legs := road_driver.get_node_or_null("Low coupe legs") as Node3D
 		if low_coupe and not coupe_legs:
 			_build_driving_legs(road_driver, "Low coupe legs", Vector3(.155,.85,-.37), Vector3(.11,.54,-.74))
@@ -41736,8 +41736,12 @@ func _refresh_ui() -> void:
 		if vehicle_index in SEAT_ANCHOR_DRIVERS:
 			var stature := .88 if play_as_alma else 1.0
 			if low_coupe:
-				# Keep both hips above the floor while clearing the two roof profiles.
-				stature = .72 if classic_hatch else (.67 if local_bodies.selected[MUSCLE_COUPE] == "muscleb" else .61)
+				# Keep both hips above the floor while clearing each roof profile.
+				match low_body:
+					"hatch": stature = .72
+					"slate": stature = .80
+					"muscleb": stature = .67
+					_: stature = .61
 				if play_as_alma:
 					stature *= .94
 			road_driver.scale = Vector3.ONE * stature

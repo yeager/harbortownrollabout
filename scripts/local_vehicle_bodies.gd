@@ -17,13 +17,14 @@ const BODIES := {
 	17: ["", "monsterst"], 21: ["", "gtpy", "rtea"], 27: ["", "rallyec"],
 	7: ["", "car1w", "silverm"], 19: ["", "classs"], 81: ["", "muscleb", "muscleh"], 82: ["", "truck2"],
 	24: ["refusev", ""], 53: ["vanp", "vang", ""],
-	30: ["wagon", ""], 36: ["fireiq", ""], 45: ["sun", ""], 69: ["", "hatch"], 84: ["red", ""],
+	30: ["wagon", ""], 36: ["fireiq", ""], 45: ["sun", ""], 69: ["", "hatch"], 72: ["", "slate"], 84: ["red", ""],
 }
 var folder := OS.get_environment("HARBORTOWN_VEHICLE_BODIES") if OS.has_feature("editor") else ""
 # Rear elevations mapped to an 800 x 600 frame around the mesh bounds.
 # Centreline shift in pixels, then brake, indicator and reverse rectangles.
 # Each rectangle gives distance from the centreline, Y from top and half extents.
 const REAR_LAMPS := {
+	"slate": [0, Vector4(226,242,49,10), Vector4(300,236,16,8), Vector4(159,246,12,7)],
 	"hatch": [0, Vector4(281,354,32,12), Vector4(298,328,16,8), Vector4(233,328,11,8)],
 	"sun": [0, Vector4(251,204,33,11), Vector4(296,214,9,7), Vector4(187,188,11,8)],
 	"wing": [0, Vector4(247,271,37,5), Vector4(298,275,11,5), Vector4(228,287,19,4)],
@@ -59,6 +60,7 @@ static func _rear_zone(rect: Vector4) -> Vector4:
 
 # Lens centre and radii on the front elevation. X spans -1 to 1, Y spans 0 to 1.
 const HEADLAMPS := {
+	"slate": Vector4(.627,.461,.104,.025),
 	"hatch": Vector4(.637,.402,.080,.056),
 	"sun": Vector4(.595,.484,.079,.047),
 	"wing": Vector4(.705,.493,.105,.087),
@@ -89,6 +91,7 @@ const HEADLAMPS := {
 	"monsterst": Vector4(.721,.551,.055,.043),
 }
 const FRONT := {
+	"slate": Vector2(.718,.49),
 	"hatch": Vector2(.69,.281),
 	"sun": Vector2(.645,.49),
 	"wing": Vector2(.59,.245),
@@ -233,12 +236,13 @@ func fit(game) -> void:
 	var medium_van := key == "vang" and mesh.name == &"Medium panel van"
 	var turbo_saloon := key == "turboj" and mesh.name == &"Turbo saloon"
 	var two_door := key == "car1w" and mesh.name == &"Classic two-door"
+	var sports_sedan := key == "slate"
 	var hatch := key == "hatch"
 	var red_coupe := key == "e30" and mesh.name == &"Red cross-spoke coupe"
 	var conversion_van := key == "vanp"
 	var medical_van := key == "medkl" and mesh.name == &"Ambulance van"
-	var replace_wheels := hatch or turbo_saloon or two_door or red_coupe or conversion_van or medical_van
-	if hatch or medium_van or red_coupe or key == "wing" or FITS.has(key):
+	var replace_wheels := sports_sedan or hatch or turbo_saloon or two_door or red_coupe or conversion_van or medical_van
+	if sports_sedan or hatch or medium_van or red_coupe or key == "wing" or FITS.has(key):
 		var fit: Vector3 = FITS.get(key, Vector3.ONE)
 		var radius: float = game.ambulance.to_local(game.player_wheels[0].global_position).y
 		body.scale = fit
@@ -249,6 +253,8 @@ func fit(game) -> void:
 			var shift := Vector3(hub.x * (fit.x - 1.0), 0, hub.z * (fit.z - 1.0))
 			if hatch:
 				shift = Vector3(signf(hub.x) * (.715 if hub.z < 0 else .711), .29, signf(hub.z) * 1.2375) - hub
+			elif sports_sedan:
+				shift = Vector3(signf(hub.x) * .835, .36, signf(hub.z) * 1.503) - hub
 			elif medium_van:
 				var front := hub.z < 0.0
 				shift.x = signf(hub.x) * (.87 if front else .8625) - hub.x
@@ -291,7 +297,7 @@ func fit(game) -> void:
 	var vintage := key == "rtea" and _fit_vintage_wheels(game, body)
 	seat_back = {"hatch": .09, "classs": .25, "muscleb": .19, "muscleh": .19}.get(key,0.0)
 	seat_adjustment = {
-		"hatch": -.064, "classs": -.20, "muscleb": -.012, "muscleh": -.046, "truck2": -.235,
+		"slate": -.015, "hatch": -.064, "classs": -.20, "muscleb": -.012, "muscleh": -.046, "truck2": -.235,
 		"car1w": -.09, "silverm": -.06,
 		"monsterst": -.085, "vanp": -.10, "wagon": -.13, "rallyec": -.14, "red": -.255,
 		"x5": -.13, "e30": -.065, "turboj": -.166, "orange": -.058, "patrol": -.055,
@@ -377,11 +383,14 @@ func fit(game) -> void:
 			elif conversion_van:
 				rim.name = "Dished van wheel"
 				rim.mesh = preload("res://scripts/conversion_van_wheel.gd").mesh()
-			elif red_coupe or hatch:
+			elif red_coupe or hatch or sports_sedan:
 				rim.name = "Cross-spoke wheel"
 				rim.mesh = preload("res://scripts/cross_spoke_wheel.gd").mesh()
 				if hatch:
 					rim.scale = Vector3(.185 / .205, .29 / .32, .29 / .32)
+				elif sports_sedan:
+					rim.scale = Vector3(.275 / .205, .36 / .32, .36 / .32)
+				if hatch or sports_sedan:
 					rim.set_meta("stock_radius", pivot.get_meta("radius"))
 			elif two_door:
 				rim.name = "Classic steel wheel"
@@ -392,7 +401,7 @@ func fit(game) -> void:
 			else:
 				rim.name = "Pressed steel van rim"
 				rim.mesh = preload("res://scripts/panel_van_rim.gd").mesh()
-			if (game.ambulance.to_local(pivot.global_position).x > 0.0) != hatch:
+			if (game.ambulance.to_local(pivot.global_position).x > 0.0) != (hatch or sports_sedan):
 				rim.rotation.y = PI
 			pivot.add_child(rim)
 			fitted_wheel_parts.append(rim)
@@ -593,7 +602,7 @@ func update(game) -> void:
 		for rim in fitted_wheel_parts:
 			rim.visible = exterior
 			if rim.has_meta("stock_radius"):
-				rim.get_parent().set_meta("radius", .29 if exterior else rim.get_meta("stock_radius"))
+				rim.get_parent().set_meta("radius", .32 * rim.scale.y if exterior else rim.get_meta("stock_radius"))
 		for wheel in coupe_wheels:
 			wheel.node.mesh = wheel.fitted if exterior else wheel.original
 		if not monster_wheels.is_empty():

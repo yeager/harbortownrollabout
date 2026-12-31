@@ -2,7 +2,7 @@
 
 The local source launcher looks for a private Vehicle-body-reviews/Road directory next to the source checkout. Set HARBORTOWN_VEHICLE_BODIES to an empty string to disable it. Exported games keep the stock models. Keep downloads, derivatives, screenshots and source identifiers outside the repository.
 
-Each fitted road GLB needs a matching PNG. Use the numbered arrow on a vehicle card to switch bodies for the current session. Eleven cards default to a replacement. Eighteen additional exterior choices share existing cards, physics, save IDs and missions. The station display and emergency response SUV use the default local patrol shell. Other parked vehicles and traffic retain their original meshes. Cockpit view, opening the equipment locker and the vintage tractor's winter equipment use the original body.
+Each fitted road GLB needs a matching PNG. Use the numbered arrow on a vehicle card to switch bodies for the current session. Eleven cards default to a replacement. Nineteen additional exterior choices share existing cards, physics, save IDs and missions. The station display and emergency response SUV use the default local patrol shell. Other parked vehicles and traffic retain their original meshes. Cockpit view, opening the equipment locker and the vintage tractor's winter equipment use the original body.
 
 ## Police SUV variants and exterior markings
 
@@ -34,6 +34,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [patrol](https://commons.wikimedia.org/wiki/File:Stockholm,_Polis_31-9340_Volvo.jpg) | 78 | 70 | 78 | 63 | 74 | 68 | 63 | Corrected grille. Repair side markings and glass. |
 | [red](https://www.iconicauctioneers.com/1995-bmw-850-csi-rec12760-1-silverston-0823) | 80 | 72 | 78 | 64 | 76 | 72 | 64 | Rebuilt light clusters and lowered driver. Improve opaque windows. |
 | [helicopter](https://www.aftonbladet.se/nyheter/a/0VlnK2/helikopter-forsvunnen-sju-ombord) | 78 | 73 | 81 | 65 | 75 | 72 | 65 | Removed baked blades and retained both animated rotors. Correct mirrored tail marks and check lamp mounts. |
+| [slate](#grey-sports-sedan) | 83 | 72 | 77 | 64 | 74 | 79 | 64 | Rebuilt arches, wheels and lamp zones. Improve opaque glazing, bonnet highlights, blank plates and the front badge recess. |
 | [hatch](#classic-red-hatchback) | 81 | 73 | 77 | 66 | 75 | 78 | 66 | Fitted split-material cross-spoke wheels and four headlights. Improve the windscreen, side opening and lower arch returns. |
 | [sun](#yellow-supercar) | 82 | 70 | 74 | 65 | 68 | 80 | 65 | Fitted working wheels and lamps. Refine the opaque windows, exhaust layout and sill. |
 | [wing](#winged-track-coupe) | 84 | 73 | 79 | 67 | 79 | 78 | 67 | Fitted working wheels and light masks. Soften the bonnet patch, open the glazing and refine the mirrors. |
@@ -49,6 +50,18 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [muscleb](https://www.autoevolution.com/news/this-1972-chevy-nova-underwent-a-full-restoration-will-sneak-up-on-you-with-mystery-v8-223551.html) | 80 | 72 | 79 | 65 | 76 | 78 | 65 | Recut the arches, fitted stamped wheels and separated enamel from chrome. Blend the old flare texture and check exhaust alignment. |
 | [muscleh](https://www.mecum.com/lots/1159512/1977-pontiac-trans-am-se/) | 80 | 75 | 78 | 64 | 77 | 78 | 64 | Fitted gold wheels and arch mouldings. Restore the scoop and reduce remaining glare. |
 | [truck2](https://classiccardb.com/ford/251140-1956-ford-f100-custom-cab-big-window-original-owner-ca-survivor-034-barn-find-034.html) | 76 | 67 | 78 | 62 | 72 | 65 | 62 | Raised tail lamps and narrowed wheel track. Refine bumper ends and tailgate lettering. |
+
+## Grey sports sedan
+
+Select the second body on card 72 in the local source launcher. The original sedan remains the default. The supplied grey model has a twin grille, slim lamps and four exhaust tips. The [M5 Saloon specifications](https://www.bmw.co.uk/en/all-models/m-models/m5-series/bmw-m5-saloon-technical-data.html/bmw-m5-saloon.bmw) provided the dimensions. Exact trim is uncertain. Track, 275 mm tyres and cross-spoke wheels are visual approximations. The cockpit, collision bounds, motion and save ID come from the original car.
+
+Replaced the static wheels with working steering and rolling parts, lined the arches, removed badge graphics and garbled plate text, and separated the rear lamp zones. The first driver fit exposed hair above the roof and the next exposed shoes underneath. The revised fit uses a bent-leg pose. Tests check both drivers, including hand contact, boot height and clearance at three points across the head. All 30 local gallery choices passed the drive. The original and fitted sedan reached 2.789 m/s after one second and 8.333 m/s peak in gentle mode, 7.172 and 22.000 m/s otherwise.
+
+The source had 4,936,416 triangles. The road shell has 48,000 plus 1,056 for liners. The GLB validator reported zero errors and one runtime tangent generation warning. OpenCV silhouette overlap with the 498,904-triangle fitted comparison ranged from 99.93% to 99.97% in eight fixed views. Two closer views and two lamp views showed the remaining bright windscreen reflections and a dark recess where the bonnet badge was. This measures shape retention only.
+
+### Sports sedan rendering cost
+
+Linux Godot NG 26443087b, Compatibility, 960 × 760, llvmpipe with five workers. Two runs reversed the order of the [32 measured blocks](../test-reviews/sports-sedan.csv). In each block four settling frames preceded 14 moving frames. The reduced version won all 16 adjacent comparisons. Rear view mean times fell from 147.58 to 51.82 ms and from 122.92 to 47.34 ms. Front view means fell from 147.77 to 59.62 ms and from 150.79 to 53.98 ms. Draw totals stayed at 352 and 378 respectively. The front view cropped the nose at the end of the motion in both versions. These isolated results cannot establish city FPS, hardware GPU speed or Windows performance.
 
 ## Classic red hatchback
 
