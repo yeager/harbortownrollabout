@@ -81,6 +81,26 @@ func check_roadside_flash(game, finish: ShaderMaterial) -> bool:
 	game.local_bodies.update(game)
 	return matched
 
+func check_winged_coupe(game) -> bool:
+	var body := game.local_bodies.shell.find_child("Winged coupe", true, false) as MeshInstance3D
+	if not body or body.mesh.get_faces().size() > 75000 * 3:
+		return false
+	var bounds := body.get_aabb()
+	if absf(bounds.size.z - 4.572) > .005 or absf(bounds.end.y - 1.322) > .005:
+		return false
+	# A reversed shell still fits the axles. Check both ends of the high wing in vehicle space.
+	var transform: Transform3D = game.ambulance.global_transform.affine_inverse() * body.global_transform
+	var corners := {}
+	var vertices: PackedVector3Array = body.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for point in vertices:
+		var local := transform * point
+		if local.y > 1.18 and absf(local.x) > .65:
+			if local.z < 1.7:
+				return false
+			corners[signf(local.x)] = true
+	return corners.size() == 2 and local_wheels_clear(game, true, true, .155)
+
+
 func local_wheels_clear(game, include_rear: bool, check_liners: bool = false, half_width: float = .1, liner_x := .45) -> bool:
 	# Enclose each spinning wheel throughout the normal +/-33 degree steering range.
 	var panels: Array = game.local_bodies.shell.find_children("*", "MeshInstance3D", true, false)
@@ -1052,6 +1072,12 @@ func check_driving(game) -> void:
 				printerr("Conversion van tyre reaches body")
 				quit(1)
 				return
+			var winged := local_keys[run_index] == "wing"
+			if winged:
+				if not check_winged_coupe(game):
+					printerr("Check track coupe proportions, orientation, liners and tyre sweep")
+					quit(1)
+					return
 			var fitted_car := saloon or two_door or red_coupe
 			var tyre_width := .232 if conversion_van else (.205 if red_coupe else .175)
 			var tyre_diameter := .73 if conversion_van else .64
@@ -1193,6 +1219,15 @@ func check_driving(game) -> void:
 			for cockpit in [false, true, false]:
 				game.cockpit_view = cockpit
 				game.local_bodies.update(game)
+				if winged:
+					assert(game.player_wheels.size() == 4)
+					for wheel: Node3D in game.player_wheels:
+						var hub: Vector3 = game.ambulance.to_local(wheel.global_position)
+						var front := hub.z < 0
+						var track := (.805 if front else .835) if cockpit else (.815 if front else .791)
+						var axle := (1.18 if front else 1.27) if cockpit else 1.2285
+						assert(absf(absf(hub.x) - track) < .0005 and absf(absf(hub.z) - axle) < .0005)
+						assert(absf(hub.y - wheel.get_meta("radius")) < .001)
 				if van or fitted_car or conversion_van or fitted_ambulance:
 					if game.local_bodies.fitted_wheel_parts.size() != 4:
 						printerr("Missing wheel parts on ", local_keys[run_index])

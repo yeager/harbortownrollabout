@@ -13,7 +13,7 @@ const FITS := {
 }
 const BODIES := {
 	0: ["", "medkl"], 2: ["fire", "redg9", "redx9", ""], 3: ["x5", ""],
-	6: ["e30", ""], 8: ["", "orange", "turboj"], 12: ["patrol", "x5", ""],
+	6: ["e30", ""], 8: ["", "orange", "turboj"], 12: ["patrol", "x5", ""], 13: ["wing", ""],
 	17: ["", "monsterst"], 21: ["", "gtpy", "rtea"], 27: ["", "rallyec"],
 	7: ["", "car1w", "silverm"], 19: ["", "classs"], 81: ["", "muscleb", "muscleh"], 82: ["", "truck2"],
 	24: ["refusev", ""], 53: ["vanp", "vang", ""],
@@ -24,6 +24,7 @@ var folder := OS.get_environment("HARBORTOWN_VEHICLE_BODIES") if OS.has_feature(
 # Centreline shift in pixels, then brake, indicator and reverse rectangles.
 # Each rectangle gives distance from the centreline, Y from top and half extents.
 const REAR_LAMPS := {
+	"wing": [0, Vector4(247,271,37,5), Vector4(298,275,11,5), Vector4(228,287,19,4)],
 	"redx9": [0, Vector4(202,496,7,6), Vector4(219,496,9,6), Vector4(171,496,9,6)],
 	"fire": [-2, Vector4(256,531,12,6), Vector4(283,531,11,6), Vector4(236,531,6,6)],
 	"redg9": [-20, Vector4(259,487,20,8), Vector4(259,410,19,8), Vector4(259,455,18,7)],
@@ -56,6 +57,7 @@ static func _rear_zone(rect: Vector4) -> Vector4:
 
 # Lens centre and radii on the front elevation. X spans -1 to 1, Y spans 0 to 1.
 const HEADLAMPS := {
+	"wing": Vector4(.705,.493,.105,.087),
 	"redx9": Vector4(.65,.207,.088,.019),
 	"fire": Vector4(.65,.227,.077,.021),
 	"redg9": Vector4(.527,.340,.043,.014),
@@ -83,6 +85,7 @@ const HEADLAMPS := {
 	"monsterst": Vector4(.721,.551,.055,.043),
 }
 const FRONT := {
+	"wing": Vector2(.59,.245),
 	"redx9": Vector2(.59,.13),
 	"fire": Vector2(.57,.14),
 	"redg9": Vector2(.56,.472),
@@ -228,7 +231,7 @@ func fit(game) -> void:
 	var conversion_van := key == "vanp"
 	var medical_van := key == "medkl" and mesh.name == &"Ambulance van"
 	var replace_wheels := turbo_saloon or two_door or red_coupe or conversion_van or medical_van
-	if medium_van or red_coupe or FITS.has(key):
+	if medium_van or red_coupe or key == "wing" or FITS.has(key):
 		var fit: Vector3 = FITS.get(key, Vector3.ONE)
 		var radius: float = game.ambulance.to_local(game.player_wheels[0].global_position).y
 		body.scale = fit
@@ -241,6 +244,10 @@ func fit(game) -> void:
 				var front := hub.z < 0.0
 				shift.x = signf(hub.x) * (.87 if front else .8625) - hub.x
 				shift.z = (-1.8375 if front else 1.7405) - hub.z
+			elif key == "wing":
+				# Centre the host steering pivots in the staggered wheel openings.
+				shift.x = signf(hub.x) * (.815 if hub.z < 0.0 else .791) - hub.x
+				shift.z = signf(hub.z) * 1.2285 - hub.z
 			elif turbo_saloon:
 				shift.x = signf(hub.x) * (.705 if hub.z < 0.0 else .715) - hub.x
 			elif red_coupe:
