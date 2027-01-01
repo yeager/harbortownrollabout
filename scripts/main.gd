@@ -6644,20 +6644,6 @@ func _build_world() -> void:
 	add_child(helicopter)
 	_fit_patrol_skid_fasteners(helicopter)
 	patrol_flight_readouts = _fit_flight_crew(helicopter, "Glazed passenger fuselage", "Smoked canopy", Vector3(.47, 1.99, 2.12))
-	for lens: MeshInstance3D in helicopter.find_children("Landing lamp lens*", "MeshInstance3D", true, false):
-		if not patrol_landing_lens:
-			patrol_landing_lens = lens.get_active_material(0).duplicate() as StandardMaterial3D
-		lens.material_override = patrol_landing_lens
-		var light := SpotLight3D.new()
-		light.name = "Patrol landing beam"
-		light.position = helicopter.to_local(lens.global_position)
-		light.basis = Basis.looking_at(Vector3(0, -.88, .47))
-		light.light_color = Color("#fff4dc")
-		light.spot_range = 110.0
-		light.spot_angle = 23.0
-		light.hide()
-		helicopter.add_child(light)
-		patrol_landing_lights.append(light)
 	main_rotor = helicopter.find_child("MainRotor",true,false)
 	tail_rotor = helicopter.find_child("TailRotor",true,false)
 	var cast_gearbox := _material(Color("#686b67"), .71, false, "mineral")
@@ -6687,6 +6673,21 @@ func _build_world() -> void:
 	RotorMotion.fit(main_rotor, 4.44, 4)
 	RotorMotion.fit(tail_rotor, .631, 4, true)
 	local_bodies.fit_aircraft(helicopter, main_rotor, tail_rotor, false)
+	# The fitted nose sets the final positions of both landing lights.
+	for lens: MeshInstance3D in helicopter.find_children("Landing lamp lens*", "MeshInstance3D", true, false):
+		if not patrol_landing_lens:
+			patrol_landing_lens = lens.get_active_material(0).duplicate() as StandardMaterial3D
+		lens.material_override = patrol_landing_lens
+		var light := SpotLight3D.new()
+		light.name = "Patrol landing beam"
+		light.position = helicopter.to_local(lens.global_position)
+		light.basis = Basis.looking_at(local_bodies.PATROL_BEAM)
+		light.light_color = Color("#fff4dc")
+		light.spot_range = 110.0
+		light.spot_angle = 23.0
+		light.hide()
+		helicopter.add_child(light)
+		patrol_landing_lights.append(light)
 	add_child(medical_helicopter)
 	var medical_aircraft: Node3D = medical_helicopter.configure(HOSPITAL_HELIPAD)
 	_finish_helicopter_paint(medical_aircraft, {

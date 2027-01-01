@@ -1462,6 +1462,9 @@ func _fit_vintage_wheels(game, body: Node3D) -> bool:
 	return true
 
 
+const PATROL_BEAM := Vector3(0, -.88, .47)
+
+
 func fit_aircraft(aircraft: Node3D, main: Node3D, tail: Node3D, medical: bool) -> void:
 	var body := _load_shell("medical" if medical else "helicopter")
 	if not body:
@@ -1480,7 +1483,18 @@ func fit_aircraft(aircraft: Node3D, main: Node3D, tail: Node3D, medical: bool) -
 				or part.name.begins_with("Chamfered polymer skid pad") or part.name.begins_with("Landing lamp ") \
 				or part.name.begins_with("Belly beacon ") or part.name.contains("fenestron shroud")):
 			continue
-		if part.name.begins_with("Landing lamp lens"):
+		if not medical and part.name.begins_with("Landing lamp "):
+			# The original lens centres sit inside the deeper replacement nose.
+			# Seat both cylinders through the skin and aim their Y axes along the beams.
+			var axis := PATROL_BEAM.normalized()
+			var seat := Vector3(signf(part.position.x) * .31, .90, 3.30)
+			var offset := 0.0
+			if part.name.begins_with("Landing lamp reflector"):
+				offset = .071
+			elif part.name.begins_with("Landing lamp lens"):
+				offset = .094
+			part.basis = Basis(Vector3.RIGHT, axis, Vector3.RIGHT.cross(axis))
+			part.position = seat + axis * offset
 			continue
 		# Locale changes toggle the original lettering and its translation.
 		# Keep both off the replacement fuselage regardless of visibility.

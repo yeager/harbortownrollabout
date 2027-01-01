@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Seat both patrol helicopter landing lamps beside the camera pod](model-reviews/local-bodies.md#patrol-landing-lights). Check the housing rims, reflectors and beam origins, day and night switching and both aircraft routes.
+- [x] [Compare parked coupe and supercar detail at five distances](model-reviews/local-bodies.md#parked-coupe-rendering-trials). Keep existing settings after mixed moving-camera timings.
 - [x] [Rebuild the classic coupe rear](model-reviews/local-bodies.md#classic-coupe-tail) and check the six lamp positions and night braking contrast.
 - [x] [Optimize three fitted vehicles and precompute the truck chassis taper](model-reviews/local-bodies.md#fitted-mesh-order-and-truck-frame). Verify 45 fitted drives, both chassis versions on the monster course, two render orders and production loading.
 - [x] [Rebuild the yellow supercar rear](model-reviews/local-bodies.md#supercar-rear-lights-and-exhaust) with two high outlets, a lower plate and six forked rear light guides. Check both bores at 12 angles, all four rims and all 45 fitted drives.

@@ -33,6 +33,8 @@ func check_landing() -> void:
 		faces.append(simplified.surface_get_material(i))
 	assert(detailed.surface_get_material(0) in faces and detailed.surface_get_material(1) in faces)
 	var patrol: Node3D = game.helicopter
+	if not game.local_bodies.folder.is_empty() and FileAccess.file_exists(game.local_bodies.folder.path_join("helicopter.glb")):
+		_check_patrol_lamps(patrol, game.patrol_landing_lights)
 	var pod := patrol.find_child("Patrol observation camera", true, false) as MeshInstance3D
 	assert(pod and pod.mesh.get_surface_count() == 3)
 	var pod_bounds: AABB = patrol.global_transform.affine_inverse() * pod.global_transform * pod.get_aabb()
@@ -579,3 +581,31 @@ func _check_medical_nose(shell: MeshInstance3D, aircraft: Node3D) -> void:
 		var bounds := shell.global_transform.affine_inverse() * lens.global_transform * lens.get_aabb()
 		assert(bounds.end.z < 3.22 and lens.is_visible_in_tree() and lens.layers != 0)
 	print("Checked ", counts.size(), " nose edges and both landing lamp lenses.")
+
+
+func _check_patrol_lamps(patrol: Node3D, beams: Array[SpotLight3D]) -> void:
+	var body := patrol.get_node("Local patrol fuselage")
+	var panel: MeshInstance3D = body.find_children("*", "MeshInstance3D", true, false)[0]
+	var skin := TriangleMesh.new()
+	assert(skin.create_from_faces(panel.mesh.get_faces()))
+	var mounts := patrol.find_children("Landing lamp housing*", "MeshInstance3D", true, false)
+	assert(mounts.size() == 2 and beams.size() == 2)
+	for mount: MeshInstance3D in mounts:
+		var suffix := String(mount.name).trim_prefix("Landing lamp housing")
+		var lens := patrol.find_child("Landing lamp lens" + suffix, true, false) as MeshInstance3D
+		var reflector := patrol.find_child("Landing lamp reflector" + suffix, true, false) as MeshInstance3D
+		var axis := mount.basis.y
+		var beam := beams[0] if beams[0].position.x * mount.position.x > 0 else beams[1]
+		assert(beam.position.is_equal_approx(lens.position) and -beam.basis.z.dot(axis) > .9999)
+		for piece in [mount, reflector, lens]:
+			assert(piece.layers and piece.visible and piece.basis.y.is_equal_approx(axis))
+		assert(lens.position.is_equal_approx(mount.position + axis * .094))
+		assert(reflector.position.is_equal_approx(mount.position + axis * .071))
+		# Each housing must straddle the skin all around its rim.
+		var to_panel := panel.global_transform.affine_inverse() * mount.global_transform
+		for i in 24:
+			var rim := Vector3.RIGHT.rotated(Vector3.UP, TAU * i / 24) * .122
+			var face := to_panel * (rim + Vector3.UP * .058)
+			assert(skin.intersect_segment(face, to_panel * (rim - Vector3.UP * .058)))
+			assert(skin.intersect_segment(face, to_panel * (rim + Vector3.UP)).is_empty())
+	print("Checked both patrol landing lamp mounts, reflectors and beam origins.")

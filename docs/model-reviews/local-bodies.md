@@ -52,7 +52,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [x5](https://www.press.bmwgroup.com/united-kingdom/photo/detail/P90400100/BMW-X5M) | 84 | 76 | 74 | 68 | 76 | 81 | 68 | [Refitted civilian and police SUVs](#shared-luxury-suv). Refine the textured bumpers and rippled sill trim. |
 | [patrol](https://commons.wikimedia.org/wiki/File:Stockholm,_Polis_31-9340_Volvo.jpg) | 84 | 77 | 79 | 69 | 77 | 84 | 69 | [Revised patrol cabin](#default-patrol-cabin), dimensions, rocker stripe, warning bar and split spokes. Refine the bonnet, bumper seams and crest. |
 | [red](https://www.iconicauctioneers.com/1995-bmw-850-csi-rec12760-1-silverston-0823) | 80 | 75 | 79 | 68 | 77 | 72 | 68 | [Refinished glazing and rear registration](#grand-tourer-glass-and-fastback-plates). Glass remains opaque. Reduce baked reflections on the bonnet. |
-| [helicopter](https://www.aftonbladet.se/nyheter/a/0VlnK2/helikopter-forsvunnen-sju-ombord) | 78 | 73 | 81 | 65 | 75 | 72 | 65 | Removed baked blades and retained both animated rotors. Correct mirrored tail marks and check lamp mounts. |
+| [helicopter](https://www.aftonbladet.se/nyheter/a/0VlnK2/helikopter-forsvunnen-sju-ombord) | 78 | 76 | 81 | 65 | 75 | 76 | 65 | Removed baked blades and retained both animated rotors. [Refitted both landing lights](#patrol-landing-lights). Correct mirrored tail marks and uneven nose paint. |
 | [blower](#supercharged-coupe) | 85 | 76 | 82 | 67 | 77 | 81 | 67 | Fitted dark panels, period wheels and four headlights. Improve the windscreen reflections and underside. |
 | [stripes](#striped-fastback) | 87 | 76 | 81 | 68 | 75 | 86 | 68 | Clean the sill trim, improve glass and match the alloy wheel pattern. |
 | [closedhood](#closed-hood-coupe) | 86 | 74 | 81 | 66 | 76 | 81 | 66 | Separate recessed bonnet, antenna and lamp layout. Refine the arch trim and glass. |
@@ -1334,3 +1334,26 @@ On AMD Linux with Godot NG 26443087b, each view had four 36-frame blocks per bod
 | Front quarter | 12.724 | 13.092 | 13.178 | 13.503 |
 | Day chase | 11.214 | 11.686 | 10.667 | 10.095 |
 | Night chase | 12.859 | 13.943 | 13.724 | 12.569 |
+
+## Patrol landing lights
+
+I used the [Swedish patrol helicopter](https://www.helis.com/database/news/bell429_sweden/) and [front view of a Bell 429](https://aviapages.com/aircraft/c-fsue/) to check the space under the nose. The paired landing lights are a game adaptation. Their centres came from the stock helicopter and lay inside the replacement shell. Only two bright slivers remained at night. The game also hid their housings and reflectors.
+
+The fitted model now carries the complete assemblies 620 mm apart beside the observation pod. Each reflector sits 71 mm along the beam axis from its housing centre and each lens sits 94 mm along it. Create the spotlights after fitting the body so they follow the new centres. No GLB, rotor, light intensity, range or medical aircraft geometry changed. The restored hardware costs four additional draws in the isolated comparison.
+
+[Six views with original, revised and absolute pixel difference](../verification/patrol-landing-lamps.jpg) use matched cameras and lighting. In the 960 × 760 night view from underneath, OpenCV found 118 and 108 connected pixels above 220 on every colour channel before fitting and 1,268 per lens afterwards. These are lens visibility measurements. The hospital scenario checks 24 contacts around each housing, clearance in front, reflector offsets, beam origins, day and night operation and ground reach along the flight path. Stock and fitted scenarios passed on Linux with Godot NG 26443087b. The material score remains 65 because the nose paint and tail markings still need work.
+
+## Parked coupe rendering trials
+
+The rebuilt rear lamps changed the classic coupe mesh and the shared shader. On Linux Radeon Compatibility with Godot NG 26443087b and VSync off, stripping unrelated paint and beacon branches from a temporary shader gave mixed results. Four 96-frame blocks per condition after warm-up at 960 × 760 gave a front-quarter median of 12.183 → 12.872 ms and 13.443 → 13.432 ms in reverse order. Day chase gave 11.092 → 10.503 and 11.681 → 11.757 ms. Keep the shared shader.
+
+The normal distance detail generator took 40 ms on the driving coupe and saved only 448 primitives in the day chase, so leave it on the background worker. With the new shells already parked, test a detail bias of 0.6 against 1.0 at about 16 m. A sweep from 8 to 32 m preserved the close rear view within nine colour levels. At 16 m the changed highlights around the [classic fins](#classic-coupe-tail) and [supercar rear](https://www.lamborghini.com/original/DAM/lamborghini/accessori_originali/brochure/2021/aventador/Accessori_Originali_AVENTADOR_FRENCH.pdf#page=22) warrant caution. The minimum alpha-mask overlap across eight isolated views was 99.68% for the classic and 99.33% for the supercar.
+
+Use all 22 bays, shadows on, adaptive resolution off, 48° FOV and a 90 m far plane. Compare only the target shell within each scene. After a warm-up pair, compare eight pairs with 12 settling and 64 measured frames per block. Swap the starting condition of each pair and reverse car order in a fresh process. The arc moves 0.0015 radians per frame around the parked car. Fixed runs also sample viewport CPU and GPU timers. The [128 measured blocks](../verification/parked-coupe-trials.csv) include frame means and the upper middle timer samples. The table gives median block times in ms for 1.0 → 0.6.
+
+| Car | Arc A | Arc B | Fixed A | Fixed B | Fixed GPU A | Fixed GPU B |
+| --- | --- | --- | --- | --- | --- | --- |
+| Classic | 9.224 → 9.684 | 10.075 → 9.917 | 9.741 → 9.205 | 9.842 → 9.684 | 8.512 → 8.049 | 8.709 → 8.509 |
+| Supercar | 19.854 → 21.942 | 22.137 → 21.837 | 16.452 → 16.969 | 15.918 → 16.081 | 15.161 → 16.004 | 14.819 → 15.155 |
+
+The fixed views saved 52,216 and 47,518 primitives respectively with unchanged draw counts. The classic improved in both stationary runs. Moving results disagreed amid concurrent workstation load, and the supercar lost time in both fixed runs. Keep 1.0 on both. Revisit only with a quieter route replay or revised geometry. No Windows measurements.
