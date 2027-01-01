@@ -44,3 +44,26 @@ Linux, Ryzen 9 9950X3D integrated Radeon, Mesa 26.2.4, private Weston, 960 × 76
 Draw counts fell 2.75–7.09%. Only one median frame time improved. Other workstation activity and high memory pressure limit precision. There is no consistent speedup or Windows result.
 
 Nine moving frame pairs per lighting condition showed differences around distant traffic, fencing and the helicopter. To isolate changes from animation, hold each daytime pose for 20 frames per state in the sequence off, off, on, on, off. Every same-state comparison was pixel-identical. Switching the filter changed 0–5 pixels per held pose with a peak channel difference of 170/255. The larger differences in moving captures cannot all be attributed to this filter. Keep distant details visible.
+
+## Null-draw CPU and motion follow-up
+
+Run before the Radeon result above was known, and it does not change that decision. A separate Godot NG b1d0a1c9 build tested every instance in the perspective colour pass, including emissive parts and MultiMeshes, before light pairing. The Radeon build covered only opaque, rigid, non-emissive meshes, so the draw reductions differ.
+
+For CPU timing, GL draw entry points were replaced with empty functions. This leaves culling, sorting and state changes but omits the driver's per-draw cost. Two-core cloud machine, game de40178, 960 × 760, 0.5 px, one process per view, 240 frames per variant per run. Median ms, off → on:
+
+| View | Draws | First order | Reversed order |
+| --- | --- | --- | --- |
+| Spawn street | 19,159 → 16,491 | 35.3 → 32.0 (−9.5%) | 35.3 → 33.1 (−6.2%) |
+| Spawn street, reverse | 18,209 → 15,596 | 30.5 → 27.8 (−8.8%) | 31.0 → 28.0 (−9.6%) |
+| West avenue | 13,758 → 11,390 | 27.3 → 24.0 (−11.9%) | 26.2 → 24.3 (−7.5%) |
+| Tram station | 22,261 → 17,450 | 47.2 → 39.8 (−15.7%) | 45.7 → 40.3 (−12.0%) |
+| Bakery cross | 9,771 → 9,507 | 29.9 → 29.6 (−1.0%) | 27.8 → 27.6 (−1.0%) |
+| Practice yard | 18,631 → 14,208 | 43.2 → 39.2 (−9.3%) | 45.4 → 39.8 (−12.2%) |
+| Night spawn street | 18,916 → 16,242 | 50.5 → 46.3 (−8.3%) | 46.3 → 45.2 (−2.3%) |
+| Night west avenue | 13,415 → 11,047 | 27.6 → 24.1 (−13.0%) | 31.7 → 29.0 (−8.5%) |
+
+All sixteen medians fell, but block medians overlapped in twelve runs.
+
+Three paused 60-step camera moves, one by day and two by night, changed a median of 4–6 pixels per frame and at most 13 of 729,600. The largest connected change was two pixels. Peak channel difference was 245/255, so single bright points still vanish.
+
+The Radeon samples vary widely within one variant, for example 29.4–59.0 ms with the filter off at day step 390, so they rule out a clear gain there without proving a loss. Repeat on the RTX 5070 Ti, where CPU submission may matter more, before considering an engine setting again. The engine change is unpublished.

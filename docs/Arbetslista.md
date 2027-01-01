@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [ ] Repeat the [sub-pixel instance filter](test-reviews/draw-order-and-small-part-trials-20270101.md#null-draw-cpu-and-motion-follow-up) once on the RTX 5070 Ti. Software CPU medians fell 1–16% in eight views, while the integrated Radeon showed no consistent gain.
 - [x] Support a local Godot NG revision in the X3D launcher. Verify Linux driving safety, refuse collection, audio and museum scenarios on `28e967b39` and preserve the release pin.
 - [x] [Check available memory before and during Linux benchmarks](test-reviews/benchmark-ccd-guard-20261223.md#optional-linux-memory-reserve). Verify preflight rejection, mid-run interruption, missing readings, pressure limits and exit status.
 - [x] [Replace the box-built recycling symbols with printed labels](model-reviews/curbside-recycling.md). Check all four faces, moving views, refuse collection and impacts.
