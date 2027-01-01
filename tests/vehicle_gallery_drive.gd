@@ -2125,6 +2125,15 @@ func check_driving(game) -> void:
 					printerr("Classic sedan confused parking lamps and headlights")
 					quit(1)
 					return
+			if local_keys[run_index] == "muscleb":
+				var marker: Vector2 = finish.get_shader_parameter("front_glass")
+				# The chrome rings span the scanned openings above the bumper.
+				if Vector2(optics.x, optics.y).distance_to(Vector2(.708,.385)) > .004 \
+						or absf(optics.z-.093) > .003 or absf(optics.w-.071) > .003 \
+						or marker.distance_to(Vector2(.718,.214)) > .004:
+					printerr("Blue coupe lights miss the sealed beams or bumper apertures")
+					quit(1)
+					return
 			var has_beacon := local_keys[run_index] in ["gtpy", "fire", "fireiq", "redg9", "patrol", "response"]
 			if has_beacon:
 				var window: Vector2 = finish.get_shader_parameter("beacon_depth")

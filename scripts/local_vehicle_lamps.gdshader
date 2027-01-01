@@ -713,7 +713,66 @@ void fragment() {
 				EMISSION = vec3(2.5,0.83,0.02);
 			}
 		}
-	} else if (!pickup_lamps && local.z < 0.4) {
+	} else if (blue_coupe && local.z < .07) {
+		// Round sealed beams sit above rectangular combination lamps in the bumper.
+		vec2 face = vec2(x,local.y);
+		vec2 optic = (face-headlamps.xy)/headlamps.zw;
+		vec2 marker = (face-front_glass-vec2(.006*sign(side),0.0))/vec2(.060,.028);
+		vec2 pixel = (abs(dx.xy)+abs(dy.xy))*vec2(2.0,1.0);
+		float radius = length(optic);
+		if (abs(local.y-headlamps.y) < .068 && x < .924) {
+			// Narrow horizontal slats with bright upper and lower rails.
+			vec2 pitch = vec2(.059,.0135);
+			vec2 cell = abs(fract((face-vec2(0.0,headlamps.y))/pitch)-.5)*pitch;
+			vec2 bars = 1.0-smoothstep(vec2(.0013)-pixel*.5,vec2(.0013)+pixel*.5,cell);
+			bars = mix(bars,vec2(.0026)/pitch,smoothstep(.35*pitch,pitch,pixel));
+			float grille = .042+max(.16*bars.x,.28*bars.y);
+			float rail = smoothstep(.050,.057,abs(local.y-headlamps.y));
+			vec2 housing = max(abs(optic)-vec2(.75,.77),vec2(0.0));
+			float surround = smoothstep(.40,.47,length(housing));
+			vec3 trim = vec3(mix(.055,mix(grille,.79,rail),surround));
+			ALBEDO = OUTPUT_IS_SRGB ? trim : trim*trim;
+			METALLIC = mix(.13,.5,rail);
+			ROUGHNESS = mix(.5,.3,rail);
+			NORMAL_MAP_DEPTH = 0.0;
+			NORMAL = normalize(mat3(VIEW_MATRIX)*mat3(MODEL_MATRIX)*vec3(.18*sign(side),.1,-1.0));
+		}
+		if (radius < 1.12) {
+			float aa = clamp(max(pixel.x/headlamps.z,pixel.y/headlamps.w),.018,.16);
+			float glass = 1.0-smoothstep(.90-aa,.90+aa,radius);
+			float ring = 1.0-smoothstep(.034,.034+aa,abs(radius-.99));
+			float ribs = cos(45.0*optic.x)*(1.0-smoothstep(.03,.085,aa));
+			float focus = max(0.0,1.0-radius*radius);
+			float band = 1.0-smoothstep(.025,.07+aa,abs(abs(optic.y)-.23));
+			float bowl = 1.0-smoothstep(.23,.36,radius);
+			float lens = .62+.12*focus-.21*optic.y+.08*ribs+.21*band-.31*bowl;
+			lens += .53*(1.0-smoothstep(.04,.19+aa,radius));
+			vec3 silver = vec3(.08)+ring*vec3(1.05,1.08,1.12);
+			vec3 paint_lens = mix(silver,vec3(.91,.97,1.0)*lens,glass);
+			ALBEDO = OUTPUT_IS_SRGB ? paint_lens : paint_lens*paint_lens;
+			vec3 dome = vec3(sign(side)*optic.x,optic.y,-4.0);
+			NORMAL = normalize(mat3(VIEW_MATRIX)*mat3(MODEL_MATRIX)*dome);
+			METALLIC = ring*.38;
+			ROUGHNESS = .25;
+			NORMAL_MAP_DEPTH = 0.0;
+			EMISSION = vec3(1.0,.90,.72)*front_beam*glass*(.09+.36*focus*focus+.038*ribs);
+		} else if (max(abs(marker.x),abs(marker.y)) < 1.25) {
+			vec2 edge = abs(marker)-vec2(.82,.74);
+			float dist = length(max(edge,vec2(0.0)))+min(max(edge.x,edge.y),0.0)-.21;
+			float aa = clamp(max(pixel.x/.060,pixel.y/.028),.025,.18);
+			float glass = 1.0-smoothstep(-aa,aa,dist);
+			float ribs = cos(35.0*marker.x)*(1.0-smoothstep(.035,.10,aa));
+			float focus = max(0.0,1.0-dot(marker,marker));
+			vec3 fluted = vec3(1.0,.51,.08)*(.91+.25*focus+.10*ribs);
+			ALBEDO = mix(vec3(.045),OUTPUT_IS_SRGB ? fluted : fluted*fluted,glass);
+			ROUGHNESS = .31;
+			METALLIC = .04;
+			NORMAL_MAP_DEPTH = 0.0;
+			if (lamps.z*side > 0.0) {
+				EMISSION = vec3(2.6,.67,.012)*glass*(.5+.5*focus+.1*ribs);
+			}
+		}
+	} else if (!pickup_lamps && !blue_coupe && local.z < 0.4) {
 		float lateral = abs(side-front_offset);
 		if (front_beam > 0.0 && local.z > beam_depth.x && local.z < beam_depth.y) {
 			float dx = abs(lateral-headlamps.x);

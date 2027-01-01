@@ -76,7 +76,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [silverm](https://autocatalogarchive.com/wp-content/uploads/2019/07/Volvo-Range-1988-USA.pdf#page=14) | 80 | 78 | 79 | 68 | 80 | 83 | 68 | [Glazed cabin, plates and liners](#silver-sedan-cabin). Refine the arch lips, grille texture and window seals. |
 | [turboj](https://www.caranddriver.com/news/a46343396/1978-saab-99-turbo-bring-a-trailer-auction/) | 79 | 75 | 78 | 68 | 71 | 82 | 68 | [Glazed cabin](#turbo-saloon-cabin) and [stepped alloys](#turbo-saloon-wheels). Refine side highlights, bonnet glare and bumper edges. |
 | [classs](https://www.mecum.com/lots/1159851/1956-chevrolet-bel-air-custom/) | 79 | 72 | 76 | 67 | 75 | 77 | 67 | [Recut the arches](#classic-coupe-paint-and-wheel-arches) and [glazed the cabin](#classic-coupe-glazing). [Rebuilt rear lamps and bumper](#classic-coupe-tail). Refine boot seams, pillar corners and upholstery. |
-| [muscleb](https://www.autoevolution.com/news/this-1972-chevy-nova-underwent-a-full-restoration-will-sneak-up-on-you-with-mystery-v8-223551.html) | 80 | 72 | 79 | 65 | 76 | 78 | 65 | Recut the arches, fitted stamped wheels and separated enamel from chrome. Blend the old flare texture and check exhaust alignment. |
+| [muscleb](https://www.autoevolution.com/news/this-1972-chevy-nova-underwent-a-full-restoration-will-sneak-up-on-you-with-mystery-v8-223551.html) | 80 | 76 | 80 | 67 | 78 | 78 | 67 | [Fitted grille and lamps](#blue-coupe-optics). Recut the arches, fitted stamped wheels and separated enamel from chrome. Blend the old flare texture and check exhaust alignment. |
 | [muscleh](https://www.mecum.com/lots/1159512/1977-pontiac-trans-am-se/) | 82 | 79 | 78 | 68 | 80 | 78 | 68 | [Rebuilt the scoop and reduced glass glare](#black-coupe-scoop). The panes remain opaque. Clean up the seal and pillars. |
 | [truck2](https://classiccardb.com/ford/251140-1956-ford-f100-custom-cab-big-window-original-owner-ca-survivor-034-barn-find-034.html) | 79 | 78 | 78 | 68 | 76 | 84 | 68 | [Glazed cab, steel wheels and pressed tailgate](#short-wheelbase-pickup). Blend the tailgate finish and refine the grille. |
 
@@ -1441,3 +1441,22 @@ Godot NG 26443087b on AMD Linux passed the pickup course and all 45 local galler
 | Night high | 10.094 | 10.446 | 15.673 | 10.925 | 436 |
 
 Primitive counts also stayed constant. Run-to-run variance and the mixed night high result limit conclusions about frame rate. Windows remains untested.
+
+## Blue coupe optics
+
+The [1972 front view](https://21classics.com/images/72-nova/front.jpg) on [21 Classics](https://21classics.com/src/pages/cars/sold/1972-chevrolet-nova-ss) shows single round headlamps, horizontal grille slats between bright rails and rectangular amber lights below. The revised finish shades the rings, ribbed glass, reflector centres and bumper lenses separately on the existing shell. It keeps the grille unbranded. The material score rises from 65 to 67. The uneven bumper, blank plate and residual arch shading remain visible.
+
+[Before, after and OpenCV differences](../verification/blue-coupe-optics.jpg) include both signal directions and day and night views. In eight fixed assembled views the two rear images matched exactly. The side view changed at the leading grille edge. The daytime signal difference above 30 levels in any channel grew from 172 and 173 pixels to 1,110 and 1,089 pixels in two separate bumper regions at 960 × 760. The night comparison also produced two distinct regions.
+
+For a separate frontal comparison, align the 760 px wide reference to the isolated shell by the two headlight centres, using the same scale and translation for both versions. Extract amber in the two bumper openings with OpenCV HSV bounds (3,125,120) to (26,255,255) and a 3 × 3 close. Compare each mask with the corresponding positive red-channel change above 30 between opposite indicators. Left-to-right image IoU rose from 0.125 and 0.152 to 0.610 and 0.537. Different camera perspectives and the scanned bumper shape limit this comparison.
+
+Godot NG 26443087b on AMD Linux passed the 45 local gallery drives, including the revised lens positions. Isolated Compatibility and Forward+ captures showed two independent signals. Compatibility timing used the frozen game, four cameras, 960 × 760, adaptive scaling off, ten settling frames per block and four measured 40-frame blocks per finish after warmup. The second run reversed the camera and shader timing order.
+
+| Median ms per frame | Original | Revised | Original, reversed order | Revised, reversed order | Draw calls |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Day front | 5.462 | 5.511 | 9.352 | 8.944 | 176 |
+| Day angled | 6.063 | 6.142 | 7.877 | 7.955 | 210 |
+| Night angled | 7.140 | 7.047 | 9.231 | 9.469 | 176 |
+| Night high | 6.775 | 6.746 | 9.969 | 9.338 | 205 |
+
+Each pair had identical draw calls and primitive counts. The day angled view cost about 0.08 ms more in both orders. Overall timings were mixed. There is no demonstrated FPS gain or Windows result.
