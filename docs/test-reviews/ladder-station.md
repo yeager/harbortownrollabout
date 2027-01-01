@@ -153,3 +153,16 @@ With both scenes resident to warm dependencies, time 12 cycles per block of CACH
 Compatibility on Linux llvmpipe with five workers, seed 74 and traffic colour offset zero gave identical pixels, draws and primitives after five settling frames at 960 × 760. Capture each wheel and two wide shots by day and night. Of 16 pairs, 14 show the vehicle and one wide angle shows only the garage wall. Ladder finishes, fire engine driver, ladder lockers, pancake rescue and closed vehicle surfaces passed.
 
 Rejected batching 60 wheel nuts into 12 groups under the six wheel pivots. After eight warmups, use both orders above with two settling frames and five timed frames per block. The unobstructed whole truck dropped from 5,038 to 4,942 draws but median frame time rose from 138.68 to 142.55 ms and 122.14 to 123.72 ms. Wheel 4 alone improved from 1,095 to 1,037 draws and 101.25 to 99.73 ms and 105.15 to 104.32 ms. Keep individual mounts.
+
+## Parked rungs and braces
+
+Rejected on 72edf0bf. The shared import now permits two groups on the parked truck without reading mesh arrays during play. After rigging the parked wheels, pass only the ladder rungs and webs to StaticMeshInstances.build with a minimum count of 20. This combines 20 rungs and 42 braces, leaving six different braces separate. The graphical check confirmed all 62 local transforms, matching materials and no native detail levels. Godot's dummy renderer returned identity even for a test instance translated by (1, 2, 3), so headless readback cannot establish placement.
+
+Repeat the [sports sedan approach](sedan-station-route.md#controlled-replay) with local bodies, Godot NG 26443087b, Compatibility, private Xwayland, 960 × 760 and Linux llvmpipe with seven workers. The Radeon was at 100% utilisation before the test. Replay every fourth pose from the last 48 at each stop, starting at index 3. Restore camera, player, wheels, traffic, tram cars and pedestrians, then refresh the camera guard. Allow four settling frames and measure the next eight through frame_post_draw. Exclude the initial grouped and loose capture blocks. The remaining blocks use ABBA BAAB with A loose and B grouped. All measured frames retained focus.
+
+| End step | Mean draws A → B | Mean primitives A → B | Mean wall ms A → B | Median block ms A → B |
+| --- | ---: | ---: | ---: | ---: |
+| 250 | 8,178 → 8,104 | 1,280,952 → 1,281,543 | 213.26 → 216.53 | 214.04 → 216.31 |
+| 310 | 8,168 → 8,079 | 1,248,757 → 1,250,588 | 182.82 → 192.06 | 186.56 → 205.98 |
+
+OpenCV found five of six road pairs identical at indices 19, 31 and 47. Two pixels differed by at most two channel levels in the other pair. The station wall obscures much of the ladder from the road. An unobstructed side view saved 108 draws and matched exactly at noon and midnight. Exclude the camera inside the wall. Replacement views along the ladder from both ends with stock vehicles matched exactly in all four day and night comparisons and saved 119–131 draws. The larger group bounds submitted more primitives on approach. Neither section showed a wall-time improvement. These software timings cannot establish Radeon or Windows performance.
