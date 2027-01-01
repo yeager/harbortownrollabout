@@ -1,5 +1,8 @@
 extends SceneTree
-## Use a fresh XDG profile, Compatibility, --fixed-fps 60 and --disable-vsync.
+## Use fresh XDG data, --fixed-fps 60 and --disable-vsync.
+## Default tests the station wall in Compatibility. --city-occlusion compares
+## the full viewport with building occlusion initially enabled. Add --night
+## for midnight. --no-seat is only for a private Wayland compositor with no input.
 ## Add --held for stationary off/off/on/on/off image checks instead of timing.
 ## Compare with a second run using -- --flip. Compare captures by block number.
 const FRAMES := 48
@@ -10,6 +13,8 @@ func _initialize() -> void:
 	run.call_deferred()
 
 func run() -> void:
+	var city := "--city-occlusion" in OS.get_cmdline_user_args()
+	var no_seat := "--no-seat" in OS.get_cmdline_user_args() and DisplayServer.get_name() == "Wayland"
 	var flip := "--flip" in OS.get_cmdline_user_args()
 	root.disable_3d = true
 	root.unfocusable = false
@@ -30,14 +35,14 @@ func run() -> void:
 	game.set_physics_process(false)
 	game.process_mode = Node.PROCESS_MODE_DISABLED
 	game.graphics_quality.select("adaptive_resolution", 0)
-	game.time_mode = 0
+	game.time_mode = 1 if "--night" in OS.get_cmdline_user_args() else 0
 	game._update_daylight(0.0)
 	game.ui.hide()
 	game.mouse_gas = true
 	Engine.max_fps = 0
 	var core := game.find_child("Police station occluder", true, false) as OccluderInstance3D
-	if not core or not root.use_occlusion_culling:
-		printerr("The police station occluder and building occlusion must be enabled")
+	if (not city and not core) or not game.solid_core_camera_guard or not root.use_occlusion_culling:
+		printerr("Enable building occlusion and the selected wall before profiling")
 		game._finish_quit(false, 1)
 		return
 	root.size = Vector2i(960,760)
@@ -54,7 +59,10 @@ func run() -> void:
 	trace.start(HashingContext.HASH_SHA256)
 	game._update_camera(.016, true)
 	print("Replay ", root.size, " scale ", root.scaling_3d_scale, " far ", game.camera.far)
-	for site in [330,390,450]:
+	var focused := DisplayServer.window_is_focused()
+	print("Occluders ", game.building_occluder_count, " focus ", focused, " time ", game.time_mode)
+	var order := ORDER.slice(0, 10) if city else ORDER
+	for site in ([330,600,900] if city else [330,390,450]):
 		root.disable_3d = true
 		var route := []
 		while step <= site:
@@ -75,17 +83,24 @@ func run() -> void:
 					actors[k].transform = route[i][k]
 				var states = [false,false,true,true,false]
 				for block in states.size():
-					core.set_enabled(states[block])
+					if city:
+						game.solid_core_camera_guard.requested_enabled = states[block]
+					else:
+						core.set_enabled(states[block])
 					game.solid_core_camera_guard.refresh()
 					for frame in 20:
 						await RenderingServer.frame_post_draw
+					assert(root.use_occlusion_culling == (states[block] if city else true))
 					print("HELD ", site, " ", i, " ", block, " ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 					var status := root.get_texture().get_image().save_png("user://%s-%s-%s.png" % [site,i,block])
 					assert(status==OK)
 			continue
-		for block in ORDER.size():
-			var enabled := bool(ORDER[block]) != flip
-			core.set_enabled(enabled)
+		for block in order.size():
+			var enabled := bool(order[block]) != flip
+			if city:
+				game.solid_core_camera_guard.requested_enabled = enabled
+			else:
+				core.set_enabled(enabled)
 			var wall_us := 0
 			var gpu_ms := 0.0
 			var cpu_ms := 0.0
@@ -104,7 +119,8 @@ func run() -> void:
 				cpu_ms += RenderingServer.viewport_get_measured_render_time_cpu(viewport)
 				draws += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 				primitives += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
-				if not DisplayServer.window_is_focused() or root.size != Vector2i(960,760) or not root.use_occlusion_culling:
+				if (game.paused or DisplayServer.window_is_focused() != focused or (not focused and not no_seat)
+					or root.size != Vector2i(960,760) or root.use_occlusion_culling != (enabled if city else true)):
 					printerr("Focus, resolution or culling changed")
 					game._finish_quit(false, 1)
 					return

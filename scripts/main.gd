@@ -15135,10 +15135,11 @@ var townhouse_shells: Array[MeshInstance3D] = []
 
 func _apply_building_occlusion() -> void:
 	var choice: int = graphics_quality.values.get("building_occlusion", graphics_quality.DEFAULT)
-	var desktop_compatibility_default := choice == graphics_quality.DEFAULT \
-		and graphics_quality.renderer == "gl_compatibility" and not OS.has_feature("mobile")
+	var renderer := String(graphics_quality.renderer)
+	var desktop_default := not OS.has_feature("mobile") and (
+		renderer == "gl_compatibility" or (renderer == "forward_plus" and OS.has_feature("linux")))
 	var enabled: bool = ("--building-occluders" in OS.get_cmdline_user_args()
-		or choice == 1 or desktop_compatibility_default)
+		or choice == 1 or (choice == graphics_quality.DEFAULT and desktop_default))
 	if enabled and DisplayServer.get_name() != "headless" and building_occluder_count < 0:
 		building_occluder_count = _add_building_occluders()
 	building_occlusion_requested = enabled and building_occluder_count > 0

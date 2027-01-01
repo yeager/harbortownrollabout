@@ -40,11 +40,18 @@ func run() -> void:
 		# Exercise the running renderer after the city's sky has drawn.
 		await RenderingServer.frame_post_draw
 	var quality = game.graphics_quality
-	var desktop_compatibility_default: bool = DisplayServer.get_name() != "headless" \
-		and quality.renderer == "gl_compatibility" and not OS.has_feature("mobile")
-	assert(root.use_occlusion_culling == desktop_compatibility_default)
-	if desktop_compatibility_default:
-		assert(game.find_children("Building occluder*", "OccluderInstance3D", true, false).size() == 25)
+	var expected_occlusion := false
+	if DisplayServer.get_name() != "headless" and not OS.has_feature("mobile"):
+		match quality.renderer:
+			"gl_compatibility":
+				expected_occlusion = true
+			"forward_plus":
+				expected_occlusion = OS.has_feature("linux")
+	assert(root.use_occlusion_culling == expected_occlusion)
+	if expected_occlusion:
+		var boxes := game.find_children("Building occluder*", "OccluderInstance3D", true, false) as Array
+		print("Startup occluders ", game.building_occluder_count, " generic ", boxes.size())
+		assert(boxes.size() == 98 + game.station_sign_cores.size())
 		assert(game.find_children("Townhouse occluder*", "OccluderInstance3D", true, false).size() == 2)
 		var clinics := game.find_children("Clinic occluder", "OccluderInstance3D", true, false) as Array
 		assert(clinics.size() == (0 if "--no-clinic-occluders" in OS.get_cmdline_user_args() else 7))
@@ -599,7 +606,7 @@ func run() -> void:
 	assert(not distance.button_pressed and not game.long_view_distance)
 	assert(config.load(game.SETTINGS_PATH) == OK and not config.get_value("graphics", "long_view_distance", true))
 	assert(dipped.distance_fade_begin == 32.0 and dipped.distance_fade_length == 14.0)
-	assert(root.use_occlusion_culling == (graphical and quality.renderer == "gl_compatibility" and not OS.has_feature("mobile")))
+	assert(root.use_occlusion_culling == expected_occlusion)
 	assert(is_equal_approx(root.scaling_3d_scale, quality.startup.render_scale))
 	assert(root.mesh_lod_threshold == quality.startup.mesh_lod_threshold)
 	assert(root.msaa_3d == quality.startup.msaa and Engine.max_fps == quality.startup.frame_limit)
