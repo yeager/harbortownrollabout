@@ -5,7 +5,8 @@
 - [x] [Fit three more Tripo aircraft](model-reviews/local-bodies.md#tripo-aircraft) alongside the Mosquito and keep unmatched exhibits. Check full, partial and stock installations.
 - [ ] Correct the generated aircraft codes and inspect wing seams, cockpit glazing and propeller tips. Identify the remaining three downloads before replacing more exhibits.
 - [x] [Review all ten museum aircraft](model-reviews/aviation-airframes.md). Seat the SK 60 exhausts and wing cables, contain the Viggen markings and draw each painted pair in one surface. Check both stock and fitted twins.
-- [ ] Rework the Viggen and Draken proportions and east apron layout together. Preserve access to both signs, wing clearance, the visitor path and nearby roads.
+- [x] [Rebuild the east apron delta jets](model-reviews/aviation-airframes.md#east-apron-delta-jets) at a common display scale within the existing pad. Verify separation, signs, parking access and pedestrian clearance.
+- [ ] Add recessed exhausts, panel joints and individual landing gear details to both delta jets. Revisit full-size displays if the museum grounds expand.
 - [x] [Correct aviation museum sheet spacing](model-reviews/aviation-windows.md#corrected-sheet-spacing). Check both wall trims, moving views and the imported atlas.
 - [x] [Offer Intel XeSS and AMD FSR Upscaling in the graphics menu](graphics-modernization.md#vendor-feature-matrix-2027-01-01) when the engine reports support on the active Vulkan device. Settings, fallback and seven locales pass headless on two engine builds. The tiles are untested on hardware.
 - [ ] Add compiled-backend queries for XeSS and FSR SDK to Godot NG so the game can offer them from OpenGL, then check both tiles and a restart on Windows hardware.

@@ -112,8 +112,8 @@ func build(town: Node3D) -> void:
 	_floor("Side display pad east", Vector3(14.0,.14,27.2), Vector3(28,-.083,4.9), concrete)
 
 	_display("Douglas DC-3", Vector3(-32.4,0,3.4), PI*.5, Aircraft.DC3, Color("#c3c6c2"), Color("#284e73"))
-	_display("Viggen", Vector3(28.5,0,-2.4), -.21, Aircraft.VIGGEN, Color("#617055"), Color("#d6b952"))
-	_display("Draken", Vector3(28.0,0,10.7), .21, Aircraft.DRAKEN, Color("#285990"), Color("#f2cc5c"))
+	_display("Viggen", Vector3(27.5,0,-2.15), -.09, Aircraft.VIGGEN, Color("#617055"), Color("#d6b952"))
+	_display("Draken", Vector3(27.5,0,11.0), .09, Aircraft.DRAKEN, Color("#285990"), Color("#f2cc5c"))
 	_display("P-51 Mustang", Vector3(-11.4,0,-2.1), -.15, Aircraft.MUSTANG, Color("#c3c9c9"), Color("#3879b3"))
 	_display("Mosquito", Vector3(11.1,0,-1.8), .83, Aircraft.MOSQUITO, Color("#6f8d9d"), Color("#b94131"))
 	_display("P-47 Thunderbolt", Vector3(-11.2,0,10.1), -.06, Aircraft.THUNDERBOLT, Color("#9da7a7"), Color("#d7503b"))
@@ -135,13 +135,15 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 		_ground_plaque(title, plane.position + Vector3(-.55, .78, -6.46), deg_to_rad(43.0))
 		return
 	var elevated := at.y > 1
-	var is_jet := kind in [Aircraft.VIGGEN, Aircraft.DRAKEN, Aircraft.SK60]
+	var delta_jet := kind in [Aircraft.VIGGEN, Aircraft.DRAKEN]
 	var transport := kind == Aircraft.DC3
 	var twin_prop := transport or kind == Aircraft.MOSQUITO
 	var body_y := 1.88 if twin_prop else 1.59 if kind == Aircraft.THUNDERBOLT else 1.54
+	if delta_jet:
+		body_y = 1.49 if kind == Aircraft.VIGGEN else 1.25
 	if transport:
 		plane.scale = Vector3(2.22, 1.65, 2.1)
-	var body: StandardMaterial3D = city._material(paint, .37)
+	var body: StandardMaterial3D = city._material(paint, .54 if delta_jet else .37)
 	body.metallic = .23
 	var bright: StandardMaterial3D = city._material(accent, .36)
 	var dark: StandardMaterial3D = city._material(Color("#222c32"), .52)
@@ -152,7 +154,20 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 		Vector3(-2.0,.85,.73), Vector3(-.42,.78,.74), Vector3(1.55,.65,.60),
 		Vector3(3.22,.32,.35), Vector3(4.25,.16,.19), Vector3(4.45,.075,.09)
 	]
-	if is_jet:
+	# Both jets share a 72 percent museum scale. Keep the rear barrel
+	# wide enough for a single exhaust instead of tapering to a prop tail.
+	if kind == Aircraft.VIGGEN:
+		stations = [
+			Vector3(-5.904,.018,.018), Vector3(-5.22,.22,.21), Vector3(-4.42,.39,.39),
+			Vector3(-3.29,.49,.51), Vector3(-2.11,.61,.65), Vector3(-1,.73,.77),
+			Vector3(.88,.77,.78), Vector3(3.54,.67,.68), Vector3(5.15,.59,.56),
+			Vector3(5.79,.52,.52)]
+	elif kind == Aircraft.DRAKEN:
+		stations = [
+			Vector3(-5.5224,.014,.014), Vector3(-4.97,.14,.15), Vector3(-4.02,.34,.33),
+			Vector3(-3.13,.42,.43), Vector3(-1.83,.56,.58), Vector3(.35,.68,.62),
+			Vector3(2.45,.62,.56), Vector3(4.22,.47,.46), Vector3(5.41,.4,.4)]
+	elif kind == Aircraft.SK60:
 		stations[0] = Vector3(-4.65,.06,.065)
 		stations[1] = Vector3(-3.9,.28,.30)
 		stations[2] = Vector3(-3.0,.58,.49)
@@ -166,7 +181,14 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 		stations[4] = Vector3(-.42,.91,.90)
 		stations[5] = Vector3(1.78,.89,.86)
 		stations[6] = Vector3(3.36,.58,.53)
-	_loft("Fuselage", plane, Vector3(0,body_y,0), stations, body)
+	var shell := SurfaceTool.new() if delta_jet else null
+	if delta_jet:
+		shell.begin(Mesh.PRIMITIVE_TRIANGLES)
+		shell.set_material(body)
+		_loft("Radome", plane, Vector3.UP * body_y, stations.slice(0,3), dark)
+		_loft("Fuselage", plane, Vector3.UP * body_y, stations.slice(2), body, shell)
+	else:
+		_loft("Fuselage", plane, Vector3.UP * body_y, stations, body)
 	if not elevated:
 		for index in range(stations.size() - 1):
 			var front: Vector3 = stations[index]
@@ -196,9 +218,19 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 		canopy_profile = [Vector3(-1.18,.16,.05),Vector3(-.75,.42,.44),Vector3(-.46,.44,.56),Vector3(.43,.42,.52),Vector3(.68,.29,.26)]
 		_loft("Raised rear fuselage", plane, Vector3(0,body_y+.48,.48),
 			[Vector3(-.49,.44,.46),Vector3(.16,.40,.41),Vector3(1.30,.30,.26),Vector3(2.55,.15,.08)], body)
+	if delta_jet:
+		canopy = Vector3(0, body_y + .42, -3.08 if kind == Aircraft.VIGGEN else -2.63)
+		canopy_profile = [Vector3(-1.06,.08,.04), Vector3(-.65,.32,.27),
+			Vector3(-.31,.38,.45), Vector3(.26,.39,.47), Vector3(.79,.34,.34), Vector3(1.25,.25,.16)]
+		_loft("Dorsal spine", plane, canopy + Vector3.UP * .09,
+			[Vector3(.45,.32,.24), Vector3(1.2,.30,.32), Vector3(3.18,.23,.29), Vector3(6.5,.12,.12)], body, shell)
+		_loft("Windshield hoop", plane, canopy,
+			[Vector3(-.34,.392,.46),Vector3(-.29,.395,.47)], body, shell)
 	_loft("Canopy", plane, canopy, canopy_profile, glass)
 	var wing := _wing_profile(kind)
 	var wing_height := body_y - (.58 if transport else .22)
+	if kind == Aircraft.DRAKEN:
+		wing_height = body_y - .04
 	if kind == Aircraft.SK60:
 		wing_height = body_y + .40
 	for side in [-1,1]:
@@ -216,42 +248,49 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 				walking_outline.append(Vector2(point.x, point.z))
 			city.walking_obstacle_outlines[bounds] = walking_outline
 		if kind == Aircraft.VIGGEN:
-			var foreplane := PackedVector2Array([Vector2(side*.54,-2.65),Vector2(side*2.37,-1.56),Vector2(side*2.08,-1.21),Vector2(side*.50,-1.25)])
-			_plate("Canard foreplane", foreplane, .12, Vector3(0,body_y+.17,0), body, plane)
+			var foreplane := PackedVector2Array([Vector2(side*.49,-2.56),Vector2(side*1.98,-1.39),Vector2(side*1.87,-.91),Vector2(side*.46,-1.05)])
+			_plate("Canard foreplane", foreplane, .10, Vector3(0,body_y+.28,0), body, plane)
+			_add_exhibit_bounds(plane, plane.global_transform * AABB(Vector3(minf(0,side*1.98),-.15,-2.56), Vector3(1.98,2.1,1.65)))
 		elif kind not in [Aircraft.DRAKEN,Aircraft.SK60]:
 			var stab := PackedVector2Array([Vector2(0,-.56),Vector2(side*1.92,.18),Vector2(side*2.11,.54),Vector2(0,.76)])
 			_plate("Tailplane", stab, .14, Vector3(0,body_y+.06,3.28), body, plane)
-	var mark_z := 1.35 if kind == Aircraft.DRAKEN else .14
+	var mark_z := 2.26 if kind == Aircraft.DRAKEN else .14
 	if kind == Aircraft.VIGGEN:
-		mark_z = 1.93
-	_wing_markings(plane, wing_height + .114, mark_z, accent, dark.albedo_color)
+		mark_z = 2.96
+	_wing_markings(plane, wing_height + .114, mark_z, accent, dark.albedo_color, 2.36 if delta_jet else 3.56)
 	if transport:
 		_passenger_windows(plane, body_y, stations, city._material(steel, .36), glass)
 	var fin_mount := Node3D.new()
 	fin_mount.position = Vector3(0,body_y+.13,2.56)
 	fin_mount.rotation.z = PI*.5
 	plane.add_child(fin_mount)
-	_plate("Vertical tail", PackedVector2Array([Vector2(0,-.43),Vector2(1.58,.82),Vector2(1.62,1.55),Vector2(.12,1.60)]),
-		.14, Vector3.ZERO, bright, fin_mount)
+	if delta_jet:
+		var tip := 2.56 if kind == Aircraft.VIGGEN else 1.43
+		var fin := PackedVector2Array([Vector2(.16,-1.28), Vector2(.64,-.40),
+			Vector2(tip,1.12), Vector2(tip,1.81), Vector2(.38,2.38), Vector2(.12,2.25)])
+		_plate("Swept fin", fin, .105, Vector3.ZERO, body, fin_mount)
+		_plate("Fin cap", PackedVector2Array([Vector2(tip-.17,.986),Vector2(tip,1.12),
+			Vector2(tip,1.81),Vector2(tip-.17,1.85)]), .111, Vector3.ZERO, bright, fin_mount)
+	else:
+		_plate("Vertical tail", PackedVector2Array([Vector2(0,-.43),Vector2(1.58,.82),Vector2(1.62,1.55),Vector2(.12,1.60)]),
+			.14, Vector3.ZERO, bright, fin_mount)
 	if kind == Aircraft.SK60:
 		_plate("T-tail stabilizer", PackedVector2Array([Vector2(-2.0,3.62),Vector2(-1.73,4.13),Vector2(1.73,4.13),Vector2(2.0,3.62)]), .11, Vector3(0,body_y+1.67,0), body, plane)
-	if is_jet:
-		var exhaust_centres := [0.0] if kind != Aircraft.SK60 else [-.76,.76]
-		for x: float in exhaust_centres:
-			var pod := _disc("Jet exhaust", Vector3(x,body_y,4.03 if kind != Aircraft.SK60 else 1.80), .27,.19,dark,plane)
-			pod.rotation.x = PI*.5
-		var fairing := [Vector3(-1.29,.24,.28), Vector3(-.95,.34,.32),
-				Vector3(.88,.28,.27), Vector3(1.80,.13,.15)]
-		if kind == Aircraft.SK60:
-			# The trainer carries both engines in pods below its high wing.
-			fairing = [Vector3(-1.29,.25,.28), Vector3(-1.05,.34,.34),
-					Vector3(-.58,.40,.39), Vector3(.94,.39,.39),
-					Vector3(1.76,.33,.32), Vector3(1.98,.29,.29)]
-		for side in [-1,1]:
-			var intake_x: float = side * (.76 if kind == Aircraft.SK60 else .71)
-			_loft("Side intake fairing", plane, Vector3(intake_x,body_y,-.25), fairing, body)
-			var inlet := _disc("Intake opening", Vector3(intake_x,body_y,-1.57), .24,.11,dark,plane)
-			inlet.rotation.x = PI*.5
+	if delta_jet:
+		_delta_engine(plane, kind, body_y, body, dark, shell)
+		var hull := MeshInstance3D.new()
+		hull.name = "Fuselage"
+		hull.mesh = shell.commit()
+		plane.add_child(hull)
+	elif kind == Aircraft.SK60:
+		# The trainer carries both engines in pods below its high wing.
+		var fairing := [Vector3(-1.29,.25,.28), Vector3(-1.05,.34,.34),
+			Vector3(-.58,.40,.39), Vector3(.94,.39,.39),
+			Vector3(1.76,.33,.32), Vector3(1.98,.29,.29)]
+		for x: float in [-.76,.76]:
+			_disc("Jet exhaust", Vector3(x,body_y,1.80), .27,.19,dark,plane).rotation.x = PI*.5
+			_loft("Side intake fairing", plane, Vector3(x,body_y,-.25), fairing, body)
+			_disc("Intake opening", Vector3(x,body_y,-1.57), .24,.11,dark,plane).rotation.x = PI*.5
 	else:
 		if kind == Aircraft.TEMPEST:
 			var chin := Vector3(0, body_y - .54, -3.47)
@@ -308,10 +347,10 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 		_suspend(plane, anchors, steel)
 	else:
 		var track := 2.22 if twin_prop else 1.53
-		var main_z := .58 if is_jet else -.95
-		var third_z := -3.0 if is_jet else 3.70
+		var main_z := 1.42 if kind == Aircraft.VIGGEN else .92 if delta_jet else -.95
+		var third_z := -3.56 if delta_jet else 3.70
 		for wheel in [Vector3(-track,.36,main_z),Vector3(track,.36,main_z),Vector3(0,.29,third_z)]:
-			_rod("Landing gear", wheel, Vector3(wheel.x*.77,body_y-.38,wheel.z+.25), .13, steel, plane)
+			_rod("Landing gear", wheel, Vector3(wheel.x*.77,body_y if delta_jet else body_y-.38,wheel.z+.25), .13, steel, plane)
 			var tire := _disc("Landing tire", wheel, wheel.y,.23,dark,plane)
 			tire.rotation.z = PI*.5
 			var rim := _disc("Wheel hub", wheel, wheel.y*.60,.25,body,plane)
@@ -319,11 +358,50 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 		_add_exhibit_bounds(plane, plane.global_transform * AABB(Vector3(-.85,0,-4.5),Vector3(1.7,3.45,9.0)))
 		var plaque := at + Vector3(0,.78,-12.0 if transport else -5.56)
 		var plaque_yaw := 0.0
-		if kind in [Aircraft.MUSTANG, Aircraft.MOSQUITO]:
+		if delta_jet:
+			plaque = at + Vector3(.54,.78,-6.29 if kind == Aircraft.VIGGEN else -6.14)
+			plaque_yaw = -.38 if kind == Aircraft.VIGGEN else -.80
+		elif kind in [Aircraft.MUSTANG, Aircraft.MOSQUITO]:
 			plaque.z += .55
 			plaque.x -= signf(at.x) * .55
 			plaque_yaw = signf(at.x) * deg_to_rad(60.0)
 		_ground_plaque(title, plaque, plaque_yaw)
+
+
+func _delta_engine(plane: Node3D, kind: Aircraft, height: float, body: Material, dark: Material, shell: SurfaceTool) -> void:
+	var large := kind == Aircraft.VIGGEN
+	var intake_z := -2.40 if large else -2.72
+	var width := .36 if large else .30
+	var profile := [Vector3(0,width,width), Vector3(.22,width+.04,width+.05),
+		Vector3(1.57,width+.02,width+.03), Vector3(2.84,.26,.23), Vector3(4.32,.07,.07)]
+	var ports := SurfaceTool.new()
+	ports.begin(Mesh.PRIMITIVE_TRIANGLES)
+	ports.set_material(dark)
+	for side in [-1,1]:
+		var origin := Vector3(side * (.73 if large else .65),height,intake_z)
+		_loft("Side intake fairing", plane, origin, profile, body, shell)
+		_append_port(ports, origin + Vector3.FORWARD*.012, width-.04)
+	var end_z := 5.904 if large else 5.5224
+	var radius := .52 if large else .40
+	var alloy: Material = city._material(Color("#677077"), .46)
+	_loft("Nozzle sleeve", plane, Vector3(0,height,end_z),
+		[Vector3(-.34,radius+.035,radius+.035),Vector3(-.08,radius+.01,radius+.01),Vector3(-.01,radius,radius)], alloy)
+	_append_port(ports, Vector3(0,height,end_z), radius-.045)
+	ports.index()
+	var openings := MeshInstance3D.new()
+	openings.name = "Intakes and exhaust"
+	openings.mesh = ports.commit()
+	plane.add_child(openings)
+
+
+func _append_port(tool: SurfaceTool, origin: Vector3, radius: float) -> void:
+	var facing := signf(origin.z)
+	tool.set_normal(Vector3.BACK * facing)
+	for step in 24:
+		tool.add_vertex(origin)
+		for index in [step, step + 1]:
+			var angle: float = -facing * TAU * index / 24
+			tool.add_vertex(origin + Vector3(cos(angle),sin(angle),0)*radius)
 
 
 func _suspend(plane: Node3D, anchors: Array, steel: Color) -> void:
@@ -488,7 +566,7 @@ func _fit_twin_exhibit(plane: Node3D) -> bool:
 
 
 # Both painted insignia share one upward-facing surface, 4 mm above the wings.
-func _wing_markings(plane: Node3D, height: float, z: float, rim: Color, centre: Color) -> void:
+func _wing_markings(plane: Node3D, height: float, z: float, rim: Color, centre: Color, radius_x: float) -> void:
 	const SEGMENTS := 24
 	var paint := StandardMaterial3D.new()
 	paint.vertex_color_use_as_albedo = true
@@ -498,7 +576,7 @@ func _wing_markings(plane: Node3D, height: float, z: float, rim: Color, centre: 
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	tool.set_material(paint)
 	tool.set_normal(Vector3.UP)
-	for x in [-3.56, 3.56]:
+	for x in [-radius_x, radius_x]:
 		var origin := Vector3(x, 0, 0)
 		for index in SEGMENTS:
 			var a := Vector3.RIGHT.rotated(Vector3.DOWN, index * TAU / SEGMENTS)
@@ -521,9 +599,9 @@ func _wing_markings(plane: Node3D, height: float, z: float, rim: Color, centre: 
 func _wing_profile(kind: Aircraft) -> Array[Vector2]:
 	match kind:
 		Aircraft.DRAKEN:
-			return [Vector2(0,-2.7),Vector2(2.5,-.20),Vector2(5.25,1.37),Vector2(5.22,2.28),Vector2(0,2.64)]
+			return [Vector2(0,-2.50),Vector2(.86,-2.22),Vector2(1.69,.67),Vector2(3.3912,1.89),Vector2(3.35,2.71),Vector2(1.44,3.04),Vector2(0,3.84)]
 		Aircraft.VIGGEN:
-			return [Vector2(0,-.65),Vector2(2.42,.25),Vector2(4.95,2.24),Vector2(4.94,2.72),Vector2(0,2.91)]
+			return [Vector2(0,-1.62),Vector2(.97,-.62),Vector2(2.36,1.93),Vector2(3.816,3.41),Vector2(3.8,3.87),Vector2(.82,4.01),Vector2(0,4.22)]
 		Aircraft.SK60:
 			return [Vector2(0,-1.39),Vector2(2.34,-.77),Vector2(4.96,-.45),Vector2(5.12,.39),Vector2(0,1.13)]
 		Aircraft.SPITFIRE:
@@ -600,7 +678,7 @@ func _passenger_windows(parent: Node3D, body_y: float, profile: Array, steel: Ma
 	part.position.y = body_y
 	parent.add_child(part)
 
-func _loft(title: String, parent: Node3D, center: Vector3, profile: Array, finish: Material) -> void:
+func _loft(title: String, parent: Node3D, center: Vector3, profile: Array, finish: Material, batch: SurfaceTool = null) -> void:
 	const SIDES := LOFT_SIDES
 	var mesh := SurfaceTool.new()
 	mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -620,6 +698,9 @@ func _loft(title: String, parent: Node3D, center: Vector3, profile: Array, finis
 		for index in [0,step,step+1,tail,tail+step+1,tail+step]:
 			mesh.add_index(index)
 	mesh.generate_normals()
+	if batch:
+		batch.append_from(mesh.commit(), 0, Transform3D(Basis.IDENTITY, center))
+		return
 	var part := MeshInstance3D.new()
 	part.name = title
 	part.mesh = mesh.commit()
@@ -630,6 +711,8 @@ func _plate(title: String, outline: PackedVector2Array, depth: float, at: Vector
 	var mesh := SurfaceTool.new()
 	mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
 	mesh.set_material(finish)
+	if parent.get_meta("aircraft_kind", -1) in [Aircraft.VIGGEN, Aircraft.DRAKEN]:
+		mesh.set_smooth_group(-1)
 	var triangles := Geometry2D.triangulate_polygon(outline)
 	var area := 0.0
 	for i in outline.size():

@@ -293,14 +293,28 @@ func verify() -> void:
 	var east_apron: MeshInstance3D = museum.get_node("Side display pad east")
 	var east_pad: AABB = east_apron.global_transform * east_apron.get_aabb()
 	var east_ground := Rect2(Vector2(east_pad.position.x, east_pad.position.z), Vector2(east_pad.size.x, east_pad.size.z))
+	var first_tail := -INF
 	for title in ["Viggen", "Draken"]:
 		var plane: Node3D = museum.get_node(title)
-		var bounds: AABB = plane.global_transform * game._model_bounds(plane, plane)
+		var local: AABB = game._model_bounds(plane, plane)
+		var reference := Vector2(10.60,16.40) if title == "Viggen" else Vector2(9.42,15.34)
+		var measured := Vector2(local.size.x, local.size.z)
+		assert(measured.distance_to(reference * .72) < .002, "Unexpected jet proportions")
+		print(title, " displayed span and length ", measured)
+		var bounds: AABB = plane.global_transform * local
+		if title == "Viggen":
+			first_tail = bounds.end.z
+		else:
+			assert(bounds.position.z - first_tail > .8, "Missing gap between the delta jets")
 		var ground := Rect2(Vector2(bounds.position.x, bounds.position.z), Vector2(bounds.size.x, bounds.size.z))
 		if not east_ground.encloses(ground):
 			printerr(title, " overhangs the east apron: ", ground, " outside ", east_ground)
 			quit(1)
 			return
+	for i in 97:
+		var aisle := museum.to_global(Vector3(33.0, 0, -9.0 + i * .25))
+		aisle.y = game._foot_height(aisle.x, aisle.z)
+		assert(game._on_foot_clear(aisle), "East exhibit aisle blocked at %s" % aisle)
 	game.walker.show()
 	game.walker.rotation.y = PI
 	var map_stop: Vector3 = museum.MAP_STOP

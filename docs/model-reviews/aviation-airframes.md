@@ -9,8 +9,8 @@ For the comparison, start the city on Godot NG 26443087b in Compatibility on Lin
 [First five exhibits](../verification/aviation-airframes-1.jpg), top to bottom. Dimensions give span × length.
 
 - [Douglas DC-3](https://www.boeing.com/content/dam/boeing/v2/company/history/pdf/Boeing_Products.pdf#page=20), 29.22 × 18.54. The taper, two engines and window line read well. The blunt light nose needs a proper cockpit windscreen, the wheel struts are bare and the tail lacks rudder seams.
-- [Viggen](https://www.aviodrome.nl/ontdek/wat-is-er-te-doen/collectie/saab-37-viggen), 9.90 × 9.10. The raised canards distinguish it from the other delta. Its body is very short for its span. Aviodrome lists 10.60 × 16.40. The plain olive finish lacks panel breaks. A proportion correction needs a new apron layout and fresh route checks.
-- [Draken](https://www.flygmuseum.com/saabj35draken), 10.50 × 9.10. The change of sweep is visible overhead. The [Finnish Air Force Museum example](https://airforcemuseum.fi/museum%20objects/saab-35s-draken/) measures 9.42 × 15.34 m. The short pointed nose, small side intakes and generic tail keep the side view too close to the Viggen. The dark blue and yellow separate cleanly.
+- Original [Viggen](https://www.aviodrome.nl/ontdek/wat-is-er-te-doen/collectie/saab-37-viggen), 9.90 × 9.10. The raised canards distinguish it from the other delta. Its body is very short for its span. Aviodrome lists 10.60 × 16.40. The plain olive finish lacks panel breaks. A proportion correction needs a new apron layout and fresh route checks.
+- Original [Draken](https://www.flygmuseum.com/saabj35draken), 10.50 × 9.10. The change of sweep is visible overhead. The [Finnish Air Force Museum example](https://airforcemuseum.fi/museum%20objects/saab-35s-draken/) measures 9.42 × 15.34 m. The short pointed nose, small side intakes and generic tail keep the side view too close to the Viggen. The dark blue and yellow separate cleanly.
 - [P-51 Mustang](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196263/north-american-p-51d-mustang/), 11.28 × 9.09. The belly scoop, four blades and bubble canopy survive at gallery distance. The finish reads white in direct light and needs metal response. The nose lacks exhausts.
 - [Mosquito](https://www.dehavillandmuseum.co.uk/aircraft/de-havilland-dh98-mosquito-prototype/), 12.12 × 8.90. This is the stock exhibit. The spinners and nacelles are distinct but the nose is too round, the glazing lacks frames and the main gear is too simple. See the [separate fitted twin](local-bodies.md#twin-engine-exhibit) for the larger optional airframe.
 
@@ -64,8 +64,25 @@ The first run used ABBA BAAB. A separate aircraft capture overlapped the first V
 
 The longer GL check alternated ABBA BAAB and BAAB ABBA twice after warm-up, giving 16 measured blocks per state per view. At the doorway the median wall time fell by 0.46 ms. On the east apron it rose by 0.12 ms. Draw counts fell consistently in the tested views, while time varied between passes. This establishes reduced submission counts on Linux. A citywide FPS gain and Windows performance remain unverified.
 
-## East apron constraints
+## East apron constraints before the rebuild
 
-The two lowest estimates are 45/100 for the Viggen and Draken. Both currently measure just 9.10 m long. The two museum references above total 31.74 m in length. The 14 × 27.2 m pad cannot accommodate those lengths nose to tail in one straight row. An in-game query of driving surfaces found the raised rescue training apron beginning at local Z 19.5 m, only one metre beyond the current pad. Test opposite headings with staggered noses before expanding the site. Check each swept wing, landing gear, plaque, pedestrian access, the adjacent delivery area and the rescue route in the running city.
+The two lowest estimates were 45/100 for the Viggen and Draken. Both measured just 9.10 m long. The two museum references above total 31.74 m in length. The 14 × 27.2 m pad cannot accommodate those lengths nose to tail in one straight row. An in-game query of driving surfaces found the raised rescue training apron beginning at local Z 19.5 m, only one metre beyond the current pad. Test opposite headings with staggered noses before expanding the site. Check each swept wing, landing gear, plaque, pedestrian access, the adjacent delivery area and the rescue route in the running city.
 
-A preliminary 1 cm plan raster used the current tapered wings, canards and a coarse fuselage envelope scaled to the two reference spans and lengths. With the Viggen turned toward the rear at local (26.70, −0.28) and the Draken facing the entrance at (29.89, 10.60), the projected envelopes cleared by about 64 cm. Increasing each outer margin from 40 to 80 cm reduced the gap to about 2 cm. This is a feasibility estimate. It excludes gear, signage, pedestrian width and detailed new geometry. The game still uses the original positions.
+A preliminary 1 cm plan raster used the current tapered wings, canards and a coarse fuselage envelope scaled to the two reference spans and lengths. With the Viggen turned toward the rear at local (26.70, −0.28) and the Draken facing the entrance at (29.89, 10.60), the projected envelopes cleared by about 64 cm. Increasing each outer margin from 40 to 80 cm reduced the gap to about 2 cm. This is a feasibility estimate. It excludes gear, signage, pedestrian width and detailed new geometry. This trial retained the original positions.
+
+## East apron delta jets
+
+[Matched comparison](../verification/aviation-east-deltas.jpg). The rows show original and revised Viggen, then original and revised Draken. The original geometry is displayed at the revised positions with the same sign placement, camera offsets, daylight, 49° field of view and 960 × 760 Linux Compatibility viewport. Front quarter, side, top and rear quarter views use Godot NG 26443087b.
+
+The apron and nearby roads stayed in place. A common 72% display scale preserves the reference length-to-span ratios and leaves space for the signs and east aisle. Heights and local sections are visual estimates.
+
+| Exhibit | Reference span × length | Game span × length | Visual reference |
+| --- | --- | --- | --- |
+| Viggen | [10.60 × 16.40 m](https://www.aviodrome.nl/ontdek/wat-is-er-te-doen/collectie/saab-37-viggen) | 7.632 × 11.808 m | [Flygvapenmuseum photograph](https://digitaltmuseum.se/0210214691078/flygplan) |
+| Draken | [9.42 × 15.34 m](https://airforcemuseum.fi/museum%20objects/saab-35s-draken/) | 6.7824 × 11.0448 m | [Flygvapenmuseum photograph](https://digitaltmuseum.se/011023011122/flygplan) |
+
+Both move from 45 to 55 on the weakest axis. The larger forward canards and taller fin distinguish Viggen. Draken now has a long inner sweep, a sharper change of angle and a lower fin. The first pass partially obscured its intake. Moving the opening ahead of the wing root restored the dark inlet in the front quarter view. The dorsal spine, canopy hoop and paired intake fairings share the fuselage surface. Intake and nozzle faces share a second surface. No frame-rate gain established.
+
+Shape 65 and reference fidelity 60 reflect the corrected planforms and distinctive side profiles. Detail 60 reflects the new radomes and engine fittings. The plain olive and blue schemes remain at 65 for color. Material response still scores 55 because the exhaust faces are flat and the skin lacks seams and surface variation. Gear struts and hubs remain generic. Integration stays at 70.
+
+The aviation_museum scenario passed with stock aircraft and again with all four fitted models. It measures the two local bounding boxes, checks over 0.8 m of longitudinal separation between their world bounds, tests 97 walking positions along the east aisle at 25 cm intervals, and checks sign access, ground contacts, wing markings and routes from parking.
