@@ -29,6 +29,21 @@ func check_gable_finish(gable: MeshInstance3D, wall: MeshInstance3D, direction: 
 				matched += 1
 	assert(matched == 2, "Both eaves must meet the side wall without a plaster seam")
 
+func check_pipe_clearance(game: Node) -> void:
+	var yard := game.find_child("PoliceVehicleYard", true, false) as Node3D
+	assert(yard)
+	var checked := 0
+	for part: MeshInstance3D in yard.find_children("*", "MeshInstance3D", true, false):
+		var bounds := part.global_transform * part.get_aabb()
+		if absf(bounds.get_center().z + 34.3) > .01:
+			continue
+		checked += 1
+		for joint in 4:
+			var base := Vector3(-39.3 + joint*5.4, 0, -34.41)
+			var envelope := AABB(base - Vector3(.049, 0, .049), Vector3(.098, 3, .098))
+			assert(not bounds.intersects(envelope), "Police yard fence intersects a pipe collar")
+	assert(checked >= 3, "Missing rear fence geometry")
+
 func check_row_shelter(row: Node3D) -> void:
 	var metal := row.get_node("Infill painted metal") as MeshInstance3D
 	var faces := metal.mesh.get_faces()
@@ -48,6 +63,24 @@ func check_row_shelter(row: Node3D) -> void:
 			assert(heights[0] > heights[1] + .04, "Drain toward the street")
 	var brick := row.get_node("Infill chimney brick") as MeshInstance3D
 	var plinth := brick.mesh.get_faces()
+	var finish := brick.mesh.surface_get_material(0) as ShaderMaterial
+	assert(finish and finish.shader == preload("res://environment/library_brick.gdshader"))
+	assert(finish.get_shader_parameter("mortar_recess") > 0.0)
+	# Probe the outside of each round pipe and both wider retaining collars.
+	for joint in 4:
+		for face in [-1, 1]:
+			var outward: Vector3 = Vector3.BACK * face
+			for height: float in [.74, 2.3, 3.92, 4.7]:
+				var center := Vector3(-39.3 + joint*5.4, 0, -38 + face*(3.71 if height > 4 else 3.59))
+				for offset: float in [0, .04]:
+					var origin := center + Vector3(offset, height, 0) + outward*.2
+					var radius := 0.0
+					for i in range(0, faces.size(), 3):
+						var hit = Geometry3D.ray_intersects_triangle(origin, -outward, faces[i], faces[i+1], faces[i+2])
+						if hit != null:
+							radius = maxf(radius, outward.dot(hit-center))
+					var expected := .049 if height in [.74, 3.92] else .045
+					assert(absf(Vector2(offset,radius).length()-expected) < .006, "Downpipe or collar profile changed")
 	for end in [-1, 1]:
 		var corner := Vector3(-31.2 + end * 13.485, .42, -41.535)
 		assert(Array(plinth).any(func(v): return v.distance_to(corner) < .001))
@@ -180,11 +213,13 @@ func run() -> void:
 	var townhouses = infill.get_node("Townhouse details")
 	check_tiled_roof(townhouses.get_node("Infill clay roofs"))
 	check_row_shelter(townhouses)
+	check_pipe_clearance(game)
 	var trim: Dictionary = townhouses.get_meta("semantic_parts")
 	assert(trim["roof slope"] == 2 and trim.ridge == 1 and trim.gutter == 2)
 	assert(trim["brick plinth"] == 1 and trim["entrance canopy"] == 5)
 	assert(trim["canopy bracket"] == 10 and trim["canopy drip edge"] == 5)
 	assert(trim.chimney == 5 and trim["chimney cap"] == 5)
+	assert(trim.downpipe == 8 and trim["pipe collar"] == 16 and trim["pipe support"] == 16)
 	assert(trim.entrance == 10 and trim["door pane"] == 10)
 	assert(trim["window pane"] == 48 and trim.mullion == 48 and trim.sill == 48)
 	assert(trim["lever plate"] == 10 and trim["door lever"] == 10 and trim["letter plate"] == 10)

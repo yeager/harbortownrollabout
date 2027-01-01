@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit townhouse downpipes and brickwork](model-reviews/townhouses.md#brickwork-and-drainage). Check the rear fence, gutter bends, street entrances and night views.
 - [x] [Index curb entries for short pedestrian steps](test-reviews/pedestrian-crosswalk-broadphase-20261226.md#short-pedestrian-steps). Check moved crossings, compare permissions and verify driving frames.
 - [x] [Connect four roadside driving lamps to high beam](model-reviews/local-bodies.md#roadside-driving-lights), align the cab lights and verify the amber warning circuits.
 - [x] [Fit the US pump engine roof and front light banks](model-reviews/local-bodies.md#pump-engine-front-lights). Check alternating and steady warnings, indicators and high beams.

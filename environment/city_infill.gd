@@ -235,6 +235,29 @@ func _row_trim_shape() -> ArrayMesh:
 	profile.index()
 	return profile.commit()
 
+func _row_downpipe() -> ArrayMesh:
+	# Leave the police fence clear below the eaves. Both ends are buried.
+	var tube := CylinderMesh.new()
+	tube.radial_segments = 8
+	tube.rings = 2
+	tube.top_radius = .045
+	tube.bottom_radius = .045
+	tube.height = 3.0
+	tube.cap_top = false
+	tube.cap_bottom = false
+	var arrays := tube.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	# Four rings share the two bends without overlapping cylinder ends.
+	var path := [Vector2(-.17, 0), Vector2(4.29, 0), Vector2(4.51, .12), Vector2(4.81, .12)]
+	for i in vertices.size():
+		var point: Vector2 = path[roundi(vertices[i].y + 1.5)]
+		vertices[i].y = point.x
+		vertices[i].z += point.y
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
 func build_townhouse_details(centers: PackedVector3Array) -> void:
 	_prepare_panes()
 	var row := Lot.new()
@@ -248,7 +271,19 @@ func build_townhouse_details(centers: PackedVector3Array) -> void:
 	clay.normal_enabled = true
 	clay.normal_texture = preload("res://art/surfaces/townhouse_clay_normal.png")
 	clay.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	var masonry := material("chimney brick", "#754d42", .82, "")
+	var masonry := ShaderMaterial.new()
+	masonry.resource_name = "chimney brick"
+	masonry.shader = preload("res://environment/library_brick.gdshader")
+	masonry.set_shader_parameter("clay", Color("#824939"))
+	masonry.set_shader_parameter("mortar", Color("#a08b77"))
+	masonry.set_shader_parameter("mortar_recess", .0012)
+	var pipe := _row_downpipe()
+	var collar := CylinderMesh.new()
+	collar.radial_segments = 8
+	collar.rings = 0
+	collar.top_radius = .049
+	collar.bottom_radius = .049
+	collar.height = .055
 	var middle := (centers[0] + centers[-1]) * .5
 	var width := centers[-1].x - centers[0].x + 5.55
 	var roof := _row_roof_part(Vector3(width, .24, 4), true)
@@ -296,7 +331,12 @@ func build_townhouse_details(centers: PackedVector3Array) -> void:
 			row.add(apartment_glass, panes[0], Transform3D(Basis(Vector3.UP, yaw).scaled_local(Vector3(.68, .47, 1)),
 					door+Vector3(0, .61, face*.115)), "door pane")
 			if i > 0:
-				row.box(metal, p+Vector3(-2.70, 2.36, face*3.56), Vector3(.13, 5.02, .20), "downpipe")
+				var drain := p + Vector3(-2.70, 0, face*3.59)
+				row.add(metal, pipe, Transform3D(facing, drain), "downpipe")
+				for height: float in [.74, 3.92]:
+					var anchor := drain + Vector3.UP*height
+					row.add(metal, collar, Transform3D(Basis.IDENTITY, anchor), "pipe collar")
+					row.box(metal, anchor - Vector3.BACK*face*.065, Vector3(.038, .038, .07), "pipe support")
 			for x in [-1.5, 1.4]:
 				for y in [1.3, 3.65]:
 					_row_window(row, profile, trim, p+Vector3(x, y, face*3.54), yaw, 1.45, i)

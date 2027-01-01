@@ -149,11 +149,11 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Rollator](model-reviews/walking-aid-wheels.md#rollator) | 74 | 75 | 70 | 67 | 65 | 80 | **65/100** |
 | [Central zebra approaches](model-reviews/central-kerbs.md) | 65 | 65 | 70 | 65 | 63 | 70 | **63/100** |
 | [Komodo dragon](model-reviews/komodo.md#jaw-harness-and-gait) | 65 | 65 | 60 | 60 | 60 | 60 | **60/100** |
-| [Townhouse 1](model-reviews/townhouses.md#street-canopies-and-ridge) | 65 | 60 | 65 | 60 | 60 | 60 | **60/100** |
-| [Townhouse 2](model-reviews/townhouses.md#street-canopies-and-ridge) | 65 | 60 | 65 | 60 | 60 | 60 | **60/100** |
-| [Townhouse 3](model-reviews/townhouses.md#street-canopies-and-ridge) | 65 | 60 | 65 | 60 | 60 | 60 | **60/100** |
-| [Townhouse 4](model-reviews/townhouses.md#street-canopies-and-ridge) | 65 | 60 | 65 | 60 | 60 | 60 | **60/100** |
-| [Townhouse 5](model-reviews/townhouses.md#street-canopies-and-ridge) | 65 | 60 | 65 | 60 | 60 | 60 | **60/100** |
+| [Townhouse 1](model-reviews/townhouses.md#brickwork-and-drainage) | 65 | 65 | 65 | 65 | 63 | 65 | **63/100** |
+| [Townhouse 2](model-reviews/townhouses.md#brickwork-and-drainage) | 65 | 65 | 65 | 65 | 63 | 65 | **63/100** |
+| [Townhouse 3](model-reviews/townhouses.md#brickwork-and-drainage) | 65 | 65 | 65 | 65 | 63 | 65 | **63/100** |
+| [Townhouse 4](model-reviews/townhouses.md#brickwork-and-drainage) | 65 | 65 | 65 | 65 | 63 | 65 | **63/100** |
+| [Townhouse 5](model-reviews/townhouses.md#brickwork-and-drainage) | 65 | 65 | 65 | 65 | 63 | 65 | **63/100** |
 | [Glasgården arcade](model-reviews/glasgarden.md#side-windows) | 60 | 65 | 65 | 60 | 60 | 65 | **60/100** |
 | [Quay restaurant exterior](model-reviews/quay-restaurant.md#service-facade-and-terrace-sashes) | 65 | 65 | 65 | 60 | 60 | 65 | **60/100** |
 | [Tower lobby](model-reviews/tower-lobby.md#lift-bank-and-reception) | 65 | 65 | 65 | 60 | 60 | 65 | **60/100** |

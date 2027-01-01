@@ -129,3 +129,25 @@ Pinned Godot NG 26443087b on Linux Compatibility, llvmpipe with eight workers at
 | East gable | 49 | 34.08 | 40.03 |
 
 All six RGB comparisons were pixel-identical. The city access check passed for 39 destinations and the building check verified 152 occluders. The measured saving is vertex storage. Frame times were mixed, with no established FPS or Windows gain. Visual scores stay unchanged.
+
+## Brickwork and drainage
+
+The five chimney stacks and continuous plinth now share the library brick shader. Its 265 × 77 mm course spacing approximates the 250 × 62 mm exposed brick face in [Wienerberger’s chimney brick guide](https://www.wienerberger.se/content/dam/wienerberger/sweden/marketing/documents-magazines/instructions-guidelines/SE_MKT_DOC_FAC_Skorstenstegel_Murtegel.pdf). The shader adds staggered joints, subtle clay variation and 1.2 mm of simulated mortar relief.
+
+Eight 90 mm round pipes replace square strips. Two collars per pipe attach to short wall supports based on [Lindab’s SSVU collar](https://www.lindab.se/produkter/byggprodukter/takavvattning/stupror/ssvu/). The first straight layout crossed the police yard fence. Each pipe now runs 120 mm closer to the wall below the eaves and bends out to meet the gutter.
+
+[Seven fixed cameras](../verification/townhouse-drains.jpg) show the original, revision and OpenCV absolute RGB differences from left to right. The masonry reads most clearly at the chimney and street base. The yard view shows the pipes behind the rails. The access test probes both sides of the row at four heights and checks the lower pipe envelopes against the rear fence. All 39 destinations retained clearance and 154 building occluders fit their shells.
+
+The five homes move from 60 to **63/100** for modeled fittings, brick relief and fence clearance. Likeness remains the weakest axis because the windows and doors repeat and the references cover individual components only.
+
+### Frame cost
+
+Linux AMD integrated graphics, Godot NG 26443087b, Compatibility, 960 × 760, paused city, fixed 48° camera and 38 m far plane. The row still uses five material batches. Geometry rose from 2,680 to 3,672 triangles. Draw counts matched in all seven views. Two short alternating runs with reversed order showed 0.32 and 0.48 ms more time for the wide street view. A longer run used eight 60-frame blocks per version per camera, alternating the starting version between pairs after six settling frames per block.
+
+| View | Original median ms | Revised median ms | Draws |
+| --- | ---: | ---: | ---: |
+| Street row | 5.50 | 5.60 | 1654 |
+| Night yard | 8.47 | 8.57 | 856 |
+| Street plinth | 8.22 | 8.17 | 354 |
+
+The wide views carry a small rendering cost. These measurements establish neither a gameplay FPS improvement nor Windows performance.
