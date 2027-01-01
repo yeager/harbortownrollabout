@@ -13,6 +13,8 @@ uniform vec4 rear_frame = vec4(0.0);
 uniform bool classic_enamel;
 uniform bool conversion_van;
 uniform bool tourer;
+uniform bool white_roadster;
+uniform bool two_door;
 uniform bool orange_registration;
 uniform sampler2D registration_plate : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D skyline : source_color, filter_linear, repeat_enable;
@@ -141,6 +143,17 @@ void fragment() {
 	// fragments skip the texture lookup or mirror a section of lettering.
 	vec3 dx = dFdx(local);
 	vec3 dy = dFdy(local);
+	// Return the old printed mount to plain moulded trim behind the raised plate.
+	if (white_roadster && local.z < .018 && x < .29) {
+		vec3 point = origin + local * span;
+		if (point.z < -1.99 && abs(point.x) < .263 && abs(point.y-.393) < .083) {
+			ALBEDO = OUTPUT_IS_SRGB ? vec3(.93,.94,.95) : vec3(.848,.87,.89);
+			NORMAL_MAP_DEPTH = 0.0;
+			METALLIC = 0.0;
+			ROUGHNESS = .46;
+			NORMAL = normalize(mat3(VIEW_MATRIX * MODEL_MATRIX) * vec3(0.0,0.0,-1.0));
+		}
+	}
 	if (orange_registration && tint.a == 0.0) {
 		// The separate rear lamp surrounds leave a narrower opening than the bumper.
 		vec3 point = origin + local * span;
@@ -263,6 +276,45 @@ void fragment() {
 			ROUGHNESS = mix(ROUGHNESS, 0.38, pane);
 		}
 	}
+	if (white_roadster && x < .795 && local.y > .61 && local.z > .54 && local.z < .913) {
+		vec3 p = origin + local * span;
+		float gray = OUTPUT_IS_SRGB ? base.r : sqrt(base.r);
+		float cloth = (1.0-smoothstep(.29,.50,gray))*smoothstep(.82,.88,p.y);
+		if (cloth > 0.0) {
+			// The aft deck seam rolls down both rear quarters to the beltline.
+			float crown = 1.278 - .08*p.x*p.x + 1.7*(p.y-1.224);
+			float fold = mix(crown, .94 + (p.y-.89)*1.02, smoothstep(.40,.55,abs(p.x)));
+			float seam = p.z-fold;
+			float outer = max(smoothstep(.42,.51,abs(p.x)),smoothstep(1.05,1.14,p.z));
+			float bow = min(abs(p.z-.406), abs(p.z-.864));
+			float side_fade = smoothstep(1.12,1.21,p.y);
+			// Bound window opening, measured on the exterior surface in metres.
+			vec2 edge = abs(vec2(p.x,p.y-1.063))-vec2(.338,.038);
+			float rim = length(max(edge,0.0))+min(max(edge.x,edge.y),0.0)-.071;
+			vec3 pixel = (abs(dx)+abs(dy))*span;
+			float aa = max(.001,min(.030,pixel.z+pixel.y));
+			float crease = 1.0-smoothstep(.002,.006+aa,abs(seam));
+			float piping = 1.0-smoothstep(.001,.005+aa,abs(seam+.01));
+			float rod = (1.0-smoothstep(.002,.006+aa,bow))*side_fade;
+			float hem = p.z > 1.24 ? 1.0-smoothstep(.002,.006+aa,abs(rim)) : 0.0;
+			float binding = p.z > 1.24 ? 1.0-smoothstep(.0,.012,rim) : 0.0;
+			float fade = 1.0-smoothstep(.009,.028,aa);
+			float dye = .100+.36*gray - .008*outer*smoothstep(-.04,.01,seam);
+			dye += fade*((.046*piping-.070*crease)*outer-.032*rod-.062*hem)-.025*binding;
+			// Fade the diagonal canvas weave below two pixels per repeat.
+			float weave = 1.0-smoothstep(.0008,.0018,pixel.x+pixel.y+pixel.z);
+			if (weave > 0.0) {
+				dye += .015*weave*cos((p.x+p.y+p.z)*TAU/.0036);
+			}
+			vec3 canvas = vec3(.89,.94,1.0)*max(.036,dye);
+			ALBEDO = mix(ALBEDO, OUTPUT_IS_SRGB ? canvas : canvas*canvas, cloth);
+			NORMAL_MAP_DEPTH *= 1.0-.82*cloth;
+			ROUGHNESS = mix(ROUGHNESS, .88-.26*binding, cloth);
+			SPECULAR = mix(SPECULAR, .16, cloth);
+			METALLIC *= 1.0-cloth;
+		}
+	}
+
 	if (tourer && local.y > 0.62 && local.z > 0.32 && local.z < 0.91) {
 		// Isolate neutral baked sky inside the black seals.
 		float y = local.y;
@@ -298,6 +350,54 @@ void fragment() {
 			SPECULAR = mix(SPECULAR, .085, pane);
 			METALLIC *= 1.0-pane;
 			NORMAL_MAP_DEPTH *= 1.0-pane;
+		}
+	}
+
+	if (two_door && local.z < .09 && x < .46) {
+		// Ten horizontal radiator slats over five recessed supports.
+		vec2 grille = (origin.xy + local.xy * span.xy - vec2(.003,.730)) / vec2(.895,.269);
+		float edge = max(abs(grille.x),abs(grille.y));
+		if (edge < .50) {
+			float pitch = (abs(dx.y)+abs(dy.y))*span.y*11.0/.269;
+			float row = fract((grille.y+.5)*11.0+.5);
+			float rib = 1.0-smoothstep(.04,.10+.45*pitch,abs(row-.5));
+			rib = mix(rib,.138,smoothstep(.10,.52,pitch));
+			float brace = 1.0-smoothstep(.012,.036,abs(fract(grille.x*6.0+.5)-.5));
+			float rim = smoothstep(.482,.498,edge);
+			vec3 dark = vec3(.047,.054,.062) + .043*brace + .19*rib + .24*rim;
+			ALBEDO = OUTPUT_IS_SRGB ? dark : dark*dark;
+			NORMAL = normalize(mat3(VIEW_MATRIX * MODEL_MATRIX) * vec3(0.0,.085,-1.0));
+			NORMAL_MAP_DEPTH = 0.0;
+			METALLIC = .38*rim;
+			ROUGHNESS = .57 - .14*rib - .24*rim;
+		}
+	}
+	if (two_door && x > .74 && local.y < .64) {
+		// The long chrome moulding follows the gentle fall of the wings.
+		vec3 point = origin + local * span;
+		float y = point.y;
+		float z = point.z;
+		float strip = y - (.846 - .011*(z-.23)*(z-.23) + .002*z + .010*max(z-.65,0.0));
+		float flank = smoothstep(.760,.849,abs(point.x)) * (1.0-smoothstep(.35,.68,abs(rear_facing)));
+		vec3 rgb = OUTPUT_IS_SRGB ? base : sqrt(base);
+		float orange = smoothstep(.08,.23,rgb.r-rgb.b) * smoothstep(.72,.969,rgb.r);
+		float width = max(.001, abs(dx.y)+abs(dy.y)) * span.y;
+		float trim = (1.0-smoothstep(.008, .008+width,abs(strip))) * smoothstep(-2.01,-1.98,z) * (1.0-smoothstep(2.222,2.24,z));
+		float seam = min(abs(z-.492),abs(z+.676));
+		float mask = flank * max(orange,trim);
+		if (mask > 0.0 && y > .272 && y < 1.01 && z > -2.05 && z < 2.26) {
+			float border = smoothstep(.28,.39,y) * (1.0-smoothstep(.918,1.01,y));
+			float coverage = max(trim,border*orange*.76);
+			vec3 enamel = vec3(.97,.64,.26) * (.79 + .19*rgb.r + .05*smoothstep(.52,.85,y));
+			vec3 chrome = mix(vec3(.18,.16,.13),vec3(.94,.95,.98),smoothstep(-.008,.001,strip));
+			chrome *= 1.0-.38*smoothstep(.002,.009,strip);
+			vec3 colour = mix(enamel,chrome,trim*smoothstep(.003,.011,seam));
+			ALBEDO = mix(ALBEDO,OUTPUT_IS_SRGB ? colour : colour*colour,coverage*flank);
+			vec3 normal = normalize(mat3(VIEW_MATRIX * MODEL_MATRIX) * vec3(sign(side),.056+.54*(y-.66),-.043*z));
+			NORMAL = normalize(mix(NORMAL,normal,coverage*flank*.87));
+			NORMAL_MAP_DEPTH *= 1.0-coverage*flank;
+			ROUGHNESS = mix(ROUGHNESS,mix(.32,.23,trim),coverage*flank);
+			METALLIC = mix(METALLIC,trim*.32,coverage*flank);
 		}
 	}
 

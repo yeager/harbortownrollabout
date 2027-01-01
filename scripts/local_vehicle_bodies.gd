@@ -1092,13 +1092,15 @@ static func _body_finish(key: String, mesh: MeshInstance3D, mat: StandardMateria
 		coating.set_shader_parameter("service_panel", preload("res://art/roadside_panels.svg"))
 	if key == "orange" and mesh.name == &"Orange fastback":
 		coating.set_shader_parameter("orange_registration", true)
-		coating.set_shader_parameter("registration_plate", preload("res://art/plate_049.svg"))
+		coating.set_shader_parameter("registration_plate", preload("res://art/fastback_plate.svg"))
 	if key == "red":
 		coating.set_shader_parameter("tourer", true)
 	if conversion_van:
 		coating.set_shader_parameter("conversion_van", true)
 	if conversion_van or key == "red":
 		coating.set_shader_parameter("skyline", load("res://environment/portland_landing_pad.exr"))
+	coating.set_shader_parameter("white_roadster", key == "roadster" and mesh.name == &"White roadster")
+	coating.set_shader_parameter("two_door", key == "car1w" and mesh.name == &"Classic two-door")
 	coating.set_shader_parameter("blue_coupe",key=="muscleb")
 	coating.set_shader_parameter("black_coupe",key=="muscleh")
 	coating.set_shader_parameter("striped_fastback",key=="stripes")

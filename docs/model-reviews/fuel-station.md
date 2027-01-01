@@ -339,3 +339,17 @@ A single 604 × 378 × 4 mm cover now seats 1 mm into all four lips. The divider
 [Day and night comparison](../verification/meter-lens.jpg). Each row shows the old panes, the continuous lens and the largest RGB channel difference amplified tenfold. Godot NG 26443087b on Linux Compatibility with llvmpipe rendered 960 × 760 views at 48° vertical FOV. Compare the first two faces at local offsets (0, 0, −.66), (.61, .20, −.61) and (.46, .22, −2.16) from the lens centre, alternating sides. Changes follow the perimeter and divider. The text remains legible. In the wide daylight view the original, revised, revised and original draw counts were 3306, 3300, 3300 and 3306. Counts drifted in some other views. This is a geometry and fit correction with no measured FPS claim. The provisional cabinet score stays at 60/100.
 
 The pump price scenario passed graphically on llvmpipe and headless with both instancing settings. All eight lenses passed the fit checks and all seven languages matched the nozzle prices. Two Radeon verification runs stalled waiting for GPU synchronization and were stopped.
+
+### Rejected internal dispenser occluders
+
+The [station screen](../test-reviews/current-main-station-root-screen-20261227.md) identified two expensive pumps. Instead of combining visible meshes or shadow casters, test occluding the far meter and fittings from the near side. A preliminary 740 mm wide box intersected the side recesses at X ±300 mm. Discard that geometry. Use one 560 × 1,560 × 600 mm box inside each rounded cabinet and one 835 × 880 × 600 mm box inside each lower rack. This left the visible meshes, shadows, fittings and all price displays alone.
+
+Test on Linux Radeon Compatibility at 960 × 760, Godot NG 26443087b with the local fleet, paused noon city, 52° camera, 45 m far plane. Look at the first dispenser from the west and sweep the camera ±1.35 m laterally in a 32-frame cycle. Each distance has two capture blocks, then eight balanced timing blocks with ten settling frames each. Repeat in a second process with order inverted. All blocks had focus.
+
+| West offset | Median draws A → B | Median ms A → B | Reversed order ms A → B |
+|---|---:|---:|---:|
+| 2.2 m | 2,950 → 2,917 | 12.20 → 12.51 | 11.18 → 11.62 |
+| 6 m | 2,942 → 2,899 | 8.39 → 9.49 | 9.92 → 10.12 |
+| 14 m | 2,573 → 2,566 | 8.82 → 8.48 | 8.19 → 8.37 |
+
+Two of nine captures differed within a process by 348 and 15 pixels. These differences followed capture order. The first block matched the first block in the reversed run across all nine positions. The two closer sweeps regressed in both orders. Keep the existing renderer.

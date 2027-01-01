@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit the roadster canvas and front plate, refinish the classic two-door](model-reviews/local-bodies.md#roadster-canvas-and-two-door-trim) and separate the fastback registration.
+- [x] [Reject dispenser occluders](model-reviews/fuel-station.md#rejected-internal-dispenser-occluders) after testing both camera sweep orders.
 - [x] [Refinish the grand tourer glass and fit legible plates](model-reviews/local-bodies.md#grand-tourer-glass-and-fastback-plates) to two fitted cars. Check lamp masks and day and evening views.
 - [x] [Reduce distant parked rear lamp geometry](model-reviews/local-bodies.md#parked-rear-lenses) and verify full detail on approach and when driving.
 - [x] [Align the roadside truck markings and repair its side window](model-reviews/local-bodies.md#roadside-cab-and-lockers). Check both sides, the rear board and the cab lights.

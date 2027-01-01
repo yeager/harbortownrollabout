@@ -11,13 +11,13 @@
     <circle cx="11" cy="19" r="1.7"/><circle cx="16" cy="14" r="1.7"/>
   </g>
   <path d="M32 69C32 59 14 60 14 70S32 76 32 86S14 97 14 87" fill="none" stroke="#fff" stroke-width="5"/>
-  <g fill="none" stroke="#121820" stroke-width="12">
-    <path d="M113 23H73V87H113M73 54H108"/>
-    <path d="M138 93V23H159Q178 23 178 40T159 57H138M159 57L180 92"/>
-    <path d="M201 92L221 23H227L247 92M209 69H239"/>
-    <rect x="310" y="22" width="39" height="66" rx="17"/>
-    <path d="M414 93V23H409L374 64V68H429"/>
-    <path d="M486 53L485 69Q485 88 465 88Q452 88 447 78M486 54V41Q486 22 467 22Q447 22 447 42T466 62Q478 62 486 53"/>
+  <g transform="translate(80 19)" stroke="#141a20" stroke-width="11" fill="none">
+    <path d="M0 0v72M39 0v72M0 35h39"/>
+    <path d="M67 5.5h23q14 0 14 15 0 14-14 14H67V5.5M90 34.5q16 0 16 16 0 16-16 16H67V34.5M133 72V5.5h23q14 0 14 16t-14 16h-23m20 0L172 72"/>
+    <rect x="231" y="5.5" width="37" height="61" rx="14"/>
+    <rect x="362" y="5.5" width="36" height="29" rx="13"/>
+    <rect x="360" y="34.5" width="40" height="32" rx="14"/>
+    <rect x="296" y="5.5" width="37" height="61" rx="14"/>
   </g>
   <g fill="#9ea5a8" stroke="#535d64" stroke-width="1">
     <circle cx="56" cy="55" r="4"/><circle cx="504" cy="55" r="4"/>

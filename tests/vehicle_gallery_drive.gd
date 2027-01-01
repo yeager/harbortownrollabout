@@ -1642,6 +1642,15 @@ func check_driving(game) -> void:
 				assert(index == game.MINI_CABRIO and panel and panel.mesh.get_surface_count() == 3)
 				assert(game.vehicle_model.find_children("Mino rear legs", "Node3D", true, false).is_empty())
 				assert(panel.get_active_material(2).resource_name == "Roadster upholstery")
+				# Keep the raised front registration centred on the bumper mount.
+				var fittings: PackedVector3Array = panel.mesh.surface_get_arrays(2)[Mesh.ARRAY_VERTEX]
+				var plate_bottom := INF
+				var plate_top := -INF
+				for point in fittings:
+					if point.z < -2.0:
+						plate_bottom = minf(plate_bottom, point.y)
+						plate_top = maxf(plate_top, point.y)
+				assert(absf(plate_bottom - .330) < .001 and absf(plate_top - .456) < .001)
 				var bounds: AABB = (game.ambulance.global_transform.affine_inverse() * panel.global_transform) * panel.get_aabb()
 				assert(absf(bounds.size.z - 4.091) < .005 and absf(bounds.end.y - 1.299) < .005)
 				assert(absf(bounds.size.x - 1.904) < .005)
@@ -1790,12 +1799,14 @@ func check_driving(game) -> void:
 					assert(not points.is_empty())
 					for point in points:
 						assert(AABB(Vector3(-1.25, 1.61, -.83), Vector3(.38, .79, 1.23)).has_point(point))
+			assert((finish.get_shader_parameter("two_door") == true) == two_door)
+			assert((finish.get_shader_parameter("white_roadster") == true) == (roadster and game.local_bodies.shell.find_child("White roadster", true, false) != null))
 			var tourer := local_keys[run_index] == "red"
 			assert((finish.get_shader_parameter("tourer") == true) == tourer)
 			assert((finish.get_shader_parameter("orange_registration") == true) == fastback)
 			if fastback:
 				var registration := finish.get_shader_parameter("registration_plate") as Texture2D
-				assert(registration == preload("res://art/plate_049.svg") and registration.get_image().has_mipmaps())
+				assert(registration == preload("res://art/fastback_plate.svg") and registration.get_image().has_mipmaps())
 			if tourer:
 				assert(finish.get_shader_parameter("skyline") == preload("res://environment/portland_landing_pad.exr"))
 				var cluster := game.local_bodies.shell.find_child("Rear light clusters", true, false) as MeshInstance3D
