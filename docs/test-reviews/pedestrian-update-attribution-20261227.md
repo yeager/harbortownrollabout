@@ -128,3 +128,24 @@ Using the pinned Linux engine, the same CPU set and local bodies disabled, run u
 | B | Trial first | 1305.3 → 1309.4 | 6427 → 6435 |
 
 The four 169.91 m runs matched both traffic and tram hashes. Trial A overlapped other checks. B ran sequentially. Neither demonstrated a route saving. Retain the original solver and the new cuff-to-shoe alignment regression for sitting, stepping onto a trike and walking.
+
+## Moving traffic near quay walkers
+
+Baseline c7f08667, Godot NG 26443087b on AMD Linux. A profile of 1,210 updates counted 3,630 quay queries across 16 traffic actors. Of 58,080 candidate checks, 57,780 lay outside a conservative strip through the query. The three walkers used X coordinates from 89.65 to 90.75 m.
+
+Build one list for the first quay step in each pedestrian update. Rebuild if a later query is more than 2 m away along X. Project both expanded local half-extents onto world X, including scale and a 1 cm guard. If local Y projects onto X, always retain the vehicle. The existing visibility, vertical and local-space checks still decide contact. No list survives a traffic update. Player movement keeps the full scan.
+
+The quay scenario matched 1,176 full scans, including 375 denials, with scaled, rotated and banked vehicles at both strip boundaries. It also checked a vehicle arriving from outside the strip and then becoming hidden. The wheelchair meeting and 49,620 crosswalk comparisons passed.
+
+Use the update phase drive, seed 74, colour offset zero, fresh profiles, stock fleet, 60 Hz simulation, throttle held and ten warmups on CPUs 0–7 and 16–23. Switch all three queries together per frame in ABBA BAAB order and then invert the schedule in another process. Over 1,200 measured steps, median traffic time per step including list construction fell from 20 to 14 µs and 21 to 14 µs. Player, walker, traffic and tram hashes matched over 129.235 m.
+
+Two longer runs dispatched complete original and revised pedestrian functions without per-query timers. Each order covered 2,400 measured updates, 1,200 per implementation, with matching motion and tram hashes over 175.908 m. Other checks ran concurrently on the second CPU group.
+
+| Order | Median pedestrian ms | Pedestrian p95 ms | Total pedestrian ms | Total process ms |
+| --- | ---: | ---: | ---: | ---: |
+| Original first | 1.740 → 1.713 | 2.631 → 2.648 | 2176.532 → 2168.115 | 11405.929 → 11394.026 |
+| Revised first | 1.522 → 1.520 | 2.156 → 2.183 | 1893.296 → 1880.726 | 9753.866 → 9744.846 |
+
+Pedestrian totals fell 0.39% and 0.66%, but p95 increased slightly in both runs. The whole update saving was around 0.1%. These Linux CPU measurements establish no rendered FPS or Windows gain.
+
+Separate plain builds on the same Radeon Compatibility renderer under Wayland matched the camera, vehicle, tram and pedestrian motion trace over 1,210 daylight steps. OpenCV found zero differing RGB pixels at steps 40, 180, 360, 600, 900 and 1209 at 960 × 760. The quay scenario separately exercised the residents through both pivots.

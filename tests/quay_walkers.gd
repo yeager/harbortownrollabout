@@ -3,6 +3,41 @@ extends SceneTree
 func _initialize() -> void:
 	verify.call_deferred()
 
+func check_quay_traffic(game, point: Vector3) -> void:
+	var actor := Node3D.new()
+	game.add_child(actor)
+	var parked: Array[Rect2] = []
+	var rail: Array[AABB] = []
+	var vehicle := {"actor": actor, "width": 1.0, "length": 3.0}
+	game.traffic_data.append(vehicle)
+	var radius: float = game.QUAY_TRAFFIC_RADIUS
+	var checks := 0
+	var denied := 0
+	for yaw in [0.0, .35, PI * .5, 2.4]:
+		for roll in [0.0, .15]:
+			actor.basis = Basis.from_euler(Vector3(0, yaw, roll)).scaled_local(Vector3(.9, 1, 1.15))
+			for offset in range(-24, 25):
+				actor.position = point + Vector3(offset * .25, 0, .35)
+				var exact: bool = game._on_foot_clear(point)
+				for center in [point.x - radius, point.x, point.x + radius]:
+					var nearby: Array[Dictionary] = game._quay_traffic_candidates(center)
+					if actor.basis.y.x != 0.0 or not exact:
+						assert(nearby.has(vehicle))
+					assert(game._on_foot_clear(point, parked, rail, false, nearby) == exact)
+					checks += 1
+					if not exact: denied += 1
+	assert(denied > 0 and denied < checks)
+	actor.transform = Transform3D(Basis.IDENTITY, point + Vector3.RIGHT * 20)
+	assert(not game._quay_traffic_candidates(point.x).has(vehicle))
+	actor.position = point
+	var arrived: Array[Dictionary] = game._quay_traffic_candidates(point.x)
+	assert(not game._on_foot_clear(point, parked, rail, false, arrived))
+	actor.hide()
+	assert(game._on_foot_clear(point, parked, rail, false, arrived))
+	game.traffic_data.pop_back()
+	actor.free()
+	print("Quay traffic checks ", checks, " denied ", denied)
+
 func verify() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -48,6 +83,7 @@ func verify() -> void:
 				sample.z = lerpf(span.x, span.y, float(j) / intervals)
 				assert(game._on_foot_clear(sample), "Blocked quay route at %s" % sample)
 			neighbours.append(person.actor)
+	check_quay_traffic(game, neighbours[0].position)
 	if neighbours.size() != 3:
 		printerr("The quay should have three residents on foot")
 		quit(1)

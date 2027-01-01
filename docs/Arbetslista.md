@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Share traffic candidates across quay walkers](test-reviews/pedestrian-update-attribution-20261227.md#moving-traffic-near-quay-walkers). Verify rotated and tilted traffic, strip boundaries, walking routes and frame comparisons.
 - [x] Published [0.3.13 for Windows and Linux](https://github.com/yeager/harbortownrollabout/releases/tag/v0.3.13) from 34ec8151 after [175 scenarios and native package checks](https://github.com/yeager/harbortownrollabout/actions/runs/53151375752). Verified all four packages and SHA256SUMS against GitHub digests before and after publication. The 5,179 game entries matched across the shipped platforms. The independent AMD rebuild had identical paths but 272 differing generated files. Use the pinned editor in self-contained mode under the home cache to avoid temporary storage quota failures.
 - [x] [Fit townhouse downpipes and brickwork](model-reviews/townhouses.md#brickwork-and-drainage). Check the rear fence, gutter bends, street entrances and night views.
 - [x] [Index curb entries for short pedestrian steps](test-reviews/pedestrian-crosswalk-broadphase-20261226.md#short-pedestrian-steps). Check moved crossings, compare permissions and verify driving frames.

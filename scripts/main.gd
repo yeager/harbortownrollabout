@@ -20986,8 +20986,25 @@ func _walking_hits_building(torso: Vector3, wall: AABB) -> bool:
 			return true
 	return false
 
+# Quay walkers travel along Z. Share candidates only within this pedestrian pass,
+# before any traffic moves. A tilted local Y axis can project onto world X,
+# so leave those vehicles to the exact local-space check.
+const QUAY_TRAFFIC_RADIUS := 2.0
+
+func _quay_traffic_candidates(x: float) -> Array[Dictionary]:
+	var candidates: Array[Dictionary] = []
+	for item in traffic_data:
+		var actor: Node3D = item.actor
+		var pose := actor.global_transform
+		if pose.basis.y.x == 0.0:
+			var reach := absf(pose.basis.x.x) * (float(item.width) + .28) + absf(pose.basis.z.x) * (float(item.length) + .28)
+			if absf(pose.origin.x - x) > QUAY_TRAFFIC_RADIUS + reach + .01:
+				continue
+		candidates.append(item)
+	return candidates
+
 func _on_foot_clear(p: Vector3, parked_bounds: Array[Rect2] = [], tram_bounds: Array[AABB] = [],
-		parked_already_clear := false) -> bool:
+		parked_already_clear := false, traffic: Array[Dictionary] = traffic_data) -> bool:
 	if is_instance_valid(wheelchair_rider) and wheelchair_rider.is_visible_in_tree() and wheelchair_rider.position.distance_squared_to(p) < 4.0:
 		if Wheelchair.BODY_BOUNDS.grow(.22).has_point(wheelchair_rider.to_local(p + Vector3.UP * .4)):
 			return false
@@ -21006,7 +21023,7 @@ func _on_foot_clear(p: Vector3, parked_bounds: Array[Rect2] = [], tram_bounds: A
 		if door.scale.y > .05 and _workshop_gate_bounds(door).grow(.22).has_point(torso):
 			return false
 	if not parked_already_clear and _near_parked_vehicle(p, .22, parked_bounds): return false
-	for item in traffic_data:
+	for item in traffic:
 		var actor: Node3D = item.actor
 		if not actor.is_visible_in_tree():
 			continue
@@ -27450,6 +27467,8 @@ func _update_pedestrians(delta: float, rail_bodies: Array[AABB] = []) -> void:
 	var closed_crossings := street_signals.closed_tram_crosswalks()
 	var parked_grid := _walker_parked_grid(parked_bounds)
 	var quay_tram_bounds: Array[AABB] = []
+	var quay_traffic: Array[Dictionary] = []
+	var quay_center := INF
 	var car_visible := ambulance.visible
 	var world_to_car := ambulance.global_transform.affine_inverse() if car_visible else Transform3D.IDENTITY
 	for item in walker_data:
@@ -27524,12 +27543,15 @@ func _update_pedestrians(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		if not blocked:
 			var checked_height := next.y
 			next.y = _foot_height(next.x, next.z, start_position.y)
+			if quay_route and absf(next.x - quay_center) > QUAY_TRAFFIC_RADIUS:
+				quay_center = next.x
+				quay_traffic = _quay_traffic_candidates(quay_center)
 			if quay_route and quay_tram_bounds.is_empty():
 				quay_tram_bounds = tram.car_bounds(null, rail_bodies)
 			var scooter_blocked: bool = item.has("scooter") \
 				and not item.scooter.riding_surface_clear(self, next, person.rotation.y, person.scale.y)
 			# The earlier .4 m check covers .22 m at the same height, even for tilted cars.
-			if scooter_blocked or (quay_route and not _on_foot_clear(next, parked_bounds, quay_tram_bounds, next.y == checked_height)):
+			if scooter_blocked or (quay_route and not _on_foot_clear(next, parked_bounds, quay_tram_bounds, next.y == checked_height, quay_traffic)):
 				item.direction = -direction
 			else:
 				distance = minf(absf(next[axis] - start_position[axis]), float(item.speed) * delta)
