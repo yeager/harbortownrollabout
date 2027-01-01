@@ -14,6 +14,8 @@ const ROOF_BEAM_HEIGHT := 9.7
 enum Aircraft { MUSTANG, SPITFIRE, MOSQUITO, VIGGEN, DRAKEN, SK60, DC3, THUNDERBOLT, HURRICANE, TEMPEST }
 
 var city: Node3D
+var sheltered_casters: Array[MeshInstance3D] = []
+var shaded_by_hangar := false
 
 var exhibit_bounds_owners: Dictionary[int, StringName] = {}
 
@@ -121,6 +123,27 @@ func build(town: Node3D) -> void:
 	_display("Spitfire", Vector3(-7.0,5.7,1.4), -.74, Aircraft.SPITFIRE, Color("#607657"), Color("#d6bd68"))
 	_display("Hawker Tempest", Vector3(0,5.75,10.6), 1.22, Aircraft.TEMPEST, Color("#54645a"), Color("#d8cda9"))
 	_display("SK 60", Vector3(8.8,5.6,3.1), .84, Aircraft.SK60, Color("#dcddd2"), Color("#b34438"))
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		for exhibit in get_children():
+			if exhibit.get_meta(&"aircraft_kind", -1) not in [Aircraft.MUSTANG, Aircraft.MOSQUITO,
+					Aircraft.THUNDERBOLT, Aircraft.HURRICANE, Aircraft.SPITFIRE, Aircraft.TEMPEST, Aircraft.SK60]:
+				continue
+			for mesh: MeshInstance3D in exhibit.find_children("*", "MeshInstance3D", true, false):
+				if mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
+					sheltered_casters.append(mesh)
+
+
+func update_sun(toward_sun: Vector3) -> void:
+	# The high rear sun is blocked by the solid roof and walls. At grazing
+	# angles shadow coverage can change inside the hall, especially at the door.
+	var covered := toward_sun.y >= sin(deg_to_rad(35.0)) and toward_sun.z > 0.0
+	if covered == shaded_by_hangar:
+		return
+	shaded_by_hangar = covered
+	for mesh in sheltered_casters:
+		mesh.cast_shadow = (GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if covered
+				else GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+
 
 func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Color, accent: Color) -> void:
 	var plane := Node3D.new()

@@ -267,6 +267,7 @@ var quattro_gauge_needle: StandardMaterial3D
 var chimney_beacon: StandardMaterial3D
 var chimney_beacon_phase := 0.0
 var city_sun: DirectionalLight3D
+var aviation_museum: AviationMuseum
 var sun_lighting_state := Vector3.INF
 var city_fill: OmniLight3D
 var entrance_lights: Array[SpotLight3D] = []
@@ -6578,7 +6579,8 @@ func _build_world() -> void:
 	suburban_villas.build(self)
 	add_child(dax)
 	dax.build(self, tram.SOUTH + ROAD_HALF)
-	AviationMuseum.new().build(self)
+	aviation_museum = AviationMuseum.new()
+	aviation_museum.build(self)
 	await _startup_step(29, "Preparing city landmarks…")
 	construction_site.build(self, tram.SOUTH + TRAM_AVENUE_HALF)
 	mobile_crane.build(self,ConstructionSite.SITE + Vector3(6.5,0,.4))
@@ -18365,6 +18367,7 @@ func _update_daylight(delta: float) -> void:
 		else:
 			city_sun.rotation_degrees = Vector3(-48+21*night,-28+73*night,0)
 		city_sun.light_color = sunlight
+		aviation_museum.update_sun(city_sun.basis.z)
 	# Always settle on full day or full night after the gradual transition.
 	var night_changed := night != last_night and (night <= 0.0 or night >= 1.0 or absf(night - last_night) >= .006)
 	if rendered_street_light_and_tree_night < 0.0 or (night_changed and rendered_street_light_and_tree_night != night):

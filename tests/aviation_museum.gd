@@ -57,6 +57,7 @@ func verify() -> void:
 			assert(String(exhibit.name) in names and exhibit.is_visible_in_tree())
 			kinds[kind] = exhibit.name
 	assert(kinds.size() == museum.Aircraft.size() and kinds.size() == names.size())
+	check_hangar_shadows(game, museum, names)
 	check_radial_display(museum.get_node("P-47 Thunderbolt"))
 	var hurricane := museum.get_node("Hawker Hurricane") as Node3D
 	check_fighter_supports(hurricane, 1.54)
@@ -429,6 +430,36 @@ func verify() -> void:
 	print("Minimum walking clearance under a suspended exhibit: %.2f m" % minimum_suspended_clearance)
 	print("Ten exhibits, separation between aircraft parts, suspension cables and the walking route through the main hangar passed.")
 	game._finish_quit(false)
+
+func check_hangar_shadows(game, museum: Node3D, names: Array) -> void:
+	var compatibility := RenderingServer.get_current_rendering_method() == "gl_compatibility"
+	var previous_mode: int = game.time_mode
+	var previous_phase: float = game.day_phase
+	var original := {}
+	# Begin at twilight, then exercise the fixed and moving sun paths.
+	for phase in [[2,.25,false], [0,0.,true], [1,0.,false], [2,0.,true], [2,.75,false]]:
+		game.time_mode = phase[0]
+		game.day_phase = phase[1]
+		game._update_daylight(0.)
+		var sheltered: bool = compatibility and phase[2]
+		for index in names.size():
+			var plane := museum.get_node(names[index])
+			var casters := 0
+			for mesh: MeshInstance3D in plane.find_children("*", "MeshInstance3D", true, false):
+				if not original.has(mesh):
+					original[mesh] = mesh.cast_shadow
+				if original[mesh] == GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
+					casters += 1
+				if sheltered and index >= 3 and original[mesh] == GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
+					assert(mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+				else:
+					assert(mesh.cast_shadow == original[mesh], "Unexpected shadow change on " + names[index])
+			assert(casters > 0)
+	game.time_mode = previous_mode
+	game.day_phase = previous_phase
+	game._update_daylight(0.)
+	print("Museum daylight, night and twilight shadow transitions passed. Compatibility: ", compatibility)
+
 
 func check_siding(museum: Node3D, cores: Array[MeshInstance3D]) -> void:
 	var texture := preload("res://environment/aviation_siding.svg")
