@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Cull hidden geometry behind the quay kitchen](test-reviews/quay-coverage.md#ground-floor-kitchen). Check the dining room and camera entry, then time both approaches after warmup.
 - [x] [Match the city bus seat weave and shell grain](model-reviews/early-fleet.md#city-bus-upholstery). Test the two parked shell groups and compare fixed day and night views.
 - [x] [Clear the city bus rear wall and raise the aisle grips](model-reviews/early-fleet.md#city-bus-passenger-seating). Verify four separate rear seats and all ten grips on both buses.
 - [x] [Share matching city bus seats](test-reviews/station-drive-draws-20261227.md#parked-bus-seats). Preserve the two cushion and shell variants and compare parked cabin and street views by day and night.

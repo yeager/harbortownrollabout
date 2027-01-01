@@ -20,3 +20,28 @@ Headless Linux ABBA BAAB, four refreshes per block on an already built scene, in
 | Enabled | 64.80, 63.61, 78.07, 74.40 | 70.22 | 351.50 |
 
 Mean frame time fell 6.6% but block timings overlap. This short software-rendered path with paused simulation does not establish a general or Windows FPS improvement.
+
+## Ground floor kitchen
+
+An inventory of large opaque boxes without child occluders found a 5.70 × 2.82 × 14.69 m kitchen behind the restaurant tables. Keep the existing upper floor blocker. Inset a separate box 18 cm inside each kitchen face. Only the kitchen occluder changes between measurements. The camera guard bypasses culling inside the box. The adjacent tables, windows and doors remain outside it.
+
+On Linux Godot NG 26443087b, Radeon integrated graphics, Mesa 26.2.4, Compatibility at 960 × 760 under private Wayland, run the following with fresh user data.
+
+```sh
+godot-4.8 --display-driver wayland --audio-driver Dummy --rendering-method gl_compatibility --resolution 960x760 --windowed --disable-vsync --fixed-fps 60 --script res://tests/building_occlusion.gd -- --police-occluder --kitchen-views
+```
+
+All eight fixed positions matched byte for byte with the blocker disabled, enabled and disabled again. Draws totalled 11,204, 7,500 and 11,195 respectively. The headless building check verified 155 volumes and camera guard membership. The south quay scenario passed.
+
+For moving views, replace `--kitchen-views` with `--kitchen-timing`. The two exploratory eight-frame trials showed first-visit spikes in either mode. One exploratory process stalled during teardown after all captures. Neither trial contributes to the timings below. The benchmark warms both states per side, then runs ABBA BAAB and BAAB ABBA with A disabled and B enabled. Settle 16 frames per block and measure 48 frames moving 8 cm per step, reversing after four steps. Each mode gets 384 timed frames per side. Compare the return image after each block outside the timed interval.
+
+| Run and camera offset | Mean draws off → on | Mean frame ms off → on | FPS off → on | Faster pairs |
+| --- | ---: | ---: | ---: | ---: |
+| 1, east +9 m | 2111.85 → 659.75 | 7.81 → 6.14 | 128.00 → 162.91 | 7/8 |
+| 1, west −12 m | 695.38 → 535.00 | 8.40 → 8.55 | 119.07 → 116.93 | 4/8 |
+| 2, east +9 m | 2111.85 → 659.75 | 11.74 → 7.97 | 85.15 → 125.40 | 8/8 |
+| 2, west −12 m | 695.38 → 535.00 | 13.02 → 12.88 | 76.83 → 77.63 | 5/8 |
+
+Both processes completed all 32 timed blocks and matched the return frames. East of the building, mean frame time fell by 21.4% and 32.1%. From the dining-room side, the two runs disagree on timing despite fewer draws. FPS is the reciprocal of mean frame time. These measurements cover a short camera movement with paused simulation on Linux Compatibility. They do not predict whole-city, Forward+ or Windows performance.
+
+The first timed process exited normally. The second stopped responding after its final timing line and was terminated. Its complete measurements are retained separately. The private Wayland teardown issue remains unresolved.

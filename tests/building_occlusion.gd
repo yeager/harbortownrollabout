@@ -5,7 +5,10 @@ func _initialize() -> void:
 	verify.call_deferred()
 
 func verify() -> void:
-	for flag in ["--police-views", "--partition-views", "--lobby-views", "--restaurant-views", "--sawmill-views", "--brewery-views", "--courtyard-views", "--villa-views", "--workshop-views", "--west-north-views", "--ward-views", "--atlas-views", "--east-north-views", "--east-south-views"]:
+	if "--kitchen-timing" in OS.get_cmdline_user_args():
+		await time_kitchen()
+		return
+	for flag in ["--police-views", "--partition-views", "--lobby-views", "--restaurant-views", "--kitchen-views", "--sawmill-views", "--brewery-views", "--courtyard-views", "--villa-views", "--workshop-views", "--west-north-views", "--ward-views", "--atlas-views", "--east-north-views", "--east-south-views"]:
 		if flag in OS.get_cmdline_user_args():
 			await compare_views(flag)
 			return
@@ -273,6 +276,13 @@ func verify() -> void:
 	assert(restaurant.position.is_equal_approx(restaurant.core_bounds.get_center()))
 	assert(restaurant.occluder.size.is_equal_approx(restaurant.core_bounds.size))
 	assert((upper.global_transform * restaurant.core_bounds).position.y > 3.13)
+	var kitchen := game.get_node("Kajrestaurangen/Restaurant dining room/Service rooms") as MeshInstance3D
+	var kitchen_core := kitchen.get_node("Quay kitchen occluder") as SolidCore
+	assert(kitchen.mesh is BoxMesh and kitchen.get_active_material(0).transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
+	assert(kitchen_core.core_bounds.is_equal_approx(kitchen.get_aabb().grow(-.18)))
+	assert(kitchen_core.position.is_equal_approx(kitchen_core.core_bounds.get_center()))
+	assert(kitchen_core.occluder.size.is_equal_approx(kitchen_core.core_bounds.size))
+	assert(kitchen_core in game.solid_core_camera_guard.cores)
 	var service := game.get_node("Sjöstadstornet/Tower lobby/Lobby service block") as MeshInstance3D
 	var lobby := service.get_node("Lobby service occluder") as SolidCore
 	assert(service.mesh is BoxMesh and service.get_active_material(0).shader == preload("res://environment/lobby_stone.gdshader"))
@@ -366,7 +376,7 @@ func verify() -> void:
 		assert(core in game.solid_core_camera_guard.cores)
 		expected_sites.erase(core.get_parent().position)
 	assert(expected_sites.is_empty() and workshops.is_empty())
-	assert(clinics.size() == clinic_count and count == defaults.size() + plaster_count + instances.size() + school_cores.size() + row.size() + villas.size() + houses.size() + halls.size() + partitions.size() + diner.size() + intake.size() + 2 + clinics.size() + police.size() + boxes.size())
+	assert(clinics.size() == clinic_count and count == defaults.size() + plaster_count + instances.size() + school_cores.size() + row.size() + villas.size() + houses.size() + halls.size() + partitions.size() + diner.size() + intake.size() + [restaurant, kitchen_core, lobby].size() + clinics.size() + police.size() + boxes.size())
 	for item: OccluderInstance3D in clinics + police:
 		var facade := item.get_parent() as MeshInstance3D
 		assert(item in game.solid_core_camera_guard.cores)
@@ -418,7 +428,7 @@ func verify() -> void:
 	assert(homes == 11, "Actual city Stockholm coverage changed")
 	assert(game._add_stockholm_occluders() == homes - defaults.size())
 	assert(game._add_stockholm_occluders() == 0, "Registration must be idempotent")
-	assert(game.solid_core_camera_guard.cores.size() == homes + school_cores.size() + clinics.size() + police.size() + row.size() + villas.size() + houses.size() + halls.size() + partitions.size() + diner.size() + intake.size() + 3)
+	assert(game.solid_core_camera_guard.cores.size() == homes + school_cores.size() + clinics.size() + police.size() + row.size() + villas.size() + houses.size() + halls.size() + partitions.size() + diner.size() + intake.size() + [restaurant, kitchen_core, lobby, blocker].size())
 	assert(restaurant in game.solid_core_camera_guard.cores and lobby in game.solid_core_camera_guard.cores)
 	var other_world := SolidCore.new()
 	root.add_child(other_world)
@@ -438,6 +448,62 @@ func verify() -> void:
 	game._finish_quit(false)
 
 # Run each view flag on desktop Compatibility with its own fresh profile.
+# Optional renderer comparison. Keep simulation work out of the measured frames.
+func time_kitchen() -> void:
+	root.disable_3d = true
+	seed(74)
+	var game = preload("res://main.tscn").instantiate()
+	game.traffic_occupant_random.seed = 74
+	game.traffic_colour_offset = 0
+	root.add_child(game)
+	await game._start_game()
+	game.set_process(false)
+	game.paused = true
+	game.ui.hide()
+	game.time_mode = 0
+	game._update_daylight(0.0)
+	game.process_mode = Node.PROCESS_MODE_DISABLED
+	var core := game.get_node("Kajrestaurangen/Restaurant dining room/Service rooms/Quay kitchen occluder") as SolidCore
+	var camera := Camera3D.new()
+	root.add_child(camera)
+	camera.make_current()
+	camera.fov = 55
+	camera.far = 95
+	var center := core.global_position
+	root.disable_3d = false
+	Engine.max_fps = 0
+	for x: float in [9.0, -12.0]:
+		var reference := PackedByteArray()
+		var block := 0
+		# Prime both states before two complementary blocks of eight samples.
+		for mode in [0,1, 0,1,1,0,1,0,0,1, 1,0,0,1,0,1,1,0]:
+			core.set_enabled(mode == 1)
+			camera.look_at_from_position(center + Vector3(x, 0, 0), center)
+			game.solid_core_camera_guard.refresh()
+			assert(root.use_occlusion_culling)
+			for i in 16:
+				await RenderingServer.frame_post_draw
+			var draws := 0
+			var start := Time.get_ticks_usec()
+			for i in 48:
+				var step := mini(i % 8 + 1, 7 - i % 8)
+				camera.look_at_from_position(center + Vector3(x, 0, .08 * step), center)
+				await RenderingServer.frame_post_draw
+				draws += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+			var mean_ms := (Time.get_ticks_usec() - start) / 48000.0
+			var pixels := root.get_texture().get_image().get_data()
+			if block == 0:
+				reference = pixels
+			elif pixels != reference:
+				printerr("Kitchen return frame changed at offset ", x, " block ", block)
+				game._finish_quit(false, 1)
+				return
+			if block >= 2:
+				print("Kitchen timing ", x, " ", mode, " ", mean_ms, " ", draws / 48.0)
+			block += 1
+	await process_frame
+	game._finish_quit(false)
+
 func compare_views(flag: String) -> void:
 	var game = preload("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -451,7 +517,7 @@ func compare_views(flag: String) -> void:
 	game.time_mode = 0
 	game._update_daylight(0)
 	game.process_mode = Node.PROCESS_MODE_DISABLED
-	if flag in ["--partition-views", "--lobby-views", "--restaurant-views", "--villa-views", "--courtyard-views", "--brewery-views", "--sawmill-views"]:
+	if flag in ["--partition-views", "--lobby-views", "--restaurant-views", "--kitchen-views", "--villa-views", "--courtyard-views", "--brewery-views", "--sawmill-views"]:
 		await compare_box_cores(game, flag)
 		return
 	var building := game.get_node("Harbor Town hospital") as Node3D
@@ -550,7 +616,7 @@ func compare_box_cores(game: Node3D, flag: String) -> void:
 	var partitions := flag == "--partition-views"
 	var courtyard := flag == "--courtyard-views"
 	var lobby := flag == "--lobby-views"
-	var restaurant := flag == "--restaurant-views"
+	var restaurant := flag in ["--restaurant-views", "--kitchen-views"]
 	var industrial := flag in ["--brewery-views", "--sawmill-views"]
 	if flag == "--sawmill-views":
 		# Pausing gameplay leaves shader TIME running on the nearby training pool.
@@ -578,7 +644,7 @@ func compare_box_cores(game: Node3D, flag: String) -> void:
 		label = "Brewery occluder" if flag == "--brewery-views" else "Sawmill occluder"
 	if restaurant:
 		parent = game.get_node("Kajrestaurangen")
-		label = "Quay restaurant occluder"
+		label = "Quay kitchen occluder" if flag == "--kitchen-views" else "Quay restaurant occluder"
 	if lobby:
 		parent = game.get_node("Sjöstadstornet/Tower lobby")
 		label = "Lobby service occluder"
@@ -608,6 +674,9 @@ func compare_box_cores(game: Node3D, flag: String) -> void:
 			if restaurant:
 				offsets = [Vector3(-10,0,0), Vector3(11,1,2), Vector3(0,0,-13), Vector3(1,0,13),
 					Vector3(-11,-3.1,-2), Vector3(-12,5,10)]
+			if flag == "--kitchen-views":
+				offsets = [Vector3(-12,0,0), Vector3(9,0,2), Vector3(0,0,-13), Vector3(0,0,13),
+					Vector3(-5,0,0), Vector3(10,4,-9), Vector3(10,4,9), Vector3(-12,3,7)]
 			if lobby:
 				offsets = [Vector3(0,0,12), Vector3(-16,0,1), Vector3(16,0,1), Vector3(0,-.55,-17),
 					Vector3(-15,-.55,-9), Vector3(15,-.55,-9), Vector3(5,-.55,-8)]
