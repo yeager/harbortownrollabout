@@ -444,8 +444,45 @@ func verify() -> void:
 	print("Ten exhibits, separation between aircraft parts, suspension cables and the walking route through the main hangar passed.")
 	game._finish_quit(false)
 
+func check_indoor_light(game, museum, compatibility: bool) -> void:
+	var mask: int = museum.SHELTER_MASK
+	assert(((game.city_sun.light_cull_mask & mask) == 0) == compatibility)
+	if not compatibility:
+		assert(museum.indoor_groups.is_empty())
+		return
+	assert(museum.indoor_groups.size() == 7)
+	var view := Camera3D.new()
+	game.add_child(view)
+	var sun := DirectionalLight3D.new()
+	sun.shadow_enabled = true
+	var plane := museum.get_node("Mosquito") as Node3D
+	var group: Array = museum.indoor_groups[plane]
+	museum.update_sun(Vector3(0, .8, .6))
+	for sample in [[45, 1., 5., true], [24, 1., 5., false], [45, 1., 20., true],
+			[45, 1., 21.5, false], [45, .8, 5., false], [12, 1., 5., false],
+			[45, 1., 4., true], [45, 1., 80., false], [45, 1., 5., true]]:
+		sun.directional_shadow_max_distance = sample[0]
+		sun.shadow_opacity = sample[1]
+		view.global_position = plane.global_position + Vector3.UP * sample[2]
+		museum._update_receivers(view, sun)
+		for mesh in group:
+			assert(mesh.layers == (mask if sample[3] else 1))
+	sun.shadow_enabled = false
+	museum._update_receivers(view, sun)
+	assert(group[0].layers == 1)
+	sun.shadow_enabled = true
+	museum._update_receivers(view, sun)
+	assert(group[0].layers == mask)
+	museum.update_sun(Vector3.DOWN)
+	for mesh in museum.sheltered_casters:
+		assert(mesh.layers == 1)
+	sun.free()
+	view.free()
+
+
 func check_hangar_shadows(game, museum: Node3D, names: Array) -> void:
 	var compatibility := RenderingServer.get_current_rendering_method() == "gl_compatibility"
+	check_indoor_light(game, museum, compatibility)
 	var previous_mode: int = game.time_mode
 	var previous_phase: float = game.day_phase
 	var original := {}

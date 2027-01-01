@@ -13,6 +13,12 @@ const ROOF_BEAM_Z := [-6.0,-.15,5.7,11.55,16.5]
 const ROOF_BEAM_HEIGHT := 9.7
 enum Aircraft { MUSTANG, SPITFIRE, MOSQUITO, VIGGEN, DRAKEN, SK60, DC3, THUNDERBOLT, HURRICANE, TEMPEST }
 
+# Keep indoor exhibits visible to cameras and local lamps on layer 16.
+const SHELTER_LAYER := 16
+const SHELTER_MASK := 1 << (SHELTER_LAYER - 1)
+var indoor_groups: Dictionary[Node3D, Array] = {}
+var sheltered_nearby := false
+
 var city: Node3D
 var sheltered_casters: Array[MeshInstance3D] = []
 var shaded_by_hangar := false
@@ -20,6 +26,7 @@ var shaded_by_hangar := false
 var exhibit_bounds_owners: Dictionary[int, StringName] = {}
 
 func build(town: Node3D) -> void:
+	set_process(false)
 	city = town
 	name = "AviationMuseum"
 	position = SITE
@@ -128,9 +135,16 @@ func build(town: Node3D) -> void:
 			if exhibit.get_meta(&"aircraft_kind", -1) not in [Aircraft.MUSTANG, Aircraft.MOSQUITO,
 					Aircraft.THUNDERBOLT, Aircraft.HURRICANE, Aircraft.SPITFIRE, Aircraft.TEMPEST, Aircraft.SK60]:
 				continue
+			var group: Array[MeshInstance3D] = []
 			for mesh: MeshInstance3D in exhibit.find_children("*", "MeshInstance3D", true, false):
 				if mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
 					sheltered_casters.append(mesh)
+					if mesh.layers == 1:
+						group.append(mesh)
+			if not group.is_empty():
+				indoor_groups[exhibit as Node3D] = group
+		if city.city_sun:
+			city.city_sun.light_cull_mask &= ~SHELTER_MASK
 
 
 func update_sun(toward_sun: Vector3) -> void:
@@ -140,9 +154,36 @@ func update_sun(toward_sun: Vector3) -> void:
 	if covered == shaded_by_hangar:
 		return
 	shaded_by_hangar = covered
+	set_process(covered and not indoor_groups.is_empty())
+	if not covered and sheltered_nearby:
+		_update_receivers(null, null)
 	for mesh in sheltered_casters:
 		mesh.cast_shadow = (GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if covered
 				else GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+
+
+func _process(_delta: float) -> void:
+	_update_receivers(get_viewport().get_camera_3d(), city.city_sun)
+
+
+func _update_receivers(view: Camera3D, sun: DirectionalLight3D) -> void:
+	# Leave room for the whole airframe before shadows start fading at 36 m.
+	# Short ranges and translucent shadows still need direct sunlight.
+	var nearby := shaded_by_hangar and view != null and sun != null and (
+			view.global_position.distance_squared_to(global_position) < 40.0 * 40.0
+			and view.get_cull_mask_value(1) and view.get_cull_mask_value(SHELTER_LAYER)
+			and sun.shadow_enabled and sun.shadow_opacity == 1.0
+			and sun.directional_shadow_max_distance >= 45.0 and sun.directional_shadow_fade_start >= .8)
+	if not nearby and not sheltered_nearby:
+		return
+	sheltered_nearby = nearby
+	for exhibit in indoor_groups:
+		var close := nearby and view.global_position.distance_squared_to(exhibit.global_position) < 21.0 * 21.0
+		var mask := SHELTER_MASK if close else 1
+		var group := indoor_groups[exhibit]
+		if group[0].layers != mask:
+			for mesh in group:
+				mesh.layers = mask
 
 
 func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Color, accent: Color) -> void:
