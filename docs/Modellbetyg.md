@@ -37,7 +37,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Ice cream van | 65 | 70 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Freezer enamel](model-reviews/mixed-fleet.md#ice-cream-van-enamel) |
 | Small convertible | 70 | 65 | 70 | 60 | 65 | 70 | **60/100** | 40 | [Soft top](model-reviews/mixed-fleet.md#small-convertible-soft-top) |
 | Moped | 75 | 80 | 75 | 60 | 65 | 65 | **60/100** | 40 | [Road ID 16](model-reviews/mixed-fleet.md) |
-| Monster truck | 75 | 75 | 80 | 60 | 70 | 70 | **60/100** | 40 | [Tyre wear](model-reviews/mixed-fleet.md#monster-truck-tyres) |
+| Monster truck | 75 | 75 | 80 | 65 | 70 | 70 | **65/100** | 35 | [Axles and paint](model-reviews/mixed-fleet.md#monster-truck-axles-and-paint) and [Tyre wear](model-reviews/mixed-fleet.md#monster-truck-tyres) |
 | A-tractor | 70 | 65 | 65 | 65 | 65 | 70 | **65/100** | 35 | [Satin white](model-reviews/mixed-fleet.md#satin-white-in-direct-sun) |
 | Classic cruiser | 65 | 65 | 65 | 60 | 60 | 65 | **60/100** | 40 | [Dashboard](model-reviews/mixed-fleet.md#classic-cruiser-dashboard) |
 | Wheel loader | 75 | 75 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Enamel and steel](model-reviews/district-fleet.md#wheel-loader-finishes) |
@@ -264,7 +264,7 @@ All 105 gallery slots have a provisional six-axis review. Links in the final col
 | 15 | Ice cream van | Road ID 14 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 16 | Small convertible | Road ID 15 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 17 | Moped | Road ID 16 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 18 | Monster truck | Road ID 17 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 18 | Monster truck | Road ID 17 | [Provisional 65/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 19 | A-tractor | Road ID 18 | [Provisional 65/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 20 | Classic cruiser | Road ID 19 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 21 | Wheel loader | Road ID 20 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Group the monster truck hardware and restore highlights on red panels](model-reviews/mixed-fleet.md#monster-truck-axles-and-paint). Check both bodies, the crossed suspension pose and the unmodified tyre profiles.
 - [x] [Fit working suspension under the blue monster pickup](model-reviews/local-bodies.md#blue-pickup-suspension). Verify crossed axles, steering clearance, cockpit changes and shared shock motion.
 - [x] [Correct the light response on tapered fuel grips and share the hose ribs](model-reviews/fuel-station.md#grip-shoulders-and-hose-ribs). Compare both lighting modes and check all 24 fittings and seven languages.
 - [x] [Fit pressed olive wheels to the tracked carrier](model-reviews/tracked-carrier.md#pressed-road-wheels). Verify the finishes, track phases and steering shortcuts during turns and blocked manoeuvres.

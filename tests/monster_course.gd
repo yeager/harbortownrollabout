@@ -27,7 +27,7 @@ func verify() -> void:
 			for axle: Dictionary in game.vehicle_model.get_meta("monster_axles"):
 				for group: Dictionary in axle.groups:
 					if group.joint.x != 0:
-						var expected := .87 if cockpit else (.34 if group.parts.size() == 5 else .26)
+						var expected := .87 if cockpit else (.26 if is_equal_approx(group.fixed.y, 1.75) else .34)
 						assert(is_equal_approx(absf(group.joint.x), expected))
 					for link: Dictionary in group.parts:
 						assert(link.part.layers != 0 and link.part.is_visible_in_tree())
@@ -644,7 +644,7 @@ func suspension_aligned(model: Node3D, wheels: Array[Node3D]) -> bool:
 				if fixed.distance_to(group.fixed) > .01 or moving.distance_to(axle_joint) > .01:
 					fail("A suspension component separated from its mounting points")
 					return false
-		if axle.groups.size() != 5 or components != 13:
+		if axle.groups.size() != 5 or components != 9:
 			fail("A monster axle is missing a shaft, damper component, spring or suspension link")
 			return false
 	for wheel: Node3D in wheels:

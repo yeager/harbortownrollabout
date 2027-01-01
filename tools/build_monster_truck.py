@@ -13,7 +13,7 @@ from build_track_coupe import tube as path_tube
 v.clear_scene()
 root = bpy.data.objects.new("Monster truck", None)
 bpy.context.collection.objects.link(root)
-red = v.material("Candy apple red", (.72,.019,.012), .46,.22)
+red = v.material("Candy apple red", (.46,.019,.012), .34,.32)
 orange = v.material("Flame orange", (1,.28,.008), .12,.3)
 gold = v.material("Flame gold", (1,.61,.025), .08,.32)
 steel = v.material("Graphite tube frame", (.09,.105,.12), .7,.32)
@@ -47,6 +47,17 @@ def tube(name, a, b, r, mat):
     a,b = Vector(a),Vector(b)
     o=v.cylinder(name,(a+b)/2,r,(b-a).length,mat,False,16,root)
     o.rotation_euler=(b-a).to_track_quat('Z','Y').to_euler()
+    return o
+
+
+def join_rigid(parts):
+    """Keep the first part's pivot and name for the runtime suspension rig."""
+    bpy.ops.object.select_all(action='DESELECT')
+    for part in parts:
+        part.select_set(True)
+    bpy.context.view_layer.objects.active = parts[0]
+    bpy.ops.object.join()
+
 
 def shell(name, rings, mat):
     return v.mesh_from_rings(name,rings,mat,root)
@@ -251,12 +262,13 @@ for side in [-1,1]:
         tube("Suspension link",(x,y,1.03),(x,.22*y,1.75),.07,steel)
         lower = Vector((x,y,1.02))
         upper = Vector((x*.83,y*.69,2.18))
-        tube("Shock absorber piston rod",lower,lower.lerp(upper,.43),.045,v.METAL)
+        piston = [tube("Shock absorber piston rod",lower,lower.lerp(upper,.43),.045,v.METAL)]
         tube("Shock absorber cylinder",lower.lerp(upper,.35),upper,.089,steel)
         for travel in (.28,.87):
             perch = lower.lerp(upper,travel)
             collar = (upper-lower).normalized() * .025
-            tube("Shock absorber spring perch",perch-collar,perch+collar,.152,v.METAL)
+            piston.append(tube("Shock absorber spring perch",perch-collar,perch+collar,.152,v.METAL))
+        join_rigid(piston)
         axis = (upper-lower).normalized()
         radial = axis.cross(Vector((0,1,0))).normalized()
         tangent = axis.cross(radial)
@@ -356,26 +368,31 @@ for side in [-1,1]:
     letters.location.y = -.02 - side*max(vertex.co.x for vertex in letters.data.vertices)/2
 
 for y in [-1.69,1.68]:
-    tube("Solid axle",(-1.56,y,1.04),(1.56,y,1.04),.14,steel)
+    axle = tube("Solid axle",(-1.56,y,1.04),(1.56,y,1.04),.14,steel)
     outward = -1 if y < 0 else 1
     housing_sections = [(-.186,.173,.156),(-.103,.243,.205),
                         (.071,.268,.225),(.153,.252,.210),(.189,.216,.182)]
-    v.profile_loft("Cast differential housing", [
+    housing = v.profile_loft("Cast differential housing", [
         [(width*cos(tau*i/40),y+outward*depth,1.04+height*sin(tau*i/40))
          for i in range(40)]
         for depth,width,height in housing_sections
     ],steel,root)
+    join_rigid([axle, housing])
     v.profile_loft("Differential inspection cover", [
         [(width*cos(tau*i/40),y+outward*depth,1.04+height*sin(tau*i/40))
          for i in range(40)]
         for depth,width,height in [(.182,.221,.188),(.197,.218,.185),(.221,.172,.143)]
     ],v.METAL,root)
+    cover_bolts = []
     for i in range(10):
         a = tau*i/10
         bolt = v.cylinder("Differential cover bolt",
                           (.196*cos(a),y+outward*.207,1.04+.165*sin(a)),
-                          .012,.015,steel,False,6,root)
+                          .012,.015,steel,False,6,root,bevel_segments=1)
         bolt.rotation_euler.x = tau/4
+        cover_bolts.append(bolt)
+    # The fitted pickup hides these but retains the housing.
+    join_rigid(cover_bolts)
     tube("Drive shaft",(0,y-outward*.17,1.09),(0,y*.13,1.68),.064,steel)
     for side in [-1,1]:
         x=side*1.48
@@ -401,28 +418,27 @@ for y in [-1.69,1.68]:
         bpy.ops.object.join()
         v.cylinder("Wheel hub beadlock",(x+side*.44,y,1.04),.52,.115,red,root=root)
         v.cylinder("Wheel hub alloy",(x+side*.51,y,1.04),.40,.07,v.METAL,root=root)
-        v.cylinder("Wheel hub cap",(x+side*.56,y,1.04),.18,.08,steel,root=root)
+        cap = v.cylinder("Wheel hub cap",(x+side*.56,y,1.04),.18,.08,steel,root=root)
         fasteners = []
         for i in range(16):
             angle = tau * i / 16
             position = (x + side*.505, y + .475*cos(angle), 1.04 + .475*sin(angle))
             fasteners.append(v.cylinder("Wheel bolt beadlock",position,.018,.024,v.METAL,
-                                        vertices=6,root=root))
-        bpy.ops.object.select_all(action='DESELECT')
-        for fastener in fasteners:
-            fastener.select_set(True)
-        bpy.context.view_layer.objects.active = fasteners[0]
-        bpy.ops.object.join()
+                                        vertices=6,root=root,bevel_segments=1))
+        join_rigid(fasteners)
+        hub = [cap]
         for i in range(8):
             a=tau*i/8
-            v.cylinder("Wheel bolt",(x+side*.56,y+.3*cos(a),1.04+.3*sin(a)),.034,.04,steel,vertices=6,root=root)
+            hub.append(v.cylinder("Wheel bolt",(x+side*.56,y+.3*cos(a),1.04+.3*sin(a)),
+                                  .034,.04,steel,vertices=6,root=root,bevel_segments=1))
+        join_rigid(hub)
 
 # Use local metre coordinates for tileable materials, including lug shoulders.
 for part in root.children:
     if part.type != 'MESH':
         continue
     mesh = part.data
-    if mesh.uv_layers and not part.name.startswith(("Door lettering", "Suspension spring", "Rolled wheel arch lip")):
+    if mesh.uv_layers and not part.name.startswith(("Door lettering", "Suspension spring", "Rolled wheel arch lip", "Solid axle")):
         continue
     mesh.update()
     uv = mesh.uv_layers.active or mesh.uv_layers.new(name="UVMap")

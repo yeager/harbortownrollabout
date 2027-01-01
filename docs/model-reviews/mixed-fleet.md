@@ -327,3 +327,23 @@ Godot NG 26443087b on Linux, llvmpipe Compatibility at 960 × 760 with shadows. 
 | Parked 14 m | 15.95 → 18.88 | 25.25 → 22.64 | 32.14 → 29.28 | 564 → 516 |
 
 Mean frame time improved in both steering views in both orders. The distant parked result reversed. Load varied and the close view included a 497 ms original frame and a 284 ms revised frame across the two runs. These are isolated software timings, with no inference about city FPS, hardware graphics or Windows.
+
+## Monster truck axles and paint
+
+[Original on the left, revision on the right](../verification/monster-hardware.jpg). The [event photographs](https://www.monsterjam.com/en-us/truck/el-toro-loco/) informed the contrast between the bright body, exposed springs, dark axle and metal hubs. The model keeps its own red finish. Red paint now has a less reflective base and fine grain. The graphite parts have machined normal, roughness and metallic maps. Brushed parts sample the mesh UVs in place of three projected texture directions. Material response rises to 65 for the stock truck. The horns are still thin and the windows are simplified.
+
+The Blender 5.3.1 generator joins each housing to its axle and both spring seats to their piston rod. Each wheel retains its own rotating hub and fasteners. The ten differential bolts per end remain a separate mesh so the fitted blue pickup can hide them. A single bevel segment retains the small hex heads. The export drops from 244 mesh objects to 184 and from 81,600 to 70,464 triangles. The spring and piston groups now contain nine moving meshes per axle with the original five pairs of mounts.
+
+Blender game QA found zero-area UVs on the first joined housings. Remapping the axle assemblies in local metres corrected them. Both the editable model and reimported GLB passed with no floating parts or z-fighting. Reviewed the separate object and wireframe sheets. Retained split vertices at shading and UV seams, overlapping tile UVs for repeatable finishes and planar cap polygons triangulated by the exporter. Contact faces under the hinge fasteners, indicators and straps stay closed for the separate parts. The unloaded tread extends 9.9 mm below the asset origin. The game places the wheels using their rolling radius.
+
+Godot NG 26443087b on Linux, Compatibility, 960 × 760 with shadows and eight llvmpipe workers. Compared the imported scene from 59e4306f and the rebuilt scene at six fixed cameras. The count of pixels with the red channel at 255 fell from 18,578 to 2,847 at the front quarter and from 16,655 to 5,744 at the side. This counts the whole image, including white lamps. Draws fell in every view. Each timed block used four settling frames and twelve measured frames. The first run used ABBA BAAB BAAB ABBA with headless tests on separate cores. The second reversed that order after the tests finished.
+
+| View | Draws before → after | First median block ms/frame | Reversed median block ms/frame |
+|---|---:|---:|---:|
+| Front quarter | 800 → 616 | 50.28 → 51.25 | 46.20 → 46.58 |
+| Wheel | 826 → 653 | 81.42 → 84.06 | 72.11 → 74.86 |
+| Rear quarter | 655 → 505 | 46.88 → 50.16 | 48.06 → 44.24 |
+
+Front and wheel close-ups took longer in both orders. The rear quarter result reversed. A separate trial suppressing small hardware shadows changed the close-up and side views with mixed timings, so the shadows remain. The benefit here is reduced geometry and draw submission. The software renderer gives no evidence of an FPS improvement on the GPU or Windows.
+
+Nine usable matched views on the course with the fitted blue pickup showed 10–140 fewer scene draws. One further view was obscured by the rival. The elevated side view includes that stock rival and dropped from 885 to 745 draws. The front close-up dropped from 260 to 240 but submitted 396 more primitives because the housing now stays visible with the axle at the frame edge. Checked the cockpit, crossed axles, day and night views using paired renders and OpenCV differences. The tread test and both course scenarios passed, including two jumps, twelve ordered checkpoints and the saved prize after reload.
