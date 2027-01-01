@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Match the city bus seat weave and shell grain](model-reviews/early-fleet.md#city-bus-upholstery). Test the two parked shell groups and compare fixed day and night views.
 - [x] [Clear the city bus rear wall and raise the aisle grips](model-reviews/early-fleet.md#city-bus-passenger-seating). Verify four separate rear seats and all ten grips on both buses.
 - [x] [Share matching city bus seats](test-reviews/station-drive-draws-20261227.md#parked-bus-seats). Preserve the two cushion and shell variants and compare parked cabin and street views by day and night.
 - [x] [Share traffic candidates across quay walkers](test-reviews/pedestrian-update-attribution-20261227.md#moving-traffic-near-quay-walkers). Verify rotated and tilted traffic, strip boundaries, walking routes and frame comparisons.

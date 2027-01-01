@@ -16,6 +16,20 @@ func check_seat_meshes() -> void:
 		assert(parts.size() == 8 and unique.size() == expected[family])
 	car.free()
 
+func check_seat_finishes(model: Node3D) -> void:
+	var cloth := model.find_child("Seat cushion*", true, false).get_active_material(0) as StandardMaterial3D
+	assert(cloth.detail_enabled and cloth.uv2_triplanar and cloth.detail_normal)
+	assert(cloth.detail_albedo.get_size() == Vector2(160, 160))
+	if DisplayServer.get_name() != "headless":
+		assert(cloth.detail_albedo.get_image().has_mipmaps())
+	for pattern in ["Seat cushion*", "Seat back upholstery*", "Rear bench cushion*", "Rear bench back upholstery*"]:
+		for panel: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):
+			assert(panel.get_active_material(0) == cloth)
+	for pattern in ["Seat back shell*", "Rear bench back shell*"]:
+		for back: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):
+			var finish := back.get_active_material(0) as StandardMaterial3D
+			assert(finish.detail_normal and finish.roughness_texture and finish.metallic == 0.0)
+
 func check_rear_bench(model: Node3D) -> void:
 	var plinth := model.find_child("Rear bench plinth", true, false) as MeshInstance3D
 	var support := plinth.transform * plinth.get_aabb()
@@ -106,13 +120,15 @@ func check_route() -> void:
 			quit(1)
 			return
 	var parked: Node3D = game.parked_cars[game.BUS]
+	check_seat_finishes(parked)
+	check_seat_finishes(game.vehicle_model)
 	check_rear_bench(parked)
 	check_rear_bench(game.vehicle_model)
 	check_aisle_grips(parked)
 	check_aisle_grips(game.vehicle_model)
 	var expected := {"Wheel lug nut": 40, "Passenger door cross rail": 18,
 		"Passenger door lower panel": 6, "Skirt mounting trim": 8,
-		"Seat cushion": 10, "Seat back upholstery": 10, "Aisle grip": 10}
+		"Seat cushion": 10, "Seat back upholstery": 10, "Aisle grip": 10, "Seat back shell": 10}
 	for group: MultiMeshInstance3D in parked.find_children("Static detail instances *", "MultiMeshInstance3D", true, false):
 		var sources: Array = group.get_meta("static_detail_sources", [])
 		if sources.is_empty():

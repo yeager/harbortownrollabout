@@ -222,6 +222,7 @@ var refuse_plate_finish: StandardMaterial3D
 var rear_plate_lamp_finish: StandardMaterial3D
 var rear_plate_finishes: Dictionary[Material, StandardMaterial3D] = {}
 var bus_tyre_mesh: ArrayMesh
+var bus_seat_weave: Texture2D
 var bus_seat_grip_mesh: ArrayMesh
 var bus_side_marker_finish: StandardMaterial3D
 var bus_rear_marker_finish: StandardMaterial3D
@@ -27715,7 +27716,7 @@ func _group_bus_details(mount: Node3D, parked := false) -> void:
 		# Door leaves move independently on the service bus. Pillars and uprights
 		# have nonuniform scale, so they keep their original render nodes.
 		for pattern in ["Passenger door cross rail*", "Passenger door lower panel*", "Skirt mounting trim*",
-				"Seat cushion*", "Seat back upholstery*", "Aisle grip_*"]:
+				"Seat cushion*", "Seat back upholstery*", "Seat back shell*", "Aisle grip_*"]:
 			parts.append_array(mount.find_children(pattern, "MeshInstance3D", true, false))
 	if not parts.is_empty():
 		StaticMeshInstances.build(mount, [], parts)
@@ -28804,6 +28805,24 @@ func _bus_corner_valance_mesh() -> ArrayMesh:
 			surface.add_vertex(vertex)
 	surface.generate_normals()
 	return surface.commit()
+
+func _bus_seat_weave() -> Texture2D:
+	if bus_seat_weave:
+		return bus_seat_weave
+	# A 200 mm repeat with staggered pairs of light threads on ribbed navy cloth.
+	var tile := Image.create_empty(160, 160, false, Image.FORMAT_RGB8)
+	tile.fill(Color("#465376"))
+	for row in 10:
+		for column in 25:
+			var x := roundi(column * 6.4)
+			var y := row * 16
+			tile.fill_rect(Rect2i(x, y + 5, 4, 6), Color("#515f84"))
+			if column % 5 == (row % 2) * 2:
+				tile.fill_rect(Rect2i(x, y + 5, 3, 2), Color("#ffffff"))
+				tile.fill_rect(Rect2i(x, y + 8, 3, 2), Color("#dee9ff"))
+	tile.generate_mipmaps()
+	bus_seat_weave = ImageTexture.create_from_image(tile)
+	return bus_seat_weave
 
 func _bus_seat_grip() -> ArrayMesh:
 	if bus_seat_grip_mesh:
@@ -30440,8 +30459,11 @@ func _build_road_model(index: int) -> Node3D:
 	if index == BUS:
 		_fit_bus_grab_pole_mounts(model)
 		_fit_bus_dashboard_controls(model)
-		var upholstery := _material(Color("#303e65"), .88, false, "wool_boucle")
-		upholstery.uv2_scale = Vector3.ONE * 5.0
+		var shell := _material(Color("#3a4046"), .65, false, "rubber")
+		for back: MeshInstance3D in model.find_children("Seat back shell*", "MeshInstance3D", true, false):
+			back.set_surface_override_material(0, shell)
+		var upholstery := _material(Color("#92a3cc"), .88, false, "wool_boucle")
+		upholstery.detail_albedo = _bus_seat_weave()
 		for pattern in ["Seat back upholstery*", "Seat cushion*"]:
 			for panel: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):
 				panel.set_surface_override_material(0, upholstery)

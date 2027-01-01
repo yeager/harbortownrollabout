@@ -562,3 +562,15 @@ Linux Godot NG 26443087b, Radeon Compatibility, 960 × 760, seed 74. Compare fou
 The bus route scenario checks the two feet of each grip, clearance above the shell, shared mesh identity, parked instances, separation of the four sections and support contact. Detail rises from 75 to 77 and integration from 70 to 74. Material response remains the limiting score at 60. The fabric still lacks the reference's fine dotted pattern and the shell has a uniform finish.
 
 The parked bus is hidden when selected. With the ambulance selected, repeat the seed 74 station drive and compare the grouped baseline in chase, two side and two cabin views by day and night. All ten grip transforms matched their source nodes. The OpenCV comparisons show the raised grips and clear rear backrests in both lighting conditions.
+
+## City bus upholstery
+
+The [SL interior photograph](https://commons.wikimedia.org/wiki/File:SL_buss_interi%C3%B6r_-_20241108_-_10.jpg) shows pairs of pale stitches offset on adjacent rows over a ribbed navy ground. The original game pattern repeated a plain check. The new 160 × 160 tile is drawn once per game instance, mipmapped and shared by the seats. Its 200 mm repeat is an artistic estimate. It replaces the existing detail colour sampler and keeps the wool normal map. The dark moulded shells receive fine grain and a roughness map.
+
+![Earlier cloth, revised cloth and OpenCV difference heatmaps](../verification/city-bus-weave.jpg)
+
+At 960 × 760 on Linux Radeon Compatibility with NG 26443087b and seed 74, the daylight bench crop (x 240–429, y 320–469) had a change in 99th percentile grayscale intensity from 46 to 70. The mean rose from 29.0 to 34.6. Pale threads resolve in the close view and blend into the navy at street distance. Draw counts in all ten drivable bus views matched the previous revision.
+
+Material response rises from 60 to 63. The cloth now has visible stitch contrast and the shells reflect light differently from the padded inserts. The fabric repeat is still regular, the seat edges lack stitched piping and the exterior skirt seams still end abruptly. The score is a visual judgement.
+
+The raised handles now have independent mounts, leaving ten childless shells eligible for parked instancing. Grouping by native mesh and finish preserves two variants (eight and two). With the same revised materials in both modes, the [parked bus test](../test-reviews/station-drive-draws-20261227.md#parked-bus-seats) compared ABBA outside and ABA inside after ten warmup frames, three settling frames and six measured frames per sample. Draw counts fell by 3–16 per view with zero differing pixels across all ten pairs. Timing varied in both directions. No FPS or Windows performance gain is established.
