@@ -441,6 +441,30 @@ func check_warning_flash(game, finish: ShaderMaterial) -> bool:
 	game.local_bodies.update(game)
 	return matched
 
+func check_classic_tail(panel: MeshInstance3D, finish: ShaderMaterial) -> bool:
+	var bounds := panel.get_aabb()
+	var shell := TriangleMesh.new()
+	if not shell.create_from_faces(panel.mesh.get_faces()):
+		return false
+	# Match each circuit to the crown of its own lens, clear of the metal surround.
+	var lenses := {"rear_glass": Vector3(.866,.074,.076), "rear_indicator": Vector3(.746,.062,.025), "rear_reverse": Vector3(.687,.044,.026)}
+	for circuit in lenses:
+		var lens: Vector3 = lenses[circuit]
+		var zone: Vector4 = finish.get_shader_parameter(circuit)
+		var radius := Vector2(zone.z * bounds.size.x * .5, zone.w * bounds.size.y)
+		if radius.x > lens.y or radius.y > lens.z or radius.x < .8 * lens.y or radius.y < .8 * lens.z:
+			return false
+		for side in [-1, 1]:
+			var x: float = bounds.position.x + bounds.size.x * (.5 + .5 * side * zone.x)
+			var y := bounds.position.y + bounds.size.y * zone.y
+			if absf(x - side * .878) > .003 or absf(y - lens.x) > .003:
+				return false
+			var hit := shell.intersect_segment(Vector3(x,y,3.0), Vector3(x,y,2.5))
+			if hit.is_empty() or absf(hit.position.z - 2.783) > .003:
+				return false
+	return true
+
+
 func check_winged_coupe(game, supercar: bool) -> bool:
 	var expected := "Yellow supercar" if supercar else "Winged coupe"
 	var body := game.local_bodies.shell.find_child(expected, true, false) as MeshInstance3D
@@ -2085,6 +2109,11 @@ func check_driving(game) -> void:
 					quit(1)
 					return
 			if local_keys[run_index] == "classs":
+				var classic_panel := game.local_bodies.shell.find_child("Glazed classic coupe", true, false) as MeshInstance3D
+				if not classic_panel or not check_classic_tail(classic_panel, finish):
+					printerr("Classic rear light circuits miss their domed lenses")
+					quit(1)
+					return
 				# The round lamps occupy the upper wings, above the rectangular parking lamps.
 				var indicator_position: Vector2 = finish.get_shader_parameter("front_glass")
 				if absf(optics.y-.475)+optics.w > .084 or absf(indicator_position.y-.247) > .025:

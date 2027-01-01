@@ -75,7 +75,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [car1w](https://bilwebauctions.se/majauktion-2-2023/volvo-242-dl-b20-51896) | 79 | 76 | 80 | 67 | 79 | 76 | 67 | [Rebuilt the grille finish and side mouldings](#roadster-canvas-and-two-door-trim). Refine the arch and sill geometry around the [steel wheels](#classic-two-door-steel-wheels). |
 | [silverm](https://autocatalogarchive.com/wp-content/uploads/2019/07/Volvo-Range-1988-USA.pdf#page=14) | 80 | 78 | 79 | 68 | 80 | 83 | 68 | [Glazed cabin, plates and liners](#silver-sedan-cabin). Refine the arch lips, grille texture and window seals. |
 | [turboj](https://www.caranddriver.com/news/a46343396/1978-saab-99-turbo-bring-a-trailer-auction/) | 79 | 75 | 78 | 68 | 71 | 82 | 68 | [Glazed cabin](#turbo-saloon-cabin) and [stepped alloys](#turbo-saloon-wheels). Refine side highlights, bonnet glare and bumper edges. |
-| [classs](https://www.mecum.com/lots/1159851/1956-chevrolet-bel-air-custom/) | 78 | 67 | 75 | 65 | 73 | 74 | 65 | [Recut the arches](#classic-coupe-paint-and-wheel-arches) and [glazed the cabin](#classic-coupe-glazing). Refine bumper ripples, pillar corners and upholstery. |
+| [classs](https://www.mecum.com/lots/1159851/1956-chevrolet-bel-air-custom/) | 79 | 72 | 76 | 67 | 75 | 77 | 67 | [Recut the arches](#classic-coupe-paint-and-wheel-arches) and [glazed the cabin](#classic-coupe-glazing). [Rebuilt rear lamps and bumper](#classic-coupe-tail). Refine boot seams, pillar corners and upholstery. |
 | [muscleb](https://www.autoevolution.com/news/this-1972-chevy-nova-underwent-a-full-restoration-will-sneak-up-on-you-with-mystery-v8-223551.html) | 80 | 72 | 79 | 65 | 76 | 78 | 65 | Recut the arches, fitted stamped wheels and separated enamel from chrome. Blend the old flare texture and check exhaust alignment. |
 | [muscleh](https://www.mecum.com/lots/1159512/1977-pontiac-trans-am-se/) | 82 | 79 | 78 | 68 | 80 | 78 | 68 | [Rebuilt the scoop and reduced glass glare](#black-coupe-scoop). The panes remain opaque. Clean up the seal and pillars. |
 | [truck2](https://classiccardb.com/ford/251140-1956-ford-f100-custom-cab-big-window-original-owner-ca-survivor-034-barn-find-034.html) | 79 | 78 | 78 | 68 | 76 | 84 | 68 | [Glazed cab, steel wheels and pressed tailgate](#short-wheelbase-pickup). Blend the tailgate finish and refine the grille. |
@@ -1316,3 +1316,21 @@ The monster truck previously rebuilt its lower frame at every fit. The same widt
 | Blue pickup | 9.811 → 9.787 | 9.968 → 9.732 | 10.423 → 10.222 | 10.191 → 10.057 |
 
 The paired captures use mesh swaps within a single scene. A separate launch loaded the revised files through the normal vehicle selection path and confirmed the expected mesh names and bounds. Separate launches had small background differences. All 45 local drive choices passed. Both the old and revised truck passed the course, suspension, steering clearance and prize persistence checks. The three GLBs retained the runtime tangent warning and had zero Khronos validation errors.
+
+## Classic coupe tail
+
+I compared the [rear fins](https://www.planetcarsz.com/carros/chevrolet-bel-air-dusk-plum-india-ivory-1956), [bumper guards and plate recess](https://smclassiccars.com/chevrolet/88961-beautiful-1956-chevy-bel-air-2dr-ht-in-adobe-beige-and-sierra-gold.html) and [white hardtop](https://skywayclassics.com/vehicles/sn2799-1956-chevrolet-bel-air) with the fitted body. The previous rectangular stop lights crossed the red lenses. Each new housing has a domed stop light, a separate amber indicator for gameplay and a white reversing light. The amber signal is a modern adaptation. The fictional HBR 056 plate fills the empty recess.
+
+The swept bumper, Bob-bevelled guards, plate mount, boot lock and unbranded V trim use spare space on the existing texture atlases. The new shell retains all 44,902 faces forward of local Z 2.44 m and both glazing and seal surfaces. No original shell triangles flipped. The GLB grew from 50,341 to 54,191 triangles but shrank from 15.93 to 12.59 MB. Validation gave zero errors and one generated tangent warning. The boot seam still has dents and the reflective finish needs more work.
+
+[Fixed views, original left and revision right](../verification/classic-tail.jpg) · [Running, braking, reversing and signalling](../verification/classic-tail-lights.jpg)
+
+OpenCV compared 12 paired 960 × 760 captures per iteration. Between the second and final passes the number of pixels inside the two lamp crops gaining over 40 red levels on braking increased from 1,273 to 4,558. The gallery test checks all six lens crowns by ray intersection and checks their shader radii.
+
+On AMD Linux with Godot NG 26443087b, each view had four 36-frame blocks per body after warm-up. Reversing the order in a second process gave the following median milliseconds per frame. Draw counts matched within each pair. The front view cost about 0.35 ms more in both runs. Chase results varied with order. These tests establish no FPS gain or Windows result.
+
+| View | Original | Revised | Original, reversed order | Revised, reversed order |
+| --- | ---: | ---: | ---: | ---: |
+| Front quarter | 12.724 | 13.092 | 13.178 | 13.503 |
+| Day chase | 11.214 | 11.686 | 10.667 | 10.095 |
+| Night chase | 12.859 | 13.943 | 13.724 | 12.569 |

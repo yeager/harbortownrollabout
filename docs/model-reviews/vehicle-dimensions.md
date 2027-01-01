@@ -52,7 +52,7 @@ The first pass used host proportions. The revision moved wheel carriers, adjuste
 | silverm | 4781 / 2035 / 1410 / 2770 | 4785 / 2025 / 1410 / 2770 |
 | car1w | 4902 / 2045 / 1530 / 2640 | 4898 / 1867 / 1440 / 2640 |
 | turboj | 4354 / 1940 / 1536 / 2460 | 4550 / 1842 / 1440 / 2473 |
-| classs | 5605 / 2130 / 1700 / 3290 | 5017 / 1872 / 1542 / 2921 |
+| classs | 5605 / 2130 / 1700 / 3290 | 5016 / 1872 / 1542 / 2921 |
 | muscleb | 5184 / 2129 / 1558 / 2920 | 4811 / 1839 / 1334 / 2819 |
 | muscleh | 5180 / 2130 / 1516 / 2920 | 4999 / 1854 / 1260 / 2746 |
 | truck2 | 5195 / 2187 / 2023 / 2980 | 4801 / 1930 / 1918 / 2794 |
@@ -157,7 +157,7 @@ The first pass used host proportions. The revision moved wheel carriers, adjuste
 | stripes | [1967 Shelby GT500](https://www.ultimatecarpage.com/spec/204/Ford-Shelby-Mustang-GT500.html) | 4740 / 1801 / 1311 / 2743 | 4740 / 1801 / 1311 / 2743 | 0 / 0 / 0 | [Striped fastback](local-bodies.md#striped-fastback). Fitted shell and axle centres. |
 | closedhood | [1970 Dodge Charger](<https://kurumacatalog.com/wp-content/uploads/2021/05/1970_Dodge_Charger_catalog.pdf#page=5>) | 5313 / 1935 / 1387 / 2972 | 5314 / 1935 / 1359 / 2972 | -1 / +28 / 0 | [Closed hood](local-bodies.md#closed-hood-coupe). Aerial above the roof. |
 | car1w | [Volvo 242 DL](<https://historicdb.fia.com/sites/default/files/car_attachment/1601043001/homologation_form_number_5626_group_1.pdf#page=5>) | 4898 / 1867 / 1440 / 2640 | 4898 / 1710 / 1440 / 2640 | +0 / +0 / +0 | FIA homologation 5626. Interpreted as mm using parallel inch column. Bumpers can vary by market. |
-| classs | [1956 Chevrolet Bel Air sport coupe](<https://over-drive-magazine.com/wp-content/uploads/2023/05/1956-Chevrolet-Factory-Specifications-1-54.pdf#page=6>) | 5017 / 1872 / 1542 / 2921 | 5017 / 1872 / 1542 / 2921 | +0 / +0 / +0 | Factory 2154/2454 row. Length 197.5 in, maximum body width 73.7 in, unloaded roof 60.7 in, wheelbase 115 in. Front and rear tracks 58.0 and 58.9 in. |
+| classs | [1956 Chevrolet Bel Air sport coupe](<https://over-drive-magazine.com/wp-content/uploads/2023/05/1956-Chevrolet-Factory-Specifications-1-54.pdf#page=6>) | 5016 / 1872 / 1542 / 2921 | 5017 / 1872 / 1542 / 2921 | -1 / +0 / +0 | Factory 2154/2454 row. Length 197.5 in, maximum body width 73.7 in, unloaded roof 60.7 in, wheelbase 115 in. Front and rear tracks 58.0 and 58.9 in. |
 | citrine | [M4 Competition Coupé](https://www.press.bmwgroup.com/france/article/attachment/T0317563FR/461206#page=4) | 4794 / 2081 / 1393 / 2857 | 4794 / 2081 / 1393 / 2857 | +0 / +0 / +0 | Mirrors included. Staggered tyres. |
 | crew | [HD 4×4 short box crew cab](https://www.caranddriver.com/ram/2500-3500/specs/2025/ram_2500_ram-3500_2025) | 6030 / 2560 / 2027 / 3797 | 6030 / 2017 / 2027 / 3797 | +0 / +0 / +0 | Published width excludes mirrors. Game width includes mirrors. Related trim, body only. |
 | roadster | [2003 Z4](https://www.treffseiten.de/bmw/info/daten_Z4_2.2i_2.5i_3.0i.pdf) | 4091 / 1904 / 1299 / 2495 | 4091 / 1781 / 1299 / 2495 | 0 / 0 / 0 | Game includes mirrors. Mixed styling, early roadster dimensions. |

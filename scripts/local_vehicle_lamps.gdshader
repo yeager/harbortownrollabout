@@ -511,8 +511,17 @@ void fragment() {
 			}
 		} else if (!pickup_lamps) {
 			bool brake = inside_lens(rear,rear_glass);
+			float brake_energy = lamps.x;
 			bool indicator = inside_lens(rear,rear_indicator);
 			bool reverse = inside_lens(rear,rear_reverse);
+			if (classic_enamel) {
+				// The coupe has domed stop lenses and two smaller apertures below.
+				// Leave room for braking to brighten both lenses at night.
+				if (lamps.x < 1.0) { brake_energy *= 0.40; }
+				brake = length((rear - rear_glass.xy) / rear_glass.zw) < 1.0;
+				indicator = length((rear - rear_indicator.xy) / rear_indicator.zw) < 1.0;
+				reverse = length((rear - rear_reverse.xy) / rear_reverse.zw) < 1.0;
+			}
 			if (supercar_lamps && abs(rear.y - rear_glass.y) < 0.05) {
 				// Three mirrored light guides per side, rising toward the centre.
 				vec2 cell = (rear - rear_glass.xy) * vec2(400.0,600.0);
@@ -586,7 +595,7 @@ void fragment() {
 			} else if (reverse && lamps.y > 0.0) {
 				EMISSION = vec3(lamps.y);
 			} else if (brake) {
-				EMISSION = vec3(1.0,0.025,0.01)*lamps.x;
+				EMISSION = vec3(1.0,0.025,0.01)*brake_energy;
 			}
 		}
 	}

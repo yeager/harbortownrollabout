@@ -328,7 +328,7 @@ See [optional fleet scores](model-reviews/local-bodies.md#visual-review).
 | [bluewing.glb](<../vehicle_bodies/bluewing.glb>) | 49,011 | 2 | 3 |
 | [car1w.glb](<../vehicle_bodies/car1w.glb>) | 48,651 | 1 | 3 |
 | [citrine.glb](<../vehicle_bodies/citrine.glb>) | 35,105 | 3 | 3 |
-| [classs.glb](<../vehicle_bodies/classs.glb>) | 50,341 | 3 | 3 |
+| [classs.glb](<../vehicle_bodies/classs.glb>) | 54,191 | 3 | 3 |
 | [closedhood.glb](<../vehicle_bodies/closedhood.glb>) | 49,018 | 2 | 3 |
 | [combine.glb](<../vehicle_bodies/combine.glb>) | 3,544 | 3 | 0 |
 | [crew.glb](<../vehicle_bodies/crew.glb>) | 48,315 | 4 | 3 |
