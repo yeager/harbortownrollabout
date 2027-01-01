@@ -69,7 +69,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [wing](#winged-track-coupe) | 84 | 73 | 79 | 67 | 79 | 78 | 67 | Fitted working wheels and light masks. Soften the bonnet patch, open the glazing and refine the mirrors. |
 | [wagon](https://commons.wikimedia.org/wiki/File%3A2017_Volkswagen_Passat_Estate.jpg) | 82 | 73 | 81 | 66 | 78 | 77 | 66 | Fitted both ARASH plates. Smooth hood edges and improve dark windows. |
 | [medical](https://news.cision.com/se/airbus/r/svensk-luftambulans-far-forsta-leveransen-av-tre-nya-airbus-h145-helikoptrar%2Cc3382939) | 82 | 74 | 84 | 66 | 76 | 78 | 66 | [Closed the nose and renewed the livery](#air-ambulance-nose). Improve the opaque cockpit glazing and skid attachments. |
-| [vanp](https://www.classic.com/s/pedersons-classics-mWjkZ7p/lots/1989-chevrolet-g20-conversion-van-pGJM2bW/) | 78 | 74 | 77 | 65 | 74 | 75 | 65 | [Recessed rims, lined arches and reflected windows](#conversion-van-wheels-and-glazing). Refine the bumper, rear door split and front glazing. |
+| [vanp](https://www.classic.com/s/pedersons-classics-mWjkZ7p/lots/1989-chevrolet-g20-conversion-van-pGJM2bW/) | 78 | 76 | 77 | 67 | 76 | 75 | 67 | [Recessed rims, lined arches and reflected windows](#conversion-van-wheels-and-glazing). [Separate rear panes and smooth the bumper reflections](#conversion-van-rear-doors). Refine front glazing and uneven lower skins. |
 | [vang](https://www.bidspotter.co.uk/en-gb/auction-catalogues/hfinternationalltd/catalogue-id-h-and-10116/lot-9f07fbe1-47a9-47f2-a35e-b153013c576b) | 82 | 76 | 75 | 68 | 76 | 79 | 68 | [Panel van glazing and cargo doors](#panel-van-glazing-and-cargo-doors). Clean the lower sills and rear doors. |
 | [refusev](https://zaozst.ru/catalog/musorovozy-gpm/) | 75 | 74 | 76 | 66 | 72 | 77 | 66 | [Refitted the visor, wipers and grille](#rear-loader-wipers-and-visor). Refine the mud flaps and door seals. |
 | [car1w](https://bilwebauctions.se/majauktion-2-2023/volvo-242-dl-b20-51896) | 79 | 76 | 80 | 67 | 79 | 76 | 67 | [Rebuilt the grille finish and side mouldings](#roadster-canvas-and-two-door-trim). Refine the arch and sill geometry around the [steel wheels](#classic-two-door-steel-wheels). |
@@ -1399,3 +1399,26 @@ The same graphics check passed on AMD Vulkan Forward+ with zero center pixels an
 | Night rear quarter | 18.21 → 15.37 | 18.65 → 17.37 |
 
 The rear night medians fell but the individual blocks varied widely. The front medians rose slightly. No general FPS improvement or Windows performance claim follows.
+
+## Conversion van rear doors
+
+The [sixth photograph](https://classiccardb.com/uploads/postfotos/1986-chevy-g20-gladiator-conversion-van-immaculate-low-mileage-survivor-loaded-6.JPG) and [straight rear view](https://classiccardb.com/uploads/postfotos/1986-chevy-g20-gladiator-conversion-van-immaculate-low-mileage-survivor-loaded-8.JPG) show two glazed doors with painted inner edges, a dark joint and a bright bumper. They guide the finish and layout. The game van retains its own trim and equipment.
+
+[Fixed views and OpenCV differences](../verification/conversion-van-doors.jpg) show the previous finish, revision and maximum absolute channel difference. The rows cover the isolated shell, rear and quarter in daylight, then two night views with the brakes on. The shader separates the previously continuous reflection into two panes with rounded rubber seals, ivory inner edges and a narrow joint between the wiper and handle. It follows the existing shell. The doors remain fixed. A first pass put an abrupt finish change beside the bumper step. The revision tapers the metal finish and bends the reflected light at the top and bottom lips.
+
+In the 960 × 760 isolated rear view, mean absolute horizontal grayscale differences between neighboring pixels fell from 1.99 to 0.51 on the left bumper and 2.30 to 0.93 on the right. The 185 × 18 crops start at (206, 560) and (562, 560). The brightest right-hand reflection still varies vertically. Two city views from the front matched exactly. The change to the broadside view above 12 levels was confined to a 16 × 22 area at the bumper return.
+
+Provisional detail and likeness rise to 76 and material to **67/100**. The glass remains opaque, the lower door panels show uneven shading in sunlight and the front glazing needs review.
+
+Two Linux AMD Compatibility runs on NG 26443087b at 960 × 760 produced identical change masks in all eight city views. A separate Vulkan Forward+ capture confirmed the split and seals on the isolated van. The two city timing runs reversed camera and shader order in the paused scene. Each variant used one warm-up block and four measured blocks per view, with ten settling frames followed by forty timed frames.
+
+| Camera | Draws | Original → revised median frame time (ms) | Reverse order (ms) |
+| --- | ---: | ---: | ---: |
+| Day rear | 224 | 7.65 → 7.63 | 7.55 → 7.88 |
+| Day quarter | 277 | 8.88 → 8.92 | 8.19 → 8.39 |
+| Night quarter | 238 | 13.53 → 13.72 | 12.15 → 12.42 |
+| Night elevated | 218 | 9.83 → 9.70 | 9.78 → 9.83 |
+
+Draws and primitive counts matched in every pair. Six of eight medians rose, with the largest increase about 0.32 ms before rounding. This is a finish improvement with a small observed cost. Windows is untested.
+
+The local gallery scenario passed all 45 fitted drives and prepared 22 parking copies. It checks wheel clearance, steering, braking, reversing and the conversion van shader selection.

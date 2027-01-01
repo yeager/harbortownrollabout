@@ -448,12 +448,47 @@ void fragment() {
 	}
 
 	if (conversion_van) {
+		vec3 body = origin + local * span;
+		float across = abs(body.x);
+		// The rear doors meet between the wiper and the latch. Follow the
+		// sloped glass up to the drip rail and soften the split at distance.
+		bool split = body.z > 2.34 && across < .18 && body.y > .747 && body.y < 2.044;
+		float post = 0.0;
+		if (split) {
+			float pixel = clamp((abs(dx.x) + abs(dy.x))*span.x, .001, .026);
+			float corner = max(abs(body.y-1.727)-.252,0.0);
+			float border = length(vec2(max(.147-across,0.0),corner)) - .058;
+			float window = 1.0-smoothstep(.306,.326,abs(body.y-1.727));
+			post = smoothstep(-pixel,pixel,border)*window;
+			float rubber = 1.0-smoothstep(.013-pixel,.013+pixel,border);
+			float gap = 1.0-smoothstep(.003-pixel,.003+pixel,across);
+			vec3 ivory = OUTPUT_IS_SRGB ? vec3(.79,.755,.675) : vec3(.587,.53,.413);
+			vec3 seal = OUTPUT_IS_SRGB ? vec3(.086,.08,.07) : vec3(.008,.007,.006);
+			ALBEDO = mix(mix(ALBEDO,mix(ivory,seal,rubber),post),seal,gap);
+			METALLIC *= 1.0-max(post,gap);
+			ROUGHNESS = mix(ROUGHNESS,mix(.32,.68,rubber),post);
+			vec3 bevel = normalize(mat3(VIEW_MATRIX)*mat3(MODEL_MATRIX)*vec3(0.0,.22,1.0));
+			NORMAL = normalize(mix(NORMAL,bevel,post*.93));
+			NORMAL_MAP_DEPTH *= 1.0-post;
+		}
+		if (body.z > 2.58 && body.y > .40 && body.y < .69) {
+			// A pressed chrome strip with a rounded upper lip and lower return.
+			float face = smoothstep(2.58,2.63,body.z)*(1.0-smoothstep(.88,1.0,across));
+			face *= smoothstep(.16,.27,across);
+			float slope = smoothstep(.56,.675,body.y)-smoothstep(.0,.11,.532-body.y);
+			vec3 strip = normalize(mat3(VIEW_MATRIX)*mat3(MODEL_MATRIX)*vec3(0.0,slope,1.0));
+			NORMAL = normalize(mix(NORMAL,strip,face*.96));
+			METALLIC = mix(METALLIC,.46,face);
+			ROUGHNESS = mix(ROUGHNESS,.29,face);
+			NORMAL_MAP_DEPTH *= 1.0-face;
+		}
 		// Isolate neutral glazing from the brown stripe and cream door panels.
 		bool doors = local.z > 0.94 && x < 0.56 && local.y > 0.57 && local.y < 0.91;
 		bool sides = x > 0.72 && local.z > 0.31 && local.z < 0.87 && local.y > 0.40 && local.y < 0.91;
 		float brightness = OUTPUT_IS_SRGB ? base.r : sqrt(base.r);
 		float pane = (1.0 - smoothstep(0.50, 0.63, brightness)) * smoothstep(0.06, 0.16, brightness);
 		pane *= 1.0 - smoothstep(0.028, 0.085, abs(base.r - base.b));
+		pane *= 1.0-post;
 		if ((doors || sides) && pane > 0.0) {
 			// Use the panel planes so ripples in the scanned mesh do not bend the horizon.
 			vec3 plane = doors ? vec3(0.0, 0.13, 1.0) : vec3(sign(side), 0.10, 0.0);

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Separate the conversion van rear windows and smooth the chrome bumper](model-reviews/local-bodies.md#conversion-van-rear-doors). Compare both shader orders and check braking views.
 - [x] [Separate the ambulance roof flashes from the center panel](model-reviews/local-bodies.md#ambulance-roof-circuits). Check the four lens masks, cab lettering and gallery drive.
 - [x] [Model folded tops on all 56 grocery cartons](model-reviews/fuel-station.md#folded-cartons). Verify shelf clearance, print alignment and day and night views in one grocery draw.
 - [x] [Seat both patrol helicopter landing lamps beside the camera pod](model-reviews/local-bodies.md#patrol-landing-lights). Check the housing rims, reflectors and beam origins, day and night switching and both aircraft routes.
