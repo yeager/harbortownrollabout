@@ -21,7 +21,7 @@ For the comparison, start the city on Godot NG 26443087b in Compatibility on Lin
 - [P-47 Thunderbolt](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196277/republic-p-47d-razorback-version/), 11.06 × 9.09. See the [new radial engine and tailwheel check](#radial-fighter-in-the-rear-gallery).
 - [Hawker Hurricane](https://www.rafmuseum.org.uk/london/exhibition-items/hawker-hurricane-mk-i/), 10.60 × 9.09. See the [landing gear and canopy review](#hurricane-in-the-rear-gallery).
 - [Spitfire](https://www.rafmuseum.org.uk/london/exhibition-items/supermarine-spitfire-mk-ia/), 10.96 × 9.09. The plan view suggests the elliptical wing. Straight segments remain visible around the tips and the fuselage needs a longer engine cover and exhaust stacks.
-- [Hawker Tempest](https://www.baesystems.com/heritage/page/hawker-tempest), 11.54 × 9.09. The broad tapered wing and chin radiator distinguish it. The radiator opening reads weakly from the side. The canopy and tail still resemble the other fighters.
+- [Hawker Tempest](#suspended-tempest), 11.54 × 9.24 after the nose and canopy revision.
 - [SK 60](https://flygvapenmuseum.se/kalender/tacka-av-sk-60/fakta-flygplanet-sk-60/), 10.24 × 9.10. The raised wing, side pods and T-tail now read together. The red fin contrasts well with the pale wings. The pointed fighter nose and featureless cockpit need a dedicated trainer profile.
 
 ## Wing fittings
@@ -140,3 +140,13 @@ The display uses 15 surfaces and 3,844 triangles against 27 and 1,960 before. In
 The provisional score moves from 55 to 60. The uniform finish, missing exhaust stacks, opaque glazing, broad tailwheel and level stance still differ from the reference.
 
 [Complete hangar comparison](../verification/aviation-hurricane-hangar.jpg) uses the fitted aircraft, a dedicated camera and test lighting. Only the museum was built for these captures. In the two repeated views the median frame times rose from 4.03 to 4.13 ms and from 4.34 to 4.59 ms. The full city run stopped under memory pressure before producing samples.
+
+## Suspended Tempest
+
+[The 486 Squadron photograph at Lübeck](https://www.destinationsjourney.com/historical-military-photographs/hawker-tempest-in-new-zealand-service/) shows the short windshield, bulged sliding hood, exhaust row and deep radiator below the propeller. [BAE Systems](https://www.baesystems.com/heritage/page/hawker-tempest) gives a 12.5 m span. The display retains its 11.54 m span to fit the hangar. The new spinner brings the displayed length to 9.24 m.
+
+[Original on the left and revised on the right](../verification/aviation-tempest.jpg). Four twisted blades replace the rods. The rounded intake lip surrounds a recessed cooler and dark core. Six exhaust outlets per side follow the narrower cowling. The canopy sits farther aft and the fin blends into the fuselage. Paint is less metallic and less glossy. The simplified wing section, opaque glazing, undecorated green finish and missing panel seams still limit the rating.
+
+The first blade angle entered the roof clearance margin. Parking the propeller diagonally preserved diameter. The aviation_museum scenario probes the lip, cooler and core, counts blade tips and exhaust positions and checks separation from the cowling. It passed on Linux with stock exhibits on 26443087b and fitted exhibits on 28e967b39. Minimum headroom across the gallery was 5.72 m and 5.58 m respectively. Both runs also checked suspension, visitor routes and shadow transitions.
+
+The aircraft went from 19 surfaces and 1,256 triangles to 10 surfaces and 2,844 triangles. In the fitted hangar at 960 × 760 on Linux Compatibility, the first two visitor cameras used four measured 48-frame blocks per version after warmup. Median frame time changed from 5.71 to 5.15 ms and from 5.15 to 5.86 ms. Median GPU time changed from 4.70 to 4.70 ms and from 4.64 to 4.83 ms. Draw calls fell by about 17 in both views. No overall speedup established. An earlier capture timed out on shutdown. The repeat with an explicit rendering sync exited cleanly and reproduced all four gallery images used above byte for byte.

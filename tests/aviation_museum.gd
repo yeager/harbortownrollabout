@@ -59,6 +59,7 @@ func verify() -> void:
 	assert(kinds.size() == museum.Aircraft.size() and kinds.size() == names.size())
 	check_hangar_shadows(game, museum, names)
 	check_radial_display(museum.get_node("P-47 Thunderbolt"))
+	check_tempest(museum.get_node("Hawker Tempest"))
 	var hurricane := museum.get_node("Hawker Hurricane") as Node3D
 	check_fighter_supports(hurricane, 1.54)
 	var hurricane_prop := hurricane.get_node("Three-blade propeller") as MeshInstance3D
@@ -668,3 +669,33 @@ func radial_depth(skin: PackedVector3Array, origin: Vector3) -> float:
 			depth = minf(depth, hit.z)
 	assert(is_finite(depth))
 	return depth
+
+
+func check_tempest(plane: Node3D) -> void:
+	var prop := plane.get_node("Four-blade propeller") as MeshInstance3D
+	var radiator := plane.get_node("Chin radiator and exhaust stacks") as MeshInstance3D
+	var hull := plane.get_node("Fuselage") as MeshInstance3D
+	var skin := radiator.mesh.get_faces()
+	var center := Vector3(0,prop.position.y-.675,-5)
+	var lip := radial_depth(skin, center + Vector3(.38,.01,0))
+	var cooler := radial_depth(skin, center + Vector3(.14,.01,0))
+	var core := radial_depth(skin, center + Vector3(.22,.01,0))
+	assert(lip + .07 < cooler and cooler + .08 < core)
+	var tips := {}
+	for vertex in prop.mesh.get_faces():
+		var p: Vector3 = prop.transform * vertex
+		var radius := Vector2(p.x,p.y-prop.position.y).length()
+		if radius > .36:
+			assert(p.z < minf(lip,hull.get_aabb().position.z))
+		if radius > 1.98:
+			tips[posmod(roundi(atan2(vertex.y,vertex.x)/(PI*.5)),4)] = true
+	assert(tips.size() == 4)
+	assert(prop.position.z + prop.get_aabb().end.z >= hull.get_aabb().position.z)
+	var stacks := [0,0]
+	for vertex in skin:
+		if absf(vertex.x) > .6 and vertex.y > prop.position.y-.05:
+			var side := 0 if vertex.x < 0 else 1
+			var index := roundi((vertex.z+3.54)/.163)
+			assert(index in range(6))
+			stacks[side] |= 1 << index
+	assert(stacks == [63,63])

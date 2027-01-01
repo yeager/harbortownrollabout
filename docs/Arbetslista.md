@@ -12,6 +12,8 @@
 - [x] [Review all ten museum aircraft](model-reviews/aviation-airframes.md). Seat the SK 60 exhausts and wing cables, contain the Viggen markings and draw each painted pair in one surface. Check both stock and fitted twins.
 - [x] [Rebuild the east apron delta jets](model-reviews/aviation-airframes.md#east-apron-delta-jets) at a common display scale within the existing pad. Verify separation, signs, parking access and pedestrian clearance.
 - [x] [Recess both jet exhausts and rebuild the hubs and struts](model-reviews/aviation-airframes.md#delta-jet-exhausts-and-landing-gear). Verify the open ducts, upper reverser, metal faces and wheel alignment.
+- [x] [Rebuild the suspended Tempest](model-reviews/aviation-airframes.md#suspended-tempest). Check exhaust stacks, radiator depth, blade clearance and visitor views.
+- [ ] Refine the Tempest wing section, glazing and paintwork. Check GPU cost from the floor before adding more geometry.
 - [x] [Skip redundant indoor aircraft shadows under high rear sunlight](test-reviews/aviation-hangar-shadows.md). Preserve shadows at twilight and verify both aircraft layouts.
 - [x] [Reconnect the Hurricane landing gear and rudder](model-reviews/aviation-airframes.md#hurricane-in-the-rear-gallery). Check the three-blade propeller, cockpit frames and gallery routes.
 - [ ] Reduce close-view GPU cost on the Hurricane. Compare the wheel hubs and hidden faces in the canopy frames. Refine the finish, exhausts, stance and glazing.
