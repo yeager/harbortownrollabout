@@ -204,8 +204,8 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Police Station](model-reviews/police-station-whole-building-20261227.md#roof-plant-and-drainage) | 65 | 60 | 65 | 60 | 60 | 70 | **60/100** |
 | [Aviation museum frontage](model-reviews/aviation-windows.md#corrected-sheet-spacing) | 65 | 68 | 70 | 62 | 65 | 70 | **62/100** |
 | [Douglas DC-3](model-reviews/aviation-airframes.md#west-and-east-aprons-and-front-gallery) | 60 | 60 | 65 | 55 | 55 | 70 | **55/100** |
-| [Viggen](model-reviews/aviation-airframes.md#east-apron-delta-jets) | 65 | 60 | 65 | 55 | 60 | 70 | **55/100** |
-| [Draken](model-reviews/aviation-airframes.md#east-apron-delta-jets) | 65 | 60 | 65 | 55 | 60 | 70 | **55/100** |
+| [Viggen](model-reviews/aviation-airframes.md#delta-jet-exhausts-and-landing-gear) | 65 | 65 | 65 | 60 | 60 | 70 | **60/100** |
+| [Draken](model-reviews/aviation-airframes.md#delta-jet-exhausts-and-landing-gear) | 65 | 65 | 65 | 60 | 60 | 70 | **60/100** |
 | [P-51 Mustang](model-reviews/aviation-airframes.md#west-and-east-aprons-and-front-gallery) | 65 | 60 | 60 | 55 | 60 | 70 | **55/100** |
 | [Mosquito](model-reviews/aviation-airframes.md#west-and-east-aprons-and-front-gallery) | 60 | 65 | 65 | 55 | 55 | 70 | **55/100** |
 | [P-47 Thunderbolt](model-reviews/aviation-airframes.md#rear-gallery-and-suspended-aircraft) | 55 | 55 | 65 | 55 | 55 | 60 | **55/100** |

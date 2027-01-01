@@ -86,3 +86,22 @@ Both move from 45 to 55 on the weakest axis. The larger forward canards and tall
 Shape 65 and reference fidelity 60 reflect the corrected planforms and distinctive side profiles. Detail 60 reflects the new radomes and engine fittings. The plain olive and blue schemes remain at 65 for color. Material response still scores 55 because the exhaust faces are flat and the skin lacks seams and surface variation. Gear struts and hubs remain generic. Integration stays at 70.
 
 The aviation_museum scenario passed with stock aircraft and again with all four fitted models. It measures the two local bounding boxes, checks over 0.8 m of longitudinal separation between their world bounds, tests 97 walking positions along the east aisle at 25 cm intervals, and checks sign access, ground contacts, wing markings and routes from parking.
+
+## Delta jet exhausts and landing gear
+
+[Matched views](../verification/aviation-delta-metalwork.jpg) show the Viggen before and after, then the Draken before and after. The camera moves from just off the exhaust centerline to an oblique close-up, a rear quarter view and a front quarter view. The camera offsets, daylight, city seed 74 and 49° field of view match across each pair. The last row shows the revised main gear.
+
+The [rear view of the Vienna Draken](https://i.postimg.cc/PJdHTfSK/IMG-20250718-WA0011.jpg) shows a dark circular duct recessed behind a narrow lip. The [Viggen reverser photograph](https://www.armedconflicts.com/attachments/4461/IMG_9064.JPG) shows an upper triangular bucket, which breaks that circular silhouette. The [Draken undercarriage detail](https://i0.wp.com/modeltalking.hobbyart.sk/wp-content/uploads/2012/07/IMG_0668_Left_undercarriage.jpg?w=540) informed the green outer strut and contrasting metal collars. These photographs guided the shapes and colors. The 70 cm duct depth, collar sizes and hub profiles are visual estimates at display scale.
+
+The metal sleeves have recessed inner rings and separate shading across each bevel. The back plates now sit inside open fuselages. Only the Viggen carries the upper bucket. Both jets retain simplified three-wheel gear. Each hub has a contrasting dish, raised rim and axle cap on both sides. The struts and hubs share one mesh per plane.
+
+| Aircraft | Mesh surfaces before → after | Triangles before → after |
+| --- | ---: | ---: |
+| Viggen | 21 → 16 | 2,340 → 3,428 |
+| Draken | 19 → 14 | 2,276 → 3,354 |
+
+Counts sum surfaces and triangles under each aircraft root, excluding the ground and signs. The new parts reduce the surface count at the expense of extra triangles. The two wide views per aircraft ended with 10 to 20 fewer draw calls each. The oblique Draken close-up ended with two more. These are individual frames. The local game was running during the revised captures and the motion sequences differed in duration, so frame times cannot be compared.
+
+Godot NG 28e967b39 on AMD Linux passed the museum scenario with stock and fitted aircraft. The fitted run also passed on the pinned 26443087b build. The scenario checks hub centers against both sides of each tire, triangle winding against the normals, the metal finishes and the depth of the ducts using two probes per aircraft. The upper probe hits the Viggen bucket. The other three reach the back plates. Both display dimensions, all tire contacts, plaque access and the east aisle still pass.
+
+For each jet, detail rises from 60 to 65 and material response from 55 to 60. Shape 65, color 65, reference fidelity 60 and integration 70 stay unchanged. The weakest axis is now 60/100. The skins still need panel joints, the bucket lacks pressed ribs and the gear needs aircraft-specific linkages and brakes.

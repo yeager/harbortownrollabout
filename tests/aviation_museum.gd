@@ -121,6 +121,16 @@ func verify() -> void:
 				if tire == null or not is_equal_approx(tire.height, .23):
 					continue
 				tire_count += 1
+				if plane.has_node("Landing gear metalwork"):
+					var hubs := plane.get_node("Landing gear metalwork") as MeshInstance3D
+					for side in [-1, 1]:
+						var cap: Vector3 = part.position + Vector3.RIGHT * side * .148
+						var found := false
+						for vertex in hubs.mesh.get_faces():
+							if cap.distance_to(vertex) < .001:
+								found = true
+								break
+						assert(found, "Uncentered wheel hub")
 				var bounds := part.global_transform * part.get_aabb()
 				var center := bounds.get_center()
 				var gap: float = bounds.position.y - game._surface_height(center.x, center.z)
@@ -300,6 +310,7 @@ func verify() -> void:
 		var reference := Vector2(10.60,16.40) if title == "Viggen" else Vector2(9.42,15.34)
 		var measured := Vector2(local.size.x, local.size.z)
 		assert(measured.distance_to(reference * .72) < .002, "Unexpected jet proportions")
+		check_delta_metalwork(plane, reference.y * .36)
 		print(title, " displayed span and length ", measured)
 		var bounds: AABB = plane.global_transform * local
 		if title == "Viggen":
@@ -491,3 +502,38 @@ func check_jet_fittings(museum: Node3D) -> void:
 		if museum.get_node(title).has_node("Measured airframe"):
 			measured += 1
 	assert(count + measured == 10 and exhausts == 2)
+
+
+func check_delta_metalwork(plane: Node3D, tail: float) -> void:
+	var sleeve := plane.get_node("Exhaust sleeve") as MeshInstance3D
+	var hubs := plane.get_node("Landing gear metalwork") as MeshInstance3D
+	for part in [sleeve, hubs]:
+		assert(part.mesh.get_surface_count() == 1)
+		var finish := part.mesh.surface_get_material(0) as StandardMaterial3D
+		assert(finish.metallic > .5 and finish.vertex_color_use_as_albedo)
+		var arrays: Array = part.mesh.surface_get_arrays(0)
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		for i in range(0, indices.size(), 3):
+			var a := vertices[indices[i]]
+			var b := vertices[indices[i+1]]
+			var c := vertices[indices[i+2]]
+			assert((c-a).cross(b-a).dot(normals[indices[i]]) > 0, "Inverted metal face")
+	var center := Vector3(0, sleeve.get_aabb().get_center().y, tail)
+	assert(absf(sleeve.get_aabb().end.z - tail) < .001)
+	# Probe the opening, including the barrel, to catch a cap across the duct.
+	for y in [-.10, .16]:
+		var probe: Vector3 = center + Vector3.UP * y
+		var depth := INF
+		for part in [plane.get_node("Fuselage"), plane.get_node("Intakes and exhaust"), sleeve]:
+			var faces: PackedVector3Array = part.mesh.get_faces()
+			for i in range(0, faces.size(), 3):
+				var hit = Geometry3D.segment_intersects_triangle(probe + Vector3.BACK, probe + Vector3.FORWARD,
+					faces[i], faces[i+1], faces[i+2])
+				if hit != null:
+					depth = minf(depth, tail - hit.z)
+		if plane.name == &"Viggen" and y > 0:
+			assert(depth > .12 and depth < .31, "Missing upper reverser")
+		else:
+			assert(absf(depth - .70) < .001, "Duct obstructed or open at the back")

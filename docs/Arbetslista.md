@@ -9,7 +9,8 @@
 - [ ] Correct the generated aircraft codes and inspect wing seams, cockpit glazing and propeller tips. Identify the remaining three downloads before replacing more exhibits.
 - [x] [Review all ten museum aircraft](model-reviews/aviation-airframes.md). Seat the SK 60 exhausts and wing cables, contain the Viggen markings and draw each painted pair in one surface. Check both stock and fitted twins.
 - [x] [Rebuild the east apron delta jets](model-reviews/aviation-airframes.md#east-apron-delta-jets) at a common display scale within the existing pad. Verify separation, signs, parking access and pedestrian clearance.
-- [ ] Add recessed exhausts, panel joints and individual landing gear details to both delta jets. Revisit full-size displays if the museum grounds expand.
+- [x] [Recess both jet exhausts and rebuild the hubs and struts](model-reviews/aviation-airframes.md#delta-jet-exhausts-and-landing-gear). Verify the open ducts, upper reverser, metal faces and wheel alignment.
+- [ ] Add panel joints, aircraft-specific brakes and gear linkages to both delta jets and pressed ribs to the upper Viggen bucket. Revisit full-size displays if the museum grounds expand.
 - [x] [Correct aviation museum sheet spacing](model-reviews/aviation-windows.md#corrected-sheet-spacing). Check both wall trims, moving views and the imported atlas.
 - [x] [Offer Intel XeSS and AMD FSR Upscaling in the graphics menu](graphics-modernization.md#vendor-feature-matrix-2027-01-01) when the engine reports support on the active Vulkan device. Settings, fallback and seven locales pass headless on two engine builds. The tiles are untested on hardware.
 - [ ] Add compiled-backend queries for XeSS and FSR SDK to Godot NG so the game can offer them from OpenGL, then check both tiles and a restart on Windows hardware.

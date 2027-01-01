@@ -186,7 +186,7 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 		shell.begin(Mesh.PRIMITIVE_TRIANGLES)
 		shell.set_material(body)
 		_loft("Radome", plane, Vector3.UP * body_y, stations.slice(0,3), dark)
-		_loft("Fuselage", plane, Vector3.UP * body_y, stations.slice(2), body, shell)
+		_loft("Fuselage", plane, Vector3.UP * body_y, stations.slice(2), body, shell, true)
 	else:
 		_loft("Fuselage", plane, Vector3.UP * body_y, stations, body)
 	if not elevated:
@@ -349,12 +349,34 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 		var track := 2.22 if twin_prop else 1.53
 		var main_z := 1.42 if kind == Aircraft.VIGGEN else .92 if delta_jet else -.95
 		var third_z := -3.56 if delta_jet else 3.70
+		var gear := _alloy_tool() if delta_jet else null
 		for wheel in [Vector3(-track,.36,main_z),Vector3(track,.36,main_z),Vector3(0,.29,third_z)]:
-			_rod("Landing gear", wheel, Vector3(wheel.x*.77,body_y if delta_jet else body_y-.38,wheel.z+.25), .13, steel, plane)
+			var mount := Vector3(wheel.x*.77,body_y if delta_jet else body_y-.38,wheel.z+.25)
+			if not delta_jet:
+				_rod("Landing gear", wheel, mount, .13, steel, plane)
 			var tire := _disc("Landing tire", wheel, wheel.y,.23,dark,plane)
 			tire.rotation.z = PI*.5
-			var rim := _disc("Wheel hub", wheel, wheel.y*.60,.25,body,plane)
-			rim.rotation.z = PI*.5
+			if delta_jet:
+				var axis := mount - Vector3(wheel)
+				var leg := Transform3D(Basis.looking_at(-axis, Vector3.FORWARD), wheel)
+				var enamel := Color("#457569") if kind == Aircraft.DRAKEN else Color("#81888a")
+				_band(gear, leg, Vector2(.046,0), Vector2(.046,.45), Color("#bfc8ca"), 10)
+				_band(gear, leg, Vector2(.046,.45), Vector2(.084,.45), Color("#454d50"), 10)
+				_band(gear, leg, Vector2(.084,.45), Vector2(.084,.51), Color("#9ea4a0"), 10)
+				_band(gear, leg, Vector2(.084,.51), Vector2(.069,.53), Color("#8b9490"), 10)
+				_band(gear, leg, Vector2(.069,.53), Vector2(.069,axis.length()), enamel, 10)
+				for side in [-1,1]:
+					var frame := Transform3D(Basis(Vector3.UP, side*PI*.5), wheel)
+					var r: float = wheel.y * .60
+					_band(gear, frame, Vector2(r,.114), Vector2(r*.90,.136), Color("#b6b9b6"))
+					_band(gear, frame, Vector2(r*.90,.136), Vector2(r*.50,.121), Color("#586268"))
+					_band(gear, frame, Vector2(r*.50,.121), Vector2(r*.37,.148), Color("#afb6b4"))
+					_band(gear, frame, Vector2(r*.37,.148), Vector2(0,.148), Color("#626966"))
+			else:
+				var rim := _disc("Wheel hub", wheel, wheel.y*.60,.25,body,plane)
+				rim.rotation.z = PI*.5
+		if delta_jet:
+			_add_metalwork(plane, gear, "Landing gear metalwork")
 		_add_exhibit_bounds(plane, plane.global_transform * AABB(Vector3(-.85,0,-4.5),Vector3(1.7,3.45,9.0)))
 		var plaque := at + Vector3(0,.78,-12.0 if transport else -5.56)
 		var plaque_yaw := 0.0
@@ -378,15 +400,35 @@ func _delta_engine(plane: Node3D, kind: Aircraft, height: float, body: Material,
 	ports.begin(Mesh.PRIMITIVE_TRIANGLES)
 	ports.set_material(dark)
 	for side in [-1,1]:
-		var origin := Vector3(side * (.73 if large else .65),height,intake_z)
-		_loft("Side intake fairing", plane, origin, profile, body, shell)
-		_append_port(ports, origin + Vector3.FORWARD*.012, width-.04)
+		var intake := Vector3(side * (.73 if large else .65),height,intake_z)
+		_loft("Side intake fairing", plane, intake, profile, body, shell)
+		_append_port(ports, intake + Vector3.FORWARD*.012, width-.04)
 	var end_z := 5.904 if large else 5.5224
 	var radius := .52 if large else .40
-	var alloy: Material = city._material(Color("#677077"), .46)
-	_loft("Nozzle sleeve", plane, Vector3(0,height,end_z),
-		[Vector3(-.34,radius+.035,radius+.035),Vector3(-.08,radius+.01,radius+.01),Vector3(-.01,radius,radius)], alloy)
-	_append_port(ports, Vector3(0,height,end_z), radius-.045)
+	var nozzle := _alloy_tool()
+	var origin := Vector3(0, height, end_z)
+	var frame := Transform3D(Basis.IDENTITY, origin)
+	# Roll the lip back into the duct. Each pair is radius and axial offset.
+	var profile_rings := [Vector2(radius+.035,-.34), Vector2(radius+.011,-.085),
+		Vector2(radius+.013,-.064), Vector2(radius,-.012), Vector2(radius-.012,0),
+		Vector2(radius-.042,0), Vector2(radius-.05,-.05), Vector2(radius-.06,-.22),
+		Vector2(radius-.09,-.235), Vector2(radius-.10,-.27), Vector2(radius-.12,-.70)]
+	var shades := ["#727b80","#41464a","#868278","#afb0ab","#585650",
+		"#343436","#47433e","#78716b","#383636","#201f20"]
+	for i in shades.size():
+		_band(nozzle, frame, profile_rings[i], profile_rings[i+1], Color(shades[i]))
+	if large:
+		# Upper thrust reverser bucket in the parked position.
+		for i in 10:
+			var a := PI * (.20 + i * .06)
+			var b := PI * (.26 + i * .06)
+			nozzle.set_color(Color("#988b78"))
+			nozzle.set_normal(Vector3(0,-.38,.925).normalized())
+			nozzle.add_vertex(origin + Vector3(0,.04,-.30))
+			nozzle.add_vertex(origin + Vector3(cos(b)*.469,sin(b)*.469,-.14))
+			nozzle.add_vertex(origin + Vector3(cos(a)*.469,sin(a)*.469,-.14))
+	_add_metalwork(plane, nozzle, "Exhaust sleeve")
+	_append_port(ports, origin + Vector3.FORWARD*.70, radius-.12, LOFT_SIDES)
 	ports.index()
 	var openings := MeshInstance3D.new()
 	openings.name = "Intakes and exhaust"
@@ -394,13 +436,50 @@ func _delta_engine(plane: Node3D, kind: Aircraft, height: float, body: Material,
 	plane.add_child(openings)
 
 
-func _append_port(tool: SurfaceTool, origin: Vector3, radius: float) -> void:
+func _alloy_tool() -> SurfaceTool:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var alloy: StandardMaterial3D = city._material(Color.WHITE, .48)
+	alloy.metallic = .64
+	alloy.vertex_color_use_as_albedo = true
+	tool.set_material(alloy)
+	return tool
+
+
+func _add_metalwork(plane: Node3D, tool: SurfaceTool, title: String) -> void:
+	tool.index()
+	var part := MeshInstance3D.new()
+	part.name = title
+	part.mesh = tool.commit()
+	plane.add_child(part)
+
+
+# Revolve a radius/axial-distance profile about local Z. Each band has its
+# own normals so that changes in slope keep a hard edge at the joint.
+func _band(tool: SurfaceTool, frame: Transform3D, start: Vector2, end: Vector2,
+		tint: Color, segments := LOFT_SIDES) -> void:
+	var slope := (end - start).normalized()
+	var corners := [0,1,2] if end.x == 0 else [0,1,2,2,1,3]
+	tool.set_color(tint)
+	for step in segments:
+		var angle := TAU * step / segments
+		var next := TAU * ((step + 1) % segments) / segments
+		var radial := Vector3(cos(angle), sin(angle), 0)
+		var adjacent := Vector3(cos(next), sin(next), 0)
+		for corner in corners:
+			var direction := radial if corner < 2 else adjacent
+			var point := start if corner % 2 == 0 else end
+			tool.set_normal(frame.basis * (direction * slope.y - Vector3.BACK * slope.x))
+			tool.add_vertex(frame * (direction * point.x + Vector3.BACK * point.y))
+
+
+func _append_port(tool: SurfaceTool, origin: Vector3, radius: float, segments := 24) -> void:
 	var facing := signf(origin.z)
 	tool.set_normal(Vector3.BACK * facing)
-	for step in 24:
+	for step in segments:
 		tool.add_vertex(origin)
 		for index in [step, step + 1]:
-			var angle: float = -facing * TAU * index / 24
+			var angle: float = -facing * TAU * index / segments
 			tool.add_vertex(origin + Vector3(cos(angle),sin(angle),0)*radius)
 
 
@@ -678,7 +757,7 @@ func _passenger_windows(parent: Node3D, body_y: float, profile: Array, steel: Ma
 	part.position.y = body_y
 	parent.add_child(part)
 
-func _loft(title: String, parent: Node3D, center: Vector3, profile: Array, finish: Material, batch: SurfaceTool = null) -> void:
+func _loft(title: String, parent: Node3D, center: Vector3, profile: Array, finish: Material, batch: SurfaceTool = null, open_tail := false) -> void:
 	const SIDES := LOFT_SIDES
 	var mesh := SurfaceTool.new()
 	mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -695,8 +774,11 @@ func _loft(title: String, parent: Node3D, center: Vector3, profile: Array, finis
 				mesh.add_index(index)
 	for step in range(1,SIDES-1):
 		var tail := (profile.size()-1)*SIDES
-		for index in [0,step,step+1,tail,tail+step+1,tail+step]:
+		for index in [0,step,step+1]:
 			mesh.add_index(index)
+		if not open_tail:
+			for index in [tail,tail+step+1,tail+step]:
+				mesh.add_index(index)
 	mesh.generate_normals()
 	if batch:
 		batch.append_from(mesh.commit(), 0, Transform3D(Basis.IDENTITY, center))
