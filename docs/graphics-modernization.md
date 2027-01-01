@@ -19,6 +19,30 @@ Requested scope: modern graphics options from the rolling five-year period 2021-
 | Shader/pipeline compilation | Native shader/pipeline cache facilities | Investigate game prewarming and compile stalls; do not assume this explains the previously reported blue artifacts |
 | Materials / post effects | PBR, volumetric fog, glow, tonemapping and other environment APIs | Audit useful controls, quality levels, localization and cost; avoid effects that compromise children's readability |
 
+## Vendor feature matrix, 2027-01-01
+
+Checked against the game on `a8d25fb1`, the pinned engine `26443087b` and godot-ng main `ad4d54a76d`. Every vendor feature needs Forward+; the default Compatibility renderer has none of them. "Compiled" means it builds and falls back safely. Nothing in this table has run on an RTX, Arc or Radeon RX card yet.
+
+| Vendor | Feature | Status | What it needs |
+| --- | --- | --- | --- |
+| NVIDIA | DLSS Super Resolution and DLAA | In the pinned engine and the game menu, Vulkan on Linux and Windows. Compiled, fallback tested | First run on RTX hardware |
+| NVIDIA | DLSS Frame Generation and Multi Frame Generation | Missing | Streamline integration with swapchain ownership. Streamline lists Vulkan fixes for `sl.dlss_g` and is Windows-oriented; Linux support is unconfirmed |
+| NVIDIA | Reflex | Missing | `VK_NV_low_latency2`, which Streamline 2.14.0 uses for Vulkan. Required before frame generation |
+| NVIDIA | DLSS Ray Reconstruction | Plumbing on engine main only | A ray-traced compositor. The game is rasterized, so not applicable today |
+| AMD | FSR 1 and FSR 2.2 | In the pinned engine and the game menu | Motion, rain and night checks |
+| AMD | FSR Upscaling 4.1 and FSR 3.1 through FSR SDK 2.4 | Engine main only, Windows Vulkan, compiled. Not in the game menu | Engine release with the SDK staged, a menu entry, hardware run. SDK 2.4 supports Vulkan at parity with DirectX 12 |
+| AMD | FSR Frame Generation | Missing | FSR SDK 2.4 frame generation on Vulkan, including its swapchain variant |
+| AMD | Anti-Lag 2 | Missing | Not yet investigated |
+| AMD | FSR Ray Regeneration and Radiance Caching | Not applicable | Ray tracing, and DirectX 12 only |
+| Intel | XeSS Super Resolution 3.0.2 | Engine main only, Windows Vulkan, compiled. Not in the game menu | Engine release with the SDK staged, a menu entry, hardware run. Works on other vendors' GPUs too |
+| Intel | XeSS Frame Generation and XeLL | Missing | DirectX 12 on Windows only, so the engine's D3D12 backend rather than Vulkan. No Linux binaries |
+
+Driver-level features such as NVIDIA Smooth Motion, AMD Fluid Motion Frames and Radeon Super Resolution need no game support.
+
+Suggested order: run DLSS on the RTX card, expose XeSS and FSR SDK upscaling in the menu once an engine release carries them, then FSR Frame Generation on Vulkan, Reflex, DLSS Frame Generation, and last the Intel DirectX 12 path.
+
+Sources: [AMD FSR SDK 2.4](https://gpuopen.com/amd-fsr-sdk/), [Intel XeSS](https://www.intel.com/content/www/us/en/developer/topic-technology/gamedev/xess.html), [XeSS platform table](https://intel.com/content/www/us/en/developer/topic-technology/gamedev/xess2.html), [Streamline changelog](https://github.com/NVIDIA-RTX/Streamline/blob/main/changelog.txt).
+
 ## Current engine base
 
 The latest-base requirement supersedes the earlier RC2 pin. Official Godot 4.8 stable (`6b1d9928daae3867beddb1110a99468b4b09cf34`) is merged into godot-ng as `a1e61e9170d7ad3283da054b7c7618392f2b8b62`, tag `harbortown-4.8-stable-1`, with published fork changes preserved. [Desktop build 49141801171](https://github.com/yeager/godot-ng/actions/runs/49141801171) is running. Stable packages and the game pin await review; installed RC2 build 4 remains interim. Historical checks below remain scoped to their recorded engine revisions.

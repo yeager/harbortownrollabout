@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [ ] Work through the [vendor feature matrix](graphics-modernization.md#vendor-feature-matrix-2027-01-01): run DLSS on RTX hardware, expose XeSS and FSR SDK upscaling in the menu, then add frame generation and low-latency modes.
 - [x] [Switch DLSS quality live and add optional SDR sharpening](test-reviews/nvidia-live-scaling.md). Check fallback, HUD isolation and Linux frame cost.
 - [ ] Verify all five modes on RTX with the pinned NGX runtime on Linux and Windows, including runtime loss and recovery.
 - [x] [Model folded joints across the space museum entrance and cull scenery behind the solid band](model-reviews/space-museum-whole-building-20261227.md#entrance-fascia-joints-and-visibility). Compare eight views and verify the imported shell, glazing and gallery route.
