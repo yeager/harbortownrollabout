@@ -48,11 +48,23 @@ uniform vec2 beacon_depth;
 uniform bool amber_beacon;
 uniform bool retract_hitch;
 uniform bool pickup_lamps;
+uniform bool pickup_trim;
 uniform bool sedan_lamps;
 uniform float front_beam;
 varying vec3 local;
 varying float rear_facing;
 void vertex() {
+	// Ease the scanned bumper onto one plate plane and straighten the grille.
+	if (pickup_trim && VERTEX.z < -2.06) {
+		float across = abs(VERTEX.x-.145);
+		if (VERTEX.y >= 2.07 && VERTEX.y <= 2.30 && VERTEX.z < -2.26) {
+			float weight = .8*smoothstep(2.26,2.38,-VERTEX.z)*(1.0-smoothstep(.29,.83,across));
+			VERTEX.z = mix(VERTEX.z,-2.39,weight);
+		} else if (VERTEX.y > 2.31 && VERTEX.y < 2.8 && across < .86) {
+			VERTEX.z = mix(VERTEX.z,-2.182+.105*(VERTEX.y-2.32),
+					.7*smoothstep(2.06,2.132,-VERTEX.z)*(1.0-smoothstep(.68,.86,across)));
+		}
+	}
 	local = (VERTEX - origin) / span;
 	rear_facing = NORMAL.z;
 	// Retract the green tractor's lower arms into the spreader crossmember.
@@ -637,6 +649,53 @@ void fragment() {
 	if (pickup_lamps && local.z < 0.145) {
 		// The grille and tailgate are offset in opposite directions on this shell.
 		vec2 front = vec2(abs(side-front_offset),local.y)-headlamps.xy;
+		if (pickup_trim) {
+			vec3 point = origin + local * span;
+			float across = abs(point.x-.145);
+			vec2 pixel = clamp((abs(dx.xy)+abs(dy.xy))*span.xy,vec2(.001),vec2(.03));
+			if (point.z < -2.04 && across < .829 && point.y > 2.295 && point.y < 2.79) {
+				// A gold surround and eight columns of louvres on the inset radiator.
+				vec2 pitch = vec2(.196,.10);
+				vec2 cell = (fract((point.xy-vec2(.145,2.54))/pitch+.5)-.5)*pitch;
+				vec2 bars = 1.0-smoothstep(vec2(.012)-pixel,vec2(.012)+pixel,abs(cell));
+				float rim = max(across-.783,abs(point.y-2.54)-.20);
+				float gold = max(max(bars.x,bars.y),smoothstep(.0,.005,rim));
+				vec3 brass = OUTPUT_IS_SRGB ? vec3(.96,.67,.19) : vec3(.91,.41,.035);
+				vec3 black = OUTPUT_IS_SRGB ? vec3(.065,.073,.085) : vec3(.006,.007,.009);
+				float fillet = 1.0-smoothstep(.001,.010,abs(rim-.014));
+				float highlight = clamp(cell.y*46.0,-.4,.4)*bars.y;
+				ALBEDO = mix(black,brass*(.94+fillet*.28+highlight),gold);
+				METALLIC = mix(.10,.45,gold);
+				ROUGHNESS = mix(.65,.29,gold);
+				NORMAL_MAP_DEPTH = .0;
+				vec2 bevel = bars * cell * vec2(54.0,61.0);
+				bevel *= 1.0-smoothstep(vec2(.004),vec2(.017),pixel);
+				NORMAL = normalize(mat3(VIEW_MATRIX)*mat3(MODEL_MATRIX)*vec3(bevel,-1.0));
+			}
+			if (point.z < -2.184 && point.y > 2.018 && point.y < 2.324) {
+				vec2 delta = point.xy-vec2(.145,2.183);
+				float rubber = 1.0-smoothstep(.024-pixel.y,.024+pixel.y,abs(delta.y+.017));
+				vec3 chrome = OUTPUT_IS_SRGB ? vec3(.84,.86,.89) : vec3(.67,.71,.76);
+				float lip = smoothstep(.02,.085,delta.y)-smoothstep(.078,.132,delta.y);
+				ALBEDO = mix(chrome*(.91+.28*lip),vec3(.048),rubber);
+				METALLIC = .43*(1.0-rubber);
+				ROUGHNESS = mix(.24,.69,rubber);
+				NORMAL_MAP_DEPTH = .0;
+				float pitch = smoothstep(.042,.132,delta.y)-smoothstep(.05,.143,-delta.y);
+				vec3 strip = normalize(mat3(VIEW_MATRIX)*mat3(MODEL_MATRIX)*vec3(0.0,pitch,-1.0));
+				NORMAL = normalize(mix(strip,NORMAL,smoothstep(.87,1.05,across)));
+				// Project the plate onto a plane across the recessed centre of the bumper.
+				vec3 eye = VIEW * mat3(VIEW_MATRIX) * mat3(MODEL_MATRIX);
+				delta += eye.xy * ((point.z+2.39)/max(.2,-eye.z));
+				if (eye.z < -.2 && abs(delta.x) < .26 && abs(delta.y) < .055) {
+					vec2 scale = vec2(-1.0/.52,-1.0/.11);
+					ALBEDO = textureGrad(registration_plate, .5+delta*scale,
+							dx.xy*span.xy*scale,dy.xy*span.xy*scale).rgb;
+					METALLIC = .04;
+					ROUGHNESS = .47;
+				}
+			}
+		}
 		vec2 uv = front / headlamps.zw;
 		vec2 corner = max(abs(uv)-vec2(0.76),vec2(0.0));
 		float edge = length(corner);

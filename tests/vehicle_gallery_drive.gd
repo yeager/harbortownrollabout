@@ -1948,6 +1948,11 @@ func check_driving(game) -> void:
 				quit(1)
 				return
 			if pickup:
+				if not finish.get_shader_parameter("pickup_trim") or \
+						finish.get_shader_parameter("registration_plate") != preload("res://art/pickup_plate.svg"):
+					printerr("Missing blue pickup grille or registration")
+					quit(1)
+					return
 				# Check the measured painted strips on both sides, including the offset tailgate.
 				var lens: Vector4 = finish.get_shader_parameter("rear_glass")
 				var offset: float = finish.get_shader_parameter("rear_offset")

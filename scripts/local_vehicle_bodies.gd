@@ -1124,6 +1124,10 @@ static func _body_finish(key: String, mesh: MeshInstance3D, mat: StandardMateria
 	coating.set_shader_parameter("striped_fastback",key=="stripes")
 	coating.set_shader_parameter("round_tail_pair",key=="bluewing")
 	coating.set_shader_parameter("pickup_lamps",key=="monsterst")
+	var pickup_trim := key == "monsterst" and mesh.name == &"Tapered pickup chassis"
+	coating.set_shader_parameter("pickup_trim", pickup_trim)
+	if pickup_trim:
+		coating.set_shader_parameter("registration_plate", preload("res://art/pickup_plate.svg"))
 	coating.set_shader_parameter("rear_depth",{"refusev":.854 if glazed_loader else .91,"gtpy":.78,"rtea":.66,"medkl":.83}.get(key,.895))
 	coating.set_shader_parameter("span",bounds.size)
 	coating.set_shader_parameter("origin",bounds.position)

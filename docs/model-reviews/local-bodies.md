@@ -36,7 +36,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [yellow](#roadster-coupe-and-a-tractor) | 82 | 74 | 72 | 68 | 77 | 84 | 68 | Soft side mouldings and pale highlights. Refine the metallic finish. |
 | [farmcab](#roadster-coupe-and-a-tractor) | 79 | 69 | 77 | 66 | 73 | 81 | 66 | Flat rear reflector and bed trim. The custom conversion lacks a measured drawing. |
 | [rtea](https://www.tamarvintagetractors.co.uk/product-page/massey-harris-22-2) | 78 | 70 | 81 | 66 | 73 | 68 | 66 | [Rebuilt wheels](#vintage-tractor-wheels). Inspect pedal reach and aged paint. |
-| [monsterst](https://bigfoot-4x4.myshopify.com/pages/bigfoot-19) | 72 | 76 | 84 | 65 | 70 | 75 | 65 | [Rebuilt paint and grille](#blue-pickup-paint). [Fitted moving dampers](#blue-pickup-suspension). Check the tall cab and flat bumper. |
+| [monsterst](https://bigfoot-4x4.myshopify.com/pages/bigfoot-19) | 72 | 78 | 84 | 67 | 72 | 75 | 67 | [Rebuilt paint and grille](#blue-pickup-paint). [Fitted moving dampers](#blue-pickup-suspension). [Fitted grille and bumper](#blue-pickup-grille). Review the tall cab and roof lamps. |
 | [redx9](https://via.tt.se/pressmeddelande/537473/vagassistans-i-stockholm-firar-20-ar) | 75 | 74 | 81 | 67 | 69 | 66 | 66 | [Straightened the side checks and repaired the glass](#roadside-cab-and-lockers). The [warning board](#roadside-warning-board) works, but tasks are still shared with the fire service. |
 | [redg9](https://www.flickr.com/photos/34249366%40N03/8715311203/) | 72 | 79 | 79 | 66 | 72 | 67 | 66 | [Stabilized side markings](#projected-marking-stability). [Rebuilt pump controls](#pump-console). Refine the lower hose connections and window seals. |
 | [fireiq](https://salabrand.se/leverans-av-stegbil-typ-magirus-m32l-as-till-raddningstjanst-sydost-kalmar/) | 73 | 76 | 78 | 68 | 71 | 76 | 68 | [Fitted aluminium shutters and a divided deck](#ladder-truck-rescue). Smooth the roof corners and straighten the painted checks over the rear wheels. |
@@ -1422,3 +1422,22 @@ Two Linux AMD Compatibility runs on NG 26443087b at 960 × 760 produced identica
 Draws and primitive counts matched in every pair. Six of eight medians rose, with the largest increase about 0.32 ms before rounding. This is a finish improvement with a small observed cost. Windows is untested.
 
 The local gallery scenario passed all 45 fitted drives and prepared 22 parking copies. It checks wheel clearance, steering, braking, reversing and the conversion van shader selection.
+
+## Blue pickup grille
+
+The [Bigfoot 19 photograph](https://cdn.shopify.com/s/files/1/0022/6469/4854/files/bf19-2025.jpg?v=1739997677) informed the gold surround and dark radiator openings. The game keeps its own paint scheme and vertical lights. HBR 017 is a fictional front plate based on vehicle ID 17.
+
+Only the tapered pickup shell receives the eight-column grille, chrome bumper and rubber strip. Projecting the plate onto a plane keeps the digits straight across the scanned recess. A NumPy replay of the vertex adjustment on the shipped mesh moved 509 vertices by at most 39 mm. All 735 affected triangles retained positive area and a positive dot product between their old and new face normals.
+
+[Day and night comparisons with OpenCV heatmaps](../verification/blue-pickup-grille.jpg) show four of the eight fixed course views. The material score rises from 65 to 67 for separate finishes. The windshield and roof lights still need work.
+
+Godot NG 26443087b on AMD Linux passed the pickup course and all 45 local gallery drives. Forward+ close-ups confirmed the grille and plate. Compatibility at 960 × 760 used a frozen course, alternating shaders and reversing the sequence and camera order on the second run. Each number is the median frame time in ms across four 40-frame blocks per shader after warmup.
+
+| View | Original | Revised | Original, reversed order | Revised, reversed order | Draws in both |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Day close | 19.256 | 17.370 | 17.225 | 16.348 | 233 |
+| Day angled | 11.355 | 10.271 | 19.912 | 17.589 | 493 |
+| Night angled | 20.297 | 17.631 | 17.740 | 16.976 | 430 |
+| Night high | 10.094 | 10.446 | 15.673 | 10.925 | 436 |
+
+Primitive counts also stayed constant. Run-to-run variance and the mixed night high result limit conclusions about frame rate. Windows remains untested.
