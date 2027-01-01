@@ -150,6 +150,7 @@
 - [x] [Test deferred wheel travel and combined hull transforms](test-reviews/vehicle-pose-trials.md). Retain existing updates after both trials.
 - [x] [Include reviewed Tripo vehicles and menu portraits in the source checkout](model-reviews/local-bodies.md). Keep original downloads and character models separate.
 - [x] [Use the fitted fleet on normal launches and include reviewed assets in exports](model-reviews/local-bodies.md#fitted-fleet-exports). Check the Linux pack, menu and police SUV.
+- [x] [Align the cabin windows and exhibit code on the fitted museum transport](model-reviews/local-bodies.md#transport-cabin-and-exhibit-code). Check both profiles and the visitor route.
 - [ ] Finish the orange classic crossover as a separate vehicle. Check wheel wells, cabin, lights and driver placement before adding a menu entry.
 - [x] [Fit the roadster, yellow sports coupe and white A-tractor](model-reviews/local-bodies.md#roadster-coupe-and-a-tractor). Check wheel travel, passenger seating, glazing, lamps and town previews.
 - [ ] Refine the roadster grille and roof seams, the coupe side mouldings and the A-tractor bed and rear reflectors.

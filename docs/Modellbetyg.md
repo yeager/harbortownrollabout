@@ -1,6 +1,6 @@
 # Model quality scorecard
 
-[Local Tripo vehicle scorecard](model-reviews/local-bodies.md) covers the optional source-only fleet.
+The [Tripo vehicle scorecard](model-reviews/local-bodies.md) covers the fitted fleet used by normal launches and exports.
 
 ## Harly Dundersson
 
