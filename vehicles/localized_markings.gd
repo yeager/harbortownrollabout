@@ -4,7 +4,9 @@ extends Node3D
 
 const AMBULANCE := [
 	["Ambulansdekal*", "Ambulance", "AMBULANS"],
-	["Bakre ambulansmärkning", "Ambulance", "AMBULANS"],
+	# Separate translated halves leave the door seals exposed.
+	["Bakre ambulansmärkning", "Ambulance", "AMBULANS", Vector3.FORWARD, -1],
+	["Bakre ambulansmärkning", "Ambulance", "AMBULANS", Vector3.FORWARD, 1],
 ]
 const PATROL := [
 	["Door police lettering*", "Police", "POLIS", Vector3.RIGHT],
@@ -141,7 +143,7 @@ func _add_marking(original: MeshInstance3D, entry: Array) -> void:
 	overlay.transform = global_transform.affine_inverse() * original.global_transform * Transform3D(fit, position + normal * clearance)
 	markings.append({"original": original, "overlay": overlay, "mesh": text_mesh,
 		"key": entry[1], "source": entry[2], "width": width, "height": height,
-		"rest": overlay.transform})
+		"rest": overlay.transform, "door": entry[4] if entry.size() > 4 else 0})
 	overlay.set_meta("message_key", entry[1])
 
 func _notification(what: int) -> void:
@@ -157,10 +159,15 @@ func _refresh() -> void:
 		if native:
 			continue
 		var text: TextMesh = marking.mesh
+		var door: int = marking.door
+		if door != 0:
+			var split := word.length() / 2
+			word = word.left(split) if door < 0 else word.substr(split)
 		text.text = word
 		var bounds := text.get_aabb()
 		var uniform: float = marking.height / maxf(.001, bounds.size.y)
-		var width := minf(uniform, marking.width / maxf(.001, bounds.size.x))
+		var available: float = marking.width if door == 0 else .70
+		var width := minf(uniform, available / maxf(.001, bounds.size.x))
 		if marking.key == "Harbor Town":
 			uniform = width
 		if marking.original.has_meta("panel_ranges"):
@@ -168,5 +175,8 @@ func _refresh() -> void:
 			ink.set_shader_parameter("glyph_center", bounds.get_center().x)
 			ink.set_shader_parameter("glyph_scale", width)
 		var rest: Transform3D = marking.rest
+		if door != 0:
+			var centre: float = marking.original.get_aabb().get_center().x
+			rest.origin += rest.basis.x * (centre + door * (.046 + bounds.size.x * width * .5))
 		var scale := Vector3(width, uniform, 1)
 		marking.overlay.transform = rest * Transform3D(Basis.from_scale(scale), -bounds.get_center() * scale)

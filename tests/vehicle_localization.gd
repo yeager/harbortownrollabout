@@ -36,6 +36,7 @@ func run() -> void:
 		check_taxi_doors(game.parked_cars[game.TAXI])
 		check_minibus_doors(game.get_node("Polisstationen/PoliceVehicleYard/PoliceMinibus"))
 		for group: Node in controllers:
+			var rear_word := ""
 			for marking in group.markings:
 				var translated: String = group.tr(marking.key).to_upper()
 				if marking.key in ["Ambulance", "Police"]:
@@ -43,10 +44,23 @@ func run() -> void:
 				var native: bool = translated == marking.source
 				assert(marking.original.visible == native and marking.overlay.visible != native)
 				if not native:
-					assert(marking.mesh.text == translated)
+					if marking.original.name == &"Bakre ambulansmärkning":
+						rear_word += marking.mesh.text
+						var bounds: AABB = marking.overlay.transform * marking.mesh.get_aabb()
+						assert(bounds.position.y > 1.50 and bounds.end.y < 1.71 and bounds.size.y > .16)
+						assert(bounds.position.z < -3.112 and bounds.end.z > -3.115)
+						assert(marking.overlay.basis.z.dot(Vector3.FORWARD) > .99)
+						if marking.door < 0:
+							assert(bounds.position.x > .045 and bounds.end.x < .76)
+						else:
+							assert(bounds.end.x < -.045 and bounds.position.x > -.76)
+					else:
+						assert(marking.mesh.text == translated)
 					assert(marking.mesh.depth == 0.0 and marking.mesh.get_aabb().size.z == 0.0)
 					assert(marking.mesh.get_surface_count() == 1)
 					assert(marking.mesh.get_aabb().size.x * marking.overlay.scale.x <= marking.width + .001)
+			if group.markings.any(func(m): return m.original.name == &"Bakre ambulansmärkning"):
+				assert(rear_word == ("" if locale == "sv" else EXPECTED[locale][0]))
 		if DisplayServer.get_name() != "headless" and locale == "de":
 			for side in [-1, 1]:
 				var focus := kiosk.to_global(Vector3(0, 1.65, 0))
@@ -69,7 +83,7 @@ func run() -> void:
 				await RenderingServer.frame_post_draw
 				root.get_texture().get_image().save_jpg("res://.cache/livery-%d.jpg" % index, .94)
 	for index in [0, 1, game.XC60_POLICE]:
-		var expected := 3 if index == 0 else 4
+		var expected := 4
 		var parked: Node3D = game.parked_cars[index]
 		assert(parked.find_child("Localized vehicle markings", true, false).markings.size() == expected)
 		var present := false

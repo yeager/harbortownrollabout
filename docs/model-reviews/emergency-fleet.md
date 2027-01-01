@@ -191,3 +191,36 @@ Blender 5.3.1 reimported both the generated and delivered GLBs. The new letterin
 Likeness rises from 60 to 65 for the upper markings and door fit. This puts the provisional minimum at 65/100. The split windows, rectangular tail lamps and [body dimensions](vehicle-dimensions.md#pickup-ambulance) still differ from the single-door reference. The digits remain hard to read at night.
 
 With seed 74 and a fixed 42° camera, six 960 × 760 Linux Compatibility captures (llvmpipe) covered front, front quarter, side, rear and two night views. The vinyl alone added one draw in the rear view. Disabling shadow casting on the three flat number markings and rear service lettering produced six pixel-identical OpenCV comparisons against the revised model with shadows. The body panels still cast shadows. Relative to the original, the final captures saved four draws per view and five at the rear. Reported primitives fell by 2,894–7,856 per frame. No GPU frame-rate improvement is established.
+
+## Patrol car finish
+
+Road ID 1 retains the twin spokes and Swedish markings. The [patrol vehicle photograph](https://commons.wikimedia.org/wiki/File:BMW_X5_Police.jpg) shows pale metal spokes against a dark barrel, with darker privacy glass than the windscreen. The [Swedish patrol photograph](https://commons.wikimedia.org/wiki/File:Polisbil_Volvo_V70.jpeg) is the livery reference. The Godot importer applies satin silver to the spoke recesses, preserves the polished edges and changes the rear glass from metallic to dielectric. The taxi retains its own settings. The original GLB is unchanged.
+
+![Original and revised patrol car in the city, with rear glass and wheel crops](../verification/patrol-car-finish.jpg)
+
+With the original material on the left and the revised material on the right, the brake disc and spoke webs are easier to distinguish. OpenCV mean grayscale rose from 77.8 to 92.2 in the wheel crop (x 285–619, y 280–629). Rear glass fell from 84.0 to 71.1 (x 340–614, y 316–384). Values use the original 960 × 760 frames. Material response rises from 60 to 65, bringing the provisional minimum to 65/100. The wheel and lamp designs differ from the photograph, and the rear plate area still needs closer review.
+
+### Rendering checks
+
+Godot NG 26443087b, Linux Compatibility on llvmpipe, seed 74, fixed 42° camera, two night and six daylight views. The material edits alone held draw and primitive counts constant. The 32 reflective side patches and the rear badge no longer cast separate shadows over the body. Removing just the patch shadows left four captures identical. OpenCV detected up to 801 changed pixels in the other four, including fine shadow edges. Final savings relative to the original follow the camera order.
+
+| Camera | Fewer draws | Fewer primitives |
+| --- | ---: | ---: |
+| Front | 41 | 5,444 |
+| Front quarter | 43 | 5,364 |
+| Side | 33 | 3,900 |
+| Rear | 41 | 4,672 |
+| Rear quarter | 40 | 6,194 |
+| Wheel | 67 | 6,976 |
+| Night rear quarter | 33 | 3,900 |
+| Night front quarter | 33 | 4,750 |
+
+The Radeon was busy with another workload. These counts do not establish an FPS improvement.
+
+### Rear lettering in seven languages
+
+The tailgate lip covered the bottom of the police marking. The revised lettering follows the slope above it. A 9 × 7 grid across the lettering plane measured 2.54–7.18 mm clearance along the longitudinal axis against the imported tailgate triangles. The ambulance uses the actual rear-facing normal for the new vinyl. Each translated half ends 46 mm from the centreline. Translated ambulance labels use one additional text surface per vehicle. Swedish keeps the combined native mesh.
+
+![Ambulance and police rear labels in Swedish, English, German, Spanish, French, Finnish and Norwegian Bokmål, from top to bottom](../verification/emergency-rear-locales.jpg)
+
+The patrol glazing and closed surface tests check imported materials, sorting, shadow surfaces and geometry. The live vehicle localization scenario checks the translated text, door bounds and outward orientation across the seven locales. Catalog checks passed without changes to the translations. The police display distance and rain drive mix scenarios also passed.

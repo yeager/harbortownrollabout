@@ -21,8 +21,35 @@ func _post_import(scene: Node) -> Object:
 	rear.owner = scene
 	if get_source_file().get_file() == "taxi.glb":
 		_fit_taxi_lettering(scene)
+	elif get_source_file().get_file() == "polisbil.glb":
+		_fit_patrol_finish(scene, rear)
 	preload("res://tools/closed_enamel_import.gd").cull_closed_parts(scene)
 	return scene
+
+func _fit_patrol_finish(scene: Node, rear: MeshInstance3D) -> void:
+	# Centre the badge on the narrow sloping face above the tailgate lip.
+	var badge := scene.find_child("Bakluckans märkning", true, false) as MeshInstance3D
+	var outward := Vector3(0, .224, -1).normalized()
+	var across := Vector3.LEFT
+	var axes := Basis(across * .84, outward * .1, across.cross(outward) * .48)
+	var centre := Vector3(0, 1.122, -2.478)
+	badge.transform = Transform3D(axes, centre - axes * badge.get_aabb().get_center())
+	badge.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Keep the rear tint and the independent depth sorting centre.
+	var glass := rear.mesh.surface_get_material(0) as StandardMaterial3D
+	glass.metallic = 0.0
+	glass.metallic_specular = .27
+	glass.roughness = .18
+	# Keep the machined edge brighter than the satin spoke recesses.
+	for wheel: MeshInstance3D in scene.find_children("Five double spokes*", "MeshInstance3D", true, false):
+		var alloy := wheel.mesh.surface_get_material(0) as StandardMaterial3D
+		alloy.albedo_color = Color("#99a1aa")
+		alloy.metallic = .72
+		alloy.roughness = .34
+	# The body under the thin reflective side film already casts its shadow.
+	for patch: MeshInstance3D in scene.find_children("Blågul reflex*", "MeshInstance3D", true, false):
+		patch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
 
 func _section(source: ArrayMesh, rear: bool) -> ArrayMesh:
 	var result := source.duplicate() as ArrayMesh
