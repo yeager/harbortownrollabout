@@ -14,6 +14,7 @@ uniform bool classic_enamel;
 uniform bool conversion_van;
 uniform bool tourer;
 uniform bool white_roadster;
+uniform bool glazed_loader;
 uniform bool two_door;
 uniform bool orange_registration;
 uniform sampler2D registration_plate : source_color, filter_linear_mipmap, repeat_disable;
@@ -353,6 +354,48 @@ void fragment() {
 		}
 	}
 
+	if (glazed_loader) {
+		vec3 cab = origin + local * span;
+		float width = abs(cab.x);
+		if (width < .79 && cab.z < -3.92 && cab.y > 1.21 && cab.y < 1.68) {
+			// Horizontal grille slats follow the shallow bow of the truck nose.
+			vec2 edge = abs(cab.xy - vec2(.015,1.437)) - vec2(.71,.151);
+			float rim = length(max(edge,vec2(0.0)));
+			float row = fract((cab.y-1.437)/.061);
+			float rib = smoothstep(.18,.35,row)*(1.0-smoothstep(.55,.78,row));
+			float brace = 1.0-smoothstep(.008,.015,abs(abs(cab.x-.015)-.38));
+			float paint_weight = 1.0-smoothstep(.039,.052,rim);
+			float value = .009+.025*max(rib,brace)+.028*rib*smoothstep(.39,.55,row);
+			ALBEDO = mix(ALBEDO,vec3(OUTPUT_IS_SRGB ? sqrt(value) : value),paint_weight);
+			ROUGHNESS = mix(ROUGHNESS,.54,paint_weight);
+			NORMAL_MAP_DEPTH *= 1.0-paint_weight;
+			vec3 outward = vec3(.12*cab.x,.24*rib,-1.0);
+			NORMAL = normalize(mix(NORMAL,mat3(VIEW_MATRIX * MODEL_MATRIX)*outward,paint_weight));
+		}
+		if (width < 1.08 && cab.z < -3.88 && cab.y > 1.79 && cab.y < 2.0) {
+			// A pressed scuttle below the two parked blades.
+			float lip = 1.925 + .012 * width * width;
+			float band = smoothstep(lip-.005,lip+.005,cab.y);
+			float weight = smoothstep(1.79,1.825,cab.y)*(1.0-smoothstep(1.0,1.08,width));
+			vec3 scuttle = mix(vec3(.115,.44,.085),vec3(.024,.031,.033),band);
+			ALBEDO = mix(ALBEDO,OUTPUT_IS_SRGB ? sqrt(scuttle) : scuttle,weight);
+			ROUGHNESS = mix(ROUGHNESS,.43+.19*band,weight);
+			NORMAL_MAP_DEPTH *= 1.0-weight;
+			vec3 outward = vec3(.11*cab.x,.30*band,-1.0);
+			NORMAL = normalize(mix(NORMAL,mat3(VIEW_MATRIX * MODEL_MATRIX)*outward,weight));
+		}
+		if (width < 1.09 && cab.z < -3.79 && cab.y > 2.72) {
+			float shade = 1.0-smoothstep(2.879,2.89,cab.y+.022*width*width);
+			shade *= 1.0-smoothstep(1.02,1.09,width);
+			float marker = 1.0-smoothstep(.011,.016,length(max(abs(vec2(width-.89,cab.y-2.794))-vec2(.064,.009),vec2(0.0))));
+			vec3 visor = mix(vec3(.029,.033,.043),vec3(.78,.8,.82),marker);
+			ALBEDO = mix(ALBEDO,OUTPUT_IS_SRGB ? sqrt(visor) : visor,shade);
+			ROUGHNESS = mix(ROUGHNESS,.36,shade);
+			NORMAL_MAP_DEPTH *= 1.0-shade;
+			vec3 outward = vec3(.11*cab.x,.19,-1.0);
+			NORMAL = normalize(mix(NORMAL,mat3(VIEW_MATRIX * MODEL_MATRIX)*outward,shade));
+		}
+	}
 	if (two_door && local.z < .09 && x < .46) {
 		// Ten horizontal radiator slats over five recessed supports.
 		vec2 grille = (origin.xy + local.xy * span.xy - vec2(.003,.730)) / vec2(.895,.269);

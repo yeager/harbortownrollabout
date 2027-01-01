@@ -1100,6 +1100,7 @@ static func _body_finish(key: String, mesh: MeshInstance3D, mat: StandardMateria
 	if conversion_van or key == "red":
 		coating.set_shader_parameter("skyline", load("res://environment/portland_landing_pad.exr"))
 	coating.set_shader_parameter("white_roadster", key == "roadster" and mesh.name == &"White roadster")
+	coating.set_shader_parameter("glazed_loader", glazed_loader)
 	coating.set_shader_parameter("two_door", key == "car1w" and mesh.name == &"Classic two-door")
 	coating.set_shader_parameter("blue_coupe",key=="muscleb")
 	coating.set_shader_parameter("black_coupe",key=="muscleh")

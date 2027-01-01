@@ -1782,6 +1782,7 @@ func check_driving(game) -> void:
 					return
 			if local_keys[run_index] == "refusev":
 				var glazed := game.local_bodies.shell.find_child("Glazed rear loader", true, false) as MeshInstance3D
+				assert((game.local_bodies.finish.get_shader_parameter("glazed_loader") == true) == (glazed != null))
 				if glazed and (not check_glazed_loader(game, glazed) or not local_wheels_clear(game, true, true)):
 					printerr("Check rear loader glazing, cab interior and lift clearance")
 					quit(1)

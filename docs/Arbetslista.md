@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Refit the green rear loader cab](model-reviews/local-bodies.md#rear-loader-wipers-and-visor). Check the windscreen, lights, steering and bin collection.
 - [x] [Stop updating 69 hidden fire-engine seams](test-reviews/fire-shutter-seams-20261214.md#transform-notifications-while-driving). Verify locker operation, contact, CPU time in both orders and matching renders.
 - [x] [Fit the roadster canvas and front plate, refinish the classic two-door](model-reviews/local-bodies.md#roadster-canvas-and-two-door-trim) and separate the fastback registration.
 - [x] [Reject dispenser occluders](model-reviews/fuel-station.md#rejected-internal-dispenser-occluders) after testing both camera sweep orders.
