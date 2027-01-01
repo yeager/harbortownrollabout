@@ -36,7 +36,7 @@ amber = material("Amber lens", (1, .185, .002), .21)
 white = material("White reflector", (.84, .89, .91), .22)
 
 
-def box(mat, pos, size, bevel=0, tilt=0):
+def box(mat, pos, size, bevel=0, tilt=0, segments=2):
     bm = groups[mat]
     verts = bmesh.ops.create_cube(bm, size=1)["verts"]
     transform = Matrix.Translation(pos) @ Matrix.Rotation(tilt, 4, 'Y')
@@ -44,7 +44,7 @@ def box(mat, pos, size, bevel=0, tilt=0):
         v.co = transform @ Vector([a*b for a, b in zip(v.co, size)])
     if bevel:
         edges = {e for v in verts for e in v.link_edges}
-        bmesh.ops.bevel(bm, geom=list(edges), offset=bevel, segments=2, affect='EDGES')
+        bmesh.ops.bevel(bm, geom=list(edges), offset=bevel, segments=segments, affect='EDGES')
 
 
 def disc(mat, pos, radius, depth, axis='Y', segments=16):
@@ -71,15 +71,46 @@ def arch(mat, y, z, outer, inner, width, x=0, start=0, end=PI, count=20):
     bm.faces.new(rings[-1][::-1])
 
 
+def revolved(mat, side, y, profile, segments, vented=False):
+    """Turn (axial offset, radius) samples about the axle, outwards on either side."""
+    bm = groups[mat]
+    rings = []
+    for offset, radius in profile:
+        rings.append([bm.verts.new((side*(1.034+offset), y+radius*math.cos(angle),
+                                    .49+radius*math.sin(angle)))
+                      for angle in (i*2*PI/segments for i in range(segments))])
+    # The first and last strips of the rim span the same radii, back to front.
+    for strip, (a, b) in enumerate(zip(rings, rings[1:] if vented else rings[1:] + rings[:1])):
+        for i in range(segments):
+            if vented and strip in (0, len(rings)-2) and i % 3 == 2:
+                continue
+            face = bm.faces.new([a[i-1], a[i], b[i], b[i-1]])
+            face.smooth = True
+    if vented:
+        # Connect the two lips of each opening with flat walls between the lugs.
+        for i in range(2, segments, 3):
+            back = [rings[0][i-1], rings[0][i], rings[1][i], rings[1][i-1]]
+            front = [rings[-1][i-1], rings[-1][i], rings[-2][i], rings[-2][i-1]]
+            for j in range(4):
+                bm.faces.new([back[j-1], back[j], front[j], front[j-1]])
+        bm.faces.new(rings[0])
+        bm.faces.new(rings[-1][::-1])
+
+
 def wheel(side, y):
-    x = side*1.034
-    disc(tire, (x, y, .49), .49, .298, 'X', 40)
-    for r, width, mat in [(.449, .32, tire), (.319, .329, steel), (.273, .337, black),
-                          (.201, .352, steel), (.102, .398, black)]:
-        disc(mat, (x, y, .49), r, width, 'X', 32)
+    # Rounded shoulders, loaded sidewall and a bead tucked under the steel lip.
+    revolved(tire, side, y, [(-.139,.299), (-.158,.421),
+                             (-.096,.49), (.102,.49), (.145,.471),
+                             (.163,.403), (.138,.299)], 28)
+    # A dished rim replaces three overlapping cylinders. Recess the rear hub.
+    depth = .161 if y > 0 else .132
+    revolved(steel, side, y, [(-.151,.183), (-.151,.249), (-.138,.312),
+                              (.166,.312), (.171,.289), (.106,.249),
+                              (depth,.183)], 24, vented=True)
+    disc(black, (side*(1.034+depth+.017), y, .49), .102, .042, 'X', 16)
     for i in range(8):
         a = i*PI/4
-        disc(steel, (side*1.211, y+.149*math.cos(a), .49+.149*math.sin(a)), .021, .04, 'X', 6)
+        disc(steel, (side*(1.034+depth+.014), y+.149*math.cos(a), .49+.149*math.sin(a)), .021, .04, 'X', 6)
     # Rotate the fender's longitudinal extrusion onto the wheel axle.
     bm = groups[yellow]
     old = set(bm.verts)
@@ -163,7 +194,7 @@ lettering("STOP",(-1.3175,1.6,1.623),.433,.135,-PI/2,white)
 box(black,(0,2.981,2.181),(.046,.039,.885))
 for side in [-1,1]:
     # Separate blade, arm and spindle on each half of the windscreen.
-    disc(black, (side*.874,2.994,1.8), .046, .069)
+    disc(black, (side*.874,2.994,1.8), .046, .069, segments=8)
     box(black, (side*.676,3.027,1.92), (.498,.021,.029), tilt=side*.54)
     box(black, (side*.559,3.041,2.032), (.851,.022,.035), tilt=side*.091)
     for i in range(5):
@@ -190,7 +221,7 @@ for end, y in [(-1,-4.865),(1,2.985)]:
         for x, mat in [(.804,amber),(1.016,red)]:
             disc(mat,(side*x,y+end*.104,2.861),.091,.045)
     for x in [-.29,0,.29]:
-        box(amber if end==1 else red,(x,y,3.198),(.109,.077,.055),.016)
+        box(amber if end==1 else red,(x,y,3.198),(.109,.077,.055),.016,segments=1)
 
 for mat, bm in groups.items():
     mesh = bpy.data.meshes.new(mat.name)

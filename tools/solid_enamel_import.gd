@@ -4,6 +4,14 @@ extends "res://tools/model_surface_import.gd"
 # Solid colour enamel uses the shell UVs. The generic triplanar colour tile
 # repeats in visible bands and metallic reflections tint downward-facing sills.
 func apply_finish(mat: StandardMaterial3D) -> void:
+	if mat.resource_name == "School yellow enamel":
+		# Keep the factory yellow. Large side panels reveal repetition in the paint tile.
+		mat.normal_enabled = true
+		mat.normal_texture = preload("res://art/surfaces/fine_grain_normal.png")
+		mat.normal_scale = .28
+		mat.uv1_scale = Vector3.ONE * 12.0
+		Surface.apply_microfinish(mat, "paint")
+		return
 	if mat.resource_name == "BWM Y5 N70i body finish":
 		# Narrow the shoulder highlight while keeping the workshop tint.
 		mat.metallic = 0.0

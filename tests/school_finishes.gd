@@ -40,5 +40,30 @@ func _initialize() -> void:
 	assert(copper.get_shader_parameter("base_metallic") * 1.75 < surfaces["Copper seam"].metallic)
 	assert(surfaces["Plinth limestone"].albedo_color.v < surfaces["Limestone"].albedo_color.v)
 	school.free()
+	check_parked_bus()
 	print("School finishes verified on all ", surfaces.size(), " imported surfaces.")
 	quit()
+
+func check_parked_bus() -> void:
+	var bus := preload("res://vehicles/school_bus.glb").instantiate()
+	var parts := bus.find_children("*", "MeshInstance3D", true, false)
+	assert(parts.size() == 8)
+	var triangles := 0
+	for part: MeshInstance3D in parts:
+		triangles += part.mesh.get_faces().size() / 3
+	assert(triangles <= 11440)
+	var enamel := bus.get_node("School yellow enamel").get_active_material(0) as StandardMaterial3D
+	assert(enamel.normal_enabled and enamel.normal_texture and enamel.roughness_texture)
+	assert(not enamel.detail_enabled)
+	for label in ["Tire rubber", "Brushed steel"]:
+		var finish := bus.get_node(label).get_active_material(0) as StandardMaterial3D
+		assert(finish.detail_enabled and finish.detail_normal and finish.roughness_texture)
+	var tires := bus.get_node("Tire rubber") as MeshInstance3D
+	var contacts := {}
+	for v: Vector3 in tires.mesh.get_faces():
+		assert(v.y >= -.001)
+		if v.y < .001:
+			contacts[Vector2(signf(v.x), signf(v.z))] = true
+	assert(contacts.size() == 4)
+	bus.free()
+	print("School bus finishes, four tire contacts and triangle budget verified.")

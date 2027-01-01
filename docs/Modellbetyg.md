@@ -133,7 +133,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Police patrol helicopter](model-reviews/autonomous-helicopters.md#police-patrol) | 70 | 65 | 65 | 65 | 65 | 75 | **65/100** |
 | [Hospital helicopter](model-reviews/autonomous-helicopters.md#cabin-glazing-and-door-seals) | 70 | 70 | 75 | 65 | 65 | 80 | **65/100** |
-| [Yellow school bus](model-reviews/school-bus.md) | 70 | 65 | 75 | 60 | 60 | 65 | **60/100** |
+| [Yellow school bus](model-reviews/school-bus.md#ventilated-wheels) | 70 | 70 | 75 | 65 | 65 | 65 | **65/100** |
 | [Sweepable autumn leaves](model-reviews/sweeper-birch.md#blade-veins) | 70 | 65 | 70 | 60 | 60 | 70 | **60/100** |
 | [Amphibious training lifebuoy](model-reviews/amphibious-lifebuoy.md) | 75 | 65 | 75 | 65 | 70 | 65 | **65/100** |
 | [Lotten rescue rings](model-reviews/lotten-lifebuoys.md) | 75 | 70 | 75 | 65 | 65 | 80 | **65/100** |
