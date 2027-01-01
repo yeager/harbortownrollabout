@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Share repeated meshes in 37 further vehicle models](test-reviews/vehicle-mesh-sharing-20270101.md#thirty-seven-further-models-compared-after-import). Imported scenes matched node for node across all 151 vehicle files, and 72 render pairs and 82 scenarios agreed. Files shrank from 98.6 to 78.5 MB.
 - [x] [Fit gutters and offset downpipes on both western courtyard houses](model-reviews/courtyard-houses.md#courtyard-roof-drainage). Check all four runs, compare eight fixed views and reuse the garden flower mesh.
 - [x] [Compare Forward+ occlusion in daylight and at night on Linux](test-reviews/forward-occlusion-linux.md). Replay three traffic segments and check saved preferences, camera clearance and the desktop default.
 - [x] [Replace the solid bulldozer hitch with a drilled clevis and finish exposed steel](model-reviews/civic-fleet.md#drawbar-and-exposed-steel). Check bore clearance, lighting, construction gameplay and six fixed views.
@@ -11,7 +12,7 @@
 - [x] [Share identical meshes in eleven vehicle models](test-reviews/vehicle-mesh-sharing-20270101.md). Files shrank from 56.2 to 40.3 MB and loaded mesh data from 39.3 to 29.2 MB with matching renders. Draw calls are unchanged.
 - [x] [Add rear cab handrails and paired work lights](model-reviews/civic-fleet.md#bulldozer-cab-and-enamel). Check the track clearance and render cost with the shared meshes.
 - [x] [Share bulldozer meshes and measure Forward+ buffer memory](test-reviews/vehicle-mesh-sharing-20270101.md#bulldozer-on-amd-linux). Verify animated tracks, blade clearance and four fixed views.
-- [ ] Apply `tools/dedupe_glb_meshes.py` to the remaining vehicle models one import script at a time, comparing renders, and measure GPU memory on the workstation.
+- [ ] Measure GPU memory and draw calls for the shared vehicle meshes on the workstation, and rebake the articulated dumper collision proxies before sharing that model.
 - [x] [Reject soil render priority 1](test-reviews/draw-order-and-small-part-trials-20270101.md#soil-render-priority-rejected). Nine sites showed no consistent gain and both winter views were slower.
 - [ ] [Test skipping sub-pixel instances in Godot NG](test-reviews/draw-order-and-small-part-trials-20270101.md#engine-skip-instances-below-a-projected-size-candidate-unpublished) on a driving route with a real GPU. Software CPU time fell 9–15% at 0.5 px with at most seven changed pixels.
 - [x] [Cull hidden geometry behind the quay kitchen](test-reviews/quay-coverage.md#ground-floor-kitchen). Check the dining room and camera entry, then time both approaches after warmup.

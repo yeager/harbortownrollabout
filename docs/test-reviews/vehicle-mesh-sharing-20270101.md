@@ -102,3 +102,27 @@ A paused town on Linux Forward+ retained its runtime fittings. Swap only the 451
 | BAAB ABBA, 48 | Rear | 19.93 → 20.08 | 20.47 → 20.63 | 6,516 → 6,155 |
 
 Compare within each process because baseline scene counts varied between launches. The van saved 348–361 calls. Front captures matched exactly. The first rear comparison changed 6,608 pixels in the background vegetation, with 6,638 changing between two consecutive shared blocks. The reverse run gave 6,571 versus 6,498. GPU time was higher from the rear in both trials. The advantages are smaller files, lower buffer use and fewer draws. Neither a gameplay FPS gain nor Windows performance is established. Both Wayland benchmarks required termination during shutdown after logging all samples.
+
+## Thirty-seven further models compared after import
+
+Base ef51de2c, rechecked unchanged on c5e0e59d. `tools/dedupe_glb_meshes.py` was applied to every remaining file in `vehicles/` with repeated primitives, except models edited elsewhere that day and the articulated dumper. 3,013 meshes now share an earlier one. The 37 files went from 98,579,620 to 78,480,240 bytes. The aircraft tug had nothing to share.
+
+Files: A-tractor, motorhome, caravan, ambulance helicopter, asphalt paver, supercar, grand tourer, camper van, classic estate, classic fastback, electric kick scooter, food truck, gullwing coupe, hooklift container, ladder truck, telehandler, motorboat, compact MPV, police minibus, police helicopter, classic cruiser, rally coupe, road roller, kebab van, tandem roller, taxi, track coupe, three tram models, tractor unit, all-terrain vehicle, wheel loader, winter tool carrier, work carrier wheels, patrol outboard and patrol radar.
+
+The articulated dumper is excluded. Its collision bake records the SHA-256 of `articulated_dumper.glb`, and `load_compound` asserts when the file changes. Rebake the proxies in the same change if that model is ever shared.
+
+### Imported scene comparison
+
+`tools/imported_vehicle_signatures.gd` writes one line per node of every imported scene in `vehicles/`: path, class, transform, visibility, shadow and LOD settings, and per surface a digest of the vertex arrays, the native LOD indices, the format and the material properties. Pinned Godot NG 26443087b, headless, after a full reimport on each side.
+
+Before and after were identical across all 151 files: 23,618 nodes and 23,211 surfaces. Many of these models use import scripts that restyle parts by name, so this confirms no shared mesh picked up another part's finish.
+
+### Renders and scenarios
+
+Eighteen drivable models from this batch were loaded through the game and rendered from four angles, 72 images per side, on llvmpipe at 960 × 760. The only differing pixels were the same two distant background patches in the quarter views, plus one background pixel in one side view. As assembled, their 6,397 mesh parts use 4,269 unique meshes instead of 5,346 and 36.8 MB of mesh data instead of 43.1 MB.
+
+82 of 91 related headless scenarios passed. Seven articulated dumper scenarios failed on the unchanged dumper model in this environment, and `rally_gauge_marks` and `vehicle_panel_stability` need a graphical display.
+
+### Limitations
+
+Software rendering on a two-core cloud machine. The non-drivable models, including the trams, helicopters, boats and rollers, were covered by the import comparison and scenarios but not by image comparison. Frame time, GPU memory and Windows were not measured.
