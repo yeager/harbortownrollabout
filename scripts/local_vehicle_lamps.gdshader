@@ -41,7 +41,8 @@ uniform float front_offset;
 uniform float second_pair;
 uniform vec2 beam_depth;
 uniform vec2 signal_depth;
-uniform vec3 beacon;
+uniform vec4 beacon;
+uniform vec2 beacon_depth;
 uniform bool amber_beacon;
 uniform bool retract_hitch;
 uniform bool pickup_lamps;
@@ -601,8 +602,10 @@ void fragment() {
 		}
 		if (lamps.z*side > 0.0 && local.z > signal_depth.x && local.z < signal_depth.y) {
 			vec2 signal_uv = (vec2(lateral,local.y)-front_glass)/vec2(0.039,striped_fastback ? .028 : .011);
-			if (dot(signal_uv,signal_uv) < 1.0) {
-				EMISSION = vec3(2.5,0.83,0.02);
+			float radius_sq = dot(signal_uv,signal_uv);
+			if (radius_sq < 1.0) {
+				float coverage = 1.0 - smoothstep(.52,1.0,radius_sq);
+				EMISSION = mix(EMISSION,vec3(3.0,1.0,.02)*(1.0-.4*radius_sq),coverage);
 			}
 		}
 	}
@@ -657,8 +660,21 @@ void fragment() {
 		if ((cab || rear) && abs(point.x) > 0.30 && base.b > base.r * 1.18 && base.b > base.g * 1.10) {
 			EMISSION = vec3(0.04, 0.5, 4.0);
 		}
-	} else if (local.z < beacon.z && abs(x-beacon.x)<0.10 && abs(local.y-beacon.y)<0.023
-			&& flash) {
-		EMISSION = amber_beacon ? vec3(3.0,1.3,0.02) : vec3(0.04,0.5,4.0);
+	} else if (local.z > beacon_depth.x && local.z < beacon_depth.y) {
+		// The tractor shell is offset relative to its two beacon stalks.
+		float across = amber_beacon ? abs(side + .039) : x;
+		vec2 lens = (vec2(across, local.y) - beacon.xy) / beacon.zw;
+		float rim = length(max(abs(lens) - vec2(.78,.60), vec2(0.0)) / vec2(.22,.40));
+		if (rim < 1.0) {
+			float glass = 1.0 - smoothstep(.5,1.0,rim);
+			vec3 beacon_color = amber_beacon ? vec3(.95,.28,.012) : vec3(.015,.16,.68);
+			ALBEDO = mix(ALBEDO, beacon_color, glass * .68);
+			ROUGHNESS = .18;
+			if (flash) {
+				float cell = fract(lens.x * 2.5 + .5) - .5;
+				float core = max(0.0,1.0 - cell*cell*5.0 - lens.y*lens.y*1.6);
+				EMISSION = glass * (beacon_color * (1.45 + 3.0*core) + vec3(.5*core*core));
+			}
+		}
 	}
 }

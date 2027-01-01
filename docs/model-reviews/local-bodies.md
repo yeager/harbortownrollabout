@@ -1251,3 +1251,11 @@ Godot NG 26443087b on Linux Compatibility, isolated vehicles at 960 × 760 on ll
 The steering rake test checks the normal of the hub and rays from all three spoke centres into the imported hub and rim, requiring at least 3 mm engagement at each joint in the active and parked cars. The closed surface test retained 148 culled and 55 double-sided surfaces. Gallery checks cover the grouped geometry within 0.5 mm, materials, hub visibility and restoration across exterior, cockpit and exterior again.
 
 The full local gallery run passed all 44 drivable choices from the picture menu, including steering, braking and reverse.
+
+## Fitted warning lights
+
+The [rescue pumper](https://salabrand.se/slackraddningsbil-typ-bas-4-levererad-till-ornskoldsviks-raddningstjanst/) and [cab tractor](https://www.fendt.com/at/landmaschinen/traktoren/fendt-700-vario-gen6) are visual references. The individual shell housings determine the placement. Five bounded lens masks replace the open depth ranges. This moves the pumper lights down to the actual visor lamps, removes stray blue illumination behind the ladder cab and accounts for the tractor's asymmetric shell. Segmented emitters use the same material and phase. Common front indicators fade at their edges. Separate host position lamps now supply the fitted red lens when the brake circuit is dark.
+
+![Original front and rear on the left, revised pair on the right](../verification/fitted-warning-lights.jpg)
+
+Linux NG 26443087b, Radeon Compatibility. Rows show the rescue pumper, US engine, patrol SUV, tractor and ladder truck. OpenCV differences covered 63 image pairs across seven bodies with fixed front, rear and elevated cameras. At 480×380, front roof crops had zero bright warning pixels when off, 51–238 per side in steady mode and only the selected half lit in the sampled alternating phase. The first tractor pass mirrored the offset and failed this check. The gallery driving test passed all 44 fitted options with day and night tail energy checks. The five masks, medical van and roadside carrier also passed both phases, steady, calm and off. No rating increase for this pass. Individual turn lens positions still need review, particularly on the open tractor.

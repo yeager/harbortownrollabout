@@ -251,6 +251,9 @@ func check_local_headlights(game) -> void:
 		game.time_mode = 1 if night else 0
 		game._update_daylight(0)
 		game.local_bodies.update(game)
+		var tail: Vector4 = game.local_bodies.finish.get_shader_parameter("lamps")
+		if not is_equal_approx(tail.x, .75 if night else .18):
+			local_failure(game, "fitted rear position lights must follow daylight, got %s" % tail.x)
 		var beam_energy: float = game.local_bodies.finish.get_shader_parameter("front_beam")
 		if (beam_energy > 0) != night or not game.headlights.all(
 				func(beam: SpotLight3D): return beam.is_visible_in_tree() == night and (beam.light_energy > 0) == night):
@@ -373,7 +376,7 @@ func check_permanent_shell(host: Node3D, shell: Node3D) -> void:
 	assert(hidden > 0 and live > 0)
 
 
-func check_roadside_flash(game, finish: ShaderMaterial) -> bool:
+func check_warning_flash(game, finish: ShaderMaterial) -> bool:
 	var carrier := game.local_bodies.shell.find_child("Roadside carrier", true, false) as MeshInstance3D
 	var board: ShaderMaterial
 	if carrier:
@@ -427,7 +430,7 @@ func check_roadside_flash(game, finish: ShaderMaterial) -> bool:
 			printerr("Roadside warning board out of sync in ", state)
 			matched = false
 		if lamps.w != {"off":0, "left":-1, "right":1, "steady":2, "calm":2}[state]:
-			printerr("Incorrect roadside warning lamps in ", state)
+			printerr("Incorrect fitted warning lamps in ", state)
 			matched = false
 	game.lights_on = prior_lights
 	game.steady_player_lights = prior_steady
@@ -2052,7 +2055,12 @@ func check_driving(game) -> void:
 					printerr("Classic sedan confused parking lamps and headlights")
 					quit(1)
 					return
-			if roadside and not check_roadside_flash(game, finish):
+			var has_beacon := local_keys[run_index] in ["gtpy", "fire", "fireiq", "redg9", "patrol"]
+			if has_beacon:
+				var window: Vector2 = finish.get_shader_parameter("beacon_depth")
+				assert(window.x > 0 and window.y > window.x and window.y - window.x < .1)
+				assert(finish.get_shader_parameter("amber_beacon") == (local_keys[run_index] == "gtpy"))
+			if (roadside or has_beacon or local_keys[run_index] == "medkl") and not check_warning_flash(game, finish):
 				quit(1)
 				return
 			var prior_night: float = game.last_night

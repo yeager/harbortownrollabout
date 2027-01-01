@@ -1126,12 +1126,22 @@ static func _body_finish(key: String, mesh: MeshInstance3D, mat: StandardMateria
 		"gtpy":Vector2(.29,.375), "rtea":Vector2(.32,.40),
 		"refusev":Vector2(-.01,.035),
 	}.get(key,Vector2(-.01,.15)))
+	# Lens centre and half-size in mirrored shell coordinates. Restrict
+	# depth so the front optics cannot illuminate equipment behind them.
 	coating.set_shader_parameter("beacon",{
-		"fire": Vector3(.49,.836,.26),
-		"fireiq": Vector3(.53,.69,.32), "patrol": Vector3(.45,.982,.66),
-		"redg9": Vector3(.665,.88,.25),
-		"gtpy": Vector3(.55,.965,.8),
-	}.get(key,Vector3.ZERO))
+		"fire": Vector4(.585,.797,.052,.012),
+		"fireiq": Vector4(.53,.69,.085,.014),
+		"patrol": Vector4(.45,.982,.103,.015),
+		"redg9": Vector4(.55,.875,.054,.015),
+		"gtpy": Vector4(.62,.984,.043,.014),
+	}.get(key,Vector4.ZERO))
+	coating.set_shader_parameter("beacon_depth",{
+		"fire": Vector2(.025,.083),
+		"fireiq": Vector2(.08,.14),
+		"patrol": Vector2(.57,.655),
+		"redg9": Vector2(.04,.095),
+		"gtpy": Vector2(.67,.71),
+	}.get(key,Vector2.ZERO))
 	coating.set_shader_parameter("amber_beacon",key=="gtpy")
 	return coating
 
@@ -1319,7 +1329,13 @@ func update(game) -> void:
 	var beacon := 0.0
 	if game.lights_on:
 		beacon = 2.0 if game.calm_mode or game.steady_player_lights else (1.0 if int(game.light_phase*2.0)%2 else -1.0)
-	var lamps := Vector4(game.player_brake_lens.emission_energy_multiplier if game.player_brake_lens else 0.0,
+	# A fitted tail lens combines both circuits even on hosts with separate optics.
+	var stop: StandardMaterial3D = game.player_brake_lens
+	var tail := stop.emission_energy_multiplier if stop else 0.0
+	if stop and tail == 0.0 and stop.has_meta(&"position_lamp"):
+		var position: StandardMaterial3D = stop.get_meta("position_lamp")
+		tail = position.emission_energy_multiplier
+	var lamps := Vector4(tail,
 			game.reverse_lens.emission_energy_multiplier if game.reverse_lens else 0.0,
 			game.driven_turn_signals.visible_direction,beacon)
 	if lamps != last_lamps:
