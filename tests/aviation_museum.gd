@@ -114,7 +114,7 @@ func verify() -> void:
 			printerr("Wrong fuselage clearance under the nose of ", title)
 			quit(1)
 			return
-		if index < 3:
+		if index < 3 and not plane.has_node("Measured airframe"):
 			var tire_count := 0
 			for part: MeshInstance3D in plane.find_children("*", "MeshInstance3D", false, false):
 				var tire := part.mesh as CylinderMesh
@@ -187,6 +187,30 @@ func verify() -> void:
 	var fitted := twin.has_node("Measured airframe")
 	var local_path: String = game.local_bodies.folder
 	assert(fitted == (not local_path.is_empty() and FileAccess.file_exists(local_path.path_join("museum_twin.glb"))))
+	for spec in [["Douglas DC-3","museum_transport",Vector3(28.96,5.16,19.66)],
+			["P-51 Mustang","museum_mustang",Vector3(11.28,4.08,9.83)],["Spitfire","museum_spitfire",Vector3(11.23,3.02,9.12)]]:
+		var exhibit := museum.get_node(spec[0]) as Node3D
+		var mounted := exhibit.get_node_or_null("Measured airframe") as Node3D
+		assert((mounted != null) == (not local_path.is_empty() and FileAccess.file_exists(local_path.path_join(spec[1]+".glb"))))
+		if not mounted:
+			continue
+		assert(not exhibit.has_node("Fuselage"))
+		var shell := mounted.find_children("*","MeshInstance3D",true,false)[0] as MeshInstance3D
+		assert(shell.get_aabb().size.distance_to(spec[2]) < .005)
+		var contacts := {}
+		var tips: Array[Vector3] = []
+		for cable: MeshInstance3D in museum.find_children("Suspension cable %s *" % spec[0],"MeshInstance3D",false,false):
+			tips.append(exhibit.to_local(cable.to_global(Vector3.BACK * cable.get_aabb().end.z)))
+		for vertex: Vector3 in shell.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			var point := exhibit.to_local(shell.to_global(vertex))
+			if point.y < .005:
+				contacts[0 if point.z > 1 else signi(roundi(point.x))] = true
+			for i in range(tips.size()-1,-1,-1):
+				if point.distance_to(tips[i]) < .001:
+					tips.remove_at(i)
+		assert(tips.is_empty())
+		if spec[0] != "Spitfire":
+			assert(contacts.has_all([-1,0,1]))
 	var rotors: Array[MeshInstance3D] = []
 	for child in twin.get_children():
 		if child.name != &"Wing markings" and child is MeshInstance3D and child.mesh is ArrayMesh and child.mesh.surface_get_material(0) is StandardMaterial3D \
@@ -219,31 +243,33 @@ func verify() -> void:
 	else:
 		assert(not twin.has_node("Tyre shadows"))
 	var dc3: Node3D = museum.get_node("Douglas DC-3")
-	var cabin: MeshInstance3D = dc3.get_node("Passenger windows")
-	var hull: MeshInstance3D = dc3.get_node("Fuselage")
-	assert(cabin.mesh.get_surface_count() == 2)
-	var skin := hull.mesh.get_faces()
-	var panes := {}
-	for vertex: Vector3 in cabin.mesh.surface_get_arrays(1)[Mesh.ARRAY_VERTEX]:
-		var point := hull.to_local(cabin.to_global(vertex))
-		var direction := Vector3.RIGHT * signf(point.x)
-		var origin := Vector3(0, point.y, point.z)
-		var hit := false
-		for i in range(0, skin.size(), 3):
-			var contact = Geometry3D.ray_intersects_triangle(origin, direction, skin[i], skin[i+1], skin[i+2])
-			if contact != null:
-				var offset := direction.dot(point - contact)
-				assert(offset > 0.0 and offset < .008, "Glazing must sit against the skin")
-				hit = true
-				break
-		assert(hit)
-		var slot := roundi((point.z + 2.21) / .49)
-		assert(slot in range(8))
-		panes[Vector2i(signi(int(direction.x)), slot)] = true
-	assert(panes.size() == 16)
+	if not dc3.has_node("Measured airframe"):
+		var cabin: MeshInstance3D = dc3.get_node("Passenger windows")
+		var hull: MeshInstance3D = dc3.get_node("Fuselage")
+		assert(cabin.mesh.get_surface_count() == 2)
+		var skin := hull.mesh.get_faces()
+		var panes := {}
+		for vertex: Vector3 in cabin.mesh.surface_get_arrays(1)[Mesh.ARRAY_VERTEX]:
+			var point := hull.to_local(cabin.to_global(vertex))
+			var direction := Vector3.RIGHT * signf(point.x)
+			var origin := Vector3(0, point.y, point.z)
+			var hit := false
+			for i in range(0, skin.size(), 3):
+				var contact = Geometry3D.ray_intersects_triangle(origin, direction, skin[i], skin[i+1], skin[i+2])
+				if contact != null:
+					var offset := direction.dot(point - contact)
+					assert(offset > 0.0 and offset < .008, "Glazing must sit against the skin")
+					hit = true
+					break
+			assert(hit)
+			var slot := roundi((point.z + 2.21) / .49)
+			assert(slot in range(8))
+			panes[Vector2i(signi(int(direction.x)), slot)] = true
+		assert(panes.size() == 16)
 	var mustang: Node3D = museum.get_node("P-51 Mustang")
 	for side in [-1, 1]:
-		var beside := mustang.to_global(Vector3(side * 4.5, 0, -1.4))
+		var leading_edge := -2.35 if mustang.has_node("Measured airframe") else -1.4
+		var beside := mustang.to_global(Vector3(side * 4.5, 0, leading_edge))
 		beside.y = game._foot_height(beside.x, beside.z)
 		var under := mustang.to_global(Vector3(side * 4.5, 0, 0))
 		under.y = game._foot_height(under.x, under.z)
@@ -446,4 +472,8 @@ func check_jet_fittings(museum: Node3D) -> void:
 			var anchor := trainer.to_local(cable.to_global(Vector3.BACK * cable.get_aabb().end.z))
 			assert(absf(anchor.y - top) < .001)
 			assert(Geometry2D.is_point_in_polygon(Vector2(absf(anchor.x), anchor.z), outline))
-	assert(count == (9 if museum.get_node("Mosquito").has_node("Measured airframe") else 10) and exhausts == 2)
+	var measured := 0
+	for title in ["Mosquito", "P-51 Mustang", "Spitfire", "Douglas DC-3"]:
+		if museum.get_node(title).has_node("Measured airframe"):
+			measured += 1
+	assert(count + measured == 10 and exhausts == 2)

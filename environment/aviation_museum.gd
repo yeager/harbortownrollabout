@@ -129,6 +129,8 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 	plane.position = at
 	plane.rotation.y = yaw
 	add_child(plane)
+	if kind in [Aircraft.MUSTANG, Aircraft.SPITFIRE, Aircraft.DC3] and _fit_aircraft(plane, kind):
+		return
 	if kind == Aircraft.MOSQUITO and _fit_twin_exhibit(plane):
 		_ground_plaque(title, plane.position + Vector3(-.55, .78, -6.46), deg_to_rad(43.0))
 		return
@@ -301,18 +303,9 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 				_rod("Propeller tip", origin+radial*1.05, origin+radial*1.23, .14, accent,plane)
 	if elevated:
 		plane.rotation.z = .10 if yaw > 0 else -.13
-		var label_position := Vector3(at.x, 5.55, 16.91)
-		_box("Suspended exhibit sign", Vector3(5.12,.75,.10), label_position, Color("#203a50"))
-		_sign(title,label_position-Vector3(0,0,.065),.010,4.8)
 		var wing_top := wing_height + .11
 		var anchors := [Vector3(-2,wing_top,-.30), Vector3(2,wing_top,-.30), Vector3(0,body_y+.24,2.3)]
-		for index in anchors.size():
-			var anchor := to_local(plane.to_global(anchors[index]))
-			var beam_z: float = ROOF_BEAM_Z[0]
-			for z: float in ROOF_BEAM_Z:
-				if absf(z - anchor.z) < absf(beam_z - anchor.z):
-					beam_z = z
-			_rod("Suspension cable %s %d" % [title, index], anchor, Vector3(anchor.x,ROOF_BEAM_HEIGHT - .17,beam_z), .035, steel, self)
+		_suspend(plane, anchors, steel)
 	else:
 		var track := 2.22 if twin_prop else 1.53
 		var main_z := .58 if is_jet else -.95
@@ -331,6 +324,79 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 			plaque.x -= signf(at.x) * .55
 			plaque_yaw = signf(at.x) * deg_to_rad(60.0)
 		_ground_plaque(title, plaque, plaque_yaw)
+
+
+func _suspend(plane: Node3D, anchors: Array, steel: Color) -> void:
+	var title := String(plane.name)
+	var at := plane.position
+	var label_position := Vector3(at.x, 5.55, 16.91)
+	_box("Suspended exhibit sign", Vector3(5.12,.75,.10), label_position, Color("#203a50"))
+	_sign(title,label_position-Vector3(0,0,.065),.010,4.8)
+	for index in anchors.size():
+		var anchor := to_local(plane.to_global(anchors[index]))
+		var beam_z: float = ROOF_BEAM_Z[0]
+		for z: float in ROOF_BEAM_Z:
+			if absf(z - anchor.z) < absf(beam_z - anchor.z):
+				beam_z = z
+		_rod("Suspension cable %s %d" % [title, index], anchor, Vector3(anchor.x,ROOF_BEAM_HEIGHT - .17,beam_z), .035, steel, self)
+
+
+func _fit_aircraft(plane: Node3D, kind: Aircraft) -> bool:
+	var suspended := kind == Aircraft.SPITFIRE
+	var key := "museum_spitfire" if suspended else "museum_mustang"
+	var expected := Vector3(11.23,3.02,9.12) if suspended else Vector3(11.28,4.08,9.83)
+	if kind == Aircraft.DC3:
+		key = "museum_transport"
+		expected = Vector3(28.96,5.16,19.66)
+	var airframe: Node3D = city.local_bodies._load_shell(key)
+	if not airframe:
+		return false
+	var body := airframe.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	if body.get_aabb().size.distance_to(expected) > .005:
+		airframe.free()
+		return false
+	airframe.name = "Measured airframe"
+	plane.add_child(airframe)
+	if suspended:
+		plane.position = Vector3(-8.9,5.7,-1.7)
+		plane.rotation.y = -.22
+		plane.rotation.z = -.13
+		# Attachment points sampled on the two upper wing skins and rear fuselage.
+		_suspend(plane, [Vector3(-2.03662,1.14858,-1.74074), Vector3(2.00762,1.15448,-1.77437),
+				Vector3(.00612,1.85818,1.47339)], Color("#839198"))
+		return true
+
+	plane.position.y = -.013
+	if kind == Aircraft.DC3:
+		plane.position.x = -32.7
+		_add_exhibit_bounds(plane, plane.global_transform * AABB(Vector3(-1.27,-.15,-9.83),Vector3(2.54,5.32,19.66)))
+		_add_exhibit_bounds(plane, plane.global_transform * AABB(Vector3(-3.95,-.15,6.7),Vector3(7.9,3.5,2.9)))
+		for side in [-1,1]:
+			_add_exhibit_bounds(plane, plane.global_transform * AABB(Vector3(side*3.3-1.78,-.15,-7.16),Vector3(3.56,4.85,5.4)))
+		_register_fitted_wings(plane, [Vector2(0,-4.88),Vector2(6,-4.47),Vector2(13.9,-3.22),
+				Vector2(14.48,-2.62),Vector2(14.48,-1.89),Vector2(4,-.54),Vector2(0,-.52)])
+		_ground_plaque(String(plane.name), plane.position + Vector3(0,.793,-12), 0)
+		return true
+	_add_exhibit_bounds(plane, plane.global_transform * AABB(Vector3(-.69,-.15,-4.92),Vector3(1.38,4.24,9.84)))
+	_add_exhibit_bounds(plane, plane.global_transform * AABB(Vector3(-1.75,-.15,-4.75),Vector3(3.50,4.24,.59)))
+	_add_exhibit_bounds(plane, plane.global_transform * AABB(Vector3(-2.08,-.15,3.33),Vector3(4.16,2.4,1.14)))
+	_register_fitted_wings(plane, [Vector2(0,-2.62), Vector2(1.96,-2.62), Vector2(2.38,-1.97),
+			Vector2(5.62,-1.32), Vector2(5.64,.08), Vector2(0,.29)])
+	_ground_plaque(String(plane.name), plane.position + Vector3(.55,.793,-5.7), deg_to_rad(-60))
+	return true
+
+
+func _register_fitted_wings(plane: Node3D, outline: Array[Vector2]) -> void:
+	for side in [-1,1]:
+		var points := PackedVector2Array()
+		var bounds := AABB(plane.global_position, Vector3.UP*2.7)
+		for point in outline:
+			var world := plane.to_global(Vector3(side * point.x, -.15, point.y))
+			points.append(Vector2(world.x,world.z))
+			bounds = bounds.expand(world)
+		_add_exhibit_bounds(plane, bounds)
+		city.walking_obstacle_outlines[bounds] = points
+
 
 
 func _ground_plaque(title: String, plaque: Vector3, plaque_yaw: float) -> void:

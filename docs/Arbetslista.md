@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit three more Tripo aircraft](model-reviews/local-bodies.md#tripo-aircraft) alongside the Mosquito and keep unmatched exhibits. Check full, partial and stock installations.
+- [ ] Correct the generated aircraft codes and inspect wing seams, cockpit glazing and propeller tips. Identify the remaining three downloads before replacing more exhibits.
 - [x] [Review all ten museum aircraft](model-reviews/aviation-airframes.md). Seat the SK 60 exhausts and wing cables, contain the Viggen markings and draw each painted pair in one surface. Check both stock and fitted twins.
 - [ ] Rework the Viggen and Draken proportions and east apron layout together. Preserve access to both signs, wing clearance, the visitor path and nearby roads.
 - [x] [Correct aviation museum sheet spacing](model-reviews/aviation-windows.md#corrected-sheet-spacing). Check both wall trims, moving views and the imported atlas.

@@ -2,7 +2,7 @@
 
 The Linux source launcher uses the reviewed runtime models and menu portraits in [vehicle_bodies](../../vehicle_bodies) on a normal launch. Set `HARBORTOWN_VEHICLE_BODIES` to an absolute directory to test a different set, or to an empty string to disable it. Explicit command lines and tests opt in through that variable. The directory uses `.gdignore` because the runtime decodes the files directly. Exported games keep the stock models. Original downloads, private project links and working files stay outside Git.
 
-The 48 game-ready Tripo models comprise 44 road bodies shared across 45 choices, two helicopter bodies, the combine and a museum aircraft. The 45 road portraits include a separate police SUV view. The conversion retains generated-content provenance and uses generic node names in place of source UUIDs. The roadside carrier and museum twin had non-unit vertex normals. After normalization, the Khronos validator reported zero errors across all 48 models. For 41 models it warns that the renderer generates tangents for the normal maps. Check shading again before changing rendering backends.
+The 51 game-ready Tripo models comprise 44 road bodies shared across 45 choices, two helicopter bodies, the combine and four museum aircraft. The 45 road portraits include a separate police SUV view. The conversion retains generated-content provenance and uses generic node names in place of source UUIDs. The roadside carrier and museum twin had non-unit vertex normals. After normalization, the Khronos validator reported zero errors across the original 48 models. For 41 of those models it warns that the renderer generates tangents for the normal maps. Check shading again before changing rendering backends.
 
 ## Replacement cards
 
@@ -31,6 +31,9 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 
 | Key and reference | Shape | Detail | Colour | Material | Likeness | Integration | Score | Change and remaining work |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
+| [museum_mustang](#tripo-aircraft) | 82 | 76 | 75 | 69 | 73 | 82 | 69 | The scoop, spinner and exhausts read clearly. Refine the lettering and reflective skin. |
+| [museum_spitfire](#tripo-aircraft) | 80 | 75 | 74 | 68 | 72 | 81 | 68 | The elliptical tips and glazing improve the silhouette. The markings disagree between sides. |
+| [museum_transport](#tripo-aircraft) | 74 | 68 | 70 | 65 | 62 | 79 | 62 | Check the mismatched registrations, narrow windows and outer wing taper. |
 | [museum_twin](#twin-engine-exhibit) | 81 | 70 | 72 | 66 | 74 | 82 | 66 | Refine the cloudy canopy, uneven wing seams and distorted fuselage markings. |
 | [roadster](#roadster-coupe-and-a-tractor) | 78 | 75 | 80 | 71 | 66 | 83 | 66 | [Bound the roof opening and centred the front plate](#roadster-canvas-and-two-door-trim). Mixed front and rear styling and a small rear window remain. |
 | [yellow](#roadster-coupe-and-a-tractor) | 82 | 74 | 72 | 68 | 77 | 84 | 68 | Soft side mouldings and pale highlights. Refine the metallic finish. |
@@ -79,6 +82,30 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [muscleb](https://www.autoevolution.com/news/this-1972-chevy-nova-underwent-a-full-restoration-will-sneak-up-on-you-with-mystery-v8-223551.html) | 80 | 76 | 80 | 67 | 78 | 78 | 67 | [Fitted grille and lamps](#blue-coupe-optics). Recut the arches, fitted stamped wheels and separated enamel from chrome. Blend the old flare texture and check exhaust alignment. |
 | [muscleh](https://www.mecum.com/lots/1159512/1977-pontiac-trans-am-se/) | 82 | 79 | 78 | 68 | 80 | 78 | 68 | [Rebuilt the scoop and reduced glass glare](#black-coupe-scoop). The panes remain opaque. Clean up the seal and pillars. |
 | [truck2](https://classiccardb.com/ford/251140-1956-ford-f100-custom-cab-big-window-original-owner-ca-survivor-034-barn-find-034.html) | 79 | 78 | 78 | 68 | 76 | 84 | 68 | [Glazed cab, steel wheels and pressed tailgate](#short-wheelbase-pickup). Blend the tailgate finish and refine the grille. |
+
+### Tripo aircraft
+
+[Installed comparison](../verification/aviation-tripo.jpg) in the source game on Linux. Use the normal local launcher. Each fitted airframe replaces its entire stock exhibit independently. The procedural version remains available for absent assets and export builds. The existing fitted Mosquito stays in place. The other six aircraft retain their original displays.
+
+| Source export | Reference for span × height × length in metres | Triangles |
+| --- | --- | ---: |
+| P-51 Mustang | [Tennessee Museum of Aviation](https://www.tnairmuseum.com/aircraft/north-american-p-51d-mustang/) 11.28 × 4.08 × 9.83 | 31,992 |
+| Spitfire fighter plane | [Italian Air Force, Mk V](https://www.aeronautica.difesa.it/en/2023/05/26/spitfire-v-ix/) 11.23 × 3.02 × 9.12 | 31,998 |
+| Vintage airplane | [Smithsonian DC-3](https://artsandculture.google.com/asset/douglas-dc-3/gAHR5B_oYMDm-w?hl=en) 28.96 × 5.16 × 19.66 from imperial dimensions | 31,982 |
+
+The silver twin matches the DC-3 family in wing layout and cabin profile. [VH-AFA photographs](https://edcoatescollection.com/ac1/austa/VH-AFA.html) support that interpretation. The generated codes do not establish an individual airframe. The four-engine bomber, swept jet with rear stabilizers and second unconfirmed propeller fighter have no confirmed matches.
+
+Converted local Tripo review meshes with meshoptimizer, protecting UV seams and extrema. Retained provenance and reduced textures to 2048 pixels. Corrected the Mustang tailwheel by 38 mm and pitched the DC-3 onto its tailwheel before fitting the outer wing span. All three pass Khronos validation with one generated-tangent warning each. Bob reports zero boundary edges but 272, 75 and 560 non-manifold edges respectively. The displays use separate walking outlines.
+
+The pinned aviation museum scenario passed with stock, mixed and complete local assets. It checks fitted dimensions, three tyre contacts on each parked model, cable endpoints on the suspended mesh, exhibit separation and visitor routes. West wall clearance is 2.20 m and minimum suspended clearance is 5.58 m.
+
+The picture uses software OpenGL. The timing check used the integrated Radeon on Linux with Compatibility at 960 × 760. A paused daylight scene alternated all three replacements against stock in matching moving views. After one warm-up pair, each median uses four 48-frame blocks per version with 16 settling frames per switch. Other GPU activity and large timing swings limit the comparison. Draw calls fell but GPU time increased in each view. Repeat under isolated load before drawing FPS conclusions.
+
+| View | Draw calls | Wall ms/frame | GPU ms/frame |
+| --- | ---: | ---: | ---: |
+| Mustang | 1069.25 → 967.62 | 38.87 → 43.84 | 12.43 → 13.89 |
+| Spitfire | 859.75 → 760.00 | 36.17 → 34.61 | 11.22 → 13.81 |
+| DC-3 | 583.78 → 474.91 | 28.52 → 37.91 | 8.05 → 10.97 |
 
 ### Twin-engine exhibit
 
