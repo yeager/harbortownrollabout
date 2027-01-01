@@ -15226,8 +15226,9 @@ func _add_building_occluders() -> int:
 		ward.add_child(core)
 		count += 1
 	var police_facade := get_node_or_null("Polisstationen/Polisstation/Facade") as MeshInstance3D
-	var include_police := police_facade != null and "--police-occluder" in OS.get_cmdline_user_args()
-	if include_police:
+	var args := OS.get_cmdline_user_args()
+	var police_default: bool = OS.has_feature("linux") and graphics_quality.renderer == "gl_compatibility"
+	if police_facade and "--no-police-occluder" not in args and (police_default or "--police-occluder" in args):
 		# The reception recess ends at Z 3.44. Stay 20 cm inside the masonry.
 		var shape := BoxOccluder3D.new()
 		shape.size = Vector3(12.6, 8.16, 7.54)

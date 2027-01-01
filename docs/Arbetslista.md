@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Check the police station wall on Radeon](test-reviews/police-station-radeon.md) and enable it for Linux Compatibility after comparing both replay orders and 42 station views.
+- [ ] Investigate sparse pixel variation on the fitted ambulance and nearby parked vehicles in repeated stationary captures.
 - [x] [Fit two-tone touring cases](model-reviews/emergency-fleet.md#touring-cases) to the police motorcycle and check the reflective strips, latches and patrol route.
 - [x] [Refinish the police car wheels and rear glass](model-reviews/emergency-fleet.md#patrol-car-finish), fit the tailgate badge and verify police and ambulance lettering in all seven languages.
 - [x] [Fit the ambulance rear vinyl to both doors](model-reviews/emergency-fleet.md#rear-door-vinyl), add the upper reflective strips and compare the Blender and game meshes.

@@ -5,7 +5,7 @@ func _initialize() -> void:
 	verify.call_deferred()
 
 func verify() -> void:
-	for flag in ["--partition-views", "--lobby-views", "--restaurant-views", "--sawmill-views", "--brewery-views", "--courtyard-views", "--villa-views", "--workshop-views", "--west-north-views", "--ward-views", "--atlas-views", "--east-north-views", "--east-south-views"]:
+	for flag in ["--police-views", "--partition-views", "--lobby-views", "--restaurant-views", "--sawmill-views", "--brewery-views", "--courtyard-views", "--villa-views", "--workshop-views", "--west-north-views", "--ward-views", "--atlas-views", "--east-north-views", "--east-south-views"]:
 		if flag in OS.get_cmdline_user_args():
 			await compare_views(flag)
 			return
@@ -214,7 +214,10 @@ func verify() -> void:
 	var clinics := game.find_children("Clinic occluder", "OccluderInstance3D", true, false) as Array
 	var clinic_count := 7 if "--no-clinic-occluders" not in OS.get_cmdline_user_args() else 0
 	var police := game.find_children("Police station occluder", "OccluderInstance3D", true, false) as Array
-	assert(police.size() == (1 if "--police-occluder" in OS.get_cmdline_user_args() else 0))
+	var args := OS.get_cmdline_user_args()
+	var police_default: bool = OS.has_feature("linux") and game.graphics_quality.renderer == "gl_compatibility"
+	var expect_police: bool = "--no-police-occluder" not in args and (police_default or "--police-occluder" in args)
+	assert(police.size() == int(expect_police))
 	var mall: Node3D = game.shopping_center
 	assert(mall.find_children("Shopping panel occluder*", "OccluderInstance3D", false, false).is_empty())
 	count += game.shopping_center.add_panel_occluders()
@@ -453,9 +456,13 @@ func compare_views(flag: String) -> void:
 		return
 	var building := game.get_node("Harbor Town hospital") as Node3D
 	var core := building.get_node("Ward facade behind vestibule/Ward occluder") as SolidCore
-	var atlas := flag != "--ward-views"
+	var police := flag == "--police-views"
+	var atlas := not police and flag != "--ward-views"
 	var workshop := flag == "--workshop-views"
-	if workshop:
+	if police:
+		building = game.get_node("Polisstationen/Polisstation")
+		core = building.get_node("Facade/Police station occluder") as SolidCore
+	elif workshop:
 		building = game.workshop_homes[0]
 		core = building.get_node("Stockholm core occluder") as SolidCore
 	elif atlas:
@@ -484,6 +491,11 @@ func compare_views(flag: String) -> void:
 		views.append(Vector3(-26 + i * 1.25, 3, 11))
 	views.append_array([Vector3(0,2,6), Vector3(-9.3,1.8,2), Vector3(2,23,-7),
 		Vector3(-29,4,-14), Vector3(30,4,-6), Vector3(1,6,-31)])
+	if police:
+		# Approach the recessed entrance and each side of the fenced yard.
+		views[36] = Vector3(0, 1.65, 5.7)
+		views[37] = Vector3(-8.5, 1.65, 2)
+		views[38] = Vector3(8.5, 1.65, -2)
 	if workshop:
 		views.clear()
 		for home in game.workshop_homes:
@@ -510,6 +522,8 @@ func compare_views(flag: String) -> void:
 		for i in views.size():
 			var eye := views[i]
 			var aim := Vector3(eye.x * .35, 3, 0) if i < 36 else Vector3(0, 3, -7)
+			if police and i >= 36:
+				aim = Vector3(0, 2, 0)
 			game.time_mode = 1 if i >= 39 else 0
 			game._update_daylight(0)
 			if workshop:
