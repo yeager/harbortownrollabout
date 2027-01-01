@@ -222,6 +222,7 @@ var refuse_plate_finish: StandardMaterial3D
 var rear_plate_lamp_finish: StandardMaterial3D
 var rear_plate_finishes: Dictionary[Material, StandardMaterial3D] = {}
 var bus_tyre_mesh: ArrayMesh
+var bus_seat_grip_mesh: ArrayMesh
 var bus_side_marker_finish: StandardMaterial3D
 var bus_rear_marker_finish: StandardMaterial3D
 var traffic_headlights: Array[SpotLight3D] = []
@@ -27714,7 +27715,7 @@ func _group_bus_details(mount: Node3D, parked := false) -> void:
 		# Door leaves move independently on the service bus. Pillars and uprights
 		# have nonuniform scale, so they keep their original render nodes.
 		for pattern in ["Passenger door cross rail*", "Passenger door lower panel*", "Skirt mounting trim*",
-				"Seat cushion*", "Seat back upholstery*"]:
+				"Seat cushion*", "Seat back upholstery*", "Aisle grip_*"]:
 			parts.append_array(mount.find_children(pattern, "MeshInstance3D", true, false))
 	if not parts.is_empty():
 		StaticMeshInstances.build(mount, [], parts)
@@ -27941,9 +27942,11 @@ func _fit_bus_rear_bench(model: Node3D) -> void:
 			seat.name = "Rear bench " + pattern.trim_suffix("*").trim_prefix("Seat ").to_lower()
 			sample.get_parent().add_child(seat, true)
 			seat.position.x = column
-			seat.position.z -= 1.43
+			# Keep 12 mm between sections and clear the inner rear wall at z = -4.70.
+			seat.scale.x *= .468 / .54
+			seat.position.z -= 1.07
 			seat.position.y -= .35
-	var podium := _make_box("Rear bench plinth", Vector3(1.98,.64,.56), Vector3(0,.82,-4.65), Color("#303638"), false, model)
+	var podium := _make_box("Rear bench plinth", Vector3(1.98,.58,.70), Vector3(0,.85,-4.31), Color("#303638"), false, model)
 	podium.material_override = _material(Color("#303638"), .81)
 
 func _fit_rally_coupe_glazing(model: Node3D) -> void:
@@ -28802,6 +28805,35 @@ func _bus_corner_valance_mesh() -> ArrayMesh:
 	surface.generate_normals()
 	return surface.commit()
 
+func _bus_seat_grip() -> ArrayMesh:
+	if bus_seat_grip_mesh:
+		return bus_seat_grip_mesh
+	# Two quarter bends flank a straight handhold. Both ends sink into the shell.
+	const SIDES := 8
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_material(_material(Color("#ffda28"), .42))
+	for ring in 12:
+		var step := clampi(ring - 1, 0, 9)
+		var side := -1.0 if step < 5 else 1.0
+		var angle := PI - (step - int(step >= 5)) * PI / 8.0
+		var outwards := Vector3(cos(angle), sin(angle), 0)
+		var centre := Vector3(side * .056, .064, 0) + outwards * .04
+		if ring == 0 or ring == 11:
+			centre.y = -.024
+		for i in SIDES:
+			var phase := TAU * i / SIDES
+			var normal := outwards * cos(phase) + Vector3.BACK * sin(phase)
+			surface.set_normal(normal)
+			surface.add_vertex(centre + normal * .016)
+			if ring > 0:
+				var a := (ring - 1) * SIDES + i
+				var b := (ring - 1) * SIDES + (i + 1) % SIDES
+				for index in [a, a + SIDES, b, b, a + SIDES, b + SIDES]:
+					surface.add_index(index)
+	bus_seat_grip_mesh = surface.commit()
+	return bus_seat_grip_mesh
+
 func _fit_bus_exterior(model: Node3D) -> void:
 	# Keep the original wheel transforms and rigging names on all bus variants.
 	for tyre: MeshInstance3D in model.find_children("Däck*", "MeshInstance3D", true, false):
@@ -28864,10 +28896,6 @@ func _fit_bus_exterior(model: Node3D) -> void:
 	for pattern in ["Seat cushion*","Seat back shell*","Seat back upholstery*"]:
 		for seat: MeshInstance3D in model.find_children(pattern,"MeshInstance3D",true,false):
 			seat.position.y -= BUS_SALOON_SEAT_DROP
-	var grab_finish := _material(Color("#d8ad3d"),.44)
-	for back: MeshInstance3D in model.find_children("Seat back shell*","MeshInstance3D",true,false):
-		var top := Vector3(signf(back.position.x)*-.11,back.get_aabb().end.y-.025,-.012)
-		_tube_between(back,top-Vector3(.085,0,0),top+Vector3(.085,0,0),.021,grab_finish)
 	for pedestal: MeshInstance3D in model.find_children("Seat pedestal*","MeshInstance3D",true,false):
 		var old_height := pedestal.get_aabb().size.y
 		var upper := pedestal.position.y + old_height*.5 - BUS_SALOON_SEAT_DROP
@@ -28882,6 +28910,13 @@ func _fit_bus_exterior(model: Node3D) -> void:
 			copy.name = "%s route row" % part.name
 			part.get_parent().add_child(copy,true)
 			copy.position.z -= .96
+	for back: MeshInstance3D in model.find_children("Seat back shell*", "MeshInstance3D", true, false):
+		var grip := MeshInstance3D.new()
+		grip.name = "Aisle grip_" + String(back.name)
+		grip.mesh = _bus_seat_grip()
+		var mount := Vector3(-signf(back.position.x) * .112, back.get_aabb().end.y, -.012)
+		grip.transform = back.transform.translated_local(mount)
+		back.get_parent().add_child(grip)
 	var front_tow_cover := Vector3(.46,.360,5.267)
 	_make_box("Front towing eye cover seam",Vector3(.138,.071,.008),
 		front_tow_cover,Color("#151b1e"),false,model)
@@ -30405,7 +30440,7 @@ func _build_road_model(index: int) -> Node3D:
 	if index == BUS:
 		_fit_bus_grab_pole_mounts(model)
 		_fit_bus_dashboard_controls(model)
-		var upholstery := _material(Color("#365f78"), .88, false, "wool_boucle")
+		var upholstery := _material(Color("#303e65"), .88, false, "wool_boucle")
 		upholstery.uv2_scale = Vector3.ONE * 5.0
 		for pattern in ["Seat back upholstery*", "Seat cushion*"]:
 			for panel: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):

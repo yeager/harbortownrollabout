@@ -16,6 +16,48 @@ func check_seat_meshes() -> void:
 		assert(parts.size() == 8 and unique.size() == expected[family])
 	car.free()
 
+func check_rear_bench(model: Node3D) -> void:
+	var plinth := model.find_child("Rear bench plinth", true, false) as MeshInstance3D
+	var support := plinth.transform * plinth.get_aabb()
+	assert(is_equal_approx(support.position.y, .56))
+	for family in ["Rear bench cushion*", "Rear bench back shell*", "Rear bench back upholstery*"]:
+		var sections := model.find_children(family, "MeshInstance3D", true, false)
+		assert(sections.size() == 4)
+		var occupied: Array[AABB] = []
+		for part: MeshInstance3D in sections:
+			var bounds := part.transform * part.get_aabb()
+			assert(bounds.position.z > -4.70 and bounds.end.z < -3.95)
+			assert(bounds.position.x >= support.position.x and bounds.end.x <= support.end.x)
+			if family == "Rear bench cushion*":
+				assert(support.intersects(bounds))
+			for other in occupied:
+				assert(not other.grow(.01).intersects(bounds))
+			occupied.append(bounds)
+
+func check_aisle_grips(model: Node3D) -> void:
+	var backs := model.find_children("Seat back shell*", "MeshInstance3D", true, false)
+	assert(backs.size() == 10)
+	var shared: Mesh
+	for back: MeshInstance3D in backs:
+		var grip := back.get_parent().get_node("Aisle grip_" + String(back.name)) as MeshInstance3D
+		if not shared:
+			shared = grip.mesh
+		assert(grip.mesh == shared)
+		var local := back.transform.affine_inverse() * grip.transform
+		var bounds := local * grip.get_aabb()
+		var shell := back.get_aabb()
+		assert(bounds.get_center().x * back.position.x < 0)
+		assert(bounds.position.x > shell.position.x and bounds.end.x < shell.end.x)
+		assert(bounds.position.z > shell.position.z and bounds.end.z < shell.end.z)
+		var feet := [false, false]
+		for vertex: Vector3 in grip.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			var height := (local * vertex).y - shell.end.y
+			if absf(vertex.x) <= .057:
+				assert(height > .075)
+			if height < -.01:
+				feet[int(vertex.x > 0)] = true
+		assert(feet[0] and feet[1])
+
 func check_route() -> void:
 	check_seat_meshes()
 	if "--fare-checkpoint" in OS.get_cmdline_user_args():
@@ -64,9 +106,13 @@ func check_route() -> void:
 			quit(1)
 			return
 	var parked: Node3D = game.parked_cars[game.BUS]
+	check_rear_bench(parked)
+	check_rear_bench(game.vehicle_model)
+	check_aisle_grips(parked)
+	check_aisle_grips(game.vehicle_model)
 	var expected := {"Wheel lug nut": 40, "Passenger door cross rail": 18,
 		"Passenger door lower panel": 6, "Skirt mounting trim": 8,
-		"Seat cushion": 10, "Seat back upholstery": 10}
+		"Seat cushion": 10, "Seat back upholstery": 10, "Aisle grip": 10}
 	for group: MultiMeshInstance3D in parked.find_children("Static detail instances *", "MultiMeshInstance3D", true, false):
 		var sources: Array = group.get_meta("static_detail_sources", [])
 		if sources.is_empty():

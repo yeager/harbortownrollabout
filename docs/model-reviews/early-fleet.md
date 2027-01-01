@@ -546,3 +546,19 @@ Linux Godot NG 26443087b on the Ryzen 9 9950X3D integrated Radeon, Mesa 26.2.4, 
 All ten Radeon image pairs matched exactly. The underside costs more because the order favours views from above. The front result is inconclusive. The improvement applies to exposed deck views. Earlier software driving samples were mixed and the hardware city benchmark was interrupted for a player launch. No city-wide or Windows FPS claim.
 
 Six additional city pairs in llvmpipe matched exactly in RGB and draw count, including the production full tilt of 0.275 radians and night lighting. A prior manual 0.30 radian pose beyond the operating limit changed two pixels at the ridges. Toy recovery checks ordering on the imported truck and parked grip. Toy recovery and seed 2 winch-only passed after reimport.
+
+## City bus passenger seating
+
+The [SL interior photograph from November 2024](https://commons.wikimedia.org/wiki/File:SL_buss_interi%C3%B6r_-_20241108_-_10.jpg) shows raised yellow grips over dark blue seats. It guides the design and colour. Dimensions below describe the game mesh.
+
+The old straight tubes were buried inside the seat backs. Ten aisle-side grips now share a curved mesh with a 112 mm straight section, 32 mm tube diameter and 88 mm of clearance under the centre. Both ends enter the shell by 24 mm. Parked grips share an instance group. The woven upholstery retains its normal map and uses a darker navy tint.
+
+A ray through the original bench hit the inner body wall at local Z −4.7001 m, ahead of the backrests. Moving the bench 360 mm forward clears that wall. Its four 540 mm sections previously overlapped by 60 mm on 480 mm centres. Each section now spans 468 mm, leaving 12 mm between neighbours. The resized plinth reaches the saloon floor and supports all four cushions.
+
+![City bus aisle and rear bench before on the left and after on the right](../verification/city-bus-seating.jpg)
+
+Linux Godot NG 26443087b, Radeon Compatibility, 960 × 760, seed 74. Compare four fixed cabin cameras and a side view in daylight and at night. In the drivable bus's daylight bench view, red pixels in the central area (x 150–809, y 355–494, R above 40 and above 1.6 times both G and B) fell from 56,053 to 723. The narrow gaps between seats still show the wall. Four views added one to five draw calls, six were unchanged. This check measures visibility, not frame rate.
+
+The bus route scenario checks the two feet of each grip, clearance above the shell, shared mesh identity, parked instances, separation of the four sections and support contact. Detail rises from 75 to 77 and integration from 70 to 74. Material response remains the limiting score at 60. The fabric still lacks the reference's fine dotted pattern and the shell has a uniform finish.
+
+The parked bus is hidden when selected. With the ambulance selected, repeat the seed 74 station drive and compare the grouped baseline in chase, two side and two cabin views by day and night. All ten grip transforms matched their source nodes. The OpenCV comparisons show the raised grips and clear rear backrests in both lighting conditions.
