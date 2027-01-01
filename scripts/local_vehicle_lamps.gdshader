@@ -403,6 +403,23 @@ void fragment() {
 	}
 	bool flash = lamps.w == 2.0 || side*lamps.w > 0.0;
 	if (roadside) {
+		// Side drawing at 125 units per metre, packed between the two end panels.
+		vec3 body = origin + local * span;
+		vec2 elevation = vec2(480.0,210.0) + (local.zy - .5) * span.zy * vec2(125.0,-125.0);
+		if (abs(body.x) > 1.055 && elevation.y > 112.0 && elevation.y < 282.0) {
+			vec2 uv = (vec2(4.0,136.0) + elevation * .62) / 560.0;
+			vec2 scale = span.zy * vec2(77.5,-77.5) / 560.0;
+			vec4 mark = textureGrad(service_panel, uv, dx.zy * scale, dy.zy * scale);
+			// Keep the recessed black handle and the gaps between locker rails.
+			float tone = max(base.r, max(base.g, base.b));
+			float coverage = mark.a * smoothstep(1.055,1.13,abs(body.x));
+			if (elevation.y > 190.0) {
+				coverage *= smoothstep(.10,.29,OUTPUT_IS_SRGB ? tone : sqrt(tone));
+			}
+			ALBEDO = mix(ALBEDO, mark.rgb, coverage);
+			METALLIC *= 1.0-coverage;
+			ROUGHNESS = mix(ROUGHNESS, .38, coverage);
+		}
 		// Project from opposite ends onto the two header panels. Coordinates
 		// follow the 190 px/m elevation drawing in roadside_panels.svg.
 		bool front = local.z < 0.13;

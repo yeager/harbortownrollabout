@@ -47,4 +47,31 @@
     <use href="#lens" x="177" y="154"/>
     <use href="#lens" x="384" y="154"/>
   </g>
+  <!-- Both flanks, 125 drawing units per metre. Leave padding between projections. -->
+  <g transform="translate(4 136) scale(.62)">
+    <defs>
+      <linearGradient id="cab" x2="0%" y2="100%">
+        <stop stop-color="#dcd63a"/>
+        <stop offset="1" stop-color="#ced82d"/>
+      </linearGradient>
+      <path id="rib" d="M307 0h121m16 0h220m21 0h169" stroke="#111923" stroke-width=".8" opacity=".23"/>
+      <g id="ribs">
+        <use href="#rib"/><use href="#rib" y="3"/><use href="#rib" y="6"/><use href="#rib" y="9"/>
+      </g>
+    </defs>
+    <rect x="786" y="119" width="72" height="14" rx="2" fill="url(#cab)"/>
+    <path d="M158 201L270 201V241H158Z" fill="url(#cab)"/>
+    <path fill="#134d92" d="M25 231H858V268H666V275H25Z"/>
+    <path fill="#cb3920" d="M25 231H99V253H25ZM99 253H170V275H99ZM170 231H238V253H170ZM238 253H304V275H238ZM304 231H369V253H304ZM369 253H438V275H369ZM438 231H516V253H438ZM516 253H592V275H516ZM592 231H675V253H592ZM675 253H736V268H675ZM736 231H797V253H736ZM797 253H858V268H797Z"/>
+    <use href="#ribs" y="233"/><use href="#ribs" y="245"/><use href="#ribs" y="257"/>
+    <path d="M307 269h121m16 0h220M307 272h121m16 0h220" stroke="#111923" opacity=".20"/>
+    <path d="M172 201L170 253L172 275M274 225L272 275" stroke="#3c3724" stroke-width="1.5" opacity=".78" fill="none"/>
+    <path d="M305 231v44m125-44v44m12-44v44m225-44v44m16-44v37" stroke="#17212c" stroke-width="2" opacity=".85"/>
+    <path d="M173 202L171 253L173 275M307 231v44m137-44v44m241-44v37" stroke="#fff9cd" opacity=".50" fill="none"/>
+    <g transform="translate(221 216)">
+      <rect x="-31" y="-10" width="62" height="20" rx="4" fill="#163456"/>
+      <path d="M-25 0h13M12 0h13" stroke="#f8ee35" stroke-width="2"/>
+      <use href="#tool" transform="scale(.4)"/>
+    </g>
+  </g>
 </svg>

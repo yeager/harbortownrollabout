@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Align the roadside truck markings and repair its side window](model-reviews/local-bodies.md#roadside-cab-and-lockers). Check both sides, the rear board and the cab lights.
 - [x] [Check the police station wall on Radeon](test-reviews/police-station-radeon.md) and enable it for Linux Compatibility after comparing both replay orders and 42 station views.
 - [x] [Stabilize projected vehicle markings](model-reviews/local-bodies.md#projected-marking-stability) and repeat the nine stationary city views with the fitted fleet.
 - [x] [Fit two-tone touring cases](model-reviews/emergency-fleet.md#touring-cases) to the police motorcycle and check the reflective strips, latches and patrol route.

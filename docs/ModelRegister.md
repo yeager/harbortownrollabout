@@ -352,7 +352,7 @@ See [optional fleet scores](model-reviews/local-bodies.md#visual-review).
 | [rallyec.glb](<../vehicle_bodies/rallyec.glb>) | 29,862 | 3 | 3 |
 | [red.glb](<../vehicle_bodies/red.glb>) | 77,256 | 6 | 3 |
 | [redg9.glb](<../vehicle_bodies/redg9.glb>) | 58,204 | 2 | 3 |
-| [redx9.glb](<../vehicle_bodies/redx9.glb>) | 39,335 | 2 | 3 |
+| [redx9.glb](<../vehicle_bodies/redx9.glb>) | 39,329 | 2 | 3 |
 | [refusev.glb](<../vehicle_bodies/refusev.glb>) | 46,479 | 4 | 3 |
 | [roadster.glb](<../vehicle_bodies/roadster.glb>) | 56,855 | 3 | 3 |
 | [rtea.glb](<../vehicle_bodies/rtea.glb>) | 56,937 | 4 | 3 |
