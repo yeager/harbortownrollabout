@@ -342,3 +342,28 @@ The 76 orbiter barrier pieces now share two MultiMeshes. Two more hold the galle
 | Rear rail at night | 85 → 89 | 82.81 → 80.05 |
 
 Frame times varied by camera. These results do not establish a general frame rate improvement or Windows performance.
+
+## Entrance fascia joints and visibility
+
+The blue band above the main entrance used one row of full-height panels with painted vertical lines. The [Ruukki Liberta Original 102 drawing, page 2](https://www.ruukki.com/docs/default-source/system-products-pdfs/united-kingdom-ruukki/liberta-original-102-en-gb.pdf#page=2) shows folded returns around both axes. The fictional hangar now has three rows of twenty panels with a 24 mm reveal at site scale, between the illustrated 20 and 25 mm sizes. A filtered recess darkens each joint and changes its roughness. The normal turns inward at the lips and flattens at distance. These details use the existing surface and add no geometry. There is no physical parallax or hardware inside the joints.
+
+[Original, revised and OpenCV difference](../verification/space-museum-fascia.jpg) shows four daylight benchmark views, a grazing angle, a distant approach and two night views. The cyan strip and silver cap remain continuous along the elevation except for panel breaks in the strip. The side view shows the highlight along the folded edge. The entrance, glazing and exhibit silhouettes remain visible. Detail rises from 65 to 68, material response from 60 to 63 and likeness from 60 to 62. The simple hangar silhouette still limits the whole building to 60/100.
+
+### Local rendering check
+
+A single box inside the opaque fascia uses the existing 0.18 model-unit inset on every face. The building test checks all eight corners against the imported bevels, checks the shader for transparency, and counts 160 occluders. The museum scenario checks the walkable entrance, drain, gallery route and glass.
+
+Godot NG 26443087b on Linux, Ryzen 9 9950X3D integrated Radeon, native Wayland, 960 × 760, vsync off, fixed 60 Hz simulation, paused daylight, seed 74, UI hidden. Aim at the fascia center from each world offset with 55° field of view and 95 m far plane. Warm for 16 frames per block. Move right in 8 cm steps to 32 cm and return four times in 32 timed frames. Discard the first off/on pair. Take median block means from off/on/on/off/on/off/off/on and invert the order in a second process.
+
+With the original material, toggling only the box in Compatibility gave identical return frames in each view across both orders (80 captures). Exterior and interior elevated median times fell by 1.9% and 5.9% in the first run and 4.4% and 4.8% in the reverse run. A separate game startup overlapped the last part of the reverse run. At the two lower angles the draw change was under one draw per frame. Timing there varied and gives no reliable evidence of improvement.
+
+The full change includes the new material. Each column compares the original and revised versions within one process in milliseconds per frame. Compatibility used dfd5d230 and the reverse-order Forward+ run used a8d25fb1 after the vehicle mesh update. The two renderer columns have different baselines.
+
+| Offset in metres | Compatibility | Forward+ |
+| --- | ---: | ---: |
+| Front (0, 0, 6) | 13.60 → 13.04 | 23.40 → 22.93 |
+| Ground (0, −10, 12) | 12.66 → 12.11 | 17.84 → 16.83 |
+| Oblique (4, −6, 9) | 11.31 → 11.55 | 18.79 → 17.43 |
+| Inside (−5, 1, −7) | 12.36 → 12.13 | 24.30 → 23.64 |
+
+For the combined change, after warmup the order was on/off/off/on/on/off/off/on in Compatibility and the inverse in Forward+. [Forward+ comparison](../verification/space-museum-fascia-forward.jpg). Elevated exterior and interior draws dropped from 724 to 592 and 412 to 185 respectively on Forward+. Those two views also showed lower frame times in both renderers. The oblique Compatibility view took 0.24 ms longer. The four additional angles are visual checks only. These local Linux results do not establish citywide or Windows performance.

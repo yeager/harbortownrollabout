@@ -16,7 +16,7 @@ func verify() -> void:
 	root.add_child(game)
 	game._start_game()
 	game.set_process(false)
-	assert(game.building_occluder_cores.size() == 90)
+	assert(game.building_occluder_cores.size() == 91)
 	var museum := game.get_node("AviationMuseum") as Node3D
 	var museum_panels := 0
 	var renamed := 0
@@ -113,6 +113,12 @@ func verify() -> void:
 				assert(finish and finish.shader == preload("res://environment/hangar_roof.gdshader"))
 				assert("ALPHA" not in finish.shader.code and "discard" not in finish.shader.code)
 				continue
+			if core.name == "Front fascia":
+				var band := core.get_active_material(0) as ShaderMaterial
+				assert(band and band.shader == preload("res://environment/hangar_fascia.gdshader"))
+				assert("ALPHA" not in band.shader.code and "discard" not in band.shader.code)
+				assert(core.get_aabb().size.is_equal_approx(Vector3(43, 3.8, .52)))
+				continue
 			if core.name.begins_with("Entrance wing cladding"):
 				wings += 1
 			else:
@@ -131,10 +137,14 @@ func verify() -> void:
 	assert(hangar == 13 and wings == 8)
 	assert(renamed == 9, "Exercise generated sibling names rather than only the first matching node")
 	var count: int = game._add_building_occluders()
+	var fascia := game.get_node("Rymdhamnen").find_child("Front fascia", true, false) as MeshInstance3D
+	var fascia_box := fascia.get_node("Building occluder") as OccluderInstance3D
+	assert(fascia_box.position.is_equal_approx(fascia.get_aabb().get_center()))
+	assert(fascia_box.occluder.size.is_equal_approx(fascia.get_aabb().grow(-.18).size))
 	var instances: Array[Node] = game.find_children("Building occluder*", "OccluderInstance3D", true, false)
 	var signs := 4 if "--station-sign-occluders" in OS.get_cmdline_user_args() else 0
 	assert(game.station_sign_cores.size() == signs)
-	assert(instances.size() == 47 + museum_panels + shop_walls + rack_backs + warehouse_walls + warehouse_roofs + signs)
+	assert(instances.size() == 48 + museum_panels + shop_walls + rack_backs + warehouse_walls + warehouse_roofs + signs)
 	var hospital := game.get_node("Harbor Town hospital") as Node3D
 	var ward := hospital.get_node("Ward facade behind vestibule") as MeshInstance3D
 	var blocker := ward.get_node("Ward occluder") as SolidCore
