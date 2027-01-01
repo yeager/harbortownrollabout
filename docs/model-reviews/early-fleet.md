@@ -528,3 +528,21 @@ The graphical group test matched all eleven bolts including transforms, geometry
 The original lower rails extended 54 mm below the tyre crown at rest and crossed the tyre width. Moving their centres from ±1.04 m to ±0.73 m places them above the chassis, 173.5 mm inside the inner sidewalls. Only those two node translations changed in the GLB. The lift now preserves the perpendicular axle-to-deck distance as the deck rotates. This keeps 40 mm between the tyre crown and the underside, up from about 5 mm at full tilt. Wheel size, wheelbase, deck length and load point are unchanged.
 
 Godot NG 26443087b on Linux, Compatibility with llvmpipe. Inspected five fixed-camera pairs at 960 × 760 including two rear angles. The toy recovery scenario checks both imported rear tyres and both rails at 56 angles from 0 to 0.275 radians and exercises the winch and replay. Recovery route seed 2 with --winch-only passed pickup in traffic, ramp ground contact, winching, save restoration and loaded fit. The delivery drive was outside this check.
+
+## Recovery deck draw order
+
+The Compatibility renderer has its depth prepass disabled. Drawing the opaque grip at priority −1 lets depth testing reject hidden enamel fragments. Keep the shared cab finish and the traction bars at their existing priorities. Removing the grip maps in the earlier software probe left the high cost largely intact.
+
+Linux Godot NG 26443087b on the Ryzen 9 9950X3D integrated Radeon, Mesa 26.2.4, Compatibility at 960 × 760 without vsync. Used the imported truck from the tyre clearance fix with grouped fasteners and directional shadows. Compare priority 0 and −1 with a 1 mm camera step, reversing after six steps. Each block settled for ten frames and measured 36. Four blocks per variant per angle in ABBA BAAB order. Reverse the modes and view order for the second run. Mean wall time in ms per frame follows.
+
+| View | Original | Grip first | Original reversed | Grip first reversed | Draws both |
+|---|---:|---:|---:|---:|---:|
+| Grip | 6.76 | 2.45 | 6.69 | 2.28 | 498 |
+| Loading lip | 5.75 | 3.94 | 5.93 | 3.69 | 850 |
+| Rear quarter | 3.93 | 3.19 | 3.51 | 2.91 | 1355 |
+| Front quarter | 4.72 | 4.92 | 4.12 | 4.09 | 2500 |
+| Underneath | 3.84 | 4.25 | 3.57 | 3.74 | 1255 |
+
+All ten Radeon image pairs matched exactly. The underside costs more because the order favours views from above. The front result is inconclusive. The improvement applies to exposed deck views. Earlier software driving samples were mixed and the hardware city benchmark was interrupted for a player launch. No city-wide or Windows FPS claim.
+
+Six additional city pairs in llvmpipe matched exactly in RGB and draw count, including the production full tilt of 0.275 radians and night lighting. A prior manual 0.30 radian pose beyond the operating limit changed two pixels at the ridges. Toy recovery checks ordering on the imported truck and parked grip. Toy recovery and seed 2 winch-only passed after reimport.

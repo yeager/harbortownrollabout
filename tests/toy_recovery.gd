@@ -179,6 +179,10 @@ func _check_deck(deck: Node3D, parked: Node3D) -> void:
 			assert(steel.normal_enabled and steel.normal_texture and not steel.detail_enabled)
 		assert(steel.roughness_texture and steel.metallic_texture)
 		if label == "Deck grip":
+			var paint := (deck.get_node("Flatbed") as MeshInstance3D).get_active_material(0)
+			assert(steel.render_priority < paint.render_priority)
+			var stored_grip := parked.find_child("Deck grip", true, false) as MeshInstance3D
+			assert(stored_grip.get_active_material(0).render_priority == steel.render_priority)
 			assert(steel.albedo_texture == steel.roughness_texture)
 			assert(steel.roughness_texture_channel == BaseMaterial3D.TEXTURE_CHANNEL_ALPHA)
 			assert(steel.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)

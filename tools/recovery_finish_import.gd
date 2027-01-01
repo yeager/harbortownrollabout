@@ -20,6 +20,8 @@ func _post_import(scene: Node) -> Object:
 		steel.normal_texture = preload("res://art/surfaces/machined_normal.png")
 		steel.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		if label == "Deck grip":
+			# Draw the grip before the covered enamel when the depth prepass is off.
+			steel.render_priority = -1
 			# The top face occupies U .625–.875 and V .25–.50.
 			steel.uv1_scale = Vector3(4, 4, 1)
 			steel.uv1_offset = Vector3(-2.5, -1, 0)
