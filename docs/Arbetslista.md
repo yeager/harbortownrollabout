@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit the ambulance rear vinyl to both doors](model-reviews/emergency-fleet.md#rear-door-vinyl), add the upper reflective strips and compare the Blender and game meshes.
 - [x] [Remove duplicate fixed fittings from moving ambulances](test-reviews/ambulance-moving-trim.md) and check both moving bodies, the drive replay and six camera views.
 - [x] [Remove Lotten’s duplicate fixed fittings](test-reviews/berthed-boat-writes.md#fixed-ferry-fittings) after verifying the combined geometry and timing the moving hull.
 - [x] [Fit Lotten’s rescue rings](model-reviews/lotten-lifebuoys.md) to their pins and check the perimeter lines on both sides.

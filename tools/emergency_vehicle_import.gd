@@ -13,6 +13,9 @@ func _post_import(scene: Node) -> Object:
 		for part: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
 			_finish_ambulance_paint(part, textured)
 			var label := String(part.name).get_slice(".", 0).get_slice("_", 0)
+			# The painted skins already cast the shadow beneath the flat vinyl.
+			if label in ["Bakre ambulansmärkning", "Enhetsnummer bak", "Enhetsnummer på vårdmodul"]:
+				part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			if Trim.is_patient_fitting(part) or label in Trim.FIXED_TRIM or label in Trim.FIXED_FINISHES:
 				protected_meshes[part.mesh] = true
 	preload("res://tools/closed_enamel_import.gd").cull_closed_parts(scene, protected_meshes)

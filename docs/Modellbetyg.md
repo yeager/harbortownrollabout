@@ -19,7 +19,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 
 | Selectable model | S | D | C | M | L | I | Provisional overall | Gap to 100 | Main evidence and missing checks |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| Ambulance | 70 | 75 | 75 | 65 | 60 | 75 | **60/100** | 40 | [Road ID 0](model-reviews/emergency-fleet.md#ambulance-yellow-paint) |
+| Ambulance | 70 | 75 | 75 | 65 | 65 | 75 | **65/100** | 35 | [Road ID 0](model-reviews/emergency-fleet.md#rear-door-vinyl) |
 | Police car | 75 | 75 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 1](model-reviews/emergency-fleet.md) |
 | Fire engine | 80 | 80 | 80 | 65 | 75 | 75 | **65/100** | 35 | [Road ID 2](model-reviews/emergency-fleet.md) |
 | Police SUV | 75 | 70 | 75 | 65 | 70 | 75 | **65/100** | 35 | [Glazing](model-reviews/emergency-fleet.md#police-suv-glass) |
@@ -247,7 +247,7 @@ All 105 gallery slots have a provisional six-axis review. Links in the final col
 
 | Gallery slot | Public menu label | Stable selection identity | Current six-axis rating | Older score record |
 | ---: | --- | --- | --- | --- |
-| 1 | Ambulance | Road ID 0 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 1 | Ambulance | Road ID 0 | [Provisional 65/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 2 | Police car | Road ID 1 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 3 | Fire engine | Road ID 2 | [Provisional 65/100](#provisional-reference-backed-vehicle-ratings) | [Historical fire-engine score](#släckbil-711) |
 | 4 | Luxury SUV | Road ID 3 | [Provisional 65/100](#provisional-reference-backed-vehicle-ratings) | — |

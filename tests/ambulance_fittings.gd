@@ -6,11 +6,13 @@ const Trim = preload("res://scripts/ambulance_trim_batch.gd")
 func _initialize() -> void:
 	var model := preload("res://vehicles/ambulance.glb").instantiate()
 	_check_enamel(model)
+	_check_rear_vinyl(model)
 	var numbers := model.find_children("Enhetsnummer*", "MeshInstance3D", true, false)
 	assert(numbers.size() == 3)
 	for number: MeshInstance3D in numbers:
-		var size := number.get_aabb().size
-		assert(size.x > .48 and size.z > .08 and size.y < .0001, "Expected flat unit number")
+		assert(number.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		var size := (number.transform * number.get_aabb()).size
+		assert(maxf(size.x, size.z) > .48 and size.y > .08 and minf(size.x, size.z) < .0001, "Expected flat unit number")
 		assert(number.mesh.surface_get_array_index_len(0) <= 1200, "Unit number exceeds 400 triangles")
 	var count := Trim.build(model, true)
 	var body := model.get_node("Ambulans | Pickup 9310")
@@ -113,3 +115,21 @@ func _check_enamel(model: Node3D) -> void:
 			else:
 				assert(not paint.normal_enabled and not paint.roughness_texture)
 	assert(panels == 7 and textured == 2)
+
+func _check_rear_vinyl(model: Node3D) -> void:
+	var decal := model.find_child("Bakre ambulansmärkning", true, false) as MeshInstance3D
+	assert(decal.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	var vertices := decal.transform * Geometry.triangles(decal.mesh)
+	assert(vertices.size() <= 600)
+	var sides := [0, 0]
+	for i in range(0, vertices.size(), 3):
+		var direction := signf(vertices[i].x)
+		for point in [vertices[i], vertices[i + 1], vertices[i + 2]]:
+			assert(point.x * direction > .044 and absf(point.x) < .78)
+			assert(absf(point.z + 3.112) < .0001 and point.y > 1.50 and point.y < 1.71)
+		sides[int(direction > 0)] += 1
+	assert(sides.min() > 0)
+	var number := model.find_child("Enhetsnummer bak", true, false) as MeshInstance3D
+	var header := number.transform * number.get_aabb()
+	assert(header.position.x < -.68 and header.end.x > .68)
+	assert(header.position.y > 2.43 and header.end.y < 2.535)

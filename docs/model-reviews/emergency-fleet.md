@@ -179,3 +179,15 @@ The [Swedish ambulance builder’s photos](https://www.ambulansproduktion.se/pro
 Godot NG 26443087b on Linux, AMD Radeon Compatibility, seed 74, paused at 960 × 760 with a 43° camera. Reversing the comparison order with the imported finish reproduced all six pairs. In the overhead roof crop (x 240–689, y 120–599), green reached 255 in 216,000 of 216,000 pixels before and zero after. Mean RGB changed from (249, 255, 143) to (233, 244, 106). Decals, lights and seams stayed visible. Draw counts matched within every pair. No frame rate gain established.
 
 Material response rises from 60 to 65. Likeness holds the overall score at 60. The upper stripe, rear glazing, lamp layout and [dimensions](vehicle-dimensions.md#pickup-ambulance) still differ. The fittings, closed surfaces, wheels and seating scenarios passed.
+
+## Rear door vinyl
+
+The [builder’s rear photograph](https://www.ambulansproduktion.se/wp-content/uploads/2023/11/Chev709back.webp) shows blue service lettering below the glazing and tapered green strips beside the upper lamps. The [front photograph](https://www.ambulansproduktion.se/wp-content/uploads/2023/11/Chev709front.webp) confirms the pickup layout. Keep the game’s double doors, unit 3 26-9310 and AXL 310 plate. Fit AMBU and LANS to separate skins, with 46 mm clearance on each side of the centreline. The raised number clears the door tops and the strips run above the work lights.
+
+![Previous and revised markings in daylight, at an angle and at night](../verification/ambulance-rear-vinyl.jpg)
+
+Blender 5.3.1 reimported both the generated and delivered GLBs. The new lettering uses 183 triangles instead of 8,600. Both strips together add four triangles to the existing green surface. All faces pointed outwards, with no triangle crossing the door gap in the blue lettering. The delivered GLB has 207,974 triangles, 39 materials and one texture. Khronos validation reported zero warnings or errors. Godot NG 26443087b passed fittings, wheel, seating and closed surface scenarios.
+
+Likeness rises from 60 to 65 for the upper markings and door fit. This puts the provisional minimum at 65/100. The split windows, rectangular tail lamps and [body dimensions](vehicle-dimensions.md#pickup-ambulance) still differ from the single-door reference. The digits remain hard to read at night.
+
+With seed 74 and a fixed 42° camera, six 960 × 760 Linux Compatibility captures (llvmpipe) covered front, front quarter, side, rear and two night views. The vinyl alone added one draw in the rear view. Disabling shadow casting on the three flat number markings and rear service lettering produced six pixel-identical OpenCV comparisons against the revised model with shadows. The body panels still cast shadows. Relative to the original, the final captures saved four draws per view and five at the rear. Reported primitives fell by 2,894–7,856 per frame. No GPU frame-rate improvement is established.

@@ -167,7 +167,7 @@
 | [adrio_matrex.glb](<../vehicles/adrio_matrex.glb>) | 50,086 | 17 | 0 |
 | [aircraft_tug.glb](<../vehicles/aircraft_tug.glb>) | 20,304 | 7 | 0 |
 | [airstrim_globetour.glb](<../vehicles/airstrim_globetour.glb>) | 44,588 | 12 | 0 |
-| [ambulance.glb](<../vehicles/ambulance.glb>) | 216,387 | 39 | 1 |
+| [ambulance.glb](<../vehicles/ambulance.glb>) | 207,974 | 39 | 1 |
 | [ambulance_helicopter.glb](<../vehicles/ambulance_helicopter.glb>) | 84,282 | 15 | 0 |
 | [amphibious_rescue_hull.glb](<../vehicles/amphibious_rescue_hull.glb>) | 424 | 1 | 0 |
 | [articulated_dumper.glb](<../vehicles/articulated_dumper.glb>) | 50,324 | 15 | 0 |

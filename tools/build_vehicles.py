@@ -1006,12 +1006,38 @@ def make_ambulance():
         obj.parent=root
         return obj
 
-    def rear_text(name,body,x,y,z,size,finish, *, flat=False):
-        obj=text_obj(name,body,(0,y,z),size,finish,root=root,flat=flat)
-        xs=[v.co.x for v in obj.data.vertices]
-        obj.scale.z=.08
-        obj.location.x=x+(min(xs)+max(xs))/2
-        obj.rotation_euler=(math.pi/2,0,math.pi)
+    def rear_vinyl(name, lines, depth, baseline, size, finish, *, header=False):
+        # Keep individual cut letters on the flat door skins. Viewed from
+        # behind, the reading direction runs towards decreasing Blender X.
+        points, faces = [], []
+        for body, alignment in lines:
+            glyphs = text_obj(name, body, (0,0,0), size, finish, flat=True)
+            data = glyphs.data
+            xs = [v.co.x for v in data.vertices]
+            offset = (min(xs)+max(xs))*.5
+            if alignment == "left_door":
+                offset = max(xs)+.046
+            elif alignment == "right_door":
+                offset = min(xs)-.046
+            start = len(points)
+            points.extend((offset-v.co.x, depth, baseline+v.co.y) for v in data.vertices)
+            faces.extend(tuple(start+i for i in face.vertices) for face in data.polygons)
+            bpy.data.objects.remove(glyphs, do_unlink=True)
+            bpy.data.meshes.remove(data)
+        if header:
+            # Taper the reflective strips above the loading lights.
+            for side in (-1, 1):
+                start = len(points)
+                points.extend((side*x, depth, z) for x,z in (
+                    (.289,2.482), (.691,2.482), (.691,2.519), (.289,2.532)))
+                indices = tuple(range(start, start+4))
+                faces.append(indices[::-1] if side > 0 else indices)
+        mesh = bpy.data.meshes.new(name)
+        mesh.from_pydata(points, [], faces)
+        mesh.materials.append(finish)
+        obj = bpy.data.objects.new(name, mesh)
+        bpy.context.collection.objects.link(obj)
+        obj.parent = root
 
     seal = material("EPDM door seals",(.014,.020,.022),.04,.62)
     amber = material("Amber signal optic",(.88,.32,.024),.18,.23)
@@ -1067,8 +1093,10 @@ def make_ambulance():
         rear_panel("Blå optik",side*.884,3.105,2.45,.295,.087,.023,glass)
         for i in range(4):
             rear_panel("FlashBlue_Rear",side*.884+(i-1.5)*.063,3.113,2.45,.045,.056,.010,BLUE_LAMP)
-    rear_text("Bakre ambulansmärkning","AMBULANS",0,3.115,1.52,.255,POLICE_BLUE)
-    rear_text("Enhetsnummer bak","3 26-9310",0,3.106,2.405,.128,PAINT_GREEN,flat=True)
+    rear_vinyl("Bakre ambulansmärkning", [("AMBU","left_door"), ("LANS","right_door")],
+               3.112, 1.52, .255, POLICE_BLUE)
+    rear_vinyl("Enhetsnummer bak", [("3 26-9310","centre")], 3.098, 2.441, .128,
+               PAINT_GREEN, header=True)
     rear_panel("Infällt dörrgrepp",-.117,3.124,1.355,.142,.085,.024,seal)
     for x in (-.155,-.069):
         box("Låsspakens infästning",(x,3.134,1.359),(.024,.027,.034),seal,.006)
