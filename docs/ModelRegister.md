@@ -218,10 +218,10 @@
 | [heavy_recovery.glb](<../vehicles/heavy_recovery.glb>) | 61,244 | 20 | 0 |
 | [hooklift_container.glb](<../vehicles/hooklift_container.glb>) | 10,520 | 5 | 0 |
 | [hooklift_truck.glb](<../vehicles/hooklift_truck.glb>) | 52,968 | 23 | 0 |
-| [ice_cream_van.glb](<../vehicles/ice_cream_van.glb>) | 142,460 | 25 | 0 |
+| [ice_cream_van.glb](<../vehicles/ice_cream_van.glb>) | 86,688 | 25 | 0 |
 | [ice_resurfacer.glb](<../vehicles/ice_resurfacer.glb>) | 16,716 | 1 | 1 |
 | [ladder_truck.glb](<../vehicles/ladder_truck.glb>) | 153,190 | 17 | 0 |
-| [lotten.glb](<../vehicles/lotten.glb>) | 155,682 | 17 | 0 |
+| [lotten.glb](<../vehicles/lotten.glb>) | 80,598 | 17 | 0 |
 | [lotten_lifebuoy.obj](<../vehicles/lotten_lifebuoy.obj>) | 720 | — | — |
 | [luxury_suv.glb](<../vehicles/luxury_suv.glb>) | 90,510 | 41 | 0 |
 | [merloo_p256.glb](<../vehicles/merloo_p256.glb>) | 70,768 | 13 | 0 |
@@ -251,7 +251,7 @@
 | [rescue_hovercraft_rudder.glb](<../vehicles/rescue_hovercraft_rudder.glb>) | 56 | 1 | 0 |
 | [rescue_rim.glb](<../vehicles/rescue_rim.glb>) | 512 | 1 | 0 |
 | [rescue_tire.glb](<../vehicles/rescue_tire.glb>) | 572 | 1 | 0 |
-| [ride_on_mower.glb](<../vehicles/ride_on_mower.glb>) | 141,482 | 15 | 0 |
+| [ride_on_mower.glb](<../vehicles/ride_on_mower.glb>) | 88,926 | 15 | 0 |
 | [road_rail_bumper.glb](<../vehicles/road_rail_bumper.glb>) | 236 | 1 | 0 |
 | [road_rail_cab.glb](<../vehicles/road_rail_cab.glb>) | 892 | 1 | 0 |
 | [road_rail_guide.glb](<../vehicles/road_rail_guide.glb>) | 668 | 1 | 0 |
@@ -265,7 +265,7 @@
 | [snow_groomer_engine.glb](<../vehicles/snow_groomer_engine.glb>) | 492 | 1 | 0 |
 | [snow_groomer_louvre.glb](<../vehicles/snow_groomer_louvre.glb>) | 68 | 1 | 0 |
 | [snow_groomer_tiller_hood.glb](<../vehicles/snow_groomer_tiller_hood.glb>) | 156 | 1 | 0 |
-| [snowmobile.glb](<../vehicles/snowmobile.glb>) | 46,844 | 16 | 0 |
+| [snowmobile.glb](<../vehicles/snowmobile.glb>) | 28,944 | 16 | 0 |
 | [snowmobile_bogie.glb](<../vehicles/snowmobile_bogie.glb>) | 612 | 1 | 0 |
 | [sport_sedan.glb](<../vehicles/sport_sedan.glb>) | 70,127 | 22 | 0 |
 | [sprintera_kebab.glb](<../vehicles/sprintera_kebab.glb>) | 57,854 | 18 | 2 |
@@ -290,7 +290,7 @@
 | [track_tamper_hoses.glb](<../vehicles/track_tamper_hoses.glb>) | 312 | 1 | 0 |
 | [tracked_rim.obj](<../vehicles/tracked_rim.obj>) | 160 | — | — |
 | [tracked_roof.obj](<../vehicles/tracked_roof.obj>) | 284 | — | — |
-| [tractor_snow_blade.glb](<../vehicles/tractor_snow_blade.glb>) | 92,144 | 7 | 2 |
+| [tractor_snow_blade.glb](<../vehicles/tractor_snow_blade.glb>) | 53,900 | 7 | 2 |
 | [traffic_suv_blue.glb](<../vehicles/traffic_suv_blue.glb>) | 95,728 | 45 | 0 |
 | [traffic_suv_silver.glb](<../vehicles/traffic_suv_silver.glb>) | 96,366 | 45 | 0 |
 | [trail_buggy.glb](<../vehicles/trail_buggy.glb>) | 8,474 | 5 | 0 |
