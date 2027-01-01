@@ -27,18 +27,18 @@ func check() -> void:
 		game.crash_tow_left = 0.0
 		game.speed = 16.0
 		game.mouse_gas = true
-		var stopped := false
+		var rebounded := false
 		var closest := INF
 		for frame in 45:
 			game._drive(1.0 / 60.0)
 			var gap: float = bounds.position.x - (game.ambulance.position.x + game.front_reach)
 			closest = minf(closest, gap)
 			assert(gap >= -.02, "Fire engine penetrated parked BMW %d by %.3f m" % [index, -gap])
-			if gap < .08 and absf(game.speed) < .1:
-				stopped = true
+			if gap < .08 and game.speed < -.1:
+				rebounded = true
 				break
-		print("BMW %d closest gap %.3f m, final speed %.3f m/s, stopped %s" % [index, closest, game.speed, str(stopped)])
-		assert(stopped, "Fire engine did not stop at parked BMW %d" % index)
+		print("BMW %d closest gap %.3f m, final speed %.3f m/s, rebounded %s" % [index, closest, game.speed, str(rebounded)])
+		assert(rebounded, "Fire engine did not rebound from parked BMW %d" % index)
 		game.mouse_gas = false
 		car.transform = original
 	var lamp: Dictionary = {}
@@ -63,6 +63,6 @@ func check() -> void:
 	assert(lamp.get("broken", false), "Fire engine passed the street lamp without breaking it")
 	assert(not game.roadside_solids.has(lamp.bounds), "Broken lamp retained a standing collision")
 	game.mouse_gas = false
-	print("Fire engine stopped without entering both parked BMW bodies at 16 m/s")
+	print("Fire engine rebounded without entering both parked BMW bodies at 16 m/s")
 	print("Fire engine toppled the existing street lamp at 6 m/s")
 	game._finish_quit(false)

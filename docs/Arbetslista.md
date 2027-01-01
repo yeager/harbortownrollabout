@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Rebound from solid road impacts without forced towing. Check forward and reverse protection for people and riders, parked vehicles, junctions and the steering release. Villa bins and practice cones bounce away. The refuse truck retains collection access. See [road rebound](../tests/road_rebound.gd).
+- [x] [Compare museum aircraft vertex ordering and reduced meshes](test-reviews/museum-aircraft-cost.md). Retain the original geometry because timing improvements did not repeat.
 - [x] [Fit three more Tripo aircraft](model-reviews/local-bodies.md#tripo-aircraft) alongside the Mosquito and keep unmatched exhibits. Check full, partial and stock installations.
 - [ ] Correct the generated aircraft codes and inspect wing seams, cockpit glazing and propeller tips. Identify the remaining three downloads before replacing more exhibits.
 - [x] [Review all ten museum aircraft](model-reviews/aviation-airframes.md). Seat the SK 60 exhausts and wing cables, contain the Viggen markings and draw each painted pair in one surface. Check both stock and fitted twins.

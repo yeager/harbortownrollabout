@@ -283,8 +283,8 @@ func check_contact() -> void:
 		game._drive(1.0 / 60.0)
 	var mast_gap: float = head.bounds.position.x - game.ambulance.position.x - game.front_reach
 	if head.get("broken", false) or not game.roadside_solids.has(head.bounds) \
-			or mast_gap < -.001 or mast_gap > .10 or not is_zero_approx(game.speed):
-		printerr("A touch at walking pace must stop against the signal without breaking it: ", mast_gap)
+			or mast_gap < -.001 or mast_gap > .10 or game.speed >= 0.0:
+		printerr("A touch at walking pace must rebound from the signal without breaking it: ", mast_gap)
 		quit(1)
 		return
 	for crashes in [false, true]:
@@ -832,7 +832,7 @@ func check_wall_speedometer(game, start: Vector3) -> bool:
 	game.mouse_gas = true
 	game.roadside_solids.append(AABB(start + Vector3(game.front_reach + 2.0, -.2, -1.2), Vector3(.3, 2.5, 2.4)))
 	var saw_motion := false
-	var stationary_frames := 0
+	var saw_rebound := false
 	const STEP := 1.0 / 60.0
 	for frame in 90:
 		var before: Vector3 = game.ambulance.global_position
@@ -849,12 +849,12 @@ func check_wall_speedometer(game, start: Vector3) -> bool:
 				printerr("The Passaro dashboard needle disagreed with ground motion during wall contact")
 				return false
 		saw_motion = saw_motion or kmh > 1.0
-		stationary_frames = stationary_frames + 1 if is_zero_approx(kmh) else 0
+		saw_rebound = saw_rebound or motion.x < -.001
 	game.roadside_solids.pop_back()
-	if not saw_motion or stationary_frames < 30:
-		printerr("Expected the vehicle to move, reach the wall and stay still with the accelerator held")
+	if not saw_motion or not saw_rebound:
+		printerr("Expected the vehicle to move, reach the wall and rebound with the accelerator held")
 		return false
-	print("Speedometer matched ground motion and held zero against a wall with the accelerator held.")
+	print("Speedometer matched ground motion and tracked the rebound with the accelerator held.")
 	return true
 
 

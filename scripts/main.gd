@@ -1351,6 +1351,7 @@ var slowing_for_amber := false
 var waiting_for_signal := false
 var waiting_for_clear_crossing := false
 var brake_held := false
+var loose_props := preload("res://scripts/loose_props.gd").new()
 var junction_rebound := false
 var street_puddles := preload("res://scripts/street_puddles.gd").new()
 var tire_player := AudioStreamPlayer3D.new()
@@ -2607,6 +2608,7 @@ func _process(delta: float) -> void:
 				vehicle_audio.cross_rails(self, puddle_pose, delta, previous_hitch)
 		if update_phase_probe != null:
 			update_phase_probe.mark("movement")
+		loose_props.update(self, delta)
 		_advance_loader_bucket(delta)
 		if container_jobs.moving():
 			container_jobs.advance(self, delta)
@@ -4409,23 +4411,21 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		var sweep_pose := Transform3D(Basis.looking_at(approach), ambulance.position)
 		stopping_distance = minf(stopping_distance, _sweeper_gap(sweep_pose, leading_reach, player_half_size.x))
 	var people := _mission_pedestrians()
+	var safety_motion := travel_direction * (1.0 + speed * speed / 10.0 + absf(speed) * delta)
+	var companions: Array[AABB] = []
 	for item in walker_data:
 		if item.get("traffic_route",false): continue
 		people.append(item.actor)
-		if item.has("chair") and item.actor.is_visible_in_tree():
-			var chair_bounds: AABB = item.actor.global_transform * Wheelchair.BODY_BOUNDS
-			var chair_motion := travel_direction * (1.0 + speed * speed / 10.0 + absf(speed) * delta)
-			var chair_contact := _road_body_contact(chair_bounds, chair_motion)
-			stopping_distance = minf(stopping_distance, maxf(0.0, chair_contact - .4))
-		if item.has("pet") and item.pet.is_visible_in_tree():
-			var bounds: AABB = (ambulance.global_transform.affine_inverse() * item.pet.global_transform) * item.pet.BODY_BOUNDS
-			if bounds.position.x < player_half_size.x+.2 and bounds.end.x > -player_half_size.x-.2:
-				var ahead := -bounds.position.z if speed >= 0 else bounds.end.z
-				var gap := -bounds.end.z if speed >= 0 else bounds.position.z
-				if ahead > 0 and gap >= -.01:
-					stopping_distance = minf(stopping_distance,maxf(0,gap-leading_reach-.4))
+		_append_walker_companions(companions, item)
+	for bounds in companions:
+		stopping_distance = minf(stopping_distance, maxf(0.0, _road_body_contact(bounds, safety_motion) - .4))
 	for person: Node3D in people:
 		if not person.visible: continue
+		# A diagonal bumper can catch the corner of a pedestrian's footprint
+		# outside the center-line guard, especially during a snow slide.
+		if ambulance.position.distance_squared_to(person.position) < (maxf(front_reach, rear_reach) + player_half_size.x + 1.5 + absf(speed) * delta) ** 2:
+			var body := AABB(person.position - Vector3(.28, 1, .28), Vector3(.56, 3, .56))
+			stopping_distance = minf(stopping_distance, maxf(0.0, _road_body_contact(body, safety_motion) - .4))
 		var offset := ambulance.to_local(person.position)
 		if absf(offset.x)<player_half_size.x+.36 and -offset.z*signf(speed)>0:
 			stopping_distance = minf(stopping_distance,maxf(0,absf(offset.z)-leading_reach-.65))
@@ -4443,7 +4443,7 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 	if vehicle_index == ROAD_MILL and forward.dot(Vector3.RIGHT) > .98:
 		# The elevated conveyor can reach over the tailgate while the chassis stays clear.
 		mill_truck_margin.x = 2.45
-	var lookahead := ambulance.position + travel_direction * (1.0 + speed*speed/10.0 + absf(speed)*delta)
+	var lookahead := ambulance.position + safety_motion
 	# The lookahead encloses the shorter movement after braking. Allow for the
 	# complete rotated footprint, parking margin and road-mill conveyor margin.
 	var sweep_radius := maxf(Vector2(player_half_size.x + .35,
@@ -4525,11 +4525,17 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		var search := AABB(water.position-margin,water.size+margin*2)
 		if search.has_point(ambulance.position) or search.intersects_segment(ambulance.position,lookahead) != null:
 			stopping_distance = minf(stopping_distance,_road_body_contact(water,lookahead-ambulance.position))
+	# Protect the full bicycle or scooter even when it crosses sideways.
 	for item in active_traffic:
-		if item.has("rider"):
-			var rider_offset := ambulance.to_local(item.actor.global_position)
-			if absf(rider_offset.x)<player_half_size.x+.49 and -rider_offset.z*signf(speed)>0:
-				stopping_distance = minf(stopping_distance,maxf(0,absf(rider_offset.z)-leading_reach-.9))
+		if not _unprotected_rider(item): continue
+		var rider: Node3D = item.actor
+		var offset := ambulance.position - rider.position
+		if absf(offset.y) > 1.0: continue
+		var rider_guard := Vector2(player_half_size.x, maxf(player_half_size.y, leading_reach))
+		var hit := _traffic_body_contact(offset, safety_motion, ambulance.basis, rider_guard,
+			rider.basis, Vector2(item.width, item.length) + Vector2.ONE * .25)
+		if hit.is_finite():
+			stopping_distance = minf(stopping_distance, maxf(0.0, hit.y * safety_motion.length() - .4))
 	var assisted_braking := false
 	if stopping_distance < INF:
 		# Reserve the current frame's travel before applying the stopping curve.
@@ -4648,11 +4654,15 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 			contact_distance = distance
 			contact_normal = Vector3(contact.x, 0.0, contact.z)
 			struck_vehicle = item
-	if contact_distance < INF:
+	if contact_distance < INF and _unprotected_rider(struck_vehicle):
+		step = step.limit_length(maxf(0.0, contact_distance - .4))
+		speed = 0.0
+		crash_impact = 0.0
+	elif contact_distance < INF:
 		step = step.limit_length(maxf(0.0, contact_distance - .02))
 		var other: Node3D = struck_vehicle.actor
 		var repeated_contact := struck_vehicle.has("contact_yield_time")
-		if gas_pressed and contact_distance <= .05 and not struck_vehicle.has("rider"):
+		if gas_pressed and contact_distance <= .05:
 			# Keep a low-speed impact responsive after assisted braking stops the player.
 			struck_vehicle.contact_yield_time = 3.0
 		var other_forward := -other.global_basis.z.normalized()
@@ -4750,10 +4760,22 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 
 	if can_break_post and street_signals.strike_masts(Transform3D(ambulance.basis, previous_pose.origin), pos, player_half_size.x, front_reach, rear_reach):
 		speed *= .85
+	loose_props.hit(self, pos - previous_pose.origin, people)
+	# Rebound through the regular swept drive path on subsequent frames.
+	# Avoid pushing through a second obstacle or fighting a steering release.
+	if allow_crashes and crash_impact > .01 and travel_sign != 0.0 and police_stop_left <= 0.0 \
+			and not junction_rebound and (crash_impact >= 2.5 or absf(steer_input) <= .25) \
+			and (contact_distance == INF or crash_impact >= 1.0):
+		var kick := clampf(crash_impact * .38, 1.45, 2.8)
+		if contact_distance < INF:
+			kick = minf(kick, 1.2)
+		speed = -travel_sign * minf(kick, sqrt(1.6 * acceleration * response))
+		junction_rebound = speed < 0.0
+		snow_slip_angle = 0.0
 	if allow_crashes and crash_impact >= BUMPER_TAP_SPEED and mode == "playing" and not practice_active:
 		var hit_point := pos + _impact_offset(impact_direction)
 		if crash_impact >= CRASH_TOW_IMPACT:
-			_start_crash_tow(crash_impact, hit_point)
+			_play_heavy_impact(crash_impact, hit_point)
 		elif not bumper_impact.playing:
 			var strength := smoothstep(BUMPER_TAP_SPEED, CRASH_TOW_IMPACT, crash_impact)
 			bumper_impact.stream = preload("res://audio/bumper_tap.wav")
@@ -20119,6 +20141,7 @@ func _build_depot() -> void:
 				Vector3(hinge_x + .060, .953, .302), .012, hinge_steel)
 		_add_recycling_labels(bin,stream)
 		bin.set_meta("waste_stream", stream)
+		loose_props.register(bin)
 		var wheel_rubber := _material(Color("#242a29"), .92)
 		var hub_plastic := _material(Color("#4e5859"), .64)
 		var axle_steel := _material(Color("#7a8180"), .42)
@@ -24760,6 +24783,10 @@ func _rect_traffic_circuit(block: Rect2,lane: float,outside: bool) -> Curve3D:
 	return route
 
 # Only the actor leaves the simulation. Its model can be culled independently.
+func _unprotected_rider(item: Dictionary) -> bool:
+	return item.has("rider") or item.get("pedals") != null
+
+
 func _active_city_traffic() -> Array[Dictionary]:
 	var vehicles: Array[Dictionary] = []
 	for item in traffic_data:
@@ -25073,10 +25100,7 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 			var signal_gap := street_signals.red_clearance(position, heading, front_reach, false, true)
 			waiting_after_green = signal_gap > 1.0
 			waited_at_red = waited_at_red and signal_gap <= 1.0
-	var pedestrians: Array[Node3D] = [passenger, arriving_passenger, waiting_medic, marina_recipient,
-		square_neighbour, crossing_pedestrian, shoe_owner, cat_owner]
-	pedestrians.append_array(bus_companions)
-	pedestrians.append_array(clinic_fire_team)
+	var pedestrians := _mission_pedestrians()
 	for entry in walker_data:
 		if not entry.get("traffic_route",false): pedestrians.append(entry.actor)
 	var pedestrian_positions := PackedVector3Array()
@@ -38258,6 +38282,10 @@ func _mission_pedestrians() -> Array[Node3D]:
 		square_neighbour, crossing_pedestrian, shoe_owner, cat_owner]
 	pedestrians.append_array(bus_companions)
 	pedestrians.append_array(clinic_fire_team)
+	pedestrians.append_array(boule_players)
+	for resident in [birthday_host, umbrella_owner, boutique_owner, courier]:
+		if is_instance_valid(resident) and resident.is_inside_tree():
+			pedestrians.append(resident)
 	return pedestrians
 
 
@@ -38331,11 +38359,15 @@ func _impact_offset(direction: Vector3) -> Vector3:
 		offset.z = rear_reach if local.z > 0 else -front_reach
 	return ambulance.global_basis * offset
 
-func _start_crash_tow(impact_speed := CRASH_TOW_IMPACT, point := Vector3.INF) -> void:
+func _play_heavy_impact(impact_speed: float, point: Vector3) -> void:
 	bumper_impact.stream = preload("res://audio/bumper_impact.wav")
 	bumper_impact.global_position = point if point.is_finite() else ambulance.to_global(Vector3(0, .55, -front_reach))
 	bumper_impact.volume_db = lerpf(-12.0, -7.0, smoothstep(CRASH_TOW_IMPACT, 25.0, impact_speed))
 	bumper_impact.play()
+
+
+func _start_crash_tow(impact_speed := CRASH_TOW_IMPACT, point := Vector3.INF) -> void:
+	_play_heavy_impact(impact_speed, point)
 	crash_tow_left = CRASH_TOW_WAIT
 	speed = 0.0
 	crash_smoke.position = Vector3(0, 1.22, -maxf(.35, front_reach - .65))
@@ -38816,6 +38848,7 @@ func _build_practice_yard() -> void:
 		shell.position.y = (levels[i].x+levels[i+1].x)*.5
 		cone.add_child(shell)
 	cone.position = Vector3(-129.5,0,89.5)
+	loose_props.register(cone)
 	for x in [-129.5,-114,-98,-82,-66.5]:
 		for z in [89.5,128.5]:
 			var spot := Vector3(x,0,z)
@@ -38823,6 +38856,7 @@ func _build_practice_yard() -> void:
 			var copy := cone.duplicate() as Node3D
 			add_child(copy)
 			copy.position = spot
+			loose_props.register(copy)
 
 	_build_driving_school()
 

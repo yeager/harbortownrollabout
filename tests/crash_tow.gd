@@ -35,22 +35,27 @@ func check_crash_tow() -> void:
 			game._drive(1.0 / 60.0)
 			if game.speed == 0 or game.bumper_impact.playing:
 				break
-		var should_tow: bool = game.allow_crashes and impact_speed >= game.CRASH_TOW_IMPACT
+		var heavy_impact: bool = game.allow_crashes and impact_speed >= game.CRASH_TOW_IMPACT
 		if game.bumper_impact.playing != game.allow_crashes:
 			printerr("Incorrect impact sound ", scenario, " speed ", game.speed, " travel ", car.position - start)
 			quit(1)
 			return
-		if game.allow_crashes and not should_tow:
+		if game.allow_crashes and not heavy_impact:
 			assert(game.bumper_impact.stream == preload("res://audio/bumper_tap.wav"))
 			assert(game.bumper_impact.volume_db < -12.0 and game.crash_tow_left == 0)
 			assert(car.to_local(game.bumper_impact.global_position).z < 0)
-		if should_tow:
+		if heavy_impact:
 			assert(game.bumper_impact.stream == preload("res://audio/bumper_impact.wav"))
-		if game.crash_smoke.emitting != should_tow or game.phone.messages.has(game.CRASH_TOW_CALL) != should_tow:
-			printerr("Incorrect smoke or tow call at impact speed ", impact_speed,
-				". Post-impact speed ", game.speed, ", movement ", car.position - start)
+		if game.crash_smoke.emitting or game.phone.messages.has(game.CRASH_TOW_CALL) or game.crash_tow_left > 0.0:
+			printerr("A road impact must leave the driver in control")
 			quit(1)
 			return
+		if game.allow_crashes and game.speed >= 0.0:
+			printerr("Expected a rebound after contact ", scenario)
+			quit(1)
+			return
+	# Existing saves with a recovery in progress must still be supported.
+	game._start_crash_tow(17.0)
 	assert(game.bumper_impact is AudioStreamPlayer3D)
 	assert(is_equal_approx(car.to_local(game.bumper_impact.global_position).z, -game.front_reach))
 	assert(is_equal_approx((car.global_basis.inverse() * game._impact_offset(car.global_basis.z)).z, game.rear_reach))
