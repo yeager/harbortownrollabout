@@ -126,6 +126,50 @@ def build():
         part("Front amber indicator", (x * .83, -.549, 2.92),
              (.151, .029, .040), amber, .009)
         beam("Control lever", (x * .62, .23, 1.77), (x * .48, .14, 2.02), .047, .045, DARK)
+    # Continuous bent tube, bolted into the rear pillars above the track run.
+    def grab_rail(x):
+        path = [(1.284, 1.79)]
+        for center, start in [(1.85, -90), (2.20, 0)]:
+            for i in range(5):
+                angle = math.radians(start + i * 22.5)
+                path.append((1.405 + .060 * math.cos(angle), center + .060 * math.sin(angle)))
+        path.append((1.284, 2.26))
+        vertices, faces = [], []
+        for i, (y, z) in enumerate(path):
+            dy, dz = Vector(path[min(i+1, len(path)-1)]) - Vector(path[max(i-1, 0)])
+            tangent = math.atan2(dz, dy)
+            for j in range(10):
+                a = j * math.tau / 10
+                r = .021 * math.sin(a)
+                vertices.append((x + .021 * math.cos(a), y + r * math.sin(tangent),
+                                 z - r * math.cos(tangent)))
+                if i:
+                    k = i * 10 + j
+                    n = i * 10 + (j + 1) % 10
+                    faces.append((k-10, n-10, n, k))
+        faces.extend([tuple(reversed(range(10))), tuple(range(len(vertices)-10, len(vertices)))])
+        mesh = bpy.data.meshes.new("Bent handrail tube")
+        mesh.from_pydata(vertices, [], faces)
+        mesh.materials.append(BLACK)
+        for face in mesh.polygons:
+            face.use_smooth = len(face.vertices) == 4
+        obj = bpy.data.objects.new("Rear pillar grab rail", mesh)
+        bpy.context.collection.objects.link(obj)
+        obj.parent = root
+        return obj
+
+    hardware, lenses = [], []
+    for side in (-1, 1):
+        x = .83 * side
+        hardware.append(grab_rail(x))
+        hardware.append(part("Rear work light housing", (side*.699, 1.448, 3.004),
+                             (.392, .213, .216), BLACK, .048))
+        for dx in (-.082, .082):
+            lenses.append(part("Rear work light lens", (side*.699+dx, 1.554, 3.004),
+                               (.130, .037, .109), HEADLAMP, .014))
+    join(hardware, "Rear handrails and light housings")
+    join(lenses, "Rear work light lenses")
+
     windscreen = part("Windscreen", (0, -.283, 2.33), (1.57, .048, 1.23), glazing, .025)
     windscreen.rotation_euler.x = -.127
     part("Rear window", (0, 1.215, 2.32), (1.54, .043, 1.22), glazing, .024)
@@ -431,6 +475,12 @@ def build():
         corner.parent = root
         corner.location = (0, y, z)
     export_vehicle(root, "bulldozer.glb")
+    from dedupe_glb_meshes import dedupe, read_glb, write_glb
+    exported = ROOT / "vehicles/bulldozer.glb"
+    document, binary = read_glb(exported)
+    packed, shared = dedupe(document, binary)
+    if shared:
+        write_glb(exported, document, packed)
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=str(ROOT / "source_blender/bulldozer.blend"))
 

@@ -52,7 +52,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Classic saloon | 70 | 65 | 75 | 60 | 65 | 70 | **60/100** | 40 | [Headlamp glass](model-reviews/civic-fleet.md#classic-saloon-headlamp-glass) |
 | Family estate | 75 | 65 | 65 | 60 | 65 | 70 | **60/100** | 40 | [Rear lights](model-reviews/civic-fleet.md#family-estate-rear-lights) |
 | Tipper truck | 65 | 70 | 70 | 60 | 60 | 65 | **60/100** | 40 | [Cab corners](model-reviews/civic-fleet.md#tipper-cab-corners) |
-| Bulldozer | 65 | 70 | 70 | 60 | 60 | 65 | **60/100** | 40 | [Cab and enamel](model-reviews/civic-fleet.md#bulldozer-cab-and-enamel) |
+| Bulldozer | 65 | 75 | 70 | 60 | 65 | 65 | **60/100** | 40 | [Cab and enamel](model-reviews/civic-fleet.md#bulldozer-cab-and-enamel) |
 | Gullwing coupe | 65 | 65 | 65 | 60 | 60 | 70 | **60/100** | 40 | [Road ID 33](model-reviews/civic-fleet.md) |
 | Asphalt paver | 75 | 80 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Hopper wear](model-reviews/civic-fleet.md#asphalt-paver-hopper) |
 | Concrete mixer | 70 | 65 | 70 | 60 | 60 | 75 | **60/100** | 40 | [Projectors](model-reviews/civic-fleet.md#cab-grilles-and-mixer-projectors) |

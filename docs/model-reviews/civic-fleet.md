@@ -208,6 +208,16 @@ The closed window solids now use back-face culling and alpha blending without a 
 
 The construction site test checks the four active panes and three enamel panels, track movement, pallet pushing, blade clearance and re-entry. Material response rises from 55 to 60 for a provisional **60/100**. The boxy frame and broad rear panel remain visible. Night reflections and wet glass are unverified.
 
+### Rear handrails and work lights
+
+The [D5 side reference](https://www.williamadams.com.au/products/d5/) shows a projecting rear lamp cluster and a grab rail behind the cab. The game model now has a bent 42 mm tube at each rear pillar and two pairs of warm lenses sharing the existing headlamp finish. The lenses are emissive with no additional dynamic light sources. The rails start at 1.77 m above the ground and stay inboard of the belts.
+
+Blender 5.3.1 generated the new parts. The full re-export also changed unrelated mesh bytes, so only the two new meshes were added to the shared GLB. The 261 existing mesh instances retained their geometry, materials and poses. Bob inspection found closed meshes with 688 housing and rail triangles and 432 lens triangles. Future full builds run mesh sharing after export.
+
+The images below show the original, revision and OpenCV absolute difference from four fixed cameras. The rear window stays clear. The side view shows the rail ends meeting the pillar above the sprocket. With the same track steps and lighting in each pair, the four Forward+ views used 4–8 extra draws and 62,816 additional renderer buffer bytes on AMD Linux. The track transform and construction scenarios passed. Detail rises to 75 and likeness to 65. Material response still limits the rating to **60/100**. The squared rear body and simplified glazing need more work.
+
+![Rear, quarter, side and front views with difference maps](../verification/dozer-rear-hardware.jpg)
+
 Godot NG 26443087b on Linux llvmpipe with eight workers, isolated models at 960 × 760, ABBA BAAB per view, four settling and twelve timed frames per block. In picture order draws fell by 12, 13, 8, 4 and 1 with unchanged primitive counts. Mean ms/frame changed from 41.11 to 39.35, 43.40 to 45.66, 41.81 to 43.24, 48.31 to 46.21 and 35.16 to 33.40. Timing was mixed and establishes no gameplay speedup.
 
 ## Asphalt paver hopper
