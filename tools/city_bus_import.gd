@@ -6,7 +6,8 @@ func _post_import(scene: Node) -> Object:
 	# The GLB exports separate copies, including two lengths of door rail.
 	# Share only exact matches within each family. Nodes keep their own poses.
 	for pattern in ["Wheel lug nut*", "Window pillar*", "Passenger door upright*",
-			"Passenger door cross rail*", "Passenger door lower panel*", "Skirt mounting trim*"]:
+			"Passenger door cross rail*", "Passenger door lower panel*", "Skirt mounting trim*",
+			"Seat cushion*", "Seat back shell*", "Seat back upholstery*", "Seat pedestal*"]:
 		var originals: Array[ArrayMesh] = []
 		for part: MeshInstance3D in scene.find_children(pattern, "MeshInstance3D", true, false):
 			var mesh := part.mesh as ArrayMesh

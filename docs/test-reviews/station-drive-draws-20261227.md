@@ -251,3 +251,21 @@ The [earlier parked trim trial](#parked-trim-trial) combined four changes. This 
 The six RGB comparisons at samples 8, 16 and 23 matched exactly. These were Linux Compatibility runs at 960 × 760 with Mesa llvmpipe and ten worker threads while the Radeon was busy. The timing varied widely and neither window showed a median frame time improvement. Keep the original ribs. These results do not establish Radeon or Windows performance.
 
 OpenCV also compared both banks up close, a rear quarter view and a straight rear view by day and night. Each daylight close-up differed at one pixel by at most 2/255. The other six pairs and all eight restored views matched exactly. The final gallery drive and graphical gauge comparison passed with the original rear ribs.
+
+## Parked bus seats
+
+Reimport `vehicles/city_bus.glb` with the pinned editor to update existing caches. The four seat families contain eight parts each. Matching mesh arrays and materials reduce these 32 resources to six. Different normals and tangents require two cushion meshes and two shell meshes. The imported scene fell from 2,335,849 to 2,143,890 bytes and from 279 to 253 unique meshes. Comparing all 369 mesh nodes retained transforms, surface arrays, LODs, shadow geometry where present, material names and albedo, with 82,806 full-detail triangles.
+
+Only the parked bus groups the ten cushions and ten upholstered backs, including the additional route row. Three instance groups hold seven cushions, three cushions and ten backs. The service bus keeps separate seat nodes. The bus route scenario checks the import counts and grouped sources, materials and bounds.
+
+On Linux with Godot NG 26443087b and Radeon Compatibility at 960×760, seed 74 and traffic colour offset zero, advance 60 steps then hold throttle for 360 steps at 60 Hz. Freeze the scene and hide the HUD. Alternate the original nodes and the three groups in the same scene. Warm up for ten frames and settle for three before each twelve-frame sample. Use ABBA BAAB outside and ABA inside. The four close views use a 21 m far plane.
+
+| View | Day draws, separate → grouped | Night draws, separate → grouped |
+| --- | ---: | ---: |
+| Chase | 14,768 → 14,744 | 9,759 → 9,752 |
+| Side A | 4,480 → 4,446 | 3,080 → 3,046 |
+| Side B | 4,992 → 4,958 | 3,642 → 3,608 |
+| Cabin A | 4,099 → 4,075 | 2,769 → 2,746 |
+| Cabin B | 1,841 → 1,817 | 1,617 → 1,590 |
+
+OpenCV found zero differing pixels in all ten pairs. Median submitted primitives also fell in every view. Concurrent load made frame times too variable to establish an FPS improvement. Windows was not measured.

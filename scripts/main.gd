@@ -27713,7 +27713,8 @@ func _group_bus_details(mount: Node3D, parked := false) -> void:
 	if parked:
 		# Door leaves move independently on the service bus. Pillars and uprights
 		# have nonuniform scale, so they keep their original render nodes.
-		for pattern in ["Passenger door cross rail*", "Passenger door lower panel*", "Skirt mounting trim*"]:
+		for pattern in ["Passenger door cross rail*", "Passenger door lower panel*", "Skirt mounting trim*",
+				"Seat cushion*", "Seat back upholstery*"]:
 			parts.append_array(mount.find_children(pattern, "MeshInstance3D", true, false))
 	if not parts.is_empty():
 		StaticMeshInstances.build(mount, [], parts)

@@ -4,7 +4,20 @@ extends SceneTree
 func _initialize() -> void:
 	call_deferred("check_route")
 
+func check_seat_meshes() -> void:
+	# Two cushion and shell variants retain their distinct normals and tangents.
+	var car := preload("res://vehicles/city_bus.glb").instantiate()
+	var expected := {"Seat cushion": 2, "Seat back shell": 2, "Seat back upholstery": 1, "Seat pedestal": 1}
+	for family: String in expected:
+		var parts := car.find_children(family + "*", "MeshInstance3D", true, false)
+		var unique := {}
+		for part: MeshInstance3D in parts:
+			unique[part.mesh] = true
+		assert(parts.size() == 8 and unique.size() == expected[family])
+	car.free()
+
 func check_route() -> void:
+	check_seat_meshes()
 	if "--fare-checkpoint" in OS.get_cmdline_user_args():
 		check_fare_checkpoint.call_deferred()
 		return
@@ -52,7 +65,8 @@ func check_route() -> void:
 			return
 	var parked: Node3D = game.parked_cars[game.BUS]
 	var expected := {"Wheel lug nut": 40, "Passenger door cross rail": 18,
-		"Passenger door lower panel": 6, "Skirt mounting trim": 8}
+		"Passenger door lower panel": 6, "Skirt mounting trim": 8,
+		"Seat cushion": 10, "Seat back upholstery": 10}
 	for group: MultiMeshInstance3D in parked.find_children("Static detail instances *", "MultiMeshInstance3D", true, false):
 		var sources: Array = group.get_meta("static_detail_sources", [])
 		if sources.is_empty():
