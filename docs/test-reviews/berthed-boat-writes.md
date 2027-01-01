@@ -59,3 +59,22 @@ Both frame medians rose slightly. Mean and p95 moved in opposite directions betw
 The boat_wakes, ferry_motion_replay and ferry_passenger scenarios passed. The replay matched 3 × 128 wake, pose and shader snapshots and detected the dirty history control. All seven sets of lines held through 58 wave samples and the passenger retained pier footing at both landings.
 
 For graphical verification pause the city at water clock values 12.25 and 18.5 seconds. Compare the ferry, third mooring buoy and launch with no packet and with a radial packet of signed strength −0.26 at an XZ offset of (−0.31, −0.15) m. Allow six rendered frames per sample. All twelve 960 × 760 Radeon Compatibility pairs matched exactly in RGB and in the recorded hull, buoy, splice, eye and rope transforms. The bridge obscures part of the ferry at 12.25 seconds. The second sample shows the complete vessel.
+
+## Ferry pose and engine range
+
+The ferry has 893 mesh descendants on ff023cb8. The pinned engine recursively visits the hull’s children for each local pose write. Unlike the [seven small hulls](vehicle-pose-trials.md#moored-hull-transforms), the ferry can avoid two extra traversals when another vessel’s wake lifts it. Compute the stern and wake sample from the travel position, then apply lift, pitch and roll together on the unit-scale hull. Engine and wash range now use the completed pose. The wake regression places a listener 10 mm outside engine range and checks that the crest brings the engine into earshot on that same update, with the shader centre following the hull.
+
+Use Godot NG 26443087b on AMD Linux, stock vehicles, CPUs 0–7 and 16–23, and the seed 74 night drive from tools/update_phase_profile.gd. In a private subclass, alternate the complete moorings update after ten warmups with one process frame per step. Each variant has 600 measured steps per run. A uses the original code and B combines the pose with audio checks after movement.
+
+| Order | Median µs A → B | p95 µs A → B | Total ms A → B |
+| --- | ---: | ---: | ---: |
+| ABBA BAAB | 504 → 495 | 858 → 858 | 319.135 → 313.783 |
+| BAAB ABBA | 484 → 471 | 729 → 688 | 298.578 → 283.855 |
+
+Total moorings CPU time fell by 1.7% and 4.9%. Concurrent local work varied. This measures a single update phase, with no rendered FPS or Windows conclusion.
+
+Alternating setters on the same node is suitable only for timing. The rotation setter recovers scale from the previous basis after a transform write. A separate 1,210-step roll test found 118 differences in the mixed sequence, with a maximum X-axis vector difference of 0.000000060. The two uninterrupted versions matched. For the route comparison run each version separately, yielding to the scene tree every 60 updates. Both covered 129.235 m. The 1,210-step trace of vehicle, walker, ferry, gate opening, ramp bounds, moored boat, buoy, eye, splice and rope state matched exactly, as did the separate tram trace.
+
+[Revised views with calm water on the left and a passing crest on the right](../verification/ferry-pose.jpg). Two initial camera positions were obstructed by a bridge. That first set also had five changed channel values of at most 2/255 in one night pair. Repeat with clear views at water times 16, 1, 25.5 and 42 seconds, six settling frames per pose, 42° field of view, 960 × 760 Linux Compatibility on llvmpipe. For each fixed view test calm water and a launch packet of strength −0.26 offset by (−0.31, −0.15) m from the ferry. OpenCV found zero differing RGB values between the two implementations in all eight final pairs.
+
+Passed boat_wakes, special_vehicle_audio, ferry_motion_replay, ferry_walk_full_route, ferry_landing_access and ferry_passenger. Minimum overhead clearance was 0.75 m across both crossings.

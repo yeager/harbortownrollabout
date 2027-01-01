@@ -474,6 +474,18 @@ func verify() -> void:
 	game.wave_time = 0.0
 	game._update_moorings(0.0)
 	var dock: Vector3 = game.ferry.position
+	# Put the listener just beyond the engine radius until the passing crest
+	# lifts the ferry. Use a fixed clock to isolate the wake from normal heave.
+	game.listener.global_position = dock + Vector3.UP * (game.ferry_engine.max_distance + .01)
+	game._update_moorings(0.0)
+	assert(not game.ferry_engine.playing)
+	wakes.packets = PackedVector4Array([Vector4(dock.x - 5.55, dock.z, 1.9, -.29)])
+	game._update_moorings(0.0)
+	assert(game.ferry.position.y > dock.y + .01 and game.ferry_engine.playing)
+	assert(game.water_finish.get_shader_parameter("ferry_center") == game.ferry.position)
+	wakes.clear()
+	game._update_moorings(0.0)
+	assert(game.ferry.position == dock and not game.ferry_engine.playing)
 	for distance in [80.0, 2.0]:
 		game.listener.global_position = dock + Vector3.UP * distance
 		for side in [-1, 1]:

@@ -14686,7 +14686,7 @@ func _update_moorings(delta: float) -> void:
 	if not is_equal_approx(ferry_engine.volume_db, ferry_volume):
 		ferry_engine.volume_db = ferry_volume
 	water_finish.set_shader_parameter("ferry_motion",-motion if half_trip >= 29.0 else motion)
-	ferry.position = Vector3(68,-.97+.024*sin(wave_time*1.1),_ferry_position_z(trip_time))
+	var ferry_position := Vector3(68,-.97+.024*sin(wave_time*1.1),_ferry_position_z(trip_time))
 	var ferry_direction := -1.0 if leg == 1 else 1.0
 	# The smoothstep crossing peaks at 1.5 times the average speed over 24 seconds.
 	ferry_velocity_z = ferry_direction * motion * 1.5 * (FERRY_LANDINGS[1] - FERRY_LANDINGS[0]) / 24.0
@@ -14695,8 +14695,7 @@ func _update_moorings(delta: float) -> void:
 	var wash_volume := lerpf(-47.0, -13.0, ferry_wash_strength) - vehicle_audio.street_loss_db
 	if not is_equal_approx(ferry_wash.volume_db, wash_volume):
 		ferry_wash.volume_db = wash_volume
-	_sync_ferry_engine()
-	var ferry_stern := Vector2(ferry.position.x, ferry.position.z - ferry_direction * 6.4)
+	var ferry_stern := Vector2(ferry_position.x, ferry_position.z - ferry_direction * 6.4)
 	var launch_strength := .29 * smoothstep(.3, 8.0, absf(launch_speed)) if boating else 0.0
 	if launch_foam and delta > 0.0:
 		var water_height := -.98
@@ -14720,12 +14719,15 @@ func _update_moorings(delta: float) -> void:
 		if rendered_wake_courses != boat_wakes.courses:
 			rendered_wake_courses = boat_wakes.courses.duplicate()
 			water_finish.set_shader_parameter("wake_courses", rendered_wake_courses)
-	var ferry_wave := boat_wakes.bounded_surface(ferry.position, wake_bounds, 1)
+	var ferry_wave := boat_wakes.bounded_surface(ferry_position, wake_bounds, 1)
 	# The travel pose already includes heave. Only a passing wake adds lift.
 	if ferry_wave.y != 0.0:
-		ferry.position.y += clampf(ferry_wave.y * .32, -.10, .10)
-	ferry.rotation = Vector3(clampf(-ferry_wave.z * .16, -.045, .045), ferry.rotation.y,
+		ferry_position.y += clampf(ferry_wave.y * .32, -.10, .10)
+	var ferry_angles := Vector3(clampf(-ferry_wave.z * .16, -.045, .045), ferry.rotation.y,
 			(288.0 / Mass.FERRY_KG)*sin(wave_time*.88) + clampf(ferry_wave.x * .16, -.045, .045))
+	# Move the hull and its fittings once after both wake and roll are known.
+	ferry.transform = Transform3D(Basis.from_euler(ferry_angles), ferry_position)
+	_sync_ferry_engine()
 	if ferry_wave.y < .008:
 		ferry_crest_active = false
 	elif not ferry_crest_active and ferry_wave.y >= .025:

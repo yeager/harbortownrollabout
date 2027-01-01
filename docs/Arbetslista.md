@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Apply ferry travel and wake motion together](test-reviews/berthed-boat-writes.md#ferry-pose-and-engine-range). Check the engine range, landing access and motion replay.
 - [x] [Group matching taxi and turbo coupe dial marks](test-reviews/station-drive-draws-20261227.md#taxi-and-turbo-coupe-instruments). Compare the imports, dashboard close-ups and station drive.
 - [x] [Fit the classic sports car instruments](model-reviews/east-fleet.md#classic-sports-car-instruments) with printed centre caps, moving needles and a raised hood. Verify the driving sightline.
 - [x] [Limit nearby collectible stars](test-reviews/nearby-stars.md) without moving pickups. Check fast passes, save persistence and profile changes.
