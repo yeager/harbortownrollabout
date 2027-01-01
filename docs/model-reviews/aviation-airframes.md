@@ -1,0 +1,71 @@
+# Aviation museum exhibits
+
+The [scorecard](../Modellbetyg.md) rates each assembled aircraft separately from the hangar. These are visual estimates for the game displays. Spans and lengths below are measured extrema across visible runtime vertices in metres, including propellers and tail surfaces. They are not measurements of the original aircraft.
+
+For the comparison, start the city on Godot NG 26443087b in Compatibility on Linux. Duplicate each exhibit with its runtime scale, remove the display rotation and isolate it under the same daylight. Use orthographic cameras looking from the front quarter, above and the side. The views fit each exhibit individually. Compare proportions within each row. The [museum walkthrough](../test-reviews/aviation-walls.md#exhibit-clearance) checks the installed exhibits and visitor access separately.
+
+## West and east aprons and front gallery
+
+[First five exhibits](../verification/aviation-airframes-1.jpg), top to bottom. Dimensions give span × length.
+
+- [Douglas DC-3](https://www.boeing.com/content/dam/boeing/v2/company/history/pdf/Boeing_Products.pdf#page=20), 29.22 × 18.54. The taper, two engines and window line read well. The blunt light nose needs a proper cockpit windscreen, the wheel struts are bare and the tail lacks rudder seams.
+- [Viggen](https://www.aviodrome.nl/ontdek/wat-is-er-te-doen/collectie/saab-37-viggen), 9.90 × 9.10. The raised canards distinguish it from the other delta. Its body is very short for its span. Aviodrome lists 10.60 × 16.40. The plain olive finish lacks panel breaks. A proportion correction needs a new apron layout and fresh route checks.
+- [Draken](https://www.flygmuseum.com/saabj35draken), 10.50 × 9.10. The change of sweep is visible overhead. The [Finnish Air Force Museum example](https://airforcemuseum.fi/museum%20objects/saab-35s-draken/) measures 9.42 × 15.34 m. The short pointed nose, small side intakes and generic tail keep the side view too close to the Viggen. The dark blue and yellow separate cleanly.
+- [P-51 Mustang](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196263/north-american-p-51d-mustang/), 11.28 × 9.09. The belly scoop, four blades and bubble canopy survive at gallery distance. The finish reads white in direct light and needs metal response. The nose lacks exhausts.
+- [Mosquito](https://www.dehavillandmuseum.co.uk/aircraft/de-havilland-dh98-mosquito-prototype/), 12.12 × 8.90. This is the stock exhibit. The spinners and nacelles are distinct but the nose is too round, the glazing lacks frames and the main gear is too simple. See the [separate fitted twin](local-bodies.md#twin-engine-exhibit) for the larger optional airframe.
+
+## Rear gallery and suspended aircraft
+
+[Next five exhibits](../verification/aviation-airframes-2.jpg), top to bottom.
+
+- [P-47 Thunderbolt](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196277/republic-p-47d-razorback-version/), 11.06 × 9.09. The broad nose identifies the radial engine, but its flat face needs a cowling opening. The grey fuselage lacks panel variation and the tailwheel support needs a contact check.
+- [Hawker Hurricane](https://www.rafmuseum.org.uk/london/exhibition-items/hawker-hurricane-mk-i/), 10.60 × 9.09. The raised spine and rearward cockpit help. The single ochre paint is too uniform and the faceted canopy needs a frame.
+- [Spitfire](https://www.rafmuseum.org.uk/london/exhibition-items/supermarine-spitfire-mk-ia/), 10.96 × 9.09. The plan view suggests the elliptical wing. Straight segments remain visible around the tips and the fuselage needs a longer engine cover and exhaust stacks.
+- [Hawker Tempest](https://www.baesystems.com/heritage/page/hawker-tempest), 11.54 × 9.09. The broad tapered wing and chin radiator distinguish it. The radiator opening reads weakly from the side. The canopy and tail still resemble the other fighters.
+- [SK 60](https://flygvapenmuseum.se/kalender/tacka-av-sk-60/fakta-flygplanet-sk-60/), 10.24 × 9.10. The raised wing, side pods and T-tail now read together. The red fin contrasts well with the pale wings. The pointed fighter nose and featureless cockpit need a dedicated trainer profile.
+
+## Wing fittings
+
+[Before and after](../verification/aviation-jet-fittings.jpg) shows each jet before and after the fitting correction, prior to batching. The Viggen markings moved 0.58 m aft to clear the swept edges. [Peter Eliasson’s trainer photograph](https://www.e-pic.se/Aircraft/Best-of-the-Best/Best-of-the-best-2025/i-tgKwsPr) informed the high wing and paired engine pods. The SK 60 wing and both forward cable ends moved up 0.62 m. Extending the housings closed a 155 mm gap at each nozzle.
+
+Each standard aircraft now draws both wing markings in one upward-facing mesh, replacing four solid cylinders. Each pair uses 144 triangles and casts no separate shadow. The painted face sits 4 mm above the plate. The scenario checks triangle orientation, coverage against the tapered outlines, the trainer exhaust seats and both wing suspension anchors.
+
+## Rendering checks
+
+Both stock and fitted variants passed the museum scenario, including exhibit separation, signed routes and overhead clearances. The fitted twin measured 16.51 × 12.55 m and retained its own markings. The stock comparison includes all ten procedural aircraft.
+
+[Five Forward+ views](../verification/aviation-markings.jpg) show paired cylinders, then paint, then amplified absolute differences. Camera offsets relative to the museum and targets in metres:
+
+| View | Camera | Target |
+| --- | --- | --- |
+| East apron | 26, 7, −10 | 28, 1.5, −2.4 |
+| Doorway | 0, 3, −7.8 | 0, 4, 5 |
+| Rear gallery | 0, 8.5, 15 | 0, 3, 1 |
+| Below trainer | 13.5, 4, −3 | 8.8, 7.2, 3.1 |
+| West apron | −30, 9, 16 | −32, 3, 3 |
+
+The A/B test recreates the two stacked 24-segment cylinders on each wing at the corrected positions. Toggle visibility against the single painted surface, keeping pod shape, wing heights, hangar and camera identical. Use the [same Linux hardware and camera motion](aviation-windows.md#moving-camera-comparison) with 16 settling and 48 measured frames per block. The first pair is warm-up. Tables show median block means in milliseconds for the remaining eight blocks per view. GL is OpenGL Compatibility and VK is Vulkan Forward+. A is cylinders and B is paint.
+
+The first run used ABBA BAAB. A separate aircraft capture overlapped the first Vulkan pass, so exclude its timings. Repeat in order BAAB ABBA. The last two views are visual checks only.
+
+| View | Pass | Draws A → B | Wall ms A → B | GPU ms A → B |
+| --- | --- | ---: | ---: | ---: |
+| East apron | GL | 357.75 → 341.75 | 6.84 → 7.47 | 6.23 → 6.62 |
+| Doorway | GL | 318.12 → 299.12 | 14.36 → 13.67 | 10.41 → 9.94 |
+| Rear gallery | GL | 916.51 → 886.90 | 16.13 → 15.39 | 11.70 → 11.46 |
+| East apron | GL repeat | 357.75 → 341.75 | 7.51 → 7.98 | 6.58 → 6.95 |
+| Doorway | GL repeat | 318.12 → 299.12 | 10.21 → 11.03 | 8.99 → 9.52 |
+| Rear gallery | GL repeat | 917.90 → 885.51 | 12.45 → 12.52 | 11.40 → 11.36 |
+| East apron | VK repeat | 281.62 → 265.62 | 15.98 → 15.53 | 13.11 → 13.11 |
+| Doorway | VK repeat | 280.12 → 261.12 | 16.76 → 17.32 | 14.84 → 15.17 |
+| Rear gallery | VK repeat | 864.98 → 832.77 | 27.12 → 28.41 | 22.33 → 22.26 |
+| East apron | GL long | 357.75 → 341.75 | 6.85 → 6.97 | 5.86 → 5.68 |
+| Doorway | GL long | 318.12 → 299.12 | 13.46 → 13.00 | 10.17 → 9.93 |
+
+The longer GL check alternated ABBA BAAB and BAAB ABBA twice after warm-up, giving 16 measured blocks per state per view. At the doorway the median wall time fell by 0.46 ms. On the east apron it rose by 0.12 ms. Draw counts fell consistently in the tested views, while time varied between passes. This establishes reduced submission counts on Linux. A citywide FPS gain and Windows performance remain unverified.
+
+## East apron constraints
+
+The two lowest estimates are 45/100 for the Viggen and Draken. Both currently measure just 9.10 m long. The two museum references above total 31.74 m in length. The 14 × 27.2 m pad cannot accommodate those lengths nose to tail in one straight row. An in-game query of driving surfaces found the raised rescue training apron beginning at local Z 19.5 m, only one metre beyond the current pad. Test opposite headings with staggered noses before expanding the site. Check each swept wing, landing gear, plaque, pedestrian access, the adjacent delivery area and the rescue route in the running city.
+
+A preliminary 1 cm plan raster used the current tapered wings, canards and a coarse fuselage envelope scaled to the two reference spans and lengths. With the Viggen turned toward the rear at local (26.70, −0.28) and the Draken facing the entrance at (29.89, 10.60), the projected envelopes cleared by about 64 cm. Increasing each outer margin from 40 to 80 cm reduced the gap to about 2 cm. This is a feasibility estimate. It excludes gear, signage, pedestrian width and detailed new geometry. The game still uses the original positions.

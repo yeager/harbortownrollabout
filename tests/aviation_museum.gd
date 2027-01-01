@@ -10,6 +10,8 @@ func verify() -> void:
 	game.set_process(false)
 	game.set_physics_process(false)
 	var museum: Node3D = game.get_node("AviationMuseum")
+	check_siding(museum, game.building_occluder_cores)
+	check_jet_fittings(museum)
 	var windows: Array[MeshInstance3D] = []
 	for child in museum.get_children():
 		if child is MeshInstance3D and child.material_override is ShaderMaterial \
@@ -187,7 +189,7 @@ func verify() -> void:
 	assert(fitted == (not local_path.is_empty() and FileAccess.file_exists(local_path.path_join("museum_twin.glb"))))
 	var rotors: Array[MeshInstance3D] = []
 	for child in twin.get_children():
-		if child is MeshInstance3D and child.mesh is ArrayMesh and child.mesh.surface_get_material(0) is StandardMaterial3D \
+		if child.name != &"Wing markings" and child is MeshInstance3D and child.mesh is ArrayMesh and child.mesh.surface_get_material(0) is StandardMaterial3D \
 				and child.mesh.surface_get_material(0).vertex_color_use_as_albedo:
 			rotors.append(child)
 	assert(rotors.size() == 2 and rotors[0].mesh == rotors[1].mesh)
@@ -365,3 +367,83 @@ func verify() -> void:
 	print("Minimum walking clearance under a suspended exhibit: %.2f m" % minimum_suspended_clearance)
 	print("Ten exhibits, separation between aircraft parts, suspension cables and the walking route through the main hangar passed.")
 	game._finish_quit(false)
+
+func check_siding(museum: Node3D, cores: Array[MeshInstance3D]) -> void:
+	var texture := preload("res://environment/aviation_siding.svg")
+	var profile := texture.get_image()
+	assert(profile.has_mipmaps())
+	var ribs := 0
+	var y := profile.get_height() / 2
+	for x in range(1, profile.get_width()):
+		if profile.get_pixel(x - 1, y).r < .775 and profile.get_pixel(x, y).r >= .775:
+			ribs += 1
+	assert(ribs == 8)
+	var panels: Array[MeshInstance3D] = []
+	for wall in cores:
+		if wall.get_parent() != museum:
+			continue
+		var finish := wall.get_active_material(0) as StandardMaterial3D
+		if not finish or finish.albedo_texture != texture:
+			continue
+		panels.append(wall)
+		# Measure the outward face in the actual mesh atlas.
+		var arrays := wall.mesh.surface_get_arrays(0)
+		var uv := Rect2()
+		var first := true
+		for i in arrays[Mesh.ARRAY_VERTEX].size():
+			if arrays[Mesh.ARRAY_NORMAL][i].z < -.99:
+				var point: Vector2 = arrays[Mesh.ARRAY_TEX_UV][i]
+				uv = Rect2(point, Vector2.ZERO) if first else uv.expand(point)
+				first = false
+		assert(not first and uv.size.x > 0.0)
+		var pitch := wall.get_aabb().size.x / (uv.size.x * finish.uv1_scale.x * ribs)
+		assert(absf(pitch - .1375) < .0001)
+		assert(is_equal_approx(uv.size.y * finish.uv1_scale.y, 1.0))
+	assert(panels.size() == 3 and museum.get_node("Hangar fascia") in panels)
+	var wings := panels.filter(func(panel): return is_equal_approx(panel.get_aabb().size.y, 4.4))
+	assert(wings.size() == 2 and wings[0].material_override == wings[1].material_override)
+
+func check_jet_fittings(museum: Node3D) -> void:
+	var trainer := museum.get_node("SK 60") as Node3D
+	var exhausts := 0
+	var count := 0
+	for plane in museum.get_children():
+		if not plane.has_meta("aircraft_kind") or plane.has_node("Measured airframe"):
+			continue
+		var outline := PackedVector2Array(museum._wing_profile(plane.get_meta("aircraft_kind")))
+		var wing := plane.get_node("Tapered wing") as MeshInstance3D
+		var top := wing.position.y + wing.get_aabb().end.y
+		var marks := plane.get_node("Wing markings") as MeshInstance3D
+		assert(marks.mesh.get_surface_count() == 1 and marks.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		assert(absf(marks.position.y - top - .004) < .00001)
+		var faces := marks.mesh.get_faces()
+		assert(faces.size() == 2 * 24 * 3 * 3)
+		for i in range(0, faces.size(), 3):
+			assert((faces[i+1] - faces[i]).cross(faces[i+2] - faces[i]).y < 0)
+		for vertex in faces:
+			var point := marks.transform * vertex
+			assert(Geometry2D.is_point_in_polygon(Vector2(absf(point.x), point.z), outline))
+		count += 1
+		if plane != trainer:
+			continue
+		for part: MeshInstance3D in plane.find_children("*", "MeshInstance3D", false, false):
+			var shape := part.mesh as CylinderMesh
+			if not shape:
+				continue
+			if is_equal_approx(shape.top_radius, .27):
+				var found := false
+				for pod: MeshInstance3D in trainer.find_children("*", "MeshInstance3D", false, false):
+					if not is_equal_approx(pod.position.x, part.position.x) or pod.mesh is CylinderMesh:
+						continue
+					var bounds := pod.transform * pod.get_aabb()
+					if bounds.has_point(part.position - Vector3.BACK * shape.height * .5):
+						assert(bounds.end.y >= wing.position.y + wing.get_aabb().position.y)
+						found = true
+				assert(found)
+				exhausts += 1
+		for side in 2:
+			var cable := museum.get_node("Suspension cable SK 60 %d" % side) as MeshInstance3D
+			var anchor := trainer.to_local(cable.to_global(Vector3.BACK * cable.get_aabb().end.z))
+			assert(absf(anchor.y - top) < .001)
+			assert(Geometry2D.is_point_in_polygon(Vector2(absf(anchor.x), anchor.z), outline))
+	assert(count == (9 if museum.get_node("Mosquito").has_node("Measured airframe") else 10) and exhausts == 2)

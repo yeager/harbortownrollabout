@@ -73,7 +73,7 @@ func build(town: Node3D) -> void:
 	_wall("Hangar east wall", side_wall_size, Vector3(SIDE_WALL_X, 5.05, side_wall_z), zinc)
 	_wall("Hangar back wall", Vector3(2.0 * SIDE_WALL_X - WALL_THICKNESS, 10.1, WALL_THICKNESS),
 		Vector3(0, 5.05, BACK_WALL_Z), cream)
-	var wing_finish := _siding(Color("#416789"), 16)
+	var wing_finish := _siding(Color("#416789"), wing_width)
 	var window_material := ShaderMaterial.new()
 	window_material.shader = preload("res://environment/aviation_windows.gdshader")
 	for side in [-1,1]:
@@ -85,7 +85,7 @@ func build(town: Node3D) -> void:
 			var bay := _box("Clerestory bay", Vector3(3.46, 2.15, .40), Vector3(side*x, 6.1, -8.74), zinc)
 			bay.material_override = window_material
 	_wall("Hangar fascia", Vector3(outside_x * 2.0, 2.95, FASCIA_DEPTH),
-		Vector3(0, 8.67, FASCIA_Z), zinc, _siding(Color("#adbcc5"), 37))
+		Vector3(0, 8.67, FASCIA_Z), zinc, _siding(Color("#adbcc5"), outside_x * 2.0))
 	_wall("Entrance header", Vector3(5.6,3.15,.38), Vector3(0,5.58,-8.7), navy)
 	_box("Entrance marquee", Vector3(10.6,.27,2.55), Vector3(0,4.07,-9.65), copper)
 	_box("Marquee lettering panel", Vector3(10.35,1.05,.15), Vector3(0,4.62,-10.87), navy)
@@ -197,6 +197,8 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 	_loft("Canopy", plane, canopy, canopy_profile, glass)
 	var wing := _wing_profile(kind)
 	var wing_height := body_y - (.58 if transport else .22)
+	if kind == Aircraft.SK60:
+		wing_height = body_y + .40
 	for side in [-1,1]:
 		var wing_outline := PackedVector2Array()
 		for point: Vector2 in wing:
@@ -217,9 +219,10 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 		elif kind not in [Aircraft.DRAKEN,Aircraft.SK60]:
 			var stab := PackedVector2Array([Vector2(0,-.56),Vector2(side*1.92,.18),Vector2(side*2.11,.54),Vector2(0,.76)])
 			_plate("Tailplane", stab, .14, Vector3(0,body_y+.06,3.28), body, plane)
-		var mark_z := 1.35 if kind in [Aircraft.DRAKEN,Aircraft.VIGGEN] else .14
-		_disc("Exhibit roundel", Vector3(side*3.56,wing_height+.124,mark_z), .42,.016,bright,plane)
-		_disc("Roundel centre", Vector3(side*3.56,wing_height+.137,mark_z), .28,.014,dark,plane)
+	var mark_z := 1.35 if kind == Aircraft.DRAKEN else .14
+	if kind == Aircraft.VIGGEN:
+		mark_z = 1.93
+	_wing_markings(plane, wing_height + .114, mark_z, accent, dark.albedo_color)
 	if transport:
 		_passenger_windows(plane, body_y, stations, city._material(steel, .36), glass)
 	var fin_mount := Node3D.new()
@@ -235,10 +238,16 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 		for x: float in exhaust_centres:
 			var pod := _disc("Jet exhaust", Vector3(x,body_y,4.03 if kind != Aircraft.SK60 else 1.80), .27,.19,dark,plane)
 			pod.rotation.x = PI*.5
+		var fairing := [Vector3(-1.29,.24,.28), Vector3(-.95,.34,.32),
+				Vector3(.88,.28,.27), Vector3(1.80,.13,.15)]
+		if kind == Aircraft.SK60:
+			# The trainer carries both engines in pods below its high wing.
+			fairing = [Vector3(-1.29,.25,.28), Vector3(-1.05,.34,.34),
+					Vector3(-.58,.40,.39), Vector3(.94,.39,.39),
+					Vector3(1.76,.33,.32), Vector3(1.98,.29,.29)]
 		for side in [-1,1]:
-			var intake_x: float = side * (.66 if kind == Aircraft.SK60 else .71)
-			_loft("Side intake fairing", plane, Vector3(intake_x,body_y,-.25),
-				[Vector3(-1.29,.24,.28),Vector3(-.95,.34,.32),Vector3(.88,.28,.27),Vector3(1.80,.13,.15)], body)
+			var intake_x: float = side * (.76 if kind == Aircraft.SK60 else .71)
+			_loft("Side intake fairing", plane, Vector3(intake_x,body_y,-.25), fairing, body)
 			var inlet := _disc("Intake opening", Vector3(intake_x,body_y,-1.57), .24,.11,dark,plane)
 			inlet.rotation.x = PI*.5
 	else:
@@ -295,9 +304,10 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 		var label_position := Vector3(at.x, 5.55, 16.91)
 		_box("Suspended exhibit sign", Vector3(5.12,.75,.10), label_position, Color("#203a50"))
 		_sign(title,label_position-Vector3(0,0,.065),.010,4.8)
-		var anchors := [Vector3(-2,-.11,-.30),Vector3(2,-.11,-.30),Vector3(0,.24,2.3)]
+		var wing_top := wing_height + .11
+		var anchors := [Vector3(-2,wing_top,-.30), Vector3(2,wing_top,-.30), Vector3(0,body_y+.24,2.3)]
 		for index in anchors.size():
-			var anchor := to_local(plane.to_global(anchors[index] + Vector3.UP * body_y))
+			var anchor := to_local(plane.to_global(anchors[index]))
 			var beam_z: float = ROOF_BEAM_Z[0]
 			for z: float in ROOF_BEAM_Z:
 				if absf(z - anchor.z) < absf(beam_z - anchor.z):
@@ -410,6 +420,37 @@ func _fit_twin_exhibit(plane: Node3D) -> bool:
 	_add_exhibit_bounds(plane, plane.global_transform * AABB(Vector3(-.68,-.15,-6.28),Vector3(1.36,4,12.56)))
 	return true
 
+
+# Both painted insignia share one upward-facing surface, 4 mm above the wings.
+func _wing_markings(plane: Node3D, height: float, z: float, rim: Color, centre: Color) -> void:
+	const SEGMENTS := 24
+	var paint := StandardMaterial3D.new()
+	paint.vertex_color_use_as_albedo = true
+	paint.vertex_color_is_srgb = true
+	paint.roughness = .42
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_material(paint)
+	tool.set_normal(Vector3.UP)
+	for x in [-3.56, 3.56]:
+		var origin := Vector3(x, 0, 0)
+		for index in SEGMENTS:
+			var a := Vector3.RIGHT.rotated(Vector3.DOWN, index * TAU / SEGMENTS)
+			var b := Vector3.RIGHT.rotated(Vector3.DOWN, (index + 1) * TAU / SEGMENTS)
+			tool.set_color(centre)
+			tool.add_vertex(origin)
+			tool.add_vertex(origin + a * .28)
+			tool.add_vertex(origin + b * .28)
+			tool.set_color(rim)
+			for offset in [a * .28, a * .42, b * .42, a * .28, b * .42, b * .28]:
+				tool.add_vertex(origin + offset)
+	tool.index()
+	var markings := MeshInstance3D.new()
+	markings.name = "Wing markings"
+	markings.mesh = tool.commit()
+	markings.position = Vector3(0, height, z)
+	markings.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	plane.add_child(markings)
 
 func _wing_profile(kind: Aircraft) -> Array[Vector2]:
 	match kind:
@@ -654,11 +695,12 @@ func _opaque_panel(title: String, size: Vector3, at: Vector3, tint: Color) -> Me
 	city.building_occluder_cores.append(piece)
 	return piece
 
-func _siding(coating: Color, panels: int) -> StandardMaterial3D:
+func _siding(coating: Color, width: float) -> StandardMaterial3D:
 	var finish := StandardMaterial3D.new()
 	finish.albedo_texture = preload("res://environment/aviation_siding.svg")
 	finish.albedo_color = coating
-	finish.uv1_scale.x = panels
+	# A BoxMesh face occupies one third of U and half of V.
+	finish.uv1_scale = Vector3(3.0 * width / 1.1, 2.0, 1.0)
 	finish.roughness = .46
 	finish.metallic = .16
 	return finish

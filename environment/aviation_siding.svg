@@ -1,16 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="512" viewBox="0 0 128 512">
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
   <defs>
-    <linearGradient id="coat" x2="0" y2="1">
-      <stop stop-color="#abb4ba"/>
-      <stop offset=".065" stop-color="#e1e6e9"/>
-      <stop offset=".93" stop-color="#cfd6dc"/>
-      <stop offset="1" stop-color="#a1abb1"/>
+    <!-- Eight ribs per sheet. Each 32-unit repeat spans 137.5 mm. -->
+    <linearGradient id="rib" gradientUnits="userSpaceOnUse" x1="0" x2="32" spreadMethod="repeat">
+      <stop stop-color="#bfcad1"/>
+      <stop offset=".087" stop-color="#bfcad1"/>
+      <stop offset=".20" stop-color="#cdd6dc"/>
+      <stop offset=".215" stop-color="#cfd8de"/>
+      <stop offset=".23" stop-color="#cdd6dc"/>
+      <stop offset=".77" stop-color="#cdd6dc"/>
+      <stop offset=".79" stop-color="#c8d2d9"/>
+      <stop offset=".913" stop-color="#bdc8cf"/>
+      <stop offset="1" stop-color="#bfcad1"/>
+    </linearGradient>
+    <linearGradient id="edge" x2="0" y2="1">
+      <stop stop-color="#283846" stop-opacity=".5"/>
+      <stop offset=".06" stop-color="#283846" stop-opacity="0"/>
+      <stop offset=".90" stop-color="#283846" stop-opacity="0"/>
+      <stop offset="1" stop-color="#283846" stop-opacity=".35"/>
     </linearGradient>
   </defs>
-  <path fill="url(#coat)" d="M0 0h128v512H0z"/>
-  <path fill="#fff" opacity=".58" d="M12 0h3v512h-3zM44 0h3v512h-3zM76 0h3v512h-3zM108 0h3v512h-3z"/>
-  <path fill="#303944" opacity=".35" d="M17 0h3v512h-3zM49 0h3v512h-3zM81 0h3v512h-3zM113 0h3v512h-3z"/>
-  <path fill="#69757d" d="M0 0h2v512H0z"/>
-  <path fill="#53616c" d="M0 0h128v6H0zM0 484h128v28H0z"/>
-  <path fill="#f3f5f6" d="M0 6h128v7H0zM0 479h128v5H0z"/>
+  <rect width="256" height="256" fill="url(#rib)"/>
+  <rect width="2" height="256" fill="#9eabb5"/>
+  <rect width="256" height="256" fill="url(#edge)"/>
+  <path fill="#64737d" d="M0 0h256v3H0zM0 252h256v4H0z"/>
+  <path fill="#aebbc4" d="M0 251h256v1H0z"/>
 </svg>

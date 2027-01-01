@@ -1,5 +1,8 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Review all ten museum aircraft](model-reviews/aviation-airframes.md). Seat the SK 60 exhausts and wing cables, contain the Viggen markings and draw each painted pair in one surface. Check both stock and fitted twins.
+- [ ] Rework the Viggen and Draken proportions and east apron layout together. Preserve access to both signs, wing clearance, the visitor path and nearby roads.
+- [x] [Correct aviation museum sheet spacing](model-reviews/aviation-windows.md#corrected-sheet-spacing). Check both wall trims, moving views and the imported atlas.
 - [x] [Offer Intel XeSS and AMD FSR Upscaling in the graphics menu](graphics-modernization.md#vendor-feature-matrix-2027-01-01) when the engine reports support on the active Vulkan device. Settings, fallback and seven locales pass headless on two engine builds. The tiles are untested on hardware.
 - [ ] Add compiled-backend queries for XeSS and FSR SDK to Godot NG so the game can offer them from OpenGL, then check both tiles and a restart on Windows hardware.
 - [ ] Work through the [vendor feature matrix](graphics-modernization.md#vendor-feature-matrix-2027-01-01): run DLSS on RTX hardware, expose XeSS and FSR SDK upscaling in the menu, then add frame generation and low-latency modes.

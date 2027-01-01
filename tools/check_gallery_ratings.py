@@ -35,6 +35,10 @@ def check_scene_ratings(ledger):
         reviews.setdefault(path, []).append(axes)
     if not subjects:
         raise ValueError("No assembled subjects in scorecard")
+    museum = (ROOT / "environment/aviation_museum.gd").read_text(encoding="utf-8")
+    exhibits = set(re.findall(r'^\s*_display\(\s*"([^"]+)"', museum, re.MULTILINE))
+    if not exhibits or exhibits - subjects.keys():
+        raise ValueError(f"Check aircraft display list and missing ratings: {sorted(exhibits - subjects.keys())}")
     for line in ledger.splitlines():
         if line.startswith("| [`") and "model-reviews/" in line and "**" in line:
             path = re.search(r"\((model-reviews/[^)#]+)", line)[1]
