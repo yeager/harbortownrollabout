@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Replace the stainless coupe exterior](model-reviews/local-bodies.md#stainless-coupe) with the fitted Tripo model. Check both drivers, radial wheels, lights, parking and menu selection. Verify the smaller mesh in reversed replay order.
 - [ ] Time Godot NG `70aa3b7b` against the pinned engine on a driving route with a real GPU. It [reuses unchanged draw uniforms](https://github.com/yeager/godot-ng/blob/main/misc/harbortown/UNIFORM_REUSE.md): eight city views were pixel-identical and software render-thread CPU medians fell in 15 of 16 runs. Adopt it with the next engine release if the route holds up.
 - [ ] Repeat the [sub-pixel instance filter](test-reviews/draw-order-and-small-part-trials-20270101.md#null-draw-cpu-and-motion-follow-up) once on the RTX 5070 Ti. Software CPU medians fell 1–16% in eight views, while the integrated Radeon showed no consistent gain.
 - [x] Support a local Godot NG revision in the X3D launcher. Verify Linux driving safety, refuse collection, audio and museum scenarios on `28e967b39` and preserve the release pin.

@@ -32,6 +32,7 @@ uniform bool patrol_wrap;
 uniform bool patrol_decals;
 uniform bool fitted_suv;
 uniform bool executive_paint;
+uniform bool stainless;
 uniform sampler2D service_panel : source_color, filter_linear_mipmap, repeat_disable;
 uniform bool rally_livery;
 uniform sampler2D rally_panel : source_color, filter_linear_mipmap, repeat_disable;
@@ -93,6 +94,14 @@ void fragment() {
 	}
 	float side = local.x*2.0-1.0;
 	float x = abs(side);
+	if (stainless && tint.a == 0.0) {
+		// Keep the moulded fascias, lamp lenses and dark trim out of the satin finish.
+		float panel = smoothstep(.19,.46,min(base.r,min(base.g,base.b)));
+		panel *= smoothstep(.038,.054,local.z) * (1.0-smoothstep(.924,.949,local.z));
+		ALBEDO *= mix(vec3(1.0),vec3(.62,.65,.68),panel);
+		METALLIC = mix(METALLIC,.74,panel);
+		ROUGHNESS = mix(ROUGHNESS,clamp(orm.g,.41,.49),panel);
+	}
 	if (executive_paint) {
 		vec3 body = origin + local * span;
 		float upper = smoothstep(.957, 1.016, body.y - .026 * body.z);
@@ -883,7 +892,8 @@ void fragment() {
 		float lateral = abs(side-front_offset);
 		if (front_beam > 0.0 && local.z > beam_depth.x && local.z < beam_depth.y) {
 			float dx = abs(lateral-headlamps.x);
-			if (second_pair > 0.0) {
+			// The stainless coupe's inner units are high-beam only.
+			if (second_pair > 0.0 && (!stainless || front_beam > 3.0)) {
 				dx = min(dx,abs(lateral-second_pair));
 			}
 			vec2 uv = vec2(dx,local.y-headlamps.y)/headlamps.zw;

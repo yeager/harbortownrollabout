@@ -1,6 +1,6 @@
 # Runtime mesh source register
 
-354 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
+355 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
 
 ## Characters (32)
 
@@ -320,7 +320,7 @@
 | [work_carrier_wheels.glb](<../vehicles/work_carrier_wheels.glb>) | 7,800 | 3 | 1 |
 | [workplace_spider.glb](<../vehicles/workplace_spider.glb>) | 442 | 1 | 0 |
 
-## Fitted vehicle bodies (51)
+## Fitted vehicle bodies (52)
 
 See [optional fleet scores](model-reviews/local-bodies.md#visual-review).
 
@@ -365,6 +365,7 @@ See [optional fleet scores](model-reviews/local-bodies.md#visual-review).
 | [rtea.glb](<../vehicle_bodies/rtea.glb>) | 56,937 | 4 | 3 |
 | [silverm.glb](<../vehicle_bodies/silverm.glb>) | 48,418 | 3 | 3 |
 | [slate.glb](<../vehicle_bodies/slate.glb>) | 49,076 | 3 | 4 |
+| [steel.glb](<../vehicle_bodies/steel.glb>) | 45,310 | 3 | 3 |
 | [stripes.glb](<../vehicle_bodies/stripes.glb>) | 49,055 | 2 | 3 |
 | [sun.glb](<../vehicle_bodies/sun.glb>) | 50,122 | 3 | 4 |
 | [touring.glb](<../vehicle_bodies/touring.glb>) | 40,900 | 3 | 3 |

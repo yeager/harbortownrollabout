@@ -9,7 +9,7 @@ const BODIES := {
 	15: ["roadster"], 17: ["monsterst"], 18: ["farmcab"], 21: ["gtpy", "rtea"], 27: ["rallyec"],
 	7: ["car1w", "silverm"], 19: ["classs"], 81: ["muscleb", "muscleh", "blower", "closedhood", "stripes"], 82: ["truck2"],
 	24: ["refusev"], 26: ["crew"], 53: ["vanp", "vang"],
-	30: ["wagon"], 36: ["fireiq"], 39: ["tridem"], 45: ["sun"], 69: ["hatch"], 72: ["slate", "executive"], 84: ["red"],
+	30: ["wagon"], 36: ["fireiq"], 39: ["tridem"], 45: ["sun"], 69: ["hatch"], 72: ["slate", "executive"], 84: ["red"], 85: ["steel"],
 }
 
 

@@ -2,7 +2,7 @@
 
 Normal source launches and exported games use the reviewed models and portraits in [vehicle_bodies](../../vehicle_bodies). In the editor build, set `HARBORTOWN_VEHICLE_BODIES` to an absolute directory to test a different set, or to an empty string for stock vehicles. Standalone scripts opt in explicitly. Exported games ignore this environment variable. Original downloads, private project links and working files stay outside Git.
 
-The 51 game-ready Tripo models comprise 44 road bodies shared across 45 choices, two helicopter bodies, the combine and four museum aircraft. The 45 road portraits include a separate police SUV view. The conversion retains generated-content provenance and uses generic node names in place of source UUIDs. The roadside carrier and museum twin had non-unit vertex normals. After normalization, the Khronos validator reported zero errors across the original 48 models. For 41 of those models it warns that the renderer generates tangents for the normal maps. Check shading again before changing rendering backends.
+The 52 game-ready Tripo models comprise 45 road bodies shared across 46 choices, two helicopter bodies, the combine and four museum aircraft. The 46 road portraits include a separate police SUV view. The conversion retains generated-content provenance and uses generic node names in place of source UUIDs. The roadside carrier and museum twin had non-unit vertex normals. After normalization, the Khronos validator reported zero errors across the original 48 models. For 41 of those models it warns that the renderer generates tangents for the normal maps. Check shading again before changing rendering backends.
 
 ## Fitted fleet exports
 
@@ -16,11 +16,11 @@ The 28-card driving check ran on Linux with 28e967b39 in two batches of 28 and 1
 
 ## Replacement cards
 
-The local gallery offers 45 fitted road choices across 28 cards. All 28 cards drop their original exterior from selection when the local replacement is available. The arrow appears only when at least two choices remain. Each fitted road GLB needs a matching PNG.
+The local gallery offers 46 fitted road choices across 29 cards. All 29 cards drop their original exterior from selection when the local replacement is available. The arrow appears only when at least two choices remain. Each fitted road GLB needs a matching PNG.
 
 | Local menu | Cards |
 | --- | --- |
-| Single replacement | Ambulance, Emergency doctor SUV, Pickup truck, Monster truck, Classic cruiser, Rally coupe, Family hatchback, Classic pickup, Small convertible, A-tractor, Garbage truck, Family estate, Ladder truck, Vacuum truck, Supercar, V12 grand tourer |
+| Single replacement | Ambulance, Emergency doctor SUV, Pickup truck, Monster truck, Classic cruiser, Rally coupe, Family hatchback, Classic pickup, Small convertible, A-tractor, Garbage truck, Family estate, Ladder truck, Vacuum truck, Supercar, V12 grand tourer, Stainless coupe |
 | Multiple local choices without the original | Sports sedan, Electric sedan, Family sedan, Fire engine, Luxury SUV, Police SUV, Track coupe, Camper van, Classic estate, Classic fastback, Farm tractor, Muscle coupe |
 
 Vehicle IDs, favorites, save files, physics and missions stay on the host. A card with no usable local pair keeps its original preview and vehicle. The original assets also supply the cockpit, equipment locker and certain winter implements. The station display and emergency response SUV use the default local patrol shell. The [parking system](#background-parking-bay-assembly) fits supported bays separately. Traffic retains its original meshes.
@@ -41,6 +41,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 
 | Key and reference | Shape | Detail | Colour | Material | Likeness | Integration | Score | Change and remaining work |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
+| [steel](#stainless-coupe) | 80 | 70 | 74 | 66 | 77 | 83 | 66 | New cabin, glazing, radial wheels and light circuits. Smooth the sill reflections and refine the dashboard. |
 | [museum_mustang](#tripo-aircraft) | 82 | 76 | 75 | 69 | 73 | 82 | 69 | The scoop, spinner and exhausts read clearly. Refine the lettering and reflective skin. |
 | [museum_spitfire](#tripo-aircraft) | 80 | 75 | 74 | 68 | 72 | 81 | 68 | The elliptical tips and glazing improve the silhouette. The markings disagree between sides. |
 | [museum_transport](#transport-cabin-and-exhibit-code) | 74 | 72 | 72 | 65 | 68 | 79 | 65 | Aligned the cabin and unified the markings. Refine the wing taper and metallic finish. |
@@ -1596,3 +1597,36 @@ In the 960 × 760 frontal view, switching from low to high changed 3,609 rail pi
 Godot NG 26443087b on AMD Linux Compatibility submitted two draws and 39,329 triangles for the isolated body in all six views. Two runs reversed camera and shader order, with six blocks of 36 frames per shader after eight settling frames. Median frontal frame times went from 1.217 to 1.186 ms and 2.297 to 2.237 ms. Three-quarter results went from 1.084 to 1.115 ms and 2.369 to 2.335 ms. Timing varied too much to claim a gameplay speedup.
 
 Detail 77, material 69 and integration 67 bring the provisional minimum to 67/100. The truck still shares fire service tasks. Cab glass and mesh defects remain open.
+
+## Stainless coupe
+
+Vehicle 85 keeps its original save ID and controls. The new Tripo shell uses the [factory drawing and specification table](https://blog.designed79.co.uk/wp-content/uploads/2012/11/DMC-WorkshopManual.pdf#page=19), [owner manual](https://www.europartsinc.com/dmc/DMC-12_Owners_Manual.pdf#page=40) and [exterior photos](https://www.careofcarl.de/de/delorean-dmc-12-sold). The factory parts listings distinguish [outer high and low beams](https://store.classicdmc.com/101315-headlight-high-low-3-prong-outside.html) from [inner high beams](https://store.classicdmc.com/101316-headlight-high-2-prong-inside.html).
+
+| Measure in mm | Reference | Fitted |
+| --- | ---: | ---: |
+| Length | 4213 | 4212 |
+| Body below 750 mm | 1856 nominal width | 1853 |
+| Height above ground | 1140 | 1140 |
+| Wheelbase | 2410 | 2410 |
+| Front and rear track | 1590 / 1594 | 1590 / 1594 |
+| Front and rear tyre width | 195 / 235 | 195 / 235 |
+| Front and rear tyre diameter | 589.6 / 663 | 589.6 / 663 |
+
+The mirror envelope measures 2026 mm. The cut shell starts at 120 mm above ground. This bound includes the liners and does not establish chassis ground clearance. Bob 1.3.1 produced the seats, headrests, dashboard and console. The separate glass surface retains the window shapes and the rear louvres remain opaque. The front grille and plates replace source markings. The converted mesh uses 38,476 exterior, 5,106 glazing and 1,728 trim triangles before the rolling wheels and driver. The Khronos validator reported zero errors and warnings.
+
+Meshoptimizer reordered the opaque triangles and vertex data. The transparent surface retains its drawing order. The three surfaces now use 16-bit indices. File size fell from 4,264,052 to 3,992,188 bytes. A triangle comparison confirmed identical winding and attribute bytes including tangents. Simulated 16-entry FIFO misses fell from 50,059 to 31,460 for the shell and from 2,934 to 2,463 for the trim.
+
+[Four city angles](../verification/steel-road.jpg) show the revised wheel openings and recessed liners. [Cabin views](../verification/steel-drivers.jpg) show the seating and controls for Axel and Alma. The [lighting comparison](../verification/steel-lighting.jpg) reads left to right, then top to bottom. The front views show lights off, dipped and high beams. The rear views show lights off, braking and reversing. Alternating indicators test both sides. These captures exercise the material inputs directly.
+
+Two Linux runs on Godot NG 28e967b39 used Radeon OpenGL Compatibility at 960 × 760 with VSync and adaptive resolution off. The city stayed fixed while the vehicle moved through 48 poses after 12 settle frames. Compare median block means in milliseconds for eight blocks per version and view, using ABBA BAAB twice and reversing that order in a fresh process. Only this replacement was enabled.
+
+| Order | View | Before ordering | After ordering | Draws per block for either |
+| --- | --- | ---: | ---: | ---: |
+| Forward | Rear | 22.404 | 21.994 | 148488 |
+| Forward | Front | 15.751 | 15.078 | 130899 |
+| Reverse | Rear | 22.731 | 24.007 | 148488 |
+| Reverse | Front | 13.787 | 14.189 | 130899 |
+
+All eight paired start and end frames matched exactly. Retain the smaller asset for storage savings. The timing direction reversed between runs, so these measurements establish no repeatable FPS gain. Windows remains unmeasured.
+
+Both 28e967b39 and the pinned 26443087b build passed the 98-file catalog check and the focused picture-menu drive on Linux with the full catalog available. The test prepared 23 parked bodies, checked the four wheel sweeps and liners, drove both directions and checked sightlines and grip. The seat adjustment raised head clearance from about 7 mm to 41 mm for Axel. Alma cleared the roof by 88 mm. These distances are from the instrumented fitting pass. The final regression requires over 25 mm for both. Two earlier graphics runs hit the memory reserve. The final isolated capture and both replays exited normally.

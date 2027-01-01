@@ -11,6 +11,7 @@ const LIP := Color("ecebe5")
 
 static var shared: ArrayMesh
 static var suv: ArrayMesh
+static var finned: ArrayMesh
 static var monoblock: ArrayMesh
 
 
@@ -24,6 +25,12 @@ static func split_spoke() -> ArrayMesh:
 	if not suv:
 		suv = _build(true)
 	return suv
+
+
+static func radial() -> ArrayMesh:
+	if not finned:
+		finned = _build(false, true)
+	return finned
 
 
 static func aero() -> ArrayMesh:
@@ -88,7 +95,7 @@ static func _build_aero() -> ArrayMesh:
 	return Profile.commit_surface(tool, _tyre(true), .57, .27)
 
 
-static func _build(split: bool) -> ArrayMesh:
+static func _build(split: bool, radial_fins := false) -> ArrayMesh:
 	var tyre := _tyre(split)
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -106,7 +113,14 @@ static func _build(split: bool) -> ArrayMesh:
 			metal[i].y *= .229 / .202
 	Profile.turn(tool, Vector3.ZERO, 48, metal, [DISC, WELL, LIP, ALLOY, LIP, ALLOY, WELL, DISC, WELL, WELL,
 		DISC, ALLOY, LIP, ALLOY, WELL, WELL])
-	if split:
+	if radial_fins:
+		# Narrow cast fins meet the recessed hub and the outer bead.
+		for i in 40:
+			var angle := TAU * i / 40
+			var a := Vector3(.085, .047, 0).rotated(Vector3.RIGHT, angle)
+			var b := Vector3(.089, .19, 0).rotated(Vector3.RIGHT, angle)
+			_strip(tool, a, b, .0025, .005)
+	elif split:
 		for i in 5:
 			for side in [-1, 1]:
 				_split_arm(tool, TAU * i / 5, side)

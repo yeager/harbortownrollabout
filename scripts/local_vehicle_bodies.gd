@@ -4,6 +4,7 @@ const Tridem := preload("res://scripts/local_tridem.gd")
 var tag_axle: Array[Node3D] = []
 
 const FITTED_AXLES := {
+	"steel": [Vector4(.795,.2948,-1.205,.195), Vector4(.797,.3315,1.205,.235)],
 	"response": [Vector4(.834,.379,-1.492,.235), Vector4(.8355,.379,1.492,.235)],
 	# Front and rear half track, rolling radius, signed axle Z and tyre width in metres.
 	"roadster": [Vector4(.7365,.317,-1.2475,.225), Vector4(.7615,.317,1.2475,.225)],
@@ -27,6 +28,7 @@ var folder := Catalog.directory()
 # Centreline shift in pixels, then brake, indicator and reverse rectangles.
 # Each rectangle gives distance from the centreline, Y from top and half extents.
 const REAR_LAMPS := {
+	"steel": [-1, Vector4(190,231,44,40), Vector4(249,233,12,35), Vector4(131,231,10,39)],
 	"response": [0, Vector4(283,317,22,14), Vector4(283,279,15,8), Vector4(275,296,15,6)],
 	"farmcab": [0, Vector4(289,383,16,14), Vector4(289,348,14,9), Vector4(289,318,14,9)],
 	"yellow": [0, Vector4(252,284,42,18), Vector4(260,235,26,8), Vector4(186,277,14,7)],
@@ -77,6 +79,7 @@ static func _rear_zone(rect: Vector4) -> Vector4:
 
 # Lens centre and radii on the front elevation. X spans -1 to 1, Y spans 0 to 1.
 const HEADLAMPS := {
+	"steel": Vector4(.6425,.54167,.080,.04667),
 	"response": Vector4(.658,.42,.134,.036),
 	"farmcab": Vector4(.49,.39,.128,.048),
 	"yellow": Vector4(.573,.421,.139,.032),
@@ -122,6 +125,7 @@ const HEADLAMPS := {
 	"monsterst": Vector4(.721,.551,.055,.043),
 }
 const FRONT := {
+	"steel": Vector2(.5225,.40667),
 	"response": Vector2(.777,.448),
 	"farmcab": Vector2(.716,.35),
 	"yellow": Vector2(.758,.42),
@@ -478,9 +482,9 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	if key == "monsterst":
 		_fit_monster_truck(game, body, mesh)
 	var vintage := key == "rtea" and _fit_vintage_wheels(game, body)
-	seat_back = .19 if period_coupe else {"farmcab": -.423, "yellow": .15, "roadster": .82, "hatch": .09, "classs": .25}.get(key,0.0)
+	seat_back = .19 if period_coupe else {"steel": .177, "farmcab": -.423, "yellow": .15, "roadster": .82, "hatch": .09, "classs": .25}.get(key,0.0)
 	seat_adjustment = {
-		"yellow": .059, "farmcab": -.21, "roadster": -.11, "slate": -.015, "executive": -.015, "hatch": -.064, "classs": -.20, "stripes": -.025, "closedhood": -.012, "blower": -.012, "muscleb": -.012, "muscleh": -.046, "truck2": -.235,
+		"steel": -.172, "yellow": .059, "farmcab": -.21, "roadster": -.11, "slate": -.015, "executive": -.015, "hatch": -.064, "classs": -.20, "stripes": -.025, "closedhood": -.012, "blower": -.012, "muscleb": -.012, "muscleh": -.046, "truck2": -.235,
 		"car1w": -.09, "silverm": -.06,
 		"monsterst": -.085, "vanp": -.10, "wagon": -.13, "rallyec": -.14, "red": -.255,
 		"x5": -.13, "touring": -.13, "e30": -.065, "turboj": -.166, "orange": -.058, "patrol": -.055,
@@ -488,7 +492,7 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	var glazed_pickup := key == "crew" and mesh.mesh.get_surface_count() >= 4 and mesh.get_active_material(2) != null \
 			and mesh.get_active_material(2).resource_name == "Crew upholstery"
 	var glazed_car := (electric or executive or matched or key in ["citrine", "rallyec", "medkl"] or red_coupe or turbo_saloon) and mesh.mesh.get_surface_count() == 3 and mesh.get_active_material(2) != null \
-			and mesh.get_active_material(2).resource_name in ["Pearl upholstery", "Graphite upholstery", "Citrus upholstery", "Red coupe upholstery", "Turbo column", "Rally trim", "Ambulance cabin", "Saloon upholstery", "Roadster upholstery", "Yellow coupe upholstery", "Farm pickup upholstery", "Response upholstery"]
+			and mesh.get_active_material(2).resource_name in ["Stainless upholstery", "Pearl upholstery", "Graphite upholstery", "Citrus upholstery", "Red coupe upholstery", "Turbo column", "Rally trim", "Ambulance cabin", "Saloon upholstery", "Roadster upholstery", "Yellow coupe upholstery", "Farm pickup upholstery", "Response upholstery"]
 	var glazed_van := medium_van and mesh.mesh.get_surface_count() == 3 and mesh.get_active_material(2) != null \
 			and mesh.get_active_material(2).resource_name == "Pressed cargo panels"
 	var glazed_tractor := key == "gtpy" and mesh.name == &"Panorama tractor"
@@ -539,6 +543,9 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 		var shift := Vector3(0, seat_adjustment, seat_back)
 		if key == "farmcab":
 			shift.y = -.255
+		elif key == "steel":
+			# The lower dash puts the column closer to the seat than in the host.
+			shift = Vector3(0, -.225, .339)
 		elif key == "yellow":
 			shift.y = -.155
 		elif fitted_suv:
@@ -686,6 +693,8 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 				if executive:
 					rim.name = "Five-slot wheel"
 					rim.mesh = alloys.aero()
+				elif key == "steel":
+					rim.mesh = alloys.radial()
 				else:
 					rim.mesh = alloys.split_spoke() if fitted_suv or matched else alloys.mesh()
 				if fitted_suv:
@@ -734,7 +743,7 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 			else:
 				rim.name = "Pressed steel van rim"
 				rim.mesh = preload("res://scripts/panel_van_rim.gd").mesh()
-			if (game.ambulance.to_local(pivot.global_position).x > 0.0) != (hatch or sports_sedan or stepside):
+			if (game.ambulance.to_local(pivot.global_position).x > 0.0) != (hatch or sports_sedan or stepside or key == "steel"):
 				rim.rotation.y = PI
 			pivot.add_child(rim)
 			fitted_wheel_parts.append(rim)
@@ -811,7 +820,7 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 
 # Keep the selected car when the driver walks away or changes vehicles.
 # The original parked model still owns the gameplay footprint and door.
-const PARKABLE := [3, 6, 7, 8, 9, 12, 13, 15, 18, 19, 26, 27, 30, 39, 45, 53, 61, 69, 72, 81, 82, 84]
+const PARKABLE := [3, 6, 7, 8, 9, 12, 13, 15, 18, 19, 26, 27, 30, 39, 45, 53, 61, 69, 72, 81, 82, 84, 85]
 
 # Decode one nearby car at a time. Only the main thread touches the live city.
 var decoder: Thread
@@ -1082,6 +1091,7 @@ static func _body_finish(key: String, mesh: MeshInstance3D, mat: StandardMateria
 	coating.shader = preload("res://scripts/local_vehicle_lamps.gdshader")
 	coating.set_shader_parameter("paint",mat.albedo_texture)
 	coating.set_shader_parameter("executive_paint", key == "executive")
+	coating.set_shader_parameter("stainless", key == "steel")
 	coating.set_shader_parameter("patrol_decals", key == "patrol" and mesh.name == &"Patrol SUV")
 	coating.set_shader_parameter("surface",mat.roughness_texture)
 	coating.set_shader_parameter("detail",mat.normal_texture)
@@ -1152,7 +1162,7 @@ static func _body_finish(key: String, mesh: MeshInstance3D, mat: StandardMateria
 	coating.set_shader_parameter("pickup_trim", pickup_trim)
 	if pickup_trim:
 		coating.set_shader_parameter("registration_plate", preload("res://art/pickup_plate.svg"))
-	coating.set_shader_parameter("rear_depth",{"refusev":.854 if glazed_loader else .91,"gtpy":.78,"rtea":.66,"medkl":.83}.get(key,.895))
+	coating.set_shader_parameter("rear_depth",{"steel":.94,"refusev":.854 if glazed_loader else .91,"gtpy":.78,"rtea":.66,"medkl":.83}.get(key,.895))
 	coating.set_shader_parameter("span",bounds.size)
 	coating.set_shader_parameter("origin",bounds.position)
 	coating.set_shader_parameter("headlamps",Vector4(.645,.371,.082,.026) if medium_van else HEADLAMPS[key])
@@ -1160,11 +1170,13 @@ static func _body_finish(key: String, mesh: MeshInstance3D, mat: StandardMateria
 	coating.set_shader_parameter("front_offset", {
 		"monsterst":.039, "medkl":-.043, "redg9":.012, "gtpy":-.039, "rtea":-.054, "refusev":.010,
 	}.get(key,0.0))
-	coating.set_shader_parameter("second_pair", {"hatch":.412, "e30":.662, "muscleh":.394, "blower":.494, "closedhood":.531}.get(key,0.0))
+	coating.set_shader_parameter("second_pair", {"steel":.4575, "hatch":.412, "e30":.662, "muscleh":.394, "blower":.494, "closedhood":.531}.get(key,0.0))
 	# Keep the rearward tractor pods separate from the bonnet and tyres.
-	coating.set_shader_parameter("beam_depth", Vector2(.32,.40) if key == "rtea" else Vector2(-.01,.035 if key == "refusev" else .145))
+	coating.set_shader_parameter("beam_depth", {
+		"steel":Vector2(-.01,.060), "rtea":Vector2(.32,.40), "refusev":Vector2(-.01,.035),
+	}.get(key,Vector2(-.01,.145)))
 	coating.set_shader_parameter("signal_depth", {
-		"gtpy":Vector2(.29,.375), "rtea":Vector2(.32,.40),
+		"steel":Vector2(-.01,.05), "gtpy":Vector2(.29,.375), "rtea":Vector2(.32,.40),
 		"refusev":Vector2(-.01,.035),
 	}.get(key,Vector2(-.01,.15)))
 	# Lens centre and half-size in mirrored shell coordinates. Restrict
