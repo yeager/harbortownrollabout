@@ -109,8 +109,10 @@ func check_tick(game, item: Dictionary, vehicles: Array[Dictionary], travel: flo
 	var poses: Array[Transform3D] = []
 	var sizes := PackedVector2Array()
 	var driver := -1
+	var largest_vehicle := 0.0
 	for index in vehicles.size():
 		var vehicle := vehicles[index] if forward else vehicles[-1 - index]
+		largest_vehicle = maxf(largest_vehicle, 2.0 * float(vehicle.length) + float(vehicle.width))
 		if vehicle.actor == item.actor:
 			driver = index
 		poses.append(vehicle.actor.transform)
@@ -123,7 +125,7 @@ func check_tick(game, item: Dictionary, vehicles: Array[Dictionary], travel: flo
 	var direction := point.direction_to(route.sample_baked(fposmod(distance + .12, length)))
 	var snapshot: Array[AABB] = game.parked_traffic.refresh(parked)
 	assert(game._traffic_turn_limit(item, travel, snapshot, supports, poses, sizes, driver,
-			length, point, direction) == expected, "Tick snapshot changed allowed travel")
+			length, point, direction, largest_vehicle) == expected, "Tick snapshot changed allowed travel")
 
 
 func check_support_edges(game: Node3D) -> void:
@@ -144,3 +146,12 @@ func check_support_edges(game: Node3D) -> void:
 				var clear: bool = game._traffic_turn_sample_clear(item, center, heading,
 					parked, supports, before, poses, PackedVector2Array(), -1)
 				assert(clear == (gap >= 0.0), str(heading, side, gap))
+	# A long bus can overlap the turning car even when its centre is far away.
+	var no_supports: Array[AABB] = []
+	var sizes := PackedVector2Array([Vector2(1.0, 2.0), Vector2(1.25, 9.0)])
+	for gap: float in [-.002, -.0005, 0.0, .0005, .002, 12.0]:
+		poses.assign([before, Transform3D(Basis.IDENTITY, center + Vector3.FORWARD * (11.0 + gap))])
+		for bound: float in [INF, 19.25]:
+			var allowed: bool = game._traffic_turn_sample_clear(item, center, Vector3.FORWARD,
+					parked, no_supports, before, poses, sizes, 0, bound)
+			assert(allowed == (gap >= 0.0), str(gap, bound))

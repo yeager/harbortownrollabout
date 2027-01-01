@@ -38,3 +38,30 @@ Whole traffic phase timings in ms, 600 samples per version after ten warm-up ste
 | ABBA BAAB, repeated after guarding the initial empty snapshot | 1.738 | 1.731 | 1.991 | 1.951 |
 
 The motion and rail traces matched across all three runs. Separate daytime drives before and after the change matched the full 1,210-step trace and all six RGB captures at the steps above. The observed saving for the complete traffic phase was small. No overall FPS or Windows gain was established.
+
+## Reject distant vehicles before reading sizes
+
+Baseline 6b612449, Godot NG 26443087b on Linux, Ryzen 9 9950X3D, fitted bodies enabled. The traffic snapshot already tracks the largest sum of half width and full length for junction checks. This covers the sum of any neighbour's half width and half length. Add the turning car's own half dimensions and 1 cm for float32 rounding. Reject centres farther away on either horizontal axis before reading individual sizes. Close pairs still use the original radius rejection and the same oriented penetration tests. Standalone searches collect a fresh bound alongside the poses.
+
+### Paired CPU checks
+
+Use the seed 74 throttle drive from tools/update_phase_profile.gd at 60 simulation steps per second. Ten warmups plus 1,200 measured steps covered 129.24 m. Compare the original and revised turn sample twelve times each at every call, alternating which runs first on CPUs 8–15 and 24–31. Reverse the order in a second launch. All 6,975 decisions matched per launch. Total sample times were 326.562 → 296.867 ms and 332.158 → 303.586 ms across repetitions, down 9.1% and 8.6%.
+
+For the whole traffic phase, switch versions once per update on CPUs 0–7 and 16–23. Both orders matched the player, 16 city vehicles, walkers and four tram road cars. Other local checks ran concurrently.
+
+| First eight updates | Median ms A → B | p95 ms A → B | Total ms for 600 updates A → B |
+| --- | ---: | ---: | ---: |
+| ABBA BAAB | 2.133 → 2.127 | 3.022 → 2.969 | 1316.327 → 1316.288 |
+| BAAB ABBA | 2.125 → 2.099 | 3.103 → 3.134 | 1325.454 → 1317.575 |
+
+The phase totals changed by less than 0.6% and p95 was mixed. These CPU results establish no rendered FPS or Windows improvement.
+
+Two earlier junction experiments were dropped. On the same drive, pair 24,735 queue queries in alternating ABBA and BAAB order. Validating the last positive obstacle slot per junction cost 0.3% more time in aggregate with four calls per block. Splitting the route box into four shorter boxes cost 3.9% more with two calls per block. Neither changed the vehicle traces.
+
+### Driving and camera checks
+
+The turn probe matched 7,200 reference searches including 628 shortened moves. It now exercises the finite bound in both driver orders and compares it with an unrestricted check at six separations from an 18 m bus. The turning body, network contact and junction queue scenarios passed, including broken posts and a blocked outlet.
+
+The daylight replay on Compatibility with six llvmpipe workers matched the 1,210-step vehicle and walker trace. OpenCV found no changes at steps 180, 360, 600, 900 and 1209 at 960 × 760. At step 40, 311 pixels differed within a 50 × 15 area on a parked car behind the police SUV.
+
+Repeated step 40 with both test drivers waiting for each pending parked model to decode before the next simulation step, servicing render commands during the wait. The movement traces and PNG files then matched exactly. Only the comparison script waited. The game still loads parked models asynchronously. A final uninterrupted 1,200-sample headless run of the revised game reproduced both vehicle traces from the paired turn checks.
