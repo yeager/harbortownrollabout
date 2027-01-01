@@ -4,6 +4,7 @@ const Tridem := preload("res://scripts/local_tridem.gd")
 var tag_axle: Array[Node3D] = []
 
 const FITTED_AXLES := {
+	"response": [Vector4(.834,.379,-1.492,.235), Vector4(.8355,.379,1.492,.235)],
 	# Front and rear half track, rolling radius, signed axle Z and tyre width in metres.
 	"roadster": [Vector4(.7365,.317,-1.2475,.225), Vector4(.7615,.317,1.2475,.225)],
 	"farmcab": [Vector4(.730,.313,-1.385,.195), Vector4(.730,.313,1.385,.195)],
@@ -20,6 +21,7 @@ const FITS := {
 }
 # Use the first installed pair on each card. Without a local pair, keep the host.
 const BODIES := {
+	61: ["response"],
 	0: ["medkl"], 2: ["fire", "redg9", "redx9"], 3: ["x5", "touring"],
 	6: ["e30", "yellow"], 8: ["orange", "turboj"], 9: ["graphite", "pearl"], 12: ["patrol", "x5"], 13: ["wing", "bluewing", "citrine"],
 	15: ["roadster"], 17: ["monsterst"], 18: ["farmcab"], 21: ["gtpy", "rtea"], 27: ["rallyec"],
@@ -32,6 +34,7 @@ var folder := OS.get_environment("HARBORTOWN_VEHICLE_BODIES") if OS.has_feature(
 # Centreline shift in pixels, then brake, indicator and reverse rectangles.
 # Each rectangle gives distance from the centreline, Y from top and half extents.
 const REAR_LAMPS := {
+	"response": [0, Vector4(283,317,22,14), Vector4(283,279,15,8), Vector4(275,296,15,6)],
 	"farmcab": [0, Vector4(289,383,16,14), Vector4(289,348,14,9), Vector4(289,318,14,9)],
 	"yellow": [0, Vector4(252,284,42,18), Vector4(260,235,26,8), Vector4(186,277,14,7)],
 	"roadster": [0, Vector4(240,284,33,16), Vector4(293,284,17,12), Vector4(183,286,13,12)],
@@ -81,6 +84,7 @@ static func _rear_zone(rect: Vector4) -> Vector4:
 
 # Lens centre and radii on the front elevation. X spans -1 to 1, Y spans 0 to 1.
 const HEADLAMPS := {
+	"response": Vector4(.658,.42,.134,.036),
 	"farmcab": Vector4(.49,.39,.128,.048),
 	"yellow": Vector4(.573,.421,.139,.032),
 	"roadster": Vector4(.618,.495,.112,.045),
@@ -125,6 +129,7 @@ const HEADLAMPS := {
 	"monsterst": Vector4(.721,.551,.055,.043),
 }
 const FRONT := {
+	"response": Vector2(.777,.448),
 	"farmcab": Vector2(.716,.35),
 	"yellow": Vector2(.758,.42),
 	"roadster": Vector2(.649,.355),
@@ -485,7 +490,7 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	var glazed_pickup := key == "crew" and mesh.mesh.get_surface_count() >= 4 and mesh.get_active_material(2) != null \
 			and mesh.get_active_material(2).resource_name == "Crew upholstery"
 	var glazed_car := (electric or executive or matched or key in ["citrine", "rallyec", "medkl"] or red_coupe or turbo_saloon) and mesh.mesh.get_surface_count() == 3 and mesh.get_active_material(2) != null \
-			and mesh.get_active_material(2).resource_name in ["Pearl upholstery", "Graphite upholstery", "Citrus upholstery", "Red coupe upholstery", "Turbo column", "Rally trim", "Ambulance cabin", "Saloon upholstery", "Roadster upholstery", "Yellow coupe upholstery", "Farm pickup upholstery"]
+			and mesh.get_active_material(2).resource_name in ["Pearl upholstery", "Graphite upholstery", "Citrus upholstery", "Red coupe upholstery", "Turbo column", "Rally trim", "Ambulance cabin", "Saloon upholstery", "Roadster upholstery", "Yellow coupe upholstery", "Farm pickup upholstery", "Response upholstery"]
 	var glazed_van := medium_van and mesh.mesh.get_surface_count() == 3 and mesh.get_active_material(2) != null \
 			and mesh.get_active_material(2).resource_name == "Pressed cargo panels"
 	var glazed_tractor := key == "gtpy" and mesh.name == &"Panorama tractor"
@@ -778,7 +783,7 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 
 # Keep the selected car when the driver walks away or changes vehicles.
 # The original parked model still owns the gameplay footprint and door.
-const PARKABLE := [3, 6, 7, 8, 9, 12, 13, 15, 18, 19, 26, 27, 30, 39, 45, 53, 69, 72, 81, 82, 84]
+const PARKABLE := [3, 6, 7, 8, 9, 12, 13, 15, 18, 19, 26, 27, 30, 39, 45, 53, 61, 69, 72, 81, 82, 84]
 
 # Decode one nearby car at a time. Only the main thread touches the live city.
 var decoder: Thread
@@ -1085,7 +1090,9 @@ static func _body_finish(key: String, mesh: MeshInstance3D, mat: StandardMateria
 		elif key == "rtea":
 			coating.set_shader_parameter("rear_frame",_rear_zone(Vector4(155,447,23,22)))
 	coating.set_shader_parameter("classic_enamel",key=="classs")
+	coating.set_shader_parameter("response_suv",key=="response")
 	if key == "medkl":
+		# The patient transport van has a dedicated roof and side panel atlas.
 		coating.set_shader_parameter("medical_van", true)
 		coating.set_shader_parameter("service_panel", preload("res://art/ambulance_checks.svg"))
 	elif key == "redg9":
@@ -1129,6 +1136,7 @@ static func _body_finish(key: String, mesh: MeshInstance3D, mat: StandardMateria
 	# Lens centre and half-size in mirrored shell coordinates. Restrict
 	# depth so the front optics cannot illuminate equipment behind them.
 	coating.set_shader_parameter("beacon",{
+		"response": Vector4(.375,.949,.163,.023),
 		"fire": Vector4(.585,.797,.052,.012),
 		"fireiq": Vector4(.53,.69,.085,.014),
 		"patrol": Vector4(.45,.982,.103,.015),
@@ -1136,6 +1144,7 @@ static func _body_finish(key: String, mesh: MeshInstance3D, mat: StandardMateria
 		"gtpy": Vector4(.62,.984,.043,.014),
 	}.get(key,Vector4.ZERO))
 	coating.set_shader_parameter("beacon_depth",{
+		"response": Vector2(.571,.664),
 		"fire": Vector2(.025,.083),
 		"fireiq": Vector2(.08,.14),
 		"patrol": Vector2(.57,.655),

@@ -26,6 +26,7 @@ uniform bool black_coupe;
 uniform bool roadside;
 uniform bool pumper;
 uniform bool medical_van;
+uniform bool response_suv;
 uniform bool patrol_wrap;
 uniform bool patrol_decals;
 uniform bool fitted_suv;
@@ -511,6 +512,14 @@ void fragment() {
 			bool brake = inside_lens(rear,rear_glass);
 			bool indicator = inside_lens(rear,rear_indicator);
 			bool reverse = inside_lens(rear,rear_reverse);
+			if (response_suv) {
+				// Follow the tapered red light guides up the rear pillars.
+				vec3 p = origin + local * span;
+				float guide = abs(p.x) - (.733 - .318 * (p.y - 1.17));
+				bool red_lens = base.r > 1.7 * max(base.g,base.b);
+				brake = brake || (red_lens && p.y > 1.12 && p.y < 1.59 && abs(guide) < .034);
+				brake = brake || (lamps.x > 2.0 && red_lens && abs(p.x) < .18 && abs(p.y-1.645) < .026);
+			}
 			if (striped_fastback) {
 				// Three vertical red cells per side with a separate lower reversing pod.
 				float column = abs(rear.x - rear_glass.x);

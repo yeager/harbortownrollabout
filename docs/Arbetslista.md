@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit the emergency doctor SUV](model-reviews/local-bodies.md#emergency-doctor-suv) at the hospital and in the vehicle menu. Check both driver views, steering, mirrors and the emergency lights.
 - [x] [Align fitted blue and amber warning lights and restore rear running lights](model-reviews/local-bodies.md#fitted-warning-lights). Check 44 driving options, including steady and calm modes on the warning circuits.
 - [x] [Separate overlapping autumn leaves and refine birch margins](model-reviews/sweeper-birch.md#serrated-margins-and-pile-spacing). Check wet approaches and sweeping contact.
 - [x] [Join the electric sedan steering spokes to the hub](model-reviews/local-bodies.md#electric-sedan-steering-spokes). Check both parked and active wheels, and save two exterior draws on the graphite and pearl variants.

@@ -2,15 +2,15 @@
 
 The Linux source launcher uses the reviewed runtime models and menu portraits in [vehicle_bodies](../../vehicle_bodies) on a normal launch. Set `HARBORTOWN_VEHICLE_BODIES` to an absolute directory to test a different set, or to an empty string to disable it. Explicit command lines and tests opt in through that variable. The directory uses `.gdignore` because the runtime decodes the files directly. Exported games keep the stock models. Original downloads, private project links and working files stay outside Git.
 
-The 47 game-ready Tripo models comprise 43 road bodies shared across 44 choices, two helicopter bodies, the combine and a museum aircraft. The 44 road portraits include a separate police SUV view. The conversion retains generated-content provenance and uses generic node names in place of source UUIDs. The roadside carrier and museum twin had non-unit vertex normals. After normalization, the Khronos validator reported zero errors across all 47 models. For 41 models it warns that the renderer generates tangents for the normal maps. Check shading again before changing rendering backends.
+The 48 game-ready Tripo models comprise 44 road bodies shared across 45 choices, two helicopter bodies, the combine and a museum aircraft. The 45 road portraits include a separate police SUV view. The conversion retains generated-content provenance and uses generic node names in place of source UUIDs. The roadside carrier and museum twin had non-unit vertex normals. After normalization, the Khronos validator reported zero errors across all 48 models. For 41 models it warns that the renderer generates tangents for the normal maps. Check shading again before changing rendering backends.
 
 ## Replacement cards
 
-The local gallery offers 44 fitted road choices across 27 cards. All 27 cards drop their original exterior from selection when the local replacement is available. The arrow appears only when at least two choices remain. Each fitted road GLB needs a matching PNG.
+The local gallery offers 45 fitted road choices across 28 cards. All 28 cards drop their original exterior from selection when the local replacement is available. The arrow appears only when at least two choices remain. Each fitted road GLB needs a matching PNG.
 
 | Local menu | Cards |
 | --- | --- |
-| Single replacement | Ambulance, Pickup truck, Monster truck, Classic cruiser, Rally coupe, Family hatchback, Classic pickup, Small convertible, A-tractor, Garbage truck, Family estate, Ladder truck, Vacuum truck, Supercar, V12 grand tourer |
+| Single replacement | Ambulance, Emergency doctor SUV, Pickup truck, Monster truck, Classic cruiser, Rally coupe, Family hatchback, Classic pickup, Small convertible, A-tractor, Garbage truck, Family estate, Ladder truck, Vacuum truck, Supercar, V12 grand tourer |
 | Multiple local choices without the original | Sports sedan, Electric sedan, Family sedan, Fire engine, Luxury SUV, Police SUV, Track coupe, Camper van, Classic estate, Classic fastback, Farm tractor, Muscle coupe |
 
 Vehicle IDs, favorites, save files, physics and missions stay on the host. A card with no usable local pair keeps its original preview and vehicle. The original assets also supply the cockpit, equipment locker and certain winter implements. The station display and emergency response SUV use the default local patrol shell. The [parking system](#background-parking-bay-assembly) fits supported bays separately. Traffic retains its original meshes.
@@ -44,6 +44,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [e30](https://player.hu/auto-motor-2/bmw-m3-e30-sport-evolution-1990-red) | 80 | 72 | 74 | 68 | 77 | 83 | 68 | [Glazing and smoother sills](#red-coupe-cabin), [fitted wheels](#red-coupe-wheels). Refine arch lips, bumper edges and [paint](#red-coupe-paint) highlights. |
 | [combine](https://www.claas.com/fr-fr/machines-agricoles/moissonneuses-batteuses/trion-600) | 77 | 72 | 81 | 70 | 68 | 81 | 68 | [Rebuilt side covers](#combine-side-covers) with clean returns and matching enamel. Check the grain tank and rear running gear. |
 | [gtpy](https://www.fendt.com/at/landmaschinen/traktoren/fendt-700-vario-gen6) | 74 | 72 | 78 | 67 | 69 | 76 | 67 | [Glazed cab](#green-tractor-cab) and [winter equipment](#green-tractor-in-winter). Refine the lower doors and linkage surfaces. |
+| [response](#emergency-doctor-suv) | 80 | 73 | 82 | 70 | 77 | 82 | 70 | Refine rear chevron seams, cabin trim and headlamp depth. |
 | [medkl](https://www.regionstockholm.se/nyheter/2025/07/laget-i-ambulanssjukvarden3/) | 75 | 74 | 80 | 70 | 74 | 81 | 70 | [Stabilized side markings](#projected-marking-stability). [Fitted a transparent cabin and corrected the roof beacons](#ambulance-cabin). Refine arch lips, small lettering and dash instruments. |
 | [fire](https://salabrand.se/slackraddningsbil-typ-bas-4-levererad-till-ornskoldsviks-raddningstjanst/) | 77 | 76 | 81 | 68 | 74 | 84 | 68 | [Working right shutter](#working-pumper-locker). Refine the fixed bays and cab glazing. |
 | [orange](https://www.jpfrazier.com/vehicles/1006/1991-saab-900-turbo-convertible) | 80 | 76 | 77 | 65 | 75 | 76 | 65 | [Replaced distorted registration marks](#grand-tourer-glass-and-fastback-plates). [Fitted alloy wheels and arch liners](#orange-fastback). Refine window openings, windscreen and overhangs. The linked convertible covers the lamp family only. |
@@ -1259,3 +1260,29 @@ The [rescue pumper](https://salabrand.se/slackraddningsbil-typ-bas-4-levererad-t
 ![Original front and rear on the left, revised pair on the right](../verification/fitted-warning-lights.jpg)
 
 Linux NG 26443087b, Radeon Compatibility. Rows show the rescue pumper, US engine, patrol SUV, tractor and ladder truck. OpenCV differences covered 63 image pairs across seven bodies with fixed front, rear and elevated cameras. At 480×380, front roof crops had zero bright warning pixels when off, 51–238 per side in steady mode and only the selected half lit in the sampled alternating phase. The first tractor pass mirrored the offset and failed this check. The gallery driving test passed all 44 fitted options with day and night tail energy checks. The five masks, medical van and roadside carrier also passed both phases, steady, calm and off. No rating increase for this pass. Individual turn lens positions still need review, particularly on the open tractor.
+
+## Emergency doctor SUV
+
+The [Stockholm response car](https://commons.wikimedia.org/wiki/File:Akutbil_Region_Stockholm_Volvo_XC90_2024_%28front%29.jpg) guided the body and emergency markings. The [dimension check](vehicle-dimensions.md) uses the 2024 family with mirrors extended. The new body replaces the emergency doctor car on card 61 and in its hospital bay. The ambulance van retains its own card and patient mission.
+
+The supplied Tripo vehicle went from 4,962,762 to 58,783 triangles including the new cabin and wheel liners. The conversion uses baked colour, normal and packed material maps, Bob 1.3.1 for bevelled cabin parts and [meshoptimizer](https://github.com/zeux/meshoptimizer) for vertex and triangle order. The grille has individual slats in place of the badge. The bonnet and doors read AKUTLÄKARE and both plates read MED 90A. The window cut stops inboard of the mirrors. The rear running lights follow the pillars, with a separate centre brake light and segmented blue roof lights.
+
+The top two rows show the stock vehicle and the bottom two show the fitted version. Fixed camera comparisons and OpenCV difference maps cover nine views. The reference photo was used for visual review only.
+
+![Emergency doctor car by day and night](../verification/medical-response-suv.jpg)
+
+Godot NG 26443087b passed 45 fitted drives, 22 parked preparations, both drivers' grip and sightline checks, and hospital boarding, exit and three medical stops. The stock seating and headlamp scenarios also passed. Khronos validation found no errors or warnings on this GLB.
+
+Linux Radeon Compatibility, 960 × 760, VSync off. At the same city location, switch between the stock and fitted exteriors with the camera path, driver and lighting fixed for each pair. Discard the first pair and allow ten settling frames per switch. Each entry gives the median of four 36-frame blocks in milliseconds. The second pass reverses the views and sampling order.
+
+| Camera | Stock → fitted | Reversed pass, stock → fitted | Scene draws, stock → fitted |
+|---|---:|---:|---:|
+| Front three-quarter | 15.75 → 15.27 | 14.80 → 12.36 | 2361 → 2134 |
+| Rear chase | 15.67 → 14.88 | 12.85 → 13.18 | 1203 → 989 |
+| Night chase | 17.87 → 18.09 | 15.18 → 15.48 | 817 → 603 |
+
+The front view improved in both passes. Daytime chase results varied and night chase cost an extra 0.22–0.30 ms. The numbers cover this Linux scene only.
+
+A separate test used the same fitted mesh before and after triangle and vertex reordering. All 58,783 oriented triangles matched including their vertex attributes. Both meshes shared materials, camera paths and draw counts. Median frame times fell in both passes. Front three-quarter went from 16.33 to 14.75 ms and 18.30 to 15.00 ms, rear chase from 14.45 to 13.26 ms and 14.69 to 13.22 ms, and night chase from 17.24 to 16.00 ms and 17.89 to 16.30 ms. The second front pass varied considerably, with original blocks ranging from 16.70 to 20.06 ms.
+
+[Individual night circuits](../verification/medical-response-lamps.jpg) show running and braking, running and reversing, left and right indicators, then alternating blue lights. Fixed-camera pixel differences showed two distinct reversing lights, one amber region per turn and two alternating roof sections.
