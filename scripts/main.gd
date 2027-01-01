@@ -871,6 +871,7 @@ const WORKSHOP_SHUTTER_X := [-4.0, 4.0]
 const WORKSHOP_ENTRY_HALF_WIDTH := 3.1
 const BRICK_PAINT_BAY := WORKSHOP_PLOT + Vector3(4, 0, -.7)
 const BRICK_PAINT_MAP_NAME := "Sjöstaden Garage"
+var workshop_brickwork: Array[MeshInstance3D] = []
 var workshop_shutters: Array[Node3D] = []
 const BUMPER_TAP_SPEED := 1.2
 const CRASH_TOW_IMPACT := 12.0
@@ -15227,6 +15228,10 @@ func _add_building_occluders() -> int:
 		for mesh: MeshInstance3D in find_children(label, "MeshInstance3D", true, false):
 			cores.append(mesh)
 	count += _add_townhouse_occluders()
+	# Only the fixed brickwork. Both roller shutters can open independently.
+	for wall in workshop_brickwork:
+		_add_solid_box_core(wall, wall.get_aabb(), "Workshop brick occluder")
+		count += 1
 	# Only the solid dividers, leaving the central aisle and storefronts open.
 	for partition in shopping_center.store_partitions:
 		_add_solid_box_core(partition, partition.get_aabb(), "Store partition occluder")
@@ -17887,13 +17892,17 @@ func _build_new_blocks() -> void:
 	masonry.set_shader_parameter("clay", Color("#995f48"))
 	masonry.set_shader_parameter("mortar", Color("#8d7c6e"))
 	masonry.set_shader_parameter("mortar_recess", .0008)
-	_make_box("Workshop service lintel", Vector3(17.48, 2.05, .26),
-		p + Vector3(0, 4.575, -4.87), Color.WHITE).material_override = masonry
+	var lintel := _make_box("Workshop service lintel", Vector3(17.48, 2.05, .26),
+		p + Vector3(0, 4.575, -4.87), Color.WHITE)
+	lintel.material_override = masonry
+	workshop_brickwork.append(lintel)
 	for pier: Vector2 in [Vector2(-8.74, -6.9), Vector2(-1.1, 1.1), Vector2(6.9, 8.74)]:
 		var span := pier.y - pier.x
 		var x := (pier.x + pier.y) * .5
-		_make_box("Workshop port brick pier", Vector3(span, 3.75, .26),
-			p + Vector3(x, 1.675, -4.87), Color.WHITE).material_override = masonry
+		var pillar := _make_box("Workshop port brick pier", Vector3(span, 3.75, .26),
+			p + Vector3(x, 1.675, -4.87), Color.WHITE)
+		pillar.material_override = masonry
+		workshop_brickwork.append(pillar)
 		building_bounds.append(AABB(p + Vector3(pier.x, -1.0, -5.0), Vector3(span, 6.6, .26)))
 	var frame := _material(Color("#536263"), .4, false, "brushed")
 	frame.metallic = .35

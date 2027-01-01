@@ -8,7 +8,7 @@ func verify() -> void:
 	if "--kitchen-timing" in OS.get_cmdline_user_args():
 		await time_kitchen()
 		return
-	for flag in ["--police-views", "--partition-views", "--lobby-views", "--restaurant-views", "--kitchen-views", "--sawmill-views", "--brewery-views", "--courtyard-views", "--villa-views", "--workshop-views", "--west-north-views", "--ward-views", "--atlas-views", "--east-north-views", "--east-south-views"]:
+	for flag in ["--police-views", "--partition-views", "--service-views", "--lobby-views", "--restaurant-views", "--kitchen-views", "--sawmill-views", "--brewery-views", "--courtyard-views", "--villa-views", "--workshop-views", "--west-north-views", "--ward-views", "--atlas-views", "--east-north-views", "--east-south-views"]:
 		if flag in OS.get_cmdline_user_args():
 			await compare_views(flag)
 			return
@@ -276,6 +276,21 @@ func verify() -> void:
 	assert(restaurant.position.is_equal_approx(restaurant.core_bounds.get_center()))
 	assert(restaurant.occluder.size.is_equal_approx(restaurant.core_bounds.size))
 	assert((upper.global_transform * restaurant.core_bounds).position.y > 3.13)
+	var brickwork: Array = game.workshop_brickwork
+	assert(brickwork.size() == 4 and game.workshop_shutters.size() == 2)
+	for wall: MeshInstance3D in brickwork:
+		var core := wall.get_node("Workshop brick occluder") as SolidCore
+		assert(core in game.solid_core_camera_guard.cores)
+		assert(wall.mesh is BoxMesh and wall.is_visible_in_tree())
+		var finish := wall.get_active_material(0) as ShaderMaterial
+		assert(finish and finish.shader == preload("res://environment/library_brick.gdshader"))
+		assert("ALPHA" not in finish.shader.code and "discard" not in finish.shader.code)
+		assert(core.position.is_equal_approx(core.core_bounds.get_center()))
+		assert(core.occluder.size.is_equal_approx(core.core_bounds.size))
+		assert(wall.get_aabb().encloses(core.core_bounds))
+		var covered := wall.global_transform * core.core_bounds
+		for door in game.workshop_shutters:
+			assert(not covered.intersects(game._workshop_gate_bounds(door)))
 	var kitchen := game.get_node("Kajrestaurangen/Restaurant dining room/Service rooms") as MeshInstance3D
 	var kitchen_core := kitchen.get_node("Quay kitchen occluder") as SolidCore
 	assert(kitchen.mesh is BoxMesh and kitchen.get_active_material(0).transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
@@ -376,7 +391,7 @@ func verify() -> void:
 		assert(core in game.solid_core_camera_guard.cores)
 		expected_sites.erase(core.get_parent().position)
 	assert(expected_sites.is_empty() and workshops.is_empty())
-	assert(clinics.size() == clinic_count and count == defaults.size() + plaster_count + instances.size() + school_cores.size() + row.size() + villas.size() + houses.size() + halls.size() + partitions.size() + diner.size() + intake.size() + [restaurant, kitchen_core, lobby].size() + clinics.size() + police.size() + boxes.size())
+	assert(clinics.size() == clinic_count and count == defaults.size() + plaster_count + instances.size() + school_cores.size() + row.size() + villas.size() + houses.size() + halls.size() + partitions.size() + diner.size() + intake.size() + brickwork.size() + [restaurant, kitchen_core, lobby].size() + clinics.size() + police.size() + boxes.size())
 	for item: OccluderInstance3D in clinics + police:
 		var facade := item.get_parent() as MeshInstance3D
 		assert(item in game.solid_core_camera_guard.cores)
@@ -428,7 +443,7 @@ func verify() -> void:
 	assert(homes == 11, "Actual city Stockholm coverage changed")
 	assert(game._add_stockholm_occluders() == homes - defaults.size())
 	assert(game._add_stockholm_occluders() == 0, "Registration must be idempotent")
-	assert(game.solid_core_camera_guard.cores.size() == homes + school_cores.size() + clinics.size() + police.size() + row.size() + villas.size() + houses.size() + halls.size() + partitions.size() + diner.size() + intake.size() + [restaurant, kitchen_core, lobby, blocker].size())
+	assert(game.solid_core_camera_guard.cores.size() == homes + school_cores.size() + clinics.size() + police.size() + row.size() + villas.size() + houses.size() + halls.size() + partitions.size() + diner.size() + intake.size() + brickwork.size() + [restaurant, kitchen_core, lobby, blocker].size())
 	assert(restaurant in game.solid_core_camera_guard.cores and lobby in game.solid_core_camera_guard.cores)
 	var other_world := SolidCore.new()
 	root.add_child(other_world)
@@ -517,7 +532,7 @@ func compare_views(flag: String) -> void:
 	game.time_mode = 0
 	game._update_daylight(0)
 	game.process_mode = Node.PROCESS_MODE_DISABLED
-	if flag in ["--partition-views", "--lobby-views", "--restaurant-views", "--kitchen-views", "--villa-views", "--courtyard-views", "--brewery-views", "--sawmill-views"]:
+	if flag in ["--partition-views", "--service-views", "--lobby-views", "--restaurant-views", "--kitchen-views", "--villa-views", "--courtyard-views", "--brewery-views", "--sawmill-views"]:
 		await compare_box_cores(game, flag)
 		return
 	var building := game.get_node("Harbor Town hospital") as Node3D
@@ -615,6 +630,7 @@ func compare_views(flag: String) -> void:
 func compare_box_cores(game: Node3D, flag: String) -> void:
 	var partitions := flag == "--partition-views"
 	var courtyard := flag == "--courtyard-views"
+	var service_bays := flag == "--service-views"
 	var lobby := flag == "--lobby-views"
 	var restaurant := flag in ["--restaurant-views", "--kitchen-views"]
 	var industrial := flag in ["--brewery-views", "--sawmill-views"]
@@ -636,6 +652,9 @@ func compare_box_cores(game: Node3D, flag: String) -> void:
 	var guard = game.solid_core_camera_guard
 	var parent: Node = game.city_infill if courtyard else game.suburban_villas
 	var label := "Courtyard occluder*" if courtyard else "Villa occluder"
+	if service_bays:
+		parent = game
+		label = "Workshop brick occluder"
 	if partitions:
 		parent = game.shopping_center
 		label = "Store partition occluder"
@@ -664,6 +683,8 @@ func compare_box_cores(game: Node3D, flag: String) -> void:
 		for core: SolidCore in cores:
 			var center := core.global_position
 			var offsets := [Vector3(0,0,14), Vector3(-11,0,2), Vector3(11,0,-2), Vector3(2,1,-14)]
+			if service_bays:
+				offsets = [Vector3(0,0,-8), Vector3(0,0,-4), Vector3(-2,0,4), Vector3(2,0,4)]
 			if courtyard:
 				var side := signf(core.position.x)
 				offsets = [Vector3(0,0,12), Vector3(10*side,0,-2), Vector3(-4.15*side,0,0),
@@ -686,12 +707,15 @@ func compare_box_cores(game: Node3D, flag: String) -> void:
 					Vector3(0,0,4.4), Vector3(inward,0,2.7), Vector3(0,.66,13)]
 			for offset: Vector3 in offsets:
 				var aim := center
+				if service_bays:
+					for door in game.workshop_shutters:
+						door.scale.y = .012 if offset.z > 0 else 1.0
 				if lobby and offset.z < 0: aim += Vector3(0, -.55, -9)
 				if restaurant and offset.y < 0: aim.y = 1.65
 				camera.look_at_from_position(center + offset, aim)
 				guard.refresh()
 				assert(root.use_occlusion_culling)
-				for frame in (16 if index == 0 or flag == "--sawmill-views" else 2):
+				for frame in (16 if index == 0 or service_bays or flag == "--sawmill-views" else 2):
 					await RenderingServer.frame_post_draw
 				var pixels := root.get_texture().get_image().get_data()
 				calls += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)

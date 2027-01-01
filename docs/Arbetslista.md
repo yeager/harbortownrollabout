@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Skip hidden scenery behind the workshop brickwork](test-reviews/workshop-brick-coverage.md). Check both open bays, compare 16 fixed views and time four moving camera paths.
+- [ ] Fit the red Tripo Compact MPV to existing vehicle 28 when the GLB is available. Check the [reference dimensions](model-reviews/vehicle-dimensions.md), raised lamps, rear pillars, wheel motion and seating before replacing the current model.
 - [x] [Skip water checks for footprints entirely on dry ground](test-reviews/pedestrian-step-cost.md#dry-ground-beside-the-canal). Compare shoreline decisions, bridge exits, ferry access and two drive profiles.
 - [x] [Share repeated parts on Lotten, the mower, ice cream van, tractor snow blade and snowmobile](test-reviews/vehicle-mesh-sharing-20270101.md#five-models-using-the-shared-surface-importer). Compare 20 fixed renders, check motion and measure the van in town.
 - [x] [Finish the quay kitchen facade and pave the delivery approach](model-reviews/quay-restaurant.md#kitchen-approach-and-lower-siding). Check jamb clearance, surface heights and terrace sightlines.
