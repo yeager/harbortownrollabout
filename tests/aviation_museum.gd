@@ -520,21 +520,38 @@ func check_jet_fittings(museum: Node3D) -> void:
 		count += 1
 		if plane != trainer:
 			continue
-		for part: MeshInstance3D in plane.find_children("*", "MeshInstance3D", false, false):
-			var shape := part.mesh as CylinderMesh
-			if not shape:
-				continue
-			if is_equal_approx(shape.top_radius, .27):
-				var found := false
-				for pod: MeshInstance3D in trainer.find_children("*", "MeshInstance3D", false, false):
-					if not is_equal_approx(pod.position.x, part.position.x) or pod.mesh is CylinderMesh:
-						continue
-					var bounds := pod.transform * pod.get_aabb()
-					if bounds.has_point(part.position - Vector3.BACK * shape.height * .5):
-						assert(bounds.end.y >= wing.position.y + wing.get_aabb().position.y)
-						found = true
-				assert(found)
-				exhausts += 1
+		var pods := trainer.get_node("Trainer engine pods") as MeshInstance3D
+		var hull := trainer.get_node("Fuselage") as MeshInstance3D
+		var hood := trainer.get_node("Canopy") as MeshInstance3D
+		assert(pods.mesh.get_surface_count() == 1)
+		assert(hood.get_aabb().size.x > 1.4 and hood.position.z < -2.0)
+		var skin := pods.mesh.get_faces()
+		var rear := PackedVector3Array()
+		for vertex in skin:
+			rear.append(Vector3(vertex.x,vertex.y,-vertex.z))
+		var body := hull.mesh.get_faces()
+		# Rounded nose reaches near full tip width within the first 15 cm.
+		assert(radial_depth(body,Vector3(.20,1.56,-5)) < -4.5)
+		for side in [-1,1]:
+			var center := Vector3(side*1.04,1.54,-3)
+			# Keep the entire inner lip clear of the cabin, including both arches.
+			var bore_edge := center + Vector3(-side*.28,0,0)
+			assert(absf(bore_edge.x) > hull.get_aabb().end.x)
+			assert(absf(bore_edge.x) > -hull.get_aabb().position.x)
+			assert(absf(bore_edge.x) > hood.get_aabb().size.x*.5)
+			assert(radial_depth(skin,bore_edge) < -1.57)
+			var inlet := radial_depth(skin,center + Vector3.UP*.30)
+			var outlet := radial_depth(rear,center + Vector3.UP*.24)
+			assert(inlet < -1.60 and outlet < -1.88)
+			for i in 12:
+				var probe := center + Vector3.UP.rotated(Vector3.BACK,TAU*i/12+.05)*.20
+				assert(radial_depth(skin,probe) > inlet+.35)
+				assert(radial_depth(rear,probe) > outlet+.28)
+			var mount := Vector3(side*.68,1.55,-3)
+			assert(radial_depth(body,mount) < radial_depth(skin,mount))
+			assert(radial_depth(skin,center + Vector3.UP*.36) < -.95)
+			assert(wing.position.y + wing.get_aabb().position.y < center.y+.36)
+			exhausts += 1
 		for side in 2:
 			var cable := museum.get_node("Suspension cable SK 60 %d" % side) as MeshInstance3D
 			var anchor := trainer.to_local(cable.to_global(Vector3.BACK * cable.get_aabb().end.z))

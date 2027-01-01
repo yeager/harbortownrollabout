@@ -194,10 +194,13 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 			Vector3(-3.13,.42,.43), Vector3(-1.83,.56,.58), Vector3(.35,.68,.62),
 			Vector3(2.45,.62,.56), Vector3(4.22,.47,.46), Vector3(5.41,.4,.4)]
 	elif kind == Aircraft.SK60:
-		stations[0] = Vector3(-4.65,.06,.065)
-		stations[1] = Vector3(-3.9,.28,.30)
-		stations[2] = Vector3(-3.0,.58,.49)
-		stations[3] = Vector3(-1.4,.78,.67)
+		# Short rounded trainer nose and a broad shoulder for side-by-side seating.
+		stations = [Vector3(-4.65,.069,.073), Vector3(-4.61,.156,.159),
+				Vector3(-4.51,.236,.234), Vector3(-4.31,.304,.286),
+				Vector3(-3.81,.438,.392), Vector3(-3.18,.595,.524),
+				Vector3(-2.51,.697,.616), Vector3(-1.56,.731,.679),
+				Vector3(-.25,.693,.68), Vector3(1.48,.516,.52),
+				Vector3(3.21,.272,.31), Vector3(4.26,.136,.164), Vector3(4.45,.063,.078)]
 	if tempest:
 		stations[0] = Vector3(-4.33,.344,.345)
 		stations[1] = Vector3(-4.01,.50,.475)
@@ -219,7 +222,7 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 		stations[4] = Vector3(-.42,.91,.90)
 		stations[5] = Vector3(1.78,.89,.86)
 		stations[6] = Vector3(3.36,.58,.53)
-	var shell := SurfaceTool.new() if delta_jet or radial_engine or hurricane or tempest else null
+	var shell := SurfaceTool.new() if delta_jet or radial_engine or hurricane or tempest or kind == Aircraft.SK60 else null
 	if shell:
 		shell.begin(Mesh.PRIMITIVE_TRIANGLES)
 		shell.set_material(body)
@@ -250,7 +253,18 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 	if transport:
 		canopy_profile = [Vector3(-.66,.12,.04),Vector3(-.39,.53,.20),Vector3(.13,.62,.24),Vector3(.65,.20,.06)]
 	elif kind == Aircraft.SK60:
-		canopy_profile = [Vector3(-1.35,.12,.055),Vector3(-.98,.55,.29),Vector3(-.28,.69,.47),Vector3(.49,.67,.46),Vector3(1.10,.29,.15)]
+		canopy = Vector3(0,body_y+.305,-2.36)
+		canopy_profile = [Vector3(-1.02,.29,.185),Vector3(-.83,.513,.342),
+				Vector3(-.51,.638,.563),Vector3(-.33,.68,.622),
+				Vector3(.04,.721,.669),Vector3(.34,.73,.664),
+				Vector3(.63,.703,.604),Vector3(.84,.631,.48),Vector3(1.04,.47,.338)]
+		_loft("Trainer windshield frame", plane, canopy,
+				[Vector3(-.534,.65,.572),Vector3(-.475,.667,.598)],body,shell)
+		_loft("Trainer rear arch", plane, canopy,
+				[Vector3(.588,.726,.635),Vector3(.668,.713,.611)],body,shell)
+		_loft("Trainer dorsal fairing", plane, Vector3(0,body_y+.368,0),
+				[Vector3(-1.71,.567,.443),Vector3(-1.49,.613,.482),
+				Vector3(-.72,.561,.374),Vector3(.45,.395,.224),Vector3(1.41,.14,.12)],body,shell)
 	elif radial_engine:
 		canopy = Vector3(0,body_y+.78,-.52)
 		canopy_profile = [Vector3(-1.06,.16,.085), Vector3(-.69,.39,.45),
@@ -361,14 +375,7 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 	elif radial_engine:
 		_radial_nose(plane, body_y, accent)
 	elif kind == Aircraft.SK60:
-		# The trainer carries both engines in pods below its high wing.
-		var fairing := [Vector3(-1.29,.25,.28), Vector3(-1.05,.34,.34),
-			Vector3(-.58,.40,.39), Vector3(.94,.39,.39),
-			Vector3(1.76,.33,.32), Vector3(1.98,.29,.29)]
-		for x: float in [-.76,.76]:
-			_disc("Jet exhaust", Vector3(x,body_y,1.80), .27,.19,dark,plane).rotation.x = PI*.5
-			_loft("Side intake fairing", plane, Vector3(x,body_y,-.25), fairing, body)
-			_disc("Intake opening", Vector3(x,body_y,-1.57), .24,.11,dark,plane).rotation.x = PI*.5
+		_trainer_engines(plane, body_y, paint)
 	elif tempest:
 		_tempest_nose(plane, body_y, paint)
 	else:
@@ -477,6 +484,25 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 			plaque.x -= signf(at.x) * .55
 			plaque_yaw = signf(at.x) * deg_to_rad(60.0)
 		_ground_plaque(title, plaque, plaque_yaw)
+
+
+func _trainer_engines(plane: Node3D, height: float, paint: Color) -> void:
+	# Follow the inside of the intake forward, then the housing aft and
+	# back into the nozzle. Shared ring edges keep the ducts watertight.
+	var profile := [Vector2(0,-1.23),Vector2(.259,-1.23),Vector2(.269,-1.56),
+			Vector2(.29,-1.614),Vector2(.322,-1.606),Vector2(.347,-1.55),
+			Vector2(.384,-1.22),Vector2(.397,-.62),Vector2(.38,.71),
+			Vector2(.31,1.54),Vector2(.29,1.71),Vector2(.269,1.724),
+			Vector2(.255,1.89),Vector2(.225,1.89),Vector2(.217,1.58),Vector2(0,1.58)]
+	var shades := [Color("#111b22"),Color("#374853"),Color("#89959b"),
+			Color("#c2cacc"),paint,paint,paint,paint,paint,paint,
+			Color("#727d83"),Color("#48525a"),Color("#aeb6ba"),Color("#2b3439"),Color("#11181e")]
+	var tool := _alloy_tool()
+	for x: float in [-1.04,1.04]:
+		var frame := Transform3D(Basis.IDENTITY, Vector3(x,height,0))
+		for i in shades.size():
+			_band(tool,frame,profile[i],profile[i+1],shades[i])
+	_add_metalwork(plane,tool,"Trainer engine pods")
 
 
 func _tempest_nose(plane: Node3D, height: float, paint: Color) -> void:

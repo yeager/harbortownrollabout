@@ -212,7 +212,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Hawker Hurricane](model-reviews/aviation-airframes.md#hurricane-in-the-rear-gallery) | 65 | 65 | 65 | 60 | 60 | 75 | **60/100** |
 | [Spitfire](model-reviews/aviation-airframes.md#rear-gallery-and-suspended-aircraft) | 65 | 55 | 65 | 55 | 60 | 70 | **55/100** |
 | [Hawker Tempest](model-reviews/aviation-airframes.md#suspended-tempest) | 65 | 65 | 65 | 60 | 65 | 70 | **60/100** |
-| [SK 60](model-reviews/aviation-airframes.md#rear-gallery-and-suspended-aircraft) | 60 | 60 | 65 | 55 | 60 | 70 | **55/100** |
+| [SK 60](model-reviews/aviation-airframes.md#suspended-sk-60) | 65 | 65 | 65 | 60 | 65 | 70 | **60/100** |
 | [Space Museum](model-reviews/space-museum-whole-building-20261227.md#entrance-fascia-joints-and-visibility) | 60 | 68 | 65 | 63 | 62 | 75 | **60/100** |
 | [Museum downpipe shoes](model-reviews/space-museum-whole-building-20261227.md#downpipe-shoes) | 70 | 65 | 65 | 60 | 65 | 70 | **60/100** |
 | [School](model-reviews/school-whole-building-20261227.md#plaster-and-limestone) | 70 | 65 | 70 | 60 | 60 | 60 | **60/100** |

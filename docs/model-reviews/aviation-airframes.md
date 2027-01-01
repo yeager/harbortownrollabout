@@ -22,7 +22,7 @@ For the comparison, start the city on Godot NG 26443087b in Compatibility on Lin
 - [Hawker Hurricane](https://www.rafmuseum.org.uk/london/exhibition-items/hawker-hurricane-mk-i/), 10.60 × 9.09. See the [landing gear and canopy review](#hurricane-in-the-rear-gallery).
 - [Spitfire](https://www.rafmuseum.org.uk/london/exhibition-items/supermarine-spitfire-mk-ia/), 10.96 × 9.09. The plan view suggests the elliptical wing. Straight segments remain visible around the tips and the fuselage needs a longer engine cover and exhaust stacks.
 - [Hawker Tempest](#suspended-tempest), 11.54 × 9.24 after the nose and canopy revision.
-- [SK 60](https://flygvapenmuseum.se/kalender/tacka-av-sk-60/fakta-flygplanet-sk-60/), 10.24 × 9.10. The raised wing, side pods and T-tail now read together. The red fin contrasts well with the pale wings. The pointed fighter nose and featureless cockpit need a dedicated trainer profile.
+- [SK 60](#suspended-sk-60), 10.24 × 9.10. The raised wing, side pods and T-tail now read together. The red fin contrasts well with the pale wings.
 
 ## Wing fittings
 
@@ -150,3 +150,13 @@ The provisional score moves from 55 to 60. The uniform finish, missing exhaust s
 The first blade angle entered the roof clearance margin. Parking the propeller diagonally preserved diameter. The aviation_museum scenario probes the lip, cooler and core, counts blade tips and exhaust positions and checks separation from the cowling. It passed on Linux with stock exhibits on 26443087b and fitted exhibits on 28e967b39. Minimum headroom across the gallery was 5.72 m and 5.58 m respectively. Both runs also checked suspension, visitor routes and shadow transitions.
 
 The aircraft went from 19 surfaces and 1,256 triangles to 10 surfaces and 2,844 triangles. In the fitted hangar at 960 × 760 on Linux Compatibility, the first two visitor cameras used four measured 48-frame blocks per version after warmup. Median frame time changed from 5.71 to 5.15 ms and from 5.15 to 5.86 ms. Median GPU time changed from 4.70 to 4.70 ms and from 4.64 to 4.83 ms. Draw calls fell by about 17 in both views. No overall speedup established. An earlier capture timed out on shutdown. The repeat with an explicit rendering sync exited cleanly and reproduced all four gallery images used above byte for byte.
+
+## Suspended SK 60
+
+[Flygvapenmuseum](https://flygvapenmuseum.se/kalender/tacka-av-sk-60/fakta-flygplanet-sk-60/) shows several versions. The [front quarter](https://flygvapenmuseum.se/wp-content/uploads/sites/3/2024/02/SK_60_flygplan_flygvapenmuseum_02_puff-768x321.jpg) informed the blunt nose and intake lips. The [side view](https://flygvapenmuseum.se/wp-content/uploads/sites/3/2024/02/SK_60_flygplan_flygvapenmuseum_03_puff-768x321.jpg) shows the forward seating position, arched windshield and transition into the high wing. The display keeps its pale paint and red fin.
+
+[Previous model at left, revised at right](../verification/aviation-trainer.jpg). The canopy moved forward and down over a broader nose. The glass remains opaque. Each nacelle now has a rolled intake lip, a recessed duct, a tapered housing and a lined exhaust. Moving each pod 76 mm outboard from the first trial cleared the inner lip. The two pods share one surface. The trainer went from 13 surfaces and 1,608 triangles to 8 surfaces and 2,540 triangles.
+
+Two visitor positions used a 55 degree field of view, 960 × 760 Linux Compatibility on 28e967b39 with the fitted hangar. After warmup, four 48-frame blocks per version and camera gave median draw counts of 106.62 to 94.62 and 135 to 122. Median frame times were 5.02 to 4.97 ms and 4.99 to 5.00 ms respectively. The draw reduction is clear. Timing differences are too small to establish an FPS improvement.
+
+The aviation_museum scenario passed on Linux with stock exhibits on 26443087b and fitted aircraft on 28e967b39. The checks cover forward cabin width, nose profile, clearance around each bore, twelve depth samples per opening, wing and fuselage attachment, cable ends and pedestrian routes. Minimum gallery headroom stayed at 5.72 m and 5.58 m respectively.
