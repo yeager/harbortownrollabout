@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Group matching boards and trim under the school canopy](model-reviews/school-whole-building-20261227.md#entrance-canopy-draw-calls). Compare three cameras by day and night and check both recessed lamps.
 - [x] [Replace the school bus disc wheels with ventilated steel rims and rounded tires](model-reviews/school-bus.md#ventilated-wheels). Verify the eight finishes, pavement contact, display distance and bay clearance.
 - [x] [Vary tram passenger fabrics and remove hidden walking legs](model-reviews/tram-passengers.md#seated-jackets). Verify boarding, seat occupancy, hand contact and train replacement.
 - [x] [Light the individual rolls on the two tiled villa roofs](model-reviews/villa-timber.md#sunlight-on-tile-rolls). Verify the snow response and [compare hidden faces on closed panels](model-reviews/villa-timber.md#closed-roof-faces).

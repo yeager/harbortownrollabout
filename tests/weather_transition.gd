@@ -1,12 +1,19 @@
 extends SceneTree
 
 class WeatherMenuGame extends "res://scripts/main.gd":
-	# Dummy rendering cannot read back MultiMesh transforms. Capture the submitted dial.
+	# Dummy rendering cannot read back MultiMesh transforms. Capture the submitted school assemblies.
 	var dial_marks: Array = []
+	var soffit_bounds: Array[AABB] = []
+	var canopy_batches := 0
 
 	func _add_tower_facade_batch(tower: Node3D, title: String, mesh: Mesh, transforms: Array) -> MultiMeshInstance3D:
 		if title == "Clock dial marks":
 			dial_marks = transforms.duplicate()
+		elif title == "School soffit fittings":
+			canopy_batches += 1
+			for pose: Transform3D in transforms:
+				assert(pose.basis == Basis.IDENTITY)
+				soffit_bounds.append(pose * mesh.get_aabb())
 		return super._add_tower_facade_batch(tower, title, mesh, transforms)
 
 	# Menu selections in this test must leave the player's preferences untouched.
@@ -80,6 +87,16 @@ func check_transition() -> void:
 		return
 	var game := WeatherMenuGame.new()
 	root.add_child(game)
+	assert(game.canopy_batches == 10 and game.soffit_bounds.size() == 26)
+	var school := game.school_hour_hand.get_parent().get_parent()
+	var lenses := 0
+	for part in school.get_children():
+		if part is MeshInstance3D and part.material_override == game.entrance_diffuser:
+			var lens: AABB = part.transform * part.get_aabb()
+			for fitting in game.soffit_bounds:
+				assert(not fitting.intersects(lens))
+			lenses += 1
+	assert(lenses == 2)
 	assert(game.road_finish != game.sidewalk_finish and game.road_finish.shader == game.sidewalk_finish.shader)
 	assert(game.road_finish.get_shader_parameter("dark_color") != game.sidewalk_finish.get_shader_parameter("dark_color"))
 	var seasons := game.find_child("SeasonChoices", true, false)

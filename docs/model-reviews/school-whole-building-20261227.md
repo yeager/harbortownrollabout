@@ -112,3 +112,22 @@ The [City of Stockholm photograph of Katarina södra skola](https://grundskola.s
 | Night | 6,4,-14 | 0,3,-3 | 378 | 173.41 → 150.97 |
 
 The front baseline ranged from 66 to 180 ms. These stationary samples cannot establish a general gameplay or Windows speedup.
+
+## Entrance canopy draw calls
+
+![Entrance, forecourt and oblique views at noon and midnight](../verification/school-soffit.jpg)
+
+Group the 26 static boards and trims by material and exact box size in ten MultiMeshes. Positions remain local to the school. Keeping dimensions on the mesh preserves the scale of wood grain. The backing, two lamps and their diffusers remain separate. The graphical comparison matched all 26 transforms, sizes, material properties and shadow flags. The weather test captures the submitted transforms because the dummy renderer returns identity. It checks clearance at both lenses. Street address and weather scenarios passed.
+
+Linux Radeon Compatibility, Godot NG 26443087b, paused city, seed 74, 960 × 760, 55° field of view, 55 m far plane, shadows on. Compare original A and grouped B in ABBA ABBA BAAB BAAB order. Each block settled for four frames (12 initially) then timed 12 frames. Captures from the first four blocks per view gave 12 pixel-identical pairs. The isolated software-rendered school also matched across all six views.
+
+| View | Draw calls A → B | Median ms A → B |
+| --- | ---: | ---: |
+| Entrance day | 295 → 263 | 53.27 → 52.70 |
+| Forecourt day | 520 → 478 | 54.59 → 55.19 |
+| Oblique day | 370 → 338 | 41.41 → 46.08 |
+| Entrance night | 174 → 134 | 56.66 → 54.37 |
+| Forecourt night | 222 → 190 | 53.51 → 54.69 |
+| Oblique night | 199 → 151 | 52.38 → 51.58 |
+
+The wider group bounds submitted 72 extra primitives during the daytime forecourt and nighttime entrance views. The other four totals were unchanged. Draw calls fell across all views. Three median times increased and three decreased with concurrent GPU workloads. A consistent frame-rate improvement remains unverified.

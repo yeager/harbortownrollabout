@@ -14978,30 +14978,35 @@ func _fit_school_entrance_soffit(school: Node3D) -> void:
 		timber.append(_material(color, .72, false, "wood"))
 	_make_box("Entrance soffit backing", Vector3(2.69, .020, .54),
 		Vector3(0, SOFFIT_Y + .024, SOFFIT_Z), Color("#302d27"), false, school)
+	# Keep the box dimensions in the mesh so timber retains its local triplanar scale.
+	var groups := {}
+	var place := func(size: Vector3, centre: Vector3, finish: Material) -> void:
+		var key := [size, finish]
+		if not groups.has(key):
+			groups[key] = []
+		groups[key].append(Transform3D(Basis.IDENTITY, centre))
 	for side in [-1, 1]:
-		_make_box("Entrance soffit side trim", Vector3(.041, .035, .54),
-			Vector3(side * 1.352, SOFFIT_Y, SOFFIT_Z), Color.WHITE, false, school).material_override = copper
-		_make_box("Entrance soffit edge trim", Vector3(2.68, .035, .020),
-			Vector3(0, SOFFIT_Y, SOFFIT_Z + side * .264), Color.WHITE, false, school).material_override = copper
+		place.call(Vector3(.041, .035, .54), Vector3(side * 1.352, SOFFIT_Y, SOFFIT_Z), copper)
+		place.call(Vector3(2.68, .035, .020), Vector3(0, SOFFIT_Y, SOFFIT_Z + side * .264), copper)
 	for index in 12:
 		var x := (index - 5.5) * .224
 		var wood := timber[index % timber.size()]
 		if index not in [3, 8]:
-			_make_box("Entrance timber soffit board", Vector3(.218, .022, BOARD_DEPTH),
-				Vector3(x, SOFFIT_Y, SOFFIT_Z), Color.WHITE, false, school).material_override = wood
+			place.call(Vector3(.218, .022, BOARD_DEPTH), Vector3(x, SOFFIT_Y, SOFFIT_Z), wood)
 			continue
 		for side in [-1, 1]:
-			_make_box("Soffit board beside recessed lamp", Vector3(.062, .022, BOARD_DEPTH),
-				Vector3(x + side * .078, SOFFIT_Y, SOFFIT_Z), Color.WHITE, false, school).material_override = wood
-			_make_box("Soffit board beyond recessed lamp", Vector3(.093, .022, .094),
-				Vector3(x, SOFFIT_Y, SOFFIT_Z + side * .212), Color.WHITE, false, school).material_override = wood
-			_make_box("Recessed lamp trim", Vector3(.010, .015, .326),
-				Vector3(x + side * .041, SOFFIT_Y + .001, SOFFIT_Z),
-				Color.WHITE, false, school).material_override = copper
+			place.call(Vector3(.062, .022, BOARD_DEPTH), Vector3(x + side * .078, SOFFIT_Y, SOFFIT_Z), wood)
+			place.call(Vector3(.093, .022, .094), Vector3(x, SOFFIT_Y, SOFFIT_Z + side * .212), wood)
+			place.call(Vector3(.010, .015, .326), Vector3(x + side * .041, SOFFIT_Y + .001, SOFFIT_Z), copper)
 		var light := _add_entry_light(Vector3(x, SOFFIT_Y + .001, SOFFIT_Z),
 			Vector3(.069, .015, .317), 3.4, school)
 		light.name = "School recessed canopy lamp"
 		light.spot_angle = 33.0
+	for key: Array in groups:
+		var box := BoxMesh.new()
+		box.size = key[0]
+		box.material = key[1]
+		_add_tower_facade_batch(school, "School soffit fittings", box, groups[key])
 
 
 func _light_school_entrance(school: Node3D) -> void:
