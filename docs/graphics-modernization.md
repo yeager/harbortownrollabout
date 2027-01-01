@@ -30,12 +30,14 @@ Checked against the game on `a8d25fb1`, the pinned engine `26443087b` and godot-
 | NVIDIA | Reflex | Missing | `VK_NV_low_latency2`, which Streamline 2.14.0 uses for Vulkan. Required before frame generation |
 | NVIDIA | DLSS Ray Reconstruction | Plumbing on engine main only | A ray-traced compositor. The game is rasterized, so not applicable today |
 | AMD | FSR 1 and FSR 2.2 | In the pinned engine and the game menu | Motion, rain and night checks |
-| AMD | FSR Upscaling 4.1 and FSR 3.1 through FSR SDK 2.4 | Engine main only, Windows Vulkan, compiled. Not in the game menu | Engine release with the SDK staged, a menu entry, hardware run. SDK 2.4 supports Vulkan at parity with DirectX 12 |
+| AMD | FSR Upscaling 4.1 and FSR 3.1 through FSR SDK 2.4 | Engine main only, Windows Vulkan, compiled. Game menu entry added, shown only when the engine reports support | Engine release with the SDK staged, hardware run. SDK 2.4 supports Vulkan at parity with DirectX 12 |
 | AMD | FSR Frame Generation | Missing | FSR SDK 2.4 frame generation on Vulkan, including its swapchain variant |
 | AMD | Anti-Lag 2 | Missing | Not yet investigated |
 | AMD | FSR Ray Regeneration and Radiance Caching | Not applicable | Ray tracing, and DirectX 12 only |
-| Intel | XeSS Super Resolution 3.0.2 | Engine main only, Windows Vulkan, compiled. Not in the game menu | Engine release with the SDK staged, a menu entry, hardware run. Works on other vendors' GPUs too |
+| Intel | XeSS Super Resolution 3.0.2 | Engine main only, Windows Vulkan, compiled. Game menu entry added, shown only when the engine reports support | Engine release with the SDK staged, hardware run. Works on other vendors' GPUs too |
 | Intel | XeSS Frame Generation and XeLL | Missing | DirectX 12 on Windows only, so the engine's D3D12 backend rather than Vulkan. No Linux binaries |
+
+The menu entries are inert on the pinned engine, which lacks both viewport modes. `tests/graphics_scaling.gd` passed headless on the pinned engine and on a godot-ng `ad4d54a76d` build without the SDKs, where the modes exist but no device supports them. The tiles themselves have never been displayed, and the engine has no query for a compiled backend, so they cannot be offered from OpenGL the way DLSS is.
 
 Driver-level features such as NVIDIA Smooth Motion, AMD Fluid Motion Frames and Radeon Super Resolution need no game support.
 

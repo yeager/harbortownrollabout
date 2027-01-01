@@ -37770,6 +37770,9 @@ func _build_overlay() -> void:
 	for metal_mode in preload("res://scripts/graphics_scaling.gd").available_metal_choices():
 		methods.append(metal_mode)
 		captions.append("Forward+ · Apple MetalFX (spatial)" if metal_mode == "metalfx_spatial" else "Forward+ · Apple MetalFX (temporal)")
+	for vendor_mode in preload("res://scripts/graphics_scaling.gd").available_vendor_choices():
+		methods.append(vendor_mode)
+		captions.append(preload("res://scripts/graphics_scaling.gd").VENDOR_CAPTIONS[vendor_mode][1])
 	var supports_dlss: bool = preload("res://scripts/graphics_dlss.gd").can_choose()
 	if supports_dlss:
 		methods.append("dlss")
@@ -37780,7 +37783,7 @@ func _build_overlay() -> void:
 	if selected=="forward_plus":
 		var saved_upscaler_mode := int(graphics.get_value("rendering","scaling_3d/mode",0))
 		var named_scaler := str(graphics.get_value("harbortown", "upscaler", ""))
-		if named_scaler in methods and preload("res://scripts/graphics_scaling.gd").MODES.has(named_scaler):
+		if named_scaler in methods and preload("res://scripts/graphics_scaling.gd").is_named(named_scaler):
 			selected = named_scaler
 		elif supports_dlss and _saved_dlss_selected(graphics):
 			selected="dlss"
@@ -37847,7 +37850,7 @@ func _build_overlay() -> void:
 		var pending := ConfigFile.new()
 		pending.load("user://graphics.cfg")
 		var dlss: bool = methods[index]=="dlss"
-		var named_scaler: bool = preload("res://scripts/graphics_scaling.gd").MODES.has(methods[index])
+		var named_scaler: bool = preload("res://scripts/graphics_scaling.gd").is_named(methods[index])
 		var uses_forward_plus: bool = named_scaler or dlss
 		pending.set_value("rendering","renderer/rendering_method","forward_plus" if uses_forward_plus else methods[index])
 		pending.set_value("harbortown", "upscaler", methods[index])
@@ -37876,6 +37879,10 @@ func _build_overlay() -> void:
 			tile.tooltip_text = tr(captions[index])
 		if methods[index].begins_with("metalfx_"):
 			tile.text = "Apple MetalFX (spatial)" if methods[index] == "metalfx_spatial" else "Apple MetalFX (temporal)"
+			tile.set_meta("settings_tooltip", captions[index])
+			tile.tooltip_text = tr(captions[index])
+		if preload("res://scripts/graphics_scaling.gd").VENDOR_MODES.has(methods[index]):
+			tile.text = preload("res://scripts/graphics_scaling.gd").VENDOR_CAPTIONS[methods[index]][0]
 			tile.set_meta("settings_tooltip", captions[index])
 			tile.tooltip_text = tr(captions[index])
 		var icon := AtlasTexture.new()

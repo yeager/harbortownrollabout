@@ -4211,3 +4211,15 @@ msgstr "Otro encargo"
 
 msgid "NVIDIA Image Sharpening (SDR)"
 msgstr "Nitidez de imagen de NVIDIA (SDR)"
+
+msgid "Forward+ · Intel XeSS (experimental)"
+msgstr "Forward+ · Intel XeSS (experimental)"
+
+msgid "Forward+ · AMD FSR Upscaling (experimental)"
+msgstr "Forward+ · Escalado AMD FSR (experimental)"
+
+msgid "AMD FSR Upscaling"
+msgstr "Escalado AMD FSR"
+
+msgid "Intel XeSS"
+msgstr "Intel XeSS"

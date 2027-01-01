@@ -4200,3 +4200,15 @@ msgstr "Muu tehtävä"
 
 msgid "NVIDIA Image Sharpening (SDR)"
 msgstr "NVIDIA-kuvanterävöitys (SDR)"
+
+msgid "Forward+ · Intel XeSS (experimental)"
+msgstr "Forward+ · Intel XeSS (kokeellinen)"
+
+msgid "Forward+ · AMD FSR Upscaling (experimental)"
+msgstr "Forward+ · AMD FSR -skaalaus (kokeellinen)"
+
+msgid "AMD FSR Upscaling"
+msgstr "AMD FSR -skaalaus"
+
+msgid "Intel XeSS"
+msgstr "Intel XeSS"

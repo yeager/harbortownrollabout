@@ -4133,3 +4133,15 @@ msgstr ""
 
 msgid "NVIDIA Image Sharpening (SDR)"
 msgstr ""
+
+msgid "Forward+ · Intel XeSS (experimental)"
+msgstr ""
+
+msgid "Forward+ · AMD FSR Upscaling (experimental)"
+msgstr ""
+
+msgid "AMD FSR Upscaling"
+msgstr ""
+
+msgid "Intel XeSS"
+msgstr ""

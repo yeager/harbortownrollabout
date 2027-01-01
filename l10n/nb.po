@@ -4204,3 +4204,15 @@ msgstr "Annet oppdrag"
 
 msgid "NVIDIA Image Sharpening (SDR)"
 msgstr "NVIDIA-bildeskarphet (SDR)"
+
+msgid "Forward+ · Intel XeSS (experimental)"
+msgstr "Forward+ · Intel XeSS (eksperimentelt)"
+
+msgid "Forward+ · AMD FSR Upscaling (experimental)"
+msgstr "Forward+ · AMD FSR-oppskalering (eksperimentelt)"
+
+msgid "AMD FSR Upscaling"
+msgstr "AMD FSR-oppskalering"
+
+msgid "Intel XeSS"
+msgstr "Intel XeSS"

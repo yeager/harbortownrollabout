@@ -19,6 +19,47 @@ func check() -> void:
 	assert(float(bounds.x) >= .333333 and float(bounds.y) <= .666667)
 	for mode in ["gl_compatibility", "mobile", "forward_plus", "fsr1", "fsr2", "metalfx_spatial", "metalfx_temporal", "dlss"]:
 		assert((Scaling.icon_index(mode) + 1) * 32 <= 160)
+	# Vendor SDK scalers: present only when the engine build defines them.
+	assert(not Scaling.is_named("unknown") and Scaling.vendor_value("fsr2") == -1)
+	for mode in Scaling.VENDOR_MODES:
+		assert((Scaling.icon_index(mode) + 1) * 32 <= 160)
+		var compiled: bool = ClassDB.class_has_integer_constant("Viewport", Scaling.VENDOR_MODES[mode][0])
+		assert(Scaling.is_named(mode) == compiled and (Scaling.vendor_value(mode) >= 0) == compiled)
+		assert(compiled or not Scaling.vendor_supported(mode))
+		assert(Scaling.runtime_available(mode) == Scaling.vendor_supported(mode))
+		assert(Scaling.available_vendor_choices().has(mode) == Scaling.vendor_supported(mode))
+		var request := ConfigFile.new()
+		request.set_value("rendering", "rendering_device/driver", "d3d12")
+		Scaling.request(request, mode)
+		assert(request.get_value("harbortown", "upscaler") == mode)
+		assert(request.get_value("rendering", "renderer/rendering_method") == "forward_plus")
+		# A transferred profile keeps its own default driver outside Windows.
+		assert(request.get_value("rendering", "rendering_device/driver") == "d3d12")
+		assert(request.get_value("rendering", "rendering_device/driver.windows") == "vulkan")
+		assert(request.get_value("rendering", "scaling_3d/mode") == Viewport.SCALING_3D_MODE_BILINEAR)
+		assert(not Scaling.apply(root, mode, false))
+		assert(root.scaling_3d_mode == Viewport.SCALING_3D_MODE_BILINEAR and is_equal_approx(root.scaling_3d_scale, 1.0))
+		if compiled:
+			# Exercise the viewport state even though no device supports the scaler here.
+			var before := [root.msaa_3d, root.use_taa, root.screen_space_aa]
+			assert(Scaling.apply(root, mode, true))
+			assert(root.scaling_3d_mode == Scaling.vendor_value(mode) and Scaling.is_vendor_value(root.scaling_3d_mode))
+			assert(is_equal_approx(root.scaling_3d_scale, 2.0 / 3.0))
+			assert(root.msaa_3d == Viewport.MSAA_DISABLED and not root.use_taa)
+			var temporal := Quality.new()
+			temporal.capture(root, "forward_plus")
+			assert(temporal.temporal_scaler and not temporal.dlss_scaler)
+			assert(not Scaling.apply(root, mode, false))
+			root.msaa_3d = before[0]; root.use_taa = before[1]; root.screen_space_aa = before[2]
+		# A saved request for a scaler this engine or device lacks leaves ordinary scaling.
+		var saved := ConfigFile.new()
+		saved.set_value("harbortown", "upscaler", mode)
+		root.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+		root.scaling_3d_scale = 1.0
+		Scaling.restore_saved(root, saved)
+		if not Scaling.vendor_supported(mode):
+			assert(root.scaling_3d_mode == Viewport.SCALING_3D_MODE_BILINEAR and is_equal_approx(root.scaling_3d_scale, 1.0))
+	assert(not Scaling.is_vendor_value(Viewport.SCALING_3D_MODE_FSR2) and not Scaling.is_vendor_value(Viewport.SCALING_3D_MODE_BILINEAR))
 	for mode in Scaling.MODES:
 		var config := ConfigFile.new()
 		config.set_value("rendering", "rendering_device/driver", "vulkan")
@@ -61,7 +102,7 @@ func check() -> void:
 		print("Graphics scaling settings checks passed; loading full city")
 		await check_game()
 	DirAccess.remove_absolute("user://scaling-test.cfg")
-	print("Graphics scaling: named requests, portable drivers, hardware filtering, float32 bounds and adaptive limits passed")
+	print("Graphics scaling: named requests, portable drivers, hardware filtering, vendor scaler gating, float32 bounds and adaptive limits passed")
 	quit()
 
 func check_game() -> void:

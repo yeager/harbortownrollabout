@@ -99,7 +99,8 @@ func capture(window: Window, method: String) -> void:
 	if ClassDB.class_has_integer_constant("Viewport", "SCALING_3D_MODE_DLSS"):
 		dlss_scaler = window.scaling_3d_mode == ClassDB.class_get_integer_constant(
 			"Viewport", "SCALING_3D_MODE_DLSS")
-	temporal_scaler = temporal_scaler or dlss_scaler
+	temporal_scaler = temporal_scaler or dlss_scaler \
+		or preload("res://scripts/graphics_scaling.gd").is_vendor_value(window.scaling_3d_mode)
 	startup = {
 		"vrs": vrs.capture(window),
 		"hdr": preload("res://scripts/graphics_hdr.gd").capture(window),
