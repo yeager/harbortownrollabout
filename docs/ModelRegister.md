@@ -1,6 +1,6 @@
 # Runtime mesh source register
 
-355 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
+356 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
 
 ## Characters (32)
 
@@ -320,7 +320,7 @@
 | [work_carrier_wheels.glb](<../vehicles/work_carrier_wheels.glb>) | 7,800 | 3 | 1 |
 | [workplace_spider.glb](<../vehicles/workplace_spider.glb>) | 442 | 1 | 0 |
 
-## Fitted vehicle bodies (52)
+## Fitted vehicle bodies (53)
 
 See [optional fleet scores](model-reviews/local-bodies.md#visual-review).
 
@@ -329,6 +329,7 @@ See [optional fleet scores](model-reviews/local-bodies.md#visual-review).
 | [blower.glb](<../vehicle_bodies/blower.glb>) | 49,028 | 2 | 3 |
 | [bluewing.glb](<../vehicle_bodies/bluewing.glb>) | 49,011 | 2 | 3 |
 | [car1w.glb](<../vehicle_bodies/car1w.glb>) | 48,651 | 1 | 3 |
+| [cart.glb](<../vehicle_bodies/cart.glb>) | 29,095 | 3 | 3 |
 | [citrine.glb](<../vehicle_bodies/citrine.glb>) | 35,105 | 3 | 3 |
 | [classs.glb](<../vehicle_bodies/classs.glb>) | 54,191 | 3 | 3 |
 | [closedhood.glb](<../vehicle_bodies/closedhood.glb>) | 49,018 | 2 | 3 |

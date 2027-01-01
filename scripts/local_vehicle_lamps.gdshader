@@ -33,6 +33,7 @@ uniform bool patrol_decals;
 uniform bool fitted_suv;
 uniform bool executive_paint;
 uniform bool stainless;
+uniform bool golf_cart;
 uniform sampler2D service_panel : source_color, filter_linear_mipmap, repeat_disable;
 uniform bool rally_livery;
 uniform sampler2D rally_panel : source_color, filter_linear_mipmap, repeat_disable;
@@ -620,6 +621,18 @@ void fragment() {
 			float brake_energy = lamps.x;
 			bool indicator = inside_lens(rear,rear_indicator);
 			bool reverse = inside_lens(rear,rear_reverse);
+			if (golf_cart) {
+				// The right lens is lower. The separate bumper reflectors stay passive.
+				rear.y += side > 0.0 ? .004 : -.004;
+				indicator = length((rear - rear_indicator.xy) / rear_indicator.zw) < 1.0;
+				reverse = length((rear - rear_reverse.xy) / rear_reverse.zw) < 1.0;
+				brake = length((rear - rear_glass.xy) / rear_glass.zw) < 1.0;
+				if (reverse) {
+					ALBEDO = vec3(.52, .55, .57);
+				} else if (indicator) {
+					ALBEDO = vec3(.56, .125, .015);
+				}
+			}
 			if (classic_enamel) {
 				// The coupe has domed stop lenses and two smaller apertures below.
 				// Leave room for braking to brighten both lenses at night.
@@ -897,6 +910,9 @@ void fragment() {
 				dx = min(dx,abs(lateral-second_pair));
 			}
 			vec2 uv = vec2(dx,local.y-headlamps.y)/headlamps.zw;
+			if (golf_cart) {
+				uv.y -= .35*(lateral-headlamps.x)/headlamps.z;
+			}
 			float focus = max(0.0,1.0-dot(uv,uv));
 			if (striped_fastback) {
 				vec2 lower = (vec2(lateral,local.y)-vec2(.105,.273))/vec2(.071,.064);
@@ -906,10 +922,19 @@ void fragment() {
 		}
 		if (lamps.z*side > 0.0 && local.z > signal_depth.x && local.z < signal_depth.y) {
 			vec2 signal_uv = (vec2(lateral,local.y)-front_glass)/vec2(0.039,striped_fastback ? .028 : .011);
+			if (golf_cart) {
+				signal_uv *= vec2(.79,.74);
+			}
 			float radius_sq = dot(signal_uv,signal_uv);
 			if (radius_sq < 1.0) {
 				float coverage = 1.0 - smoothstep(.52,1.0,radius_sq);
-				EMISSION = mix(EMISSION,vec3(3.0,1.0,.02)*(1.0-.4*radius_sq),coverage);
+				vec3 amber = vec3(3.0,1.0,.02);
+				if (golf_cart) {
+					// The clear outer lens sits next to the dipped projector.
+					ALBEDO *= 1.0 - .88 * coverage;
+					amber = vec3(2.4,.42,.004);
+				}
+				EMISSION = mix(EMISSION,amber*(1.0-.4*radius_sq),coverage);
 			}
 		}
 	}

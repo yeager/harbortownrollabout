@@ -2,7 +2,7 @@
 
 Normal source launches and exported games use the reviewed models and portraits in [vehicle_bodies](../../vehicle_bodies). In the editor build, set `HARBORTOWN_VEHICLE_BODIES` to an absolute directory to test a different set, or to an empty string for stock vehicles. Standalone scripts opt in explicitly. Exported games ignore this environment variable. Original downloads, private project links and working files stay outside Git.
 
-The 52 game-ready Tripo models comprise 45 road bodies shared across 46 choices, two helicopter bodies, the combine and four museum aircraft. The 46 road portraits include a separate police SUV view. The conversion retains generated-content provenance and uses generic node names in place of source UUIDs. The roadside carrier and museum twin had non-unit vertex normals. After normalization, the Khronos validator reported zero errors across the original 48 models. For 41 of those models it warns that the renderer generates tangents for the normal maps. Check shading again before changing rendering backends.
+The 53 game-ready Tripo models comprise 46 road bodies shared across 47 choices, two helicopter bodies, the combine and four museum aircraft. The 47 road portraits include a separate police SUV view. The conversion retains generated-content provenance and uses generic node names in place of source UUIDs. The roadside carrier and museum twin had non-unit vertex normals. After normalization, the Khronos validator reported zero errors across the original 48 models. For 41 of those models it warns that the renderer generates tangents for the normal maps. Check shading again before changing rendering backends.
 
 ## Fitted fleet exports
 
@@ -16,11 +16,11 @@ The 28-card driving check ran on Linux with 28e967b39 in two batches of 28 and 1
 
 ## Replacement cards
 
-The local gallery offers 46 fitted road choices across 29 cards. All 29 cards drop their original exterior from selection when the local replacement is available. The arrow appears only when at least two choices remain. Each fitted road GLB needs a matching PNG.
+The local gallery offers 47 fitted road choices across 30 cards. All 30 cards drop their original exterior from selection when the local replacement is available. The arrow appears only when at least two choices remain. Each fitted road GLB needs a matching PNG.
 
 | Local menu | Cards |
 | --- | --- |
-| Single replacement | Ambulance, Emergency doctor SUV, Pickup truck, Monster truck, Classic cruiser, Rally coupe, Family hatchback, Classic pickup, Small convertible, A-tractor, Garbage truck, Family estate, Ladder truck, Vacuum truck, Supercar, V12 grand tourer, Stainless coupe |
+| Single replacement | Ambulance, Emergency doctor SUV, Pickup truck, Monster truck, Classic cruiser, Rally coupe, Family hatchback, Classic pickup, Small convertible, A-tractor, Garbage truck, Family estate, Ladder truck, Vacuum truck, Supercar, V12 grand tourer, Stainless coupe, Golf cart |
 | Multiple local choices without the original | Sports sedan, Electric sedan, Family sedan, Fire engine, Luxury SUV, Police SUV, Track coupe, Camper van, Classic estate, Classic fastback, Farm tractor, Muscle coupe |
 
 Vehicle IDs, favorites, save files, physics and missions stay on the host. A card with no usable local pair keeps its original preview and vehicle. The original assets also supply the cockpit, equipment locker and certain winter implements. The station display and emergency response SUV use the default local patrol shell. The [parking system](#background-parking-bay-assembly) fits supported bays separately. Traffic retains its original meshes.
@@ -41,6 +41,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 
 | Key and reference | Shape | Detail | Colour | Material | Likeness | Integration | Score | Change and remaining work |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
+| [cart](#electric-golf-cart) | 77 | 68 | 72 | 66 | 72 | 82 | 66 | New windscreen and steering controls. Refine the moulded dash and mirror finish. |
 | [steel](#stainless-coupe) | 80 | 70 | 74 | 66 | 77 | 83 | 66 | New cabin, glazing, radial wheels and light circuits. Smooth the sill reflections and refine the dashboard. |
 | [museum_mustang](#tripo-aircraft) | 82 | 76 | 75 | 69 | 73 | 82 | 69 | The scoop, spinner and exhausts read clearly. Refine the lettering and reflective skin. |
 | [museum_spitfire](#tripo-aircraft) | 80 | 75 | 74 | 68 | 72 | 81 | 68 | The elliptical tips and glazing improve the silhouette. The markings disagree between sides. |
@@ -1630,3 +1631,15 @@ Two Linux runs on Godot NG 28e967b39 used Radeon OpenGL Compatibility at 960 × 
 All eight paired start and end frames matched exactly. Retain the smaller asset for storage savings. The timing direction reversed between runs, so these measurements establish no repeatable FPS gain. Windows remains unmeasured.
 
 Both 28e967b39 and the pinned 26443087b build passed the 98-file catalog check and the focused picture-menu drive on Linux with the full catalog available. The test prepared 23 parked bodies, checked the four wheel sweeps and liners, drove both directions and checked sightlines and grip. The seat adjustment raised head clearance from about 7 mm to 41 mm for Axel. Alma cleared the roof by 88 mm. These distances are from the instrumented fitting pass. The final regression requires over 25 mm for both. Two earlier graphics runs hit the memory reserve. The final isolated capture and both replays exited normally.
+
+## Electric golf cart
+
+The supplied silver two-seater replaces the selectable exterior on card 76. The [Onward gallery](https://www.clubcar.com/en/personal/golf-carts/onward-2-passenger) and [technical dimensions](https://www.clubcar.com/en-us/personal/golf-carts/onward-2-passenger/specifications) provide a size and proportion comparison. The exact source vehicle is unknown. The fitted shell measures 2,321 × 1,238 × 1,800 mm with a 1,664 mm wheelbase. The original game model measured 2,780 × 1,588 × 2,152 mm with a 1,770 mm wheelbase. The electric profile, gentle mode and existing collision rig stay in place.
+
+The conversion reduces 4,861,030 source triangles to 29,095 across three surfaces. A curved 24-triangle pane replaces overlapping glass. The rebuilt bumper and cockpit trim use Bob 1.3.1. The wheels use separate rolling pivots with 226 mm radii and 900/1,010 mm front/rear track. The Khronos validator reported zero errors and warnings.
+
+- [City views](../verification/cart-road.jpg) show the smaller body and wheel contact.
+- [Axel and Alma](../verification/cart-drivers.jpg) sit on the left with their hands on the live steering wheel. [Both eye positions](../verification/cart-cabin.jpg) use the same open cabin as the exterior. Mirrors still lack live reflections.
+- [Light checks](../verification/cart-lighting.jpg) show dipped and high beams, amber signals and separate brake and reverse cells. The lower red reflectors stay passive.
+
+Local Linux checks passed on Godot NG 28e967b39 and the pinned 26443087b. The catalog checked all 100 files. The golf cart scenario ran with both stock and fitted assets. The gallery scenario prepared 24 parked bodies, selected the fitted cart and exercised driving, turning, braking and reversing. Captures used the local Radeon Compatibility renderer on 28e967b39. An earlier capture exceeded the memory guard at shutdown. The final set uses the repeated run after adjusting the amber signals.

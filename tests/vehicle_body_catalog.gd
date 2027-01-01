@@ -6,7 +6,8 @@ const Catalog := preload("res://scripts/vehicle_body_catalog.gd")
 
 func _initialize() -> void:
 	var files := Catalog.files()
-	assert(files.size() == 98)
+	assert(files.size() == 100)
+	assert(Catalog.BODIES[76] == ["cart"])
 	assert(Catalog.BODIES[85] == ["steel"])
 	assert(files.count(Catalog.ROOT.path_join("x5.glb")) == 1)
 	assert(Catalog.BODIES[12] == ["patrol", "x5"])
