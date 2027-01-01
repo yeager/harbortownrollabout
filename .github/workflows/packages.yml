@@ -12,6 +12,10 @@ on:
         description: Build a numbered draft from this ref; must match project.godot
         type: string
         default: ""
+      windows_linux_only:
+        description: Build Windows and Linux packages only
+        type: boolean
+        default: false
       export_run:
         description: Reuse successful exports after verifying identical game source (workflow-only changes allowed)
         type: string
@@ -239,7 +243,7 @@ jobs:
             "--output-dir=$RUNNER_TEMP/photo-output" 2>&1 | tee "$RUNNER_TEMP/photo-test.log"
           grep -F 'PASS in-game elevated screenshot and camera restoration:' "$RUNNER_TEMP/photo-test.log"
           if grep -E '^(SCRIPT )?ERROR:' "$RUNNER_TEMP/photo-test.log"; then exit 1; fi
-      - name: Export all platforms
+      - name: Export selected platforms
         if: inputs.export_run == ''
         shell: bash
         run: |
@@ -250,16 +254,19 @@ jobs:
           if not collision["proxies"] or collision["model_sha256"] != hashlib.sha256(model.read_bytes()).hexdigest():
               raise SystemExit("Rebuild articulated dumper collision data before export")
           PY
-          mkdir -p export/{linux,windows,mac}
+          mkdir -p export/{linux,windows}
           godot --headless --export-release Linux export/linux/harbortown
           godot --headless --export-release Windows export/windows/harbortown.exe
-          godot --headless --export-release macOS export/mac/harbortown.zip
           python3 tools/stage_dlss_runtime.py --templates "$GODOT_EXPORT_TEMPLATES" --exports export
           python3 tools/stage_windows_runtime.py --templates "$GODOT_EXPORT_TEMPLATES" --export-dir export/windows
-          for arch in arm64 x86_64; do
-            unzip -p "$GODOT_EXPORT_TEMPLATES/macos.zip" "macos_template.app/Contents/MacOS/godot_macos_release.$arch" > "export/mac/godot-$arch"
-            test -s "export/mac/godot-$arch"
-          done
+          if [[ "${{ inputs.windows_linux_only }}" != true ]]; then
+            mkdir -p export/mac
+            godot --headless --export-release macOS export/mac/harbortown.zip
+            for arch in arm64 x86_64; do
+              unzip -p "$GODOT_EXPORT_TEMPLATES/macos.zip" "macos_template.app/Contents/MacOS/godot_macos_release.$arch" > "export/mac/godot-$arch"
+              test -s "export/mac/godot-$arch"
+            done
+          fi
           (cd export/linux && ./harbortown --headless -- --check-startup) 2>&1 | tee "$RUNNER_TEMP/game-startup.log"
           grep -Fx 'Harbortown main menu ready.' "$RUNNER_TEMP/game-startup.log"
           grep -Fx 'Harbortown speedometer needle ready.' "$RUNNER_TEMP/game-startup.log"
@@ -297,7 +304,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2022, macos-15-intel, macos-15]
+        os: ${{ fromJSON(inputs.windows_linux_only && '["ubuntu-24.04","windows-2022"]' || '["ubuntu-24.04","windows-2022","macos-15-intel","macos-15"]') }}
     runs-on: ${{ matrix.os }}
     env:
       VERSION: ${{ needs.export.outputs.version }}
