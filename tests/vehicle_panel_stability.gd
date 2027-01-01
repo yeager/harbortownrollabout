@@ -78,6 +78,45 @@ func run() -> void:
 					printerr("Panel changed on ", key, " view ", i, " repeat ", repeat)
 					quit(1)
 					return
+		if key == "redg9" and not await check_pumper(camera, finish, center):
+			quit(1)
+			return
 		print(key, " matched in all five fixed views")
 		scene.free()
 	quit()
+
+
+func check_pumper(camera: Camera3D, finish: ShaderMaterial, center: Vector3) -> bool:
+	camera.set_orthogonal(4.0, .01, 40)
+	camera.look_at_from_position(center + Vector3.FORWARD * 14.0, center)
+	# Sample the housings in the 960 x 760 frontal elevation, independent of shader uniforms.
+	var off: Image
+	for state: Vector3 in [Vector3.ZERO, Vector3(1,0,0), Vector3(-1,0,0), Vector3(2,0,0),
+			Vector3(0,1,0), Vector3(0,-1,0), Vector3(0,0,3), Vector3(0,0,5)]:
+		finish.set_shader_parameter("lamps", Vector4(0,0,state.y,state.x))
+		finish.set_shader_parameter("front_beam", state.z)
+		for frame in 3:
+			await RenderingServer.frame_post_draw
+		var image := root.get_texture().get_image()
+		if state == Vector3.ZERO:
+			off = image
+			continue
+		for side in [1, -1]:
+			var flash: bool = state.x == 2 or state.x == side
+			var outer := 328 if side == 1 else 625
+			var inner := 364 if side == 1 else 589
+			var samples := [
+				[480-side*66,194,flash], [480-side*146,194,flash], [480,194,false],
+				[320 if side == 1 else 634,395,state.y == side],
+				[outer,430,flash], [inner,430,false], [outer,465,state.z > 0], [inner,465,state.z > 3],
+			]
+			for sample in samples:
+				var idle := off.get_pixel(sample[0],sample[1])
+				var lit := image.get_pixel(sample[0],sample[1])
+				var gain := maxf(lit.r-idle.r, maxf(lit.g-idle.g, lit.b-idle.b))
+				if (sample[2] and gain < .08) or (not sample[2] and absf(gain) > .01):
+					printerr("Incorrect pumper lamp at ", sample, " for ", state, " gain ", gain)
+					return false
+	camera.set_perspective(42, .05, 4000)
+	print("Verified pumper roof, warning, indicator and beam circuits")
+	return true

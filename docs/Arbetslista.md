@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit the US pump engine roof and front light banks](model-reviews/local-bodies.md#pump-engine-front-lights). Check alternating and steady warnings, indicators and high beams.
 - [x] [Fit tactile paving at eight central crossings](model-reviews/central-kerbs.md#tactile-paving-and-painted-crossings), clear the signal masts and compare flat road paint with the old box geometry.
 - [x] Center the north parking sign in the 2.5 m verge between the lot and the service yard. Check both concrete pads with the tram signal scenario.
 - [x] [Reuse pedestrian parking bounds while the fleet is unchanged](test-reviews/pedestrian-step-cost.md#parking-notifications-for-pedestrians). Verify same-frame moves, parent and footprint edits, driving traces and rendering.

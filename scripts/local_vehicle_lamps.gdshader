@@ -879,7 +879,7 @@ void fragment() {
 			float corner = smoothstep(.59,.71,across);
 			NORMAL = normalize(mat3(VIEW_MATRIX)*mat3(MODEL_MATRIX)*vec3(sign(side)*(.18+corner*1.6),.08*h,-1.0));
 		}
-	} else if (!pickup_lamps && !blue_coupe && local.z < 0.4) {
+	} else if (!pickup_lamps && !blue_coupe && !pumper && local.z < 0.4) {
 		float lateral = abs(side-front_offset);
 		if (front_beam > 0.0 && local.z > beam_depth.x && local.z < beam_depth.y) {
 			float dx = abs(lateral-headlamps.x);
@@ -977,6 +977,51 @@ void fragment() {
 				float row = (point.y - (cab ? 2.55 : 2.666)) * 19.0;
 				float core = max(0.0,1.0 - cell*cell*4.8 - row*row);
 				EMISSION = vec3(.014,.21,1.38) + vec3(.75,.95,2.4)*core*core;
+			}
+		}
+	} else if (pumper && local.z < .15) {
+		// The roof bar is centred independently of the offset grille.
+		bool bar = local.z > beacon_depth.x && local.z < beacon_depth.y;
+		bool stack = local.z > .018 && local.z < .038;
+		if (bar || stack) {
+			vec2 face = vec2(bar ? x : abs(side-front_offset), local.y);
+			bool indicator = stack && local.y > .439;
+			bool warning = stack && !indicator && local.y > .371;
+			bool inner = stack && face.x < .464;
+			vec4 zone = bar ? beacon : headlamps;
+			if (indicator) {
+				zone = vec4(front_glass,.062,.018);
+			} else if (stack) {
+				if (warning) { zone.y = .405; zone.x = .532; zone.w = .021; }
+				if (inner) { zone.x = .401; }
+			}
+			vec2 uv = (face-zone.xy)/zone.zw;
+			vec2 edge = abs(uv) - vec2(.84,.72);
+			float rim = length(max(edge,vec2(0.0))*vec2(6.25,3.57));
+			if (rim < 1.0) {
+				float mask = 1.0-smoothstep(.62,1.0,rim);
+				bool blue = bar || (warning && !inner);
+				vec3 lens_color = blue ? vec3(.024,.18,.72) : (indicator ? vec3(.94,.44,.038) : vec3(.71,.76,.81));
+				float cells = bar ? 12.0 : 4.0;
+				float pitch = (abs(dx.x)+abs(dy.x))*cells/zone.z;
+				float cell_detail = 1.0-smoothstep(.2,.65,pitch);
+				float column = fract((uv.x+1.0)*cells*.5)-.5;
+				float core = max(0.0,1.0-column*column*4.0-uv.y*uv.y);
+				float lens = .54+.24*(1.0-uv.y*uv.y)+cell_detail*(.38*core-.16);
+				vec3 rgb = lens_color*lens+vec3(.18*smoothstep(.48,.78,uv.y));
+				ALBEDO = mix(ALBEDO,OUTPUT_IS_SRGB ? rgb : rgb*rgb,mask);
+				ROUGHNESS = mix(ROUGHNESS,.19,mask);
+				METALLIC *= 1.0-mask;
+				NORMAL_MAP_DEPTH *= 1.0-mask;
+				float diode = mix(.36,core*core,cell_detail);
+				if (blue && flash) {
+					EMISSION = mask*(vec3(.018,.19,1.48)+vec3(.71,1.1,2.4)*diode);
+				} else if (indicator && lamps.z*side > 0.0) {
+					EMISSION = mask*vec3(2.6,.68,.018)*(.74+diode);
+				} else if (!blue && !indicator && !warning) {
+					float beam = inner ? max(front_beam-3.0,0.0) : front_beam;
+					EMISSION = mask*vec3(1.0,.95,.84)*beam*(.39+.38*max(0.0,1.0-dot(uv,uv)));
+				}
 			}
 		}
 	} else if (local.z > beacon_depth.x && local.z < beacon_depth.y) {

@@ -103,7 +103,7 @@ const HEADLAMPS := {
 	"wing": Vector4(.705,.493,.105,.087),
 	"redx9": Vector4(.65,.207,.088,.019),
 	"fire": Vector4(.65,.227,.077,.021),
-	"redg9": Vector4(.527,.340,.043,.014),
+	"redg9": Vector4(.527,.338,.058,.019),
 	"fireiq": Vector4(.66,.19,.085,.017),
 	"medkl": Vector4(.64,.298,.048,.014),
 	"patrol": Vector4(.57,.403,.097,.019),
@@ -148,7 +148,7 @@ const FRONT := {
 	"wing": Vector2(.59,.245),
 	"redx9": Vector2(.59,.13),
 	"fire": Vector2(.57,.14),
-	"redg9": Vector2(.56,.472),
+	"redg9": Vector2(.562,.471),
 	"fireiq": Vector2(.59,.122),
 	"medkl": Vector2(.715,.33),
 	"patrol": Vector2(.765,.427),
@@ -1147,7 +1147,7 @@ static func _body_finish(key: String, mesh: MeshInstance3D, mat: StandardMateria
 	coating.set_shader_parameter("headlamps",Vector4(.645,.371,.082,.026) if medium_van else HEADLAMPS[key])
 	coating.set_shader_parameter("front_glass",Vector2(.64,.308) if medium_van else FRONT[key])
 	coating.set_shader_parameter("front_offset", {
-		"monsterst":.039, "medkl":-.043, "redg9":-.018, "gtpy":-.039, "rtea":-.054, "refusev":.010,
+		"monsterst":.039, "medkl":-.043, "redg9":.012, "gtpy":-.039, "rtea":-.054, "refusev":.010,
 	}.get(key,0.0))
 	coating.set_shader_parameter("second_pair", {"hatch":.412, "e30":.662, "muscleh":.394, "blower":.494, "closedhood":.531}.get(key,0.0))
 	# Keep the rearward tractor pods separate from the bonnet and tyres.
@@ -1163,7 +1163,7 @@ static func _body_finish(key: String, mesh: MeshInstance3D, mat: StandardMateria
 		"fire": Vector4(.585,.797,.052,.012),
 		"fireiq": Vector4(.53,.69,.085,.014),
 		"patrol": Vector4(.45,.982,.103,.015),
-		"redg9": Vector4(.55,.875,.054,.015),
+		"redg9": Vector4(.38,.855,.211,.015),
 		"gtpy": Vector4(.62,.984,.043,.014),
 	}.get(key,Vector4.ZERO))
 	coating.set_shader_parameter("beacon_depth",{
@@ -1171,7 +1171,7 @@ static func _body_finish(key: String, mesh: MeshInstance3D, mat: StandardMateria
 		"fire": Vector2(.025,.083),
 		"fireiq": Vector2(.08,.14),
 		"patrol": Vector2(.57,.655),
-		"redg9": Vector2(.04,.095),
+		"redg9": Vector2(.049,.084),
 		"gtpy": Vector2(.67,.71),
 	}.get(key,Vector2.ZERO))
 	coating.set_shader_parameter("amber_beacon",key=="gtpy")
