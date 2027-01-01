@@ -20032,28 +20032,43 @@ func _add_parked_moped_stand(body: Node3D) -> void:
 
 enum WasteStream { PAPER, PLASTIC, GLASS }
 
+const SORTING_ICONS := [
+	preload("res://art/sort_paper.svg"),
+	preload("res://art/sort_plastic.svg"),
+	preload("res://art/sort_glass.svg"),
+]
+var sorting_labels: ArrayMesh
+var sorting_finishes: Array[StandardMaterial3D] = []
+
 func _add_recycling_labels(bin: Node3D, stream: WasteStream) -> void:
-	var ink: Color = [Color("#154063"), Color("#895512"), Color("#165038")][stream]
-	for side in 4:
-		var face := Node3D.new()
-		bin.add_child(face)
-		face.rotation.y = side * PI / 2
-		face.position = face.basis.z * (.292 if side % 2 == 0 else .337) + Vector3.UP * .58
-		_make_box("Sorting label",Vector3(.44,.45,.009),Vector3.ZERO,Color("#fffbe9"),false,face)
-		if stream == WasteStream.PAPER:
-			_make_box("Stack of paper",Vector3(.24,.29,.01),Vector3(-.018,-.012,.010),ink,false,face)
-			_make_box("Top sheet",Vector3(.24,.29,.01),Vector3(.012,.018,.018),ink.lightened(.15),false,face)
-			for line in 3:
-				_make_box("Print line",Vector3(.16,.018,.006),Vector3(.012,.095-line*.062,.027),Color.WHITE,false,face)
-		elif stream == WasteStream.PLASTIC:
-			_make_box("Plastic tub body",Vector3(.228,.157,.012),Vector3(0,-.033,.012),ink,false,face)
-			_make_box("Plastic tub lid",Vector3(.278,.040,.012),Vector3(0,.067,.012),ink,false,face)
-			_make_box("Plastic tub highlight",Vector3(.014,.083,.006),Vector3(-.066,-.032,.022),Color.WHITE,false,face)
-		else:
-			_make_box("Bottle body",Vector3(.145,.20,.012),Vector3(0,-.05,.012),ink,false,face)
-			_make_box("Bottle shoulder",Vector3(.115,.038,.012),Vector3(0,.065,.012),ink,false,face)
-			_make_box("Bottle neck",Vector3(.066,.10,.012),Vector3(0,.118,.012),ink,false,face)
-			_make_box("Bottle lip",Vector3(.09,.021,.012),Vector3(0,.172,.012),ink,false,face)
+	if not sorting_labels:
+		# Keep all four prints in the bin's local frame through lifting and impacts.
+		var tool := SurfaceTool.new()
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for side in 4:
+			var normal := Vector3.BACK.rotated(Vector3.UP, side * PI * .5)
+			var right := Vector3.UP.cross(normal)
+			var center := normal * (.2965 if side % 2 == 0 else .3415) + Vector3.UP * .58
+			tool.set_normal(normal)
+			for uv in [Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN]:
+				tool.set_uv(uv)
+				tool.add_vertex(center + right * (.44 * (uv.x - .5)) + Vector3.UP * (.45 * (.5 - uv.y)))
+			for corner in [0,1,2,0,2,3]:
+				tool.add_index(side * 4 + corner)
+		sorting_labels = tool.commit()
+		for icon in SORTING_ICONS:
+			var finish := _material(Color.WHITE, .68)
+			finish.albedo_texture = icon
+			finish.texture_repeat = false
+			finish.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+			sorting_finishes.append(finish)
+	var labels := MeshInstance3D.new()
+	labels.name = "Sorting labels"
+	labels.mesh = sorting_labels
+	labels.material_override = sorting_finishes[stream]
+	labels.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	bin.add_child(labels)
+
 
 func _mark_road_car_bay(paint: Array[Transform3D], center: Vector3, half_width := 2.35) -> void:
 	for side in [-1, 1]:

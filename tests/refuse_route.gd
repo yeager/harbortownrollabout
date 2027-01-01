@@ -372,22 +372,53 @@ func check_tram_junctions(navigator) -> bool:
 				return false
 	return true
 
+func check_sorting_labels(bin: Node3D, stream: int) -> void:
+	var icons := [preload("res://art/sort_paper.svg"), preload("res://art/sort_plastic.svg"),
+		preload("res://art/sort_glass.svg")]
+	var labels := bin.get_node("Sorting labels") as MeshInstance3D
+	assert(labels.visible and labels.transform == Transform3D.IDENTITY)
+	assert(bin.get_meta("waste_stream") == stream)
+	var finish := labels.get_active_material(0) as StandardMaterial3D
+	assert(finish.albedo_texture == icons[stream] and finish.albedo_texture.get_image().has_mipmaps())
+	assert(labels.mesh.get_surface_count() == 1)
+	var arrays := labels.mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	assert(vertices.size() == 16 and indices.size() == 24)
+	for side in 4:
+		var normal := [Vector3.BACK, Vector3.RIGHT, Vector3.FORWARD, Vector3.LEFT][side] as Vector3
+		var distance := .2965 if side % 2 == 0 else .3415
+		var area := 0.0
+		for triangle in 2:
+			var start := 6 * side + 3 * triangle
+			for i in range(start, start + 3):
+				var uv := uvs[indices[i]]
+				var vertex := vertices[indices[i]]
+				assert(is_equal_approx(vertex.dot(normal), distance))
+				assert(absf(vertex.y - .58 - .45 * (.5 - uv.y)) < .0001)
+				assert(absf(vertex.dot(Vector3.UP.cross(normal)) - .44 * (uv.x - .5)) < .0001)
+			var origin := vertices[indices[start]]
+			var first := vertices[indices[start + 1]] - origin
+			var second := vertices[indices[start + 2]] - origin
+			area += second.cross(first).dot(normal) * .5
+		assert(is_equal_approx(area, .44 * .45))
+
+
 func check_villa_collection(game) -> bool:
 	if game.villa_refuse_bins.size() != game.suburban_villas.LOTS.size() * 3:
 		printerr("Each villa needs three curbside bins")
 		return false
-	var symbols := ["Stack of paper", "Plastic tub body", "Bottle body"]
+	check_sorting_labels(game.refuse_bins[0], game.WasteStream.PAPER)
+	check_sorting_labels(game.refuse_bins[1], game.WasteStream.GLASS)
 	var collection_order: Array[int] = []
 	for lot in game.suburban_villas.LOTS.size():
 		# Start at the middle bin while all three are full.
 		for stream in [1, 2, 0]:
-			var index: int = lot * symbols.size() + stream
+			var index: int = lot * game.WasteStream.size() + stream
 			var bin: Node3D = game.villa_refuse_bins[index]
-			for symbol in symbols:
-				var expected_count := 4 if symbol == symbols[stream] else 0
-				if bin.find_children(symbol, "MeshInstance3D", true, false).size() != expected_count:
-					printerr("Incorrect sorting symbol on ", bin.name, ": ", symbol)
-					return false
+			check_sorting_labels(bin, stream)
+			assert(bin.get_node("Sorting labels").mesh == game.refuse_bins[0].get_node("Sorting labels").mesh)
 			collection_order.append(index)
 	game.traffic_data.clear()
 	var last_lift_frame := -1
@@ -402,7 +433,7 @@ func check_villa_collection(game) -> bool:
 		var loader_x: float = game.vehicle_model.to_global(Vector3(0,.315,-3.985)).x
 		var stop_x: float = game.ambulance.position.x + curb.x - loader_x
 		# Drive along the street between villas, then align the loader at each stop.
-		if index > 1 and index % symbols.size() == 1:
+		if index > 1 and index % game.WasteStream.size() == 1:
 			game.mouse_gas = true
 			for frame in 600:
 				game._drive(1.0 / 60.0)
@@ -433,7 +464,7 @@ func check_villa_collection(game) -> bool:
 			printerr("Villa collection must show the active help control")
 			return false
 		# At each villa the middle and last bins are collected without yielding a frame.
-		if index % symbols.size() == 2 and (last_lift_frame != Engine.get_process_frames() or game.refuse_lift != null):
+		if index % game.WasteStream.size() == 2 and (last_lift_frame != Engine.get_process_frames() or game.refuse_lift != null):
 			printerr("The next bin must be ready on the same frame the preceding lift finishes")
 			return false
 		game._help_at_target()
