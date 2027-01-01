@@ -21,6 +21,19 @@ func verify() -> void:
 		if not game.local_bodies.shell or game.player_wheels.size() != 4:
 			fail("Expected the local blue pickup and four wheels")
 			return
+		# Check the finished frame in mesh space before the separate body scale.
+		# This catches both an untrimmed undercarriage and a second taper on load.
+		var shell: MeshInstance3D = game.local_bodies.shell.find_children("*", "MeshInstance3D", true, false)[0]
+		var lower_extent := 0.0
+		var shoulder_extent := 0.0
+		for point: Vector3 in shell.mesh.get_faces():
+			if point.y < 1.87:
+				lower_extent = maxf(lower_extent, absf(point.x))
+			elif point.y > 1.93 and point.y < 2.0:
+				shoulder_extent = maxf(shoulder_extent, absf(point.x))
+		if absf(lower_extent - .4271) > .001 or absf(shoulder_extent - .5956) > .001:
+			fail("Expected one chassis taper below the monster truck body")
+			return
 		for cockpit in [false, true, false]:
 			game.cockpit_view = cockpit
 			game.local_bodies.update(game)

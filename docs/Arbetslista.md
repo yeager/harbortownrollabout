@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Optimize three fitted vehicles and precompute the truck chassis taper](model-reviews/local-bodies.md#fitted-mesh-order-and-truck-frame). Verify 45 fitted drives, both chassis versions on the monster course, two render orders and production loading.
 - [x] [Rebuild the yellow supercar rear](model-reviews/local-bodies.md#supercar-rear-lights-and-exhaust) with two high outlets, a lower plate and six forked rear light guides. Check both bores at 12 angles, all four rims and all 45 fitted drives.
 - [x] [Fit the emergency doctor SUV](model-reviews/local-bodies.md#emergency-doctor-suv) at the hospital and in the vehicle menu. Check both driver views, steering, mirrors and the emergency lights.
 - [x] [Align fitted blue and amber warning lights and restore rear running lights](model-reviews/local-bodies.md#fitted-warning-lights). Check 44 driving options, including steady and calm modes on the warning circuits.

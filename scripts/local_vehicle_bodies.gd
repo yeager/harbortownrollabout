@@ -1407,6 +1407,10 @@ func _fit_monster_truck(game, body: Node3D, mesh: MeshInstance3D) -> void:
 		controls.append({"node":carrier, "rest":rest,
 				"offset":Vector3(signf(rest.x)*1.2446-rest.x, MONSTER_RADIUS-rest.y, 0)})
 
+	# The bundled mesh already clears the steering arc. Older external GLBs still need the fit.
+	if mesh.name == &"Tapered pickup chassis":
+		return
+
 	# Taper the lower frame inside the turning circle, leaving the painted
 	# upper body and its lamp coordinates intact. Transform normals by the
 	# inverse transpose of the local deformation.

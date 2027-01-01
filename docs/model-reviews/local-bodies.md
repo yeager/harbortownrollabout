@@ -1296,3 +1296,23 @@ The [rear photo](https://www.carbike360.ae/cars/lamborghini/aventador-svj/images
 The GLB contains 50,122 triangles after meshoptimizer reordering. Khronos validation reported zero errors and the existing tangent warning. Twelve fixed-camera OpenCV comparisons gave 99.64–100% silhouette overlap with the original fitted model. The front views were unchanged. The score reflects a visual comparison with the photograph. The bright side glazing and a rectangular sill patch still need work.
 
 On Linux Radeon Compatibility at 960 × 760, the same city procedure as the [doctor SUV](#emergency-doctor-suv) compared the previous mesh and shader with the revision. Median frame time in the night chase fell from 12.76 to 12.15 ms and from 13.10 to 12.22 ms in reverse order. Daytime results were mixed. Front three-quarter went from 9.23 to 9.34 ms and 13.91 to 11.42 ms. Rear chase went from 9.79 to 9.23 ms and 12.96 to 13.43 ms. The added material cost two draws in chase view.
+
+## Fitted mesh order and truck frame
+
+The [classic hardtop](https://www.mecum.com/lots/1156809/1956-chevrolet-bel-air-hardtop/), [saloon rear pillar](https://www.joinsteer.com/details/mercedes-classe-s-580-amg-line-988651) and [truck chassis](https://bigfoot-4x4.myshopify.com/pages/bigfoot-19) were visual references for checking silhouettes, trim and suspension. Their provisional visual scores remain unchanged. The coupe still needs work around its rear bumper, the saloon has uneven sill reflections and the truck cab is tall.
+
+Reordered opaque faces and vertex fetches offline with [meshoptimizer](https://github.com/zeux/meshoptimizer) 1.2.0. The classic coupe shared one set of vertex attributes across three surfaces. Compact the glass and trim independently before reordering the body to avoid altering either surface. The exported coupe and saloon matched the original oriented triangles including per-corner attributes and embedded textures. The saloon now uses 16-bit body indices.
+
+The monster truck previously rebuilt its lower frame at every fit. The same width curve and inverse-transpose normal correction now apply to 18,923 vertices during conversion. The runtime keeps the old conversion for external files without the fitted node. Comparing 41,747 triangles after Godot import gave a maximum difference below 0.18 mm per corresponding corner. Bounds were unchanged. The headless median for loading and fitting the shell fell from 76.24 to 67.68 ms and from 83.26 to 71.41 ms in reversed order, eight samples each after one warm-up pair. These are selection costs.
+
+[Fixed views](../verification/fitted-mesh-order.jpg) show the classic coupe, executive saloon and blue pickup. OpenCV compared six 960 × 760 views per model in each pass. The two cars matched pixel for pixel. At most six pixels per truck view changed by more than eight levels in any colour channel. A preliminary truck comparison omitted the runtime frame adjustment on one side and was discarded.
+
+[Measured blocks](../verification/fitted-mesh-order.csv) use Linux Radeon Compatibility on Godot NG 26443087b with VSync off. Swap meshes in the same scene at the same camera pose with the same materials, allow eight settling frames, then replay 36 frames of camera movement. After the warm-up pair use ABBA BAAB, then reverse the order in a fresh process. Draw and primitive counts matched within each view and pass. Values are median block means in ms, previous → revised. The small differences on the truck may be timing noise. These measurements do not establish whole-game or Windows performance.
+
+| Vehicle | Front | Front reversed | Night chase | Night chase reversed |
+|---|---:|---:|---:|---:|
+| Classic coupe | 11.469 → 10.713 | 12.247 → 11.205 | 11.558 → 11.087 | 12.067 → 11.648 |
+| Executive saloon | 10.419 → 10.105 | 11.532 → 11.283 | 10.925 → 10.715 | 10.916 → 10.702 |
+| Blue pickup | 9.811 → 9.787 | 9.968 → 9.732 | 10.423 → 10.222 | 10.191 → 10.057 |
+
+The paired captures use mesh swaps within a single scene. A separate launch loaded the revised files through the normal vehicle selection path and confirmed the expected mesh names and bounds. Separate launches had small background differences. All 45 local drive choices passed. Both the old and revised truck passed the course, suspension, steering clearance and prize persistence checks. The three GLBs retained the runtime tangent warning and had zero Khronos validation errors.
