@@ -7943,10 +7943,15 @@ func _pump_nozzle_shell(heel: Vector3, head: Vector3) -> ArrayMesh:
 	var depth := across.cross(axis)
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for profile: Vector3 in profiles:
+	for row in profiles.size():
+		var profile: Vector3 = profiles[row]
+		# Include the slope along the grip so the flange catches light on both shoulders.
+		var span: Vector3 = profiles[mini(row+1, profiles.size()-1)] - profiles[maxi(row-1, 0)]
 		for side in SIDES + 1:
 			var angle := TAU*side/SIDES
-			surface.set_normal((across*cos(angle)/profile.y + depth*sin(angle)/profile.z).normalized())
+			var radial := across*cos(angle)/profile.y + depth*sin(angle)/profile.z
+			var along := axis*heel.distance_to(head)*span.x + across*cos(angle)*span.y + depth*sin(angle)*span.z
+			surface.set_normal((radial - axis*radial.dot(along)/along.dot(axis)).normalized())
 			surface.set_uv(Vector2(.04+.72*profile.x/1.22,.04+.92*float(side)/SIDES))
 			surface.add_vertex(heel.lerp(head,profile.x) +
 				across*(profile.y*cos(angle)) + depth*(profile.z*sin(angle)))
@@ -7976,6 +7981,7 @@ func _pump_nozzle_shell(heel: Vector3, head: Vector3) -> ArrayMesh:
 			var next := cap+1+(side+1)%SIDES
 			for index in ([cap,next,current] if end == 0 else [cap,current,next]):
 				surface.add_index(index)
+	surface.generate_tangents()
 	return surface.commit()
 
 func _pump_trigger_guard_mesh(heel: Vector3, bend: Vector3, head: Vector3) -> ArrayMesh:
@@ -8017,6 +8023,7 @@ class NozzleGeometry:
 	const GUARD := Vector3(.413,1.07,-.24)
 	var shell: ArrayMesh
 	var trigger_guard: ArrayMesh
+	var sleeve: ArrayMesh
 	var swivel := CylinderMesh.new()
 	var collar := TorusMesh.new()
 	var bolts := MultiMesh.new()
@@ -8025,6 +8032,17 @@ func _make_nozzle_geometry(steel: StandardMaterial3D) -> NozzleGeometry:
 	var geometry := NozzleGeometry.new()
 	geometry.shell = _pump_nozzle_shell(NozzleGeometry.HEEL, NozzleGeometry.HEAD)
 	geometry.trigger_guard = _pump_trigger_guard_mesh(NozzleGeometry.HEEL, NozzleGeometry.GUARD, NozzleGeometry.HEAD)
+	# Keep the four separated rubber ribs in one shared local mesh.
+	var sleeve := SurfaceTool.new()
+	for rib in 4:
+		var ring := CylinderMesh.new()
+		ring.top_radius = .030 - rib*.001
+		ring.bottom_radius = ring.top_radius
+		ring.radial_segments = 10
+		ring.rings = 0
+		ring.height = .013
+		sleeve.append_from(ring, 0, Transform3D(Basis.IDENTITY, Vector3.UP*((rib-1.5)*.014)))
+	geometry.sleeve = sleeve.commit()
 	geometry.swivel.top_radius = .039
 	geometry.swivel.bottom_radius = .039
 	geometry.swivel.height = .033
@@ -8097,9 +8115,13 @@ func _add_pump_nozzle(face: Node3D, hose_mesh: Mesh, geometry: NozzleGeometry,
 	detail.add_child(coupling)
 	_tube_between(detail, heel+inlet_axis*.004, heel+inlet_axis*.010, .037, steel)
 	_tube_between(detail, heel+inlet_axis*.047, heel+inlet_axis*.053, .036, steel)
-	for rib in 4:
-		var sleeve_start := heel + inlet_axis*(.055 + rib*.014)
-		_tube_between(detail, sleeve_start, sleeve_start + inlet_axis*.007, .030-rib*.001, rubber)
+	var sleeve := MeshInstance3D.new()
+	sleeve.name = "Nozzle ribbed sleeve"
+	sleeve.mesh = geometry.sleeve
+	sleeve.material_override = rubber
+	sleeve.position = heel + inlet_axis*.0795
+	sleeve.quaternion = coupling.quaternion
+	detail.add_child(sleeve)
 	var head := NozzleGeometry.HEAD
 	var hood := MeshInstance3D.new()
 	hood.name = "Fuel nozzle molded grip"
@@ -8338,6 +8360,12 @@ func _build_petrol_station(center: Vector3) -> void:
 		"95": _material(Color("#188654"), .42),
 		"98": _material(Color("#b53b29"), .42)
 	}
+	for grip: StandardMaterial3D in grip_finishes.values():
+		preload("res://art/surfaces/model_finish.gd").apply_microfinish(grip, "rubber")
+		grip.normal_texture = grip.detail_normal
+		grip.normal_enabled = true
+		grip.normal_scale = .32
+		grip.uv1_scale = Vector3(3, 4, 1)
 	# Keep the apron behind the public paving, with access through its cut in the kerb.
 	# Meet both driveway crossings and retain the direct entrance to the pumps.
 	var forecourt_left := minf(center.x-8.8,STATION_PUMP_ENTRY-2.25)

@@ -355,7 +355,7 @@ func _check_nozzles(game: Node3D) -> void:
 	var finishes := {}
 	for fittings: Node3D in groups:
 		var parts := fittings.find_children("*", "MeshInstance3D", true, false)
-		assert(parts.size() == 19)
+		assert(parts.size() == 16)
 		for part: MeshInstance3D in parts:
 			assert(part.visibility_range_end == 13.0 and part.visibility_range_end_margin == 1.0)
 		var holder := fittings.get_parent()
@@ -396,12 +396,33 @@ func _check_nozzles(game: Node3D) -> void:
 		var hood := holder.get_node("Fuel nozzle molded grip") as MeshInstance3D
 		var guard := holder.get_node("Rounded fuel nozzle trigger guard") as MeshInstance3D
 		var swivel := fittings.get_node("Nozzle swivel hex coupling") as MeshInstance3D
+		var sleeve := fittings.get_node("Nozzle ribbed sleeve") as MeshInstance3D
+		assert(sleeve.mesh.get_faces().size() == 160 * 3)
+		assert(sleeve.basis.is_equal_approx(swivel.basis))
+		assert(sleeve.position.is_equal_approx(swivel.position + swivel.basis.y*.0505))
+		# Axial positions in tenths of a millimetre, outer radii in millimetres.
+		var ends := {}
+		for point: Vector3 in sleeve.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			var height := roundi(point.y*10000)
+			ends[height] = maxi(ends.get(height, 0), roundi(Vector2(point.x,point.z).length()*1000))
+		for rib in 4:
+			for height in [-275, -145]:
+				assert(ends[height+140*rib] == 30-rib)
+		var grip := hood.material_override as StandardMaterial3D
+		assert(grip.normal_enabled and grip.normal_texture and grip.roughness_texture)
+		if not profiles.has(hood.mesh):
+			var shell := hood.mesh.surface_get_arrays(0)
+			assert(shell[Mesh.ARRAY_TANGENT] != null)
+			# The two shoulders lean away from each other along the grip axis.
+			var axis := Vector3(.45,1.01,-.10).direction_to(Vector3(.395,1.23,-.16))
+			var normals: PackedVector3Array = shell[Mesh.ARRAY_NORMAL]
+			assert(normals[7*17].dot(axis) < -.45 and normals[8*17].dot(axis) > .6)
 		var rings := parts.filter(func(part): return part.mesh is TorusMesh)
 		assert(rings.size() == 1)
-		for piece: MeshInstance3D in [hood, guard, swivel, rings[0]]:
+		for piece: MeshInstance3D in [hood, guard, swivel, sleeve, rings[0]]:
 			profiles[piece.mesh] = profiles.get(piece.mesh, 0) + 1
 		finishes[hood.material_override] = finishes.get(hood.material_override, 0) + 1
-	assert(profiles.size() == 4 and finishes.size() == 3)
+	assert(profiles.size() == 5 and finishes.size() == 3)
 	for uses in profiles.values(): assert(uses == 24)
 	for uses in finishes.values(): assert(uses == 8)
 

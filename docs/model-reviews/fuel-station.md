@@ -353,3 +353,15 @@ Test on Linux Radeon Compatibility at 960 × 760, Godot NG 26443087b with the lo
 | 14 m | 2,573 → 2,566 | 8.82 → 8.48 | 8.19 → 8.37 |
 
 Two of nine captures differed within a process by 348 and 15 pixels. These differences followed capture order. The first block matched the first block in the reversed run across all nine positions. The two closer sweeps regressed in both orders. Keep the existing renderer.
+
+## Grip shoulders and hose ribs
+
+The [nozzle photograph](https://gerkon.com/en/product/zva-fuel-nozzle) shows a bright rolled shoulder and a shadow beneath the protective lip. The old grip normals pointed straight out across every change of radius. The new normals follow the slope of each elliptical section. The three coloured covers use the existing rubber grain normal and roughness maps on their own UVs. Material response rises to 65 and the shared design to **65/100**. The smooth sides still lack the reference's inset details and the trigger remains static.
+
+[Day and night comparison](../verification/nozzle-grain.jpg). Each row shows the original at 5166edd7, the revision and the largest RGB channel difference amplified five times. Seven fixed city views used Linux NG 26443087b Compatibility, llvmpipe, 960 × 760, 55° vertical FOV and five settling frames. Lighting changes concentrate on the grip. The four ribs retain their 1 mm gaps. Their local texture coordinates now use one origin per sleeve.
+
+One shared mesh replaces four separate rubber cylinders per nozzle. The 24 sleeves remove 72 nodes. Each sleeve has 160 triangles and one 13 m cutoff with a 1 m margin. The holder and other fittings still cull separately. Across the seven views, draw counts fell by 109, 99, 57, 126, 117, 90 and 72. The first view submitted 320 extra primitives because the ribs now cull together. Primitive counts matched for the other six.
+
+A separate paused city replay switched between the original grip mesh, plain finishes and four individual ribs and the revised assembly in ABBA BAAB order. Each block used four settling and twelve timed frames. Daytime draws fell from 3,004 to 2,920 and nighttime draws from 1,754 to 1,718. Median block times fell from 81.80 to 74.42 ms and 82.81 to 68.25 ms respectively. Block times varied from 53.50 to 91.66 ms and a headless test ran on separate cores. Treat the draw reduction as repeatable evidence. These software timings cannot establish a GPU frame rate improvement or Windows performance.
+
+The pump price scenario checks the two shoulder normals, tangent data, maps, all four rib radii and end planes, alignment with the swivel, mesh sharing, price labels and mounting geometry. Both headless pump configurations and the default graphical configuration passed in all seven languages.

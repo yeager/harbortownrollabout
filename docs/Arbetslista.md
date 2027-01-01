@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Correct the light response on tapered fuel grips and share the hose ribs](model-reviews/fuel-station.md#grip-shoulders-and-hose-ribs). Compare both lighting modes and check all 24 fittings and seven languages.
 - [x] [Fit pressed olive wheels to the tracked carrier](model-reviews/tracked-carrier.md#pressed-road-wheels). Verify the finishes, track phases and steering shortcuts during turns and blocked manoeuvres.
 - [x] [Replace the raised waste truck diagram with printed vinyl](model-reviews/mobile-waste.md#printed-side-panels). Check both flanks, panel finishes, assembly cost and the docking stroke.
 - [x] [Group matching boards and trim under the school canopy](model-reviews/school-whole-building-20261227.md#entrance-canopy-draw-calls). Compare three cameras by day and night and check both recessed lamps.
