@@ -264,3 +264,34 @@ The revision adds 194 triangles in the existing three batches. At 960 × 760 on 
 | Winter night | 402 | 61.14 | 62.91 |
 
 The hospital scenario ran concurrently. The unchanged street view varied by more than the other differences. These timings do not demonstrate an FPS gain or predict Windows performance.
+
+## Sunlight on tile rolls
+
+The [Palema cross-section and photograph](https://www.benders.se/globalassets/c4-assets/document/PB-SE-2026-TAK-Palema-2kupig-0200-HU.pdf#page=1) show two rounded rolls per 300 mm of working width. The game retains the 340 mm course. Reduce the painted highlight and turn the shading normal across each 150 mm roll. The 0.53 peak slope approximates a sinusoidal section with about 25 mm between crest and trough. The original tile edges and the building silhouette are unchanged.
+
+[Fixed Compatibility comparisons and amplified differences](../verification/villa-tile-light.jpg) show the hip at 14 and gable at 18, their two close views and snow at 14. The 12 views included the street, garden, distant and snow-covered roofs on both lots. At distance the maximum RGB difference was 0 and 4 levels, respectively. Under snow it was 0 and 1. The close views show stronger cross-slope shading. The shape of the houses and their correspondence to the design references still limit both scores to 60. Material response rises to 65.
+
+In `tools/villa_tile_lighting.gd`, illuminate the same 0.61 radian slope from opposite directions. At normal incidence the mean absolute red-channel response was 0.0038 with the previous painted rolls on Compatibility. The revised material produced 0.1523 on Compatibility and 0.1501 on Forward+. A flat control stayed below 0.004 and full snow gave zero on both. The old shader fails the minimum 0.04 relief check.
+
+## Closed roof faces
+
+Villas 16 and 18 use closed panels. The other roofs have open elements, including the thin hip surface on Villa 14. The ridge and hip caps also need two-sided shading. Keep those surfaces two-sided and use a shared shader include for both face modes. The initial Forward+ trial produced differences along the eaves, so only Compatibility skips the concealed sides.
+
+For a paired comparison on Linux with Godot NG 26443087b and the integrated Radeon, use a fresh absolute XDG data, cache and config directory for each run. Keep the Mesa shader cache warm and use the same display. Repeat with `-- --flip`.
+
+```sh
+godot-4.8 --display-driver x11 --audio-driver Dummy --rendering-method gl_compatibility \
+  --resolution 960x760 --windowed --disable-vsync --fixed-fps 60 \
+  --script res://tools/villa_roof_profile.gd
+```
+
+This pauses the simulation and alternates the same roof material with back faces enabled or disabled. It leaves the tile normal change active in both variants. Each of six camera positions per villa uses eight blocks, seven settling frames and 24 timed frames per block. The preceding prototype averaged 5.658 → 5.547 ms and 5.888 → 5.769 ms in reverse order. Both orders matched 12 image pairs byte for byte. The changes were small and some views were slower. The first integrated timing run overlapped a Forward+ capture and is excluded.
+
+| Integrated run | Mean ms, two-sided → closed | Median ms | Faster pairs | Identical frames |
+| --- | ---: | ---: | ---: | ---: |
+| ABBA BAAB | 14.394 → 14.215 | 13.991 → 13.519 | 22/48 | 12/12 |
+| BAAB ABBA | 10.047 → 9.963 | 9.558 → 10.117 | 24/48 | 12/12 |
+
+The closed surfaces avoid processing their backs. Mean times fell in both orders, but the median changed direction and host load rose substantially between measurements. Villa 18 was slower in the first order and Villa 16 in the second. These data do not establish a reliable FPS gain, simulation performance or Windows behaviour.
+
+The final suburban villa test passed headless and on Forward+ with both seasonal displays, four driveways and the two parked cars. It also checks that the ridge caps use the two-sided finish.

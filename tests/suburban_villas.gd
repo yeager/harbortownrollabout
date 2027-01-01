@@ -525,6 +525,8 @@ func check_villas() -> void:
 	villas.update_lights(true, 1.0, .85)
 	assert(villas.ridge_finishes.size() == 2)
 	for cap in villas.ridge_finishes:
+		assert(cap.shader == preload("res://environment/villa_roof.gdshader"))
+		assert(cap.get_shader_parameter("roof_color") in [villas.ROOFING[1], villas.ROOFING[3]])
 		assert(is_equal_approx(cap.get_shader_parameter("snow_cover"), .85))
 	if villas.roof_finishes.size() != 4:
 		printerr("Expected one roof finish per villa")
@@ -532,6 +534,8 @@ func check_villas() -> void:
 		return
 	for index in villas.roof_finishes.size():
 		var finish: ShaderMaterial = villas.roof_finishes[index]
+		var culled := finish.shader == preload("res://environment/villa_closed_roof.gdshader")
+		assert(culled == (index >= 2 and RenderingServer.get_current_rendering_method() == "gl_compatibility"))
 		if finish.get_shader_parameter("tiled") != (index in [1, 3]):
 			printerr("Tile relief must only cover the roofs of villas 14 and 18")
 			quit(1)

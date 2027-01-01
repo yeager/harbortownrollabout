@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Light the individual rolls on the two tiled villa roofs](model-reviews/villa-timber.md#sunlight-on-tile-rolls). Verify the snow response and [compare hidden faces on closed panels](model-reviews/villa-timber.md#closed-roof-faces).
 - [x] [Let the optional Lotten deckhand acknowledge promenade visitors](model-reviews/quay-tripo-standing.md#promenade-glance) and verify both rig detail levels, pause and return to rest.
 - [x] [Stop processing movement on 48 hidden fire-engine paint squares](test-reviews/fire-shutter-seams-20261214.md#retired-reflective-squares) and verify the replacement bands through the shutter cycle.
 - [x] [Add end grain to the arcade and school benches](model-reviews/arcade-bench.md#sawn-oak-ends) and [improve tram platform contrast](model-reviews/tram-passengers.md#yellow-tactile-panels). Check both renderers.

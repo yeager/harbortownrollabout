@@ -402,7 +402,11 @@ func _downspout(lot: Node3D, inlet: Vector3, wall: Vector3, color: Color) -> voi
 
 func _roof(lot: Node3D, index: int, width: float, depth: float, eave: float, pitch: float, siding: Color, roof: Color, boards: ShaderMaterial) -> ShaderMaterial:
 	var finish := ShaderMaterial.new()
+	# Only 16 and 18 have closed panels. Forward+ changes pixels at
+	# their eaves when back faces are culled.
 	finish.shader = preload("res://environment/villa_roof.gdshader")
+	if index >= 2 and RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		finish.shader = preload("res://environment/villa_closed_roof.gdshader")
 	finish.set_shader_parameter("roof_color", roof)
 	finish.set_shader_parameter("tiled", index == 1 or index == 3)
 	roof_finishes.append(finish)
@@ -482,7 +486,9 @@ func _roof(lot: Node3D, index: int, width: float, depth: float, eave: float, pit
 func _ridge_caps(lot: Node3D, at: Vector3, span: float, roof: ShaderMaterial, hip := Vector3.ZERO) -> void:
 	var count := roundi(span / .34)
 	var step := span / count
-	var finish := roof.duplicate() as ShaderMaterial
+	var finish := ShaderMaterial.new()
+	finish.shader = preload("res://environment/villa_roof.gdshader")
+	finish.set_shader_parameter("roof_color", roof.get_shader_parameter("roof_color"))
 	# A curved cap has no double-roll pattern. Keep the roof paint and snow.
 	finish.set_shader_parameter("tiled", false)
 	ridge_finishes.append(finish)
