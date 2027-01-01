@@ -35,6 +35,12 @@ var warning_sign_yellow: ShaderMaterial
 var street_crosswalks: Array[Dictionary] = []
 # Static X/Z limits in street_crosswalks order. Permissions stay live.
 var street_walk_limits := PackedVector4Array()
+const STEP_CELL := 4.0
+const SHORT_STEP := .5
+const FULL_WALK_SCAN := -2
+var street_entry_cells: Dictionary[Vector2i, int] = {}
+var walk_entry_cells: Dictionary[Vector2i, int] = {}
+var indexed_tram_entries := PackedVector3Array()
 const JUNCTION_LOOKAHEAD := 55.0
 const VEHICLE_MARGIN := 8.0
 var junction_vehicle_grid: Dictionary[Vector2i, Array] = {}
@@ -420,6 +426,8 @@ func _street_crosswalk(center: Vector3, east_west: bool, curb_distance := 4.0) -
 	var axis := Vector3.RIGHT if east_west else Vector3.BACK
 	var half_span := axis.abs() * curb_distance + axis.cross(Vector3.UP).abs() * 1.45 + Vector3.UP * 2.0
 	var zone := AABB(center + Vector3.UP - half_span, half_span * 2.0)
+	_index_walk_entries(street_entry_cells, center, axis, curb_distance, street_crosswalks.size())
+	walk_entry_cells.clear()
 	street_walk_limits.append(Vector4(zone.position.x, zone.position.z, zone.end.x, zone.end.z))
 	street_crosswalks.append({"center":center, "axis":axis, "occupancy_zone":zone,
 		"walk_phase":0 if east_west else 3, "curb_distance":curb_distance, "signals":signals})
@@ -1294,10 +1302,37 @@ func closed_tram_crosswalks() -> PackedVector3Array:
 			closed.append(c.across)
 	return closed
 
+# Only the two curb lines can stop a walker. Index every possible entry,
+# regardless of signal phase, with room for a short step and rounding.
+func _index_walk_entries(cells: Dictionary[Vector2i, int], center: Vector3, axis: Vector3, curb: float, index: int) -> void:
+	var extent := axis.cross(Vector3.UP).abs() * 1.45 + Vector3.ONE * (SHORT_STEP + .001)
+	for side: float in [-1, 1]:
+		var entry := center + axis * (side * curb)
+		for x in range(floori((entry.x-extent.x)/STEP_CELL), floori((entry.x+extent.x)/STEP_CELL)+1):
+			for z in range(floori((entry.z-extent.z)/STEP_CELL), floori((entry.z+extent.z)/STEP_CELL)+1):
+				var cell := Vector2i(x,z)
+				cells[cell] = FULL_WALK_SCAN if cells.has(cell) else index
+
 func pedestrian_may_enter(from: Vector3, to: Vector3) -> bool:
 	return pedestrian_step_clear(from, to, closed_tram_crosswalks())
 
 func pedestrian_step_clear(from: Vector3, to: Vector3, closed: PackedVector3Array) -> bool:
+	# A short step can only enter a curb indexed at its starting point.
+	# Tram cells and shared cells still use the full phase snapshot below.
+	if absf(to.x-from.x) <= SHORT_STEP and absf(to.z-from.z) <= SHORT_STEP:
+		# A tram entry can close, move or change direction between snapshots.
+		if closed != indexed_tram_entries or walk_entry_cells.is_empty():
+			walk_entry_cells = street_entry_cells.duplicate()
+			for i in range(0, closed.size(), 2):
+				_index_walk_entries(walk_entry_cells, closed[i], closed[i+1], 8.7, FULL_WALK_SCAN)
+			indexed_tram_entries = closed.duplicate()
+		var cell := Vector2i(floori(from.x/STEP_CELL), floori(from.z/STEP_CELL))
+		var index: int = walk_entry_cells.get(cell, -1)
+		if index == -1:
+			return true
+		if index >= 0:
+			var street := street_crosswalks[index]
+			return not _enters_crosswalk(from,to,street.center,street.axis,street.curb_distance) or _street_walk_green(street)
 	# Street crossing zones include both curb boundaries and the full width
 	# accepted by _enters_crosswalk. Ignore height, as that test does.
 	var low_x := minf(from.x, to.x)
