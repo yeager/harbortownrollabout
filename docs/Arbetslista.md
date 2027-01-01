@@ -8,7 +8,7 @@
 - [ ] Review classic sports car pillar widths and door trim.
 - [x] [Align taxi instruments](model-reviews/early-fleet.md#taxi-instrument-sightlines) and check the driving view and grip through full steering travel for both drivers.
 - [ ] Review taxi steering spokes, auxiliary dial visibility and centre console against the estate interior reference.
-- [ ] Review the rally bumper bars’ differing UVs against their active finish before changing the established intake groups.
+- [x] [Check the rally bumper UVs and active finish](test-reviews/station-drive-draws-20261227.md#rally-trim-audit). Keep the rear ribs separate after the paired driving trial.
 - [x] [Skip tram platform searches between rows of stops](test-reviews/pier-support-20261227.md#ground-checks-between-the-two-rows-of-stops). Compare driving queries, ground support and six rendered views.
 - [x] [Fit the rollator grips to both palms](model-reviews/walking-aid-wheels.md#rollator-hand-contact). Check wrist alignment through the turn, arm reach and brake clearance.
 - [x] [Shape the rollator canvas bag and separate the knob cap finish](model-reviews/walking-aid-wheels.md#rollator-canvas-bag). Verify pocket and zipper geometry and compare six views.

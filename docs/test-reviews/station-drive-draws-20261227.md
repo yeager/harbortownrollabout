@@ -146,7 +146,7 @@ Both runs matched the motion digest. RGB comparisons at frames 16, 32 and 47 of 
 
 ## Rally coupe bumper intakes
 
-Starting from 4020d0d4, keep the three openings independently visible. Unlike the earlier combined bumper and cabin experiment, only instance matching bars within each opening. The 12 horizontal and 36 vertical bars now use six groups. The [graphical regression](../../tests/rally_gauge_marks.gd) checks placement, bounds, materials, shadows, geometry and lower detail indices. The imported normals differ by less than 0.0008 in vector length within each group. The picture-menu drive and paint workshop passed.
+Starting from 4020d0d4, keep the three openings independently visible. Unlike the earlier combined bumper and cabin experiment, only instance matching bars within each opening. The 12 horizontal and 36 vertical bars now use six groups. The [graphical regression](../../tests/rally_gauge_marks.gd) checks placement, bounds, materials, shadows, geometry and lower detail indices. The [follow-up audit](#rally-trim-audit) measured a maximum normal vector difference of 0.000824. The picture-menu drive and paint workshop passed.
 
 ![Original and grouped intake bars on Radeon](../verification/rally-bumper-intakes.jpg)
 
@@ -236,3 +236,18 @@ Load the published vehicle directory, seed 74 and traffic colour offset 0. Start
 The first version of the expanded test also required equal vertex arrays for the unrelated rally intake bars. Those existing meshes have equal faces but different UV coordinates and small normal and tangent differences. Keep their face, LOD and shadow tests and require full surface arrays for the new instrument groups.
 
 The final graphical rally_gauge_marks test matched all 81 additional marks. The taxi_dispatch and turbo_rear_seating scenarios passed, along with the model import and gallery inventory checks.
+
+## Rally trim audit
+
+With Godot NG 26443087b and game revision fcbeab55, 42 of the 48 intake bars have different UV arrays from the first mesh in their group. The largest UV displacement is 0.940005. All use the same satin black ABS material with no textures or additional passes. The UV displacement therefore does not move any sampled detail. The largest normal vector difference is 0.000824. The graphical comparison now checks every normal against a 0.001 limit. The gallery test checks all six groups on both the parked and driven coupe for texture, overlay or extra pass changes. If a new finish needs UVs, preserve each bar’s mapping before enabling it.
+
+The [earlier parked trim trial](#parked-trim-trial) combined four changes. This time only the driven car’s 24 rear panel ribs changed, with one MultiMesh for each bank of twelve. Replay the first 24 samples of the 48-frame motion windows ending at steps 90 and 250. Keep the camera, vehicle, wheels, traffic and pedestrians on the same recorded transforms. Each block settled for eight frames before measuring sixteen focused frames. The table gives mean draws and the median of four block mean frame times per configuration. A uses individual ribs and B uses two banks.
+
+| Window | Order | Draws A → B | Frame ms A → B |
+| --- | --- | ---: | ---: |
+| 90 | ABBA BAAB | 9,675.8 → 9,632.7 | 212.11 → 225.19 |
+| 250 | BAAB ABBA | 10,427.0 → 10,381.7 | 236.66 → 242.45 |
+
+The six RGB comparisons at samples 8, 16 and 23 matched exactly. These were Linux Compatibility runs at 960 × 760 with Mesa llvmpipe and ten worker threads while the Radeon was busy. The timing varied widely and neither window showed a median frame time improvement. Keep the original ribs. These results do not establish Radeon or Windows performance.
+
+OpenCV also compared both banks up close, a rear quarter view and a straight rear view by day and night. Each daylight close-up differed at one pixel by at most 2/255. The other six pairs and all eight restored views matched exactly. The final gallery drive and graphical gauge comparison passed with the original rear ribs.

@@ -96,6 +96,11 @@ func check_instances(original: Node3D, revised: Node3D, pattern: String, count: 
 					assert(part.get_aabb().is_equal_approx(marks.mesh.get_aabb()))
 					assert(part.get_active_material(0) == batch.material_override)
 					if pattern == "Bumper intake*":
+						var normals: PackedVector3Array = part.mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
+						var shared: PackedVector3Array = marks.mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
+						assert(normals.size() == shared.size() and not normals.is_empty())
+						for vertex in normals.size():
+							assert(normals[vertex].distance_to(shared[vertex]) < .001)
 						assert(part.mesh.get_faces() == marks.mesh.get_faces())
 						assert(LODs.decode(part.mesh, 0) == LODs.decode(marks.mesh, 0))
 						assert(part.cast_shadow == batch.cast_shadow)

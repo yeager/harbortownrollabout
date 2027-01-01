@@ -633,6 +633,20 @@ func check_glazed_loader(game, cab: MeshInstance3D) -> bool:
 			return false
 	return true
 
+func check_rally_intakes(car: Node3D) -> bool:
+	# UV islands differ between bars. Check the finish after vehicle setup.
+	var groups := car.find_children("Bumper intake*", "MultiMeshInstance3D", true, false)
+	if groups.size() != 6:
+		return false
+	for group: MultiMeshInstance3D in groups:
+		var finish := group.material_override as StandardMaterial3D
+		if not finish or finish.next_pass or group.material_overlay:
+			return false
+		for slot in BaseMaterial3D.TEXTURE_MAX:
+			if finish.get_texture(slot):
+				return false
+	return true
+
 func check_rally_wells(car: Node3D) -> bool:
 	var wells := car.find_child("Rally wheel wells", true, false) as MeshInstance3D
 	var liner := TriangleMesh.new()
@@ -3053,6 +3067,10 @@ func check_driving(game) -> void:
 						return
 		if index == game.QUATTRO:
 			for coupe: Node3D in [game.vehicle_model, game.parked_cars[index]]:
+				if not check_rally_intakes(coupe):
+					printerr("Rally coupe bumper intakes require grouped, untextured trim")
+					quit(1)
+					return
 				if not check_rally_wells(coupe):
 					printerr("Rally coupe wheel wells must cover the gaps above all four tires")
 					quit(1)
