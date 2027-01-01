@@ -231,7 +231,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Rust, local Tripo resident](model-reviews/quay-tripo-standing.md#greeting-motion) | 75 | 60 | 75 | 65 | 65 | 75 | **60/100** |
 | [Green, local Tripo resident](model-reviews/quay-tripo-standing.md#greeting-motion) | 70 | 60 | 75 | 65 | 65 | 75 | **60/100** |
 | [Teal, local Tripo resident](model-reviews/quay-tripo-standing.md#greeting-motion) | 75 | 65 | 75 | 65 | 65 | 75 | **65/100** |
-| [Lotten deckhand, local Tripo cast](model-reviews/quay-tripo-standing.md#lotten-upper-deck) | 75 | 75 | 75 | 65 | 65 | 60 | **60/100** |
+| [Lotten deckhand, local Tripo cast](model-reviews/quay-tripo-standing.md#promenade-glance) | 75 | 75 | 75 | 65 | 65 | 65 | **65/100** |
 | [Outdoor hockey rink](model-reviews/ice-rink-20261223.md#slab-and-ice-materials) | 75 | 65 | 70 | 65 | 60 | 75 | **60/100** |
 | [Arcade and school bench](model-reviews/arcade-bench.md#sawn-oak-ends) | 75 | 65 | 70 | 65 | 65 | 70 | **65/100** |
 | [Red shoe and sock](model-reviews/pedestrian-footwear.md#red-shoe-and-sock) | 65 | 70 | 75 | 65 | 65 | 70 | **65/100** |

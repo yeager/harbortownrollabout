@@ -35,6 +35,7 @@ func _review() -> void:
 		assert(nav.build(game))
 		assert(not nav.clear(game, crew.position))
 		assert(nav.clear(game, Vector3(-1.414, floor_y, crew.position.z)))
+		_check_deck_watch(game, crew, nav)
 		nav.dispose()
 		print("Crew placement and promenade clearance passed")
 	var player: Node3D = game.walker
@@ -115,3 +116,39 @@ func _review() -> void:
 		assert(actor.transform == stance and rig.get_bone_global_pose(gait.feet[0]).is_equal_approx(foot))
 	print("Quay greetings passed, reversals ", reversals, ", closest centre distance ", closest)
 	game._finish_quit(false)
+
+func _check_deck_watch(game, crew: Node3D, nav) -> void:
+	var watch := crew.get_node("DeckWatch") as DeckWatch
+	var walk = game.ferry_walk
+	var saved := [game.paused, walk.active, walk.deck, walk.local_position]
+	var rest := watch.rig.get_bone_pose_rotation(watch.head)
+	game.paused = false
+	walk.active = true
+	for side in [-1, 1]:
+		walk.local_position = crew.transform * Vector3(.58 * side, 0, -.64)
+		assert(nav.clear(game, walk.local_position))
+		walk.deck = "lower"
+		watch._process(.5)
+		assert(watch.rig.get_bone_pose_rotation(watch.head).is_equal_approx(rest))
+		walk.deck = "promenade"
+		for frame in 30:
+			var prior := watch.yaw
+			watch._process(1.0 / 60.0)
+			assert(absf(watch.yaw - prior) <= .034)
+		assert(is_equal_approx(watch.yaw, -.62 * side))
+		var turn := watch.rig.get_bone_pose_rotation(watch.head)
+		assert(turn.angle_to(rest) > .6)
+		game.paused = true
+		watch._process(2.0)
+		assert(is_equal_approx(watch.elapsed, .5))
+		game.paused = false
+		for frame in 120:
+			watch._process(1.0 / 60.0)
+		assert(watch.rig.get_bone_pose_rotation(watch.head).is_equal_approx(rest))
+		walk.local_position = crew.transform * Vector3(.58 * side, 0, .64)
+		watch._process(.5)
+		assert(watch.elapsed == 0.0 and watch.yaw == 0.0)
+	game.paused = saved[0]
+	walk.active = saved[1]
+	walk.deck = saved[2]
+	walk.local_position = saved[3]

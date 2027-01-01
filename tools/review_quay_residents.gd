@@ -3,6 +3,61 @@ extends SceneTree
 # Optional local GLBs. Never substitute untested rigs in the playable scene.
 const COATS := ["Blue", "Rust", "Green"]
 
+# A passing passenger can catch the crew member's eye once per approach.
+# Both positions are relative to the ferry, so swell and turns cancel out.
+class DeckWatch extends Node:
+	var game
+	var boat_to_crew: Transform3D
+	var rig: Skeleton3D
+	var head: int
+	var pier_pose: Quaternion
+	var up_axis: Vector3
+	var level_pose: Quaternion
+	var elapsed := 0.0
+	var yaw := 0.0
+	var lift := 0.0
+
+	func _init(model: Node3D, skeleton: Skeleton3D, owner_game: Node) -> void:
+		name = "DeckWatch"
+		game = owner_game
+		boat_to_crew = model.transform.affine_inverse()
+		rig = skeleton
+		head = rig.find_bone("Head")
+		pier_pose = rig.get_bone_pose_rotation(head)
+		level_pose = rig.get_bone_rest(head).basis.get_rotation_quaternion()
+		var axis := rig.get_bone_global_rest(head).basis.inverse() * Vector3.UP
+		up_axis = level_pose * axis.normalized()
+
+	func _process(delta: float) -> void:
+		if game.paused:
+			return
+		var walk = game.ferry_walk
+		var present: bool = walk.active and walk.deck == "promenade"
+		if not present and elapsed == 0.0 and yaw == 0.0 and lift == 0.0:
+			return
+		var target := 0.0
+		var look_up := false
+		if present:
+			var offset: Vector3 = boat_to_crew * walk.local_position
+			var distance := offset.length_squared()
+			if distance > 6.25 or offset.z > .25:
+				elapsed = 0.0
+			elif offset.z < -.15 and distance < 4.0:
+				elapsed += delta
+				if elapsed < 1.6:
+					target = clampf(atan2(-offset.x, -offset.z), -.62, .62)
+					look_up = true
+		else:
+			elapsed = 0.0
+		var next_yaw := move_toward(yaw, target, 2.0 * delta)
+		var next_lift := move_toward(lift, 0.65 if look_up else 0.0, 2.0 * delta)
+		if next_yaw == yaw and next_lift == lift:
+			return
+		yaw = next_yaw
+		lift = next_lift
+		rig.set_bone_pose_rotation(head, Quaternion(up_axis, yaw) * pier_pose.slerp(level_pose, lift))
+
+
 # The optional local cast may include one crew member on the promenade.
 func _build_deckhand(boat: Node3D, folder: String) -> void:
 	var path := folder.path_join("Models/Deckhand.glb")
@@ -39,6 +94,7 @@ func _build_deckhand(boat: Node3D, folder: String) -> void:
 		_turn_joint(rig, "UpperArm" + side, Vector3.BACK, -.135 if side == ".R" else .135)
 		_turn_joint(rig, "Forearm" + side, Vector3.RIGHT, .41)
 	_turn_joint(rig, "Head", Vector3.RIGHT, -.16)
+	model.add_child(DeckWatch.new(model, rig, boat.get_parent()))
 
 func _turn_joint(rig: Skeleton3D, bone: String, axis: Vector3, angle: float) -> void:
 	var i := rig.find_bone(bone)
