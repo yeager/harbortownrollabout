@@ -631,6 +631,18 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 					pivot.find_children("Wheel bolt*", "MeshInstance3D", true, false)], "Rally wheel trim")
 			if trim:
 				fitted_wheel_parts.append(trim)
+	if fitted_suv and not patrol_variant and not prepared and game.cabin_wheel:
+		# Keep the rim independent for hand placement and its own detail levels.
+		var wheel: Node3D = game.cabin_wheel
+		var keys := wheel.find_children("Steering wheel thumb key*", "MeshInstance3D", true, false)
+		var pods := wheel.find_children("Steering wheel thumb control pod*", "MeshInstance3D", true, false)
+		var forks := wheel.find_children("Steering wheel lower fork*", "MeshInstance3D", true, false)
+		var pad := wheel.get_node_or_null("Steering wheel airbag pad") as MeshInstance3D
+		if pad and keys.size() == 8 and pods.size() == 2 and forks.size() == 2:
+			keys.append(pad)
+			steering_trim = _fit_trim(wheel, [keys, pods, forks], "SUV steering controls")
+			if steering_trim:
+				steering_trim.lod_bias = .5
 	if glazed_car and (turbo_saloon or electric) and not prepared and game.cabin_wheel:
 		var wheel: Node3D = game.cabin_wheel
 		var spokes := wheel.find_children("Teslo steering spoke*" if electric else "Saav steering spoke*", "MeshInstance3D", true, false)

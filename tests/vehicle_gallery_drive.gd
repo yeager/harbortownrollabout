@@ -589,9 +589,21 @@ func local_wheels_clear(game, include_rear: bool, check_liners: bool = false, ha
 
 func check_wheel_trim(pivot: Node3D, cockpit: bool, steering: bool) -> bool:
 	var electric := steering and pivot.has_node("Teslo steering wheel hub")
-	var label := "Grouped steering spokes" if electric else "Steering hub and spokes"
-	var trim := pivot.get_node_or_null(label if steering else "Rally wheel trim") as MeshInstance3D
-	var counts := [3 if electric else 4] if steering else [15, 5]
+	var suv := steering and pivot.has_node("Steering wheel airbag pad")
+	var label := "Rally wheel trim"
+	var patterns := ["Wheel spoke*", "Wheel bolt*"]
+	var counts := [15, 5]
+	if suv:
+		label = "SUV steering controls"
+		patterns = ["Steering wheel thumb key*", "Steering wheel thumb control pod*", "Steering wheel lower fork*"]
+		counts = [9, 2, 2]
+		if not pivot.get_node("Steering wheel rim").layers:
+			return false
+	elif steering:
+		label = "Grouped steering spokes" if electric else "Steering hub and spokes"
+		patterns = ["Teslo steering spoke*" if electric else "Saav steering spoke*"]
+		counts = [3 if electric else 4]
+	var trim := pivot.get_node_or_null(label) as MeshInstance3D
 	if steering and (not trim or trim.lod_bias != .5):
 		return false
 	if not trim or trim.visible == cockpit or not trim.layers or trim.mesh.get_surface_count() != counts.size():
@@ -600,16 +612,15 @@ func check_wheel_trim(pivot: Node3D, cockpit: bool, steering: bool) -> bool:
 	var offset := 0
 	var inverse := pivot.global_transform.affine_inverse()
 	for surface in counts.size():
-		var pattern := "Wheel spoke*" if surface == 0 else "Wheel bolt*"
-		if steering:
-			pattern = "Teslo steering spoke*" if electric else "Saav steering spoke*"
-		var pieces := pivot.find_children(pattern, "MeshInstance3D", true, false)
-		if steering:
-			if electric:
-				if not pivot.get_node("Teslo steering wheel hub").layers:
-					return false
-			else:
-				pieces.append(pivot.get_node("Saav steering hub"))
+		var pieces := pivot.find_children(patterns[surface], "MeshInstance3D", true, false)
+		if suv:
+			if surface == 0:
+				pieces.append(pivot.get_node("Steering wheel airbag pad"))
+		elif electric:
+			if not pivot.get_node("Teslo steering wheel hub").layers:
+				return false
+		elif steering:
+			pieces.append(pivot.get_node("Saav steering hub"))
 		if pieces.size() != counts[surface]:
 			return false
 		for part: MeshInstance3D in pieces:
@@ -1989,7 +2000,10 @@ func check_driving(game) -> void:
 			for cockpit in [false, true, false]:
 				game.cockpit_view = cockpit
 				game.local_bodies.update(game)
-				if electric or (saloon and local_coupe_panel(game, "turboj").mesh.get_surface_count() > 2):
+				var suv_controls: bool = index == game.SCHOOL_CAR and local_keys[run_index] in ["x5", "touring"] and (
+						game.local_bodies.shell.find_child("Fitted luxury SUV", true, false) != null or
+						game.local_bodies.shell.find_child("Touring SUV", true, false) != null)
+				if suv_controls or electric or (saloon and local_coupe_panel(game, "turboj").mesh.get_surface_count() > 2):
 					if not check_wheel_trim(game.cabin_wheel, cockpit, true):
 						printerr("Steering trim changed geometry, finish or cockpit visibility")
 						quit(1)

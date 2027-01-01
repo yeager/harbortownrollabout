@@ -1460,3 +1460,22 @@ Godot NG 26443087b on AMD Linux passed the 45 local gallery drives, including th
 | Night high | 6.775 | 6.746 | 9.969 | 9.338 | 205 |
 
 Each pair had identical draw calls and primitive counts. The day angled view cost about 0.08 ms more in both orders. Overall timings were mixed. There is no demonstrated FPS gain or Windows result.
+
+## Civilian SUV steering controls
+
+The [luxury SUV](#shared-luxury-suv) and [touring SUV](#touring-suv) share controls from the [host model](../../vehicles/luxury_suv.glb). The eight keys and centre pad share one finish, the pods another and the lower forks a third. The exterior groups these 13 parts into three surfaces on the same rotating pivot. The rim retains its own mesh for grip and level of detail. Cockpit view restores the original controls. The police variant uses a different host.
+
+The [gallery drive](../../tests/vehicle_gallery_drive.gd) compared the full triangle sequence in pivot space within 0.5 mm, checked each material and switched exterior → cockpit → exterior. All 45 local drives passed. [Fixed views and absolute differences](../verification/suv-steering-controls.jpg) show the original parts, grouped controls and OpenCV heatmaps. The three close camera angles use the exterior assembly so both versions remain visible when comparing steering.
+
+On AMD Linux with pinned Godot NG 26443087b, use Compatibility at 960 × 760 with vsync and adaptive resolution off. Freeze the same city and alternate the original and grouped controls. After two warmup blocks, take the median of four blocks of 32 frames per configuration with eight settling frames per switch. Reverse the vehicle, camera and timing order for the second run. Only the first three views per vehicle are timed repeatedly.
+
+| Street view | Median ms before → after | Reverse run ms before → after | Draws saved | Primitives saved |
+| --- | ---: | ---: | ---: | ---: |
+| Luxury front | 8.871 → 8.570 | 12.608 → 13.265 | 20 | 56 |
+| Luxury rear | 11.748 → 12.338 | 12.125 → 11.093 | 20 | 56 |
+| Luxury side | 17.084 → 16.115 | 16.944 → 17.858 | 20 | 316 |
+| Touring front | 9.296 → 9.238 | 9.769 → 9.608 | 20 | 56 |
+| Touring rear | 17.049 → 14.528 | 11.158 → 11.159 | 20 | 56 |
+| Touring side | 22.422 → 18.475 | 16.896 → 14.436 | 20 | 316 |
+
+Each comparison used the same loaded vehicle within a run. Scene totals varied between runs, including the luxury side baseline at 270 and 349 draws. The reduction held in both orders. At extreme close range one steering direction added 752 submitted primitives because the grouped mesh selected a different detail level. At most 16 pixels per 960 × 760 frame changed by more than five channel levels across the twelve views in each run. Timing varied with system load. These measurements do not establish a general driving or Windows FPS improvement. Appearance scores remain unchanged.
