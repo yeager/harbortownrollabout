@@ -540,8 +540,10 @@ func local_wheels_clear(game, include_rear: bool, check_liners: bool = false, ha
 	return true
 
 func check_wheel_trim(pivot: Node3D, cockpit: bool, steering: bool) -> bool:
-	var trim := pivot.get_node_or_null("Steering hub and spokes" if steering else "Rally wheel trim") as MeshInstance3D
-	var counts := [4] if steering else [15, 5]
+	var electric := steering and pivot.has_node("Teslo steering wheel hub")
+	var label := "Grouped steering spokes" if electric else "Steering hub and spokes"
+	var trim := pivot.get_node_or_null(label if steering else "Rally wheel trim") as MeshInstance3D
+	var counts := [3 if electric else 4] if steering else [15, 5]
 	if steering and (not trim or trim.lod_bias != .5):
 		return false
 	if not trim or trim.visible == cockpit or not trim.layers or trim.mesh.get_surface_count() != counts.size():
@@ -551,9 +553,15 @@ func check_wheel_trim(pivot: Node3D, cockpit: bool, steering: bool) -> bool:
 	var inverse := pivot.global_transform.affine_inverse()
 	for surface in counts.size():
 		var pattern := "Wheel spoke*" if surface == 0 else "Wheel bolt*"
-		var pieces := pivot.find_children("Saav steering spoke*" if steering else pattern, "MeshInstance3D", true, false)
 		if steering:
-			pieces.append(pivot.get_node("Saav steering hub"))
+			pattern = "Teslo steering spoke*" if electric else "Saav steering spoke*"
+		var pieces := pivot.find_children(pattern, "MeshInstance3D", true, false)
+		if steering:
+			if electric:
+				if not pivot.get_node("Teslo steering wheel hub").layers:
+					return false
+			else:
+				pieces.append(pivot.get_node("Saav steering hub"))
 		if pieces.size() != counts[surface]:
 			return false
 		for part: MeshInstance3D in pieces:
@@ -1913,9 +1921,9 @@ func check_driving(game) -> void:
 			for cockpit in [false, true, false]:
 				game.cockpit_view = cockpit
 				game.local_bodies.update(game)
-				if saloon and local_coupe_panel(game, "turboj").mesh.get_surface_count() > 2:
+				if electric or (saloon and local_coupe_panel(game, "turboj").mesh.get_surface_count() > 2):
 					if not check_wheel_trim(game.cabin_wheel, cockpit, true):
-						printerr("Turbo steering trim changed geometry, finish or cockpit visibility")
+						printerr("Steering trim changed geometry, finish or cockpit visibility")
 						quit(1)
 						return
 				if rally and game.local_bodies.shell.find_child("Glazed rally coupe", true, false):

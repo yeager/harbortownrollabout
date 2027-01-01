@@ -36,6 +36,8 @@ func run() -> void:
 				quit(1)
 				return
 			var rim := wheel as MeshInstance3D
+			if index == game.ELECTRIC_SEDAN:
+				check_electric_spokes(vehicle, rim)
 			if rims[index] == "Work truck steering wheel":
 				rim = wheel.get_node("Work truck steering rim") as MeshInstance3D
 				assert(rim.mesh is TorusMesh and is_equal_approx(rim.mesh.outer_radius, .181))
@@ -175,3 +177,20 @@ func faces_driver(vehicle: Node3D, rim: MeshInstance3D, forward_z := -1.0) -> bo
 			spread += offset.y * offset.y + offset.z * offset.z
 	# Road vehicles move along -Z. A higher point on the rim must sit farther forward.
 	return cross * forward_z > .04 * spread
+
+
+func check_electric_spokes(vehicle: Node3D, rim: MeshInstance3D) -> void:
+	var hub := vehicle.find_child("Teslo steering wheel hub", true, false) as MeshInstance3D
+	var spokes := vehicle.find_children("Teslo steering spoke*", "MeshInstance3D", true, false)
+	assert(spokes.size() == 3)
+	assert(absf(hub.global_basis.z.dot(rim.global_basis.y)) > .999)
+	for spoke: MeshInstance3D in spokes:
+		# Cast inward from the middle of the bar to both joining surfaces.
+		for joint: MeshInstance3D in [hub, rim]:
+			var surface := TriangleMesh.new()
+			assert(surface.create_from_faces(joint.mesh.get_faces()))
+			var origin := joint.to_local(spoke.global_position)
+			var direction := joint.global_basis.inverse() * spoke.global_basis.y
+			var hit := surface.intersect_ray(origin, -direction if joint == hub else direction)
+			assert(not hit.is_empty())
+			assert(origin.distance_to(hit.position) < spoke.get_aabb().size.y * .5 - .003)

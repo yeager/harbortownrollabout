@@ -2124,11 +2124,13 @@ def build(key, length, width, axles, color, belt, cabin):
         for face in rim.data.polygons:
             face.use_smooth = True
         hub = box("Teslo steering wheel hub",*wheel_center,.121,.046,.079,DARK,.018)
-        hub.rotation_euler.x = -.35
+        hub.rotation_euler.x = wheel_tilt + math.pi / 2
         for direction in (math.radians(16), math.radians(164), math.radians(270)):
             spoke_x, rise = math.cos(direction), math.sin(direction)
             spoke_start = wheel_center + Vector((spoke_x*.041,-rise*.015,rise*.041))
             spoke_end = wheel_center + Vector((spoke_x*.128,-rise*.052,rise*.128))
+            if rise < 0:
+                spoke_start += (spoke_start - spoke_end).normalized() * .015
             bar("Teslo steering spoke",spoke_start,spoke_end,.019,DARK)
         bar("Teslo steering column",wheel_center,(.40,-.816,.824),.038,DARK)
         # Unwrap the final body triangles so the wheel opening bevels have UVs.

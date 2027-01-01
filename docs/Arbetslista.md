@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Join the electric sedan steering spokes to the hub](model-reviews/local-bodies.md#electric-sedan-steering-spokes). Check both parked and active wheels, and save two exterior draws on the graphite and pearl variants.
 - [x] [Draw the recovery deck grip before its covered enamel](model-reviews/early-fleet.md#recovery-deck-draw-order). Verify exterior and ramp views, including the underside cost.
 - [x] [Keep the recovery deck clear of both rear tyres](model-reviews/early-fleet.md#recovery-deck-tyre-clearance). Verify the full tilt range, ramp contact, winching and save restoration.
 - [x] [Fit worn tyre paths and group the recovery deck fasteners](model-reviews/early-fleet.md#recovery-truck-deck-wear). Verify ramp motion, loading and the software-rendered close-up cost.
@@ -97,7 +98,7 @@
 - [x] [Fit the yellow coupe cabin](model-reviews/local-bodies.md#yellow-coupe-cabin). Verify headroom, six panes, steering grip and revised floor clearance.
 - [ ] Reduce the yellow coupe's steering wheel draw calls and repeat the city replay on an idle Radeon. Clean up the bonnet and rear paint.
 - [x] [Fit the graphite sedan cabin](model-reviews/local-bodies.md#graphite-electric-sedan) with transparent windows, a working steering wheel and a new city preview.
-- [ ] Reduce the graphite sedan’s extra draw calls and retest rear views on an idle Radeon. Clean up the bright pillars and lower sills.
+- [ ] Retest the graphite sedan’s rear views on an idle Radeon after grouping the spokes. Clean up the bright pillars and lower sills.
 - [x] [Refit the shared luxury SUV](model-reviews/local-bodies.md#shared-luxury-suv). Check civilian passengers, both steering rigs, lined arches, tyre sizes and police roof bar.
 - [ ] Refine the SUV grille, bumpers and sill trim, then repeat the driving comparison with an idle Radeon.
 - [x] [Fit and simplify the pearl electric sedan cabin](model-reviews/local-bodies.md#pearl-cabin). Check both drivers, steering contact, wheel clearance and the local menu image.

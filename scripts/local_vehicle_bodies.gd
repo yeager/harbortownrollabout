@@ -621,13 +621,14 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 					pivot.find_children("Wheel bolt*", "MeshInstance3D", true, false)], "Rally wheel trim")
 			if trim:
 				fitted_wheel_parts.append(trim)
-	if glazed_car and turbo_saloon and not prepared and game.cabin_wheel:
+	if glazed_car and (turbo_saloon or electric) and not prepared and game.cabin_wheel:
 		var wheel: Node3D = game.cabin_wheel
-		var spokes := wheel.find_children("Saav steering spoke*", "MeshInstance3D", true, false)
+		var spokes := wheel.find_children("Teslo steering spoke*" if electric else "Saav steering spoke*", "MeshInstance3D", true, false)
 		var hub := wheel.get_node_or_null("Saav steering hub") as MeshInstance3D
-		if hub and spokes.size() == 3:
-			spokes.append(hub)
-			steering_trim = _fit_trim(wheel, [spokes], "Steering hub and spokes")
+		if (electric or hub) and spokes.size() == 3:
+			if not electric:
+				spokes.append(hub)
+			steering_trim = _fit_trim(wheel, [spokes], "Grouped steering spokes" if electric else "Steering hub and spokes")
 			if steering_trim:
 				# Match the separate parts' detail budget through the windscreen.
 				steering_trim.lod_bias = .5
