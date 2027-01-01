@@ -11,8 +11,8 @@ const MODES := {
 # Vendor SDK scalers exist only in engine builds that carry them, so their viewport
 # constants and device queries are resolved by name at runtime.
 const VENDOR_MODES := {
-	"xess": ["SCALING_3D_MODE_XESS", "is_xess_supported"],
-	"fsr_sdk": ["SCALING_3D_MODE_FIDELITYFX", "is_fidelityfx_supported"],
+	"xess": ["SCALING_3D_MODE_XESS", "is_xess_supported", "has_xess_support"],
+	"fsr_sdk": ["SCALING_3D_MODE_FIDELITYFX", "is_fidelityfx_supported", "has_fidelityfx_support"],
 }
 const VENDOR_CAPTIONS := {
 	"xess": ["Intel XeSS", "Forward+ · Intel XeSS (experimental)"],
@@ -44,10 +44,22 @@ static func vendor_supported(mode: String) -> bool:
 	var query: String = VENDOR_MODES[mode][1]
 	return ClassDB.class_has_method("RenderingServer", query) and bool(RenderingServer.call(query))
 
+static func vendor_compiled(mode: String) -> bool:
+	if vendor_value(mode) < 0: return false
+	var query: String = VENDOR_MODES[mode][2]
+	return ClassDB.class_has_method("RenderingServer", query) and bool(RenderingServer.call(query))
+
+# Forward+ on Vulkan has already asked the device, so its answer is final. Other
+# renderers cannot ask; offer a compiled scaler and let the restart decide.
+static func offer_vendor(compiled: bool, supported: bool, device_queried: bool) -> bool:
+	return supported or (compiled and not device_queried)
+
 static func available_vendor_choices() -> Array[String]:
+	var device_queried := RenderingServer.get_current_rendering_method() == "forward_plus" \
+		and RenderingServer.get_current_rendering_driver_name() == "vulkan"
 	var result: Array[String] = []
 	for mode in VENDOR_MODES:
-		if vendor_supported(mode): result.append(mode)
+		if offer_vendor(vendor_compiled(mode), vendor_supported(mode), device_queried): result.append(mode)
 	return result
 
 static func metal_choices(driver: String, spatial: bool, temporal: bool) -> Array[String]:

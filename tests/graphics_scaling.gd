@@ -20,6 +20,8 @@ func check() -> void:
 	for mode in ["gl_compatibility", "mobile", "forward_plus", "fsr1", "fsr2", "metalfx_spatial", "metalfx_temporal", "dlss"]:
 		assert((Scaling.icon_index(mode) + 1) * 32 <= 160)
 	# Vendor SDK scalers: present only when the engine build defines them.
+	assert(Scaling.offer_vendor(true, false, false) and Scaling.offer_vendor(true, true, true))
+	assert(not Scaling.offer_vendor(true, false, true) and not Scaling.offer_vendor(false, false, false))
 	assert(not Scaling.is_named("unknown") and Scaling.vendor_value("fsr2") == -1)
 	for mode in Scaling.VENDOR_MODES:
 		assert((Scaling.icon_index(mode) + 1) * 32 <= 160)
@@ -27,7 +29,9 @@ func check() -> void:
 		assert(Scaling.is_named(mode) == compiled and (Scaling.vendor_value(mode) >= 0) == compiled)
 		assert(compiled or not Scaling.vendor_supported(mode))
 		assert(Scaling.runtime_available(mode) == Scaling.vendor_supported(mode))
-		assert(Scaling.available_vendor_choices().has(mode) == Scaling.vendor_supported(mode))
+		assert(compiled or not Scaling.vendor_compiled(mode))
+		if RenderingServer.get_current_rendering_method() != "forward_plus":
+			assert(Scaling.available_vendor_choices().has(mode) == Scaling.vendor_compiled(mode))
 		var request := ConfigFile.new()
 		request.set_value("rendering", "rendering_device/driver", "d3d12")
 		Scaling.request(request, mode)
@@ -106,7 +110,7 @@ func check() -> void:
 	quit()
 
 func check_game() -> void:
-	assert(RenderingServer.get_current_rendering_method() == "forward_plus")
+	assert("--menu-only" in OS.get_cmdline_user_args() or RenderingServer.get_current_rendering_method() == "forward_plus")
 	root.size = Vector2i(1280, 720)
 	root.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 	root.scaling_3d_scale = 1.0
@@ -122,6 +126,25 @@ func check_game() -> void:
 	for tile: Button in menu.get_children():
 		var icon: AtlasTexture = tile.icon
 		assert(icon.region.end.x <= icon.atlas.get_width())
+	for mode in Scaling.VENDOR_MODES:
+		var vendor: Button = menu.get_node_or_null("Renderer_" + mode)
+		assert((vendor != null) == Scaling.available_vendor_choices().has(mode))
+		if vendor == null: continue
+		vendor.button_pressed = true
+		vendor.pressed.emit()
+		var chosen := ConfigFile.new()
+		assert(chosen.load("user://graphics.cfg") == OK)
+		assert(chosen.get_value("harbortown", "upscaler") == mode)
+		assert(chosen.get_value("rendering", "renderer/rendering_method") == "forward_plus")
+		for locale in ["en", "sv", "de", "es", "fr", "fi", "nb"]:
+			TranslationServer.set_locale(locale)
+			await process_frame
+			assert(vendor.tooltip_text == game.tr(Scaling.VENDOR_CAPTIONS[mode][1]))
+		TranslationServer.set_locale("en")
+		print("Vendor tile verified: ", mode)
+	if "--menu-only" in OS.get_cmdline_user_args():
+		game.free()
+		return
 	var current := ConfigFile.new()
 	current.load("user://graphics.cfg")
 	current.erase_section_key("other", "removed")

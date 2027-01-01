@@ -13,7 +13,8 @@
 - [ ] Add panel joints, aircraft-specific brakes and gear linkages to both delta jets and pressed ribs to the upper Viggen bucket. Revisit full-size displays if the museum grounds expand.
 - [x] [Correct aviation museum sheet spacing](model-reviews/aviation-windows.md#corrected-sheet-spacing). Check both wall trims, moving views and the imported atlas.
 - [x] [Offer Intel XeSS and AMD FSR Upscaling in the graphics menu](graphics-modernization.md#vendor-feature-matrix-2027-01-01) when the engine reports support on the active Vulkan device. Settings, fallback and seven locales pass headless on two engine builds. The tiles are untested on hardware.
-- [ ] Add compiled-backend queries for XeSS and FSR SDK to Godot NG so the game can offer them from OpenGL, then check both tiles and a restart on Windows hardware.
+- [x] Add compiled-backend queries for XeSS and FSR SDK in Godot NG `b1d0a1c9` and offer both from OpenGL.
+- [ ] Build Windows packages with the XeSS and FSR SDK runtimes, then check both choices and a restart on Windows hardware.
 - [ ] Work through the [vendor feature matrix](graphics-modernization.md#vendor-feature-matrix-2027-01-01): run DLSS on RTX hardware, expose XeSS and FSR SDK upscaling in the menu, then add frame generation and low-latency modes.
 - [x] [Switch DLSS quality live and add optional SDR sharpening](test-reviews/nvidia-live-scaling.md). Check fallback, HUD isolation and Linux frame cost.
 - [ ] Verify all five modes on RTX with the pinned NGX runtime on Linux and Windows, including runtime loss and recovery.
