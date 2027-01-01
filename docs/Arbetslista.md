@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit tactile paving at eight central crossings](model-reviews/central-kerbs.md#tactile-paving-and-painted-crossings), clear the signal masts and compare flat road paint with the old box geometry.
+- [x] Center the north parking sign in the 2.5 m verge between the lot and the service yard. Check both concrete pads with the tram signal scenario.
 - [x] [Reuse pedestrian parking bounds while the fleet is unchanged](test-reviews/pedestrian-step-cost.md#parking-notifications-for-pedestrians). Verify same-frame moves, parent and footprint edits, driving traces and rendering.
 - [x] [Blend the executive saloon wing and pillar inserts and smooth the sill](model-reviews/local-bodies.md#executive-saloon-side-finish). Check geometry, both renderers and assembled day and night views.
 - [x] [Refine the orange fastback grille, windscreen and front lamps](model-reviews/local-bodies.md#orange-fastback-optics). Compare indicator coverage with the front reference and verify both directions in daylight and darkness.
@@ -681,7 +683,7 @@
 - [x] [Fit the Komodo harness, reshape the jaw and toes and verify lead and stride](model-reviews/komodo.md#jaw-harness-and-gait).
 - [x] [Clear the raised kerbs across eight central zebra approaches and check foot placement](model-reviews/central-kerbs.md).
 - [x] [Fit granite joints and weather response to the central kerbs](model-reviews/central-kerbs.md#granite-finish).
-- [ ] Recheck kerb shader cost under stable load and review tactile paving and bevels at the central crossings.
+- [ ] Recheck kerb shader cost under stable load and review bevels at the central crossings.
 - [x] [Raise the pickup intake above the bonnet and verify grille, marker visibility and paint restoration](model-reviews/district-fleet.md#pickup-intake).
 - [x] [Replace segmented snowmobile skis and check ground contact through both steering locks](model-reviews/mixed-fleet.md#snowmobile-skis).
 - [x] [Avoid redundant ladder updates during the café flip and verify re-aiming after chassis displacement](test-reviews/ladder-flip.md).

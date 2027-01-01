@@ -51,7 +51,7 @@ func check_geometry(game) -> void:
 	if not check_central_kerbs(game):
 		return
 	# The dummy renderer does not retain MultiMesh instance transforms.
-	if DisplayServer.get_name() != "headless" and not check_zebra_heights(game):
+	if DisplayServer.get_name() != "headless" and (not check_crossing_surfaces(game) or not check_zebra_heights(game)):
 		return
 	var route = preload("res://scripts/street_route.gd").new()
 	var asphalt: Array[Rect2] = []
@@ -355,6 +355,47 @@ func check_geometry(game) -> void:
 	game._finish_quit(false)
 
 
+func check_crossing_surfaces(game) -> bool:
+	var paving := game.get_node_or_null("Central tactile paving") as MultiMeshInstance3D
+	if not paving or paving.multimesh.instance_count != 8 or paving.material_override not in game.ground_finishes:
+		fail("Missing weather-responsive crossing surfaces")
+		return false
+	var panel := paving.multimesh.mesh as PlaneMesh
+	if not panel or not panel.size.is_equal_approx(Vector2(2.1, .7)):
+		fail("Expected six by two 350 mm slabs per landing")
+		return false
+	var remaining: Array[Vector3] = []
+	for direction: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+		for side: float in [-1, 1]:
+			remaining.append(direction * (12.0 if direction.x else 6.35) + direction.cross(Vector3.UP) * side * 5.22 + Vector3.DOWN * .016)
+	for i in paving.multimesh.instance_count:
+		var pose := paving.global_transform * paving.multimesh.get_instance_transform(i)
+		var slot := remaining.find_custom(func(p: Vector3) -> bool: return p.is_equal_approx(pose.origin))
+		if slot < 0 or not pose.basis.y.is_equal_approx(Vector3.UP) or absf(pose.basis.x.x) != (1.0 if absf(pose.origin.x) > 10 else 0.0):
+			fail("Misaligned tactile paving at " + str(pose.origin))
+			return false
+		var path := (pose * panel.get_aabb()).grow(.05)
+		for obstacle: AABB in game.roadside_solids:
+			if path.intersects(obstacle):
+				fail("Blocked crossing at " + str(pose.origin) + " by " + str(obstacle))
+				return false
+		remaining.remove_at(slot)
+	var strokes := 0
+	for label in ["Central road paint", "West avenue edge paint", "Depot and park road paint", "Stationsallén road markings", "Zebra crossing paint"]:
+		var groups: Array = game.find_children(label + "*", "MultiMeshInstance3D", false, false)
+		if groups.is_empty():
+			fail("Missing paint group " + label)
+			return false
+		for batch: MultiMeshInstance3D in groups:
+			var film := batch.multimesh.mesh as PlaneMesh
+			if not film or film.material != game.marking_finish or film.get_faces().size() != 6 \
+					or film.orientation != PlaneMesh.FACE_Y or film.size != Vector2.ONE or film.center_offset != Vector3.UP * .5:
+				fail("Paint no longer follows the original top face at " + label)
+				return false
+			strokes += batch.multimesh.instance_count
+	print("Checked eight landings and ", strokes, " two-triangle paint strokes.")
+	return true
+
 func check_zebra_heights(game: Node3D) -> bool:
 	var checked := 0
 	for batch: MultiMeshInstance3D in game.find_children("Zebra crossing paint*", "MultiMeshInstance3D", false, false):
@@ -363,7 +404,7 @@ func check_zebra_heights(game: Node3D) -> bool:
 			var pose := batch.global_transform * batch.multimesh.get_instance_transform(index)
 			for x in [-.48, 0.0, .48]:
 				for z in [-.48, 0.0, .48]:
-					var point := pose * (Vector3(x, 0.0, z) * size)
+					var point := pose * (batch.multimesh.mesh.get_aabb().get_center() + Vector3(x, 0.0, z) * size)
 					var surface: float = game._surface_height(point.x, point.z)
 					if absf(point.y - surface) > .025:
 						fail("Zebra stripe does not follow the road surface at " + str(point))

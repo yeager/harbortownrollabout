@@ -53,7 +53,7 @@ func _ready() -> void:
 		var mast := Node3D.new()
 		add_child(mast)
 		mast.rotation.y = i*PI/2
-		mast.position = mast.basis*Vector3(5.4,0,6)
+		mast.position = mast.basis*Vector3(5.4, 0, 7.8)
 		if i % 2 == 1:
 			mast.position.x = signf(mast.position.x) * 13.65
 		heads.append(_vehicle_head(mast,i%2==1))

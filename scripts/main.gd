@@ -7003,6 +7003,7 @@ func _build_road_network() -> void:
 	const CROSS_STREET_ZEBRA := 6.35
 	var paint: Array[Transform3D] = []
 	var kerbs: Array[Transform3D] = []
+	var landings: Array[Transform3D] = []
 	var kerb_body := StaticBody3D.new()
 	kerb_body.name = "Central kerb collisions"
 	add_child(kerb_body)
@@ -7030,6 +7031,10 @@ func _build_road_network() -> void:
 			var walk := _make_driving_surface("Stone sidewalk", direction.abs() * walk_length + edge.abs() * CENTRAL_SIDEWALK_WIDTH + Vector3.UP * 0.10,
 				direction * (walk_start + walk_length / 2) + edge * side * (ROAD_HALF + CENTRAL_SIDEWALK_WIDTH * .5) + Vector3.DOWN * 0.07, Color("#aaa899"), true)
 			walk.material_override = sidewalk_finish
+			var crossing := 12.0 if direction.x != 0.0 else CROSS_STREET_ZEBRA
+			var landing: Vector3 = direction * crossing + edge * side * (ROAD_HALF + .42)
+			landing.y = -.016
+			landings.append(Transform3D(Basis(direction, Vector3.UP, edge), landing))
 			var kerb_end := end_distance - ROAD_HALF if direction.x == 0 else end_distance
 			# Road and pavement are level here. Leave the full crossing
 			# approach clear in both the visible edging and its collision.
@@ -7068,7 +7073,24 @@ func _build_road_network() -> void:
 	kerb_finish.shader = preload("res://environment/central_kerb.gdshader")
 	ground_finishes.append(kerb_finish)
 	_batch_world_boxes("Central kerb", kerbs, kerb_finish)
-	_batch_world_boxes("Central road paint", paint, marking_finish)
+	_batch_road_paint("Central road paint", paint)
+	var tiles := ShaderMaterial.new()
+	tiles.shader = preload("res://environment/crossing_tiles.gdshader")
+	ground_finishes.append(tiles)
+	var panel := PlaneMesh.new()
+	panel.size = Vector2(2.1, .7)
+	var warnings := _world_mesh_chunk("Central tactile paving", landings, Vector3.ZERO, panel, tiles)
+	warnings.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func _batch_road_paint(label: String, strokes: Array[Transform3D]) -> void:
+	# Keep the old box top, including the tilt of each bridge segment.
+	var film := PlaneMesh.new()
+	film.size = Vector2.ONE
+	film.center_offset = Vector3.UP * .5
+	film.material = marking_finish
+	_batch_world_mesh(label, strokes, film)
+
 
 func _rack_tyre_mesh() -> ArrayMesh:
 	# Closed cross-section from the bead across the shoulder and back through the liner.
@@ -7770,7 +7792,7 @@ func _build_west_edge_markings(strokes: Array[Transform3D]) -> void:
 			var dimensions := Vector3(size.x, stroke.basis.y.y, size.y)
 			dimensions[length_axis] = span.y - span.x
 			paint.append(Transform3D(Basis.from_scale(dimensions), center_3d))
-	_batch_world_boxes("West avenue edge paint", paint, marking_finish)
+	_batch_road_paint("West avenue edge paint", paint)
 
 
 func _build_service_yard_corner() -> void:
@@ -9045,7 +9067,7 @@ func _build_waterfront() -> void:
 				for side in [-1, 1]:
 					var stripe := Vector3(x + side * (SIDE_STREET_HALF - .30), -.011, z)
 					side_street_paint.append(Transform3D(Basis.from_scale(Vector3(.12, .008, 1.0)), stripe))
-	_batch_world_boxes("Depot and park road paint", side_street_paint, marking_finish)
+	_batch_road_paint("Depot and park road paint", side_street_paint)
 	_make_driving_surface("Depåinfarten", Vector3(5, .12, 9.6), Vector3(-52.5, -.08, 0), asphalt).material_override = road_finish
 	for block in side_street_blocks.size():
 		var span := side_street_blocks[block]
@@ -12692,7 +12714,7 @@ func _build_station_avenue_paving() -> void:
 			var size := Vector3(span.y - span.x, .008, .12)
 			var center := Vector3((span.x + span.y) * .5, marking_y, z)
 			paint.append(Transform3D(Basis.from_scale(size), center))
-	_batch_world_boxes("Stationsallén road markings", paint, marking_finish)
+	_batch_road_paint("Stationsallén road markings", paint)
 
 
 func _quay_bridge_link_top(x: float, z: float, distance: float) -> float:
@@ -18007,7 +18029,7 @@ func _build_new_blocks() -> void:
 			for stripe in range(-4, 5):
 				var position := Vector3((start_x + end_x) * .5, (start_y + end_y) * .5 + .01, crossing.z + stripe)
 				paint.append(Transform3D(basis, position))
-	_batch_world_boxes("Zebra crossing paint", paint, marking_finish)
+	_batch_road_paint("Zebra crossing paint", paint)
 
 
 func _advance_workshop_shutters(delta: float) -> void:
@@ -19922,6 +19944,9 @@ func _build_road_signs() -> void:
 		var side := signf(center.y)
 		var sign_offset: float = 5.1 + (DISTRICT_PARKING[index][1].size() - 1) * _lot_pitch(DISTRICT_PARKING[index]) * .5
 		var at := Vector3(center.x + sign_offset,0,center.y-side*4)
+		if center == NorthParking.CENTER:
+			# Center the two 280 mm pads in the 2.5 m verge between the lot and service yard.
+			at.x = -190.25
 		if HeavyRecovery.SITE.grow(1.5).has_point(Vector2(at.x,at.z)):
 			at.x = center.x - sign_offset
 		at.y = _surface_height(at.x,at.z)

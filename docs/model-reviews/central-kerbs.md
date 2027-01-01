@@ -16,7 +16,7 @@ The [Beer Sten granite edging photograph](https://www.beersten.no/produktkategor
 
 [Four paired views](../verification/kerb-stone.jpg) show the former surface at left. The right column uses dry stone on both axes, then isolated wet and snow inputs on the kerb only. The surroundings remain dry for comparison. Godot NG 26443087b passed the graphical city perimeter test. All 16 adjacent pairs matched draw and primitive counts within each pair. The third camera had more visible geometry after the first pair. Under concurrent CPU load median llvmpipe frame time rose from 203 to 214 ms, with 10 of 16 pairs slower. A performance cost remains possible. Repeat on a quiet machine before extending this treatment elsewhere.
 
-Current provisional score **60/100**. Shape 65, detail 60, color 70, material 65, reference likeness 60 and integration 70. Block joints and grain address the uniform strip. Square ends, the missing bevel and lack of tactile paving still limit fidelity.
+Previous provisional score **60/100**. Shape 65, detail 60, color 70, material 65, reference likeness 60 and integration 70. Block joints and grain address the uniform strip. Square ends, the missing bevel and lack of tactile paving still limit fidelity.
 
 ## Isolated grain cost
 
@@ -36,3 +36,26 @@ Each view had one warm-up round followed by twelve measured rounds. For each mat
 | 2 | 4 | 4.10 | 4.33 | 4.27 | 7 | 5 |
 
 All eight paired granite and shortcut images matched exactly in RGB. The shortcut won 46 of 96 rounds and reversed direction between runs at both distant views. Keep the current code. Granite beat plain in 83 of 96 isolated rounds. This does not reproduce the apparent slowdown from the city shots. Background load still varied substantially and a quiet moving city comparison remains open. No hardware FPS inference.
+
+## Tactile paving and painted crossings
+
+The [S:t Eriks Super Kupol slab](https://steriks.se/produktsortiment/mark/plattor/super-kupol-350x350x60-65-vit-super/) provides the pale concrete, dome pattern and 350 mm module. Six by two slabs per landing is an art choice. It does not establish compliance with a street design standard. The domes use normal mapping and fade with distance and snow. There is no new collision surface. Two signal masts intersected the approach and now stand 1.8 m farther from the junction center along the side street.
+
+[Fixed-camera comparison](../verification/central-tactile-crossings.jpg) shows box paint without tiles, flat paint with tiles, then OpenCV maximum absolute channel difference. Both states use the corrected masts. Rows cover the slab detail, side street, overhead view, driver approach, night, wet and snow inputs. Weather inputs were applied to the ground finishes in a frozen scene.
+
+Provisional **63/100**, up from 60. Shape 65, detail 65, color 70, material 65, reference likeness 63 and integration 70. The joints and domes improve close views. Square kerb ends, flat silhouettes and the absence of a measured site layout still limit the score.
+
+### Geometry and timing
+
+Godot NG 26443087b, AMD Linux Compatibility, 960 × 760, VSync off. The five paint families contain 385 strokes in 95 batches. Each plane retains the transformed box top. The old 4,620 triangles become 770 plus 16 for eight landing panels. Across eight camera pairs in both orders the renderer submitted 934–1,824 fewer primitives and one additional draw per view. Existing quay and tram markings were excluded from the swap.
+
+Median frame time in ms over five blocks per state per run, with five settling frames and 16 measured frames per block. The second run reversed view and state order.
+
+| Camera | Box 1 | Flat with paving 1 | Box 2 | Flat with paving 2 |
+| --- | ---: | ---: | ---: | ---: |
+| Day approach | 9.81 | 9.89 | 10.39 | 10.28 |
+| Night landing | 15.04 | 14.94 | 15.07 | 14.82 |
+
+The night view was faster in ten of ten pairs. Daytime medians changed direction. This supports a geometry reduction and a small local night improvement. Moving gameplay and Windows frame rates remain unverified.
+
+The graphical city perimeter test checks eight panel poses against roadside obstacles, all 385 paint strokes and 1,215 zebra height samples. Headless city perimeter and weather transition checks also passed.
