@@ -155,7 +155,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Townhouse 4](model-reviews/townhouses.md#brickwork-and-drainage) | 65 | 65 | 65 | 65 | 63 | 65 | **63/100** |
 | [Townhouse 5](model-reviews/townhouses.md#brickwork-and-drainage) | 65 | 65 | 65 | 65 | 63 | 65 | **63/100** |
 | [Glasgården arcade](model-reviews/glasgarden.md#side-windows) | 60 | 65 | 65 | 60 | 60 | 65 | **60/100** |
-| [Quay restaurant exterior](model-reviews/quay-restaurant.md#service-facade-and-terrace-sashes) | 65 | 65 | 65 | 60 | 60 | 65 | **60/100** |
+| [Quay restaurant exterior](model-reviews/quay-restaurant.md#kitchen-approach-and-lower-siding) | 65 | 68 | 65 | 64 | 63 | 67 | **63/100** |
 | [Tower lobby](model-reviews/tower-lobby.md#lift-bank-and-reception) | 65 | 65 | 65 | 60 | 60 | 65 | **60/100** |
 | [Tower curtain wall](model-reviews/tower-curtain-wall.md#office-roller-shades) | 65 | 65 | 65 | 60 | 60 | 65 | **60/100** |
 | [Shopping centre](model-reviews/shopping-centre.md) | 65 | 60 | 65 | 60 | 60 | 65 | **60/100** |

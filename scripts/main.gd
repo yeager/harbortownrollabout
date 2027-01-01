@@ -9700,6 +9700,11 @@ func _build_quay_restaurant(metal: StandardMaterial3D) -> void:
 	restaurant_glow.emission_energy_multiplier = 0.0
 	building_bounds.append(AABB(Vector3(91,-.2,84.5),Vector3(10,7.1,15)))
 	_make_box("Granite plinth",Vector3(10,.25,15),Vector3(0,-.12,0),trim,false,restaurant)
+	# Join the loading doors to the tower promenade at its paved height.
+	_make_driving_surface("Kitchen landing", Vector3(3.34, .12, 2.8),
+		Vector3(6.67, -.15, 0), Color.WHITE, false, restaurant).material_override = quay_finish
+	_make_driving_surface("Kitchen approach", Vector3(2.1, .12, 8.2),
+		Vector3(7.29, -.15, -5.5), Color.WHITE, false, restaurant).material_override = quay_finish
 	_build_quay_dining_room(restaurant, wood, trim, metal)
 	_make_box("Timber upper floor",Vector3(10.2,3.3,15.2),Vector3(0,4.78,0),wood,false,restaurant)
 	_make_box("Standing seam roof",Vector3(10.65,.24,15.65),Vector3(0,6.52,0),trim,false,restaurant)
@@ -9780,6 +9785,10 @@ func _quay_service_front(restaurant: Node3D, trim: Color) -> void:
 			paint.append(Transform3D(Basis.from_scale(Vector3(.045,height+.02,.055)),Vector3(x,y,z)))
 			paint.append(Transform3D(Basis.from_scale(Vector3(.04,.04,1.5)),Vector3(x,y+height*.14,z)))
 			steel.append(Transform3D(Basis.from_scale(Vector3(.14,.045,1.72)),Vector3(x-.016,y-height*.5-.09,z)))
+	# Painted corner boards cap the exposed ends of both courses.
+	for side in [-1, 1]:
+		paint.append(Transform3D(Basis.from_scale(Vector3(.07, 2.82, .15)), Vector3(4.91, 1.535, side * 7.30)))
+		paint.append(Transform3D(Basis.from_scale(Vector3(.08, 3.30, .15)), Vector3(5.12, 4.78, side * 7.57)))
 	# Fixed loading doors, with kick plates and raised pulls.
 	paint.append(Transform3D(Basis.from_scale(Vector3(.045,2.45,2.18)),Vector3(4.91,1.23,0)))
 	steel.append(Transform3D(Basis.from_scale(Vector3(.1,.055,2.17)),Vector3(4.95,.033,0)))
@@ -9883,7 +9892,8 @@ func _build_restaurant_siding(restaurant: Node3D, wood: Color) -> void:
 	cladding.transform_format = MultiMesh.TRANSFORM_3D
 	cladding.use_colors = true
 	cladding.mesh = board
-	cladding.instance_count = 4 * ROWS
+	const SERVICE_ROWS := 18
+	cladding.instance_count = 4 * ROWS + SERVICE_ROWS
 	for face in 4:
 		var turn := Basis(Vector3.UP, face * PI * .5)
 		var long_wall := face % 2 == 0
@@ -9896,6 +9906,14 @@ func _build_restaurant_siding(restaurant: Node3D, wood: Color) -> void:
 			cladding.set_instance_transform(index, Transform3D(turn * profile, turn * center))
 			var shade := .94 + .13 * sin(index * 2.39) + .05 * cos(index * 1.07)
 			cladding.set_instance_color(index, Color(wood.r * shade, wood.g * shade, wood.b * shade))
+	# Thinner lower courses fit behind the loading door jamb and window trim.
+	for row in SERVICE_ROWS:
+		var index := 4 * ROWS + row
+		var center := Vector3(4.906, .125 + (row + .5) * 2.82 / SERVICE_ROWS, 0)
+		var profile := Basis(Vector3.BACK, -.075).scaled(Vector3(.65, 1, 14.69))
+		cladding.set_instance_transform(index, Transform3D(profile, center))
+		var shade := .96 + .09 * sin(index * 2.39) + .04 * cos(index * 1.07)
+		cladding.set_instance_color(index, Color(wood.r * shade, wood.g * shade, wood.b * shade))
 	var siding := MultiMeshInstance3D.new()
 	siding.name = "Lapped timber cladding"
 	siding.multimesh = cladding

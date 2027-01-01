@@ -47,3 +47,13 @@ Day rear, night terrace and day terrace angle improved in both orders. The angle
 In both runs the straight terrace comparisons had zero pixels with any channel changing by more than three levels out of 255. The oblique terrace comparisons had seven such pixels by day and six at night out of 729,600. The rear changes are intentional.
 
 The south_quay scenario passed headlessly and graphically, including rear pane orientation and blind settings. Graphical checks covered sill positions, slope and door bounds. The headless building_occlusion scenario verified all 152 occluders.
+
+## Kitchen approach and lower siding
+
+[Before and after, service elevation, approach and night view](../verification/quay-kitchen-approach.jpg). The [exterior photograph of Kolviksstrands Gård](https://www.skargardsstugor.se/sv/hyra-hus-i-stockholms-skargard/mellersta_skargarden?id=764) shows pale corner boards against dark red horizontal siding. The restaurant uses that contrast at the ends of the service facade. Eighteen thinner timber courses fit behind the lower frames and door jamb. The boards and corner trim reuse the two existing instance groups.
+
+The fixed service doors now face a 3.34 × 2.8 m landing connected to the tower promenade by a 2.1 m wide walk. Both pieces share the promenade's weather material and walking height. The path layout is a game design choice.
+
+Linux Godot NG 26443087b, Radeon Compatibility, 960 × 760, seed 74. Compare six fixed cameras by day and night against 9b4d043e, before the independent vehicle update. OpenCV found no changed pixels in either terrace view. The service elevation, oblique rear, doorway and overhead views show the new boards and paving. The far end view is mostly obscured by the boundary wall. Across all twelve captures, the two terrace views retained their draw counts, nine views added two draws and the night doorway added three. No timing improvement is claimed.
+
+Provisional exterior rating **63/100**. Shape 65, detail 68, colour 65, material 64, likeness 63 and integration 67. The continuous siding, pale corner boards and connected path improve the service side. The end walls still have broad plain areas and the loading doors lack hinge detail.

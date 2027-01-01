@@ -227,6 +227,27 @@ func verify() -> void:
 			assert(leaf.end.x <= 5.0 and leaf.position.y <= .061)
 			assert(leaf.position.z > -1.0 and leaf.end.z < 1.0)
 	var dining: Node3D = restaurant.get_node("Restaurant dining room")
+	var kitchen_landing := restaurant.get_node("Kitchen landing") as MeshInstance3D
+	var approach := restaurant.get_node("Kitchen approach") as MeshInstance3D
+	var promenade := game.find_child("Promenade to tower", true, false) as MeshInstance3D
+	var landing_bounds := kitchen_landing.global_transform * kitchen_landing.get_aabb()
+	var path := approach.global_transform * approach.get_aabb()
+	var walk := promenade.global_transform * promenade.get_aabb()
+	assert(kitchen_landing.material_override == game.quay_finish and approach.material_override == game.quay_finish)
+	assert(is_equal_approx(path.position.z, walk.end.z) and is_equal_approx(path.end.z, landing_bounds.position.z))
+	assert(path.position.x >= landing_bounds.position.x and path.end.x <= landing_bounds.end.x + .001)
+	assert(is_equal_approx(landing_bounds.position.x, restaurant.global_position.x + 5.0))
+	for z in [81.0, 82.4, 86.5, 90.6, 92.0]:
+		assert(is_equal_approx(game._surface_height(path.get_center().x, z), walk.end.y))
+	var boards: MultiMesh = restaurant.get_node("Lapped timber cladding").multimesh
+	assert(boards.instance_count == 4 * 21 + 18)
+	if DisplayServer.get_name() != "headless":
+		var kitchen := restaurant.get_node("Restaurant dining room/Service rooms") as MeshInstance3D
+		var wall := kitchen.transform * kitchen.get_aabb()
+		for i in range(84, 102):
+			var board := boards.get_instance_transform(i) * boards.mesh.get_aabb()
+			assert(board.position.x < wall.end.x and board.end.x > wall.end.x)
+			assert(board.end.x < 4.93 and board.position.y >= wall.position.y and board.end.y <= wall.end.y)
 	assert(dining.find_children("Dining table*", "MeshInstance3D", false, false).size() == 5)
 	assert(dining.find_children("Dining window glass*", "MeshInstance3D", false, false).size() == 6)
 	var entrance: Node3D = dining.get_node("Terrace entrance")
