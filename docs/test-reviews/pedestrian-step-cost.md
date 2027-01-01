@@ -50,3 +50,21 @@ Both drives covered 128.81 m. The traces of 16 vehicles, pedestrian roots and up
 Player gait, 270 grip equivalence states and local portrait checks passed. The fresh profiles had no private avatars. A synthetic portrait was registered and refitted at three heights, with a seated hinge and return to the latest rest position after each fit.
 
 Separate uninstrumented daytime runs on llvmpipe Compatibility matched the 1,210-step trace including upper-body transforms. All 960 × 760 RGB pixels matched at steps 40, 180, 360, 600, 900 and 1209.
+
+## Parking notifications for pedestrians
+
+The seed 74 driving profile put pedestrians among the three most expensive simulation phases. The previous walker cache still read all 86 global vehicle transforms each step. The traffic snapshot already has synchronous parked-root notifications. Pedestrians now use those notifications with a separate dirty flag so a traffic query cannot consume their invalidation. The fast path checks the common parent transform, fleet identity and order, and local footprints. Vehicles outside the registered list or under another parent retain per-call pose checks. Returned bounds remain independent copies.
+
+On AMD Linux with Godot NG 26443087b, compare against 2b03212d using the drive from [update_phase_profile.gd](../../tools/update_phase_profile.gd). A temporary subclass alternated the previous and revised bounds functions with independent arrays. Measure the helper inside the pedestrian phase. Use ten warm-up steps and 1,200 timed steps per launch, 60 Hz simulation, fresh profiles, CPUs 0–7 and 16–23. The two orders yielded identical traces of player, traffic, pedestrian and rail motion over 129.235 m.
+
+| Repeating order | Bounds median µs, old → new | Pedestrian median ms | Pedestrian p95 ms | Pedestrian total ms per 600 steps |
+|---|---:|---:|---:|---:|
+| ABBA BAAB | 54 → 10 | 1.672 → 1.631 | 2.383 → 2.492 | 1036.649 → 1014.171 |
+| BAAB ABBA | 63 → 12 | 1.911 → 1.883 | 3.197 → 3.059 | 1223.804 → 1189.161 |
+
+Median pedestrian CPU time fell by 1.5–2.5%. The p95 change varied by order. These timings do not establish rendered FPS or Windows performance.
+
+[Walker bounds reuse](../../tests/walker_bounds_reuse.gd) compared 11,181 rectangles with the frozen full calculation. New checks isolate footprint edits, a traffic read after a move, reparenting, parent motion and an unregistered moving node. The pedestrian parked grid matched full scans on 32,764 queries and 2,970 dynamic cases. The traffic parking snapshot test passed for 86 vehicles.
+Automatic fleet parking and pedestrian aid wheel checks also passed. The rollator maintained hand contact through the turn and the stroller stayed on the kerb and crossing surfaces.
+
+Two separate AMD Compatibility launches used the original and revised main scripts without timing probes. Seed 74, traffic colour offset zero, daylight and held throttle produced identical player, camera, pedestrian, traffic and tram road car traces over 1,210 fixed steps. All RGB pixels matched at [six checkpoints](../verification/walker-parking-notifications.jpg) at 960 × 760 (steps 40, 180, 360, 600, 900 and 1209).

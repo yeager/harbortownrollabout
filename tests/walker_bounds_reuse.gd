@@ -22,6 +22,25 @@ func run() -> void:
 	assert(not is_same(first,game._walker_parked_bounds()))
 	first[0]=Rect2(999,999,1,1)
 	assert(check(game,oracle)==retained,'Caller mutation leaked into the cache')
+	# Each edit must invalidate independently before another frame runs.
+	game.parked_footprints[0] = footprint.grow(.35)
+	check(game, oracle)
+	game.parked_footprints[0] = footprint
+	check(game, oracle)
+	car.position.z += 3.0
+	game._visible_parked_bounds()
+	check(game, oracle)
+	car.transform = pose
+	check(game, oracle)
+	var other_parent := Node3D.new()
+	root.add_child(other_parent)
+	car.reparent(other_parent, false)
+	check(game, oracle)
+	other_parent.position.x += 8.0
+	check(game, oracle)
+	car.reparent(game, false)
+	other_parent.free()
+	check(game, oracle)
 	for state in 24:
 		car.transform=Transform3D(Basis.from_euler(Vector3(.17 if state%4==1 else 0,state*.29,.11 if state%4==2 else 0)),Vector3(state*7-80,state*.1,state*-3+25))
 		car.scale=Vector3(-1.0 if state%5==1 else 1.2,1,.8)
@@ -42,6 +61,8 @@ func run() -> void:
 	game.parked_cars.assign(cars);game.parked_footprints.assign(footprints);check(game,oracle)
 	var extra:=Node3D.new();root.add_child(extra)
 	game.parked_cars.append(extra);game.parked_footprints.append(Rect2(-2,-3,4,6));check(game,oracle)
+	extra.position.z += 2.0
+	check(game, oracle)
 	game.parked_cars.pop_back();game.parked_footprints.pop_back();extra.free();check(game,oracle)
 	car.visible=true
 	# Within one process, fixed real fleet inputs; ABBA then BAAB, repeated.

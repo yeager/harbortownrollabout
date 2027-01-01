@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Reuse pedestrian parking bounds while the fleet is unchanged](test-reviews/pedestrian-step-cost.md#parking-notifications-for-pedestrians). Verify same-frame moves, parent and footprint edits, driving traces and rendering.
 - [x] [Blend the executive saloon wing and pillar inserts and smooth the sill](model-reviews/local-bodies.md#executive-saloon-side-finish). Check geometry, both renderers and assembled day and night views.
 - [x] [Refine the orange fastback grille, windscreen and front lamps](model-reviews/local-bodies.md#orange-fastback-optics). Compare indicator coverage with the front reference and verify both directions in daylight and darkness.
 - [x] [Group the steering controls on both civilian SUVs](model-reviews/local-bodies.md#civilian-suv-steering-controls). Verify materials, geometry, cockpit restoration, draw counts and opposite steering angles.

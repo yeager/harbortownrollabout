@@ -605,7 +605,7 @@ class ParkedBody extends Node3D:
 		set_notify_local_transform(true)
 
 	func _notification(what: int) -> void:
-		if what == NOTIFICATION_LOCAL_TRANSFORM_CHANGED or what == NOTIFICATION_VISIBILITY_CHANGED:
+		if what in [NOTIFICATION_LOCAL_TRANSFORM_CHANGED, NOTIFICATION_VISIBILITY_CHANGED, NOTIFICATION_UNPARENTED]:
 			footprint_changed.emit()
 
 var parked_snapshot: Array[AABB] = []
@@ -20230,6 +20230,7 @@ func _build_depot() -> void:
 			parked_paint_surfaces[paint_name] = _collect_parked_paint(model, REPAINTABLE[paint_name])
 			_apply_parked_paint(paint_name)
 		parked_cars.append(body)
+		walker_tracked_cars.append(body)
 		var bounds := _model_bounds(body,model)
 		var mount := Vector3(bounds.get_center().x,bounds.end.y,bounds.get_center().z)
 		if i == MINI_CABRIO:
@@ -20563,6 +20564,7 @@ func _build_depot() -> void:
 
 
 func _invalidate_parked_bounds() -> void:
+	walker_bounds_dirty = true
 	parked_snapshot_dirty = true
 
 
@@ -20730,8 +20732,18 @@ func _road_door_path_clear(from: Vector3, to: Vector3) -> bool:
 var walker_bounds_poses: Array[Transform3D] = []
 var walker_bounds_footprints: Array[Rect2] = []
 var walker_bounds_rects: Array[Rect2] = []
+var walker_bounds_dirty := true
+var walker_bounds_parent := Transform3D.IDENTITY
+var walker_tracked_cars: Array[Node3D] = []
 
 func _walker_parked_bounds() -> Array[Rect2]:
+	# ParkedBody reports local edits immediately. Parent motion and direct
+	# edits to the fleet arrays can still change the world-space snapshot.
+	if not walker_bounds_dirty and global_transform == walker_bounds_parent \
+			and parked_cars == walker_tracked_cars and parked_footprints == walker_bounds_footprints:
+		return walker_bounds_rects.duplicate()
+	walker_bounds_parent = global_transform
+	walker_bounds_dirty = parked_cars != walker_tracked_cars
 	var previous_size := walker_bounds_rects.size()
 	var count := parked_cars.size()
 	if previous_size != count:
@@ -20739,7 +20751,10 @@ func _walker_parked_bounds() -> Array[Rect2]:
 		walker_bounds_footprints.resize(count)
 		walker_bounds_rects.resize(count)
 	for i in parked_cars.size():
-		var pose := parked_cars[i].global_transform
+		var car := parked_cars[i]
+		if car.get_parent() != self:
+			walker_bounds_dirty = true
+		var pose := car.global_transform
 		var footprint := parked_footprints[i]
 		if i < previous_size and pose == walker_bounds_poses[i] and footprint == walker_bounds_footprints[i]:
 			continue
