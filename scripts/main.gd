@@ -30157,6 +30157,9 @@ func _build_road_model(index: int) -> Node3D:
 	if index == POLICE_MOTORCYCLE:
 		_fit_police_motorcycle_reservoirs(model)
 		_finish_police_motorcycle_saddles(model)
+		# The hard case directly behind the film already casts its shadow.
+		for panel: MeshInstance3D in model.find_children("Pannier reflective panel*", "MeshInstance3D", true, false):
+			panel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for tire: MeshInstance3D in model.find_children("Rounded motorcycle tyre*", "MeshInstance3D", true, false):
 			tire.name = "Road tire " + String(tire.name)
 		# Use the shared wheel rig for the rim, spokes, tread and rotating brakes.

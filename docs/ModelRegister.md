@@ -235,7 +235,7 @@
 | [performance_4x4.glb](<../vehicles/performance_4x4.glb>) | 13,330 | 6 | 0 |
 | [peterbild_379.glb](<../vehicles/peterbild_379.glb>) | 153,052 | 36 | 3 |
 | [police_minibus.glb](<../vehicles/police_minibus.glb>) | 77,302 | 15 | 0 |
-| [police_motorcycle.glb](<../vehicles/police_motorcycle.glb>) | 65,407 | 16 | 0 |
+| [police_motorcycle.glb](<../vehicles/police_motorcycle.glb>) | 65,323 | 16 | 0 |
 | [police_suv.glb](<../vehicles/police_suv.glb>) | 162,694 | 27 | 0 |
 | [polisbil.glb](<../vehicles/polisbil.glb>) | 108,154 | 39 | 0 |
 | [polishelikopter.glb](<../vehicles/polishelikopter.glb>) | 44,972 | 11 | 0 |

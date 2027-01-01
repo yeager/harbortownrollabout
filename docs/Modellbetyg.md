@@ -23,7 +23,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Police car | 75 | 75 | 75 | 65 | 65 | 75 | **65/100** | 35 | [Road ID 1](model-reviews/emergency-fleet.md#patrol-car-finish) |
 | Fire engine | 80 | 80 | 80 | 65 | 75 | 75 | **65/100** | 35 | [Road ID 2](model-reviews/emergency-fleet.md) |
 | Police SUV | 75 | 70 | 75 | 65 | 70 | 75 | **65/100** | 35 | [Glazing](model-reviews/emergency-fleet.md#police-suv-glass) |
-| Police motorcycle | 70 | 65 | 65 | 60 | 60 | 75 | **60/100** | 40 | [Shield](model-reviews/emergency-fleet.md#touring-shield) |
+| Police motorcycle | 70 | 70 | 70 | 65 | 65 | 75 | **65/100** | 35 | [Touring cases](model-reviews/emergency-fleet.md#touring-cases) |
 | Luxury SUV | 80 | 75 | 75 | 65 | 75 | 75 | **65/100** | 35 | [Paint and rear lighting](model-reviews/early-fleet.md#black-suv-rear-lights-and-paint) |
 | Taxi | 75 | 75 | 75 | 65 | 70 | 80 | **65/100** | 35 | [Door lettering](model-reviews/early-fleet.md#taxi-door-lettering), [instruments](model-reviews/early-fleet.md#taxi-instrument-sightlines) |
 | Recovery truck | 75 | 75 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Rail and lockers](model-reviews/early-fleet.md#recovery-truck-enamel) |
@@ -307,7 +307,7 @@ All 105 gallery slots have a provisional six-axis review. Links in the final col
 | 58 | Luxury saloon | Road ID 57 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 59 | Bucket truck | Road ID 58 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | [Historical bucket-truck score](#kranbil-med-arbetskorg) |
 | 60 | Hooklift truck | Road ID 59 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 61 | Police motorcycle | Road ID 60 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 61 | Police motorcycle | Road ID 60 | [Provisional 65/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 62 | Emergency doctor SUV | Road ID 61 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | [Historical doctor-SUV score](#akutläkarbil-volva-ht-9) |
 | 63 | Armoured police vehicle | Road ID 62 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 64 | Three-axle hooklift truck | Road ID 63 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | [Historical hooklift score](#containerlastbil-med-krokväxlare) |

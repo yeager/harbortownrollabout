@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit two-tone touring cases](model-reviews/emergency-fleet.md#touring-cases) to the police motorcycle and check the reflective strips, latches and patrol route.
 - [x] [Refinish the police car wheels and rear glass](model-reviews/emergency-fleet.md#patrol-car-finish), fit the tailgate badge and verify police and ambulance lettering in all seven languages.
 - [x] [Fit the ambulance rear vinyl to both doors](model-reviews/emergency-fleet.md#rear-door-vinyl), add the upper reflective strips and compare the Blender and game meshes.
 - [x] [Remove duplicate fixed fittings from moving ambulances](test-reviews/ambulance-moving-trim.md) and check both moving bodies, the drive replay and six camera views.

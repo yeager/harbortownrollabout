@@ -224,3 +224,13 @@ The tailgate lip covered the bottom of the police marking. The revised lettering
 ![Ambulance and police rear labels in Swedish, English, German, Spanish, French, Finnish and Norwegian Bokmål, from top to bottom](../verification/emergency-rear-locales.jpg)
 
 The patrol glazing and closed surface tests check imported materials, sorting, shadow surfaces and geometry. The live vehicle localization scenario checks the translated text, door bounds and outward orientation across the seven locales. Catalog checks passed without changes to the translations. The police display distance and rain drive mix scenarios also passed.
+
+## Touring cases
+
+The [Swedish patrol photograph](https://commons.wikimedia.org/wiki/File:Swedish_police_on_motorcycles.jpg) informed the white rounded covers, dark lower cases and blue markings. The game retains its lime patches and generic hardware. Bob 1.3.1 lofts both watertight solids in `tools/patrol_pannier.bob` before the Blender build above mirrors them. The 1.5 mm film offset avoids coincident surfaces. The side patches stop 11 mm below the latch bases. The case supplies the shadow behind each patch.
+
+Only the ten luggage meshes changed in the shipped GLB. The other 320 retained their previous geometry, UVs and finishes to avoid unrelated Blender repacking. The Khronos validator found no errors or warnings. The Blender game audit on the reimport passed with 343 warnings. On the editable source the audit still reports 15 existing contact findings on the knee grips, front mudguard, fairing and lettering, down from 16 findings on the previous source. None involve the cases. The station scenario checked both rear strips, mounting, wheels, warning lights and all three inspections. The gallery test passed in seven languages. The gallery thumbnail was not recaptured.
+
+[Fixed views and OpenCV differences](../verification/patrol-panniers.jpg) show the old bike, revised bike and amplified absolute differences from left to right. Godot NG 26443087b ran in Linux Compatibility mode with llvmpipe at 960 × 760, seed 74 and a 42° field of view. The asset dropped from 65,407 to 65,323 triangles. Draw calls fell by 6, 4, 8, 4, 4, 4, 4 and 4 in row order. No frame-rate change was measured.
+
+Provisional score **65/100**. The two-tone shell and recessed seam improve finish and likeness. The top box remains a simplified black case, the reflective film has no directional return and rider clothing still differs from the reference.

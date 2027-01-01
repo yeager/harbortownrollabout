@@ -654,6 +654,18 @@ func check_motorcycle(game, yard: Node3D, gate: Node3D, gate_center: Vector3) ->
 	if game.player_wheels.size() != 2 or not game.moped_pose.visible:
 		fail("The police motorcycle needs two rolling wheels and a rider pose")
 		return false
+	var panels := (game.ambulance as Node3D).find_children("Pannier reflective panel*", "MeshInstance3D", true, false)
+	assert(panels.size() == 4)
+	var rear_stripes := 0
+	for panel: MeshInstance3D in panels:
+		assert(panel.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		var bounds := panel.transform * panel.get_aabb()
+		assert(bounds.end.y < .907) # Lower edge of the latch bases.
+		if bounds.position.z < -.868:
+			assert(panel.get_active_material(0).resource_name == "Patrol blue")
+			assert(panel.mesh.surface_get_array_index_len(0) == 24)
+			rear_stripes += 1
+	assert(rear_stripes == 2)
 	game.lights_on = false
 	game._toggle_lights()
 	game._update_emergency_lights()

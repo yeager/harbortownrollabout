@@ -1,0 +1,5 @@
+# Right pannier, Blender axes, metres. Mirror across X for the left side.
+# Keep the latch rail flat. Roll the crown away from the top case rack.
+def ring(z,inner,outer,front,back,r) = [(cx+r*cos(a),cy+r*sin(a),z) for (cx,cy,k) in [(outer-r,back-r,0),(inner+r,back-r,1),(inner+r,front+r,2),(outer-r,front+r,3)] for a in [pi*(k+i/3)/2 for i in range(4)]]
+Tub = loft([ring(.674,.218,.348,.473,.804,.040),ring(.678,.201,.368,.452,.828,.050),ring(.695,.183,.384,.434,.848,.058),ring(.735,.172,.396,.418,.862,.062),ring(.767,.170,.399,.414,.866,.056),ring(.770,.172,.397,.416,.864,.054)])
+Cover = loft([ring(.770,.175,.394,.419,.861,.051),ring(.774,.172,.398,.414,.866,.046),ring(.786,.172,.399,.412,.868,.043),ring(.912,.186,.399,.412,.868,.043),ring(.930,.188,.395,.417,.863,.041),ring(.935,.188,.400,.412,.868,.044),ring(.943,.188,.400,.412,.868,.045),ring(.960,.193,.394,.418,.862,.049),ring(.978,.208,.377,.435,.845,.056),ring(.990,.225,.353,.459,.821,.056),ring(.995,.245,.320,.498,.782,.035)])

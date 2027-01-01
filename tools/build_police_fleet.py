@@ -1,7 +1,10 @@
 """Build the parked police minibus and motorcycle from editable meshes."""
 from math import cos, pi, sin, sqrt, tau
 from pathlib import Path
+import json
+import subprocess
 import sys
+import tempfile
 
 import bmesh
 import bpy
@@ -494,6 +497,51 @@ def motorcycle_mirror(side, housing, steel):
     ], steel, None, unwrap=True)
 
 
+def panniers(black, white, blue, lime):
+    with tempfile.TemporaryDirectory() as work:
+        path = Path(work) / "cases.obj"
+        result = subprocess.check_output([
+            "bob", "eval", "--full", "--scene", "--out", path,
+            Path(__file__).with_name("patrol_pannier.bob")
+        ], text=True)
+        parts = json.loads(result)["parts"]
+        assert set(parts) == {"Tub", "Cover"}
+        for part in parts.values():
+            assert part["watertight"] and part["components"] == 1 and part["volume"] > 0
+        bpy.ops.wm.obj_import(filepath=str(path), forward_axis="Y", up_axis="Z")
+
+    for key, name, finish in [("Tub", "Side pannier", black), ("Cover", "Pannier lid", white)]:
+        right = bpy.data.objects[key]
+        right.name = right.data.name = name
+        right.data.materials.append(finish)
+        for face in right.data.polygons:
+            face.use_smooth = len(face.vertices) == 4
+        left = right.copy()
+        left.data = right.data.copy()
+        for vertex in left.data.vertices:
+            vertex.co.x *= -1
+        left.data.flip_normals()
+        bpy.context.collection.objects.link(left)
+
+    # Thin film on the flat sides. Leave room for both latch bases above it.
+    for side in (-1, 1):
+        for y, finish in [(.548, blue), (.722, lime)]:
+            points = [(side*.4005, y+dy, .842+dz) for dy, dz in [
+                (-.072,-.054),(.072,-.054),(.080,-.046),(.080,.046),
+                (.072,.054),(-.072,.054),(-.080,.046),(-.080,-.046),
+            ]]
+            faces = [tuple(range(8))[::side]]
+            if finish == blue:
+                # Continue the blue band across the rear face.
+                points.extend([(side*x, .8695, z) for x, z in
+                               [(.232,.806),(.232,.878),(.353,.878),(.353,.806)]])
+                faces.append(tuple(range(8, 12))[::side])
+            mesh = bpy.data.meshes.new("Pannier reflective panel")
+            mesh.from_pydata(points, [], faces)
+            mesh.materials.append(finish)
+            bpy.context.collection.objects.link(bpy.data.objects.new(mesh.name, mesh))
+
+
 def motorcycle():
     def box(name, location, dimensions, finish, bevel):
         # Keep a flat strip between bevels even on thin lenses.
@@ -501,6 +549,7 @@ def motorcycle():
                     bevel_segments=2 if min(dimensions) < .032 else 3)
 
     white, blue, lime, glass, black, steel, beacon, red = palette()
+    panniers(black, white, blue, lime)
     rotor_steel = material("Satin machined brake steel", (.39,.41,.42), .78,.32)
     groove_finish = material("Tyre tread groove", (.008,.010,.012), .0,.83)
     for y, radius, width in [(-.79,.357,.128),(.77,.325,.159)]:
@@ -712,9 +761,7 @@ def motorcycle():
         tube("Crash protection bar", [(side*.11,-.23,.46),(side*.33,-.18,.48),
                                      (side*.37,.12,.58),(side*.29,.20,.71)], .020, steel)
         motorcycle_mirror(side, black, steel)
-        box("Side pannier", (side*.274,.64,.829), (.248,.454,.31), black, .047)
-        box("Pannier lid", (side*.274,.64,.954), (.254,.459,.080), black, .029)
-        box("Pannier lid seal", (side*.397,.64,.930), (.012,.387,.010), steel, .004)
+        box("Pannier lid seal", (side*.397,.64,.930), (.012,.358,.010), black, .004)
         for y in (.492,.788):
             box("Pannier latch base", (side*.401,y,.934), (.023,.049,.054), black, .008)
             box("Pannier latch lever", (side*.415,y,.935), (.011,.034,.036), steel, .005)
@@ -739,8 +786,6 @@ def motorcycle():
             profile_loft("Pannier cradle saddle",saddle,steel,None,unwrap=True)
             cylinder("Pannier saddle screw",(side*.318,y,.668),
                      .009,.008,steel,True,6)
-        for shift, finish in [(-.106,blue),(.068,lime)]:
-            box("Pannier reflective panel", (side*.399,.65+shift,.847), (.016,.161,.132), finish, .007)
         box("Warning light fairing bracket", (side*.214,-.623,1.047),
              (.074,.063,.050), black, .009)
         box("Side warning light housing", (side*.225,-.654,1.072),
