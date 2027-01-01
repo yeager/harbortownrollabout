@@ -1888,6 +1888,7 @@ func check_driving(game) -> void:
 			assert((finish.get_shader_parameter("tourer") == true) == tourer)
 			assert((finish.get_shader_parameter("orange_registration") == true) == fastback)
 			if fastback:
+				assert(finish.get_shader_parameter("skyline") == preload("res://environment/portland_landing_pad.exr"))
 				var registration := finish.get_shader_parameter("registration_plate") as Texture2D
 				assert(registration == preload("res://art/fastback_plate.svg") and registration.get_image().has_mipmaps())
 			if tourer:

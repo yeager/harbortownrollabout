@@ -173,6 +173,31 @@ void fragment() {
 	if (orange_registration && tint.a == 0.0) {
 		// The separate rear lamp surrounds leave a narrower opening than the bumper.
 		vec3 point = origin + local * span;
+		// Follow the wrapped windscreen between the scuttle and roof seals.
+		if (point.y > .97 && point.y < 1.36 && point.z < -.18 && point.z > -.83) {
+			float width = abs(point.x);
+			float bottom = point.y-.984-.048*width*width;
+			float top = 1.343-.08*width*width-point.y;
+			float side_edge = .628-.24*(point.y-1.0)-width;
+			float edge = min(min(bottom,top),side_edge);
+			vec3 rgb = OUTPUT_IS_SRGB ? base : sqrt(base);
+			float pane = smoothstep(.001,.015,edge)*(1.0-smoothstep(.04,.16,rgb.r-rgb.b));
+			pane *= 1.0-smoothstep(.045,.082,abs(point.z+.59-1.12*(point.y-1.14)-.65*width*width));
+			if (pane > 0.0) {
+				vec3 curve = vec3(1.3*point.x,1.12+.42*(point.y-1.14),-1.0);
+				vec3 normal = normalize(mat3(MODEL_MATRIX)*curve);
+				vec3 ray = reflect(mat3(INV_VIEW_MATRIX)*-VIEW,normal);
+				vec2 uv = vec2(atan(ray.x,-ray.z)/TAU+.5,acos(clamp(ray.y,-1.0,1.0))/PI);
+				vec3 sky = textureLod(skyline,uv,0.0).rgb;
+				vec3 glass = vec3(.009,.021,.027)+.19*sky/(1.0+sky);
+				glass *= (.52+.48*smoothstep(.02,.23,bottom))*(.55+.45*smoothstep(.032,.045,top));
+				ALBEDO = mix(ALBEDO,OUTPUT_IS_SRGB ? sqrt(glass) : glass,pane);
+				ROUGHNESS = mix(ROUGHNESS,.32,pane);
+				METALLIC *= 1.0-pane;
+				NORMAL_MAP_DEPTH *= 1.0-pane;
+				NORMAL = normalize(mix(NORMAL,mat3(VIEW_MATRIX)*normal,pane));
+			}
+		}
 		bool tail = point.z > 2.05;
 		vec2 center = tail ? vec2(.0108, .633) : vec2(.009, .412);
 		vec2 delta = point.xy - center;
@@ -771,6 +796,63 @@ void fragment() {
 			if (lamps.z*side > 0.0) {
 				EMISSION = vec3(2.6,.67,.012)*glass*(.5+.5*focus+.1*ribs);
 			}
+		}
+	} else if (orange_registration && local.z < .15) {
+		// The lamp bottoms and bonnet define the taper of the grille.
+		vec3 p = origin + local * span;
+		float across = abs(p.x);
+		if (p.z < -1.86 && across < .71 && p.y > .524 && p.y < .684) {
+			float h = (p.y-.604)/.08;
+			float pixel = clamp(max((abs(dx.x)+abs(dy.x))*span.x,(abs(dx.y)+abs(dy.y))*span.y),.001,.025);
+			float border = .284+.020*h;
+			vec3 rgb = vec3(.05);
+			float metal = .04;
+			if (across < border) {
+				// Three narrow side vents frame the divided centre intake.
+				float inset = border-across;
+				float rail = min(inset, .08*(1.0-abs(h)));
+				float vents = abs(fract((inset-.008)/.029)-.5)*.029;
+				float slot = smoothstep(.001,.004, .0145-vents);
+				float centre = smoothstep(.094,.102,inset);
+				float seam = min(abs(inset-.098),abs(h-.18)*.08);
+				vec2 cell = abs(fract((p.xy-vec2(0.0,.62))/vec2(.035,.015))-.5);
+				float grid = 1.0-smoothstep(.0,.15,.5-max(cell.x,cell.y));
+				float shadow = .047+.16*grid*(1.0-smoothstep(.002,.009,pixel));
+				float chrome = mix(1.0-slot,0.0,centre);
+				chrome = max(chrome,1.0-smoothstep(.004,.004+pixel,rail));
+				if (inset > .094) {
+					chrome = max(chrome,1.0-smoothstep(.004,.004+pixel,seam));
+				}
+				rgb = mix(vec3(h > .18 && inset > .10 ? shadow : .04),vec3(1.04,1.06,1.09),chrome);
+				metal = .28*chrome;
+			} else if (across < .602) {
+				float edge = min(min(across-border,.602-across),.08*(1.0-abs(h)));
+				float glass = smoothstep(.006,.006+pixel,edge);
+				vec2 uv = vec2((across-.466)/.122,h);
+				float ribs = cos(uv.x*55.0)*(1.0-smoothstep(.003,.009,pixel));
+				float reflector = max(0.0,1.0-dot(uv,uv));
+				float band = 1.0-smoothstep(.04,.18,abs(abs(h)-.45));
+				float frame = 1.0-smoothstep(.017,.017+pixel,abs(edge-.019));
+				float shine = .59-.11*h+.09*ribs+.16*band+.24*reflector+.20*frame;
+				rgb = mix(rgb,vec3(.92,.97,1.0)*shine,glass);
+				EMISSION = vec3(1.0,.94,.82)*front_beam*glass*(.10+.47*reflector*reflector+.035*ribs);
+			} else {
+				// The amber upper lens wraps around the wing above a clear lower lens.
+				float edge = min(min(across-.602, -1.86-p.z),.08*(1.0-abs(h)));
+				float glass = smoothstep(.005,.005+pixel,min(edge,abs(h)*.08));
+				float ribs = .075*cos(h*40.0)*(1.0-smoothstep(.003,.009,pixel));
+				vec3 lens = h > 0.0 ? vec3(.98,.55,.09) : vec3(.77,.80,.83);
+				rgb = mix(rgb,lens*(.94+ribs),glass);
+				if (lamps.z*side > 0.0 && h > 0.0) {
+					EMISSION = vec3(2.6,.76,.018)*glass*(.92+ribs);
+				}
+			}
+			ALBEDO = OUTPUT_IS_SRGB ? rgb : rgb*rgb;
+			METALLIC = metal;
+			ROUGHNESS = .28;
+			NORMAL_MAP_DEPTH = 0.0;
+			float corner = smoothstep(.59,.71,across);
+			NORMAL = normalize(mat3(VIEW_MATRIX)*mat3(MODEL_MATRIX)*vec3(sign(side)*(.18+corner*1.6),.08*h,-1.0));
 		}
 	} else if (!pickup_lamps && !blue_coupe && local.z < 0.4) {
 		float lateral = abs(side-front_offset);
