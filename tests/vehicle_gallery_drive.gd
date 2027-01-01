@@ -1790,6 +1790,22 @@ func check_driving(game) -> void:
 					assert(not points.is_empty())
 					for point in points:
 						assert(AABB(Vector3(-1.25, 1.61, -.83), Vector3(.38, .79, 1.23)).has_point(point))
+			var tourer := local_keys[run_index] == "red"
+			assert((finish.get_shader_parameter("tourer") == true) == tourer)
+			assert((finish.get_shader_parameter("orange_registration") == true) == fastback)
+			if fastback:
+				var registration := finish.get_shader_parameter("registration_plate") as Texture2D
+				assert(registration == preload("res://art/plate_049.svg") and registration.get_image().has_mipmaps())
+			if tourer:
+				assert(finish.get_shader_parameter("skyline") == preload("res://environment/portland_landing_pad.exr"))
+				var cluster := game.local_bodies.shell.find_child("Rear light clusters", true, false) as MeshInstance3D
+				if cluster:
+					var carrier: int = cluster.mesh.surface_find_by_name("black")
+					assert(carrier >= 0)
+					var plate := cluster.get_active_material(carrier) as ShaderMaterial
+					assert(plate.shader == preload("res://scripts/tourer_plate.gdshader"))
+					assert(plate.get_shader_parameter("registration_plate") == preload("res://art/grand_tourer_plate.svg"))
+					assert(plate not in game.local_bodies.lens_finishes)
 			var panels := finish.get_shader_parameter("service_panel") as Texture2D
 			if (finish.get_shader_parameter("roadside") == true) != roadside or (panels != null) != (roadside or pumper or medical_van):
 				printerr("Incorrect service panels on ", tile.text)

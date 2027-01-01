@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="544" height="134" viewBox="0 0 544 134">
+  <rect x="10" y="10" width="524" height="114" rx="10" fill="#14191c"/>
+  <rect x="12" y="12" width="520" height="110" rx="9" fill="#b9c3c6"/>
+  <rect x="15" y="15" width="514" height="104" rx="7" fill="#f3f5ef" stroke="#1c252c" stroke-width="2"/>
+  <path d="M22 17h36v100H22q-5 0-5-5V22q0-5 5-5" fill="#16479c"/>
+  <circle cx="37" cy="42" r="13" fill="none" stroke="#ffdf53" stroke-width="3.5" stroke-dasharray="3.4 3.4"/>
+  <path d="M44 79q-2-4-7-4c-9 0-10 10-1 12l3 1c10 2 7 13-2 13q-6 0-8-5" fill="none" stroke="white" stroke-width="4"/>
+  <!-- HBR 084, drawn as paths to keep the stamped shapes independent of fonts. -->
+  <g transform="translate(104 31)" stroke="#141a20" stroke-width="11" fill="none">
+    <path d="M0 0v72M39 0v72M0 35h39"/>
+    <path d="M67 5.5h23q14 0 14 15 0 14-14 14H67V5.5M90 34.5q16 0 16 16 0 16-16 16H67V34.5M133 72V5.5h23q14 0 14 16t-14 16h-23m20 0L172 72"/>
+    <rect x="231" y="5.5" width="37" height="61" rx="14"/>
+    <rect x="296" y="5.5" width="36" height="29" rx="13"/>
+    <rect x="294" y="34.5" width="40" height="32" rx="14"/>
+    <path d="M390 72V1M383 3l-26 43v3h46"/>
+  </g>
+  <g fill="#69747a" stroke="#c3c9cc" stroke-width="2">
+    <circle cx="76" cy="67" r="5"/><circle cx="516" cy="67" r="5"/>
+  </g>
+</svg>

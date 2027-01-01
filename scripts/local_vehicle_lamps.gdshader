@@ -12,6 +12,9 @@ uniform vec4 rear_reverse;
 uniform vec4 rear_frame = vec4(0.0);
 uniform bool classic_enamel;
 uniform bool conversion_van;
+uniform bool tourer;
+uniform bool orange_registration;
+uniform sampler2D registration_plate : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D skyline : source_color, filter_linear, repeat_enable;
 uniform bool blue_coupe;
 uniform bool round_tail_pair;
@@ -138,6 +141,27 @@ void fragment() {
 	// fragments skip the texture lookup or mirror a section of lettering.
 	vec3 dx = dFdx(local);
 	vec3 dy = dFdy(local);
+	if (orange_registration && tint.a == 0.0) {
+		// The separate rear lamp surrounds leave a narrower opening than the bumper.
+		vec3 point = origin + local * span;
+		bool tail = point.z > 2.05;
+		vec2 center = tail ? vec2(.0108, .633) : vec2(.009, .412);
+		vec2 delta = point.xy - center;
+		if ((tail || point.z < -2.175) && abs(delta.x) < .252 && abs(delta.y) < .061) {
+			vec2 scale = vec2(tail ? 1.0 : -1.0, -1.0) / (tail ? vec2(.419,.089) : vec2(.452,.096));
+			vec2 uv = delta * scale + .5;
+			vec2 slope = scale * span.xy;
+			vec3 trim = OUTPUT_IS_SRGB ? vec3(.098, .129, .169) : vec3(.0097, .0152, .0242);
+			ALBEDO = any(greaterThan(abs(uv - .5), vec2(.5))) ? trim
+					: textureGrad(registration_plate, uv, dx.xy * slope, dy.xy * slope).rgb;
+			ROUGHNESS = .40;
+			METALLIC = .04;
+			NORMAL_MAP_DEPTH = 0.0;
+			vec3 outward = vec3(0.0, .1, tail ? 1.0 : -1.0);
+			NORMAL = normalize(mat3(VIEW_MATRIX * MODEL_MATRIX) * outward);
+		}
+	}
+
 	if (medical_van && x > 0.705) {
 		// Side elevation at 100 px/m, measured from road level.
 		vec2 p = vec2(480.0,300.0) - (origin.zy + local.zy * span.zy) * 100.0;
@@ -239,6 +263,44 @@ void fragment() {
 			ROUGHNESS = mix(ROUGHNESS, 0.38, pane);
 		}
 	}
+	if (tourer && local.y > 0.62 && local.z > 0.32 && local.z < 0.91) {
+		// Isolate neutral baked sky inside the black seals.
+		float y = local.y;
+		float z = local.z;
+		bool front = z < .51 && x < .776 - .71 * (y-.64);
+		bool rear = z > .71 && x < .673 - .43 * (y-.71);
+		bool flank = !front && !rear && x > .766 - .74 * (y-.62) && z > .405 && z < .79;
+		float edge = front ? min(z - (.329+.054*x*x), .47+.044*x*x-z)
+				: rear ? min(z - (.742-.014*x*x), .899-.052*x*x-.14*pow(max(x-.49,0.0),2.0)-z)
+				: min(y - (.636+.15*(z-.48)), .942-y);
+		vec3 rgb = OUTPUT_IS_SRGB ? base : sqrt(base);
+		float pane = smoothstep(.12, .29, rgb.g) * (1.0-smoothstep(.04,.14,abs(rgb.r-rgb.g)));
+		pane *= smoothstep(-.002,.001,edge);
+		if ((front || rear || flank) && pane > 0.0) {
+			vec3 plane = front ? vec3(.34*side, 1.94,-1.0)
+					: rear ? vec3(.24*side, 2.45, 1.0) : vec3(sign(side), .55, (z-.59)*1.3);
+			vec3 normal = normalize(mat3(MODEL_MATRIX) * plane);
+			vec3 ray = reflect(mat3(INV_VIEW_MATRIX) * -VIEW, normal);
+			vec2 uv = vec2(atan(ray.x, -ray.z) / TAU + 0.5, acos(clamp(ray.y, -1.0, 1.0)) / PI);
+			vec3 sky = textureLod(skyline, uv, 0.0).rgb;
+			vec3 glass = vec3(.005,.017,.024) + sky/(1.0+sky)*.11 + .019*rgb.g*rgb.g;
+			glass *= .41 + .62*smoothstep(.68,.92,y);
+			if (rear) {
+				// Fade the heating filaments before they alias.
+				float line = abs(fract((y-.7+.026*x*x)*52.)-.5);
+				float coverage = 1.0-smoothstep(.08,.38,52.*(abs(dx.y)+abs(dy.y)));
+				glass += vec3(.024,.014,.006) * (1.0-smoothstep(.018,.1,line)) * coverage;
+			}
+			if (!flank) glass *= .20+.80*smoothstep(.002,.006,edge);
+			ALBEDO = mix(ALBEDO, OUTPUT_IS_SRGB ? sqrt(glass) : glass, pane);
+			NORMAL = normalize(mix(NORMAL, mat3(VIEW_MATRIX) * normal, pane));
+			ROUGHNESS = mix(ROUGHNESS, .38, pane);
+			SPECULAR = mix(SPECULAR, .085, pane);
+			METALLIC *= 1.0-pane;
+			NORMAL_MAP_DEPTH *= 1.0-pane;
+		}
+	}
+
 	if (conversion_van) {
 		// Isolate neutral glazing from the brown stripe and cream door panels.
 		bool doors = local.z > 0.94 && x < 0.56 && local.y > 0.57 && local.y < 0.91;

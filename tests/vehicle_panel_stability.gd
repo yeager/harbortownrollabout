@@ -8,6 +8,7 @@ const VIEWS := [
 ]
 const PANELS := {
 	"medkl": "medical_van", "redg9": "pumper", "redx9": "roadside", "rallyec": "rally_livery",
+	"orange": "orange_registration", "red": "tourer",
 }
 
 func _initialize() -> void:
@@ -46,7 +47,7 @@ func run() -> void:
 		var mesh := scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
 		var finish := Bodies._body_finish(key, mesh, mesh.get_active_material(0))
 		assert(finish.get_shader_parameter(PANELS[key]) == true)
-		var panel := "rally_panel" if key == "rallyec" else "service_panel"
+		var panel: String = {"rallyec": "rally_panel", "orange": "registration_plate", "red": "skyline"}.get(key, "service_panel")
 		assert(finish.get_shader_parameter(panel) is Texture2D)
 		mesh.set_surface_override_material(0, finish)
 		var bounds := mesh.global_transform * mesh.get_aabb()

@@ -751,6 +751,13 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 			panel.lod_bias = 128.0
 		for surface in panel.mesh.get_surface_count():
 			var glass := panel.get_active_material(surface) as StandardMaterial3D
+			if key == "red" and panel.mesh.surface_get_name(surface) == "black":
+				# This is the centre plate carrier, separate from the live lamps.
+				var plate := ShaderMaterial.new()
+				plate.shader = preload("res://scripts/tourer_plate.gdshader")
+				plate.set_shader_parameter("registration_plate", preload("res://art/grand_tourer_plate.svg"))
+				panel.set_surface_override_material(surface, plate)
+				continue
 			if not glass or glass.albedo_color.r < .10:
 				continue
 			var lens := finish.duplicate() as ShaderMaterial
@@ -1083,8 +1090,14 @@ static func _body_finish(key: String, mesh: MeshInstance3D, mat: StandardMateria
 	elif key == "redx9":
 		coating.set_shader_parameter("roadside", true)
 		coating.set_shader_parameter("service_panel", preload("res://art/roadside_panels.svg"))
+	if key == "orange" and mesh.name == &"Orange fastback":
+		coating.set_shader_parameter("orange_registration", true)
+		coating.set_shader_parameter("registration_plate", preload("res://art/plate_049.svg"))
+	if key == "red":
+		coating.set_shader_parameter("tourer", true)
 	if conversion_van:
 		coating.set_shader_parameter("conversion_van", true)
+	if conversion_van or key == "red":
 		coating.set_shader_parameter("skyline", load("res://environment/portland_landing_pad.exr"))
 	coating.set_shader_parameter("blue_coupe",key=="muscleb")
 	coating.set_shader_parameter("black_coupe",key=="muscleh")
