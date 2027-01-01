@@ -14,13 +14,14 @@ var parts: Array[MeshInstance3D] = []
 var unit: Node3D
 var turn: Tween
 var rams: Array[MeshInstance3D] = []
+var last_steering_angle := INF
 
 func _ready() -> void:
 	for front in [true, false]:
 		unit = Node3D.new()
 		unit.name = "Tractor" if front else "PassengerCabinPivot"
 		add_child(unit)
-		var key := "rescue/v4/" + str(front)
+		var key := "rescue/v5/" + str(front)
 		var belt := Belt.new()
 		belt.name = "Belts"
 		belt.position.z = -1.84 if front else 1.84
@@ -56,9 +57,24 @@ func _ready() -> void:
 			tube.radial_segments = 12
 			rams.append(_piece(tube,Vector3.ZERO,RUBBER if barrel else STEEL))
 	parts.clear()
+	# Project in object space after batching. Pressed rims and roofs have no UVs.
+	for color in [PAINT, STEEL, RUBBER]:
+		if not finishes.has(color): continue
+		var mat: StandardMaterial3D = finishes[color]
+		var finish := "paint" if color == PAINT else ("brushed" if color == STEEL else "rubber")
+		preload("res://art/surfaces/model_finish.gd").apply_microfinish(mat, finish)
+		mat.normal_texture = mat.detail_normal
+		mat.normal_enabled = true
+		mat.normal_scale = .24 if color == PAINT else .36
+		mat.uv1_triplanar = true
+		mat.uv1_scale = Vector3.ONE * 4.0
 	_steer(0)
 
 func _steer(angle: float) -> void:
+	# The pivot and hydraulic anchors are local to the carrier. Driving moves their parent.
+	if angle == last_steering_angle:
+		return
+	last_steering_angle = angle
 	$PassengerCabinPivot.rotation.y = angle
 	for i in 2:
 		var x := -.39 if i == 0 else .39
@@ -140,13 +156,19 @@ func _pin(p: Vector3, radius: float, length: float, color: Color, axis := Vector
 func _track(x: float, z: float) -> void:
 	var side := signf(x)
 	_box(Vector3(x,.41,z), Vector3(.35,.25,2.52), STEEL)
+	var cap := CylinderMesh.new()
+	cap.top_radius = .034
+	cap.bottom_radius = .034
+	cap.height = .018
+	cap.radial_segments = 8
+	cap.rings = 0
+	cap.cap_bottom = false
 	for i in 6:
 		var end := i == 0 or i == 5
 		var hub := Vector3(x,.413 if end else .266,z+(i-2.5)*.49)
 		_pin(hub,.194,.48,RUBBER)
-		_pin(hub+Vector3.RIGHT*side*.245,.148,.026,STEEL)
-		_pin(hub+Vector3.RIGHT*side*.267,.094,.035,RUBBER)
-		_pin(hub+Vector3.RIGHT*side*.289,.052,.025,STEEL)
+		_piece(preload("res://vehicles/tracked_rim.obj"),hub,PAINT).rotation.y = side * PI * .5
+		_piece(cap,hub+Vector3.RIGHT*side*.293,STEEL).rotation.z = -side * PI * .5
 	# Tangent runs and curved returns share one belt profile. Local +Y points out.
 	var path := Belt.profile()
 	for i in path.size():

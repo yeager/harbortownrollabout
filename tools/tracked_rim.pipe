@@ -1,0 +1,5 @@
+# Pressed olive road wheel. Local +Z points out, distances in metres from the axle centre.
+Dish = revolve([
+    (0,.234), (.151,.234), (.151,.259), (.122,.259),
+    (.073,.246), (.051,.287), (0,.287)
+],segs=16) | smooth(angle=38)

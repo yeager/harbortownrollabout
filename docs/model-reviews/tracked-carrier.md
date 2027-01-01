@@ -43,3 +43,21 @@ Run `godot-4.8 --headless --verbose --script res://tests/sickla_audio_close.gd` 
 ## Olive green
 
 [Four current district views](../verification/carrier-olive.jpg) show the olive finish on both bodies, roofs and rear hatch. The [BV 206 personnel carrier photographs](https://www.modsurplus.com/index.php/search-by-description/50392-hagglund-bv206-personnel-carrier) informed the subdued paint and contrast with black tracks and seals. The chosen sRGB shade #697343 and roughness 0.76 approximate the finish under district lighting. The white stripes were removed. The headlamps, tail lights and amber beacon retain their original colors.
+
+## Pressed road wheels
+
+The [BV 206 wheel photographs](https://www.retrade.eu/en/aitem/437287/5x_Road_wheels_for_H%C3%A4gglunds_BV206) show recessed olive rims surrounded by black rubber. Each of the 24 wheels now has a pressed dish and steel axle cap. Rebuild with `bob eval --full --out vehicles/tracked_rim.obj tools/tracked_rim.pipe` using Bob 1.3.1. The imported dish has 160 triangles. The two shells together grew from 22,404 to 22,596 triangles. Object-space grain and roughness cover the painted panels, rubber and steel. Only steel receives a metallic map.
+
+[Before on the left and after on the right](../verification/tracked-rim.jpg). Reviewed nine fixed 960 × 760 Linux Compatibility views with llvmpipe, including two articulated views. Draw counts matched in every pair. The distant front three-quarter view submitted 3,312 extra primitives and the other eight added 384 each. The material and likeness estimates rise from 60 to 65. The rims still lack the perforations in the reference, the suspension is simplified and the cab lacks an operator. The tracks move but the symmetric wheel faces remain fixed.
+
+The carrier now skips unchanged pivot and hydraulic transforms and avoids querying the same blocked footprint twice. Against e9546ab0, all 1,143 steps matched exactly for movement result, both poses, speed, bend, four ram transforms, belt distances and phases and motor playback state. The district menu test completed two visits and the graphical belt test passed all 1,024 phase pairs.
+
+Linux headless NG 26443087b on CPU 4, 60 Hz simulation. Each tuple gives ticks, throttle and steering. Times are median microseconds per step including one reset and park per replay. Each block contains ten replays. The first run used ABBA BAAB twice and the second reversed A and B. A is the original. The harness yielded for 50 ms outside each timed block so audio could drain. Earlier uninterrupted runs stalled at teardown and were excluded.
+
+| Inputs | A → B | Reversed order, A → B |
+|---|---:|---:|
+| (90,1,0) (45,1,1) (240,1,0) (90,-1,0) | 7.14 → 5.64 | 6.23 → 5.65 |
+| (48,1,0) (145,1,-1) (50,1,1) (90,-1,0.3) (30,0,0) | 6.78 → 5.57 | 6.50 → 5.66 |
+| (80,1,0) (85,1,0.1) (90,0,0) (60,-1,-1) | 7.30 → 5.27 | 6.69 → 5.53 |
+
+These measurements cover local driving CPU time only. GPU cost, whole-game frame rate and Windows performance remain unmeasured for this change.

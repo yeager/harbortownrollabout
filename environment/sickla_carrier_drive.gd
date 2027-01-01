@@ -66,11 +66,13 @@ func drive(throttle: float, steer: float, delta: float) -> bool:
 	var yaw := -step*sin(next*.5)/ARM
 	var pin: Vector3 = vehicle.position + Vector3.FORWARD.rotated(Vector3.UP,heading+yaw*.5)*step
 	if not _clear(pin,heading+yaw,next*.5):
-		# Allow backing out even if centering the rear section would hit the kerb.
-		next = bend
-		yaw = -step*sin(bend*.5)/ARM
-		pin = vehicle.position + Vector3.FORWARD.rotated(Vector3.UP,heading+yaw*.5)*step
-		if not _clear(pin,heading+yaw,bend*.5):
+		# Retry at the previous bend only when that gives a different footprint.
+		var retry := next != bend
+		if retry:
+			next = bend
+			yaw = -step*sin(bend*.5)/ARM
+			pin = vehicle.position + Vector3.FORWARD.rotated(Vector3.UP,heading+yaw*.5)*step
+		if not retry or not _clear(pin,heading+yaw,bend*.5):
 			speed = 0
 			motor.stop()
 			return false

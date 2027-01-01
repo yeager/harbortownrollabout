@@ -170,11 +170,18 @@ func run() -> void:
 			assert(absf(low) < .001)
 			assert(shell.mesh.has_meta("fixed_vehicle_lods"))
 			var panes := 0
+			var mapped := 0
 			for surface in shell.mesh.get_surface_count():
 				var finish := shell.get_active_material(surface) as StandardMaterial3D
+				if finish.albedo_color in [rescue.PAINT, rescue.STEEL, rescue.RUBBER]:
+					assert(finish.uv1_triplanar and finish.normal_enabled and finish.normal_texture)
+					assert(finish.roughness_texture)
+					assert((finish.metallic_texture != null) == (finish.albedo_color == rescue.STEEL))
+					mapped += 1
 				if finish.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA:
 					assert(finish.albedo_color.a > 0 and finish.albedo_color.a < 1)
 					panes += int(shell.mesh.surface_get_arrays(surface)[Mesh.ARRAY_INDEX].size() / 6)
+			assert(mapped == 3)
 			assert(panes == 10)
 		for angle in [-18,0,18]:
 			rescue._steer(deg_to_rad(angle))
