@@ -134,6 +134,10 @@ void fragment() {
 			METALLIC *= 1.0 - mask;
 		}
 	}
+	// Projected markings need a stable mip footprint even where neighbouring
+	// fragments skip the texture lookup or mirror a section of lettering.
+	vec3 dx = dFdx(local);
+	vec3 dy = dFdy(local);
 	if (medical_van && x > 0.705) {
 		// Side elevation at 100 px/m, measured from road level.
 		vec2 p = vec2(480.0,300.0) - (origin.zy + local.zy * span.zy) * 100.0;
@@ -147,7 +151,9 @@ void fragment() {
 				p.x = 1373.0-p.x;
 			}
 		}
-		vec4 mark = texture(service_panel, (p - vec2(160.0,140.0))/vec2(600.0,120.0));
+		vec2 uv_scale = span.zy * -100.0 / vec2(600.0,120.0);
+		vec4 mark = textureGrad(service_panel, (p - vec2(160.0,140.0))/vec2(600.0,120.0),
+				dx.zy * uv_scale, dy.zy * uv_scale);
 		float coverage = mark.a * (1.0-hardware) * (1.0-smoothstep(0.71,0.94,abs(rear_facing)));
 		// Blend the edges of the film into the body above and below the stripe.
 		float margin = min(smoothstep(150.0,156.0,p.y),1.0-smoothstep(240.0,246.0,p.y));
@@ -169,7 +175,9 @@ void fragment() {
 				p.x = 1606.0 - p.x;
 			}
 		}
-		vec4 mark = texture(service_panel, (p - vec2(96.0,64.0))/vec2(768.0,224.0));
+		vec2 uv_scale = span.zy * vec2(100.0,-100.0) / vec2(768.0,224.0);
+		vec4 mark = textureGrad(service_panel, (p - vec2(96.0,64.0))/vec2(768.0,224.0),
+				dx.zy * uv_scale, dy.zy * uv_scale);
 		mark.a *= 1.0-smoothstep(0.52,0.86,abs(rear_facing));
 		ALBEDO = mix(ALBEDO,mark.rgb,mark.a);
 		METALLIC *= 1.0-mark.a;
@@ -183,7 +191,9 @@ void fragment() {
 			if (side < 0.0 && p.x > 487.0 && p.x < 585.0 && p.y > 134.0 && p.y < 214.0) {
 				p.x = 1072.0 - p.x;
 			}
-			vec4 mark = texture(rally_panel, (p + vec2(-80.0,240.0))/vec2(800.0,512.0));
+			vec2 uv_scale = span.zy * -200.0 / vec2(800.0,512.0);
+			vec4 mark = textureGrad(rally_panel, (p + vec2(-80.0,240.0))/vec2(800.0,512.0),
+					dx.zy * uv_scale, dy.zy * uv_scale);
 			mark.a *= 1.0-smoothstep(0.52,0.83,abs(rear_facing));
 			mark.rgb *= vec3(0.88,0.87,0.85);
 			ALBEDO = mix(ALBEDO, mark.rgb, mark.a);
@@ -273,7 +283,9 @@ void fragment() {
 	if (local.z > rear_depth) {
 		// Project the competition panel onto the existing wing support.
 		if (rally_livery && rear_facing > 0.3 && local.z > 0.94 && local.y > 0.62 && local.y < 0.88 && abs(side) < 0.65) {
-			vec4 mark = texture(rally_panel, vec2(local.x, (1.0-local.y)*600.0/512.0));
+			vec2 uv_scale = vec2(1.0, -600.0/512.0);
+			vec4 mark = textureGrad(rally_panel, vec2(local.x, (1.0-local.y)*600.0/512.0),
+					dx.xy * uv_scale, dy.xy * uv_scale);
 			ALBEDO = mix(ALBEDO, mark.rgb, mark.a);
 			ROUGHNESS = mix(ROUGHNESS, 0.39, mark.a);
 			NORMAL_MAP_DEPTH *= 1.0-mark.a;
@@ -399,7 +411,8 @@ void fragment() {
 		if (cab || header) {
 			vec2 pixel = vec2(280.0 + (front ? -side : side)*275.5, 310.0+(0.5-local.y)*595.17);
 			vec2 uv = (pixel + vec2(0.0, front ? 0.0 : 350.0))/560.0;
-			vec4 mark = texture(service_panel, uv);
+			vec2 uv_scale = vec2(front ? -551.0 : 551.0, -595.17) / 560.0;
+			vec4 mark = textureGrad(service_panel, uv, dx.xy * uv_scale, dy.xy * uv_scale);
 			ALBEDO = mix(ALBEDO, mark.rgb, mark.a);
 			NORMAL_MAP_DEPTH *= 1.0-mark.a;
 			ROUGHNESS = mix(ROUGHNESS,0.38,mark.a);

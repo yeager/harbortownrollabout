@@ -735,20 +735,11 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 		finish.set_shader_parameter("fitted_suv", fitted_suv)
 	if patrol_variant and not fitted_suv:
 		seat_adjustment = -.25
-	if key == "medkl":
-		finish.set_shader_parameter("medical_van", true)
-		finish.set_shader_parameter("service_panel", preload("res://art/ambulance_checks.svg"))
-	elif key == "redg9":
-		finish.set_shader_parameter("pumper",true)
-		finish.set_shader_parameter("service_panel",preload("res://art/pumper_sides.svg"))
-	elif key == "redx9":
-		if mesh.name == &"Roadside carrier" and mesh.mesh.get_surface_count() == 2:
-			var board := ShaderMaterial.new()
-			board.shader = preload("res://scripts/roadside_board.gdshader")
-			mesh.set_surface_override_material(1, board)
-			lens_finishes.append(board)
-		finish.set_shader_parameter("roadside",true)
-		finish.set_shader_parameter("service_panel",preload("res://art/roadside_panels.svg"))
+	if key == "redx9" and mesh.name == &"Roadside carrier" and mesh.mesh.get_surface_count() == 2:
+		var board := ShaderMaterial.new()
+		board.shader = preload("res://scripts/roadside_board.gdshader")
+		mesh.set_surface_override_material(1, board)
+		lens_finishes.append(board)
 	mesh.set_surface_override_material(0,finish)
 	# The corrected coupe and fastback have raised, separately coloured lenses.
 	# Share the body coordinates so the same lamp mask reaches the outer glass.
@@ -1072,6 +1063,15 @@ static func _body_finish(key: String, mesh: MeshInstance3D, mat: StandardMateria
 		elif key == "rtea":
 			coating.set_shader_parameter("rear_frame",_rear_zone(Vector4(155,447,23,22)))
 	coating.set_shader_parameter("classic_enamel",key=="classs")
+	if key == "medkl":
+		coating.set_shader_parameter("medical_van", true)
+		coating.set_shader_parameter("service_panel", preload("res://art/ambulance_checks.svg"))
+	elif key == "redg9":
+		coating.set_shader_parameter("pumper", true)
+		coating.set_shader_parameter("service_panel", preload("res://art/pumper_sides.svg"))
+	elif key == "redx9":
+		coating.set_shader_parameter("roadside", true)
+		coating.set_shader_parameter("service_panel", preload("res://art/roadside_panels.svg"))
 	if conversion_van:
 		coating.set_shader_parameter("conversion_van", true)
 		coating.set_shader_parameter("skyline", load("res://environment/portland_landing_pad.exr"))

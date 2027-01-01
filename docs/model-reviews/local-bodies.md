@@ -38,13 +38,13 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [rtea](https://www.tamarvintagetractors.co.uk/product-page/massey-harris-22-2) | 78 | 70 | 81 | 66 | 73 | 68 | 66 | [Rebuilt wheels](#vintage-tractor-wheels). Inspect pedal reach and aged paint. |
 | [monsterst](https://bigfoot-4x4.myshopify.com/pages/bigfoot-19) | 72 | 72 | 84 | 65 | 68 | 72 | 65 | [Rebuilt paint and grille](#blue-pickup-paint). Check the tall cab, flat bumper and sparse chassis. |
 | [redx9](https://via.tt.se/pressmeddelande/537473/vagassistans-i-stockholm-firar-20-ar) | 75 | 72 | 80 | 64 | 68 | 66 | 64 | [Rebuilt the rear as a roadside warning board](#roadside-warning-board). Still shares fire service tasks. Clean the cab markings and panel seams. |
-| [redg9](https://www.flickr.com/photos/34249366%40N03/8715311203/) | 72 | 79 | 79 | 65 | 72 | 67 | 65 | [Rebuilt pump controls](#pump-console). Refine the lower hose connections and window seals. |
+| [redg9](https://www.flickr.com/photos/34249366%40N03/8715311203/) | 72 | 79 | 79 | 66 | 72 | 67 | 66 | [Stabilized side markings](#projected-marking-stability). [Rebuilt pump controls](#pump-console). Refine the lower hose connections and window seals. |
 | [fireiq](https://salabrand.se/leverans-av-stegbil-typ-magirus-m32l-as-till-raddningstjanst-sydost-kalmar/) | 73 | 76 | 78 | 68 | 71 | 76 | 68 | [Fitted aluminium shutters and a divided deck](#ladder-truck-rescue). Smooth the roof corners and straighten the painted checks over the rear wheels. |
 | [rallyec](#rally-coupe-cabin) | 79 | 78 | 77 | 68 | 70 | 80 | 68 | [Wheel houses](#rally-coupe-wheel-houses), six panes, seats, cage and wing lip. Refine the blistered wing ends, auxiliary lamps and mudflaps. |
 | [e30](https://player.hu/auto-motor-2/bmw-m3-e30-sport-evolution-1990-red) | 80 | 72 | 74 | 68 | 77 | 83 | 68 | [Glazing and smoother sills](#red-coupe-cabin), [fitted wheels](#red-coupe-wheels). Refine arch lips, bumper edges and [paint](#red-coupe-paint) highlights. |
 | [combine](https://www.claas.com/fr-fr/machines-agricoles/moissonneuses-batteuses/trion-600) | 77 | 72 | 81 | 70 | 68 | 81 | 68 | [Rebuilt side covers](#combine-side-covers) with clean returns and matching enamel. Check the grain tank and rear running gear. |
 | [gtpy](https://www.fendt.com/at/landmaschinen/traktoren/fendt-700-vario-gen6) | 74 | 72 | 78 | 67 | 69 | 76 | 67 | [Glazed cab](#green-tractor-cab) and [winter equipment](#green-tractor-in-winter). Refine the lower doors and linkage surfaces. |
-| [medkl](https://www.regionstockholm.se/nyheter/2025/07/laget-i-ambulanssjukvarden3/) | 75 | 74 | 80 | 69 | 74 | 81 | 69 | [Fitted a transparent cabin and corrected the roof beacons](#ambulance-cabin). Refine arch lips, small lettering and dash instruments. |
+| [medkl](https://www.regionstockholm.se/nyheter/2025/07/laget-i-ambulanssjukvarden3/) | 75 | 74 | 80 | 70 | 74 | 81 | 70 | [Stabilized side markings](#projected-marking-stability). [Fitted a transparent cabin and corrected the roof beacons](#ambulance-cabin). Refine arch lips, small lettering and dash instruments. |
 | [fire](https://salabrand.se/slackraddningsbil-typ-bas-4-levererad-till-ornskoldsviks-raddningstjanst/) | 77 | 76 | 81 | 68 | 74 | 84 | 68 | [Working right shutter](#working-pumper-locker). Refine the fixed bays and cab glazing. |
 | [orange](https://www.jpfrazier.com/vehicles/1006/1991-saab-900-turbo-convertible) | 80 | 74 | 77 | 64 | 75 | 76 | 64 | [Fitted alloy wheels and arch liners](#orange-fastback). Refine window openings, windscreen and overhangs. The linked convertible covers the lamp family only. |
 | [touring](https://www.mercedes-benz.de/passengercars/services/manuals.html/gle-suv-2023-09-v167-mbux/fahrzeugdaten/fahrzeugmae) | 79 | 75 | 76 | 68 | 72 | 80 | 68 | [Touring SUV](#touring-suv). Refine the arch ends, panel reflections and cabin trim. |
@@ -1139,3 +1139,28 @@ The complete local gallery run passed all 44 choices and assembled 21 parked bod
 ## Source fleet verification
 
 Godot NG 26443087b on Linux loaded the checked-in folder via HARBORTOWN_VEHICLE_BODIES. The vehicle gallery drove all 44 choices with 21 parked bodies. The aviation museum, hospital helicopter and harvest delivery scenarios passed with the same folder. Two fixed 960 × 760 views per repaired model showed no visible silhouette change after normalizing the normals. The largest mean absolute colour difference across these views was below 0.001 on a 0–255 scale, taking the maximum RGB channel per pixel. The gallery and three other scenarios verify the source configuration only.
+
+## Projected marking stability
+
+The [station approach](../test-reviews/police-station-radeon.md) exposed flicker on the fitted ambulance and vehicles across the road. Six frames at a fixed camera retained 29 unstable ambulance pixels with the original shader. Switching off anisotropic paint filtering or replacing the normal map left 30 and 29 respectively. Removing the side projection or sampling it before applying the side mask brought the count to zero. Restoring the original shader reproduced the variation.
+
+The shared shader now computes texture gradients from the continuous body coordinates before testing individual panel boundaries. It passes those gradients at each projection scale to the five conditional lookups. The cutoffs and mirrored artwork remain in place. The texture atlas, body geometry and light controls are unchanged.
+
+[Comparison crops and variation maps](../verification/vehicle-panel-stability.png) show isolated shells with the wheels and driving rigs excluded. OpenCV counts pixels where any RGB channel changed relative to the first of five frames. The maps show the largest absolute channel difference across those repeats, amplified six times. Counts cover the entire 960 × 760 view.
+
+| Body | Original unstable pixels in five views | Revised maximum |
+| --- | --- | ---: |
+| Ambulance van | 69, 110, 260, 149, 59 | 0 |
+| Fire engine | 123, 529, 607, 107, 279 | 0 |
+| Roadside assistance | 0, 0, 0, 0, 0 | 0 |
+| Rally coupe | 0, 0, 1, 0, 0 | 0 |
+
+Baseline 619a1c2f, Linux Radeon, Godot NG 26443087b. Run with a fresh profile and a graphical display.
+
+```sh
+godot-4.8 --rendering-method gl_compatibility --resolution 960x760 --fixed-fps 60 --disable-vsync --script res://tests/vehicle_panel_stability.gd -- --save-views
+```
+
+The original shader failed the first ambulance repeat on Compatibility. The revised test passed all 20 views on Compatibility and Forward+. The fitted fleet passed the 44-choice gallery drive. Repeating the station profile with `--held` and the fitted fleet produced identical RGB images within every group of five, including both wall transitions, at all nine positions. The pose digest matched the previous run. This static check does not measure motion aliasing or FPS.
+
+The ambulance and fire engine each gain one provisional material point for stable paint around the service panels. The other two retain their scores given the small or absent baseline variation. Arch edges, hose fittings and the other issues in the table remain open.
