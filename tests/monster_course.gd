@@ -613,6 +613,13 @@ func check_pickup_clearance(game) -> void:
 	var saved: Array[Vector3] = []
 	for wheel in wheels:
 		saved.append(wheel.position)
+	# Isolate mount changes from wheel radius and track changes during a camera switch.
+	# Each axle must follow its own anchors even when both hub transforms stay fixed.
+	for axle: Dictionary in model.get_meta("monster_axles"):
+		for mounts in [axle.wide, axle.narrow]:
+			axle.groups = mounts
+			game._pose_monster_axles(model, wheels)
+			assert(suspension_aligned(model, wheels))
 	for side in [-1, 1]:
 		for i in wheels.size():
 			var x := model.to_local(wheels[i].global_position).x

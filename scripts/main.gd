@@ -12507,28 +12507,41 @@ func _pose_monster_axles(model: Node3D, wheels: Array[Node3D]) -> void:
 					groups[joint].parts.append({"part":part, "pose":pose})
 			axles.append({"pivot":pivot,"rest":rest,"groups":groups.values()})
 		model.set_meta("monster_axles",axles)
-	for axle: Dictionary in model.get_meta("monster_axles"):
+	var assemblies: Array = model.get_meta("monster_axles")
+	if assemblies.is_empty():
+		return
+	var front: Array[Vector3] = []
+	var rear: Array[Vector3] = []
+	for wheel in wheels:
+		var hub := model.to_local(wheel.global_position)
+		if hub.z > 0.0:
+			front.append(hub)
+		elif hub.z < 0.0:
+			rear.append(hub)
+	for axle: Dictionary in assemblies:
 		var rest: Vector3 = axle.rest
-		var hubs: Array[Vector3] = []
-		for wheel in wheels:
-			var hub := model.to_local(wheel.global_position)
-			if hub.z * rest.z > 0.0:
-				hubs.append(hub)
+		var hubs := front if rest.z > 0.0 else rear
 		if hubs.size() != 2:
 			continue
 		var span := hubs[1]-hubs[0] if hubs[1].x > hubs[0].x else hubs[0]-hubs[1]
 		var pivot: Node3D = axle.pivot
-		pivot.transform = Transform3D(Basis(Quaternion(Vector3.RIGHT,span.normalized())),(hubs[0]+hubs[1])*.5)
+		var target := Transform3D(Basis(Quaternion(Vector3.RIGHT,span.normalized())),(hubs[0]+hubs[1])*.5)
+		# The pickup switches between narrow and wide mounts at the same hub pose.
+		if pivot.transform == target and is_same(axle.get("posed_groups"), axle.groups):
+			continue
+		pivot.transform = target
+		axle.posed_groups = axle.groups
 		for group: Dictionary in axle.groups:
 			var joint: Vector3 = group.joint
 			var fixed: Vector3 = group.fixed
 			var original := joint-fixed
-			var updated := pivot.transform * (joint-rest)-fixed
-			var axial_scale := Basis.IDENTITY
+			var updated := target * (joint-rest)-fixed
 			var direction := original.normalized()
 			var stretch := updated.length()/original.length()-1.0
-			for axis in 3:
-				axial_scale[axis] += direction * direction[axis] * stretch
+			var axial_scale := Basis(
+					Vector3.RIGHT + direction * direction.x * stretch,
+					Vector3.UP + direction * direction.y * stretch,
+					Vector3.BACK + direction * direction.z * stretch)
 			var flex := Basis(Quaternion(direction,updated.normalized())) * axial_scale
 			for link: Dictionary in group.parts:
 				var part: MeshInstance3D = link.part
