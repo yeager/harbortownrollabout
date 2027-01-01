@@ -1,0 +1,39 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="512" height="264" viewBox="0 0 512 264">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#07365a"/>
+      <stop offset="1" stop-color="#2487a1"/>
+    </linearGradient>
+    <g id="tree">
+      <path d="M0 0v-30" stroke="#104667" stroke-width="6"/>
+      <circle cy="-40" r="20" fill="#75ba68"/>
+      <circle cx="-5" cy="-46" r="11" fill="#a4d75b"/>
+    </g>
+    <g id="block">
+      <path fill="#b5dfde" d="M0 0v-94l18-7V0"/>
+      <path fill="#f3f5e8" d="M18 0v-101h61V0"/>
+      <path stroke="#267490" stroke-width="10" stroke-dasharray="11 7"
+            d="M27-84h48m-48 21h48m-48 21h48m-48 21h48"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h512v264H0z"/>
+  <circle cx="406" cy="69" r="39" fill="#ffda74"/>
+  <path fill="#3288a3" d="M0 172v-63h31V81h42v44h54V87h55V52h41v70h17V95h75v37h61V98h40v15h51V80h30v57h15v35z"/>
+  <path fill="#0c425e" d="M0 176v-31h92v-30h51v-12h63v29h103V99h44v32h114v-21h45v66z"/>
+  <use xlink:href="#block" x="30" y="174"/>
+  <use xlink:href="#block" transform="translate(134 174) scale(.96 .75)"/>
+  <use xlink:href="#block" transform="translate(228 174) scale(1.05 1.28)"/>
+  <use xlink:href="#block" transform="translate(341 174) scale(.88 .78)"/>
+  <use xlink:href="#tree" x="29" y="175"/>
+  <use xlink:href="#tree" x="128" y="175"/>
+  <use xlink:href="#tree" x="224" y="175"/>
+  <use xlink:href="#tree" x="327" y="175"/>
+  <use xlink:href="#tree" x="428" y="175"/>
+  <path fill="#103550" d="M0 174h512v90H0z"/>
+  <path stroke="#8dd7d3" stroke-width="4" d="M0 174h512"/>
+  <path d="M78 173v29q0 17 17 17h357q20 0 20-20v-45M177 173v29q0 17 17 17M275 173v29q0 17 17 17M384 173v29q0 17 17 17"
+        fill="none" stroke="#a3d858" stroke-width="13"/>
+  <path stroke="#f1f8d7" stroke-width="7" fill="none"
+        d="m122 208 12 11-12 11m98-22 12 11-12 11m96-22 12 11-12 11m96-22 12 11-12 11"/>
+  <path d="M457 153h30v14h-30z" fill="#efeee1"/>
+</svg>

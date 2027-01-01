@@ -130,6 +130,7 @@ func run() -> void:
 		await capture("collection")
 		var truck = model.collector
 		assert(truck and truck.visible and not model.cart.visible)
+		check_collection_meshes(truck)
 		assert(not model.is_physics_processing())
 		var wheels := 0
 		for wheel in get_nodes_in_group("yard_wheels"):
@@ -255,3 +256,23 @@ func check_settings_backgrounds(game, tabs: TabContainer, live_mask: int) -> voi
 		var preview: bool = game.SETTINGS_TABS[tab] in ["Graphics", "World"]
 		assert(game.menu_city.visible == (not preview))
 		assert(game.camera.cull_mask == (live_mask if preview else 0))
+
+func check_collection_meshes(truck: Node3D) -> void:
+	var body := truck.get_node("Mobile waste body") as MeshInstance3D
+	var shoe := truck.get_node("Waste suction boom/Telescoping intake/Docking shoe") as MeshInstance3D
+	assert(body.mesh.get_surface_count() == 6 and body.mesh.get_faces().size() <= 2212 * 3)
+	assert(shoe.mesh.get_faces().size() <= 720 * 3)
+	var sides := {}
+	var finishes := 0
+	for i in body.mesh.get_surface_count():
+		var mat := body.get_active_material(i) as StandardMaterial3D
+		if mat.roughness_texture and mat.normal_enabled and mat.normal_texture:
+			finishes += 1
+		if mat.albedo_texture == preload("res://vehicles/mobile_waste_wrap.svg"):
+			assert(mat.albedo_texture.get_image().has_mipmaps())
+			var arrays := body.mesh.surface_get_arrays(i)
+			assert(arrays[Mesh.ARRAY_INDEX].size() == 12)
+			for vertex: Vector3 in arrays[Mesh.ARRAY_VERTEX]:
+				assert(absf(vertex.x) > 1.2075)
+				sides[signf(vertex.x)] = true
+	assert(sides.size() == 2 and finishes == 3)

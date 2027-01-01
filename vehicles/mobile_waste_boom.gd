@@ -16,16 +16,26 @@ static func build(builder, model: Node3D) -> void:
 		_pipe(builder, boom)
 		_group(boom, "Collector pipe", "mobile-waste-pipe/v1")
 	var throat: Node3D = builder._pivot(boom, "Telescoping intake", Vector3(0, STOWED - HEIGHT, DROP_Z))
-	if not Fixed.restore_lod_cached(throat, "Docking shoe", "mobile-waste-shoe/v1"):
+	if not Fixed.restore_lod_cached(throat, "Docking shoe", "mobile-waste-shoe/v2"):
 		# The inner tube remains engaged inside the bellows throughout the stroke.
-		builder._cylinder(throat, "Slip tube", .151, 1.46, Vector3(0,.82,0), STEEL)
+		var tube: MeshInstance3D = builder._cylinder(throat, "Slip tube", .151, 1.46, Vector3(0,.82,0), STEEL)
+		# Both ends are enclosed. Leave the yard's shared cylinder intact.
+		var sleeve := tube.mesh.duplicate() as CylinderMesh
+		sleeve.cap_top = false
+		sleeve.cap_bottom = false
+		tube.mesh = sleeve
 		builder._cylinder(throat, "Cast adapter", .178, .117, Vector3(0,.109,0), WHITE)
 		builder._cylinder(throat, "Seat flange", .209, .033, Vector3(0,.053,0), STEEL)
 		builder._cylinder(throat, "Seal", .192, .039, Vector3(0,.0195,0), RUBBER)
+		var bolt: CylinderMesh
 		for j in 8:
 			var a := j * TAU / 8.0
-			builder._cylinder(throat, "Stud", .009, .016, Vector3(.191*cos(a),.077,.191*sin(a)), RUBBER)
-		_group(throat, "Docking shoe", "mobile-waste-shoe/v1")
+			var stud: MeshInstance3D = builder._cylinder(throat, "Stud", .009, .016, Vector3(.191*cos(a),.077,.191*sin(a)), RUBBER)
+			if not bolt:
+				bolt = stud.mesh.duplicate() as CylinderMesh
+				bolt.cap_bottom = false # Embedded in the flange.
+			stud.mesh = bolt
+		_group(throat, "Docking shoe", "mobile-waste-shoe/v2")
 
 static func deploy(model: Node3D, fraction: float) -> void:
 	var throat := model.get_node("Waste suction boom/Telescoping intake") as Node3D

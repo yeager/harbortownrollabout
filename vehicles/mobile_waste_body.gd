@@ -2,14 +2,13 @@ extends RefCounted
 ## Fixed waste chamber, pump cabinets and rear unloading hardware.
 const Fixed = preload("res://scripts/fixed_vehicle_assembly.gd")
 const LABEL := "Mobile waste body"
-const KEY := "mobile-waste-body/v2"
+const KEY := "mobile-waste-body/v3"
 const WHITE := Color("#d7d9d5")
 const ALLOY := Color("#a3acb0")
 const SEAL := Color("#262f36")
 const AMBER := Color("#f99c21")
 const RED := Color("#c22a32")
-const BLUE := Color("#155578")
-const GREEN := Color("#7db244")
+const Surface = preload("res://art/surfaces/model_finish.gd")
 
 static func build(builder, model: Node3D) -> void:
 	if Fixed.restore_lod_cached(model, LABEL, KEY):
@@ -55,9 +54,17 @@ static func build(builder, model: Node3D) -> void:
 	for i in 7:
 		builder._box(model, "Ladder tread", Vector3(.395, .038, .046), Vector3(.675, 1.565+i*.295, 4.62), ALLOY)
 	var parts: Array[MeshInstance3D] = []
+	var vinyl := StandardMaterial3D.new()
+	vinyl.albedo_texture = preload("res://vehicles/mobile_waste_wrap.svg")
+	vinyl.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	vinyl.roughness = .4
 	var finishes := {}
 	for index in range(start, model.get_child_count()):
 		var part := model.get_child(index) as MeshInstance3D
+		if part.mesh is QuadMesh:
+			part.material_override = vinyl
+			parts.append(part)
+			continue
 		var tint: Color = part.material_override.albedo_color
 		if not finishes.has(tint):
 			var finish := StandardMaterial3D.new()
@@ -68,6 +75,15 @@ static func build(builder, model: Node3D) -> void:
 		part.material_override = finishes[tint]
 		parts.append(part)
 	Fixed.build_lod_cached(model, parts, LABEL, KEY)
+	# Keep the native UVs. Triplanar colour tiles stripe the long metal sills.
+	var profiles := {WHITE: "paint", ALLOY: "brushed", SEAL: "rubber"}
+	for tint: Color in profiles:
+		var panel: StandardMaterial3D = finishes[tint]
+		Surface.apply_microfinish(panel, profiles[tint])
+		panel.normal_texture = panel.detail_normal
+		panel.normal_enabled = true
+		panel.normal_scale = .24 if tint == WHITE else .36
+		panel.uv1_scale = Vector3(9, 9, 1)
 
 static func _flank(builder, model: Node3D, side: int) -> void:
 	builder._box(model, "Tower gasket", Vector3(.02, 2.36, .71), Vector3(side*1.212, 2.56, -1.95), SEAL)
@@ -91,12 +107,11 @@ static func _flank(builder, model: Node3D, side: int) -> void:
 		builder._box(model, "Work lamp diffuser", Vector3(.01, .053, .11), Vector3(side*1.245, 3.26, z), WHITE)
 	# Original text-free graphic of neighbourhood buildings and collection pipes.
 	builder._box(model, "Sign frame", Vector3(.035, 1.505, 2.86), Vector3(side*1.19, 2.31, 2.51), ALLOY)
-	builder._box(model, "Harbour blue wrap", Vector3(.012, 1.44, 2.795), Vector3(side*1.21, 2.31, 2.51), BLUE)
-	for i in 5:
-		var h: float = [.43, .59, .34, .7, .48][i]
-		var z := 1.525 + i*.49
-		builder._box(model, "Skyline", Vector3(.009, h, .31), Vector3(side*1.219, 2.18+h*.5, z), WHITE)
-		for y in range(int(h/.16)):
-			builder._box(model, "Ribbon window", Vector3(.008, .06, .205), Vector3(side*1.225, 2.28+.16*y, z), BLUE)
-		builder._box(model, "Branch pipe", Vector3(.009, .31, .052), Vector3(side*1.219, 2.005, z), GREEN)
-	builder._box(model, "Collection main", Vector3(.01, .06, 2.34), Vector3(side*1.22, 1.831, 2.51), GREEN)
+	var wrap := MeshInstance3D.new()
+	wrap.name = "Collection diagram"
+	var sheet := QuadMesh.new()
+	sheet.size = Vector2(2.795, 1.44)
+	wrap.mesh = sheet
+	wrap.rotation.y = side * PI * .5
+	wrap.position = Vector3(side*1.211, 2.31, 2.51)
+	model.add_child(wrap)
