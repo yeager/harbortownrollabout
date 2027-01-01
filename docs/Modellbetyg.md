@@ -216,7 +216,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Space Museum](model-reviews/space-museum-whole-building-20261227.md#entrance-fascia-joints-and-visibility) | 60 | 68 | 65 | 63 | 62 | 75 | **60/100** |
 | [Museum downpipe shoes](model-reviews/space-museum-whole-building-20261227.md#downpipe-shoes) | 70 | 65 | 65 | 60 | 65 | 70 | **60/100** |
 | [School](model-reviews/school-whole-building-20261227.md#plaster-and-limestone) | 70 | 65 | 70 | 60 | 60 | 60 | **60/100** |
-| [Curbside recycling bins](model-reviews/curbside-recycling.md) | 60 | 65 | 70 | 60 | 60 | 75 | **60/100** |
+| [Curbside recycling bins](model-reviews/curbside-recycling.md#tapered-shell-and-wheel-clearance) | 75 | 70 | 70 | 65 | 70 | 75 | **65/100** |
 | [Villa 12](model-reviews/villa-timber.md#room-light-and-blinds) | 70 | 60 | 75 | 60 | 65 | 70 | **60/100** |
 | [Villa 14](model-reviews/villa-timber.md#sunlight-on-tile-rolls) | 70 | 70 | 70 | 65 | 60 | 65 | **60/100** |
 | [Villa 16](model-reviews/villa-timber.md#villa-16-garden-glazing) | 70 | 65 | 70 | 60 | 60 | 65 | **60/100** |

@@ -1,0 +1,6 @@
+# Open wheel bin in metres. Three facets per quarter around a constant-radius corner.
+def ring(w,d,r) = [(-w+r,-d),(w-r,-d),(w-.5*r,-d+.134*r),(w-.134*r,-d+.5*r),(w,-d+r),(w,d-r),(w-.134*r,d-.5*r),(w-.5*r,d-.134*r),(w-r,d),(-w+r,d),(-w+.5*r,d-.134*r),(-w+.134*r,d-.5*r),(-w,d-r),(-w,-d+r),(-w+.134*r,-d+.5*r),(-w+.5*r,-d+.134*r)]
+# The neck stays between the wheels up to their crowns. The shoulder flares above them.
+_outer = loft([(.131,ring(.24,.23,.036)),(.144,ring(.252,.24,.040)),(.218,ring(.252,.24,.040)),(.310,ring(.300,.255,.040)),(.930,ring(.335,.290,.040))],segs=16,align=false)
+_inner = loft([(.156,ring(.230,.218,.024)),(.221,ring(.230,.218,.024)),(.315,ring(.278,.233,.024)),(.935,ring(.313,.268,.024))],segs=16,align=false)
+tub = _outer | cut(_inner)

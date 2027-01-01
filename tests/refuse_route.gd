@@ -171,19 +171,16 @@ func check_route() -> void:
 			var teeth := comb.find_children("Loading comb tooth*", "MeshInstance3D", false, false)
 			var lid := bin.get_node("LidHinge") as Node3D
 			var cover := lid.get_node("Hinged lid") as MeshInstance3D
-			var walls: Array[AABB] = []
-			for part: MeshInstance3D in bin.find_children("*", "MeshInstance3D", false, false):
-				var bounds := part.transform * part.get_aabb()
-				if bounds.size.y > .7:
-					walls.append(bounds)
-			if teeth.size() != 16 or walls.size() != 4:
-				printerr("The clearance check needs all sixteen teeth and four bin walls")
+			var tub := bin.get_node("Bin tub") as MeshInstance3D
+			var envelope := tub.transform * tub.get_aabb()
+			if teeth.size() != 16 or not envelope.size.is_equal_approx(Vector3(.67, .799, .58)):
+				printerr("The clearance check needs all sixteen teeth and the full bin envelope")
 				quit(1)
 				return
 			var midpoint := create_timer(1.25)
 			while midpoint.time_left > 0.0:
 				await process_frame
-				if not bin_has_lift_clearance(bin, cover, teeth, walls):
+				if not bin_has_lift_clearance(bin, cover, teeth, envelope):
 					quit(1)
 					return
 				if not livery_follows_body(compactor, livery_poses):
@@ -209,7 +206,7 @@ func check_route() -> void:
 			var settling := create_timer(1.45)
 			while settling.time_left > 0.0:
 				await process_frame
-				if not bin_has_lift_clearance(bin, cover, teeth, walls):
+				if not bin_has_lift_clearance(bin, cover, teeth, envelope):
 					quit(1)
 					return
 				if not livery_follows_body(compactor, livery_poses):
@@ -266,21 +263,19 @@ func check_next_stop(game: Node3D) -> bool:
 	return game.mission_marker.visible and game.mission_marker.global_position.is_equal_approx(next_stop) \
 		and game.phone.current_job == next_job
 
-func bin_has_lift_clearance(bin: Node3D, cover: MeshInstance3D, teeth: Array[Node], walls: Array[AABB]) -> bool:
+func bin_has_lift_clearance(bin: Node3D, cover: MeshInstance3D, teeth: Array[Node], envelope: AABB) -> bool:
 	var to_bin := bin.global_transform.affine_inverse()
 	var cover_bounds := (to_bin * cover.global_transform) * cover.get_aabb()
-	for wall in walls:
-		# The cover can touch the wall at its hinge.
-		var contact := wall.intersection(cover_bounds).size
-		if minf(contact.y, contact.z) > .001:
-			printerr("The lid clipped a bin wall")
-			return false
+	# Conservatively include the whole cavity. Allow hinge contact at the top.
+	var contact := envelope.intersection(cover_bounds).size
+	if minf(contact.y, contact.z) > .001:
+		printerr("The lid clipped the bin")
+		return false
 	for tooth: MeshInstance3D in teeth:
 		var tooth_bounds := (to_bin * tooth.global_transform) * tooth.get_aabb()
-		for wall in walls:
-			if wall.intersects(tooth_bounds):
-				printerr("A comb tooth clipped a bin wall")
-				return false
+		if envelope.intersects(tooth_bounds):
+			printerr("A comb tooth clipped the bin")
+			return false
 	return true
 
 func livery_follows_body(body: Node3D, expected: Dictionary[Node3D, Transform3D]) -> bool:
@@ -372,9 +367,59 @@ func check_tram_junctions(navigator) -> bool:
 				return false
 	return true
 
+func tub_depth(faces: PackedVector3Array, start: Vector3, direction: Vector3) -> float:
+	var depth := INF
+	for i in range(0, faces.size(), 3):
+		var hit = Geometry3D.ray_intersects_triangle(start, direction, faces[i], faces[i+1], faces[i+2])
+		if hit != null:
+			depth = minf(depth, start.distance_to(hit))
+	return depth
+
+
+func check_tub(bin: Node3D) -> void:
+	var tub := bin.get_node("Bin tub") as MeshInstance3D
+	assert(tub.mesh == preload("res://environment/refuse_tub.obj") and tub.transform == Transform3D.IDENTITY)
+	assert(tub.mesh.get_surface_count() == 1)
+	var finish := tub.get_active_material(0) as StandardMaterial3D
+	assert(finish.normal_enabled and finish.normal_texture and finish.roughness_texture)
+	var faces := tub.mesh.get_faces()
+	# The open mouth reaches the floor. The front feet and collar overlap the shell.
+	assert(absf(tub_depth(faces, Vector3.UP, Vector3.DOWN) - .844) < .001)
+	assert(tub_depth(faces, Vector3(.18, 0, -.161), Vector3.UP) < .136)
+	assert(tub.get_aabb().end.y > bin.get_node("Bin rim").position.y)
+	var fittings := bin.get_node("Bin fittings") as MultiMeshInstance3D
+	assert(fittings.multimesh.instance_count == 15 and fittings.multimesh.use_colors)
+	# The headless dummy renderer returns identity for all instance transforms.
+	if DisplayServer.get_name() != "headless":
+		for foot in [1, 6]:
+			var pad := fittings.multimesh.get_instance_transform(foot) * fittings.multimesh.mesh.get_aabb()
+			assert(absf(pad.position.y) < .0001)
+	var wheels := 0
+	for part: MeshInstance3D in bin.find_children("*", "MeshInstance3D", false, false):
+		if not part.mesh is CylinderMesh or not is_equal_approx(part.mesh.top_radius, .102):
+			continue
+		wheels += 1
+		var bounds := part.transform * part.get_aabb()
+		var inner_x := minf(absf(bounds.position.x), absf(bounds.end.x))
+		assert(bounds.end.y <= .21 and absf(inner_x - .255) < .0001)
+		var sign_x := signf(part.position.x)
+		var inward: Vector3 = Vector3.LEFT * sign_x
+		# The tube helper extends both ends by 3 mm. Include the tread height.
+		for height in [.15, .18, .21]:
+			var wheel := Vector3(inner_x * sign_x, height, .19)
+			assert(absf(tub_depth(faces, wheel, inward) - .003) < .0005)
+		assert(absf(tub_depth(faces, Vector3(.4 * sign_x, .31, 0), inward) - .10) < .0005)
+		assert(absf(tub_depth(faces, Vector3(.4 * sign_x, .93 - .001, 0), inward) - .065) < .0005)
+		var corner := tub_depth(faces, Vector3(.4 * sign_x, .31, .25), inward)
+		assert(corner > .11 and corner < .14)
+	assert(wheels == 2)
+
+
 func check_sorting_labels(bin: Node3D, stream: int) -> void:
 	var icons := [preload("res://art/sort_paper.svg"), preload("res://art/sort_plastic.svg"),
 		preload("res://art/sort_glass.svg")]
+	check_tub(bin)
+	var faces: PackedVector3Array = bin.get_node("Bin tub").mesh.get_faces()
 	var labels := bin.get_node("Sorting labels") as MeshInstance3D
 	assert(labels.visible and labels.transform == Transform3D.IDENTITY)
 	assert(bin.get_meta("waste_stream") == stream)
@@ -388,21 +433,24 @@ func check_sorting_labels(bin: Node3D, stream: int) -> void:
 	assert(vertices.size() == 16 and indices.size() == 24)
 	for side in 4:
 		var normal := [Vector3.BACK, Vector3.RIGHT, Vector3.FORWARD, Vector3.LEFT][side] as Vector3
-		var distance := .2965 if side % 2 == 0 else .3415
+		var up := (Vector3.UP + normal * (.035 / .62)).normalized()
+		var width := .44 if side % 2 == 0 else .43
 		var area := 0.0
 		for triangle in 2:
 			var start := 6 * side + 3 * triangle
 			for i in range(start, start + 3):
 				var uv := uvs[indices[i]]
 				var vertex := vertices[indices[i]]
-				assert(is_equal_approx(vertex.dot(normal), distance))
-				assert(absf(vertex.y - .58 - .45 * (.5 - uv.y)) < .0001)
-				assert(absf(vertex.dot(Vector3.UP.cross(normal)) - .44 * (uv.x - .5)) < .0001)
+				assert(absf(tub_depth(faces, vertex, -normal) - .003) < .0001)
+				assert(absf(vertex.y - .58 - up.y * .45 * (.5 - uv.y)) < .0001)
+				assert(absf(vertex.dot(Vector3.UP.cross(normal)) - width * (uv.x - .5)) < .0001)
 			var origin := vertices[indices[start]]
 			var first := vertices[indices[start + 1]] - origin
 			var second := vertices[indices[start + 2]] - origin
-			area += second.cross(first).dot(normal) * .5
-		assert(is_equal_approx(area, .44 * .45))
+			var facing := second.cross(first)
+			assert(facing.normalized().dot(normal) > .998)
+			area += facing.length() * .5
+		assert(is_equal_approx(area, width * .45))
 
 
 func check_villa_collection(game) -> bool:

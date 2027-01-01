@@ -20040,6 +20040,8 @@ const SORTING_ICONS := [
 	preload("res://art/sort_plastic.svg"),
 	preload("res://art/sort_glass.svg"),
 ]
+# The upper faces widen by 35 mm from the shoulder to the rim.
+const BIN_SLOPE := .035 / .62
 var sorting_labels: ArrayMesh
 var sorting_finishes: Array[StandardMaterial3D] = []
 
@@ -20051,11 +20053,14 @@ func _add_recycling_labels(bin: Node3D, stream: WasteStream) -> void:
 		for side in 4:
 			var normal := Vector3.BACK.rotated(Vector3.UP, side * PI * .5)
 			var right := Vector3.UP.cross(normal)
-			var center := normal * (.2965 if side % 2 == 0 else .3415) + Vector3.UP * .58
-			tool.set_normal(normal)
+			var distance := (.29 if side % 2 == 0 else .335) - (.93 - .58) * BIN_SLOPE
+			var width := .44 if side % 2 == 0 else .43
+			var center := normal * (distance + .003) + Vector3.UP * .58
+			var up := (Vector3.UP + normal * BIN_SLOPE).normalized()
+			tool.set_normal(right.cross(up))
 			for uv in [Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN]:
 				tool.set_uv(uv)
-				tool.add_vertex(center + right * (.44 * (uv.x - .5)) + Vector3.UP * (.45 * (.5 - uv.y)))
+				tool.add_vertex(center + right * (width * (uv.x - .5)) + up * (.45 * (.5 - uv.y)))
 			for corner in [0,1,2,0,2,3]:
 				tool.add_index(side * 4 + corner)
 		sorting_labels = tool.commit()
@@ -20078,6 +20083,43 @@ func _mark_road_car_bay(paint: Array[Transform3D], center: Vector3, half_width :
 		paint.append(Transform3D(Basis.from_scale(Vector3(.10, .025, 7.8)),
 			center + Vector3(side * half_width, .014, 0)))
 
+# The fixed fittings move together, including during collection and impacts.
+func _bin_fittings(plastic: Color) -> MultiMesh:
+	var parts := MultiMesh.new()
+	parts.transform_format = MultiMesh.TRANSFORM_3D
+	parts.use_colors = true
+	var unit := BoxMesh.new()
+	var finish := _material(Color.WHITE)
+	finish.vertex_color_use_as_albedo = true
+	finish.vertex_color_is_srgb = true
+	unit.material = finish
+	parts.mesh = unit
+	parts.instance_count = 15
+	var index := 0
+	var slope := Basis(Vector3.RIGHT, atan(BIN_SLOPE))
+	for side in [-1., 1.]:
+		# Front foot, wear pad, hinge bracket, rear rib and axle support.
+		for spec in [
+				[Vector3(.106, .128, .133), Vector3(side * .18, .072, -.161), plastic.darkened(.08)],
+				[Vector3(.104, .012, .127), Vector3(side * .18, .006, -.161), plastic.darkened(.35)],
+				[Vector3(.11, .078, .052), Vector3(side * .224, .921, .287), plastic],
+				[Vector3(.026, .54, .028), Vector3(side * .247, .58, .28), plastic.lightened(.09), slope],
+				[Vector3(.052, .095, .083), Vector3(side * .214, .106, .21), plastic.darkened(.13)]]:
+			var basis := Basis.from_scale(spec[0])
+			if spec.size() == 4:
+				basis = spec[3] * basis
+			parts.set_instance_transform(index, Transform3D(basis, spec[1]))
+			parts.set_instance_color(index, spec[2])
+			index += 1
+	for x in [-.195, -.065, .065, .195]:
+		parts.set_instance_transform(index, Transform3D(Basis.from_scale(Vector3(.028, .021, .424)), Vector3(x, .159, 0)))
+		parts.set_instance_color(index, plastic.lightened(.06))
+		index += 1
+	parts.set_instance_transform(index, Transform3D(Basis.from_scale(Vector3(.526, .039, .038)), Vector3(0, .31, .264)))
+	parts.set_instance_color(index, plastic.darkened(.10))
+	return parts
+
+
 func _build_depot() -> void:
 	var parking_paint: Array[Transform3D] = []
 	refuse_pump.bus = &"Engines"
@@ -20094,6 +20136,8 @@ func _build_depot() -> void:
 	refuse_lid.volume_db = -13
 	refuse_lid.stream = preload("res://audio/bin_lid.wav")
 	add_child(refuse_lid)
+	var fittings: Dictionary[Color, MultiMesh] = {}
+	var tub_finishes: Dictionary[Color, StandardMaterial3D] = {}
 	for i in 2 + suburban_villas.LOTS.size() * WasteStream.size():
 		var bin := Node3D.new()
 		add_child(bin)
@@ -20110,32 +20154,32 @@ func _build_depot() -> void:
 		bin.position.y = _foot_height(bin.position.x, bin.position.z)
 		var plastic: Color = [Color("#20548a"), Color("#a87121"), Color("#245d48")][stream]
 		var lid_color: Color = [Color("#509be3"), Color("#ecba50"), Color("#74ab54")][stream]
-		_make_box("Bin base", Vector3(.67,.064,.58), Vector3.UP*.122, plastic, false, bin)
-		for side in [-1, 1]:
-			var foot_x: float = side * .262
-			_make_box("Bin molded front foot", Vector3(.106, .084, .133),
-				Vector3(foot_x, .050, -.216), plastic.darkened(.08), false, bin)
-			_make_box("Bin front wear pad", Vector3(.104, .012, .127),
-				Vector3(foot_x, .006, -.216), plastic.darkened(.35), false, bin)
-		for rib_x in [-.21, -.07, .07, .21]:
-			_make_box("Bin floor reinforcing rib", Vector3(.028, .021, .49),
-				Vector3(rib_x, .159, 0), plastic.lightened(.06), false, bin)
-		for side in [-1,1]:
-			_make_box("Bin side wall", Vector3(.033,.784,.58), Vector3(side*.3185,.538,0), plastic, false, bin)
-			_make_box("Bin interior wheel housing", Vector3(.055, .069, .177),
-				Vector3(side * .278, .183, .190), plastic, false, bin)
-			_make_box("Bin end wall", Vector3(.604,.784,.032), Vector3(0,.538,side*.274), plastic, false, bin)
-			_make_box("Lid hinge bracket", Vector3(.11,.078,.052), Vector3(side*.224,.921,.287), plastic, false, bin)
-			_make_box("Bin rear reinforcing rib", Vector3(.029, .63, .035),
-				Vector3(side * .257, .529, .297), plastic.lightened(.09), false, bin)
+		var tub := MeshInstance3D.new()
+		tub.name = "Bin tub"
+		tub.mesh = preload("res://environment/refuse_tub.obj")
+		if not tub_finishes.has(plastic):
+			var finish := _material(plastic, .68)
+			finish.normal_enabled = true
+			finish.normal_scale = .32
+			finish.normal_texture = preload("res://art/surfaces/fine_grain_normal.png")
+			finish.roughness_texture = preload("res://art/surfaces/fine_grain_rm.png")
+			finish.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+			finish.uv1_scale = Vector3(8, 8, 1)
+			tub_finishes[plastic] = finish
+		tub.material_override = tub_finishes[plastic]
+		bin.add_child(tub)
+		if not fittings.has(plastic):
+			fittings[plastic] = _bin_fittings(plastic)
+		var supports := MultiMeshInstance3D.new()
+		supports.name = "Bin fittings"
+		supports.multimesh = fittings[plastic]
+		bin.add_child(supports)
 		var rim := MeshInstance3D.new()
 		rim.name = "Bin rim"
 		rim.mesh = preload("res://environment/refuse_rim.obj")
 		rim.material_override = _material(plastic.lightened(.12))
 		rim.position.y = .8975
 		bin.add_child(rim)
-		_make_box("Bin rear scuff rail", Vector3(.56, .039, .038),
-			Vector3(0, .263, .296), plastic.darkened(.10), false, bin)
 		var lid := Node3D.new()
 		lid.name = "LidHinge"
 		bin.add_child(lid)
@@ -20182,8 +20226,6 @@ func _build_depot() -> void:
 		bin.add_child(wheel_tread)
 		_tube_between(bin, Vector3(-.34,.105,.21), Vector3(.34,.105,.21), .023, axle_steel)
 		for side in [-1,1]:
-			_make_box("Bin axle support", Vector3(.052, .095, .083),
-				Vector3(side * .226, .133, .21), plastic.darkened(.13), false, bin)
 			_tube_between(bin, Vector3(side * .203, .105, .21),
 				Vector3(side * .257, .105, .21), .037, hub_plastic)
 			_tube_between(bin, Vector3(side*.258,.105,.21), Vector3(side*.342,.105,.21), .102, wheel_rubber)

@@ -4,7 +4,8 @@
 - [x] Support a local Godot NG revision in the X3D launcher. Verify Linux driving safety, refuse collection, audio and museum scenarios on `28e967b39` and preserve the release pin.
 - [x] [Check available memory before and during Linux benchmarks](test-reviews/benchmark-ccd-guard-20261223.md#optional-linux-memory-reserve). Verify preflight rejection, mid-run interruption, missing readings, pressure limits and exit status.
 - [x] [Replace the box-built recycling symbols with printed labels](model-reviews/curbside-recycling.md). Check all four faces, moving views, refuse collection and impacts.
-- [ ] Taper the recycling bin body and round the corners while retaining lid and comb clearance.
+- [x] [Taper the recycling bin body and round its corners](model-reviews/curbside-recycling.md#tapered-shell-and-wheel-clearance). Verify wheel, lid and comb clearance and group the fixed fittings.
+- [ ] Round the front feet and reduce axle glare on the recycling bins.
 - [x] Rebound from solid road impacts without forced towing. Check forward and reverse protection for people and riders, parked vehicles, junctions and the steering release. Villa bins and practice cones bounce away. The refuse truck retains collection access. See [road rebound](../tests/road_rebound.gd).
 - [x] [Compare museum aircraft vertex ordering and reduced meshes](test-reviews/museum-aircraft-cost.md). Retain the original geometry because timing improvements did not repeat.
 - [x] [Fit three more Tripo aircraft](model-reviews/local-bodies.md#tripo-aircraft) alongside the Mosquito and keep unmatched exhibits. Check full, partial and stock installations.
