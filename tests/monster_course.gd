@@ -24,6 +24,14 @@ func verify() -> void:
 		for cockpit in [false, true, false]:
 			game.cockpit_view = cockpit
 			game.local_bodies.update(game)
+			for axle: Dictionary in game.vehicle_model.get_meta("monster_axles"):
+				for group: Dictionary in axle.groups:
+					if group.joint.x != 0:
+						var expected := .87 if cockpit else (.34 if group.parts.size() == 5 else .26)
+						assert(is_equal_approx(absf(group.joint.x), expected))
+					for link: Dictionary in group.parts:
+						assert(link.part.layers != 0 and link.part.is_visible_in_tree())
+			assert(suspension_aligned(game.vehicle_model, game.player_wheels))
 			var radius := 1.04995 if cockpit else .8382
 			for pivot: Node3D in game.player_wheels:
 				var hub: Vector3 = game.ambulance.to_local(pivot.global_position)
@@ -49,6 +57,7 @@ func verify() -> void:
 					var bounds: AABB = game.ambulance.global_transform.affine_inverse() * face.global_transform * face.get_aabb()
 					assert(maxf(absf(bounds.position.x), absf(bounds.end.x)) < 1.791)
 					assert(absf(bounds.size.y - .782) < .001)
+		check_pickup_clearance(game)
 		var prior_night: float = game.last_night
 		var prior_flash: bool = game.player_high_beams.visible
 		for state: Vector3 in [Vector3.ZERO, Vector3(.5,0,1.5), Vector3(1,0,3), Vector3(0,1,5), Vector3.ZERO]:
@@ -584,25 +593,60 @@ func verify() -> void:
 	game._finish_quit(false)
 
 
+# A crossed axle brings the inner edge of the steered tyre closest to the spring.
+func check_pickup_clearance(game) -> void:
+	var model: Node3D = game.vehicle_model
+	var wheels: Array[Node3D] = game.player_wheels
+	var saved: Array[Vector3] = []
+	for wheel in wheels:
+		saved.append(wheel.position)
+	for side in [-1, 1]:
+		for i in wheels.size():
+			var x := model.to_local(wheels[i].global_position).x
+			wheels[i].position = saved[i] + Vector3(0, .30 if x*side > 0 else -.36, .10*side)
+		game._pose_monster_axles(model, wheels)
+		assert(suspension_aligned(model, wheels))
+		for axle: Dictionary in model.get_meta("monster_axles"):
+			for group: Dictionary in axle.groups:
+				for link: Dictionary in group.parts:
+					var part: MeshInstance3D = link.part
+					var local := model.global_transform.affine_inverse() * part.global_transform
+					var points: PackedVector3Array = local * part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+					for wheel in wheels:
+						var hub := model.to_local(wheel.global_position)
+						if hub.z * axle.rest.z < 0: continue
+						for angle in [-33, 33]:
+							var inverse := Basis(Vector3.UP, deg_to_rad(angle))
+							for point in points:
+								var offset := inverse * (point-hub)
+								assert(absf(offset.x) > .5461 or Vector2(offset.y,offset.z).length() > .8382)
+	for i in wheels.size():
+		wheels[i].position = saved[i]
+	game._pose_monster_axles(model, wheels)
+
+
 func suspension_aligned(model: Node3D, wheels: Array[Node3D]) -> bool:
 	var axle_pivots: Array[Node] = model.find_children("Suspended axle*", "Node3D", false, false)
 	if axle_pivots.size() != 2:
 		fail("Monster truck needs two suspended axle assemblies")
 		return false
 	for axle: Dictionary in model.get_meta("monster_axles"):
-		if axle.links.size() != 13:
+		var components := 0
+		for group: Dictionary in axle.groups:
+			components += group.parts.size()
+			for link: Dictionary in group.parts:
+				var part: MeshInstance3D = link.part
+				var rest_pose: Transform3D = link.pose
+				var pivot: Node3D = axle.pivot
+				var fixed := model.to_local(part.to_global(rest_pose.affine_inverse() * group.fixed))
+				var moving := model.to_local(part.to_global(rest_pose.affine_inverse() * group.joint))
+				var axle_joint: Vector3 = pivot.transform * (group.joint-axle.rest)
+				if fixed.distance_to(group.fixed) > .01 or moving.distance_to(axle_joint) > .01:
+					fail("A suspension component separated from its mounting points")
+					return false
+		if axle.groups.size() != 5 or components != 13:
 			fail("A monster axle is missing a shaft, damper component, spring or suspension link")
 			return false
-		for link: Dictionary in axle.links:
-			var part: MeshInstance3D = link.part
-			var rest_pose: Transform3D = link.pose
-			var pivot: Node3D = axle.pivot
-			var fixed := model.to_local(part.to_global(rest_pose.affine_inverse() * link.fixed))
-			var moving := model.to_local(part.to_global(rest_pose.affine_inverse() * link.joint))
-			var axle_joint: Vector3 = pivot.transform * (link.joint-axle.rest)
-			if fixed.distance_to(link.fixed) > .01 or moving.distance_to(axle_joint) > .01:
-				fail("A suspension component separated from its mounting points")
-				return false
 	for wheel: Node3D in wheels:
 		var hub := wheel.global_position
 		if not axle_pivots.any(func(axle: Node3D) -> bool:

@@ -12481,7 +12481,7 @@ func _pose_monster_axles(model: Node3D, wheels: Array[Node3D]) -> void:
 				var center := model.to_local(part.to_global(part.get_aabb().get_center()))
 				if center.z * rest.z > 0.0:
 					part.reparent(pivot)
-			var links: Array[Dictionary] = []
+			var groups := {}
 			for pattern in ["Drive shaft*", "Shock absorber*", "Suspension spring*", "Suspension link*"]:
 				for part: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):
 					var pose := model.global_transform.affine_inverse() * part.global_transform
@@ -12497,8 +12497,11 @@ func _pose_monster_axles(model: Node3D, wheels: Array[Node3D]) -> void:
 					elif pattern == "Suspension link*":
 						joint.y = 1.03
 						fixed = Vector3(x,1.75,rest.z*.22)
-					links.append({"part":part,"pose":pose,"joint":joint,"fixed":fixed})
-			axles.append({"pivot":pivot,"rest":rest,"links":links})
+					# A spring, its two perches, rod and cylinder share both mounts.
+					if not groups.has(joint):
+						groups[joint] = {"joint":joint, "fixed":fixed, "parts":[]}
+					groups[joint].parts.append({"part":part, "pose":pose})
+			axles.append({"pivot":pivot,"rest":rest,"groups":groups.values()})
 		model.set_meta("monster_axles",axles)
 	for axle: Dictionary in model.get_meta("monster_axles"):
 		var rest: Vector3 = axle.rest
@@ -12512,19 +12515,21 @@ func _pose_monster_axles(model: Node3D, wheels: Array[Node3D]) -> void:
 		var span := hubs[1]-hubs[0] if hubs[1].x > hubs[0].x else hubs[0]-hubs[1]
 		var pivot: Node3D = axle.pivot
 		pivot.transform = Transform3D(Basis(Quaternion(Vector3.RIGHT,span.normalized())),(hubs[0]+hubs[1])*.5)
-		for link: Dictionary in axle.links:
-			var part: MeshInstance3D = link.part
-			var pose: Transform3D = link.pose
-			var joint: Vector3 = link.joint
-			var fixed: Vector3 = link.fixed
+		for group: Dictionary in axle.groups:
+			var joint: Vector3 = group.joint
+			var fixed: Vector3 = group.fixed
 			var original := joint-fixed
 			var updated := pivot.transform * (joint-rest)-fixed
 			var axial_scale := Basis.IDENTITY
 			var direction := original.normalized()
+			var stretch := updated.length()/original.length()-1.0
 			for axis in 3:
-				axial_scale[axis] += direction * direction[axis] * (updated.length()/original.length()-1.0)
+				axial_scale[axis] += direction * direction[axis] * stretch
 			var flex := Basis(Quaternion(direction,updated.normalized())) * axial_scale
-			part.global_transform = model.global_transform * Transform3D(flex * pose.basis,fixed+flex*(pose.origin-fixed))
+			for link: Dictionary in group.parts:
+				var part: MeshInstance3D = link.part
+				var pose: Transform3D = link.pose
+				part.global_transform = model.global_transform * Transform3D(flex * pose.basis,fixed+flex*(pose.origin-fixed))
 
 func _fit_ladder_wheel_contact(wheels: Array[Node3D]) -> void:
 	for wheel in wheels:

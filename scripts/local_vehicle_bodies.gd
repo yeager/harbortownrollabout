@@ -591,8 +591,11 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 			continue
 		if aerial and preload("res://environment/pancake_rescue.gd").is_aerial_part(part.name):
 			continue
-		if key == "monsterst" and part.name.begins_with("Solid axle"):
-			continue
+		if key == "monsterst":
+			if part.name.begins_with("Solid axle") or part.name.begins_with("Shock absorber") \
+					or part.name.begins_with("Suspension ") or part.name.begins_with("Drive shaft") \
+					or part.name.begins_with("Cast differential") or part.name.begins_with("Differential inspection"):
+				continue
 		if pumper and not prepared and game.driven_fire_locker.is_ancestor_of(part):
 			continue
 		if glazed_loader:
@@ -1263,6 +1266,13 @@ func _set_exterior(game, exterior: bool) -> void:
 				wheel.tyre.mesh = wheel.open if exterior else wheel.closed
 				wheel.pivot.scale = wheel.scale if exterior else Vector3.ONE
 				wheel.pivot.set_meta("radius", MONSTER_RADIUS if exterior else wheel.radius)
+			if not game.vehicle_model.has_meta("monster_axles"):
+				game._pose_monster_axles(game.vehicle_model, game.player_wheels)
+			for axle: Dictionary in game.vehicle_model.get_meta("monster_axles"):
+				if not axle.has("wide"):
+					axle.wide = axle.groups
+					axle.narrow = _inboard_suspension(axle.groups)
+				axle.groups = axle.narrow if exterior else axle.wide
 			game._pose_monster_axles(game.vehicle_model, game.player_wheels)
 		for wheel in rolling:
 			wheel.mesh.visible = exterior
@@ -1321,6 +1331,29 @@ func update(game) -> void:
 # 66 by 43 inch tyres. Keep the steering and suspension pivots, including
 # their live spring travel, when switching back to the original cockpit.
 const MONSTER_RADIUS := .8382
+
+# Translate both mounts and all rest poses together. The smaller truck has
+# wider tyres on a narrower track. Slim the dampers radially without shortening them.
+static func _inboard_suspension(groups: Array) -> Array:
+	var fitted := groups.duplicate(true)
+	for group: Dictionary in fitted:
+		var joint: Vector3 = group.joint
+		if joint.x == 0.0: continue
+		var strut: bool = group.parts[0].part.name.begins_with("Suspension link")
+		var mount := .26 if strut else .34
+		var axis: Vector3 = (group.fixed - joint).normalized()
+		var radial := Basis.IDENTITY
+		if not strut:
+			for i in 3:
+				radial[i] = radial[i]*.56 + axis*axis[i]*.44
+		var shift := Vector3.RIGHT * (signf(joint.x)*mount - joint.x)
+		group.joint += shift
+		group.fixed += shift
+		for link: Dictionary in group.parts:
+			var rest: Transform3D = link.pose
+			link.pose = Transform3D(radial * rest.basis, group.joint + radial * (rest.origin - joint))
+	return fitted
+
 
 func _fit_monster_truck(game, body: Node3D, mesh: MeshInstance3D) -> void:
 	body.position.y = -.085
