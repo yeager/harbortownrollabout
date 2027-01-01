@@ -453,6 +453,25 @@ func check_winged_coupe(game, supercar: bool) -> bool:
 		return false
 	if absf(bounds.size.z - length) > .005 or absf(bounds.end.y - height) > .005:
 		return false
+	if supercar:
+		if not game.local_bodies.finish.get_shader_parameter("supercar_lamps"):
+			return false
+		# Each outlet must have a raised circular lip and a recessed bore.
+		var panel := TriangleMesh.new()
+		if not panel.create_from_faces(body.mesh.get_faces()):
+			return false
+		for side in [-1, 1]:
+			var centre := Vector3(side * .303, .633, 2.4)
+			for step in 12:
+				var radial := Vector3.RIGHT.rotated(Vector3.BACK, (step * 3 + .5) * TAU / 36.0)
+				var lip := centre + radial * .058
+				var bore := centre + radial * .036
+				var rim_hit := panel.intersect_segment(lip, lip + Vector3.FORWARD * .4)
+				var bore_hit := panel.intersect_segment(bore, bore + Vector3.FORWARD * .4)
+				if rim_hit.is_empty() or bore_hit.is_empty():
+					return false
+				if rim_hit.position.z < 2.264 or rim_hit.position.z - bore_hit.position.z < .04:
+					return false
 	# A reversed shell still fits the axles. Check both ends of the high wing in vehicle space.
 	var transform: Transform3D = game.ambulance.global_transform.affine_inverse() * body.global_transform
 	var corners := {}

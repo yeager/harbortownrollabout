@@ -49,7 +49,7 @@ const REAR_LAMPS := {
 	"executive": [0, Vector4(251,257,55,9), Vector4(283,239,24,6), Vector4(176,251,15,6)],
 	"slate": [0, Vector4(226,242,49,10), Vector4(300,236,16,8), Vector4(159,246,12,7)],
 	"hatch": [0, Vector4(281,354,32,12), Vector4(298,328,16,8), Vector4(233,328,11,8)],
-	"sun": [0, Vector4(251,204,33,11), Vector4(296,214,9,7), Vector4(187,188,11,8)],
+	"sun": [0, Vector4(251,204,33,11), Vector4(296,214,9,7), Vector4(177,190,10,7)],
 	"wing": [0, Vector4(247,271,37,5), Vector4(298,275,11,5), Vector4(228,287,19,4)],
 	"redx9": [0, Vector4(202,496,7,6), Vector4(219,496,9,6), Vector4(171,496,9,6)],
 	"fire": [-2, Vector4(256,531,12,6), Vector4(283,531,11,6), Vector4(236,531,6,6)],
@@ -1091,6 +1091,7 @@ static func _body_finish(key: String, mesh: MeshInstance3D, mat: StandardMateria
 			coating.set_shader_parameter("rear_frame",_rear_zone(Vector4(155,447,23,22)))
 	coating.set_shader_parameter("classic_enamel",key=="classs")
 	coating.set_shader_parameter("response_suv",key=="response")
+	coating.set_shader_parameter("supercar_lamps",key=="sun")
 	if key == "medkl":
 		# The patient transport van has a dedicated roof and side panel atlas.
 		coating.set_shader_parameter("medical_van", true)

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Rebuild the yellow supercar rear](model-reviews/local-bodies.md#supercar-rear-lights-and-exhaust) with two high outlets, a lower plate and six forked rear light guides. Check both bores at 12 angles, all four rims and all 45 fitted drives.
 - [x] [Fit the emergency doctor SUV](model-reviews/local-bodies.md#emergency-doctor-suv) at the hospital and in the vehicle menu. Check both driver views, steering, mirrors and the emergency lights.
 - [x] [Align fitted blue and amber warning lights and restore rear running lights](model-reviews/local-bodies.md#fitted-warning-lights). Check 44 driving options, including steady and calm modes on the warning circuits.
 - [x] [Separate overlapping autumn leaves and refine birch margins](model-reviews/sweeper-birch.md#serrated-margins-and-pile-spacing). Check wet approaches and sweeping contact.

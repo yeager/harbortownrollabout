@@ -361,7 +361,7 @@ See [optional fleet scores](model-reviews/local-bodies.md#visual-review).
 | [silverm.glb](<../vehicle_bodies/silverm.glb>) | 48,418 | 3 | 3 |
 | [slate.glb](<../vehicle_bodies/slate.glb>) | 49,076 | 3 | 4 |
 | [stripes.glb](<../vehicle_bodies/stripes.glb>) | 49,055 | 2 | 3 |
-| [sun.glb](<../vehicle_bodies/sun.glb>) | 49,056 | 2 | 3 |
+| [sun.glb](<../vehicle_bodies/sun.glb>) | 50,122 | 3 | 4 |
 | [touring.glb](<../vehicle_bodies/touring.glb>) | 40,900 | 3 | 3 |
 | [tridem.glb](<../vehicle_bodies/tridem.glb>) | 150,312 | 13 | 4 |
 | [truck2.glb](<../vehicle_bodies/truck2.glb>) | 49,730 | 5 | 3 |

@@ -27,6 +27,7 @@ uniform bool roadside;
 uniform bool pumper;
 uniform bool medical_van;
 uniform bool response_suv;
+uniform bool supercar_lamps;
 uniform bool patrol_wrap;
 uniform bool patrol_decals;
 uniform bool fitted_suv;
@@ -512,6 +513,21 @@ void fragment() {
 			bool brake = inside_lens(rear,rear_glass);
 			bool indicator = inside_lens(rear,rear_indicator);
 			bool reverse = inside_lens(rear,rear_reverse);
+			if (supercar_lamps && abs(rear.y - rear_glass.y) < 0.05) {
+				// Three mirrored light guides per side, rising toward the centre.
+				vec2 cell = (rear - rear_glass.xy) * vec2(400.0,600.0);
+				float index = clamp(round((cell.x + 5.0) / 37.0), -1.0, 1.0);
+				cell.x += 5.0 - 37.0 * index;
+				cell.y += 0.18 * cell.x + 6.5 * index;
+				float stem = max(abs(cell.y)-2.6,abs(cell.x-5.0)-11.0);
+				float fork = max(abs(cell.x+5.0+abs(cell.y)*0.66)-2.8,abs(cell.y)-15.0);
+				float guide = 1.0 - smoothstep(-1.0,1.0,min(stem,fork));
+				brake = false;
+				if (guide > 0.0) {
+					ALBEDO = mix(ALBEDO,vec3(0.54,0.008,0.012),guide);
+					EMISSION = vec3(1.0,0.012,0.008)*lamps.x*guide;
+				}
+			}
 			if (response_suv) {
 				// Follow the tapered red light guides up the rear pillars.
 				vec3 p = origin + local * span;

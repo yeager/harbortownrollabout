@@ -65,7 +65,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [tridem](https://ats.no/en/item/23514) | 74 | 81 | 71 | 68 | 73 | 79 | 68 | [Four-axle vacuum truck](#four-axle-road-integration). Improve the tank edge, pipe bends and pump panel. |
 | [slate](#grey-sports-sedan) | 83 | 76 | 77 | 67 | 74 | 79 | 67 | Restored the registration and reduced paint speckle. Improve opaque glazing, rear panel shading and the front badge recess. |
 | [hatch](#classic-red-hatchback) | 81 | 73 | 77 | 66 | 75 | 78 | 66 | Fitted split-material cross-spoke wheels and four headlights. Improve the windscreen, side opening and lower arch returns. |
-| [sun](#yellow-supercar) | 82 | 70 | 74 | 65 | 68 | 80 | 65 | Fitted working wheels and lamps. Refine the opaque windows, exhaust layout and sill. |
+| [sun](#yellow-supercar) | 82 | 74 | 74 | 66 | 73 | 81 | 66 | [Twin outlets and rear lights](#supercar-rear-lights-and-exhaust). Refine the opaque windows, sill and wing edges. |
 | [wing](#winged-track-coupe) | 84 | 73 | 79 | 67 | 79 | 78 | 67 | Fitted working wheels and light masks. Soften the bonnet patch, open the glazing and refine the mirrors. |
 | [wagon](https://commons.wikimedia.org/wiki/File%3A2017_Volkswagen_Passat_Estate.jpg) | 82 | 73 | 81 | 66 | 78 | 77 | 66 | Fitted both ARASH plates. Smooth hood edges and improve dark windows. |
 | [medical](https://news.cision.com/se/airbus/r/svensk-luftambulans-far-forsta-leveransen-av-tre-nya-airbus-h145-helikoptrar%2Cc3382939) | 82 | 74 | 84 | 66 | 76 | 78 | 66 | [Closed the nose and renewed the livery](#air-ambulance-nose). Improve the opaque cockpit glazing and skid attachments. |
@@ -148,7 +148,7 @@ Repeated the [isolated coupe procedure](#isolated-rendering-cost) on Linux Godot
 
 ## Yellow supercar
 
-Compared the [manufacturer photos](https://www.lamborghini.com/en-en/history/aventador-svj) and [technical dimensions](vehicle-dimensions.md#optional-road-bodies) with the local body on card 45. The central exhaust group differs from the reference pair of high outlets. The trim level of the download is uncertain. Kept the generic name, host handling and stock cockpit. The reduced exterior has 48,000 body triangles and 1,056 wheel liner triangles. Rebuilt the texture atlas and baked colour, surface and tangent normal maps. The validator reported zero errors and one warning about runtime tangent generation.
+Compared the [manufacturer photos](https://www.lamborghini.com/en-en/history/aventador-svj) and [technical dimensions](vehicle-dimensions.md#optional-road-bodies) with the local body on card 45. The initial central exhaust group differed from the reference pair of high outlets. The trim level of the download is uncertain. Kept the generic name, host handling and stock cockpit. The first reduced exterior had 48,000 body triangles and 1,056 wheel liner triangles. Rebuilt the texture atlas and baked colour, surface and tangent normal maps. The validator reported zero errors and one warning about runtime tangent generation.
 
 Godot NG 26443087b on Linux measured 1,226 mm front and 1,017 mm rear overhangs. Both stock and fitted versions reached 2.786 m/s at one second and 16.717 m/s peak in gentle mode, 7.165 and 42.988 m/s otherwise. All 28 local gallery choices passed. The supercar test checks the wing orientation, body dimensions and tyre clearance through 33 degrees of steering in each direction.
 
@@ -1286,3 +1286,13 @@ The front view improved in both passes. Daytime chase results varied and night c
 A separate test used the same fitted mesh before and after triangle and vertex reordering. All 58,783 oriented triangles matched including their vertex attributes. Both meshes shared materials, camera paths and draw counts. Median frame times fell in both passes. Front three-quarter went from 16.33 to 14.75 ms and 18.30 to 15.00 ms, rear chase from 14.45 to 13.26 ms and 14.69 to 13.22 ms, and night chase from 17.24 to 16.00 ms and 17.89 to 16.30 ms. The second front pass varied considerably, with original blocks ranging from 16.70 to 20.06 ms.
 
 [Individual night circuits](../verification/medical-response-lamps.jpg) show running and braking, running and reversing, left and right indicators, then alternating blue lights. Fixed-camera pixel differences showed two distinct reversing lights, one amber region per turn and two alternating roof sections.
+
+## Supercar rear lights and exhaust
+
+The [rear photo](https://www.carbike360.ae/cars/lamborghini/aventador-svj/images) shows two high outlets inside the dark grille, a low plate and three forked lights per side. The fitted body on card 45 had three low outlets and rectangular lights. The revised mesh cuts out the old exhaust, recesses the grille centre and adds rolled rims, recessed bores, a perforated grille and a bevelled plate carrier built with Bob. The fictional plate reads SUN 045. The rear shader mirrors the light guides across the vehicle and moves reverse lights inward to clear the forks.
+
+![Previous and revised rear, with lamps off, circuits active and a three-quarter view](../verification/supercar-outlets.jpg)
+
+The GLB contains 50,122 triangles after meshoptimizer reordering. Khronos validation reported zero errors and the existing tangent warning. Twelve fixed-camera OpenCV comparisons gave 99.64–100% silhouette overlap with the original fitted model. The front views were unchanged. The score reflects a visual comparison with the photograph. The bright side glazing and a rectangular sill patch still need work.
+
+On Linux Radeon Compatibility at 960 × 760, the same city procedure as the [doctor SUV](#emergency-doctor-suv) compared the previous mesh and shader with the revision. Median frame time in the night chase fell from 12.76 to 12.15 ms and from 13.10 to 12.22 ms in reverse order. Daytime results were mixed. Front three-quarter went from 9.23 to 9.34 ms and 13.91 to 11.42 ms. Rear chase went from 9.79 to 9.23 ms and 12.96 to 13.43 ms. The added material cost two draws in chase view.
