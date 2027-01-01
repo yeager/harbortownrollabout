@@ -15,3 +15,14 @@ Pinned Godot NG 26443087b on Linux Compatibility, llvmpipe, 960 × 760, daylight
 Detail rises to 65 and material to 60, overall **60/100**. The repeated vein pattern is stylized, the outline remains angular and there is no transmitted light. Wetness was applied to the pavement only. Integration remains 70.
 
 Pinned Godot NG 26443087b on Linux Compatibility with llvmpipe at 960 × 760. Switching only the leaf finish kept whole-view draws at 897, 587, 1104, 1104 and 812. Geometry remains twelve triangles per blade. No timing claim. Only the closest of three leaves disappeared in the brush probe. The sweeper scenario passed both 22-leaf lanes, all twelve piles, restored checkpoint and single reward, with new coordinate checks for all 116 blades.
+
+## Serrated margins and pile spacing
+
+[Flora Catalana photographs](https://floracatalana.cat/flora/vasculars/taxons/VTax1645) informed the tapered tips, toothed edges and branching veins. Varying blade curl, age and pigmentation breaks up repeated spots. The revised 65/100 still reflects stylized translucency and limited surface response to rain.
+
+![Close, low and overhead comparisons](../verification/sweeper-margins.jpg)
+![Wet approach and two reserved views](../verification/sweeper-approach.jpg)
+
+The same seed and seven fixed views retained all twelve pile transforms. A triangle intersection probe found 17 touching blade pairs before and zero after. The same one of three contact probes swept the pile. The street sweeper scenario checks 116 blades, distance indices, restoration and scoring.
+
+Linux NG 26443087b, Radeon Compatibility at 960×760. The 22-triangle near mesh replaces 12 triangles per blade and drops to eight at distance. The wet driving approach fell from 200,030 to 199,662 primitives at 784 draws. Near the ground the count rose from 229,614 to 230,002 at 883 draws. Alternating 72-frame blocks after settling gave median frame times of 6.04 to 5.91 ms on approach and 7.87 to 8.15 ms close up. A reverse-order run overlapped other rendering and changed the direction of both results. Shorter close runs also showed a cost. Treat this as a visual change with a possible close-up penalty.

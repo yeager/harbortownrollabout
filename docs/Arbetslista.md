@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Separate overlapping autumn leaves and refine birch margins](model-reviews/sweeper-birch.md#serrated-margins-and-pile-spacing). Check wet approaches and sweeping contact.
 - [x] [Join the electric sedan steering spokes to the hub](model-reviews/local-bodies.md#electric-sedan-steering-spokes). Check both parked and active wheels, and save two exterior draws on the graphite and pearl variants.
 - [x] [Draw the recovery deck grip before its covered enamel](model-reviews/early-fleet.md#recovery-deck-draw-order). Verify exterior and ramp views, including the underside cost.
 - [x] [Keep the recovery deck clear of both rear tyres](model-reviews/early-fleet.md#recovery-deck-tyre-clearance). Verify the full tilt range, ramp contact, winching and save restoration.

@@ -141,20 +141,42 @@ func verify() -> void:
 	var leaf_finish := sweeper.debris[0].material_override as ShaderMaterial
 	assert(leaf_finish.shader == preload("res://environment/birch_leaf.gdshader"))
 	for leaf: MeshInstance3D in sweeper.debris + sweeper.job_leaves:
-		var coords: PackedVector2Array = leaf.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
+		var arrays := leaf.mesh.surface_get_arrays(0)
+		var coords: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
 		assert(coords.size() == leaf.mesh.get_faces().size())
-		for base in range(0, coords.size(), 36):
+		var lods: Array = (leaf.mesh as ArrayMesh)._get_surfaces()[0].lods
+		assert(lods.size() == 2 and is_equal_approx(lods[0], .0035))
+		var packed: PackedByteArray = lods[1]
+		assert(packed.size() == points.size() / 66 * 8 * 3 * 2)
+		for i in range(0, packed.size(), 48):
+			for j in range(0, 48, 2):
+				assert(packed.decode_u16(i + j) / 66 == i / 48)
+		var blades: Array[Vector3] = []
+		for base in range(0, coords.size(), 66):
 			assert(coords[base].is_equal_approx(Vector2(.005, 0)))
-			assert(coords[base + 16].is_equal_approx(Vector2(.50, 0)))
-			for stem in range(30, 36):
+			assert(coords[base + 31].is_equal_approx(Vector2(.50, 0)))
+			for vertex in range(60):
+				assert(colors[base + vertex].a == colors[base].a)
+			for stem in range(60, 66):
 				assert(coords[base + stem].x < -.32)
+			# Circumscribed discs include the stalk and curled margins.
+			var centre := Vector2(points[base].x, points[base].z)
+			var radius := 0.0
+			for vertex in range(66):
+				var pt := points[base + vertex]
+				radius = maxf(radius, centre.distance_to(Vector2(pt.x, pt.z)))
+			for other in blades:
+				assert(centre.distance_to(Vector2(other.x, other.y)) > radius + other.z)
+			blades.append(Vector3(centre.x, centre.y, radius))
 	for pile: MeshInstance3D in sweeper.job_leaves:
 		assert(pile.mesh.get_surface_count() == 1 and pile.get_child_count() == 0)
-		assert(pile.mesh.get_faces().size() == 6 * 12 * 3)
+		assert(pile.mesh.get_faces().size() == 6 * 22 * 3)
 		assert(pile.material_override == sweeper.debris[0].material_override)
 		assert(pile.get_aabb().position.y >= -.014, "The pile must stay above the service path")
 	for blade: MeshInstance3D in sweeper.debris:
-		assert(blade.mesh.get_faces().size() == 12 * 3)
+		assert(blade.mesh.get_faces().size() == 22 * 3)
 		assert(blade.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR] != null)
 	var loose: Node3D = sweeper.debris[0]
 	var saved_leaf := loose.global_transform

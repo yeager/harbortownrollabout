@@ -88,7 +88,12 @@ func _ready() -> void:
 		_append_leaf(surface, Vector3.ZERO, .11, random.randf(), 0.0)
 		var heading := random.randf_range(0, TAU)
 		for spread in range(5):
-			var offset := Vector3(random.randf_range(-.17,.17),random.randf_range(-.004,.003),random.randf_range(-.12,.12))
+			# Separate the five outer blades without moving the brush target or
+			# changing the number of random draws that determine later piles.
+			var angle := spread * 1.01 + random.randf_range(-.05, .05)
+			var scatter := random.randf_range(.111, .155)
+			var offset := Vector3(cos(angle) * scatter * 1.08, 0, sin(angle) * scatter)
+			offset.y = random.randf_range(-.0035, -.0025)
 			var shade := random.randf()
 			_append_leaf(surface, offset, .09, shade, random.randf_range(0, TAU))
 		var leaf := _leaf_mesh("Leaf on service path", surface, finish, point)
@@ -101,26 +106,55 @@ func _leaf_mesh(label: String, surface: SurfaceTool, finish: Material, point: Ve
 	leaf.name = label
 	leaf.position = point
 	surface.generate_normals()
-	leaf.mesh = surface.commit()
+	# Below a few dozen pixels, retain the stem and broad shoulders without
+	# drawing each tooth. Use the same vertices, colour and veins at both levels.
+	var arrays := surface.commit_to_arrays()
+	var indices := PackedInt32Array()
+	indices.resize(arrays[Mesh.ARRAY_VERTEX].size())
+	for i in indices.size():
+		indices[i] = i
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var distant := PackedInt32Array()
+	const OUTLINE := [0, 2, 4, 10, 16, 18]
+	for base in range(0, indices.size(), 66):
+		for i in OUTLINE.size():
+			distant.append(base)
+			distant.append(base + 3 * OUTLINE[i] + 1)
+			distant.append(base + 3 * OUTLINE[(i + 1) % OUTLINE.size()] + 1)
+		for i in range(60, 66):
+			distant.append(base + i)
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {.0035: distant})
+	leaf.mesh = mesh
 	leaf.material_override = finish
 	add_child(leaf)
 	return leaf
 
 func _append_leaf(surface: SurfaceTool, offset: Vector3, length: float, shade: float, heading: float) -> void:
 	# Keep the pickup origin and random sequence independent of the curled blade.
+	# Serrated shoulders narrow towards a long, pointed tip.
 	const EDGE := [
-		Vector3(-.32,.02,0), Vector3(-.28,.06,-.22), Vector3(-.13,.09,-.37),
-		Vector3(.02,.055,-.29), Vector3(.10,.08,-.315), Vector3(.50,.11,0),
-		Vector3(.11,.05,.30), Vector3(.05,.04,.26), Vector3(-.12,.10,.38), Vector3(-.27,.06,.22),
+		Vector3(-.32,.02,0), Vector3(-.25,.04,-.15), Vector3(-.17,.07,-.29),
+		Vector3(-.14,.065,-.265), Vector3(-.045,.08,-.32), Vector3(-.025,.07,-.28),
+		Vector3(.095,.065,-.265), Vector3(.10,.06,-.225), Vector3(.24,.08,-.17),
+		Vector3(.23,.075,-.14), Vector3(.50,.11,0), Vector3(.24,.055,.14),
+		Vector3(.25,.06,.17), Vector3(.09,.045,.22), Vector3(.10,.055,.26),
+		Vector3(-.035,.07,.29), Vector3(-.05,.08,.32), Vector3(-.135,.06,.255),
+		Vector3(-.165,.07,.28), Vector3(-.26,.04,.14),
 	]
-	var pose := Transform3D(Basis(Vector3.UP, heading).scaled(Vector3.ONE * length), offset - Vector3.UP * .010)
-	var tint := Color("#a44818").lerp(Color("#e49b26"), shade)
+	var curl := lerpf(.55, 1.25, shade)
+	var width := lerpf(1.09, .91, shade)
+	var axes := Basis(Vector3.UP, heading) * Basis.from_scale(Vector3(1, curl, width) * length)
+	var pose := Transform3D(axes, offset - Vector3.UP * .010)
+	var tint := Color("#9c4620").lerp(Color("#d5a82a"), shade)
+	# Alpha carries a constant variation seed on this opaque surface.
+	tint.a = shade
 	for i in EDGE.size():
-		surface.set_color(tint.lightened(.14 if i < 5 else .04))
+		surface.set_color(tint.lightened(.08 if i < 10 else .03))
 		surface.set_uv(Vector2(.005, 0))
 		surface.add_vertex(pose * Vector3(.005,0,0))
 		for j in [i, (i + 1) % EDGE.size()]:
-			surface.set_color(tint.darkened(.22 if j % 3 == 0 else .04 if i < 5 else .13))
+			surface.set_color(tint.darkened(.19 if j % 3 == 0 else .05 if i < 10 else .11))
 			surface.set_uv(Vector2(EDGE[j].x, EDGE[j].z))
 			surface.add_vertex(pose * EDGE[j])
 	surface.set_color(Color("#754521"))
