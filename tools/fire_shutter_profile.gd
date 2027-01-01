@@ -1,17 +1,19 @@
 extends SceneTree
 ## Graphical check of fixed shutter seams. Run with -- --output-dir=/absolute/path.
+## For motion timing run --headless --disable-vsync --fixed-fps 60 with -- --motion [--flip].
 func _initialize() -> void:
 	run.call_deferred()
 
 func run() -> void:
-	if DisplayServer.get_name() == "headless":
+	var motion := "--motion" in OS.get_cmdline_user_args()
+	if not motion and DisplayServer.get_name() == "headless":
 		quit(2)
 		return
 	var output := ""
 	for argument in OS.get_cmdline_user_args():
 		if argument.begins_with("--output-dir="):
 			output = argument.trim_prefix("--output-dir=")
-	if not output.is_absolute_path() or DirAccess.make_dir_recursive_absolute(output) != OK:
+	if not motion and (not output.is_absolute_path() or DirAccess.make_dir_recursive_absolute(output) != OK):
 		quit(2)
 		return
 	root.mode = Window.MODE_WINDOWED
@@ -39,6 +41,9 @@ func run() -> void:
 		quit(1)
 		return
 	var originals := model.find_children("Shutter seam*", "MeshInstance3D", true, false).filter(func(part): return part.layers == 0)
+	if motion:
+		await measure_motion(model, originals)
+		return
 	var camera := Camera3D.new()
 	camera.current = true
 	camera.fov = 52
@@ -48,6 +53,9 @@ func run() -> void:
 	for state in ["separate", "batched"]:
 		batch.layers = 0 if state == "separate" else 1
 		for part in originals:
+			part.set_notify_transform(state == "separate")
+			if state == "separate":
+				part.notification(Node3D.NOTIFICATION_TRANSFORM_CHANGED)
 			part.layers = 1 if state == "separate" else 0
 		for frame in 20:
 			await process_frame
@@ -56,4 +64,30 @@ func run() -> void:
 		if root.get_texture().get_image().save_png(output.path_join(state + ".png")) != OK:
 			quit(1)
 			return
+	quit()
+
+func measure_motion(model: Node3D, originals: Array) -> void:
+	if originals.size() != 69 or originals.any(func(part): return part.is_transform_notification_enabled()):
+		printerr("Expected 69 retired seams")
+		quit(1)
+		return
+	var flip := int("--flip" in OS.get_cmdline_user_args())
+	var timings := [[], []]
+	for block in 40:
+		var variant := int(block % 4 in [1, 2]) ^ flip
+		for part in originals:
+			part.set_notify_transform(variant == 0)
+		var start := 0
+		for frame in range(-20, 300):
+			if frame == 0:
+				start = Time.get_ticks_usec()
+			model.transform = Transform3D(Basis(Vector3.UP, frame * .003), Vector3(0, 0, frame * .10))
+			await process_frame
+		timings[variant].append((Time.get_ticks_usec() - start) / 300.0)
+	for variant in 2:
+		var samples: Array = timings[variant]
+		print("notify=", variant == 0, " blocks_us=", samples)
+		samples.sort()
+		print("median_us=", (samples[9] + samples[10]) / 2.0,
+			" mean_us=", samples.reduce(func(a, b): return a + b) / samples.size())
 	quit()

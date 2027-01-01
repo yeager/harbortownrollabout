@@ -107,8 +107,11 @@ func _batch_shutter_seams(carrier: Node3D) -> void:
 	batch.name = "Fixed shutter seams"
 	batch.mesh = surface.commit()
 	carrier.add_child(batch)
+	# A zero layer mask still sends transform changes for each hidden seam.
+	# Only the fixed batch and the opening shutter need to follow the truck.
 	for part: MeshInstance3D in fixed:
 		part.layers = 0
+		part.set_notify_transform(false)
 
 func _fit_supply_hose() -> void:
 	hose_pack = Node3D.new()

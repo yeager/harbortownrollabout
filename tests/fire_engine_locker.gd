@@ -11,10 +11,15 @@ func check_model() -> void:
 	var seams := model.find_children("Shutter seam*", "MeshInstance3D", true, false)
 	var batch := model.find_child("Fixed shutter seams", true, false) as MeshInstance3D
 	var folded := seams.filter(func(part): return part.layers == 0)
-	if batch == null or folded.size() < 40 or batch.mesh.get_surface_count() != 1:
+	if batch == null or folded.size() != 69 or not batch.is_transform_notification_enabled() or batch.mesh.get_surface_count() != 1:
 		printerr("Fixed shutter seams were not grouped")
 		quit(1)
 		return
+	for part: MeshInstance3D in seams:
+		if part.is_transform_notification_enabled() != (part in locker.fittings):
+			printerr("Only the opening shutter's original seams should track movement")
+			quit(1)
+			return
 	if not locker.panel or locker.fittings.is_empty() or locker.work_lights.size() != 2 or not locker.hose_pack:
 		printerr("Incomplete shutter or work lights on imported fire engine")
 		quit(1)
