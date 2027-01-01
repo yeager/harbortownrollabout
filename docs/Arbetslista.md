@@ -161,7 +161,8 @@
 - [x] [Refit the default patrol SUV](model-reviews/local-bodies.md#default-patrol-cabin). Check eight panes, the light bar, axle positions, steering grip and split spokes in the yard and on the road.
 - [ ] Refine the patrol bonnet and bumper seams. Repeat the moving city comparison on an idle Radeon.
 - [x] [Fit the yellow coupe cabin](model-reviews/local-bodies.md#yellow-coupe-cabin). Verify headroom, six panes, steering grip and revised floor clearance.
-- [ ] Reduce the yellow coupe's steering wheel draw calls and repeat the city replay on an idle Radeon. Clean up the bonnet and rear paint.
+- [x] [Fit a single-surface three-spoke steering wheel](model-reviews/local-bodies.md#yellow-coupe-steering-wheel) to the yellow coupe and compare both city views on Radeon. Verify the controls, grip and cockpit sightlines.
+- [ ] Clean up the yellow coupe bonnet and rear paint. Improve gauge visibility during turns and match workshop colors on the textured exterior.
 - [x] [Fit the graphite sedan cabin](model-reviews/local-bodies.md#graphite-electric-sedan) with transparent windows, a working steering wheel and a new city preview.
 - [ ] Retest the graphite sedan’s rear views on an idle Radeon after grouping the spokes. Clean up the bright pillars and lower sills.
 - [x] [Refit the shared luxury SUV](model-reviews/local-bodies.md#shared-luxury-suv). Check civilian passengers, both steering rigs, lined arches, tyre sizes and police roof bar.

@@ -36,7 +36,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [museum_transport](#tripo-aircraft) | 74 | 68 | 70 | 65 | 62 | 79 | 62 | Check the mismatched registrations, narrow windows and outer wing taper. |
 | [museum_twin](#twin-engine-exhibit) | 81 | 70 | 72 | 66 | 74 | 82 | 66 | Refine the cloudy canopy, uneven wing seams and distorted fuselage markings. |
 | [roadster](#roadster-coupe-and-a-tractor) | 78 | 75 | 80 | 71 | 66 | 83 | 66 | [Bound the roof opening and centred the front plate](#roadster-canvas-and-two-door-trim). Mixed front and rear styling and a small rear window remain. |
-| [yellow](#roadster-coupe-and-a-tractor) | 82 | 74 | 72 | 68 | 77 | 84 | 68 | Soft side mouldings and pale highlights. Refine the metallic finish. |
+| [yellow](#roadster-coupe-and-a-tractor) | 82 | 75 | 72 | 68 | 77 | 84 | 68 | [Three-spoke wheel](#yellow-coupe-steering-wheel). Soft side mouldings and pale highlights. Refine the metallic finish. |
 | [farmcab](#roadster-coupe-and-a-tractor) | 79 | 69 | 77 | 66 | 73 | 81 | 66 | Flat rear reflector and bed trim. The custom conversion lacks a measured drawing. |
 | [rtea](https://www.tamarvintagetractors.co.uk/product-page/massey-harris-22-2) | 78 | 70 | 81 | 66 | 73 | 68 | 66 | [Rebuilt wheels](#vintage-tractor-wheels). Inspect pedal reach and aged paint. |
 | [monsterst](https://bigfoot-4x4.myshopify.com/pages/bigfoot-19) | 72 | 78 | 84 | 67 | 72 | 75 | 67 | [Rebuilt paint and grille](#blue-pickup-paint). [Fitted moving dampers](#blue-pickup-suspension). [Fitted grille and bumper](#blue-pickup-grille). Review the tall cab and roof lamps. |
@@ -822,6 +822,27 @@ The [coupe gallery](https://www.completecar.ie/car-news/article/10417/2021-BMW-M
 Meshoptimizer reduced the shell from 42,879 to 35,105 triangles including the new cabin and liners. Reordering preserved every oriented triangle and vertex attribute. The GLB validator reported one tangent generation warning and zero errors. OpenCV outer contour IoU including glass was at least 0.99961 across six fixed Godot NG views versus the previous body. The gallery checks both drivers' forward and side sightlines, headroom and hand contact, plus steering and wheel clearance. The menu uses a new daylight road capture.
 
 In a Linux llvmpipe Compatibility replay at 960 × 760, the installed mesh used 60,609 primitives versus 67,951 and 92 draw calls versus 87. Four interleaved blocks per version per view used eight warm-up frames and twenty measured frames each. Median block frame time changed from 34.79 to 28.14 ms front three-quarter and 30.48 to 29.54 ms rear three-quarter. Shared CPU load varied. These isolated software results cannot establish city FPS or hardware performance.
+
+### Yellow coupe steering wheel
+
+[Comparison](../verification/yellow-steering.jpg) with the previous wheel on the left. The [interior photograph](https://hips.hearstapps.com/mtg-prod/65c4005284324000080beb15/2021-bmw-m4-interior-8.jpg) shows three spokes, paired switches, a padded center and small red controls. The game uses an unbranded center ring. The switches are decorative.
+
+The new single surface replaces the two independently drawn parts. The imported pivot retains its 25° rake and the hand targets stay at 135.9 mm from the center with a 15 mm grip section. The 302 mm diameter matches the game's existing hand spacing. The first pass drew too many triangles through the windshield. The revised mesh uses a 0.15 detail bias. At full detail it has 1,336 triangles versus 1,308 originally. The old bar is excluded from drawing and shadows. Cockpit pillars and mirrors use a warm yellow default, with workshop paint taking precedence on the host.
+
+[City replay measurements](../test-reviews/yellow-steering.csv) on Godot NG 28e967b39 with Linux Compatibility, integrated Radeon, 960 × 760, 52° field of view and seed 74. Each run compares the original and revised wheel in the same scene. Move the camera 32 cm at the front and rear of the stopped car. Each block settles for eight frames and measures 48. Exclude one warm-up pair per angle, then compare medians of eight block means per condition. The second launch reverses the order. The cockpit paint correction followed these exterior runs.
+
+| Run | View | Frame ms before → after | Draws before → after | Primitives before → after |
+| --- | --- | ---: | ---: | ---: |
+| yellowBA | Front | 14.72 → 15.11 | 3443 → 3440 | 523254 → 521767 |
+| yellowBA | Rear | 18.38 → 19.46 | 3713 → 3713 | 853133 → 852173 |
+| yellowFinal | Front | 11.87 → 11.76 | 3443 → 3440 | 523255 → 521766 |
+| yellowFinal | Rear | 15.70 → 15.88 | 3715 → 3711 | 853165 → 852141 |
+
+The second capture process was terminated during shutdown after all samples and images were saved. All four comparisons submitted fewer primitives. The draw reduction is small and frame time varied between runs. No repeatable FPS gain is established.
+
+The first two rows show close exterior views. The final rows use the game's driver camera with Axel facing forward and Alma steering. The first cockpit pass hid the instrument centers. Lowering the cockpit pivot 80 mm while retaining the exterior position lets the driver see the two central needles with the wheel centered. The rim still covers some tick marks, and spokes cross the instruments during turns. The gallery test casts a segment to each needle pivot for both drivers and checks grip section, finish, pivot axis and hub visibility across camera changes.
+
+The fitted gallery drive passed for both variants on Godot NG 28e967b39 and 26443087b. The yellow coupe retained both drivers' grip to within 0.01 mm through alternating turns in a separate scripted run. A saved blue finish was restored on the host surfaces and removing it restored yellow, including the dirt overlay. The Tripo exterior texture remains fixed. Detail rises from 74 to 75. Metallic paint remains the limiting axis at 68.
 
 ### Triangle order on the yellow coupe
 

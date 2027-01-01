@@ -558,9 +558,11 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 			shift.y = .024
 		if period_coupe:
 			shift += Vector3(0, -.065, .21)
-		var offset: Vector3 = game.ambulance.global_basis * shift
-		controls.append({"node":wheel, "rest":wheel.position,
-				"offset":wheel.get_parent_node_3d().global_basis.inverse() * offset})
+		var to_mount: Basis = wheel.get_parent_node_3d().global_basis.inverse() * game.ambulance.global_basis
+		# In the host cockpit the center pad must clear both main dials.
+		var drop := Vector3.DOWN * .080 if key == "yellow" and glazed_car else Vector3.ZERO
+		controls.append({"node":wheel, "rest":wheel.position + to_mount * drop,
+				"offset":to_mount * (shift - drop)})
 	var glazed_loader := key == "refusev" and mesh.name == &"Glazed rear loader"
 	var pumper := key == "fire" and mesh.name == &"Rescue pumper" and mesh.mesh.get_surface_count() == 2
 	if pumper and not prepared:
@@ -631,6 +633,22 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 					pivot.find_children("Wheel bolt*", "MeshInstance3D", true, false)], "Rally wheel trim")
 			if trim:
 				fitted_wheel_parts.append(trim)
+	if glazed_car and key == "yellow" and not prepared and game.cabin_wheel:
+		# The cockpit uses the host pillars and mirrors. Keep saved workshop paint.
+		for surface in game.paint_surfaces:
+			surface.original = Color("#e5c661")
+		game._apply_workshop_paint()
+		var wheel: Node3D = game.cabin_wheel
+		var rim := wheel.get_node_or_null("Steering rim") as MeshInstance3D
+		var hub := wheel.get_node_or_null("Steering wheel hub") as MeshInstance3D
+		if rim and hub:
+			# Keep the measured pivot and hand targets in both camera modes.
+			rim.mesh = preload("res://scripts/coupe_controls.gd").mesh()
+			rim.set_surface_override_material(0, null)
+			rim.transform = Transform3D(Basis(Quaternion(Vector3.BACK, game.cabin_wheel_axis)), Vector3.ZERO)
+			# Retain the full buttons at arm's length and simplify through the glass.
+			rim.lod_bias = .15
+			_retire_geometry(hub)
 	if fitted_suv and not patrol_variant and not prepared and game.cabin_wheel:
 		# Keep the rim independent for hand placement and its own detail levels.
 		var wheel: Node3D = game.cabin_wheel

@@ -323,6 +323,14 @@ func check_local_cabin(game, character: String) -> void:
 	if not wheel or game.local_bodies.shell.is_visible_in_tree():
 		local_failure(game, "missing cockpit or obstructing exterior for " + character)
 		return
+	if game.local_bodies.shell.get_meta("body_key") == "yellow":
+		var rim := wheel.get_node("Steering rim") as MeshInstance3D
+		var controls := TriangleMesh.new()
+		controls.create_from_faces(rim.mesh.get_faces())
+		var origin := rim.to_local(game.camera.global_position)
+		for needle: Node3D in [game.analog_speed_needle, game.e33_tachometer_needle]:
+			assert(controls.intersect_segment(origin, rim.to_local(needle.global_position)).is_empty(),
+				"Wheel hides a dial center for " + character)
 	var eye: Vector3 = game.ambulance.to_local(game.camera.global_position)
 	var hub: Vector3 = game.ambulance.to_local(wheel.global_position)
 	if eye.y <= hub.y or eye.z <= hub.z or absf(eye.x - hub.x) > .15:
@@ -586,6 +594,30 @@ func local_wheels_clear(game, include_rear: bool, check_liners: bool = false, ha
 				printerr("Local wheel envelope reaches shell triangle ", i / 3, " at hub ", hub)
 				return false
 	return true
+
+func check_coupe_controls(game) -> void:
+	assert(not game.paint_surfaces.is_empty())
+	for surface in game.paint_surfaces:
+		assert(surface.original == Color("#e5c661"))
+		var tint: Color = game.saved_vehicle_paint.get(game._paint_model_name(), surface.original)
+		assert(surface.paint.albedo_color == tint and surface.coat.albedo_color == tint)
+	var pivot: Node3D = game.cabin_wheel
+	var rim := pivot.get_node("Steering rim") as MeshInstance3D
+	var bar := pivot.get_node("Steering wheel hub") as MeshInstance3D
+	assert(rim.visible and rim.layers != 0 and bar.layers == 0)
+	assert(bar.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	assert(rim.mesh.get_surface_count() == 1 and rim.get_active_material(0).vertex_color_use_as_albedo)
+	assert(rim.position.is_zero_approx() and rim.basis.z.dot(game.cabin_wheel_axis) > .9999)
+	assert(absf(rim.get_aabb().size.x - .302) < .0001)
+	assert(absf(rim.get_aabb().size.y - .302) < .0001)
+	var points: PackedVector3Array = rim.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for side in [-1, 1]:
+		var grip: Vector3 = Vector3.RIGHT * side * game.grip_radius
+		var distance := INF
+		for vertex in points:
+			distance = minf(distance, grip.distance_to(rim.transform * vertex))
+		assert(absf(distance - .015) < .001, "Hand target left the leather grip")
+
 
 func check_wheel_trim(pivot: Node3D, cockpit: bool, steering: bool) -> bool:
 	var electric := steering and pivot.has_node("Teslo steering wheel hub")
@@ -2001,6 +2033,8 @@ func check_driving(game) -> void:
 			for cockpit in [false, true, false]:
 				game.cockpit_view = cockpit
 				game.local_bodies.update(game)
+				if yellow:
+					check_coupe_controls(game)
 				var suv_controls: bool = index == game.SCHOOL_CAR and local_keys[run_index] in ["x5", "touring"] and (
 						game.local_bodies.shell.find_child("Fitted luxury SUV", true, false) != null or
 						game.local_bodies.shell.find_child("Touring SUV", true, false) != null)
