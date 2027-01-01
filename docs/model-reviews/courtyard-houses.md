@@ -38,3 +38,13 @@ The isolated test above used offsets (5, 9, 14), (−8, 5, −16) and (3, 1, −
 [Before on the left and after on the right](../verification/courtyard-paint.jpg). The access scenario checks the paint map and counts pitched sill tops in the merged mesh. Building occlusion and seasonal facade checks passed. Both exteriors remain at 60/100 pending further work on detailing and likeness, including missing gutters.
 
 The first paint pass used triplanar mapping and took longer in all four views. The retained version uses the box atlas with two repeats per broad face. Isolated Linux Compatibility test on Godot NG 26443087b with eight llvmpipe workers, four alternating ABBA and BAAB blocks per view, five settling frames and 24 timed frames per sample. Mean frame times in image order changed from 21.85 to 22.24, 22.77 to 22.36, 16.15 to 15.59 and 21.77 to 22.17 ms. Geometry stayed at 5,574 triangles. The mixed timings do not establish an FPS improvement.
+
+## Courtyard roof drainage
+
+The [Lindab roof drainage guide](https://www.lindab.se/globalassets/commerce/lindabwebproductsdoc/assets/production/ztgwnmi5zdgtngq3ns00mwqxlwi5otytzgy2mzq0mtq2nzlh/5250066606480905283/roof_drainage_system_technical_se.pdf?v=1755392994#page=1) informed the half-round channel, tapered outlet, offset pipe and wall clips. The [Plannja FAQ](https://www.plannja.se/konsument/support/faq) informed the 125 mm gutter and 90 mm pipe proportions. All four pipes disappear into the ground. Drainage is visual only.
+
+[Before, after and OpenCV absolute difference](../verification/courtyard-drains.jpg) shows six daylight views and two night views on Linux Radeon Compatibility, Godot NG 26443087b, 960 × 760, fixed cameras and seed 74. The bends clear the rear windows. The graphite finish separates the eaves from the lighter roof even at night. Both houses move from 60 to 63 overall. Detail reaches 70 and likeness 65. Material response reaches 63 for the contrasting brushed drainage and lighter standing seams. Uniform siding and the lack of weathering around the outlets still limit realism.
+
+The drains add 1,168 triangles to the existing steel surface. Reusing the garden mesh for 26 small flower heads saves 1,040 triangles, leaving 128 extra per lot before render passes. The flowers look slightly more angular in close crops. Comparing the two drainage variants, at most 240 pixels per view changed by more than 10 channel levels. Draw calls matched the original in all eight views. Submitted primitives rose by 256 to 1,424 depending on the view. No frame rate gain is claimed.
+
+The city infill access test checks joint coordinates and a single steel surface. It also confirmed clearance for 39 destinations. Winter facade lights and building occlusion tests passed.

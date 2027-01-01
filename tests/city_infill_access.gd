@@ -458,6 +458,21 @@ func run() -> void:
 		var lot = infill.lots[index]
 		var details: Dictionary = lot.get_meta("semantic_parts")
 		assert(details["courtyard bargeboard"] == 8 and details["courtyard ridge cap"] == 2)
+		for part in ["gutter", "downpipe", "flashing", "funnel", "bracket", "collar"]:
+			assert(details["courtyard " + part] == (12 if part in ["bracket", "collar"] else 4))
+		var roof_steel := lot.get_node("Infill graphite steel") as MeshInstance3D
+		assert(mesh_cost(roof_steel).surfaces == 1)
+		var drains := Array(roof_steel.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX])
+		for house in [-4.15, 4.15]:
+			for face in [-1, 1]:
+				var wall_x := float(house + face * 2.49)
+				var gutter_x := float(house + face * 2.57)
+				for target: Vector3 in [
+					Vector3(wall_x, -.12, -4.435), Vector3(wall_x, 5.43, -4.435),
+					Vector3(gutter_x, 5.71, -4.435), Vector3(gutter_x, 5.80, -4.412),
+					Vector3(gutter_x, 5.7675, -5.17), Vector3(gutter_x, 5.7675, 1.97),
+				]:
+					assert(drains.any(func(v): return v.distance_to(target) < .001), "Missing drain joint at %s" % target)
 		var court_trim := lot.get_node("Infill window trim") as MeshInstance3D
 		var court_paint := court_trim.mesh.surface_get_material(0) as StandardMaterial3D
 		assert(court_paint.albedo_texture == preload("res://art/surfaces/paint.png"))

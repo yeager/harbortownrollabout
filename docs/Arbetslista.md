@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit gutters and offset downpipes on both western courtyard houses](model-reviews/courtyard-houses.md#courtyard-roof-drainage). Check all four runs, compare eight fixed views and reuse the garden flower mesh.
 - [x] [Compare Forward+ occlusion in daylight and at night on Linux](test-reviews/forward-occlusion-linux.md). Replay three traffic segments and check saved preferences, camera clearance and the desktop default.
 - [x] [Replace the solid bulldozer hitch with a drilled clevis and finish exposed steel](model-reviews/civic-fleet.md#drawbar-and-exposed-steel). Check bore clearance, lighting, construction gameplay and six fixed views.
 - [x] [Skip hidden scenery behind the workshop brickwork](test-reviews/workshop-brick-coverage.md). Check both open bays, compare 16 fixed views and time four moving camera paths.

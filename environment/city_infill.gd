@@ -235,22 +235,20 @@ func _row_trim_shape() -> ArrayMesh:
 	profile.index()
 	return profile.commit()
 
-func _row_downpipe() -> ArrayMesh:
-	# Leave the police fence clear below the eaves. Both ends are buried.
+func _downpipe(path: Array[Vector2]) -> ArrayMesh:
+	# Each point gives height and offset from the wall. Both ends are buried.
 	var tube := CylinderMesh.new()
 	tube.radial_segments = 8
-	tube.rings = 2
+	tube.rings = path.size() - 2
 	tube.top_radius = .045
 	tube.bottom_radius = .045
-	tube.height = 3.0
+	tube.height = path.size() - 1
 	tube.cap_top = false
 	tube.cap_bottom = false
 	var arrays := tube.surface_get_arrays(0)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	# Four rings share the two bends without overlapping cylinder ends.
-	var path := [Vector2(-.17, 0), Vector2(4.29, 0), Vector2(4.51, .12), Vector2(4.81, .12)]
 	for i in vertices.size():
-		var point: Vector2 = path[roundi(vertices[i].y + 1.5)]
+		var point: Vector2 = path[roundi(vertices[i].y + tube.height * .5)]
 		vertices[i].y = point.x
 		vertices[i].z += point.y
 	arrays[Mesh.ARRAY_VERTEX] = vertices
@@ -277,7 +275,7 @@ func build_townhouse_details(centers: PackedVector3Array) -> void:
 	masonry.set_shader_parameter("clay", Color("#824939"))
 	masonry.set_shader_parameter("mortar", Color("#a08b77"))
 	masonry.set_shader_parameter("mortar_recess", .0012)
-	var pipe := _row_downpipe()
+	var pipe := _downpipe([Vector2(-.17, 0), Vector2(4.29, 0), Vector2(4.51, .12), Vector2(4.81, .12)])
 	var collar := CylinderMesh.new()
 	collar.radial_segments = 8
 	collar.rings = 0
@@ -1154,8 +1152,68 @@ func _young_tree(lot: Lot, at: Vector3, p: Dictionary, city: Node3D) -> void:
 	city.trunks.append(Vector3(ground.x, .14, ground.z))
 	city.canopy_camera_bounds.append(AABB(ground + Vector3(-1.85, 2.65, -1.85), Vector3(3.7, 2.4, 3.7)))
 
+func _courtyard_gutter() -> ArrayMesh:
+	# Local X runs along the eave. Fold a narrow rim around the open channel.
+	var section := PackedVector2Array()
+	for i in 9:
+		section.append(Vector2.from_angle(-PI * i / 8) * .0625)
+	for i in range(8, -1, -1):
+		section.append(Vector2.from_angle(-PI * i / 8) * .057)
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_smooth_group(-1)
+	for i in section.size():
+		var a := section[i]
+		var b := section[(i + 1) % section.size()]
+		for corner in [0, 1, 2, 0, 2, 3]:
+			var point := a if corner < 2 else b
+			var x := 3.57 if corner in [1, 2] else -3.57
+			surface.set_uv(Vector2(x, i if corner < 2 else i + 1))
+			surface.add_vertex(Vector3(x, point.y, point.x))
+	# Flat stop ends close the trough just inside both bargeboards.
+	for side in [-1, 1]:
+		for i in 8:
+			for point: Vector2 in [Vector2.ZERO, section[i + 1], section[i]]:
+				surface.set_uv(point)
+				surface.add_vertex(Vector3(side * 3.57, point.y, side * point.x))
+	surface.generate_normals()
+	surface.generate_tangents()
+	surface.index()
+	return surface.commit()
+
+func _courtyard_drains(lot: Lot, steel: Material) -> void:
+	var trough := _courtyard_gutter()
+	var pipe := _downpipe([Vector2(-.12, 0), Vector2(5.43, 0), Vector2(5.49, .015),
+			Vector2(5.58, .065), Vector2(5.64, .08), Vector2(5.71, .08)])
+	var outlet := CylinderMesh.new()
+	outlet.radial_segments = 8
+	outlet.rings = 0
+	outlet.top_radius = .068
+	outlet.bottom_radius = .045
+	outlet.height = .10
+	outlet.cap_top = false
+	outlet.cap_bottom = false
+	var collar := CylinderMesh.new()
+	collar.radial_segments = 8
+	collar.rings = 0
+	collar.top_radius = .052
+	collar.bottom_radius = .052
+	collar.height = .065
+	for house in [-4.15, 4.15]:
+		for side in [-1, 1]:
+			var facing := Basis(Vector3.UP, side * PI * .5)
+			var base := Vector3(house + side * 2.49, 0, -4.48)
+			lot.add(steel, pipe, Transform3D(facing, base), "courtyard downpipe")
+			var drain := base + Vector3(side * .08, 5.75, 0)
+			lot.add(steel, outlet, Transform3D(facing, drain), "courtyard funnel")
+			lot.add(steel, trough, Transform3D(facing, Vector3(drain.x, 5.83, -1.6)), "courtyard gutter")
+			lot.box(steel, Vector3(drain.x - side*.067, 5.834, -1.6), Vector3(.018, .10, 7.12), "courtyard flashing")
+			for y in [.65, 2.90, 5.15]:
+				lot.add(steel, collar, Transform3D(facing, base + Vector3.UP*y), "courtyard collar")
+				lot.box(steel, base + Vector3(-side*.07, y, 0), Vector3(.06, .04, .055), "courtyard bracket")
+
 func _courtyard_homes(lot: Lot, palette: Dictionary) -> void:
-	var p := palette.duplicate()
+	var p := _garden_palette(palette)
 	p.frame = material("window trim", "#e5e3d3", .65, "paint")
 	_use_mesh_maps(p.frame)
 	p.frame.uv1_scale = Vector3(6, 4, 1)
@@ -1163,6 +1221,7 @@ func _courtyard_homes(lot: Lot, palette: Dictionary) -> void:
 	metal.resource_name = "standing seam roof"
 	metal.shader = preload("res://environment/hangar_roof.gdshader")
 	metal.set_shader_parameter("zinc", Color("#465c5a"))
+	_courtyard_drains(lot, p.steel)
 	metal.set_shader_parameter("lining", Color("#cec9b8"))
 	for side in [-1, 1]:
 		var center := Vector3(side*4.15, 0, -1.6)
