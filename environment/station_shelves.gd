@@ -12,12 +12,11 @@ func _init() -> void:
 	# The cartons sit behind glass and posters inside a closed shop.
 	visibility_range_end = 24.0
 	visibility_range_end_margin = 2.0
-	var geometry := BoxMesh.new()
-	geometry.size = Vector3.ONE
+	var geometry := preload("res://environment/station_carton.obj").duplicate() as ArrayMesh
 	var finish := ShaderMaterial.new()
 	finish.shader = preload("res://environment/station_cartons.gdshader")
 	finish.set_shader_parameter("print_map", preload("res://art/surfaces/station_cartons.png"))
-	geometry.material = finish
+	geometry.surface_set_material(0, finish)
 	var parts := MultiMesh.new()
 	parts.transform_format = MultiMesh.TRANSFORM_3D
 	parts.use_colors = true
@@ -35,9 +34,9 @@ func _init() -> void:
 			slot = _part(parts, slot, Vector3(x, y, 1.35), Vector3(1.94, .037, .016), FRAME)
 			for j in 7:
 				var kind := (level + floori(j / 3.0)) % 3
-				var height := .25 + kind * .036
+				var height := .34 + kind * .025
 				var center := Vector3(x + (j - 3) * .255, y + .03 + height * .5, 1.54)
-				slot = _part(parts, slot, center, Vector3(.205, height, .23), Color(1, 1, 1, 1.0 - (kind + 1) * .25))
+				slot = _part(parts, slot, center, Vector3(.205, height, .205), Color(1, 1, 1, 1.0 - (kind + 1) * .25))
 	assert(slot == SHELF_PARTS)
 	slot = _checkout(parts, slot)
 	assert(slot == parts.instance_count)

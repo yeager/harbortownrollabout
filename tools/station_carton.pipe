@@ -1,0 +1,4 @@
+# Run python3 tools/build_station_carton.py to split each end into three quads.
+# Unit profile along the shelf. Instance transforms supply the three heights.
+_profile = [(-.5,-.5),(.5,-.5),(.5,.27),(.02,.45),(.02,.5),(-.02,.5),(-.02,.45),(-.5,.27)]
+Carton = extrude2d(_profile,-.5,.5) | rot(0,90,0)

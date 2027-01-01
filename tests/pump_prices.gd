@@ -247,10 +247,35 @@ func _check_service_wall(game: Node3D) -> void:
 		for blade in boxes.slice(grille+2,grille+8):
 			assert(blade.intersects(backing) and blade.end.z > backing.end.z)
 
+func _check_carton_profile(mesh: Mesh) -> void:
+	assert(mesh.get_surface_count() == 1)
+	assert(mesh.get_aabb().is_equal_approx(AABB(Vector3.ONE * -.5, Vector3.ONE)))
+	var arrays := mesh.surface_get_arrays(0)
+	var positions: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	assert(indices.size() == 28 * 3)
+	var slopes := 0
+	var seal := 0
+	for i in range(0, indices.size(), 3):
+		var face := normals[indices[i]]
+		for corner in 3:
+			assert(face.dot(normals[indices[i + corner]]) > .999, "The carton needs flat face normals")
+		if face.y > .9 and absf(face.z) > .3:
+			slopes += 1
+		if face.y > .999:
+			seal += 1
+			for corner in 3:
+				var tip := positions[indices[i + corner]]
+				assert(is_equal_approx(tip.y, .5) and is_equal_approx(absf(tip.z), .02))
+	assert(slopes == 4 and seal == 2)
+
+
 func _check_shop(game: Node3D) -> void:
 	var shelves := game.get_node("Station grocery bays") as MultiMeshInstance3D
 	var batch := shelves.multimesh
 	assert(batch.instance_count == 78 + 17 and batch.use_colors)
+	_check_carton_profile(batch.mesh)
 	if DisplayServer.get_name() == "headless":
 		return
 	_check_service_wall(game)
@@ -280,7 +305,7 @@ func _check_shop(game: Node3D) -> void:
 	var styles := [0, 0, 0, 0]
 	for i in batch.instance_count:
 		var column := roundi((1.0 - batch.get_instance_color(i).a) * 4.0)
-		var carton := is_equal_approx(batch.get_instance_transform(i).basis.z.length(), .23)
+		var carton := is_equal_approx(batch.get_instance_transform(i).basis.z.length(), .205)
 		assert((column > 0) == carton)
 		styles[column] += 1
 	assert(styles == [39, 20, 20, 16])
@@ -330,7 +355,7 @@ func _check_shop(game: Node3D) -> void:
 		assert(bounds.end.z < floor_box.end.z - .16)
 		if is_equal_approx(bounds.size.y, .06):
 			boards.append(bounds)
-		elif is_equal_approx(bounds.size.z, .23):
+		elif is_equal_approx(bounds.size.z, .205):
 			boxes.append(bounds)
 		elif is_equal_approx(bounds.size.y, 2.0):
 			posts.append(bounds)
@@ -343,6 +368,8 @@ func _check_shop(game: Node3D) -> void:
 	for board in boards:
 		assert(posts.filter(func(post): return post.intersects(board)).size() == 2)
 	for carton in boxes:
+		assert(is_equal_approx(carton.size.x, carton.size.z))
+		assert(boards.all(func(board): return not board.intersects(carton.grow(-.0001))))
 		var foot := carton.get_center()
 		foot.y = carton.position.y - .0001
 		assert(boards.any(func(board): return board.has_point(foot) and absf(board.end.y - foot.y) < .0002))
