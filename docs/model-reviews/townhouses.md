@@ -142,12 +142,12 @@ The five homes move from 60 to **63/100** for modeled fittings, brick relief and
 
 ### Frame cost
 
-Linux AMD integrated graphics, Godot NG 26443087b, Compatibility, 960 × 760, paused city, fixed 48° camera and 38 m far plane. The row still uses five material batches. Geometry rose from 2,680 to 3,672 triangles. Draw counts matched in all seven views. Two short alternating runs with reversed order showed 0.32 and 0.48 ms more time for the wide street view. A longer run used eight 60-frame blocks per version per camera, alternating the starting version between pairs after six settling frames per block.
+Linux AMD integrated graphics, Godot NG 26443087b, Compatibility, 960 × 760, paused city, fixed 48° camera and 38 m far plane. The row still uses five material batches. Geometry rose from 2,680 to 3,672 triangles. Draw counts matched in all seven views. The first night comparison left the baseline panes in daylight mode. The replacement images and results below use the same pane lighting for all three variants. Each camera ran six 60-frame blocks per variant in all six permutations of the three versions, with six settling frames before each block.
 
-| View | Original median ms | Revised median ms | Draws |
-| --- | ---: | ---: | ---: |
-| Street row | 5.50 | 5.60 | 1654 |
-| Night yard | 8.47 | 8.57 | 856 |
-| Street plinth | 8.22 | 8.17 | 354 |
+| View | Original median ms | Shipped median ms | Experimental LOD median ms | Draws |
+| --- | ---: | ---: | ---: | ---: |
+| Street row | 6.84 | 7.08 | 7.68 | 1654 |
+| Night yard | 11.80 | 12.06 | 11.65 | 856 |
+| Street plinth | 9.63 | 9.95 | 9.77 | 354 |
 
-The wide views carry a small rendering cost. These measurements establish neither a gameplay FPS improvement nor Windows performance.
+A 14 mm mesh LOD cut 704 triangles per distant pass by omitting 16 collars and their supports. Native index checks confirmed only fitting vertices were removed. All five close views matched the shipped version exactly. The street and yard differed in 40 and 57 pixels respectively. The experiment improved the yard timing but slowed the street view, so 0.3.13 retains the full fittings. No gameplay FPS or Windows performance gain is established.
