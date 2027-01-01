@@ -4208,3 +4208,6 @@ msgstr "¡Gracias por la entrega! Has ganado 10 puntos y 10 monedas."
 
 msgid "Other job"
 msgstr "Otro encargo"
+
+msgid "NVIDIA Image Sharpening (SDR)"
+msgstr "Nitidez de imagen de NVIDIA (SDR)"

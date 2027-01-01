@@ -4130,3 +4130,6 @@ msgstr ""
 
 msgid "Other job"
 msgstr ""
+
+msgid "NVIDIA Image Sharpening (SDR)"
+msgstr ""

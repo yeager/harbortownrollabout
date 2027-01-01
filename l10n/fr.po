@@ -4216,3 +4216,6 @@ msgstr "Merci pour la livraison ! Tu as gagné 10 points et 10 pièces."
 
 msgid "Other job"
 msgstr "Autre mission"
+
+msgid "NVIDIA Image Sharpening (SDR)"
+msgstr "Netteté de l’image NVIDIA (SDR)"

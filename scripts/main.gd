@@ -2066,6 +2066,7 @@ func _ready() -> void:
 		get_viewport().scaling_3d_mode=Viewport.SCALING_3D_MODE_FSR2
 		get_viewport().scaling_3d_scale=.75
 		get_viewport().msaa_3d=Viewport.MSAA_DISABLED
+	graphics_quality.nvsharpen.host = self
 	graphics_quality.capture(get_window(), RenderingServer.get_current_rendering_method())
 	_load_preferences()
 	add_child(weather)
@@ -37795,7 +37796,7 @@ func _build_overlay() -> void:
 	renderer_note.visible = renderer_choices.visible
 	pages[0].add_child(renderer_choices)
 	pages[0].add_child(renderer_note)
-	var dlss_quality_row := preload("res://scripts/graphics_dlss.gd").build_quality_settings(graphics, renderer_note)
+	var dlss_quality_row := preload("res://scripts/graphics_dlss.gd").build_quality_settings(graphics, renderer_note, graphics_quality)
 	dlss_quality_row.visible = supports_dlss and renderer_choices.visible
 	pages[0].add_child(dlss_quality_row)
 	var view_distance := CheckButton.new()
@@ -40609,6 +40610,7 @@ func _graphics_option_caption(key: String, option: int, caption: String) -> Stri
 		return tr("%d FPS") % option
 	if option > 0 and key == "view_range":
 		return tr("%d m") % option
+	if option > 0 and key == "nvsharpen": return tr("%d%%") % option
 	if option > 0 and key == "render_scale":
 		var effective := int(round(graphics_quality.constrain_render_scale(float(option) / 100.0) * 100.0))
 		return tr("%d%% (limited to %d%%)") % [option, effective] if effective != option else tr("%d%%") % option
@@ -40765,7 +40767,7 @@ func _build_graphics_quality_settings(page: VBoxContainer, view_distance: CheckB
 		if graphics_quality.renderer == "gl_compatibility":
 			graphics_quality.select("traffic_headlight_range", graphics_quality.TRAFFIC_HEADLIGHTS_SHORT)
 			_apply_traffic_headlight_range()
-		for effect in ["haze", "sun_shafts", "planar_water", "portrait_focus"]:
+		for effect in ["haze", "sun_shafts", "planar_water", "portrait_focus", "nvsharpen"]:
 			graphics_quality.select(effect, 0)
 		graphics_quality.select("sky_reflections", 128)
 		graphics_quality.select("model_detail", graphics_quality.MODEL_DETAIL_PERFORMANCE)

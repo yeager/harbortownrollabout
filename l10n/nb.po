@@ -4201,3 +4201,6 @@ msgstr "Takk for leveringen! Du fikk 10 poeng og 10 mynter."
 
 msgid "Other job"
 msgstr "Annet oppdrag"
+
+msgid "NVIDIA Image Sharpening (SDR)"
+msgstr "NVIDIA-bildeskarphet (SDR)"

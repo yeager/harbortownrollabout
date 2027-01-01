@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Switch DLSS quality live and add optional SDR sharpening](test-reviews/nvidia-live-scaling.md). Check fallback, HUD isolation and Linux frame cost.
+- [ ] Verify all five modes on RTX with the pinned NGX runtime on Linux and Windows, including runtime loss and recovery.
 - [x] [Model folded joints across the space museum entrance and cull scenery behind the solid band](model-reviews/space-museum-whole-building-20261227.md#entrance-fascia-joints-and-visibility). Compare eight views and verify the imported shell, glazing and gallery route.
 - [x] [Share repeated meshes in 37 further vehicle models](test-reviews/vehicle-mesh-sharing-20270101.md#thirty-seven-further-models-compared-after-import). Imported scenes matched node for node across all 151 vehicle files, and 72 render pairs and 82 scenarios agreed. Files shrank from 98.6 to 78.5 MB.
 - [x] [Fit gutters and offset downpipes on both western courtyard houses](model-reviews/courtyard-houses.md#courtyard-roof-drainage). Check all four runs, compare eight fixed views and reuse the garden flower mesh.

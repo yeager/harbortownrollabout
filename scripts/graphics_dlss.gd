@@ -14,7 +14,16 @@ static func quality_scale(mode: String) -> float:
 	var index := QUALITY_MODES.find(mode)
 	return QUALITY_SCALES[maxi(index, 0)]
 
-static func build_quality_settings(config: ConfigFile, note: Label) -> HBoxContainer:
+static func update_active_quality(window: Window, quality, pending: ConfigFile, available: bool) -> bool:
+	# Leave a pending renderer switch alone. Only resize an existing NGX viewport.
+	if not available or not quality.dlss_scaler or pending.get_value("harbortown", "upscaler", "") != "dlss":
+		return false
+	var scale := quality_scale(quality_mode(pending))
+	quality.startup.render_scale = scale
+	window.scaling_3d_scale = scale
+	return true
+
+static func build_quality_settings(config: ConfigFile, note: Label, quality) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.name = "DLSSQualityRow"
 	row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -35,8 +44,12 @@ static func build_quality_settings(config: ConfigFile, note: Label) -> HBoxConta
 		var pending := ConfigFile.new()
 		pending.load("user://graphics.cfg")
 		pending.set_value("harbortown", "dlss_quality", QUALITY_MODES[index])
-		note.text = "Renderer changes apply next time you start the game." \
-			if pending.save("user://graphics.cfg") == OK else "Could not save graphics settings."
+		if pending.save("user://graphics.cfg") != OK:
+			note.text = "Could not save graphics settings."
+		elif update_active_quality(choice.get_window(), quality, pending, runtime_available()):
+			note.text = ""
+		else:
+			note.text = "Renderer changes apply next time you start the game."
 	)
 	return row
 
@@ -90,6 +103,7 @@ static func apply(window: Window, available: bool, mode := "quality") -> bool:
 	window.scaling_3d_scale = quality_scale(mode) if active else 1.0
 	if active:
 		window.msaa_3d = Viewport.MSAA_DISABLED
+		window.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
 		window.use_taa = false
 	return active
 

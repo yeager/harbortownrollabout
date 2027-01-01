@@ -4218,3 +4218,6 @@ msgstr "Danke für die Lieferung! Du bekommst 10 Punkte und 10 Münzen."
 
 msgid "Other job"
 msgstr "Anderer Auftrag"
+
+msgid "NVIDIA Image Sharpening (SDR)"
+msgstr "NVIDIA-Bildschärfung (SDR)"

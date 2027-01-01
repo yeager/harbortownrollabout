@@ -32,6 +32,7 @@ const OPTIONS := {
 	"adaptive_resolution": ["Adaptive graphics", TOGGLE],
 	"msaa": ["Edge smoothing (MSAA)", MSAA],
 	"post_aa": ["Post-process smoothing", POST_AA],
+	"nvsharpen": ["NVIDIA Image Sharpening (SDR)", [[0, "Off"], [25, "25%"], [50, "50%"], [75, "75%"], [100, "100%"]]],
 	"anisotropy": ["Texture filtering", FILTERING],
 	"frame_limit": ["Frame rate limit", FRAME_LIMIT],
 	"vsync": ["Vertical sync (V-Sync)", TOGGLE],
@@ -60,6 +61,7 @@ var startup := {}
 var renderer := ""
 var temporal_scaler := false
 var dlss_scaler := false
+var nvsharpen := preload("res://scripts/nvsharpen.gd").new()
 var vrs := preload("res://scripts/graphics_vrs.gd").new()
 var log_adaptive_graphics := "--log-adaptive-graphics" in OS.get_cmdline_user_args()
 var adaptive_scale := 0.0
@@ -168,7 +170,7 @@ func supports(key: String) -> bool:
 		"hdr_output": return preload("res://scripts/graphics_hdr.gd").can_choose(renderer)
 		"adaptive_resolution", "render_scale": return not dlss_scaler
 		"ssao", "ssr", "ssil", "sun_shafts", "portrait_focus": return renderer == "forward_plus"
-		"post_aa": return renderer != "gl_compatibility"
+		"post_aa": return renderer != "gl_compatibility" and not dlss_scaler
 		"msaa": return not temporal_scaler
 	return true
 
@@ -436,11 +438,15 @@ func apply_viewport(window: Window) -> void:
 	vrs.apply(window, values.get("vrs", DEFAULT), startup.vrs, supports("vrs"))
 	var hdr = preload("res://scripts/graphics_hdr.gd")
 	hdr.apply(window, renderer, hdr_requested(), hdr_reference(), hdr_peak())
+	nvsharpen.apply(values.get("nvsharpen", DEFAULT), window.use_hdr_2d or window.hdr_output_requested)
 	window.scaling_3d_scale = constrain_render_scale(adaptive_scale if adaptive_enabled() and adaptive_scale > 0.0 else _base_render_scale())
 	var msaa: int = values.get("msaa", DEFAULT)
 	window.msaa_3d = startup.msaa if msaa == DEFAULT or not supports("msaa") else msaa
 	var post: int = values.get("post_aa", DEFAULT)
-	if supports("post_aa"):
+	if dlss_scaler:
+		window.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+		window.use_taa = false
+	elif supports("post_aa"):
 		window.screen_space_aa = startup.post_aa if post == DEFAULT else (post if post in [1, 2] else 0)
 		window.use_taa = startup.taa if post == DEFAULT else post == 3 and renderer == "forward_plus" and not temporal_scaler
 	var anisotropy: int = values.get("anisotropy", DEFAULT)

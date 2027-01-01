@@ -4197,3 +4197,6 @@ msgstr "Kiitos toimituksesta! Sait 10 pistettä ja 10 kolikkoa."
 
 msgid "Other job"
 msgstr "Muu tehtävä"
+
+msgid "NVIDIA Image Sharpening (SDR)"
+msgstr "NVIDIA-kuvanterävöitys (SDR)"
