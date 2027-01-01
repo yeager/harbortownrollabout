@@ -23,3 +23,13 @@ Replace the version query with the benchmark arguments after the normal prefligh
 On game revision 0771c77c with pinned NG 26443087b, the launcher denied widening in both a Python process and its worker. A graphical Kornvik diagnostic sampled thread masks roughly every 20 ms and found zero outside the selected CPUs, including during shader worker creation. Both the prototype and compiled launcher retained 180 focused frames, player checksum 1964299315 and traffic trajectory checksum 3530437085. The driven endpoint was x −584.6384. The 48 m scripted sweep does not describe the actual driven route. Check combine visibility before using this route for reel comparisons.
 
 The unchanged PID guard rejected the compiled launcher run for 6.50 unrelated cores in the first second. Timing remains invalid. These checks establish confinement in the sampled run only.
+
+## Optional Linux memory reserve
+
+A city visibility probe lost its private display during severe memory pressure on January 1. The kernel reported an out-of-memory kill on the workstation. Discard the interrupted run. Pressure averages describe past stalls and can lag a drop in available memory.
+
+For example, prefix a benchmark with `python3 tools/benchmark_memory_guard.py --min-available-mib 4096 --sample-seconds 0.5 --` to require 4 GiB available on the host. The wrapper reads Linux MemAvailable before launch and after each sampling interval. A reading below the threshold rejects launch with status 2 or stops the running benchmark group with status 3, even if the pressure averages are still low. The default reserve is zero and keeps the original pressure-only behavior.
+
+This check cannot reserve physical memory or prevent allocations between samples. Use a separate memory-limited scope for the entire test including the private display on a busy machine. A scope limit alone cannot account for competing users of host memory.
+
+Run `python3 -m unittest discover -s tests -p 'test_benchmark*py'` to exercise both guards. The reserve tests use temporary readings and child processes without consuming the simulated amount of RAM.
