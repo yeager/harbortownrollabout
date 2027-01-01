@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Update traffic flashes only during their cooldown](test-reviews/traffic-headlight-flashes.md). Check CPU time, driving traces and both pulses in daylight and darkness.
 - [x] [Straighten the blue pickup grille and fit its front plate](model-reviews/local-bodies.md#blue-pickup-grille). Check the bumper, headlights and course views in both lighting conditions.
 - [x] [Reuse unchanged monster truck axle poses](test-reviews/monster-course-plots-20261227.md#axle-pose-reuse). Verify both suspension widths, moving attachments and paired lap CPU times.
 - [x] [Separate the conversion van rear windows and smooth the chrome bumper](model-reviews/local-bodies.md#conversion-van-rear-doors). Compare both shader orders and check braking views.

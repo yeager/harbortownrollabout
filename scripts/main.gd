@@ -1699,6 +1699,7 @@ const BIRD_CALLS := [
 	preload("res://audio/songbird_2.wav"),
 ]
 var traffic_data: Array[Dictionary] = []
+var pending_complaint_flashes: Array[Dictionary] = []
 var culled_traffic_models: Dictionary[Node3D, bool] = {}
 const SETTINGS_PATH := L10n.SETTINGS_PATH
 var language_preference := ""
@@ -25193,7 +25194,7 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 			item.horn_wait += delta
 			if item.horn_wait >= 2.0:
 				item.horn.play()
-				if item.has("complaint_flash"): item.complaint_flash.request(8.0)
+				_request_complaint_flash(item)
 				item.queue_honk = true
 				item.horn_wait = 0.0
 		else:
@@ -36029,13 +36030,29 @@ func _flash_headlights() -> void:
 		vehicle_audio.play_beam_stalk(self)
 		_update_player_high_beams()
 
+func _request_complaint_flash(item: Dictionary) -> void:
+	# A second honk cannot enqueue the same car during its eight-second cooldown.
+	if item.has("complaint_flash") and item.complaint_flash.request(8.0):
+		pending_complaint_flashes.append(item)
+
 func _update_complaint_flashes(delta: float) -> void:
-	var active := mode=="playing" and not paused
-	if active: headlight_flash.advance(delta)
-	for item in traffic_data:
-		if not item.has("complaint_flash"): continue
-		if active: item.complaint_flash.advance(delta)
-		item.complaint_beams.visible = active and item.actor.is_visible_in_tree() and item.complaint_flash.lit(calm_mode)
+	var active := mode == "playing" and not paused
+	if active:
+		headlight_flash.advance(delta)
+	for i in range(pending_complaint_flashes.size() - 1, -1, -1):
+		var item := pending_complaint_flashes[i]
+		if not is_instance_valid(item.actor) or not is_instance_valid(item.complaint_beams):
+			pending_complaint_flashes.remove_at(i)
+			continue
+		var flash: HeadlightFlash = item.complaint_flash
+		if active:
+			flash.advance(delta)
+		var beams: Node3D = item.complaint_beams
+		var lit := active and flash.lit(calm_mode) and (item.actor as Node3D).is_visible_in_tree()
+		if beams.visible != lit:
+			beams.visible = lit
+		if flash.cooldown <= 0.0:
+			pending_complaint_flashes.remove_at(i)
 
 func _update_player_high_beams() -> void:
 	if is_instance_valid(player_high_beams):

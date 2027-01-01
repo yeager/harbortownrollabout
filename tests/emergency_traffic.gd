@@ -419,6 +419,7 @@ func check_response() -> void:
 		if before > 0.0 and follower.horn_wait == 0.0:
 			honks += 1
 	assert(follower.complaint_flash.cooldown>0.0,"Blocked green signal must trigger a complaint flash")
+	check_queue_flashes(game, follower)
 	if honks < 2:
 		printerr("Following car did not repeat its green-light horn: ", honks)
 		quit(1)
@@ -775,3 +776,39 @@ func check_city_high_beams(game: Node) -> bool:
 	game._update_traffic_signals(0.0)
 	print("City ambulance, both police cars and fire truck pulsed and restored their high beams.")
 	return true
+
+func check_queue_flashes(game, follower: Dictionary) -> void:
+	# Repeated horns during cooldown must not advance a single car twice.
+	assert(game.pending_complaint_flashes.count(follower) == 1)
+	game._update_complaint_flashes(.05)
+	assert(follower.complaint_beams.visible and is_equal_approx(follower.complaint_flash.age, .05))
+	game.paused = true
+	game._update_complaint_flashes(1.0)
+	assert(not follower.complaint_beams.visible and is_equal_approx(follower.complaint_flash.cooldown, 7.95))
+	game.paused = false
+	game._update_complaint_flashes(.18)
+	assert(not follower.complaint_beams.visible)
+	game.calm_mode = true
+	game._update_complaint_flashes(.01)
+	assert(follower.complaint_beams.visible)
+	game.calm_mode = false
+	follower.actor.hide()
+	game._update_complaint_flashes(.1)
+	assert(not follower.complaint_beams.visible)
+	follower.actor.show()
+	game._update_complaint_flashes(.01)
+	assert(follower.complaint_beams.visible)
+	game._update_complaint_flashes(.5)
+	assert(not follower.complaint_beams.visible and follower.complaint_flash.cooldown > 0.0)
+	game._update_complaint_flashes(8.0)
+	assert(not game.pending_complaint_flashes.has(follower))
+	game._request_complaint_flash(follower)
+	# Retiring another actor must not skip the surviving car in the same tick.
+	var retired := Node3D.new()
+	var removed := {"actor": retired, "complaint_flash": game.HeadlightFlash.new(), "complaint_beams": retired}
+	game._request_complaint_flash(removed)
+	retired.free()
+	game._update_complaint_flashes(.01)
+	assert(follower.complaint_beams.visible and not game.pending_complaint_flashes.has(removed))
+	game._update_complaint_flashes(8.0)
+	assert(not follower.complaint_beams.visible)
