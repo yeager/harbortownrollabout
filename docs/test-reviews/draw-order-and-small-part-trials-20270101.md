@@ -25,3 +25,22 @@ Changed pixels are few but strong, up to full brightness at night, so distant la
 ## Engine: logarithmic opaque depth layers (no demonstrated gain)
 
 Same diagnostic build. The opaque sort key has 16 linear depth layers. Spreading them over seven octaves cut shaded fragments 29% at the tram station (1,401,580 → 991,663) and changed them by under 2.5% in five other views. Frame time moved between −4.8% and +9.6% with overlapping blocks, and 3 to 297 pixels changed.
+
+## Radeon driving replay
+
+Rejected for the game. A separate diagnostic build of Godot NG 28e967b39 tested a 0.5 px bound on opaque, rigid, non-emissive StandardMaterial3D mesh instances in the main Compatibility colour pass. Shadow passes stayed intact. The bound used the transformed box diagonal, nearest sphere depth and off-axis projection. The installed engine was unchanged.
+
+Linux, Ryzen 9 9950X3D integrated Radeon, Mesa 26.2.4, private Weston, 960 × 760 at scale 1, 155 occluders, seed 74. The station profile toggled only the filter, leaving the station wall on. Two warm-up blocks captured images. Each of 16 timed blocks replayed 48 frames, skipping the initial 16 for timing. The table shows medians of eight block means per condition from the [raw samples](radeon-small-parts.csv). Night reversed the order and changed the lighting, so compare only within rows. All three runs had the same actor transform trace beginning 7671ae62c493.
+
+| Lighting | Step | Frame ms off → on | Draws off → on |
+| --- | ---: | ---: | ---: |
+| Day | 330 | 54.50 → 55.25 | 16085 → 15259 |
+| Day | 390 | 48.69 → 52.28 | 14628 → 14067 |
+| Day | 450 | 49.98 → 48.27 | 14892 → 14483 |
+| Night | 330 | 66.52 → 72.59 | 11333 → 10529 |
+| Night | 390 | 78.39 → 80.11 | 9538 → 8966 |
+| Night | 450 | 64.78 → 67.20 | 7706 → 7297 |
+
+Draw counts fell 2.75–7.09%. Only one median frame time improved. Other workstation activity and high memory pressure limit precision. There is no consistent speedup or Windows result.
+
+Nine moving frame pairs per lighting condition showed differences around distant traffic, fencing and the helicopter. To isolate changes from animation, hold each daytime pose for 20 frames per state in the sequence off, off, on, on, off. Every same-state comparison was pixel-identical. Switching the filter changed 0–5 pixels per held pose with a peak channel difference of 170/255. The larger differences in moving captures cannot all be attributed to this filter. Keep distant details visible.

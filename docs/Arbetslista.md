@@ -24,6 +24,7 @@
 - [x] [Compare Forward+ occlusion in daylight and at night on Linux](test-reviews/forward-occlusion-linux.md). Replay three traffic segments and check saved preferences, camera clearance and the desktop default.
 - [x] [Replace the solid bulldozer hitch with a drilled clevis and finish exposed steel](model-reviews/civic-fleet.md#drawbar-and-exposed-steel). Check bore clearance, lighting, construction gameplay and six fixed views.
 - [x] [Skip hidden scenery behind the workshop brickwork](test-reviews/workshop-brick-coverage.md). Check both open bays, compare 16 fixed views and time four moving camera paths.
+- [ ] Fit the incoming white coupe to Stainless coupe ID 85. Check the closed body, wheelbase, rear lamps, doors and interior. Preserve the open touring car and rear-engine coupe when fitting the green vintage coupe and blue striped roadster.
 - [ ] Fit the red Tripo Compact MPV to existing vehicle 28 when the GLB is available. Check the [reference dimensions](model-reviews/vehicle-dimensions.md), raised lamps, rear pillars, wheel motion and seating before replacing the current model.
 - [x] [Skip water checks for footprints entirely on dry ground](test-reviews/pedestrian-step-cost.md#dry-ground-beside-the-canal). Compare shoreline decisions, bridge exits, ferry access and two drive profiles.
 - [x] [Share repeated parts on Lotten, the mower, ice cream van, tractor snow blade and snowmobile](test-reviews/vehicle-mesh-sharing-20270101.md#five-models-using-the-shared-surface-importer). Compare 20 fixed renders, check motion and measure the van in town.
@@ -33,7 +34,7 @@
 - [x] [Share bulldozer meshes and measure Forward+ buffer memory](test-reviews/vehicle-mesh-sharing-20270101.md#bulldozer-on-amd-linux). Verify animated tracks, blade clearance and four fixed views.
 - [ ] Measure GPU memory and draw calls for the shared vehicle meshes on the workstation, and rebake the articulated dumper collision proxies before sharing that model.
 - [x] [Reject soil render priority 1](test-reviews/draw-order-and-small-part-trials-20270101.md#soil-render-priority-rejected). Nine sites showed no consistent gain and both winter views were slower.
-- [ ] [Test skipping sub-pixel instances in Godot NG](test-reviews/draw-order-and-small-part-trials-20270101.md#engine-skip-instances-below-a-projected-size-candidate-unpublished) on a driving route with a real GPU. Software CPU time fell 9–15% at 0.5 px with at most seven changed pixels.
+- [x] [Test sub-pixel culling on the integrated Radeon](test-reviews/draw-order-and-small-part-trials-20270101.md#radeon-driving-replay). Rejected after six moving comparisons and nine held views.
 - [x] [Cull hidden geometry behind the quay kitchen](test-reviews/quay-coverage.md#ground-floor-kitchen). Check the dining room and camera entry, then time both approaches after warmup.
 - [x] [Match the city bus seat weave and shell grain](model-reviews/early-fleet.md#city-bus-upholstery). Test the two parked shell groups and compare fixed day and night views.
 - [x] [Clear the city bus rear wall and raise the aisle grips](model-reviews/early-fleet.md#city-bus-passenger-seating). Verify four separate rear seats and all ten grips on both buses.
