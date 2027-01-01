@@ -79,8 +79,39 @@ def build():
     for z in [1.19 + j * .075 for j in range(11)]:
         part("Radiator louver", (0, -2.00, z), (1.20, .067, .029), DARK, .007)
     part("Rear counterweight", (0, 1.49, 1.18), (2.04, .74, .64), yellow, .13)
-    part("Rear towing block", (0, 1.96, .94), (.65, .30, .32), DARK, .05)
-    cylinder("Tow pin", (0, 2.02, .98), .07, .36, METAL, axis_x=False, vertices=18, root=root)
+    # The towing eye enters between the two drilled jaws from behind.
+    mount = part("Drawbar mounting plate", (0, 1.89, .94), (.65, .09, .40), DARK, .024)
+    jaws = [mount]
+    for z in (.816, 1.064):
+        jaw = cube("Drawbar jaw", (0, 2.013, z), (.292, .194, .072), DARK, 0, root)
+        bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=.042, depth=.12,
+                                           location=(0, 2.023, z))
+        bore = bpy.context.object
+        cut = jaw.modifiers.new("Drawbar bore", "BOOLEAN")
+        cut.operation = "DIFFERENCE"
+        cut.object = bore
+        bpy.context.view_layer.objects.active = jaw
+        bpy.ops.object.modifier_apply(modifier=cut.name)
+        bpy.data.objects.remove(bore, do_unlink=True)
+        bevel = jaw.modifiers.new("Rounded jaw edges", "BEVEL")
+        bevel.width = .009
+        bevel.segments = 2
+        bpy.ops.object.modifier_apply(modifier=bevel.name)
+        jaws.append(jaw)
+    join(jaws, "Rear drawbar clevis")
+
+    def machined(name, center, radius, length, sides=24):
+        return cylinder(name, center, radius, length, METAL, axis_x=False,
+                        vertices=sides, root=root, bevel_segments=1)
+
+    fittings = [machined("Vertical drawbar pin", (0, 2.023, .925), .037, .350),
+                machined("Pin shoulder", (0, 2.023, 1.118), .066, .036)]
+    for x in (-.234, .234):
+        for z in (.816, 1.064):
+            bolt = machined("Drawbar mounting bolt", (x, 1.95, z), .039, .030, 6)
+            bolt.rotation_euler.x = math.pi / 2
+            fittings.append(bolt)
+    join(fittings, "Tow pin and mounting bolts")
 
     # The cab has separate panes, protective mullions, a seat and two controls.
     part("Operator platform", (0, .52, 1.56), (1.79, 1.66, .23), DARK, .06)

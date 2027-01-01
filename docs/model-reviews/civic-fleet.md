@@ -220,6 +220,20 @@ The images below show the original, revision and OpenCV absolute difference from
 
 Godot NG 26443087b on Linux llvmpipe with eight workers, isolated models at 960 × 760, ABBA BAAB per view, four settling and twelve timed frames per block. In picture order draws fell by 12, 13, 8, 4 and 1 with unchanged primitive counts. Mean ms/frame changed from 41.11 to 39.35, 43.40 to 45.66, 41.81 to 43.24, 48.31 to 46.21 and 35.16 to 33.40. Timing was mixed and establishes no gameplay speedup.
 
+### Drawbar and exposed steel
+
+The original pin entered a solid block. The [D5 fixed drawbar illustration](https://www.tractorparts.com/PDFs/CAT_D5_TRACTOR_95J357-95J420_96J3588_96J5261_PARTS.pdf#page=132) and [drawbar pin reference](https://parts.cat.com/en/catcorp/product/135-8564) informed the fork and pin arrangement. The compact mount fits the existing rear envelope. Its dimensions are design choices for this model. The hitch is visual only.
+
+Blender 5.3.1 produced the two replacement meshes. Bob found two closed, manifold assemblies with 908 and 648 triangles. The construction scenario probes both bores and the space between the jaws on the imported mesh. A 74 mm pin runs through 84 mm bores with 176 mm between jaw faces. The four mounting bolts share the pin finish. Machined normal, roughness and metallic maps break up highlights on exposed steel, with a smoother finish for cutting edges. The first material check caught an old import and passed after a fresh import. Construction access, pallet pushing, re-entry and the 86-vehicle high beam scenario passed.
+
+![Original, revision and OpenCV difference for six views](../verification/dozer-drawbar.jpg)
+
+Linux AMD integrated graphics, Godot NG 26443087b Forward+, 960 × 760. Fixed 33° cameras and matching track steps. The final two angles use a second light direction. Silhouette IoU against the previous mesh was 0.9995 from the side and 1.0 elsewhere using a five-level tolerance against the uniform background. The rear close-ups show the cleared opening and projecting pin shoulder. This comparison checks unintended changes, not accuracy against a photograph.
+
+All six draw counts stayed unchanged. Buffer use increased from 4,726,632 to 4,786,512 bytes. For a separate animated comparison, discard one warm-up pair and alternate ABBA BAAB, then invert the order in a fresh process. Each block settles for 12 frames and measures 60. Median block times in ms/frame were 5.86 → 5.55 and 5.72 → 5.43 from behind, 5.97 → 5.90 and 8.25 → 7.57 from the front quarter. The first run overlapped the tail of headless tests. These isolated results do not establish gameplay FPS or Windows performance.
+
+Detail rises to 77 and material response to 63 for a provisional **63/100**. The boxy cab, uniform enamel wear and simplified glazing still limit realism.
+
 ## Asphalt paver hopper
 
 The [tracked paver photographs](https://www.bossmachinery.nl/en/vehicles/asphalt-paver/2463/vogelesuper-1900-3i) guided the contrast between painted wings and exposed feed equipment. The wear distribution is an interpretation. Blender inspection of the procedural source before export and the delivered GLB confirmed four separate liner plates with matching UV layouts. In Godot the upper faces occupy U 0.628–0.872 and V 0.252–0.498.

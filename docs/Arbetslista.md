@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Replace the solid bulldozer hitch with a drilled clevis and finish exposed steel](model-reviews/civic-fleet.md#drawbar-and-exposed-steel). Check bore clearance, lighting, construction gameplay and six fixed views.
 - [x] [Skip hidden scenery behind the workshop brickwork](test-reviews/workshop-brick-coverage.md). Check both open bays, compare 16 fixed views and time four moving camera paths.
 - [ ] Fit the red Tripo Compact MPV to existing vehicle 28 when the GLB is available. Check the [reference dimensions](model-reviews/vehicle-dimensions.md), raised lamps, rear pillars, wheel motion and seating before replacing the current model.
 - [x] [Skip water checks for footprints entirely on dry ground](test-reviews/pedestrian-step-cost.md#dry-ground-beside-the-canal). Compare shoreline decisions, bridge exits, ferry access and two drive profiles.

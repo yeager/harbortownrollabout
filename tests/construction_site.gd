@@ -524,6 +524,7 @@ func verify() -> void:
 			assert(glass.albedo_color.a > .2 and glass.albedo_color.a < .4)
 			panes += 1
 	assert(panes == 4)
+	check_drawbar(game.vehicle_model)
 	for label in ["Engine bonnet", "Bonnet top panel", "Rear counterweight"]:
 		var panel := game.vehicle_model.find_child(label, true, false) as MeshInstance3D
 		var paint := panel.get_active_material(0) as StandardMaterial3D
@@ -741,6 +742,35 @@ func verify() -> void:
 	print("Bulldozer used a clear fallback, could be re-entered, and preferred the clear door when available.")
 	# Finish the construction checks before replacing their scene.
 	check_walking_checkpoints.call_deferred(game, approach)
+
+func check_drawbar(model: Node3D) -> void:
+	var clevis := model.find_child("Rear drawbar clevis", true, false) as MeshInstance3D
+	var pin := model.find_child("Tow pin and mounting bolts", true, false) as MeshInstance3D
+	assert(clevis and pin and clevis.get_parent() == pin.get_parent())
+	var steel := pin.get_active_material(0) as StandardMaterial3D
+	assert(steel.normal_enabled and steel.normal_texture and steel.roughness_texture)
+	assert(steel.metallic_texture == steel.roughness_texture)
+	assert(steel.metallic_texture_channel == BaseMaterial3D.TEXTURE_CHANNEL_BLUE)
+	assert(steel.roughness_texture_channel == BaseMaterial3D.TEXTURE_CHANNEL_GREEN)
+	var faces := clevis.mesh.get_faces()
+	# The shaft must fit through both holes. The adjacent metal must still
+	# provide two separate jaws, with room for an eye between them.
+	for radius in [0.0, .038, .064]:
+		var cuts := PackedFloat32Array()
+		var start := pin.position + Vector3(radius, -.25, .003)
+		for index in range(0, faces.size(), 3):
+			var hit = Geometry3D.segment_intersects_triangle(start, start + Vector3.UP * .5,
+				clevis.transform * faces[index], clevis.transform * faces[index + 1],
+				clevis.transform * faces[index + 2])
+			if hit != null:
+				cuts.append(hit.y)
+		if radius < .04:
+			assert(cuts.is_empty())
+		else:
+			cuts.sort()
+			assert(cuts.size() == 4 and cuts[2] - cuts[1] > .16)
+			var bounds := pin.transform * pin.get_aabb()
+			assert(bounds.position.y < cuts[0] and bounds.end.y > cuts[3])
 
 func check_walking_checkpoints(game, approach: Vector3) -> void:
 	var previous_height := INF
