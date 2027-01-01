@@ -97,8 +97,33 @@ void fragment() {
 		vec3 body = origin + local * span;
 		float upper = smoothstep(.957, 1.016, body.y - .026 * body.z);
 		ALBEDO *= mix(vec3(1.0), vec3(.26, .31, .38), upper);
-		if (abs(body.x) > .84 && body.z > -1.42 && body.z < 1.12) {
-			ALBEDO = mix(ALBEDO, vec3(.53, .34, .24), .6 * (1.0 - smoothstep(.21, .39, body.y)));
+		float outer = abs(body.x);
+		if (outer > .84 && body.z > -1.42 && body.z < 1.155) {
+			// Follow the rising rocker crease between the two wheel arches.
+			float sill = body.y - .024*body.z;
+			float ends = min(body.z+1.42, 1.155-body.z);
+			float weight = smoothstep(.0,.09,ends)*smoothstep(.84,.9,outer);
+			if (sill < .625) {
+				float lower = smoothstep(.0,.28,ends)*weight*smoothstep(.22,.27,sill)*(1.0-smoothstep(.48,.625,sill));
+				float shadow = smoothstep(.11,.29,OUTPUT_IS_SRGB ? base.r : sqrt(base.r));
+				lower *= shadow;
+				float fold = smoothstep(.419,.466,sill-.022*body.z);
+				vec3 copper = vec3(.59,.465,.4)*(.78+.18*fold);
+				vec3 axis = vec3(sign(body.x),-.33+.45*fold,-.01);
+				ALBEDO = mix(ALBEDO,OUTPUT_IS_SRGB ? copper : copper*copper,.89*lower);
+				NORMAL = normalize(mix(NORMAL,mat3(VIEW_MATRIX)*mat3(MODEL_MATRIX)*axis,.96*lower));
+				NORMAL_MAP_DEPTH *= 1.0-lower;
+				ROUGHNESS = mix(ROUGHNESS,.35,lower);
+			}
+			// A bright sill insert and window surround with a dark lower lip.
+			float rail = sill-.303;
+			float belt = body.y-1.008-.019*body.z+.009*body.z*body.z;
+			float strip = abs(rail) < abs(belt) ? rail : belt;
+			float trim = weight*(1.0-smoothstep(.009,.014,abs(strip)));
+			vec3 chrome = vec3(.93,.95,.98)*(.17+.83*smoothstep(-.01,-.003,strip));
+			ALBEDO = mix(ALBEDO,OUTPUT_IS_SRGB ? chrome : chrome*chrome,trim);
+			METALLIC = mix(METALLIC,.32,trim);
+			ROUGHNESS = mix(ROUGHNESS,.22,trim);
 		}
 	}
 	if (fitted_suv) {

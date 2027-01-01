@@ -61,7 +61,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [graphite](#graphite-electric-sedan) | 85 | 78 | 77 | 69 | 77 | 85 | 69 | Eight transparent panes and a fitted interior. Refine the bright pillars, baked paint highlights and jagged sill edges. |
 | [citrine](#yellow-track-coupe) | 82 | 76 | 77 | 69 | 76 | 85 | 69 | Fitted six clear panes, bucket seats and the steering wheel. Refine the creased bonnet, lower arch edges and rear paint. |
 | [bluewing](#striped-track-coupe) | 85 | 76 | 84 | 68 | 78 | 80 | 68 | Separate silver and blue body. Improve the bumper highlights, stripe edges and glass. |
-| [executive](https://www.mercedes-benz-mena.com/ksa/en/services/manuals/s-class-saloon-2024-03-z223-mbux/vehicle-data/vehicle-dimensions/) | 79 | 75 | 76 | 65 | 73 | 80 | 65 | [Executive saloon](#executive-saloon). Smooth sill reflections and blend rear pillar inserts. |
+| [executive](https://www.mercedes-benz-mena.com/ksa/en/services/manuals/s-class-saloon-2024-03-z223-mbux/vehicle-data/vehicle-dimensions/) | 79 | 77 | 77 | 68 | 75 | 80 | 68 | [Executive saloon](#executive-saloon). [Blended the wing, pillar and sill finishes](#executive-saloon-side-finish). Refine handles and front lamps. |
 | [tridem](https://ats.no/en/item/23514) | 74 | 81 | 71 | 68 | 73 | 79 | 68 | [Four-axle vacuum truck](#four-axle-road-integration). Improve the tank edge, pipe bends and pump panel. |
 | [slate](#grey-sports-sedan) | 83 | 76 | 77 | 67 | 74 | 79 | 67 | Restored the registration and reduced paint speckle. Improve opaque glazing, rear panel shading and the front badge recess. |
 | [hatch](#classic-red-hatchback) | 81 | 73 | 77 | 66 | 75 | 78 | 66 | Fitted split-material cross-spoke wheels and four headlights. Improve the windscreen, side opening and lower arch returns. |
@@ -1489,3 +1489,24 @@ For the isolated front comparison, map the 627 × 470 photo to the 960 × 760 re
 [Assembled views and absolute differences](../verification/orange-fastback-optics.jpg) show the two lighting conditions and opposite signal directions. In the day close-up the two signal regions grew from 64 and 61 pixels to 686 and 623 pixels at 960 × 760 (absolute difference above 30 in any channel). The straight rear view matched exactly. The angled rear view includes the windscreen through the side opening. Isolated shell checks covered Compatibility and Forward+. All 45 local road choices passed the gallery drive on Godot NG 26443087b.
 
 Two Linux AMD Compatibility runs reversed the camera and material order. After one warm-up pair per view, each median used four blocks of 40 frames per material with ten settling frames per block. In order (day front, day oblique, night oblique, night elevated), the changes in milliseconds were +0.277, +0.008, +0.066, +0.492 and −0.137, −0.083, +0.157, +0.077. Draw and primitive counts matched within each pair but differed across launches. Both night angles showed a small cost. These runs establish no FPS gain or Windows result.
+
+## Executive saloon side finish
+
+The [two-tone side profile](https://www.vegasautogallery.com/imagetag/4864/9/l/Used-2023-Mercedes-Benz-S-Class-Maybach-S-680-1749950117.jpg) from [Vegas Auto Gallery](https://www.vegasautogallery.com/used-vehicle-2023-mercedes-benz-s-class-maybach-s-680-c-4864/) shows a rising bright sill below a shaded crease and a narrow highlight under the windows. The finish now follows those lines and smooths the reflected light over the lower doors. A trial highlight flattened the door handles, so they retain their original finish.
+
+The two front wings and rear pillars had rectangular sections assigned to the upholstery. The 288 affected triangles now sample adjacent unmarked body paint, using the same paint material as their neighbours. A binary comparison of the unordered collection of triangles, preserving corner order and normals, matched all 36,749 faces. The embedded texture bytes matched too. Sharing repeated vertices removed 601 vertex records and cut the GLB by 27,872 bytes.
+
+[Day, night and close comparisons](../verification/executive-side.jpg) show the assembled car and two isolated detail checks. In orthographic Forward+ views, the mean absolute greyscale jump across the upper pillar boundary fell from 24.6 to 0.5 levels on the left and from 43.7 to 2.1 on the right. Sample 40 columns from x 914 at y 259 and 263 in the 960 × 760 image after flipping the right view horizontally. The edge next to the window remains visible at high magnification. The handles, windscreen frame and dark headlights still need work. The material score rises from 65 to 68.
+
+For the sill check, resize the 2.6 m high Compatibility elevations to 36% (about 105 px/m). Across the central two metres of the sill, compare peak greyscale within four pixels of the trim centre with mean paint brightness six to ten pixels above it. The fraction exceeding 25 levels rose from 10% and 18% to 100% on both sides. The reference also clears this threshold across the sampled span. The revised median contrast is still lower (85 and 94 levels against 132 in the reference). Lighting and camera differences limit this check to trim continuity.
+
+All 45 local road choices passed the gallery drive on Linux AMD Godot NG 26443087b. Two Compatibility launches alternated original and revised meshes and shaders in a frozen scene at 960 × 760 with VSync off. The second launch reversed the camera and material order. Each median uses four 40-frame blocks per version after one warm-up pair and ten settling frames per block. Draw and primitive counts matched within every pair.
+
+| View | First run, previous → revised (ms) | Reverse run, previous → revised (ms) |
+|---|---:|---:|
+| Day side | 11.715 → 11.528 | 8.740 → 8.322 |
+| Day front quarter | 8.370 → 8.362 | 8.242 → 8.604 |
+| Night front quarter | 10.499 → 10.214 | 9.562 → 9.617 |
+| Night rear quarter | 10.620 → 12.705 | 11.846 → 12.211 |
+
+The day side view improved in both runs. The night rear quarter cost more in both, with a 23.392 ms block in the first run. The other views varied. These measurements establish neither an overall frame rate gain nor Windows performance.
