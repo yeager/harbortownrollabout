@@ -520,3 +520,11 @@ Compared the original import from 215311c2 to the revised import with the fasten
 The added texture cost dominates when the surface fills the screen on the software renderer. Standard mip filtering still cost 42.18 → 62.86 ms at the closest distance. Removing the bed normal and metallic maps as well still cost 37.10 → 60.78 ms in the first order. Keep the full finish for the visual improvement. No demonstrated city FPS, hardware GPU or Windows gain.
 
 The graphical group test matched all eleven bolts including transforms, geometry, LODs and shadows. The closed surface test retained 402 culled and 125 double-sided surfaces. Toy recovery checked batch attachment against the parked model while tilted, material channels, winch and replay. The seed 2 winch-only scenario passed pickup in traffic, ramp ground contact, winching, save restoration and loaded fit. It stops before the delivery drive.
+
+## Recovery deck tyre clearance
+
+[Before on the left and after on the right](../verification/recovery-tyre-clearance.jpg), level to fully tilted. The [rollback carrier photograph](https://mcmahontrucks.com/why-get-a-rollback-tow-truck-from-us/) informed the placement of the supporting rails inboard of the rear wheels. Dimensions come from the game model.
+
+The original lower rails extended 54 mm below the tyre crown at rest and crossed the tyre width. Moving their centres from ±1.04 m to ±0.73 m places them above the chassis, 173.5 mm inside the inner sidewalls. Only those two node translations changed in the GLB. The lift now preserves the perpendicular axle-to-deck distance as the deck rotates. This keeps 40 mm between the tyre crown and the underside, up from about 5 mm at full tilt. Wheel size, wheelbase, deck length and load point are unchanged.
+
+Godot NG 26443087b on Linux, Compatibility with llvmpipe. Inspected five fixed-camera pairs at 960 × 760 including two rear angles. The toy recovery scenario checks both imported rear tyres and both rails at 56 angles from 0 to 0.275 radians and exercises the winch and replay. Recovery route seed 2 with --winch-only passed pickup in traffic, ramp ground contact, winching, save restoration and loaded fit. The delivery drive was outside this check.

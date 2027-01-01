@@ -931,6 +931,8 @@ var winter_tyre_models := PackedStringArray()
 const SERVICE_STOPS := [Vector3(18,0,2.35), STATION_DROP, Vector3(126,0,-2.35), STATION_DROP]
 const SERVICE_MESSAGES := ["Collect the car with a smoking bonnet.","Take the car to the petrol station.","Collect the car with a missing wheel.","Take the car to the petrol station."]
 const RecoveryWinch := preload("res://scripts/recovery_winch.gd")
+const RECOVERY_DECK_PIVOT := Vector3(0, 1.25, 1.86)
+const RECOVERY_REAR_AXLE := Vector3(0, .51, 2.88)
 const RECOVERY_DECK_EDGE := 2.61
 const RECOVERY_RAMP_APPROACH := 7.65
 const RECOVERY_LOAD_POINT := Vector3(0, 1.25, 1.81)
@@ -33754,7 +33756,7 @@ func _recovery_deck() -> Node3D:
 	var deck := Node3D.new()
 	deck.name = "TiltingDeck"
 	vehicle_model.add_child(deck)
-	deck.global_position = ambulance.to_global(Vector3(0,1.25,1.86))
+	deck.global_position = ambulance.to_global(RECOVERY_DECK_PIVOT)
 	var mounts := ["Flatbed", "Deck grip", "Deck traction", "Headboard", "Lashing", "Loading lip",
 		"Winch", "Fairlead", "Horizontal fairlead", "Vertical fairlead", "Wound winch", "Short stowed",
 		"Cable guide saddle", "Stowed recovery hook", "Recovery hook safety latch",
@@ -33785,7 +33787,10 @@ func _pose_recovery_deck(deck: Node3D, ramp: Node3D, tilt: float) -> void:
 	deck.rotation.x = -tilt
 	var lift := vehicle_model.get_node("RetractingWheelLift") as Node3D
 	var stow := smoothstep(0.0, .275, tilt)
-	deck.global_position = ambulance.to_global(Vector3(0, 1.25 + .28 * stow, 1.86))
+	# Keep the axle at a constant perpendicular distance from the deck as it tilts.
+	var offset := RECOVERY_DECK_PIVOT - RECOVERY_REAR_AXLE
+	var rise := (offset.y - offset.z * sin(tilt)) / cos(tilt) - offset.y
+	deck.global_position = ambulance.to_global(RECOVERY_DECK_PIVOT + Vector3.UP * rise)
 	lift.position = vehicle_model.global_basis.inverse() * (ambulance.global_basis * (Vector3(0, -.10, -1.03) * stow))
 	if ramp == null:
 		return

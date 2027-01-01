@@ -116,7 +116,7 @@ for side in [-1,1]:
     box("Locker paddle handle", (side*1.262,.15,.877), (.013,.121,.049), METAL,.008)
     cylinder("Locker lock cylinder", (side*1.272,.187,.875), .012,.012,
              DARK,True,16,root)
-    box("Flatbed lower side rail", (side*1.04,1.68 + DECK_EXTENSION/2,1.043), (.133,4.22 + DECK_EXTENSION,.154), DARK,.016)
+    box("Flatbed lower side rail", (side*.73,1.68 + DECK_EXTENSION/2,1.043), (.133,4.22 + DECK_EXTENSION,.154), DARK,.016)
     box("Headboard upright",(side*1.11,-.62,1.71),(.13,.17,1.06),PAINT_RED)
     # Two continuous lips and the steel webs form open pockets around the eyes.
     for x in (1.151,1.243):

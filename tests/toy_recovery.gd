@@ -31,6 +31,7 @@ func verify() -> void:
 	assert(job.stage == job.Stage.PULLING)
 	var deck: Node3D = game._recovery_deck()
 	var ramp: Node3D = game.ambulance.get_node("LoadingRamp")
+	_check_rear_clearance(game, deck, ramp)
 	var start: Vector3 = job.toy.global_position
 	game._advance_recovery_pull(.2)
 	var hook := deck.get_node("HookAssembly") as Node3D
@@ -104,6 +105,32 @@ func _check_keeper(deck: Node3D, hook: Node3D) -> void:
 		var outside := outline.intersect_ray(Vector3.ZERO, ray)
 		assert(not inside.is_empty() and not outside.is_empty())
 		assert(outside.position.length() > inside.position.length() + .002)
+
+func _check_rear_clearance(game, deck: Node3D, ramp: Node3D) -> void:
+	var bed := deck.get_node("Flatbed") as MeshInstance3D
+	var underside := (bed.transform * bed.get_aabb()).position.y
+	var rails := deck.find_children("Flatbed lower side rail*", "MeshInstance3D", false, false)
+	assert(rails.size() == 2)
+	var rear: Array[AABB] = []
+	for tyre: MeshInstance3D in game.vehicle_model.find_children("All terrain tire*", "MeshInstance3D", true, false):
+		var local: Transform3D = game.ambulance.global_transform.affine_inverse() * tyre.global_transform
+		var bounds := local * tyre.get_aabb()
+		if bounds.get_center().z > 0.0:
+			rear.append(bounds)
+	assert(rear.size() == 2)
+	var initial := -deck.rotation.x
+	# A rotating tyre sweeps a cylinder. Measure normal to the tilted bed,
+	# rather than projecting the corners of a box through its surface.
+	for step in 56:
+		game._pose_recovery_deck(deck, ramp, .005 * step)
+		for tyre in rear:
+			var axle := deck.to_local(game.ambulance.to_global(tyre.get_center()))
+			var gap := underside - axle.y - tyre.size.y * .5
+			assert(absf(gap - .04) < .001, "Rear tyre clearance %.4f m at step %d" % [gap, step])
+			for rail: MeshInstance3D in rails:
+				var bounds := rail.transform * rail.get_aabb()
+				assert(absf(bounds.get_center().x - axle.x) > (bounds.size.x + tyre.size.x) * .5 + .02)
+	game._pose_recovery_deck(deck, ramp, initial)
 
 
 func _check_deck(deck: Node3D, parked: Node3D) -> void:
