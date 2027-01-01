@@ -1,0 +1,4 @@
+# bob eval --out vehicles/lotten_lifebuoy.obj tools/lotten_lifebuoy.pipe
+# Rounded 76 mm shell. The flat lands sit between the back plate and retaining lip.
+_section = [(.168,0),(.171,-.021),(.192,-.038),(.25,-.038),(.271,-.021),(.274,0),(.271,.021),(.25,.038),(.192,.038),(.171,.021),(.168,0)]
+Ring = revolve(_section,36) | rot(90,0,0) | smooth(65)

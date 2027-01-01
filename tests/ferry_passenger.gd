@@ -12,6 +12,7 @@ func check_crossings() -> void:
 	game._apply_player_appearance()
 	game._start_game()
 	game._change_seat()
+	check_lifebuoys(game.ferry)
 	var floor_panel := game.ferry.find_child("Lotten saloon floor", true, false) as MeshInstance3D
 	var cushions: Array[Node] = game.ferry.find_children("Lotten seat cushion*", "MeshInstance3D", true, false)
 	assert(floor_panel != null and cushions.size() == 14)
@@ -485,3 +486,47 @@ func clears_edge(start: Vector3, end: Vector3, edge: Vector2) -> bool:
 	var nearest := Geometry2D.get_closest_point_to_segment(edge,
 			Vector2(start.x, start.y), Vector2(end.x, end.y))
 	return nearest.distance_to(edge) > .016
+
+func check_lifebuoys(ferry: Node3D) -> void:
+	var rings := ferry.find_children("Rescue ring*", "MeshInstance3D", true, false)
+	var supports := ferry.find_children("Rescue ring cradle arm*", "MeshInstance3D", true, false)
+	assert(supports.size() == 4)
+	var checked := 0
+	for ring: MeshInstance3D in rings:
+		if not ring.has_node("Ferry grab line"):
+			continue
+		var shell := TriangleMesh.new()
+		shell.create_from_faces(ring.transform * ring.mesh.get_faces())
+		var cord := ring.get_node("Ferry grab line") as MeshInstance3D
+		var points: PackedVector3Array = ring.transform * cord.transform * cord.mesh.get_faces()
+		var pins := 0
+		for pin: MeshInstance3D in supports:
+			if signf(pin.position.x) != signf(ring.position.x):
+				continue
+			pins += 1
+			var axis := pin.transform * pin.get_aabb()
+			var center := axis.get_center()
+			var extent := Vector3.RIGHT * axis.size.x * .5
+			assert(shell.intersect_segment(center - extent, center + extent).is_empty())
+			if center.y > ring.position.y:
+				# Sample the bore at its narrowest point along the pin.
+				var seat := Vector3(ring.position.x, center.y, center.z)
+				assert(absf(seat.x - center.x) < extent.x)
+				var hit := shell.intersect_segment(seat, seat + Vector3.UP * .05)
+				assert(not hit.is_empty() and absf(hit.position.y - axis.end.y) < .0002)
+			else:
+				for point in points:
+					assert(point.y > axis.end.y)
+		assert(pins == 2)
+		for direction: Vector3 in [Vector3.UP, Vector3.DOWN, Vector3.BACK, Vector3.FORWARD]:
+			var contact := ring.position + direction * .274
+			var nearest := INF
+			var spread := 0.0
+			var diagonal: Vector3 = direction.rotated(Vector3.RIGHT, PI / 4.0)
+			for point in points:
+				nearest = minf(nearest, point.distance_to(contact))
+				spread = maxf(spread, (point - ring.position).dot(diagonal))
+			assert(nearest < .009 and spread > .31)
+		checked += 1
+	assert(checked == 2)
+	print("Both ferry rings rest on their upper pins with four grab line attachments.")

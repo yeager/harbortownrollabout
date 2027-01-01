@@ -1,6 +1,6 @@
 # Runtime mesh source register
 
-346 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
+347 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
 
 ## Characters (32)
 
@@ -157,7 +157,7 @@
 | [wash_tower.glb](<../environment/wash_tower.glb>) | 2,004 | 4 | 0 |
 | [workboat_wheelhouse.obj](<../environment/workboat_wheelhouse.obj>) | 1,272 | — | — |
 
-## Vehicles (154)
+## Vehicles (155)
 
 | Source | Triangles | Materials | Images |
 | --- | ---: | ---: | ---: |
@@ -221,6 +221,7 @@
 | [ice_resurfacer.glb](<../vehicles/ice_resurfacer.glb>) | 16,716 | 1 | 1 |
 | [ladder_truck.glb](<../vehicles/ladder_truck.glb>) | 153,190 | 17 | 0 |
 | [lotten.glb](<../vehicles/lotten.glb>) | 155,682 | 17 | 0 |
+| [lotten_lifebuoy.obj](<../vehicles/lotten_lifebuoy.obj>) | 720 | — | — |
 | [luxury_suv.glb](<../vehicles/luxury_suv.glb>) | 90,510 | 41 | 0 |
 | [merloo_p256.glb](<../vehicles/merloo_p256.glb>) | 70,768 | 13 | 0 |
 | [merseda_maybar.glb](<../vehicles/merseda_maybar.glb>) | 63,396 | 19 | 2 |

@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit Lotten’s rescue rings](model-reviews/lotten-lifebuoys.md) to their pins and check the perimeter lines on both sides.
+- [ ] Review Lotten’s upper deck rescue equipment and compare the side fittings with closer photographs.
 - [x] [Apply ferry travel and wake motion together](test-reviews/berthed-boat-writes.md#ferry-pose-and-engine-range). Check the engine range, landing access and motion replay.
 - [x] [Group matching taxi and turbo coupe dial marks](test-reviews/station-drive-draws-20261227.md#taxi-and-turbo-coupe-instruments). Compare the imports, dashboard close-ups and station drive.
 - [x] [Fit the classic sports car instruments](model-reviews/east-fleet.md#classic-sports-car-instruments) with printed centre caps, moving needles and a raised hood. Verify the driving sightline.

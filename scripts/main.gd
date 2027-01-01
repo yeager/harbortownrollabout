@@ -11213,28 +11213,26 @@ func _build_passenger_lifebuoy_cradle(boat: Node3D, side: float) -> void:
 			bolt.mesh.radial_segments = 12
 
 
-func _passenger_lifebuoy_grab_line() -> ArrayMesh:
-	const STEPS := 64
-	const SIDES := 8
+func _passenger_lifebuoy_grab_line(steps := 64, sides := 8, reach := .028) -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	surface.set_material(_material(Color("#d8d1b3"), .86))
-	for step in STEPS:
-		var angle := TAU * step / STEPS
+	for step in steps:
+		var angle := TAU * step / steps
 		var radial := Vector3(cos(angle), 0.0, sin(angle))
 		# The line meets the ring at four points and bows clear between them.
-		var radius := .318 + .028 * absf(sin(angle * 2.0))
-		for side in SIDES:
-			var around := TAU * side / SIDES
+		var radius := .318 + reach * absf(sin(angle * 2.0))
+		for side in sides:
+			var around := TAU * side / sides
 			var normal := radial * cos(around) + Vector3.UP * sin(around)
 			surface.set_normal(normal)
 			surface.add_vertex(radial * radius + normal * .008)
-	for step in STEPS:
-		for side in SIDES:
-			var first := step * SIDES + side
-			var next := step * SIDES + (side + 1) % SIDES
-			var following := (step + 1) % STEPS * SIDES + side
-			var diagonal := (step + 1) % STEPS * SIDES + (side + 1) % SIDES
+	for step in steps:
+		for side in sides:
+			var first := step * sides + side
+			var next := step * sides + (side + 1) % sides
+			var following := (step + 1) % steps * sides + side
+			var diagonal := (step + 1) % steps * sides + (side + 1) % sides
 			for index in [first, following, next, next, following, diagonal]:
 				surface.add_index(index)
 	return surface.commit()
@@ -13412,6 +13410,7 @@ func _build_marina(rail_metal: Material) -> void:
 	ferry = (load("res://vehicles/lotten.glb") as PackedScene).instantiate()
 	add_child(ferry)
 	_batch_lotten_static()
+	_fit_ferry_lifebuoys()
 	ferry_radar = ferry.find_child("Radar swivel", true, false)
 	var mast_lens := ferry.find_child("Mast lantern lens", true, false) as MeshInstance3D
 	if mast_lens:
@@ -43184,6 +43183,28 @@ func _noise_material(dark_color: Color, light_color: Color, frequency: float, st
 	material.set_shader_parameter("frequency", frequency)
 	material.set_shader_parameter("strength", strength)
 	return material
+
+
+func _fit_ferry_lifebuoys() -> void:
+	var finish := ShaderMaterial.new()
+	finish.shader = preload("res://environment/passenger_lifebuoy.gdshader")
+	var cord := _passenger_lifebuoy_grab_line(48, 5, .046)
+	for label in ["Rescue ring", "Rescue ring_001"]:
+		var ring := ferry.find_child(label, true, false) as MeshInstance3D
+		ring.mesh = preload("res://vehicles/lotten_lifebuoy.obj")
+		ring.material_override = finish
+		# The top of the bore rests on the 14 mm radius pin at 1.968 m.
+		ring.position = Vector3(signf(ring.position.x) * 1.970, 1.81464, -3.28)
+		# Align the four tape bands with the points where the cord meets the shell.
+		ring.rotate_object_local(Vector3.UP, PI * .25)
+		var line := MeshInstance3D.new()
+		line.name = "Ferry grab line"
+		line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		line.visibility_range_end = 22.0
+		line.mesh = cord
+		line.rotation.y = -PI * .25
+		line.scale = Vector3.ONE * (.274 / .32)
+		ring.add_child(line)
 
 
 func _batch_lotten_static() -> void:
