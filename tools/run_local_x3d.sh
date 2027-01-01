@@ -3,11 +3,25 @@
 set -euo pipefail
 
 project_root="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-expected_revision="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["source_revision"][:9])' "$project_root/tools/godot_engine.json")"
-engine_version="$(godot-4.8 --headless --version)"
-if [[ "$engine_version" != *"$expected_revision"* ]]; then
-	printf 'Expected pinned Godot NG %s, found %s\n' "$expected_revision" "$engine_version" >&2
-	exit 1
+engine=godot-4.8
+config="${XDG_CONFIG_HOME:-$HOME/.config}/harbortown/godot-ng-revision"
+if [[ ! -v HARBORTOWN_ENGINE_REVISION && -f "$config" ]]; then
+    HARBORTOWN_ENGINE_REVISION="$(cat "$config")"
+fi
+if [[ -n "${HARBORTOWN_ENGINE_REVISION:-}" ]]; then
+    if [[ ! "$HARBORTOWN_ENGINE_REVISION" =~ ^[0-9a-f]{40}$ ]]; then
+        echo 'Expected a full Godot NG commit hash' >&2
+        exit 2
+    fi
+    engine=godot-ng
+    expected_revision="${HARBORTOWN_ENGINE_REVISION:0:9}"
+else
+    expected_revision="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["source_revision"][:9])' "$project_root/tools/godot_engine.json")"
+fi
+engine_version="$("$engine" --headless --version)"
+if [[ "$engine_version" != *."$expected_revision" ]]; then
+    printf 'Expected Godot NG %s, found %s\n' "$expected_revision" "$engine_version" >&2
+    exit 1
 fi
 
 cpu_set="$(python3 - <<'PY'
@@ -26,7 +40,7 @@ print(max(domains, key=domains.get))
 PY
 )"
 
-printf 'Running pinned Godot NG on L3 CPU set %s\n' "$cpu_set" >&2
+printf 'Running Godot NG %s on L3 CPU set %s\n' "$expected_revision" "$cpu_set" >&2
 # Use the measured mode only for the GL/X11 launch path. Explicit renderer
 # overrides retain the Safe project default unless a thread mode is requested.
 renderer=gl_compatibility
@@ -72,4 +86,4 @@ if (( $# == 0 )); then
     fi
   fi
 fi
-exec taskset -c "$cpu_set" godot-4.8 --path "$project_root" --display-driver x11 --rendering-method gl_compatibility --render-thread "$render_thread" "$@"
+exec taskset -c "$cpu_set" "$engine" --path "$project_root" --display-driver x11 --rendering-method gl_compatibility --render-thread "$render_thread" "$@"
