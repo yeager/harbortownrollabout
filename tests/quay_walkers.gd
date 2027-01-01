@@ -38,12 +38,47 @@ func check_quay_traffic(game, point: Vector3) -> void:
 	actor.free()
 	print("Quay traffic checks ", checks, " denied ", denied)
 
+# Reference without the dry-land shortcut. Keep corner comparisons at the
+# original precision, including the bridge strips and pier height query.
+func full_support(game, p: Vector3) -> bool:
+	for dx in [-.18, .18]:
+		for dz in [-.18, .18]:
+			var x := p.x + float(dx)
+			var z := p.z + float(dz)
+			var point := Vector2(x, z)
+			if not game.CANAL_BOUNDS.has_point(point) and not game.SOUTH_BASIN.has_point(point):
+				continue
+			if absf(z) > 5.4 and absf(z + 48) > 5.4 and is_nan(game._pier_height(x, z)):
+				return false
+	return true
+
+func check_water_edges(game) -> void:
+	var checked := 0
+	var denied := 0
+	for water: Rect2 in [game.CANAL_BOUNDS, game.SOUTH_BASIN]:
+		for axis in 2:
+			for edge: float in [water.position[axis], water.end[axis]]:
+				for offset: float in [-.2, -.19, -.18001, -.18, -.17999, 0, .17999, .18, .18001, .19, .2]:
+					for i in range(-1, ceili(water.size[1-axis] * 2) + 2):
+						var point := water.position
+						point[axis] = edge + offset
+						point[1-axis] += i * .5
+						var feet := Vector3(point.x, 0, point.y)
+						var expected := full_support(game, feet)
+						assert(game._feet_supported(feet) == expected, str(feet))
+						checked += 1
+						if not expected:
+							denied += 1
+	assert(denied > 0 and denied < checked)
+	print("Water edge footprint checks ", checked, " denied ", denied)
+
 func verify() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await game._start_game()
 	game._change_seat()
 	game.set_process(false)
+	check_water_edges(game)
 	# The detailed crowns must clear heads on the promenade even on the
 	# shortest tree. The billboard must inherit the same vertical scale.
 	var planted := 0

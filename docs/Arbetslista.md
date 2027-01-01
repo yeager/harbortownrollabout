@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Skip water checks for footprints entirely on dry ground](test-reviews/pedestrian-step-cost.md#dry-ground-beside-the-canal). Compare shoreline decisions, bridge exits, ferry access and two drive profiles.
 - [x] [Share repeated parts on Lotten, the mower, ice cream van, tractor snow blade and snowmobile](test-reviews/vehicle-mesh-sharing-20270101.md#five-models-using-the-shared-surface-importer). Compare 20 fixed renders, check motion and measure the van in town.
 - [x] [Finish the quay kitchen facade and pave the delivery approach](model-reviews/quay-restaurant.md#kitchen-approach-and-lower-siding). Check jamb clearance, surface heights and terrace sightlines.
 - [x] [Share identical meshes in eleven vehicle models](test-reviews/vehicle-mesh-sharing-20270101.md). Files shrank from 56.2 to 40.3 MB and loaded mesh data from 39.3 to 29.2 MB with matching renders. Draw calls are unchanged.

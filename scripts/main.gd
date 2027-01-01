@@ -20901,6 +20901,10 @@ func _near_parked_vehicle(p: Vector3, margin: float, bounds: Array[Rect2] = [], 
 	return false
 
 func _feet_supported(p: Vector3) -> bool:
+	# Allow 1 cm beyond the footprint for Vector2 rounding at the water edges.
+	var center := Vector2(p.x, p.z)
+	if not CANAL_BOUNDS.grow(.19).has_point(center) and not SOUTH_BASIN.grow(.19).has_point(center):
+		return true
 	# Sample the corners of the walking footprint across connected deck surfaces.
 	for dx in [-.18, .18]:
 		for dz in [-.18, .18]:

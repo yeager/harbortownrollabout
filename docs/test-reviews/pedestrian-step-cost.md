@@ -68,3 +68,20 @@ Median pedestrian CPU time fell by 1.5–2.5%. The p95 change varied by order. T
 Automatic fleet parking and pedestrian aid wheel checks also passed. The rollator maintained hand contact through the turn and the stroller stayed on the kerb and crossing surfaces.
 
 Two separate AMD Compatibility launches used the original and revised main scripts without timing probes. Seed 74, traffic colour offset zero, daylight and held throttle produced identical player, camera, pedestrian, traffic and tram road car traces over 1,210 fixed steps. All RGB pixels matched at [six checkpoints](../verification/walker-parking-notifications.jpg) at 960 × 760 (steps 40, 180, 360, 600, 900 and 1209).
+
+## Dry ground beside the canal
+
+On f6e767b3 the three east quay residents each ran four water checks per step despite staying at least 2.10 m from the edge. Reject a water intersection only when the footprint center is outside both water rectangles expanded by 19 cm. The original ±18 cm corner checks still handle all possible intersections. The extra centimetre covers rounding of Vector2 coordinates. Bridges, connected pier sections and moving ramps keep their original support rules.
+
+AMD Linux, pinned Godot NG 26443087b. Repeat the seed 74 held-throttle phase profile with ten warmup steps and 1,200 measured steps at 60 Hz per run. A temporary copy of main switched between both functions in the same drive, accumulating helper microseconds per step. Each run made 3,630 calls including warmup and covered 129.235 m. Vehicle, pedestrian and tram digests agreed between orders.
+
+| Repeating order | Support median µs, old → new | Support p95 µs | Pedestrian median ms | Pedestrian p95 ms | Pedestrian total ms per 600 steps |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| ABBA BAAB | 8 → 4 | 12 → 7 | 1.532 → 1.506 | 2.399 → 2.256 | 961.002 → 947.463 |
+| BAAB ABBA | 9 → 4 | 15 → 8 | 1.684 → 1.675 | 2.868 → 2.939 | 1,079.517 → 1,092.294 |
+
+The support check saved 4–5 µs per step at the median. Total pedestrian time and p95 varied by order under concurrent workload. This does not establish a rendered FPS gain or Windows performance.
+
+[Quay walkers](../../tests/quay_walkers.gd) compared the optimized result against the four-corner calculation at 13,156 points along all eight rectangle edges. The sample includes offsets immediately either side of 18 cm and the 19 cm guard. All decisions agreed, including 8,003 denials. Both ferry landings passed the complete boarding and alighting walk. The water exit scenario verified both banks, bridge exits, offshore safety and the motorboat pier checkpoint.
+
+Separate uninstrumented AMD Compatibility runs used the same daylight drive. The 1,210-step digest matched for the player, camera, pedestrians, traffic and tram cars. OpenCV found zero differing pixels in the six 960 × 760 RGB pairs at steps 40, 180, 360, 600, 900 and 1,209.
