@@ -13408,8 +13408,8 @@ func _build_marina(rail_metal: Material) -> void:
 	landing_eyes = _launch_eye_pair(self, ashore, loop_braid, 1.45)
 	_batch_world_mesh("Motorboat landing cleats", placements, cleat_instances.mesh, rail_metal, proxy)
 	ferry = (load("res://vehicles/lotten.glb") as PackedScene).instantiate()
-	add_child(ferry)
 	_batch_lotten_static()
+	add_child(ferry)
 	_fit_ferry_lifebuoys()
 	ferry_radar = ferry.find_child("Radar swivel", true, false)
 	var mast_lens := ferry.find_child("Mast lantern lens", true, false) as MeshInstance3D
@@ -43208,20 +43208,19 @@ func _fit_ferry_lifebuoys() -> void:
 
 
 func _batch_lotten_static() -> void:
-	# Keep the GLB hierarchy: radar, lights and ferry interactions look up its named nodes.
-	# Hide only the 296 fixed galvanised meshes represented by the prebuilt surface.
+	# Replace the fixed leaves before entering the scene tree. Even invisible
+	# children receive transform changes every time the hull moves.
+	var replaced := 0
+	for part: MeshInstance3D in ferry.find_children("*", "MeshInstance3D", true, false):
+		if part.get_child_count() or not part.mesh or part.mesh.get_surface_count() != 1:
+			continue
+		var finish := part.get_active_material(0)
+		if finish and finish.resource_name == "Galvanised fittings":
+			part.free()
+			replaced += 1
+	assert(replaced == 296)
 	var batch := MeshInstance3D.new()
 	batch.name = "Lotten static batch Galvanised fittings"
 	batch.mesh = preload("res://vehicles/lotten_galvanised_batch.res")
 	batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	ferry.add_child(batch)
-	var hidden := 0
-	for node in ferry.find_children("*", "MeshInstance3D", true, false):
-		var mesh_node := node as MeshInstance3D
-		if mesh_node == batch or mesh_node.mesh == null:
-			continue
-		var mat := mesh_node.get_active_material(0)
-		if mat != null and mat.resource_name == "Galvanised fittings":
-			mesh_node.visible = false
-			hidden += 1
-	assert(hidden == 296)

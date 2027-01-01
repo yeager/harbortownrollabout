@@ -78,3 +78,22 @@ Alternating setters on the same node is suitable only for timing. The rotation s
 [Revised views with calm water on the left and a passing crest on the right](../verification/ferry-pose.jpg). Two initial camera positions were obstructed by a bridge. That first set also had five changed channel values of at most 2/255 in one night pair. Repeat with clear views at water times 16, 1, 25.5 and 42 seconds, six settling frames per pose, 42° field of view, 960 × 760 Linux Compatibility on llvmpipe. For each fixed view test calm water and a launch packet of strength −0.26 offset by (−0.31, −0.15) m from the ferry. OpenCV found zero differing RGB values between the two implementations in all eight final pairs.
 
 Passed boat_wakes, special_vehicle_audio, ferry_motion_replay, ferry_walk_full_route, ferry_landing_access and ferry_passenger. Minimum overhead clearance was 0.75 m across both crossings.
+
+## Fixed ferry fittings
+
+The [earlier trial](lotten-hidden-mesh-release-rejected-20261221.md) cleared mesh references while leaving invisible nodes under the moving ferry. In Godot NG 26443087b, Node3D propagates a transform change through its children regardless of visibility. The new implementation removes the 296 fixed leaf nodes represented by the [existing galvanised surface](lotten-static-batch-amd-20261220.md) before the ferry enters the tree. The stock ferry now starts with 599 mesh nodes instead of 895. Named lights, radar, passenger nodes and gate pivots remain intact.
+
+The passenger test loads the original GLB separately. It checks that all 296 leaf paths are absent from the game instance, and the combined surface is visible at the origin. All 53,579 ferry-local vertex positions and 144,528 indices match exactly. Compare the surface arrays directly because Godot’s triangle queries can round positions when generating faces. The test then uses the verified source pin positions for the life rings. The hull bounds stayed at (−2.042479, −0.5, −6.460003) with size (4.084957, 5.95, 12.92001) m.
+
+Repeat the night drive protocol above from f0ac371e. In a private probe, switch between the attached invisible fittings (A) and the same leaves removed from their parent (B) in 25-step blocks. Yield a process frame after switching, outside the measured interval. Both configurations retain the same visible surface. Each order has 600 measured steps per variant.
+
+| Order | Median µs A → B | p95 µs A → B | Total ms A → B |
+| --- | ---: | ---: | ---: |
+| ABBA BAAB | 518 → 498 | 766 → 757 | 316.138 → 301.975 |
+| BAAB ABBA | 524 → 476 | 842 → 802 | 323.968 → 299.412 |
+
+Total moorings CPU time fell by 4.5% and 7.6%. Both runs covered 129.235 m and matched the two motion traces from the pose test. Other local work overlapped the runs. These are Linux CPU results. The Radeon was occupied, so no whole-frame or Windows speedup is inferred.
+
+The production change also matched both traces in a separate run. [Comparison sheet](../verification/ferry-fixed-fittings.jpg) shows original, revised and maximum channel difference amplified 40 times. Repeat the four camera poses above in separate fresh profiles with calm water and a passing crest. All six daylight pairs matched exactly. Both night pairs changed only pixels (391, 227) and (390, 232) by at most 2/255. Draw calls and submitted primitives matched for all eight pairs.
+
+Passed ferry_passenger, ferry_motion_replay, ferry_walk_geometry_stability, ferry_walk_local_geometry, ferry_walk_full_route, ferry_landing_access and ferry_vessel_labels. Both crossings retained at least 0.75 m overhead clearance.

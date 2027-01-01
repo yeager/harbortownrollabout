@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Remove Lotten’s duplicate fixed fittings](test-reviews/berthed-boat-writes.md#fixed-ferry-fittings) after verifying the combined geometry and timing the moving hull.
 - [x] [Fit Lotten’s rescue rings](model-reviews/lotten-lifebuoys.md) to their pins and check the perimeter lines on both sides.
 - [ ] Review Lotten’s upper deck rescue equipment and compare the side fittings with closer photographs.
 - [x] [Apply ferry travel and wake motion together](test-reviews/berthed-boat-writes.md#ferry-pose-and-engine-range). Check the engine range, landing access and motion replay.

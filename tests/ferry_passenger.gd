@@ -12,7 +12,10 @@ func check_crossings() -> void:
 	game._apply_player_appearance()
 	game._start_game()
 	game._change_seat()
-	check_lifebuoys(game.ferry)
+	var source := preload("res://vehicles/lotten.glb").instantiate() as Node3D
+	check_fixed_fittings(game.ferry, source)
+	check_lifebuoys(game.ferry, source)
+	source.free()
 	var floor_panel := game.ferry.find_child("Lotten saloon floor", true, false) as MeshInstance3D
 	var cushions: Array[Node] = game.ferry.find_children("Lotten seat cushion*", "MeshInstance3D", true, false)
 	assert(floor_panel != null and cushions.size() == 14)
@@ -487,9 +490,37 @@ func clears_edge(start: Vector3, end: Vector3, edge: Vector2) -> bool:
 			Vector2(start.x, start.y), Vector2(end.x, end.y))
 	return nearest.distance_to(edge) > .016
 
-func check_lifebuoys(ferry: Node3D) -> void:
+func check_fixed_fittings(ferry: Node3D, source: Node3D) -> void:
+	var batch := ferry.get_node("Lotten static batch Galvanised fittings") as MeshInstance3D
+	assert(batch.is_visible_in_tree() and batch.transform == Transform3D.IDENTITY)
+	var arrays := batch.mesh.surface_get_arrays(0)
+	var vertices := PackedVector3Array()
+	var indices := PackedInt32Array()
+	var count := 0
+	for part: MeshInstance3D in source.find_children("*", "MeshInstance3D", true, false):
+		if part.get_active_material(0).resource_name != "Galvanised fittings":
+			continue
+		assert(part.get_child_count() == 0 and not ferry.has_node(source.get_path_to(part)))
+		# Compare the actual triangle stream, including the life ring pins,
+		# before using the named source meshes as geometry references.
+		var pose := part.transform
+		var parent := part.get_parent() as Node3D
+		while parent != source:
+			pose = parent.transform * pose
+			parent = parent.get_parent() as Node3D
+		var original := part.mesh.surface_get_arrays(0)
+		var offset := vertices.size()
+		vertices.append_array(pose * (original[Mesh.ARRAY_VERTEX] as PackedVector3Array))
+		for index in original[Mesh.ARRAY_INDEX]:
+			indices.append(offset + index)
+		count += 1
+	assert(count == 296 and vertices == arrays[Mesh.ARRAY_VERTEX] and indices == arrays[Mesh.ARRAY_INDEX])
+	print("All 296 fixed fittings matched the combined ferry surface.")
+
+
+func check_lifebuoys(ferry: Node3D, source: Node3D) -> void:
 	var rings := ferry.find_children("Rescue ring*", "MeshInstance3D", true, false)
-	var supports := ferry.find_children("Rescue ring cradle arm*", "MeshInstance3D", true, false)
+	var supports := source.find_children("Rescue ring cradle arm*", "MeshInstance3D", true, false)
 	assert(supports.size() == 4)
 	var checked := 0
 	for ring: MeshInstance3D in rings:
