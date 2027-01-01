@@ -28523,7 +28523,7 @@ func _group_quattro_marks(model: Node3D) -> void:
 		_instance_fixed_parts(groups[length_um], "Gauge ticks %d" % length_um)
 
 
-func _group_instrument_marks(model: Node3D, prefix: String) -> void:
+func _group_matching_parts(model: Node3D, prefix: String) -> void:
 	var groups := {}
 	for tick: MeshInstance3D in model.find_children(prefix + "*", "MeshInstance3D", true, false):
 		var key := [tick.get_parent(), tick.mesh, tick.get_active_material(0)]
@@ -30244,10 +30244,12 @@ func _build_road_model(index: int) -> Node3D:
 		_fit_quattro_footwell_liner(model)
 		_group_quattro_marks(model)
 		_group_quattro_intakes(model)
+	elif index == RECOVERY:
+		_group_matching_parts(model, "Loading lip fastener")
 	elif index == TAXI:
-		_group_instrument_marks(model, "Taxi instrument graduation")
+		_group_matching_parts(model, "Taxi instrument graduation")
 	elif index == TURBO_86:
-		_group_instrument_marks(model, "Turbo dial tick")
+		_group_matching_parts(model, "Turbo dial tick")
 	if index in [MATREX, AIRSTRIM, CHEVRAY_G20]:
 		if not camper_glazing:
 			camper_glazing = ShaderMaterial.new()
@@ -33773,6 +33775,9 @@ func _recovery_deck() -> Node3D:
 				part.reparent(lift, true)
 				break
 
+	# Loose fasteners from older imports already moved with the mounts above.
+	for batch in vehicle_model.find_children("Loading lip fasteners*", "MultiMeshInstance3D", true, false):
+		batch.reparent(deck, true)
 	RecoveryWinch.new().fit(deck, recovery_cable)
 	return deck
 

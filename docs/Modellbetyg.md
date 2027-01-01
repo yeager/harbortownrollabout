@@ -26,7 +26,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Police motorcycle | 70 | 70 | 70 | 65 | 65 | 75 | **65/100** | 35 | [Touring cases](model-reviews/emergency-fleet.md#touring-cases) |
 | Luxury SUV | 80 | 75 | 75 | 65 | 75 | 75 | **65/100** | 35 | [Paint and rear lighting](model-reviews/early-fleet.md#black-suv-rear-lights-and-paint) |
 | Taxi | 75 | 75 | 75 | 65 | 70 | 80 | **65/100** | 35 | [Door lettering](model-reviews/early-fleet.md#taxi-door-lettering), [instruments](model-reviews/early-fleet.md#taxi-instrument-sightlines) |
-| Recovery truck | 75 | 75 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Rail and lockers](model-reviews/early-fleet.md#recovery-truck-enamel) |
+| Recovery truck | 75 | 75 | 75 | 65 | 65 | 75 | **65/100** | 35 | [Rail and lockers](model-reviews/early-fleet.md#recovery-truck-enamel) [Deck wear](model-reviews/early-fleet.md#recovery-truck-deck-wear) |
 | Sports sedan | 70 | 70 | 75 | 65 | 65 | 70 | **65/100** | 35 | [Reflectors and projector glass](model-reviews/early-fleet.md#sports-sedan-reflectors) |
 | Classic estate | 65 | 65 | 70 | 60 | 60 | 70 | **60/100** | 40 | [Cargo trim](model-reviews/early-fleet.md#classic-estate-cargo-trim) |
 | Classic fastback | 70 | 70 | 65 | 60 | 65 | 65 | **60/100** | 40 | [Wheel well finish](model-reviews/early-fleet.md#fastback-wheel-well-finish) [Rear lamps](model-reviews/city-and-course-vehicles.md#rear-light-pairs) |
@@ -252,7 +252,7 @@ All 105 gallery slots have a provisional six-axis review. Links in the final col
 | 3 | Fire engine | Road ID 2 | [Provisional 65/100](#provisional-reference-backed-vehicle-ratings) | [Historical fire-engine score](#släckbil-711) |
 | 4 | Luxury SUV | Road ID 3 | [Provisional 65/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 5 | Taxi | Road ID 4 | [Provisional 65/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 6 | Recovery truck | Road ID 5 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 6 | Recovery truck | Road ID 5 | [Provisional 65/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 7 | Sports sedan | Road ID 6 | [Provisional 65/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 8 | Classic estate | Road ID 7 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 9 | Classic fastback | Road ID 8 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |

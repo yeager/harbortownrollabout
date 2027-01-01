@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit worn tyre paths and group the recovery deck fasteners](model-reviews/early-fleet.md#recovery-truck-deck-wear). Verify ramp motion, loading and the software-rendered close-up cost.
 - [x] [Skip distant vehicles in turn checks](test-reviews/traffic-turn-snapshot.md#reject-distant-vehicles-before-reading-sizes). Check long buses, queue release and six driving views. Turn sample CPU time fell 8.6–9.1% on Linux. Overall FPS remains unverified.
 - [x] [Group the monster truck hardware and restore highlights on red panels](model-reviews/mixed-fleet.md#monster-truck-axles-and-paint). Check both bodies, the crossed suspension pose and the unmodified tyre profiles.
 - [x] [Fit working suspension under the blue monster pickup](model-reviews/local-bodies.md#blue-pickup-suspension). Verify crossed axles, steering clearance, cockpit changes and shared shock motion.

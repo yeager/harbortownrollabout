@@ -492,3 +492,31 @@ Bob 1.3.1 built the hood from `tools/taxi_binnacle.pipe`. Run `python3 tools/bui
 [Dashboard crops](../verification/taxi-dials.jpg) show the old and new views. [Full views](../verification/taxi-views.jpg) show baseline 90ba13fe, revision and OpenCV maximum absolute channel difference amplified threefold. Each driver appears in daylight, at night, looking down and from outside. Linux Godot NG 26443087b ran in Compatibility mode with llvmpipe at 960 × 760, seed 74, adaptive quality disabled, 60 idle updates and six settling frames per view. The top 375 rows matched exactly in all four forward day and night comparisons. Every view used 15 fewer draw calls. This does not establish an FPS change. Four matching classic sports car views checked the shared dial code. Three matched exactly and one differed by 2/255 in one channel of one pixel.
 
 `taxi_dispatch.gd` checked seven speed label sightlines, needle response, both drivers at 21 steering settings, passenger clearance and five fares. The gallery drive checked both cars through braking and reverse. Detail rises from 70 to 75 for the scales and column. The matte hood and matching graphite controls lift materials from 60 to 65, leaving the taxi at **65/100**. The hub and controls remain simplified, the outer dials are partly hidden and the centre display lacks detail.
+
+## Recovery truck deck wear
+
+[Original and revised deck](../verification/recovery-deck-wear.jpg). The [steel rollback carrier](https://ricksautosales.com/vdp/23584550/New-2026-Freightliner-M2-106-Plus-for-sale-in-Kenton-OH) and [dark tilt trailer](https://www.trailershopper.com/kwik-load-22-10k-black-equipment-roll-back-tilt-car-racing-trailer-ITM-387785) informed the distinction between the painted truck, the load surface and its edge. No photographs are embedded in the material. The wear pattern is an estimate based on the model's dimensions.
+
+Run tools/build_recovery_wear.py with NumPy and Pillow to generate the 256 × 512 deck texture. The two paths are centred 0.77 m either side of the winch axis, aligned with the raised traction strips. A single RGBA texture carries the scuffed colour and roughness in alpha. The bed stays opaque. The machined finish uses the original UVs on the raised plates. The folded edge keeps its brushed projection. Material response rises from 60 to 65. The thin rear edge and cab door seams remain simplified.
+
+The eleven loading lip fasteners share one mesh only when material, primitive, vertex arrays and LODs agree. Group them per parent when assembling the truck and move the batch with the tilting bed. Older imports with distinct meshes retain the loose fasteners.
+
+### Visual comparison
+
+Godot NG 26443087b on Linux, Compatibility, llvmpipe with eight workers, 960 × 760. Loaded road ID 5 in a fresh profile with seed 74 and froze simulation for each series. The first finish flattened the folded edge and increased the count of OpenCV greyscale pixels at or above 250 from 6,319 to 12,018 in the rear close-up (x 290–662, y 420–477). Restoring the brushed projection and reducing glare brought that count to 4,661.
+
+OpenCV differences in the six city views show the deck changes and an unrelated traffic colour variation behind the cab. The tracks close-up stayed at 7,738 draws. The rear close-up saved 14 and the rear quarter, tilted, night and front quarter views saved 20 each. Both ends of the bed were also inspected separately. The dark edge at the winch is beneath the headboard.
+
+### Rendering cost
+
+Compared the original import from 215311c2 to the revised import with the fasteners grouped. Isolated model, shadows on, same renderer and resolution. Move the camera sideways 1 mm per frame for six frames and return for six. Allow four settling frames before each block. Each view has 48 timed frames per version per run. Reverse the camera order in the second run. In both runs the entire rear quarter image had 21,969 → 5,824 pixels at greyscale 250 or higher.
+
+| View | Draws A → B | ABBA BAAB mean ms A → B | BAAB ABBA mean ms A → B |
+|---|---:|---:|---:|
+| Traction close-up | 498 → 498 | 38.95 → 61.39 | 41.22 → 65.80 |
+| Loading lip | 862 → 850 | 69.87 → 77.18 | 69.75 → 75.80 |
+| Rear quarter | 1,375 → 1,355 | 61.35 → 65.65 | 59.70 → 58.27 |
+
+The added texture cost dominates when the surface fills the screen on the software renderer. Standard mip filtering still cost 42.18 → 62.86 ms at the closest distance. Removing the bed normal and metallic maps as well still cost 37.10 → 60.78 ms in the first order. Keep the full finish for the visual improvement. No demonstrated city FPS, hardware GPU or Windows gain.
+
+The graphical group test matched all eleven bolts including transforms, geometry, LODs and shadows. The closed surface test retained 402 culled and 125 double-sided surfaces. Toy recovery checked batch attachment against the parked model while tilted, material channels, winch and replay. The seed 2 winch-only scenario passed pickup in traffic, ramp ground contact, winching, save restoration and loaded fit. It stops before the delivery drive.

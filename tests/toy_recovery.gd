@@ -136,3 +136,22 @@ func _check_deck(deck: Node3D, parked: Node3D) -> void:
 			var a := stored.to_local(original.to_global(point))
 			var b := moving.to_local(active.to_global(point))
 			assert(a.distance_to(b) < .001)
+	var lip := deck.get_node("Loading lip fasteners 0") as MultiMeshInstance3D
+	var stored_lip := parked.find_child(lip.name, true, false) as MultiMeshInstance3D
+	assert(lip.multimesh.instance_count == 11 and stored_lip.multimesh.instance_count == 11)
+	assert(lip.multimesh.mesh == stored_lip.multimesh.mesh)
+	for point in [Vector3.ZERO, Vector3.RIGHT, Vector3.BACK]:
+		assert(stored.to_local(stored_lip.to_global(point)).distance_to(
+				moving.to_local(lip.to_global(point))) < .001)
+	for label in ["Deck grip", "Deck traction tracks", "Flatbed loading lip"]:
+		var panel := deck.get_node(label) as MeshInstance3D
+		var steel := panel.get_active_material(0) as StandardMaterial3D
+		if label == "Flatbed loading lip":
+			assert(steel.detail_enabled and steel.detail_normal and steel.uv2_triplanar)
+		else:
+			assert(steel.normal_enabled and steel.normal_texture and not steel.detail_enabled)
+		assert(steel.roughness_texture and steel.metallic_texture)
+		if label == "Deck grip":
+			assert(steel.albedo_texture == steel.roughness_texture)
+			assert(steel.roughness_texture_channel == BaseMaterial3D.TEXTURE_CHANNEL_ALPHA)
+			assert(steel.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
