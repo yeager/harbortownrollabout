@@ -42,3 +42,26 @@ Mesh data counts vertex, attribute, index and LOD index bytes of each unique mes
 ## Limitations
 
 This ran on a two-core cloud machine with software rendering, not the AMD workstation. Load time was too noisy to report. GPU memory and Windows were not measured. Lamps, doors and other moving states were covered only by the listed scenarios, not by image comparison.
+
+## Bulldozer on AMD Linux
+
+On main at 278ffeda, the largest remaining duplicate payload among unskinned vehicles was in the bulldozer. After a Blender export, run `python3 tools/dedupe_glb_meshes.py vehicles/bulldozer.glb` before importing. The existing dozer finish importer sets materials by material name and requires no changes.
+
+The GLB shrank from 6,348,384 to 3,783,572 bytes and the imported scene from 5,368,237 to 2,982,709 bytes. Unique meshes fell from 261 to 126. All 261 mesh paths retained their transforms, surface arrays, LOD indices, material names and albedo colors. Shadow mesh presence, first shadow surface arrays and LODs also matched. The register counts 105,920 stored triangles after sharing. Both scenes still contain 188,192 triangles across all mesh instances before fitting the animated belts.
+
+Godot NG 26443087b, RADV Raphael, Vulkan Forward+, 960 × 760, separate processes. Sample renderer buffer memory after 12 empty frames and subtract that baseline from each loaded reading. Fit the gameplay tracks and advance by (0.32, 0.08) once per view. Use a 33° camera aimed at (0, 1.55, 0), a shadowed directional light rotated (−50°, −32°, 0°) and white ambient energy 0.55. Capture after 20 frames per view.
+
+| Camera position | Draw calls before | After | Changed pixels (OpenCV) |
+| --- | ---: | ---: | ---: |
+| Rear (0, 3, −12) | 638 | 368 | 0 |
+| Rear quarter (9, 5, −10) | 573 | 302 | 0 |
+| Side (13, 2, 0) | 572 | 299 | 0 |
+| Front (0, 3, 12) | 644 | 338 | 0 |
+
+Renderer buffer use above baseline fell from 8,318,344 to 4,663,816 bytes in every view. These are isolated model measurements. A separate forced-draw timing trial varied from 5 to 29 ms per frame with the desktop game running. Two timing processes stalled on shutdown. No gameplay FPS or Windows conclusion follows. The appearance score stays at 60/100.
+
+Graphical `track_shoe_transforms` passed through reversal, turning and loop transitions. Headless `construction_site` passed including pallet contact, re-entry and 66–68 mm blade clearance.
+
+## Recovery retest on AMD Linux
+
+The earlier line 36 failure checks command arguments. Run `tests/heavy_recovery_swap_resume.gd` with `-- --seed-bus`, then `-- --resume` in a new process sharing the same isolated user data. Repeat in a fresh directory with `-- --seed-truck` and `-- --resume`. All four processes passed on 278ffeda with headless fixed 60 FPS. Both loaded convoys retained their delivery destination after reboarding.

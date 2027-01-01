@@ -183,7 +183,7 @@
 | [bargare.glb](<../vehicles/bargare.glb>) | 151,976 | 29 | 0 |
 | [bentli_continentale.glb](<../vehicles/bentli_continentale.glb>) | 39,848 | 21 | 0 |
 | [brandbil.glb](<../vehicles/brandbil.glb>) | 164,978 | 28 | 0 |
-| [bulldozer.glb](<../vehicles/bulldozer.glb>) | 188,192 | 15 | 0 |
+| [bulldozer.glb](<../vehicles/bulldozer.glb>) | 105,920 | 15 | 0 |
 | [chevray_g20.glb](<../vehicles/chevray_g20.glb>) | 54,066 | 17 | 1 |
 | [citron_brygga.glb](<../vehicles/citron_brygga.glb>) | 13,192 | 6 | 0 |
 | [city_bus.glb](<../vehicles/city_bus.glb>) | 82,806 | 52 | 0 |
