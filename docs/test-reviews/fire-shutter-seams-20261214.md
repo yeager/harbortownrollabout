@@ -32,3 +32,18 @@ Mean time fell 7.7% and 7.5% for this isolated headless workload. City frame rat
 The updated `tests/fire_engine_locker.gd` failed with the old notification flags and passed after the change. It checks the fixed originals, combined mesh, moving seams, supply hose and work lights. `tests/fire_engine_bmw_contact.gd` passed with a 20 mm stopping gap at both parked cars and toppled the lamp.
 
 The graphical probe restores current transforms before displaying the original seams. On AMD Linux Compatibility it captured 1280 × 800 PNGs with 700 draws for separate seams and 632 for the combined surface. Both files had SHA-256 `583cec3fe9d010d09f63948717cdd0571ce36ecf2c3eb1efdf60eedc23169dbc`. Grouping already saved these 68 draws before this change.
+
+## Retired reflective squares
+
+Six checker bands replace 48 imported paint squares. The squares stayed hidden with movement notifications active. Disable the notifications after removing them from the shutter fittings. Keep all six replacement bands active, including the retracting one.
+
+Append `--reflectors` to the motion command above to switch only the 48 squares. The fixed seam optimisation stays active. On the same Linux AMD machine four fresh runs gave these mean times in microseconds per frame.
+
+| Order | Original | Revised | Faster pairs |
+| --- | ---: | ---: | ---: |
+| ABBA | 28.300 | 27.646 | 20/20 |
+| BAAB | 28.208 | 27.642 | 19/20 |
+| BAAB | 28.820 | 28.055 | 16/20 |
+| ABBA | 28.041 | 27.498 | 20/20 |
+
+This saves 1.9–2.7% in the isolated headless motion test. City FPS and Windows performance remain unmeasured. Using the profile camera and lighting, rotate the truck to 0, 0.22, −0.28 and π radians with the shutter closed, partially raised, open and closed respectively. After twelve settled frames each 1280 × 800 Compatibility PNG matched byte for byte with notifications enabled and disabled. The locker and parked-car contact tests passed.

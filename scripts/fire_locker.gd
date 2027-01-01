@@ -269,6 +269,7 @@ func _shape_side_lockers(carrier: Node3D) -> void:
 		if label.begins_with("Locker reflective"):
 			fittings.erase(part)
 			part.hide()
+			part.set_notify_transform(false)
 		elif label.begins_with("Roller shutter"):
 			var shutter_bounds: AABB = moved * part.get_aabb()
 			_fit_checker_band(carrier, shutter_bounds, part == panel)

@@ -8,6 +8,17 @@ func check_model() -> void:
 	root.add_child(model)
 	var locker := preload("res://scripts/fire_locker.gd").new()
 	locker.fit(model)
+	# Six complete bands replace the 48 imported paint squares.
+	var reflectors := model.find_children("Locker reflective*", "MeshInstance3D", true, false)
+	var active_bands := 0
+	for part: MeshInstance3D in reflectors:
+		var active := part.name.begins_with("Locker reflective checker band")
+		assert(part.visible == active and part.is_transform_notification_enabled() == active)
+		if active:
+			active_bands += 1
+		else:
+			assert(part not in locker.fittings)
+	assert(active_bands == 6 and reflectors.size() == 54)
 	var seams := model.find_children("Shutter seam*", "MeshInstance3D", true, false)
 	var batch := model.find_child("Fixed shutter seams", true, false) as MeshInstance3D
 	var folded := seams.filter(func(part): return part.layers == 0)

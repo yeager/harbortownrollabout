@@ -1,6 +1,6 @@
 extends SceneTree
 ## Graphical check of fixed shutter seams. Run with -- --output-dir=/absolute/path.
-## For motion timing run --headless --disable-vsync --fixed-fps 60 with -- --motion [--flip].
+## For motion timing run --headless --disable-vsync --fixed-fps 60 with -- --motion [--flip] [--reflectors].
 func _initialize() -> void:
 	run.call_deferred()
 
@@ -42,7 +42,11 @@ func run() -> void:
 		return
 	var originals := model.find_children("Shutter seam*", "MeshInstance3D", true, false).filter(func(part): return part.layers == 0)
 	if motion:
-		await measure_motion(model, originals)
+		if "--reflectors" in OS.get_cmdline_user_args():
+			var checks := model.find_children("Locker reflective*", "MeshInstance3D", true, false).filter(func(part): return not part.visible)
+			await measure_motion(model, checks, 48)
+		else:
+			await measure_motion(model, originals, 69)
 		return
 	var camera := Camera3D.new()
 	camera.current = true
@@ -66,9 +70,9 @@ func run() -> void:
 			return
 	quit()
 
-func measure_motion(model: Node3D, originals: Array) -> void:
-	if originals.size() != 69 or originals.any(func(part): return part.is_transform_notification_enabled()):
-		printerr("Expected 69 retired seams")
+func measure_motion(model: Node3D, originals: Array, expected: int) -> void:
+	if originals.size() != expected or originals.any(func(part): return part.is_transform_notification_enabled()):
+		printerr("Expected ", expected, " retired meshes")
 		quit(1)
 		return
 	var flip := int("--flip" in OS.get_cmdline_user_args())

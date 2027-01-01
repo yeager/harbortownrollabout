@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Stop processing movement on 48 hidden fire-engine paint squares](test-reviews/fire-shutter-seams-20261214.md#retired-reflective-squares) and verify the replacement bands through the shutter cycle.
 - [x] [Add end grain to the arcade and school benches](model-reviews/arcade-bench.md#sawn-oak-ends) and [improve tram platform contrast](model-reviews/tram-passengers.md#yellow-tactile-panels). Check both renderers.
 - [x] [Refit the green rear loader cab](model-reviews/local-bodies.md#rear-loader-wipers-and-visor). Check the windscreen, lights, steering and bin collection.
 - [x] [Stop updating 69 hidden fire-engine seams](test-reviews/fire-shutter-seams-20261214.md#transform-notifications-while-driving). Verify locker operation, contact, CPU time in both orders and matching renders.
