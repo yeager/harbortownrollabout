@@ -19,7 +19,7 @@ For the comparison, start the city on Godot NG 26443087b in Compatibility on Lin
 [Next five exhibits](../verification/aviation-airframes-2.jpg), top to bottom.
 
 - [P-47 Thunderbolt](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196277/republic-p-47d-razorback-version/), 11.06 × 9.09. See the [new radial engine and tailwheel check](#radial-fighter-in-the-rear-gallery).
-- [Hawker Hurricane](https://www.rafmuseum.org.uk/london/exhibition-items/hawker-hurricane-mk-i/), 10.60 × 9.09. The raised spine and rearward cockpit help. The single ochre paint is too uniform and the faceted canopy needs a frame.
+- [Hawker Hurricane](https://www.rafmuseum.org.uk/london/exhibition-items/hawker-hurricane-mk-i/), 10.60 × 9.09. See the [landing gear and canopy review](#hurricane-in-the-rear-gallery).
 - [Spitfire](https://www.rafmuseum.org.uk/london/exhibition-items/supermarine-spitfire-mk-ia/), 10.96 × 9.09. The plan view suggests the elliptical wing. Straight segments remain visible around the tips and the fuselage needs a longer engine cover and exhaust stacks.
 - [Hawker Tempest](https://www.baesystems.com/heritage/page/hawker-tempest), 11.54 × 9.09. The broad tapered wing and chin radiator distinguish it. The radiator opening reads weakly from the side. The canopy and tail still resemble the other fighters.
 - [SK 60](https://flygvapenmuseum.se/kalender/tacka-av-sk-60/fakta-flygplanet-sk-60/), 10.24 × 9.10. The raised wing, side pods and T-tail now read together. The red fin contrasts well with the pale wings. The pointed fighter nose and featureless cockpit need a dedicated trainer profile.
@@ -126,3 +126,17 @@ Linux Compatibility on integrated Radeon, Godot NG 28e967b39, 960 × 760, seed 7
 | 2 | Aisle | 290 → 266 | 7.53 → 7.50 |
 
 The model went from 26 to 14 surfaces and from 1,624 to 5,488 triangles. Grouping the struts, hubs, blade sections and cylinders reduced draw calls. The close nose view cost 0.22–0.27 ms more. This is a visual improvement with a measured local cost. Further work should compare simplified cylinder fins and blade cross sections at visitor distances.
+
+## Hurricane in the rear gallery
+
+[Six fixed camera pairs](../verification/aviation-hurricane.jpg) show the original on the left and the revised display on the right. These are isolated renders of the runtime geometry in Godot NG 28e967b39 on Radeon Linux with Compatibility at 960 × 760. [The R4118 photograph at Duxford](https://www.flickr.com/photos/chrism111/53998373905/) shows a dark spinner, cockpit framing, a rounded fin, a ventral radiator and a small tailwheel beneath a tapered rear fuselage.
+
+The old leg ended below the rear skin and the rudder floated above it. The new legs reach into the wings and fuselage. The revised fin overlaps the tail. Three hood frames share the painted fuselage mesh. The tapered three-blade propeller replaces six rectangular blade pieces and a cylindrical hub. Rougher, less metallic paint reduces the broad highlight. The wing markings now use blue and red.
+
+The museum scenario checks three blade tips, blade clearance, tyre height, leg endpoints, segment intersections with the airframe triangles and the height of the fin root relative to the fuselage. Stock layouts passed on 26443087b and 28e967b39. The fitted layout also passed on 28e967b39. Visitor routes, ten exhibits and separation checks passed.
+
+The display uses 15 surfaces and 3,844 triangles against 27 and 1,960 before. In the first and third camera pairs the isolated draw counts fell from 59 to 35 and 64 to 38. Median GPU times rose from 0.45 to 0.47 ms and 0.44 to 0.63 ms respectively across four retained blocks per version with 16 settling frames followed by 48 samples. Treat these numbers as diagnostic. No city frame rate gain or Windows result is established.
+
+The provisional score moves from 55 to 60. The uniform finish, missing exhaust stacks, opaque glazing, broad tailwheel and level stance still differ from the reference.
+
+[Complete hangar comparison](../verification/aviation-hurricane-hangar.jpg) uses the fitted aircraft, a dedicated camera and test lighting. Only the museum was built for these captures. In the two repeated views the median frame times rose from 4.03 to 4.13 ms and from 4.34 to 4.59 ms. The full city run stopped under memory pressure before producing samples.

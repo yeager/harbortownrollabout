@@ -58,6 +58,16 @@ func verify() -> void:
 			kinds[kind] = exhibit.name
 	assert(kinds.size() == museum.Aircraft.size() and kinds.size() == names.size())
 	check_radial_display(museum.get_node("P-47 Thunderbolt"))
+	var hurricane := museum.get_node("Hawker Hurricane") as Node3D
+	check_fighter_supports(hurricane, 1.54)
+	var hurricane_prop := hurricane.get_node("Three-blade propeller") as MeshInstance3D
+	var hurricane_tips := {}
+	for vertex in hurricane_prop.mesh.get_faces():
+		var radius := Vector2(vertex.x, vertex.y).length()
+		if radius > 1.21:
+			hurricane_tips[posmod(roundi(atan2(vertex.y, vertex.x) * 3 / TAU), 3)] = true
+		assert((hurricane_prop.transform * vertex).y > .10)
+	assert(hurricane_tips.size() == 3 and hurricane_prop.mesh.get_surface_count() == 1)
 	var beam_bounds: Array[AABB] = []
 	for beam: MeshInstance3D in museum.find_children("Roof beam *", "MeshInstance3D", false, false):
 		beam_bounds.append(beam.global_transform * beam.get_aabb())
@@ -566,6 +576,11 @@ func check_radial_display(plane: Node3D) -> void:
 		assert(lip < -4.17 and head > -4.08 and head < -4.0)
 		assert(is_equal_approx(gap, -3.8))
 
+	check_fighter_supports(plane, 1.59)
+
+
+func check_fighter_supports(plane: Node3D, body_height: float) -> void:
+	var gear := plane.get_node("Landing gear metalwork") as MeshInstance3D
 	# Require both ends of each leg to enter real geometry.
 	var wheels := 0
 	for tire: MeshInstance3D in plane.find_children("*", "MeshInstance3D", false, false):
@@ -574,7 +589,7 @@ func check_radial_display(plane: Node3D) -> void:
 		wheels += 1
 		var point := tire.position
 		assert(absf(point.y - tire.get_aabb().size.x*.5) < .001)
-		var anchor := Vector3(point.x*.77, 1.59 if point.x == 0 else 1.37, point.z+.25)
+		var anchor := Vector3(point.x*.77, body_height if point.x == 0 else body_height-.22, point.z+.25)
 		var axis := (anchor-point).normalized()
 		var ends := 0
 		for v in gear.mesh.get_faces():
