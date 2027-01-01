@@ -746,6 +746,9 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	for panel: MeshInstance3D in parts:
 		if panel.name != &"Rear light clusters":
 			continue
+		if prepared and key in ["orange", "red"]:
+			# Preserve the fine lens ribs when walking up to a parked car.
+			panel.lod_bias = 128.0
 		for surface in panel.mesh.get_surface_count():
 			var glass := panel.get_active_material(surface) as StandardMaterial3D
 			if not glass or glass.albedo_color.r < .10:
@@ -800,13 +803,21 @@ static func _decode(path: String) -> PackedScene:
 	var document := GLTFDocument.new()
 	if document.append_from_file(path, state) != OK:
 		return null
-	# Only simplify the main parked shell. Keep wheel hardware, plates and
-	# lamp inserts intact. The renderer selects detail by projected error.
+	# Keep wheel hardware and plates intact. The renderer selects detail by projected error.
 	var meshes := state.get_meshes()
 	if not meshes.is_empty():
 		var shell_mesh: ImporterMesh = meshes[0].mesh
 		if shell_mesh and shell_mesh.get_surface_count() and not shell_mesh.get_surface_lod_count(0):
 			shell_mesh.generate_lods(60.0, 25.0, [])
+	# The two dense lamp assemblies have thousands of subpixel prism faces.
+	# Identify them by node rather than assuming a fixed mesh order.
+	if path.get_file() in ["red.glb", "orange.glb"]:
+		for node: GLTFNode in state.get_nodes():
+			if node.original_name != "Rear light clusters" or node.mesh <= 0:
+				continue
+			var lenses: ImporterMesh = meshes[node.mesh].mesh
+			if lenses and lenses.get_surface_count() and not lenses.get_surface_lod_count(0):
+				lenses.generate_lods(60.0, 25.0, [])
 	# Keep the importer alive for both stages. Pass only a resource between
 	# threads, with no detached nodes to clean up on cancellation or quit.
 	var body := document.generate_scene(state)

@@ -123,6 +123,13 @@ func check_local_bays(game) -> void:
 		var exterior := parked.get_node("Parked exterior")
 		assert(exterior.get_meta("body_key") == local.selected[id])
 		var panel: MeshInstance3D = exterior.get_child(0).find_children("*", "MeshInstance3D", true, false)[0]
+		if local.selected[id] in ["red", "orange"]:
+			var cluster := exterior.find_child("Rear light clusters", true, false) as MeshInstance3D
+			if cluster:
+				assert(cluster.lod_bias > 1.0)
+				for surface in cluster.mesh.get_surface_count():
+					var data := RenderingServer.mesh_get_surface(cluster.mesh.get_rid(), surface)
+					assert(not data.get("lods", []).is_empty())
 		if local.selected[id] == "wing":
 			assert(is_equal_approx(panel.lod_bias, .5))
 		if id == game.VACUUM_TRUCK:
@@ -1474,6 +1481,12 @@ func check_driving(game) -> void:
 			assert(game.vacuum_hose.has_node("Suction coupling"))
 			print("Driving local body tridem")
 		elif not local_keys.is_empty():
+			if local_keys[run_index] in ["red", "orange"]:
+				var cluster := game.local_bodies.shell.find_child("Rear light clusters", true, false) as MeshInstance3D
+				if cluster:
+					for surface in cluster.mesh.get_surface_count():
+						var data := RenderingServer.mesh_get_surface(cluster.mesh.get_rid(), surface)
+						assert(data.get("lods", []).is_empty())
 			if local_keys[run_index] == "patrol":
 				var fitted := game.local_bodies.shell.find_child("Patrol SUV", true, false) as MeshInstance3D
 				if fitted:

@@ -1174,3 +1174,24 @@ Use the [Stockholm roadside fleet photo](https://via.tt.se/data/images/00225/78c
 [Eight assembled views](../verification/roadside-checks.jpg) show the original, revision and OpenCV difference at fixed cameras on Linux Radeon Compatibility, Godot NG 26443087b. The side views clip foreground scenery. The rear view is pixel identical. With a channel difference threshold above 12, the front lamps cover 1,531 pixels in steady mode. A separate run driving the board material too gives 32,497 rear pixels including the shared cross. The two alternating masks combine to the steady mask at each end. The front comparison uses imported SVG textures. Loading the old SVG directly at runtime instead shifted the front mask edges slightly.
 
 Both versions used two draws in each of six isolated views. Whole city draw counts varied across launches. No frame rate conclusion. All 44 local road entries passed the gallery drive. Four fitted shells held steady across five views each on both Compatibility and Forward+.
+
+## Parked rear lenses
+
+The grand tourer and orange fastback carry 36,136 and 10,960 triangles in the rear lamp assemblies alone. A first pass shared exact position and normal pairs with meshoptimizer 1.2.0, preserving every indexed corner. All 50 image pairs matched. Neither car improved median GPU time, so the original files stay intact.
+
+The parked importer now generates distance detail on those two named assemblies in its background worker. This costs about 23 and 8 ms respectively in isolated generation. Driving meshes and cars transferred directly from the player keep full detail. Default selection visibly simplified close views. Bias 128 retains the ribs at walking distance.
+
+[Full detail, selected detail and amplified absolute differences](../verification/parked-rear-lenses.jpg) show fixed crops from two sets of three 960 × 760 city views. Use Linux Radeon Compatibility on Godot NG 26443087b with 21 parked exteriors, shadows, a 1 px threshold and 48 degree field of view. Alternate only the target cluster bias between 10000 and 128 in ABBA BAAB order. Settle eight frames and measure 32 per block. Repeat in reverse camera, vehicle and condition order.
+
+| Vehicle and rear offset | Fewer submitted primitives | Pixels changing by more than 12 in any channel | Frame ms, first run | Frame ms, reversed |
+|---|---:|---:|---:|---:|
+| Grand tourer 3 m | 0 | 0 | 11.81 → 11.64 | 12.50 → 12.66 |
+| Grand tourer 10 m | 13,296 | 119 | 11.10 → 11.16 | 12.29 → 12.60 |
+| Grand tourer 21 m | 24,616 | 62 | 10.03 → 10.12 | 8.96 → 8.66 |
+| Fastback 3 m | 0 | 0 | 11.62 → 11.62 | 11.85 → 11.26 |
+| Fastback 10 m | 6,736 | 62 | 11.74 → 12.12 | 12.31 → 12.20 |
+| Fastback 21 m | 9,724 | 21 | 8.02 → 7.54 | 9.23 → 8.98 |
+
+The 21 m fastback view improved in both orders. The 10 m grand tourer view was slower in both. Even the identical near controls varied. No general city FPS or Windows conclusion follows.
+
+In a separate isolated shell replay at 24 m with a 42 degree camera, alternate 24 blocks of 120 measured frames after 12 warmup frames per block. Median block GPU times in ms for the grand tourer were 0.260 → 0.247 and 0.275 → 0.262 in reverse order. Fastback GPU times were 0.165 → 0.151 and 0.115 → 0.104. The local gallery passed 44 drives and checks distance levels on parked lens surfaces and their absence while driving.

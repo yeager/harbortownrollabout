@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Reduce distant parked rear lamp geometry](model-reviews/local-bodies.md#parked-rear-lenses) and verify full detail on approach and when driving.
 - [x] [Align the roadside truck markings and repair its side window](model-reviews/local-bodies.md#roadside-cab-and-lockers). Check both sides, the rear board and the cab lights.
 - [x] [Check the police station wall on Radeon](test-reviews/police-station-radeon.md) and enable it for Linux Compatibility after comparing both replay orders and 42 station views.
 - [x] [Stabilize projected vehicle markings](model-reviews/local-bodies.md#projected-marking-stability) and repeat the nine stationary city views with the fitted fleet.
