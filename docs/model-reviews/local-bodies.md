@@ -45,7 +45,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [combine](https://www.claas.com/fr-fr/machines-agricoles/moissonneuses-batteuses/trion-600) | 77 | 72 | 81 | 70 | 68 | 81 | 68 | [Rebuilt side covers](#combine-side-covers) with clean returns and matching enamel. Check the grain tank and rear running gear. |
 | [gtpy](https://www.fendt.com/at/landmaschinen/traktoren/fendt-700-vario-gen6) | 74 | 72 | 78 | 67 | 69 | 76 | 67 | [Glazed cab](#green-tractor-cab) and [winter equipment](#green-tractor-in-winter). Refine the lower doors and linkage surfaces. |
 | [response](#emergency-doctor-suv) | 80 | 73 | 82 | 70 | 77 | 82 | 70 | Refine rear chevron seams, cabin trim and headlamp depth. |
-| [medkl](https://www.regionstockholm.se/nyheter/2025/07/laget-i-ambulanssjukvarden3/) | 75 | 74 | 80 | 70 | 74 | 81 | 70 | [Stabilized side markings](#projected-marking-stability). [Fitted a transparent cabin and corrected the roof beacons](#ambulance-cabin). Refine arch lips, small lettering and dash instruments. |
+| [medkl](https://www.regionstockholm.se/nyheter/2025/07/laget-i-ambulanssjukvarden3/) | 75 | 76 | 80 | 71 | 75 | 82 | 71 | [Separated the four roof lenses and repaired the front lettering](#ambulance-roof-circuits). [Stabilized side markings](#projected-marking-stability). [Fitted a transparent cabin and corrected the roof beacons](#ambulance-cabin). Refine arch lips, small lettering and dash instruments. |
 | [fire](https://salabrand.se/slackraddningsbil-typ-bas-4-levererad-till-ornskoldsviks-raddningstjanst/) | 77 | 76 | 81 | 68 | 74 | 84 | 68 | [Working right shutter](#working-pumper-locker). Refine the fixed bays and cab glazing. |
 | [orange](https://www.jpfrazier.com/vehicles/1006/1991-saab-900-turbo-convertible) | 80 | 76 | 77 | 65 | 75 | 76 | 65 | [Replaced distorted registration marks](#grand-tourer-glass-and-fastback-plates). [Fitted alloy wheels and arch liners](#orange-fastback). Refine window openings, windscreen and overhangs. The linked convertible covers the lamp family only. |
 | [touring](https://www.mercedes-benz.de/passengercars/services/manuals.html/gle-suv-2023-09-v167-mbux/fahrzeugdaten/fahrzeugmae) | 79 | 75 | 76 | 68 | 72 | 80 | 68 | [Touring SUV](#touring-suv). Refine the arch ends, panel reflections and cabin trim. |
@@ -1378,3 +1378,24 @@ The fitted helicopter draws three pairs of lamp parts with one surface per mater
 | Night against sky | 3.770 → 3.331 | 3.685 → 3.363 | 58 → 52 | 95,754 → 96,890 |
 
 The combined lamps keep full detail. This adds 1,136 submitted primitives in these views. Ten of sixteen daytime pairs and fourteen of sixteen night pairs favoured the revision. Concurrent CPU work and the small scene in the night test limit generalization. This measures rendering from these cameras only. Driving FPS and Windows performance remain unverified. Stock and fitted helicopter scenarios and all 45 fitted driving choices passed.
+
+## Ambulance roof circuits
+
+[Region Stockholm’s photograph](https://www.regionstockholm.se/nyheter/2025/07/laget-i-ambulanssjukvarden3/) shows bright individual sources within a blue roof light. The fitted van has four integrated corner lenses. The shader now positions the two pairs separately, with the rear pair centered at local X = −155 mm. Each lens has a blue tint, smoother finish and a row of bright cores. The recessed center panel and its red marker stay dark during blue flashes. The existing side artwork also replaces a malformed service name above the windshield while retaining the unit number.
+
+[Fixed views and OpenCV differences](../verification/ambulance-roof-circuits.jpg) show the previous shader, revision and maximum absolute channel difference. The rows cover the unlit cab, both ends and two oblique views in daylight, then both ends and two wider night views. In each of eight views, the two flashing masks were disjoint and their union matched steady mode at a 16-level difference threshold. In the day rear view, changed pixels between off and steady in the 240 × 84 center crop at (310, 310) fell from 3,694 to five. At night the counts fell from 5,168 to eight.
+
+Run `godot-4.8 --rendering-method gl_compatibility --script res://tools/check_ambulance_beacons.gd` with a graphical display. The separate orthographic check tests the blue channel, phase direction, steady coverage and a margin inside the central gap. On Linux AMD Compatibility, the original flashed 1,082 pixels inside the rear gap. The revision passed with zero in both gaps. The two front phases lit 4,655 and 4,812 pixels and the rear phases lit 2,627 and 2,862. The local gallery drive checked 45 choices, including warning controls and calm mode.
+
+The provisional material score rises from 70 to 71 for the distinct lens finish. Baked highlights still interrupt the cells at some angles. Detail rises to 76, likeness to 75 and integration to 82. The roof construction differs from the reference and the interior instruments still need review.
+
+The same graphics check passed on AMD Vulkan Forward+ with zero center pixels and zero phase errors. In Linux NG 26443087b Compatibility at 960 × 760, two paused city runs reversed shader and view order. Each view discarded one warm-up block per variant and measured four blocks per variant with ten settling and forty measured frames each. Background draw counts differed between launches, so compare only within a run. Draw and primitive counts matched for every shader pair. An earlier run overlapped other tests and is excluded from the table.
+
+| View | Original → revised median frame time (ms), reverse order | Original → revised (ms), forward order |
+| --- | ---: | ---: |
+| Day front | 8.56 → 8.94 | 5.92 → 5.97 |
+| Day rear | 7.48 → 7.97 | 6.20 → 6.15 |
+| Night front quarter | 14.42 → 14.64 | 10.21 → 10.24 |
+| Night rear quarter | 18.21 → 15.37 | 18.65 → 17.37 |
+
+The rear night medians fell but the individual blocks varied widely. The front medians rose slightly. No general FPS improvement or Windows performance claim follows.

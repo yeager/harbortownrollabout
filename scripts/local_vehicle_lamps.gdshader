@@ -179,7 +179,7 @@ void fragment() {
 		}
 	}
 
-	if (medical_van && x > 0.705) {
+	if (medical_van && x > 0.705 && local.y < .48 && local.y > .12) {
 		// Side elevation at 100 px/m, measured from road level.
 		vec2 p = vec2(480.0,300.0) - (origin.zy + local.zy * span.zy) * 100.0;
 		bool handles = (p.x > 248.0 && p.x < 380.0 && abs(p.y-175.0) < 1.7)
@@ -686,13 +686,38 @@ void fragment() {
 			ROUGHNESS = 0.22;
 			NORMAL_MAP_DEPTH = 0.04;
 		}
-	} else if (medical_van && flash) {
-		// The van has two roof lenses at each end, above the service markings.
+	} else if (medical_van) {
 		vec3 point = origin + local * span;
-		bool cab = point.z > -1.02 && point.z < -0.15 && point.y > 2.40;
-		bool rear = point.z > 2.08 && point.z < 2.78 && point.y > 2.59;
-		if ((cab || rear) && abs(point.x) > 0.30 && base.b > base.r * 1.18 && base.b > base.g * 1.10) {
-			EMISSION = vec3(0.04, 0.5, 4.0);
+		float across = abs(point.x);
+		// Reuse the side film's AMBULANS lettering on the sloping cab brow.
+		if (point.z < -.94 && point.z > -1.42 && point.y > 2.09 && point.y < 2.214 && across < .59) {
+			const vec2 density = vec2(-90.0,-185.0);
+			vec2 pixel = vec2(428.2,163.0) + vec2(point.x+.026,point.y-2.153)*density;
+			vec2 scale = span.xy * density / vec2(600.0,120.0);
+			vec4 film = textureGrad(service_panel,(pixel-vec2(160.0,140.0))/vec2(600.0,120.0),
+					dx.xy*scale,dy.xy*scale);
+			float edge = min(0.55-across, .061-abs(point.y-2.153));
+			float ink = film.a * (1.0 - smoothstep(.12,.72,film.r));
+			vec3 yellow = vec3(.55,.61,.12);
+			vec3 green = vec3(.005,.052,.086);
+			if (OUTPUT_IS_SRGB) {
+				yellow = vec3(.782,.806,.352);
+				green = vec3(.025,.20,.26);
+			}
+			ALBEDO = mix(ALBEDO,mix(yellow,green,ink),smoothstep(0.0,.017,edge));
+		}
+		// The rear pair sits 155 mm to the left of the mesh origin. Exclude the center panel.
+		bool cab = point.z > -1.02 && point.z < -0.15 && point.y > 2.40 && abs(point.x + .04) > .312;
+		bool rear = point.z > 2.08 && point.z < 2.94 && point.y > 2.59 && abs(point.x + .155) > .46;
+		if ((cab || rear) && base.b > base.r * 1.08 && base.b > base.g * 1.05) {
+			ROUGHNESS = .23;
+			ALBEDO *= vec3(.38,.57,.92);
+			if (flash) {
+				float cell = fract(across * 11.0) - .5;
+				float row = (point.y - (cab ? 2.55 : 2.666)) * 19.0;
+				float core = max(0.0,1.0 - cell*cell*4.8 - row*row);
+				EMISSION = vec3(.014,.21,1.38) + vec3(.75,.95,2.4)*core*core;
+			}
 		}
 	} else if (local.z > beacon_depth.x && local.z < beacon_depth.y) {
 		// The tractor shell is offset relative to its two beacon stalks.
