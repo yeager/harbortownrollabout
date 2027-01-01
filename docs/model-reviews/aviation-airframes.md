@@ -8,11 +8,11 @@ For the comparison, start the city on Godot NG 26443087b in Compatibility on Lin
 
 [First five exhibits](../verification/aviation-airframes-1.jpg), top to bottom. Dimensions give span × length.
 
-- [Douglas DC-3](https://www.boeing.com/content/dam/boeing/v2/company/history/pdf/Boeing_Products.pdf#page=20), 29.22 × 18.54. The taper, two engines and window line read well. The blunt light nose needs a proper cockpit windscreen, the wheel struts are bare and the tail lacks rudder seams.
+- Original [Douglas DC-3](https://www.boeing.com/content/dam/boeing/v2/company/history/pdf/Boeing_Products.pdf#page=20), 29.22 × 18.54. The taper, two engines and window line read well. The blunt light nose needs a proper cockpit windscreen, the wheel struts are bare and the tail lacks rudder seams.
 - Original [Viggen](https://www.aviodrome.nl/ontdek/wat-is-er-te-doen/collectie/saab-37-viggen), 9.90 × 9.10. The raised canards distinguish it from the other delta. Its body is very short for its span. Aviodrome lists 10.60 × 16.40. The plain olive finish lacks panel breaks. A proportion correction needs a new apron layout and fresh route checks.
 - Original [Draken](https://www.flygmuseum.com/saabj35draken), 10.50 × 9.10. The change of sweep is visible overhead. The [Finnish Air Force Museum example](https://airforcemuseum.fi/museum%20objects/saab-35s-draken/) measures 9.42 × 15.34 m. The short pointed nose, small side intakes and generic tail keep the side view too close to the Viggen. The dark blue and yellow separate cleanly.
-- [P-51 Mustang](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196263/north-american-p-51d-mustang/), 11.28 × 9.09. The belly scoop, four blades and bubble canopy survive at gallery distance. The finish reads white in direct light and needs metal response. The nose lacks exhausts.
-- [Mosquito](https://www.dehavillandmuseum.co.uk/aircraft/de-havilland-dh98-mosquito-prototype/), 12.12 × 8.90. This is the stock exhibit. The spinners and nacelles are distinct but the nose is too round, the glazing lacks frames and the main gear is too simple. See the [separate fitted twin](local-bodies.md#twin-engine-exhibit) for the larger optional airframe.
+- Original [P-51 Mustang](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196263/north-american-p-51d-mustang/), 11.28 × 9.09. The belly scoop, four blades and bubble canopy survive at gallery distance. The finish reads white in direct light and needs metal response. The nose lacks exhausts.
+- Original [Mosquito](https://www.dehavillandmuseum.co.uk/aircraft/de-havilland-dh98-mosquito-prototype/), 12.12 × 8.90. This is the stock exhibit. The spinners and nacelles are distinct but the nose is too round, the glazing lacks frames and the main gear is too simple. See the [separate fitted twin](local-bodies.md#twin-engine-exhibit) for the larger optional airframe.
 
 ## Rear gallery and suspended aircraft
 
@@ -20,7 +20,7 @@ For the comparison, start the city on Godot NG 26443087b in Compatibility on Lin
 
 - [P-47 Thunderbolt](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196277/republic-p-47d-razorback-version/), 11.06 × 9.09. See the [new radial engine and tailwheel check](#radial-fighter-in-the-rear-gallery).
 - [Hawker Hurricane](https://www.rafmuseum.org.uk/london/exhibition-items/hawker-hurricane-mk-i/), 10.60 × 9.09. See the [landing gear and canopy review](#hurricane-in-the-rear-gallery).
-- [Spitfire](https://www.rafmuseum.org.uk/london/exhibition-items/supermarine-spitfire-mk-ia/), 10.96 × 9.09. The plan view suggests the elliptical wing. Straight segments remain visible around the tips and the fuselage needs a longer engine cover and exhaust stacks.
+- Original [Spitfire](https://www.rafmuseum.org.uk/london/exhibition-items/supermarine-spitfire-mk-ia/), 10.96 × 9.09. The plan view suggests the elliptical wing. Straight segments remain visible around the tips and the fuselage needs a longer engine cover and exhaust stacks.
 - [Hawker Tempest](#suspended-tempest), 11.54 × 9.24 after the nose and canopy revision.
 - [SK 60](#suspended-sk-60), 10.24 × 9.10. The raised wing, side pods and T-tail now read together. The red fin contrasts well with the pale wings.
 
@@ -160,3 +160,29 @@ The aircraft went from 19 surfaces and 1,256 triangles to 10 surfaces and 2,844 
 Two visitor positions used a 55 degree field of view, 960 × 760 Linux Compatibility on 28e967b39 with the fitted hangar. After warmup, four 48-frame blocks per version and camera gave median draw counts of 106.62 to 94.62 and 135 to 122. Median frame times were 5.02 to 4.97 ms and 4.99 to 5.00 ms respectively. The draw reduction is clear. Timing differences are too small to establish an FPS improvement.
 
 The aviation_museum scenario passed on Linux with stock exhibits on 26443087b and fitted aircraft on 28e967b39. The checks cover forward cabin width, nose profile, clearance around each bore, twelve depth samples per opening, wing and fuselage attachment, cable ends and pedestrian routes. Minimum gallery headroom stayed at 5.72 m and 5.58 m respectively.
+
+## Stock propellers and landing gear
+
+The four original exhibits remain available when optional bodies are absent. The [DC-3 photograph](https://commons.wikimedia.org/wiki/File:Douglas_DC-3,_SE-CFP.jpg) and [Mosquito photograph](https://commons.wikimedia.org/wiki/File:De_Havilland_DH.98_Mosquito_B_Mk_IV_Series_2_(restoration).jpg) show the relative position of the engines, nose and cockpit. The [Mustang side view](https://commons.wikimedia.org/wiki/File:P-51-361.jpg) and [Spitfire photograph](https://commons.wikimedia.org/wiki/File:Spitfire_-_Season_Premiere_Airshow_2018_(cropped).jpg) informed the long cowling, exhaust rows, spinner and canopy. The museum keeps its own paint schemes. The four source photographs show aircraft in flight. They do not establish parked strut extension.
+
+[Front views](../verification/aviation-props.jpg) and [wheel and cockpit details](../verification/aviation-supports.jpg) show the previous exhibits on the left. From the top down the rows show the DC-3, Mosquito, Mustang and Spitfire.
+
+- DC-3. Both three-blade propellers now share one mesh. The wheel rims, tyres and rotating plane of the blades compensate for unequal display scales. The windows still need a separate flight deck windscreen and the engine faces are flat.
+- Mosquito. The two main struts now reach their respective nacelles. The framed canopy sits farther forward. The rounded nose and plain blue paint still differ from the reference.
+- Mustang. The four blades have pitched sections and yellow tips. The engine cover carries six exhausts per side. The metal finish still needs seams and variations in reflectivity.
+- Spitfire. The three blades, framed windshield, raised spine and paired exhaust rows distinguish the fighter from below. The outer wing still has straight edges and the cockpit lacks an interior.
+
+### Cost and verification
+
+In the Linux Compatibility renderer on 28e967b39, alternate the original and revised stock museums at the same four front cameras at 960 × 760, 55 degree field of view, directional light rotation (-44, -36, 0) degrees and the normal indoor daylight shadow policy. Each camera used two warmup blocks then four adjacent pairs of 24 measured frames, with 16 settling frames per block. The second run inverted the order. The eight captures per version were byte-identical across those runs. The earlier dense trial hung after capture, so its timings are excluded.
+
+| Exhibit | Surfaces | Triangles | Paired frame time change, first run | Inverted |
+| --- | ---: | ---: | ---: | ---: |
+| DC-3 | 37 → 20 | 3552 → 5196 | −1.70% | −0.94% |
+| Mosquito | 21 → 16 | 3792 → 4032 | +5.40% | +5.84% |
+| Mustang | 28 → 16 | 1836 → 3400 | +4.69% | +2.06% |
+| Spitfire | 15 → 10 | 1004 → 2032 | +2.09% | +0.94% |
+
+Median paired draw calls fell 9.45% in each run, but median paired frame time rose 3.03% and 1.25%. The Mosquito camera added 0.17 and 0.19 ms in median GPU time. A separate trial without the cabin frame caps and with changed tyre highlights also timed out on shutdown. Both completed runs used the lighter blades and retained the caps. Revisit the close views before adding detail. These are isolated stock museum measurements. No citywide, fitted fleet or Windows gain is established.
+
+The aviation_museum scenario passed on the pinned 26443087b build with stock aircraft and on 28e967b39 with all four fitted. It checks propeller counts, blade clearances and circular sweep, tyre roundness, leg contact, fin roots, suspension, shadow switching and pedestrian routes. Minimum gallery headroom stayed at 5.72 m stock and 5.58 m fitted. The optional replacement models keep their separate review.

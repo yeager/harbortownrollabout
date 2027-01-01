@@ -12,6 +12,8 @@
 - [x] [Review all ten museum aircraft](model-reviews/aviation-airframes.md). Seat the SK 60 exhausts and wing cables, contain the Viggen markings and draw each painted pair in one surface. Check both stock and fitted twins.
 - [x] [Rebuild the east apron delta jets](model-reviews/aviation-airframes.md#east-apron-delta-jets) at a common display scale within the existing pad. Verify separation, signs, parking access and pedestrian clearance.
 - [x] [Recess both jet exhausts and rebuild the hubs and struts](model-reviews/aviation-airframes.md#delta-jet-exhausts-and-landing-gear). Verify the open ducts, upper reverser, metal faces and wheel alignment.
+- [x] [Reconnect the stock landing gear and reshape the propellers](model-reviews/aviation-airframes.md#stock-propellers-and-landing-gear). Verify both museum layouts and record the four fallback aircraft ratings.
+- [ ] Recover the [stock close-view frame time](model-reviews/aviation-airframes.md#cost-and-verification), starting with the Mosquito and Mustang. Compare the same camera paths with the canopy and engine parts isolated.
 - [x] [Round the suspended trainer nose and recess both engine ducts](model-reviews/aviation-airframes.md#suspended-sk-60). Check the cockpit, intake clearance, wing contact and suspension.
 - [ ] Refine SK 60 glazing, side-by-side seats, instrument panel and anti-glare paint. Review the wing section and tail edges from the gallery.
 - [x] [Rebuild the suspended Tempest](model-reviews/aviation-airframes.md#suspended-tempest). Check exhaust stacks, radiator depth, blade clearance and visitor views.

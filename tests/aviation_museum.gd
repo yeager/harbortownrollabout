@@ -60,8 +60,22 @@ func verify() -> void:
 	check_hangar_shadows(game, museum, names)
 	check_radial_display(museum.get_node("P-47 Thunderbolt"))
 	check_tempest(museum.get_node("Hawker Tempest"))
+	for title: String in ["Douglas DC-3","Mosquito","P-51 Mustang","Spitfire"]:
+		var exhibit := museum.get_node(title) as Node3D
+		if exhibit.has_node("Measured airframe"):
+			continue
+		var twin_engine := title in ["Douglas DC-3","Mosquito"]
+		if title != "Spitfire":
+			check_gear_and_fin(exhibit, 1.88 if twin_engine else 1.54)
+		var blades := 4 if title == "P-51 Mustang" else 3
+		var props := 0
+		for child in exhibit.get_children():
+			if child is MeshInstance3D and child.name.ends_with("propeller"):
+				check_stock_propeller(child,blades,-2.565 if title == "Douglas DC-3" else -2.65 if twin_engine else -4.33)
+				props += 1
+		assert(props == (2 if twin_engine else 1))
 	var hurricane := museum.get_node("Hawker Hurricane") as Node3D
-	check_fighter_supports(hurricane, 1.54)
+	check_gear_and_fin(hurricane, 1.54)
 	var hurricane_prop := hurricane.get_node("Three-blade propeller") as MeshInstance3D
 	var hurricane_tips := {}
 	for vertex in hurricane_prop.mesh.get_faces():
@@ -234,12 +248,10 @@ func verify() -> void:
 		assert(tips.is_empty())
 		if spec[0] != "Spitfire":
 			assert(contacts.has_all([-1,0,1]))
-	var rotors: Array[MeshInstance3D] = []
-	for child in twin.get_children():
-		if child.name != &"Wing markings" and child is MeshInstance3D and child.mesh is ArrayMesh and child.mesh.surface_get_material(0) is StandardMaterial3D \
-				and child.mesh.surface_get_material(0).vertex_color_use_as_albedo:
-			rotors.append(child)
-	assert(rotors.size() == 2 and rotors[0].mesh == rotors[1].mesh)
+	var rotors := [twin.get_node("Port propeller"), twin.get_node("Starboard propeller")]
+	assert(rotors[0].mesh == rotors[1].mesh)
+	for rotor: MeshInstance3D in rotors:
+		assert(rotor.mesh.surface_get_material(0).vertex_color_use_as_albedo)
 	assert(rotors[0].position.x < 0 and rotors[1].position.x > 0)
 	if fitted:
 		assert(not twin.has_node("Fuselage"))
@@ -625,10 +637,10 @@ func check_radial_display(plane: Node3D) -> void:
 		assert(lip < -4.17 and head > -4.08 and head < -4.0)
 		assert(is_equal_approx(gap, -3.8))
 
-	check_fighter_supports(plane, 1.59)
+	check_gear_and_fin(plane, 1.59)
 
 
-func check_fighter_supports(plane: Node3D, body_height: float) -> void:
+func check_gear_and_fin(plane: Node3D, body_height: float) -> void:
 	var gear := plane.get_node("Landing gear metalwork") as MeshInstance3D
 	# Require both ends of each leg to enter real geometry.
 	var wheels := 0
@@ -639,6 +651,10 @@ func check_fighter_supports(plane: Node3D, body_height: float) -> void:
 		var point := tire.position
 		assert(absf(point.y - tire.get_aabb().size.x*.5) < .001)
 		var anchor := Vector3(point.x*.77, body_height if point.x == 0 else body_height-.22, point.z+.25)
+		if body_height == 1.88 and point.x != 0:
+			anchor.x = point.x
+			anchor.y = 1.48 if plane.name == &"Douglas DC-3" else 1.75
+		assert(absf(tire.global_basis.x.length()-tire.global_basis.z.length()) < .001)
 		var axis := (anchor-point).normalized()
 		var ends := 0
 		for v in gear.mesh.get_faces():
@@ -716,3 +732,20 @@ func check_tempest(plane: Node3D) -> void:
 			assert(index in range(6))
 			stacks[side] |= 1 << index
 	assert(stacks == [63,63])
+
+
+func check_stock_propeller(prop: MeshInstance3D, blades: int, cowling_z: float) -> void:
+	var tips := {}
+	var basis := prop.global_basis
+	assert(absf(basis.x.length()-basis.y.length()) < .001)
+	assert(absf(basis.x.dot(basis.y)) < .001)
+	for vertex in prop.mesh.get_faces():
+		var radius := Vector2(vertex.x,vertex.y).length()
+		if radius > .31:
+			var point: Vector3 = prop.transform * vertex
+			assert(point.z < cowling_z)
+			assert(prop.to_global(vertex).y > .05)
+		if radius > 1.21:
+			tips[posmod(roundi(atan2(vertex.y,vertex.x)*blades/TAU),blades)] = true
+	assert(tips.size() == blades)
+	assert(prop.position.z + prop.get_aabb().end.z >= cowling_z)
