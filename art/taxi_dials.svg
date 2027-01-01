@@ -1,0 +1,438 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="384">
+<rect width="1536" height="384" fill="#121519"/>
+<g transform="translate(192 192)">
+<g transform="rotate(-100.000)">
+<path d="M0 -129V-176" fill="none" stroke="#eee9d9" stroke-width="8"/>
+</g>
+<g transform="rotate(-75.000)">
+<path d="M0 -150V-176" fill="none" stroke="#eee9d9" stroke-width="8"/>
+</g>
+<g transform="rotate(-50.000)">
+<path d="M0 -150V-176" fill="none" stroke="#eee9d9" stroke-width="8"/>
+</g>
+<g transform="rotate(-25.000)">
+<path d="M0 -150V-176" fill="none" stroke="#eee9d9" stroke-width="8"/>
+</g>
+<g transform="rotate(0.000)">
+<path d="M0 -129V-176" fill="none" stroke="#eee9d9" stroke-width="8"/>
+</g>
+<g transform="rotate(25.000)">
+<path d="M0 -150V-176" fill="none" stroke="#eee9d9" stroke-width="8"/>
+</g>
+<g transform="rotate(50.000)">
+<path d="M0 -150V-176" fill="none" stroke="#eee9d9" stroke-width="8"/>
+</g>
+<g transform="rotate(75.000)">
+<path d="M0 -150V-176" fill="none" stroke="#eee9d9" stroke-width="8"/>
+</g>
+<g transform="rotate(100.000)">
+<path d="M0 -129V-176" fill="none" stroke="#eee9d9" stroke-width="8"/>
+</g>
+<path d="M-27 110H20M-20 110V55H13V110M-20 80H13M13 85H22V104H32V70L22 59" fill="none" stroke="#eee9d9" stroke-width="6"/>
+<g transform="rotate(-100.000)">
+<path d="M0 -129V-176" fill="none" stroke="#fa4821" stroke-width="13"/>
+</g>
+<g transform="rotate(50.000)">
+<path d="M0 0V-150" fill="none" stroke="#fa4821" stroke-width="10"/>
+</g>
+<circle r="20" fill="#494c50"/><circle r="15" fill="#25272a"/></g>
+<g transform="translate(576 192)">
+<g transform="rotate(-135.000)">
+<path d="M0 -144V-177" fill="none" stroke="#eee9d9" stroke-width="5"/>
+</g>
+<g transform="translate(-85.28 65.78) scale(1.5)">
+<path d="M3 0H7L10 3V13L7 16H3L0 13V3Z" fill="none" stroke="#eee9d9" stroke-width="2.3"/>
+</g>
+<g transform="rotate(-129.375)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(-123.750)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(-118.125)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(-112.500)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(-106.875)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(-101.250)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(-95.625)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(-90.000)">
+<path d="M0 -144V-177" fill="none" stroke="#eee9d9" stroke-width="5"/>
+</g>
+<g transform="translate(-128.00 -12.00) scale(1.5)">
+<path d="M8 16V0L0 11H11" fill="none" stroke="#eee9d9" stroke-width="2.3"/>
+</g>
+<g transform="translate(-107.00 -12.00) scale(1.5)">
+<path d="M3 0H7L10 3V13L7 16H3L0 13V3Z" fill="none" stroke="#eee9d9" stroke-width="2.3"/>
+</g>
+<g transform="rotate(-84.375)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(-78.750)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(-73.125)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(-67.500)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(-61.875)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(-56.250)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(-50.625)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(-45.000)">
+<path d="M0 -144V-177" fill="none" stroke="#eee9d9" stroke-width="5"/>
+</g>
+<g transform="translate(-95.78 -89.78) scale(1.5)">
+<path d="M3 8L0 5V3L3 0H7L10 3V5L7 8H3L0 11V13L3 16H7L10 13V11L7 8" fill="none" stroke="#eee9d9" stroke-width="2.3"/>
+</g>
+<g transform="translate(-74.78 -89.78) scale(1.5)">
+<path d="M3 0H7L10 3V13L7 16H3L0 13V3Z" fill="none" stroke="#eee9d9" stroke-width="2.3"/>
+</g>
+<g transform="rotate(-39.375)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(-33.750)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(-28.125)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(-22.500)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(-16.875)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(-11.250)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(-5.625)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(0.000)">
+<path d="M0 -144V-177" fill="none" stroke="#eee9d9" stroke-width="5"/>
+</g>
+<g transform="translate(-28.50 -122.00) scale(1.5)">
+<path d="M2 4L6 0V16M2 16H10" fill="none" stroke="#eee9d9" stroke-width="2.3"/>
+</g>
+<g transform="translate(-7.50 -122.00) scale(1.5)">
+<path d="M0 3L3 0H7L10 3V6L0 16H10" fill="none" stroke="#eee9d9" stroke-width="2.3"/>
+</g>
+<g transform="translate(13.50 -122.00) scale(1.5)">
+<path d="M3 0H7L10 3V13L7 16H3L0 13V3Z" fill="none" stroke="#eee9d9" stroke-width="2.3"/>
+</g>
+<g transform="rotate(5.625)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(11.250)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(16.875)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(22.500)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(28.125)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(33.750)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(39.375)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(45.000)">
+<path d="M0 -144V-177" fill="none" stroke="#eee9d9" stroke-width="5"/>
+</g>
+<g transform="translate(49.28 -89.78) scale(1.5)">
+<path d="M2 4L6 0V16M2 16H10" fill="none" stroke="#eee9d9" stroke-width="2.3"/>
+</g>
+<g transform="translate(70.28 -89.78) scale(1.5)">
+<path d="M9 0H6L0 8V13L3 16H7L10 13V10L7 7H1" fill="none" stroke="#eee9d9" stroke-width="2.3"/>
+</g>
+<g transform="translate(91.28 -89.78) scale(1.5)">
+<path d="M3 0H7L10 3V13L7 16H3L0 13V3Z" fill="none" stroke="#eee9d9" stroke-width="2.3"/>
+</g>
+<g transform="rotate(50.625)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(56.250)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(61.875)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(67.500)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(73.125)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(78.750)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(84.375)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(90.000)">
+<path d="M0 -144V-177" fill="none" stroke="#eee9d9" stroke-width="5"/>
+</g>
+<g transform="translate(81.50 -12.00) scale(1.5)">
+<path d="M0 3L3 0H7L10 3V6L0 16H10" fill="none" stroke="#eee9d9" stroke-width="2.3"/>
+</g>
+<g transform="translate(102.50 -12.00) scale(1.5)">
+<path d="M3 0H7L10 3V13L7 16H3L0 13V3Z" fill="none" stroke="#eee9d9" stroke-width="2.3"/>
+</g>
+<g transform="translate(123.50 -12.00) scale(1.5)">
+<path d="M3 0H7L10 3V13L7 16H3L0 13V3Z" fill="none" stroke="#eee9d9" stroke-width="2.3"/>
+</g>
+<g transform="rotate(95.625)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(101.250)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(106.875)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(112.500)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(118.125)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(123.750)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(129.375)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(135.000)">
+<path d="M0 -144V-177" fill="none" stroke="#eee9d9" stroke-width="5"/>
+</g>
+<g transform="translate(49.28 65.78) scale(1.5)">
+<path d="M0 3L3 0H7L10 3V6L0 16H10" fill="none" stroke="#eee9d9" stroke-width="2.3"/>
+</g>
+<g transform="translate(70.28 65.78) scale(1.5)">
+<path d="M8 16V0L0 11H11" fill="none" stroke="#eee9d9" stroke-width="2.3"/>
+</g>
+<g transform="translate(91.28 65.78) scale(1.5)">
+<path d="M3 0H7L10 3V13L7 16H3L0 13V3Z" fill="none" stroke="#eee9d9" stroke-width="2.3"/>
+</g>
+<g transform="rotate(-112.500)">
+<path d="M0 -141V-177" fill="none" stroke="#eee9d9" stroke-width="4"/>
+</g>
+<g transform="rotate(-67.500)">
+<path d="M0 -141V-177" fill="none" stroke="#eee9d9" stroke-width="4"/>
+</g>
+<g transform="rotate(-22.500)">
+<path d="M0 -141V-177" fill="none" stroke="#eee9d9" stroke-width="4"/>
+</g>
+<g transform="rotate(22.500)">
+<path d="M0 -141V-177" fill="none" stroke="#eee9d9" stroke-width="4"/>
+</g>
+<g transform="rotate(67.500)">
+<path d="M0 -141V-177" fill="none" stroke="#eee9d9" stroke-width="4"/>
+</g>
+<g transform="rotate(112.500)">
+<path d="M0 -141V-177" fill="none" stroke="#eee9d9" stroke-width="4"/>
+</g>
+<g transform="rotate(-78.750)">
+<path d="M0 -145V-177" fill="none" stroke="#fa4821" stroke-width="6"/>
+</g>
+<path d="M-29 92V75M-29 84L-21 76M-26 81L-20 92M-15 92V76L-9 86L-3 76V92M2 95L12 73M17 75V92M17 83H27M27 75V92" fill="none" stroke="#eee9d9" stroke-width="3"/>
+<circle r="20" fill="#494c50"/><circle r="15" fill="#25272a"/></g>
+<g transform="translate(960 192)">
+<g transform="rotate(-135.000)">
+<path d="M0 -144V-177" fill="none" stroke="#eee9d9" stroke-width="5"/>
+</g>
+<g transform="translate(-87.78 61.78) scale(2)">
+<path d="M3 0H7L10 3V13L7 16H3L0 13V3Z" fill="none" stroke="#eee9d9" stroke-width="2.3"/>
+</g>
+<g transform="rotate(-125.357)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(-115.714)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(-106.071)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(-96.429)">
+<path d="M0 -144V-177" fill="none" stroke="#eee9d9" stroke-width="5"/>
+</g>
+<g transform="translate(-119.31 -3.68) scale(2)">
+<path d="M2 4L6 0V16M2 16H10" fill="none" stroke="#eee9d9" stroke-width="2.3"/>
+</g>
+<g transform="rotate(-86.786)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(-77.143)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(-67.500)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(-57.857)">
+<path d="M0 -144V-177" fill="none" stroke="#eee9d9" stroke-width="5"/>
+</g>
+<g transform="translate(-103.14 -74.52) scale(2)">
+<path d="M0 3L3 0H7L10 3V6L0 16H10" fill="none" stroke="#eee9d9" stroke-width="2.3"/>
+</g>
+<g transform="rotate(-48.214)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(-38.571)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(-28.929)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(-19.286)">
+<path d="M0 -144V-177" fill="none" stroke="#eee9d9" stroke-width="5"/>
+</g>
+<g transform="translate(-46.33 -119.83) scale(2)">
+<path d="M0 2L3 0H7L10 3V5L7 8H4M7 8L10 11V13L7 16H3L0 14" fill="none" stroke="#eee9d9" stroke-width="2.3"/>
+</g>
+<g transform="rotate(-9.643)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(0.000)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(9.643)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(19.286)">
+<path d="M0 -144V-177" fill="none" stroke="#eee9d9" stroke-width="5"/>
+</g>
+<g transform="translate(26.33 -119.83) scale(2)">
+<path d="M8 16V0L0 11H11" fill="none" stroke="#eee9d9" stroke-width="2.3"/>
+</g>
+<g transform="rotate(28.929)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(38.571)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(48.214)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(57.857)">
+<path d="M0 -144V-177" fill="none" stroke="#eee9d9" stroke-width="5"/>
+</g>
+<g transform="translate(83.14 -74.52) scale(2)">
+<path d="M10 0H0V7L3 6H7L10 9V13L7 16H3L0 14" fill="none" stroke="#eee9d9" stroke-width="2.3"/>
+</g>
+<g transform="rotate(67.500)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(77.143)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(86.786)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(96.429)">
+<path d="M0 -144V-177" fill="none" stroke="#eee9d9" stroke-width="5"/>
+</g>
+<g transform="translate(99.31 -3.68) scale(2)">
+<path d="M9 0H6L0 8V13L3 16H7L10 13V10L7 7H1" fill="none" stroke="#eee9d9" stroke-width="2.3"/>
+</g>
+<g transform="rotate(106.071)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(115.714)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(125.357)">
+<path d="M0 -157V-177" fill="none" stroke="#eee9d9" stroke-width="2.8"/>
+</g>
+<g transform="rotate(135.000)">
+<path d="M0 -144V-177" fill="none" stroke="#eee9d9" stroke-width="5"/>
+</g>
+<g transform="translate(67.78 61.78) scale(2)">
+<path d="M0 0H10L3 16" fill="none" stroke="#eee9d9" stroke-width="2.3"/>
+</g>
+<g transform="rotate(96.429)">
+<path d="M0 -144V-177" fill="none" stroke="#fa4821" stroke-width="7"/>
+</g>
+<g transform="rotate(106.071)">
+<path d="M0 -144V-177" fill="none" stroke="#fa4821" stroke-width="7"/>
+</g>
+<g transform="rotate(115.714)">
+<path d="M0 -144V-177" fill="none" stroke="#fa4821" stroke-width="7"/>
+</g>
+<g transform="rotate(125.357)">
+<path d="M0 -144V-177" fill="none" stroke="#fa4821" stroke-width="7"/>
+</g>
+<g transform="rotate(135.000)">
+<path d="M0 -144V-177" fill="none" stroke="#fa4821" stroke-width="7"/>
+</g>
+<path d="M-39 77L-29 87M-29 77L-39 87" fill="none" stroke="#eee9d9" stroke-width="3"/>
+<g transform="translate(-20.30 73.60) scale(1.05)">
+<path d="M2 4L6 0V16M2 16H10" fill="none" stroke="#eee9d9" stroke-width="2.3"/>
+</g>
+<g transform="translate(-5.60 73.60) scale(1.05)">
+<path d="M3 0H7L10 3V13L7 16H3L0 13V3Z" fill="none" stroke="#eee9d9" stroke-width="2.3"/>
+</g>
+<g transform="translate(9.10 73.60) scale(1.05)">
+<path d="M3 0H7L10 3V13L7 16H3L0 13V3Z" fill="none" stroke="#eee9d9" stroke-width="2.3"/>
+</g>
+<g transform="translate(23.80 73.60) scale(1.05)">
+<path d="M3 0H7L10 3V13L7 16H3L0 13V3Z" fill="none" stroke="#eee9d9" stroke-width="2.3"/>
+</g>
+<circle r="20" fill="#494c50"/><circle r="15" fill="#25272a"/></g>
+<g transform="translate(1344 192)">
+<g transform="rotate(-100.000)">
+<path d="M0 -129V-176" fill="none" stroke="#eee9d9" stroke-width="8"/>
+</g>
+<g transform="rotate(-75.000)">
+<path d="M0 -150V-176" fill="none" stroke="#eee9d9" stroke-width="8"/>
+</g>
+<g transform="rotate(-50.000)">
+<path d="M0 -150V-176" fill="none" stroke="#eee9d9" stroke-width="8"/>
+</g>
+<g transform="rotate(-25.000)">
+<path d="M0 -150V-176" fill="none" stroke="#eee9d9" stroke-width="8"/>
+</g>
+<g transform="rotate(0.000)">
+<path d="M0 -129V-176" fill="none" stroke="#eee9d9" stroke-width="8"/>
+</g>
+<g transform="rotate(25.000)">
+<path d="M0 -150V-176" fill="none" stroke="#eee9d9" stroke-width="8"/>
+</g>
+<g transform="rotate(50.000)">
+<path d="M0 -150V-176" fill="none" stroke="#eee9d9" stroke-width="8"/>
+</g>
+<g transform="rotate(75.000)">
+<path d="M0 -150V-176" fill="none" stroke="#eee9d9" stroke-width="8"/>
+</g>
+<g transform="rotate(100.000)">
+<path d="M0 -129V-176" fill="none" stroke="#eee9d9" stroke-width="8"/>
+</g>
+<path d="M0 40V82M0 46H17M0 61H17M-38 98L-19 92L0 98L19 92L38 98M-38 116L-19 110L0 116L19 110L38 116" fill="none" stroke="#eee9d9" stroke-width="6"/>
+<g transform="rotate(100.000)">
+<path d="M0 -129V-176" fill="none" stroke="#fa4821" stroke-width="13"/>
+</g>
+<g transform="rotate(0.000)">
+<path d="M0 0V-150" fill="none" stroke="#fa4821" stroke-width="10"/>
+</g>
+<circle r="20" fill="#494c50"/><circle r="15" fill="#25272a"/></g>
+</svg>

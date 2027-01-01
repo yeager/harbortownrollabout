@@ -66,16 +66,77 @@ func check_fare_headroom(cabin: Node3D, model: Node3D, rider: Node3D) -> void:
 	print("Taxi fare headroom: %d/9 roof hits, minimum %.3f m" % [hit_count, minimum])
 
 
+func check_grips(game) -> void:
+	var wheel: Node3D = game.cabin_wheel
+	var original: bool = game.play_as_alma
+	for alma in [false, true]:
+		game.play_as_alma = alma
+		game._apply_player_appearance()
+		game._refresh_ui()
+		assert(game.road_driver.is_visible_in_tree())
+		var arms: Array = game.road_driver.get_meta("arms")
+		assert(arms.size() == 2)
+		for step in range(-10, 11):
+			wheel.basis = game.cabin_wheel_rest_basis * Basis(game.cabin_wheel_axis, -step * .12)
+			game._pose_driver_arms(true)
+			for index in 2:
+				var hand: Node3D = arms[index].get_node("Hand")
+				var grip := wheel.to_global(Vector3.RIGHT * game.grip_radius * (-1 if index == 0 else 1))
+				assert(hand.to_global(game.PALM_GRIP).distance_to(grip) < .005)
+	wheel.basis = game.cabin_wheel_rest_basis
+	game.play_as_alma = original
+	game._apply_player_appearance()
+	game._refresh_ui()
+	print("Taxi driver grips verified at 21 angles for both drivers.")
+
+
+func check_dashboard(game) -> void:
+	var cluster = game.taxi_instruments
+	assert(cluster and cluster.speed == game.taxi_speed_needle)
+	var wheel: Node3D = game.cabin_wheel
+	var panel: Node3D = cluster.speed.get_parent()
+	var print_layer := panel.get_node("Taxi dial printing") as MeshInstance3D
+	assert(print_layer.mesh.get_surface_count() == 1)
+	assert(panel.find_children("Taxi instrument graduation*", "GeometryInstance3D", true, false).is_empty())
+	var centre: float = (cluster.speed.position.x + cluster.revs.position.x) * .5
+	assert(absf(panel.to_local(wheel.global_position).x - centre) < .001)
+	var column := panel.get_node("Taxi steering column") as MeshInstance3D
+	assert(column.to_global(Vector3.UP * column.get_aabb().size.y * .5).distance_to(wheel.global_position) < .001)
+	for kmh in [-24., 0., 50., 120., 240., 260.]:
+		game._update_road_speed_needles(kmh / 3.6)
+		var expected := deg_to_rad(270.0 * minf(absf(kmh) / 240., 1.))
+		assert(absf(angle_difference(cluster.speed.rotation.z, expected)) < .0001)
+	game._update_road_speed_needles(0.)
+	var idle: float = cluster.revs.rotation.z
+	cluster.update(0, 1)
+	assert(cluster.revs.rotation.z > idle)
+	cluster.update(0, 0)
+	game._update_camera(.05, true)
+	var rim := wheel.find_child("Steering wheel rim*", true, false) as MeshInstance3D
+	var faces := rim.mesh.get_faces()
+	var eye: Vector3 = rim.to_local(game.camera.global_position)
+	for mark in 7:
+		var angle := deg_to_rad(-135 + mark * 45)
+		var offset := Vector3.UP.rotated(Vector3.BACK, angle) * .0262
+		var point := rim.to_local(cluster.speed.to_global(offset))
+		for j in range(0, faces.size(), 3):
+			assert(Geometry3D.segment_intersects_triangle(eye, point, faces[j], faces[j+1], faces[j+2]) == null,
+				"Wheel rim obscures the %d km/h label" % (mark * 40))
+	print("Taxi panel centred, seven scale labels clear of the rim, speed and load verified.")
+
+
 func check_fare() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	game._on_vehicle_selected(game.TAXI)
 	game._start_game()
+	check_grips(game)
 	game.camera_button.pressed.emit()
 	if not game.cockpit_view:
 		printerr("Taxi camera button did not enter the driver view")
 		quit(1)
 		return
+	check_dashboard(game)
 	game.phone.open_button.pressed.emit()
 	game.phone.take_job.pressed.emit()
 	assert(game.taxi_roof_diffuser.emission_enabled)

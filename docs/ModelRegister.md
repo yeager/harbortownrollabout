@@ -1,6 +1,6 @@
 # Runtime mesh source register
 
-345 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
+346 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
 
 ## Characters (32)
 
@@ -157,7 +157,7 @@
 | [wash_tower.glb](<../environment/wash_tower.glb>) | 2,004 | 4 | 0 |
 | [workboat_wheelhouse.obj](<../environment/workboat_wheelhouse.obj>) | 1,272 | — | — |
 
-## Vehicles (153)
+## Vehicles (154)
 
 | Source | Triangles | Materials | Images |
 | --- | ---: | ---: | ---: |
@@ -271,6 +271,7 @@
 | [sweeper_beacon.glb](<../vehicles/sweeper_beacon.glb>) | 768 | 1 | 0 |
 | [tandem_roller.glb](<../vehicles/tandem_roller.glb>) | 45,861 | 19 | 0 |
 | [taxi.glb](<../vehicles/taxi.glb>) | 136,456 | 59 | 0 |
+| [taxi_binnacle.obj](<../vehicles/taxi_binnacle.obj>) | 1,116 | — | — |
 | [telehandler_fender.glb](<../vehicles/telehandler_fender.glb>) | 68 | 1 | 0 |
 | [telehandler_hood.glb](<../vehicles/telehandler_hood.glb>) | 388 | 1 | 0 |
 | [teslo_sybertrak.glb](<../vehicles/teslo_sybertrak.glb>) | 84,644 | 25 | 2 |

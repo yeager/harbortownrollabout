@@ -1295,7 +1295,10 @@ var front_knuckles: Array[Node3D] = []
 var porsje_steering_links: Array[Dictionary] = []
 var moped_speed_needle: Node3D
 var quattro_speed_needle: Node3D
-var taxi_speed_needle: Node3D
+const TaxiInstruments := preload("res://vehicles/taxi_instruments.gd")
+var taxi_instruments: TaxiInstruments
+var taxi_speed_needle: Node3D:
+	get: return taxi_instruments.speed if taxi_instruments else null
 const TurboInstruments := preload("res://vehicles/turbo_instruments.gd")
 var turbo_instruments: TurboInstruments
 var patrol_speed_fill: MeshInstance3D
@@ -29651,30 +29654,6 @@ func _transform_under(part: Node3D, root: Node3D) -> Transform3D:
 		part = part.get_parent()
 	return result
 
-func _fit_taxi_speed_needle() -> Node3D:
-	var needles := vehicle_model.find_children("Taxi instrument needle*", "MeshInstance3D", true, false)
-	var faces := vehicle_model.find_children("Taxi instrument dial face*", "MeshInstance3D", true, false)
-	if needles.size() != 4 or faces.size() != 4:
-		return null
-	# The speedometer is the large dial to the driver's left, at the larger model X.
-	var by_x := func(a: Node3D, b: Node3D) -> bool:
-		return vehicle_model.to_local(a.global_position).x < vehicle_model.to_local(b.global_position).x
-	needles.sort_custom(by_x)
-	faces.sort_custom(by_x)
-	var pointer := needles[2] as MeshInstance3D
-	var dial := faces[2] as MeshInstance3D
-	var pivot := Node3D.new()
-	pivot.name = "Taxi speed needle pivot"
-	vehicle_model.add_child(pivot)
-	pivot.position = vehicle_model.to_local(dial.global_position)
-	var offset := pivot.to_local(pointer.global_position)
-	pointer.reparent(pivot)
-	var zero_angle := deg_to_rad(-135.0)
-	var radius := Vector2(offset.x, offset.y).length()
-	pointer.position = Vector3.UP.rotated(Vector3.BACK, zero_angle) * radius + Vector3(0, 0, offset.z)
-	pointer.rotation = Vector3(0, 0, zero_angle)
-	return pivot
-
 func _fit_airstrim_caravan(model: Node3D) -> void:
 	var hitch := Node3D.new()
 	hitch.name = "Trailer articulation"
@@ -32365,7 +32344,11 @@ func _load_vehicle_model() -> void:
 			headlights.append(beam)
 	moped_speed_needle = vehicle_model.find_child("SpeedNeedle",true,false) if vehicle_index == PUCH_DAKOTA else null
 	quattro_speed_needle = vehicle_model.find_child("KvattroSpeedNeedle",true,false) if vehicle_index == QUATTRO else null
-	taxi_speed_needle = _fit_taxi_speed_needle() if vehicle_index == TAXI else null
+	taxi_instruments = null
+	if vehicle_index == TAXI:
+		var instruments := TaxiInstruments.new()
+		if instruments.fit(vehicle_model, cabin_wheel, cabin_wheel_axis):
+			taxi_instruments = instruments
 	if vehicle_index == TURBO_86:
 		var instruments := TurboInstruments.new()
 		if instruments.fit(vehicle_model):
@@ -42617,8 +42600,8 @@ func _update_road_speed_needles(metres_per_second: float) -> void:
 		moped_speed_needle.rotation.y = deg_to_rad(-252.0) * clampf(kmh / 40.0, 0.0, 1.0)
 	if quattro_speed_needle:
 		quattro_speed_needle.rotation.z = deg_to_rad(-252.0) * clampf(kmh / 240.0, 0.0, 1.0)
-	if taxi_speed_needle:
-		taxi_speed_needle.rotation_degrees.z = 270.0 * clampf(kmh / 240.0, 0.0, 1.0)
+	if taxi_instruments:
+		taxi_instruments.update(kmh, road_engine_load)
 	if matrex_rev_pointer:
 		var rpm := 850.0 + 2650.0 * clampf(kmh / 110.0, 0.0, 1.0) + 480.0 * road_engine_load
 		matrex_rev_pointer.rotation_degrees.z = 240.0 * rpm / 6000.0

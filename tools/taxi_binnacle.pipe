@@ -1,0 +1,4 @@
+# The lower lip seats in the dash. The crest clears the two 104 mm instruments.
+# bob eval --out vehicles/taxi_binnacle.obj tools/taxi_binnacle.pipe
+_profile = [(-.183,1.151),(.183,1.151),(.183,1.234),(.165,1.266),(.118,1.298),(.076,1.308),(-.076,1.308),(-.118,1.298),(-.165,1.266),(-.183,1.234)]
+Hood = extrude2d(_profile | fillet2d(.024),.609,.794) | bevel(horizontal,.004,3) | smooth(55)

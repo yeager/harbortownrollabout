@@ -1,4 +1,4 @@
-"""Generate the five instrument faces in driver order, with no external fonts."""
+"""Generate the coupe and taxi instrument faces in driver order, with no external fonts."""
 from math import cos, radians, sin
 from pathlib import Path
 
@@ -85,3 +85,35 @@ for dial in range(5):
     svg.append('</g>')
 svg.append('</svg>')
 (Path(__file__).resolve().parents[1] / "art/turbo_dials.svg").write_text("\n".join(svg)+"\n")
+
+# Taxi dials in driver order. The outer two are printed indicators.
+svg = ['<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="384">',
+       '<rect width="1536" height="384" fill="#121519"/>']
+for dial in range(4):
+    svg.append(f'<g transform="translate({192+384*dial} 192)">')
+    if dial == 1:
+        scale_marks(270, 48, 8, 40, 1.50)
+        for angle in range(-1125, 1350, 450):
+            tick(angle / 10, 141, 177, 4)
+        tick(-135 + 270*50/240, 145, 177, 6, RED)
+        stroke("M-29 92V75M-29 84L-21 76M-26 81L-20 92M-15 92V76L-9 86L-3 76V92M2 95L12 73M17 75V92M17 83H27M27 75V92", 3)
+    elif dial == 2:
+        scale_marks(270, 28, 4, 1, 2)
+        for i in range(24, 29):
+            tick(-135 + 270*i/28, 144, 177, 7, RED)
+        stroke("M-39 77L-29 87M-29 77L-39 87", 3)
+        number(1000, 7, 82, 1.05)
+    else:
+        for i in range(9):
+            tick(-100+i*25, 129 if i % 4 == 0 else 150, 176, 8)
+        if dial == 0:
+            stroke("M-27 110H20M-20 110V55H13V110M-20 80H13M13 85H22V104H32V70L22 59", 6)
+            tick(-100, 129, 176, 13, RED)
+            tick(50, 0, 150, 10, RED)
+        else:
+            stroke("M0 40V82M0 46H17M0 61H17M-38 98L-19 92L0 98L19 92L38 98M-38 116L-19 110L0 116L19 110L38 116", 6)
+            tick(100, 129, 176, 13, RED)
+            tick(0, 0, 150, 10, RED)
+    svg.append('<circle r="20" fill="#494c50"/><circle r="15" fill="#25272a"/></g>')
+svg.append('</svg>')
+(Path(__file__).resolve().parents[1] / "art/taxi_dials.svg").write_text("\n".join(svg)+"\n")

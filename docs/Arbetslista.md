@@ -6,7 +6,8 @@
 - [x] [Fit the classic sports car headliner](model-reviews/east-fleet.md#classic-sports-car-headliner) and folded visors. Check the four window openings, glazing, rear headroom and eight fixed views.
 - [x] Check both classic sports car drivers against the lining and wheel through full steering travel.
 - [ ] Review classic sports car pillar widths and door trim.
-- [ ] Check the taxi steering wheel sightline from the actual driver camera.
+- [x] [Align taxi instruments](model-reviews/early-fleet.md#taxi-instrument-sightlines) and check the driving view and grip through full steering travel for both drivers.
+- [ ] Review taxi steering spokes, auxiliary dial visibility and centre console against the estate interior reference.
 - [ ] Review the rally bumper bars’ differing UVs against their active finish before changing the established intake groups.
 - [x] [Skip tram platform searches between rows of stops](test-reviews/pier-support-20261227.md#ground-checks-between-the-two-rows-of-stops). Compare driving queries, ground support and six rendered views.
 - [x] [Fit the rollator grips to both palms](model-reviews/walking-aid-wheels.md#rollator-hand-contact). Check wrist alignment through the turn, arm reach and brake clearance.
