@@ -262,7 +262,7 @@ func restore(saved: Variant, keys: PackedStringArray) -> void:
 
 
 # Group only rigid parts sharing a pivot. Each group keeps its own material.
-func _fit_trim(pivot: Node3D, groups: Array, label: String) -> MeshInstance3D:
+func _fit_trim(pivot: Node3D, groups: Array, label: String, permanent := false) -> MeshInstance3D:
 	var combined := ImporterMesh.new()
 	var inverse := pivot.global_transform.affine_inverse()
 	var originals: Array[MeshInstance3D] = []
@@ -277,17 +277,22 @@ func _fit_trim(pivot: Node3D, groups: Array, label: String) -> MeshInstance3D:
 			surface.append_from(part.mesh, 0, inverse * part.global_transform)
 			originals.append(part)
 		combined.add_surface(Mesh.PRIMITIVE_TRIANGLES, surface.commit_to_arrays(), [], {}, material)
-	for part in originals:
-		stock.append({"piece":part,"layers":part.layers,"shadow":part.cast_shadow,
-				"notify":part.is_transform_notification_enabled()})
+	if not permanent:
+		for part in originals:
+			stock.append({"piece":part,"layers":part.layers,"shadow":part.cast_shadow,
+					"notify":part.is_transform_notification_enabled()})
+		combined.generate_lods(60.0, 0.0, [])
 	var trim := MeshInstance3D.new()
 	trim.name = label
-	combined.generate_lods(60.0, 0.0, [])
 	trim.mesh = combined.get_mesh()
 	trim.cast_shadow = originals[0].cast_shadow
 	trim.layers = originals[0].layers
 	pivot.add_child(trim)
-	trim.hide()
+	if permanent:
+		for part in originals:
+			_retire_geometry(part)
+	else:
+		trim.hide()
 	return trim
 
 
@@ -1463,6 +1468,17 @@ func _fit_vintage_wheels(game, body: Node3D) -> bool:
 
 
 const PATROL_BEAM := Vector3(0, -.88, .47)
+
+
+# Keep the original lens nodes as beam anchors. The paired surfaces use the
+# shared day/night material and stay independent of vehicle selection.
+func group_patrol_lamps(aircraft: Node3D) -> void:
+	if not aircraft.has_node("Local patrol fuselage"):
+		return
+	var groups := []
+	for component in ["housing", "reflector", "lens"]:
+		groups.append(aircraft.find_children("Landing lamp " + component + "*", "MeshInstance3D", true, false))
+	_fit_trim(aircraft, groups, "Paired landing lamps", true)
 
 
 func fit_aircraft(aircraft: Node3D, main: Node3D, tail: Node3D, medical: bool) -> void:

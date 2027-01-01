@@ -6688,6 +6688,7 @@ func _build_world() -> void:
 		light.hide()
 		helicopter.add_child(light)
 		patrol_landing_lights.append(light)
+	local_bodies.group_patrol_lamps(helicopter)
 	add_child(medical_helicopter)
 	var medical_aircraft: Node3D = medical_helicopter.configure(HOSPITAL_HELIPAD)
 	_finish_helicopter_paint(medical_aircraft, {

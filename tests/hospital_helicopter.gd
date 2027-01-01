@@ -588,6 +588,21 @@ func _check_patrol_lamps(patrol: Node3D, beams: Array[SpotLight3D]) -> void:
 	var panel: MeshInstance3D = body.find_children("*", "MeshInstance3D", true, false)[0]
 	var skin := TriangleMesh.new()
 	assert(skin.create_from_faces(panel.mesh.get_faces()))
+	var paired := patrol.get_node("Paired landing lamps") as MeshInstance3D
+	assert(paired.visible and paired.layers and paired.mesh.get_surface_count() == 3)
+	var components := ["housing", "reflector", "lens"]
+	for index in components.size():
+		var sources := patrol.find_children("Landing lamp " + components[index] + "*", "MeshInstance3D", true, false)
+		assert(sources.size() == 2)
+		var merged: PackedVector3Array = paired.mesh.surface_get_arrays(index)[Mesh.ARRAY_VERTEX]
+		var cursor := 0
+		for source: MeshInstance3D in sources:
+			assert(source.layers == 0 and not source.is_transform_notification_enabled())
+			assert(source.get_active_material(0) == paired.get_active_material(index))
+			for point: Vector3 in source.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+				assert(merged[cursor].distance_to(source.transform * point) < .001)
+				cursor += 1
+		assert(cursor == merged.size())
 	var mounts := patrol.find_children("Landing lamp housing*", "MeshInstance3D", true, false)
 	assert(mounts.size() == 2 and beams.size() == 2)
 	for mount: MeshInstance3D in mounts:
@@ -598,7 +613,7 @@ func _check_patrol_lamps(patrol: Node3D, beams: Array[SpotLight3D]) -> void:
 		var beam := beams[0] if beams[0].position.x * mount.position.x > 0 else beams[1]
 		assert(beam.position.is_equal_approx(lens.position) and -beam.basis.z.dot(axis) > .9999)
 		for piece in [mount, reflector, lens]:
-			assert(piece.layers and piece.visible and piece.basis.y.is_equal_approx(axis))
+			assert(piece.basis.y.is_equal_approx(axis))
 		assert(lens.position.is_equal_approx(mount.position + axis * .094))
 		assert(reflector.position.is_equal_approx(mount.position + axis * .071))
 		# Each housing must straddle the skin all around its rim.

@@ -52,7 +52,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [x5](https://www.press.bmwgroup.com/united-kingdom/photo/detail/P90400100/BMW-X5M) | 84 | 76 | 74 | 68 | 76 | 81 | 68 | [Refitted civilian and police SUVs](#shared-luxury-suv). Refine the textured bumpers and rippled sill trim. |
 | [patrol](https://commons.wikimedia.org/wiki/File:Stockholm,_Polis_31-9340_Volvo.jpg) | 84 | 77 | 79 | 69 | 77 | 84 | 69 | [Revised patrol cabin](#default-patrol-cabin), dimensions, rocker stripe, warning bar and split spokes. Refine the bonnet, bumper seams and crest. |
 | [red](https://www.iconicauctioneers.com/1995-bmw-850-csi-rec12760-1-silverston-0823) | 80 | 75 | 79 | 68 | 77 | 72 | 68 | [Refinished glazing and rear registration](#grand-tourer-glass-and-fastback-plates). Glass remains opaque. Reduce baked reflections on the bonnet. |
-| [helicopter](https://www.aftonbladet.se/nyheter/a/0VlnK2/helikopter-forsvunnen-sju-ombord) | 78 | 76 | 81 | 65 | 75 | 76 | 65 | Removed baked blades and retained both animated rotors. [Refitted both landing lights](#patrol-landing-lights). Correct mirrored tail marks and uneven nose paint. |
+| [helicopter](https://www.aftonbladet.se/nyheter/a/0VlnK2/helikopter-forsvunnen-sju-ombord) | 78 | 79 | 81 | 67 | 77 | 78 | 67 | Removed baked blades and retained both animated rotors. [Refitted both landing lights](#patrol-landing-lights). [Repainted registration and unit numbers](#patrol-fuselage-markings). Smooth the nose paint and inspect the skid mounts. |
 | [blower](#supercharged-coupe) | 85 | 76 | 82 | 67 | 77 | 81 | 67 | Fitted dark panels, period wheels and four headlights. Improve the windscreen reflections and underside. |
 | [stripes](#striped-fastback) | 87 | 76 | 81 | 68 | 75 | 86 | 68 | Clean the sill trim, improve glass and match the alloy wheel pattern. |
 | [closedhood](#closed-hood-coupe) | 86 | 74 | 81 | 66 | 76 | 81 | 66 | Separate recessed bonnet, antenna and lamp layout. Refine the arch trim and glass. |
@@ -1357,3 +1357,24 @@ Use all 22 bays, shadows on, adaptive resolution off, 48° FOV and a 90 m far pl
 | Supercar | 19.854 → 21.942 | 22.137 → 21.837 | 16.452 → 16.969 | 15.918 → 16.081 | 15.161 → 16.004 | 14.819 → 15.155 |
 
 The fixed views saved 52,216 and 47,518 primitives respectively with unchanged draw counts. The classic improved in both stationary runs. Moving results disagreed amid concurrent workstation load, and the supercar lost time in both fixed runs. Keep 1.0 on both. Revisit only with a quieter route replay or revised geometry. No Windows measurements.
+
+## Patrol fuselage markings
+
+Compare the [side of SE-JPX](https://commons.wikimedia.org/wiki/File:SE-JPX_Bell_429_Polis_03.jpg) and the [underside of SE-JPU](https://commons.wikimedia.org/wiki/File:SE-JPU_Bell_429_Polis_ARN_02.jpg). The registration sits on the blue boom and the unit number sits on the white engine cover. I retained the game's SE-JPO and 171-5490 from its readable side. The opposite side had reversed digits and a stripe crossing distorted tail letters.
+
+[Before and after, including both sides and rear](../verification/patrol-fuselage.jpg). I projected each marking into the existing UV islands using the corresponding triangle positions. The first pass left fragments under the tail letters. A second pass extended the repair and blended the blue paint into the lower edge. Updating the roughness and normal maps removed highlights from the old characters. Only affected JPEG blocks were replaced and the normal map retained its original palette.
+
+OpenCV compared fixed opposite-side crops in 960 × 760 orthographic captures. Without mirroring either crop, the intersection over union of light tail pixels above grey level 125 rose from 0.166 to 0.800. Dark unit digits below 90 improved from 0.087 to 0.849. These measure consistency between sides. Uneven paint remains near the camera pod.
+
+[Meshoptimizer](https://github.com/zeux/meshoptimizer) reordered the body and removed 7,687 unreferenced vertices. All 45,215 oriented triangles matched exactly by position, normal and UV at every corner. The GLB shrank from 4,852,504 to 4,509,784 bytes. Khronos validation found zero errors and the existing tangent generation warning.
+
+The fitted helicopter draws three pairs of lamp parts with one surface per material. The original transforms remain available for the beams. Only eight pixels across eight views differed by more than 12 channel levels when comparing the same revised body with and without lamp grouping. The hospital test checks every grouped vertex against the original part and verifies the live lens material, contact with the skin and beam reach.
+
+[Recorded blocks](../verification/patrol-fuselage.csv) compare the previous mesh and individual lamps against the revised GLB and paired lamps. Linux AMD Compatibility, pinned Godot NG 26443087b, 960 × 760, adaptive scaling and VSync off. Pause the scene with the helicopter at (-397, 32, 2.35). Look at a point 1.6 m above its origin from offsets (-10, 5, 8) and (-14, -7, 8) respectively, 50° field of view. Repeat an 8 mm lateral camera movement. Drop one warm-up pair and measure eight pairs per view with 12 settling and 64 measured frames per block. Swap both view and condition order in the second process.
+
+| View | Median block time A, ms | Median block time B, ms | Draws | Primitives |
+| --- | --- | --- | --- | --- |
+| Day above the city | 11.191 → 10.750 | 12.719 → 12.101 | 2,466 → 2,460 | 495,241 → 496,377 |
+| Night against sky | 3.770 → 3.331 | 3.685 → 3.363 | 58 → 52 | 95,754 → 96,890 |
+
+The combined lamps keep full detail. This adds 1,136 submitted primitives in these views. Ten of sixteen daytime pairs and fourteen of sixteen night pairs favoured the revision. Concurrent CPU work and the small scene in the night test limit generalization. This measures rendering from these cameras only. Driving FPS and Windows performance remain unverified. Stock and fitted helicopter scenarios and all 45 fitted driving choices passed.
