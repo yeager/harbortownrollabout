@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Connect four roadside driving lamps to high beam](model-reviews/local-bodies.md#roadside-driving-lights), align the cab lights and verify the amber warning circuits.
 - [x] [Fit the US pump engine roof and front light banks](model-reviews/local-bodies.md#pump-engine-front-lights). Check alternating and steady warnings, indicators and high beams.
 - [x] [Fit tactile paving at eight central crossings](model-reviews/central-kerbs.md#tactile-paving-and-painted-crossings), clear the signal masts and compare flat road paint with the old box geometry.
 - [x] Center the north parking sign in the 2.5 m verge between the lot and the service yard. Check both concrete pads with the tram signal scenario.

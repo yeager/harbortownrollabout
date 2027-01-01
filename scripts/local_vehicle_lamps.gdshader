@@ -879,7 +879,7 @@ void fragment() {
 			float corner = smoothstep(.59,.71,across);
 			NORMAL = normalize(mat3(VIEW_MATRIX)*mat3(MODEL_MATRIX)*vec3(sign(side)*(.18+corner*1.6),.08*h,-1.0));
 		}
-	} else if (!pickup_lamps && !blue_coupe && !pumper && local.z < 0.4) {
+	} else if (!pickup_lamps && !blue_coupe && !pumper && !roadside && local.z < 0.4) {
 		float lateral = abs(side-front_offset);
 		if (front_beam > 0.0 && local.z > beam_depth.x && local.z < beam_depth.y) {
 			float dx = abs(lateral-headlamps.x);
@@ -938,13 +938,55 @@ void fragment() {
 			vec2 lens = front ? vec2(pixel.x < 280.0 ? 125.0 : 430.0,137.0)
 					: vec2(pixel.x < 280.0 ? 177.0 : 384.0,154.0);
 			vec2 offset = abs(pixel-lens);
-			if (flash && offset.x < 19.0 && offset.y < 8.0) {
-				EMISSION = vec3(2.6,0.53,0.008)*(0.80+0.20*cos(offset.x*0.898));
+			if (offset.x < 19.0 && offset.y < 8.0) {
+				float diode = .5+.5*cos(offset.x*.898);
+				ALBEDO *= vec3(.48,.33,.23);
+				ROUGHNESS = .21;
+				if (flash) {
+					EMISSION = vec3(2.6,.56,.008)*(.63+.55*diode)+vec3(.38,.27,.12)*diode;
+				}
 			}
 		} else if (front && x < 0.72 && local.y > 0.46 && local.y < 0.69 && rear_facing < -0.5) {
 			ALBEDO *= vec3(0.48,0.66,0.84);
 			ROUGHNESS = 0.22;
 			NORMAL_MAP_DEPTH = 0.04;
+		}
+		// Coordinates in the same 190 px/m elevation as the header artwork.
+		// The four driving lights sit off-centre on a separate bumper rail.
+		if (front && local.y < .28) {
+			vec2 face = vec2(280.0-side*275.5,310.0+(.5-local.y)*594.53);
+			if (local.z < .011 && abs(face.y-477.0) < 23.0) {
+				float center = face.x < 221.0 ? 198.0 : (face.x < 267.0 ? 244.0 : (face.x < 314.0 ? 289.0 : 340.0));
+				vec2 lens = (face-vec2(center,477.0))/20.0;
+				float radius = length(lens);
+				if (radius < 1.0) {
+					float glass = 1.0-smoothstep(.78,.86,radius);
+					vec2 cell = fract(lens*1.95+.5)-.5;
+					float emitter = max(0.0,1.0-dot(cell,cell)*5.0);
+					float detail_weight = 1.0-smoothstep(.14,.55,(abs(dx.x)+abs(dy.x))*54.0);
+					float diode = mix(.29,emitter*emitter,detail_weight);
+					float rim = smoothstep(.87,.91,radius)*(1.0-smoothstep(.92,.97,radius));
+					vec3 rgb = vec3(.09,.11,.14)+vec3(.5*rim);
+					rgb += glass*vec3(.78,.88,1.0)*(.15+.45*diode+.22*max(0.0,-lens.y));
+					ALBEDO = OUTPUT_IS_SRGB ? rgb : rgb*rgb;
+					ROUGHNESS = .24;
+					METALLIC = .55*(1.0-glass);
+					NORMAL_MAP_DEPTH = .0;
+					EMISSION = vec3(.88,.95,1.0)*glass*max(0.0,front_beam-3.0)*(.45+diode);
+				}
+			} else if (local.z > .014 && local.z < .048) {
+				float across = abs(face.x-280.0);
+				float rise = (across-180.0)*.12;
+				vec2 optic = vec2(across-188.0,face.y-482.0+rise)/vec2(16.0,13.0);
+				float focus = max(0.0,1.0-dot(optic,optic));
+				float strip = 1.0-smoothstep(1.0,2.7,abs(face.y-498.0+rise));
+				strip *= 1.0-smoothstep(25.0,29.0,abs(across-177.0));
+				EMISSION = vec3(1.0,.95,.85)*front_beam*(focus*.75+strip*.22);
+				vec2 signal_uv = vec2(across-163.0,face.y-530.0+rise)/vec2(23.0,7.0);
+				if (lamps.z*side > 0.0) {
+					EMISSION += vec3(2.6,.68,.018)*(1.0-smoothstep(.64,1.0,length(signal_uv)));
+				}
+			}
 		}
 	} else if (medical_van) {
 		vec3 point = origin + local * span;

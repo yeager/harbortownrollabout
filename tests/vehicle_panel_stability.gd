@@ -78,7 +78,7 @@ func run() -> void:
 					printerr("Panel changed on ", key, " view ", i, " repeat ", repeat)
 					quit(1)
 					return
-		if key == "redg9" and not await check_pumper(camera, finish, center):
+		if key in ["redg9", "redx9"] and not await check_truck_lamps(camera, finish, center, key):
 			quit(1)
 			return
 		print(key, " matched in all five fixed views")
@@ -86,7 +86,7 @@ func run() -> void:
 	quit()
 
 
-func check_pumper(camera: Camera3D, finish: ShaderMaterial, center: Vector3) -> bool:
+func check_truck_lamps(camera: Camera3D, finish: ShaderMaterial, center: Vector3, key: String) -> bool:
 	camera.set_orthogonal(4.0, .01, 40)
 	camera.look_at_from_position(center + Vector3.FORWARD * 14.0, center)
 	# Sample the housings in the 960 x 760 frontal elevation, independent of shader uniforms.
@@ -110,13 +110,24 @@ func check_pumper(camera: Camera3D, finish: ShaderMaterial, center: Vector3) -> 
 				[320 if side == 1 else 634,395,state.y == side],
 				[outer,430,flash], [inner,430,false], [outer,465,state.z > 0], [inner,465,state.z > 3],
 			]
+			if key == "redx9":
+				# The auxiliary rail is offset. Sample both reflectors on each side.
+				samples = [
+					[325 if side == 1 else 630,207,flash], [480,207,false],
+					[317 if side == 1 else 643,602,state.y == side],
+					[292 if side == 1 else 668,551,state.z > 0],
+					[302 if side == 1 else 658,568,state.z > 0],
+					[398 if side == 1 else 540,547,state.z > 3],
+					[444 if side == 1 else 489,547,state.z > 3],
+					[421,547,false],
+				]
 			for sample in samples:
 				var idle := off.get_pixel(sample[0],sample[1])
 				var lit := image.get_pixel(sample[0],sample[1])
 				var gain := maxf(lit.r-idle.r, maxf(lit.g-idle.g, lit.b-idle.b))
 				if (sample[2] and gain < .08) or (not sample[2] and absf(gain) > .01):
-					printerr("Incorrect pumper lamp at ", sample, " for ", state, " gain ", gain)
+					printerr("Incorrect ", key, " lamp at ", sample, " for ", state, " gain ", gain)
 					return false
 	camera.set_perspective(42, .05, 4000)
-	print("Verified pumper roof, warning, indicator and beam circuits")
+	print("Verified ", key, " warning, indicator and beam circuits")
 	return true
