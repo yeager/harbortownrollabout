@@ -48,7 +48,7 @@ On the Ryzen 9 9950X3D Linux workstation, run `tools/run_local_x3d.sh` from the 
 
 To use a local development build with this launcher, put the full 40-character Godot NG commit hash in `$XDG_CONFIG_HOME/harbortown/godot-ng-revision` (default `~/.config/harbortown/godot-ng-revision`) and put the matching `godot-ng` on PATH. The launcher checks the nine-character revision reported by the binary. The environment variable `HARBORTOWN_ENGINE_REVISION` overrides the file. Use `HARBORTOWN_ENGINE_REVISION="" tools/run_local_x3d.sh` to run the pinned `godot-4.8` instead. Export templates and the release lock stay unchanged.
 
-The Linux source launcher uses the [fitted Tripo vehicles](docs/model-reviews/local-bodies.md) in `vehicle_bodies/` when run without arguments. Use `HARBORTOWN_VEHICLE_BODIES="" tools/run_local_x3d.sh` for the stock fleet. To load the fitted models with the pinned editor executable directly, run `HARBORTOWN_VEHICLE_BODIES="$PWD/vehicle_bodies" godot-4.8 --path .` from the checkout. Packaged games retain the stock fleet.
+Normal game launches and exports use the [fitted Tripo vehicles](docs/model-reviews/local-bodies.md). The original rigs still supply driving controls and serve as fallbacks. For a stock comparison from source, run `HARBORTOWN_VEHICLE_BODIES="" tools/run_local_x3d.sh`.
 
 The Apple Silicon package requires macOS 13 or later; the Intel package requires macOS 11 or later. Both use ad-hoc signing.
 

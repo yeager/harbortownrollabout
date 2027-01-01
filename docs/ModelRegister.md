@@ -1,6 +1,6 @@
 # Runtime mesh source register
 
-353 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
+354 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
 
 ## Characters (32)
 
@@ -39,7 +39,7 @@
 | [UpperSleeve.obj](<../characters/UpperSleeve.obj>) | 768 | — | — |
 | [commuter.glb](<../characters/commuter.glb>) | 24,472 | 1 | 3 |
 
-## Environment (114)
+## Environment (115)
 
 | Source | Triangles | Materials | Images |
 | --- | ---: | ---: | ---: |
@@ -113,6 +113,7 @@
 | [refuse_lid.obj](<../environment/refuse_lid.obj>) | 174 | — | — |
 | [refuse_lip.obj](<../environment/refuse_lip.obj>) | 60 | — | — |
 | [refuse_rim.obj](<../environment/refuse_rim.obj>) | 112 | — | — |
+| [refuse_tub.obj](<../environment/refuse_tub.obj>) | 284 | — | — |
 | [road_grader_console.glb](<../environment/road_grader_console.glb>) | 220 | 1 | 0 |
 | [road_grader_engine_hood.glb](<../environment/road_grader_engine_hood.glb>) | 812 | 1 | 0 |
 | [road_grader_mirrors.glb](<../environment/road_grader_mirrors.glb>) | 56 | 1 | 0 |

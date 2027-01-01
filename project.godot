@@ -30,6 +30,9 @@ window/stretch/aspect="expand"
 window/vsync/vsync_mode=0
 window/handheld/orientation=0
 
+[editor_plugins]
+enabled=PackedStringArray("res://addons/fleet/plugin.cfg")
+
 [rendering]
 ; Safe threading avoids the observed local Vulkan startup error loop.
 driver/threads/thread_model=1

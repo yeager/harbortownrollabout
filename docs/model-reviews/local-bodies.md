@@ -1,8 +1,18 @@
 # Local Tripo vehicle review
 
-The Linux source launcher uses the reviewed runtime models and menu portraits in [vehicle_bodies](../../vehicle_bodies) on a normal launch. Set `HARBORTOWN_VEHICLE_BODIES` to an absolute directory to test a different set, or to an empty string to disable it. Explicit command lines and tests opt in through that variable. The directory uses `.gdignore` because the runtime decodes the files directly. Exported games keep the stock models. Original downloads, private project links and working files stay outside Git.
+Normal source launches and exported games use the reviewed models and portraits in [vehicle_bodies](../../vehicle_bodies). In the editor build, set `HARBORTOWN_VEHICLE_BODIES` to an absolute directory to test a different set, or to an empty string for stock vehicles. Standalone scripts opt in explicitly. Exported games ignore this environment variable. Original downloads, private project links and working files stay outside Git.
 
 The 51 game-ready Tripo models comprise 44 road bodies shared across 45 choices, two helicopter bodies, the combine and four museum aircraft. The 45 road portraits include a separate police SUV view. The conversion retains generated-content provenance and uses generic node names in place of source UUIDs. The roadside carrier and museum twin had non-unit vertex normals. After normalization, the Khronos validator reported zero errors across the original 48 models. For 41 of those models it warns that the renderer generates tangents for the normal maps. Check shading again before changing rendering backends.
+
+## Fitted fleet exports
+
+The runtime loads GLB and PNG bytes directly. Keep the directory excluded from automatic resource imports with `.gdignore`. The [export plugin](../../addons/fleet/plugin.gd) includes only the paths in the [catalog](../../scripts/vehicle_body_catalog.gd). The civilian and patrol cards share the X5 mesh and use different portraits. Existing IDs and mechanical rigs stay in place. The catalog adds approximately 534 MiB to a full pack.
+
+On Linux, run `tests/vehicle_body_catalog.gd` to check the required files. Run `tests/vehicle_gallery_drive.gd -- --local-bodies` with `HARBORTOWN_VEHICLE_BODIES=res://vehicle_bodies` to exercise the same paths used by exports. Use fresh XDG directories per run.
+
+[Linux debug export](../verification/fitted-linux.jpg) with the pinned 26443087b build and Compatibility renderer at 960 × 760. The pack audit validated 5,294 entries and counted 96 catalog files. A separate minimal export decoded all 51 GLBs and 45 PNGs. With an empty environment override the exported game still selected the fitted police SUV, displayed the alternate body selector and showed the fitted exterior on the road. This check covers Linux only.
+
+The 28-card driving check ran on Linux with 28e967b39 in two batches of 28 and 17 choices after a single run reached the memory reserve on exit. All 45 choices started, moved, steered, braked and reversed. Both batches checked 22 parked bodies. The catalog check verified raw file headers. The inventory includes 44 unique road meshes because the two SUV variants share one.
 
 ## Replacement cards
 
@@ -85,7 +95,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 
 ### Tripo aircraft
 
-[Installed comparison](../verification/aviation-tripo.jpg) in the source game on Linux. Use the normal local launcher. Each fitted airframe replaces its entire stock exhibit independently. The procedural version remains available for absent assets and export builds. The existing fitted Mosquito stays in place. The other six aircraft retain their original displays.
+[Installed comparison](../verification/aviation-tripo.jpg) in the source game on Linux. Use the normal local launcher. Each fitted airframe replaces its entire stock exhibit independently. The procedural version remains available for absent assets. The existing fitted Mosquito stays in place. The other six aircraft retain their original displays.
 
 | Source export | Reference for span × height × length in metres | Triangles |
 | --- | --- | ---: |

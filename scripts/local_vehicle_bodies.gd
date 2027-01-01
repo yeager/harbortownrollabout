@@ -20,16 +20,9 @@ const FITS := {
 	"truck2": Vector3(1930.0/2187.0, 1545.0/1650.0, 2794.0/2980.0),
 }
 # Use the first installed pair on each card. Without a local pair, keep the host.
-const BODIES := {
-	61: ["response"],
-	0: ["medkl"], 2: ["fire", "redg9", "redx9"], 3: ["x5", "touring"],
-	6: ["e30", "yellow"], 8: ["orange", "turboj"], 9: ["graphite", "pearl"], 12: ["patrol", "x5"], 13: ["wing", "bluewing", "citrine"],
-	15: ["roadster"], 17: ["monsterst"], 18: ["farmcab"], 21: ["gtpy", "rtea"], 27: ["rallyec"],
-	7: ["car1w", "silverm"], 19: ["classs"], 81: ["muscleb", "muscleh", "blower", "closedhood", "stripes"], 82: ["truck2"],
-	24: ["refusev"], 26: ["crew"], 53: ["vanp", "vang"],
-	30: ["wagon"], 36: ["fireiq"], 39: ["tridem"], 45: ["sun"], 69: ["hatch"], 72: ["slate", "executive"], 84: ["red"],
-}
-var folder := OS.get_environment("HARBORTOWN_VEHICLE_BODIES") if OS.has_feature("editor") else ""
+const Catalog := preload("res://scripts/vehicle_body_catalog.gd")
+const BODIES := Catalog.BODIES
+var folder := Catalog.directory()
 # Rear elevations mapped to an 800 x 600 frame around the mesh bounds.
 # Centreline shift in pixels, then brake, indicator and reverse rectangles.
 # Each rectangle gives distance from the centreline, Y from top and half extents.
@@ -204,7 +197,7 @@ func configure(tile: Button, id: int) -> void:
 		var picture := tile.icon
 		if not key.is_empty():
 			var base := folder.path_join(key)
-			var preview := base + ("-patrol.png" if id == 12 and key == "x5" else ".png")
+			var preview := folder.path_join(Catalog.preview(id, key))
 			if not FileAccess.file_exists(base + ".glb") or not FileAccess.file_exists(preview):
 				continue
 			var image := Image.load_from_file(preview)
