@@ -1,5 +1,9 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Share identical meshes in eleven vehicle models](test-reviews/vehicle-mesh-sharing-20270101.md). Files shrank from 56.2 to 40.3 MB and loaded mesh data from 39.3 to 29.2 MB with matching renders. Draw calls are unchanged.
+- [ ] Apply `tools/dedupe_glb_meshes.py` to the remaining vehicle models one import script at a time, comparing renders, and measure GPU memory on the workstation.
+- [x] [Reject soil render priority 1](test-reviews/draw-order-and-small-part-trials-20270101.md#soil-render-priority-rejected). Nine sites showed no consistent gain and both winter views were slower.
+- [ ] [Test skipping sub-pixel instances in Godot NG](test-reviews/draw-order-and-small-part-trials-20270101.md#engine-skip-instances-below-a-projected-size-candidate-unpublished) on a driving route with a real GPU. Software CPU time fell 9–15% at 0.5 px with at most seven changed pixels.
 - [x] [Cull hidden geometry behind the quay kitchen](test-reviews/quay-coverage.md#ground-floor-kitchen). Check the dining room and camera entry, then time both approaches after warmup.
 - [x] [Match the city bus seat weave and shell grain](model-reviews/early-fleet.md#city-bus-upholstery). Test the two parked shell groups and compare fixed day and night views.
 - [x] [Clear the city bus rear wall and raise the aisle grips](model-reviews/early-fleet.md#city-bus-passenger-seating). Verify four separate rear seats and all ten grips on both buses.
