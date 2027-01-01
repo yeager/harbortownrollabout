@@ -29,6 +29,7 @@ func run() -> void:
 		Engine.time_scale = 0
 	var game = load("res://main.tscn").instantiate()
 	game.traffic_occupant_random.seed = 74
+	game.retain_ambulance_trim_sources = true
 	root.add_child(game)
 	game._start_game()
 	game.set_process(false)

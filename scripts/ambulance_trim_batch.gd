@@ -47,7 +47,7 @@ const BATCH_NAME := "Ambulance fixed exterior trim"
 static func is_patient_fitting(part: MeshInstance3D) -> bool:
 	return part.name == INTERIOR_NAME or String(part.name).get_slice(".", 0).get_slice("_", 0) in HARDWARE
 
-static func build(model: Node3D) -> int:
+static func build(model: Node3D, retain_sources := false) -> int:
 	var assembly := model.get_node_or_null("Ambulans | Pickup 9310") as Node3D
 	if assembly == null or assembly.has_node(BATCH_NAME) or assembly.has_node(INTERIOR_NAME):
 		return 0
@@ -86,10 +86,10 @@ static func build(model: Node3D) -> int:
 		if not target.has(finish):
 			target[finish] = []
 		target[finish].append(part)
-	var count := _merge(assembly, groups, BATCH_NAME, GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
-	return count + _merge(assembly, interior, INTERIOR_NAME, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	var count := _merge(assembly, groups, BATCH_NAME, GeometryInstance3D.SHADOW_CASTING_SETTING_ON, retain_sources)
+	return count + _merge(assembly, interior, INTERIOR_NAME, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, retain_sources)
 
-static func _merge(assembly: Node3D, groups: Dictionary, label: String, shadows: GeometryInstance3D.ShadowCastingSetting) -> int:
+static func _merge(assembly: Node3D, groups: Dictionary, label: String, shadows: GeometryInstance3D.ShadowCastingSetting, retain_sources: bool) -> int:
 	var originals: Array[MeshInstance3D] = []
 	var repeated := {}
 	for finish in groups:
@@ -112,9 +112,13 @@ static func _merge(assembly: Node3D, groups: Dictionary, label: String, shadows:
 	batch.cast_shadow = shadows
 	batch.mesh = merged
 	assembly.add_child(batch)
-	# Preserve node names and transforms for inspection and existing lookups.
+	# Layer masks do not stop transform notifications on a moving body.
+	# Wheel pivots and the comparison profiler still inspect the source nodes.
 	for part in originals:
-		part.layers = 0
+		if retain_sources:
+			part.layers = 0
+		else:
+			part.free()
 	return originals.size()
 
 # Run after rigging so the bolts rotate with their own hub, never the caliper.
@@ -132,4 +136,4 @@ static func group_bolts(pivot: Node3D) -> int:
 		if not groups.has(finish):
 			groups[finish] = []
 		groups[finish].append(part)
-	return _merge(pivot, groups, BOLT_NAME, GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+	return _merge(pivot, groups, BOLT_NAME, GeometryInstance3D.SHADOW_CASTING_SETTING_ON, true)

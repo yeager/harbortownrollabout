@@ -12,7 +12,7 @@ func _initialize() -> void:
 		var size := number.get_aabb().size
 		assert(size.x > .48 and size.z > .08 and size.y < .0001, "Expected flat unit number")
 		assert(number.mesh.surface_get_array_index_len(0) <= 1200, "Unit number exceeds 400 triangles")
-	var count := Trim.build(model)
+	var count := Trim.build(model, true)
 	var body := model.get_node("Ambulans | Pickup 9310")
 	var batch := body.get_node(Trim.INTERIOR_NAME) as MeshInstance3D
 	var expected := PackedVector3Array()
@@ -74,6 +74,24 @@ func _initialize() -> void:
 		by_finish.erase(finish)
 	valid = valid and grouped_exterior == 166 and by_finish.is_empty()
 	print("Exterior parts ", grouped_exterior, " vertices ", corners, " match ", valid)
+	var live := preload("res://vehicles/ambulance.glb").instantiate()
+	var live_body := live.get_node("Ambulans | Pickup 9310")
+	valid = valid and Trim.build(live) == count and Trim.build(live) == 0
+	valid = valid and live_body.get_child_count() == body.get_child_count() - count
+	for child in body.get_children():
+		var counterpart := live_body.get_node_or_null(NodePath(child.name))
+		if child is MeshInstance3D and child.layers == 0:
+			valid = valid and counterpart == null
+		else:
+			valid = valid and counterpart != null
+	for merged in [batch, exterior]:
+		var result := live_body.get_node(NodePath(merged.name)) as MeshInstance3D
+		valid = valid and result.mesh.get_surface_count() == merged.mesh.get_surface_count()
+		for i in merged.mesh.get_surface_count():
+			valid = valid and result.mesh.surface_get_arrays(i) == merged.mesh.surface_get_arrays(i)
+			valid = valid and result.get_active_material(i) == merged.get_active_material(i)
+	print("Fixed sources removed with identical surfaces ", valid)
+	live.free()
 	model.free()
 	quit(0 if valid else 1)
 

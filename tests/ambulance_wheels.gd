@@ -12,9 +12,11 @@ func run() -> void:
 	game.set_process(false)
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
+	_check_body(game.vehicle_model)
 	var sets := [game.player_wheels]
 	for item in game.traffic_data:
 		if item.model.scene_file_path == game.VEHICLE_SCENES_ALL[0]:
+			_check_body(item.model)
 			sets.append(item.wheels)
 	assert(sets.size() >= 2)
 	var max_error := 0.0
@@ -50,3 +52,10 @@ func run() -> void:
 		return
 	print("Verified rolling bolts and fixed calipers on ", sets.size(), " ambulances")
 	game._finish_quit(false, 0)
+
+func _check_body(model: Node3D) -> void:
+	var body := model.get_node("Ambulans | Pickup 9310")
+	assert(body.has_node(Trim.BATCH_NAME) and body.has_node(Trim.INTERIOR_NAME))
+	for part in body.get_children():
+		if part is MeshInstance3D:
+			assert(part.layers != 0, "Hidden fixed source still moving with the ambulance: " + str(part.name))

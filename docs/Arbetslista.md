@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Remove duplicate fixed fittings from moving ambulances](test-reviews/ambulance-moving-trim.md) and check both moving bodies, the drive replay and six camera views.
 - [x] [Remove Lotten’s duplicate fixed fittings](test-reviews/berthed-boat-writes.md#fixed-ferry-fittings) after verifying the combined geometry and timing the moving hull.
 - [x] [Fit Lotten’s rescue rings](model-reviews/lotten-lifebuoys.md) to their pins and check the perimeter lines on both sides.
 - [ ] Review Lotten’s upper deck rescue equipment and compare the side fittings with closer photographs.

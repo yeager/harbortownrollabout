@@ -2305,6 +2305,8 @@ func _sync_flight_audio() -> void:
 
 ## Optional development probe, assigned by a diagnostic harness only.
 var update_phase_probe: RefCounted
+## Keep both sets of fittings only during side-by-side trim profiling.
+var retain_ambulance_trim_sources := false
 
 func _process(delta: float) -> void:
 	if not local_bodies.selected.is_empty() and parked_cars.size() == VEHICLE_SCENES_ALL.size():
@@ -24015,7 +24017,7 @@ func _spawn_traffic(scene_path: String, x: float, lane_z: float, direction: floa
 	if not is_bicycle and scene_path != VEHICLE_SCENES_ALL[PUCH_DAKOTA]:
 		_add_traffic_occupants(model, scene_path)
 	if scene_path == VEHICLE_SCENES_ALL[0]:
-		preload("res://scripts/ambulance_trim_batch.gd").build(model)
+		preload("res://scripts/ambulance_trim_batch.gd").build(model, retain_ambulance_trim_sources)
 	if not is_bicycle:
 		var beam_origins: Array[Vector3] = []
 		if is_bus:
@@ -32726,7 +32728,7 @@ func _load_vehicle_model() -> void:
 	_fit_player_blue_spills()
 	_update_emergency_lights()
 	if vehicle_index == 0:
-		preload("res://scripts/ambulance_trim_batch.gd").build(vehicle_model)
+		preload("res://scripts/ambulance_trim_batch.gd").build(vehicle_model, retain_ambulance_trim_sources)
 	elif vehicle_index == VOVLO_434:
 		_batch_hatchback_trim()
 	if vehicle_index == DUMPER:
