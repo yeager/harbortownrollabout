@@ -1,0 +1,3 @@
+# Padded sun visor in metres, centred around its mounting plane.
+# bob eval --out visor.obj tools/turbo_visor.pipe
+Visor = extrude2d([(-.201,-.055),(.201,-.055),(.195,.055),(-.195,.055)] | fillet2d(.017),-.007,.007) | bevel(horizontal,.004,3) | smooth(55)

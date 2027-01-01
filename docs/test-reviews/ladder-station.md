@@ -166,3 +166,14 @@ Repeat the [sports sedan approach](sedan-station-route.md#controlled-replay) wit
 | 310 | 8,168 → 8,079 | 1,248,757 → 1,250,588 | 182.82 → 192.06 | 186.56 → 205.98 |
 
 OpenCV found five of six road pairs identical at indices 19, 31 and 47. Two pixels differed by at most two channel levels in the other pair. The station wall obscures much of the ladder from the road. An unobstructed side view saved 108 draws and matched exactly at noon and midnight. Exclude the camera inside the wall. Replacement views along the ladder from both ends with stock vehicles matched exactly in all four day and night comparisons and saved 119–131 draws. The larger group bounds submitted more primitives on approach. Neither section showed a wall-time improvement. These software timings cannot establish Radeon or Windows performance.
+
+### Radeon follow-up
+
+When GPU utilisation fell to zero, repeat with the integrated Radeon on the same local build. Build the two groups after scene setup. Replay every pose at the two stops with 16 settling and 32 measured frames per block. Exclude two capture blocks, then run ABBA BAAB twice and invert the order in a fresh process. Both processes replayed the same transform trace and matched the software image comparisons within each pair.
+
+| End step | Wall ms A → B | Reverse wall ms A → B | GPU ms A → B | Reverse GPU ms A → B |
+| --- | ---: | ---: | ---: | ---: |
+| 250 | 26.46 → 24.47 | 26.20 → 28.32 | 18.91 → 18.63 | 19.34 → 21.14 |
+| 310 | 28.74 → 26.67 | 37.06 → 38.61 | 21.26 → 19.24 | 21.24 → 22.45 |
+
+The machine became busy again during the experiment. Another graphics process was running by the reverse trial and GPU utilisation reached 100%. The timing advantage changed sign in both segments. Keep the candidate out of the game pending a quieter test.

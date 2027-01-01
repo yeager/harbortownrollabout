@@ -52,6 +52,22 @@ def check_car(path, carpet_name):
     mesh.free()
     print("Upper canopy seam closed.")
 
+    trim = objects["Turbo fitted headliner"]
+    liner = tree(trim, trim.matrix_world)
+    assert not liner.overlap(tree(canopy, canopy.matrix_world)), "Trim breaks through roof"
+    for name in ("Turbo windscreen rubber seal", "Turbo rear window rubber seal",
+                 "Turbo side window anodized frame left", "Turbo side window anodized frame right"):
+        seal = objects[name]
+        assert liner.overlap(tree(seal, seal.matrix_world)), f"Lining detached from {name}"
+    for x in (-.34, 0., .34):
+        for y in (-.35, 0., .35):
+            assert liner.ray_cast((x, y, 1.), (0, 0, 1))[0] is not None, "Open roof"
+        for z in (.94, 1., 1.06):
+            for direction in (-1, 1):
+                assert liner.ray_cast((x, 0, z), (0, direction, 0))[0] is None, "Blocked end window"
+                assert liner.ray_cast((0, x, z), (direction, 0, 0))[0] is None, "Blocked side window"
+    print("Roof lined to all four seals with clear sightlines.")
+
 
 def check_pillar_ends(objects):
     canopy = objects["Curved roof and glazing"]

@@ -64,7 +64,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Street sweeper | 70 | 70 | 70 | 60 | 65 | 65 | **60/100** | 40 | [Road ID 43](model-reviews/north-fleet.md#sweeper-enamel) |
 | Vintage car | 75 | 75 | 75 | 60 | 65 | 60 | **60/100** | 40 | [Touring benches](model-reviews/north-fleet.md#touring-benches) |
 | Supercar | 70 | 70 | 70 | 60 | 65 | 60 | **60/100** | 40 | [Track supercar](model-reviews/north-fleet.md#track-supercar) |
-| Classic sports car | 65 | 70 | 75 | 60 | 60 | 70 | **60/100** | 40 | [Classic sports car enamel](model-reviews/east-fleet.md#classic-sports-car-enamel) and [instruments](model-reviews/east-fleet.md#classic-sports-car-instruments) |
+| Classic sports car | 65 | 70 | 75 | 65 | 65 | 70 | **65/100** | 35 | [Classic sports car enamel](model-reviews/east-fleet.md#classic-sports-car-enamel), [headliner](model-reviews/east-fleet.md#classic-sports-car-headliner) and [instruments](model-reviews/east-fleet.md#classic-sports-car-instruments) |
 | Off-road vehicle | 70 | 70 | 65 | 60 | 65 | 60 | **60/100** | 40 | [Road ID 47](model-reviews/east-fleet.md#off-road-wheels) |
 | Grand tourer | 65 | 65 | 70 | 60 | 60 | 60 | **60/100** | 40 | [Roof and shoulders](model-reviews/east-fleet.md#grand-tourer-roof-and-shoulders) |
 | Motorhome | 65 | 65 | 65 | 60 | 60 | 65 | **60/100** | 40 | [Road ID 49](model-reviews/east-fleet.md#motorhome-roof-transition) |
@@ -292,7 +292,7 @@ All 105 gallery slots have a provisional six-axis review. Links in the final col
 | 44 | Street sweeper | Road ID 43 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 45 | Vintage car | Road ID 44 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 46 | Supercar | Road ID 45 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 47 | Classic sports car | Road ID 46 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 47 | Classic sports car | Road ID 46 | [Provisional 65/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 48 | Off-road vehicle | Road ID 47 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 49 | Grand tourer | Road ID 48 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 50 | Motorhome | Road ID 49 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |

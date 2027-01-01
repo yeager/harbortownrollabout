@@ -1289,12 +1289,100 @@ def turbo_front(model):
     v.profile_loft("Turbo front rubber valance",sections,v.DARK,model.root,unwrap=True)
 
 
+def turbo_headliner(m, canopy, openings):
+    """Unroll the canopy around the belt line and cut out the four window seals."""
+    import subprocess
+    import tempfile
+    from mathutils import Vector, geometry
+    from build_camping_models import unwrap_body
+
+    def flat(p):
+        return Vector((math.atan2(p.x, p.z - .68), p.y))
+
+    points, loops = [], []
+    for seal in openings:
+        loops.append(list(range(len(points), len(points) + len(seal))))
+        points.extend(flat(p) for p in seal)
+        # Blender classifies only counterclockwise face loops as openings.
+        ring = loops[-1]
+        if sum(points[a].cross(points[b]) for a, b in zip(ring, ring[1:] + ring[:1])) < 0:
+            ring.reverse()
+    # Follow the stamped roof creases and stop the side trim inside the door cards.
+    for vertex in canopy.data.vertices:
+        point = flat(vertex.co)
+        if abs(point.x) < 1.43 and -.949 < point.y < 1.22:
+            points.append(point)
+    boundary = [(1.43, -.949), (1.43, 1.22), (-1.43, 1.22), (-1.43, -.949)]
+    rim = len(points)
+    points.extend(map(Vector, boundary))
+    edges = [(rim + i, rim + (i + 1) % 4) for i in range(4)]
+    coords, _, faces, _, _, owners = geometry.delaunay_2d_cdt(points, edges, loops, 1, .00001)
+    vertices = []
+    for angle, y in coords:
+        normal = Vector((math.sin(angle), 0, math.cos(angle)))
+        hit, surface, outward, _ = canopy.ray_cast(Vector((0, y, .68)) + normal * 2, -normal)
+        if not hit:
+            raise ValueError(f"Missing headliner support at {angle}, {y}")
+        # Allow extra clearance where the rear quarters roll into the deck.
+        inset = .0055 + .009 * min(1., max(0., (y - 1.02) / .13))
+        vertices.append(surface - outward * inset)
+    mesh = bpy.data.meshes.new("Turbo fitted headliner")
+    mesh.from_pydata(vertices, [], [face for face, owner in zip(faces, owners) if not owner])
+    liner = bpy.data.objects.new(mesh.name, mesh)
+    bpy.context.collection.objects.link(liner)
+    liner.parent = m.root
+    mesh.materials.append(v.material("Turbo charcoal fabric headliner", (.032, .030, .029), 0, .86))
+    for face in mesh.polygons:
+        face.use_smooth = True
+    unwrap_body(liner)
+
+    with tempfile.TemporaryDirectory() as folder:
+        visor_path = Path(folder) / "visor.obj"
+        subprocess.run(["bob", "eval", "--out", str(visor_path),
+                        str(Path(__file__).with_name("turbo_visor.pipe"))], check=True)
+        bpy.ops.wm.obj_import(filepath=str(visor_path), forward_axis="Y", up_axis="Z")
+    visor = bpy.context.object
+    visor.name = "Turbo padded sun visor"
+    visor.parent = m.root
+    visor.data.materials.clear()
+    visor.data.materials.append(v.material("Turbo visor vinyl", (.021, .020, .019), 0, .61))
+    unwrap_body(visor)
+    # Bend the padded panels to the roof and seat their clips against the lining.
+    def ceiling(x, y):
+        hit, point, _, _ = liner.ray_cast((x, y, 1.), (0, 0, 1))
+        if not hit:
+            raise ValueError("Sun visor misses the roof lining")
+        return point.z
+
+    for vert in visor.data.vertices:
+        vert.co.x += .244
+        vert.co.y -= .396
+        vert.co.z += ceiling(vert.co.x, vert.co.y) - .014
+    visor.data.update()
+    passenger = visor.copy()
+    bpy.context.collection.objects.link(passenger)
+    passenger.scale.x = -1
+    pieces = [visor, passenger]
+    for side in (-1, 1):
+        for x in (.081, .397):
+            mount = (side * x, -.436, ceiling(side * x, -.436) - .013)
+            pieces.append(m.box("Visor retaining clip", mount, (.016, .014, .029),
+                                visor.data.materials[0], .003))
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in [liner] + pieces:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = liner
+    bpy.ops.object.join()
+
+
 def turbo_glazing_trim(m, canopy):
     from build_camping_models import unwrap_body
     from mathutils import Vector
 
     rubber = v.material("Window seal rubber",(.018,.021,.022),.05,.51)
     anodized = v.material("Black anodized window trim",(.037,.042,.044),.43,.34)
+
+    openings = []
 
     def fitted_strip(name, corners, ray, direction, radius, finish, closed=True):
         stations = []
@@ -1313,6 +1401,8 @@ def turbo_glazing_trim(m, canopy):
             if not hit:
                 raise ValueError(f"{name} misses canopy at the final station")
             stations.append(point+normal*radius*.23)
+        if closed:
+            openings.append(stations)
         v.pipe(name, stations, radius, finish, m.root)
         strip = bpy.data.objects[name]
         strip.data.bevel_resolution = 1
@@ -1342,6 +1432,8 @@ def turbo_glazing_trim(m, canopy):
                      side_ray,(-side,0,0),.010,anodized)
         fitted_strip(f"Turbo side window divider {side_label}",[(.357,.798),(.329,1.155)],
                      side_ray,(-side,0,0),.012,rubber,closed=False)
+
+    turbo_headliner(m, canopy, openings)
 
 
 def turbo_wipers(model, canopy):

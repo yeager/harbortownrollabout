@@ -36,8 +36,11 @@ func run() -> void:
 		var car: Node3D = game.ambulance
 		var head := bounds(car, rider.get_node("Face")).merge(bounds(car, rider.get_node("Hair")))
 		var roof := game.vehicle_model.find_child("Curved roof and glazing",true,false) as MeshInstance3D
+		var liner := game.vehicle_model.find_child("Turbo fitted headliner",true,false) as MeshInstance3D
+		assert(roof.global_transform.is_equal_approx(liner.global_transform))
 		var roof_height := INF
 		var faces := roof.mesh.get_faces()
+		faces.append_array(liner.mesh.get_faces())
 		for point in [head.get_center(), head.get_center() + Vector3(.06,0,.06), head.get_center() + Vector3(-.06,0,.06)]:
 			var start := roof.to_local(car.to_global(Vector3(point.x,head.end.y,point.z)))
 			var end := roof.to_local(car.to_global(Vector3(point.x,1.4,point.z)))
@@ -68,6 +71,7 @@ func run() -> void:
 		quit(1)
 		return
 	print("PASS: Two compact rear seats")
+	check_driver(game)
 	check_instruments(game)
 	game._change_mission_vehicle(game.TAXI)
 	game._load_vehicle_model()
@@ -114,6 +118,48 @@ func check_instruments(game) -> void:
 	assert(absf(angle_difference(cluster.hour.rotation.z, deg_to_rad(45))) < .001)
 	assert(absf(angle_difference(cluster.minute.rotation.z, PI)) < .001)
 	print("Verified speed limits, reverse, load response and the 13:30 clock.")
+
+func check_driver(game) -> void:
+	var liner := game.vehicle_model.find_child("Turbo fitted headliner",true,false) as MeshInstance3D
+	var faces := liner.mesh.get_faces()
+	var wheel: Node3D = game.cabin_wheel
+	var original: bool = game.play_as_alma
+	for alma in [false, true]:
+		game.play_as_alma = alma
+		game._apply_player_appearance()
+		game._refresh_ui()
+		var driver: Node3D = game.road_driver
+		assert(driver.is_visible_in_tree())
+		var head := bounds(liner, driver.get_node("Face"))
+		for part: MeshInstance3D in driver.find_children("*","MeshInstance3D",true,false):
+			if part.is_visible_in_tree() and bounds(liner, part).end.y > head.end.y:
+				head = head.merge(bounds(liner, part))
+		var gap := INF
+		for x in [-.05, 0., .05]:
+			for z in [-.05, 0., .05]:
+				var start := head.get_center() + Vector3(x,0,z)
+				var ceiling := INF
+				for i in range(0, faces.size(), 3):
+					var hit: Variant = Geometry3D.segment_intersects_triangle(start,start + Vector3.UP,faces[i],faces[i+1],faces[i+2])
+					if hit != null:
+						ceiling = minf(ceiling, hit.y)
+				assert(is_finite(ceiling))
+				gap = minf(gap, ceiling - head.end.y)
+		print("Driver ",alma," headroom ",gap)
+		assert(gap > 0.)
+		var arms: Array = driver.get_meta("arms")
+		assert(arms.size() == 2)
+		for step in range(-10,11):
+			wheel.basis = game.cabin_wheel_rest_basis * Basis(game.cabin_wheel_axis, -step * .12)
+			game._pose_driver_arms(true)
+			for index in 2:
+				var hand: Node3D = arms[index].get_node("Hand")
+				var grip := wheel.to_global(Vector3.RIGHT * game.grip_radius * (-1 if index == 0 else 1))
+				assert(hand.to_global(game.PALM_GRIP).distance_to(grip) < .005)
+	wheel.basis = game.cabin_wheel_rest_basis
+	game.play_as_alma = original
+	game._apply_player_appearance()
+	game._refresh_ui()
 
 func bounds(car: Node3D, part: MeshInstance3D) -> AABB:
 	return (car.global_transform.affine_inverse() * part.global_transform) * part.get_aabb()

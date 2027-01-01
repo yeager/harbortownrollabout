@@ -12,7 +12,7 @@ func _initialize() -> void:
 	_check_enamel_vehicle(preload("res://vehicles/classic_estate.glb"), 125, 67)
 	_check_enamel_vehicle(preload("res://vehicles/electric_sedan.glb"), 148, 55)
 	_check_enamel_vehicle(preload("res://vehicles/sport_sedan.glb"), 160, 55)
-	_check_enamel_vehicle(preload("res://vehicles/porsje_911_turbo86.glb"), 121, 111)
+	_check_enamel_vehicle(preload("res://vehicles/porsje_911_turbo86.glb"), 121, 113)
 	_check_enamel_vehicle(preload("res://vehicles/city_bus.glb"), 275, 95)
 	_check_enamel_vehicle(preload("res://vehicles/rally_coupe.glb"), 700, 67)
 	_check_enamel_vehicle(preload("res://vehicles/ambulance.glb"), 269, 328)
