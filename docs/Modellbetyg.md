@@ -233,12 +233,12 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Teal, local Tripo resident](model-reviews/quay-tripo-standing.md#greeting-motion) | 75 | 65 | 75 | 65 | 65 | 75 | **65/100** |
 | [Lotten deckhand, local Tripo cast](model-reviews/quay-tripo-standing.md#lotten-upper-deck) | 75 | 75 | 75 | 65 | 65 | 60 | **60/100** |
 | [Outdoor hockey rink](model-reviews/ice-rink-20261223.md#slab-and-ice-materials) | 75 | 65 | 70 | 65 | 60 | 75 | **60/100** |
-| [Arcade and school bench](model-reviews/arcade-bench.md#oak-boards) | 75 | 65 | 70 | 60 | 65 | 70 | **60/100** |
+| [Arcade and school bench](model-reviews/arcade-bench.md#sawn-oak-ends) | 75 | 65 | 70 | 65 | 65 | 70 | **65/100** |
 | [Red shoe and sock](model-reviews/pedestrian-footwear.md#red-shoe-and-sock) | 65 | 70 | 75 | 65 | 65 | 70 | **65/100** |
 | [Street trainers](model-reviews/pedestrian-footwear.md#street-trainers) | 65 | 70 | 65 | 65 | 65 | 70 | **65/100** |
 | [Tram passenger trainers](model-reviews/tram-passengers.md#passenger-trainers) | 65 | 70 | 70 | 65 | 65 | 75 | **65/100** |
 | [Seated tram passengers](model-reviews/tram-passengers.md#seated-passengers) | 65 | 65 | 65 | 60 | 65 | 70 | **60/100** |
-| [Tram platform warning strips](model-reviews/tram-passengers.md#platform-warning-strips) | 70 | 65 | 60 | 60 | 65 | 70 | **60/100** |
+| [Tram platform warning strips](model-reviews/tram-passengers.md#yellow-tactile-panels) | 70 | 65 | 70 | 65 | 65 | 70 | **65/100** |
 | [Tram shelter bench](model-reviews/tram-bench-seat-20261219.md#anchored-frame) | 70 | 70 | 70 | 65 | 65 | 75 | **65/100** |
 
 ### Gallery entries in actual menu order

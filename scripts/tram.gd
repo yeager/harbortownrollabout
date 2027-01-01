@@ -790,16 +790,24 @@ func _ready() -> void:
 	studs.rings = 0
 	# The strip covers the entire underside of each stud.
 	studs.cap_bottom = false
-	studs.material = world._material(Color("#f3d67b"))
+	studs.material = world._material(Color("#ffdc52"), .59)
 	var tactile_pattern := MultiMesh.new()
 	tactile_pattern.transform_format = MultiMesh.TRANSFORM_3D
 	tactile_pattern.mesh = studs
 	const STUD_PITCH := .09
 	const STUD_PAIRS := int((PLATFORM_LENGTH - .28) / STUD_PITCH)
+	var first_stud := PLATFORM_START + .22
+	var warning := ShaderMaterial.new()
+	warning.shader = preload("res://environment/tram_warning.gdshader")
+	warning.set_shader_parameter("grit", preload("res://art/surfaces/mineral.png"))
+	warning.set_shader_parameter("grain_normal", preload("res://art/surfaces/fine_grain_normal.png"))
+	warning.set_shader_parameter("grain_roughness", preload("res://art/surfaces/fine_grain_rm.png"))
+	warning.set_shader_parameter("first_stud", first_stud - (PLATFORM_START + PLATFORM_END) * .5)
+	warning.set_shader_parameter("pitch", STUD_PITCH)
 	tactile_pattern.instance_count = STUD_PAIRS * 2
 	for i in STUD_PAIRS:
 		for row in 2:
-			var at := Vector3(1.65 + row * .08, .314, PLATFORM_START + .22 + i * STUD_PITCH)
+			var at := Vector3(1.65 + row * .08, .314, first_stud + i * STUD_PITCH)
 			tactile_pattern.set_instance_transform(i * 2 + row, Transform3D(Basis.IDENTITY, at))
 	var seam_positions := PackedVector3Array()
 	for seam in range(-4, 5):
@@ -877,8 +885,8 @@ func _ready() -> void:
 		var platform := world._make_box("Island platform", Vector3(2.55, .34, PLATFORM_LENGTH),
 			Vector3(2.81, .12, platform_mid), Color.WHITE, false, station) as MeshInstance3D
 		platform.material_override = platform_finish
-		world._make_box("Tactile strip",Vector3(.18,.019,PLATFORM_LENGTH-.2),Vector3(1.69,.299,platform_mid),Color("#edce73"),false,station)
-		world._make_box("Opposite tactile strip",Vector3(.18,.019,PLATFORM_LENGTH-.2),Vector3(3.92,.299,platform_mid),Color("#edce73"),false,station)
+		world._make_box("Tactile strip",Vector3(.18,.019,PLATFORM_LENGTH-.2),Vector3(1.69,.299,platform_mid),Color.WHITE,false,station,warning)
+		world._make_box("Opposite tactile strip",Vector3(.18,.019,PLATFORM_LENGTH-.2),Vector3(3.92,.299,platform_mid),Color.WHITE,false,station,warning)
 		var opposite_studs := MultiMeshInstance3D.new()
 		opposite_studs.multimesh = tactile_pattern
 		opposite_studs.position.x = 2.23

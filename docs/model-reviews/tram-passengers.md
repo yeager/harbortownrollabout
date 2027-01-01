@@ -14,7 +14,7 @@ The full-length startup test checks all 36 hand poses against the trouser meshes
 
 ![Two rows of studs beside the tram](../verification/tram-strip.png)
 
-Compare the exposed tops on [Wausau Tile's truncated domes](https://wausautile.com/Products/Truncated-Dome-ADA-Pavers.cfm). This is a shape reference only. The strip remains low contrast with no surface wear, provisionally 60/100. Each base sits 0.5 mm inside the strip. Omitting eight hidden triangles per stud saves 8,064 source triangles per stop across two strips of 504 studs. Six views matched pixel for pixel when changing only the caps. Reducing passenger detail globally changed 25,121 pixels in a close view and was discarded.
+Compare the exposed tops on [Wausau Tile's truncated domes](https://wausautile.com/Products/Truncated-Dome-ADA-Pavers.cfm). This is a shape reference only. The original low-contrast surface scored 60/100 before the [panel update](#yellow-tactile-panels). Each base sits 0.5 mm inside the strip. Omitting eight hidden triangles per stud saves 8,064 source triangles per stop across two strips of 504 studs. Six views matched pixel for pixel when changing only the caps. Reducing passenger detail globally changed 25,121 pixels in a close view and was discarded.
 
 ## Paired rendering checks
 
@@ -77,3 +77,15 @@ For the in-game check, the same seeded tram scene as above switched all 36 shoes
 | Platform bench | 175.45 → 160.35 | 237.49 → 248.38 | 1,056 → 1,032 |
 
 Both close views improved in both orders. The other three views had identical before and after pixels with mixed timings. Concurrent activity and software rendering limit the results to these tests. No city-wide or Windows performance gain is established.
+
+## Yellow tactile panels
+
+[Metrolinx platform photograph](https://www.metrolinx.com/en/discover/4-ways-metrolinx-makes-transit-easier-for-those-with-vision-loss) shows separate yellow panels against pale paving. [TacPro stud close-up](https://www.tacpro.com.au/products/yellow-polyurethane-tactile-warning-stud) shows the lighter tops of individual domes. These are colour and surface references. The game keeps its two-row geometry and does not reproduce an accessibility standard.
+
+A single shared material covers both edges at all four stops. It reuses the mineral texture, fine-grain normal and roughness maps. A joint falls between every sixth pair of studs. Contact shading tapers off at distance. The first pass drew dark rings in close views, so the final pass narrows the shading from 10 mm to 7 mm beyond the stud base and reduces its strength. The domes keep their eight-sided silhouette. The material still lacks local scuff marks and changing wetness.
+
+[Original, revised and amplified absolute differences](../verification/tram-yellow-panels.jpg) use the same six 960 × 760 cameras on both Linux Radeon renderers, seed 74, 52° field of view, 18 m far plane, with seven settling frames per material. The first three rows show Compatibility and the final three Forward+. A bench partially blocks the far platform edge in the fourth view. The last two views use night lighting.
+
+For the second, near-overhead view, aim at station 2 local (1.69, .31, −1.6) from offset (.16, .76, .01). In OpenCV convert float sRGB to CIELAB and compare mean colours at x [365,660) on the strip y [346,415) and adjacent paving y [533,604). Their Euclidean distance increased from 26.82 to 63.57 on Compatibility and from 29.03 to 50.36 on Forward+. This measures local colour separation only. Draw counts matched in all 12 final comparisons. No frame rate claim.
+
+Godot NG 26443087b passed the 36 cases in `tests/tram_platform_alignment.gd` both headless and graphically. The graphical run also checked all 504 studs against each station's strip origin, stud pitch and physical edges. The revised provisional score is 65/100.

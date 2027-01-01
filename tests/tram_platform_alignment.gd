@@ -11,11 +11,21 @@ func verify() -> void:
 	var tram = game.tram
 	var shared_backrest: MultiMesh
 	var shared_frame: Mesh
+	var shared_warning: ShaderMaterial
 	assert(tram.stations.size() == 4)
 	for station: Node3D in tram.stations:
 		var studs := (station.get_node("Raised tactile warning studs") as MultiMeshInstance3D).multimesh
 		var dome := studs.mesh as CylinderMesh
 		assert(dome.cap_top and not dome.cap_bottom)
+		var strip := station.get_node("Tactile strip") as MeshInstance3D
+		var warning := strip.material_override as ShaderMaterial
+		assert(warning and warning.shader == preload("res://environment/tram_warning.gdshader"))
+		assert(warning == station.get_node("Opposite tactile strip").material_override)
+		assert(not shared_warning or shared_warning == warning)
+		shared_warning = warning
+		for surface in ["grit", "grain_normal", "grain_roughness"]:
+			assert(warning.get_shader_parameter(surface) is Texture2D)
+		assert(studs.instance_count == 504)
 		var seat := station.get_node("Bench seat") as MeshInstance3D
 		var frame := station.get_node("Bench frame") as MeshInstance3D
 		assert(frame.position == seat.position and frame.mesh.get_surface_count() == 1)
@@ -44,10 +54,13 @@ func verify() -> void:
 		# The headless dummy renderer returns identity for every MultiMesh transform.
 		if DisplayServer.get_name() == "headless":
 			continue
-		var strip := station.get_node("Tactile strip") as MeshInstance3D
+		var pitch: float = warning.get_shader_parameter("pitch")
+		var first: float = warning.get_shader_parameter("first_stud")
 		var bounds := strip.transform * strip.get_aabb()
 		for i in studs.instance_count:
 			var at := studs.get_instance_transform(i).origin
+			assert(absf(at.z - strip.position.z - first - floori(i * .5) * pitch) < .0001)
+			assert(absf(absf(at.x - strip.position.x) - .04) < .0001)
 			assert(at.y - dome.height * .5 <= bounds.end.y and at.y + dome.height * .5 > bounds.end.y)
 			assert(at.x - dome.bottom_radius >= bounds.position.x and at.x + dome.bottom_radius <= bounds.end.x)
 			assert(at.z - dome.bottom_radius >= bounds.position.z and at.z + dome.bottom_radius <= bounds.end.z)

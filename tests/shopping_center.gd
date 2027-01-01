@@ -156,7 +156,24 @@ func verify() -> void:
 	for surface in shared_seat.get_surface_count():
 		var finish := shared_seat.surface_get_material(surface)
 		if finish == oak:
-			var tones: PackedColorArray = shared_seat.surface_get_arrays(surface)[Mesh.ARRAY_COLOR]
+			var oak_arrays := shared_seat.surface_get_arrays(surface)
+			var tones: PackedColorArray = oak_arrays[Mesh.ARRAY_COLOR]
+			# The oak shader distinguishes three seat boards and two back boards by local position.
+			var points: PackedVector3Array = oak_arrays[Mesh.ARRAY_VERTEX]
+			var normals: PackedVector3Array = oak_arrays[Mesh.ARRAY_NORMAL]
+			var ends := {}
+			for i in points.size():
+				if absf(normals[i].x) < .9:
+					continue
+				var point := points[i]
+				assert(absf(point.x - signf(normals[i].x) * .93) < .001)
+				var plank := roundi((point.z - .064) / .158)
+				if point.y > .5:
+					plank = 3 if point.y > .68 else 2
+				else:
+					assert(abs(plank) <= 1)
+				ends[Vector2i(roundi(point.x), plank)] = true
+			assert(ends.size() == 10)
 			assert(not tones.is_empty() and tones.count(tones[0]) < tones.size())
 			oak_surfaces += 1
 		else:
