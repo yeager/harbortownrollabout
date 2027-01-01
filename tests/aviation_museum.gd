@@ -57,6 +57,7 @@ func verify() -> void:
 			assert(String(exhibit.name) in names and exhibit.is_visible_in_tree())
 			kinds[kind] = exhibit.name
 	assert(kinds.size() == museum.Aircraft.size() and kinds.size() == names.size())
+	check_radial_display(museum.get_node("P-47 Thunderbolt"))
 	var beam_bounds: Array[AABB] = []
 	for beam: MeshInstance3D in museum.find_children("Roof beam *", "MeshInstance3D", false, false):
 		beam_bounds.append(beam.global_transform * beam.get_aabb())
@@ -537,3 +538,87 @@ func check_delta_metalwork(plane: Node3D, tail: float) -> void:
 			assert(depth > .12 and depth < .31, "Missing upper reverser")
 		else:
 			assert(absf(depth - .70) < .001, "Duct obstructed or open at the back")
+
+
+func check_radial_display(plane: Node3D) -> void:
+	var prop := plane.get_node("Four-blade propeller") as MeshInstance3D
+	var engine := plane.get_node("Radial engine") as MeshInstance3D
+	var gear := plane.get_node("Landing gear metalwork") as MeshInstance3D
+	for part in [prop, engine, gear]:
+		assert(part.mesh.get_surface_count() == 1)
+	var tips := {}
+	for vertex in prop.mesh.get_faces():
+		var p: Vector3 = prop.transform * vertex
+		assert(p.y > .10)
+		if Vector2(vertex.x, vertex.y).length() > 1.21:
+			tips[posmod(roundi(atan2(vertex.y, vertex.x) / (PI*.5)), 4)] = true
+		if Vector2(p.x, p.y - prop.position.y).length() > .60:
+			assert(p.z < engine.get_aabb().position.z, "Blade clips the cowling")
+	assert(tips.size() == 4)
+	# Probe the lip, each cylinder and the space between adjacent heads.
+	var skin := engine.mesh.get_faces()
+	for i in 9:
+		var axis := Vector3.UP.rotated(Vector3.BACK, TAU * i / 9)
+		var origin := Vector3(0,prop.position.y,-5)
+		var head := radial_depth(skin,origin + axis*.53)
+		var gap := radial_depth(skin,origin + axis.rotated(Vector3.BACK, PI/9)*.53)
+		var lip := radial_depth(skin,origin + axis*.75)
+		assert(lip < -4.17 and head > -4.08 and head < -4.0)
+		assert(is_equal_approx(gap, -3.8))
+
+	# Require both ends of each leg to enter real geometry.
+	var wheels := 0
+	for tire: MeshInstance3D in plane.find_children("*", "MeshInstance3D", false, false):
+		if not tire.mesh is CylinderMesh or not is_equal_approx(tire.mesh.height, .23):
+			continue
+		wheels += 1
+		var point := tire.position
+		assert(absf(point.y - tire.get_aabb().size.x*.5) < .001)
+		var anchor := Vector3(point.x*.77, 1.59 if point.x == 0 else 1.37, point.z+.25)
+		var axis := (anchor-point).normalized()
+		var ends := 0
+		for v in gear.mesh.get_faces():
+			if v.distance_to(point) < .05:
+				ends |= 1
+			if v.distance_to(anchor) < .07 and absf((v-anchor).dot(axis)) < .001:
+				ends |= 2
+		assert(ends == 3)
+		var contact := false
+		for piece: MeshInstance3D in plane.find_children("*", "MeshInstance3D", false, false):
+			if piece == gear or piece.mesh is CylinderMesh:
+				continue
+			var faces := piece.mesh.get_faces()
+			for i in range(0,faces.size(),3):
+				if Geometry3D.segment_intersects_triangle(point,anchor,piece.transform*faces[i],
+						piece.transform*faces[i+1],piece.transform*faces[i+2]) != null:
+					contact = true
+					break
+		assert(contact, "Landing leg misses the airframe")
+	assert(wheels == 3)
+
+	# Compare the root of the rudder with the upper skin at the same station.
+	var fin := plane.find_child("Vertical tail",true,false) as MeshInstance3D
+	var hull := plane.get_node("Fuselage") as MeshInstance3D
+	var heights: Array[float] = []
+	for part in [fin,hull]:
+		var local: Transform3D = plane.global_transform.affine_inverse() * part.global_transform
+		var faces: PackedVector3Array = part.mesh.get_faces()
+		var height := INF if part == fin else -INF
+		for i in range(0,faces.size(),3):
+			var hit = Geometry3D.ray_intersects_triangle(Vector3(.01,0,4.02), Vector3.UP,
+					local*faces[i],local*faces[i+1],local*faces[i+2])
+			if hit != null:
+				height = minf(height,hit.y) if part == fin else maxf(height,hit.y)
+		assert(is_finite(height))
+		heights.append(height)
+	assert(heights[0] < heights[1], "Rudder floats above the tail")
+
+
+func radial_depth(skin: PackedVector3Array, origin: Vector3) -> float:
+	var depth := INF
+	for i in range(0,skin.size(),3):
+		var hit = Geometry3D.ray_intersects_triangle(origin, Vector3.BACK, skin[i],skin[i+1],skin[i+2])
+		if hit != null:
+			depth = minf(depth, hit.z)
+	assert(is_finite(depth))
+	return depth

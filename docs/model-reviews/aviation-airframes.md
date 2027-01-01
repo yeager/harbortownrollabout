@@ -18,7 +18,7 @@ For the comparison, start the city on Godot NG 26443087b in Compatibility on Lin
 
 [Next five exhibits](../verification/aviation-airframes-2.jpg), top to bottom.
 
-- [P-47 Thunderbolt](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196277/republic-p-47d-razorback-version/), 11.06 × 9.09. The broad nose identifies the radial engine, but its flat face needs a cowling opening. The grey fuselage lacks panel variation and the tailwheel support needs a contact check.
+- [P-47 Thunderbolt](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196277/republic-p-47d-razorback-version/), 11.06 × 9.09. See the [new radial engine and tailwheel check](#radial-fighter-in-the-rear-gallery).
 - [Hawker Hurricane](https://www.rafmuseum.org.uk/london/exhibition-items/hawker-hurricane-mk-i/), 10.60 × 9.09. The raised spine and rearward cockpit help. The single ochre paint is too uniform and the faceted canopy needs a frame.
 - [Spitfire](https://www.rafmuseum.org.uk/london/exhibition-items/supermarine-spitfire-mk-ia/), 10.96 × 9.09. The plan view suggests the elliptical wing. Straight segments remain visible around the tips and the fuselage needs a longer engine cover and exhaust stacks.
 - [Hawker Tempest](https://www.baesystems.com/heritage/page/hawker-tempest), 11.54 × 9.09. The broad tapered wing and chin radiator distinguish it. The radiator opening reads weakly from the side. The canopy and tail still resemble the other fighters.
@@ -105,3 +105,24 @@ Counts sum surfaces and triangles under each aircraft root, excluding the ground
 Godot NG 28e967b39 on AMD Linux passed the museum scenario with stock and fitted aircraft. The fitted run also passed on the pinned 26443087b build. The scenario checks hub centers against both sides of each tire, triangle winding against the normals, the metal finishes and the depth of the ducts using two probes per aircraft. The upper probe hits the Viggen bucket. The other three reach the back plates. Both display dimensions, all tire contacts, plaque access and the east aisle still pass.
 
 For each jet, detail rises from 60 to 65 and material response from 55 to 60. Shape 65, color 65, reference fidelity 60 and integration 70 stay unchanged. The weakest axis is now 60/100. The skins still need panel joints, the bucket lacks pressed ribs and the gear needs aircraft-specific linkages and brakes.
+
+## Radial fighter in the rear gallery
+
+[Before and after](../verification/aviation-radial.jpg) from the visitor aisle, straight ahead, across the gallery and under the tail. The left column is the previous exhibit. The right uses the same camera transforms in the same game session. The [side view](https://janhermkens.nl/P-47%20Thunderbolt.htm), [cowling photograph](https://www.tapatalk.com/groups/hyperscale/replacement-cowling-for-the-tamiya-p-47-t546070.html) and [museum reference](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196277/republic-p-47d-razorback-version/) informed the raised deck, framed cockpit, rounded fin and recessed radial engine. The red rim retains the gallery's color scheme.
+
+The original tail strut ended in midair and the rudder floated above the taper. Both now enter the fuselage. The museum scenario checks all three leg contacts against triangles, the rudder root, nine cylinder heads and intervening recesses, four blade tips, cowling clearance and ground clearance. The revised propeller uses the twin's blade sections with a different scale, hub and blade count. Its front stays at the same longitudinal limit.
+
+The weakest axis moves from 55 to 60. The new hardware and canopy make the profile more recognizable. The glossy fuselage still lacks panel seams, the cowling edge is faceted, and the cockpit needs seats, controls and transparent panes. The simplified cooling fins and generic markings are visible compromises.
+
+### Rendering cost
+
+Linux Compatibility on integrated Radeon, Godot NG 28e967b39, 960 × 760, seed 74, 55° camera. In each process both models were mounted in the same place with only one visible. After a warm-up pair, compare the median of four 48-frame moving blocks per model with 16 settling frames per block. The order alternated in groups of four and reversed between runs. The first run overlapped a headless check. The second ran separately after updating the unrelated graphics selection script.
+
+| Run | View | Draw calls before → after | Frame ms before → after |
+| --- | --- | ---: | ---: |
+| 1 | Nose | 285 → 258 | 7.45 → 7.72 |
+| 1 | Aisle | 290 → 266 | 7.67 → 7.88 |
+| 2 | Nose | 285 → 258 | 8.55 → 8.77 |
+| 2 | Aisle | 290 → 266 | 7.53 → 7.50 |
+
+The model went from 26 to 14 surfaces and from 1,624 to 5,488 triangles. Grouping the struts, hubs, blade sections and cylinders reduced draw calls. The close nose view cost 0.22–0.27 ms more. This is a visual improvement with a measured local cost. Further work should compare simplified cylinder fins and blade cross sections at visitor distances.

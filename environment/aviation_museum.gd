@@ -136,9 +136,10 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 		return
 	var elevated := at.y > 1
 	var delta_jet := kind in [Aircraft.VIGGEN, Aircraft.DRAKEN]
+	var radial_engine := kind == Aircraft.THUNDERBOLT
 	var transport := kind == Aircraft.DC3
 	var twin_prop := transport or kind == Aircraft.MOSQUITO
-	var body_y := 1.88 if twin_prop else 1.59 if kind == Aircraft.THUNDERBOLT else 1.54
+	var body_y := 1.88 if twin_prop else 1.59 if radial_engine else 1.54
 	if delta_jet:
 		body_y = 1.49 if kind == Aircraft.VIGGEN else 1.25
 	if transport:
@@ -172,7 +173,13 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 		stations[1] = Vector3(-3.9,.28,.30)
 		stations[2] = Vector3(-3.0,.58,.49)
 		stations[3] = Vector3(-1.4,.78,.67)
-	if kind in [Aircraft.THUNDERBOLT, Aircraft.DC3]:
+	if radial_engine:
+		# The front cap sits inside the cowling, behind the radial cylinders.
+		stations[0] = Vector3(-3.78,.846,.846)
+		stations[1] = Vector3(-3.35,.90,.93)
+		stations[2] = Vector3(-2.70,.92,.94)
+		stations[3] = Vector3(-1.95,.92,.91)
+	elif transport:
 		stations[0] = Vector3(-4.38,.43,.47)
 		stations[1] = Vector3(-4.09,.75,.76)
 		stations[2] = Vector3(-3.35,.91,.94)
@@ -181,14 +188,15 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 		stations[4] = Vector3(-.42,.91,.90)
 		stations[5] = Vector3(1.78,.89,.86)
 		stations[6] = Vector3(3.36,.58,.53)
-	var shell := SurfaceTool.new() if delta_jet else null
-	if delta_jet:
+	var shell := SurfaceTool.new() if delta_jet or radial_engine else null
+	if shell:
 		shell.begin(Mesh.PRIMITIVE_TRIANGLES)
 		shell.set_material(body)
+	if delta_jet:
 		_loft("Radome", plane, Vector3.UP * body_y, stations.slice(0,3), dark)
 		_loft("Fuselage", plane, Vector3.UP * body_y, stations.slice(2), body, shell, true)
 	else:
-		_loft("Fuselage", plane, Vector3.UP * body_y, stations, body)
+		_loft("Fuselage", plane, Vector3.UP * body_y, stations, body, shell)
 	if not elevated:
 		for index in range(stations.size() - 1):
 			var front: Vector3 = stations[index]
@@ -212,6 +220,17 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 		canopy_profile = [Vector3(-.66,.12,.04),Vector3(-.39,.53,.20),Vector3(.13,.62,.24),Vector3(.65,.20,.06)]
 	elif kind == Aircraft.SK60:
 		canopy_profile = [Vector3(-1.35,.12,.055),Vector3(-.98,.55,.29),Vector3(-.28,.69,.47),Vector3(.49,.67,.46),Vector3(1.10,.29,.15)]
+	elif radial_engine:
+		canopy = Vector3(0,body_y+.78,-.52)
+		canopy_profile = [Vector3(-1.06,.16,.085), Vector3(-.69,.39,.45),
+				Vector3(-.34,.42,.49), Vector3(.39,.41,.47), Vector3(.79,.34,.34)]
+		_loft("Razorback", plane, Vector3(0,body_y+.43,0),
+				[Vector3(-.16,.41,.82),Vector3(.32,.44,.74),Vector3(1.46,.36,.53),
+				Vector3(2.41,.24,.31),Vector3(3.21,.13,.19)], body, shell)
+		_loft("Windshield hoop", plane, canopy,
+				[Vector3(-.70,.397,.457),Vector3(-.65,.403,.466)], body, shell)
+		_loft("Sliding hood frame", plane, canopy,
+				[Vector3(.33,.42,.482),Vector3(.39,.42,.48)], body, shell)
 	elif kind == Aircraft.MUSTANG:
 		canopy_profile = [Vector3(-1.03,.13,.08),Vector3(-.63,.44,.38),Vector3(-.12,.52,.66),Vector3(.45,.40,.47),Vector3(1.03,.12,.09)]
 	elif kind == Aircraft.HURRICANE:
@@ -271,6 +290,11 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 		_plate("Swept fin", fin, .105, Vector3.ZERO, body, fin_mount)
 		_plate("Fin cap", PackedVector2Array([Vector2(tip-.17,.986),Vector2(tip,1.12),
 			Vector2(tip,1.81),Vector2(tip-.17,1.85)]), .111, Vector3.ZERO, bright, fin_mount)
+	elif radial_engine:
+		_plate("Vertical tail", PackedVector2Array([Vector2(-.14,-.60),Vector2(.44,-.42),
+				Vector2(1.46,.62),Vector2(1.59,.88),Vector2(1.60,1.31),
+				Vector2(1.49,1.57),Vector2(1.25,1.68),Vector2(-.18,1.74)]),
+				.14, Vector3.ZERO, bright, fin_mount)
 	else:
 		_plate("Vertical tail", PackedVector2Array([Vector2(0,-.43),Vector2(1.58,.82),Vector2(1.62,1.55),Vector2(.12,1.60)]),
 			.14, Vector3.ZERO, bright, fin_mount)
@@ -278,6 +302,9 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 		_plate("T-tail stabilizer", PackedVector2Array([Vector2(-2.0,3.62),Vector2(-1.73,4.13),Vector2(1.73,4.13),Vector2(2.0,3.62)]), .11, Vector3(0,body_y+1.67,0), body, plane)
 	if delta_jet:
 		_delta_engine(plane, kind, body_y, body, dark, shell)
+	elif radial_engine:
+		_radial_nose(plane, body_y, accent)
+	if shell:
 		var hull := MeshInstance3D.new()
 		hull.name = "Fuselage"
 		hull.mesh = shell.commit()
@@ -313,8 +340,8 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 			var mouth := _disc("Belly radiator grille", scoop + Vector3(0,-.02,-.70), .18, .06, dark, plane)
 			mouth.rotation.x = PI * .5
 		var engine_x := [-2.22,2.22] if twin_prop else [0.0]
-		var blade_count := 4 if kind in [Aircraft.MUSTANG, Aircraft.THUNDERBOLT, Aircraft.TEMPEST] else 3
-		var mosquito_prop := _mosquito_propeller() if kind == Aircraft.MOSQUITO else null
+		var blade_count := 4 if kind in [Aircraft.MUSTANG, Aircraft.TEMPEST] else 3
+		var mosquito_prop := _display_propeller() if kind == Aircraft.MOSQUITO else null
 		for x: float in engine_x:
 			if transport:
 				var nacelle := Vector3(x, wing_height + .18, -.65)
@@ -349,14 +376,17 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 		var track := 2.22 if twin_prop else 1.53
 		var main_z := 1.42 if kind == Aircraft.VIGGEN else .92 if delta_jet else -.95
 		var third_z := -3.56 if delta_jet else 3.70
-		var gear := _alloy_tool() if delta_jet else null
+		var gear := _alloy_tool() if delta_jet or radial_engine else null
 		for wheel in [Vector3(-track,.36,main_z),Vector3(track,.36,main_z),Vector3(0,.29,third_z)]:
 			var mount := Vector3(wheel.x*.77,body_y if delta_jet else body_y-.38,wheel.z+.25)
-			if not delta_jet:
+			if radial_engine:
+				# Anchor the tail leg inside the taper and both mains in the wing.
+				mount.y = body_y if wheel.x == 0 else wing_height
+			if not gear:
 				_rod("Landing gear", wheel, mount, .13, steel, plane)
 			var tire := _disc("Landing tire", wheel, wheel.y,.23,dark,plane)
 			tire.rotation.z = PI*.5
-			if delta_jet:
+			if gear:
 				var axis := mount - Vector3(wheel)
 				var leg := Transform3D(Basis.looking_at(-axis, Vector3.FORWARD), wheel)
 				var enamel := Color("#457569") if kind == Aircraft.DRAKEN else Color("#81888a")
@@ -375,7 +405,7 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 			else:
 				var rim := _disc("Wheel hub", wheel, wheel.y*.60,.25,body,plane)
 				rim.rotation.z = PI*.5
-		if delta_jet:
+		if gear:
 			_add_metalwork(plane, gear, "Landing gear metalwork")
 		_add_exhibit_bounds(plane, plane.global_transform * AABB(Vector3(-.85,0,-4.5),Vector3(1.7,3.45,9.0)))
 		var plaque := at + Vector3(0,.78,-12.0 if transport else -5.56)
@@ -388,6 +418,41 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 			plaque.x -= signf(at.x) * .55
 			plaque_yaw = signf(at.x) * deg_to_rad(60.0)
 		_ground_plaque(title, plaque, plaque_yaw)
+
+
+func _radial_nose(plane: Node3D, height: float, accent: Color) -> void:
+	var tool := _alloy_tool()
+	var center := Vector3.UP * height
+	var frame := Transform3D(Basis(Vector3.UP, PI), center)
+	# Roll the painted lip back into a dark liner, leaving the engine visible.
+	var profile := [Vector2(.848,3.77), Vector2(.852,3.89), Vector2(.846,4.04),
+			Vector2(.816,4.15), Vector2(.76,4.20), Vector2(.709,4.19),
+			Vector2(.68,4.14), Vector2(.676,3.80), Vector2(0,3.80)]
+	var tints := [Color("#899595"), Color("#bcc2be"), accent, accent, accent,
+			Color("#ad4134"), Color("#42484a"), Color("#12191d")]
+	for i in tints.size():
+		_band(tool, frame, profile[i], profile[i+1], tints[i])
+
+	# Nine cylinder heads in the front row, with aluminium cooling fins.
+	for i in 9:
+		var direction := Vector3.UP.rotated(Vector3.BACK, TAU * i / 9)
+		var head := Transform3D(Basis.looking_at(-direction, Vector3.BACK), center + Vector3.FORWARD * 3.94)
+		_band(tool, head, Vector2(.089,.21), Vector2(.109,.684), Color("#373d40"), 8)
+		for distance in [.41,.48,.55,.62]:
+			_band(tool, head, Vector2(.094,distance), Vector2(.121,distance+.012), Color("#899190"), 8)
+			_band(tool, head, Vector2(.121,distance+.012), Vector2(.094,distance+.024), Color("#656f71"), 8)
+	_band(tool, frame, Vector2(.30,3.80), Vector2(.30,3.99), Color("#484e51"))
+	_band(tool, frame, Vector2(.30,3.99), Vector2(.22,4.09), Color("#929e9f"))
+	_band(tool, frame, Vector2(.22,4.09), Vector2(.17,4.20), Color("#515d62"))
+	_add_metalwork(plane, tool, "Radial engine")
+
+	var prop := MeshInstance3D.new()
+	prop.name = "Four-blade propeller"
+	prop.mesh = _display_propeller(4)
+	prop.position = center + Vector3.FORWARD * 4.33
+	prop.rotation.z = .34
+	prop.scale = Vector3(1.20,1.20,1)
+	plane.add_child(prop)
 
 
 func _delta_engine(plane: Node3D, kind: Aircraft, height: float, body: Material, dark: Material, shell: SurfaceTool) -> void:
@@ -610,7 +675,7 @@ func _fit_twin_exhibit(plane: Node3D) -> bool:
 	airframe.name = "Measured airframe"
 	plane.add_child(airframe)
 	_twin_tyre_shadows(plane)
-	var shared := _mosquito_propeller()
+	var shared := _display_propeller()
 	for side in [-1, 1]:
 		var prop := MeshInstance3D.new()
 		prop.name = "Port propeller" if side < 0 else "Starboard propeller"
@@ -841,21 +906,21 @@ func _propeller_strip(tool: SurfaceTool, a: PackedVector3Array, b: PackedVector3
 			tool.add_vertex(b[i])
 			tool.add_vertex(b[j])
 
-func _mosquito_propeller() -> ArrayMesh:
+func _display_propeller(blades := 3) -> ArrayMesh:
 	var finish := StandardMaterial3D.new()
 	finish.vertex_color_use_as_albedo = true
 	finish.roughness = .41
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	tool.set_material(finish)
-	var silver := Color("#c1c6c5")
+	var silver := Color("#c1c6c5") if blades == 3 else Color("#646967")
 	var last := PackedVector3Array([Vector3(0, 0, -.315)])
 	# Axial position and radius of the spinner, ending just inside the cowling.
 	for station in [Vector2(-.304, .058), Vector2(-.27, .112), Vector2(-.21, .17),
 			Vector2(-.13, .221), Vector2(-.035, .26), Vector2(.065, .282), Vector2(.158, .286)]:
 		var ring := PackedVector3Array()
 		for i in 24:
-			var point: Vector2 = Vector2.from_angle(TAU * i / 24) * station.y
+			var point: Vector2 = Vector2.from_angle(TAU * i / 24) * station.y * (1.0 if blades == 3 else .70)
 			ring.append(Vector3(point.x, point.y, station.x))
 		_propeller_strip(tool, last, ring, silver)
 		last = ring
@@ -869,8 +934,8 @@ func _mosquito_propeller() -> ArrayMesh:
 		Vector4(1.135, .058, .009, 14), Vector4(1.19, .044, .007, 13),
 		Vector4(1.218, .026, .005, 12)]
 	var yellow := Color("#f7c340")
-	for blade in 3:
-		var angle := TAU * blade / 3
+	for blade in blades:
+		var angle := TAU * blade / blades
 		var radial := Vector3(cos(angle), sin(angle), 0)
 		var tangent := Vector3(-radial.y, radial.x, 0)
 		last = PackedVector3Array([radial * .18])
