@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Vary tram passenger fabrics and remove hidden walking legs](model-reviews/tram-passengers.md#seated-jackets). Verify boarding, seat occupancy, hand contact and train replacement.
 - [x] [Light the individual rolls on the two tiled villa roofs](model-reviews/villa-timber.md#sunlight-on-tile-rolls). Verify the snow response and [compare hidden faces on closed panels](model-reviews/villa-timber.md#closed-roof-faces).
 - [x] [Let the optional Lotten deckhand acknowledge promenade visitors](model-reviews/quay-tripo-standing.md#promenade-glance) and verify both rig detail levels, pause and return to rest.
 - [x] [Stop processing movement on 48 hidden fire-engine paint squares](test-reviews/fire-shutter-seams-20261214.md#retired-reflective-squares) and verify the replacement bands through the shutter cycle.

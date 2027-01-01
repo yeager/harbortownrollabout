@@ -1566,6 +1566,16 @@ func _seat_passenger(world: Node3D, passengers: Node3D, cushion: Vector3,
 		yaw: float, floor_y: float, ankle_x: float) -> Node3D:
 	var rider: Node3D = world._add_seated_occupant(passengers, "Tram", Vector3.ZERO, false, false)
 	_rest_hands_on_lap(rider)
+	# Sleeves share this rider’s jacket material. Retain the fine knit normal under the pattern.
+	var jacket: StandardMaterial3D = rider.get_node("Jacket").material_override
+	if rider.get_index() % 3 != 2:
+		jacket.albedo_color = jacket.albedo_color.darkened(.21)
+	match rider.get_index() % 3:
+		0:
+			jacket.detail_albedo = preload("res://art/surfaces/jacket_windowpane.png")
+		1:
+			jacket.detail_albedo = preload("res://art/surfaces/jacket_ripstop.png")
+			jacket.roughness = .73
 	rider.rotation.y = yaw
 	rider.position = cushion - Vector3.UP * (.64 * rider.scale.y + .012)
 	var shoe_bottom := preload("res://characters/PassengerTrainer.obj").get_aabb().position.y
@@ -1575,8 +1585,16 @@ func _seat_passenger(world: Node3D, passengers: Node3D, cushion: Vector3,
 	var legs := rider.get_node("Tram passenger legs") as Node3D
 	for boot_name in ["Left boot", "Right boot"]:
 		var boot := legs.get_node(boot_name) as MeshInstance3D
+		# Drop the copied walking shoe overrides before changing the surface count.
+		for surface in boot.get_surface_override_material_count():
+			boot.set_surface_override_material(surface, null)
 		boot.mesh = preload("res://characters/PassengerTrainer.obj")
 		boot.material_override = preload("res://characters/passenger_trainer.tres")
+	# Permanent seated riders only need the walking legs as input to the bent pose.
+	var walking_legs: Array = rider.get_meta("legs")
+	for pivot: Node3D in walking_legs:
+		pivot.free()
+	walking_legs.clear()
 	legs.show()
 	return rider
 

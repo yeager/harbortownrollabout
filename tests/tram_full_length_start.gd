@@ -35,6 +35,11 @@ func display_matches_stop(display: Label3D, destination: String) -> bool:
 
 
 func check_resting_hands(rider: Node3D) -> void:
+	assert(rider.get_meta("legs").is_empty())
+	var jacket: StandardMaterial3D = rider.get_node("Jacket").material_override
+	assert(jacket.detail_albedo == [preload("res://art/surfaces/jacket_windowpane.png"),
+		preload("res://art/surfaces/jacket_ripstop.png"),
+		preload("res://art/surfaces/cotton_jersey_Diffuse.jpg")][rider.get_index() % 3])
 	var arms: Array = rider.get_meta("arms")
 	assert(arms.size() == 2)
 	var legs := rider.get_node("Tram passenger legs") as Node3D
@@ -42,6 +47,7 @@ func check_resting_hands(rider: Node3D) -> void:
 		var sleeve := arm.get_child(0) as MeshInstance3D
 		var hand := arm.get_child(1) as MeshInstance3D
 		assert(sleeve.mesh == preload("res://characters/TramSleeve.obj"))
+		assert(sleeve.material_override == jacket)
 		var side := signf(arm.position.x)
 		var pose := arm.transform * hand.transform
 		var cuff := (arm.transform * sleeve.transform) * Vector3(.163, .857, -.250)

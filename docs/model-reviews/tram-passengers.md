@@ -89,3 +89,15 @@ A single shared material covers both edges at all four stops. It reuses the mine
 For the second, near-overhead view, aim at station 2 local (1.69, .31, −1.6) from offset (.16, .76, .01). In OpenCV convert float sRGB to CIELAB and compare mean colours at x [365,660) on the strip y [346,415) and adjacent paving y [533,604). Their Euclidean distance increased from 26.82 to 63.57 on Compatibility and from 29.03 to 50.36 on Forward+. This measures local colour separation only. Draw counts matched in all 12 final comparisons. No frame rate claim.
 
 Godot NG 26443087b passed the 36 cases in `tests/tram_platform_alignment.gd` both headless and graphically. The graphical run also checked all 504 studs against each station's strip origin, stud pitch and physical edges. The revised provisional score is 65/100.
+
+## Seated jackets
+
+![Jersey before, then windowpane and ripstop on the same two passengers](../verification/tram-jackets.png)
+
+Compare the check spacing in [Blank Label's tailoring examples](https://blanklabel.squarespace.com/blog/small-scale-patterns-versus-large-scale-patterns) and the finer reinforcement grid in [B&J's ripstop swatch](https://www.bandjfabrics.com/fabric/waterproof-nylon-ripstop-olive-drab). Each group of three passengers now wears a checked jacket, a slightly glossier ripstop jacket and plain jersey. Both sleeves share the torso material. Darkening the patterned base colours compensated for the brighter textile maps. In three fixed views, the largest channel change compared with plain jersey fell from 62 to 23 after that adjustment. Materials and overall quality rise from 60 to 65/100. The repeated sitting pose and simple faces remain visible.
+
+The seated leg builder uses the walking rig to locate the hips. Once it has made both seated legs, clear the duplicated shoe surface overrides before fitting the single-surface trainers, then free the two unused walking pivots and their four children. This removes 108 nodes across 18 permanent passengers. The exchanging rider keeps the walking rig.
+
+Linux Godot NG 26443087b on Ryzen 9 9950X3D, Compatibility at 960 × 760, seed 74. Three identical cameras on isolated passengers produced byte-identical PNGs with and without the walking rig when jacket finishes were held fixed. The full-length startup and passenger scenarios passed, including train replacement, hand and foot placement, nine occupied seats per train, boarding, checkpoint restoration and alighting.
+
+A separate headless probe paused the world and moved six groups of three riders by 1 mm and 0.0001 radians per frame. A retained the hidden pivots and B detached them. Each block measured 900 frames after one settling frame. Median elapsed time per frame fell from 26.54 to 24.13 µs over ABBA BAAB BAAB ABBA and from 25.98 to 24.90 µs with the order reversed. The probe reported three leaked objects on shutdown. These timings isolate CPU work and cannot establish city FPS or Windows performance.
