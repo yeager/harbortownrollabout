@@ -7,7 +7,7 @@ Parked vehicles more than 50 m away took 21 to 37% of render-thread CPU time and
 - Each part uses the native detail level it already shows at that distance. Parts smaller than the accepted error are left out.
 - Plain opaque materials share one palette texture. Textured parts merge per material.
 - Glass, shader materials, labels, lamps with render priority and MultiMesh parts keep drawing as before.
-- The fleet is prepared during play with a target of 1 ms per frame. Meshes are read on the main thread and merged on a thread of their own. Loading does not wait for it.
+- The fleet is prepared during play with a target of 1 ms per frame. The render thread reads the meshes and a thread of its own merges them. Loading does not wait for it.
 - Each vehicle is rechecked in turn, one per second, and before the player gets 50 m away from it. A fitted body, new paint, cargo or a moved part rebuilds the stand-in.
 
 For comparisons, start with `-- --no-distant-stand-ins`.
@@ -112,17 +112,40 @@ Each launch also ran normal preparation for 60 wall seconds after its first draw
 
 The first version merged in a worker pool task that also read large meshes. With `--render-thread separate` on a machine with two hardware threads, the game froze soon after start: the renderer waited for a free worker for occlusion culling while the only other worker waited for the renderer to answer its mesh read. A run under AddressSanitizer found it, and the same script froze a normal build of Godot NG `262b13d9` within seven minutes.
 
-Reading on the main thread instead removed the freeze, but with a render thread every read stalled the main thread until the renderer had finished its frame, and debug builds logged a warning per frame. Reading on a thread of its own managed one read per frame.
+A second version read on the main thread and merged on a thread of its own. That removed the freeze, but with a render thread every read stalled the main thread until the renderer had finished its frame, and debug builds logged a warning per frame. The sections below were measured with that version. Reading on the merge thread instead managed one read per frame.
 
-The render thread now reads the meshes itself through `RenderingServer.call_on_render_thread`, about 1 ms per frame. The merge runs on its own thread and reads nothing. No thread waits for the renderer and the pool keeps its workers. Without a render thread the same call runs at once on the main thread.
+The render thread now reads the meshes itself through `RenderingServer.call_on_render_thread`, about 1 ms per frame. The merge thread reads nothing. No thread waits for the renderer and the pool keeps its workers. Without a render thread the same call runs at once on the main thread.
 
 Checks on two hardware threads:
 
-- The start script froze the first version within seven minutes on Godot NG `262b13d9`. It finished with this version with and without a render thread, under AddressSanitizer as well, with no synchronisation warnings.
+- The start script froze the first version within seven minutes on Godot NG `262b13d9`. It finished with this version with and without a render thread, and under AddressSanitizer, with no synchronisation warnings.
 - `tests/parked_far_models.gd` passed in both thread modes on the pinned engine. It now fails if the script uses the worker pool or reads a mesh outside the batch function.
-- Preparation steps kept a median of about 1.2 ms. The longest was 52 ms, as before.
+- Preparation steps kept a median of about 1.2 ms. The longest was 52 ms, as in the first version.
 
-Machines with more hardware threads kept a free worker and should not have frozen.
+Machines with more hardware threads kept a free worker and should not have frozen. The read steps that took up to 92 ms on the workstation under load have not been measured again there.
+
+## Repeated distance levels
+
+Several error limits can select the same triangles. For each part, reuse the previous list of destination indices when its source indices repeat. Changing parts resets both lists, so vertex offsets and mirrored winding remain local. Mesh reads stay on the main thread and merging stays on the dedicated thread introduced by ff401a01.
+
+On pinned Linux Godot NG 26443087b compare 05c1fb37 (A) with the change (B) in a single frozen city per process. Leave fitted bodies disabled, put the camera at (0, 500, 0), disable rendering and build the fleet from scratch eight times without advancing the scene. Drop the visibility parents between builds. Time each call to the group merge function inside the dedicated thread and sum over a fleet. The table gives the median of four totals per version, excluding reads, hashing, upload and thread scheduling between calls.
+
+| Order | Original | Optimized | Change |
+| --- | ---: | ---: | ---: |
+| AABB ABBA | 5,435 ms | 3,816 ms | −29.8% |
+| BAAB ABBA | 4,675 ms | 3,501 ms | −25.1% |
+
+All 825 groups, 1,458 additional index levels, 815 packed surface arrays and both palettes gave matching hashes within each process. The regression test exercises a repeated fine level, a switch to fewer indices and repeated coarse levels on two instances of one surface. It checks the second instance's offset and reversed winding.
+
+Keep the scene frozen for comparisons. In a control with a frame between builds, the original code alone produced a different vehicle at (−508.9, −0.018, 47.0). Both implementations returned equal arrays and distance levels for identical inputs across all 1,650 groups in that control.
+
+Parts smaller than the first 3 cm threshold still participate in material selection and near visibility. Skipping their unused geometry reduced mesh reads from 14,612 to 13,205. Median total read time changed from 1,352 to 1,320 ms in the first process and from 1,093 to 1,144 ms in the second. There was no consistent read time improvement.
+
+The parked fleet scenario passed on Linux builds 26443087b and 84f437b4b with 79 vehicles, 19,672 parts and 815 surfaces. It checks that a tiny fitting stays in the original parts list without requiring a second mesh read.
+
+For a graphical check on Linux, drive the fitted vacuum truck from spawn in daylight on Compatibility at 960 × 760 with seed 74 and adaptive resolution off. Advance at 1/60 s per frame with throttle held through frame 360 and stop measuring at 60 wall seconds. All four PNGs at frames 1, 120, 240 and 360 matched byte for byte. The original drew 649 frames and the candidate 568 under heavy CPU contention. The 95th percentile of read steps rose from 54 to 92 ms. A reverse-order repeat matched at the first three checkpoints, but the original did not reach frame 360 within the minute and required termination during shutdown. Exclude that repeat from timing. The merge savings do not establish a gameplay FPS improvement.
+
+The 1 ms read budget is checked after each item. On the pinned engine both RenderingServer.mesh_get_surface and ArrayMesh.surface_get_arrays call mesh_get_surface internally. Profile these calls separately before changing the read path.
 
 ## Remaining
 

@@ -32,10 +32,23 @@ func check_shared_paint() -> void:
 		part.material_override = paint[i % 2]
 		part.position.x = 2.0 * i
 		car.add_child(part)
+	# A unique tiny fitting still hides with the originals, but needs no mesh read.
+	var stud := MeshInstance3D.new()
+	stud.mesh = BoxMesh.new()
+	stud.scale = Vector3.ONE * .015
+	stud.material_override = paint[1]
+	car.add_child(stud)
 	fleet.track([[car]], {})
 	for colour in [Color.RED, Color.GREEN]:
 		paint[0].albedo_color = colour
 		fleet.records[car].recheck = true
+		fleet._choose(Vector3.UP * 500, false)
+		while fleet.job.stage in ["scan", "read", "fetch"]:
+			fleet._advance()
+			if fleet.job.get("waiting", false):
+				await process_frame
+		assert(fleet.job.stage == "merge" and fleet.job.data.size() == 1)
+		assert(fleet.job.parts.has(stud))
 		await settle(fleet)
 		var merged: Mesh = fleet.records[car].stand_in.mesh
 		assert(merged.get_surface_count() == 1)
@@ -51,6 +64,30 @@ func check_shared_paint() -> void:
 	car.free()
 
 
+# One source reused at two offsets. The second instance reverses winding.
+# Keep the same native level twice, change it, then repeat the coarser one.
+func check_repeated_levels(fleet: Node3D) -> void:
+	var arrays := BoxMesh.new().surface_get_arrays(0)
+	var full: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var coarse := full.slice(0, 6)
+	var source := {"arrays": arrays, "wide": true, "picked": {},
+		"lods": [{"edge_length": .07, "index_data": coarse.to_byte_array()}]}
+	var group := {"textured": false, "tangents": false, "colors": false, "items": []}
+	for sign_x in [1.0, -1.0]:
+		var pose := Transform3D(Basis.from_scale(Vector3(sign_x, 1, 1)), Vector3(sign_x, 0, 0))
+		group.items.append({"source": source, "pose": pose, "bias": 1.0, "extent": 1.0, "uv": Vector2.ZERO})
+	fleet._merge_group(group)
+	assert(group.lods.keys() == [.08])
+	var base: PackedInt32Array = group.arrays[Mesh.ARRAY_INDEX]
+	var reduced: PackedInt32Array = group.lods[.08]
+	assert(base.size() == full.size() * 2 and reduced.size() == coarse.size() * 2)
+	assert(reduced.slice(0, 6) == base.slice(0, 6))
+	assert(reduced.slice(6) == base.slice(full.size(), full.size() + 6))
+	var offset: int = arrays[Mesh.ARRAY_VERTEX].size()
+	assert(reduced[6] == reduced[0] + offset)
+	assert(reduced[7] == reduced[2] + offset and reduced[8] == reduced[1] + offset)
+
+
 func run() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -61,6 +98,7 @@ func run() -> void:
 	RenderingServer.render_loop_enabled = false
 	# Far above the city every parked vehicle is distant.
 	game.camera.global_position = Vector3(0, 500, 0)
+	check_repeated_levels(fleet)
 	await check_shared_paint()
 	await settle(fleet)
 	assert(fleet.vehicles.size() == game.parked_cars.size() + game.parked_displays.size())
