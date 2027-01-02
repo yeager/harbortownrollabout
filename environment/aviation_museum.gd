@@ -11,7 +11,17 @@ const ROOF_CENTER_Y := 10.25
 const ROOF_THICKNESS := .44
 const ROOF_BEAM_Z := [-6.0,-.15,5.7,11.55,16.5]
 const ROOF_BEAM_HEIGHT := 9.7
-enum Aircraft { MUSTANG, SPITFIRE, MOSQUITO, VIGGEN, DRAKEN, SK60, DC3, THUNDERBOLT, HURRICANE, TEMPEST, TRIPLANE }
+enum Aircraft { MUSTANG, SPITFIRE, MOSQUITO, VIGGEN, DRAKEN, SK60, DC3, THUNDERBOLT, HURRICANE, TEMPEST, TRIPLANE,
+	CHIN_FIGHTER, CAMO_JET, SILVER_JET, TWIN_TAIL, TALL_TAIL }
+
+# Full-size source shells are reduced together so visitors can compare spans.
+const SCALE_GALLERY := [
+	[Aircraft.CHIN_FIGHTER, "Propeller fighter", "museum_chin_fighter", -5.45],
+	[Aircraft.CAMO_JET, "Camouflaged jet", "museum_camo_jet", -1.85],
+	[Aircraft.SILVER_JET, "Silver jet", "museum_silver_jet", 1.65],
+	[Aircraft.TWIN_TAIL, "Twin-tail bomber", "museum_twin_tail", 6.7],
+	[Aircraft.TALL_TAIL, "High-fin bomber", "museum_tall_tail", 13.45],
+]
 
 # Keep indoor exhibits visible to cameras and local lamps on layer 16.
 const SHELTER_LAYER := 16
@@ -131,10 +141,11 @@ func build(town: Node3D) -> void:
 	_display("Hawker Tempest", Vector3(0,5.75,10.6), 1.22, Aircraft.TEMPEST, Color("#54645a"), Color("#d8cda9"))
 	_display("SK 60", Vector3(8.8,5.6,3.1), .84, Aircraft.SK60, Color("#dcddd2"), Color("#b34438"))
 	_display_triplane()
+	for entry in SCALE_GALLERY:
+		_display_scale_model(entry[0], entry[1], entry[2], entry[3])
 	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
 		for exhibit in get_children():
-			if exhibit.get_meta(&"aircraft_kind", -1) not in [Aircraft.MUSTANG, Aircraft.MOSQUITO,
-					Aircraft.THUNDERBOLT, Aircraft.HURRICANE, Aircraft.SPITFIRE, Aircraft.TEMPEST, Aircraft.SK60, Aircraft.TRIPLANE]:
+			if exhibit.get_meta(&"aircraft_kind", -1) in [-1, Aircraft.DC3, Aircraft.VIGGEN, Aircraft.DRAKEN]:
 				continue
 			var group: Array[MeshInstance3D] = []
 			for mesh: MeshInstance3D in exhibit.find_children("*", "MeshInstance3D", true, false):
@@ -773,6 +784,86 @@ func _suspend(plane: Node3D, anchors: Array, steel: Color, beam_offsets := Vecto
 			if absf(z - anchor.z) < absf(beam_z - anchor.z):
 				beam_z = z
 		_rod("Suspension cable %s %d" % [title, index], anchor, Vector3(anchor.x + beam_offsets[index],ROOF_BEAM_HEIGHT - .17,beam_z), .035, steel, self)
+
+
+func _display_scale_model(kind: Aircraft, title: String, key: String, aisle_z: float) -> void:
+	var model: Node3D = city.local_bodies._load_shell(key)
+	if not model:
+		return
+	var body := model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	var size := body.get_aabb().size * .1
+	var half := Vector2(size.x, size.z) * .5 + Vector2(.16, .15)
+	var plane := Node3D.new()
+	plane.name = title
+	plane.set_meta("aircraft_kind", kind)
+	plane.position = Vector3(-2.70 - half.y, .88, aisle_z)
+	plane.rotation.y = -PI * .5
+	add_child(plane)
+	model.name = "Measured airframe"
+	model.scale = Vector3.ONE * .1
+	plane.add_child(model)
+	if kind == Aircraft.TWIN_TAIL:
+		# The main wheels are retracted. Two turned metal posts meet the belly.
+		model.position.y = .08
+		var mounts := _alloy_tool()
+		for point: Vector3 in [Vector3(.55280,.20267,-2.93045), Vector3(.49333,.89240,2.03738)]:
+			var tip := model.transform * point
+			var base := Transform3D(Basis(Vector3.RIGHT, -PI * .5), Vector3(tip.x, 0, tip.z))
+			var profile := [Vector2(.065,0), Vector2(.065,.012), Vector2(.023,.026),
+					Vector2(.023,tip.y-.018), Vector2(.036,tip.y), Vector2(0,tip.y)]
+			for i in profile.size() - 1:
+				_band(mounts, base, profile[i], profile[i+1], Color("#afbec4"), 12)
+		_add_metalwork(plane, mounts, "Display mounts")
+	_gallery_plinth(plane, half)
+	var box := AABB(Vector3(-half.x,-.891,-half.y), Vector3(half.x*2, 1.72, half.y*2))
+	_add_exhibit_bounds(plane, plane.global_transform * box)
+	var face := plane.position + Vector3(half.y - .030, -.26, 0)
+	var caption := _sign(title, face, .0028, half.x*2 - .24)
+	caption.rotation.y = PI*.5
+	caption.visibility_range_end = 36.0
+	var scale_mark: Label3D = city._road_sign_text(plane, "1:10",
+			Vector3(0,-.43,.030-half.y), .0024, Color("#ffce78"))
+	scale_mark.rotation.y = PI
+	for item: GeometryInstance3D in plane.find_children("*", "GeometryInstance3D", true, false):
+		item.visibility_range_end = 36.0
+
+
+# One surface per plinth. The inset foot, blue cabinet and copper rim share a
+# clipped-corner profile. Its upper face is the wheel contact plane.
+func _gallery_plinth(plane: Node3D, half: Vector2) -> void:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var enamel: StandardMaterial3D = city._material(Color.WHITE, .58)
+	enamel.vertex_color_use_as_albedo = true
+	tool.set_material(enamel)
+	var rings: Array[PackedVector3Array] = []
+	for level: Vector2 in [Vector2(.11,-.891), Vector2(.11,-.80), Vector2(.034,-.77),
+			Vector2(.034,-.095), Vector2(0,-.075), Vector2(0,-.022), Vector2(.022,0)]:
+		var x := half.x - level.x
+		var z := half.y - level.x
+		var y := level.y
+		var c := .065
+		rings.append(PackedVector3Array([Vector3(x,y,z-c), Vector3(x-c,y,z), Vector3(c-x,y,z),
+				Vector3(-x,y,z-c), Vector3(-x,y,c-z), Vector3(c-x,y,-z), Vector3(x-c,y,-z), Vector3(x,y,c-z)]))
+	var finishes := ["172630","111f29","203d55","a85a37","d2804c","dae0d7"]
+	for i in finishes.size():
+		tool.set_color(Color(finishes[i]))
+		for j in 8:
+			var next := (j+1)%8
+			var a := rings[i][j]
+			var b := rings[i][next]
+			var c := rings[i+1][j]
+			var d := rings[i+1][next]
+			tool.set_normal((c-a).cross(b-a).normalized())
+			for vertex in [a,b,c,c,b,d]:
+				tool.add_vertex(vertex)
+	tool.set_normal(Vector3.UP)
+	tool.set_color(Color("#a5b1b8"))
+	for j in 8:
+		tool.add_vertex(Vector3.ZERO)
+		tool.add_vertex(rings[-1][j])
+		tool.add_vertex(rings[-1][(j+1)%8])
+	_add_metalwork(plane, tool, "Gallery plinth")
 
 
 # The triplane has no procedural counterpart in the stock comparison scene.

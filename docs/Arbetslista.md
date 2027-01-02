@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Place the five additional aircraft in the aviation museum](model-reviews/museum-annex.md). Inspected six views and verified 16 exhibits with fitted bodies and ten without.
 - [x] [Soften reflections on the red triplane](model-reviews/museum-triplane.md#red-fabric-finish). Check the delivered surface map, five camera pairs and the museum route.
 - [x] [Share fixed nozzle parts across both sides of each dispenser](test-reviews/nozzle-racks.md). Saved 240 nodes and 244–488 draws per view. Median paired frame time fell 3.41% on the Linux forecourt test, with mixed daytime results.
 - [x] [Check tracked imports before graphics comparisons](../tools/check_import_cache.py). Refreshed the keypad and 37 vehicle cache entries from a clean pinned import. All 2,234 runtime sidecars then had a generated file and a matching source stamp. Check import settings separately.

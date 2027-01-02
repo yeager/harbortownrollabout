@@ -4246,3 +4246,18 @@ msgstr "Emmène les canards jusqu’à la bouée et arrête-toi pour les mettre 
 
 msgid "All 1,000 ducks are afloat!"
 msgstr "Les 1 000 canards flottent !"
+
+msgid "Propeller fighter"
+msgstr "Chasseur à hélice"
+
+msgid "Camouflaged jet"
+msgstr "Jet camouflé"
+
+msgid "Silver jet"
+msgstr "Jet argenté"
+
+msgid "Twin-tail bomber"
+msgstr "Bombardier à double dérive"
+
+msgid "High-fin bomber"
+msgstr "Bombardier à dérive haute"

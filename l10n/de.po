@@ -4248,3 +4248,18 @@ msgstr "Fahr mit den Enten zur Boje und halte an, um sie ins Wasser zu lassen."
 
 msgid "All 1,000 ducks are afloat!"
 msgstr "Alle 1.000 Enten schwimmen!"
+
+msgid "Propeller fighter"
+msgstr "Propellerjäger"
+
+msgid "Camouflaged jet"
+msgstr "Tarnfarbener Jet"
+
+msgid "Silver jet"
+msgstr "Silberner Jet"
+
+msgid "Twin-tail bomber"
+msgstr "Bomber mit Doppelleitwerk"
+
+msgid "High-fin bomber"
+msgstr "Bomber mit hohem Leitwerk"

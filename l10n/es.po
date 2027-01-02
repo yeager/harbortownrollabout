@@ -4238,3 +4238,18 @@ msgstr "Lleva los patitos hasta la boya y detente para soltarlos."
 
 msgid "All 1,000 ducks are afloat!"
 msgstr "¡Los 1000 patitos están a flote!"
+
+msgid "Propeller fighter"
+msgstr "Caza de hélice"
+
+msgid "Camouflaged jet"
+msgstr "Reactor camuflado"
+
+msgid "Silver jet"
+msgstr "Reactor plateado"
+
+msgid "Twin-tail bomber"
+msgstr "Bombardero de doble deriva"
+
+msgid "High-fin bomber"
+msgstr "Bombardero de deriva alta"

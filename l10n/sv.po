@@ -4161,3 +4161,18 @@ msgstr "Kör till bojen och stanna där för att släppa ut ankorna."
 
 msgid "All 1,000 ducks are afloat!"
 msgstr "Alla 1 000 ankorna flyter!"
+
+msgid "Propeller fighter"
+msgstr "Propellerjaktplan"
+
+msgid "Camouflaged jet"
+msgstr "Kamouflagemålat jetplan"
+
+msgid "Silver jet"
+msgstr "Silverfärgat jetplan"
+
+msgid "Twin-tail bomber"
+msgstr "Bombplan med dubbelfena"
+
+msgid "High-fin bomber"
+msgstr "Bombplan med hög fena"

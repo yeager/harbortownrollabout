@@ -4231,3 +4231,18 @@ msgstr "Kjør til bøya og stopp der for å slippe ut endene."
 
 msgid "All 1,000 ducks are afloat!"
 msgstr "Alle 1 000 endene flyter!"
+
+msgid "Propeller fighter"
+msgstr "Propelljager"
+
+msgid "Camouflaged jet"
+msgstr "Kamuflert jetfly"
+
+msgid "Silver jet"
+msgstr "Sølvfarget jetfly"
+
+msgid "Twin-tail bomber"
+msgstr "Bombefly med dobbel hale"
+
+msgid "High-fin bomber"
+msgstr "Bombefly med høy halefinne"

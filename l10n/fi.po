@@ -4227,3 +4227,18 @@ msgstr "Vie ankat poijulle ja pysähdy laskemaan ne veteen."
 
 msgid "All 1,000 ducks are afloat!"
 msgstr "Kaikki 1 000 ankkaa kelluvat!"
+
+msgid "Propeller fighter"
+msgstr "Potkurihävittäjä"
+
+msgid "Camouflaged jet"
+msgstr "Maastokuvioitu suihkukone"
+
+msgid "Silver jet"
+msgstr "Hopeinen suihkukone"
+
+msgid "Twin-tail bomber"
+msgstr "Kaksoispyrstöinen pommikone"
+
+msgid "High-fin bomber"
+msgstr "Korkeapyrstöinen pommikone"

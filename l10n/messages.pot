@@ -4160,3 +4160,18 @@ msgstr ""
 
 msgid "All 1,000 ducks are afloat!"
 msgstr ""
+
+msgid "Propeller fighter"
+msgstr ""
+
+msgid "Camouflaged jet"
+msgstr ""
+
+msgid "Silver jet"
+msgstr ""
+
+msgid "Twin-tail bomber"
+msgstr ""
+
+msgid "High-fin bomber"
+msgstr ""

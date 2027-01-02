@@ -1,6 +1,6 @@
 # Runtime mesh source register
 
-378 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
+383 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
 
 ## Characters (46)
 
@@ -338,7 +338,7 @@
 | [work_carrier_wheels.glb](<../vehicles/work_carrier_wheels.glb>) | 7,800 | 3 | 1 |
 | [workplace_spider.glb](<../vehicles/workplace_spider.glb>) | 442 | 1 | 0 |
 
-## Fitted vehicle bodies (57)
+## Fitted vehicle bodies (62)
 
 See [optional fleet scores](model-reviews/local-bodies.md#visual-review).
 
@@ -368,11 +368,16 @@ See [optional fleet scores](model-reviews/local-bodies.md#visual-review).
 | [monsterst.glb](<../vehicle_bodies/monsterst.glb>) | 41,747 | 1 | 3 |
 | [muscleb.glb](<../vehicle_bodies/muscleb.glb>) | 48,676 | 1 | 3 |
 | [muscleh.glb](<../vehicle_bodies/muscleh.glb>) | 50,483 | 1 | 3 |
+| [museum_camo_jet.glb](<../vehicle_bodies/museum_camo_jet.glb>) | 34,994 | 1 | 3 |
+| [museum_chin_fighter.glb](<../vehicle_bodies/museum_chin_fighter.glb>) | 35,000 | 1 | 3 |
 | [museum_mustang.glb](<../vehicle_bodies/museum_mustang.glb>) | 31,992 | 1 | 3 |
+| [museum_silver_jet.glb](<../vehicle_bodies/museum_silver_jet.glb>) | 34,996 | 1 | 3 |
 | [museum_spitfire.glb](<../vehicle_bodies/museum_spitfire.glb>) | 31,998 | 1 | 3 |
+| [museum_tall_tail.glb](<../vehicle_bodies/museum_tall_tail.glb>) | 34,976 | 1 | 3 |
 | [museum_transport.glb](<../vehicle_bodies/museum_transport.glb>) | 31,982 | 1 | 3 |
 | [museum_triplane.glb](<../vehicle_bodies/museum_triplane.glb>) | 99,860 | 1 | 3 |
 | [museum_twin.glb](<../vehicle_bodies/museum_twin.glb>) | 40,302 | 2 | 3 |
+| [museum_twin_tail.glb](<../vehicle_bodies/museum_twin_tail.glb>) | 34,994 | 1 | 3 |
 | [orange.glb](<../vehicle_bodies/orange.glb>) | 57,662 | 9 | 3 |
 | [patrol.glb](<../vehicle_bodies/patrol.glb>) | 37,589 | 7 | 3 |
 | [pearl.glb](<../vehicle_bodies/pearl.glb>) | 29,092 | 3 | 3 |

@@ -53,16 +53,25 @@ func verify() -> void:
 	if triplane:
 		names.append("Triplane")
 		assert(museum.get_node("Triplane").get_meta("aircraft_kind") == museum.Aircraft.TRIPLANE)
+	var gallery := []
+	for entry in museum.SCALE_GALLERY:
+		var present := not local_path.is_empty() and FileAccess.file_exists(local_path.path_join(entry[2] + ".glb"))
+		assert(museum.has_node(entry[1]) == present)
+		if present:
+			gallery.append(entry[1])
+			assert(museum.get_node(entry[1]).get_meta("aircraft_kind") == entry[0])
+	var exhibits := names + gallery
 	# Every fixed-wing model belongs to one museum display, including new types.
 	var kinds := {}
 	for exhibit in museum.get_children():
 		if exhibit.has_meta("aircraft_kind"):
 			var kind: int = exhibit.get_meta("aircraft_kind")
 			assert(kind in museum.Aircraft.values() and not kinds.has(kind))
-			assert(String(exhibit.name) in names and exhibit.is_visible_in_tree())
+			assert(String(exhibit.name) in exhibits and exhibit.is_visible_in_tree())
 			kinds[kind] = exhibit.name
-	assert(kinds.size() == museum.Aircraft.size() - int(not triplane) and kinds.size() == names.size())
-	check_hangar_shadows(game, museum, names)
+	var absent: int = museum.SCALE_GALLERY.size() - gallery.size() + int(not triplane)
+	assert(kinds.size() == museum.Aircraft.size() - absent and kinds.size() == exhibits.size())
+	check_hangar_shadows(game, museum, exhibits)
 	check_radial_display(museum.get_node("P-47 Thunderbolt"))
 	check_tempest(museum.get_node("Hawker Tempest"))
 	for title: String in ["Douglas DC-3","Mosquito","P-51 Mustang","Spitfire"]:
@@ -212,13 +221,16 @@ func verify() -> void:
 				printerr("Suspension cable does not terminate inside a roof beam: ", cable.name)
 				quit(1)
 				return
+	for title: String in gallery:
+		assert(labels.count(title) == 1)
+		check_scale_model(game, museum, museum.get_node(title), signs[labels.find(title)])
 	# Whole-aircraft bounding boxes can overlap between tapered wings.
 	# Compare the individual model parts wherever those larger boxes meet.
-	for index in names.size():
-		var first := museum.get_node(names[index]) as Node3D
+	for index in exhibits.size():
+		var first := museum.get_node(exhibits[index]) as Node3D
 		var first_bounds: AABB = first.global_transform * game._model_bounds(first, first)
-		for next in range(index + 1, names.size()):
-			var second := museum.get_node(names[next]) as Node3D
+		for next in range(index + 1, exhibits.size()):
+			var second := museum.get_node(exhibits[next]) as Node3D
 			var second_bounds: AABB = second.global_transform * game._model_bounds(second, second)
 			if not first_bounds.intersects(second_bounds):
 				continue
@@ -453,16 +465,73 @@ func verify() -> void:
 	print("The three outdoor labels face clear visitor positions on their approach side.")
 	print("Visitors can walk from the marked visitor parking to both outdoor display pads.")
 	print("Minimum walking clearance under a suspended exhibit: %.2f m" % minimum_suspended_clearance)
-	print("%d exhibits, separation between aircraft parts, suspension cables and the walking route through the main hangar passed." % names.size())
+	print("%d exhibits, separation between aircraft parts, suspension cables and the walking route through the main hangar passed." % exhibits.size())
 	game._finish_quit(false)
 
-func check_indoor_light(game, museum, compatibility: bool) -> void:
+func check_scale_model(game, museum, plane: Node3D, caption: Label3D) -> void:
+	var expected := {
+		"Propeller fighter": Vector3(11.54,4.396,9.783),
+		"Camouflaged jet": Vector3(10.645,5.477,14.935),
+		"Silver jet": Vector3(9.570,4.559,14.935),
+		"Twin-tail bomber": Vector3(31.090,4.896,20.238),
+		"High-fin bomber": Vector3(23.216,6.249,22.657),
+	}
+	var title := String(plane.name)
+	var model := plane.get_node("Measured airframe") as Node3D
+	var part := model.find_children("*","MeshInstance3D",true,false)[0] as MeshInstance3D
+	var cabinet := plane.get_node("Gallery plinth") as MeshInstance3D
+	var base := cabinet.get_aabb()
+	var bounds := (plane.global_transform.affine_inverse() * part.global_transform) * part.get_aabb()
+	assert(bounds.size.distance_to(expected[title] * .1) < .001)
+	assert(bounds.position.x > base.position.x + .1 and bounds.end.x < base.end.x - .1)
+	assert(bounds.position.z > base.position.z + .1 and bounds.end.z < base.end.z - .1)
+	assert(absf(cabinet.to_global(base.position).y + .011) < .001)
+	assert(cabinet.mesh.get_surface_count() == 1 and absf(base.end.y) < .001)
+	var scale_label := plane.find_children("*","Label3D",false,false)[0] as Label3D
+	assert(scale_label.text == "1:10" and scale_label.is_visible_in_tree())
+	var visitor: Vector3 = museum.to_global(Vector3(-1.5,-.011,plane.position.z))
+	assert(game._on_foot_clear(visitor))
+	assert(not game._on_foot_clear(museum.to_global(Vector3(plane.position.x,-.011,plane.position.z))))
+	for label: Label3D in [caption,scale_label]:
+		assert(label.global_basis.z.dot(visitor - label.global_position) > 0)
+		assert(absf(label.global_position.z - plane.global_position.z) < .001)
+		assert(absf(label.global_position.x - museum.global_position.x + 2.73) < .001)
+	# Count contacts on either side of the centreline and at the tail or nose.
+	var contacts := {}
+	var mounts := plane.get_node_or_null("Display mounts") as MeshInstance3D
+	var tips: Array[Vector3] = []
+	if title == "Twin-tail bomber":
+		assert(mounts and absf(bounds.position.y - .08) < .001)
+		for point in [Vector3(.5528,.20267,-2.93045),Vector3(.49333,.8924,2.03738)]:
+			var tip: Vector3 = model.transform * point
+			var anchored := false
+			for vertex in mounts.mesh.get_faces():
+				if vertex.distance_to(tip) < .0001:
+					anchored = true
+			assert(anchored)
+			tips.append(tip)
+	else:
+		assert(not mounts and absf(bounds.position.y) < .001)
+	var local := plane.global_transform.affine_inverse() * part.global_transform
+	for vertex: Vector3 in part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		var point := local * vertex
+		if point.y < .0005:
+			contacts[0 if absf(point.x) < .05 else signf(point.x)] = true
+		for i in range(tips.size()-1,-1,-1):
+			if tips[i].distance_to(point) < .0001:
+				tips.remove_at(i)
+	assert(tips.is_empty())
+	if not mounts:
+		assert(contacts.size() == 3, title)
+	print(title, " scale, support and visitor clearance passed.")
+
+func check_indoor_light(game, museum, compatibility: bool, indoor_count: int) -> void:
 	var mask: int = museum.SHELTER_MASK
 	assert(((game.city_sun.light_cull_mask & mask) == 0) == compatibility)
 	if not compatibility:
 		assert(museum.indoor_groups.is_empty())
 		return
-	assert(museum.indoor_groups.size() == 7 + int(museum.has_node("Triplane")))
+	assert(museum.indoor_groups.size() == indoor_count)
 	var view := Camera3D.new()
 	game.add_child(view)
 	var sun := DirectionalLight3D.new()
@@ -494,7 +563,7 @@ func check_indoor_light(game, museum, compatibility: bool) -> void:
 
 func check_hangar_shadows(game, museum: Node3D, names: Array) -> void:
 	var compatibility := RenderingServer.get_current_rendering_method() == "gl_compatibility"
-	check_indoor_light(game, museum, compatibility)
+	check_indoor_light(game, museum, compatibility, names.size() - 3)
 	var previous_mode: int = game.time_mode
 	var previous_phase: float = game.day_phase
 	var original := {}

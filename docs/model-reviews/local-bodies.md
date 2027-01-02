@@ -2,11 +2,11 @@
 
 Normal source launches and exported games use the reviewed models and portraits in [vehicle_bodies](../../vehicle_bodies). In the editor build, set `HARBORTOWN_VEHICLE_BODIES` to an absolute directory to test a different set, or to an empty string for stock vehicles. Standalone scripts opt in explicitly. Exported games ignore this environment variable. Original downloads, private project links and working files stay outside Git.
 
-The 57 game-ready Tripo models comprise 49 road bodies shared across 50 choices, two helicopter bodies, the combine and five museum aircraft. The 50 road portraits include a separate police SUV view. The conversion retains generated-content provenance and uses generic node names in place of source UUIDs. The roadside carrier and museum twin had non-unit vertex normals. After normalization, the Khronos validator reported zero errors across the original 48 models. For 41 of those models it warns that the renderer generates tangents for the normal maps. Check shading again before changing rendering backends.
+The 62 game-ready Tripo models comprise 49 road bodies shared across 50 choices, two helicopter bodies, the combine and ten museum aircraft. The 50 road portraits include a separate police SUV view. The conversion retains generated-content provenance and uses generic node names in place of source UUIDs. The roadside carrier and museum twin had non-unit vertex normals. After normalization, the Khronos validator reported zero errors across the original 48 models. For 41 of those models it warns that the renderer generates tangents for the normal maps. Check shading again before changing rendering backends.
 
 ## Fitted fleet exports
 
-The runtime loads GLB and PNG bytes directly. Keep the directory excluded from automatic resource imports with `.gdignore`. The [export plugin](../../addons/fleet/plugin.gd) includes 107 fleet paths from the [catalog](../../scripts/vehicle_body_catalog.gd). The civilian and patrol cards share the X5 mesh and use different portraits. Existing IDs and mechanical rigs stay in place. The catalog adds approximately 555 MiB to a full pack.
+The runtime loads GLB and PNG bytes directly. Keep the directory excluded from automatic resource imports with `.gdignore`. The [export plugin](../../addons/fleet/plugin.gd) includes 112 fleet paths from the [catalog](../../scripts/vehicle_body_catalog.gd). The civilian and patrol cards share the X5 mesh and use different portraits. Existing IDs and mechanical rigs stay in place. The catalog adds approximately 562 MiB to a full pack.
 
 On Linux, run `tests/vehicle_body_catalog.gd` to check the required files. Run `tests/vehicle_gallery_drive.gd -- --local-bodies` with `HARBORTOWN_VEHICLE_BODIES=res://vehicle_bodies` to exercise the same paths used by exports. Use fresh XDG directories per run.
 
@@ -50,6 +50,11 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [museum_spitfire](#tripo-aircraft) | 80 | 75 | 74 | 68 | 72 | 81 | 68 | The elliptical tips and glazing improve the silhouette. The markings disagree between sides. |
 | [museum_transport](#transport-cabin-and-exhibit-code) | 74 | 72 | 72 | 67 | 68 | 79 | 67 | Aligned the cabin and varied the metal finish. Refine the wing taper and tail highlights. |
 | [museum_triplane](#red-triplane) | 78 | 64 | 75 | 68 | 68 | 75 | 64 | [Red fabric finish](museum-triplane.md#red-fabric-finish). Check thin struts, the cockpit rim and the painted insignia at close range. |
+| [museum_chin_fighter](museum-annex.md) | 65 | 60 | 69 | 65 | 60 | 77 | 60 | Tail skew, canopy gap and uneven markings. |
+| [museum_camo_jet](museum-annex.md) | 67 | 62 | 73 | 65 | 62 | 76 | 62 | Staggered gear and distorted numbers. |
+| [museum_silver_jet](museum-annex.md) | 68 | 64 | 74 | 64 | 62 | 76 | 62 | Short wings and opaque cockpit. |
+| [museum_twin_tail](museum-annex.md) | 72 | 60 | 71 | 66 | 65 | 78 | 60 | Propeller blades appear fused. |
+| [museum_tall_tail](museum-annex.md) | 59 | 65 | 70 | 66 | 55 | 77 | 55 | Span too short compared with the reference. |
 | [museum_twin](#twin-engine-exhibit) | 81 | 70 | 72 | 66 | 74 | 82 | 66 | Refine the cloudy canopy, uneven wing seams and distorted fuselage markings. |
 | [roadster](#roadster-coupe-and-a-tractor) | 78 | 75 | 80 | 71 | 66 | 83 | 66 | [Bound the roof opening and centred the front plate](#roadster-canvas-and-two-door-trim). Mixed front and rear styling and a small rear window remain. |
 | [yellow](#roadster-coupe-and-a-tractor) | 82 | 75 | 72 | 68 | 77 | 84 | 68 | [Three-spoke wheel](#yellow-coupe-steering-wheel). Soft side mouldings and pale highlights. Refine the metallic finish. |
