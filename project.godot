@@ -18,6 +18,7 @@ config/description="Explore the waterfront with Axel and Alma. Drive through tow
 [autoload]
 
 ThemeMusic="*res://branding/theme_music.gd"
+FittedBodyDetail="*res://scripts/fitted_body_detail.gd"
 
 [display]
 window/size/viewport_width=1280
