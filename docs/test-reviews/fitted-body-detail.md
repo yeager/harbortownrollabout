@@ -29,8 +29,42 @@ Loading a body took about 60 to 100 ms longer, and about 200 ms longer for the v
 
 - `tests/fitted_body_detail.gd` checks ten models and that parked textures stay at 1024 px. It fails when the extension is not registered.
 - `tests/vehicle_body_catalog.gd`, `tests/vehicle_panel_stability.gd`, `tests/aviation_museum.gd` and `tests/hospital_helicopter.gd` passed with fitted bodies on the pinned engine.
-- `tests/vehicle_gallery_drive.gd -- --local-bodies` drove five fitted bodies. Its parked-car check ran out of its 45 second decoding limit on this machine, with and without the change. Repeat it on the workstation.
+- `tests/vehicle_gallery_drive.gd -- --local-bodies` drove five fitted bodies. Its parked-car check ran out of its 45 second decoding limit on this machine, with and without the change. See the workstation retest below.
+
+## Radeon workstation
+
+The 26443087b Linux editor drove the 50 fitted choices in two groups of 28 and 22 with 26 parked bodies per run. Both 26443087b and 84f437b4b checked ten runtime assets and all 106 catalog files. The newer engine repeated the A-tractor, vacuum truck and crossover drives, museum and hospital helicopter tests. The crossover retained working signals and readable dial centres in 28 matched views with and without the extension.
+
+For the driving comparison, the asset was the optimized tridem from a5d45a11 in an isolated folder with its portrait. On the integrated Radeon under Weston, use the pinned editor, Mesa Compatibility, 960 × 760, disabled VSync and the X3D cores. Alternate plain and enabled launches in ABBA BAAB order. One additional enabled run stalled on shutdown after writing all captures. It was stopped and repeated. The eight completed runs each travelled 29.97 m. All four image comparisons showed the same differences, with 1,768–2,084 pixels per frame changing by over 16 channel levels.
+
+| Metric | Plain | Extension |
+|---|---:|---:|
+| Median selection call | 800 ms | 992 ms |
+| Median elapsed frame | 38.79 ms | 38.57 ms |
+| 95th percentile frame | 51.45 ms | 53.91 ms |
+| Median GPU frame | 11.39 ms | 11.96 ms |
+
+Selection measures the menu callback only. Frame metrics are medians of six leg statistics in each of four runs per condition. In the first group the median frame took 2.24% longer and in the second it took 1.09% less time. GPU time rose 8.07% and 3.07% respectively. The primitive count fell 0.14% with no change in draws. Keep this as an image quality comparison. The truck chase camera does not demonstrate a speed gain.
+
+A separate headless check timed four fresh shell decodes per condition for each of eight bodies. The old tridem took 273 ms without the extension and 439 ms with it. The crossover went from 94 to 176 ms and the A-tractor from 162 to 276 ms. This includes parsing, texture creation, building the mesh and generating the scene. The test did not isolate the cost of each processing step.
+
+### Repeat the drive
+
+Use the [replay](../../tools/fitted_truck_replay.gd) in the editor build. Set VEHICLE_DIR to the absolute directory containing tridem.glb and tridem.png and GODOT to the pinned binary. Start from the project root and run each invocation with a fresh directory. For the plain condition append --plain after the final argument. The same procedure with the extension enabled and different asset directories compares [mesh revisions](fitted-road-20270102.md#vacuum-truck-vertex-reuse).
+
+```bash
+run=$(mktemp -d "$HOME/.cache/harbortown-truck.XXXXXX")
+mkdir -p "$run/data" "$run/config" "$run/cache"
+export XDG_DATA_HOME="$run/data" XDG_CONFIG_HOME="$run/config" XDG_CACHE_HOME="$run/cache"
+export HARBORTOWN_VEHICLE_BODIES="$VEHICLE_DIR"
+python3 tools/benchmark_memory_guard.py --min-available-mib 4608 -- \
+  taskset -c 8-15,24-31 "$GODOT" --display-driver wayland --audio-driver Dummy \
+  --rendering-method gl_compatibility --resolution 960x760 --windowed --disable-vsync \
+  --fixed-fps 60 --script res://tools/fitted_truck_replay.gd -- --police-occluder
+```
+
+The replay warms up for 60 frames. Each LEG line gives the zero-based leg, median elapsed time, nearest-rank p95, median GPU time in milliseconds, total draw calls and primitives across 57 frames and end position. CAPTURES gives the location of seven PNG files.
 
 ## Remaining
 
-No GPU, Windows or exported build has been checked. Look for a longer pause when changing vehicle. These textures are still uncompressed in video memory.
+Test Windows and exported builds separately. The source of the intermittent Wayland shutdown stall remains unknown. These textures are still uncompressed in video memory.
