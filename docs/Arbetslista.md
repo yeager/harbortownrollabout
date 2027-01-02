@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Replace the solid tower reception block with a curved two-place counter](model-reviews/tower-lobby.md#curved-reception-counter). Verify the desk supports, staff clearance, five paired views and local rendering cost.
 - [x] [Group the 43 restaurant lights by hanging span](model-reviews/quay-restaurant.md#terrace-string-lights). Check cable joints and report the station gain and close terrace cost separately.
 - [x] [Group 16 more fixed ambulance parts](test-reviews/ambulance-station-trim.md). Verify imported detail levels, wheels, seating and emergency controls. Compare city views and record the cost of the additional primitives.
 - [x] [Attach all 5,928 leaves to shoots on each street oak](model-reviews/street-oak.md#leaves-attached-to-shoots). Verify the exported GLB, imported geometry and eight paired city views. The visual rating rose from 60 to 65. Frame rates were mixed.

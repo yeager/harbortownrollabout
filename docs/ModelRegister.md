@@ -1,6 +1,6 @@
 # Runtime mesh source register
 
-359 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
+360 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
 
 ## Characters (32)
 
@@ -39,7 +39,7 @@
 | [UpperSleeve.obj](<../characters/UpperSleeve.obj>) | 768 | — | — |
 | [commuter.glb](<../characters/commuter.glb>) | 24,472 | 1 | 3 |
 
-## Environment (115)
+## Environment (116)
 
 | Source | Triangles | Materials | Images |
 | --- | ---: | ---: | ---: |
@@ -110,6 +110,7 @@
 | [polisstation.glb](<../environment/polisstation.glb>) | 57,780 | 12 | 0 |
 | [pump_hose.obj](<../environment/pump_hose.obj>) | 480 | — | — |
 | [pump_shell.obj](<../environment/pump_shell.obj>) | 460 | — | — |
+| [reception.glb](<../environment/reception.glb>) | 1,060 | 3 | 0 |
 | [refuse_lid.obj](<../environment/refuse_lid.obj>) | 174 | — | — |
 | [refuse_lip.obj](<../environment/refuse_lip.obj>) | 60 | — | — |
 | [refuse_rim.obj](<../environment/refuse_rim.obj>) | 112 | — | — |

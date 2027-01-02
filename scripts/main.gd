@@ -10679,15 +10679,26 @@ func _build_quay_tower_lobby(tower: Node3D, roof: Color) -> void:
 		var lamp := _add_entry_light(lamp_position, Vector3(.16, .025, .48), 4.8, lobby)
 		lamp.name = "Tower canopy downlight %s" % x
 		lamp.spot_angle = 33.0
-	var desk := _make_box("Reception desk base", Vector3(3.54, 1.06, .82),
-		Vector3(0, .602, -4.96), Color("#82664d"), false, lobby)
-	_make_box("Reception desk worktop", Vector3(3.68, .10, .96),
-		Vector3(0, .545, 0), Color("#45423c"), false, desk)
-	var slats := []
-	for index in 13:
-		var x := (index - 6) * .26
-		slats.append(Transform3D(Basis.from_scale(Vector3(.07,.94,.035)), Vector3(x,0,-.416)))
-	_facade_boxes(desk, "Reception timber slats", _material(bronze), slats)
+	var reception := preload("res://environment/reception.glb").instantiate()
+	var desk := reception.get_node("Reception/Reception desk base") as MeshInstance3D
+	desk.get_parent().remove_child(desk)
+	reception.free()
+	desk.position = Vector3(0, .072, -4.96)
+	lobby.add_child(desk)
+	for surface in desk.mesh.get_surface_count():
+		var finish := desk.get_active_material(surface).duplicate() as StandardMaterial3D
+		if finish.resource_name == "Walnut":
+			finish.albedo_color = Color("#ce915d")
+			finish.albedo_texture = preload("res://art/surfaces/wood.png")
+			finish.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		elif finish.resource_name == "Honed stone":
+			finish.albedo_color = Color("#514d46")
+			finish.roughness_texture = preload("res://art/surfaces/fine_grain_rm.png")
+			finish.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+		if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+			# Let the reception front mask stone wall fragments in the entrance view.
+			finish.render_priority = -4
+		desk.set_surface_override_material(surface, finish)
 	for side in [-1, 1]:
 		var x: float = side * 4.76
 		_make_box("Lobby waiting bench %s" % side, Vector3(2.35, .16, .64),

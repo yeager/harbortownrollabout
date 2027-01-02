@@ -62,3 +62,27 @@ First combined trial before adjusting lobby draw order. The night street and all
 The rear, corner and daytime entrance improved in both orders. The night street and side glazing slowed in both orders. The night entrance results changed direction. Draw savings do not imply a proportional frame time gain. These frozen Linux software views do not establish city-wide, hardware GPU or Windows results.
 
 The pinned Godot NG build passed south_quay headlessly and graphically. The graphical run checked all four lift doors and indicators, threshold and desk contact with the floor, and the lobby light mask. The headless building_occlusion scenario confirmed that 152 occluders fit inside their visible shells.
+
+## Curved reception counter
+
+[Five paired game views](../verification/tower-reception.jpg) show the previous desk on the left. The [Slatt desk drawings](https://www.slatt.co.uk/pages/reception-desks) show a U-shaped rail, vertical timber facing around the corners, a 1.10 m counter, a 0.85 m internal shelf and 38 mm slats. The game uses those heights and slat width. Its 3.58 × 0.904 m footprint and two staff positions are a custom fit for the tower.
+
+[Bob construction](../../tools/reception.bob) defines the recessed plinth, shell, counter, shelf and divider. With Bob 1.3.1 on PATH, run `blender -b --factory-startup --python-exit-code 1 --python tools/build_reception.py` from the project root. Blender 5.3.1 adds 60 front slats, 12 around the corners and 24 on the sides, orients the existing wood grain and saves the [editable assembly](../../source_blender/Reception.blend) and [runtime mesh](../../environment/reception.glb). No downloaded imagery goes into the asset.
+
+The first version had little daylight separation between the ribs and backing. Reuse the plinth finish in the gaps. Removing the hidden rear and upper faces of each slat reduced the mesh from 1,444 to 1,060 triangles. Reimporting the delivered GLB into Blender and welding coincident points gave 100 connected pieces including the shared plinth and shell. Two touch the floor. All others connect to them through triangle contacts. Godot ray checks sample both staff positions for knee clearance and shelf and counter heights.
+
+The second version's 23 mm projection hid the recesses at an angle. Reduce projection to 9 mm, lighten the backing, use a roughness map on the stone and submit the materials before the service wall on Compatibility. Some narrow gaps still alias through the glass. The final provisional lobby rating is **63/100**, up from 60. Shape 68, detail 68, colour 65, material 64, likeness 63, integration 65. The rounded returns and actual staff shelf follow the drawing more closely. The sparse lift wall, simple controls and empty desk limit realism. The drawing covers the counter only.
+
+### Rendering checks
+
+Linux Radeon integrated graphics, Godot NG 26443087b Compatibility, 960 × 760, VSync off. Compare the old box desk reconstructed from eb3f9d47 with the exported desk in one frozen city. Switch only the two desks, with identical lobby light masks. Per camera use 32 ABBA BAAB blocks with eight settling and twelve measured frames each. FPS uses total frames divided by elapsed time.
+
+| View | Median draws | Mean GPU ms | FPS | Faster pairs |
+| --- | --- | --- | --- | --- |
+| Day oblique | 119 → 120 | 10.01 → 10.08 | 73.39 → 76.09 | 9/16 |
+| Night entrance | 117 → 117 | 17.42 → 17.89 | 43.94 → 43.43 | 9/16 |
+| Night oblique | 84 → 84 | 14.06 → 14.09 | 55.03 → 53.60 | 3/16 |
+
+The internal shelf and straight front views were held out of the timings. The higher detail has a small local cost at night. This is a visual change with no claim of improved driving or Windows performance.
+
+The five-view comparison and headless south quay scenario finished normally. The graphical scenario reached its success message but stalled during shutdown in both uncapped and paced runs under private Weston. Both were stopped. Two graphical repeats under GDB exited normally, first with single-threaded scene processing and then with normal settings. The intermittent shutdown issue remains unresolved. No diagnostic scenario timings enter the table.

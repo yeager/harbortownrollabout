@@ -370,7 +370,18 @@ func verify() -> void:
 	assert(lift_doors.instance_count == 24 and surrounds.instance_count == 12)
 	assert(indicators.instance_count == 8)
 	assert(lobby.get_node("Lobby mullions").multimesh.instance_count == 18)
-	assert(lobby.get_node("Reception desk base/Reception timber slats").multimesh.instance_count == 13)
+	var counter := lobby.get_node("Reception desk base") as MeshInstance3D
+	assert(counter.mesh.get_surface_count() == 3)
+	assert(counter.get_aabb().size.is_equal_approx(Vector3(3.58, 1.1, .904)))
+	var walnut := counter.get_active_material(0) as StandardMaterial3D
+	assert(walnut.resource_name == "Walnut" and walnut.albedo_texture == preload("res://art/surfaces/wood.png"))
+	var triangles := counter.mesh.generate_triangle_mesh()
+	for x in [-.8, .8]:
+		# There must be a working shelf, open knee space and an uninterrupted counter.
+		var top := triangles.intersect_ray(Vector3(x, 2, -.34), Vector3.DOWN)
+		var shelf := triangles.intersect_ray(Vector3(x, 2, .25), Vector3.DOWN)
+		assert(absf(top.position.y - 1.1) < .001 and absf(shelf.position.y - .85) < .001)
+		assert(triangles.intersect_segment(Vector3(x, .55, .55), Vector3(x, .55, -.2)).is_empty())
 	if DisplayServer.get_name() != "headless":
 		var service := lobby.get_node("Lobby service block") as MeshInstance3D
 		var stone_face := (service.transform * service.get_aabb()).position.z

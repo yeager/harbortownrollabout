@@ -1,0 +1,9 @@
+# Tower reception desk. Metres above floor, public face along positive Y.
+def wrap(r,inner,back,low,high) = extrude2d([(-1.53-r,back),(-1.53-r,.2),(-1.53-.965926*r,.2+.258819*r),(-1.53-.866025*r,.2+.5*r),(-1.53-.707107*r,.2+.707107*r),(-1.53-.5*r,.2+.866025*r),(-1.53-.258819*r,.2+.965926*r),(-1.53,.2+r),(1.53,.2+r),(1.53+.258819*r,.2+.965926*r),(1.53+.5*r,.2+.866025*r),(1.53+.707107*r,.2+.707107*r),(1.53+.866025*r,.2+.5*r),(1.53+.965926*r,.2+.258819*r),(1.53+r,.2),(1.53+r,back),(inner,back),(inner,.23),(-inner,.23),(-inner,back)],low,high)
+def stone(p) = p | mat("Honed stone",color=(.16,.145,.122),roughness=.38)
+def walnut(p) = p | mat("Walnut",color=(.33,.16,.069),roughness=.57)
+Plinth = wrap(.17,1.56,-.39,0,.082) | mat("Plinth",color=(.26,.162,.09),metallic=.1,roughness=.66)
+Carcass = walnut(wrap(.20,1.56,-.412,.082,1.06))
+Counter = stone(wrap(.26,1.51,-.444,1.06,1.10) | bevel(top_rim,.005,1))
+Shelf = walnut(box(3.12,.64,.04,at=(0,-.09,.83)))
+Divider = walnut(box(.042,.58,.81,at=(0,-.06,.405)))
