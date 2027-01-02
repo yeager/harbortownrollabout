@@ -25656,6 +25656,47 @@ func _attach_pet(pet: Node3D) -> void:
 	owner.pet = pet
 	pet.advance(0.0)
 
+func _shoe_print_mesh() -> ArrayMesh:
+	# Heel and forefoot in millimetres. Travel is along +X, with the arch on +Z.
+	var sole := SurfaceTool.new()
+	sole.begin(Mesh.PRIMITIVE_TRIANGLES)
+	sole.set_smooth_group(-1)
+	for outline: PackedVector2Array in [
+		PackedVector2Array([
+			Vector2(-220,0), Vector2(-217,-21), Vector2(-208,-35), Vector2(-195,-43),
+			Vector2(-177,-46), Vector2(-162,-46), Vector2(-164,-26), Vector2(-155,-26),
+			Vector2(-153,-45), Vector2(-123,-41), Vector2(-119,28), Vector2(-151,42),
+			Vector2(-154,22), Vector2(-163,23), Vector2(-160,44), Vector2(-178,46),
+			Vector2(-196,42), Vector2(-210,33), Vector2(-218,19)]),
+		PackedVector2Array([
+			Vector2(-103,-40), Vector2(-66,-48), Vector2(-63,-24), Vector2(-55,-25),
+			Vector2(-58,-50), Vector2(-22,-56), Vector2(-19,-28), Vector2(-11,-29),
+			Vector2(-14,-57), Vector2(14,-57), Vector2(37,-52), Vector2(35,-30),
+			Vector2(43,-27), Vector2(46,-49), Vector2(68,-39), Vector2(88,-24),
+			Vector2(100,-8), Vector2(105,10), Vector2(102,26), Vector2(92,41),
+			Vector2(77,51), Vector2(58,56), Vector2(49,56), Vector2(45,33),
+			Vector2(37,34), Vector2(40,57), Vector2(12,56), Vector2(8,30),
+			Vector2(0,29), Vector2(3,54), Vector2(-19,49), Vector2(-42,37),
+			Vector2(-67,25), Vector2(-86,21), Vector2(-99,21)])]:
+		var indices := Geometry2D.triangulate_polygon(outline)
+		for index in indices:
+			var point: Vector2 = outline[index]
+			sole.add_vertex(Vector3(point.x, 9, point.y) * .001)
+		for index in range(indices.size()-1, -1, -1):
+			var point: Vector2 = outline[indices[index]]
+			sole.add_vertex(Vector3(point.x, -9, point.y) * .001)
+		for i in outline.size():
+			var p: Vector2 = outline[i]
+			var q: Vector2 = outline[(i+1) % outline.size()]
+			var a := Vector3(p.x, -9, p.y) * .001
+			var b := Vector3(q.x, -9, q.y) * .001
+			var rise := Vector3.UP * .018
+			for vertex in [a,b,a+rise,b,b+rise,a+rise]:
+				sole.add_vertex(vertex)
+	sole.generate_normals()
+	sole.index()
+	return sole.commit()
+
 func _build_pedestrians() -> void:
 	greeting.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_apply_reading_size()
@@ -25678,18 +25719,17 @@ func _build_pedestrians() -> void:
 	lost_shoe.position = Vector3(33, _foot_height(33, 6.8), 6.8)
 	add_child(shoe_trail)
 	shoe_trail.hide()
-	var sole := SphereMesh.new()
+	var sole := _shoe_print_mesh()
 	var print_finish := _material(Color("#a42e42"))
 	for i in 13:
 		var x := lost_shoe.position.x - 1.1*(13-i)
 		var z := lost_shoe.position.z + (.16 if i%2 else -.16)
-		for heel in [false,true]:
-			var mark := MeshInstance3D.new()
-			mark.mesh = sole
-			mark.material_override = print_finish
-			mark.scale = Vector3(.12,.018,.092) if heel else Vector3(.21,.018,.115)
-			mark.position = Vector3(x-(.16 if heel else 0.0),_foot_height(x,z)+.016,z)
-			shoe_trail.add_child(mark)
+		var mark := MeshInstance3D.new()
+		mark.mesh = sole
+		mark.material_override = print_finish
+		mark.scale.z = -1.0 if i%2 else 1.0
+		mark.position = Vector3(x,_foot_height(x,z)+.016,z)
+		shoe_trail.add_child(mark)
 	# Keep the pavement clue oversized, then use the gait's ankle pivot when worn.
 	var clue := MeshInstance3D.new()
 	clue.mesh = preload("res://characters/PassengerTrainer.obj")

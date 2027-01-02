@@ -104,6 +104,26 @@ func check_quest() -> void:
 	assert(game.shoe_hint.is_visible_in_tree() and not game.shoe_trail.visible)
 	game.shoe_hint.button_pressed = true
 	assert(game.shoe_trail.is_visible_in_tree())
+	var marks: Array[Node] = game.shoe_trail.get_children()
+	assert(marks.size() == 13)
+	var sole: Mesh = marks[0].mesh
+	var faces := sole.get_faces()
+	assert(faces.size() <= 220 * 3)
+	var area := 0.0
+	for i in range(0, faces.size(), 3):
+		var normal := (faces[i+2] - faces[i]).cross(faces[i+1] - faces[i])
+		assert(normal.length_squared() > 0)
+		area += maxf(normal.y, 0) * .5
+	assert(area > .02 and area < .03)
+	for mark: MeshInstance3D in marks:
+		assert(mark.mesh == sole)
+		assert(mark.transform.basis.z.z * (mark.position.z - game.lost_shoe.position.z) < 0)
+		var bounds := mark.transform * sole.get_aabb()
+		assert(is_equal_approx(bounds.size.y, .018))
+		assert(bounds.position.y > game._foot_height(mark.position.x, mark.position.z))
+	game.shoe_hint.button_pressed = false
+	assert(not game.shoe_trail.visible)
+	game.shoe_hint.button_pressed = true
 	game.walker.position = game.lost_shoe.position
 	game._update_shoe_quest(0)
 	check_grip(game)
