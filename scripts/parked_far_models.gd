@@ -8,7 +8,8 @@ extends Node3D
 ## Plain opaque materials share one palette. Textured parts merge per material. Glass,
 ## shader materials, labels, lamps and other special parts keep drawing as before.
 ##
-## Vehicles are read a little per frame on the main thread and merged on a thread of their own. They are
+## The render thread reads the meshes a little per frame and a thread of its own merges them.
+## Nothing waits for the renderer, and the worker pool stays free. Vehicles are
 ## checked in turn for changes such as a fitted body, new paint, cargo or snow.
 
 const FAR_DISTANCE := 50.0
@@ -79,6 +80,9 @@ func _process(delta: float) -> void:
 
 
 func _exit_tree() -> void:
+	if job.get("waiting", false):
+		# Let the queued read finish while its data is alive.
+		RenderingServer.force_sync()
 	if job.has("task"):
 		job.task.wait_to_finish()
 	job = {}
@@ -148,6 +152,7 @@ func _advance() -> void:
 	match job.stage:
 		"scan": _scan()
 		"read": _read()
+		"fetch": _request_meshes()
 		"merge":
 			if not job.task.is_alive():
 				job.task.wait_to_finish()
@@ -204,13 +209,17 @@ func _scan() -> void:
 	job.finishes = {}
 
 
-## Fetch arrays on the main thread, where mesh resources may be read.
+## Collect the surfaces to read, share repeated ones and group them by material.
 func _read() -> void:
 	var started := Time.get_ticks_usec()
 	while job.cursor < job.items.size():
 		var item: Dictionary = job.items[job.cursor]
 		job.cursor += 1
-		# Group each surface within the same frame budget as its mesh read.
+		var key := [item.mesh, item.surface]
+		if not job.data.has(key):
+			job.data[key] = {"mesh": item.mesh, "surface": item.surface, "picked": {}}
+		item.source = job.data[key]
+		# Group each surface within the same frame budget.
 		# Rechecks that found no changes never need to classify materials.
 		var material: BaseMaterial3D = item.material
 		if not job.finishes.has(material):
@@ -223,21 +232,32 @@ func _read() -> void:
 						"tangents": uv.x < 0.0 and (target.normal_enabled or target.anisotropy_enabled),
 						"colors": uv.x < 0.0 and target.vertex_color_use_as_albedo}
 			job.finishes[material] = {"uv": uv, "items": job.groups[target].items}
-		# Keep palette and surface order, but never read parts omitted at every level.
-		if item.extent >= ERRORS[0]:
-			var key := [item.mesh, item.surface]
-			if not job.data.has(key):
-				job.data[key] = {"mesh": item.mesh, "surface": item.surface, "picked": {}}
-				# Read here. A read from another thread waits for the renderer, and a renderer that is
-				# itself waiting for a free worker would then never answer.
-				_fetch(job.data[key])
-			item.source = job.data[key]
-			var finish: Dictionary = job.finishes[material]
-			item.uv = finish.uv
-			finish.items.append(item)
+		var finish: Dictionary = job.finishes[material]
+		item.uv = finish.uv
+		finish.items.append(item)
 		if Time.get_ticks_usec() - started > STEP_USEC:
 			return
 	job.groups = job.groups.values()
+	job.stage = "fetch"
+	job.sources = job.data.values()
+	# Shared with the render thread, which alone writes it until it posts the gate.
+	job.progress = [0]
+	job.gate = Semaphore.new()
+	job.waiting = false
+
+
+## Let the render thread read the meshes, a little per frame. A read from any other thread
+## waits for the renderer. From a pool task that froze the game when the renderer was itself
+## waiting for a free worker, and from the main thread it stalls every frame.
+func _request_meshes() -> void:
+	if job.waiting:
+		if not job.gate.try_wait():
+			return
+		job.waiting = false
+	if job.progress[0] < job.sources.size():
+		job.waiting = true
+		RenderingServer.call_on_render_thread(_fetch_batch.bind(job.sources, job.progress, job.gate))
+		return
 	job.stage = "merge"
 	job.mesh = ArrayMesh.new()
 	# A thread of its own leaves the worker pool free for the renderer.
@@ -256,6 +276,19 @@ static func _fetch(source: Dictionary) -> void:
 	source.wide = int(data.get("vertex_count", 0)) > 65536
 
 
+static func _fetch_batch(sources: Array, progress: Array, gate: Semaphore) -> void:
+	var started := Time.get_ticks_usec()
+	var next: int = progress[0]
+	while next < sources.size():
+		_fetch(sources[next])
+		next += 1
+		if Time.get_ticks_usec() - started > STEP_USEC:
+			break
+	progress[0] = next
+	gate.post()
+
+
+## Runs on its own thread and reads nothing from the renderer.
 static func _merge(groups: Array, mesh: ArrayMesh) -> void:
 	for group: Dictionary in groups:
 		_merge_group(group)
@@ -419,19 +452,12 @@ static func _merge_group(group: Dictionary) -> void:
 		remap.fill(-1)
 		var used := PackedInt32Array()
 		var first := vertices.size()
-		var previous := PackedInt32Array()
-		var target := PackedInt32Array()
 		for level in ERRORS.size():
 			# Leaving out a part smaller than the limit is within the same error.
 			if item.extent < ERRORS[level]:
 				break
 			var choice := _pick(item.source, ERRORS[level] / scale)
-			# Consecutive limits often select the same native triangles. Their
-			# vertex offsets and winding are fixed for the duration of this part.
-			if choice == previous:
-				levels[level].append_array(target)
-				continue
-			previous = choice
+			var target := PackedInt32Array()
 			target.resize(choice.size())
 			for i in choice.size():
 				var index := choice[i]
