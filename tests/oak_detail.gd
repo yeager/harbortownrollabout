@@ -12,10 +12,11 @@ func _initialize() -> void:
 		return
 	var surfaces: Array = tree.mesh.get("_surfaces")
 	var shadows: Array = tree.mesh.shadow_mesh.get("_surfaces")
+	var shoots := _index_wood(tree.mesh.surface_get_arrays(0))
 	var total := 0
 	for i in range(1, tree.mesh.get_surface_count()):
 		var arrays := tree.mesh.surface_get_arrays(i)
-		var count := _check_fans(arrays)
+		var count := _check_fans(arrays, shoots)
 		if count <= 0 or not _check_level(arrays, surfaces[i], shadows[i], count):
 			printerr("Broken oak leaf fan or silhouette coordinates on surface ", i)
 			scene.free()
@@ -27,10 +28,10 @@ func _initialize() -> void:
 		printerr("Unexpected oak leaf count ", total)
 		quit(1)
 		return
-	print("Verified ", total, " oak leaf outlines, winding and shadow indices.")
+	print("Verified ", total, " oak leaf attachments, outlines, winding and shadow indices.")
 	quit()
 
-func _check_fans(arrays: Array) -> int:
+func _check_fans(arrays: Array, shoots: Dictionary) -> int:
 	if arrays[Mesh.ARRAY_TEX_UV2] == null:
 		return -1
 	var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
@@ -49,6 +50,9 @@ func _check_fans(arrays: Array) -> int:
 		elif uses[i] != 2:
 			return -1
 		elif uv[i].x < .1:
+			if not _near_wood(arrays[Mesh.ARRAY_VERTEX][i], shoots):
+				printerr("Detached oak leaf at ", arrays[Mesh.ARRAY_VERTEX][i])
+				return -1
 			bases += 1
 	return centers if bases == centers and uv.size() == centers * 7 else -1
 
@@ -89,3 +93,37 @@ func _check_level(arrays: Array, surface: Dictionary, shadow: Dictionary, count:
 		edges.erase(previous)
 		edges.erase(last)
 	return edges.is_empty()
+
+# Index points on the actual imported bark edges. Each shoot has three long edges.
+# Sample at most 10 mm apart and check the neighbouring cells around each leaf base.
+const CELL := .02
+const CONTACT := .01
+
+func _index_wood(arrays: Array) -> Dictionary:
+	var cells := {}
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	for i in range(0, indices.size(), 3):
+		for edge in 3:
+			var a := vertices[indices[i + edge]]
+			var b := vertices[indices[i + (edge + 1) % 3]]
+			var steps := ceili(a.distance_to(b) / CONTACT)
+			if steps < 1:
+				continue
+			for step in steps + 1:
+				var point := a.lerp(b, float(step) / steps)
+				var key := Vector3i((point / CELL).floor())
+				if not cells.has(key):
+					cells[key] = []
+				cells[key].append(point)
+	return cells
+
+func _near_wood(base: Vector3, cells: Dictionary) -> bool:
+	var key := Vector3i((base / CELL).floor())
+	for x in range(-1, 2):
+		for y in range(-1, 2):
+			for z in range(-1, 2):
+				for point: Vector3 in cells.get(key + Vector3i(x, y, z), []):
+					if point.distance_squared_to(base) <= CONTACT * CONTACT:
+						return true
+	return false

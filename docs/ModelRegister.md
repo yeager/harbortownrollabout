@@ -53,7 +53,7 @@
 | [boule_scoreboard.glb](<../environment/boule_scoreboard.glb>) | 182 | 4 | 1 |
 | [boule_tape.glb](<../environment/boule_tape.glb>) | 668 | 6 | 0 |
 | [brandstation.glb](<../environment/brandstation.glb>) | 46,312 | 17 | 0 |
-| [bredkronigt_lovtrad.glb](<../environment/bredkronigt_lovtrad.glb>) | 46,704 | 4 | 0 |
+| [bredkronigt_lovtrad.glb](<../environment/bredkronigt_lovtrad.glb>) | 46,860 | 4 | 0 |
 | [bus_diffuser.glb](<../environment/bus_diffuser.glb>) | 1,060 | 2 | 0 |
 | [bus_flag.glb](<../environment/bus_flag.glb>) | 1,044 | 4 | 0 |
 | [bus_handgrip.glb](<../environment/bus_handgrip.glb>) | 744 | 2 | 0 |

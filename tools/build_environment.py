@@ -1012,8 +1012,8 @@ def build_deciduous_tree(seed=9310, spread=1.0):
                      (.24, base*.99, -.032), (.51, base*.72, -.041),
                      (.78, base*.49 + tip*.43, -.025), (1.0, tip, 0.0)]
         elif twig:
-            sides = 5
-            rings = [(0.0,base,0.0), (.48,base*.69,-.011), (1.0,tip,0.0)]
+            # A tapered triangular section keeps the fine shoots inexpensive.
+            sides = 3
         elif curved:
             rings = [(0.0, base, 0.0), (.24, base*.85, -.013),
                      (.63, base*.48 + tip*.32, -.021), (1.0, tip, 0.0)]
@@ -1114,30 +1114,46 @@ def build_deciduous_tree(seed=9310, spread=1.0):
             # Start the side shoots on the shoulder of their parent branch.
             shoulder = Vector((-direction.y,direction.x,0)) * (fork*.046)
             branch(joint+shoulder,end,.035 if fork else .043,.009,curved=True)
-            if spread > 1:
-                twig_side = Vector((-radial.y,radial.x,0))
-                for fraction, sign in ((.42,-1),(.70,1)):
-                    twig_root = (joint+shoulder).lerp(end,fraction) - Vector((0,0,.017))
-                    twig_tip = twig_root + radial*.19 + twig_side*sign*(.23+.055*length)
-                    twig_tip.z += .19 + .025*math.sin(i + fork + fraction)
-                    branch(twig_root,twig_tip,.012*(1.15-fraction),.0025,twig=True)
+            if broad_crown:
+                shoots = []
+                side = Vector((-radial.y, radial.x, 0))
+                # Interpolate the actual fork rings, including their vertical sag.
+                for shoot in range(7):
+                    phase = i*2.39996 + fork*3 + shoot*2.39996
+                    t = .38 + .1*shoot + .016*math.sin(phase)
+                    sag = -.013 - .008*(t-.24)/.39 if t < .63 else -.021*(1-t)/.37
+                    base = (joint+shoulder).lerp(end,t) + Vector((0,0,sag))
+                    reach = .58 + .17*math.cos(phase*1.7)
+                    extension = .16 + .34*t + .15*math.sin(phase*1.35)
+                    extension += .48 * math.sin(math.pi*i/27)
+                    tip = base + radial*extension + side*reach*math.cos(phase)
+                    tip.z += -.06 + .15*i/25 + reach*math.sin(phase) + .08*t
+                    branch(base,tip,.008,.003,twig=True)
+                    shoots.append((base,tip))
             for leaf in range(76):
                 offset = Vector((rng.gauss(0,.32),rng.gauss(0,.32),rng.gauss(0,.30)))
-                centre = joint.lerp(end,rng.uniform(.48,1.13)) + offset
+                fraction = rng.uniform(.48,1.13)
                 yaw = rng.uniform(0,math.tau)
-                if spread > 1:
-                    # Stagger nearby blades without moving the leaf clusters.
+                if broad_crown:
                     yaw += .23 * math.sin(leaf*2.39996 + i)
                 blade = Vector((math.cos(yaw),math.sin(yaw),rng.uniform(-.8,.8)))*rng.uniform(.09,.17)
-                if spread > 1:
+                if broad_crown:
                     blade.z += .021 * math.cos(leaf*2.39996 + 1.7*i)
+                    # Space the blades along each shoot, gathering them near its tip.
+                    base, tip = shoots[leaf % len(shoots)]
+                    step = leaf // len(shoots)
+                    along = (step + (fraction-.48)*.7) / 10.5
+                    attachment = base.lerp(tip, .24 + .76*along*(1.55-.55*along))
+                    centre = attachment + blade*(1-2*leaf_outline[0][0])
+                else:
+                    centre = joint.lerp(end,fraction) + offset
                 width = Vector((-blade.y,blade.x,.025))*.48
                 first = len(vertices)
                 normal = blade.cross(width).normalized()
                 for u, v in leaf_outline:
                     curl = .009 * math.sin(leaf*2.39996+i+u*3) * abs(2*v-1)
                     vertices.append(centre + blade*(2*u-1) + width*(2*v-1) + normal*curl)
-                vertices.append(centre + normal*(.036 if broad_crown else .013))
+                vertices.append(centre + normal*(.021 if broad_crown else .013))
                 tint = rng.choice((1,1,2,3)) if offset.z > 0 else rng.choice((1,2,2))
                 for edge in range(leaf_edges):
                     faces.append((first+leaf_edges,first+(edge+1)%leaf_edges,first+edge))

@@ -17845,6 +17845,7 @@ func _make_tree(pos: Vector3, scale_factor: float, species := "", planting_heigh
 					foliage.set_shader_parameter("stiffness", 0.35 if finish.resource_name.begins_with("Spruce") else 1.0)
 					if path == TREE_SCENES[2] and (part.mesh.surface_get_format(surface) & Mesh.ARRAY_FORMAT_TEX_UV2) != 0:
 						foliage.set_shader_parameter("use_leaf_silhouette", true)
+						foliage.set_shader_parameter("pin_leaf_base", true)
 						foliage.set_shader_parameter("leaf_silhouette", preload("res://environment/oak_leaf_mask.svg"))
 					foliage_finishes[finish] = foliage
 				part.set_surface_override_material(surface, foliage_finishes[finish])

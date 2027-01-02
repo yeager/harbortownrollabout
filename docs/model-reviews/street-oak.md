@@ -54,3 +54,24 @@ For the approach, freeze the daylight city with seed 74 and adaptive resolution 
 | Both | 47.00 | 46.83 | 14.44 → 14.07 | 29.93 → 31.12 |
 
 Mean GPU time was 15.32 → 15.35 ms. Resampling 16 consecutive four-position blocks with replacement 10,000 times (NumPy seed 74) gives a central 95% interval of −0.76 to +0.61 ms for mean frame time saved. The isolated grove gain does not establish a city FPS improvement. These Linux samples do not cover continuous gameplay or Windows.
+
+## Leaves attached to shoots
+
+The [EUFORGEN English oak close-up](https://www.euforgen.org/fileadmin/templates/euforgen.org/upload/speciesImages/Quercus_robur/1.Quercus_robur_leaves2.jpg) shows short-stalked leaves spreading from small shoots. The previous generator scattered leaves around each fork. Some appeared to float over a metre from the nearest branch.
+
+The broad crown now has seven tapered shoots per fork, with ten or eleven blades grouped along each shoot. Their positions follow the sag of the fork. The midrib rises 21 mm instead of 36 mm to soften the transition to the flat intermediate mesh. The existing foliage shader now pins the oak bases. At unit scale, the shader's maximum displacement is 0.48 mm at the base and 42 mm at the tip, rounded up from the wind amplitudes and UV2 coordinates. These are analytical bounds.
+
+Reimport both GLBs into Blender 5.3.1. Measure from each of the 5,928 UV2 bases to the nearest bark triangle using a BVH. The median distance fell from 245.16 to 2.20 mm and the maximum from 1,178.4 to 3.40 mm. Bases over 10 mm from wood fell from 5,887 to zero. The Godot regression test independently samples edges on the imported mesh. The 546 shoots bring the tree to 46,860 triangles at full detail and 35,004 at intermediate detail, an increase of 156 at both levels. The distant sprite remains unchanged.
+
+[Eight distance comparisons](../verification/oak-shoots-distance.jpg) show the previous tree on the left of each pair. The first, narrower trial looked conical. The selected crown spreads further at mid-height. Two diagnostic sessions stalled after capture on shutdown and were stopped. Their timings are excluded. The completed isolated six-tree test gave 129.19 → 126.82 FPS and 4.51 → 4.69 ms median GPU time.
+
+[Street comparisons and difference maps](../verification/oak-shoots-street.png) show the original, revision and absolute pixel differences from four of eight paired views. Check the gaps between the top shoots at the clinic and the less uniform edge over the café. The trees retain a relatively regular branching pattern and oversized leaves. Detail and resemblance each rise from 60 to 65, giving a provisional minimum of 65/100.
+
+On Linux Radeon Compatibility with Godot NG 26443087b at 960 × 760, freeze daylight with seed 74 and adaptive resolution off. Swap all 34 oaks between c97e91cc and the new mesh with its base pin enabled. Use a 65° camera and a 64 m far plane. At each position repeat ABBA BAAB twice, allowing eight settling frames then measuring twelve per block.
+
+| Camera position | Target | Original FPS | Revised FPS | Median GPU ms | p95 frame ms |
+| --- | --- | ---: | ---: | ---: | ---: |
+| (−6, 3, 4) | (9, 3, −15) | 34.18 | 35.38 | 18.43 → 16.01 | 39.52 → 39.59 |
+| (2, 3, 19) | (4, 3, −9) | 30.09 | 29.36 | 23.02 → 21.36 | 44.21 → 44.75 |
+
+Other CPU-heavy work was running. The mixed results do not establish an FPS improvement or predict Windows performance.
