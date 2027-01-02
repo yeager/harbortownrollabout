@@ -26,7 +26,7 @@ Game `1f7779e2`, a local engine build of `70aa3b7b8` with empty GL draw calls, t
 | Practice yard | 18,173 → 8,909 | 50.8 → 32.8 ms (−36%) | 46.7 → 30.9 ms (−34%) |
 | Night spawn street | 18,694 → 11,051 | 55.8 → 40.2 ms (−28%) | 50.1 → 36.0 ms (−28%) |
 
-One night run overlapped with other tests, showed −11% and was replaced. Triangles changed by −3% to +1%. Driver draw cost and GPU time are not included, and **no GPU has run this yet**.
+One night run overlapped with other tests, showed −11% and was replaced. Triangles changed by −3% to +1%. These CPU timings exclude driver draw cost and GPU time. See the Radeon replay below.
 
 ## Images
 
@@ -50,6 +50,36 @@ The crops above show the areas with the most differences. A first version darken
 
 Two existing failures appear with and without this change: `graphics_quality` counts 99 building occluders where it expects another number, and the gallery's parked-car check exceeds its 45 second limit on this machine.
 
+## Radeon replay
+
+On Linux with the integrated Radeon, Mesa 26.2.4 Compatibility and pinned Godot NG 26443087b, use isolated profiles and fitted bodies at 960 × 760. The bench now checks the same queue as the builder. Within 44 m the vehicle stays detailed and defers its recheck. Previously even a single nearby vehicle could prevent `settled()` from returning true. The headless regression moved the camera to the ladder truck and away again, then verified reuse of its unchanged mesh. It counted 79 stand-ins for 19,768 parts in 815 surfaces across the full fleet.
+
+### Truck route
+
+Use `--disable-vsync --fixed-fps 60 --script res://tools/fitted_truck_replay.gd -- --settle-fleet` and add `--no-distant-stand-ins` for the control. Set `HARBORTOWN_VEHICLE_BODIES=res://vehicle_bodies`. These runs also used `--police-occluder` in both conditions. After 60 normal ticks the optional mode drains outstanding work with rendering suspended, then allows 12 rendered frames before the drive. This excludes preparation from timings.
+
+Four launches in on/off/off/on order drove 29.97 m each. With 68 stand-ins ready versus zero, the mean draw counts were 6,633.8 vs 6,633.3 in the first pair and 6,633.3 in both runs of the second. The first pair showed different HUD notifications. All seven frames matched exactly in the second pair. Median of six leg medians in launch order was 67.66, 93.57, 58.70 and 55.12 ms. Another timing process saturated the GPU during parts of the experiment. This route provides no evidence of a frame rate gain.
+
+An earlier unaccelerated preparation trial overlapped other GPU work. Its first frame took 46.2 seconds and only one stand-in appeared in 353 frames over 156 seconds. This trial was stopped. Repeat the first minute on an idle system before attributing stalls to the game.
+
+### Station approach
+
+Replay the same sedan poses along the street from x = −63 m, z = 2.35 m with the HUD hidden. Freeze the prepared fleet of 72 and switch its visibility threshold between 1,000 m (original parts) and 50 m. The median of four block means per condition uses 32 moving frames after 16 settling frames. Exclude both image capture blocks. The second launch inverted the order and extended the approach. Distances use the ladder truck mesh centre as a landmark. Other parked vehicles switch at different points.
+
+| Distance (m) | Draws, original → normal | First pass ms | Reversed ms |
+| --- | --- | --- | --- |
+| 63.4–61.6 | 12,977 → 11,866 | 104.32 → 101.43 | 117.13 → 112.39 |
+| 61.4–57.9 | 12,786 → 11,601 | 100.69 → 91.57 | 114.78 → 113.51 |
+| 57.7–52.5 | 12,887 → 12,084 | 103.76 → 104.26 | 114.70 → 115.05 |
+| 52.1–46.3 | 12,883 → 12,657 | — | 96.53 → 107.48 |
+| 50.1–44.2 | 12,685 → 12,556 | — | 97.68 → 93.32 |
+
+Draw counts use the first available pass. The first three segments saved 803–1,185 draws per frame. Elapsed time was mixed, including a slower block at the transition. These measurements do not establish a general FPS improvement.
+
+Across 48 paired full frames in the first launch and 80 in the second, at most 143 of 729,600 pixels changed by more than 12 levels in any channel. The last two segments peaked at 21. No obvious jump appeared in the visible cars. The building obscures the ladder truck itself, so this is not a direct check of every ladder detail.
+
+![Original parts left and normal threshold right at 55.4, 50.2, 49.8 and 48.2 metres](../verification/parked-station-boundary.png)
+
 ## Remaining
 
-Time a driving route on the Radeon and the RTX 5070 Ti with and without the switch. Wait until `settled()` is true, since draw counts fall while the fleet is being prepared. Look for hitches in the first minute and for visible changes at the 50 m boundary while driving. Moving traffic and construction machines are not covered.
+Repeat first-minute preparation and the transition under low load. Include an unobstructed view of the ladder truck. Repeat on the RTX 5070 Ti when available. Moving traffic and construction machines are outside this comparison.

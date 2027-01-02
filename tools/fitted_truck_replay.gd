@@ -1,5 +1,6 @@
 extends SceneTree
 ## Six seconds of fixed-step input for a fitted vacuum truck.
+## Add --settle-fleet for steady driving comparisons with and without --no-distant-stand-ins.
 ## Use --fixed-fps 60 and an isolated user directory. See the fitted road review.
 const STEP := 1.0 / 60.0
 
@@ -43,6 +44,29 @@ func run() -> void:
 	for tick in 60:
 		game._process(STEP)
 		await RenderingServer.frame_post_draw
+	if "--settle-fleet" in OS.get_cmdline_user_args():
+		var fleet := game.get_node_or_null("Distant parked fleet") as Node3D
+		if fleet:
+			fleet.set_process(false)
+			RenderingServer.render_loop_enabled = false
+			var deadline := Time.get_ticks_msec() + 240000
+			while not fleet.settled():
+				if Time.get_ticks_msec() > deadline:
+					printerr("Parked fleet failed to settle")
+					quit(1)
+					return
+				fleet._process(0.0)
+				if fleet.job.has("task"):
+					await process_frame
+			RenderingServer.render_loop_enabled = true
+			fleet.set_process(true)
+		elif "--no-distant-stand-ins" not in OS.get_cmdline_user_args():
+			printerr("Missing distant parked fleet")
+			quit(1)
+			return
+		print("STAND_INS ", fleet.get_child_count() if fleet else 0)
+		for frame in 12:
+			await RenderingServer.frame_post_draw
 	var start: Vector3 = game.ambulance.global_position
 	print("START ", start, " ", root.size, " ", game.camera.global_transform)
 	var shots: Array[Image] = []

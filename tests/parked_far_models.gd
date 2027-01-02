@@ -75,7 +75,12 @@ func run() -> void:
 	var car: Node3D = game.parked_cars[game.LADDER_TRUCK]
 	var record: Dictionary = fleet.records[car]
 	var first: MeshInstance3D = record.stand_in
-	record.recheck = true
+	var distant_eye: Vector3 = game.camera.global_position
+	game.camera.global_position = car.global_position
+	fleet._follow(game.camera.global_position)
+	assert(record.recheck and fleet.settled())
+	game.camera.global_position = distant_eye
+	assert(not fleet.settled())
 	await settle(fleet)
 	assert(record.stand_in == first and record.builds == 1)
 

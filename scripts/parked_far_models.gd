@@ -89,10 +89,13 @@ func _exit_tree() -> void:
 	job = {}
 
 
-## True when every usable vehicle has been read and no work remains. Used by tests and tools.
+## Close vehicles keep their original parts and defer their recheck until they recede.
 func settled() -> bool:
-	return job.is_empty() and records.keys().all(func(car: Node3D) -> bool:
-		return not records[car].recheck or not _usable(car))
+	var camera := get_viewport().get_camera_3d()
+	if not camera or not job.is_empty():
+		return false
+	_refresh_vehicles()
+	return _nearest_pending(camera.global_position) == null
 
 
 func _usable(car: Node3D) -> bool:
@@ -117,7 +120,7 @@ func _follow(eye: Vector3) -> void:
 			stand_in.global_transform = car.global_transform
 
 
-func _choose(eye: Vector3, routine: bool) -> void:
+func _nearest_pending(eye: Vector3) -> Node3D:
 	var chosen: Node3D
 	var nearest := INF
 	for car in vehicles:
@@ -127,6 +130,11 @@ func _choose(eye: Vector3, routine: bool) -> void:
 		if distance >= NEAR_DISTANCE * NEAR_DISTANCE and distance < nearest:
 			nearest = distance
 			chosen = car
+	return chosen
+
+
+func _choose(eye: Vector3, routine: bool) -> void:
+	var chosen := _nearest_pending(eye)
 	var waiting := chosen != null
 	if not chosen and routine and not vehicles.is_empty():
 		turn = (turn + 1) % vehicles.size()

@@ -1,7 +1,8 @@
 # Arbetslista för Full rulle i Sjöstaden
 
 - [x] [Press rolled lids and lower seams on 48 shop tins](model-reviews/shop-tins.md#rolled-rims-and-pressed-lids). Verify shelf contact, purchases and checkpoint recovery. Six shelf views saved two or three draw calls.
-- [ ] Time a driving route with and without [stand-ins for distant parked vehicles](test-reviews/distant-parked-fleet.md) on a real GPU, using `--no-distant-stand-ins`. Software render-thread CPU medians fell 12–36% in five views. Check the first minute for hitches and the 50 m boundary for visible changes.
+- [x] [Compare parked vehicles on Radeon](test-reviews/distant-parked-fleet.md#radeon-replay). Fix the readiness check near parked cars. The station approach saved 803–1,185 draws per frame beyond 52 m. Timing varied.
+- [ ] Repeat fleet preparation and the 50 m transition under low load with a clear view of the ladder truck. Check the first minute for hitches and repeat on the RTX 5070 Ti when available.
 - [x] [Reuse bridge tyre samples](test-reviews/bridge-tyre-samples.md). Verify wheel reset, 23,136 matching poses and 24 matching views. Mean bridge placement cost fell 4.8–5.3% on Linux.
 - [x] [Compact 23 fitted vehicle files](test-reviews/fitted-road-20270102.md#compact-triangle-indices). Verify identical mesh arrays and 69 rendered pairs, then drive all affected choices.
 - [x] [Rebuild the golf cart mirrors](model-reviews/local-bodies.md#golf-cart-mirrors) and keep the steering wheel visible with the fourth material. Drive the cart and [orange Compact crossover](model-reviews/local-bodies.md#classic-crossover) on both Linux builds.
