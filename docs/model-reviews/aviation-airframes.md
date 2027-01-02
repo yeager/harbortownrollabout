@@ -186,3 +186,28 @@ In the Linux Compatibility renderer on 28e967b39, alternate the original and rev
 Median paired draw calls fell 9.45% in each run, but median paired frame time rose 3.03% and 1.25%. The Mosquito camera added 0.17 and 0.19 ms in median GPU time. A separate trial without the cabin frame caps and with changed tyre highlights also timed out on shutdown. Both completed runs used the lighter blades and retained the caps. Revisit the close views before adding detail. These are isolated stock museum measurements. No citywide, fitted fleet or Windows gain is established.
 
 The aviation_museum scenario passed on the pinned 26443087b build with stock aircraft and on 28e967b39 with all four fitted. It checks propeller counts, blade clearances and circular sweep, tyre roundness, leg contact, fin roots, suspension, shadow switching and pedestrian routes. Minimum gallery headroom stayed at 5.72 m stock and 5.58 m fitted. The optional replacement models keep their separate review.
+
+### Stock aircraft draw calls
+
+The two engine housings of the Mosquito and the Mustang's lower scoop now share their respective fuselage surfaces. Seven stock airframes draw both halves of the horizontal stabilizer together, preserving separate normals at the centreline. The [restored Mosquito](https://www.1news.co.nz/2024/03/22/wooden-wonder-restored-world-war-ii-mosquito-flies-again/) and [Mustang intake detail](https://www.venturapublications.com/news/publish/P-51A-Mustang-detail-photos.shtml) provided visual checks of the features to retain. The latter shows an earlier variant. No proportions, materials or ratings changed. Fitted replacements bypass these stock meshes.
+
+Compared with `127fb0c9` on pinned Godot NG `26443087b`, Linux Radeon Compatibility, 960 × 760, 55° vertical field of view, directional light rotated (−44, −36, 0) degrees, ambient white at 0.66 and no shadows. These new fixed local cameras isolate the exhibits and exclude the building. For the front and canopy, respectively, use (4, 2.4, −9) looking at (0, 1.8, −1.7) and (−2, 3.8, −4) looking at (0, 2.3, −1.2). For the Mosquito nacelle use (3.35, 1.2, −4.8) looking at (2.22, 1.75, −1.85). For the Mustang scoop use (1.45, 0.46, −1.5) looking at (0, 0.9, 1.1). Check the rear from (0.7, 1, 6) looking at (0, 1.7, 0).
+
+After two warmup blocks, alternate eight adjacent pairs per timed view. Use ABBA BAAB BAAB ABBA then invert the display order on a fresh launch. Each block settled for 16 frames and took the upper median of 48 frames. The table gives median paired GPU time changes from the [384 measured blocks](../test-reviews/aviation-close.csv). The third launch built the candidate first, keeping the display sequence of the first launch. The control built two original copies.
+
+| View | Draws | First | Inverted | Build order reversed | Original vs original |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Mosquito front | 16 → 13 | −5.9% | −6.1% | −5.6% | +0.4% |
+| Mosquito canopy | 16 → 13 | −3.0% | −3.2% | −3.5% | +0.1% |
+| Mosquito engine | 15 → 12 | +0.3% | −0.8% | +0.3% | +0.2% |
+| Mustang front | 16 → 14 | −6.0% | −4.2% | −3.0% | +0.4% |
+| Mustang canopy | 16 → 14 | +6.5% | +6.9% | −6.6% | +6.2% |
+| Mustang scoop | 13 → 11 | −3.8% | −3.8% | +3.8% | −4.2% |
+
+The two Mustang detail results follow construction order even with identical models. Only the two front views and Mosquito canopy consistently saved GPU time. Across the six views the median paired elapsed frame time changed by +1.1%, +1.6% and −2.1%, with −3.1% in the identical control. The busy host does not establish a general FPS improvement or full recovery against the earlier pre-detail baseline. The Mustang pairs and both rear views matched exactly. The Mosquito front, canopy and engine changed 10, 136 and 3 pixels respectively, by at most one channel level out of 255.
+
+With all ten original aircraft at their museum placements, all four paired views in each order matched pixel for pixel. All 80 obstacle boxes and 14 walking outlines matched exactly. An overview from (0, 39, −40) aimed at (0, 2, 4) fell from 136 to 126 draws with 35,250 primitives. At visitor height the front aisle went from 53 to 50 draws but submitted 220 extra primitives due to the larger combined bounds. The back aisle went from 65 to 61 draws with no extra primitives. An earlier trial combining the main wings as well saved ten more overview draws, but submitted additional offscreen geometry in both aisles. Retain independent wing culling. Exclude early setup runs with missing lighting state and trials that stalled on Wayland shutdown from timing conclusions.
+
+The aviation_museum scenario passed with both stock and fitted aircraft on Linux builds `26443087b` and `84f437b4b`. The test now verifies both tips and the complete triangle count of each paired stabilizer. Minimum walking clearance under suspended aircraft remained 5.72 m stock and 5.58 m fitted.
+
+[Six in-game views](../verification/aviation-aisle.jpg) show the stock Mosquito above the Mustang. The isolated front camera sits behind the hangar wall in the game. For these visual checks only, move the front viewpoint into the aisle to (−3.4, 2.4, −5.7) and (3.4, 2.4, −5.7) respectively. Both models still have opaque canopies and simplified finishes.

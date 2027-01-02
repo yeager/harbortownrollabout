@@ -50,7 +50,8 @@
 - [x] [Recess both jet exhausts and rebuild the hubs and struts](model-reviews/aviation-airframes.md#delta-jet-exhausts-and-landing-gear). Verify the open ducts, upper reverser, metal faces and wheel alignment.
 - [x] [Reconnect the stock landing gear and reshape the propellers](model-reviews/aviation-airframes.md#stock-propellers-and-landing-gear). Verify both museum layouts and record the four fallback aircraft ratings.
 - [x] [Skip direct sun on nearby indoor aircraft](test-reviews/aviation-hangar-shadows.md#direct-light-inside-the-hangar) in clear weather with full shadows. Check stock and Tripo exhibits, camera distance and restoration at shorter shadow ranges. Indoor GPU time fell about 5.4% on Linux. Overall frame time varied.
-- [ ] Recover the [stock close-view frame time](model-reviews/aviation-airframes.md#cost-and-verification), starting with the Mosquito and Mustang. Compare the same camera paths with the canopy and engine parts isolated.
+- [x] [Compare stock museum canopy and engine costs](model-reviews/aviation-airframes.md#stock-aircraft-draw-calls). Group the stabilizers, Mosquito engine housings and Mustang scoop. Verify both render orders, an unchanged control and all walking boundaries.
+- [ ] Recheck [pre-detail frame time](model-reviews/aviation-airframes.md#cost-and-verification) with isolated launches on an idle machine. Preserve independent wing culling and check the front aisle's extra 220 primitives.
 - [x] [Round the suspended trainer nose and recess both engine ducts](model-reviews/aviation-airframes.md#suspended-sk-60). Check the cockpit, intake clearance, wing contact and suspension.
 - [ ] Refine SK 60 glazing, side-by-side seats, instrument panel and anti-glare paint. Review the wing section and tail edges from the gallery.
 - [x] [Rebuild the suspended Tempest](model-reviews/aviation-airframes.md#suspended-tempest). Check exhaust stacks, radiator depth, blade clearance and visitor views.

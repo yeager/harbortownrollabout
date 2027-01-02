@@ -402,9 +402,9 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 			var foreplane := PackedVector2Array([Vector2(side*.49,-2.56),Vector2(side*1.98,-1.39),Vector2(side*1.87,-.91),Vector2(side*.46,-1.05)])
 			_plate("Canard foreplane", foreplane, .10, Vector3(0,body_y+.28,0), body, plane)
 			_add_exhibit_bounds(plane, plane.global_transform * AABB(Vector3(minf(0,side*1.98),-.15,-2.56), Vector3(1.98,2.1,1.65)))
-		elif kind not in [Aircraft.DRAKEN,Aircraft.SK60]:
-			var stab := PackedVector2Array([Vector2(0,-.56),Vector2(side*1.92,.18),Vector2(side*2.11,.54),Vector2(0,.76)])
-			_plate("Tailplane", stab, .14, Vector3(0,body_y+.06,3.28), body, plane)
+	if not delta_jet and kind != Aircraft.SK60:
+		var stab := PackedVector2Array([Vector2(0,-.56),Vector2(1.92,.18),Vector2(2.11,.54),Vector2(0,.76)])
+		_plate("Tailplane", stab, .14, Vector3(0,body_y+.06,3.28), body, plane, true)
 	var mark_z := 2.26 if kind == Aircraft.DRAKEN else .14
 	if kind == Aircraft.VIGGEN:
 		mark_z = 2.96
@@ -460,7 +460,7 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 		if kind == Aircraft.MUSTANG:
 			var scoop := Vector3(0, body_y - .68, 1.15)
 			_loft("Mustang belly scoop", plane, scoop,
-				[Vector3(-1.04,.24,.18),Vector3(-.83,.48,.34),Vector3(.12,.47,.34),Vector3(1.29,.13,.11)], body)
+				[Vector3(-1.04,.24,.18),Vector3(-.83,.48,.34),Vector3(.12,.47,.34),Vector3(1.29,.13,.11)], body, shell)
 			var mouth := _disc("Belly scoop intake", scoop + Vector3.FORWARD * 1.05, .25, .055, dark, plane)
 			mouth.rotation.x = PI * .5
 			mouth.scale.z = .7
@@ -485,7 +485,7 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 				engine_face.rotation.x = PI * .5
 			elif twin_prop:
 				_loft("Inline engine nacelle", plane, Vector3(x,body_y-.13,-.65),
-					[Vector3(-2.0,.29,.31),Vector3(-1.66,.43,.56),Vector3(-.54,.49,.57),Vector3(.72,.35,.32),Vector3(1.40,.12,.14)], body)
+					[Vector3(-2.0,.29,.31),Vector3(-1.66,.43,.56),Vector3(-.54,.49,.57),Vector3(.72,.35,.32),Vector3(1.40,.12,.14)], body, shell)
 			var prop := MeshInstance3D.new()
 			if twin_prop:
 				prop.name = "Port propeller" if x < 0 else "Starboard propeller"
@@ -1061,12 +1061,29 @@ func _loft(title: String, parent: Node3D, center: Vector3, profile: Array, finis
 	part.position = center
 	parent.add_child(part)
 
-func _plate(title: String, outline: PackedVector2Array, depth: float, at: Vector3, finish: Material, parent: Node3D) -> MeshInstance3D:
+func _plate(title: String, outline: PackedVector2Array, depth: float, at: Vector3, finish: Material, parent: Node3D, paired := false) -> MeshInstance3D:
 	var mesh := SurfaceTool.new()
 	mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
 	mesh.set_material(finish)
-	if parent.get_meta("aircraft_kind", -1) in [Aircraft.VIGGEN, Aircraft.DRAKEN]:
-		mesh.set_smooth_group(-1)
+	var flat: bool = parent.get_meta("aircraft_kind", -1) in [Aircraft.VIGGEN, Aircraft.DRAKEN]
+	if paired:
+		var mirrored := PackedVector2Array()
+		for point in outline:
+			mirrored.append(Vector2(-point.x, point.y))
+		# Preserve the original separate normals where the halves meet.
+		mesh.set_smooth_group(-1 if flat else 1)
+		_plate_faces(mesh, mirrored, depth)
+	mesh.set_smooth_group(-1 if flat else 0)
+	_plate_faces(mesh, outline, depth)
+	mesh.generate_normals()
+	var part := MeshInstance3D.new()
+	part.name = title
+	part.mesh = mesh.commit()
+	part.position = at
+	parent.add_child(part)
+	return part
+
+func _plate_faces(mesh: SurfaceTool, outline: PackedVector2Array, depth: float) -> void:
 	var triangles := Geometry2D.triangulate_polygon(outline)
 	var area := 0.0
 	for i in outline.size():
@@ -1089,13 +1106,6 @@ func _plate(title: String, outline: PackedVector2Array, depth: float, at: Vector
 		var rise := Vector3.UP*depth
 		for vertex in [a,b,a+rise,b,b+rise,a+rise]:
 			mesh.add_vertex(vertex)
-	mesh.generate_normals()
-	var part := MeshInstance3D.new()
-	part.name = title
-	part.mesh = mesh.commit()
-	part.position = at
-	parent.add_child(part)
-	return part
 
 # Rings wind around the positive shaft or blade axis. Single points close
 # the ends without collapsing a ring into a row of degenerate triangles.

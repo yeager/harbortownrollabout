@@ -555,6 +555,21 @@ func check_jet_fittings(museum: Node3D) -> void:
 			continue
 		var outline := PackedVector2Array(museum._wing_profile(plane.get_meta("aircraft_kind")))
 		var wing := plane.get_node("Tapered wing") as MeshInstance3D
+		var kind: int = plane.get_meta("aircraft_kind")
+		if kind not in [museum.Aircraft.VIGGEN, museum.Aircraft.DRAKEN, museum.Aircraft.SK60]:
+			var tail := plane.get_node("Tailplane") as MeshInstance3D
+			assert(tail.mesh.get_surface_count() == 1)
+			var panels := tail.mesh.get_faces()
+			assert(panels.size() == 24 * 3)
+			for side in [-1, 1]:
+				for y in [-.07, .07]:
+					var tip := Vector3(side * 2.11, y, .54)
+					var found := false
+					for vertex in panels:
+						if vertex.is_equal_approx(tip):
+							found = true
+							break
+					assert(found, "Missing horizontal stabilizer tip")
 		var top := wing.position.y + wing.get_aabb().end.y
 		var marks := plane.get_node("Wing markings") as MeshInstance3D
 		assert(marks.mesh.get_surface_count() == 1 and marks.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
