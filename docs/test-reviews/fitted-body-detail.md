@@ -89,3 +89,29 @@ Pinned Linux Radeon Compatibility at 960 × 760, four pairs of fresh processes, 
 Driving imports improved in 23 of 24 comparisons. First loads pay for hashing and storing levels. Across both phases the six-body totals went from 4.973 to 3.864 s, 4.559 to 4.900 s, 4.859 to 4.006 s and 4.249 to 3.523 s. The second pair regressed. Aggregate elapsed time fell 12.6% for this sequence. A driver choosing a previously unseen vehicle can still stall. These timings exclude the rest of the menu callback and establish no steady frame rate or Windows improvement.
 
 [Surface checks](../../tests/shell_levels.gd) compared all 56 bodies against direct simplification on both Linux engines (`26443087b` and `84f437b4b`). Input arrays, surface names, formats, primitive types, distances and indices matched. The test supplied independent materials and recorded at most 24,949,956 bytes of indices. Both builds passed `fitted_body_detail` and `vehicle_gallery_drive -- --local-bodies '--vehicle=Vacuum truck' '--vehicle=Long-nose truck'`, preparing 26 parked bodies and checking shutdown during decoding. A final run of the replay script in tools saved all 18 views under the isolated user directory and matched the first baseline exactly.
+
+## Embedded texture decoding
+
+On Linux Radeon Compatibility with pinned Godot NG `26443087b`, a separate probe extracted the encoded maps from the same six bodies used by the parked-to-driving replay. It ran three rounds per resolution. Each row gives the median of 18 per-body sums in milliseconds. Texture creation included a rendering server sync after the last texture, with a sync before starting the timer. This is a CPU wall-clock measurement, including any renderer wait. The probe logged all 36 samples before stalling on Wayland shutdown.
+
+| Resolution | PNG or JPEG decode | Halving | Mipmaps | Texture creation and sync |
+| --- | ---: | ---: | ---: | ---: |
+| Parking | 111.12 | 14.41 | 7.10 | 10.25 |
+| Driving | 104.06 | — | 25.39 | 30.48 |
+
+The first experiment used two shared worker pool tasks alongside the importing thread. Four pairs of fresh processes against `2df43915` produced 72 identical image pairs but the combined loading time rose from 14.614 to 15.184 seconds. In an instrumented follow-up, the importer waited another 61.5 ms for the other maps of the stainless coupe after decoding its first driving map in 26.8 ms. This probe also needed manual termination after completing its captures. The shared worker pool approach was discarded.
+
+### Dedicated image decoders
+
+[The fitted image loader](../../scripts/fitted_images.gd) starts up to two temporary threads per import on systems reporting at least four logical CPUs. The importing thread handles the first image while the helpers decode the second and third embedded maps. The importer joins both before returning. Workers only use encoded bytes and independent images. Each later callback checks the exact encoded bytes and MIME type before accepting a result. Other maps, failed thread starts, mismatches and smaller CPU configurations use serial decoding. No additional cache survives the import. Thread stacks, encoded slices and overlapping image buffers can increase peak memory during loading.
+
+The [six-body replay](../../tools/fitted_shell_replay.gd) compared the dedicated threads with `2df43915` in eight fresh processes under the same settings as the previous replay. The revised loader ran first in pairs 1 and 4. All 72 rendered image pairs matched pixel for pixel. Wayland shutdown stalled on the first baseline and third revised run. Both processes were stopped after all six timings and 18 images were saved. All four pairs are included.
+
+| Phase | Serial median | Dedicated median | Serial total | Dedicated total |
+| --- | ---: | ---: | ---: | ---: |
+| Parking decode | 331.6 ms | 275.5 ms | 9.012 s | 7.980 s |
+| Driving import after parking | 262.4 ms | 181.8 ms | 7.221 s | 5.965 s |
+
+Combined times fell from 4.034 to 3.126 s, 3.601 to 3.444 s, 3.777 to 2.886 s and 4.821 to 4.490 s. Aggregate time fell 14.1%. Driving imports improved in 22 of 24 comparisons. The classic fastback's median driving import rose from 104 to 119 ms and the red grand tourer's median parking decode rose from 424 to 448 ms. The host was busy. Do not extrapolate these timings to idle hardware, steady gameplay FPS or Windows.
+
+[The map test](../../tests/fitted_images.gd) compared the imported textures against independent serial decoding on Linux builds `26443087b` and `84f437b4b`. Both matched all 170 embedded maps across 56 files at both resolutions, including mip levels, and rejected a stale prefetched map. Both passed `fitted_body_detail` and the local gallery drive with Classic fastback, Long-nose truck and Vacuum truck selected. The gallery prepared 26 parked vehicles and drove four variants through the picture menu.

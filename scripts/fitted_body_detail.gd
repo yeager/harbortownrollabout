@@ -12,11 +12,8 @@ class FittedDetail extends GLTFDocumentExtension:
 		var folder := Catalog.directory()
 		return OK if not folder.is_empty() and state.base_path.simplify_path() == folder.simplify_path() else ERR_SKIP
 
-	func _parse_image_data(_state: GLTFState, bytes: PackedByteArray, mime: String, image: Image) -> Error:
-		if mime not in ["image/jpeg", "image/png"]:
-			return OK
-		var result := image.load_jpg_from_buffer(bytes) if mime == "image/jpeg" else image.load_png_from_buffer(bytes)
-		return result if result != OK else image.generate_mipmaps()
+	func _parse_image_data(state: GLTFState, bytes: PackedByteArray, mime: String, image: Image) -> Error:
+		return FittedImages.parse(state, bytes, mime, image)
 
 	func _import_post_parse(state: GLTFState) -> Error:
 		# The body shell is the first mesh. Fitted wheels and plates keep full detail.
@@ -30,6 +27,7 @@ class FittedDetail extends GLTFDocumentExtension:
 		return OK
 
 
+const FittedImages := preload("res://scripts/fitted_images.gd")
 const ShellLevels := preload("res://scripts/shell_levels.gd")
 const Catalog := preload("res://scripts/vehicle_body_catalog.gd")
 var extension := FittedDetail.new()

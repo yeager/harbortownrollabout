@@ -1,5 +1,6 @@
 extends RefCounted
 
+const FittedImages := preload("res://scripts/fitted_images.gd")
 const ShellLevels := preload("res://scripts/shell_levels.gd")
 const Sleeper := preload("res://scripts/local_sleeper.gd")
 const Tridem := preload("res://scripts/local_tridem.gd")
@@ -900,15 +901,8 @@ class ParkingImages extends GLTFDocumentExtension:
 	func _import_preflight(state: GLTFState, _extensions: PackedStringArray) -> Error:
 		return OK if state.has_meta(&"parking_textures") else ERR_SKIP
 
-	func _parse_image_data(_state: GLTFState, bytes: PackedByteArray, mime: String, image: Image) -> Error:
-		if mime not in ["image/jpeg", "image/png"]:
-			return OK
-		var result := image.load_jpg_from_buffer(bytes) if mime == "image/jpeg" else image.load_png_from_buffer(bytes)
-		if result != OK:
-			return result
-		while maxi(image.get_width(), image.get_height()) > 1024:
-			image.shrink_x2()
-		return image.generate_mipmaps()
+	func _parse_image_data(state: GLTFState, bytes: PackedByteArray, mime: String, image: Image) -> Error:
+		return FittedImages.parse(state, bytes, mime, image)
 
 
 var parking_images: ParkingImages

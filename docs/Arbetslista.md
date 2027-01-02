@@ -23,7 +23,8 @@
 - [x] [Restore levels of detail on Lotten's merged fittings](test-reviews/lotten-static-batch-amd-20261220.md#levels-of-detail-2027-01-02). Ferry views draw 36,000 to 84,000 fewer primitives.
 - [x] [Check fitted body rendering on the workstation](test-reviews/fitted-body-detail.md#radeon-workstation). Repeat the 50 choices and compare selection and driving time over eight launches.
 - [x] [Reuse shell levels for fitted vehicles](test-reviews/fitted-body-detail.md#reusing-fitted-shell-detail) after timing mipmaps, filtering and simplification. Median driving import after parking fell from 347 to 254 ms. All 72 rendered pairs matched.
-- [ ] Reduce first-load costs for fitted vehicles. Check the added geometry hashing cost under idle conditions and isolate image decoding from GPU upload.
+- [x] [Separate image decoding from texture creation and overlap fitted map loads](test-reviews/fitted-body-detail.md#embedded-texture-decoding). Across four Linux pairs, combined loading fell 14.1% with 72 matching image pairs.
+- [ ] Measure first-load geometry hashing on an idle host. Check peak memory and frame times during simultaneous background parking and driving imports on lower-core machines.
 - [x] [Fit the classic orange crossover](model-reviews/local-bodies.md#classic-crossover) to card 73. Check all 50 fitted road choices and the stock cameras.
 - [x] [Measure the expanded fleet](model-reviews/vehicle-dimensions.md#fitted-fleet-recheck) and [compare grouped parked wheels](test-reviews/fitted-road-20270102.md#grouped-parked-wheels). Keep separate wheels after the visual comparison.
 - [x] [Refine the transport aircraft finish](model-reviews/local-bodies.md#brushed-wing-panels). Compare three finishes, measure wing glare and verify museum clearance on both Linux engines.
