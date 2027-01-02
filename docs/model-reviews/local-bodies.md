@@ -2,11 +2,11 @@
 
 Normal source launches and exported games use the reviewed models and portraits in [vehicle_bodies](../../vehicle_bodies). In the editor build, set `HARBORTOWN_VEHICLE_BODIES` to an absolute directory to test a different set, or to an empty string for stock vehicles. Standalone scripts opt in explicitly. Exported games ignore this environment variable. Original downloads, private project links and working files stay outside Git.
 
-The 54 game-ready Tripo models comprise 47 road bodies shared across 48 choices, two helicopter bodies, the combine and four museum aircraft. The 48 road portraits include a separate police SUV view. The conversion retains generated-content provenance and uses generic node names in place of source UUIDs. The roadside carrier and museum twin had non-unit vertex normals. After normalization, the Khronos validator reported zero errors across the original 48 models. For 41 of those models it warns that the renderer generates tangents for the normal maps. Check shading again before changing rendering backends.
+The 55 game-ready Tripo models comprise 48 road bodies shared across 49 choices, two helicopter bodies, the combine and four museum aircraft. The 49 road portraits include a separate police SUV view. The conversion retains generated-content provenance and uses generic node names in place of source UUIDs. The roadside carrier and museum twin had non-unit vertex normals. After normalization, the Khronos validator reported zero errors across the original 48 models. For 41 of those models it warns that the renderer generates tangents for the normal maps. Check shading again before changing rendering backends.
 
 ## Fitted fleet exports
 
-The runtime loads GLB and PNG bytes directly. Keep the directory excluded from automatic resource imports with `.gdignore`. The [export plugin](../../addons/fleet/plugin.gd) includes only the paths in the [catalog](../../scripts/vehicle_body_catalog.gd). The civilian and patrol cards share the X5 mesh and use different portraits. Existing IDs and mechanical rigs stay in place. The catalog adds approximately 547 MiB to a full pack.
+The runtime loads GLB and PNG bytes directly. Keep the directory excluded from automatic resource imports with `.gdignore`. The [export plugin](../../addons/fleet/plugin.gd) includes only the paths in the [catalog](../../scripts/vehicle_body_catalog.gd). The civilian and patrol cards share the X5 mesh and use different portraits. Existing IDs and mechanical rigs stay in place. The catalog adds approximately 552 MiB to a full pack.
 
 On Linux, run `tests/vehicle_body_catalog.gd` to check the required files. Run `tests/vehicle_gallery_drive.gd -- --local-bodies` with `HARBORTOWN_VEHICLE_BODIES=res://vehicle_bodies` to exercise the same paths used by exports. Use fresh XDG directories per run.
 
@@ -16,12 +16,12 @@ The 28-card driving check ran on Linux with 28e967b39 in two batches of 28 and 1
 
 ## Replacement cards
 
-The local gallery offers 48 fitted road choices across 31 cards. All 31 cards drop their original exterior from selection when the local replacement is available. The arrow appears only when at least two choices remain. Each fitted road GLB needs a matching PNG.
+The local gallery offers 49 fitted road choices across 31 cards. All 31 cards drop their original exterior from selection when the local replacement is available. The arrow appears only when at least two choices remain. Each fitted road GLB needs a matching PNG.
 
 | Local menu | Cards |
 | --- | --- |
-| Single replacement | Ambulance, Emergency doctor SUV, Pickup truck, Monster truck, Classic cruiser, Rally coupe, Family hatchback, Classic pickup, Small convertible, A-tractor, Garbage truck, Family estate, Ladder truck, Vacuum truck, Supercar, V12 grand tourer, Stainless coupe, Golf cart, Long-nose truck |
-| Multiple local choices without the original | Sports sedan, Electric sedan, Family sedan, Fire engine, Luxury SUV, Police SUV, Track coupe, Camper van, Classic estate, Classic fastback, Farm tractor, Muscle coupe |
+| Single replacement | Ambulance, Emergency doctor SUV, Monster truck, Classic cruiser, Rally coupe, Family hatchback, Classic pickup, Small convertible, A-tractor, Garbage truck, Family estate, Ladder truck, Vacuum truck, Supercar, V12 grand tourer, Stainless coupe, Golf cart, Long-nose truck |
+| Multiple local choices without the original | Pickup truck, Sports sedan, Electric sedan, Family sedan, Fire engine, Luxury SUV, Police SUV, Track coupe, Camper van, Classic estate, Classic fastback, Farm tractor, Muscle coupe |
 
 Vehicle IDs, favorites, save files, physics and missions stay on the host. A card with no usable local pair keeps its original preview and vehicle. The original assets also supply the cockpit, equipment locker and certain winter implements. The station display and emergency response SUV use the default local patrol shell. The [parking system](#background-parking-bay-assembly) fits supported bays separately. Traffic retains its original meshes.
 
@@ -41,6 +41,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 
 | Key and reference | Shape | Detail | Colour | Material | Likeness | Integration | Score | Change and remaining work |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
+| [midsize](#midsize-pickup) | 79 | 73 | 80 | 68 | 76 | 84 | 68 | Working instrument cluster, steering and lamps. Refine the door highlights, mirror glass and wheels. |
 | [sleeper](#sleeper-tractor) | 77 | 68 | 72 | 66 | 72 | 82 | 66 | Working cab and trailer lights. Refine the grille, mirror glass and service connections. |
 | [cart](#electric-golf-cart) | 77 | 68 | 72 | 66 | 72 | 82 | 66 | New windscreen and steering controls. Refine the moulded dash and mirror finish. |
 | [steel](#stainless-coupe) | 80 | 70 | 74 | 66 | 77 | 83 | 66 | New cabin, glazing, radial wheels and light circuits. Smooth the sill reflections and refine the dashboard. |
@@ -1656,3 +1657,13 @@ The 4,872,012-triangle source yielded a 99,992-triangle review mesh and a 54,607
 [Road view](../verification/sleeper-road.jpg) · [Drivers](../verification/sleeper-drivers.jpg) · [Cockpit](../verification/sleeper-cabin.jpg) · [Front and trailer circuits](../verification/sleeper-lighting.jpg). Two larger city capture attempts hit the Linux memory guard. A single-location run with a 95 m camera range completed with the reserve intact. The close-up grille still has uneven slats and the mirrors lack live reflections.
 
 Khronos validation found no errors or warnings. Linux builds 28e967b39 and 26443087b passed catalog (102 files), fitted cab, headlamp, articulation and menu driving checks. The cab check tests both eye rays, both drivers' hands through steering lock, first exit and separation at −35°, 0° and +35°. The gallery check includes 25 parked bodies. The newer engine also passed the stock cab and drive, parcel parking, reverse warnings, equipment warmup and idle camera. Use real time for the horn capture. One fixed-step run produced a silent second sample, while the real-time run measured mirrored channel energies of 1,020 and 341.
+
+## Midsize pickup
+
+The second choice on card 26 has its own body, cabin and running gear. The 6.030 m crew cab remains first. The [manufacturer dimensions](https://www.fromtheroad.ford.com/content/dam/fordmediasite/us/en/library/2024/specs/2024-Ford-Ranger-Technical-Specs.pdf), [exterior photographs](https://www.revmatchmedia.com/posts/2024-ford-ranger-lariat-review-king-of-the-mid-size) and [cabin gallery](https://www.caranddriver.com/photos/g62411318/2024-ford-ranger-test-interior-gallery/) informed the fit. Targets in metres were 5.349 long, 1.918 wide across the body, 2.202 including mirrors and 1.890 high. The wheelbase is 3.269 m and the track is 1.621 m. The 255/65 R18 tyres have a nominal radius of 394.35 mm.
+
+Bob 1.3.1 and meshoptimizer helped reduce 4,929,962 source triangles to 99,990 before fitting. The finished body uses 57,517 triangles on three surfaces in 4,653,632 bytes. The last revision closed gaps beneath the pillars and raised the gauges 67 mm above their first position. Both views now keep the same fitted cabin. Separate lamp regions include the high stop strip. Side highlights remain uneven and the alloys and mirrors need finer detail.
+
+The Linux gallery drove both choices on 26443087b and 84f437b4b. Both builds checked all 104 catalog files. The gallery checks both profiles, hand contact, sole height within 5 mm of the floor, passenger headroom, wheel clearance and beam placement. The latest local build also passed the stock pickup drive, grip, tyre workshop and three-stop freight scenarios.
+
+[Road](../verification/midsize-road.jpg) · [Drivers](../verification/midsize-drivers.jpg) · [Cabin](../verification/midsize-cabin.jpg) · [Lights](../verification/midsize-lighting.jpg)

@@ -20526,7 +20526,7 @@ func _build_depot() -> void:
 		_build_driving_legs(road_driver, "Alma Multum legs" if alma else "Multum driver legs",
 			Vector3(.16,.76,-.34), Vector3(.15,ankle_y,-.43))
 	for alma in [false, true]:
-		var avatar_scale := .78 * (.88 if alma else 1.0)
+		var avatar_scale := .59
 		var floor := .907
 		var sole := preload("res://characters/Trainer.obj").get_aabb().position.y
 		var origin := PLAYER_DRIVER_HEADS[DAM_PICKUP].y - 1.635 * avatar_scale
@@ -32534,6 +32534,9 @@ func _load_vehicle_model() -> void:
 		var lens_pattern: String = "Headlight lens*" if vehicle_index in SEAT_ANCHOR_DRIVERS else {ICE_CREAM:"Headlight lens*", DOCTOR_CAR:"Clear curved headlamp lens*", PETERBILD:"Peterbild dipped beam lens*", CONTAINER_TRUCK:"Clear headlamp cover*", PORSJE_917:"Headlamp optical lens*", MAYBAR:"Maybar dipped beam lens*", 2:"Swept transparent headlamp cover*", TAXI:"Estate Dipped beam bulb*", ELECTRIC_SEDAN:"Headlight lens*", PORSCHE:"Headlight lens*", SNOWMOBILE:"Headlight strip*", FARM_TRACTOR:"Projector lens*", SHOPPER:"Headlight lens*", REFUSE:"Headlight lens*", BUS:"Bus headlight lens*", DAM_PICKUP:"Projector lens*", QUATTRO:"Headlight lens*", A_TRACTOR:"Headlight lens*", MINI_CABRIO:"Projector lens*", MONSTER_TRUCK:"Headlight lens*", MULTUM:"Lower headlight lens*", VOVLO_434:"Headlight lens*", FAMILY_ESTATE:"Headlight lens*", TIPPER:"Projector headlight*", HOOKLIFT_TRUCK:"Projector headlight*", GULLWING:"Headlight lens*", MIXER_TRUCK:"Mixer headlamp outer lens*", LADDER_TRUCK:"Headlamp projector lens*", CONTINENTALE:"Headlamp lens*", MATREX:"Swept headlamp lens*", AIRSTRIM:"Swept headlamp lens*", HUNTSMAN:"Convex lamp lens*", CHEVRAY_G20:"Headlamp lens*", SYBERTRAK:"Headlamp lens*", HEAVY_RECOVERY:"Heavy headlamp clear cover*"}[vehicle_index]
 		var lenses := vehicle_model.find_children(lens_pattern, "MeshInstance3D", true, false)
 		for lens: MeshInstance3D in lenses:
+			if vehicle_index == DAM_PICKUP and local_bodies.selected.get(DAM_PICKUP) == "midsize":
+				beam_origins.assign([Vector3(-.616, 1.069, -2.68), Vector3(.616, 1.069, -2.68)])
+				break
 			if vehicle_index == PETERBILD and local_bodies.selected.get(PETERBILD) == "sleeper":
 				beam_origins.assign([Vector3(-.92, 1.14, -3.4), Vector3(.944, 1.14, -3.4)])
 				break
@@ -35651,7 +35654,11 @@ func _frame_camera(delta: float, snap_to_car: bool) -> void:
 				camera.fov = 74
 				pitch = -2.05
 			DAM_PICKUP:
-				camera.global_position = ambulance.to_global(Vector3(-.432, 1.772, -.323))
+				if local_bodies.shell and local_bodies.shell.get_meta("body_key") == "midsize":
+					camera.global_position = road_driver.get_node("Face").to_global(Vector3(0, .0139, -.1073))
+					camera.fov = 78
+				else:
+					camera.global_position = ambulance.to_global(Vector3(-.432, 1.772, -.323))
 				pitch = -1.05
 			MULTUM:
 				camera.global_position = ambulance.to_global(Vector3(-.476, 1.603, -.327))

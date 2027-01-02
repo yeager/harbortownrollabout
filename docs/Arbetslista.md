@@ -1,10 +1,12 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit the red midsize pickup](model-reviews/local-bodies.md#midsize-pickup) alongside the longer crew cab. Check both drivers, passenger clearance, steering, lamps and both cameras.
+- [x] [Compare the shorter paint shader](test-reviews/fitted-road-20270102.md#shorter-exterior-shader) in two views. Keep the existing shader after the chase view regressed.
 - [x] [Replace the long-nose cab](model-reviews/local-bodies.md#sleeper-tractor) and keep its trailer. Check both drivers, steering, first exit, trailer lamps and hitch clearance on both Linux engines.
 - [x] [Test parked wheel LODs](test-reviews/fitted-road-20270102.md#parked-alloy-wheels). Keep the full-detail wheels after reversed trials failed to establish a frame-time benefit.
 - [x] [Fit the silver golf cart](model-reviews/local-bodies.md#electric-golf-cart) to card 76. Check the windscreen, both driver poses, light circuits, wheel contact and driving on both Linux builds.
 - [x] [Replace the stainless coupe exterior](model-reviews/local-bodies.md#stainless-coupe) with the fitted Tripo model. Check both drivers, radial wheels, lights, parking and menu selection. Verify the smaller mesh in reversed replay order.
-- [ ] Time Godot NG `84f437b4` against the pinned engine on a driving route with a real GPU. It [reuses unchanged draw uniforms](https://github.com/yeager/godot-ng/blob/main/misc/harbortown/UNIFORM_REUSE.md) and [skips redundant index buffer binds](https://github.com/yeager/godot-ng/blob/main/misc/harbortown/INDEX_BINDING.md). City views were pixel-identical, and each step lowered software render-thread CPU medians by about 6%. Adopt it with the next engine release if the route holds up.
+- [x] [Compare Godot NG 84f437b4 with the pinned engine](test-reviews/fitted-road-20270102.md#pickup-route). All 28 frame pairs matched. Frame times varied by section. Keep the release pin.
 - [ ] Repeat the [sub-pixel instance filter](test-reviews/draw-order-and-small-part-trials-20270101.md#null-draw-cpu-and-motion-follow-up) once on the RTX 5070 Ti. Software CPU medians fell 1–16% in eight views, while the integrated Radeon showed no consistent gain.
 - [x] Support a local Godot NG revision in the X3D launcher. Verify Linux driving safety, refuse collection, audio and museum scenarios on `28e967b39` and preserve the release pin.
 - [x] [Check available memory before and during Linux benchmarks](test-reviews/benchmark-ccd-guard-20261223.md#optional-linux-memory-reserve). Verify preflight rejection, mid-run interruption, missing readings, pressure limits and exit status.

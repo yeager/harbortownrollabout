@@ -193,7 +193,7 @@ func check_local_parking(game) -> void:
 		game.cockpit_view = interior
 		game.local_bodies.update(game)
 		game._set_parked_pose(id, parked.transform)
-		assert(game.cockpit_view == interior and shell.visible == (not interior or id in [game.GOLF_CART, game.PETERBILD]))
+		assert(game.cockpit_view == interior and shell.visible == (not interior or id in [game.GOLF_CART, game.PETERBILD] or shell.get_meta("body_key") == "midsize"))
 		assert(shell.get_parent() == game.vehicle_model)
 		var exterior := parked.get_node("Parked exterior")
 		if id == game.PETERBILD:
@@ -317,7 +317,7 @@ func check_local_steering(game, direction: int) -> void:
 	if not wheel:
 		local_failure(game, "missing steering wheel")
 		return
-	if game.local_bodies.shell.get_meta("body_key") in ["graphite", "pearl", "x5", "touring", "executive", "roadster", "yellow", "steel", "cart", "farmcab", "citrine", "patrol", "e30", "turboj", "rallyec", "medkl", "response", "tridem"]:
+	if game.local_bodies.shell.get_meta("body_key") in ["graphite", "pearl", "x5", "touring", "executive", "roadster", "yellow", "steel", "cart", "farmcab", "citrine", "patrol", "e30", "turboj", "rallyec", "medkl", "response", "tridem", "midsize"]:
 		var arms: Array = game.road_driver.get_meta("arms")
 		for i in 2:
 			var hand: Node3D = arms[i].get_node("Hand")
@@ -343,7 +343,7 @@ func check_local_steering(game, direction: int) -> void:
 
 func check_local_cabin(game, character: String) -> void:
 	var wheel: Node3D = game.cabin_wheel
-	if not wheel or game.local_bodies.shell.is_visible_in_tree() != (game.vehicle_index in [game.GOLF_CART, game.PETERBILD]):
+	if not wheel or game.local_bodies.shell.is_visible_in_tree() != (game.vehicle_index in [game.GOLF_CART, game.PETERBILD] or game.local_bodies.shell.get_meta("body_key") == "midsize"):
 		local_failure(game, "missing cockpit or obstructing exterior for " + character)
 		return
 	if game.local_bodies.shell.get_meta("body_key") == "yellow":
@@ -1600,7 +1600,23 @@ func check_driving(game) -> void:
 				printerr("Local body selection failed on ",tile.text)
 				quit(1)
 				return
-		if not local_keys.is_empty() and local_keys[run_index] == "sleeper":
+		if not local_keys.is_empty() and local_keys[run_index] == "midsize":
+			assert(index == game.DAM_PICKUP)
+			var panel := game.local_bodies.shell.find_child("Midsize pickup", true, false) as MeshInstance3D
+			assert(panel and absf(panel.get_aabb().size.z - 5.349) < .002)
+			assert(absf(panel.get_aabb().end.y - 1.890) < .002)
+			assert(absf(panel.get_aabb().size.x - 2.202) < .002)
+			assert(game.headlights.size() == 2)
+			for beam in game.headlights:
+				assert(absf(beam.position.z + 2.68) < .001)
+			for wheel: Node3D in game.player_wheels:
+				var hub: Vector3 = game.ambulance.to_local(wheel.global_position)
+				assert(absf(absf(hub.x) - .81026) < .001)
+				assert(absf(hub.z - (-1.8085 if hub.z < 0 else 1.4605)) < .001)
+				assert(absf(hub.y - .39435) < .001 and absf(wheel.get_meta("radius") - hub.y) < .001)
+			assert(local_wheels_clear(game, true, false, .1275))
+			print("Driving local body midsize")
+		elif not local_keys.is_empty() and local_keys[run_index] == "sleeper":
 			assert(index == game.PETERBILD)
 			assert(game.local_bodies.shell.find_child("Sleeper tractor", true, false))
 			assert(not game.vehicle_model.find_child("Long hood", true, false).visible)
@@ -2455,10 +2471,11 @@ func check_driving(game) -> void:
 				printerr("Classic coupe glazing, driver sightline or grip failed")
 				quit(1)
 				return
-		if not local_keys.is_empty() and local_keys[run_index] in ["graphite", "pearl", "crew"]:
-			if local_keys[run_index] == "crew":
-				var pickup := game.vehicle_model.find_child("Crew cab pickup", true, false) as MeshInstance3D
-				assert(check_driver_glazing(game, pickup, "Pickup steering rim", 3))
+		if not local_keys.is_empty() and local_keys[run_index] in ["graphite", "pearl", "crew", "midsize"]:
+			if index == game.DAM_PICKUP:
+				var midsize := local_keys[run_index] == "midsize"
+				var pickup := game.vehicle_model.find_child("Midsize pickup" if midsize else "Crew cab pickup", true, false) as MeshInstance3D
+				assert(check_driver_glazing(game, pickup, "Pickup steering rim", 1 if midsize else 3))
 				var rear_riders: Array[Node] = []
 				var rng: RandomNumberGenerator = game.traffic_occupant_random
 				var previous_state := rng.state
@@ -2474,13 +2491,25 @@ func check_driving(game) -> void:
 						break
 				rng.state = previous_state
 				assert(rear_riders.size() >= 2)
+				if midsize:
+					var riders := game.vehicle_model.get_node("FreeDrivePassengers") as Node3D
+					assert(riders.position.is_equal_approx(Vector3(0, -.185, .161)))
+					assert(game.dash_speed.layers and game.dash_speed.is_visible_in_tree())
+					var roof := TriangleMesh.new()
+					assert(roof.create_from_faces(pickup.mesh.get_faces()))
+					for rider: Node3D in riders.get_children():
+						var hair := rider.get_node("Hair") as MeshInstance3D
+						var bounds := pickup.global_transform.affine_inverse() * hair.global_transform * hair.get_aabb()
+						var top := Vector3(bounds.get_center().x, bounds.end.y, bounds.get_center().z)
+						var contact := roof.intersect_ray(top, Vector3.UP)
+						assert(not contact.is_empty() and contact.position.y > top.y + .01, "Passenger above headliner at %s" % top)
 				for cockpit in [false, true, false]:
 					game.cockpit_view = cockpit
 					game.local_bodies.update(game)
 					for legs in rear_riders:
 						var rider := legs.get_parent() as Node3D
-						assert(is_equal_approx(rider.position.z, -.753 if cockpit else -.488))
-			var roofs := {"graphite": "Graphite electric sedan", "pearl": "Pearl electric sedan", "crew": "Crew cab pickup"}
+						assert(is_equal_approx(rider.position.z, -.675 if midsize else (-.753 if cockpit else -.488)))
+			var roofs := {"graphite": "Graphite electric sedan", "pearl": "Pearl electric sedan", "crew": "Crew cab pickup", "midsize": "Midsize pickup"}
 			var panel := game.local_bodies.shell.find_child(roofs[local_keys[run_index]], true, false) as MeshInstance3D
 			var ceiling := TriangleMesh.new()
 			assert(ceiling.create_from_faces(panel.mesh.get_faces()))
@@ -2492,6 +2521,11 @@ func check_driving(game) -> void:
 				var legs := "Teslo driver legs"
 				if index == game.DAM_PICKUP:
 					legs = "Alma pickup legs" if alma else "Pickup driver legs"
+					var floor_y := .722 if local_keys[run_index] == "midsize" else .907
+					for shoe in ["Left boot", "Right boot"]:
+						var boot := game.road_driver.get_node(legs + "/" + shoe) as MeshInstance3D
+						var bounds := panel.global_transform.affine_inverse() * boot.global_transform * boot.get_aabb()
+						assert(absf(bounds.position.y - floor_y) < .005, "Pickup sole height %s" % bounds.position.y)
 				assert(game.road_driver.get_node(legs).visible)
 				var hair := game.road_driver.get_node("Hair") as MeshInstance3D
 				var head := panel.global_transform.affine_inverse() * hair.global_transform * hair.get_aabb()

@@ -5,6 +5,7 @@ const Tridem := preload("res://scripts/local_tridem.gd")
 var tag_axle: Array[Node3D] = []
 
 const FITTED_AXLES := {
+	"midsize": [Vector4(.81026,.39435,-1.8085,.255), Vector4(.81026,.39435,1.4605,.255)],
 	"cart": [Vector4(.45,.226,-.822,.205), Vector4(.505,.226,.842,.205)],
 	"steel": [Vector4(.795,.2948,-1.205,.195), Vector4(.797,.3315,1.205,.235)],
 	"response": [Vector4(.834,.379,-1.492,.235), Vector4(.8355,.379,1.492,.235)],
@@ -491,9 +492,9 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	if key == "monsterst":
 		_fit_monster_truck(game, body, mesh)
 	var vintage := key == "rtea" and _fit_vintage_wheels(game, body)
-	seat_back = .19 if period_coupe else {"cart": .242, "steel": .177, "farmcab": -.423, "yellow": .15, "roadster": .82, "hatch": .09, "classs": .25}.get(key,0.0)
+	seat_back = .19 if period_coupe else {"midsize": -.161, "cart": .242, "steel": .177, "farmcab": -.423, "yellow": .15, "roadster": .82, "hatch": .09, "classs": .25}.get(key,0.0)
 	seat_adjustment = {
-		"cart": -.122, "steel": -.172, "yellow": .059, "farmcab": -.21, "roadster": -.11, "slate": -.015, "executive": -.015, "hatch": -.064, "classs": -.20, "stripes": -.025, "closedhood": -.012, "blower": -.012, "muscleb": -.012, "muscleh": -.046, "truck2": -.235,
+		"midsize": -.185, "cart": -.122, "steel": -.172, "yellow": .059, "farmcab": -.21, "roadster": -.11, "slate": -.015, "executive": -.015, "hatch": -.064, "classs": -.20, "stripes": -.025, "closedhood": -.012, "blower": -.012, "muscleb": -.012, "muscleh": -.046, "truck2": -.235,
 		"car1w": -.09, "silverm": -.06,
 		"monsterst": -.085, "vanp": -.10, "wagon": -.13, "rallyec": -.14, "red": -.255,
 		"x5": -.13, "touring": -.13, "e30": -.065, "turboj": -.166, "orange": -.058, "patrol": -.055,
@@ -501,7 +502,7 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	var glazed_pickup := key == "crew" and mesh.mesh.get_surface_count() >= 4 and mesh.get_active_material(2) != null \
 			and mesh.get_active_material(2).resource_name == "Crew upholstery"
 	var glazed_car := (electric or executive or matched or key in ["citrine", "rallyec", "medkl"] or red_coupe or turbo_saloon) and mesh.mesh.get_surface_count() == 3 and mesh.get_active_material(2) != null \
-			and mesh.get_active_material(2).resource_name in ["Cart trim", "Stainless upholstery", "Pearl upholstery", "Graphite upholstery", "Citrus upholstery", "Red coupe upholstery", "Turbo column", "Rally trim", "Ambulance cabin", "Saloon upholstery", "Roadster upholstery", "Yellow coupe upholstery", "Farm pickup upholstery", "Response upholstery"]
+			and mesh.get_active_material(2).resource_name in ["Midsize trim", "Cart trim", "Stainless upholstery", "Pearl upholstery", "Graphite upholstery", "Citrus upholstery", "Red coupe upholstery", "Turbo column", "Rally trim", "Ambulance cabin", "Saloon upholstery", "Roadster upholstery", "Yellow coupe upholstery", "Farm pickup upholstery", "Response upholstery"]
 	var glazed_van := medium_van and mesh.mesh.get_surface_count() == 3 and mesh.get_active_material(2) != null \
 			and mesh.get_active_material(2).resource_name == "Pressed cargo panels"
 	var glazed_tractor := key == "gtpy" and mesh.name == &"Panorama tractor"
@@ -574,6 +575,12 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 		var drop := Vector3.DOWN * .080 if key == "yellow" and glazed_car else Vector3.ZERO
 		controls.append({"node":wheel, "rest":wheel.position + to_mount * drop,
 				"offset":to_mount * (shift - drop)})
+		if key == "midsize":
+			game.dash_speed.global_position = game.ambulance.to_global(Vector3(-.432, 1.337, -.98))
+			game._size_world_sign(game.dash_speed, .109)
+			for control: Node3D in [model.get_node("Pickup pedal assembly"), model.find_child("Pickup steering column", true, false)]:
+				var basis: Basis = control.get_parent_node_3d().global_basis.inverse() * game.ambulance.global_basis
+				controls.append({"node":control, "rest":control.position, "offset":basis * shift})
 	var glazed_loader := key == "refusev" and mesh.name == &"Glazed rear loader"
 	var pumper := key == "fire" and mesh.name == &"Rescue pumper" and mesh.mesh.get_surface_count() == 2
 	if pumper and not prepared:
@@ -625,6 +632,8 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 			if part.name in [&"Cab dashboard", &"Driver seat back"] or (game.cabin_wheel and game.cabin_wheel.is_ancestor_of(part)):
 				continue
 		if key == "refusev" and part.find_parent("LoadingCombPivot"):
+			continue
+		if key == "midsize" and not prepared and (part == game.dash_speed or part.find_parent("Pickup pedal assembly")):
 			continue
 		if not prepared and (patrol or fitted_suv or vintage or glazed_classic or glazed_sedan or stepside or glazed_tractor or glazed_pickup or glazed_van or glazed_car or key == "stripes"):
 			if game.cabin_wheel.is_ancestor_of(part) or part.name in [&"Steering column", &"Pickup steering column"]:
@@ -768,7 +777,7 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 		shell.set_meta("suv_seats", true)
 	if stepside:
 		shell.set_meta("stepside_bench", true)
-	if glazed_pickup:
+	if glazed_pickup or key == "midsize":
 		shell.set_meta("crew_bench", true)
 	model.add_child(shell)
 	shell.rotation.y = PI
@@ -1108,6 +1117,13 @@ func park(city, parked: Node3D, parked_rig: Dictionary = {}) -> void:
 static func _body_finish(key: String, mesh: MeshInstance3D, mat: StandardMaterial3D,
 		aerial := false, medium_van := false, conversion_van := false, glazed_loader := false) -> ShaderMaterial:
 	var coating := ShaderMaterial.new()
+	if key == "midsize":
+		coating.shader = preload("res://scripts/midsize_finish.gdshader")
+		coating.set_shader_parameter("paint", mat.albedo_texture)
+		coating.set_shader_parameter("surface", mat.roughness_texture)
+		coating.set_shader_parameter("detail", mat.normal_texture)
+		coating.set_shader_parameter("plate", preload("res://art/pickup_plate.svg"))
+		return coating
 	coating.shader = preload("res://scripts/local_vehicle_lamps.gdshader")
 	coating.set_shader_parameter("paint",mat.albedo_texture)
 	coating.set_shader_parameter("executive_paint", key == "executive")
@@ -1317,10 +1333,12 @@ func fit_suv_passengers(group: Node3D) -> void:
 func fit_pickup_passengers(group: Node3D) -> void:
 	if not group or not is_instance_valid(shell) or not shell.has_meta("crew_bench"):
 		return
+	align_cabin_passengers(group)
 	for passenger: Node3D in group.get_children():
 		if passenger.has_node("Pickup rear legs"):
 			# The pickup model faces +Z. Move the hips clear of the new seat back.
-			passenger.position.z = -.488 if shell.visible else -.753
+			var seat := -.675 if shell.get_meta("body_key") == "midsize" else -.488
+			passenger.position.z = seat if shell.visible else -.753
 
 
 func _set_exterior(game, exterior: bool) -> void:
@@ -1381,7 +1399,7 @@ func update(game) -> void:
 	if not is_instance_valid(shell):
 		return
 	# These cabs keep the same glazing and controls in both views.
-	var exterior: bool = not game.cockpit_view or shell.get_meta("body_key") in ["cart", Sleeper.KEY]
+	var exterior: bool = not game.cockpit_view or shell.get_meta("body_key") in ["cart", "midsize", Sleeper.KEY]
 	# Older local downloads still include a fixed ladder.
 	if fixed_ladder and game.pancake_rescue.deployed():
 		exterior = false

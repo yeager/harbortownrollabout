@@ -1,6 +1,6 @@
 # Runtime mesh source register
 
-357 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
+358 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
 
 ## Characters (32)
 
@@ -320,7 +320,7 @@
 | [work_carrier_wheels.glb](<../vehicles/work_carrier_wheels.glb>) | 7,800 | 3 | 1 |
 | [workplace_spider.glb](<../vehicles/workplace_spider.glb>) | 442 | 1 | 0 |
 
-## Fitted vehicle bodies (54)
+## Fitted vehicle bodies (55)
 
 See [optional fleet scores](model-reviews/local-bodies.md#visual-review).
 
@@ -346,6 +346,7 @@ See [optional fleet scores](model-reviews/local-bodies.md#visual-review).
 | [helicopter.glb](<../vehicle_bodies/helicopter.glb>) | 45,215 | 1 | 3 |
 | [medical.glb](<../vehicle_bodies/medical.glb>) | 35,499 | 1 | 3 |
 | [medkl.glb](<../vehicle_bodies/medkl.glb>) | 29,650 | 3 | 3 |
+| [midsize.glb](<../vehicle_bodies/midsize.glb>) | 57,517 | 3 | 3 |
 | [monsterst.glb](<../vehicle_bodies/monsterst.glb>) | 41,747 | 1 | 3 |
 | [muscleb.glb](<../vehicle_bodies/muscleb.glb>) | 48,676 | 1 | 3 |
 | [muscleh.glb](<../vehicle_bodies/muscleh.glb>) | 50,483 | 1 | 3 |
