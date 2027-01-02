@@ -86,3 +86,15 @@ Viewport GPU time improved across both groups. Frame pacing varied, especially o
 The paired vacuum truck result did not carry over to card 15. The candidate kept all 56,855 triangles and saved 360,036 bytes. The simulated 16-entry FIFO vertex count fell from 84,859 to 50,496. The glass, maps and bounding box stayed the same. All 22 static captures matched, including the thumbnail sizes. With the car moving, 15–22 pixels differed by more than 16 channel levels per capture. The difference repeated across all four pairs.
 
 Eight pinned Linux launches used the same six-second protocol with the convertible selected, before changing the plate. The car travelled 9.91 m from its own start. Median elapsed time increased from 43.04 to 44.47 ms and p95 from 57.91 to 59.29 ms. Median GPU time fell from 17.46 to 16.86 ms. The two sets of four disagreed on frame time (+9.60% and −8.11%). Keep the original mesh layout and limit changes to the duplicate registration.
+
+## Compact triangle indices
+
+Starting from 9771367f, run `python3 tools/compact_vehicle_indices.py NEW_DIRECTORY vehicle_bodies/*.glb`. Only 23 of the 56 files benefited. Their total size fell from 271,427,188 to 265,995,168 bytes. This saves 5,432,020 bytes in the source assets. Export compression and frame time are separate measurements.
+
+The tool changes the index encoding without reordering triangles or joining vertices. It keeps 32 bits when an index reaches 65,535 because the [glTF primitive rules](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/Specification.adoc#meshes) reserve the maximum value. A shared-view fixture checked 65,534 and 65,535 together and verified four-byte alignment. Running the tool on the compact fleet produced no further files.
+
+An independent conversion checked each decoded index in order, compared every other buffer view byte for byte and compared the JSON after accounting for offsets, lengths and integer types. Both conversions produced identical files. Khronos validation reported zero errors and the same 20 warnings as before, all about generated tangent space.
+
+On pinned Linux Godot NG 26443087b, load each pair with GLTFDocument in the fitted body directory. Compare every surface array and node transform. Render each isolated shell at 960 × 760 on Radeon Compatibility with a 38° vertical field of view, looking at the bounds centre from 1.31 bounding diagonals. Use directions (−0.8, 0.47, −1), (1, 0.36, 0.95) and (1, 0.14, 0). All 69 pairs matched pixel for pixel. These views isolate the GLB and omit the host wheels.
+
+Run vehicle_gallery_drive with local bodies on cards 0, 2, 3, 6, 7, 8, 9, 12 and 15, then 18, 24, 26, 27, 53, 72, 81, 82 and 84. The pinned engine drove 17 and 16 choices including every changed body and both uses of the shared SUV. Both runs prepared 26 parked vehicles. The 106-file catalog and fitted_body_detail checks passed on 26443087b and 84f437b4b. Visual ratings remain unchanged.
