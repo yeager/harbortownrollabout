@@ -26,3 +26,15 @@ The original landing toys rated 55/100 for limited detail, including box eyes an
 Blender 5.3.1 found all nine expected contacts on the exported runtime triangles. The head, wings and tail meet the body. The bill and both eyes meet the head. Each highlight meets its eye. The regression test checks all seven mesh references, a flat resting base, waterline, triangle budget and contact within 5 cm of the towline endpoint.
 
 The rescue trip, wake limits, return and phone replay passed on Linux with 26443087b and 84f437b4b. The pinned south quay scenario also passed, including berths, night lights, police boat guidance and the patrol reward. An earlier developmental preview stalled at shutdown after saving its images and was stopped. Both final timing runs and the full city capture exited normally.
+
+## The great duck launch
+
+The regular motorboat has a separate phone mission. Collect the toys beside the police landing and slow to at most 1 m/s within 5 m of the orange buoy. The map follows the current target. The launch reveals 200 ducks per second for five seconds and pauses with the game. A new run reuses the same batch.
+
+The small toys simplify the [classic duck](https://sunnysideducks.com.au/products/classic-yellow-duck) above. Each uses 236 triangles with vertex colors for the body, bill and eyes. One MultiMesh holds all 1,000 transforms. The surface rocks as a group without individual physics, shadow casters or per-frame transform uploads. The marker uses an elongated orange float for visibility, inspired by the [Polyform marker buoy](https://polyformus.com/products/cc-series-mooring-buoys-cc-2).
+
+The first view showed obvious spiral rows. The revised layout varies size, heading and spacing, leaves gaps and reserves the hull footprint plus 25 cm at release. A channel-boundary check moved the buoy two metres east. The layout stays fixed horizontally after release, so a moving boat can pass through the toys.
+
+[Release view](../verification/duck-launch.png). Visual rating 62/100. The orange bills and high contrast yellow bodies read clearly against the water. In close view the heads are faceted, highlights wash out some color, and the simplified ducks lack separate wings and tails. Some curved rows remain visible.
+
+The phone scenario in tests/duck_launch.gd passed on Linux 26443087b and 84f437b4b. It steers to both targets and sets the speed to zero at each stop. It checks the speed gate, pause at 500, all 1,000 positions against the channel and hull, completion, replay and reset. The pinned Compatibility run checked each MultiMesh transform against the layout and captured the overview and close view. The existing police duck rescue also passed on the pinned engine.

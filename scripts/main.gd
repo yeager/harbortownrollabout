@@ -1726,6 +1726,7 @@ var pancake_rescue := preload("res://environment/pancake_rescue.gd").new()
 var toy_recovery := preload("res://environment/toy_recovery.gd").new()
 var snow_ice_cream := preload("res://environment/snow_ice_cream.gd").new()
 var runaway_duck := preload("res://environment/runaway_duck.gd").new()
+var duck_launch := preload("res://environment/duck_launch.gd").new()
 var boat_wakes := preload("res://scripts/boat_wakes.gd").new()
 var rendered_wake_count := 0
 var rendered_wake_courses := PackedVector2Array()
@@ -2115,7 +2116,9 @@ func _ready() -> void:
 	vehicle_audio.prepare_traffic_motors(tram.road_cars)
 	_build_ui()
 	add_child(runaway_duck)
+	add_child(duck_launch)
 	runaway_duck.reset()
+	duck_launch.reset()
 	add_child(evening_parade)
 	add_child(cushion_party)
 	add_child(bucket_jobs)
@@ -2698,6 +2701,8 @@ func _process(delta: float) -> void:
 		if update_phase_probe != null:
 			update_phase_probe.mark("moorings")
 		runaway_duck.advance(self, delta)
+		if duck_launch.stage != duck_launch.Stage.READY:
+			duck_launch.advance(self, delta)
 		if not boating and not operating_excavator and siren_player.playing and vehicle_index != MONSTER_TRUCK and _siren_path(vehicle_index).is_empty():
 			var pitch_speed := 12.0 if vehicle_index in [FARM_TRACTOR, WHEEL_LOADER] else 8.33 if vehicle_index == PUCH_DAKOTA else 32.0 if vehicle_index == SNOWMOBILE else 250.0 / 3.6
 			if vehicle_index == QUATTRO: pitch_speed = 29.0
@@ -37194,6 +37199,9 @@ func _build_town_map() -> void:
 		if boating and police_boating and police_patrol_stage > 0:
 			var checkpoint: Vector3 = POLICE_PATROL_STOPS[police_patrol_stage-1]
 			patrol_goal = Vector2(checkpoint.x,checkpoint.z)
+		elif boating and not police_boating and duck_launch.active():
+			var goal := duck_launch.target(self)
+			patrol_goal = Vector2(goal.x, goal.z)
 		chart.patrol_goal = patrol_goal
 		chart.route_preview = PackedVector2Array()
 		_refresh_address_route_target()
@@ -40047,6 +40055,7 @@ func _start_game() -> void:
 	_set_tram_cab_driver_visible(true)
 	_reset_crash_tow()
 	runaway_duck.reset()
+	duck_launch.reset()
 	snow_ice_cream.reset()
 	toy_recovery.reset()
 	bucket_jobs.reset(self)
@@ -41708,6 +41717,13 @@ func _container_jobs_available() -> bool:
 		and not walker.visible and not boating and tram_mode == 0 and crash_tow_left <= 0.0
 
 func _use_town_activity() -> void:
+	if boating and not police_boating:
+		if mode == "playing" and not paused and not duck_launch.active():
+			duck_launch.start(self)
+			if phone.handset.visible:
+				phone.toggle_with_focus()
+			_refresh_dispatch()
+		return
 	if _dumper_controls():
 		if not _can_tip_dumper(): return
 		if dumper_load == 0 and excavation_sand.delivered > 0 and ambulance.position.distance_to(DUMPER_PICKUP) < 1.6:
@@ -41855,6 +41871,9 @@ func _refresh_dispatch() -> void:
 	phone.town_activity.visible = mode == "playing" and not paused and boating and police_boating \
 		and police_patrol_stage == 0 and runaway_duck.instruction().is_empty()
 	phone.town_activity.text = runaway_duck.TITLE
+	if boating and not police_boating:
+		phone.town_activity.visible = mode == "playing" and not paused and not duck_launch.active()
+		phone.town_activity.text = duck_launch.TITLE
 	phone.town_activity.disabled = false
 	if _dumper_controls():
 		phone.town_activity.show()
@@ -41926,6 +41945,12 @@ func _refresh_dispatch() -> void:
 		phone.take_job.visible = mode == "playing" and (free_drive or _porsje_trial_active())
 	phone.visible = mode=="playing" and not paused
 	phone_viewport.visible = phone.visible
+	if boating and not police_boating and duck_launch.active():
+		phone.current_job = duck_launch.instruction()
+		phone.vehicle_action = phone.Action.DELIVER
+		phone.take_job.hide()
+		phone.refresh()
+		return
 	if boating and police_boating:
 		var returning := police_patrol_stage == POLICE_PATROL_STOPS.size()
 		phone.current_job = _police_patrol_instruction() if runaway_duck.instruction().is_empty() else runaway_duck.instruction()
@@ -43394,6 +43419,11 @@ func _refresh_status() -> void:
 			status_text = tr("Next stop: %s · %d m · %d km/h") % [tram.STATION_NAMES[tram.next_stop],ceili(tram.distance_to_next_stop()),roundi(tram.velocity*3.6)]
 	elif scooter.visible:
 		status_text = ""
+	elif boating and not police_boating and duck_launch.active():
+		if duck_launch.stage == duck_launch.Stage.POUR:
+			status_text = "%d / %d" % [duck_launch.flock.multimesh.visible_instance_count, duck_launch.COUNT]
+		else:
+			status_text = tr(duck_launch.instruction()) + " · %d m" % ceili(launch.position.distance_to(duck_launch.target(self)))
 	elif boating and police_boating and not runaway_duck.instruction().is_empty():
 		var target := runaway_duck.target()
 		if not target.is_finite():

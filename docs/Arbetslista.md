@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Collect and release 1,000 rubber ducks from the motorboat](model-reviews/marina-ducks.md#the-great-duck-launch). Verify the route, count, hull clearance, pause and replay.
 - [x] [Share one shaped mesh across seven marina ducks](model-reviews/marina-ducks.md). Verify support, towline, wake and rescue replay. The isolated family now takes four draws instead of 40.
 - [x] [Fix a freeze in distant stand-ins](test-reviews/distant-parked-fleet.md#freeze-with-a-separate-render-thread) with a separate render thread on two hardware threads. Verify both thread modes and the old version as a failing control.
 - [x] [Shape and simplify the lost shoe trail](model-reviews/pedestrian-footwear.md#lost-shoe-footprint-hint). Verify the mirrored steps, hint toggle, pickup and checkpoint. The walking view saved 27 draws. Frame times varied.

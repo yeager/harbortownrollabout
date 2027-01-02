@@ -4146,3 +4146,15 @@ msgstr "AMD FSR-uppskalning"
 
 msgid "Intel XeSS"
 msgstr "Intel XeSS"
+
+msgid "The great duck launch"
+msgstr "Det stora anksläppet"
+
+msgid "Pick up 1,000 rubber ducks at the police landing."
+msgstr "Hämta 1 000 badankor vid polisbryggan."
+
+msgid "Take the ducks to the buoy and stop to release them."
+msgstr "Kör till bojen och stanna där för att släppa ut ankorna."
+
+msgid "All 1,000 ducks are afloat!"
+msgstr "Alla 1 000 ankorna flyter!"

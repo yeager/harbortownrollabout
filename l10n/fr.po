@@ -4231,3 +4231,15 @@ msgstr "Mise à l’échelle AMD FSR"
 
 msgid "Intel XeSS"
 msgstr "Intel XeSS"
+
+msgid "The great duck launch"
+msgstr "À l’eau, les canards !"
+
+msgid "Pick up 1,000 rubber ducks at the police landing."
+msgstr "Récupère 1 000 canards en plastique au ponton de la police."
+
+msgid "Take the ducks to the buoy and stop to release them."
+msgstr "Emmène les canards jusqu’à la bouée et arrête-toi pour les mettre à l’eau."
+
+msgid "All 1,000 ducks are afloat!"
+msgstr "Les 1 000 canards flottent !"

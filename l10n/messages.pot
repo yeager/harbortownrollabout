@@ -4145,3 +4145,15 @@ msgstr ""
 
 msgid "Intel XeSS"
 msgstr ""
+
+msgid "The great duck launch"
+msgstr ""
+
+msgid "Pick up 1,000 rubber ducks at the police landing."
+msgstr ""
+
+msgid "Take the ducks to the buoy and stop to release them."
+msgstr ""
+
+msgid "All 1,000 ducks are afloat!"
+msgstr ""
