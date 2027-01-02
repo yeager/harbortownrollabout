@@ -57,3 +57,26 @@ Rejected a MultiMesh trial on Linux Radeon Compatibility 84f437b4b. With 26 fitt
 | 48 | −0.02% | +0.50% | −4.14% | +1.05% |
 
 At 5 m, 899 and 2189 pixels changed by over 16 channel levels at the start and end. The process stalled during shutdown after all 64 blocks and was stopped. No second launch or speed claim. Keep independent wheel detail and culling.
+
+## Vacuum truck vertex reuse
+
+The paired trials below use pinned Linux 26443087b with the fitted body detail extension from caf22fc4. The Radeon, resolution and CPU affinity match the start of this report. Use the original from 1ad6866b and the current tridem GLB. Keep an identical portrait alongside each body in separate directories. Preserve the player's settings by using fresh absolute XDG directories per launch.
+
+First compare the two shells alternately at the same transform in the paused city. Each launch used 16 blocks at each distance, with 12 settling frames and 72 measured frames per block. The order was ABBA BAAB twice, then reversed in a new launch. A grouping trial with 69 instanced surfaces left dark stripes on the hose and supports, also visible in independent launches. Reject it. Index and vertex reuse alone preserved all pixels in the eight paired views in each launch. Each percentage compares the medians of eight block means per condition.
+
+| Start distance and angle | Frame time | Reversed order | GPU time | Reversed GPU |
+|---|---:|---:|---:|---:|
+| 12 m front | −23.60% | −20.17% | −23.24% | −20.31% |
+| 13 m rear | −8.16% | −1.61% | −14.97% | −12.16% |
+| 16 m side | −0.16% | +0.09% | −3.24% | −2.56% |
+| 6 m hose | −1.17% | −3.97% | −11.09% | −12.49% |
+
+The second comparison used eight separate launches in ABBA BAAB order. Only the vacuum truck was fitted. The fixed input covered 29.97 m in six simulated seconds from the yard. The 28 paired frames were pixel identical, with the same draw and primitive totals. Each leg retains 57 frames after excluding three following the screenshot. The table takes the median of 24 leg statistics per version.
+
+| Metric (ms) | Original | Reused | Change | First four | Last four |
+|---|---:|---:|---:|---:|---:|
+| Median elapsed frame | 40.78 | 40.06 | −1.78% | −3.99% | +0.97% |
+| 95th percentile frame | 54.29 | 52.71 | −2.90% | −1.84% | −2.75% |
+| Median viewport GPU | 13.31 | 12.01 | −9.75% | −14.34% | −6.89% |
+
+Viewport GPU time improved across both groups. Frame pacing varied, especially on the last leg. The test does not establish a general FPS improvement, Windows performance or the cost of the full fitted fleet.

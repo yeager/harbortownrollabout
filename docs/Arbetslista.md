@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Reuse vacuum truck mesh data](test-reviews/fitted-road-20270102.md#vacuum-truck-vertex-reuse) after comparing eight runs. Keep separate hose hardware to avoid a dark seam.
+- [x] [Refine the A-tractor bed and reflector](model-reviews/local-bodies.md#farm-pickup-bed) and verify both plates and lamp states.
 - [x] [Restore levels of detail on Lotten's merged fittings](test-reviews/lotten-static-batch-amd-20261220.md#levels-of-detail-2027-01-02). Ferry views draw 36,000 to 84,000 fewer primitives.
 - [ ] Check [mipmaps and levels of detail on fitted bodies](test-reviews/fitted-body-detail.md) on the workstation. Repeat the full fitted gallery drive, watch the pause when changing vehicle and compare driving frame times.
 - [x] [Fit the classic orange crossover](model-reviews/local-bodies.md#classic-crossover) to card 73. Check all 50 fitted road choices and the stock cameras.

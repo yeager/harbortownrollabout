@@ -52,7 +52,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [museum_twin](#twin-engine-exhibit) | 81 | 70 | 72 | 66 | 74 | 82 | 66 | Refine the cloudy canopy, uneven wing seams and distorted fuselage markings. |
 | [roadster](#roadster-coupe-and-a-tractor) | 78 | 75 | 80 | 71 | 66 | 83 | 66 | [Bound the roof opening and centred the front plate](#roadster-canvas-and-two-door-trim). Mixed front and rear styling and a small rear window remain. |
 | [yellow](#roadster-coupe-and-a-tractor) | 82 | 75 | 72 | 68 | 77 | 84 | 68 | [Three-spoke wheel](#yellow-coupe-steering-wheel). Soft side mouldings and pale highlights. Refine the metallic finish. |
-| [farmcab](#roadster-coupe-and-a-tractor) | 79 | 69 | 77 | 66 | 73 | 81 | 66 | Flat rear reflector and bed trim. The custom conversion lacks a measured drawing. |
+| [farmcab](#farm-pickup-bed) | 79 | 72 | 78 | 68 | 74 | 81 | 68 | Revised reflector and textured rails. The wheel boxes and the rear window seal need work. |
 | [rtea](https://www.tamarvintagetractors.co.uk/product-page/massey-harris-22-2) | 78 | 70 | 81 | 66 | 73 | 68 | 66 | [Rebuilt wheels](#vintage-tractor-wheels). Inspect pedal reach and aged paint. |
 | [monsterst](https://bigfoot-4x4.myshopify.com/pages/bigfoot-19) | 72 | 78 | 84 | 67 | 72 | 75 | 67 | [Rebuilt paint and grille](#blue-pickup-paint). [Fitted moving dampers](#blue-pickup-suspension). [Fitted grille and bumper](#blue-pickup-grille). Review the tall cab and roof lamps. |
 | [redx9](https://via.tt.se/pressmeddelande/537473/vagassistans-i-stockholm-firar-20-ar) | 75 | 77 | 81 | 69 | 69 | 67 | 67 | [Connected driving lights](#roadside-driving-lights). [Straightened the side checks and repaired the glass](#roadside-cab-and-lockers). The [warning board](#roadside-warning-board) works, but tasks are still shared with the fire service. |
@@ -1686,3 +1686,17 @@ The conversion took 4,940,080 source triangles to 65,229 including the replaceme
 Both Linux builds checked 106 catalog files. The pinned 26443087b gallery covered all 50 fitted choices in two runs of 28 and 22. The newer engine repeated the fitted crossover, stock crossover, taxi and classic sports car, taxi dispatch, rear seating, everyday cars and default camera tests.
 
 [Road views](../verification/trail-road.jpg) · [Lamps](../verification/trail-lighting.jpg) · [Cockpit](../verification/trail-instruments.jpg)
+
+## Farm pickup bed
+
+The [white conversion](https://www.klaravik.se/auktion/produkt/1242240-a-traktor-volvo-740/) and [slow vehicle reflector](https://pateurope.com/en/specials/various/361242-rear-warning-sign-aluminium-slow-moving-vehicle) inform the checker plate, fasteners, satin liner and triangular orange centre with a red return band. Two small maps use the existing upholstery surface. The three surface slots, glass, tangents and geometry remain intact. The GLB shrank from 10,232,096 to 9,537,604 bytes. Khronos reported no errors or warnings.
+
+Seven CPU silhouettes matched. The paint pass preserved 1,902,844 protected texels per body map. On the pinned Linux engine the two rear angles show the changed bed and sign. Four signal states from each end retain both HBR 740 plates. The driver remained visible. A randomly selected front passenger differed between launches, so these captures only support comparisons of the fixed fittings. The wheel boxes still have coarse edges and the conversion lacks a measured drawing.
+
+[Original and revised bed](../verification/farmcab-bed.jpg) · [Lamp states](../verification/farmcab-optics.jpg)
+
+## Vacuum truck mesh reuse
+
+The [four-axle model](#four-axle-road-integration) retains all 112 nodes, 83 instanced surfaces and 150,312 visible-mesh triangles before LOD selection. Reusing identical meshes reduced the stored mesh count from 79 to 32. The inventory counts each resource once. Exact vertex attribute reuse and [meshoptimizer](https://github.com/zeux/meshoptimizer) index ordering took stored vertices from 164,259 to 100,496. Glass and lamp faces retain their order. The file dropped from 17,276,432 to 16,930,324 bytes. Khronos reported zero errors and warnings.
+
+All named transforms and textures remain intact. The conservative bounds matched in 106 boom and 96 hatch poses with fixed rams. Both Linux engines passed the drain mission, including wheel contact on the bridge, lowering the hose, drying the drain, returning after rain and restoring saved state. [Radeon trials](../test-reviews/fitted-road-20270102.md#vacuum-truck-vertex-reuse) show why the less aggressive version was selected. The appearance score stays at 68.
