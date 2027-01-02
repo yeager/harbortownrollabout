@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Refine brushed steel at seven library book returns](model-reviews/library-return-20261219.md#fold-and-flap-wear). Check grain repetition and compare noon and midnight views.
 - [x] [Reduce distant duck geometry by 128,000 triangles](model-reviews/marina-ducks.md#distance-detail-for-the-release). Compare four city views and check the rendered mesh on both Linux builds.
 - [x] [Collect and release 1,000 rubber ducks from the motorboat](model-reviews/marina-ducks.md#the-great-duck-launch). Verify the route, count, hull clearance, pause and replay.
 - [x] [Share one shaped mesh across seven marina ducks](model-reviews/marina-ducks.md). Verify support, towline, wake and rescue replay. The isolated family now takes four draws instead of 40.
@@ -1078,7 +1079,7 @@
 - [x] [Fix paving visibility at seven libraries](model-reviews/library-whole-building-20261227.md#seven-entrance-paths-28-december-2026) and verify all six western walks.
 - [x] [Check all library approaches after dark and with snow cover](model-reviews/library-whole-building-20261227.md#western-library-exteriors-28-december-2026), share lighting and batch copperwork.
 - [x] [Review all seven rear walls and improve the six western entrances](model-reviews/library-whole-building-20261227.md#rear-windows-and-street-fittings).
-- [ ] Check library side-step walking and refine brushed metal on book returns.
+- [ ] Check library side-step walking.
 - [x] [Group police office panes by wall and vary lighting](model-reviews/police-station-whole-building-20261227.md#office-glazing).
 - [ ] Verify police side-window brightness at oblique angles in rain.
 - [x] [Match seat and backrest timber at four tram stops](model-reviews/tram-bench-seat-20261219.md#timber-revision) and batch the backrest boards.

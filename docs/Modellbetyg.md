@@ -198,7 +198,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Library](model-reviews/library-whole-building-20261227.md#reading-room-blinds) | 65 | 60 | 70 | 60 | 60 | 60 | **60/100** |
 | [Library book displays](model-reviews/library-whole-building-20261227.md#cloth-bindings-and-paper) | 70 | 65 | 70 | 60 | 60 | 65 | **60/100** |
 | [Western libraries (six sites)](model-reviews/library-whole-building-20261227.md#western-branch-fronts) | 65 | 60 | 70 | 60 | 60 | 60 | **60/100** |
-| [Book return](model-reviews/library-return-20261219.md#brushed-steel-hood) | 75 | 70 | 70 | 60 | 65 | 70 | **60/100** |
+| [Book return](model-reviews/library-return-20261219.md#fold-and-flap-wear) | 75 | 70 | 70 | 65 | 65 | 70 | **65/100** |
 | [Projecting library sign](model-reviews/library-book-sign-20261220.md#printed-pages) | 75 | 70 | 75 | 65 | 65 | 70 | **65/100** |
 | [Library side steps](model-reviews/library-whole-building-20261227.md#rear-windows-and-street-fittings) | 75 | 65 | 70 | 60 | 70 | 60 | **60/100** |
 | [Police Station](model-reviews/police-station-whole-building-20261227.md#roof-plant-and-drainage) | 65 | 60 | 65 | 60 | 60 | 70 | **60/100** |

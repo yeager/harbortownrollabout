@@ -30,3 +30,24 @@ Godot NG 26443087b on Linux Compatibility through llvmpipe. The street address s
 | Day oblique | 140.44 | 134.37 | 135 |
 | Midnight close | 96.90 | 107.75 | 146 |
 | Midnight oblique | 163.74 | 149.92 | 167 |
+
+## Fold and flap wear
+
+[Six city comparisons](../verification/library-return-grain.jpg) show the previous return on the left and the revised steel on the right, first at noon and then at midnight. The [manufacturer's brushed stainless through-wall unit](https://americansecuritycabinets.com/product/through-wall-interior-book-media-library-return-hsu/) informed the grain and contrast. Wear along the bottom of the flap and hood is an artistic interpretation. All seven library entrances now share the finish. Brass trim, enamel, lock, geometry and wall placement are unchanged.
+
+The horizontal repeat now exceeds the width of the plate. A small horizontal offset between bands breaks vertical repetition across the fold. For the front view at 960 × 760, subtract a 15 × 15 Gaussian blur with sigma 2 from grayscale pixels. Compare the strip x 216–341, y 192–262 against copies shifted right by 330–409 pixels. The highest Pearson correlation dropped from 0.862 to 0.090 at noon and 0.790 to 0.087 at midnight. Both old peaks occurred at 376 pixels. This measures repetition within the plate, not resemblance to the photograph.
+
+The new lossless 128 × 128 return_nrm.png packs machined_normal.png red and green followed by machined_rm.png green and blue. Godot reconstructs normal Z. The alpha channel holds metallic data. Keep alpha border repair off and generate mipmaps. All four values matched their source channels at every base-level texel after import. One packed lookup replaces two.
+
+On Linux Radeon Compatibility 26443087b compare against c49ff4b6 at 960 × 760, 55° vertical FOV. Frame the isolated plate from (0, .05, .69) and (.53, .19, .54) with ambient energy .66 and directional light rotated (−44°, −36°, 0°). Alternate materials and reverse initial order on the second launch. Discard one warm-up pair per view, settle eight frames per block and take the upper median of 60 frames. Eight pairs per view gave these median paired changes.
+
+| View | GPU time, two launches | Frame time, two launches |
+| --- | ---: | ---: |
+| Front | +0.29%, +0.50% | −1.31%, −1.16% |
+| Oblique | +0.62%, +0.83% | +0.88%, +1.26% |
+
+The first fragment-based wear trial cost about 6% more GPU time. One intermediate run stalled after logging and was stopped. Both final runs completed with four draws and 680 triangles. The full city used six settling frames and ten measured frames per block in ABBA order. Day and night results varied by angle. No consistent FPS benefit was measured.
+
+Rating S75 D70 C70 M65 L65 I70, overall **65/100**. The folded edge reads more clearly at night. The flap is still static and the polish is uniform across its lower edge. The brass trim differs from the commercial reference.
+
+The street address and library approach scenarios passed with 26443087b and 84f437b4b. The main entrance test checks the two bound textures, wall contact, address clearance and unchanged adjacent materials. The six western libraries check the same steel material by identity.

@@ -237,10 +237,10 @@ func verify() -> void:
 		if not finish or finish.shader != preload("res://environment/return_steel.gdshader"):
 			fail("The return hood and mounting plate need their steel finish")
 			return
-		for parameter in ["brushing", "machining", "grain_normal"]:
-			if not finish.get_shader_parameter(parameter) is Texture2D:
-				fail("Missing book return texture " + parameter)
-				return
+		if finish.get_shader_parameter("brushing") != preload("res://art/surfaces/brushed.png") \
+				or finish.get_shader_parameter("machining") != preload("res://art/surfaces/return_nrm.png"):
+			fail("Expected brush grain and packed normal, roughness and metallic maps")
+			return
 		steel_count += 1
 	if steel_count != 1:
 		fail("Expected one shared steel surface for the library return")

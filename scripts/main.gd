@@ -15966,8 +15966,7 @@ func _build_library_frontage(library: Node3D) -> void:
 				library_steel = ShaderMaterial.new()
 				library_steel.shader = preload("res://environment/return_steel.gdshader")
 				library_steel.set_shader_parameter("brushing", preload("res://art/surfaces/brushed.png"))
-				library_steel.set_shader_parameter("machining", preload("res://art/surfaces/machined_rm.png"))
-				library_steel.set_shader_parameter("grain_normal", preload("res://art/surfaces/machined_normal.png"))
+				library_steel.set_shader_parameter("machining", preload("res://art/surfaces/return_nrm.png"))
 			plate.set_surface_override_material(index, library_steel)
 			break
 	var sign := preload("res://environment/library_book_sign.glb").instantiate() as Node3D
