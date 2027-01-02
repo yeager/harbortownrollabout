@@ -47,7 +47,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [steel](#stainless-coupe) | 80 | 70 | 74 | 66 | 77 | 83 | 66 | New cabin, glazing, radial wheels and light circuits. Smooth the sill reflections and refine the dashboard. |
 | [museum_mustang](#tripo-aircraft) | 82 | 76 | 75 | 69 | 73 | 82 | 69 | The scoop, spinner and exhausts read clearly. Refine the lettering and reflective skin. |
 | [museum_spitfire](#tripo-aircraft) | 80 | 75 | 74 | 68 | 72 | 81 | 68 | The elliptical tips and glazing improve the silhouette. The markings disagree between sides. |
-| [museum_transport](#transport-cabin-and-exhibit-code) | 74 | 72 | 72 | 65 | 68 | 79 | 65 | Aligned the cabin and unified the markings. Refine the wing taper and metallic finish. |
+| [museum_transport](#transport-cabin-and-exhibit-code) | 74 | 72 | 72 | 67 | 68 | 79 | 67 | Aligned the cabin and varied the metal finish. Refine the wing taper and tail highlights. |
 | [museum_twin](#twin-engine-exhibit) | 81 | 70 | 72 | 66 | 74 | 82 | 66 | Refine the cloudy canopy, uneven wing seams and distorted fuselage markings. |
 | [roadster](#roadster-coupe-and-a-tractor) | 78 | 75 | 80 | 71 | 66 | 83 | 66 | [Bound the roof opening and centred the front plate](#roadster-canvas-and-two-door-trim). Mixed front and rear styling and a small rear window remain. |
 | [yellow](#roadster-coupe-and-a-tractor) | 82 | 75 | 72 | 68 | 77 | 84 | 68 | [Three-spoke wheel](#yellow-coupe-steering-wheel). Soft side mouldings and pale highlights. Refine the metallic finish. |
@@ -128,6 +128,12 @@ The picture uses software OpenGL. The timing check used the integrated Radeon on
 Starting from the fitted mesh at d55bb396, project the skin onto the longitudinal axis and height corrected by 0.19 times local Z. Window centres start at −4.35 m along Z with 1.004 m spacing. Bake the trim, lettering and glazing into the three existing 2048-pixel maps, including the normal and roughness response. This retains a single material and requires no runtime shader changes.
 
 The model still has 31,982 triangles. Godot NG 28e967b39 on Linux returned identical vertices, normals, texture coordinates and indices. Khronos validation reported zero errors and one generated-tangent warning. The gallery capture produced eight identical frames on repeat after moving shutdown to the process frame. The museum scenario passed on both 28e967b39 and the pinned 26443087b build with the fitted fleet, including wheel contacts, exhibit separation, shadow transitions and walking routes. The provisional minimum rose from 62 to 65. The metallic finish still limits the rating.
+
+#### Brushed wing panels
+
+[Original at left and revised at right](../verification/transport-metal.jpg). The [Daisy side view](https://commons.wikimedia.org/wiki/File:Douglas_DC-3_Daisy.jpg) and [Söderhamn photographs](https://www.svt.se/nyheter/lokalt/gavleborg/deltog-i-invasionen-av-normandie-dc3an-daisy-flog-over-soderhamn) informed the silver finish and darker belly. The first metallic trial reflected too much yellow from the ground. The softer trial kept the belly legible but left white wing panels in sunlight. The final maps raise roughness on broad wing sheets, distinguish adjacent panels and keep the markings and windows separate from bare metal.
+
+Compared three studio and five museum angles at 960 × 760 on Linux Radeon Compatibility, 84f437b4b. The proportion of pixels with all three channels at least 250 fell from 99.90% to 0% in the distant wing crop (5,391 to 145,421 exclusive) and from 74.68% to 24.54% in the close crop (190,570 to 515,655). The tail still catches strong highlights. Material rose provisionally from 65 to 67. Geometry and material bindings matched byte for byte and by declaration respectively. The file shrank from 3,621,416 to 3,484,356 bytes. Khronos validation retained one generated-tangent warning and zero errors. The museum scenario passed with the full fitted fleet on both 84f437b4b and 26443087b.
 
 ### Twin-engine exhibit
 
