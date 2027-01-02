@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Upper wings, horizontal and vertical tail, then the side elevation.
+       The lower margin holds the unmarked underside colour. -->
+  <rect width="1024" height="1024" fill="#806646"/>
+  <g fill="#3c503e">
+    <path d="M0 0H120C96 109 206 130 153 197S44 234 76 354H0Z"/>
+    <path d="M193 0H476C504 132 318 68 340 177S239 225 270 354H166C201 258 306 164 247 139S214 58 193 0Z"/>
+    <path d="M522 0H740C727 74 571 64 640 181S600 277 595 354H409C396 256 540 306 505 194S587 120 522 0Z"/>
+    <path d="M816 0H1024V152C917 166 993 252 918 280S898 312 912 354H739C825 254 673 198 764 144S897 114 816 0Z"/>
+    <path d="M12 368H157C120 415 233 411 167 468S164 508 137 548H12Z"/>
+    <path d="M283 368H439C421 409 326 427 394 466S380 527 402 557H236C311 487 218 459 283 368Z"/>
+    <path d="M620 365H916V451C863 435 853 540 725 577H620Z"/>
+  </g>
+  <g fill="none" stroke="#1b211c" stroke-opacity=".46" stroke-width="1.6">
+    <path d="M78 262L438 210M946 262L586 210M83 100V275M941 100V275M254 64V254M770 64V254M389 56V255M635 56V255"/>
+    <path d="M242 119H343V173H242ZM782 119H681V173H782ZM350 220V311M674 220V311"/>
+    <path d="M22 482L230 465L438 482M864 376L858 570"/>
+  </g>
+  <g fill="#24365b">
+    <circle cx="181" cy="197" r="52"/>
+    <circle cx="843" cy="197" r="52"/>
+  </g>
+  <g fill="#a33b32">
+    <circle cx="181" cy="197" r="19"/>
+    <circle cx="843" cy="197" r="19"/>
+  </g>
+  <path fill="#9d3931" d="M783 391h16v113h-16z"/>
+  <path fill="#e1decf" d="M799 391h16v113h-16z"/>
+  <path fill="#25375a" d="M815 391h16v113h-16z"/>
+  <g fill="#3c503e">
+    <path d="M0 610H158C111 713 253 685 232 778S109 804 116 910H0Z"/>
+    <path d="M352 610H523C446 691 564 743 437 782S454 857 442 900H293C309 798 232 794 313 754S393 677 352 610Z"/>
+    <path d="M605 610H754C794 670 671 695 722 756S856 804 802 899H585C630 813 537 777 594 739S649 657 605 610Z"/>
+    <path d="M925 610H1024V900H917C862 824 1021 795 915 736S944 668 925 610Z"/>
+  </g>
+  <path d="M0 810C102 816 191 831 334 831H610C729 831 864 805 1024 795V1024H0Z" fill="#b9c9b6"/>
+  <g fill="none" stroke="#201e19" stroke-opacity=".55" stroke-width="1.6">
+    <path d="M68 705V818M138 702V824M293 692V831M369 701V831M527 713V830M855 723V815"/>
+    <path d="M69 775H323L370 794H526M94 808H294M369 775H527M304 734H352V761H304Z"/>
+    <path d="M146 742H277V749H146Z" stroke-dasharray="2 7"/>
+  </g>
+  <circle cx="690" cy="784" r="39" fill="#e0b544"/>
+  <circle cx="690" cy="784" r="30" fill="#23365a"/>
+  <circle cx="690" cy="784" r="20" fill="#e5e3d6"/>
+  <circle cx="690" cy="784" r="10" fill="#a33b32"/>
+</svg>

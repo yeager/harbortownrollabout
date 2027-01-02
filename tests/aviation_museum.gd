@@ -78,6 +78,7 @@ func verify() -> void:
 	check_gear_and_fin(hurricane, 1.54)
 	check_hurricane_display(hurricane)
 	var hurricane_prop := hurricane.get_node("Three-blade propeller") as MeshInstance3D
+	check_stock_propeller(hurricane_prop, 3, -4.33)
 	var hurricane_tips := {}
 	for vertex in hurricane_prop.mesh.get_faces():
 		var radius := Vector2(vertex.x, vertex.y).length()
@@ -540,6 +541,42 @@ func check_siding(museum: Node3D, cores: Array[MeshInstance3D]) -> void:
 	var wings := panels.filter(func(panel): return is_equal_approx(panel.get_aabb().size.y, 4.4))
 	assert(wings.size() == 2 and wings[0].material_override == wings[1].material_override)
 
+func check_hurricane_paint(plane: Node3D, outline: PackedVector2Array) -> void:
+	var texture := preload("res://environment/hurricane_paint.svg")
+	var paint := texture.get_image()
+	assert(paint.has_mipmaps() and paint.get_size() == Vector2i(1024, 1024))
+	assert(not plane.has_node("Wing markings") and not plane.has_node("Belly radiator fairing"))
+	var finish: StandardMaterial3D = plane.get_node("Fuselage").get_active_material(0)
+	assert(finish.albedo_texture == texture and finish.roughness > .6)
+	var sides := {}
+	var painted := 0
+	for part: MeshInstance3D in plane.find_children("*", "MeshInstance3D", true, false):
+		if part.get_active_material(0) != finish:
+			continue
+		painted += 1
+		var arrays := part.mesh.surface_get_arrays(0)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		assert(uv.size() == points.size())
+		for coord in uv:
+			assert(coord.x > 0 and coord.y > 0 and coord.x < 1 and coord.y < 1)
+		if not is_equal_approx(part.position.y, 1.32):
+			continue
+		var side := signf(part.get_aabb().get_center().x)
+		sides[side] = true
+		for i in points.size():
+			if points[i].y > 0:
+				var target := Vector2(512, 200) + Vector2(points[i].x, points[i].z) * 90
+				assert((uv[i] * 1024).distance_to(target) < .01)
+		var x := 512 + roundi(331 * side)
+		var centre := paint.get_pixel(x, 197)
+		var ring := paint.get_pixel(x, 231)
+		assert(centre.r > centre.b and ring.b > ring.r)
+		for i in 48:
+			var edge := (Vector2(331, -3) + Vector2.from_angle(i * TAU / 48) * 52) / 90
+			assert(Geometry2D.is_point_in_polygon(edge, outline))
+	assert(painted == 5 and sides.has(-1.0) and sides.has(1.0))
+
 func check_hurricane_display(plane: Node3D) -> void:
 	var hull := plane.get_node("Fuselage") as MeshInstance3D
 	var hood := plane.get_node("Canopy") as MeshInstance3D
@@ -549,10 +586,37 @@ func check_hurricane_display(plane: Node3D) -> void:
 		metal[vertex] = true
 	# All three panes meet the painted bows on both sides. Only the
 	# windscreen foot is submerged in the nose instead of sharing vertices.
+	var skin := hull.mesh.get_faces()
+	# Each outlet has a dark cap outside the skin and a base inside it.
+	var fittings: PackedVector3Array = gear.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for side in [-1, 1]:
+		for stub in 3:
+			var base := Vector3(side * (.455 + .018*stub), 1.645, -3.47 + .245*stub)
+			var cap := base + Vector3.BACK.rotated(Vector3.UP, side*.83) * .27
+			var found := false
+			for v in fittings:
+				if v.distance_to(cap) < .001:
+					found = true
+					break
+			assert(found, "Missing Hurricane exhaust outlet")
+			var contact := false
+			for i in range(0,skin.size(),3):
+				if Geometry3D.segment_intersects_triangle(base,cap,skin[i],skin[i+1],skin[i+2]) != null:
+					contact = true
+					break
+			assert(contact, "Exhaust does not meet the cowling")
 	var boundaries := {}
 	var glass: PackedVector3Array = hood.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	for vertex in glass:
 		if vertex.z < -1.0:
+			var foot := hood.position + vertex
+			var covered := false
+			for i in range(0,skin.size(),3):
+				if Geometry3D.segment_intersects_triangle(foot,foot + Vector3.UP*.15,
+						skin[i],skin[i+1],skin[i+2]) != null:
+					covered = true
+					break
+			assert(covered, "Gap at Hurricane windscreen foot")
 			continue
 		var point := hood.position + vertex
 		assert(metal.has(point), "Glass separated from Hurricane frame")
@@ -561,7 +625,7 @@ func check_hurricane_display(plane: Node3D) -> void:
 	var triangles := 0
 	for part: MeshInstance3D in plane.find_children("*", "MeshInstance3D", true, false):
 		triangles += part.mesh.get_faces().size() / 3
-	assert(triangles <= 3300)
+	assert(triangles <= 3250)
 	var hubs := gear.mesh.get_faces()
 	for part: MeshInstance3D in plane.find_children("*", "MeshInstance3D", false, false):
 		if part.mesh is CylinderMesh and is_equal_approx(part.mesh.height, .23):
@@ -620,6 +684,10 @@ func check_jet_fittings(museum: Node3D) -> void:
 							found = true
 							break
 					assert(found, "Missing horizontal stabilizer tip")
+		if kind == museum.Aircraft.HURRICANE:
+			check_hurricane_paint(plane, outline)
+			count += 1
+			continue
 		var top := wing.position.y + wing.get_aabb().end.y
 		var marks := plane.get_node("Wing markings") as MeshInstance3D
 		assert(marks.mesh.get_surface_count() == 1 and marks.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)

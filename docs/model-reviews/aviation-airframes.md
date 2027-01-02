@@ -254,3 +254,28 @@ The new hood and rear deck improve detail to 70 and reference fidelity to 65. Ma
 The museum test checks the actual render vertex arrays for all 45 shared pane boundaries. Rounded triangle collision coordinates gave a false mismatch near the middle bow. Both layouts passed the exact mesh check, all six wheel caps, ten exhibits and the walking route. An independent comparison found identical transforms and mesh arrays for the stock Mustang canopy, fuselage and landing gear before and after the shared code change.
 
 The original two runs used a stale exterior siding import. The stock and Tripo layout tests above ran after a fresh import restored all eight ribs. A third graphical run with Tripo neighbours and the stock timing order reproduced all pixels in both timed views. Only the sixth of eight camera positions changed after the import, with the same pixels affected in each variant. Close FPS rose from 128.50 to 130.75 and aisle FPS from 116.48 to 117.56. Median close GPU time fell from 7.33 to 7.15 ms. The repeated close-view interval for mean GPU time saved was 0.08–0.29 ms. The corresponding frame time interval was −0.04 to +0.30 ms, so the GPU saving was more consistent than the FPS gain.
+
+## Hurricane camouflage and exhausts
+
+The [upper wing view](https://commons.wikimedia.org/wiki/File:Hurricane_in_planform_arp.jpg) and [R4118 at Fairford](https://commons.wikimedia.org/wiki/File:Hawker_Hurricane_R4118_arrives_RIAT_Fairford_10thJuly2014_arp.jpg) show the irregular earth and green pattern, red centres in dark blue discs, pale underside, yellow-edged fuselage roundel, tail flash and short row of exhaust outlets. The [Duxford view](https://www.flickr.com/photos/chrism111/53998373905/) also shows the taper towards the spinner. The new atlas is original vector artwork. The pattern approximates the reference without copying its registration or unit codes.
+
+The model now uses a nonmetallic satin paint with roughness 0.68. All five painted surfaces share one mipmapped 1024 × 1024 texture. The wing markings follow the upper skin. The former discs floated 4 mm above it. The radiator fairing joins the fuselage mesh. Three pairs of exhaust stubs share the metalwork surface with the gear. That removes two surfaces and leaves 3,240 triangles against 3,276 at a4835898. The two wings still cull separately.
+
+The first paint trial had a large side marking that wrapped over the curved flank. The revised marking sits lower and is smaller. Narrowing the cowling then exposed the bottom corners of the windshield. The new intersection check failed before lowering its foot 30 mm and passed afterwards. The six outlet axes pierce the cowling and the spinner overlaps its front. The wheel contacts, cockpit frame and visitor clearances still need independent checks on future revisions.
+
+[Eight before and after comparisons](../verification/hurricane-paint.jpg) and [detail crops with absolute pixel differences](../verification/hurricane-paint-detail.png) show the previous model on the left. The flatter paint, narrower nose, equipment, markings and panel breaks bring the estimated minimum to 65/100. Shape 65, detail 75, colour 75, material 65, reference fidelity 70 and integration 75. The opaque cockpit, plate-like wing ends, level ground stance, lack of wear and simplified tail remain visible. The painted joints have no relief.
+
+Use the same close and aisle camera coordinates and measurement settings as the hood test above. Compare a4835898 with the painted aircraft in the same frozen game scene, with Tripo neighbours. Alternate the visible exhibit and keep each at the same transform and lighting. Reverse the timing order on the second launch. The original paint-only trial reduced draws but slowed both views. The subsequent exhaust trial stalled after capture on exit and was stopped. Both were superseded by the version with a corrected windshield.
+
+Both layouts passed the museum scenario on pinned Linux Godot NG 26443087b. The fitted layout retained at least 5.58 m of clearance under the suspended exhibits and stock retained 5.72 m. Both timed launches reproduced all 16 captures pixel for pixel in OpenCV. The two measured views consistently dropped from 229 to 227 draws and 112 to 110 draws respectively.
+
+| Run | View | FPS | Median GPU ms | p95 frame ms |
+| --- | --- | ---: | ---: | ---: |
+| First | Close | 119.93 → 122.01 | 6.69 → 7.01 | 12.43 → 11.35 |
+| First | Aisle | 116.32 → 117.51 | 6.90 → 6.89 | 11.88 → 12.39 |
+| Reversed | Close | 122.73 → 124.73 | 6.92 → 7.02 | 11.74 → 12.05 |
+| Reversed | Aisle | 128.05 → 110.94 | 7.03 → 7.07 | 10.74 → 11.95 |
+| Extended | Close | 127.35 → 125.53 | 7.03 → 7.12 | 9.92 → 9.96 |
+| Extended | Aisle | 121.79 → 122.52 | 7.36 → 7.34 | 10.07 → 10.13 |
+
+Two long frames of 58.08 and 131.11 ms in the reversed aisle sample prompted the extended comparison. All frames were retained. Repeat 64 blocks per camera, reversing order every eight blocks for 768 measured frames per variant per view. Resample 32 adjacent block pairs 10,000 times with replacement using NumPy seed 74. Mean close frame time increased 0.113 ms (central 95% interval +0.014 to +0.213 ms). Mean aisle frame time changed by −0.049 ms (−0.112 to +0.010 ms). The finish costs about 1.4% in the extended close view. The aisle result is inconclusive. These frozen Linux museum measurements do not establish driving or Windows performance.

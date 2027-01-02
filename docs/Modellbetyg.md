@@ -209,7 +209,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [P-51 Mustang](model-reviews/aviation-airframes.md#stock-mustang-canopy) | 70 | 70 | 60 | 60 | 65 | 70 | **60/100** |
 | [Mosquito](model-reviews/aviation-airframes.md#stock-propellers-and-landing-gear) | 60 | 65 | 65 | 60 | 60 | 70 | **60/100** |
 | [P-47 Thunderbolt](model-reviews/aviation-airframes.md#radial-fighter-in-the-rear-gallery) | 65 | 65 | 65 | 60 | 60 | 70 | **60/100** |
-| [Hawker Hurricane](model-reviews/aviation-airframes.md#hurricane-hood-and-wheel-hubs) | 65 | 70 | 65 | 60 | 65 | 75 | **60/100** |
+| [Hawker Hurricane](model-reviews/aviation-airframes.md#hurricane-camouflage-and-exhausts) | 65 | 75 | 75 | 65 | 70 | 75 | **65/100** |
 | [Spitfire](model-reviews/aviation-airframes.md#stock-propellers-and-landing-gear) | 65 | 65 | 65 | 60 | 65 | 70 | **60/100** |
 | [Hawker Tempest](model-reviews/aviation-airframes.md#suspended-tempest) | 65 | 65 | 65 | 60 | 65 | 70 | **60/100** |
 | [SK 60](model-reviews/aviation-airframes.md#suspended-sk-60) | 65 | 65 | 65 | 60 | 65 | 70 | **60/100** |

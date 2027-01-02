@@ -211,8 +211,13 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 		body_y = 1.49 if kind == Aircraft.VIGGEN else 1.25
 	if transport:
 		plane.scale = Vector3(2.22, 1.65, 2.1)
-	var body: StandardMaterial3D = city._material(paint, .54 if delta_jet or hurricane or tempest else .37)
-	body.metallic = .08 if hurricane or tempest else .23
+	var body: StandardMaterial3D = city._material(paint, .54 if delta_jet or tempest else .37)
+	body.metallic = .08 if tempest else .23
+	if hurricane:
+		body.albedo_color = Color.WHITE
+		body.albedo_texture = preload("res://environment/hurricane_paint.svg")
+		body.roughness = .68
+		body.metallic = 0.0
 	if kind == Aircraft.MUSTANG or transport:
 		body.metallic = .57
 		body.roughness = .42
@@ -249,7 +254,7 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 				Vector3(-2.51,.697,.616), Vector3(-1.56,.731,.679),
 				Vector3(-.25,.693,.68), Vector3(1.48,.516,.52),
 				Vector3(3.21,.272,.31), Vector3(4.26,.136,.164), Vector3(4.45,.063,.078)]
-	if merlin:
+	if merlin or hurricane:
 		stations[0] = Vector3(-4.33,.327,.326)
 		stations[1] = Vector3(-4.07,.445,.437)
 		stations[2] = Vector3(-3.48,.526,.523)
@@ -399,8 +404,8 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 	var mark_z := 2.26 if kind == Aircraft.DRAKEN else .14
 	if kind == Aircraft.VIGGEN:
 		mark_z = 2.96
-	_wing_markings(plane, wing_height + .114, mark_z, Color("#253b63") if hurricane else accent,
-			Color("#963833") if hurricane else dark.albedo_color, 2.36 if delta_jet else 3.56)
+	if not hurricane:
+		_wing_markings(plane, wing_height + .114, mark_z, accent, dark.albedo_color, 2.36 if delta_jet else 3.56)
 	if transport:
 		_passenger_windows(plane, body_y, stations, city._material(steel, .36), glass)
 	var fin_mount := Node3D.new()
@@ -458,7 +463,7 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 		elif hurricane:
 			var scoop := Vector3(0, body_y - .81, .50)
 			_loft("Belly radiator fairing", plane, scoop,
-				[Vector3(-.68,.20,.14),Vector3(-.47,.40,.26),Vector3(.16,.39,.25),Vector3(.63,.17,.10)], body)
+				[Vector3(-.68,.20,.14),Vector3(-.47,.40,.26),Vector3(.16,.39,.25),Vector3(.63,.17,.10)], body, shell)
 			var mouth := _disc("Belly radiator grille", scoop + Vector3(0,-.02,-.70), .18, .06, dark, plane)
 			mouth.rotation.x = PI * .5
 		var engine_x := [-2.22,2.22] if twin_prop else [0.0]
@@ -483,7 +488,7 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 			else:
 				prop.name = "Four-blade propeller" if blade_count == 4 else "Three-blade propeller"
 			prop.mesh = blades
-			prop.position = Vector3(x,body_y,-4.47 if merlin else -4.45)
+			prop.position = Vector3(x,body_y,-4.47 if merlin or hurricane else -4.45)
 			var clocking := .34 if x <= 0 else .83
 			prop.rotation.z = clocking
 			if transport:
@@ -498,7 +503,7 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 	if shell:
 		var hull := MeshInstance3D.new()
 		hull.name = "Fuselage"
-		hull.mesh = shell.commit()
+		hull.mesh = _hurricane_paint(shell, body, "Fuselage") if hurricane else shell.commit()
 		plane.add_child(hull)
 	if elevated:
 		plane.rotation.z = .10 if yaw > 0 else -.13
@@ -510,6 +515,14 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 		var main_z := 1.42 if kind == Aircraft.VIGGEN else .92 if delta_jet else -.95
 		var third_z := -3.56 if delta_jet else 3.70
 		var gear := _alloy_tool()
+		if hurricane:
+			# Three paired exhaust outlets on each side of the Merlin cowling.
+			for side in [-1, 1]:
+				for i in 3:
+					var root := Vector3(side * (.455 + .018*i), body_y + .105, -3.47 + .245*i)
+					var stub := Transform3D(Basis(Vector3.UP, side*.83), root)
+					_band(gear, stub, Vector2(.088,0), Vector2(.069,.27), Color("#844937"), 6)
+					_band(gear, stub, Vector2(.069,.27), Vector2(0,.27), Color("#211b1a"), 6)
 		var rim_segments := 16 if twin_prop or merlin or hurricane else LOFT_SIDES
 		for wheel in [Vector3(-track,.36,main_z),Vector3(track,.36,main_z),Vector3(0,.29,third_z)]:
 			var mount := Vector3(wheel.x*.77,body_y,wheel.z+.25)
@@ -1044,7 +1057,7 @@ func _hurricane_canopy(plane: Node3D, center: Vector3, glass: Material, shell: S
 	# Z, half width, height and sill offset. Continue the painted rear bow
 	# down to the tail instead of overlapping the glazing with a second hull.
 	const SECTIONS := [
-		Vector4(-1.04,.26,.12,0), Vector4(-.69,.404,.53,0), Vector4(-.64,.408,.54,0),
+		Vector4(-1.04,.26,.12,-.03), Vector4(-.69,.404,.53,0), Vector4(-.64,.408,.54,0),
 		Vector4(-.24,.399,.53,0), Vector4(-.20,.398,.529,0),
 		Vector4(.25,.39,.514,0), Vector4(.29,.388,.512,0),
 		Vector4(.93,.365,.50,-.08), Vector4(2.07,.27,.39,-.19), Vector4(3.32,.13,.105,-.335)]
@@ -1120,6 +1133,34 @@ func _loft(title: String, parent: Node3D, center: Vector3, profile: Array, finis
 	part.position = center
 	parent.add_child(part)
 
+# Atlas coordinates in pixels. Project both sides of the hull and fin, and
+# keep the wing markings on the upper faces of the unindexed plates only.
+func _hurricane_paint(tool: SurfaceTool, finish: Material, title: String) -> ArrayMesh:
+	var arrays := tool.commit_to_arrays()
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var uv := PackedVector2Array()
+	uv.resize(points.size())
+	for i in points.size():
+		var v := points[i]
+		var pixel: Vector2
+		match title:
+			"Fuselage":
+				pixel = Vector2(512, 790) + Vector2(v.z, 1.54 - v.y) * 108
+			"Vertical tail":
+				pixel = Vector2(735, 530) + Vector2(v.z, -v.x) * 90
+			_:
+				var origin := Vector2(512, 200) if title == "Tapered wing" else Vector2(230, 450)
+				var first := i - i % 3
+				var underside := points[first].y < 0 and points[first+1].y < 0 and points[first+2].y < 0
+				pixel = Vector2(512, 960) if underside else origin + Vector2(v.x, v.z) * 90
+		uv[i] = pixel / 1024.0
+	arrays[Mesh.ARRAY_TEX_UV] = uv
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.surface_set_material(0, finish)
+	return mesh
+
+
 func _plate(title: String, outline: PackedVector2Array, depth: float, at: Vector3, finish: Material, parent: Node3D, paired := false) -> MeshInstance3D:
 	var mesh := SurfaceTool.new()
 	mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -1137,7 +1178,10 @@ func _plate(title: String, outline: PackedVector2Array, depth: float, at: Vector
 	mesh.generate_normals()
 	var part := MeshInstance3D.new()
 	part.name = title
-	part.mesh = mesh.commit()
+	if finish is StandardMaterial3D and finish.albedo_texture == preload("res://environment/hurricane_paint.svg"):
+		part.mesh = _hurricane_paint(mesh, finish, title)
+	else:
+		part.mesh = mesh.commit()
 	part.position = at
 	parent.add_child(part)
 	return part
