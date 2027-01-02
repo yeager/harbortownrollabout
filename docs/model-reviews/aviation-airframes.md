@@ -231,3 +231,26 @@ On Radeon Linux with Compatibility at 960 × 760, compare the pinned build to it
 The side view fills more pixels and costs 0.015–0.025 ms more. Median paired elapsed frame changes across all three views ranged from −5.3% to +17.6% under load. This is a visual improvement with a small close-up GPU cost. No overall FPS gain or Windows result is established.
 
 Both stock and fitted museum scenarios passed on Linux with 26443087b and 84f437b4b. Minimum clearance below the suspended aircraft remained 5.72 m and 5.58 m respectively.
+
+## Hurricane hood and wheel hubs
+
+The [R4118 side view at Fairford](https://commons.wikimedia.org/wiki/File:Hawker_Hurricane_R4118_arrives_RIAT_Fairford_10thJuly2014_arp.jpg) shows the tall framed sides of the hood, the swept windscreen and the high decking behind the pilot. The previous hood had a round cross section and three closed elliptical discs for frames. A first revision left a sliver of glass behind the final bow. The new rear bow continues into the painted spine. The three glazed sections share their boundaries with the frame. The darker glass remains opaque. The simple paint, flat wing sections and missing exhausts still limit the resemblance.
+
+[Close comparisons](../verification/hurricane-joins.png) show the original on the left, the revision in the centre and the absolute pixel difference on the right. The frame, glazing and spine together dropped from 580 to 180 triangles. Using 16 instead of 20 segments for the six wheel hubs saved another 168 triangles. The full Hurricane went from 3,844 to 3,276 triangles, down 14.8%. The outer tyres are unchanged. The two early isolated mock scenes reported cleanup errors, and one stalled after capture and was stopped. Only full game runs appear below.
+
+Use pinned Godot NG 26443087b on Linux Radeon Compatibility, 960 × 760. Start the city with seed 74 and freeze daylight with adaptive resolution disabled. Swap only the Hurricane fuselage, canopy and landing gear meshes against f60df1f8. Use a 52° camera, far distance 64 m. In aircraft coordinates, aim from (3.2, 1.58, −2.7) towards (0, 2.35, −0.65) for the close view and from (−6, 1.7, −5.7) towards (0, 1.5, 0) for the aisle. Run ABBA BAAB twice for each view, with eight settling frames then 24 timed frames per block. Reverse the order for the layout with Tripo aircraft. FPS uses mean frame time.
+
+| Surrounding aircraft | View | Submitted primitives | Median GPU ms | FPS | p95 frame ms |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Stock | Close | 62,478 → 61,910 | 7.07 → 6.88 | 95.08 → 99.72 | 22.49 → 22.36 |
+| Stock | Aisle | 47,424 → 46,856 | 7.76 → 7.74 | 77.93 → 76.92 | 35.37 → 35.83 |
+| Tripo | Close | 126,418 → 125,850 | 7.60 → 7.43 | 123.38 → 126.38 | 10.00 → 9.88 |
+| Tripo | Aisle | 47,424 → 46,856 | 7.96 → 7.95 | 119.79 → 121.02 | 10.05 → 9.55 |
+
+[Eight paired views with Tripo aircraft](../verification/hurricane-gallery.jpg) show the original on the left of each pair. The Hurricane itself is procedural in both layouts. Pair adjacent blocks within each run. Resampling the eight pairs 10,000 times with replacement (NumPy seed 74) gives a central 95% interval for mean close-view frame time saved of 0.15–0.83 ms with stock neighbours and 0.10–0.29 ms with Tripo neighbours. Both aisle intervals include zero. Machine load varied between runs. Compare only within each row. This supports a close-view gain on this Linux workstation. Driving FPS and Windows performance remain unverified.
+
+The new hood and rear deck improve detail to 70 and reference fidelity to 65. Material remains 60, keeping the provisional minimum at 60/100.
+
+The museum test checks the actual render vertex arrays for all 45 shared pane boundaries. Rounded triangle collision coordinates gave a false mismatch near the middle bow. Both layouts passed the exact mesh check, all six wheel caps, ten exhibits and the walking route. An independent comparison found identical transforms and mesh arrays for the stock Mustang canopy, fuselage and landing gear before and after the shared code change.
+
+The original two runs used a stale exterior siding import. The stock and Tripo layout tests above ran after a fresh import restored all eight ribs. A third graphical run with Tripo neighbours and the stock timing order reproduced all pixels in both timed views. Only the sixth of eight camera positions changed after the import, with the same pixels affected in each variant. Close FPS rose from 128.50 to 130.75 and aisle FPS from 116.48 to 117.56. Median close GPU time fell from 7.33 to 7.15 ms. The repeated close-view interval for mean GPU time saved was 0.08–0.29 ms. The corresponding frame time interval was −0.04 to +0.30 ms, so the GPU saving was more consistent than the FPS gain.

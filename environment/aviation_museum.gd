@@ -221,7 +221,7 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 		body.roughness = .55
 	var bright: StandardMaterial3D = city._material(accent, .36)
 	var dark: StandardMaterial3D = city._material(Color("#222c32"), .52)
-	var glass: StandardMaterial3D = city._material(Color("#496b7b"), .18)
+	var glass: StandardMaterial3D = city._material(Color("#314955") if hurricane else Color("#496b7b"), .18)
 	var steel := Color("#839198")
 	var stations := [
 		Vector3(-4.45,.16,.17), Vector3(-4.12,.54,.48), Vector3(-3.48,.80,.60),
@@ -355,17 +355,6 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 				Vector3(.84,.28,.29),Vector3(1.16,.06,.045)]
 		_loft("Windshield hoop", plane, canopy,
 				[Vector3(-.63,.40,.46),Vector3(-.575,.41,.475)], body, shell)
-	elif hurricane:
-		canopy_profile = [Vector3(-1.04,.26,.12),Vector3(-.69,.40,.48),
-				Vector3(-.55,.405,.54),Vector3(.34,.39,.51),Vector3(.60,.33,.31)]
-		_loft("Raised rear fuselage", plane, Vector3(0,body_y+.41,.48),
-				[Vector3(-.49,.405,.61),Vector3(.16,.40,.56),Vector3(1.30,.30,.34),
-				Vector3(2.55,.15,.16)], body, shell)
-		for z: float in [-.54,-.14,.28]:
-			var height := .552 - (z+.55)*.034
-			var width := .418 - (z+.55)*.017
-			_loft("Hood frame", plane, canopy, [Vector3(z,width,height),
-					Vector3(z+.042,width,height)], body, shell)
 	if delta_jet:
 		canopy = Vector3(0, body_y + .42, -3.08 if kind == Aircraft.VIGGEN else -2.63)
 		canopy_profile = [Vector3(-1.06,.08,.04), Vector3(-.65,.32,.27),
@@ -376,6 +365,8 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 			[Vector3(-.34,.392,.46),Vector3(-.29,.395,.47)], body, shell)
 	if kind == Aircraft.MUSTANG:
 		_mustang_canopy(plane, Vector3(0,body_y+.48,-.48), glass, shell)
+	elif hurricane:
+		_hurricane_canopy(plane, canopy, glass, shell)
 	else:
 		_loft("Canopy", plane, canopy, canopy_profile, glass)
 	var wing := _wing_profile(kind)
@@ -519,7 +510,7 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 		var main_z := 1.42 if kind == Aircraft.VIGGEN else .92 if delta_jet else -.95
 		var third_z := -3.56 if delta_jet else 3.70
 		var gear := _alloy_tool()
-		var rim_segments := 16 if twin_prop or merlin else LOFT_SIDES
+		var rim_segments := 16 if twin_prop or merlin or hurricane else LOFT_SIDES
 		for wheel in [Vector3(-track,.36,main_z),Vector3(track,.36,main_z),Vector3(0,.29,third_z)]:
 			var mount := Vector3(wheel.x*.77,body_y,wheel.z+.25)
 			if not delta_jet and wheel.x != 0:
@@ -1037,12 +1028,7 @@ func _mustang_canopy(plane: Node3D, center: Vector3, glass: Material, shell: Sur
 		Vector3(-.22,.462,.736), Vector3(.06,.46,.726), Vector3(.43,.426,.633),
 		Vector3(.78,.365,.475), Vector3(1.09,.258,.28), Vector3(1.29,.115,.09)]
 	const STEPS := LOFT_SIDES / 2
-	var panes := SurfaceTool.new()
-	panes.begin(Mesh.PRIMITIVE_TRIANGLES)
-	panes.set_material(glass)
-	var frame := SurfaceTool.new()
-	frame.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var previous := PackedVector3Array()
+	var rings: Array[PackedVector3Array] = []
 	for i in SECTIONS.size():
 		var section: Vector3 = SECTIONS[i]
 		var arc := PackedVector3Array()
@@ -1050,13 +1036,48 @@ func _mustang_canopy(plane: Node3D, center: Vector3, glass: Material, shell: Sur
 			var angle := PI * step / STEPS
 			var sweep := .105 * sin(angle) if i in [1,2] else 0.0
 			arc.append(Vector3(cos(angle)*section.y, sin(angle)*section.z, section.x+sweep))
-		if i > 0:
-			for step in STEPS:
-				var surface := frame if i == 2 or step == 0 or step == STEPS-1 else panes
-				for point in [previous[step], arc[step], previous[step+1],
-						previous[step+1], arc[step], arc[step+1]]:
-					surface.add_vertex(point)
-		previous = arc
+		rings.append(arc)
+	_framed_canopy(plane, center, glass, shell, rings, [2], [0, STEPS-1])
+
+
+func _hurricane_canopy(plane: Node3D, center: Vector3, glass: Material, shell: SurfaceTool) -> void:
+	# Z, half width, height and sill offset. Continue the painted rear bow
+	# down to the tail instead of overlapping the glazing with a second hull.
+	const SECTIONS := [
+		Vector4(-1.04,.26,.12,0), Vector4(-.69,.404,.53,0), Vector4(-.64,.408,.54,0),
+		Vector4(-.24,.399,.53,0), Vector4(-.20,.398,.529,0),
+		Vector4(.25,.39,.514,0), Vector4(.29,.388,.512,0),
+		Vector4(.93,.365,.50,-.08), Vector4(2.07,.27,.39,-.19), Vector4(3.32,.13,.105,-.335)]
+	const ARCH := [
+		Vector2(1,0), Vector2(.99,.31), Vector2(.91,.78), Vector2(.86,.82),
+		Vector2(.68,.95), Vector2(0,1), Vector2(-.68,.95), Vector2(-.86,.82),
+		Vector2(-.91,.78), Vector2(-.99,.31), Vector2(-1,0)]
+	var rings: Array[PackedVector3Array] = []
+	for i in SECTIONS.size():
+		var section: Vector4 = SECTIONS[i]
+		var arc := PackedVector3Array()
+		for point: Vector2 in ARCH:
+			var sweep := .105 * point.y if i in [1,2] else 0.0
+			arc.append(Vector3(point.x * section.y, point.y * section.z + section.w, section.x + sweep))
+		rings.append(arc)
+	_framed_canopy(plane, center, glass, shell, rings, [2,4,6,7,8,9], [0,2,7,9])
+
+
+func _framed_canopy(plane: Node3D, center: Vector3, glass: Material, shell: SurfaceTool,
+		rings: Array[PackedVector3Array], painted_sections: Array, rails: Array) -> void:
+	var panes := SurfaceTool.new()
+	panes.begin(Mesh.PRIMITIVE_TRIANGLES)
+	panes.set_material(glass)
+	var frame := SurfaceTool.new()
+	frame.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in range(1, rings.size()):
+		var previous := rings[i-1]
+		var arc := rings[i]
+		for step in range(arc.size()-1):
+			var surface := frame if i in painted_sections or step in rails else panes
+			for point in [previous[step], arc[step], previous[step+1],
+					previous[step+1], arc[step], arc[step+1]]:
+				surface.add_vertex(point)
 	for mesh: SurfaceTool in [panes, frame]:
 		mesh.index()
 		mesh.generate_normals()

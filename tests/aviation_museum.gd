@@ -76,6 +76,7 @@ func verify() -> void:
 		assert(props == (2 if twin_engine else 1))
 	var hurricane := museum.get_node("Hawker Hurricane") as Node3D
 	check_gear_and_fin(hurricane, 1.54)
+	check_hurricane_display(hurricane)
 	var hurricane_prop := hurricane.get_node("Three-blade propeller") as MeshInstance3D
 	var hurricane_tips := {}
 	for vertex in hurricane_prop.mesh.get_faces():
@@ -150,14 +151,7 @@ func verify() -> void:
 				tire_count += 1
 				if plane.has_node("Landing gear metalwork"):
 					var hubs := plane.get_node("Landing gear metalwork") as MeshInstance3D
-					for side in [-1, 1]:
-						var cap: Vector3 = part.position + Vector3.RIGHT * side * .148
-						var found := false
-						for vertex in hubs.mesh.get_faces():
-							if cap.distance_to(vertex) < .001:
-								found = true
-								break
-						assert(found, "Uncentered wheel hub")
+					check_wheel_caps(part.position, hubs.mesh.get_faces())
 				var bounds := part.global_transform * part.get_aabb()
 				var center := bounds.get_center()
 				var gap: float = bounds.position.y - game._surface_height(center.x, center.z)
@@ -545,6 +539,43 @@ func check_siding(museum: Node3D, cores: Array[MeshInstance3D]) -> void:
 	assert(panels.size() == 3 and museum.get_node("Hangar fascia") in panels)
 	var wings := panels.filter(func(panel): return is_equal_approx(panel.get_aabb().size.y, 4.4))
 	assert(wings.size() == 2 and wings[0].material_override == wings[1].material_override)
+
+func check_hurricane_display(plane: Node3D) -> void:
+	var hull := plane.get_node("Fuselage") as MeshInstance3D
+	var hood := plane.get_node("Canopy") as MeshInstance3D
+	var gear := plane.get_node("Landing gear metalwork") as MeshInstance3D
+	var metal := {}
+	for vertex in hull.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		metal[vertex] = true
+	# All three panes meet the painted bows on both sides. Only the
+	# windscreen foot is submerged in the nose instead of sharing vertices.
+	var boundaries := {}
+	var glass: PackedVector3Array = hood.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for vertex in glass:
+		if vertex.z < -1.0:
+			continue
+		var point := hood.position + vertex
+		assert(metal.has(point), "Glass separated from Hurricane frame")
+		boundaries[point] = true
+	assert(boundaries.size() == 45 and hood.mesh.get_faces().size() == 36 * 3)
+	var triangles := 0
+	for part: MeshInstance3D in plane.find_children("*", "MeshInstance3D", true, false):
+		triangles += part.mesh.get_faces().size() / 3
+	assert(triangles <= 3300)
+	var hubs := gear.mesh.get_faces()
+	for part: MeshInstance3D in plane.find_children("*", "MeshInstance3D", false, false):
+		if part.mesh is CylinderMesh and is_equal_approx(part.mesh.height, .23):
+			check_wheel_caps(part.position, hubs)
+
+func check_wheel_caps(center: Vector3, hubs: PackedVector3Array) -> void:
+	for side in [-1, 1]:
+		var cap: Vector3 = center + Vector3.RIGHT * side * .148
+		var found := false
+		for vertex in hubs:
+			if cap.distance_to(vertex) < .001:
+				found = true
+				break
+		assert(found, "Uncentered wheel hub")
 
 func check_mustang_canopy(plane: Node3D) -> void:
 	var hood := plane.get_node("Canopy") as MeshInstance3D

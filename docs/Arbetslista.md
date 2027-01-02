@@ -70,7 +70,8 @@
 - [ ] Refine the Tempest wing section, glazing and paintwork. Check GPU cost from the floor before adding more geometry.
 - [x] [Skip redundant indoor aircraft shadows under high rear sunlight](test-reviews/aviation-hangar-shadows.md). Preserve shadows at twilight and verify both aircraft layouts.
 - [x] [Reconnect the Hurricane landing gear and rudder](model-reviews/aviation-airframes.md#hurricane-in-the-rear-gallery). Check the three-blade propeller, cockpit frames and gallery routes.
-- [ ] Reduce close-view GPU cost on the Hurricane. Compare the wheel hubs and hidden faces in the canopy frames. Refine the finish, exhausts, stance and glazing.
+- [x] [Remove hidden Hurricane canopy faces and simplify the wheel hubs](model-reviews/aviation-airframes.md#hurricane-hood-and-wheel-hubs). Verify 45 frame joins, six hub caps, eight paired gallery views and 568 fewer triangles.
+- [ ] Refine the Hurricane finish, exhausts, stance and cockpit interior. Check the aisle and close views again.
 - [x] [Rebuild the museum radial fighter](model-reviews/aviation-airframes.md#radial-fighter-in-the-rear-gallery). Verify cylinder recesses, four blades, wheel supports and rudder contact with stock and fitted museum layouts.
 - [ ] Reduce the radial fighter’s close-view cost and refine the cowling edge, panel seams, cockpit and glazing.
 - [ ] Add panel joints, aircraft-specific brakes and gear linkages to both delta jets and pressed ribs to the upper Viggen bucket. Revisit full-size displays if the museum grounds expand.
