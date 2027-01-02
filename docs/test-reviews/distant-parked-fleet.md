@@ -145,7 +145,35 @@ The parked fleet scenario passed on Linux builds 26443087b and 84f437b4b with 79
 
 For a graphical check on Linux, drive the fitted vacuum truck from spawn in daylight on Compatibility at 960 × 760 with seed 74 and adaptive resolution off. Advance at 1/60 s per frame with throttle held through frame 360 and stop measuring at 60 wall seconds. All four PNGs at frames 1, 120, 240 and 360 matched byte for byte. The original drew 649 frames and the candidate 568 under heavy CPU contention. The 95th percentile of read steps rose from 54 to 92 ms. A reverse-order repeat matched at the first three checkpoints, but the original did not reach frame 360 within the minute and required termination during shutdown. Exclude that repeat from timing. The merge savings do not establish a gameplay FPS improvement.
 
-The 1 ms read budget is checked after each item. On the pinned engine both RenderingServer.mesh_get_surface and ArrayMesh.surface_get_arrays call mesh_get_surface internally. Profile these calls separately before changing the read path.
+The 1 ms read budget is checked after each item. On the pinned engine both RenderingServer.mesh_get_surface and ArrayMesh.surface_get_arrays call mesh_get_surface internally.
+
+## Single surface read
+
+ArrayMesh exposes both decoded arrays and raw detail levels. Reading those through separate calls retrieves the same position, attribute and index buffers twice. The optional path requests both from one surface snapshot using `RenderingServer.mesh_surface_get_arrays_with_lods` when available. Older engines including 26443087b keep the original two calls. Primitive meshes keep their own surface accessors. Neither the render-thread handoff nor the 1 ms batch target changes.
+
+On Linux Radeon Compatibility at 960 × 760, freeze the city after starting with seed 74 and disable frame rendering. Use the existing scan and grouping stages once per eligible parked vehicle, with the camera at (0, 500, 0) and fitted bodies disabled. Keep the same list of sources for every pass. Compare decoded arrays, raw levels and index width directly before timing the two implementations of `_fetch` across that list. All 14,298 sources matched, including 13,215 ArrayMesh surfaces and 46,392 additional detail levels. Sources used by multiple vehicles can appear once per vehicle. No merging, uploads or frame waits are included in these timings.
+
+| Read order (A separate, B combined) | Median A | Median B | Change |
+| --- | ---: | ---: | ---: |
+| ABBA BAAB | 3,797 ms | 3,074 ms | −19.0% |
+| BAAB ABBA | 13,500 ms | 7,651 ms | −43.3% |
+
+The machine was busy. Compare within each process only. The parked fleet scenario produced 79 stand-ins for 19,672 parts in 815 surfaces on the pinned build and the modified Linux editor.
+
+The same editor (Godot NG [37be8df413](https://github.com/yeager/godot-ng/commit/37be8df41367e34e1181ecbfee871cf299458640), built locally before commit) also passed the surface probe on headless, Radeon Compatibility and Vulkan Mobile. The fleet scenario passed with a separate render thread as well.
+
+For a live comparison, drive the fitted three-rear-axle vacuum truck from spawn under daylight with seed 74 and adaptive resolution off. Start immediately, hold the accelerator for 360 fixed 1/60 s steps and measure elapsed time between rendered frames, excluding explicit screenshot reads. The truck travelled 29.97 m every time. Frames 1, 120, 240 and 360 matched pixel for pixel in all four runs. The separate path recorded 12.36 FPS and the combined runs recorded 9.24 and 9.74 FPS. The final separate run stalled on shutdown after writing all four views and was terminated. Its timings are excluded. Time outside the fleet update rose from 75.54 to 101.22 and 95.94 ms per frame. The fleet update took under 0.5 ms on the slowest frame in each successful run.
+
+Two further drives alternated the path every frame in repeating ABBA BAAB order and its inverse. Each ran 600 steps with throttle released after step 360 and no screenshot reads. Both covered 37.64 m and finished with three stand-ins. Count only frames with positive progress that began and ended in the fetch stage. Update times include the fleet bookkeeping. FPS here is the reciprocal of mean frame time on those frames alone.
+
+| Order | Path | Frames | Sources | Median update | p95 update | FPS |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| ABBA BAAB | Separate | 279 | 291 | 6.31 ms | 34.76 ms | 10.01 |
+| ABBA BAAB | Combined | 278 | 287 | 6.66 ms | 37.62 ms | 9.69 |
+| BAAB ABBA | Separate | 281 | 295 | 5.23 ms | 14.46 ms | 10.56 |
+| BAAB ABBA | Combined | 278 | 285 | 4.95 ms | 10.90 ms | 10.64 |
+
+Adjacent frames read different meshes. The live results changed direction with order and establish no consistent FPS gain. Leave separate reads enabled by default. To repeat with one read on a compatible editor, pass `-- --combined-fleet-reads` after the engine arguments. The pinned editor ignores the switch. No Windows measurements were made.
 
 ## Remaining
 

@@ -26,6 +26,10 @@ const STEP_USEC := 1000
 const CHECK_INTERVAL := 1.0
 const CHECK_USEC := 300
 
+# Keep this opt-in until live driving confirms the isolated read savings.
+static var _combined_read := ("--combined-fleet-reads" in OS.get_cmdline_user_args()
+		and RenderingServer.has_method(&"mesh_surface_get_arrays_with_lods"))
+
 ## The game's own lists, which may still grow.
 var fleets: Array = []
 var vehicles: Array[Node3D] = []
@@ -209,7 +213,7 @@ func _scan() -> void:
 	job.finishes = {}
 
 
-## Fetch arrays on the main thread, where mesh resources may be read.
+## Group the materials on the main thread before queuing geometry reads.
 func _read() -> void:
 	var started := Time.get_ticks_usec()
 	while job.cursor < job.items.size():
@@ -272,8 +276,14 @@ func _request_meshes() -> void:
 
 static func _fetch(source: Dictionary) -> void:
 	var mesh: Mesh = source.mesh
-	var data: Dictionary = RenderingServer.mesh_get_surface(mesh.get_rid(), source.surface) if mesh is ArrayMesh else {}
-	source.arrays = mesh.surface_get_arrays(source.surface)
+	var data: Dictionary = {}
+	if mesh is ArrayMesh and _combined_read:
+		data = RenderingServer.call(&"mesh_surface_get_arrays_with_lods", mesh.get_rid(), source.surface)
+		source.arrays = data.arrays
+	else:
+		if mesh is ArrayMesh:
+			data = RenderingServer.mesh_get_surface(mesh.get_rid(), source.surface)
+		source.arrays = mesh.surface_get_arrays(source.surface)
 	source.lods = data.get("lods", [])
 	source.wide = int(data.get("vertex_count", 0)) > 65536
 
