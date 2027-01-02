@@ -9964,24 +9964,40 @@ func _build_restaurant_festoon(restaurant: Node3D, metal: Material) -> void:
 	shade.radial_segments = 12
 	shade.rings = 6
 	shade.material = restaurant_glow
+	var cables: Array[Transform3D] = []
+	var hangers: Array[Transform3D] = []
+	var sockets: Array[Transform3D] = []
+	var bulbs: Array[Transform3D] = []
 	var last := Vector3.ZERO
 	for bulb in 43:
 		var t := float(bulb % 7) / 7.0
 		var point := Vector3(-5.74, 2.98 - .48*t*(1.0-t), -7.35 + bulb*.35)
 		if bulb > 0:
-			_add_moored_round_fitting(string_lights, "Festoon cable", last, point, .008, rubber)
+			cables.append(_festoon_span(last, point, .008))
 		if bulb % 7 == 0:
-			_add_moored_round_fitting(string_lights, "Canopy cable hanger",
-				point, Vector3(point.x, 3.04, point.z), .014, metal)
-		_add_moored_round_fitting(string_lights, "Weatherproof lamp socket",
-			point, point + Vector3.DOWN*.058, .026, rubber)
-		var globe := MeshInstance3D.new()
-		globe.name = "Festoon bulb"
-		globe.mesh = shade
-		globe.position = point + Vector3.DOWN*.107
-		string_lights.add_child(globe)
-		globe.add_to_group("restaurant_string_lights")
+			hangers.append(_festoon_span(point, Vector3(point.x, 3.04, point.z), .014))
+		sockets.append(_festoon_span(point, point + Vector3.DOWN*.058, .026))
+		bulbs.append(Transform3D(Basis.IDENTITY, point + Vector3.DOWN*.107))
 		last = point
+	# Keep individual spans cullable from the terrace and across the water.
+	var wire := _round_fitting_mesh(.008, 1.0, rubber)
+	var socket := _round_fitting_mesh(.026, 1.0, rubber)
+	_add_tower_facade_batch(string_lights, "Canopy cable hangers", _round_fitting_mesh(.014, 1.0, metal), hangers)
+	for span in 6:
+		var first := span * 7
+		# Only the final span includes its far bulb so adjacent spans share an endpoint.
+		var end := first + 7 if span < 5 else bulbs.size()
+		_add_tower_facade_batch(string_lights, "Cable %d" % span, wire, cables.slice(first, first + 7))
+		_add_tower_facade_batch(string_lights, "Sockets %d" % span, socket, sockets.slice(first, end))
+		var lights := _add_tower_facade_batch(string_lights, "Bulbs %d" % span, shade, bulbs.slice(first, end))
+		lights.add_to_group("restaurant_string_lights")
+
+func _festoon_span(start: Vector3, end: Vector3, radius: float) -> Transform3D:
+	var span := end - start
+	var axes := Basis(Quaternion(Vector3.UP, span.normalized()))
+	# Preserve the half-radius overlap at each joint without widening the wire.
+	axes.y *= span.length() + radius
+	return Transform3D(axes, (start + end) * .5)
 
 func _build_quay_terrace_set(restaurant: Node3D, bay: int, z: float,
 		frame: StandardMaterial3D, boards: Array[StandardMaterial3D], furniture: Array[MeshInstance3D]) -> void:
@@ -14583,17 +14599,21 @@ func _add_moored_outboard(boat: Node3D, metal: Material) -> void:
 	motor.add_child(cowl)
 
 
-func _add_moored_round_fitting(parent: Node3D, part_name: String, start: Vector3, end: Vector3,
-		radius: float, material: Material) -> MeshInstance3D:
-	var span := end - start
+func _round_fitting_mesh(radius: float, height: float, material: Material) -> CylinderMesh:
 	var tube := CylinderMesh.new()
 	tube.top_radius = radius
 	tube.bottom_radius = radius
-	tube.height = span.length() + radius
+	tube.height = height
 	tube.radial_segments = 10
 	# Straight, constant-radius fittings only need the two end circles.
 	tube.rings = 0
 	tube.material = material
+	return tube
+
+func _add_moored_round_fitting(parent: Node3D, part_name: String, start: Vector3, end: Vector3,
+		radius: float, material: Material) -> MeshInstance3D:
+	var span := end - start
+	var tube := _round_fitting_mesh(radius, span.length() + radius, material)
 	var support := MeshInstance3D.new()
 	support.name = part_name
 	support.mesh = tube

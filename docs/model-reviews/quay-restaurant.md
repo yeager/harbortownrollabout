@@ -57,3 +57,25 @@ The fixed service doors now face a 3.34 × 2.8 m landing connected to the tower 
 Linux Godot NG 26443087b, Radeon Compatibility, 960 × 760, seed 74. Compare six fixed cameras by day and night against 9b4d043e, before the independent vehicle update. OpenCV found no changed pixels in either terrace view. The service elevation, oblique rear, doorway and overhead views show the new boards and paving. The far end view is mostly obscured by the boundary wall. Across all twelve captures, the two terrace views retained their draw counts, nine views added two draws and the night doorway added three. No timing improvement is claimed.
 
 Provisional exterior rating **63/100**. Shape 65, detail 68, colour 65, material 64, likeness 63 and integration 67. The continuous siding, pale corner boards and connected path improve the service side. The end walls still have broad plain areas and the loading doors lack hinge detail.
+
+## Terrace string lights
+
+The [commercial black cable and warm globes](https://www.lights4fun.co.uk/products/pro-connect-135m-270-warm-white-connectable-festoon-lights-black-cable) are a visual reference for the terrace. Keep the existing 35 cm spacing and six hanging spans. The provisional exterior rating remains **63/100**. This pass targets rendering cost.
+
+The station inventory attributed 410 draws to the restaurant with no drift on restoration. The string alone had 135 mesh nodes. One hanger batch and three batches per span cover 42 cable sections, seven hangers, 43 sockets and 43 bulbs. Only the cylinder axis changes length. Each joint retains half a radius of overlap and all bulbs still share the restaurant's night emission.
+
+Compare against f67d7d10 in the same scene on Linux AMD integrated Radeon, Godot NG 26443087b Compatibility, 960 × 760, VSync off. Seed 74, 60 warm ticks, then 360 throttle ticks before freezing the world with the HUD and adaptive resolution off. Switch only the strand's layer masks in ABBA BAAB order over 32 blocks per view. Let eight frames settle and measure twelve per block. The close camera at (85, 2.4, 86) looks toward (90.26, 2.55, 91). FPS uses frames divided by elapsed time.
+
+The first trial used four batches across the full strand. That saved 131 draws at the station, but up close it submitted 13,712 extra primitives by day and 14,040 at night. Dividing the wire, sockets and bulbs at the suspension points allows partial culling. Each intermediate anchor owns only one globe. The initial six-span timing run stalled at shutdown after capture and was stopped. Discard its timings.
+
+The repeat finished normally. Counts are frame medians. GPU time is the mean in milliseconds.
+
+| View | Draws | Primitives | GPU ms | FPS | Faster pairs |
+| --- | --- | --- | --- | --- | --- |
+| Station | 12,837 → 12,721 | 1,788,723 unchanged | 39.47 → 38.31 | 21.62 → 22.00 | 11/16 |
+| Terrace day | 759 → 565 | 250,644 → 255,188 | 8.67 → 8.87 | 81.56 → 79.77 | 7/16 |
+| Terrace night | 689 → 496 | 176,324 → 179,180 | 13.37 → 13.86 | 56.69 → 55.58 | 8/16 |
+
+Keep the six spans for the lower submission count, 116 fewer scene nodes and the measured station result. Both close views were about 2% slower on average. Paired results varied under shared load. No general live driving or Windows speedup is established.
+
+The transformed render triangle positions matched exactly across all 135 original pieces. Use the render arrays because Godot rounds collision vertices to 0.1 mm. Paired station images matched exactly. OpenCV found no daylight terrace pixels and only one night pixel with any channel changing by more than eight levels. The bulbs still glow at night with emission energy 2.4 and turn off by day. Both headless and graphical runs of `tests/south_quay.gd` passed, including lighting, both berths and the boat patrol. The graphical run also checks all span endpoints, radii and overlaps.

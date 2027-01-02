@@ -174,7 +174,7 @@ func verify() -> void:
 	var passenger_bounds: AABB = game._model_bounds(passenger_boat, passenger_boat)
 	assert(passenger_bounds.size.x <= 4.01 and passenger_bounds.size.z <= 19.01)
 	var restaurant: Node3D = game.get_node("Kajrestaurangen")
-	assert(get_nodes_in_group("restaurant_string_lights").size() == 43)
+	_check_festoon(restaurant, game.restaurant_glow)
 	assert(restaurant.position.z > 81.0)
 	var upper := restaurant.get_node("Upper restaurant glazing") as MeshInstance3D
 	assert(upper.mesh.get_surface_count() == 1 and upper.mesh.get_faces().size() == 42)
@@ -754,3 +754,49 @@ func drive_patrol_leg(game, waypoints: Array[Vector2], reverse: bool, next_stage
 			return true
 	printerr("Police boat missed patrol waypoint ", waypoints[waypoint], " at ", game.launch.position)
 	return false
+
+func _check_festoon(restaurant: Node3D, glow: Material) -> void:
+	var strand := restaurant.get_node("Terrace festoon")
+	assert(strand.get_child_count() == 19)
+	var hangers: MultiMesh = strand.get_node("Canopy cable hangers").multimesh
+	assert(hangers.instance_count == 7)
+	assert(get_nodes_in_group("restaurant_string_lights").size() == 6)
+	var points: Array[Vector3] = []
+	for span in 6:
+		var lights := strand.get_node("Bulbs %d" % span) as MultiMeshInstance3D
+		assert(lights.is_in_group("restaurant_string_lights"))
+		var bulbs := lights.multimesh
+		var sockets: MultiMesh = strand.get_node("Sockets %d" % span).multimesh
+		var cable: MultiMesh = strand.get_node("Cable %d" % span).multimesh
+		assert(bulbs.instance_count == (8 if span == 5 else 7))
+		assert(sockets.instance_count == bulbs.instance_count and cable.instance_count == 7)
+		assert(bulbs.mesh.material == glow and sockets.mesh.material == cable.mesh.material)
+		# The dummy renderer does not retain per-instance transforms.
+		if DisplayServer.get_name() == "headless":
+			continue
+		for i in bulbs.instance_count:
+			var point := bulbs.get_instance_transform(i).origin + Vector3.UP * .107
+			assert(absf(point.x + 5.74) < .00001 and absf(point.z + 7.35 - .35 * points.size()) < .00001)
+			assert(point.y > 2.86 and point.y < 2.981)
+			_check_span(sockets, i, point, point + Vector3.DOWN * .058, .026)
+			points.append(point)
+	if DisplayServer.get_name() == "headless":
+		return
+	assert(points.size() == 43)
+	for i in 7:
+		var anchor := points[7 * i]
+		assert(is_equal_approx(anchor.y, 2.98))
+		_check_span(hangers, i, anchor, anchor + Vector3.UP * .06, .014)
+		if i < 6:
+			var wire: MultiMesh = strand.get_node("Cable %d" % i).multimesh
+			for j in 7:
+				_check_span(wire, j, points[7 * i + j], points[7 * i + j + 1], .008)
+
+func _check_span(batch: MultiMesh, index: int, start: Vector3, end: Vector3, radius: float) -> void:
+	var pose := batch.get_instance_transform(index)
+	var mesh := batch.mesh as CylinderMesh
+	var overlap := (end - start).normalized() * radius * .5
+	assert(is_equal_approx(mesh.top_radius * pose.basis.x.length(), radius))
+	assert(is_equal_approx(mesh.bottom_radius * pose.basis.z.length(), radius))
+	assert((pose * (Vector3.DOWN * mesh.height * .5)).distance_to(start - overlap) < .00001)
+	assert((pose * (Vector3.UP * mesh.height * .5)).distance_to(end + overlap) < .00001)
