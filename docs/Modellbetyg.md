@@ -199,7 +199,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Library book displays](model-reviews/library-whole-building-20261227.md#cloth-bindings-and-paper) | 70 | 65 | 70 | 60 | 60 | 65 | **60/100** |
 | [Western libraries (six sites)](model-reviews/library-whole-building-20261227.md#western-branch-fronts) | 65 | 60 | 70 | 60 | 60 | 60 | **60/100** |
 | [Book return](model-reviews/library-return-20261219.md#brushed-steel-hood) | 75 | 70 | 70 | 60 | 65 | 70 | **60/100** |
-| [Projecting library sign](model-reviews/library-book-sign-20261220.md#opal-page-lighting) | 75 | 65 | 75 | 60 | 60 | 70 | **60/100** |
+| [Projecting library sign](model-reviews/library-book-sign-20261220.md#printed-pages) | 75 | 70 | 75 | 65 | 65 | 70 | **65/100** |
 | [Library side steps](model-reviews/library-whole-building-20261227.md#rear-windows-and-street-fittings) | 75 | 65 | 70 | 60 | 70 | 60 | **60/100** |
 | [Police Station](model-reviews/police-station-whole-building-20261227.md#roof-plant-and-drainage) | 65 | 60 | 65 | 60 | 60 | 70 | **60/100** |
 | [Aviation museum frontage](model-reviews/aviation-windows.md#corrected-sheet-spacing) | 65 | 68 | 70 | 62 | 65 | 70 | **62/100** |
