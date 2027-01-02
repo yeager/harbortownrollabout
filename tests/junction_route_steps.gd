@@ -66,6 +66,27 @@ func _initialize() -> void:
 		gap = signals.junction_queue_gap(Vector3(12, 0, 11), Vector3.FORWARD,
 				0, 3, 1, obstacles, route, route.get_baked_length() - offset, true, blocker)
 		assert(is_finite(gap) and blocker == obstacles)
+	# A negative offset must still wrap to the far end of this open route.
+	gap = signals.junction_queue_gap(Vector3(12, 0, 10), Vector3.FORWARD,
+			0, 3, 1, obstacles, route, -2.0, true, blocker)
+	assert(is_finite(gap) and blocker == obstacles)
+	# Exercise a skip across the seam, a wrapped midpoint and an exit on
+	# the next lap. The seam moves but the road through the box is straight.
+	for seam in [-10.0, 0.0, 10.0]:
+		route.clear_points()
+		for point in [Vector3(seam, 0, 0), Vector3(60, 0, 0), Vector3(60, 0, 30),
+				Vector3(-60, 0, 30), Vector3(-60, 0, 0), Vector3(seam, 0, 0)]:
+			route.add_point(point)
+		for start_x in [-43.25, -22.75]:
+			var distance: float = route.get_baked_length() - (seam - start_x)
+			gap = signals.junction_queue_gap(Vector3(start_x, 0, 0), Vector3.RIGHT,
+					0, 3, 1, obstacles, route, distance, true, blocker)
+			assert(absf(gap - (-3.0 - start_x)) < .001 and blocker == obstacles)
+	# The displaced first chord crosses the box even though the next 55 m
+	# of the closed route stay entirely on the far side.
+	gap = signals.junction_queue_gap(Vector3(-8, 0, 0), Vector3.RIGHT,
+			0, 3, 1, obstacles, route, route.get_baked_length() - .5, true, blocker)
+	assert(gap > 0 and gap < 1 and blocker == obstacles)
 	# A turn inside the box must follow its final chord to the blocked outlet.
 	route.clear_points()
 	for point in [Vector3(-12, 0, 0), Vector3.ZERO, Vector3(0, 0, 80)]:

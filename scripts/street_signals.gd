@@ -182,16 +182,20 @@ func junction_queue_gap(pos: Vector3, heading: Vector3, reach: float, length: fl
 	var route_length := route.get_baked_length() if route else 0.0
 	if obstacles.is_empty() or heading.is_zero_approx():
 		return nearest
-	# Linear baked distance bounds travel between samples. A wrapped open
-	# route can jump across the whole city, so scan every chord there.
-	var can_skip := route_length > 0 and distance >= 0.0 and distance + JUNCTION_LOOKAHEAD < route_length \
-			and route_length < 4096.0 and route.get_baked_points().size() <= 8192
+	# One wrap preserves the travel bound when the baked endpoints coincide.
+	# Keep every chord for open jumps, repeated laps and unbounded inputs.
+	var direct := distance >= 0.0 and distance + JUNCTION_LOOKAHEAD < route_length
+	var can_skip := route_length > 0 and distance >= 0.0 and route_length < 4096.0 \
+			and (direct or (distance < route_length and route_length > JUNCTION_LOOKAHEAD \
+			and route.sample_baked(0.0) == route.sample_baked(route_length))) \
+			and route.get_baked_points().size() <= 8192
 	# Every sampled point lies at most half the lookahead from the midpoint
 	# along the curve. Allow two metres for baked length rounding, then include
 	# the displaced car so the convex box also covers the first chord.
 	var corridor := AABB()
 	if can_skip:
-		var middle := route.sample_baked(distance + JUNCTION_LOOKAHEAD * .5)
+		var midpoint := distance + JUNCTION_LOOKAHEAD * .5
+		var middle := route.sample_baked(midpoint if direct else fposmod(midpoint, route_length))
 		middle.y = 0
 		corridor = AABB(middle, Vector3.ZERO).grow(JUNCTION_LOOKAHEAD * .5 + 2.0).expand(start).grow(.01)
 	var approach_cell := _junction_approach_cell(start)
@@ -213,7 +217,7 @@ func junction_queue_gap(pos: Vector3, heading: Vector3, reach: float, length: fl
 			var previous := start
 			var step := 1
 			while step <= int(JUNCTION_LOOKAHEAD):
-				var sample := route.sample_baked(distance + step if can_skip else fposmod(distance + step, route_length))
+				var sample := route.sample_baked(distance + step if direct else fposmod(distance + step, route_length))
 				sample.y = 0
 				var hit: Variant = zone.intersects_segment(previous, sample)
 				if hit != null:
@@ -226,7 +230,7 @@ func junction_queue_gap(pos: Vector3, heading: Vector3, reach: float, length: fl
 					while step < int(JUNCTION_LOOKAHEAD) and zone.has_point(sample):
 						previous = sample
 						step += 1
-						sample = route.sample_baked(distance + step if can_skip else fposmod(distance + step, route_length))
+						sample = route.sample_baked(distance + step if direct else fposmod(distance + step, route_length))
 						sample.y = 0
 					if not zone.has_point(sample):
 						exit_point = zone.intersects_segment(sample, previous)
@@ -243,7 +247,7 @@ func junction_queue_gap(pos: Vector3, heading: Vector3, reach: float, length: fl
 						step += skip
 						if step >= int(JUNCTION_LOOKAHEAD):
 							break
-						previous = route.sample_baked(distance + step)
+						previous = route.sample_baked(distance + step if direct else fposmod(distance + step, route_length))
 						previous.y = 0
 				step += 1
 			if exit_point == null:

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Reduce junction CPU time on closed traffic circuits](test-reviews/junction-closed-circuits.md). Preserve open jumps, blocker order and all 28 paired replay frames. Overall FPS remains unresolved.
 - [x] [Fit 16-key outdoor payment pads](model-reviews/fuel-station.md#sixteen-key-terminals) to all eight pump faces. Check both detail levels, the locator on 5 and all seven languages.
 - [x] [Differentiate the convertible registration](model-reviews/local-bodies.md#convertible-registration). Keep the original mesh order after eight driving trials and check both ends against the A-tractor.
 - [x] [Reuse vacuum truck mesh data](test-reviews/fitted-road-20270102.md#vacuum-truck-vertex-reuse) after comparing eight runs. Keep separate hose hardware to avoid a dark seam.
