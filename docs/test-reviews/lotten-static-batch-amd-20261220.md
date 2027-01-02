@@ -26,3 +26,19 @@ The original bakery route did not display Lotten and is excluded. Both test copi
 | A2 | Original | 11.367 ms | 13.202 ms | 2.837 ms | 2,057 | 195,762 |
 
 Per-frame paired median savings were **+0.4485 ms** in A1/B1 and **+0.4805 ms** in A2/B2 (original minus batch). Draw calls fell 590 but triangles drawn rose by 86,528 because the merged surface has a larger culling box. This is a repeatable local ferry-visible Linux gain, not a city-wide or Windows claim. The additional primitive cost and bounded visual differences are the main limitations.
+
+## Levels of detail, 2027-01-02
+
+The separate fittings had levels of detail from the scene importer, and merging them into one mesh lost these. `tools/build_lotten_batch.gd` now generates them for the merged mesh. Positions, UVs and indices of the full mesh are unchanged, and 21 of 53,579 normals differ by at most 0.0002. Repeated builds gave the same file, SHA-256 `5d2fb8d3a37b9592389f1051d22f8a9b5955f479593c99915155cb9088c3bde4`.
+
+Old and new mesh switched within one process, game `caf22fc4`, Mesa llvmpipe on two cores, 960 × 760, Compatibility renderer:
+
+| Distance | Primitives in frame | Median frame | Pixels differing by more than 12 levels |
+| --- | --- | ---: | ---: |
+| 15 m | 434,112 → 385,936 | −0.6% | 94 |
+| 30 m | 514,429 → 443,189 | −5.4% | 80 |
+| 50 m | 681,642 → 597,334 | −1.5% | 65 |
+| 80 m | 550,757 → 505,591 | −1.2% | 35 |
+| 130 m | 769,450 → 722,778 | −2.7% | 23 |
+
+At 15 m the saving comes from the shadow pass. Five night views saved 36,000 to 48,000 primitives and differed in 19 to 62 pixels. The pictures looked the same side by side at 30 and 50 m. `ferry_passenger`, `ferry_motion_replay` and `boat_wakes` passed on the pinned engine. Software frame times do not predict GPU frame times, so repeat the ferry drive on the workstation.

@@ -41,9 +41,14 @@ func run() -> void:
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_TEX_UV] = uvs
 	arrays[Mesh.ARRAY_INDEX] = indices
-	var merged := ArrayMesh.new()
-	merged.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	merged.surface_set_material(0, material)
+	# The separate parts get levels of detail from the scene importer. Keep them after merging.
+	var importer := ImporterMesh.new()
+	importer.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, material)
+	importer.generate_lods(60.0, 25.0, [])
+	assert(importer.get_surface_lod_count(0) > 0)
+	var merged := importer.get_mesh()
 	assert(ResourceSaver.save(merged, "res://vehicles/lotten_galvanised_batch.res") == OK)
 	print("LOTTEN_BATCH_BUILD parts=", count, " vertices=", vertices.size(), " triangles=", indices.size() / 3)
+	for level in importer.get_surface_lod_count(0):
+		print("LOD ", level, " triangles=", importer.get_surface_lod_indices(0, level).size() / 3, " error=%.4f m" % importer.get_surface_lod_size(0, level))
 	quit()
