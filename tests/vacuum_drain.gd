@@ -193,6 +193,9 @@ func check_bridge_contact(game) -> void:
 	var start := actor.transform
 	assert(game.player_wheels.size() == 8)
 	assert(absf(game.wash_hall.vehicle_height - 4.2653) < .002 and not game.wash_hall.too_large)
+	var rest: Array[Vector3] = []
+	for wheel: Node3D in game.player_wheels:
+		rest.append(wheel.position)
 	var worst := 0.0
 	for z in [-48.0, 0.0]:
 		for direction in [-1, 1]:
@@ -207,6 +210,11 @@ func check_bridge_contact(game) -> void:
 					var slope: float = (game._bridge_rise(hub.x + .01, z) - game._bridge_rise(hub.x - .01, z)) / .02
 					var tip := hub - Vector3(-slope, 1, 0).normalized() * .536
 					worst = maxf(worst, absf(tip.y - game._surface_height(tip.x, z)))
+			assert(not game.vehicle_model.has_meta("bridge_wheel_contact"))
+			for j in game.player_wheels.size():
+				var wheel: Node3D = game.player_wheels[j]
+				assert(not wheel.has_meta("bridge_rest_position"))
+				assert(wheel.position == rest[j])
 	actor.transform = start
 	print("Maximum bridge tyre contact error in metres ", worst)
 	assert(worst < .001)

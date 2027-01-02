@@ -12661,7 +12661,11 @@ func _align_model_to_bridge(actor: Node3D, model: Node3D, wheelbase: float, whee
 				east_x = pos.x + east_offset * horizontal
 				east = _bridge_rise(east_x, pos.z)
 				west = _bridge_rise(west_x, pos.z)
-				slope = atan2(east - west, east_x - west_x)
+				var next_slope := atan2(east - west, east_x - west_x)
+				# Once the pitch repeats, both projected axle positions repeat too.
+				if next_slope == slope:
+					break
+				slope = next_slope
 			lift = lerpf(west, east, inverse_lerp(west_x, east_x, pos.x)) - _bridge_rise(pos.x, pos.z)
 	if actor == ambulance:
 		var driver_basis := Basis(actor.basis.inverse() * Vector3.BACK, slope)
@@ -12697,7 +12701,8 @@ func _align_model_to_bridge(actor: Node3D, model: Node3D, wheelbase: float, whee
 		return
 	var fit_wheels := tilted or on_bridge_deck
 	if fit_wheels:
-		model.set_meta("bridge_wheel_contact", true)
+		if not model.has_meta("bridge_wheel_contact"):
+			model.set_meta("bridge_wheel_contact", true)
 	else:
 		model.remove_meta("bridge_wheel_contact")
 	var clearance := pos.y - _surface_height(pos.x, pos.z)
@@ -12705,6 +12710,10 @@ func _align_model_to_bridge(actor: Node3D, model: Node3D, wheelbase: float, whee
 	var travel := .55 if wheels.size() > 6 else .42 if wheels.size() == 6 else .09
 	if actor == ambulance and not local_bodies.tag_axle.is_empty():
 		travel = .70
+	var last_x := INF
+	var last_radius := 0.0
+	var normal_radius := Vector3.ZERO
+	var road := 0.0
 	for wheel in wheels:
 		if wheel.has_meta("equipment_wheel"):
 			continue
@@ -12714,12 +12723,25 @@ func _align_model_to_bridge(actor: Node3D, model: Node3D, wheelbase: float, whee
 				wheel.position = rest
 			wheel.remove_meta("bridge_rest_position")
 			continue
-		wheel.set_meta("bridge_rest_position", rest)
+		if not wheel.has_meta("bridge_rest_position"):
+			wheel.set_meta("bridge_rest_position", rest)
 		var mount := wheel.get_parent_node_3d()
 		var center := mount.to_global(rest)
-		var grade := (_bridge_rise(center.x + .01, pos.z) - _bridge_rise(center.x - .01, pos.z)) / .02
-		var contact := center - Vector3(-grade, 1, 0).normalized() * float(wheel.get_meta("radius"))
-		var road := _bridge_rise(contact.x, pos.z) - .02
+		var radius := float(wheel.get_meta("radius"))
+		# The bridge profile uses the vehicle's Z for every tyre. Opposite
+		# tyres at exactly the same X and radius share a road sample.
+		if center.x != last_x or radius != last_radius:
+			last_x = center.x
+			last_radius = radius
+			# Both grade samples must lie on the flat deck.
+			if center.x - .01 >= HIGH_BRIDGE_X[1] and center.x + .01 <= HIGH_BRIDGE_X[2]:
+				normal_radius = Vector3.UP * radius
+				road = (HIGH_BRIDGE_RISE if pos.z < -24.0 else SOUTH_BRIDGE_RISE) - .02
+			else:
+				var grade := (_bridge_rise(center.x + .01, pos.z) - _bridge_rise(center.x - .01, pos.z)) / .02
+				normal_radius = Vector3(-grade, 1, 0).normalized() * radius
+				road = _bridge_rise((center - normal_radius).x, pos.z) - .02
+		var contact := center - normal_radius
 		var displacement := Vector3.UP * clampf(road + clearance - contact.y, -travel, travel)
 		var position := rest + mount.global_basis.inverse() * displacement
 		if wheel.position != position:
