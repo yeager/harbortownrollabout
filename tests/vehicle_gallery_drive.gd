@@ -140,6 +140,10 @@ func check_local_bays(game) -> void:
 			continue
 		var paint: Texture2D = panel.get_active_material(0).get_shader_parameter("paint")
 		assert(paint and maxi(paint.get_width(), paint.get_height()) <= 1024)
+		if id == game.PETERBILD:
+			check_parked_sleeper(parked)
+			count += 1
+			continue
 		assert(not parked.get_child(0).visible)
 		check_parked_wheel_parts(exterior)
 		check_parked_trim(exterior)
@@ -158,6 +162,21 @@ func check_local_bays(game) -> void:
 	print("Prepared ", count, " parked bodies without changing the driving rig.")
 
 
+func check_parked_sleeper(parked: Node3D) -> void:
+	var host := parked.get_child(0) as Node3D
+	assert(host.visible and not host.find_child("Long hood", true, false).visible)
+	assert(parked.find_children("Trailer articulation", "Node3D", true, false).size() == 1)
+	assert(host.find_child("Trailer articulation", true, false).visible)
+	assert(host.find_children("Rolling wheel*", "Node3D", true, false).size() == 18)
+	var cab := parked.get_node("Parked exterior").find_child("Sleeper tractor", true, false) as MeshInstance3D
+	assert(cab.visible and cab.mesh.get_surface_count() == 3)
+	var pods := host.find_children("Trailer tail lamps*", "MeshInstance3D", true, false)
+	assert(pods.size() == 2)
+	for pod: MeshInstance3D in pods:
+		var lens := pod.get_active_material(0) as ShaderMaterial
+		assert(lens and lens.get_shader_parameter("lamps") == Vector4.ZERO)
+
+
 func check_local_parking(game) -> void:
 	var id: int = game.vehicle_index
 	if id not in game.local_bodies.PARKABLE:
@@ -174,9 +193,13 @@ func check_local_parking(game) -> void:
 		game.cockpit_view = interior
 		game.local_bodies.update(game)
 		game._set_parked_pose(id, parked.transform)
-		assert(game.cockpit_view == interior and shell.visible == (not interior or id == game.GOLF_CART))
+		assert(game.cockpit_view == interior and shell.visible == (not interior or id in [game.GOLF_CART, game.PETERBILD]))
 		assert(shell.get_parent() == game.vehicle_model)
 		var exterior := parked.get_node("Parked exterior")
+		if id == game.PETERBILD:
+			check_parked_sleeper(parked)
+			assert(hubs.size() == 10 and game.semitrailer.wheels.size() == 8)
+			continue
 		assert(not parked.get_child(0).visible)
 		var panels := exterior.get_node("Local coachwork")
 		if id == game.VACUUM_TRUCK:
@@ -320,7 +343,7 @@ func check_local_steering(game, direction: int) -> void:
 
 func check_local_cabin(game, character: String) -> void:
 	var wheel: Node3D = game.cabin_wheel
-	if not wheel or game.local_bodies.shell.is_visible_in_tree() != (game.vehicle_index == game.GOLF_CART):
+	if not wheel or game.local_bodies.shell.is_visible_in_tree() != (game.vehicle_index in [game.GOLF_CART, game.PETERBILD]):
 		local_failure(game, "missing cockpit or obstructing exterior for " + character)
 		return
 	if game.local_bodies.shell.get_meta("body_key") == "yellow":
@@ -1577,7 +1600,13 @@ func check_driving(game) -> void:
 				printerr("Local body selection failed on ",tile.text)
 				quit(1)
 				return
-		if not local_keys.is_empty() and local_keys[run_index] == "tridem":
+		if not local_keys.is_empty() and local_keys[run_index] == "sleeper":
+			assert(index == game.PETERBILD)
+			assert(game.local_bodies.shell.find_child("Sleeper tractor", true, false))
+			assert(not game.vehicle_model.find_child("Long hood", true, false).visible)
+			assert(game.vehicle_model.find_child("Trailer articulation", true, false).visible)
+			print("Driving local body sleeper")
+		elif not local_keys.is_empty() and local_keys[run_index] == "tridem":
 			assert(game.local_bodies.shell.find_child("Tanker optics", true, false))
 			assert(game.vacuum_hose.has_node("Suction coupling"))
 			print("Driving local body tridem")

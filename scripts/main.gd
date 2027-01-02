@@ -783,7 +783,7 @@ var spreader_audio: AudioStreamPlayer3D
 var spreader_button: Button
 var spreader_enabled := true
 const SPREADER_EDGE := Vector3(1.72,0,-3.18)
-const DRIVER_VIEW_VEHICLES := TOURING_CARS + [GOLF_CART, 0, DOCTOR_CAR, XC60_POLICE, PORSCHE, MONSTER_TRUCK, 69, 72, MOTOCROSS, TRAIL_BUGGY, TUK_TUK, HARLY, DUMPER, CONTAINER_TRUCK, SANDCAT, HOOKLIFT_TRUCK, HEAVY_RECOVERY, PORSJE_917, MAYBAR, AVENTARO, TURBO_86, 1, 2, 3, TAXI, PUCH_DAKOTA, FOOD_TRUCK, ICE_CREAM, SNOWMOBILE, FARM_TRACTOR, BUS, REFUSE, QUATTRO, GULLWING, FAMILY_ESTATE, CLASSIC_FASTBACK, ELECTRIC_SEDAN, VOVLO_434, CLASSIC_CRUISER, MINI_CABRIO, CLASSIC_ESTATE, SPORT_SEDAN, A_TRACTOR, MULTUM, DAM_PICKUP, CHEVRAY_G20, FOORD_T, TIPPER, MIXER_TRUCK, LADDER_TRUCK, WILLIS_JIP, PAVER, ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, SYBERTRAK, MATREX, AIRSTRIM, CONTINENTALE, BUCKET_TRUCK]
+const DRIVER_VIEW_VEHICLES := TOURING_CARS + [PETERBILD, GOLF_CART, 0, DOCTOR_CAR, XC60_POLICE, PORSCHE, MONSTER_TRUCK, 69, 72, MOTOCROSS, TRAIL_BUGGY, TUK_TUK, HARLY, DUMPER, CONTAINER_TRUCK, SANDCAT, HOOKLIFT_TRUCK, HEAVY_RECOVERY, PORSJE_917, MAYBAR, AVENTARO, TURBO_86, 1, 2, 3, TAXI, PUCH_DAKOTA, FOOD_TRUCK, ICE_CREAM, SNOWMOBILE, FARM_TRACTOR, BUS, REFUSE, QUATTRO, GULLWING, FAMILY_ESTATE, CLASSIC_FASTBACK, ELECTRIC_SEDAN, VOVLO_434, CLASSIC_CRUISER, MINI_CABRIO, CLASSIC_ESTATE, SPORT_SEDAN, A_TRACTOR, MULTUM, DAM_PICKUP, CHEVRAY_G20, FOORD_T, TIPPER, MIXER_TRUCK, LADDER_TRUCK, WILLIS_JIP, PAVER, ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, SYBERTRAK, MATREX, AIRSTRIM, CONTINENTALE, BUCKET_TRUCK]
 const SLED_SEAT_Z := .05
 const SHARED_WORK_TRUCK_CAB := [CONTAINER_TRUCK, ROAD_MARKER, VACUUM_TRUCK, TIMBER_TRUCK, PUMP_TRUCK, BUCKET_TRUCK]
 const MopedRider := preload("res://vehicles/moped_rider.gd")
@@ -32534,6 +32534,9 @@ func _load_vehicle_model() -> void:
 		var lens_pattern: String = "Headlight lens*" if vehicle_index in SEAT_ANCHOR_DRIVERS else {ICE_CREAM:"Headlight lens*", DOCTOR_CAR:"Clear curved headlamp lens*", PETERBILD:"Peterbild dipped beam lens*", CONTAINER_TRUCK:"Clear headlamp cover*", PORSJE_917:"Headlamp optical lens*", MAYBAR:"Maybar dipped beam lens*", 2:"Swept transparent headlamp cover*", TAXI:"Estate Dipped beam bulb*", ELECTRIC_SEDAN:"Headlight lens*", PORSCHE:"Headlight lens*", SNOWMOBILE:"Headlight strip*", FARM_TRACTOR:"Projector lens*", SHOPPER:"Headlight lens*", REFUSE:"Headlight lens*", BUS:"Bus headlight lens*", DAM_PICKUP:"Projector lens*", QUATTRO:"Headlight lens*", A_TRACTOR:"Headlight lens*", MINI_CABRIO:"Projector lens*", MONSTER_TRUCK:"Headlight lens*", MULTUM:"Lower headlight lens*", VOVLO_434:"Headlight lens*", FAMILY_ESTATE:"Headlight lens*", TIPPER:"Projector headlight*", HOOKLIFT_TRUCK:"Projector headlight*", GULLWING:"Headlight lens*", MIXER_TRUCK:"Mixer headlamp outer lens*", LADDER_TRUCK:"Headlamp projector lens*", CONTINENTALE:"Headlamp lens*", MATREX:"Swept headlamp lens*", AIRSTRIM:"Swept headlamp lens*", HUNTSMAN:"Convex lamp lens*", CHEVRAY_G20:"Headlamp lens*", SYBERTRAK:"Headlamp lens*", HEAVY_RECOVERY:"Heavy headlamp clear cover*"}[vehicle_index]
 		var lenses := vehicle_model.find_children(lens_pattern, "MeshInstance3D", true, false)
 		for lens: MeshInstance3D in lenses:
+			if vehicle_index == PETERBILD and local_bodies.selected.get(PETERBILD) == "sleeper":
+				beam_origins.assign([Vector3(-.92, 1.14, -3.4), Vector3(.944, 1.14, -3.4)])
+				break
 			if vehicle_index == GOLF_CART and local_bodies.selected.get(GOLF_CART) == "cart":
 				beam_origins.assign([Vector3(-.32, .64, -1.08), Vector3(.32, .64, -1.08)])
 				break
@@ -35592,7 +35595,7 @@ func _frame_camera(delta: float, snap_to_car: bool) -> void:
 				camera.global_position = road_driver.get_node("Face").to_global(Vector3(0, .0139, -.1073))
 				camera.fov = 82
 				pitch = -2.05
-			GOLF_CART, TUK_TUK, TRAIL_BUGGY, PERFORMANCE_4X4, MUSCLE_COUPE, CLASSIC_PICKUP, TRAIL_SUV, GRAND_TOURER, STAINLESS_COUPE, SANDCAT:
+			PETERBILD, GOLF_CART, TUK_TUK, TRAIL_BUGGY, PERFORMANCE_4X4, MUSCLE_COUPE, CLASSIC_PICKUP, TRAIL_SUV, GRAND_TOURER, STAINLESS_COUPE, SANDCAT:
 				camera.global_position = road_driver.get_node("Face").to_global(Vector3(0, .0139, -.1073))
 				camera.fov = 74
 				pitch = -1.05

@@ -2,11 +2,11 @@
 
 Normal source launches and exported games use the reviewed models and portraits in [vehicle_bodies](../../vehicle_bodies). In the editor build, set `HARBORTOWN_VEHICLE_BODIES` to an absolute directory to test a different set, or to an empty string for stock vehicles. Standalone scripts opt in explicitly. Exported games ignore this environment variable. Original downloads, private project links and working files stay outside Git.
 
-The 53 game-ready Tripo models comprise 46 road bodies shared across 47 choices, two helicopter bodies, the combine and four museum aircraft. The 47 road portraits include a separate police SUV view. The conversion retains generated-content provenance and uses generic node names in place of source UUIDs. The roadside carrier and museum twin had non-unit vertex normals. After normalization, the Khronos validator reported zero errors across the original 48 models. For 41 of those models it warns that the renderer generates tangents for the normal maps. Check shading again before changing rendering backends.
+The 54 game-ready Tripo models comprise 47 road bodies shared across 48 choices, two helicopter bodies, the combine and four museum aircraft. The 48 road portraits include a separate police SUV view. The conversion retains generated-content provenance and uses generic node names in place of source UUIDs. The roadside carrier and museum twin had non-unit vertex normals. After normalization, the Khronos validator reported zero errors across the original 48 models. For 41 of those models it warns that the renderer generates tangents for the normal maps. Check shading again before changing rendering backends.
 
 ## Fitted fleet exports
 
-The runtime loads GLB and PNG bytes directly. Keep the directory excluded from automatic resource imports with `.gdignore`. The [export plugin](../../addons/fleet/plugin.gd) includes only the paths in the [catalog](../../scripts/vehicle_body_catalog.gd). The civilian and patrol cards share the X5 mesh and use different portraits. Existing IDs and mechanical rigs stay in place. The catalog adds approximately 534 MiB to a full pack.
+The runtime loads GLB and PNG bytes directly. Keep the directory excluded from automatic resource imports with `.gdignore`. The [export plugin](../../addons/fleet/plugin.gd) includes only the paths in the [catalog](../../scripts/vehicle_body_catalog.gd). The civilian and patrol cards share the X5 mesh and use different portraits. Existing IDs and mechanical rigs stay in place. The catalog adds approximately 547 MiB to a full pack.
 
 On Linux, run `tests/vehicle_body_catalog.gd` to check the required files. Run `tests/vehicle_gallery_drive.gd -- --local-bodies` with `HARBORTOWN_VEHICLE_BODIES=res://vehicle_bodies` to exercise the same paths used by exports. Use fresh XDG directories per run.
 
@@ -16,11 +16,11 @@ The 28-card driving check ran on Linux with 28e967b39 in two batches of 28 and 1
 
 ## Replacement cards
 
-The local gallery offers 47 fitted road choices across 30 cards. All 30 cards drop their original exterior from selection when the local replacement is available. The arrow appears only when at least two choices remain. Each fitted road GLB needs a matching PNG.
+The local gallery offers 48 fitted road choices across 31 cards. All 31 cards drop their original exterior from selection when the local replacement is available. The arrow appears only when at least two choices remain. Each fitted road GLB needs a matching PNG.
 
 | Local menu | Cards |
 | --- | --- |
-| Single replacement | Ambulance, Emergency doctor SUV, Pickup truck, Monster truck, Classic cruiser, Rally coupe, Family hatchback, Classic pickup, Small convertible, A-tractor, Garbage truck, Family estate, Ladder truck, Vacuum truck, Supercar, V12 grand tourer, Stainless coupe, Golf cart |
+| Single replacement | Ambulance, Emergency doctor SUV, Pickup truck, Monster truck, Classic cruiser, Rally coupe, Family hatchback, Classic pickup, Small convertible, A-tractor, Garbage truck, Family estate, Ladder truck, Vacuum truck, Supercar, V12 grand tourer, Stainless coupe, Golf cart, Long-nose truck |
 | Multiple local choices without the original | Sports sedan, Electric sedan, Family sedan, Fire engine, Luxury SUV, Police SUV, Track coupe, Camper van, Classic estate, Classic fastback, Farm tractor, Muscle coupe |
 
 Vehicle IDs, favorites, save files, physics and missions stay on the host. A card with no usable local pair keeps its original preview and vehicle. The original assets also supply the cockpit, equipment locker and certain winter implements. The station display and emergency response SUV use the default local patrol shell. The [parking system](#background-parking-bay-assembly) fits supported bays separately. Traffic retains its original meshes.
@@ -41,6 +41,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 
 | Key and reference | Shape | Detail | Colour | Material | Likeness | Integration | Score | Change and remaining work |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
+| [sleeper](#sleeper-tractor) | 77 | 68 | 72 | 66 | 72 | 82 | 66 | Working cab and trailer lights. Refine the grille, mirror glass and service connections. |
 | [cart](#electric-golf-cart) | 77 | 68 | 72 | 66 | 72 | 82 | 66 | New windscreen and steering controls. Refine the moulded dash and mirror finish. |
 | [steel](#stainless-coupe) | 80 | 70 | 74 | 66 | 77 | 83 | 66 | New cabin, glazing, radial wheels and light circuits. Smooth the sill reflections and refine the dashboard. |
 | [museum_mustang](#tripo-aircraft) | 82 | 76 | 75 | 69 | 73 | 82 | 69 | The scoop, spinner and exhausts read clearly. Refine the lettering and reflective skin. |
@@ -1643,3 +1644,15 @@ The conversion reduces 4,861,030 source triangles to 29,095 across three surface
 - [Light checks](../verification/cart-lighting.jpg) show dipped and high beams, amber signals and separate brake and reverse cells. The lower red reflectors stay passive.
 
 Local Linux checks passed on Godot NG 28e967b39 and the pinned 26443087b. The catalog checked all 100 files. The golf cart scenario ran with both stock and fitted assets. The gallery scenario prepared 24 parked bodies, selected the fitted cart and exercised driving, turning, braking and reversing. Captures used the local Radeon Compatibility renderer on 28e967b39. An earlier capture exceeded the memory guard at shutdown. The final set uses the repeated run after adjusting the amber signals.
+
+## Sleeper tractor
+
+The supplied white Tripo sleeper replaces the Long-nose truck cab on card 51. Compare the [LT gallery](https://www.international.com/products/trucks/series/lt), [sleeper specifications](https://www.international.com/-/media/project/tratongroup/international/international/brochures-and-collateral/lt-series/pm_int_ltseries-sleeperspecs-2024-9-23-1.pdf?rev=ffcc29310699419ea794bab49b50627a) and [vehicle photograph](https://www.rushtruckcenters.com/truck-inventory/626886-international-lt625). This is a family-level match. The existing 6×4 rig measures 5.405 m from the steering axle to the tandem centre, within the published 173–256 inch range. The tandem spacing is 1.350 m. The fitted shell measures 2.866 m across the mirrors and reaches 4.102 m above the road before the warning beacon. The full rig length in the dimensions register includes the trailer.
+
+Remove the generated wheels and markings, cut the glazing and arch openings and use the original ten tractor and eight trailer wheels. The dashboard uses bevelled Bob geometry. The fifth wheel, independent trailer yaw, steering column, seat and driver controls stay on the original rig. The first exit shares the cab mesh with the parking bay. Its lights use independent materials.
+
+The 4,872,012-triangle source yielded a 99,992-triangle review mesh and a 54,607-triangle cab in three surfaces. Meshoptimizer ordering and 4:4:4 JPEG maps kept the fitted file to 5,352,480 bytes. The map conversion alone reduced it from 13,046,152 bytes. Across twelve matched Radeon views the RGB RMS difference was 0.04–0.48 on an eight-bit scale. Disk savings do not establish frame-rate gains.
+
+[Road view](../verification/sleeper-road.jpg) · [Drivers](../verification/sleeper-drivers.jpg) · [Cockpit](../verification/sleeper-cabin.jpg) · [Front and trailer circuits](../verification/sleeper-lighting.jpg). Two larger city capture attempts hit the Linux memory guard. A single-location run with a 95 m camera range completed with the reserve intact. The close-up grille still has uneven slats and the mirrors lack live reflections.
+
+Khronos validation found no errors or warnings. Linux builds 28e967b39 and 26443087b passed catalog (102 files), fitted cab, headlamp, articulation and menu driving checks. The cab check tests both eye rays, both drivers' hands through steering lock, first exit and separation at −35°, 0° and +35°. The gallery check includes 25 parked bodies. The newer engine also passed the stock cab and drive, parcel parking, reverse warnings, equipment warmup and idle camera. Use real time for the horn capture. One fixed-step run produced a silent second sample, while the real-time run measured mirrored channel energies of 1,020 and 341.

@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Replace the long-nose cab](model-reviews/local-bodies.md#sleeper-tractor) and keep its trailer. Check both drivers, steering, first exit, trailer lamps and hitch clearance on both Linux engines.
+- [x] [Test parked wheel LODs](test-reviews/fitted-road-20270102.md#parked-alloy-wheels). Keep the full-detail wheels after reversed trials failed to establish a frame-time benefit.
 - [x] [Fit the silver golf cart](model-reviews/local-bodies.md#electric-golf-cart) to card 76. Check the windscreen, both driver poses, light circuits, wheel contact and driving on both Linux builds.
 - [x] [Replace the stainless coupe exterior](model-reviews/local-bodies.md#stainless-coupe) with the fitted Tripo model. Check both drivers, radial wheels, lights, parking and menu selection. Verify the smaller mesh in reversed replay order.
 - [ ] Time Godot NG `84f437b4` against the pinned engine on a driving route with a real GPU. It [reuses unchanged draw uniforms](https://github.com/yeager/godot-ng/blob/main/misc/harbortown/UNIFORM_REUSE.md) and [skips redundant index buffer binds](https://github.com/yeager/godot-ng/blob/main/misc/harbortown/INDEX_BINDING.md). City views were pixel-identical, and each step lowered software render-thread CPU medians by about 6%. Adopt it with the next engine release if the route holds up.

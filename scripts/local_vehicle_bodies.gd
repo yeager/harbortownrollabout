@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Sleeper := preload("res://scripts/local_sleeper.gd")
 const Tridem := preload("res://scripts/local_tridem.gd")
 var tag_axle: Array[Node3D] = []
 
@@ -331,6 +332,10 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 		return
 	var body := prepared if prepared else _load_shell(key)
 	if not body:
+		return
+	if key == Sleeper.KEY:
+		_ensure_signals(game)
+		Sleeper.fit(game, self, body)
 		return
 	if key == Tridem.KEY:
 		_ensure_signals(game)
@@ -826,7 +831,7 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 
 # Keep the selected car when the driver walks away or changes vehicles.
 # The original parked model still owns the gameplay footprint and door.
-const PARKABLE := [3, 6, 7, 8, 9, 12, 13, 15, 18, 19, 26, 27, 30, 39, 45, 53, 61, 69, 72, 76, 81, 82, 84, 85]
+const PARKABLE := [3, 6, 7, 8, 9, 12, 13, 15, 18, 19, 26, 27, 30, 39, 45, 51, 53, 61, 69, 72, 76, 81, 82, 84, 85]
 
 # Decode one nearby car at a time. Only the main thread touches the live city.
 var decoder: Thread
@@ -951,6 +956,8 @@ func _build_bay(game, id: int, packed: PackedScene) -> bool:
 	# Reuse the parked host's wheel geometry. Rebuilding the whole host here
 	# also built its interior, glazing and trim during a driving frame.
 	var parked: Node3D = game.parked_cars[id]
+	if id == game.PETERBILD:
+		return Sleeper.park(game, parked, body)
 	if id == game.VACUUM_TRUCK:
 		return Tridem.park(game, parked, body)
 	var host := parked.get_child(0) as Node3D
@@ -1042,8 +1049,15 @@ func park(city, parked: Node3D, parked_rig: Dictionary = {}) -> void:
 	var game = city if parked_rig.is_empty() else parked_rig
 	if game.vehicle_index not in PARKABLE:
 		return
-	# The tanker includes all axles. Its independently loaded bay copy stays
+	# The articulated rigs retain their own axles. Each independent bay copy stays
 	# level and unlit even when the driver exits on a ramp or mid-turn.
+	if game.vehicle_index == city.PETERBILD:
+		# Starting in the tractor skips its hidden bay during background loading.
+		if not parked.has_node("Parked exterior") and is_instance_valid(shell) and shell.get_parent() == game.vehicle_model:
+			var cab := shell.duplicate(0) as Node3D
+			cab.rotation = Vector3.ZERO
+			Sleeper.park(city, parked, cab)
+		return
 	if game.vehicle_index == city.VACUUM_TRUCK:
 		return
 	var previous := parked.get_node_or_null("Parked exterior")
@@ -1366,8 +1380,8 @@ func _set_exterior(game, exterior: bool) -> void:
 func update(game) -> void:
 	if not is_instance_valid(shell):
 		return
-	# The open cart keeps its complete cabin and controls in both views.
-	var exterior: bool = not game.cockpit_view or shell.get_meta("body_key") == "cart"
+	# These cabs keep the same glazing and controls in both views.
+	var exterior: bool = not game.cockpit_view or shell.get_meta("body_key") in ["cart", Sleeper.KEY]
 	# Older local downloads still include a fixed ladder.
 	if fixed_ladder and game.pancake_rescue.deployed():
 		exterior = false
