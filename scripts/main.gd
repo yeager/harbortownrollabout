@@ -2376,8 +2376,11 @@ func _process(delta: float) -> void:
 			driven_fire_locker.advance(delta,hose_out,not walker.visible and speed < -.01)
 		parked_fire_locker.advance(delta,hose_out and walker.visible)
 	if mode == "playing" and not paused:
-		if opening_driving_hint_seconds > 0 and driving_hints.is_visible_in_tree() and not phone.handset.is_visible_in_tree():
+		if opening_driving_hint_seconds > 0 and not phone.handset.is_visible_in_tree() \
+				and (keyboard_hint_grid.is_visible_in_tree() or driving_hints.is_visible_in_tree()):
 			opening_driving_hint_seconds = maxf(0.0, opening_driving_hint_seconds - delta)
+			if opening_driving_hint_seconds == 0:
+				_refresh_ui()
 		if happy_seconds > 0:
 			happy_seconds = maxf(0, happy_seconds-delta)
 			if happy_seconds == 0: _refresh_ui()
@@ -35652,6 +35655,10 @@ func _frame_camera(delta: float, snap_to_car: bool) -> void:
 				camera.global_position = road_driver.get_node("Face").to_global(Vector3(0, .0139, -.1073))
 				camera.fov = 74
 				pitch = -1.05
+				if vehicle_index == PETERBILD and local_bodies.sleeper_dials:
+					# Extend the lower edge by four degrees while preserving the upper sightline.
+					camera.fov = 78
+					pitch = -1.26
 			PORSJE_917:
 				camera.global_position = ambulance.to_global(Vector3(.22, .727, -.133))
 				pitch = -.64

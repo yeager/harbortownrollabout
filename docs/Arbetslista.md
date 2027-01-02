@@ -7,7 +7,7 @@
 - [x] [Repair the 55 collapsed exterior UV triangles on the sleeper](model-reviews/local-bodies.md#sleeper-exterior-uv-repair). Check the exported mesh, 12 paired views, cab and gallery drive.
 - [x] [Seat the sleeper cab fittings and animate its two gauges](model-reviews/local-bodies.md#sleeper-instruments-and-supports). Recheck the exported model, parked isolation and both drivers.
 - [x] [Calibrate the sleeper scales](model-reviews/local-bodies.md#sleeper-scales) and compare driven and parked states.
-- [ ] Check the lower instrument cut-off in the forward cab view without losing road visibility.
+- [x] [Keep both sleeper instruments in frame](model-reviews/local-bodies.md#sleeper-driver-view) for both drivers and fix the opening keyboard guide timeout.
 - [ ] [Review the remaining ladder truck attachment reports](test-reviews/ladder-station.md#blender-geometry-audit) and inspect raised and stowed positions.
 - [x] [Reuse bridge tyre samples](test-reviews/bridge-tyre-samples.md). Verify wheel reset, 23,136 matching poses and 24 matching views. Mean bridge placement cost fell 4.8–5.3% on Linux.
 - [x] [Compact 23 fitted vehicle files](test-reviews/fitted-road-20270102.md#compact-triangle-indices). Verify identical mesh arrays and 69 rendered pairs, then drive all affected choices.

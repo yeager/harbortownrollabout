@@ -27,6 +27,12 @@ func run() -> void:
 			panel = game.local_bodies.shell.find_child("Sleeper tractor", true, false) as MeshInstance3D
 			assert(panel and panel.is_visible_in_tree() and panel.layers and panel.mesh.get_surface_count() == 3)
 			assert(not game.vehicle_model.find_child("Driver cab", true, false).visible)
+			assert(game.keyboard_hint_grid.is_visible_in_tree() and not game.driving_hints.visible)
+			game.opening_driving_hint_seconds = .025
+			game._process(.016)
+			assert(game.keyboard_hint_grid.visible and game.opening_driving_hint_seconds < .025)
+			game._process(.016)
+			assert(not game.keyboard_hint_grid.visible and game.opening_driving_hint_seconds == 0.)
 			check_exterior_uv(panel.mesh)
 			check_sleeper_clearance(game, panel)
 			check_sleeper_lamps(game)
@@ -86,6 +92,7 @@ func run() -> void:
 				assert(absf(local.length() - game.grip_radius) < .035, "Hand misses steering rim")
 			if panel:
 				check_sleeper_driver(game, panel)
+				check_sleeper_view(game, panel)
 			print("PASS Peterbild seating ", index, " Alma=", alma, " hip=", hip, " headroom=", roof_box.position.y-actor_top)
 		var doors = game.vehicle_model.find_children("Peterbild pressed door*", "MeshInstance3D", true, false)
 		assert(doors.size() == 2)
@@ -112,7 +119,7 @@ func run() -> void:
 	game._finish_quit(false)
 
 func check_exterior_uv(mesh: Mesh) -> void:
-	# Only the exterior samples the finish atlas. Glass and lining are untextured.
+	# Only the exterior samples the finish atlas. Dial UVs are generated in the shader.
 	var surface := mesh.surface_get_arrays(0)
 	var uv: PackedVector2Array = surface[Mesh.ARRAY_TEX_UV]
 	var indices: PackedInt32Array = surface[Mesh.ARRAY_INDEX]
@@ -249,3 +256,17 @@ func check_sleeper_lamps(game) -> void:
 	game.player_high_beams.visible = high
 	fleet.update(game)
 	print("PASS Sleeper beam origins, high beams and both trailer indicators")
+
+
+func check_sleeper_view(game, panel: MeshInstance3D) -> void:
+	game._toggle_camera_view()
+	var camera: Camera3D = game.camera
+	var face := game.road_driver.get_node("Face") as Node3D
+	assert(game.cockpit_view and camera.global_position.distance_to(face.to_global(Vector3(0, .0139, -.1073))) < .005)
+	var size := camera.get_viewport().get_visible_rect().size
+	var horizon := camera.unproject_position(camera.global_position - game.ambulance.global_basis.z * 20.) / size
+	assert(horizon.y > .25 and horizon.y < .5, "Leave room above the road for traffic signals")
+	for x in [-.618, -.410]:
+		var bottom := camera.unproject_position(panel.to_global(Vector3(x, 2.199, -1.1375))) / size
+		assert(bottom.y < .98 and bottom.y > horizon.y, "Cropped instrument at %s" % bottom)
+	game._toggle_camera_view()

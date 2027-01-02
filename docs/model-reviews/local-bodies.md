@@ -1695,13 +1695,19 @@ The other detached group was the left wheel liner. [Folded supports](../../tools
 
 ### Sleeper scales
 
-The [LT625 dashboard](https://www.rushtruckcenters.com/truck-inventory/608975-international-lt625) inspired white numerals and warm pointers. The left instrument shows engine load in percent, the right shows km/h. Each minor interval represents five units. The [comparison](../verification/sleeper-scales.png) shows the original on the left. The forward seat view cuts off the lower dial halves. Keep the 66/100 rating pending further review.
+The [LT625 dashboard](https://www.rushtruckcenters.com/truck-inventory/608975-international-lt625) inspired white numerals and warm pointers. The left instrument shows engine load in percent, the right shows km/h. Each minor interval represents five units. The [comparison](../verification/sleeper-scales.png) shows the original on the left. The initial fixed camera suggested clipping. See the [driver eye checks](#sleeper-driver-view) for the actual projection. Keep the 66/100 rating pending further review.
 
 Replaced 22 blocks with one shared mipmapped SVG in the existing lining shader. The GLB now has 54,559 triangles and weighs 5,359,392 bytes. Khronos reported no issues. Blender found no floating parts or coplanar conflicts. Its generic check still flags 6,599 faces on the glass and lining without stored UVs, duplicate vertices, 902 potential back-to-back pairs and the wheel-free body's ground clearance. The shader generates dial coordinates from local positions.
 
 Adapted [MatDuet’s lighting and viewpoint checks](https://github.com/iamNCJ/MatDuet) locally in Godot. Six fixed-camera lighting samples and six fixed-light camera samples used controlled readings. No material extraction or upload. On pinned Linux Radeon Compatibility at 960 × 760, median GPU time across the close-ups rose from 1.659 to 1.771 ms. Each view used ten warm-up frames and 35 timed frames.
 
 Two runs in opposite order over 12 wider views showed 264 fewer primitives with identical draw counts. Ten views matched pixel for pixel in each run. Only the two interior views changed, costing an extra 0.041–0.054 ms each. This improves legibility up close without demonstrating a frame rate gain.
+
+### Sleeper driver view
+
+[Axel above, Alma below](../verification/sleeper-view.jpg). In the original forward view the instrument bottoms reached 99.7% and 97.2% of screen height. The keyboard grid hid the instruments indefinitely because only the hidden text label advanced the opening timer. Both layouts now count visible play time toward the same eight seconds. The phone and pause still suspend the countdown.
+
+The fitted cab keeps the pupil positions. Widening the vertical field from 74° to 78° and aiming two degrees lower keeps the upper sightline within 0.1°. At 960 × 760 on Linux Radeon Compatibility, the dial bottoms reached 93.0% and 90.8% with the horizon at 36.8%. The right column shows the HUD after expiry. Captures used the last 10 ms of the timer to exercise the transition. No change to the original truck or chase view.
 
 Blender 5.3.1 game QA found no remaining detached groups or overlapping same-facing pairs. It still reports 6,863 untextured triangles as missing UV area, duplicate vertices, possible back-to-back contacts and the cab-only ground offset. Godot checked all 47,960 textured triangles. Khronos validation returned zero errors and warnings. Checked 12 fixed views and four close-ups. The wheel and grille close-ups matched exactly. The cab scenario passed on Linux 26443087b and 84f437b4b, and the latter drove the fitted choice from the gallery. No FPS gain claimed.
 
