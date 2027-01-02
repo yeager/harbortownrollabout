@@ -393,3 +393,7 @@ Two completed Linux 26443087b Radeon Compatibility launches used a paused daylig
 At 11 m the scene used 1,888 fewer primitives in both orders with unchanged median draw counts. The changes do not demonstrate a general frame rate gain. The angled and opposite-face views show the locator and separate controls. Individual digits become hard to distinguish at street distance.
 
 Provisional **65/100**, up from 60. Shape 65, detail 75, colour 75, material 65, likeness 65 and integration 65. The housing is still rectangular and the screen lacks glass reflections. The terminal remains a non-interactive prop.
+
+## Shared nozzle hardware
+
+The [two-sided rack comparison](../test-reviews/nozzle-racks.md) covers the original meshes, finish, contact points and ten day and night views. Only fixed parts share draws across the two sides.

@@ -380,18 +380,26 @@ func _check_nozzles(game: Node3D) -> void:
 	var shared: MultiMesh = groups[0].get_node("Mounting bolts").multimesh
 	var profiles := {}
 	var finishes := {}
+	var rack_uses := {}
 	for fittings: Node3D in groups:
 		var parts := fittings.find_children("*", "MeshInstance3D", true, false)
 		assert(parts.size() == 16)
 		for part: MeshInstance3D in parts:
 			assert(part.visibility_range_end == 13.0 and part.visibility_range_end_margin == 1.0)
-		var holder := fittings.get_parent()
-		var mount := holder.get_node("Holster mounting flange") as MeshInstance3D
-		var backing := mount.transform * mount.get_aabb()
-		# Compare both sides of the rack in pump space, before the pump's street rotation.
+		var holder := fittings.get_parent() as Node3D
 		var face := holder.get_parent() as Node3D
-		var rack := face.get_parent().get_node("Recess backing") as MeshInstance3D
-		var flange: AABB = face.transform * holder.transform * backing
+		var pump := face.get_parent()
+		var rack := pump.get_node("Recess backing") as MeshInstance3D
+		var hardware := pump.get_node("Fixed nozzle rack")
+		assert(hardware.get_child_count() == 11)
+		var slot := groups.find(fittings) % 6
+		var pose := face.transform * holder.transform
+		var mount: MultiMesh = hardware.get_node("Holster mounting flange").multimesh
+		var backing := Transform3D(Basis.IDENTITY, Vector3(.307,1.163,-.14)) * mount.mesh.get_aabb()
+		var flange: AABB = pose * backing
+		if DisplayServer.get_name() != "headless":
+			flange = mount.get_instance_transform(slot) * mount.mesh.get_aabb()
+			assert(flange.is_equal_approx(pose * backing))
 		var panel := rack.transform * rack.get_aabb()
 		var contact := panel.intersection(flange)
 		assert(is_equal_approx(contact.size.x, flange.size.x))
@@ -401,8 +409,8 @@ func _check_nozzles(game: Node3D) -> void:
 		assert(bolts.multimesh == shared and shared.instance_count == 6)
 		assert(shared.mesh.get_faces().size() == 32 * 3 and bolts.material_override.metallic > .8)
 		if DisplayServer.get_name() != "headless":
-			var plate := holder.get_node("Hose outlet plate") as MeshInstance3D
-			var outlet := plate.transform * plate.get_aabb()
+			var plate: MultiMesh = hardware.get_node("Hose outlet plate").multimesh
+			var outlet := (pose.affine_inverse() * plate.get_instance_transform(slot)) * plate.mesh.get_aabb()
 			var occupied: Array[AABB] = []
 			for i in shared.instance_count:
 				var head := shared.get_instance_transform(i) * shared.mesh.get_aabb()
@@ -413,15 +421,24 @@ func _check_nozzles(game: Node3D) -> void:
 				for other in occupied:
 					assert(not other.intersects(head))
 				occupied.append(head)
-		var walls := 0
+		var walls: MultiMesh = hardware.get_node("Holster cast side wall").multimesh
+		assert(walls.instance_count == 12 and walls.mesh.get_aabb().size.is_equal_approx(Vector3(.082,.356,.023)))
 		for piece: MeshInstance3D in holder.find_children("*", "MeshInstance3D", false, false):
 			assert(piece.visibility_range_end == 0.0)
-			if piece.get_aabb().size.is_equal_approx(Vector3(.082, .356, .023)):
-				assert(backing.intersects(piece.transform * piece.get_aabb()))
-				walls += 1
-		assert(walls == 2)
 		var hood := holder.get_node("Fuel nozzle molded grip") as MeshInstance3D
-		var guard := holder.get_node("Rounded fuel nozzle trigger guard") as MeshInstance3D
+		var guard: MultiMesh = hardware.get_node("Rounded fuel nozzle trigger guard").multimesh
+		if DisplayServer.get_name() != "headless":
+			assert(guard.get_instance_transform(slot).is_equal_approx(pose))
+			for side in 2:
+				var wall := walls.get_instance_transform(slot * 2 + side) * walls.mesh.get_aabb()
+				assert(flange.intersects(wall))
+		if slot == 0:
+			for batch: MultiMeshInstance3D in hardware.get_children():
+				assert(batch.visible and batch.visibility_range_end == 0.0)
+				assert(batch.multimesh.instance_count == (12 if batch.multimesh == walls else 6))
+				assert(batch.material_override is StandardMaterial3D)
+				rack_uses[batch.multimesh] = rack_uses.get(batch.multimesh, 0) + 1
+		profiles[guard.mesh] = profiles.get(guard.mesh, 0) + 1
 		var swivel := fittings.get_node("Nozzle swivel hex coupling") as MeshInstance3D
 		var sleeve := fittings.get_node("Nozzle ribbed sleeve") as MeshInstance3D
 		assert(sleeve.mesh.get_faces().size() == 160 * 3)
@@ -446,9 +463,11 @@ func _check_nozzles(game: Node3D) -> void:
 			assert(normals[7*17].dot(axis) < -.45 and normals[8*17].dot(axis) > .6)
 		var rings := parts.filter(func(part): return part.mesh is TorusMesh)
 		assert(rings.size() == 1)
-		for piece: MeshInstance3D in [hood, guard, swivel, sleeve, rings[0]]:
+		for piece: MeshInstance3D in [hood, swivel, sleeve, rings[0]]:
 			profiles[piece.mesh] = profiles.get(piece.mesh, 0) + 1
 		finishes[hood.material_override] = finishes.get(hood.material_override, 0) + 1
+	assert(rack_uses.size() == 11)
+	for uses in rack_uses.values(): assert(uses == 4)
 	assert(profiles.size() == 5 and finishes.size() == 3)
 	for uses in profiles.values(): assert(uses == 24)
 	for uses in finishes.values(): assert(uses == 8)
