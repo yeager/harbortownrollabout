@@ -3,6 +3,34 @@ extends SceneTree
 func _initialize() -> void:
 	run.call_deferred()
 
+func check_toys(game: Node, activity: Node) -> void:
+	var mesh: Mesh = activity.toy_mesh
+	assert(mesh.get_surface_count() == 1)
+	assert(mesh.surface_get_material(0).vertex_color_use_as_albedo)
+	var perches := game.find_children("Landing duck*", "MeshInstance3D", false, false)
+	assert(perches.size() == 3)
+	for perch: MeshInstance3D in perches:
+		assert(perch.mesh == mesh and is_zero_approx(perch.get_aabb().position.y))
+	for little in activity.ducklings:
+		assert(little.get_node("Rubber shell").mesh == mesh)
+	var shell := activity.duck.get_node("Rubber shell") as MeshInstance3D
+	assert(shell.mesh == mesh)
+	var bounds := shell.transform * mesh.get_aabb()
+	assert(is_equal_approx(bounds.position.y, -.21) and bounds.size.x < 2)
+	# The line ends just inside the chest. A short ray toward the boat must exit it.
+	var bow := Vector3(0, .40, -1.0)
+	var faces := mesh.get_faces()
+	assert(faces.size() <= 3200 * 3)
+	var attached := false
+	for i in range(0, faces.size(), 3):
+		var a := shell.transform * faces[i]
+		var b := shell.transform * faces[i+1]
+		var c := shell.transform * faces[i+2]
+		assert((b-a).cross(c-a).length_squared() > 0)
+		if Geometry3D.segment_intersects_triangle(bow, bow + Vector3.FORWARD*.05, a, b, c) != null:
+			attached = true
+	assert(attached)
+
 func run() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -17,6 +45,7 @@ func run() -> void:
 	game.phone.town_activity.pressed.emit()
 	assert(activity.stage == activity.Stage.SEARCHING and game.phone.current_job == activity.SEARCH)
 	assert(not activity.quack.playing and activity.quack.get_parent() == activity.duck)
+	check_toys(game, activity)
 	if not drive_to(game, Vector2(game.POLICE_BOAT_BERTH.x, 90), true, 1.0):
 		quit(1)
 		return

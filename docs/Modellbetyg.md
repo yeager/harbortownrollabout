@@ -247,6 +247,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Arcade and school bench](model-reviews/arcade-bench.md#sawn-oak-ends) | 75 | 65 | 70 | 65 | 65 | 70 | **65/100** |
 | [Red shoe and sock](model-reviews/pedestrian-footwear.md#red-shoe-and-sock) | 65 | 70 | 75 | 65 | 65 | 70 | **65/100** |
 | [Lost shoe footprint hint](model-reviews/pedestrian-footwear.md#lost-shoe-footprint-hint) | 70 | 70 | 70 | 65 | 70 | 75 | **65/100** |
+| [Marina rubber ducks](model-reviews/marina-ducks.md#installed-toys) | 75 | 70 | 75 | 65 | 70 | 75 | **65/100** |
 | [Street trainers](model-reviews/pedestrian-footwear.md#street-trainers) | 65 | 70 | 65 | 65 | 65 | 70 | **65/100** |
 | [Tram passenger trainers](model-reviews/tram-passengers.md#passenger-trainers) | 65 | 70 | 70 | 65 | 65 | 75 | **65/100** |
 | [Seated tram passengers](model-reviews/tram-passengers.md#seated-jackets) | 65 | 65 | 65 | 65 | 65 | 70 | **65/100** |

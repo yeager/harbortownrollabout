@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Share one shaped mesh across seven marina ducks](model-reviews/marina-ducks.md). Verify support, towline, wake and rescue replay. The isolated family now takes four draws instead of 40.
 - [x] [Fix a freeze in distant stand-ins](test-reviews/distant-parked-fleet.md#freeze-with-a-separate-render-thread) with a separate render thread on two hardware threads. Verify both thread modes and the old version as a failing control.
 - [x] [Shape and simplify the lost shoe trail](model-reviews/pedestrian-footwear.md#lost-shoe-footprint-hint). Verify the mirrored steps, hint toggle, pickup and checkpoint. The walking view saved 27 draws. Frame times varied.
 - [x] [Press rolled lids and lower seams on 48 shop tins](model-reviews/shop-tins.md#rolled-rims-and-pressed-lids). Verify shelf contact, purchases and checkpoint recovery. Six shelf views saved two or three draw calls.

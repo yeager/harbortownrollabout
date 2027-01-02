@@ -14,6 +14,7 @@ var ducklings: Array[Node3D] = []
 var towline: MeshInstance3D
 var quack: AudioStreamPlayer3D
 var clock := 0.0
+var toy_mesh := _rubber_mesh()
 
 func start() -> void:
 	if not is_instance_valid(duck):
@@ -127,31 +128,78 @@ func _make_duck(size: float) -> Node3D:
 	var toy := Node3D.new()
 	add_child(toy)
 	toy.scale = Vector3.ONE * size
-	var yellow := _finish(Color("#ffcf29"))
-	var wing := _finish(Color("#f4ac17"))
-	var orange := _finish(Color("#ff751b"))
-	var black := _finish(Color("#291b26"))
-	var white := _finish(Color("#fff7dd"))
-	_oval(toy, Vector3(0, .38, .20), Vector3(1.90, 1.18, 2.70), yellow)
-	_oval(toy, Vector3(0, 1.06, -.66), Vector3(1.17, 1.31, 1.25), yellow)
-	_oval(toy, Vector3(0, 1.0, -1.23), Vector3(.90, .28, .68), orange)
-	_oval(toy, Vector3(0, .66, 1.24), Vector3(.97, .67, .72), yellow)
-	for side in [-1, 1]:
-		_oval(toy, Vector3(side * .75, .48, .29), Vector3(.48, .60, 1.43), wing)
-		_oval(toy, Vector3(side * .37, 1.30, -.98), Vector3(.25, .27, .23), white)
-		_oval(toy, Vector3(side * .415, 1.29, -1.05), Vector3(.13, .16, .14), black)
+	var shell := MeshInstance3D.new()
+	shell.name = "Rubber shell"
+	shell.mesh = toy_mesh
+	# Face the towboat and retain the original waterline and beam.
+	shell.rotation.y = PI / 2
+	shell.scale = Vector3(6, 5.4, 6.7)
+	shell.position = Vector3(0, -.21, .32)
+	toy.add_child(shell)
 	return toy
 
-func _oval(parent: Node3D, at: Vector3, dimensions: Vector3, material: Material) -> void:
-	var part := MeshInstance3D.new()
-	var shape := SphereMesh.new()
-	shape.radial_segments = 24
-	shape.rings = 12
-	part.mesh = shape
-	part.material_override = material
-	part.position = at
-	part.scale = dimensions
-	parent.add_child(part)
+func _rubber_mesh() -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var yellow := Color("#ffcf29")
+	# Horizontal sections in mm (height, lengthwise centre, half length, half width).
+	_rings(surface, yellow, 24, [
+		Vector4(0,0,95,71), Vector4(5,0,130,92), Vector4(21,0,162,112),
+		Vector4(57,6,200,129), Vector4(81,8,212,133), Vector4(100,9,215,134),
+		Vector4(120,10,212,132), Vector4(140,12,200,125),
+		Vector4(162,14,177,111), Vector4(181,54,132,91), Vector4(195,104,75,68)])
+	_rings(surface, yellow, 32, [
+		Vector4(149,130,47,45), Vector4(177,130,79,77), Vector4(213,130,103,99),
+		Vector4(246,130,110,105), Vector4(279,130,105,100), Vector4(295,130,99,94), Vector4(310,130,91,87),
+		Vector4(323,130,81,77), Vector4(334,130,68,65), Vector4(350,130,41,39), Vector4(357,130,14,13)])
+	_rings(surface, yellow, 16, [
+		Vector4(99,-148,40,52), Vector4(140,-164,48,68), Vector4(168,-178,37,51),
+		Vector4(193,-195,20,34), Vector4(206,-205,8,17), Vector4(209,-205,3,7)])
+	_rings(surface, Color("#ff7919"), 20, [
+		Vector4(205,241,26,38), Vector4(212,249,50,59), Vector4(224,252,62,70),
+		Vector4(229,250,51,63), Vector4(234,256,61,73), Vector4(244,247,51,61),
+		Vector4(256,224,29,42), Vector4(259,219,16,24)])
+	for side in [-1, 1]:
+		_rings(surface, Color("#f9b520"), 24, [
+			Vector4(61,-14,38,12), Vector4(73,-18,76,25), Vector4(85,-22,96,31),
+			Vector4(99,-27,107,34), Vector4(110,-34,110,34),
+			Vector4(120,-41,109,32), Vector4(131,-47,104,29), Vector4(139,-53,90,25), Vector4(146,-60,71,21), Vector4(151,-67,46,16),
+			Vector4(154,-78,19,7)], side * 111)
+		_rings(surface, Color("#241d28"), 14, [
+			Vector4(257,189,6,6), Vector4(264,189,15,15), Vector4(275,189,19,19),
+			Vector4(286,189,15,15), Vector4(293,189,6,6)], side * 82)
+		_rings(surface, Color("#fff9e6"), 10, [
+			Vector4(277,196,3,3), Vector4(282,196,6,6), Vector4(287,196,3,3)], side * 97)
+	surface.index()
+	surface.generate_normals()
+	var rubber := _finish(Color.WHITE)
+	rubber.vertex_color_use_as_albedo = true
+	rubber.vertex_color_is_srgb = true
+	surface.set_material(rubber)
+	return surface.commit()
+
+func _rings(surface: SurfaceTool, color: Color, sides: int, sections: Array, offset_z := 0) -> void:
+	surface.set_color(color)
+	var previous := PackedVector3Array()
+	for section: Vector4 in sections:
+		var ring := PackedVector3Array()
+		for i in sides:
+			var angle := TAU * i / sides
+			ring.append(Vector3(section.y + section.z*cos(angle), section.x,
+					offset_z + section.w*sin(angle)) * .001)
+		if previous.is_empty():
+			for i in range(1, sides-1):
+				for point in [ring[0], ring[i+1], ring[i]]:
+					surface.add_vertex(point)
+		else:
+			for i in sides:
+				var j := (i+1) % sides
+				for point in [previous[i], previous[j], ring[i], ring[i], previous[j], ring[j]]:
+					surface.add_vertex(point)
+		previous = ring
+	for i in range(1, sides-1):
+		for point in [previous[0], previous[i], previous[i+1]]:
+			surface.add_vertex(point)
 
 func _finish(color: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()

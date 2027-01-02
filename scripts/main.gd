@@ -13723,18 +13723,11 @@ func _build_marina(rail_metal: Material) -> void:
 			_make_box("Pier pile",Vector3(.24,1.4,.24),Vector3(65.75,-.67,landing_z+end*3.4),Color("#514e41"))
 	# Three tiny rubber ducks have each claimed a different landing.
 	for perch in [Vector3(59.08,.32,-33.8), Vector3(58.65,-.66,-22), Vector3(85.8,-.505,-15)]:
-		var duck := Node3D.new()
-		add_child(duck)
+		var duck := MeshInstance3D.new()
+		duck.name = "Landing duck"
+		duck.mesh = runaway_duck.toy_mesh
 		duck.position = perch
-		for part in [[Vector3(0,.12,0), Vector3(.43,.24,.26), Color.GOLD], [Vector3(.14,.25,0), Vector3(.21,.21,.2), Color.GOLD], [Vector3(.25,.24,0), Vector3(.13,.055,.12), Color.CORAL]]:
-			var piece := MeshInstance3D.new()
-			piece.mesh = SphereMesh.new()
-			piece.position = part[0]
-			piece.scale = part[1]
-			piece.material_override = _material(part[2], .46)
-			duck.add_child(piece)
-		for side in [-1,1]:
-			_make_box("Duck eye", Vector3(.024,.024,.012), Vector3(.18,.275,side*.085), Color.BLACK, false, duck)
+		add_child(duck, true)
 	# Boardwalk joins both ferry approaches along the sheltered bank.
 	var promenade_length: float = FERRY_LANDINGS[1] - FERRY_LANDINGS[0] - 2.0
 	var promenade_midpoint: float = (FERRY_LANDINGS[0] + FERRY_LANDINGS[1]) * .5
