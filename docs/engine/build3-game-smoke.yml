@@ -1,0 +1,116 @@
+name: Build3 private native game smoke
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: yeager/harbortownrollabout
+          ref: cc3c109eeba28702a123284b400a28947995a4a3
+      - name: Fetch and verify exact private engine artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = cc3c109eeba28702a123284b400a28947995a4a3
+          mkdir -p "$RUNNER_TEMP/build3"
+          gh run download 50920468230 -R yeager/godot-ng -n harbortown-engine-packages -D "$RUNNER_TEMP/build3"
+          printf 'f064470a5b5113c5216d1bddf750b1db48ecf199a83eb4d011d9c4c122049865  %s\n' "$RUNNER_TEMP/build3/engine-build.json" | sha256sum -c -
+          (cd "$RUNNER_TEMP/build3" && sha256sum -c SHA256SUMS)
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'build3'
+          m=json.loads((root/'engine-build.json').read_text())
+          assert m['source_revision']=='549a22becb2378d25635121b7223907e72d05ad7'
+          assert m['template_version']=='4.8.stable_harbortown3'
+          for name,meta in m['assets'].items():
+              p=root/name
+              assert p.stat().st_size==meta['size']
+              assert hashlib.sha256(p.read_bytes()).hexdigest()==meta['sha256']
+          m['tag']='harbortown-4.8-stable-3'  # local installer identity; no tag is created
+          (root/'private-lock.json').write_text(json.dumps(m))
+          PY
+          python3 tools/install_godot_engine.py --asset-dir "$RUNNER_TEMP/build3" --lock "$RUNNER_TEMP/build3/private-lock.json" --engine-root "$RUNNER_TEMP/engine" --bin-dir "$RUNNER_TEMP/bin" --template-root "$RUNNER_TEMP/import/data/godot/export_templates" --command-name godot
+          "$RUNNER_TEMP/bin/godot" --version | grep -F '4.8.stable_harbortown3.harbortown.549a22bec'
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          echo "GODOT_EXPORT_TEMPLATES=$RUNNER_TEMP/import/data/godot/export_templates/4.8.stable_harbortown3" >> "$GITHUB_ENV"
+      - name: Import and export exact game
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$RUNNER_TEMP/import/data" XDG_CONFIG_HOME="$RUNNER_TEMP/import/config" XDG_CACHE_HOME="$RUNNER_TEMP/import/cache"
+          mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME" export/{linux,windows,mac}
+          godot --headless --editor --import
+          godot --headless --export-release Linux export/linux/harbortown
+          godot --headless --export-release Windows export/windows/harbortown.exe
+          godot --headless --export-release macOS export/mac/harbortown.zip
+          python3 tools/stage_dlss_runtime.py --templates "$GODOT_EXPORT_TEMPLATES" --exports export
+          python3 tools/stage_windows_runtime.py --templates "$GODOT_EXPORT_TEMPLATES" --export-dir export/windows
+          for arch in arm64 x86_64; do
+            unzip -p "$GODOT_EXPORT_TEMPLATES/macos.zip" "macos_template.app/Contents/MacOS/godot_macos_release.$arch" > "export/mac/godot-$arch"
+          done
+          export/linux/harbortown --version | grep -F '4.8.stable_harbortown3.harbortown.549a22bec'
+          (cd export/linux && ./harbortown --headless -- --check-startup) > "$RUNNER_TEMP/linux-startup.log" 2>&1
+          grep -Fx 'Harbortown main menu ready.' "$RUNNER_TEMP/linux-startup.log"
+          grep -Fx 'Harbortown speedometer needle ready.' "$RUNNER_TEMP/linux-startup.log"
+          ! grep -Eq '^(SCRIPT )?ERROR:|ObjectDB .*leaked at exit' "$RUNNER_TEMP/linux-startup.log"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: build3-game-exports
+          path: export/
+          retention-days: 2
+  native:
+    needs: export
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, macos-15-intel, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: yeager/harbortownrollabout
+          ref: cc3c109eeba28702a123284b400a28947995a4a3
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: build3-game-exports
+          path: export
+      - name: Native Windows startup
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $version = & (Resolve-Path 'export/windows/harbortown.exe') --version
+          if ($version -notmatch '4[.]8[.]stable_harbortown3[.]harbortown[.]549a22bec') { throw "Wrong Windows engine: $version" }
+          $log = Join-Path $env:RUNNER_TEMP 'build3-windows-startup.log'
+          $p = Start-Process (Resolve-Path 'export/windows/harbortown.exe') -ArgumentList "--headless --log-file `"$log`" -- --check-startup" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Windows exit $($p.ExitCode)" }
+          if (!(Select-String -LiteralPath $log -SimpleMatch 'Harbortown main menu ready.')) { throw 'Menu not ready' }
+          if (!(Select-String -LiteralPath $log -SimpleMatch 'Harbortown speedometer needle ready.')) { throw 'Needle not ready' }
+          if (Select-String -LiteralPath $log -Pattern '^(SCRIPT )?ERROR:|ObjectDB .*leaked at exit') { throw 'Godot error' }
+      - name: Native macOS architecture startup
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          arch=$(uname -m)
+          mkdir -p "$RUNNER_TEMP/app"
+          ditto -x -k export/mac/harbortown.zip "$RUNNER_TEMP/app"
+          python3 packaging/macos/name_app.py "$RUNNER_TEMP/app"
+          app="$RUNNER_TEMP/app/Harbortown Rollabout.app"
+          test -d "$app"
+          install -m 755 "export/mac/godot-$arch" "$app/Contents/MacOS/harbortown"
+          test "$(lipo -archs "$app/Contents/MacOS/harbortown")" = "$arch"
+          codesign --force --deep --sign - "$app"
+          "$app/Contents/MacOS/harbortown" --version | grep -F '4.8.stable_harbortown3.harbortown.549a22bec'
+          "$app/Contents/MacOS/harbortown" --headless -- --check-startup > "$RUNNER_TEMP/mac-startup.log" 2>&1
+          grep -Fx 'Harbortown main menu ready.' "$RUNNER_TEMP/mac-startup.log"
+          grep -Fx 'Harbortown speedometer needle ready.' "$RUNNER_TEMP/mac-startup.log"
+          ! grep -Eq '^(SCRIPT )?ERROR:|ObjectDB .*leaked at exit' "$RUNNER_TEMP/mac-startup.log"
