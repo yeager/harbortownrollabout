@@ -80,3 +80,9 @@ The second comparison used eight separate launches in ABBA BAAB order. Only the 
 | Median viewport GPU | 13.31 | 12.01 | −9.75% | −14.34% | −6.89% |
 
 Viewport GPU time improved across both groups. Frame pacing varied, especially on the last leg. The test does not establish a general FPS improvement, Windows performance or the cost of the full fitted fleet.
+
+## Small convertible mesh trial
+
+The paired vacuum truck result did not carry over to card 15. The candidate kept all 56,855 triangles and saved 360,036 bytes. The simulated 16-entry FIFO vertex count fell from 84,859 to 50,496. The glass, maps and bounding box stayed the same. All 22 static captures matched, including the thumbnail sizes. With the car moving, 15–22 pixels differed by more than 16 channel levels per capture. The difference repeated across all four pairs.
+
+Eight pinned Linux launches used the same six-second protocol with the convertible selected, before changing the plate. The car travelled 9.91 m from its own start. Median elapsed time increased from 43.04 to 44.47 ms and p95 from 57.91 to 59.29 ms. Median GPU time fell from 17.46 to 16.86 ms. The two sets of four disagreed on frame time (+9.60% and −8.11%). Keep the original mesh layout and limit changes to the duplicate registration.

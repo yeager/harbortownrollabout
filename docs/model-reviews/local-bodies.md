@@ -1700,3 +1700,11 @@ Seven CPU silhouettes matched. The paint pass preserved 1,902,844 protected texe
 The [four-axle model](#four-axle-road-integration) retains all 112 nodes, 83 instanced surfaces and 150,312 visible-mesh triangles before LOD selection. Reusing identical meshes reduced the stored mesh count from 79 to 32. The inventory counts each resource once. Exact vertex attribute reuse and [meshoptimizer](https://github.com/zeux/meshoptimizer) index ordering took stored vertices from 164,259 to 100,496. Glass and lamp faces retain their order. The file dropped from 17,276,432 to 16,930,324 bytes. Khronos reported zero errors and warnings.
 
 All named transforms and textures remain intact. The conservative bounds matched in 106 boom and 96 hatch poses with fixed rams. Both Linux engines passed the drain mission, including wheel contact on the bridge, lowering the hose, drying the drain, returning after rain and restoring saved state. [Radeon trials](../test-reviews/fitted-road-20270102.md#vacuum-truck-vertex-reuse) show why the less aggressive version was selected. The appearance score stays at 68.
+
+## Convertible registration
+
+The [A-tractor](#farm-pickup-bed) and the [small convertible](#roadster-canvas-and-two-door-trim) both showed HBR 740. The A-tractor retains it. The convertible now reads HBR 407 at both ends. Only the horizontal positions of 72 digit vertices changed. The 74 mm character spacing, plate supports, glass, wheel positions, shading and body bounds stay in place. The GLB retains 56,855 triangles. Khronos found zero errors or warnings. The mixed front and rear styling still limits likeness, so the score stays at 66.
+
+[Front and rear comparison](../verification/roadster-registration.jpg) · [Rejected mesh trial](../test-reviews/fitted-road-20270102.md#small-convertible-mesh-trial)
+
+The pinned Linux renderer captured 22 comparison images, including eight signal states, four street views and their thumbnail versions. The side and cabin views matched exactly. In seven moving frames all differences fit inside the rear digits, at most 14 × 5 pixels per frame. The new gallery portrait shows the front plate at the filling station. Both 26443087b and 84f437b4b verified the 106 files and drove the convertible and A-tractor with their final portraits.

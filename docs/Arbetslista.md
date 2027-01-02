@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Differentiate the convertible registration](model-reviews/local-bodies.md#convertible-registration). Keep the original mesh order after eight driving trials and check both ends against the A-tractor.
 - [x] [Reuse vacuum truck mesh data](test-reviews/fitted-road-20270102.md#vacuum-truck-vertex-reuse) after comparing eight runs. Keep separate hose hardware to avoid a dark seam.
 - [x] [Refine the A-tractor bed and reflector](model-reviews/local-bodies.md#farm-pickup-bed) and verify both plates and lamp states.
 - [x] [Restore levels of detail on Lotten's merged fittings](test-reviews/lotten-static-batch-amd-20261220.md#levels-of-detail-2027-01-02). Ferry views draw 36,000 to 84,000 fewer primitives.
