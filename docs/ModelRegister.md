@@ -367,7 +367,7 @@ See [optional fleet scores](model-reviews/local-bodies.md#visual-review).
 | [rtea.glb](<../vehicle_bodies/rtea.glb>) | 56,937 | 4 | 3 |
 | [silverm.glb](<../vehicle_bodies/silverm.glb>) | 48,418 | 3 | 3 |
 | [slate.glb](<../vehicle_bodies/slate.glb>) | 49,076 | 3 | 4 |
-| [sleeper.glb](<../vehicle_bodies/sleeper.glb>) | 54,607 | 3 | 3 |
+| [sleeper.glb](<../vehicle_bodies/sleeper.glb>) | 54,823 | 3 | 3 |
 | [steel.glb](<../vehicle_bodies/steel.glb>) | 45,310 | 3 | 3 |
 | [stripes.glb](<../vehicle_bodies/stripes.glb>) | 49,055 | 2 | 3 |
 | [sun.glb](<../vehicle_bodies/sun.glb>) | 50,122 | 3 | 4 |

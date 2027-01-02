@@ -43,7 +43,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | [trail](#classic-crossover) | 79 | 72 | 80 | 69 | 75 | 84 | 69 | Rebuilt cabin and wheel wells. Improve mirror edges, wipers and small markings. |
 | [midsize](#midsize-pickup) | 79 | 73 | 80 | 68 | 76 | 84 | 68 | Working instrument cluster, steering and lamps. Refine the door highlights, mirror glass and wheels. |
-| [sleeper](#sleeper-tractor) | 77 | 68 | 72 | 66 | 72 | 82 | 66 | Working cab and trailer lights. Refine the grille, mirror glass and service connections. |
+| [sleeper](#sleeper-tractor) | 77 | 71 | 72 | 66 | 72 | 84 | 66 | [Moving gauges and seated fittings](#sleeper-instruments-and-supports). Refine the grille, mirror glass and service connections. |
 | [cart](#electric-golf-cart) | 78 | 71 | 72 | 68 | 73 | 82 | 68 | [Paired mirrors](#golf-cart-mirrors) and steering controls. Refine the moulded dash and dark roof lining. |
 | [steel](#stainless-coupe) | 80 | 70 | 74 | 66 | 77 | 83 | 66 | New cabin, glazing, radial wheels and light circuits. Smooth the sill reflections and refine the dashboard. |
 | [museum_mustang](#tripo-aircraft) | 82 | 76 | 75 | 69 | 73 | 82 | 69 | The scoop, spinner and exhausts read clearly. Refine the lettering and reflective skin. |
@@ -1684,6 +1684,18 @@ Compared cab surfaces with the [white LT625 reference](https://www.maximinc.com/
 Khronos validation returned zero errors and warnings. Blender 5.3.1 now reports only the 6,647 untextured triangles for this UV check. All 45 exact position duplicates identified in the earlier audit have opposite winding and were kept. The five possible coplanar overlaps and three suspected detached groups are separate findings and remain open.
 
 On Linux Radeon Compatibility, Godot NG 26443087b read zero collapsed exterior triangles. Across twelve matched 960 × 760 views eight matched exactly and four differed by one channel level at most, affecting 25 pixels in total. The fitted cab scenario checked shared parking geometry, lamps, both drivers and articulation. On 84f437b4b the fitted gallery started, steered, braked and reversed the truck. Keep the existing rating until visible detail improves.
+
+### Sleeper instruments and supports
+
+Compared the [LT625 instrument panel](https://www.soarr.com/for-sale/trucks/specs/16384513/2026-International-LT625) with the two prominent round dials in the fitted cab. The game simplifies the readouts to engine load and measured speed from 0 to 120 km/h. Both needles had a 2 mm air gap and sat 10 mm off centre. Tapered needles now turn through 248° on [Bob spindles](../../tools/sleeper_pivot.pipe) centred on the printed scales. The driven cab rotates the pointer vertices in its existing lining surface. The parked copy shares the geometry but drops the live material.
+
+[Before and at rest above, two driving inputs below](../verification/sleeper-gauges.png). Pinned Linux Radeon Compatibility at 960 × 760. The gallery and instrument tests exercised independent responses, reverse speed and the upper limit. The pictures use controlled inputs for repeatability.
+
+The other detached group was the left wheel liner. [Folded supports](../../tools/sleeper_support.pipe) connect both liner crowns to the shell. Bob 1.3.1 validated both parts as watertight. Recessed the inner roof corner by 2 mm and separated the grille fold by 0.6 mm. Added 216 triangles, keeping three surfaces and all existing maps. The fitted GLB is 5,368,016 bytes.
+
+Blender 5.3.1 game QA found no remaining detached groups or overlapping same-facing pairs. It still reports 6,863 untextured triangles as missing UV area, duplicate vertices, possible back-to-back contacts and the cab-only ground offset. Godot checked all 47,960 textured triangles. Khronos validation returned zero errors and warnings. Checked 12 fixed views and four close-ups. The wheel and grille close-ups matched exactly. The cab scenario passed on Linux 26443087b and 84f437b4b, and the latter drove the fitted choice from the gallery. No FPS gain claimed.
+
+Detail rises from 68 to 71 and integration from 82 to 84. Material remains 66, limiting the overall score. The glass, grille and unlabelled dial scales still need refinement.
 
 ## Midsize pickup
 

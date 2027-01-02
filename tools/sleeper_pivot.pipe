@@ -1,0 +1,2 @@
+# Gauge spindle and stepped retaining cap, axis along Z.
+Pivot=revolve([(0,0),(.002,0),(.002,.007),(.004,.007),(.004,.008),(.003,.009),(0,.009)],segs=8)

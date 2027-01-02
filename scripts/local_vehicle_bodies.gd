@@ -192,6 +192,8 @@ var patrol_wheels: Array[Dictionary] = []
 var selected := {}
 var alternatives := {}
 var shell: Node3D
+var sleeper_dials: ShaderMaterial
+var sleeper_input := Vector2.ZERO
 var trail_cluster: Node3D
 var trail_speed: MeshInstance3D
 var trail_revs: MeshInstance3D
@@ -332,6 +334,8 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	seat_back = 0.0
 	lens_finishes.clear()
 	shell = null
+	sleeper_dials = null
+	sleeper_input = Vector2.ZERO
 	trail_cluster = null
 	trail_speed = null
 	trail_revs = null
@@ -1477,6 +1481,8 @@ func update(game) -> void:
 		return
 	if trail_cluster:
 		_update_trail_cluster(game)
+	if sleeper_dials:
+		Sleeper.update_dials(game, self)
 	# These cabs keep the same glazing and controls in both views.
 	var exterior: bool = not game.cockpit_view or shell.get_meta("body_key") in ["cart", "trail", "midsize", Sleeper.KEY]
 	# Older local downloads still include a fixed ladder.

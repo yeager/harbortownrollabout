@@ -5,7 +5,8 @@
 - [x] [Group parked materials during budgeted reads](test-reviews/distant-parked-fleet.md#material-grouping-under-the-read-budget). Verify alternating paint, 815 surface hashes and an unobstructed approach to the ladder truck.
 - [ ] Profile the first minute of parked fleet preparation on an idle system. Isolate GPU read stalls and repeat on the RTX 5070 Ti when available.
 - [x] [Repair the 55 collapsed exterior UV triangles on the sleeper](model-reviews/local-bodies.md#sleeper-exterior-uv-repair). Check the exported mesh, 12 paired views, cab and gallery drive.
-- [ ] [Review suspected Blender contact and overlap problems](test-reviews/ladder-station.md#blender-geometry-audit) on the ladder truck and sleeper tractor.
+- [x] [Seat the sleeper cab fittings and animate its two gauges](model-reviews/local-bodies.md#sleeper-instruments-and-supports). Recheck the exported model, parked isolation and both drivers.
+- [ ] [Review the remaining ladder truck attachment reports](test-reviews/ladder-station.md#blender-geometry-audit) and inspect raised and stowed positions.
 - [x] [Reuse bridge tyre samples](test-reviews/bridge-tyre-samples.md). Verify wheel reset, 23,136 matching poses and 24 matching views. Mean bridge placement cost fell 4.8–5.3% on Linux.
 - [x] [Compact 23 fitted vehicle files](test-reviews/fitted-road-20270102.md#compact-triangle-indices). Verify identical mesh arrays and 69 rendered pairs, then drive all affected choices.
 - [x] [Rebuild the golf cart mirrors](model-reviews/local-bodies.md#golf-cart-mirrors) and keep the steering wheel visible with the fourth material. Drive the cart and [orange Compact crossover](model-reviews/local-bodies.md#classic-crossover) on both Linux builds.

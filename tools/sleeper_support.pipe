@@ -1,0 +1,3 @@
+# Folded steel arch support in metres. The foot lands on the liner crown.
+_profile=[(-.044,.0025),(-.012,0),(.012,.132),(.044,.132),(.044,.136),(.009,.136),(-.015,.004),(-.044,.0065)]
+Support=extrude2d(_profile,-.022,.022)

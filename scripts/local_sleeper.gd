@@ -31,6 +31,14 @@ static func _mount(host: Node3D, body: Node3D, fleet = null) -> ShaderMaterial:
 	coating.set_shader_parameter("front_beam", 0.0)
 	coating.set_shader_parameter("lamps", Vector4.ZERO)
 	panel.set_surface_override_material(0, coating)
+	if fleet:
+		fleet.sleeper_dials = ShaderMaterial.new()
+		fleet.sleeper_dials.shader = preload("res://scripts/sleeper_dials.gdshader")
+		fleet.sleeper_dials.set_shader_parameter("dial_turn", Vector2.ZERO)
+		panel.set_surface_override_material(2, fleet.sleeper_dials)
+	else:
+		# A first exit duplicates the driven mesh with its material overrides.
+		panel.set_surface_override_material(2, null)
 	for pod: MeshInstance3D in hitch.find_children("Trailer tail lamps*", "MeshInstance3D", true, false):
 		var lens := ShaderMaterial.new()
 		lens.shader = preload("res://scripts/sleeper_tail.gdshader")
@@ -49,6 +57,15 @@ static func _mount(host: Node3D, body: Node3D, fleet = null) -> ShaderMaterial:
 		if fleet:
 			fleet._retire_geometry(part)
 	return coating
+
+
+static func update_dials(game, fleet) -> void:
+	# Engine load on the left, measured road speed up to 120 km/h on the right.
+	var kmh := absf(game._current_measured_speed(game.ambulance)) * 3.6
+	var reading := Vector2(clampf(game.road_engine_load, 0., 1.), minf(kmh / 120., 1.))
+	if reading != fleet.sleeper_input:
+		fleet.sleeper_input = reading
+		fleet.sleeper_dials.set_shader_parameter("dial_turn", reading * deg_to_rad(248.))
 
 
 static func fit(game, fleet, body: Node3D) -> void:

@@ -35,6 +35,7 @@ func run() -> void:
 			game._set_parked_pose(index, bay.transform)
 			var idle := bay.get_node("Parked exterior").find_child("Sleeper tractor", true, false) as MeshInstance3D
 			assert(idle and idle.mesh == panel.mesh)
+			check_sleeper_dials(game, panel, idle)
 			var transform: Transform3D = game.ambulance.global_transform.affine_inverse() * panel.global_transform
 			assert(transform.is_equal_approx(bay.global_transform.affine_inverse() * idle.global_transform))
 			var finish := idle.get_active_material(0) as ShaderMaterial
@@ -195,6 +196,28 @@ func check_sleeper_clearance(game, panel: MeshInstance3D) -> void:
 				assert(axis.dot(pose * box.get_endpoint(i)) > rear + .005,
 					"Cab clearance at %d degrees fails for %s" % [angle, part.name])
 	game.semitrailer.reset(saved)
+
+
+func check_sleeper_dials(game, panel: MeshInstance3D, parked: MeshInstance3D) -> void:
+	var fleet = game.local_bodies
+	var dials := panel.get_surface_override_material(2) as ShaderMaterial
+	assert(dials and dials == fleet.sleeper_dials)
+	assert(not parked.get_surface_override_material(2))
+	var actor = game.speedometer_actor
+	var speed: float = game.measured_speed
+	var load_before: float = game.road_engine_load
+	game.speedometer_actor = game.ambulance
+	for sample in [Vector3(0, 0, 0), Vector3(60, .25, .5), Vector3(-30, 0, .25), Vector3(140, 1, 1)]:
+		game.measured_speed = sample.x / 3.6
+		game.road_engine_load = sample.y
+		fleet.update(game)
+		var turn: Vector2 = dials.get_shader_parameter("dial_turn")
+		assert(turn.is_equal_approx(Vector2(sample.y, sample.z) * deg_to_rad(248.)))
+	game.speedometer_actor = actor
+	game.measured_speed = speed
+	game.road_engine_load = load_before
+	fleet.update(game)
+	print("PASS Sleeper load and road speed, reverse and parked isolation")
 
 
 func check_sleeper_lamps(game) -> void:
