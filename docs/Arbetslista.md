@@ -9,7 +9,7 @@
 - [x] [Seat the sleeper cab fittings and animate its two gauges](model-reviews/local-bodies.md#sleeper-instruments-and-supports). Recheck the exported model, parked isolation and both drivers.
 - [x] [Calibrate the sleeper scales](model-reviews/local-bodies.md#sleeper-scales) and compare driven and parked states.
 - [x] [Keep both sleeper instruments in frame](model-reviews/local-bodies.md#sleeper-driver-view) for both drivers and fix the opening keyboard guide timeout.
-- [ ] [Review the remaining ladder truck attachment reports](test-reviews/ladder-station.md#blender-geometry-audit) and inspect raised and stowed positions.
+- [x] [Resolved all 11 ladder truck attachment reports](model-reviews/north-fleet.md#ladder-truck-attachment-review) and verified the 112 plate with the basket raised and stowed.
 - [x] [Reuse bridge tyre samples](test-reviews/bridge-tyre-samples.md). Verify wheel reset, 23,136 matching poses and 24 matching views. Mean bridge placement cost fell 4.8–5.3% on Linux.
 - [x] [Compact 23 fitted vehicle files](test-reviews/fitted-road-20270102.md#compact-triangle-indices). Verify identical mesh arrays and 69 rendered pairs, then drive all affected choices.
 - [x] [Rebuild the golf cart mirrors](model-reviews/local-bodies.md#golf-cart-mirrors) and keep the steering wheel visible with the fourth material. Drive the cart and [orange Compact crossover](model-reviews/local-bodies.md#classic-crossover) on both Linux builds.

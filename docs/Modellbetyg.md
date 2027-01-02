@@ -56,7 +56,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Gullwing coupe | 65 | 65 | 65 | 60 | 60 | 70 | **60/100** | 40 | [Road ID 33](model-reviews/civic-fleet.md) |
 | Asphalt paver | 75 | 80 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Hopper wear](model-reviews/civic-fleet.md#asphalt-paver-hopper) |
 | Concrete mixer | 70 | 65 | 70 | 60 | 60 | 75 | **60/100** | 40 | [Projectors](model-reviews/civic-fleet.md#cab-grilles-and-mixer-projectors) |
-| Ladder truck | 70 | 70 | 75 | 60 | 60 | 70 | **60/100** | 40 | [Ladder finishes](model-reviews/north-fleet.md#ladder-truck-finishes) |
+| Ladder truck | 70 | 75 | 75 | 60 | 60 | 70 | **60/100** | 40 | [Ladder attachments](model-reviews/north-fleet.md#ladder-truck-attachment-review) |
 | Road marking truck | 65 | 70 | 65 | 60 | 60 | 60 | **60/100** | 40 | [Gauge wheel](model-reviews/north-fleet.md#spray-carriage-gauge-wheel), [Spray guns](model-reviews/north-fleet.md#spray-guns), [grille](model-reviews/north-fleet.md#marking-truck-grille), [generator vents](model-reviews/north-fleet.md#slim-generator-hoods) and [bead dispensers](model-reviews/north-fleet.md#rear-bead-dispensers) |
 | Vacuum truck | 70 | 60 | 65 | 60 | 60 | 60 | **60/100** | 40 | [Satin tank paint](model-reviews/north-fleet.md#satin-tank-paint) |
 | Timber truck | 70 | 60 | 70 | 60 | 60 | 70 | **60/100** | 40 | [Timber drying checks](model-reviews/north-fleet.md#timber-drying-checks) |

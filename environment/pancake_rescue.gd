@@ -12,7 +12,7 @@ const PLATE := Vector3(-39, .25, 41.15)
 const RADIUS := 3.2
 const PIVOT := Vector3(0, 3.18, -2.72)
 const LADDER_PARTS := ["Main ladder chord", "Ladder web", "Nested ladder rail", "Ladder section guide", "Ladder rung"]
-const BASKET_PARTS := ["Rescue basket", "Basket"]
+const BASKET_PARTS := ["Rescue basket", "Basket", "Unit designation"]
 enum Stage { OFF, WAITING, RAISING, READY, FLIPPING, LOWERING, DONE }
 
 var stage := Stage.OFF

@@ -183,6 +183,26 @@ func check_ladder_exterior(game, deployed: bool) -> void:
 		total += sources.size()
 	if articulated and not model.has_meta(&"ladder_structure_candidate"):
 		assert(groups.size() == 2 and total == 62)
+	var panel := model.find_child("Rescue basket front panel", true, false) as MeshInstance3D
+	var plate := model.find_child("Basket designation plate", true, false) as MeshInstance3D
+	var number := model.find_child("Unit designation", true, false) as MeshInstance3D
+	assert(plate and number)
+	var text_box := (plate.global_transform.affine_inverse() * number.global_transform) * number.get_aabb()
+	assert(absf(text_box.position.z - plate.get_aabb().end.z) < .002)
+	assert(absf(text_box.get_center().x) < .01 and absf(text_box.get_center().y) < .02)
+	if articulated or deployed:
+		assert(number.is_visible_in_tree() and (number.layers & game.camera.cull_mask) != 0)
+	if deployed:
+		assert(job.level_basket.is_ancestor_of(number))
+	var markings := model.find_children("Rescue basket hazard markings*", "MeshInstance3D", true, false)
+	assert(panel and markings.size() == 2)
+	for mark: MeshInstance3D in markings:
+		var local := panel.global_transform.affine_inverse() * mark.global_transform
+		var stripe := local * mark.get_aabb()
+		var front := panel.get_aabb().end.z
+		assert(stripe.position.z <= front and stripe.end.z > front, "Basket stripes must seat on the panel")
+		if deployed:
+			assert(job.level_basket.is_ancestor_of(mark))
 	for pattern in ["Ladder rung*", "Rescue basket floor"]:
 		var part: GeometryInstance3D = model.find_child(pattern, true, false)
 		assert(part and ((part.layers & game.camera.cull_mask) != 0) == (articulated or deployed))

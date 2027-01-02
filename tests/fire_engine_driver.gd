@@ -694,6 +694,14 @@ func check_ladder_driving_clearance(game, station: Node3D) -> bool:
 		if not rim or not rim.has_node("Rim inflation valve"):
 			printerr("Each ladder truck valve must follow its rotating wheel disc")
 			return false
+		var drum := wheel.find_child("Rim bead lip*", false, false) as MeshInstance3D
+		if not drum:
+			printerr("Missing the rotating ladder truck drum")
+			return false
+		var span: AABB = (wheel.global_transform.affine_inverse() * drum.global_transform) * drum.get_aabb()
+		if span.position.x > -.08 or span.end.x < .08:
+			printerr("The drum must reach inboard to the axle and outboard to the rim")
+			return false
 		wheel_angles.append(wheel.rotation.x)
 	game.gentle_driving = true
 	var start := station.to_local(truck.global_position)

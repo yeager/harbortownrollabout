@@ -221,7 +221,7 @@
 | [hooklift_truck.glb](<../vehicles/hooklift_truck.glb>) | 52,968 | 23 | 0 |
 | [ice_cream_van.glb](<../vehicles/ice_cream_van.glb>) | 86,688 | 25 | 0 |
 | [ice_resurfacer.glb](<../vehicles/ice_resurfacer.glb>) | 16,716 | 1 | 1 |
-| [ladder_truck.glb](<../vehicles/ladder_truck.glb>) | 92,426 | 17 | 0 |
+| [ladder_truck.glb](<../vehicles/ladder_truck.glb>) | 93,630 | 17 | 0 |
 | [lotten.glb](<../vehicles/lotten.glb>) | 80,598 | 17 | 0 |
 | [lotten_lifebuoy.obj](<../vehicles/lotten_lifebuoy.obj>) | 720 | — | — |
 | [luxury_suv.glb](<../vehicles/luxury_suv.glb>) | 90,510 | 41 | 0 |
