@@ -1,6 +1,6 @@
 # Runtime mesh source register
 
-360 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
+361 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
 
 ## Characters (32)
 
@@ -39,7 +39,7 @@
 | [UpperSleeve.obj](<../characters/UpperSleeve.obj>) | 768 | — | — |
 | [commuter.glb](<../characters/commuter.glb>) | 24,472 | 1 | 3 |
 
-## Environment (116)
+## Environment (117)
 
 | Source | Triangles | Materials | Images |
 | --- | ---: | ---: | ---: |
@@ -59,6 +59,7 @@
 | [bus_handgrip.glb](<../environment/bus_handgrip.glb>) | 744 | 2 | 0 |
 | [bus_request.glb](<../environment/bus_request.glb>) | 1,136 | 4 | 0 |
 | [cafe_setting.glb](<../environment/cafe_setting.glb>) | 908 | 3 | 0 |
+| [cafe_tray.glb](<../environment/cafe_tray.glb>) | 236 | 1 | 0 |
 | [cake_bow.glb](<../environment/cake_bow.glb>) | 1,228 | 1 | 0 |
 | [cake_candles.glb](<../environment/cake_candles.glb>) | 360 | 6 | 0 |
 | [cake_raspberries.glb](<../environment/cake_raspberries.glb>) | 432 | 1 | 0 |

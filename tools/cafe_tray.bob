@@ -1,0 +1,4 @@
+# Cafe quarter sheet in metres. The inside floor is 2 mm above the worktop.
+def rounded(w,d,h,z,r) = box(w,d,h,at=(0,0,z)) | bevel(vertical,r,4)
+def pan() = rounded(.326,.228,.018,.009,.014) + rounded(.332,.234,.004,.018,.017)
+Tray = (pan() - rounded(.322,.224,.024,.014,.012)) | mat("Brushed aluminium",color=(.54,.56,.58),metallic=.7,roughness=.38)

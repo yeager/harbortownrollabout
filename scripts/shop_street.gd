@@ -168,7 +168,7 @@ func _ready() -> void:
 		elif i == 4:
 			_grocery(x)
 		elif i == 0:
-			_display_cinnamon_buns(Vector3(x-1.3,1.09,47.55))
+			_display_cinnamon_buns(Vector3(x - 1.3, 1.07, 47.55))
 
 		elif i == 2:
 			_pizzeria(x)
@@ -223,35 +223,108 @@ func _display_pizza(center: Vector3, recipe: int) -> void:
 	pizza.add_child(surface)
 
 func _display_cinnamon_buns(center: Vector3) -> void:
-	part("Bakery tray",center,Vector3(1.35,.035,.76),Color("#605859"))
-	var dough := SphereMesh.new()
-	dough.radius=.155
-	dough.height=.14
-	dough.radial_segments=24
-	dough.rings=10
-	dough.material=get_parent()._material(Color("#c98040"),.78)
-	var swirl := SurfaceTool.new()
-	swirl.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
-	swirl.set_material(get_parent()._material(Color("#744023"),.86))
-	for step in 49:
-		var t := step/48.0
-		var angle := t*TAU*2.25
-		for edge in [-.007,.007]:
-			var r := .014+.122*t+float(edge)
-			var height := .07*sqrt(1.0-pow(r/.155,2))+.002
-			swirl.set_normal(Vector3.UP)
-			swirl.add_vertex(Vector3(r*cos(angle),height,r*sin(angle)))
-	var filling := swirl.commit()
-	for row in 2:
-		for column in 3:
-			var bun := MeshInstance3D.new()
-			bun.mesh=dough
-			bun.position=center+Vector3((column-1)*.39,.072,(row-.5)*.34)
-			bun.rotation.y=(row*3+column)*1.17
-			add_child(bun)
-			var spiral := MeshInstance3D.new()
-			spiral.mesh=filling
-			bun.add_child(spiral)
+	var tray := preload("res://environment/cafe_tray.glb").instantiate() as Node3D
+	tray.name = "Bakery tray"
+	tray.position = center
+	add_child(tray)
+	var finish := StandardMaterial3D.new()
+	finish.vertex_color_use_as_albedo = true
+	finish.roughness = .68
+	var far := _bun_batch(center, finish, false)
+	var close := _bun_batch(center, finish, true)
+	far.visibility_range_begin = 4.0
+	far.visibility_range_begin_margin = .5
+	close.visibility_parent = close.get_path_to(far)
+
+func _bun_batch(center: Vector3, finish: Material, detailed: bool) -> MultiMeshInstance3D:
+	var rolls := MultiMesh.new()
+	rolls.transform_format = MultiMesh.TRANSFORM_3D
+	rolls.mesh = _bun_mesh(finish, detailed)
+	rolls.instance_count = 6
+	for i in 6:
+		rolls.set_instance_transform(i, bun_transform(i))
+	var batch := MultiMeshInstance3D.new()
+	batch.name = "Cinnamon rolls" if detailed else "Distant cinnamon rolls"
+	batch.position = center
+	batch.multimesh = rolls
+	add_child(batch)
+	return batch
+
+func bun_transform(i: int) -> Transform3D:
+	# Leave 10 mm between neighbours and rest on the 2 mm aluminium floor.
+	var offset := Vector3((i % 3 - 1) * .104, .002, (floori(i / 3.0) - .5) * .105)
+	return Transform3D(Basis(Vector3.UP, i * 1.17), offset)
+
+func _bun_mesh(finish: Material, detailed: bool) -> ArrayMesh:
+	var dough := SurfaceTool.new()
+	dough.begin(Mesh.PRIMITIVE_TRIANGLES)
+	dough.set_material(finish)
+	dough.set_color(Color("#df9143"))
+	dough.add_vertex(Vector3(0, .039, 0))
+	var sides := 24 if detailed else 10
+	var rings := 24 if detailed else 2
+	var sugar := PackedVector3Array()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 81
+	# Sweep outwards over the crown, then turn under the rim to a flat foot.
+	var rim := [Vector2(.046, .025), Vector2(.047, .016), Vector2(.043, .004), Vector2(.036, 0)]
+	for ring in range(1, rings + rim.size() + 1):
+		for j in sides:
+			var angle := TAU * j / sides
+			var radius: float
+			var height: float
+			var tint: Color
+			if ring <= rings:
+				var t := float(ring) / rings
+				radius = .044 * t
+				height = .039 - .009 * t * t
+				tint = Color("#d38332")
+				if detailed:
+					var wave := .5 + .5 * cos(TAU * t * 2.85 - angle + .2 * sin(angle * 3.0))
+					var crease := smoothstep(.60, .99, wave) * smoothstep(0, .12, t) * (1.0 - smoothstep(.91, 1, t))
+					height -= crease * .0035
+					tint = tint.lerp(Color("#702c12"), crease).lightened(.055 * rng.randf())
+					if ring % 3 == 0 and wave < .48 and rng.randf() < .29:
+						sugar.append(Vector3(radius * cos(angle), height, radius * sin(angle)))
+			else:
+				var section: Vector2 = rim[ring - rings - 1]
+				radius = section.x
+				height = section.y
+				tint = Color("#f0af58").lerp(Color("#ae5021"), absf(height - .013) * 42.0)
+			dough.set_color(tint)
+			dough.add_vertex(Vector3(radius * cos(angle), height, radius * sin(angle)))
+			var a := 1 + (ring - 1) * sides + j
+			var b := 1 + (ring - 1) * sides + (j + 1) % sides
+			dough.add_index(0 if ring == 1 else a - sides)
+			dough.add_index(a)
+			dough.add_index(b)
+			if ring > 1:
+				dough.add_index(a - sides)
+				dough.add_index(b)
+				dough.add_index(b - sides)
+	var base := 1 + (rings + rim.size()) * sides
+	dough.add_vertex(Vector3.ZERO)
+	for j in sides:
+		dough.add_index(base)
+		dough.add_index(base - sides + (j + 1) % sides)
+		dough.add_index(base - sides + j)
+	# Faceted sugar pearls straddle the crust and share its draw call.
+	dough.set_color(Color("#fff4d7"))
+	for point in sugar:
+		var axis := Vector3.RIGHT.rotated(Vector3.UP, rng.randf() * TAU)
+		var across := axis.cross(Vector3.UP)
+		for delta in [axis * .0017, across * .0011, -axis * .0017, -across * .0011, Vector3.UP * .0016, Vector3.DOWN * .0016]:
+			dough.add_vertex(point + delta)
+		for j in 4:
+			dough.add_index(base + 5)
+			dough.add_index(base + 1 + j)
+			dough.add_index(base + 1 + (j + 1) % 4)
+			dough.add_index(base + 6)
+			dough.add_index(base + 1 + (j + 1) % 4)
+			dough.add_index(base + 1 + j)
+		base += 6
+	dough.generate_normals()
+	return dough.commit()
 
 func set_large_text(enabled: bool) -> void:
 	var reading_theme := Theme.new()

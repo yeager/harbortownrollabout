@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Resize and batch the six café rolls](model-reviews/cafe-rolls.md). Check the rimmed tray, pearl sugar, both detail levels and shop interactions. The street view saves 11 draws with mixed frame times.
 - [x] [Verify native Wayland shutdown and compare two local Linux builds](test-reviews/wayland-shutdown.md). Repeat the station drive under stable CPU load before claiming an FPS gain.
 - [ ] [Inspect the six-wheel forestry attachment](model-reviews/forestry-harvester-20261226.md#six-wheel-forestry-candidate) when the GLB is available. Preserve the cutting job if the candidate is a log carrier.
 - [x] [Replace the solid tower reception block with a curved two-place counter](model-reviews/tower-lobby.md#curved-reception-counter). Verify the desk supports, staff clearance, five paired views and local rendering cost.

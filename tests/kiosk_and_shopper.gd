@@ -7,6 +7,7 @@ func check() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	var sign_shop = game.shops
+	_check_cafe_tray(sign_shop)
 	for shop in [0, 1, 4]:
 		var display: MultiMeshInstance3D = sign_shop.get_node("Display tins %d" % shop)
 		var tins := display.multimesh
@@ -279,3 +280,42 @@ func check() -> void:
 		return
 	print("Resumed at the sweet counter and re-entered the parked trike.")
 	game._finish_quit()
+
+func _check_cafe_tray(shops: Node3D) -> void:
+	var tray := shops.get_node("Bakery tray") as Node3D
+	var pan := tray.find_child("Tray", true, false) as MeshInstance3D
+	var counter := shops.get_node("Worktop") as MeshInstance3D
+	var top := counter.position.y + counter.get_aabb().end.y
+	assert(is_equal_approx(tray.position.y + pan.get_aabb().position.y, top))
+	assert(pan.get_aabb().size.is_equal_approx(Vector3(.332, .020, .234)))
+	var floor_vertices := 0
+	for vertex in pan.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		if absf(vertex.y - .002) < .00001:
+			floor_vertices += 1
+	assert(floor_vertices >= 4)
+	var close := shops.get_node("Cinnamon rolls") as MultiMeshInstance3D
+	var far := shops.get_node("Distant cinnamon rolls") as MultiMeshInstance3D
+	assert(close.get_node(close.visibility_parent) == far)
+	assert(far.visibility_range_begin == 4.0 and far.visibility_range_begin_margin == .5)
+	for batch in [close, far]:
+		var rolls: MultiMesh = batch.multimesh
+		assert(rolls.instance_count == 6 and rolls.mesh.get_surface_count() == 1)
+		var data := rolls.mesh.surface_get_arrays(0)
+		var triangles: int = data[Mesh.ARRAY_INDEX].size() / 3
+		assert(triangles <= (1700 if batch == close else 120))
+		var vertices: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+		var colors: PackedColorArray = data[Mesh.ARRAY_COLOR]
+		assert(colors.size() == vertices.size())
+		for i in 6:
+			var pose: Transform3D = shops.bun_transform(i)
+			# The dummy renderer does not store individual MultiMesh transforms.
+			if DisplayServer.get_name() != "headless":
+				assert(pose.is_equal_approx(rolls.get_instance_transform(i)))
+			for j in i:
+				assert(pose.origin.distance_to(shops.bun_transform(j).origin) > .094)
+			var bottom := INF
+			for vertex in vertices:
+				var p: Vector3 = batch.position - tray.position + pose * vertex
+				assert(absf(p.x) < .161 and absf(p.z) < .112)
+				bottom = minf(bottom, p.y)
+			assert(is_equal_approx(bottom, .002))
