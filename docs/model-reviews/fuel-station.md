@@ -373,3 +373,23 @@ The [Elopak Pure-Pak Classic](https://www.elopak.com/en-US/packaging-solutions/c
 [Fixed views and OpenCV differences](../verification/station-gable-cartons.jpg) show the original, revision and heatmap for a shelf close-up, day window, forecourt and night window. The first pass rounded the edges and compressed the fruit. The revision restores hard edges and gives the printed panel 77% of the taller profile. Shape and detail rise to 70 and likeness to 65. The ends still lack recessed folds. Colour and integration stay at 65. Uniform board finish away from the ink keeps materials and the provisional minimum at **60/100**.
 
 The headless and graphical pump scenarios passed in seven languages. Two Linux AMD Compatibility runs on NG 26443087b compared the meshes in opposite orders in a paused city at 960 × 760. After two warm-up blocks per view, each variant had four blocks of ten settling and forty measured frames. Day window, day forecourt, night window and night forecourt draws stayed at 965, 2190, 151 and 828 respectively. The grocery batch rose from 1,140 to 2,660 triangles. Night forecourt median block time went from 12.97 to 13.30 ms in one run and 14.13 to 12.95 ms in the other. No consistent frame rate gain or Windows result is established.
+
+## Sixteen-key terminals
+
+Compare the [outdoor keypad](https://www.verifone.com/en-uk/hardware-product/verifone-ux100) and [installation photographs](https://docs.verifone.com/device-installation-guides/installation-guides/device-installation-guides/engage-devices/ux1-3-4xx-series) with the [original and revised game captures](../verification/pump-function-keys.jpg). The right column now separates cancel, correction, information and confirmation from the twelve numeric and navigation positions. The original symbols avoid adding untranslated button text.
+
+The existing 180 × 160 mm area now holds 16 chamfered keys with a satin metal finish, 3 mm clipped corners and a 1.5 mm locator above 5. All eight pump faces share one surface and one mipmapped sheet. The close mesh has 360 triangles including the locator. A two-triangle version sits 1 mm ahead of the backing and uses the same sheet with printed gaps. The LCD, card opening and prices retain their own materials.
+
+The first check caught keys touching the membrane without seating into it. Bases now extend 0.5 mm into the rubber. The second caught redundant vertices on coplanar caps. Explicit face normals allow each cap to share its eight corners. The pump scenario checks the runtime vertices, print orientation, function colours, locator height, distant indices, backing clearance and all eight assemblies. Linux 26443087b and 84f437b4b passed with 24 nozzle prices in all seven languages.
+
+Two completed Linux 26443087b Radeon Compatibility launches used a paused daylight city, seed 74, 960 × 760, 52° camera, 55 m far plane, X3D cores and disabled VSync. Swap the shared mesh on all eight readers, keeping the camera target on the first keypad. Use ABBA BAAB and its reverse, eight settling frames then 36 frames of lateral motion per block. The percentages compare medians of four block means per condition. A preliminary run saved the images but stalled on exit and is excluded.
+
+| View | Frame time | Reverse | GPU time | Reverse | Scene primitives |
+|---|---:|---:|---:|---:|---:|
+| 0.36 m | −2.77% | −3.66% | −3.87% | −4.14% | +0.04% / −0.03% |
+| 2.8 m | +2.51% | +0.50% | +0.82% | +1.29% | −0.64% / −0.53% |
+| 11 m | −1.44% | −0.49% | +1.55% | +0.51% | −0.73% / −0.73% |
+
+At 11 m the scene used 1,888 fewer primitives in both orders with unchanged median draw counts. The changes do not demonstrate a general frame rate gain. The angled and opposite-face views show the locator and separate controls. Individual digits become hard to distinguish at street distance.
+
+Provisional **65/100**, up from 60. Shape 65, detail 75, colour 75, material 65, likeness 65 and integration 65. The housing is still rectangular and the screen lacks glass reflections. The terminal remains a non-interactive prop.

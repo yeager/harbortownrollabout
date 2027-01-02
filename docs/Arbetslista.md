@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit 16-key outdoor payment pads](model-reviews/fuel-station.md#sixteen-key-terminals) to all eight pump faces. Check both detail levels, the locator on 5 and all seven languages.
 - [x] [Differentiate the convertible registration](model-reviews/local-bodies.md#convertible-registration). Keep the original mesh order after eight driving trials and check both ends against the A-tractor.
 - [x] [Reuse vacuum truck mesh data](test-reviews/fitted-road-20270102.md#vacuum-truck-vertex-reuse) after comparing eight runs. Keep separate hose hardware to avoid a dark seam.
 - [x] [Refine the A-tractor bed and reflector](model-reviews/local-bodies.md#farm-pickup-bed) and verify both plates and lamp states.

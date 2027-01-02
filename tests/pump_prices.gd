@@ -457,7 +457,7 @@ func _check_keypads(game: Node3D) -> void:
 	var readers := game.find_children("Payment keys", "MeshInstance3D", true, false)
 	assert(readers.size() == 8)
 	var keys: Mesh = readers[0].mesh
-	assert(keys.get_surface_count() == 1 and keys.get_faces().size() == 120 * 3)
+	assert(keys.get_surface_count() == 1 and keys.get_faces().size() == 360 * 3)
 	assert(keys.surface_get_material(0).albedo_texture == preload("res://environment/pump_keys.svg"))
 	var display := readers[0].get_parent().get_node("Reader screen").mesh as QuadMesh
 	assert(display.size.is_equal_approx(Vector2(.17,.044)))
@@ -491,14 +491,35 @@ func _check_keypads(game: Node3D) -> void:
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 	var faces := {}
 	for i in vertices.size():
-		if normals[i].z > -.99:
+		if normals[i].z > -.99 or vertices[i].z > 0.0:
 			continue
 		var point := vertices[i]
 		var uv := coords[i]
 		assert(absf((.5 - uv.x) * .18 - point.x) < .0001)
 		assert(absf((.5 - uv.y) * .16 - point.y) < .0001)
-		var cell := Vector2i(uv * Vector2(3, 4))
+		var cell := Vector2i(uv * Vector2(4, 4))
 		faces[cell] = faces.get(cell, 0) + 1
 	for row in 4:
-		for column in 3:
-			assert(faces[Vector2i(column, row)] == 4)
+		for column in 4:
+			assert(faces[Vector2i(column, row)] == 8)
+	# The locator belongs on 5 in the second row, 1.5 mm above the key.
+	var tip := Vector3(.0115, .02, -.0075)
+	assert(vertices.has(tip) and is_equal_approx(keys.get_aabb().position.z, tip.z))
+	var sheet: Image = keys.surface_get_material(0).albedo_texture.get_image()
+	assert(sheet.has_mipmaps())
+	var cancel := sheet.get_pixel(576, 48)
+	var correct := sheet.get_pixel(576, 208)
+	var info := sheet.get_pixel(576, 368)
+	var confirm := sheet.get_pixel(576, 528)
+	assert(cancel.r > cancel.g and correct.g > correct.b and correct.r > correct.g)
+	assert(info.b > info.r and confirm.g > confirm.r)
+	# Decode the actual two-triangle LOD and check all four printed corners.
+	var lods: Array = RenderingServer.mesh_get_surface(keys.get_rid(), 0).lods
+	assert(lods.size() == 1)
+	var indices: PackedByteArray = lods[0].index_data
+	assert(indices.size() == 12 and vertices.size() < 65536)
+	var corners := [Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.ZERO, Vector2.ONE, Vector2.DOWN]
+	for i in 6:
+		var vertex := indices.decode_u16(i * 2)
+		assert(coords[vertex].is_equal_approx(corners[i]))
+		assert(is_equal_approx(vertices[vertex].z, .003))

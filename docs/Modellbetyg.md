@@ -223,7 +223,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Villa 18](model-reviews/villa-timber.md#sunlight-on-tile-rolls) | 65 | 65 | 70 | 65 | 60 | 65 | **60/100** |
 | [Venue](model-reviews/venue-whole-building-20261227.md#residential-window-lighting) | 70 | 70 | 70 | 65 | 65 | 70 | **65/100** |
 | [Fuel dispensers (four)](model-reviews/fuel-station.md#dispenser-cabinets) | 65 | 70 | 70 | 60 | 60 | 70 | **60/100** |
-| [Pump payment terminals (eight)](model-reviews/fuel-station.md#card-reader-display) | 65 | 70 | 70 | 60 | 60 | 65 | **60/100** |
+| [Pump payment terminals (eight)](model-reviews/fuel-station.md#sixteen-key-terminals) | 65 | 75 | 75 | 65 | 65 | 65 | **65/100** |
 | [Quay railings](model-reviews/quay-rail.md) | 70 | 75 | 65 | 65 | 60 | 70 | **60/100** |
 | [East quay mooring buoys](model-reviews/buoy-loops.md) | 75 | 70 | 70 | 65 | 65 | 75 | **65/100** |
 | [South quay bollards and ship lines](model-reviews/quay-bollard-eyes.md) | 75 | 70 | 70 | 65 | 65 | 75 | **65/100** |
