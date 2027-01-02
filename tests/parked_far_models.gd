@@ -160,6 +160,11 @@ func run() -> void:
 	await settle(fleet)
 	assert(not record.stand_in, "A vehicle that keeps changing must return to its own parts")
 
+	# A pool task that reads a mesh froze the game with a separate render thread on two cores:
+	# the renderer waited for a free worker while the worker waited for the renderer.
+	var source := FileAccess.get_file_as_string("res://scripts/parked_far_models.gd")
+	assert(not source.contains("WorkerThreadPool."), "Keep the merge off the worker pool")
+
 	# Leaving during a build must not hang.
 	fleet.records[game.parked_cars[game.BUS]].signature = 0
 	fleet.records[game.parked_cars[game.BUS]].recheck = true

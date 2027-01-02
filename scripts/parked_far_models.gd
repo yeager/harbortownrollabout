@@ -8,7 +8,7 @@ extends Node3D
 ## Plain opaque materials share one palette. Textured parts merge per material. Glass,
 ## shader materials, labels, lamps and other special parts keep drawing as before.
 ##
-## Vehicles are read and uploaded a little per frame, and merged on a worker thread. They are
+## Vehicles are read a little per frame on the main thread and merged on a thread of their own. They are
 ## checked in turn for changes such as a fitted body, new paint, cargo or snow.
 
 const FAR_DISTANCE := 50.0
@@ -21,7 +21,6 @@ const MINIMUM_PARTS := 8
 ## After this many builds the vehicle keeps its own parts. Something on it never settles.
 const MAXIMUM_BUILDS := 30
 const STEP_USEC := 1000
-const LARGE_SURFACE := 2500
 ## New and approached vehicles go first. Others are rechecked in turn at a slower pace.
 const CHECK_INTERVAL := 1.0
 const CHECK_USEC := 300
@@ -81,11 +80,7 @@ func _process(delta: float) -> void:
 
 func _exit_tree() -> void:
 	if job.has("task"):
-		# The worker may be waiting for a render command that no further frame would serve.
-		while not WorkerThreadPool.is_task_completed(job.task):
-			RenderingServer.force_sync()
-			OS.delay_msec(1)
-		WorkerThreadPool.wait_for_task_completion(job.task)
+		job.task.wait_to_finish()
 	job = {}
 
 
@@ -154,8 +149,8 @@ func _advance() -> void:
 		"scan": _scan()
 		"read": _read()
 		"merge":
-			if WorkerThreadPool.is_task_completed(job.task):
-				WorkerThreadPool.wait_for_task_completion(job.task)
+			if not job.task.is_alive():
+				job.task.wait_to_finish()
 				job.erase("task")
 				if is_instance_valid(job.car):
 					_show_stand_in()
@@ -218,9 +213,9 @@ func _read() -> void:
 		var key := [item.mesh, item.surface]
 		if not job.data.has(key):
 			job.data[key] = {"mesh": item.mesh, "surface": item.surface, "picked": {}}
-			# Each read on the worker waits for a frame, so leave only the few large ones to it.
-			if item.mesh is PrimitiveMesh or item.mesh.surface_get_array_len(item.surface) < LARGE_SURFACE:
-				_fetch(job.data[key])
+			# Read here. A read from another thread waits for the renderer, and a renderer that is
+			# itself waiting for a free worker would then never answer.
+			_fetch(job.data[key])
 		item.source = job.data[key]
 		# Group each surface within the same frame budget as its mesh read.
 		# Rechecks that found no changes never need to classify materials.
@@ -243,7 +238,12 @@ func _read() -> void:
 	job.groups = job.groups.values()
 	job.stage = "merge"
 	job.mesh = ArrayMesh.new()
-	job.task = WorkerThreadPool.add_task(_merge.bind(job.groups, job.data.values(), job.mesh), false, "Merge distant parked vehicle")
+	# A thread of its own leaves the worker pool free for the renderer.
+	job.task = Thread.new()
+	if job.task.start(_merge.bind(job.groups, job.mesh), Thread.PRIORITY_LOW) != OK:
+		job.erase("task")
+		records[job.car].signature = 0
+		job = {}
 
 
 static func _fetch(source: Dictionary) -> void:
@@ -254,10 +254,7 @@ static func _fetch(source: Dictionary) -> void:
 	source.wide = int(data.get("vertex_count", 0)) > 65536
 
 
-static func _merge(groups: Array, sources: Array, mesh: ArrayMesh) -> void:
-	for source: Dictionary in sources:
-		if not source.has("arrays"):
-			_fetch(source)
+static func _merge(groups: Array, mesh: ArrayMesh) -> void:
 	for group: Dictionary in groups:
 		_merge_group(group)
 		if not group.arrays.is_empty():

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fix a freeze in distant stand-ins](test-reviews/distant-parked-fleet.md#freeze-with-a-separate-render-thread) with a separate render thread on two hardware threads. Verify both thread modes and the old version as a failing control.
 - [x] [Press rolled lids and lower seams on 48 shop tins](model-reviews/shop-tins.md#rolled-rims-and-pressed-lids). Verify shelf contact, purchases and checkpoint recovery. Six shelf views saved two or three draw calls.
 - [x] [Compare parked vehicles on Radeon](test-reviews/distant-parked-fleet.md#radeon-replay). Fix the readiness check near parked cars. The station approach saved 803–1,185 draws per frame beyond 52 m. Timing varied.
 - [x] [Group parked materials during budgeted reads](test-reviews/distant-parked-fleet.md#material-grouping-under-the-read-budget). Verify alternating paint, 815 surface hashes and an unobstructed approach to the ladder truck.

@@ -7,7 +7,7 @@ Parked vehicles more than 50 m away took 21 to 37% of render-thread CPU time and
 - Each part uses the native detail level it already shows at that distance. Parts smaller than the accepted error are left out.
 - Plain opaque materials share one palette texture. Textured parts merge per material.
 - Glass, shader materials, labels, lamps with render priority and MultiMesh parts keep drawing as before.
-- The fleet is prepared during play at about 1 ms per frame, with merging on a worker thread. Loading does not wait for it.
+- The fleet is prepared during play at about 1 ms per frame. Meshes are read on the main thread and merged on a thread of their own. Loading does not wait for it.
 - Each vehicle is rechecked in turn, one per second, and before the player gets 50 m away from it. A fitted body, new paint, cargo or a moved part rebuilds the stand-in.
 
 For comparisons, start with `-- --no-distant-stand-ins`.
@@ -107,6 +107,14 @@ The separate launches differed in background activity. Subtract the original-par
 ![Original parts on the left and normal distance switching on the right at 55.5, 50.4, 49.2, 48.9 and 46.2 m](../verification/parked-ladder-clear.png)
 
 Each launch also ran normal preparation for 60 wall seconds after its first drawn frame, before forcing completion for the camera test. Both produced only two stand-ins under high CPU load. Frame p95 fell from 181.7 to 149.8 ms but the worst interval rose from 2.37 to 3.23 s. These loaded runs do not establish smoother startup or sustained FPS.
+
+## Freeze with a separate render thread
+
+The first version merged in a worker pool task that also read large meshes. With `--render-thread separate` on a machine with two hardware threads, the game froze soon after start: the renderer waited for a free worker for occlusion culling while the only other worker waited for the renderer to answer its mesh read. A run under AddressSanitizer found it, and the same script froze a normal build of Godot NG `262b13d9` within seven minutes.
+
+All reads now happen on the main thread, and the merge has its own thread, so it never holds a pool worker. The same script then finished in both thread modes, and `tests/parked_far_models.gd` passed in both. Machines with more hardware threads kept a free worker and should not have frozen.
+
+Reading on the main thread changed the longest preparation step from 52 to 63 ms on the two-core test machine. The median stayed at 1.1 ms.
 
 ## Remaining
 
