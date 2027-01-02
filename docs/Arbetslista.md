@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Check tracked imports before graphics comparisons](../tools/check_import_cache.py). Refreshed the keypad and 37 vehicle cache entries from a clean pinned import. All 2,234 runtime sidecars then had a generated file and a matching source stamp. Check import settings separately.
 - [x] [Suspend the red triplane in the aviation museum](model-reviews/museum-triplane.md). Verify support cables, lamps, signs and walking clearance with and without fitted models.
 - [x] [Bundle Axel, Alma and the quay cast](model-reviews/bundled-cast.md). Check a fresh Linux pack, walking outfits, the helm, character switches in cabins and the forklift, and passenger routes.
 - [ ] Fit seasonal accessories to the dressed walkers and refine the neck seams at the collars.
