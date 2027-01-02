@@ -1,5 +1,7 @@
 # Portrait geometry comparison
 
+For the current defaults, see the [bundled cast review](bundled-cast.md). The following notes describe the earlier local trials.
+
 The two private Tripo portrait exports are fitting studies. No personal source files, private links or new faces are included in the repository. The active game still uses its previous avatars. Keep the existing clothing and control logic until new full bodies pass standing, walking, seated steering and first-person camera checks.
 
 ## Geometry and image review

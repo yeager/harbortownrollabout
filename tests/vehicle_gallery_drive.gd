@@ -3978,7 +3978,7 @@ func check_driving(game) -> void:
 					if index == game.LADDER_TRUCK:
 						var roof := game.vehicle_model.find_child("Cab roof", true, false) as MeshInstance3D
 						var roof_bounds := (inverse * roof.global_transform) * roof.get_aabb()
-						for part_name in ["Face", "Hair", "SummerCap"]:
+						for part_name in ["Face", "Hair", "SummerCap", "LocalPortrait"]:
 							var part := game.road_driver.find_child(part_name, true, false) as MeshInstance3D
 							if not part or not part.visible:
 								continue

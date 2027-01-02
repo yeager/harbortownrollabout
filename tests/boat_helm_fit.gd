@@ -122,7 +122,7 @@ func check_seat(game, alma: bool, police: bool) -> bool:
 		assert(boat_bounds(game.launch, frame).end.y >= roof_bottom)
 	var head_top := -INF
 	for part: MeshInstance3D in skipper.find_children("*", "MeshInstance3D", true, false):
-		if part.is_visible_in_tree() and (part.name in ["Face", "Hair"] or part.name.contains("Cap")):
+		if part.is_visible_in_tree() and (part.name in ["Face", "Hair", "LocalPortrait"] or part.name.contains("Cap")):
 			head_top = maxf(head_top, boat_bounds(game.launch, part).end.y)
 	if not police:
 		print("Sunshade clearance ", pose, " ", roof_bottom - head_top)

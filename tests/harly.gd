@@ -31,10 +31,15 @@ func check_harly() -> void:
 		assert(tire.get_active_material(0).next_pass == game.mud_finish)
 		game._show_mud(false)
 		assert(tire.get_active_material(0) == dry)
-		if not game.moped_pose.is_visible_in_tree() or game.road_driver.get_node("AlmaPortrait").visible != choose_alma or game.player_wheels.size() != 2:
+		var who := "Alma" if choose_alma else "Axel"
+		var portrait := game.road_driver.get_node("LocalPortrait") as MeshInstance3D
+		if not game.moped_pose.is_visible_in_tree() or game.player_wheels.size() != 2 \
+				or not portrait.visible or not portrait.mesh or portrait.mesh != game.local_portraits.meshes[who]:
 			printerr("Expected the chosen character and two working wheels")
 			quit(1)
 			return
+		for legacy in ["Face", "Hair", "AxelPortrait", "AlmaPortrait"]:
+			assert(not game.road_driver.get_node(legacy).visible)
 		var headwear := game.road_driver.get_node("Jacket/WeatherClothing") as Node3D
 		assert(not headwear.get_node("Knit cap").visible and not headwear.get_node("Rain hat").visible)
 		var cap := game.road_driver.find_child("SummerCap", true, false) as MeshInstance3D

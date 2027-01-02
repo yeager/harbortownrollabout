@@ -3,11 +3,18 @@ extends "res://tools/review_quay_residents.gd"
 # Exercise both direct play and the local source menu.
 func _review() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size() != 2 or args[0] not in ["--play", "--menu"] or not args[1].is_absolute_path():
-		printerr("Supply --play or --menu and the absolute resident folder")
+	if args.is_empty():
+		args = PackedStringArray(["--menu", Cast.ROOT])
+		var live = load("res://main.tscn").instantiate()
+		root.add_child(live)
+		current_scene = live
+		assert(live.ferry.has_node("Deckhand"))
+	elif args.size() == 2 and args[0] in ["--play", "--menu"] and args[1].is_absolute_path():
+		await super._review()
+	else:
+		printerr("Use the bundled cast or supply --play or --menu and the absolute resident folder")
 		quit(2)
 		return
-	await super._review()
 	var game = current_scene
 	if not game or game.shutting_down:
 		return
@@ -118,7 +125,7 @@ func _review() -> void:
 	game._finish_quit(false)
 
 func _check_deck_watch(game, crew: Node3D, nav) -> void:
-	var watch := crew.get_node("DeckWatch") as DeckWatch
+	var watch := crew.get_node("DeckWatch") as Cast.DeckWatch
 	var walk = game.ferry_walk
 	var saved := [game.paused, walk.active, walk.deck, walk.local_position]
 	var rest := watch.rig.get_bone_pose_rotation(watch.head)

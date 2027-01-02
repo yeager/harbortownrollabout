@@ -1,5 +1,8 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Suspend the red triplane in the aviation museum](model-reviews/museum-triplane.md). Verify support cables, lamps, signs and walking clearance with and without fitted models.
+- [x] [Bundle Axel, Alma and the quay cast](model-reviews/bundled-cast.md). Check a fresh Linux pack, walking outfits, the helm, character switches in cabins and the forklift, and passenger routes.
+- [ ] Fit seasonal accessories to the dressed walkers and refine the neck seams at the collars.
 - [x] [Fit the split roll and move the cook behind the grill](model-reviews/grill-display.md). Check tray support, serving poses and both city views. The food display uses 20,340 fewer triangles.
 - [x] [Match bin and cone bounce heights to offline Physika samples](test-reviews/loose-prop-physics.md). Check four throw distances, upright landings and pedestrian protection.
 - [x] [Rebuild the kiosk awning and uncover the address](model-reviews/kiosk-awning.md). Check both detail levels and compare the street and shopfront render costs.

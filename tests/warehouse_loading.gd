@@ -622,6 +622,11 @@ func verify() -> void:
 	game.walker.global_position = warehouse.to_global(warehouse.JOB_CONSOLE)
 	game._help_at_target()
 	assert(warehouse.forklift_job)
+	for choice in [not game.play_as_alma, game.play_as_alma]:
+		game.play_as_alma = choice
+		game._apply_player_appearance()
+		for part: VisualInstance3D in game.walker.find_children("*","VisualInstance3D",true,false):
+			assert(part.layers == 0)
 	assert(move_and_check_forklift(warehouse, Vector2(0,-1),
 		(warehouse.loader.position.z - warehouse.PICKUP_Z) / 1.75))
 	game._help_at_target()

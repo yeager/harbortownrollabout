@@ -3856,6 +3856,9 @@ msgstr "Ratacoupé"
 msgid "Tracked excavator"
 msgstr "Tela-alustainen kaivinkone"
 
+msgid "Triplane"
+msgstr "Kolmitaso"
+
 msgid "Twin-engine propeller plane"
 msgstr "Kaksimoottorinen potkurikone"
 

@@ -1524,14 +1524,23 @@ func restore_job_checkpoint(saved: Variant) -> void:
 	_sync_forklift_wheels()
 	_pose_job_cargo()
 
-func _begin_job(unloading: bool) -> void:
-	forklift_job = true
-	job_speed = 0.0
+func hide_walker_meshes() -> void:
 	# Keep the walking node active for checkpoints and controls while the
 	# forklift's seated operator is the only rendered figure for the player.
 	for part: VisualInstance3D in city.walker.find_children("*", "VisualInstance3D", true, false):
 		walking_render_layers[part] = part.layers
 		part.layers = 0
+
+func restore_walker_meshes() -> void:
+	for part: VisualInstance3D in walking_render_layers:
+		if is_instance_valid(part):
+			part.layers = walking_render_layers[part]
+	walking_render_layers.clear()
+
+func _begin_job(unloading: bool) -> void:
+	forklift_job = true
+	job_speed = 0.0
+	hide_walker_meshes()
 	job_unloading = unloading
 	job_has_pallet = false
 	job_pallet_count = 0
@@ -1631,10 +1640,7 @@ func leave_forklift_job(dispatch_completed_load := false) -> void:
 		load_round = PALLET_COUNT - 1
 		cycle_time = PALLET_HANDOFF_TIME
 	forklift_job = false
-	for part: VisualInstance3D in walking_render_layers:
-		if is_instance_valid(part):
-			part.layers = walking_render_layers[part]
-	walking_render_layers.clear()
+	restore_walker_meshes()
 	_pose_lift_control(0.0,1.0)
 	_update_fork_beacon(false,0.0)
 	if job_unloading and job_pallet_count < PALLET_COUNT:

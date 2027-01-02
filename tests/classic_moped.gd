@@ -20,10 +20,15 @@ func check_dakota() -> void:
 		game.ambulance.position = Vector3(-389,game._surface_height(-389,2.35),2.35)
 		var start: Vector3 = game.ambulance.position
 		var model: Node3D = game.vehicle_model
-		if not game.moped_pose.is_visible_in_tree() or game.road_driver.get_node("AlmaPortrait").visible != choose_alma or game.player_wheels.size() != 2:
+		var who := "Alma" if choose_alma else "Axel"
+		var portrait := game.road_driver.get_node("LocalPortrait") as MeshInstance3D
+		if not game.moped_pose.is_visible_in_tree() or game.player_wheels.size() != 2 \
+				or not portrait.visible or not portrait.mesh or portrait.mesh != game.local_portraits.meshes[who]:
 			printerr("Expected the chosen character and two working wheels")
 			quit(1)
 			return
+		for legacy in ["Face", "Hair", "AxelPortrait", "AlmaPortrait"]:
+			assert(not game.road_driver.get_node(legacy).visible)
 		var helmet: MeshInstance3D = game.moped_pose.get_node("Helmet")
 		var hair: MeshInstance3D = game.road_driver.get_node("Hair")
 		assert(helmet.is_visible_in_tree() and helmet.mesh.get_faces().size() <= 900*3)

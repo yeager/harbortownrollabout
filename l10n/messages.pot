@@ -3789,6 +3789,9 @@ msgstr ""
 msgid "Tracked excavator"
 msgstr ""
 
+msgid "Triplane"
+msgstr ""
+
 msgid "Twin-engine propeller plane"
 msgstr ""
 

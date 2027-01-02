@@ -74,6 +74,8 @@ func check_water_edges(game) -> void:
 
 func verify() -> void:
 	var game = load("res://main.tscn").instantiate()
+	# Exercise the procedural fallback when a resident cannot be fitted.
+	game.quay_resident_factory = func(_actor, _slot): return null
 	root.add_child(game)
 	await game._start_game()
 	game._change_seat()

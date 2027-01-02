@@ -48,6 +48,11 @@ func verify() -> void:
 		"P-51 Mustang", "Mosquito", "P-47 Thunderbolt", "Hawker Hurricane",
 		"Spitfire", "Hawker Tempest", "SK 60",
 	]
+	var local_path: String = game.local_bodies.folder
+	var triplane := not local_path.is_empty() and FileAccess.file_exists(local_path.path_join("museum_triplane.glb"))
+	if triplane:
+		names.append("Triplane")
+		assert(museum.get_node("Triplane").get_meta("aircraft_kind") == museum.Aircraft.TRIPLANE)
 	# Every fixed-wing model belongs to one museum display, including new types.
 	var kinds := {}
 	for exhibit in museum.get_children():
@@ -56,7 +61,7 @@ func verify() -> void:
 			assert(kind in museum.Aircraft.values() and not kinds.has(kind))
 			assert(String(exhibit.name) in names and exhibit.is_visible_in_tree())
 			kinds[kind] = exhibit.name
-	assert(kinds.size() == museum.Aircraft.size() and kinds.size() == names.size())
+	assert(kinds.size() == museum.Aircraft.size() - int(not triplane) and kinds.size() == names.size())
 	check_hangar_shadows(game, museum, names)
 	check_radial_display(museum.get_node("P-47 Thunderbolt"))
 	check_tempest(museum.get_node("Hawker Tempest"))
@@ -89,6 +94,12 @@ func verify() -> void:
 	var beam_bounds: Array[AABB] = []
 	for beam: MeshInstance3D in museum.find_children("Roof beam *", "MeshInstance3D", false, false):
 		beam_bounds.append(beam.global_transform * beam.get_aabb())
+	var lamp_bounds: Array[AABB] = []
+	var strip := museum.get_node("Hangar light strip") as MeshInstance3D
+	for piece: MeshInstance3D in museum.find_children("*", "MeshInstance3D", false, false):
+		if piece.mesh == strip.mesh:
+			lamp_bounds.append((piece.global_transform * piece.get_aabb()).grow(.025))
+	assert(lamp_bounds.size() == museum.ROOF_BEAM_Z.size() * 3)
 	var labels: Array[String] = []
 	var signs := museum.find_children("*", "Label3D", false, false)
 	for label: Label3D in signs:
@@ -193,6 +204,10 @@ func verify() -> void:
 			return
 		for cable: MeshInstance3D in cables:
 			var top := cable.to_global(Vector3(0, 0, cable.get_aabb().position.z))
+			if title == "Triplane":
+				var bottom := cable.to_global(Vector3(0, 0, cable.get_aabb().end.z))
+				for lamp in lamp_bounds:
+					assert(lamp.intersects_segment(bottom, top) == null, String(cable.name))
 			if not beam_bounds.any(func(bounds: AABB): return bounds.has_point(top)):
 				printerr("Suspension cable does not terminate inside a roof beam: ", cable.name)
 				quit(1)
@@ -217,10 +232,12 @@ func verify() -> void:
 						return
 	var twin: Node3D = museum.get_node("Mosquito")
 	var fitted := twin.has_node("Measured airframe")
-	var local_path: String = game.local_bodies.folder
 	assert(fitted == (not local_path.is_empty() and FileAccess.file_exists(local_path.path_join("museum_twin.glb"))))
-	for spec in [["Douglas DC-3","museum_transport",Vector3(28.96,5.16,19.66)],
-			["P-51 Mustang","museum_mustang",Vector3(11.28,4.08,9.83)],["Spitfire","museum_spitfire",Vector3(11.23,3.02,9.12)]]:
+	var dimensions := [["Douglas DC-3","museum_transport",Vector3(28.96,5.16,19.66)],
+			["P-51 Mustang","museum_mustang",Vector3(11.28,4.08,9.83)],["Spitfire","museum_spitfire",Vector3(11.23,3.02,9.12)]]
+	if triplane:
+		dimensions.append(["Triplane","museum_triplane",Vector3(7.190,2.933,5.717)])
+	for spec in dimensions:
 		var exhibit := museum.get_node(spec[0]) as Node3D
 		var mounted := exhibit.get_node_or_null("Measured airframe") as Node3D
 		assert((mounted != null) == (not local_path.is_empty() and FileAccess.file_exists(local_path.path_join(spec[1]+".glb"))))
@@ -436,7 +453,7 @@ func verify() -> void:
 	print("The three outdoor labels face clear visitor positions on their approach side.")
 	print("Visitors can walk from the marked visitor parking to both outdoor display pads.")
 	print("Minimum walking clearance under a suspended exhibit: %.2f m" % minimum_suspended_clearance)
-	print("Ten exhibits, separation between aircraft parts, suspension cables and the walking route through the main hangar passed.")
+	print("%d exhibits, separation between aircraft parts, suspension cables and the walking route through the main hangar passed." % names.size())
 	game._finish_quit(false)
 
 func check_indoor_light(game, museum, compatibility: bool) -> void:
@@ -445,7 +462,7 @@ func check_indoor_light(game, museum, compatibility: bool) -> void:
 	if not compatibility:
 		assert(museum.indoor_groups.is_empty())
 		return
-	assert(museum.indoor_groups.size() == 7)
+	assert(museum.indoor_groups.size() == 7 + int(museum.has_node("Triplane")))
 	var view := Camera3D.new()
 	game.add_child(view)
 	var sun := DirectionalLight3D.new()

@@ -10,7 +10,7 @@ func _initialize() -> void:
 func run() -> void:
 	var loader = load("res://scripts/local_vehicle_bodies.gd").new()
 	assert(not loader.folder.is_empty(), "Set HARBORTOWN_VEHICLE_BODIES")
-	for key in ["helicopter", "medical", "patrol", "museum_mustang", "museum_spitfire", "museum_transport", "museum_twin", "red", "steel", "tridem"]:
+	for key in ["helicopter", "medical", "patrol", "museum_mustang", "museum_spitfire", "museum_transport", "museum_twin", "museum_triplane", "red", "steel", "tridem"]:
 		var body: Node3D = loader._load_shell(key)
 		assert(body, key)
 		var textures := 0
@@ -45,5 +45,5 @@ func run() -> void:
 	assert(largest == 1024)
 	parked.free()
 	loader.stop_loading()
-	print("Fitted body detail: mipmaps, filtering and shell LODs verified on 10 models; parked textures stay at 1024.")
+	print("Fitted body detail: mipmaps, filtering and shell LODs verified on 11 models; parked textures stay at 1024.")
 	quit()

@@ -11,7 +11,7 @@ const ROOF_CENTER_Y := 10.25
 const ROOF_THICKNESS := .44
 const ROOF_BEAM_Z := [-6.0,-.15,5.7,11.55,16.5]
 const ROOF_BEAM_HEIGHT := 9.7
-enum Aircraft { MUSTANG, SPITFIRE, MOSQUITO, VIGGEN, DRAKEN, SK60, DC3, THUNDERBOLT, HURRICANE, TEMPEST }
+enum Aircraft { MUSTANG, SPITFIRE, MOSQUITO, VIGGEN, DRAKEN, SK60, DC3, THUNDERBOLT, HURRICANE, TEMPEST, TRIPLANE }
 
 # Keep indoor exhibits visible to cameras and local lamps on layer 16.
 const SHELTER_LAYER := 16
@@ -130,10 +130,11 @@ func build(town: Node3D) -> void:
 	_display("Spitfire", Vector3(-7.0,5.7,1.4), -.74, Aircraft.SPITFIRE, Color("#607657"), Color("#d6bd68"))
 	_display("Hawker Tempest", Vector3(0,5.75,10.6), 1.22, Aircraft.TEMPEST, Color("#54645a"), Color("#d8cda9"))
 	_display("SK 60", Vector3(8.8,5.6,3.1), .84, Aircraft.SK60, Color("#dcddd2"), Color("#b34438"))
+	_display_triplane()
 	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
 		for exhibit in get_children():
 			if exhibit.get_meta(&"aircraft_kind", -1) not in [Aircraft.MUSTANG, Aircraft.MOSQUITO,
-					Aircraft.THUNDERBOLT, Aircraft.HURRICANE, Aircraft.SPITFIRE, Aircraft.TEMPEST, Aircraft.SK60]:
+					Aircraft.THUNDERBOLT, Aircraft.HURRICANE, Aircraft.SPITFIRE, Aircraft.TEMPEST, Aircraft.SK60, Aircraft.TRIPLANE]:
 				continue
 			var group: Array[MeshInstance3D] = []
 			for mesh: MeshInstance3D in exhibit.find_children("*", "MeshInstance3D", true, false):
@@ -759,7 +760,7 @@ func _append_port(tool: SurfaceTool, origin: Vector3, radius: float, segments :=
 			tool.add_vertex(origin + Vector3(cos(angle),sin(angle),0)*radius)
 
 
-func _suspend(plane: Node3D, anchors: Array, steel: Color) -> void:
+func _suspend(plane: Node3D, anchors: Array, steel: Color, beam_offsets := Vector3.ZERO) -> void:
 	var title := String(plane.name)
 	var at := plane.position
 	var label_position := Vector3(at.x, 5.55, 16.91)
@@ -771,7 +772,29 @@ func _suspend(plane: Node3D, anchors: Array, steel: Color) -> void:
 		for z: float in ROOF_BEAM_Z:
 			if absf(z - anchor.z) < absf(beam_z - anchor.z):
 				beam_z = z
-		_rod("Suspension cable %s %d" % [title, index], anchor, Vector3(anchor.x,ROOF_BEAM_HEIGHT - .17,beam_z), .035, steel, self)
+		_rod("Suspension cable %s %d" % [title, index], anchor, Vector3(anchor.x + beam_offsets[index],ROOF_BEAM_HEIGHT - .17,beam_z), .035, steel, self)
+
+
+# The triplane has no procedural counterpart in the stock comparison scene.
+func _display_triplane() -> void:
+	var airframe: Node3D = city.local_bodies._load_shell("museum_triplane")
+	if not airframe:
+		return
+	var body := airframe.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	if body.get_aabb().size.distance_to(Vector3(7.190, 2.933, 5.717)) > .005:
+		airframe.free()
+		return
+	var plane := Node3D.new()
+	plane.name = "Triplane"
+	plane.set_meta("aircraft_kind", Aircraft.TRIPLANE)
+	plane.position = Vector3(-15.3, 5.55, 11.3)
+	add_child(plane)
+	airframe.name = "Measured airframe"
+	plane.add_child(airframe)
+	# Two points on the upper wing and one on the rear fuselage.
+	# Route the right and rear cables around the strip lamp on the beam.
+	_suspend(plane, [Vector3(-2.051730, 2.906812, -1.503103), Vector3(1.948588, 2.786255, -1.241405),
+			Vector3(.033931, 1.080221, 1.406942)], Color("#839198"), Vector3(0, 2.05, -.4))
 
 
 func _fit_aircraft(plane: Node3D, kind: Aircraft) -> bool:

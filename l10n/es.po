@@ -3867,6 +3867,9 @@ msgstr "Cupé de circuito"
 msgid "Tracked excavator"
 msgstr "Excavadora de cadenas"
 
+msgid "Triplane"
+msgstr "Triplano"
+
 msgid "Twin-engine propeller plane"
 msgstr "Avión bimotor de hélice"
 

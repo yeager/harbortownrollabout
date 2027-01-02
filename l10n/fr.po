@@ -3875,6 +3875,9 @@ msgstr "Coupé de piste"
 msgid "Tracked excavator"
 msgstr "Pelle sur chenilles"
 
+msgid "Triplane"
+msgstr "Triplan"
+
 msgid "Twin-engine propeller plane"
 msgstr "Avion bimoteur à hélices"
 

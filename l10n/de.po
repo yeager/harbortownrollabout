@@ -3877,6 +3877,9 @@ msgstr "Rennstrecken-Coupé"
 msgid "Tracked excavator"
 msgstr "Kettenbagger"
 
+msgid "Triplane"
+msgstr "Dreidecker"
+
 msgid "Twin-engine propeller plane"
 msgstr "Zweimotoriges Propellerflugzeug"
 

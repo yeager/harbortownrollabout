@@ -95,6 +95,8 @@ func register_body_part(part: Node3D) -> void:
 		arm_parts.append(part in arms)
 	else:
 		rest_positions[index] = part.position
+		if index < upright_bases.size():
+			upright_bases[index] = part.basis
 
 func _create_joint(cloth: MeshInstance3D, length: float, upper: String, lower: String, support_knee := false) -> Skeleton3D:
 	var rig := Skeleton3D.new()

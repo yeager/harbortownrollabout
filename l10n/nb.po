@@ -3860,6 +3860,9 @@ msgstr "Banekupé"
 msgid "Tracked excavator"
 msgstr "Beltegraver"
 
+msgid "Triplane"
+msgstr "Triplan"
+
 msgid "Twin-engine propeller plane"
 msgstr "Tomotors propellfly"
 

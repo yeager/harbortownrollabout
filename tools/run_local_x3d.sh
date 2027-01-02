@@ -68,14 +68,14 @@ case "$render_thread" in
   safe|separate) ;;
   *) printf 'HARBORTOWN_RENDER_THREAD must be safe or separate\n' >&2; exit 2 ;;
 esac
-# Local source runs can use the private Tripo cast without packaging their files.
+# Use the bundled residents unless a developer supplies a review directory.
 # Explicit command lines (including tests and review scripts) keep their own scene.
 if (( $# == 0 )); then
   bodies="${HARBORTOWN_VEHICLE_BODIES-$project_root/vehicle_bodies}"
   if [[ "$bodies" = /* && -d "$bodies" ]]; then
     export HARBORTOWN_VEHICLE_BODIES="$bodies"
   fi
-  residents="${HARBORTOWN_QUAY_MODELS-$(dirname "$project_root")/Quay-residents}"
+  residents="${HARBORTOWN_QUAY_MODELS-}"
   if [[ "$residents" = /* && -d "$residents" ]]; then
     complete=true
     for model in "$residents"/{Models,Street}/{Blue,Rust,Green}-rest.glb; do

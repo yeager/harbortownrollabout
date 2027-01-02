@@ -1,5 +1,7 @@
 # Standing Tripo residents on the east quay
 
+For the current defaults, see the [bundled cast review](bundled-cast.md). The following notes describe the earlier local trials.
+
 Three fictional adult candidates were inspected at the real route origins in the paused city. The production residents and their scores are unchanged. The review uses external GLBs and does not require the player to install them.
 
 ## Geometry and appearance

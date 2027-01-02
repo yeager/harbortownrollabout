@@ -3790,6 +3790,9 @@ msgstr "Bankupé"
 msgid "Tracked excavator"
 msgstr "Bandgrävare"
 
+msgid "Triplane"
+msgstr "Tredäckare"
+
 msgid "Twin-engine propeller plane"
 msgstr "Tvåmotorigt propellerplan"
 

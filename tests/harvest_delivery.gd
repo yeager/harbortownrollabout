@@ -225,7 +225,7 @@ func run() -> void:
 	for alma in [true, false]:
 		game._select_player_profile(alma, false)
 		assert(farm.driving and not game.walker.visible and farm.operator.is_visible_in_tree())
-		assert(farm.operator.get_node("AlmaPortrait" if alma else "AxelPortrait").is_visible_in_tree())
+		assert_operator_portrait(game, farm.operator, "Alma" if alma else "Axel")
 		assert_operator_pose(game, farm)
 		for angle in [-farm.CAB_LOCK, -.35, .35, farm.CAB_LOCK, 0.0]:
 			farm._set_steering_wheel_angle(angle)
@@ -244,7 +244,7 @@ func run() -> void:
 	game.play_as_alma = true
 	game._apply_player_appearance()
 	game._change_seat()
-	assert(farm.operator.get_node("AlmaPortrait").visible)
+	assert_operator_portrait(game, farm.operator, "Alma")
 	for braking in [true, false]:
 		for step in 4:
 			farm._update_cab_controls(0., braking, .065)
@@ -253,7 +253,7 @@ func run() -> void:
 	game.play_as_alma = false
 	game._apply_player_appearance()
 	game._change_seat()
-	assert(farm.operator.get_node("AxelPortrait").visible)
+	assert_operator_portrait(game, farm.operator, "Axel")
 	block_index = game.building_bounds.size()
 	game.building_bounds.append(AABB(farm.combine.global_position - Vector3(12, 1, 12), Vector3(24, 5, 24)))
 	game._recover_position()
@@ -476,6 +476,13 @@ func run() -> void:
 	assert(game.phone.delivery_receipts.count(delivery_message) == 1)
 	print("Combine boards, rolls forward and back on four wheels, harvests barley and delivers at Kornvik.")
 	game._finish_quit(false)
+
+func assert_operator_portrait(game: Node3D, driver: Node3D, who: String) -> void:
+	var portrait := driver.get_node("LocalPortrait") as MeshInstance3D
+	assert(portrait.is_visible_in_tree() and portrait.mesh and portrait.mesh == game.local_portraits.meshes[who])
+	for legacy in ["Face", "Hair", "AxelPortrait", "AlmaPortrait"]:
+		assert(not driver.get_node(legacy).visible)
+
 
 func assert_operator_pose(game: Node3D, farm: Node3D) -> void:
 	var driver: Node3D = farm.operator

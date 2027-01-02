@@ -1,7 +1,7 @@
 extends RefCounted
 
 const ROOT := "res://vehicle_bodies"
-const SPECIAL := ["combine", "helicopter", "medical", "museum_mustang", "museum_spitfire", "museum_transport", "museum_twin"]
+const SPECIAL := ["combine", "helicopter", "medical", "museum_mustang", "museum_spitfire", "museum_transport", "museum_twin", "museum_triplane"]
 const BODIES := {
 	61: ["response"],
 	0: ["medkl"], 2: ["fire", "redg9", "redx9"], 3: ["x5", "touring"],

@@ -1,18 +1,32 @@
 extends RefCounted
-## Optional fitted GLBs stay in the local player's profile, outside exported builds.
+## Ship only fitted game assets. A player's personal files still take precedence.
+const ROOT := "res://characters/players"
+const PARTS := ["lod.glb", "outfit.glb", "portrait.png", "jacket.png"]
 const Gait := preload("res://characters/walking_gait.gd")
 var meshes := {}
+
+static func files() -> PackedStringArray:
+	var paths := PackedStringArray()
+	for who in ["Axel", "Alma"]:
+		for part in PARTS:
+			paths.append(ROOT.path_join(who + "-" + part))
+	return paths
+
+static func asset(who: String, part: String) -> String:
+	var name := who + "-" + part
+	var custom := "user://portraits".path_join(name)
+	return custom if FileAccess.file_exists(custom) else ROOT.path_join(name)
 
 func _load_mesh(who: String) -> Mesh:
 	if meshes.has(who):
 		return meshes[who]
-	var path := "user://portraits/%s-lod.glb" % who
+	var path := asset(who, "lod.glb")
 	meshes[who] = null
 	if not FileAccess.file_exists(path):
 		return null
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
-	if doc.append_from_file(ProjectSettings.globalize_path(path), state) != OK:
+	if doc.append_from_file(path, state) != OK:
 		return null
 	var scene := doc.generate_scene(state)
 	if scene:
@@ -22,7 +36,7 @@ func _load_mesh(who: String) -> Mesh:
 		scene.free()
 	return meshes[who]
 
-func fit(figure: Node3D, alma: bool) -> void:
+func fit(figure: Node3D, alma: bool, walking: bool) -> void:
 	var mesh := _load_mesh("Alma" if alma else "Axel")
 	var portrait := figure.get_node_or_null("LocalPortrait") as MeshInstance3D
 	if not mesh and not portrait:
@@ -35,8 +49,11 @@ func fit(figure: Node3D, alma: bool) -> void:
 	portrait.mesh = mesh
 	portrait.visible = active
 	if active:
+		# Fit the walking collar from the crown down. Seated rigs have shorter necks.
 		var size := .35 if alma else .34
-		portrait.rotation.y = PI
+		if walking:
+			size = .367 if alma else .374
+		portrait.rotation = Vector3(0, PI, 0)
 		portrait.scale = Vector3.ONE * size
 		portrait.position = Vector3(0, 1.794 - size * mesh.get_aabb().end.y, .0 if alma else -.009)
 		if figure.has_meta("gait"):
@@ -63,12 +80,12 @@ var outfits: Dictionary[String, Node3D] = {}
 func _outfit(who: String) -> Node3D:
 	if outfits.has(who):
 		return outfits[who]
-	var path := "user://portraits/%s-outfit.glb" % who
+	var path := asset(who, "outfit.glb")
 	if not FileAccess.file_exists(path) or not meshes.get(who):
 		return null
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
-	if doc.append_from_file(ProjectSettings.globalize_path(path), state) != OK:
+	if doc.append_from_file(path, state) != OK:
 		return null
 	var scene := doc.generate_scene(state)
 	if not scene:
@@ -174,7 +191,7 @@ func set_jacket_colour(colour: Color) -> void:
 	var material: ShaderMaterial = clothing.get_meta(&"jacket_dye") if clothing.has_meta(&"jacket_dye") else null
 	var light := .66 if active_name == "Alma" else .45
 	if not material:
-		var path := "user://portraits/%s-jacket.png" % active_name
+		var path := asset(active_name, "outfit.glb").get_base_dir().path_join(active_name + "-jacket.png")
 		if not FileAccess.file_exists(path):
 			return
 		var base := body.mesh.surface_get_material(0) as StandardMaterial3D

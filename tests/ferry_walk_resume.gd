@@ -41,10 +41,15 @@ func probe() -> void:
 			assert(game.walker.global_basis.get_scale().is_equal_approx(original_scale))
 			assert(game.ferry_walk.clear(game,game.ferry_walk.local_position))
 			game._update_camera(0, true)
-			var face: MeshInstance3D = game.walker.get_node("Face")
+			var face: MeshInstance3D = game.walker.get_node("LocalPortrait")
 			assert(game.walker.visible and face.is_visible_in_tree() and face.layers != 0)
 			assert((face.layers & game.camera.cull_mask == 0) == (index in [0, 3]))
 			if index in [0, 3]:
+				for choice in [not alma, alma]:
+					game.play_as_alma = choice
+					game._apply_player_appearance()
+					for part: VisualInstance3D in game.walker.find_children("*","VisualInstance3D",true,false):
+						assert((part.layers & game.camera.cull_mask) == 0)
 				await check_cabin_view(game, index)
 			print("FERRY_RESUME_POINT_OK alma=",alma," point=",saved_point," deck=",game.ferry_walk.deck)
 	# Older and malformed local records migrate onto supported lower-deck space.

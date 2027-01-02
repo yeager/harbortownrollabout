@@ -1,5 +1,6 @@
 extends SceneTree
-## Run with a fresh profile, optionally containing the fitted models under user://portraits.
+## A fresh install must have both playable rigs without profile files.
+const Players := preload("res://characters/local_portraits.gd")
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -14,8 +15,11 @@ func run() -> void:
 	var bodies := {}
 	for alma in [false, true, false, true]:
 		var who := "Alma" if alma else "Axel"
-		var head := FileAccess.file_exists("user://portraits/%s-lod.glb" % who)
-		var outfit := head and FileAccess.file_exists("user://portraits/%s-outfit.glb" % who)
+		var head := FileAccess.file_exists(Players.asset(who, "lod.glb"))
+		var outfit := head and FileAccess.file_exists(Players.asset(who, "outfit.glb"))
+		assert(head and outfit)
+		var portrait_image := Image.load_from_file(Players.asset(who, "portrait.png"))
+		assert(portrait_image and portrait_image.get_size() == Vector2i(320,320))
 		game.play_as_alma = alma
 		game._apply_player_appearance()
 		for figure in [actor, game.skipper, game.road_driver, game.harvest_landmark.operator, game.hockey_rink.operator]:
@@ -24,6 +28,11 @@ func run() -> void:
 			if head:
 				var portrait: MeshInstance3D = figure.get_node("LocalPortrait")
 				assert(portrait.visible and portrait.mesh == game.local_portraits.meshes[who])
+				# The walker has no gait metadata until the first step.
+				var bounds := portrait.transform * portrait.get_aabb()
+				assert(is_equal_approx(bounds.end.y, 1.794))
+				if figure == actor:
+					assert(portrait.scale.x > game.skipper.get_node("LocalPortrait").scale.x)
 		assert(is_instance_valid(game.local_portraits.rig) == outfit)
 		assert((actor.get_node("Jacket").layers == 0) == outfit)
 		var fill: MeshInstance3D = game.local_portraits.collar_fill
@@ -45,7 +54,8 @@ func run() -> void:
 		game.boutique_jacket = item
 		game._apply_player_appearance()
 		assert(actor.get_node("Jacket/BoutiqueLapels").visible != outfit)
-		var masked := FileAccess.file_exists("user://portraits/%s-jacket.png" % who)
+		var masked := FileAccess.file_exists(Players.asset(who, "jacket.png"))
+		assert(masked)
 		var surface: MeshInstance3D
 		if outfit:
 			surface = bodies[who].find_children("*", "MeshInstance3D", true, false)[0]

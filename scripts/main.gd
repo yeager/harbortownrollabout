@@ -2072,6 +2072,7 @@ func _ready() -> void:
 	graphics_quality.nvsharpen.host = self
 	graphics_quality.capture(get_window(), RenderingServer.get_current_rendering_method())
 	_load_preferences()
+	preload("res://characters/quay_cast.gd").install(self)
 	add_child(weather)
 	wardrobe.update(weather.season, weather.intensity)
 	await _build_world()
@@ -18904,6 +18905,12 @@ func _standing_scale() -> float:
 var local_portraits := preload("res://characters/local_portraits.gd").new()
 
 func _apply_player_appearance() -> void:
+	# Rebuild the visibility snapshot if dressing adds a new outfit or collar.
+	var on_loader := is_instance_valid(warehouse) and warehouse.forklift_job
+	if cabin_first_person:
+		_restore_passenger()
+	elif on_loader:
+		warehouse.restore_walker_meshes()
 	var colour := Color("#a85641") if play_as_alma else Color("#648faa")
 	if jacket_palette >= 0: colour = BENCH_COLOURS[jacket_palette]
 	var jacket_style: int = shops.MENUS[5].find(boutique_jacket)
@@ -18993,7 +19000,7 @@ func _apply_player_appearance() -> void:
 			trim.get_child(1).rotation.z = angle
 			trim.get_child(2).visible = jacket_style == 1
 		wardrobe.set_colours(figure.get_node("Jacket/WeatherClothing"), fabric.albedo_color)
-		local_portraits.fit(figure, play_as_alma)
+		local_portraits.fit(figure, play_as_alma, figure == walker)
 		for arm in figure.get_meta("arms"):
 			arm.get_child(0).material_override = fabric
 			if figure != walker:
@@ -19003,6 +19010,10 @@ func _apply_player_appearance() -> void:
 		walker.get_node("Jacket/BoutiqueLapels").hide()
 	local_portraits.set_jacket_colour(colour if jacket_style >= 0 or jacket_palette >= 0 else Color.TRANSPARENT)
 	_update_walker_cuffs(jacket)
+	if cabin_first_person:
+		_mask_passenger()
+	elif on_loader:
+		warehouse.hide_walker_meshes()
 
 	_update_skipper_seat()
 	if harvest_landmark.driving:
@@ -35325,6 +35336,18 @@ var cabin_first_person := false
 var cabin_layers := {}
 var cabin_layer_visible := true
 
+func _mask_passenger() -> void:
+	for part: VisualInstance3D in walker.find_children("*", "VisualInstance3D", true, false):
+		if part.layers != 0:
+			cabin_layers[part] = part.layers
+			part.layers = 1 << (CABIN_PASSENGER_LAYER - 1)
+
+func _restore_passenger() -> void:
+	for part in cabin_layers:
+		if is_instance_valid(part):
+			part.layers = cabin_layers[part]
+	cabin_layers.clear()
+
 func _update_camera(delta: float, snap_to_car := false) -> void:
 	var previous_cabin := cabin_first_person
 	cabin_first_person = false
@@ -35336,16 +35359,10 @@ func _update_camera(delta: float, snap_to_car := false) -> void:
 	if previous_cabin != cabin_first_person:
 		if cabin_first_person:
 			cabin_layer_visible = camera.get_cull_mask_value(CABIN_PASSENGER_LAYER)
-			for part: VisualInstance3D in walker.find_children("*", "VisualInstance3D", true, false):
-				if part.layers != 0:
-					cabin_layers[part] = part.layers
-					part.layers = 1 << (CABIN_PASSENGER_LAYER - 1)
+			_mask_passenger()
 			camera.set_cull_mask_value(CABIN_PASSENGER_LAYER, false)
 		else:
-			for part in cabin_layers:
-				if is_instance_valid(part):
-					part.layers = cabin_layers[part]
-			cabin_layers.clear()
+			_restore_passenger()
 			camera.set_cull_mask_value(CABIN_PASSENGER_LAYER, cabin_layer_visible)
 	if is_instance_valid(listener) and listener.is_inside_tree() and is_instance_valid(camera):
 		_sync_machine_listener()
@@ -37679,7 +37696,7 @@ func _build_overlay() -> void:
 			driver.icon = portrait
 		else:
 			driver.icon = preload("res://branding/driver-alma.png")
-		var local_icon := "user://portraits/%s-portrait.png" % ("Alma" if index == 1 else "Axel")
+		var local_icon := local_portraits.asset("Alma" if index == 1 else "Axel", "portrait.png")
 		if FileAccess.file_exists(local_icon):
 			var image := Image.load_from_file(local_icon)
 			if image and not image.is_empty():

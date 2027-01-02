@@ -55,7 +55,10 @@ func run() -> void:
 			if child is Node3D and "legs" in str(child.name).to_lower():
 				assert(child.visible == (child == selected))
 		assert(selected.find_children("*boot","MeshInstance3D",false,false).size() == 2)
-		assert(driver.get_node("AlmaPortrait").visible == alma)
+		var portrait := driver.get_node("LocalPortrait") as MeshInstance3D
+		assert(portrait.visible and portrait.mesh and portrait.mesh == game.local_portraits.meshes[who])
+		for legacy in ["Face", "Hair", "AxelPortrait", "AlmaPortrait"]:
+			assert(not driver.get_node(legacy).visible)
 		assert(driver.get_meta("arms").size() == 2)
 		for shoe in selected.find_children("*boot","MeshInstance3D",false,false):
 			var bounds: AABB = (car.global_transform.affine_inverse() * shoe.global_transform) * shoe.get_aabb()

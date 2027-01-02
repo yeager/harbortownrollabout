@@ -8,7 +8,7 @@ func _review() -> void:
 		return
 	var passed := true
 	for i in COATS.size():
-		var model := _candidate(args[0].path_join(COATS[i] + "-rest.glb"), 15 if i == 0 else 65)
+		var model := Cast._candidate(args[0].path_join(COATS[i] + "-rest.glb"), 15 if i == 0 else 65)
 		if not model:
 			quit(1)
 			return

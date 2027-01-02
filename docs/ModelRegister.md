@@ -1,8 +1,8 @@
 # Runtime mesh source register
 
-363 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
+378 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
 
-## Characters (32)
+## Characters (46)
 
 | Source | Triangles | Materials | Images |
 | --- | ---: | ---: | ---: |
@@ -38,6 +38,20 @@
 | [Trouser.obj](<../characters/Trouser.obj>) | 4,224 | — | — |
 | [UpperSleeve.obj](<../characters/UpperSleeve.obj>) | 768 | — | — |
 | [commuter.glb](<../characters/commuter.glb>) | 24,472 | 1 | 3 |
+| [Alma-lod.glb](<../characters/players/Alma-lod.glb>) | 39,462 | 1 | 3 |
+| [Alma-outfit.glb](<../characters/players/Alma-outfit.glb>) | 17,740 | 1 | 3 |
+| [Axel-lod.glb](<../characters/players/Axel-lod.glb>) | 40,314 | 1 | 3 |
+| [Axel-outfit.glb](<../characters/players/Axel-outfit.glb>) | 15,195 | 1 | 3 |
+| [Blue-rest.glb](<../characters/quay_cast/Models/Blue-rest.glb>) | 19,374 | 1 | 3 |
+| [Deckhand.glb](<../characters/quay_cast/Models/Deckhand.glb>) | 23,162 | 1 | 3 |
+| [Green-rest.glb](<../characters/quay_cast/Models/Green-rest.glb>) | 24,578 | 1 | 3 |
+| [Rust-rest.glb](<../characters/quay_cast/Models/Rust-rest.glb>) | 23,656 | 1 | 3 |
+| [Teal-rest.glb](<../characters/quay_cast/Models/Teal-rest.glb>) | 29,968 | 1 | 3 |
+| [Blue-rest.glb](<../characters/quay_cast/Street/Blue-rest.glb>) | 3,486 | 1 | 3 |
+| [Deckhand.glb](<../characters/quay_cast/Street/Deckhand.glb>) | 4,168 | 1 | 3 |
+| [Green-rest.glb](<../characters/quay_cast/Street/Green-rest.glb>) | 4,424 | 1 | 3 |
+| [Rust-rest.glb](<../characters/quay_cast/Street/Rust-rest.glb>) | 4,258 | 1 | 3 |
+| [Teal-rest.glb](<../characters/quay_cast/Street/Teal-rest.glb>) | 5,394 | 1 | 3 |
 
 ## Environment (119)
 
@@ -324,7 +338,7 @@
 | [work_carrier_wheels.glb](<../vehicles/work_carrier_wheels.glb>) | 7,800 | 3 | 1 |
 | [workplace_spider.glb](<../vehicles/workplace_spider.glb>) | 442 | 1 | 0 |
 
-## Fitted vehicle bodies (56)
+## Fitted vehicle bodies (57)
 
 See [optional fleet scores](model-reviews/local-bodies.md#visual-review).
 
@@ -357,6 +371,7 @@ See [optional fleet scores](model-reviews/local-bodies.md#visual-review).
 | [museum_mustang.glb](<../vehicle_bodies/museum_mustang.glb>) | 31,992 | 1 | 3 |
 | [museum_spitfire.glb](<../vehicle_bodies/museum_spitfire.glb>) | 31,998 | 1 | 3 |
 | [museum_transport.glb](<../vehicle_bodies/museum_transport.glb>) | 31,982 | 1 | 3 |
+| [museum_triplane.glb](<../vehicle_bodies/museum_triplane.glb>) | 99,860 | 1 | 3 |
 | [museum_twin.glb](<../vehicle_bodies/museum_twin.glb>) | 40,302 | 2 | 3 |
 | [orange.glb](<../vehicle_bodies/orange.glb>) | 57,662 | 9 | 3 |
 | [patrol.glb](<../vehicle_bodies/patrol.glb>) | 37,589 | 7 | 3 |
