@@ -175,6 +175,25 @@ Two further drives alternated the path every frame in repeating ABBA BAAB order 
 
 Adjacent frames read different meshes. The live results changed direction with order and establish no consistent FPS gain. Leave separate reads enabled by default. To repeat with one read on a compatible editor, pass `-- --combined-fleet-reads` after the engine arguments. The pinned editor ignores the switch. No Windows measurements were made.
 
+## Static mesh upload cache
+
+A first read can stall even when the renderer only requests each buffer once. [Godot NG 2d6a069d3b](https://github.com/yeager/godot-ng/blob/2d6a069d3bb3658811a8fe317413f2068988a10e/misc/harbortown/STATIC_MESH_CACHE.md) can now retain static Compatibility mesh uploads up to 64 KiB each under a shared payload limit. Use a test project copy with `gl_compatibility/static_mesh_cache_mib.linux=256` under `[rendering]` to repeat the experiment. Leave the game and engine defaults at zero. The game pin lacks this cache.
+
+On Linux Radeon Compatibility use the live fitted vacuum truck setup above with separate surface reads. Use one editor, independent profiles and the same shader cache, and measure 360 frames from the first drive input. Count the frames entering the fetch stage before the first stand-in appears and sum the time inside the fleet update on those frames. The first job advanced 182 sources before its transition frame in each trial.
+
+| Budget | First fetch frames | First fetch total | Stand-ins after 360 | FPS | p95 frame |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 0 | 181 | 794.0 ms | 1 | 12.10 | 104.86 ms |
+| 256 MiB | 14 | 27.2 ms | 8 | 10.11 | 132.72 ms |
+| 256 MiB | 13 | 23.0 ms | 8 | 10.70 | 112.42 ms |
+| 0 | 178 | 917.6 ms | 1 | 10.40 | 116.71 ms |
+
+All four runs covered 29.97 m and matched the four baseline images exactly. Two additional trials at 128 and 256 MiB hung after capture during shutdown and required termination. Exclude both from timing. The last three timed runs used the truck replay's 48 drain frames after capture and before exit. A standalone probe also experienced a shutdown stall with the cache disabled.
+
+The first job consistently finished its reads sooner. Upload order affects coverage, and individual later jobs still took over 100 fetch frames. Driving FPS changed in opposite directions between pairs under load. This does not justify using the extra memory by default or predict Windows performance.
+
+Both renderer probes passed at 0 and 256 MiB. In the frozen city setup above, hash each ArrayMesh raw surface dictionary and each source's decoded arrays in scan order with SHA-256 using Godot var_to_bytes. For the cached run, also write the same first four vertex bytes back where available and compare the raw dictionary after invalidation before decoding. Both runs produced `b7ca61aa5b1c9a60fae19e3cdd8a130cdc78da4caed3e4a5dee379135e4e3e1e` over 14,298 sources, including 13,215 ArrayMesh entries with 46,392 additional detail levels. Of those entries, 12,876 fit the 64 KiB size limit. This count includes repeated sources and does not measure cache hits.
+
 ## Remaining
 
 Profile preparation during the first minute on an idle system, especially GPU mesh reads. Repeat on the RTX 5070 Ti when available. Moving traffic and construction machines are outside this comparison.
