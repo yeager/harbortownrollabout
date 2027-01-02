@@ -27,6 +27,7 @@ func run() -> void:
 			panel = game.local_bodies.shell.find_child("Sleeper tractor", true, false) as MeshInstance3D
 			assert(panel and panel.is_visible_in_tree() and panel.layers and panel.mesh.get_surface_count() == 3)
 			assert(not game.vehicle_model.find_child("Driver cab", true, false).visible)
+			check_exterior_uv(panel.mesh)
 			check_sleeper_clearance(game, panel)
 			check_sleeper_lamps(game)
 			var bay: Node3D = game.parked_cars[index]
@@ -108,6 +109,19 @@ func run() -> void:
 				if point.y < lower.y: lower = point
 		assert(upper.z < lower.z, "Upper steering rim must lean towards the windscreen")
 	game._finish_quit(false)
+
+func check_exterior_uv(mesh: Mesh) -> void:
+	# Only the exterior samples the finish atlas. Glass and lining are untextured.
+	var surface := mesh.surface_get_arrays(0)
+	var uv: PackedVector2Array = surface[Mesh.ARRAY_TEX_UV]
+	var indices: PackedInt32Array = surface[Mesh.ARRAY_INDEX]
+	assert(not uv.is_empty() and not indices.is_empty())
+	for i in range(0, indices.size(), 3):
+		var origin := uv[indices[i]]
+		var edge := uv[indices[i + 1]] - origin
+		assert(absf(edge.cross(uv[indices[i + 2]] - origin)) > 1e-12, "Collapsed cab UV at index %d" % i)
+	print("Verified %d textured sleeper triangles." % (indices.size() / 3))
+
 
 func check_sleeper_driver(game, panel: MeshInstance3D) -> void:
 	var glass := panel.get_active_material(1) as StandardMaterial3D

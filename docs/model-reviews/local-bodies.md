@@ -1677,6 +1677,14 @@ The 4,872,012-triangle source yielded a 99,992-triangle review mesh and a 54,607
 
 Khronos validation found no errors or warnings. Linux builds 28e967b39 and 26443087b passed catalog (102 files), fitted cab, headlamp, articulation and menu driving checks. The cab check tests both eye rays, both drivers' hands through steering lock, first exit and separation at −35°, 0° and +35°. The gallery check includes 25 parked bodies. The newer engine also passed the stock cab and drive, parcel parking, reverse warnings, equipment warmup and idle camera. Use real time for the horn capture. One fixed-step run produced a silent second sample, while the real-time run measured mirrored channel energies of 1,020 and 341.
 
+### Sleeper exterior UV repair
+
+Compared cab surfaces with the [white LT625 reference](https://www.maximinc.com/truck-287488-2020-international-lt625-6x4-sleeper). The [initial Blender audit](../test-reviews/ladder-station.md#blender-geometry-audit) combined textured and untextured faces. Godot and the GLB both confirmed 55 collapsed triangles on the 47,960-triangle textured exterior. Move one UV component at a time along the atlas axes, preferring small changes to adjacent areas and the local tangent handedness. Reject any flip of a previously nonzero UV triangle. The final binary changes only 53 UV pairs, each by at most 1/32 texel on the 2,048-square maps.
+
+Khronos validation returned zero errors and warnings. Blender 5.3.1 now reports only the 6,647 untextured triangles for this UV check. All 45 exact position duplicates identified in the earlier audit have opposite winding and were kept. The five possible coplanar overlaps and three suspected detached groups are separate findings and remain open.
+
+On Linux Radeon Compatibility, Godot NG 26443087b read zero collapsed exterior triangles. Across twelve matched 960 × 760 views eight matched exactly and four differed by one channel level at most, affecting 25 pixels in total. The fitted cab scenario checked shared parking geometry, lamps, both drivers and articulation. On 84f437b4b the fitted gallery started, steered, braked and reversed the truck. Keep the existing rating until visible detail improves.
+
 ## Midsize pickup
 
 The second choice on card 26 has its own body, cabin and running gear. The 6.030 m crew cab remains first. The [manufacturer dimensions](https://www.fromtheroad.ford.com/content/dam/fordmediasite/us/en/library/2024/specs/2024-Ford-Ranger-Technical-Specs.pdf), [exterior photographs](https://www.revmatchmedia.com/posts/2024-ford-ranger-lariat-review-king-of-the-mid-size) and [cabin gallery](https://www.caranddriver.com/photos/g62411318/2024-ford-ranger-test-interior-gallery/) informed the fit. Targets in metres were 5.349 long, 1.918 wide across the body, 2.202 including mirrors and 1.890 high. The wheelbase is 3.269 m and the track is 1.621 m. The 255/65 R18 tyres have a nominal radius of 394.35 mm.
