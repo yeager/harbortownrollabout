@@ -208,3 +208,11 @@ Use the [sedan protocol](sedan-station-route.md#controlled-replay) with fitted b
 | 310 | 7986 / 7817 | 23.300 / 23.546 | 24.458 / 24.207 | 32.352 / 32.654 |
 
 All three launches reproduced the same image differences. Four of six pairs matched exactly. At step 250 offset 16 one pixel changed by one level, and at step 310 offset 32 two pixels changed by one level. The reduction in draw calls was repeatable. Frame time varied by block order, with a higher mean at step 310 in the longer run. These figures do not establish an overall FPS improvement or Windows performance.
+
+## Blender geometry audit
+
+Imported the saved ladder truck and sleeper cab GLBs separately into empty Blender 5.3.1 scenes. Used the [Blender asset QA game profile](https://github.com/EL4CTEO/blender-skills/blob/b41afe28b202d88502666979493aaf093e3fccef/skills/blender-asset-qa/scripts/qa_check.py) at 1 mm plane distance and 2 mm contact tolerance. Both checks ran without automatic skips and both reported errors. No rating increase.
+
+- Ladder truck, 938 meshes and 153,190 triangles. No coplanar overlap reported. Eleven suspected detached groups include the grille recess, windscreen gasket, universal joint pin and basket markings. Inspect them against the delivery photograph and raised rescue pose before moving parts. Many of the 969 warnings concern coincident vertices, which can carry split normals.
+- [Sleeper tractor](../model-reviews/local-bodies.md#sleeper-tractor), one imported mesh and 54,607 triangles. Three suspected detached groups, five suspected overlapping pairs and 883 back-to-back candidates need inspection. The cab alone sits 0.1635 m above ground because the game supplies the wheels.
+- The sleeper UV report counted 6,702 zero-area faces. Direct GLB inspection found 1,370 glass triangles with a constant material and 5,277 lining triangles with vertex colours. Neither primitive uses texture coordinates. Of the 47,960 textured exterior triangles, 55 have exactly zero UV determinant. Check those patches before repacking. Comparing sorted position triplets also found 41 repeated exterior triangles and four repeats on the lining. Check winding and material intent before removing any.

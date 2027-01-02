@@ -15,6 +15,42 @@ func settle(fleet: Node3D) -> void:
 			await process_frame
 
 
+# Alternating paints share a draw, but each must keep its own palette entry.
+func check_shared_paint() -> void:
+	var fleet := preload("res://scripts/parked_far_models.gd").new()
+	root.add_child(fleet)
+	fleet.set_process(false)
+	var car := Node3D.new()
+	root.add_child(car)
+	var paint := [StandardMaterial3D.new(), StandardMaterial3D.new()]
+	paint[0].albedo_color = Color.RED
+	paint[1].albedo_color = Color.BLUE
+	var box := BoxMesh.new()
+	for i in 12:
+		var part := MeshInstance3D.new()
+		part.mesh = box
+		part.material_override = paint[i % 2]
+		part.position.x = 2.0 * i
+		car.add_child(part)
+	fleet.track([[car]], {})
+	for colour in [Color.RED, Color.GREEN]:
+		paint[0].albedo_color = colour
+		fleet.records[car].recheck = true
+		await settle(fleet)
+		var merged: Mesh = fleet.records[car].stand_in.mesh
+		assert(merged.get_surface_count() == 1)
+		var arrays := merged.surface_get_arrays(0)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		assert(vertices.size() == box.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size() * 12)
+		for j in vertices.size():
+			var index := roundi(vertices[j].x / 2.0) % 2
+			var texel := Vector2i(uv[j] * fleet.PALETTE_SIDE)
+			assert(fleet.colours.get_pixelv(texel) == paint[index].albedo_color)
+	fleet.free()
+	car.free()
+
+
 func run() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -25,6 +61,7 @@ func run() -> void:
 	RenderingServer.render_loop_enabled = false
 	# Far above the city every parked vehicle is distant.
 	game.camera.global_position = Vector3(0, 500, 0)
+	await check_shared_paint()
 	await settle(fleet)
 	assert(fleet.vehicles.size() == game.parked_cars.size() + game.parked_displays.size())
 	var made := 0

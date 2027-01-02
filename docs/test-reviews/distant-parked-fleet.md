@@ -80,6 +80,34 @@ Across 48 paired full frames in the first launch and 80 in the second, at most 1
 
 ![Original parts left and normal threshold right at 55.4, 50.2, 49.8 and 48.2 metres](../verification/parked-station-boundary.png)
 
+## Material grouping under the read budget
+
+Previously a final unbounded loop assigned all the surfaces to materials after the last mesh read. Each surface now joins its group during the budgeted read. Parts sharing one source material reuse the palette coordinates and destination list for that build only. Unchanged vehicles skip material classification during their periodic scan.
+
+### Main thread measurements
+
+Pinned Linux 26443087b headless, comparing 8f876b68 with the change in one frozen city. Put the eye at (0, 500, 0), build each fleet from scratch, then flag every merged vehicle for an unchanged recheck. Time individual scan and read advances in microseconds, excluding worker waits and uploads. Use ABBA BAAB, then BAAB ABBA in a new process. Totals are medians of four runs per condition, and p99 pools the read steps per condition.
+
+| Measure | First order, before → after | Reverse order, before → after |
+| --- | --- | --- |
+| Initial scan total, ms | 246.72 → 198.46 | 356.31 → 315.16 |
+| Read and grouping total, ms | 523.44 → 482.55 | 798.68 → 713.40 |
+| Read step p99, ms | 2.91 → 1.15 | 4.13 → 1.93 |
+| Read steps over 2 ms | 64 → 7 | 120 → 25 |
+| Unchanged rescan total, ms | 183.53 → 163.58 | 244.36 → 189.03 |
+
+All 815 surface-array hashes and both palette hashes matched on every pass within each process. The parked fleet scenario also checks 12 alternating paint assignments on a shared mesh, including repainting just one material. A pilot that advanced the scene between builds failed the hash comparison, so the measured tests held the scene fixed. An interrupted reverse launcher was replaced with a fully supervised run. The 1 ms target remains a soft budget. A single mesh read or scheduling delay can exceed it.
+
+### Unobstructed ladder truck
+
+On the Radeon, move the parked truck and its stand-in together to z = 2.35 m on the adjacent road for testing only. With gameplay frozen, approach from the west at 0.15 m per frame. Capture every second frame from 55.5 to 46.2 m with the threshold first at 1,000 m, then at 50 m. The 1 m margin keeps the stand-in until the approach passes 49 m. The largest difference across the 32 pairs with the change was 94 pixels above 12 levels per channel. From 48.9 m inward no pixels exceeded that threshold.
+
+The separate launches differed in background activity. Subtract the original-parts frame from the normal frame within each launch, then compare these signed differences across builds. The maximum change in that difference was one channel level across all 32 views. No obvious jump appeared in the cab, wheels or ladder.
+
+![Original parts on the left and normal distance switching on the right at 55.5, 50.4, 49.2, 48.9 and 46.2 m](../verification/parked-ladder-clear.png)
+
+Each launch also ran normal preparation for 60 wall seconds after its first drawn frame, before forcing completion for the camera test. Both produced only two stand-ins under high CPU load. Frame p95 fell from 181.7 to 149.8 ms but the worst interval rose from 2.37 to 3.23 s. These loaded runs do not establish smoother startup or sustained FPS.
+
 ## Remaining
 
-Repeat first-minute preparation and the transition under low load. Include an unobstructed view of the ladder truck. Repeat on the RTX 5070 Ti when available. Moving traffic and construction machines are outside this comparison.
+Profile preparation during the first minute on an idle system, especially GPU mesh reads. Repeat on the RTX 5070 Ti when available. Moving traffic and construction machines are outside this comparison.

@@ -182,7 +182,7 @@ func _scan() -> void:
 			for surface in part.mesh.get_surface_count():
 				var material := part.get_active_material(surface) as BaseMaterial3D
 				job.items.append({"mesh": part.mesh, "surface": surface, "pose": pose, "material": material,
-					"plain": _plain(material), "bias": part.lod_bias, "extent": (pose * part.mesh.get_aabb()).get_longest_axis_size()})
+					"bias": part.lod_bias, "extent": (pose * part.mesh.get_aabb()).get_longest_axis_size()})
 				job.signature = hash([job.signature, part.mesh.get_instance_id(), part.cast_shadow,
 					(pose.origin * 500.0).round(), (pose.basis.x * 200.0).round(), (pose.basis.y * 200.0).round(),
 					material.get_instance_id(), material.albedo_color.to_rgba32(), material.metallic, material.roughness])
@@ -205,6 +205,8 @@ func _scan() -> void:
 	job.stage = "read"
 	job.cursor = 0
 	job.data = {}
+	job.groups = {}
+	job.finishes = {}
 
 
 ## Fetch arrays on the main thread, where mesh resources may be read.
@@ -220,21 +222,25 @@ func _read() -> void:
 			if item.mesh is PrimitiveMesh or item.mesh.surface_get_array_len(item.surface) < LARGE_SURFACE:
 				_fetch(job.data[key])
 		item.source = job.data[key]
+		# Group each surface within the same frame budget as its mesh read.
+		# Rechecks that found no changes never need to classify materials.
+		var material: BaseMaterial3D = item.material
+		if not job.finishes.has(material):
+			var uv := _palette_uv(material) if _plain(material) else Vector2(-1, -1)
+			var target := material
+			if uv.x >= 0.0:
+				target = _palette_material(material.cull_mode, material.metallic_specular)
+			if not job.groups.has(target):
+				job.groups[target] = {"material": target, "textured": uv.x < 0.0, "items": [],
+						"tangents": uv.x < 0.0 and (target.normal_enabled or target.anisotropy_enabled),
+						"colors": uv.x < 0.0 and target.vertex_color_use_as_albedo}
+			job.finishes[material] = {"uv": uv, "items": job.groups[target].items}
+		var finish: Dictionary = job.finishes[material]
+		item.uv = finish.uv
+		finish.items.append(item)
 		if Time.get_ticks_usec() - started > STEP_USEC:
 			return
-	var groups := {}
-	for item: Dictionary in job.items:
-		var material: BaseMaterial3D = item.material
-		item.uv = _palette_uv(material) if item.plain else Vector2(-1, -1)
-		var target: BaseMaterial3D = material
-		if item.uv.x >= 0.0:
-			target = _palette_material(material.cull_mode, material.metallic_specular)
-		if not groups.has(target):
-			groups[target] = {"material": target, "textured": item.uv.x < 0.0, "items": [],
-				"tangents": item.uv.x < 0.0 and (target.normal_enabled or target.anisotropy_enabled),
-				"colors": item.uv.x < 0.0 and target.vertex_color_use_as_albedo}
-		groups[target].items.append(item)
-	job.groups = groups.values()
+	job.groups = job.groups.values()
 	job.stage = "merge"
 	job.mesh = ArrayMesh.new()
 	job.task = WorkerThreadPool.add_task(_merge.bind(job.groups, job.data.values(), job.mesh), false, "Merge distant parked vehicle")

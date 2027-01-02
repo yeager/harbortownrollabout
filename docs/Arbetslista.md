@@ -2,7 +2,9 @@
 
 - [x] [Press rolled lids and lower seams on 48 shop tins](model-reviews/shop-tins.md#rolled-rims-and-pressed-lids). Verify shelf contact, purchases and checkpoint recovery. Six shelf views saved two or three draw calls.
 - [x] [Compare parked vehicles on Radeon](test-reviews/distant-parked-fleet.md#radeon-replay). Fix the readiness check near parked cars. The station approach saved 803–1,185 draws per frame beyond 52 m. Timing varied.
-- [ ] Repeat fleet preparation and the 50 m transition under low load with a clear view of the ladder truck. Check the first minute for hitches and repeat on the RTX 5070 Ti when available.
+- [x] [Group parked materials during budgeted reads](test-reviews/distant-parked-fleet.md#material-grouping-under-the-read-budget). Verify alternating paint, 815 surface hashes and an unobstructed approach to the ladder truck.
+- [ ] Profile the first minute of parked fleet preparation on an idle system. Isolate GPU read stalls and repeat on the RTX 5070 Ti when available.
+- [ ] [Review Blender contact and UV findings](test-reviews/ladder-station.md#blender-geometry-audit) on the ladder truck and sleeper tractor. Check the 55 textured triangles separately from glass and lining.
 - [x] [Reuse bridge tyre samples](test-reviews/bridge-tyre-samples.md). Verify wheel reset, 23,136 matching poses and 24 matching views. Mean bridge placement cost fell 4.8–5.3% on Linux.
 - [x] [Compact 23 fitted vehicle files](test-reviews/fitted-road-20270102.md#compact-triangle-indices). Verify identical mesh arrays and 69 rendered pairs, then drive all affected choices.
 - [x] [Rebuild the golf cart mirrors](model-reviews/local-bodies.md#golf-cart-mirrors) and keep the steering wheel visible with the fourth material. Drive the cart and [orange Compact crossover](model-reviews/local-bodies.md#classic-crossover) on both Linux builds.
