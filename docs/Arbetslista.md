@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Verify native Wayland shutdown and compare two local Linux builds](test-reviews/wayland-shutdown.md). Repeat the station drive under stable CPU load before claiming an FPS gain.
+- [ ] [Inspect the six-wheel forestry attachment](model-reviews/forestry-harvester-20261226.md#six-wheel-forestry-candidate) when the GLB is available. Preserve the cutting job if the candidate is a log carrier.
 - [x] [Replace the solid tower reception block with a curved two-place counter](model-reviews/tower-lobby.md#curved-reception-counter). Verify the desk supports, staff clearance, five paired views and local rendering cost.
 - [x] [Group the 43 restaurant lights by hanging span](model-reviews/quay-restaurant.md#terrace-string-lights). Check cable joints and report the station gain and close terrace cost separately.
 - [x] [Group 16 more fixed ambulance parts](test-reviews/ambulance-station-trim.md). Verify imported detail levels, wheels, seating and emergency controls. Compare city views and record the cost of the additional primitives.

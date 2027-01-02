@@ -41,3 +41,23 @@ The toothed rows now share a two-instance MultiMesh and counter-rotate once per 
 The pinned engine's dummy renderer returns identity for MultiMesh transform queries. The model stores the two local poses on the CPU and sends them to the renderer. The headless tests check the poses and clearance. The graphical job test additionally compares renderer transforms to those poses for each of the three cuts.
 
 Model, workplace selection, headless and graphical harvesting checks passed on Godot NG 26443087b. Matched Linux llvmpipe Compatibility views at 960 × 760 compared the stationary mesh with ten sampled poses over the first quarter of the cut, ABBA BAAB, four warmup frames per block and 40 measured frames per variant. Front mean 20.63 → 20.37 ms, 285 draws and 93,668 primitives each. Oblique mean 85.64 → 83.51 ms, 276 draws and 1,659,328 primitives each. These short runs verify unchanged submission counts in both views. They do not establish a general frame rate gain.
+
+## Six-wheel forestry candidate
+
+The supplied Tripo preview shows one front axle, a rear tandem and an open
+rack with stakes. The [845 forwarder](https://www.komatsuforest.com/forest-machines/our-forwarders/845)
+illustrates this kind of log bunk and grapple. The [C93 harvesting head](https://www.komatsuforest.com/forest-machines/our-harvester-heads/c93)
+shows the feed wheels, knives and saw used for cutting. These comparisons
+do not establish the model or its dimensions.
+
+Inspect the exported attachment before replacing the eight-wheel harvester.
+A grapple alone suits hauling. A cutter must retain the existing head
+movement and feed roller action. Fit the front and tandem axle centres
+independently. Measure cab height separately from the top of the stakes.
+The GLB was unavailable for geometry and material checks, so the candidate
+has no score yet.
+
+On the pinned engine 26443087b, the current machine passed
+`tests/forestry_harvester_model.gd` and `tests/forestry_harvester_job.gd`.
+The checks cover the eight wheels, suspension, steering joint, crane,
+boarding, driving, harvesting, rewards, save and reset.
