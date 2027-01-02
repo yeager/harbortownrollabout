@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Reduce intermediate street oak geometry by 11,856 triangles per tree](model-reviews/street-oak.md#intermediate-leaf-geometry). Check all 5,928 leaf outlines, shadow indices and 64 paired clinic views. The isolated grove ran faster. City FPS remained inconclusive.
 - [x] [Refine brushed steel at seven library book returns](model-reviews/library-return-20261219.md#fold-and-flap-wear). Check grain repetition and compare noon and midnight views.
 - [x] [Reduce distant duck geometry by 128,000 triangles](model-reviews/marina-ducks.md#distance-detail-for-the-release). Compare four city views and check the rendered mesh on both Linux builds.
 - [x] [Collect and release 1,000 rubber ducks from the motorboat](model-reviews/marina-ducks.md#the-great-duck-launch). Verify the route, count, hull clearance, pause and replay.

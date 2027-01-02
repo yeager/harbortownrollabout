@@ -23,3 +23,34 @@ Linux Compatibility, Mesa llvmpipe with eight workers, 960 × 760. The running g
 | Shop, 20 m | 275.3 → 312.7 | 378.9 → 382.6 |
 
 Each cell compares four blocks of twelve frames per mesh after five settling frames per block. Draw and primitive counts matched within each pair. The shop view ran slower in the first pass under variable CPU load. These software measurements establish no FPS gain. Hardware and Windows performance remain unverified.
+
+## Intermediate leaf geometry
+
+The [Woodland Trust oak leaf photograph](https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/english-oak/) informed the choice to keep the rounded lobes in the silhouette texture and all six outline points per blade. At an error threshold of 0.036 m, four triangles span the blade from its base. This flattens the raised centre. Each affected oak falls from 46,704 to 34,848 triangles before shadow passes. The previously imported levels begin at about 0.129 m on the leaf surfaces.
+
+The shared importer retains the linden atlas layout and reads local UV2 coordinates for oak. The oak's shadow trunk has a different vertex layout, so only matching leaf surfaces receive the additional indices. The extra 142,272 index bytes per mesh apply to both the regular and shadow mesh. The shared imported oak scene grew from 1,914,552 to 2,144,327 bytes. No change to source GLB, materials, switch to distant cards, wind or shadow settings.
+
+On pinned Linux Godot NG 26443087b the original raw surface buffers and prior levels matched after excluding material handles and removing the inserted level from the comparison. The oak detail scenario traversed the directed perimeter of every blade and compared the new shadow indices. Linden detail, spruce detail and graphical equipment warmup passed.
+
+[Distance crops](../verification/oak-distance-crops.png) show original, revised and amplified absolute differences at 20, 26, 31 and reverse-lit 29 m. Direct views at 6, 12, 16, 20 m and a reverse-lit 22 m matched exactly at 960 × 760 and 65° field of view. At 26, 31 and 29 m the crown looked slightly thinner. Against a plain sky the non-background pixel count fell by 8–9%. Mask overlap was 0.77–0.79, or 0.95 when comparing exterior silhouettes after a 7 × 7 closing and hole fill. The mask includes the trunk. Keep the 60/100 visual rating. The regular branch spacing and disconnected leaf clusters still need work.
+
+### Radeon Compatibility timings
+
+The isolated test rendered six trees with directional shadows. Alternate original and revised meshes in ABBA BAAB order and its inverse. Omit the first two warmup blocks, then use 16 blocks per mesh, each with eight settling frames and 15 measured frames. FPS uses total measured frames divided by elapsed sample time. Median submitted primitives fell from 1,074,192 to 943,776.
+
+| Order | Median GPU ms | FPS | p95 frame ms |
+| --- | ---: | ---: | ---: |
+| First | 5.139 → 4.724 | 148.16 → 157.94 | 11.30 → 10.67 |
+| Reversed | 4.946 → 4.540 | 187.73 → 204.06 | 6.84 → 7.02 |
+
+[City crops](../verification/oak-street-crops.png) show the same three columns at the clinic, clinic approach, shop and westward junction. All 34 street oaks switched together. Three of the eight city views matched exactly. The largest change affected 5,030 pixels by more than ten levels in any channel. With the city frozen and camera far plane at 64 m, eight blocks of 12 measured frames per variant gave 51.65 → 52.32 FPS from (−6, 3, 4) and 40.00 → 39.31 FPS from (2, 3, 19).
+
+For the approach, freeze the daylight city with seed 74 and adaptive resolution off. Place a 65° camera at (−15 + 0.6 × step, 3, 4), facing (9, 3, −15). Use 32 steps, alternate which mesh draws first in ABBA order, then repeat with the order reversed. Allow eight settling frames and measure six per mesh per position. Both passes reduced submitted primitives at every position, with a median reduction of 23,712 including shadows.
+
+| Approach | Original FPS | Revised FPS | Median GPU ms | p95 frame ms |
+| --- | ---: | ---: | ---: | ---: |
+| First | 47.44 | 48.50 | 14.45 → 14.06 | 30.78 → 30.66 |
+| Reversed | 46.57 | 45.28 | 14.40 → 14.07 | 29.14 → 31.44 |
+| Both | 47.00 | 46.83 | 14.44 → 14.07 | 29.93 → 31.12 |
+
+Mean GPU time was 15.32 → 15.35 ms. Resampling 16 consecutive four-position blocks with replacement 10,000 times (NumPy seed 74) gives a central 95% interval of −0.76 to +0.61 ms for mean frame time saved. The isolated grove gain does not establish a city FPS improvement. These Linux samples do not cover continuous gameplay or Windows.
