@@ -38,3 +38,18 @@ The first view showed obvious spiral rows. The revised layout varies size, headi
 [Release view](../verification/duck-launch.png). Visual rating 62/100. The orange bills and high contrast yellow bodies read clearly against the water. In close view the heads are faceted, highlights wash out some color, and the simplified ducks lack separate wings and tails. Some curved rows remain visible.
 
 The phone scenario in tests/duck_launch.gd passed on Linux 26443087b and 84f437b4b. It steers to both targets and sets the speed to zero at each stop. It checks the speed gate, pause at 500, all 1,000 positions against the channel and hull, completion, replay and reset. The pinned Compatibility run checked each MultiMesh transform against the layout and captured the overview and close view. The existing police duck rescue also passed on the pinned engine.
+
+## Distance detail for the release
+
+The complete flock at close range still uses 236 triangles per toy. A second index buffer draws a simpler yellow body, head and orange bill with 108 triangles once the screen error allows 2.5 cm. The eyes disappear at this distance. Both levels share one surface and the same 1,000 instance transforms. That removes 128,000 triangles for a fully visible distant flock. Count the indices times the instance count here. The Compatibility primitive monitor reported 108 for the entire distant batch even though the captures clearly show the flock.
+
+In an isolated comparison with 492f79b6, use the family lighting and projection above. Center the flock at the origin and exclude the rectangle from (67, 89) to (69, 94) in the original canal coordinates. Look at the origin from the camera positions below. Alternate old and new in the same scene, reverse the starting order on the second launch, drop one warm-up pair and compare eight pairs per distance per launch. Each block settles for eight frames and takes the upper median of 30 frames.
+
+| Camera | Original GPU ms | Revised GPU ms | Median paired change |
+| --- | ---: | ---: | ---: |
+| (0, 8, 32) | 0.216 / 0.222 | 0.124 / 0.130 | −42.7% / −41.7% |
+| (0, 10, 60) | 0.203 / 0.204 | 0.105 / 0.106 | −48.3% / −47.8% |
+
+At (0, 6, 12) all pixels matched. OpenCV masks with red minus blue above 40 returned 94.1% and 94.4% intersection over union in the two distant views. An 84-triangle trial saved more GPU time but matched only 92.8% and 93.5% of the silhouette. The rounder version won all 32 paired GPU comparisons against the original. Elapsed time improved in only 18 pairs. These measurements do not establish city-wide FPS gains.
+
+[City pairs](../verification/duck-launch-distance.jpg) with the original on the left. At 960 × 760 the waterline view matched exactly. In the overview only 93 pixels changed, all above the flock in the top 55 rows. The last two pairs show the lower detail level across the canal. The phone scenario checked the actual index count, bounds and orange bill on Linux builds 26443087b and 84f437b4b.

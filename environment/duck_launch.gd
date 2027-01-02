@@ -114,10 +114,32 @@ func _build_flock(toy: Node3D) -> void:
 				Vector4(275,195,19,17), Vector4(295,195,5,5)], side * 79)
 	surface.index()
 	surface.generate_normals()
-	surface.set_material(toy.toy_mesh.surface_get_material(0))
+	var arrays := surface.commit_to_arrays()
+	# Once even the nearest toys are small on screen, keep the body, head
+	# and orange bill in a second index buffer on the same surface.
+	var distant := SurfaceTool.new()
+	distant.begin(Mesh.PRIMITIVE_TRIANGLES)
+	toy._rings(distant, yellow, 8, [Vector4(0,0,125,94), Vector4(87,0,218,139),
+			Vector4(170,38,151,87)])
+	toy._rings(distant, yellow, 8, [Vector4(151,130,70,65), Vector4(249,130,119,113),
+			Vector4(350,130,55,51)])
+	toy._rings(distant, Color("#ff7919"), 4, [Vector4(205,241,29,44),
+			Vector4(227,252,62,70), Vector4(252,224,29,42)])
+	distant.index()
+	distant.generate_normals()
+	var coarse := distant.commit_to_arrays()
+	var indices: PackedInt32Array = coarse[Mesh.ARRAY_INDEX]
+	var offset: int = arrays[Mesh.ARRAY_VERTEX].size()
+	for i in indices.size():
+		indices[i] += offset
+	for channel in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR]:
+		arrays[channel].append_array(coarse[channel])
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {.025: indices})
+	mesh.surface_set_material(0, toy.toy_mesh.surface_get_material(0))
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
-	batch.mesh = surface.commit()
+	batch.mesh = mesh
 	batch.instance_count = COUNT
 	flock = MultiMeshInstance3D.new()
 	flock.multimesh = batch

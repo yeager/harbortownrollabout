@@ -32,6 +32,7 @@ func run() -> void:
 	game.launch_speed = 0.0
 	task.advance(game, .1)
 	var batch: MultiMesh = task.flock.multimesh
+	check_detail(batch.mesh)
 	assert(batch.visible_instance_count == 0 and not task.marker.visible)
 	task.advance(game, 2.5)
 	assert(batch.visible_instance_count == 500)
@@ -75,3 +76,22 @@ func approach(game: Node, destination: Vector3) -> bool:
 		game._update_moorings(step)
 	printerr("Missed ", destination, " at ", game.launch.position)
 	return false
+
+func check_detail(mesh: Mesh) -> void:
+	assert(mesh.get_surface_count() == 1 and mesh.get_faces().size() == 236 * 3)
+	var arrays := mesh.surface_get_arrays(0)
+	var positions: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var lods: Array = RenderingServer.mesh_get_surface(mesh.get_rid(), 0).lods
+	assert(lods.size() == 1 and positions.size() < 65536)
+	var data: PackedByteArray = lods[0].index_data
+	assert(data.size() == 108 * 3 * 2)
+	var bounds := AABB()
+	var bill := false
+	for i in range(0, data.size(), 2):
+		var index := data.decode_u16(i)
+		assert(index < positions.size())
+		bounds = bounds.expand(positions[index])
+		if positions[index].x > .30 and colors[index].r > .9 and colors[index].g < .6:
+			bill = true
+	assert(bill and bounds.size.y >= .34 and bounds.size.x >= .52 and bounds.size.z >= .26)
