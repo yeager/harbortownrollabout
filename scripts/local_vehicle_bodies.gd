@@ -1,5 +1,6 @@
 extends RefCounted
 
+const ShellLevels := preload("res://scripts/shell_levels.gd")
 const Sleeper := preload("res://scripts/local_sleeper.gd")
 const Tridem := preload("res://scripts/local_tridem.gd")
 var tag_axle: Array[Node3D] = []
@@ -922,9 +923,7 @@ static func _decode(path: String) -> PackedScene:
 	# Keep wheel hardware and plates intact. The renderer selects detail by projected error.
 	var meshes := state.get_meshes()
 	if not meshes.is_empty():
-		var shell_mesh: ImporterMesh = meshes[0].mesh
-		if shell_mesh and shell_mesh.get_surface_count() and not shell_mesh.get_surface_lod_count(0):
-			shell_mesh.generate_lods(60.0, 25.0, [])
+		ShellLevels.prepare_shell(meshes[0].mesh)
 	# The two dense lamp assemblies have thousands of subpixel prism faces.
 	# Identify them by node rather than assuming a fixed mesh order.
 	if path.get_file() in ["red.glb", "orange.glb"]:

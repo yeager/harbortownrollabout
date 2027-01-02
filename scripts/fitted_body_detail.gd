@@ -22,9 +22,7 @@ class FittedDetail extends GLTFDocumentExtension:
 		# The body shell is the first mesh. Fitted wheels and plates keep full detail.
 		var meshes := state.get_meshes()
 		if not meshes.is_empty():
-			var shell: ImporterMesh = meshes[0].mesh
-			if shell and shell.get_surface_count() and not shell.get_surface_lod_count(0):
-				shell.generate_lods(60.0, 25.0, [])
+			ShellLevels.prepare_shell(meshes[0].mesh)
 		# Mipmaps alone blur side lettering seen at an angle.
 		for material in state.get_materials():
 			if material is BaseMaterial3D:
@@ -32,6 +30,7 @@ class FittedDetail extends GLTFDocumentExtension:
 		return OK
 
 
+const ShellLevels := preload("res://scripts/shell_levels.gd")
 const Catalog := preload("res://scripts/vehicle_body_catalog.gd")
 var extension := FittedDetail.new()
 

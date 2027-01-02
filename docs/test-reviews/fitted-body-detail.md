@@ -68,3 +68,24 @@ The replay warms up for 60 frames. Each LEG line gives the zero-based leg, media
 ## Remaining
 
 Test Windows and exported builds separately. The source of the intermittent Wayland shutdown stall remains unknown. These textures are still uncompressed in video memory.
+
+## Reusing fitted shell detail
+
+A separate instrumented Linux run on Godot NG `26443087b` measured five fresh glTF imports apiece for tridem, red, steel, trail, patrol and helicopter before the change. Median shell simplification took 97.875 ms, mipmap generation across the textures took 45.400 ms and assigning anisotropic filtering took 0.035 ms. The timers surrounded each processing step inside the extension. Image decoding and texture upload were outside the mipmap timer.
+
+The parking worker and the driving loader used to simplify the same body independently. [Shell levels](../../scripts/shell_levels.gd) now retain up to 24 MiB of index data per process, plus dictionary overhead. A SHA-256 digest covers each surface's primitive type, format and full input arrays in order. Changed geometry gets a new entry. Only the index arrays and distance thresholds are reused. The new import supplies the material, surface name and full-resolution textures. Blend shapes bypass reuse. The mutex only protects lookup, insertion and eviction. Simultaneous misses can both compute the same levels without waiting for one another's simplification.
+
+### Parked to driving replay
+
+Compare `0ab1fe0c` with the revised loader using [the same replay](../../tools/fitted_shell_replay.gd) for both. Use the command under [Repeat the drive](#repeat-the-drive) with the script path changed to `res://tools/fitted_shell_replay.gd` and set HARBORTOWN_VEHICLE_BODIES to `res://vehicle_bodies` with all six bodies present. Each LOAD line records the key, parking decode and driving import in microseconds. The replay calls both synchronously to isolate the work, then renders the driving shell at three fixed offsets. The gallery test separately exercises background loading and assembled vehicles.
+
+Pinned Linux Radeon Compatibility at 960 × 760, four pairs of fresh processes, baseline first in pairs 1 and 4. Each loaded the vacuum truck, red grand tourer, stainless coupe, orange crossover, sleeper and orange fastback in that order. All 72 PNG pairs matched pixel for pixel in OpenCV. The workstation was busy.
+
+| Phase | Baseline median | Revised median | Baseline total | Revised total |
+| --- | ---: | ---: | ---: | ---: |
+| First parking decode | 337.7 ms | 366.5 ms | 9.142 s | 9.618 s |
+| Driving import after parking | 347.3 ms | 254.2 ms | 9.499 s | 6.675 s |
+
+Driving imports improved in 23 of 24 comparisons. First loads pay for hashing and storing levels. Across both phases the six-body totals went from 4.973 to 3.864 s, 4.559 to 4.900 s, 4.859 to 4.006 s and 4.249 to 3.523 s. The second pair regressed. Aggregate elapsed time fell 12.6% for this sequence. A driver choosing a previously unseen vehicle can still stall. These timings exclude the rest of the menu callback and establish no steady frame rate or Windows improvement.
+
+[Surface checks](../../tests/shell_levels.gd) compared all 56 bodies against direct simplification on both Linux engines (`26443087b` and `84f437b4b`). Input arrays, surface names, formats, primitive types, distances and indices matched. The test supplied independent materials and recorded at most 24,949,956 bytes of indices. Both builds passed `fitted_body_detail` and `vehicle_gallery_drive -- --local-bodies '--vehicle=Vacuum truck' '--vehicle=Long-nose truck'`, preparing 26 parked bodies and checking shutdown during decoding. A final run of the replay script in tools saved all 18 views under the isolated user directory and matched the first baseline exactly.
