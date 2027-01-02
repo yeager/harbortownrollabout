@@ -44,3 +44,16 @@ After 60 warm-up ticks, the pickup accelerated 36.453 m from the station. Each o
 | 6 | 52.24 | 48.50 | 93.81 | 94.12 | 17.49 | 17.36 |
 
 Seven poses per pair matched pixel for pixel in all four comparisons. Draw counts matched. B reported 1.01–2.08% more primitives. Three sections improved and three regressed. This does not establish a general frame-rate gain or predict Windows performance. The uniform and index probes also matched all 12 images, but two B index runs stalled after writing the last image. Keep the release pin unchanged.
+
+## Grouped parked wheels
+
+Rejected a MultiMesh trial on Linux Radeon Compatibility 84f437b4b. With 26 fitted parked cars, 16 sets of four matching wheels shared draws. The paused city camera moved 25 mm sideways and 38 mm forward per frame near bay 72. At each distance two ABBA BAAB cycles used 12 warm frames and 72 timed frames per block.
+
+| Distance (m) | Frame time | GPU time | Draws | Primitives |
+|---|---:|---:|---:|---:|
+| 5 | +0.38% | +0.16% | −4.11% | +1.61% |
+| 12 | −0.66% | −0.48% | −4.77% | −0.01% |
+| 25 | −0.38% | −0.30% | −4.67% | +0.53% |
+| 48 | −0.02% | +0.50% | −4.14% | +1.05% |
+
+At 5 m, 899 and 2189 pixels changed by over 16 channel levels at the start and end. The process stalled during shutdown after all 64 blocks and was stopped. No second launch or speed claim. Keep independent wheel detail and culling.

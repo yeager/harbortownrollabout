@@ -5,6 +5,7 @@ const Tridem := preload("res://scripts/local_tridem.gd")
 var tag_axle: Array[Node3D] = []
 
 const FITTED_AXLES := {
+	"trail": [Vector4(.705,.302,-1.26,.168), Vector4(.675,.302,1.26,.168)],
 	"midsize": [Vector4(.81026,.39435,-1.8085,.255), Vector4(.81026,.39435,1.4605,.255)],
 	"cart": [Vector4(.45,.226,-.822,.205), Vector4(.505,.226,.842,.205)],
 	"steel": [Vector4(.795,.2948,-1.205,.195), Vector4(.797,.3315,1.205,.235)],
@@ -191,6 +192,10 @@ var patrol_wheels: Array[Dictionary] = []
 var selected := {}
 var alternatives := {}
 var shell: Node3D
+var trail_cluster: Node3D
+var trail_speed: MeshInstance3D
+var trail_revs: MeshInstance3D
+var trail_input := Vector2.INF
 var stock: Array[Dictionary] = []
 var finish: ShaderMaterial
 var lens_finishes: Array[ShaderMaterial] = []
@@ -327,6 +332,9 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	seat_back = 0.0
 	lens_finishes.clear()
 	shell = null
+	trail_cluster = null
+	trail_speed = null
+	trail_revs = null
 	finish = null
 	var key: String = selected.get(game.vehicle_index,"")
 	if key.is_empty():
@@ -334,6 +342,12 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	var body := prepared if prepared else _load_shell(key)
 	if not body:
 		return
+	if key == "trail":
+		# A standalone preview may omit the driving assemblies.
+		for node in ["Classic crossover", "Steering pivot", "FrontLeft", "FrontRight", "RearLeft", "RearRight"]:
+			if not body.get_node_or_null(node) is MeshInstance3D:
+				body.free()
+				return
 	if key == Sleeper.KEY:
 		_ensure_signals(game)
 		Sleeper.fit(game, self, body)
@@ -492,9 +506,9 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	if key == "monsterst":
 		_fit_monster_truck(game, body, mesh)
 	var vintage := key == "rtea" and _fit_vintage_wheels(game, body)
-	seat_back = .19 if period_coupe else {"midsize": -.161, "cart": .242, "steel": .177, "farmcab": -.423, "yellow": .15, "roadster": .82, "hatch": .09, "classs": .25}.get(key,0.0)
+	seat_back = .19 if period_coupe else {"trail": .013, "midsize": -.161, "cart": .242, "steel": .177, "farmcab": -.423, "yellow": .15, "roadster": .82, "hatch": .09, "classs": .25}.get(key,0.0)
 	seat_adjustment = {
-		"midsize": -.185, "cart": -.122, "steel": -.172, "yellow": .059, "farmcab": -.21, "roadster": -.11, "slate": -.015, "executive": -.015, "hatch": -.064, "classs": -.20, "stripes": -.025, "closedhood": -.012, "blower": -.012, "muscleb": -.012, "muscleh": -.046, "truck2": -.235,
+		"trail": .002, "midsize": -.185, "cart": -.122, "steel": -.172, "yellow": .059, "farmcab": -.21, "roadster": -.11, "slate": -.015, "executive": -.015, "hatch": -.064, "classs": -.20, "stripes": -.025, "closedhood": -.012, "blower": -.012, "muscleb": -.012, "muscleh": -.046, "truck2": -.235,
 		"car1w": -.09, "silverm": -.06,
 		"monsterst": -.085, "vanp": -.10, "wagon": -.13, "rallyec": -.14, "red": -.255,
 		"x5": -.13, "touring": -.13, "e30": -.065, "turboj": -.166, "orange": -.058, "patrol": -.055,
@@ -502,7 +516,7 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	var glazed_pickup := key == "crew" and mesh.mesh.get_surface_count() >= 4 and mesh.get_active_material(2) != null \
 			and mesh.get_active_material(2).resource_name == "Crew upholstery"
 	var glazed_car := (electric or executive or matched or key in ["citrine", "rallyec", "medkl"] or red_coupe or turbo_saloon) and mesh.mesh.get_surface_count() == 3 and mesh.get_active_material(2) != null \
-			and mesh.get_active_material(2).resource_name in ["Midsize trim", "Cart trim", "Stainless upholstery", "Pearl upholstery", "Graphite upholstery", "Citrus upholstery", "Red coupe upholstery", "Turbo column", "Rally trim", "Ambulance cabin", "Saloon upholstery", "Roadster upholstery", "Yellow coupe upholstery", "Farm pickup upholstery", "Response upholstery"]
+			and mesh.get_active_material(2).resource_name in ["Trail trim", "Midsize trim", "Cart trim", "Stainless upholstery", "Pearl upholstery", "Graphite upholstery", "Citrus upholstery", "Red coupe upholstery", "Turbo column", "Rally trim", "Ambulance cabin", "Saloon upholstery", "Roadster upholstery", "Yellow coupe upholstery", "Farm pickup upholstery", "Response upholstery"]
 	var glazed_van := medium_van and mesh.mesh.get_surface_count() == 3 and mesh.get_active_material(2) != null \
 			and mesh.get_active_material(2).resource_name == "Pressed cargo panels"
 	var glazed_tractor := key == "gtpy" and mesh.name == &"Panorama tractor"
@@ -548,7 +562,7 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 		seat_back = .30
 		for control: Node3D in [game.cabin_wheel, model.find_child("Steering column", true, false)]:
 			controls.append({"node":control, "rest":control.position, "offset":Vector3(0, -.17, -.28)})
-	elif (seat_back > 0.0 or matched) and game.cabin_wheel:
+	elif key != "trail" and (seat_back > 0.0 or matched) and game.cabin_wheel:
 		var wheel: Node3D = game.cabin_wheel
 		var shift := Vector3(0, seat_adjustment, seat_back)
 		if key == "farmcab":
@@ -636,7 +650,7 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 		if key == "midsize" and not prepared and (part == game.dash_speed or part.find_parent("Pickup pedal assembly")):
 			continue
 		if not prepared and (patrol or fitted_suv or vintage or glazed_classic or glazed_sedan or stepside or glazed_tractor or glazed_pickup or glazed_van or glazed_car or key == "stripes"):
-			if game.cabin_wheel.is_ancestor_of(part) or part.name in [&"Steering column", &"Pickup steering column"]:
+			if key != "trail" and (game.cabin_wheel.is_ancestor_of(part) or part.name in [&"Steering column", &"Pickup steering column"]):
 				continue
 		if not vintage and game.player_wheels.any(func(w): return w.is_ancestor_of(part)):
 			var trim := part.name.begins_with("Wheel hub") or part.name.begins_with("Wheel bolt")
@@ -692,7 +706,7 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 			if steering_trim:
 				# Match the separate parts' detail budget through the windscreen.
 				steering_trim.lod_bias = .5
-	if medium_van or replace_wheels:
+	if key != "trail" and (medium_van or replace_wheels):
 		var rim_finish: StandardMaterial3D
 		for pivot: Node3D in game.player_wheels:
 			var rim := MeshInstance3D.new()
@@ -782,6 +796,30 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	model.add_child(shell)
 	shell.rotation.y = PI
 	shell.name = "Local coachwork"
+	if key == "trail":
+		# The four dished wheels are handed. Keep their local offsets and the original steering axis.
+		for hub: Node3D in game.player_wheels:
+			var at: Vector3 = game.ambulance.to_local(hub.global_position)
+			var corner := ("Front" if at.z < 0 else "Rear") + ("Left" if at.x < 0 else "Right")
+			var tyre := shell.get_node(corner) as MeshInstance3D
+			tyre.reparent(hub)
+			tyre.position = Vector3.ZERO
+			hub.set_meta("radius", .302)
+		if not prepared:
+			var wheel := shell.get_node("Steering pivot") as MeshInstance3D
+			game.cabin_wheel = Node3D.new()
+			shell.add_child(game.cabin_wheel)
+			game.cabin_wheel.position = wheel.position
+			wheel.reparent(game.cabin_wheel, false)
+			wheel.position = Vector3.ZERO
+			game.cabin_wheel_rest_basis = game.cabin_wheel.basis
+			game.cabin_wheel_axis = Vector3(.003721,.603406,.797425).normalized()
+			game.grip_radius = .174
+			game.driver_control_grip_points.clear()
+			for side in [-1.0, 1.0]:
+				var grip := Vector3.RIGHT.rotated(game.cabin_wheel_axis, side * deg_to_rad(18.0))
+				game.driver_control_grip_points.append(grip * side * .174)
+			_fit_trail_cluster(body)
 	shell.hide()
 	if not rolling.is_empty():
 		var rubber := mat.duplicate() as StandardMaterial3D
@@ -840,7 +878,7 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 
 # Keep the selected car when the driver walks away or changes vehicles.
 # The original parked model still owns the gameplay footprint and door.
-const PARKABLE := [3, 6, 7, 8, 9, 12, 13, 15, 18, 19, 26, 27, 30, 39, 45, 51, 53, 61, 69, 72, 76, 81, 82, 84, 85]
+const PARKABLE := [3, 6, 7, 8, 9, 12, 13, 15, 18, 19, 26, 27, 30, 39, 45, 51, 53, 61, 69, 72, 73, 76, 81, 82, 84, 85]
 
 # Decode one nearby car at a time. Only the main thread touches the live city.
 var decoder: Thread
@@ -1117,12 +1155,12 @@ func park(city, parked: Node3D, parked_rig: Dictionary = {}) -> void:
 static func _body_finish(key: String, mesh: MeshInstance3D, mat: StandardMaterial3D,
 		aerial := false, medium_van := false, conversion_van := false, glazed_loader := false) -> ShaderMaterial:
 	var coating := ShaderMaterial.new()
-	if key == "midsize":
-		coating.shader = preload("res://scripts/midsize_finish.gdshader")
+	if key in ["midsize", "trail"]:
+		coating.shader = preload("res://scripts/trail_finish.gdshader") if key == "trail" else preload("res://scripts/midsize_finish.gdshader")
 		coating.set_shader_parameter("paint", mat.albedo_texture)
 		coating.set_shader_parameter("surface", mat.roughness_texture)
 		coating.set_shader_parameter("detail", mat.normal_texture)
-		coating.set_shader_parameter("plate", preload("res://art/pickup_plate.svg"))
+		coating.set_shader_parameter("plate", preload("res://art/trail_plate.svg") if key == "trail" else preload("res://art/pickup_plate.svg"))
 		return coating
 	coating.shader = preload("res://scripts/local_vehicle_lamps.gdshader")
 	coating.set_shader_parameter("paint",mat.albedo_texture)
@@ -1395,11 +1433,51 @@ func _set_exterior(game, exterior: bool) -> void:
 			entry.piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if exterior else entry.shadow
 
 
+func _fit_trail_cluster(body: Node3D) -> void:
+	# Two recessed 88 mm dials share one printed surface. The print helper faces -Z.
+	trail_cluster = Node3D.new()
+	trail_input = Vector2.INF
+	trail_cluster.name = "Crossover instruments"
+	trail_cluster.position = Vector3(-.301, .930, -.520)
+	trail_cluster.basis = Basis(Vector3.RIGHT, deg_to_rad(-26)) * Basis(Vector3.UP, PI)
+	body.add_child(trail_cluster)
+	var printing := preload("res://vehicles/printed_instruments.gd").new()
+	var pins := printing.fit_circles(trail_cluster, [Vector4(.095,0,0,.044), Vector4(-.095,0,0,.044)],
+			preload("res://art/trail_dials.svg"), "Crossover")
+	trail_speed = printing.add_pointer(trail_cluster, "Speed", Vector3(pins[0].x, 0, pins[0].z), .037)
+	trail_revs = printing.add_pointer(trail_cluster, "Revs", Vector3(pins[1].x, 0, pins[1].z), .037)
+	trail_cluster.hide()
+
+
+func _update_trail_cluster(game) -> void:
+	if trail_cluster.visible != game.cockpit_view:
+		trail_cluster.visible = game.cockpit_view
+	if not game.cockpit_view:
+		return
+	var kmh: float = absf(game._current_measured_speed(game.ambulance)) * 3.6
+	var current := Vector2(kmh, game.road_engine_load)
+	if current == trail_input:
+		return
+	trail_input = current
+	trail_speed.rotation_degrees.z = lerpf(-120, 120, minf(kmh / 160., 1.))
+	# Estimate engine revs from simulated gear changes and throttle load.
+	var lower := 0.
+	var rpm := 6100.
+	for upper: float in [32., 62., 102., 160.]:
+		if kmh < upper:
+			rpm = lerpf(850. if lower == 0 else 3100., 5850., inverse_lerp(lower, upper, kmh))
+			break
+		lower = upper
+	trail_revs.rotation_degrees.z = lerpf(-120, 120, (rpm + 500. * game.road_engine_load) / 8000.)
+
+
 func update(game) -> void:
 	if not is_instance_valid(shell):
 		return
+	if trail_cluster:
+		_update_trail_cluster(game)
 	# These cabs keep the same glazing and controls in both views.
-	var exterior: bool = not game.cockpit_view or shell.get_meta("body_key") in ["cart", "midsize", Sleeper.KEY]
+	var exterior: bool = not game.cockpit_view or shell.get_meta("body_key") in ["cart", "trail", "midsize", Sleeper.KEY]
 	# Older local downloads still include a fixed ladder.
 	if fixed_ladder and game.pancake_rescue.deployed():
 		exterior = false

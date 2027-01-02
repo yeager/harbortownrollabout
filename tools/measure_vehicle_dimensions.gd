@@ -94,6 +94,7 @@ func run() -> void:
 			assert(game.vehicle_index == id, "Wrong menu vehicle")
 			assert(key.is_empty() or game.local_bodies.shell)
 			measure(game.ambulance, game.vehicle_model, str(id) if key.is_empty() else key, game.player_wheels)
+			await process_frame
 			if not cycle:
 				break
 			cycle.pressed.emit()

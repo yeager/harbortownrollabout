@@ -1,4 +1,4 @@
-"""Generate the coupe and taxi instrument faces in driver order, with no external fonts."""
+"""Generate the coupe, taxi and classic crossover instrument faces in driver order, with no external fonts."""
 from math import cos, radians, sin
 from pathlib import Path
 
@@ -117,3 +117,24 @@ for dial in range(4):
     svg.append('<circle r="20" fill="#494c50"/><circle r="15" fill="#25272a"/></g>')
 svg.append('</svg>')
 (Path(__file__).resolve().parents[1] / "art/taxi_dials.svg").write_text("\n".join(svg)+"\n")
+
+# The compact crossover has a pair of 88 mm faces behind the wheel.
+svg = ['<svg xmlns="http://www.w3.org/2000/svg" width="768" height="384">',
+       '<rect width="768" height="384" fill="#12171b"/>']
+for dial in range(2):
+    svg.append(f'<g transform="translate({192+384*dial} 192)">')
+    svg.append('<circle r="185" fill="#262b2c" stroke="#9e9a90" stroke-width="6"/>')
+    svg.append('<circle r="180" fill="#15191b"/>')
+    if dial == 0:
+        scale_marks(240, 32, 4, 20, 1.65)
+        tick(-45, 136, 177, 6, RED)
+        stroke("M-29 64V47M-29 56L-21 48M-26 53L-20 64M-15 64V48L-9 58L-3 48V64M2 67L12 45M17 47V64M17 55H27M27 47V64", 3)
+    else:
+        scale_marks(240, 32, 4, 1, 1.87)
+        for angle in range(75, 121, 3):
+            tick(angle, 152, 177, 10, RED)
+        number(1000, 9, 60, 1.22)
+        stroke("M-40 54L-28 66M-40 66L-28 54", 3)
+    svg.append('<circle r="23" fill="#06090a"/><circle r="16" fill="#74736c"/></g>')
+svg.append('</svg>')
+(Path(__file__).resolve().parents[1] / "art/trail_dials.svg").write_text("\n".join(svg)+"\n")

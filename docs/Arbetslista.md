@@ -2,6 +2,8 @@
 
 - [x] [Restore levels of detail on Lotten's merged fittings](test-reviews/lotten-static-batch-amd-20261220.md#levels-of-detail-2027-01-02). Ferry views draw 36,000 to 84,000 fewer primitives.
 - [ ] Check [mipmaps and levels of detail on fitted bodies](test-reviews/fitted-body-detail.md) on the workstation. Repeat the full fitted gallery drive, watch the pause when changing vehicle and compare driving frame times.
+- [x] [Fit the classic orange crossover](model-reviews/local-bodies.md#classic-crossover) to card 73. Check all 50 fitted road choices and the stock cameras.
+- [x] [Measure the expanded fleet](model-reviews/vehicle-dimensions.md#fitted-fleet-recheck) and [compare grouped parked wheels](test-reviews/fitted-road-20270102.md#grouped-parked-wheels). Keep separate wheels after the visual comparison.
 - [x] [Refine the transport aircraft finish](model-reviews/local-bodies.md#brushed-wing-panels). Compare three finishes, measure wing glare and verify museum clearance on both Linux engines.
 - [x] [Fit the red midsize pickup](model-reviews/local-bodies.md#midsize-pickup) alongside the longer crew cab. Check both drivers, passenger clearance, steering, lamps and both cameras.
 - [x] [Compare the shorter paint shader](test-reviews/fitted-road-20270102.md#shorter-exterior-shader) in two views. Keep the existing shader after the chase view regressed.

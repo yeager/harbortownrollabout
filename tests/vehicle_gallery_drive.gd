@@ -193,7 +193,7 @@ func check_local_parking(game) -> void:
 		game.cockpit_view = interior
 		game.local_bodies.update(game)
 		game._set_parked_pose(id, parked.transform)
-		assert(game.cockpit_view == interior and shell.visible == (not interior or id in [game.GOLF_CART, game.PETERBILD] or shell.get_meta("body_key") == "midsize"))
+		assert(game.cockpit_view == interior and shell.visible == (not interior or id in [game.GOLF_CART, game.PETERBILD] or shell.get_meta("body_key") in ["midsize", "trail"]))
 		assert(shell.get_parent() == game.vehicle_model)
 		var exterior := parked.get_node("Parked exterior")
 		if id == game.PETERBILD:
@@ -317,13 +317,13 @@ func check_local_steering(game, direction: int) -> void:
 	if not wheel:
 		local_failure(game, "missing steering wheel")
 		return
-	if game.local_bodies.shell.get_meta("body_key") in ["graphite", "pearl", "x5", "touring", "executive", "roadster", "yellow", "steel", "cart", "farmcab", "citrine", "patrol", "e30", "turboj", "rallyec", "medkl", "response", "tridem", "midsize"]:
+	if game.local_bodies.shell.get_meta("body_key") in ["graphite", "pearl", "x5", "touring", "executive", "roadster", "yellow", "steel", "cart", "farmcab", "citrine", "patrol", "e30", "turboj", "rallyec", "medkl", "response", "tridem", "midsize", "trail"]:
 		var arms: Array = game.road_driver.get_meta("arms")
 		for i in 2:
 			var hand: Node3D = arms[i].get_node("Hand")
 			var side := -1.0 if i == 0 else 1.0
 			var radial := Vector3.RIGHT * side
-			if game.vehicle_index == 0:
+			if game.vehicle_index in [0, 73]:
 				radial = radial.rotated(game.cabin_wheel_axis, side * deg_to_rad(18.0))
 			var target := wheel.to_global(radial * game.grip_radius)
 			if game.vehicle_index == game.DOCTOR_CAR:
@@ -343,7 +343,7 @@ func check_local_steering(game, direction: int) -> void:
 
 func check_local_cabin(game, character: String) -> void:
 	var wheel: Node3D = game.cabin_wheel
-	if not wheel or game.local_bodies.shell.is_visible_in_tree() != (game.vehicle_index in [game.GOLF_CART, game.PETERBILD] or game.local_bodies.shell.get_meta("body_key") == "midsize"):
+	if not wheel or game.local_bodies.shell.is_visible_in_tree() != (game.vehicle_index in [game.GOLF_CART, game.PETERBILD] or game.local_bodies.shell.get_meta("body_key") in ["midsize", "trail"]):
 		local_failure(game, "missing cockpit or obstructing exterior for " + character)
 		return
 	if game.local_bodies.shell.get_meta("body_key") == "yellow":
@@ -1616,6 +1616,27 @@ func check_driving(game) -> void:
 				assert(absf(hub.y - .39435) < .001 and absf(wheel.get_meta("radius") - hub.y) < .001)
 			assert(local_wheels_clear(game, true, false, .1275))
 			print("Driving local body midsize")
+		elif not local_keys.is_empty() and local_keys[run_index] == "trail":
+			assert(index == 73 and game._has_driver_view())
+			var panel := game.local_bodies.shell.get_node("Classic crossover") as MeshInstance3D
+			var box := panel.get_aabb()
+			assert(absf(box.size.z - 4.25) < .002 and absf(box.size.x - 1.782) < .002)
+			assert(absf(box.end.y - 1.735) < .002)
+			assert(game.headlights.size() == 2)
+			for beam in game.headlights:
+				assert(absf(beam.position.z + 1.99) < .001)
+			assert(game.player_wheels.size() == 4)
+			for wheel: Node3D in game.player_wheels:
+				var hub: Vector3 = game.ambulance.to_local(wheel.global_position)
+				assert(absf(absf(hub.x) - (.705 if hub.z < 0 else .675)) < .001)
+				assert(absf(absf(hub.z) - 1.26) < .001)
+				assert(absf(hub.y - .302) < .001 and absf(wheel.get_meta("radius") - hub.y) < .001)
+				var corner := ("Front" if hub.z < 0 else "Rear") + ("Left" if hub.x < 0 else "Right")
+				var tyre := wheel.get_node(corner) as MeshInstance3D
+				assert(tyre.is_visible_in_tree() and tyre.layers and tyre.position.is_zero_approx())
+				for vertex: Vector3 in tyre.mesh.get_faces():
+					assert(Vector2(vertex.y, vertex.z).length() <= .303)
+			print("Driving local body trail")
 		elif not local_keys.is_empty() and local_keys[run_index] == "sleeper":
 			assert(index == game.PETERBILD)
 			assert(game.local_bodies.shell.find_child("Sleeper tractor", true, false))
@@ -2451,6 +2472,9 @@ func check_driving(game) -> void:
 				printerr("Check tractor roof clearance, glass and steering grip")
 				quit(1)
 				return
+		if not local_keys.is_empty() and local_keys[run_index] == "trail":
+			var panel := game.local_bodies.shell.get_node("Classic crossover") as MeshInstance3D
+			assert(check_driver_glazing(game, panel, "Steering pivot"))
 		if not local_keys.is_empty() and local_keys[run_index] == "truck2":
 			var pickup_cab := game.vehicle_model.find_child("Stepside pickup", true, false) as MeshInstance3D
 			if pickup_cab:
@@ -3851,7 +3875,7 @@ func check_driving(game) -> void:
 		if not local_keys.is_empty():
 			check_local_steering(game, 0)
 			check_local_lamps(game, false, game.speed < -.01, 0)
-			if index not in game.DRIVER_VIEW_VEHICLES:
+			if not game._has_driver_view():
 				local_failure(game, "driver camera unavailable")
 		if signals.direction != 0:
 			printerr("Indicators did not cancel after straightening ", tile.text)
@@ -3871,7 +3895,7 @@ func check_driving(game) -> void:
 				printerr("Recovering the Gullwing must immediately reset both speedometers")
 				quit(1)
 				return
-		if index in game.DRIVER_VIEW_VEHICLES:
+		if game._has_driver_view():
 			game.speed = 0.0
 			var previous_alma: bool = game.play_as_alma
 			for alma in [false, true]:
@@ -3884,6 +3908,31 @@ func check_driving(game) -> void:
 				var driver_scale: float = game.road_driver.scale.y
 				var character := "Alma" if alma else "Axel"
 				game.camera_button.pressed.emit()
+				if index == 73:
+					var local = game.local_bodies
+					var eye: Vector3 = game.road_driver.get_node("Face").to_global(Vector3(0, .0139, -.1073))
+					assert(game.camera.global_position.distance_to(eye) < .005)
+					assert(local.trail_cluster.is_visible_in_tree() and local.shell.visible)
+					var controls := TriangleMesh.new()
+					var rim := game.cabin_wheel.get_node("Steering pivot") as MeshInstance3D
+					assert(controls.create_from_faces(rim.mesh.get_faces()))
+					for needle: MeshInstance3D in [local.trail_speed, local.trail_revs]:
+						assert(game.camera.is_position_in_frustum(needle.global_position))
+						assert(controls.intersect_segment(rim.to_local(eye), rim.to_local(needle.global_position)).is_empty())
+					var saved_actor: Node3D = game.speedometer_actor
+					var saved_speed: float = game.measured_speed
+					game.speedometer_actor = game.ambulance
+					game.measured_speed = 0.
+					local.update(game)
+					assert(is_equal_approx(local.trail_speed.rotation_degrees.z, -120.))
+					var idle: float = local.trail_revs.rotation_degrees.z
+					game.measured_speed = 60. / 3.6
+					local.update(game)
+					assert(is_equal_approx(local.trail_speed.rotation_degrees.z, -30.))
+					assert(local.trail_revs.rotation_degrees.z > idle)
+					game.speedometer_actor = saved_actor
+					game.measured_speed = saved_speed
+					local.update(game)
 				if index == game.DOCTOR_CAR:
 					var eye: Vector3 = game.road_driver.get_node("Face").to_global(Vector3(0, .0139, -.1073))
 					assert(game.camera.global_position.distance_to(eye) < .005)
@@ -4870,8 +4919,14 @@ func check_driver_glazing(game, cab: MeshInstance3D, rim_name: String, glass_sur
 		var head := (cab.global_transform.affine_inverse() * hair.global_transform) * hair.get_aabb()
 		var roof := shell.intersect_ray(head.get_center(), Vector3.UP)
 		valid = valid and not roof.is_empty() and roof.position.y > head.end.y + .025
+		if cab.name == &"Classic crossover":
+			var pose := "Alma trail legs" if alma else "Trail legs"
+			for side in ["Left boot", "Right boot"]:
+				var boot := driver.get_node(pose + "/" + side) as MeshInstance3D
+				var bounds := (cab.global_transform.affine_inverse() * boot.global_transform) * boot.get_aabb()
+				assert(boot.is_visible_in_tree() and absf(bounds.position.y - .421) < .005)
 		var directions := [Vector3.FORWARD, Vector3.BACK]
-		if game.vehicle_index in [game.DAM_PICKUP, game.DOCTOR_CAR, game.GOLF_CART] or cab.name in [&"Stainless coupe", &"Yellow sports coupe", &"White farm pickup", &"White roadster", &"Executive saloon", &"Ambulance van", &"Glazed silver sedan", &"Medium panel van", &"Patrol SUV", &"Glazed rally coupe", &"Red cross-spoke coupe", &"Turbo saloon", &"Citrus coupe", &"Graphite electric sedan", &"Pearl electric sedan", &"Fitted luxury SUV", &"Touring SUV"]:
+		if game.vehicle_index in [73, game.DAM_PICKUP, game.DOCTOR_CAR, game.GOLF_CART] or cab.name in [&"Stainless coupe", &"Yellow sports coupe", &"White farm pickup", &"White roadster", &"Executive saloon", &"Ambulance van", &"Glazed silver sedan", &"Medium panel van", &"Patrol SUV", &"Glazed rally coupe", &"Red cross-spoke coupe", &"Turbo saloon", &"Citrus coupe", &"Graphite electric sedan", &"Pearl electric sedan", &"Fitted luxury SUV", &"Touring SUV"]:
 			# The headrest or cargo partition blocks a straight rearward ray.
 			directions = [Vector3.FORWARD, Vector3.LEFT, Vector3.RIGHT]
 		elif game.vehicle_index == game.CLASSIC_PICKUP:
@@ -4895,7 +4950,7 @@ func check_driver_glazing(game, cab: MeshInstance3D, rim_name: String, glass_sur
 			var hand: Node3D = arms[i].get_node("Hand")
 			var side := -1.0 if i == 0 else 1.0
 			var radial := Vector3.RIGHT * side
-			if game.vehicle_index == 0:
+			if game.vehicle_index in [0, 73]:
 				radial = radial.rotated(game.cabin_wheel_axis, side * deg_to_rad(18.0))
 			elif game.vehicle_index == game.FARM_TRACTOR:
 				radial = radial.rotated(game.cabin_wheel_axis, -side * deg_to_rad(18.0))

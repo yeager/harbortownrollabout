@@ -2,11 +2,11 @@
 
 Normal source launches and exported games use the reviewed models and portraits in [vehicle_bodies](../../vehicle_bodies). In the editor build, set `HARBORTOWN_VEHICLE_BODIES` to an absolute directory to test a different set, or to an empty string for stock vehicles. Standalone scripts opt in explicitly. Exported games ignore this environment variable. Original downloads, private project links and working files stay outside Git.
 
-The 55 game-ready Tripo models comprise 48 road bodies shared across 49 choices, two helicopter bodies, the combine and four museum aircraft. The 49 road portraits include a separate police SUV view. The conversion retains generated-content provenance and uses generic node names in place of source UUIDs. The roadside carrier and museum twin had non-unit vertex normals. After normalization, the Khronos validator reported zero errors across the original 48 models. For 41 of those models it warns that the renderer generates tangents for the normal maps. Check shading again before changing rendering backends.
+The 56 game-ready Tripo models comprise 49 road bodies shared across 50 choices, two helicopter bodies, the combine and four museum aircraft. The 50 road portraits include a separate police SUV view. The conversion retains generated-content provenance and uses generic node names in place of source UUIDs. The roadside carrier and museum twin had non-unit vertex normals. After normalization, the Khronos validator reported zero errors across the original 48 models. For 41 of those models it warns that the renderer generates tangents for the normal maps. Check shading again before changing rendering backends.
 
 ## Fitted fleet exports
 
-The runtime loads GLB and PNG bytes directly. Keep the directory excluded from automatic resource imports with `.gdignore`. The [export plugin](../../addons/fleet/plugin.gd) includes only the paths in the [catalog](../../scripts/vehicle_body_catalog.gd). The civilian and patrol cards share the X5 mesh and use different portraits. Existing IDs and mechanical rigs stay in place. The catalog adds approximately 552 MiB to a full pack.
+The runtime loads GLB and PNG bytes directly. Keep the directory excluded from automatic resource imports with `.gdignore`. The [export plugin](../../addons/fleet/plugin.gd) includes only the paths in the [catalog](../../scripts/vehicle_body_catalog.gd). The civilian and patrol cards share the X5 mesh and use different portraits. Existing IDs and mechanical rigs stay in place. The catalog adds approximately 556 MiB to a full pack.
 
 On Linux, run `tests/vehicle_body_catalog.gd` to check the required files. Run `tests/vehicle_gallery_drive.gd -- --local-bodies` with `HARBORTOWN_VEHICLE_BODIES=res://vehicle_bodies` to exercise the same paths used by exports. Use fresh XDG directories per run.
 
@@ -16,11 +16,11 @@ The 28-card driving check ran on Linux with 28e967b39 in two batches of 28 and 1
 
 ## Replacement cards
 
-The local gallery offers 49 fitted road choices across 31 cards. All 31 cards drop their original exterior from selection when the local replacement is available. The arrow appears only when at least two choices remain. Each fitted road GLB needs a matching PNG.
+The local gallery offers 50 fitted road choices across 32 cards. All 32 cards drop their original exterior from selection when the local replacement is available. The arrow appears only when at least two choices remain. Each fitted road GLB needs a matching PNG.
 
 | Local menu | Cards |
 | --- | --- |
-| Single replacement | Ambulance, Emergency doctor SUV, Monster truck, Classic cruiser, Rally coupe, Family hatchback, Classic pickup, Small convertible, A-tractor, Garbage truck, Family estate, Ladder truck, Vacuum truck, Supercar, V12 grand tourer, Stainless coupe, Golf cart, Long-nose truck |
+| Single replacement | Ambulance, Emergency doctor SUV, Monster truck, Classic cruiser, Rally coupe, Family hatchback, Classic pickup, Small convertible, A-tractor, Garbage truck, Family estate, Ladder truck, Vacuum truck, Supercar, V12 grand tourer, Stainless coupe, Golf cart, Long-nose truck, Compact crossover |
 | Multiple local choices without the original | Pickup truck, Sports sedan, Electric sedan, Family sedan, Fire engine, Luxury SUV, Police SUV, Track coupe, Camper van, Classic estate, Classic fastback, Farm tractor, Muscle coupe |
 
 Vehicle IDs, favorites, save files, physics and missions stay on the host. A card with no usable local pair keeps its original preview and vehicle. The original assets also supply the cockpit, equipment locker and certain winter implements. The station display and emergency response SUV use the default local patrol shell. The [parking system](#background-parking-bay-assembly) fits supported bays separately. Traffic retains its original meshes.
@@ -41,6 +41,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 
 | Key and reference | Shape | Detail | Colour | Material | Likeness | Integration | Score | Change and remaining work |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
+| [trail](#classic-crossover) | 79 | 72 | 80 | 69 | 75 | 84 | 69 | Rebuilt cabin and wheel wells. Improve mirror edges, wipers and small markings. |
 | [midsize](#midsize-pickup) | 79 | 73 | 80 | 68 | 76 | 84 | 68 | Working instrument cluster, steering and lamps. Refine the door highlights, mirror glass and wheels. |
 | [sleeper](#sleeper-tractor) | 77 | 68 | 72 | 66 | 72 | 82 | 66 | Working cab and trailer lights. Refine the grille, mirror glass and service connections. |
 | [cart](#electric-golf-cart) | 77 | 68 | 72 | 66 | 72 | 82 | 66 | New windscreen and steering controls. Refine the moulded dash and mirror finish. |
@@ -1673,3 +1674,15 @@ Bob 1.3.1 and meshoptimizer helped reduce 4,929,962 source triangles to 99,990 b
 The Linux gallery drove both choices on 26443087b and 84f437b4b. Both builds checked all 104 catalog files. The gallery checks both profiles, hand contact, sole height within 5 mm of the floor, passenger headroom, wheel clearance and beam placement. The latest local build also passed the stock pickup drive, grip, tyre workshop and three-stop freight scenarios.
 
 [Road](../verification/midsize-road.jpg) · [Drivers](../verification/midsize-drivers.jpg) · [Cabin](../verification/midsize-cabin.jpg) · [Lights](../verification/midsize-lighting.jpg)
+
+## Classic crossover
+
+Card 73 uses the supplied orange Tripo crossover when fitted bodies are enabled. The [Rancho gallery](https://www.auto-forever.com/voitures/matra-simca-rancho-histoire-et-fiche-technique/) and [dimensions](https://fr.wikipedia.org/wiki/Matra-Simca_Rancho) informed the raised rear roof, glass and track. The fitted shell measures 4250 × 1782 × 1735 mm over mirrors with a 2520 mm wheelbase. The body target is 1665 mm. The front and rear tracks are 1410 and 1350 mm. Four separate wheels retain the generated rims with rebuilt shoulders, shorter inner barrels and arch liners.
+
+The [front](https://images.autoreview.nl/original/matra-rancho-697211.jpg), [rear](https://public.carjager.com/content/2020/10/14162416/Matra-Simca-Rancho-12.jpg) and [1980 interior](https://www.gieldaklasykow.pl/talbot-matra-rancho-1980-poznan/) informed the lens masks, checked seats and tilted twin instruments. The speed needle uses road speed. Revs approximate engine load and four virtual gears. Both profiles have their own leg pose. The gallery checks grip, headroom, shoe height, sight lines, steering and both needles. The original card keeps its existing camera options when the fitted body is disabled.
+
+The conversion took 4,940,080 source triangles to 65,229 including the replacement cabin. Khronos validation reported zero errors and warnings. Compact textures saved 450,432 bytes at unchanged geometry, leaving 4,864,108 bytes. Across 28 matched Linux Radeon Compatibility captures on 84f437b4b the RMS channel difference was 0.019–1.054 on a 0–255 scale. At worst 128 pixels changed by more than 16 in any channel. Mirror edges and some trim still undulate. The wipers are simplified and dial markings get hard to read at distance.
+
+Both Linux builds checked 106 catalog files. The pinned 26443087b gallery covered all 50 fitted choices in two runs of 28 and 22. The newer engine repeated the fitted crossover, stock crossover, taxi and classic sports car, taxi dispatch, rear seating, everyday cars and default camera tests.
+
+[Road views](../verification/trail-road.jpg) · [Lamps](../verification/trail-lighting.jpg) · [Cockpit](../verification/trail-instruments.jpg)

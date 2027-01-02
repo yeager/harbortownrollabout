@@ -197,6 +197,19 @@ The first pass used host proportions. The revision moved wheel carriers, adjuste
 | touring | [V167 SUV with steel suspension](https://www.mercedes-benz.de/passengercars/services/manuals.html/gle-suv-2023-09-v167-mbux/fahrzeugdaten/fahrzeugmae) | 4924 / 2157 / 1797 / 2995 | 4924 / 2157 / 1797 / 2995 | +0 / +0 / +0 | Mirrors included. Approximate trim. [Wheel fit](local-bodies.md#touring-suv). |
 | x5 | [BMW X5 M F95](<https://www.press.bmwgroup.com/global/article/attachment/T0301292EN/439567#page=1>) | 4938 / 2218 / 1747 / 2972 | 4938 / 2218 / 1747 / 2972 | +0 / +0 / +0 | [Mirrors included](https://www.press.bmwgroup.com/global/article/attachment/T0301292EN/439567#page=7). Body 2014 vs 2015 mm. Excludes the police bar. Exact trim uncertain. |
 
+### Fitted fleet recheck
+
+The Linux 26443087b run measured each selection with the catalog enabled. Yielding one frame between selections lets queued models leave the tree. Width includes mirrors. The linked reviews include the source photographs and specifications.
+
+| ID | Reference | Game | Reference or fit target | Scope |
+|---|---|---|---|---|
+| cart | [Two-seater](local-bodies.md#electric-golf-cart) | 2321 / 1238 / 1800 / 1664 | — | Exact model unidentified. |
+| midsize | [Crew pickup](local-bodies.md#midsize-pickup) | 5349 / 2202 / 1890 / 3269 | 5349 / 2202 / 1890 / 3269 | Body target 1918 without mirrors. |
+| sleeper | [Sleeper](local-bodies.md#sleeper-tractor) | 19023 / 2866 / 4383 / 6080 | — | Includes trailer. Tractor span to tandem centre is 5405. |
+| steel | [DMC manual](https://www.europartsinc.com/dmc/DMC-12_Owners_Manual.pdf#page=40) | 4212 / 2026 / 1140 / 2410 | 4212 / 1853 / 1140 / 2410 | Reference width excludes mirrors. |
+| trail | [Crossover](local-bodies.md#classic-crossover) | 4250 / 1782 / 1735 / 2520 | 4250 / 1665 / 1735 / 2520 | Body width excludes mirrors. |
+| x5 patrol | [Civilian specifications](https://www.press.bmwgroup.com/global/article/attachment/T0301292EN/439567#page=1) | 4938 / 2218 / 1842 / 2972 | 4938 / 2218 / 1747 / 2972 | Police roof equipment adds 95 mm. |
+
 ## Work sites, rail, water and air
 
 | ID | Reference | Game | Published | Δ L / H / span | Scope |
@@ -237,6 +250,6 @@ In Blender 5.3.1, transform the stock ambulance mesh vertices to world coordinat
 Run from the checkout with the pinned editor and a graphical display. The headless renderer returns identity transforms for MultiMesh instances, which can distort the bounds. The measurement tool rejects that mode. Omit the export and unset the variable for a stock-only pass. The output lines prefixed with DIM contain a key, three spans in Z/X/Y order and a sorted array of wheel positions along Z.
 
 ```sh
-export HARBORTOWN_VEHICLE_BODIES="$(realpath ../Vehicle-body-reviews/Road)"
+export HARBORTOWN_VEHICLE_BODIES=res://vehicle_bodies
 python3 tools/run_godot_scenario.py --timeout 900 -- godot-4.8 --rendering-method gl_compatibility --audio-driver Dummy --script res://tools/measure_vehicle_dimensions.gd
 ```

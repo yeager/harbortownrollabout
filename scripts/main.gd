@@ -2856,7 +2856,7 @@ func _save_checkpoint() -> void:
 			road_checkpoint["bus_departure_pending"] = true
 		if bus_door_time > 0.0 and vehicle_index == BUS and not walker.visible:
 			road_checkpoint["bus_door_time"] = bus_door_time
-		if cockpit_view and not walker.visible and vehicle_index in DRIVER_VIEW_VEHICLES and not boating and tram_mode == 0 and not operating_excavator:
+		if cockpit_view and not walker.visible and _has_driver_view() and not boating and tram_mode == 0 and not operating_excavator:
 			road_checkpoint["cockpit_view"] = true
 		if practice_active and vehicle_index == SCHOOL_CAR:
 			road_checkpoint["lesson"] = {
@@ -19179,7 +19179,8 @@ func _pose_driver_arms(driving := false) -> void:
 		return
 	var arms: Array = road_driver.get_meta("arms")
 	var wheel := cabin_wheel.global_transform
-	var follow_rim := vehicle_index in [0, MOWER, DOCTOR_CAR, PORSJE_917, FARM_TRACTOR, MATREX, AIRSTRIM]
+	var trail := vehicle_index == 73 and _has_driver_view()
+	var follow_rim := trail or vehicle_index in [0, MOWER, DOCTOR_CAR, PORSJE_917, FARM_TRACTOR, MATREX, AIRSTRIM]
 	var wheel_basis: Basis
 	var wheel_axis: Vector3
 	if follow_rim:
@@ -19198,7 +19199,7 @@ func _pose_driver_arms(driving := false) -> void:
 			if vehicle_index == MOWER:
 				grip_angle = 0.0
 			radial = radial.rotated(cabin_wheel_axis, side * deg_to_rad(grip_angle))
-			if vehicle_index == DOCTOR_CAR:
+			if trail or vehicle_index == DOCTOR_CAR:
 				radial = driver_control_grip_points[index].normalized()
 			var to_shoulder := shoulder.global_basis.orthonormalized().inverse()
 			var across := to_shoulder * (wheel_basis * radial)
@@ -32534,6 +32535,9 @@ func _load_vehicle_model() -> void:
 		var lens_pattern: String = "Headlight lens*" if vehicle_index in SEAT_ANCHOR_DRIVERS else {ICE_CREAM:"Headlight lens*", DOCTOR_CAR:"Clear curved headlamp lens*", PETERBILD:"Peterbild dipped beam lens*", CONTAINER_TRUCK:"Clear headlamp cover*", PORSJE_917:"Headlamp optical lens*", MAYBAR:"Maybar dipped beam lens*", 2:"Swept transparent headlamp cover*", TAXI:"Estate Dipped beam bulb*", ELECTRIC_SEDAN:"Headlight lens*", PORSCHE:"Headlight lens*", SNOWMOBILE:"Headlight strip*", FARM_TRACTOR:"Projector lens*", SHOPPER:"Headlight lens*", REFUSE:"Headlight lens*", BUS:"Bus headlight lens*", DAM_PICKUP:"Projector lens*", QUATTRO:"Headlight lens*", A_TRACTOR:"Headlight lens*", MINI_CABRIO:"Projector lens*", MONSTER_TRUCK:"Headlight lens*", MULTUM:"Lower headlight lens*", VOVLO_434:"Headlight lens*", FAMILY_ESTATE:"Headlight lens*", TIPPER:"Projector headlight*", HOOKLIFT_TRUCK:"Projector headlight*", GULLWING:"Headlight lens*", MIXER_TRUCK:"Mixer headlamp outer lens*", LADDER_TRUCK:"Headlamp projector lens*", CONTINENTALE:"Headlamp lens*", MATREX:"Swept headlamp lens*", AIRSTRIM:"Swept headlamp lens*", HUNTSMAN:"Convex lamp lens*", CHEVRAY_G20:"Headlamp lens*", SYBERTRAK:"Headlamp lens*", HEAVY_RECOVERY:"Heavy headlamp clear cover*"}[vehicle_index]
 		var lenses := vehicle_model.find_children(lens_pattern, "MeshInstance3D", true, false)
 		for lens: MeshInstance3D in lenses:
+			if vehicle_index == 73 and local_bodies.selected.get(73) == "trail":
+				beam_origins.assign([Vector3(-.596, .722, -1.99), Vector3(.603, .720, -1.99)])
+				break
 			if vehicle_index == DAM_PICKUP and local_bodies.selected.get(DAM_PICKUP) == "midsize":
 				beam_origins.assign([Vector3(-.616, 1.069, -2.68), Vector3(.616, 1.069, -2.68)])
 				break
@@ -34895,7 +34899,7 @@ func _toggle_camera_view() -> void:
 		cockpit_look = Vector2.ZERO
 	elif operating_excavator:
 		excavator_work_view = not excavator_work_view
-	elif vehicle_index in DRIVER_VIEW_VEHICLES:
+	elif _has_driver_view():
 		cockpit_look = Vector2.ZERO
 		cockpit_view = not cockpit_view
 		local_bodies.update(self)
@@ -35102,7 +35106,7 @@ func _update_camera_height_input(delta: float) -> void:
 	if walker.visible and tram_mode == 0 and not (boating or ferry_passenger):
 		walk_camera_height = clampf(walk_camera_height + height_input * delta * 2.0,
 			WALK_CAMERA_HEIGHT_MIN, WALK_CAMERA_HEIGHT_MAX)
-	elif not (cockpit_view and not boating and not ferry_passenger and tram_mode == 0 and vehicle_index in DRIVER_VIEW_VEHICLES):
+	elif not (cockpit_view and not boating and not ferry_passenger and tram_mode == 0 and _has_driver_view()):
 		_prepare_road_camera_height_input()
 		orbit_height = clampf(orbit_height + height_input * delta * 3.0,
 			CHASE_CAMERA_HEIGHT_MIN, CHASE_CAMERA_HEIGHT_MAX)
@@ -35216,6 +35220,10 @@ func _tow_camera_clear(focus: Vector3, roadside: Vector3) -> bool:
 		if building_bounds[slot].intersects_segment(focus, roadside) != null:
 			return false
 	return true
+
+func _has_driver_view() -> bool:
+	return vehicle_index in DRIVER_VIEW_VEHICLES or (vehicle_index == 73 and is_instance_valid(local_bodies.shell) and local_bodies.shell.get_meta("body_key", "") == "trail")
+
 
 func _frame_camera(delta: float, snap_to_car: bool) -> void:
 	if not is_instance_valid(camera) or not is_instance_valid(ambulance): return
@@ -35574,7 +35582,7 @@ func _frame_camera(delta: float, snap_to_car: bool) -> void:
 		camera.position = eye
 		camera.look_at(target)
 		return
-	if cockpit_view and vehicle_index in DRIVER_VIEW_VEHICLES:
+	if cockpit_view and _has_driver_view():
 		var pitch := -.16
 		var curb_yaw := 0.0
 		match vehicle_index:
@@ -35594,7 +35602,7 @@ func _frame_camera(delta: float, snap_to_car: bool) -> void:
 				camera.global_position = ambulance.to_global(eye)
 				camera.fov = 78
 				pitch = -1.32
-			DOCTOR_CAR, 69, 72:
+			DOCTOR_CAR, 69, 72, 73:
 				camera.global_position = road_driver.get_node("Face").to_global(Vector3(0, .0139, -.1073))
 				camera.fov = 82
 				pitch = -2.05
@@ -39857,7 +39865,7 @@ func _resume_road_checkpoint() -> void:
 		bucket_jobs.restore_checkpoint(self, road_checkpoint.get("bucket_job", -1))
 	warehouse.restore_job_checkpoint(road_checkpoint.get("warehouse_job"))
 	workplace_activities.restore(self,road_checkpoint.get("workplace_activity_v1"))
-	cockpit_view = road_checkpoint.get("cockpit_view", false) and vehicle_index in DRIVER_VIEW_VEHICLES and not walker.visible and not boating and tram_mode == 0 and not operating_excavator
+	cockpit_view = road_checkpoint.get("cockpit_view", false) and _has_driver_view() and not walker.visible and not boating and tram_mode == 0 and not operating_excavator
 	if road_checkpoint.has("quests"):
 		var quests: Dictionary = road_checkpoint.quests
 		shoe_quest = quests.shoe
@@ -42215,13 +42223,25 @@ func _refresh_ui() -> void:
 		if road_driver.has_node("City driver legs"):
 			road_driver.get_node("City driver legs").visible = compact and not play_as_alma
 			road_driver.get_node("Alma city legs").visible = compact and play_as_alma
-		var everyday := vehicle_index in CAR_SEAT_DRIVERS and not low_coupe and not compact
+		var trail := low_body == "trail" and is_instance_valid(local_bodies.shell)
+		if trail and not road_driver.has_node("Trail legs"):
+			var sole := preload("res://characters/Trainer.obj").get_aabb().position.y
+			for alma in [false, true]:
+				var ankle := .66 - .178 / (.65 if alma else .68) + .045 - sole
+				_build_driving_legs(road_driver, "Alma trail legs" if alma else "Trail legs",
+						Vector3(.16,.855,-.57), Vector3(.15,ankle,-.82))
+		if road_driver.has_node("Trail legs"):
+			road_driver.get_node("Trail legs").visible = trail and not play_as_alma
+			road_driver.get_node("Alma trail legs").visible = trail and play_as_alma
+		var everyday := vehicle_index in CAR_SEAT_DRIVERS and not low_coupe and not compact and not trail
 		road_driver.get_node("Everyday driver legs").visible = everyday and not play_as_alma
 		road_driver.get_node("Alma everyday legs").visible = everyday and play_as_alma
 		if vehicle_index in SEAT_ANCHOR_DRIVERS:
 			var stature := .88 if play_as_alma else 1.0
 			if low_body == "cart" and local_bodies.shell and local_bodies.shell.visible:
 				stature = .84 if play_as_alma else .89
+			if trail:
+				stature = .65 if play_as_alma else .68
 			if vehicle_index == CLASSIC_PICKUP and local_bodies.shell and local_bodies.shell.visible and local_bodies.shell.has_meta("stepside_bench"):
 				stature = .72 if play_as_alma else .77
 			if low_coupe:
@@ -42296,6 +42316,8 @@ func _refresh_ui() -> void:
 		if local_bodies.shell and local_bodies.shell.visible:
 			if low_body == "cart":
 				road_driver.position.x += .069
+			elif trail:
+				road_driver.position.x = -.301444
 			road_driver.position.y += local_bodies.seat_adjustment
 			road_driver.position.z += local_bodies.seat_back
 		road_driver.visible = mode == "playing" and not bucket_jobs.deployed() and not walker.visible and not boating and not operating_excavator and tram_mode == 0 and not cockpit_view
@@ -42413,7 +42435,7 @@ func _refresh_ui() -> void:
 	ui.get_node("DrivingHeader").visible = mode != "menu"
 	for control in [light_button, siren_button, pause_button]:
 		control.focus_mode = Control.FOCUS_NONE if show_overlay else Control.FOCUS_ALL
-	camera_button.visible = tram_mode == 0 and (boating or operating_excavator or vehicle_index in DRIVER_VIEW_VEHICLES) and not walker.visible and not show_overlay
+	camera_button.visible = tram_mode == 0 and (boating or operating_excavator or _has_driver_view()) and not walker.visible and not show_overlay
 	if hockey_rink.driving or road_grader_job.driving or wood_chipper_job.driving or snow_groomer_job.driving or road_rail_job.driving or track_tamper_job.driving or amphibious_rescue_job.driving or rescue_hovercraft_job.driving or tanker_job.driving or tree_spade_job.driving or baler_job.driving or forestry_harvester_job.driving or telehandler_job.driving or harvest_landmark.driving or mobile_crane.working:
 		camera_button.visible = not show_overlay
 	if tram_mode == 1:
