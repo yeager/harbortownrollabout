@@ -1,6 +1,6 @@
 # Runtime mesh source register
 
-361 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
+362 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
 
 ## Characters (32)
 
@@ -39,7 +39,7 @@
 | [UpperSleeve.obj](<../characters/UpperSleeve.obj>) | 768 | — | — |
 | [commuter.glb](<../characters/commuter.glb>) | 24,472 | 1 | 3 |
 
-## Environment (117)
+## Environment (118)
 
 | Source | Triangles | Materials | Images |
 | --- | ---: | ---: | ---: |
@@ -99,6 +99,7 @@
 | [hospital_transfer.glb](<../environment/hospital_transfer.glb>) | 1,560 | 4 | 0 |
 | [intake_light.glb](<../environment/intake_light.glb>) | 516 | 3 | 0 |
 | [intake_rail.glb](<../environment/intake_rail.glb>) | 100 | 1 | 0 |
+| [kiosk_frame.glb](<../environment/kiosk_frame.glb>) | 234 | 1 | 0 |
 | [library_book_sign.glb](<../environment/library_book_sign.glb>) | 316 | 3 | 0 |
 | [library_return.glb](<../environment/library_return.glb>) | 680 | 4 | 0 |
 | [library_steps.glb](<../environment/library_steps.glb>) | 796 | 2 | 0 |

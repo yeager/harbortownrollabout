@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Match bin and cone bounce heights to offline Physika samples](test-reviews/loose-prop-physics.md). Check four throw distances, upright landings and pedestrian protection.
+- [x] [Rebuild the kiosk awning and uncover the address](model-reviews/kiosk-awning.md). Check both detail levels and compare the street and shopfront render costs.
 - [x] [Resize and batch the six café rolls](model-reviews/cafe-rolls.md). Check the rimmed tray, pearl sugar, both detail levels and shop interactions. The street view saves 11 draws with mixed frame times.
 - [x] [Verify native Wayland shutdown and compare two local Linux builds](test-reviews/wayland-shutdown.md). Repeat the station drive under stable CPU load before claiming an FPS gain.
 - [ ] [Inspect the six-wheel forestry attachment](model-reviews/forestry-harvester-20261226.md#six-wheel-forestry-candidate) when the GLB is available. Preserve the cutting job if the candidate is a log carrier.

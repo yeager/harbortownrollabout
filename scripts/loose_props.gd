@@ -1,6 +1,10 @@
 extends RefCounted
 ## Only explicitly registered loose items move. Fixed street furniture stays solid.
 
+# Vertical motion only. The obstacle sweep still sets the safe horizontal endpoint.
+const GRAVITY := 9.81
+const REBOUND := .49
+
 var props: Array[Node3D] = []
 var flights: Dictionary[Node3D, Dictionary] = {}
 
@@ -83,10 +87,15 @@ func update(game, delta: float) -> void:
 			prop.transform = Transform3D(start.basis, point)
 			flights.erase(prop)
 			continue
-		# A short second hop loses height and tilt on landing.
-		var first := t < .67
-		var phase := t / .67 if first else (t - .67) / .33
-		var lift := 4.0 * phase * (1.0 - phase) * (1.0 if first else .24)
-		point.y += .48 * lift
+		var lift := bounce_height(flight.time, flight.duration)
+		point.y += lift
 		var axis := Vector3.UP.cross(travel).normalized()
-		prop.transform = Transform3D(start.basis.rotated(axis, .65 * lift), point)
+		prop.transform = Transform3D(start.basis.rotated(axis, 1.35 * lift), point)
+
+
+static func bounce_height(elapsed: float, duration: float) -> float:
+	# Two parabolas under the same gravity. Rebound speed sets the second flight time.
+	var first := duration / (1.0 + REBOUND)
+	if elapsed <= first:
+		return .5 * GRAVITY * elapsed * (first - elapsed)
+	return .5 * GRAVITY * (elapsed - first) * (duration - elapsed)

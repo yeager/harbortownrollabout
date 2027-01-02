@@ -6887,7 +6887,10 @@ func _build_site_addresses() -> void:
 	for index in shops.SHOPS.size():
 		var x: float = shops.storefront_x(index)
 		var plaque := Vector3(x+1.48, 1.36 if index == 6 else 1.86, shops.FRONT_Z-.14)
-		if index == shops.TOY_SHOP:
+		if index == 1:
+			# The kiosk price board obscures the other window.
+			plaque = Vector3(x - 1.75, 1.86, shops.FRONT_Z - .096)
+		elif index == shops.TOY_SHOP:
 			# Mount the plaque on the upper glass, above the bear and stacking blocks.
 			plaque = Vector3(x + 2.47, 2.19, shops.FRONT_Z - .048)
 		address_signs.register(plaque, Vector2(x,35), true, index == 6)

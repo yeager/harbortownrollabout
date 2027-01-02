@@ -931,14 +931,95 @@ func _grill_price(item: int) -> String:
 	var coins: int = PRICES[6][item]
 	return tr_n("%d coin","%d coins",coins) % coins
 
+func _kiosk_awning(x: float) -> void:
+	var frame := preload("res://environment/kiosk_frame.glb").instantiate() as Node3D
+	frame.name = "Kiosk awning frame"
+	frame.position = Vector3(x, 0, FRONT_Z)
+	add_child(frame)
+	var canvas := _add_kiosk_canvas(frame.position, true)
+	var distant := _add_kiosk_canvas(frame.position, false)
+	distant.visibility_range_begin = 28.0
+	distant.visibility_range_begin_margin = 2.0
+	canvas.visibility_parent = canvas.get_path_to(distant)
+	var support := frame.get_node("Frame") as MeshInstance3D
+	support.visibility_parent = support.get_path_to(distant)
+
+func _add_kiosk_canvas(at: Vector3, detailed: bool) -> MeshInstance3D:
+	var canvas := MeshInstance3D.new()
+	canvas.name = "Kiosk striped canvas" if detailed else "Distant kiosk canvas"
+	canvas.position = at
+	canvas.mesh = _kiosk_canvas(detailed)
+	canvas.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+	add_child(canvas)
+	return canvas
+
+func _kiosk_canvas(detailed: bool) -> ArrayMesh:
+	# Follow the fascia down to the 32 mm radius front rail, then wrap over it.
+	const PROFILE := [
+		Vector2(-.36, 2.67), Vector2(-.76, 2.56), Vector2(-1.095, 2.498),
+		Vector2(-1.1115, 2.49358), Vector2(-1.12358, 2.4815), Vector2(-1.128, 2.465),
+	]
+	var profile := PROFILE if detailed else [PROFILE.front(), PROFILE.back()]
+	var segments := 6 if detailed else 2
+	var cloth := SurfaceTool.new()
+	cloth.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var finish := StandardMaterial3D.new()
+	if detailed:
+		finish.albedo_texture = preload("res://art/surfaces/weave.png")
+	else:
+		# Average value of the weave tile, without a distant texture lookup.
+		finish.albedo_color = Color("#d7d7d7")
+	finish.vertex_color_use_as_albedo = true
+	finish.cull_mode = BaseMaterial3D.CULL_DISABLED
+	finish.roughness = .89
+	cloth.set_material(finish)
+	var index := 0
+	for stripe in 15:
+		var tint := Color("#d84c41") if stripe % 2 == 0 else Color("#fff9e6")
+		cloth.set_color(tint)
+		var left := (stripe - 7.5) * .52
+		var distance := 0.0
+		for row in profile.size():
+			var p: Vector2 = profile[row]
+			if row > 0:
+				distance += p.distance_to(profile[row - 1])
+			for edge in 2:
+				cloth.set_uv(Vector2(edge, distance / .26))
+				cloth.add_vertex(Vector3(left + edge * .52, p.y, p.x))
+			if row > 0:
+				_canvas_quad(cloth, index - 2, index, index + 1, index - 1)
+			index += 2
+		# Fan the valance out from the left corner. Each scallop has a sewn border.
+		var corner := index - 2
+		var stride := 2 if detailed else 1
+		for step in segments + 1:
+			var u := float(step) / segments
+			var drop := .102 + .066 * sin(PI * u)
+			for edge in stride:
+				var length := drop + (edge * .012 if detailed else .012)
+				cloth.set_color(tint if edge == 0 else Color("#dda552"))
+				cloth.set_uv(Vector2(u, (distance + length) / .26))
+				cloth.add_vertex(Vector3(left + u * .52, 2.465 - length, -1.128))
+			if step > 0:
+				cloth.add_index(corner)
+				cloth.add_index(index - stride)
+				cloth.add_index(index)
+				if detailed:
+					_canvas_quad(cloth, index - 2, index - 1, index + 1, index)
+			index += stride
+		cloth.add_index(corner)
+		cloth.add_index(index - stride)
+		cloth.add_index(corner + 1)
+	cloth.generate_normals()
+	return cloth.commit()
+
+func _canvas_quad(cloth: SurfaceTool, a: int, b: int, c: int, d: int) -> void:
+	for vertex in [a, b, c, a, c, d]:
+		cloth.add_index(vertex)
+
 func _kiosk(x: float) -> void:
 	var ivory := Color("#fff1d9")
-	var red := Color("#b84138")
-	for i in 15:
-		var stripe := red if i % 2 == 0 else ivory
-		var canopy := part("Canvas stripe",Vector3(x+(i-7)*.52,2.57,41.96),Vector3(.521,.075,1.20),stripe)
-		canopy.rotation.x = -.16
-		part("Awning hem",Vector3(canopy.position.x,2.39,41.39),Vector3(.52,.17,.065),stripe)
+	_kiosk_awning(x)
 	part("Hatch ledge",Vector3(x-2.52,1.06,42.16),Vector3(3.18,.12,.62),ivory)
 	part("Enamel menu frame",Vector3(x+2.8,1.66,42.34),Vector3(1.78,1.24,.12),ivory)
 	part("Menu board",Vector3(x+2.8,1.66,42.26),Vector3(1.65,1.12,.06),Color("#244338"))

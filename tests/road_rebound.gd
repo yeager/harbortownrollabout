@@ -7,6 +7,7 @@ func _initialize() -> void:
 
 
 func run() -> void:
+	_check_bounce_reference()
 	seed(74)
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -88,3 +89,19 @@ func run() -> void:
 		assert(not game.bumper_impact.playing)
 	print("Forward and reverse safety, rebound, bins and cones passed with ", riders.size(), " riders")
 	game._finish_quit(false)
+
+func _check_bounce_reference() -> void:
+	# Two sampled crests per throw from tools/bake_loose_prop_reference.py at 60 Hz.
+	const Props := preload("res://scripts/loose_props.gd")
+	for sample in [
+		[.5, 10, .12574, 24, .03113],
+		[1.7, 13, .21304, 31, .05234],
+		[2.5, 14, .28409, 36, .07152],
+		[3.2, 16, .35481, 40, .08826],
+	]:
+		var duration: float = .42 + .12 * sample[0]
+		for index in [1, 3]:
+			var height := Props.bounce_height(sample[index] * DT, duration)
+			assert(absf(height - sample[index + 1]) < .005)
+		assert(Props.bounce_height(0, duration) == 0)
+		assert(Props.bounce_height(duration, duration) == 0)

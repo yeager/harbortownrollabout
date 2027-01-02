@@ -1,0 +1,6 @@
+# Origin at the shop threshold. Positive Y projects over the pavement, Z is height in metres.
+def arm(s) = tube([(s*4.11,.018,1.98),(s*3.86,1.095,2.465)],.022,segs=8)
+def plate(s) = box(.11,.055,.235,at=(s*4.11,.025,1.98)) | bevel(vertical,.009,2)
+def side(s) = plate(s) + arm(s)
+def rail() = tube([(-3.92,1.095,2.465),(3.92,1.095,2.465)],.032,segs=12)
+Frame = (rail() + side(1) + side(-1)) | mat("Ivory enamel",color=(.83,.77,.67),metallic=.16,roughness=.38)

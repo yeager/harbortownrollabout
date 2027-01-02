@@ -8,6 +8,7 @@ func check() -> void:
 	root.add_child(game)
 	var sign_shop = game.shops
 	_check_cafe_tray(sign_shop)
+	_check_kiosk_awning(sign_shop)
 	for shop in [0, 1, 4]:
 		var display: MultiMeshInstance3D = sign_shop.get_node("Display tins %d" % shop)
 		var tins := display.multimesh
@@ -319,3 +320,56 @@ func _check_cafe_tray(shops: Node3D) -> void:
 				assert(absf(p.x) < .161 and absf(p.z) < .112)
 				bottom = minf(bottom, p.y)
 			assert(is_equal_approx(bottom, .002))
+
+func _check_kiosk_awning(shops: Node3D) -> void:
+	var canvas := shops.get_node("Kiosk striped canvas") as MeshInstance3D
+	var frame := shops.get_node("Kiosk awning frame/Frame") as MeshInstance3D
+	var distant := shops.get_node("Distant kiosk canvas") as MeshInstance3D
+	assert(canvas.get_node(canvas.visibility_parent) == distant and frame.get_node(frame.visibility_parent) == distant)
+	assert(distant.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX].size() == 75 * 3)
+	assert(distant.get_aabb().is_equal_approx(canvas.get_aabb()))
+	assert(distant.global_transform.is_equal_approx(canvas.global_transform))
+	assert(canvas.global_transform.is_equal_approx(frame.global_transform))
+	assert(canvas.mesh.get_surface_count() == 1 and frame.mesh.get_surface_count() == 1)
+	var fabric := canvas.mesh.surface_get_material(0) as StandardMaterial3D
+	assert(fabric.albedo_texture == preload("res://art/surfaces/weave.png"))
+	assert(fabric.cull_mode == BaseMaterial3D.CULL_DISABLED)
+	assert(canvas.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED)
+	var data := canvas.mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+	var colors: PackedColorArray = data[Mesh.ARRAY_COLOR]
+	var indices: PackedInt32Array = data[Mesh.ARRAY_INDEX]
+	assert(indices.size() <= 450 * 3 and points.size() == colors.size())
+	var stripes := {}
+	var scallops := {}
+	for i in points.size():
+		var p := points[i]
+		if is_equal_approx(p.z, -.36):
+			# Rear edge lies just inside the fascia. Both ends of each stripe meet it.
+			var seam := roundi((p.x + 3.9) / .52)
+			assert(absf(p.x - (seam * .52 - 3.9)) < .0001)
+			var key := Vector2i(seam, int(colors[i].g > .7))
+			stripes[key] = true
+		if p.y < 2.29:
+			scallops[roundi((p.x + 3.64) / .52)] = true
+	for stripe in 15:
+		assert(stripes.has(Vector2i(stripe, stripe % 2)))
+		assert(stripes.has(Vector2i(stripe + 1, stripe % 2)))
+		assert(scallops.has(stripe))
+	for i in range(0, indices.size(), 3):
+		var a := points[indices[i]]
+		var b := points[indices[i + 1]]
+		var c := points[indices[i + 2]]
+		assert((b - a).cross(c - a).length() > .00001)
+	var mounts := frame.get_aabb()
+	assert(mounts.end.z > 0 and mounts.size.x > 8.3)
+	assert(absf(mounts.end.y - 2.497) < .001)
+	assert(absf(mounts.position.z - canvas.get_aabb().position.z) < .002)
+	assert(canvas.get_aabb().position.y > 2.28)
+	var found := false
+	for plate: Node3D in get_nodes_in_group("town_addresses"):
+		if plate.get_meta("frontage") == Vector2(canvas.position.x, 35):
+			assert(plate.get_meta("street") == "Station Avenue")
+			assert(plate.position.is_equal_approx(canvas.position + Vector3(-1.75, 1.86, -.096)))
+			found = true
+	assert(found)
