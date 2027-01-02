@@ -210,13 +210,6 @@ func _read() -> void:
 	while job.cursor < job.items.size():
 		var item: Dictionary = job.items[job.cursor]
 		job.cursor += 1
-		var key := [item.mesh, item.surface]
-		if not job.data.has(key):
-			job.data[key] = {"mesh": item.mesh, "surface": item.surface, "picked": {}}
-			# Read here. A read from another thread waits for the renderer, and a renderer that is
-			# itself waiting for a free worker would then never answer.
-			_fetch(job.data[key])
-		item.source = job.data[key]
 		# Group each surface within the same frame budget as its mesh read.
 		# Rechecks that found no changes never need to classify materials.
 		var material: BaseMaterial3D = item.material
@@ -230,9 +223,18 @@ func _read() -> void:
 						"tangents": uv.x < 0.0 and (target.normal_enabled or target.anisotropy_enabled),
 						"colors": uv.x < 0.0 and target.vertex_color_use_as_albedo}
 			job.finishes[material] = {"uv": uv, "items": job.groups[target].items}
-		var finish: Dictionary = job.finishes[material]
-		item.uv = finish.uv
-		finish.items.append(item)
+		# Keep palette and surface order, but never read parts omitted at every level.
+		if item.extent >= ERRORS[0]:
+			var key := [item.mesh, item.surface]
+			if not job.data.has(key):
+				job.data[key] = {"mesh": item.mesh, "surface": item.surface, "picked": {}}
+				# Read here. A read from another thread waits for the renderer, and a renderer that is
+				# itself waiting for a free worker would then never answer.
+				_fetch(job.data[key])
+			item.source = job.data[key]
+			var finish: Dictionary = job.finishes[material]
+			item.uv = finish.uv
+			finish.items.append(item)
 		if Time.get_ticks_usec() - started > STEP_USEC:
 			return
 	job.groups = job.groups.values()
@@ -417,12 +419,19 @@ static func _merge_group(group: Dictionary) -> void:
 		remap.fill(-1)
 		var used := PackedInt32Array()
 		var first := vertices.size()
+		var previous := PackedInt32Array()
+		var target := PackedInt32Array()
 		for level in ERRORS.size():
 			# Leaving out a part smaller than the limit is within the same error.
 			if item.extent < ERRORS[level]:
 				break
 			var choice := _pick(item.source, ERRORS[level] / scale)
-			var target := PackedInt32Array()
+			# Consecutive limits often select the same native triangles. Their
+			# vertex offsets and winding are fixed for the duration of this part.
+			if choice == previous:
+				levels[level].append_array(target)
+				continue
+			previous = choice
 			target.resize(choice.size())
 			for i in choice.size():
 				var index := choice[i]
