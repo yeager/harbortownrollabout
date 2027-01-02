@@ -49,7 +49,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [museum_mustang](#tripo-aircraft) | 82 | 76 | 75 | 69 | 73 | 82 | 69 | The scoop, spinner and exhausts read clearly. Refine the lettering and reflective skin. |
 | [museum_spitfire](#tripo-aircraft) | 80 | 75 | 74 | 68 | 72 | 81 | 68 | The elliptical tips and glazing improve the silhouette. The markings disagree between sides. |
 | [museum_transport](#transport-cabin-and-exhibit-code) | 74 | 72 | 72 | 67 | 68 | 79 | 67 | Aligned the cabin and varied the metal finish. Refine the wing taper and tail highlights. |
-| [museum_triplane](#red-triplane) | 78 | 64 | 75 | 65 | 68 | 75 | 64 | Check thin struts, the cockpit rim and the painted insignia at close range. |
+| [museum_triplane](#red-triplane) | 78 | 64 | 75 | 68 | 68 | 75 | 64 | [Red fabric finish](museum-triplane.md#red-fabric-finish). Check thin struts, the cockpit rim and the painted insignia at close range. |
 | [museum_twin](#twin-engine-exhibit) | 81 | 70 | 72 | 66 | 74 | 82 | 66 | Refine the cloudy canopy, uneven wing seams and distorted fuselage markings. |
 | [roadster](#roadster-coupe-and-a-tractor) | 78 | 75 | 80 | 71 | 66 | 83 | 66 | [Bound the roof opening and centred the front plate](#roadster-canvas-and-two-door-trim). Mixed front and rear styling and a small rear window remain. |
 | [yellow](#roadster-coupe-and-a-tractor) | 82 | 75 | 72 | 68 | 77 | 84 | 68 | [Three-spoke wheel](#yellow-coupe-steering-wheel). Soft side mouldings and pale highlights. Refine the metallic finish. |

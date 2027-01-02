@@ -25,3 +25,11 @@ Run `tests/aviation_museum.gd` with `HARBORTOWN_VEHICLE_BODIES=res://vehicle_bod
 The Linux NG 26443087b scenarios passed with eleven fitted-fleet exhibits and ten stock exhibits. Minimum measured overhead clearance was 5.56 m and 5.72 m respectively. The tests checked lamp clearance along the three new cables, overlap between aircraft, label fit in seven languages, shadow transitions and the walking route.
 
 Three in-game views from the packed Linux build confirmed the suspended silhouette, Swedish sign and visitor sightline. The wing highlights look too glossy and the fuselage lettering is distorted. Detail limits the provisional score to 64/100.
+
+## Red fabric finish
+
+The [museum replica](https://www.eaa.org/eaa-museum/museum-collection/aircraft-collection-folder/fokker-redfern-dr-i-triplane-replica---n105rf) and [painted triplane photographs](https://silverhawkauthor.com/aviation/warplanes-of-germany-luftstreitkrafte-aircraft-1914-1918/) informed the broad highlights over the wing ribs. The roughness is an artistic estimate. The red mask ramps smoothly from 0.04 to 0.28 excess red over the stronger of green and blue in the colour texture. At full coverage the new roughness is 0.425 + 0.575 times the old value and the metallic response falls to zero.
+
+Across 2,198,880 strongly red texels the median roughness rose from 0.169 to 0.522. Among 809,528 texels below 10 levels excess red it moved from 0.224 to 0.227 after JPEG encoding. The packed surface map grew by 140,324 bytes. The other six buffer views including all geometry, colour and normals are byte-identical.
+
+Five matched Linux Compatibility views with NG e6772c032 retained identical draw and primitive counts per pair. The upper wing no longer reflects sharp patches of ceiling. The darker middle wing still has bright highlights at close range. The Khronos validator reported zero errors and the existing tangent generation warning. On pinned NG 26443087b the fitted detail, catalog and museum scenarios passed. The material rating rises to 68. Detail still limits the model to 64.

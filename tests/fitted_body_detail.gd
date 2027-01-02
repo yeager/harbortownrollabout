@@ -23,6 +23,8 @@ func run() -> void:
 				var material := part.get_active_material(surface) as BaseMaterial3D
 				if not material:
 					continue
+				if key == "museum_triplane":
+					_check_triplane_paint(material)
 				for slot in BaseMaterial3D.TEXTURE_MAX:
 					var texture := material.get_texture(slot)
 					if not texture:
@@ -47,3 +49,23 @@ func run() -> void:
 	loader.stop_loading()
 	print("Fitted body detail: mipmaps, filtering and shell LODs verified on 11 models; parked textures stay at 1024.")
 	quit()
+
+
+func _check_triplane_paint(material: BaseMaterial3D) -> void:
+	# Sample the fitted atlas, excluding pale insignia and dark mechanical parts.
+	var colour := material.albedo_texture.get_image()
+	var surface := material.roughness_texture.get_image()
+	assert(colour.get_size() == surface.get_size())
+	assert(material.roughness_texture_channel == BaseMaterial3D.TEXTURE_CHANNEL_GREEN)
+	var red := 0
+	var satin := 0
+	for y in range(8, colour.get_height(), 16):
+		for x in range(8, colour.get_width(), 16):
+			var paint := colour.get_pixel(x, y)
+			if paint.r - maxf(paint.g, paint.b) < .28:
+				continue
+			red += 1
+			var roughness := surface.get_pixel(x, y).g * material.roughness
+			if roughness >= .40 and roughness <= .75:
+				satin += 1
+	assert(red > 1000 and satin >= .95 * red, "Check the triplane's red fabric finish")
