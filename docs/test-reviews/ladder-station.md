@@ -177,3 +177,34 @@ When GPU utilisation fell to zero, repeat with the integrated Radeon on the same
 | 310 | 28.74 → 26.67 | 37.06 → 38.61 | 21.26 → 19.24 | 21.24 → 22.45 |
 
 The machine became busy again during the experiment. Another graphics process was running by the reverse trial and GPU utilisation reached 100%. The timing advantage changed sign in both segments. Keep the candidate out of the game pending a quieter test.
+
+## Parked chassis fittings
+
+Baseline 8e160d24. At noon from (24.85, 1.74, 9.39) facing the central library, branches obscure the sign. Of 7,137 draws, disabling just normal shadow casters on the parked ladder truck removed 1,092. Restoring those casters restored the original count. The other fire engine accounted for 963 in a separate toggle. This diagnostic is not a proposed change to shadows.
+
+The current ladder import shares identical meshes. Group 144 fixed suspension, driveline and step parts into 13 MultiMeshes under their original parents. Retain the source nodes for bounds and leave the wheels, shutters, lights, working ladder and player model alone. This differs from the earlier wheel nut and rung trials. The fire engine does not have the same shared geometry.
+
+### Close inspection
+
+Godot NG 26443087b, Linux Radeon integrated graphics, Compatibility, private Wayland display, 960 × 760, CPU affinity 8–15 and 24–31, fixed 60 Hz simulation. Alternate individual and grouped geometry in ABBA BAAB order and its inverse. Each block used eight settling and 28 measured frames with the camera moving 12 mm per step. Median block means in ms and approximate draw savings follow.
+
+| View | Original / grouped | Reverse order, original / grouped | Fewer draws |
+| --- | ---: | ---: | ---: |
+| Library through branches | 19.804 / 18.923 | 18.589 / 18.723 | 135 |
+| Open bay | 13.754 / 13.617 | 13.524 / 13.223 | 262 |
+| Rear wheel pair | 15.132 / 14.993 | 14.804 / 14.769 | 167 |
+
+Five of eight static image pairs matched exactly in both launches. The low front view changed seven pixels by at most 3/255. The rear underside changed eight pixels at noon and seven at midnight. The largest differences were 54 and 41 near the edge of a small suspension fitting. Enlarged crops showed no missing hardware. The test in parked_vehicle_lod checks all transforms with the graphical renderer. Both Linux engines (26443087b and 84f437b4b) passed the headless checks for shared meshes, materials, parentage, wheel exclusions, distance switching and collision bounds. The pinned engine also passed ladder_finishes, ladder_lockers, fire_engine_driver, the fitted ladder gallery drive and pancake_rescue with stock and fitted models.
+
+### Station replay
+
+Use the [sedan protocol](sedan-station-route.md#controlled-replay) with fitted bodies enabled and end steps 250 and 310. Record transforms with drawing disabled. Replay them with the rest of the simulation paused. Compare original fittings (A) with instances (B) before and after the integration. Each segment starts with four warmup blocks. Measure frames 16–47 of each 48-frame replay, excluding the geometry switch and gameplay logic. The first two launches used eight measured blocks per segment, ABBA BAAB and its inverse. Mean frame times in ms were 25.115 → 24.645 and 25.973 → 19.680 at step 250, then 26.291 → 25.685 and 20.500 → 23.768 at step 310.
+
+[Integrated replay samples](ladder-chassis.csv) use ABBA BAAB BAAB ABBA then its inverse per segment. Each version has 512 frames per segment. The frame timer includes transform submission through frame post-draw. Mean draws include the rest of the street.
+
+| End step | Draws A / B | Mean ms A / B | Median ms A / B | p95 ms A / B |
+| --- | ---: | ---: | ---: | ---: |
+| 250 | 8156 / 7993 | 24.445 / 24.273 | 25.422 / 25.260 | 32.473 / 31.786 |
+| 310 | 7986 / 7817 | 23.300 / 23.546 | 24.458 / 24.207 | 32.352 / 32.654 |
+
+All three launches reproduced the same image differences. Four of six pairs matched exactly. At step 250 offset 16 one pixel changed by one level, and at step 310 offset 32 two pixels changed by one level. The reduction in draw calls was repeatable. Frame time varied by block order, with a higher mean at step 310 in the longer run. These figures do not establish an overall FPS improvement or Windows performance.

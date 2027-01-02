@@ -63,7 +63,28 @@ func verify() -> void:
 		locker.advance(2, false)
 		assert(locker.fittings.all(func(part): return part.visible and is_equal_approx(part.position.y, part.get_meta("closed_y"))))
 	var ladder: Dictionary = lod.records[indices.find(game.LADDER_TRUCK)]
+	var chassis: Node3D = ladder.car.get_node("ladder_truck")
+	var groups := chassis.find_children("Static detail instances*", "MultiMeshInstance3D", true, false)
+	var grouped := {}
+	for group: MultiMeshInstance3D in groups:
+		var sources: Array = group.get_meta("static_detail_sources")
+		assert(group.multimesh.instance_count == sources.size())
+		for i in sources.size():
+			var source: MeshInstance3D = sources[i]
+			assert(not grouped.has(source) and not ladder.originals.has(source))
+			assert(source.mesh == group.multimesh.mesh and source.get_active_material(0) == group.material_override)
+			assert(source.get_parent() == group.get_parent() and group.transform == Transform3D.IDENTITY)
+			# The headless renderer does not store individual instance transforms.
+			if DisplayServer.get_name() != "headless":
+				assert(source.global_transform.is_equal_approx(group.global_transform * group.multimesh.get_instance_transform(i)))
+			grouped[source] = true
+	assert(grouped.size() == 144 and groups.size() == 13)
+	for distance in [0, 60, 0]:
+		lod.update(ladder.car.global_position + Vector3(0, 0, distance))
+		assert(groups.all(func(group): return group.visible and group.layers == 1))
+		assert(grouped.keys().all(func(source): return not source.visible))
 	for wheel in ladder.car.get_meta("ladder_wheels"):
+		assert(not groups.any(func(group): return wheel.is_ancestor_of(group)))
 		assert(not ladder.originals.any(func(source): return wheel == source or wheel.is_ancestor_of(source)))
 	for shutter in ladder.car.find_children("Ribbed*locker*shutter*", "MeshInstance3D", true, false):
 		assert(not ladder.originals.has(shutter))

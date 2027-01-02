@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Group fixed chassis fittings on the parked ladder truck](test-reviews/ladder-station.md#parked-chassis-fittings). Check 144 transforms, distance switches, rescue and the station replay. Mean draws fell by 164–169 per frame on the longer replay.
 - [x] [Print curved strokes on seven projecting library signs](model-reviews/library-book-sign-20261220.md#printed-pages). Check ribbon clearance from both sides at noon and midnight, library approaches on both Linux builds and street addresses on the pinned engine.
 - [x] [Reduce junction CPU time on closed traffic circuits](test-reviews/junction-closed-circuits.md). Preserve open jumps, blocker order and all 28 paired replay frames. Overall FPS remains unresolved.
 - [x] [Fit 16-key outdoor payment pads](model-reviews/fuel-station.md#sixteen-key-terminals) to all eight pump faces. Check both detail levels, the locator on 5 and all seven languages.

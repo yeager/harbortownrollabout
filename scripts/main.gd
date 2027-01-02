@@ -20355,6 +20355,7 @@ func _build_depot() -> void:
 			_fit_rear_plate_lamps(model, false, "Rear registration plate", true)
 			_add_parked_wheel_chock(model, "Road tire*")
 			body.set_meta("ladder_wheels", _rig_wheels(model))
+			_group_parked_ladder_chassis(model)
 		if i == 2:
 			_fit_rear_plate_lamps(model, true)
 			_fit_pumper_glazing(model)
@@ -20723,6 +20724,20 @@ func _set_parked_footprint(index: int, bounds: AABB) -> void:
 		parked_footprints[index] = footprint
 		parked_local_bounds[index] = local
 
+
+# Group fixed suspension and step hardware on the parked truck. Keep wheel
+# pivots, working ladder sections, lamp optics and shutter panels separate.
+func _group_parked_ladder_chassis(model: Node3D) -> void:
+	var fittings: Array[MeshInstance3D] = []
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		match String(part.name).get_slice("_", 0):
+			"Axle spring hanger", "Damper eye bolt", "Damper eye bushing", "Differential cover bolt", \
+			"Front spring locknut", "Leaf spring pack", "Tandem spring locknut", "Propeller shaft yoke ear", \
+			"Sliding shaft boot rib", "Rear wheelhouse stay", "Cab step anti-slip ridge", "Rear platform anti-slip rib":
+				fittings.append(part)
+	# An empty selection would let the helper consider every part of the truck.
+	if not fittings.is_empty():
+		StaticMeshInstances.build(model, [], fittings, 4)
 
 func _prepare_parked_geometry_lod(index: int, trace_vehicles := false) -> Vector2i:
 	var parked := parked_cars[index]
