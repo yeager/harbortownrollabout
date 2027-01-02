@@ -20392,6 +20392,7 @@ func _build_depot() -> void:
 			parked_fire_locker = FireLocker.new()
 			parked_fire_locker.fit(model)
 			preload("res://scripts/pumper_body_length.gd").fit(model)
+			_limit_parked_pumper_detail(model)
 		for lamp in model.find_children("Flash*", "MeshInstance3D", true, false):
 			lamp.visible = false
 		if REPAINTABLE.has(String(VEHICLE_SCENES_ALL[i]).get_file().get_basename()):
@@ -20753,6 +20754,24 @@ func _set_parked_footprint(index: int, bounds: AABB) -> void:
 	else:
 		parked_footprints[index] = footprint
 		parked_local_bounds[index] = local
+
+
+# These fasteners and markings are at most 25 mm across. Keep the whole
+# vehicle and its signals independent of the parked detail distance.
+func _limit_parked_pumper_detail(model: Node3D) -> void:
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		var label := String(part.name).get_slice("_", 0)
+		if label not in ["Speed graduation", "Speed dial numeral", "Mud flap clamp bolt"]:
+			if not part.mesh is CylinderMesh:
+				continue
+			var mount := String(part.get_parent().name).get_slice("_", 0)
+			if mount not in ["Crew seat mounts", "Deck stanchion", "Ladder carrier",
+					"Crew entry tread", "Entry kick panel", "Galvanized rear footboard"]:
+				continue
+		var size := (part.global_transform * part.get_aabb()).size
+		if size[size.max_axis_index()] <= .025:
+			part.visibility_range_end = 26.
+			part.visibility_range_end_margin = 2.
 
 
 # Group fixed suspension and step hardware on the parked truck. Keep wheel

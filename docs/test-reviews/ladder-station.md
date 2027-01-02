@@ -216,3 +216,22 @@ Imported the saved ladder truck and sleeper cab GLBs separately into empty Blend
 - Ladder truck, 938 meshes and 153,190 triangles. No coplanar overlap reported. Eleven suspected detached groups include the grille recess, windscreen gasket, universal joint pin and basket markings. Inspect them against the delivery photograph and raised rescue pose before moving parts. Many of the 969 warnings concern coincident vertices, which can carry split normals.
 - [Sleeper tractor](../model-reviews/local-bodies.md#sleeper-tractor), one imported mesh and 54,607 triangles. Three suspected detached groups, five suspected overlapping pairs and 883 back-to-back candidates need inspection. The cab alone sits 0.1635 m above ground because the game supplies the wheels.
 - The sleeper UV report counted 6,702 zero-area faces. Direct GLB inspection found 1,370 glass triangles with a constant material and 5,277 lining triangles with vertex colours. Neither primitive uses texture coordinates. Of the 47,960 textured exterior triangles, 55 have exactly zero UV determinant. Check those patches before repacking. Comparing sorted position triplets also found 41 repeated exterior triangles and four repeats on the lining. Check winding and material intent before removing any.
+
+## Parked pumper detail range
+
+With the ladder truck grouped, the other fire engine still submitted small fittings in the library shadow pass. The current pumper GLB has 705 meshes and no byte-identical duplicates. Joining the whole body would affect the working locker. Instead, use native distance culling for parked hardware up to 25 mm across, with a 26 m range and 2 m hysteresis. The test vehicle qualified 32 instrument markings, 12 mud flap bolts and 52 fasteners on the deck, steps and kick panels. The driven model retains the original ranges.
+
+### Radeon comparison
+
+Linux Godot NG 26443087b, Compatibility, private Wayland display, 960 × 760, 52° vertical field, 55 m far plane, fixed 60 Hz simulation, seed 74. Freeze gameplay with the default parked engine, before the distant fleet settles. Alternate unlimited and limited ranges in BAAB ABBA order with B limited. Allow six frames per switch and record 28 frames. Values are median block means for elapsed time and median block medians for GPU time.
+
+| View | Draws | Primitives saved | Wall ms | GPU ms | Changed pixels |
+| --- | --- | ---: | --- | --- | ---: |
+| Library branches | 7,001 → 6,905 | 3,074 | 44.134 → 44.292 | 35.115 → 34.405 | 0 |
+| Street, 32 m | 8,943 → 8,751 | 6,148 | 56.818 → 54.085 | 55.727 → 49.338 | 1 |
+
+The first run included views obscured by station walls and hung on shutdown after writing all frames. For the completed run, keep the library setup, then move the parked vehicle to z = 2.35 m for the street comparison only. Aim from 32 m west and 2 m above a point 1.8 m above the vehicle origin. The change in the street image was one pixel near the cab step. The machine was busy, so the timings do not establish an FPS improvement.
+
+[Image crops](../verification/parked-pumper.png) show original, limited and absolute difference from left to right. Below the street view are three frames of an isolated approach at 32.5, 24 and 23.5 m. Move the vehicle above the city and approach along normalized (−1, 0.58, 0.41) from 34 to 17 m in half-metre steps, three frames per step. [All 35 pairs](parked-pumper.csv) changed at most seven pixels each, with individual channel differences up to 219/255. Images matched from 23.5 m inward. All draws returned by 21.5 m. The separate close view and midnight front view matched exactly. The isolated overhead view changed nine pixels.
+
+Both Linux builds (26443087b and 84f437b4b) passed parked_vehicle_lod, parked_far_models and fire_engine_locker. Each built 79 distant vehicles from 19,672 parts in 815 surfaces. Both work lights and the opening shutter remained functional.

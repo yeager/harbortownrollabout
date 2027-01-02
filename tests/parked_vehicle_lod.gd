@@ -51,6 +51,20 @@ func verify() -> void:
 		game._update_parked_render_distance()
 	# Fire-engine shutter and fittings retain their live geometry in either state.
 	var fire: Dictionary = lod.records[indices.find(2)]
+	var limited := 0
+	for part: MeshInstance3D in fire.car.find_children("*", "MeshInstance3D", true, false):
+		if part.visibility_range_end != 26.:
+			continue
+		var size := (part.global_transform * part.get_aabb()).size
+		assert(size[size.max_axis_index()] <= .025 and part.visibility_range_end_margin == 2.)
+		assert(not fire.originals.has(part), "Tiny details must stay out of the distant mesh")
+		if part.mesh is CylinderMesh:
+			assert(part.get_parent().name.get_slice("_", 0) in ["Crew seat mounts", "Deck stanchion",
+					"Ladder carrier", "Crew entry tread", "Entry kick panel", "Galvanized rear footboard"])
+		else:
+			assert(part.name.get_slice("_", 0) in ["Speed graduation", "Speed dial numeral", "Mud flap clamp bolt"])
+		limited += 1
+	assert(limited >= 96, "Missing parked fastener and dial distance limits")
 	var locker = game.parked_fire_locker
 	assert(not fire.originals.has(locker.panel))
 	for part in locker.fittings:
@@ -97,6 +111,9 @@ func verify() -> void:
 		assert(not game.parked_cars[index].visible)
 		assert(game.vehicle_model.find_children("Batched park geometry", "MeshInstance3D", true, false).is_empty())
 		assert(game.vehicle_model.find_children("*", "GeometryInstance3D", true, false).any(func(part): return part.is_visible_in_tree() and part.layers != 0))
+		if index == 2:
+			for mark in game.vehicle_model.find_children("Speed graduation*", "MeshInstance3D", true, false):
+				assert(mark.visibility_range_end == 0., "The driven instrument must keep its full range")
 		game._process(0)
 		for record in lod.records:
 			assert(not record.car.is_ancestor_of(game.vehicle_model))

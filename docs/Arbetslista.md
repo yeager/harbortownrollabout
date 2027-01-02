@@ -3,6 +3,7 @@
 - [x] [Press rolled lids and lower seams on 48 shop tins](model-reviews/shop-tins.md#rolled-rims-and-pressed-lids). Verify shelf contact, purchases and checkpoint recovery. Six shelf views saved two or three draw calls.
 - [x] [Compare parked vehicles on Radeon](test-reviews/distant-parked-fleet.md#radeon-replay). Fix the readiness check near parked cars. The station approach saved 803–1,185 draws per frame beyond 52 m. Timing varied.
 - [x] [Group parked materials during budgeted reads](test-reviews/distant-parked-fleet.md#material-grouping-under-the-read-budget). Verify alternating paint, 815 surface hashes and an unobstructed approach to the ladder truck.
+- [x] [Limit tiny parked fire-engine fittings by distance](test-reviews/ladder-station.md#parked-pumper-detail-range). Compare the street and shadow views and inspect 35 approach frames.
 - [ ] Profile the first minute of parked fleet preparation on an idle system. Isolate GPU read stalls and repeat on the RTX 5070 Ti when available.
 - [x] [Repair the 55 collapsed exterior UV triangles on the sleeper](model-reviews/local-bodies.md#sleeper-exterior-uv-repair). Check the exported mesh, 12 paired views, cab and gallery drive.
 - [x] [Seat the sleeper cab fittings and animate its two gauges](model-reviews/local-bodies.md#sleeper-instruments-and-supports). Recheck the exported model, parked isolation and both drivers.
