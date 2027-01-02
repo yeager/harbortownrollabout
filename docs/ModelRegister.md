@@ -1,6 +1,6 @@
 # Runtime mesh source register
 
-383 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
+418 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
 
 ## Characters (46)
 
@@ -338,7 +338,7 @@
 | [work_carrier_wheels.glb](<../vehicles/work_carrier_wheels.glb>) | 7,800 | 3 | 1 |
 | [workplace_spider.glb](<../vehicles/workplace_spider.glb>) | 442 | 1 | 0 |
 
-## Fitted vehicle bodies (62)
+## Fitted vehicle bodies (97)
 
 See [optional fleet scores](model-reviews/local-bodies.md#visual-review).
 
@@ -353,6 +353,40 @@ See [optional fleet scores](model-reviews/local-bodies.md#visual-review).
 | [closedhood.glb](<../vehicle_bodies/closedhood.glb>) | 49,018 | 2 | 3 |
 | [combine.glb](<../vehicle_bodies/combine.glb>) | 3,544 | 3 | 0 |
 | [crew.glb](<../vehicle_bodies/crew.glb>) | 48,315 | 4 | 3 |
+| [display_antique.glb](<../vehicle_bodies/display_antique.glb>) | 54,996 | 1 | 3 |
+| [display_armour.glb](<../vehicle_bodies/display_armour.glb>) | 56,254 | 1 | 3 |
+| [display_bike.glb](<../vehicle_bodies/display_bike.glb>) | 54,994 | 1 | 3 |
+| [display_blackcab.glb](<../vehicle_bodies/display_blackcab.glb>) | 54,990 | 1 | 3 |
+| [display_boxvan.glb](<../vehicle_bodies/display_boxvan.glb>) | 54,998 | 1 | 3 |
+| [display_cabover.glb](<../vehicle_bodies/display_cabover.glb>) | 54,992 | 1 | 3 |
+| [display_camper.glb](<../vehicle_bodies/display_camper.glb>) | 54,994 | 1 | 3 |
+| [display_caravan.glb](<../vehicle_bodies/display_caravan.glb>) | 54,998 | 1 | 3 |
+| [display_circuit.glb](<../vehicle_bodies/display_circuit.glb>) | 55,000 | 1 | 3 |
+| [display_classicblue.glb](<../vehicle_bodies/display_classicblue.glb>) | 54,998 | 1 | 3 |
+| [display_compactlift.glb](<../vehicle_bodies/display_compactlift.glb>) | 55,000 | 1 | 3 |
+| [display_crawler.glb](<../vehicle_bodies/display_crawler.glb>) | 54,944 | 1 | 3 |
+| [display_digger.glb](<../vehicle_bodies/display_digger.glb>) | 54,936 | 1 | 3 |
+| [display_dozer.glb](<../vehicle_bodies/display_dozer.glb>) | 54,994 | 1 | 3 |
+| [display_dumper.glb](<../vehicle_bodies/display_dumper.glb>) | 54,998 | 1 | 3 |
+| [display_electric.glb](<../vehicle_bodies/display_electric.glb>) | 54,996 | 1 | 3 |
+| [display_ferry.glb](<../vehicle_bodies/display_ferry.glb>) | 54,916 | 1 | 3 |
+| [display_hauler.glb](<../vehicle_bodies/display_hauler.glb>) | 54,976 | 1 | 3 |
+| [display_launch.glb](<../vehicle_bodies/display_launch.glb>) | 54,962 | 1 | 3 |
+| [display_lift.glb](<../vehicle_bodies/display_lift.glb>) | 54,994 | 1 | 3 |
+| [display_loader.glb](<../vehicle_bodies/display_loader.glb>) | 54,962 | 1 | 3 |
+| [display_logs.glb](<../vehicle_bodies/display_logs.glb>) | 63,008 | 1 | 3 |
+| [display_longnose.glb](<../vehicle_bodies/display_longnose.glb>) | 54,968 | 1 | 3 |
+| [display_mobilecrane.glb](<../vehicle_bodies/display_mobilecrane.glb>) | 54,992 | 1 | 3 |
+| [display_patrolboat.glb](<../vehicle_bodies/display_patrolboat.glb>) | 54,988 | 1 | 3 |
+| [display_racer.glb](<../vehicle_bodies/display_racer.glb>) | 54,996 | 1 | 3 |
+| [display_scarlet.glb](<../vehicle_bodies/display_scarlet.glb>) | 54,998 | 1 | 3 |
+| [display_school.glb](<../vehicle_bodies/display_school.glb>) | 54,982 | 1 | 3 |
+| [display_shovel.glb](<../vehicle_bodies/display_shovel.glb>) | 61,844 | 1 | 3 |
+| [display_tanker.glb](<../vehicle_bodies/display_tanker.glb>) | 54,986 | 1 | 3 |
+| [display_telescopic.glb](<../vehicle_bodies/display_telescopic.glb>) | 54,960 | 1 | 3 |
+| [display_tracks.glb](<../vehicle_bodies/display_tracks.glb>) | 59,522 | 1 | 3 |
+| [display_veteran.glb](<../vehicle_bodies/display_veteran.glb>) | 54,656 | 1 | 3 |
+| [display_worktruck.glb](<../vehicle_bodies/display_worktruck.glb>) | 54,988 | 1 | 3 |
 | [e30.glb](<../vehicle_bodies/e30.glb>) | 28,931 | 3 | 3 |
 | [executive.glb](<../vehicle_bodies/executive.glb>) | 36,749 | 3 | 3 |
 | [farmcab.glb](<../vehicle_bodies/farmcab.glb>) | 53,192 | 3 | 5 |
@@ -362,6 +396,7 @@ See [optional fleet scores](model-reviews/local-bodies.md#visual-review).
 | [gtpy.glb](<../vehicle_bodies/gtpy.glb>) | 33,476 | 3 | 3 |
 | [hatch.glb](<../vehicle_bodies/hatch.glb>) | 43,055 | 2 | 3 |
 | [helicopter.glb](<../vehicle_bodies/helicopter.glb>) | 45,215 | 1 | 3 |
+| [lotten_fit.glb](<../vehicle_bodies/lotten_fit.glb>) | 13,000 | 1 | 0 |
 | [medical.glb](<../vehicle_bodies/medical.glb>) | 35,499 | 1 | 3 |
 | [medkl.glb](<../vehicle_bodies/medkl.glb>) | 29,650 | 3 | 3 |
 | [midsize.glb](<../vehicle_bodies/midsize.glb>) | 57,517 | 3 | 3 |

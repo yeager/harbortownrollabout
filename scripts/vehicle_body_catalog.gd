@@ -1,8 +1,44 @@
 extends RefCounted
 
 const ROOT := "res://vehicle_bodies"
-const SPECIAL := ["combine", "helicopter", "medical", "museum_mustang", "museum_spitfire", "museum_transport", "museum_twin", "museum_triplane",
+const SPECIAL := ["lotten_fit", "combine", "helicopter", "medical", "museum_mustang", "museum_spitfire", "museum_transport", "museum_twin", "museum_triplane",
 	"museum_chin_fighter", "museum_camo_jet", "museum_silver_jet", "museum_twin_tail", "museum_tall_tail"]
+const DISPLAYS := {
+	"racer": "Racing sports car",
+	"scarlet": "Classic sports car",
+	"circuit": "Sports sedan",
+	"boxvan": "Box truck",
+	"hauler": "Cargo truck",
+	"worktruck": "Tipper truck",
+	"logs": "Timber truck",
+	"antique": "Classic truck",
+	"telescopic": "Telescopic handler",
+	"lift": "Warehouse forklift",
+	"compactlift": "Warehouse forklift",
+	"electric": "Electric hatchback",
+	"mobilecrane": "Mobile crane",
+	"dozer": "Bulldozer",
+	"dumper": "Articulated dumper",
+	"loader": "Wheel loader",
+	"digger": "Tracked excavator",
+	"crawler": "Tracked excavator",
+	"shovel": "Tracked excavator",
+	"tanker": "Military tanker",
+	"school": "School bus",
+	"patrolboat": "Police boat",
+	"bike": "Sport motorcycle",
+	"longnose": "Long-nose truck",
+	"launch": "Patrol launch",
+	"tracks": "Tracked carrier",
+	"armour": "Infantry fighting vehicle",
+	"ferry": "Lotten",
+	"camper": "Camper van",
+	"caravan": "Caravan",
+	"classicblue": "Classic sports car",
+	"veteran": "Classic saloon",
+	"cabover": "Tractor unit",
+	"blackcab": "Tractor unit",
+}
 const BODIES := {
 	61: ["response"],
 	0: ["medkl"], 2: ["fire", "redg9", "redx9"], 3: ["x5", "touring"],
@@ -20,6 +56,8 @@ static func preview(id: int, key: String) -> String:
 
 static func files() -> PackedStringArray:
 	var entries := {}
+	for key in DISPLAYS:
+		entries[ROOT.path_join("display_" + key + ".glb")] = true
 	for key in SPECIAL:
 		entries[ROOT.path_join(key + ".glb")] = true
 	for id in BODIES:

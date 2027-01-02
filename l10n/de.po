@@ -4263,3 +4263,57 @@ msgstr "Bomber mit Doppelleitwerk"
 
 msgid "High-fin bomber"
 msgstr "Bomber mit hohem Leitwerk"
+
+msgid "3D models"
+msgstr "3D-Modelle"
+
+msgid "Drag to rotate. Scroll to zoom."
+msgstr "Zum Drehen ziehen. Zum Zoomen scrollen."
+
+msgid "Previous model"
+msgstr "Vorheriges Modell"
+
+msgid "Next model"
+msgstr "Nächstes Modell"
+
+msgid "Model unavailable"
+msgstr "Modell nicht verfügbar"
+
+msgid "Box truck"
+msgstr "Koffer-Lkw"
+
+msgid "Cargo truck"
+msgstr "Planen-Lkw"
+
+msgid "Classic truck"
+msgstr "Oldtimer-Lkw"
+
+msgid "Electric hatchback"
+msgstr "Elektro-Kompaktwagen"
+
+msgid "Military tanker"
+msgstr "Militärtankwagen"
+
+msgid "School bus"
+msgstr "Schulbus"
+
+msgid "Sport motorcycle"
+msgstr "Sportmotorrad"
+
+msgid "Patrol launch"
+msgstr "Patrouillenboot"
+
+msgid "Tracked carrier"
+msgstr "Kettentransporter"
+
+msgid "Infantry fighting vehicle"
+msgstr "Schützenpanzer"
+
+msgid "Lotten"
+msgstr "Lotten"
+
+msgid "Caravan"
+msgstr "Wohnwagen"
+
+msgid "Tractor unit"
+msgstr "Sattelzugmaschine"

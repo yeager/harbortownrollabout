@@ -4261,3 +4261,57 @@ msgstr "Bombardier à double dérive"
 
 msgid "High-fin bomber"
 msgstr "Bombardier à dérive haute"
+
+msgid "3D models"
+msgstr "Modèles 3D"
+
+msgid "Drag to rotate. Scroll to zoom."
+msgstr "Faites glisser pour tourner. Utilisez la molette pour zoomer."
+
+msgid "Previous model"
+msgstr "Modèle précédent"
+
+msgid "Next model"
+msgstr "Modèle suivant"
+
+msgid "Model unavailable"
+msgstr "Modèle indisponible"
+
+msgid "Box truck"
+msgstr "Camion fourgon"
+
+msgid "Cargo truck"
+msgstr "Camion bâché"
+
+msgid "Classic truck"
+msgstr "Camion ancien"
+
+msgid "Electric hatchback"
+msgstr "Berline compacte électrique"
+
+msgid "Military tanker"
+msgstr "Camion-citerne militaire"
+
+msgid "School bus"
+msgstr "Bus scolaire"
+
+msgid "Sport motorcycle"
+msgstr "Moto sportive"
+
+msgid "Patrol launch"
+msgstr "Vedette de patrouille"
+
+msgid "Tracked carrier"
+msgstr "Transporteur à chenilles"
+
+msgid "Infantry fighting vehicle"
+msgstr "Véhicule de combat d’infanterie"
+
+msgid "Lotten"
+msgstr "Lotten"
+
+msgid "Caravan"
+msgstr "Caravane"
+
+msgid "Tractor unit"
+msgstr "Tracteur routier"

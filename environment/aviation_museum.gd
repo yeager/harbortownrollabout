@@ -1,6 +1,28 @@
 extends Node3D
 
-const VehicleLabels := preload("res://scripts/vehicle_labels.gd")
+# Only the museum plaques use historical aircraft names. Keep the stable
+# node names and the public vehicle selector independent of these inscriptions.
+const HISTORICAL_TITLES := {
+	"Douglas DC-3": "Douglas DC-3",
+	"Viggen": "Saab 37 Viggen",
+	"Draken": "Saab 35 Draken",
+	"P-51 Mustang": "North American P-51 Mustang",
+	"Mosquito": "de Havilland Mosquito",
+	"P-47 Thunderbolt": "Republic P-47 Thunderbolt",
+	"Hawker Hurricane": "Hawker Hurricane",
+	"Spitfire": "Supermarine Spitfire",
+	"Hawker Tempest": "Hawker Tempest",
+	"SK 60": "Saab 105 (SK 60)",
+	"Triplane": "Fokker Dr.I",
+}
+
+# Rear wall. Each model gets its own length and width at 1:10, in metres.
+const SERVICE_GALLERY := [
+	["Military tanker", "display_tanker", -6.0, .701, .276, PI*.5],
+	["Patrol launch", "display_launch", -2.35, 1.590, .380, PI*.5],
+	["Tracked carrier", "display_tracks", 2.35, .690, .210, 0.0],
+	["Infantry fighting vehicle", "display_armour", 6.0, .655, .317, -PI*.5],
+]
 
 const SITE := Vector3(-376, 0, 61)
 const PARKING_X := Vector2(5.4, 15.6)
@@ -143,9 +165,12 @@ func build(town: Node3D) -> void:
 	_display_triplane()
 	for entry in SCALE_GALLERY:
 		_display_scale_model(entry[0], entry[1], entry[2], entry[3])
+	for entry in SERVICE_GALLERY:
+		_display_service_model(entry[0], entry[1], entry[2], entry[3], entry[4], entry[5])
 	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
 		for exhibit in get_children():
-			if exhibit.get_meta(&"aircraft_kind", -1) in [-1, Aircraft.DC3, Aircraft.VIGGEN, Aircraft.DRAKEN]:
+			if not exhibit.has_meta(&"service_model") and exhibit.get_meta(&"aircraft_kind", -1) in [
+					-1, Aircraft.DC3, Aircraft.VIGGEN, Aircraft.DRAKEN]:
 				continue
 			var group: Array[MeshInstance3D] = []
 			for mesh: MeshInstance3D in exhibit.find_children("*", "MeshInstance3D", true, false):
@@ -805,21 +830,93 @@ func _display_scale_model(kind: Aircraft, title: String, key: String, aisle_z: f
 	if kind == Aircraft.TWIN_TAIL:
 		# The main wheels are retracted. Two turned metal posts meet the belly.
 		model.position.y = .08
-		var mounts := _alloy_tool()
-		for point: Vector3 in [Vector3(.55280,.20267,-2.93045), Vector3(.49333,.89240,2.03738)]:
-			var tip := model.transform * point
-			var base := Transform3D(Basis(Vector3.RIGHT, -PI * .5), Vector3(tip.x, 0, tip.z))
-			var profile := [Vector2(.065,0), Vector2(.065,.012), Vector2(.023,.026),
-					Vector2(.023,tip.y-.018), Vector2(.036,tip.y), Vector2(0,tip.y)]
-			for i in profile.size() - 1:
-				_band(mounts, base, profile[i], profile[i+1], Color("#afbec4"), 12)
-		_add_metalwork(plane, mounts, "Display mounts")
-	_gallery_plinth(plane, half)
+		_mounts(plane, [model.transform * Vector3(.55280,.20267,-2.93045),
+				model.transform * Vector3(.49333,.89240,2.03738)])
+	_finish_scale_display(plane, half)
+
+
+func _display_service_model(title: String, key: String, x: float, length: float, width: float, yaw: float) -> void:
+	var model: Node3D = city.local_bodies._load_shell(key)
+	if not model:
+		return
+	var part := model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	var display := Node3D.new()
+	display.name = title
+	display.position = Vector3(x, .88, 16.05)
+	display.set_meta("service_model", key)
+	add_child(display)
+	display.add_child(model)
+	model.name = "Service model"
+	# The downloads use different forward axes. Correct their aspect ratios
+	# across the tracks while keeping the tyre profiles round in side view.
+	var basis := Basis(Vector3.UP, yaw)
+	var bounds := Transform3D(basis, Vector3.ZERO) * (part.transform * part.get_aabb())
+	var factor := length / bounds.size.x
+	var resize := Vector3(factor, factor, width / bounds.size.z)
+	var centre := bounds.get_center()
+	# Seat the tyres in a 2 mm rubber pad. The launch sits on two keel posts.
+	var lift := .08 if key == "display_launch" else -.002
+	model.transform = Transform3D(basis.scaled(resize), Vector3.UP*lift - resize*Vector3(centre.x, bounds.position.y, centre.z))
+	if key == "display_launch":
+		_mounts(display, [Vector3(-.273491,.083091,-.000231), Vector3(.233774,.081607,.000528)])
+	elif key == "display_tracks":
+		_olive_carrier(part)
+	_finish_scale_display(display, Vector2(maxf(.63, length*.5 + .16), .40), true)
+
+
+func _olive_carrier(part: MeshInstance3D) -> void:
+	# Leave the running gear, lamps and bright glass in the fitted material.
+	var original := part.get_active_material(0) as StandardMaterial3D
+	var shader := Shader.new()
+	shader.code = """
+shader_type spatial;
+uniform sampler2D paint : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D normal_map : hint_normal, filter_linear_mipmap_anisotropic;
+uniform sampler2D orm : filter_linear_mipmap_anisotropic;
+varying float height;
+void vertex() {
+	height = VERTEX.y;
+}
+void fragment() {
+	vec3 base = texture(paint, UV).rgb;
+	vec3 surface = texture(orm, UV).rgb;
+	float tone = dot(base, vec3(0.2126, 0.7152, 0.0722));
+	float metalwork = smoothstep(0.12, 0.138, height) * smoothstep(0.018, 0.062, tone);
+	float glass = smoothstep(0.215, 0.235, height) * (1.0 - smoothstep(0.305, 0.33, height))
+			* smoothstep(0.28, 0.46, tone);
+	float mask = metalwork * (1.0 - glass) * (1.0 - smoothstep(0.08, 0.2, base.r - base.g));
+	ALBEDO = mix(base, vec3(0.115, 0.145, 0.057) * (0.78 + 0.55 * tone), mask);
+	NORMAL_MAP = texture(normal_map, UV).rgb;
+	ROUGHNESS = mix(surface.g, 0.76, mask);
+	METALLIC = surface.b;
+}
+"""
+	var olive := ShaderMaterial.new()
+	olive.shader = shader
+	olive.set_shader_parameter("paint", original.albedo_texture)
+	olive.set_shader_parameter("normal_map", original.normal_texture)
+	olive.set_shader_parameter("orm", original.roughness_texture)
+	part.material_override = olive
+
+
+func _mounts(plane: Node3D, tips: Array[Vector3]) -> void:
+	var mounts := _alloy_tool()
+	for tip in tips:
+		var base := Transform3D(Basis(Vector3.RIGHT, -PI * .5), Vector3(tip.x, 0, tip.z))
+		var profile := [Vector2(.065,0), Vector2(.065,.012), Vector2(.023,.026),
+				Vector2(.023,tip.y-.018), Vector2(.036,tip.y), Vector2(0,tip.y)]
+		for i in profile.size() - 1:
+			_band(mounts, base, profile[i], profile[i+1], Color("#afbec4"), 12)
+	_add_metalwork(plane, mounts, "Display mounts")
+
+
+func _finish_scale_display(plane: Node3D, half: Vector2, service := false) -> void:
+	_gallery_plinth(plane, half, service)
 	var box := AABB(Vector3(-half.x,-.891,-half.y), Vector3(half.x*2, 1.72, half.y*2))
 	_add_exhibit_bounds(plane, plane.global_transform * box)
-	var face := plane.position + Vector3(half.y - .030, -.26, 0)
-	var caption := _sign(title, face, .0028, half.x*2 - .24)
-	caption.rotation.y = PI*.5
+	var face := plane.transform * Vector3(0, -.26, .030-half.y)
+	var caption := _sign(String(plane.name), face, .0028, half.x*2 - .24)
+	caption.rotation.y = PI + plane.rotation.y
 	caption.visibility_range_end = 36.0
 	var scale_mark: Label3D = city._road_sign_text(plane, "1:10",
 			Vector3(0,-.43,.030-half.y), .0024, Color("#ffce78"))
@@ -830,7 +927,7 @@ func _display_scale_model(kind: Aircraft, title: String, key: String, aisle_z: f
 
 # One surface per plinth. The inset foot, blue cabinet and copper rim share a
 # clipped-corner profile. Its upper face is the wheel contact plane.
-func _gallery_plinth(plane: Node3D, half: Vector2) -> void:
+func _gallery_plinth(plane: Node3D, half: Vector2, service: bool) -> void:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var enamel: StandardMaterial3D = city._material(Color.WHITE, .58)
@@ -846,6 +943,8 @@ func _gallery_plinth(plane: Node3D, half: Vector2) -> void:
 		rings.append(PackedVector3Array([Vector3(x,y,z-c), Vector3(x-c,y,z), Vector3(c-x,y,z),
 				Vector3(-x,y,z-c), Vector3(-x,y,c-z), Vector3(c-x,y,-z), Vector3(x-c,y,-z), Vector3(x,y,c-z)]))
 	var finishes := ["172630","111f29","203d55","a85a37","d2804c","dae0d7"]
+	if service:
+		finishes = ["1b211a","141b12","39432a","825e29","cfa953","d8ccb4"]
 	for i in finishes.size():
 		tool.set_color(Color(finishes[i]))
 		for j in 8:
@@ -858,7 +957,7 @@ func _gallery_plinth(plane: Node3D, half: Vector2) -> void:
 			for vertex in [a,b,c,c,b,d]:
 				tool.add_vertex(vertex)
 	tool.set_normal(Vector3.UP)
-	tool.set_color(Color("#a5b1b8"))
+	tool.set_color(Color("#b8ac92") if service else Color("#a5b1b8"))
 	for j in 8:
 		tool.add_vertex(Vector3.ZERO)
 		tool.add_vertex(rings[-1][j])
@@ -1410,7 +1509,7 @@ func _disc(title: String, at: Vector3, radius: float, depth: float, finish: Mate
 	return disc
 
 func _sign(title: String, at: Vector3, pixel_size: float, max_width: float) -> Label3D:
-	var label: Label3D = city._road_sign_text(self, VehicleLabels.canonical_name(title), at, pixel_size, Color("#fff4db"))
+	var label: Label3D = city._road_sign_text(self, HISTORICAL_TITLES.get(title, title), at, pixel_size, Color("#fff4db"))
 	label.rotation.y = PI
 	city._size_world_sign(label, max_width)
 	return label

@@ -2,11 +2,11 @@
 
 Normal source launches and exported games use the reviewed models and portraits in [vehicle_bodies](../../vehicle_bodies). In the editor build, set `HARBORTOWN_VEHICLE_BODIES` to an absolute directory to test a different set, or to an empty string for stock vehicles. Standalone scripts opt in explicitly. Exported games ignore this environment variable. Original downloads, private project links and working files stay outside Git.
 
-The 62 game-ready Tripo models comprise 49 road bodies shared across 50 choices, two helicopter bodies, the combine and ten museum aircraft. The 50 road portraits include a separate police SUV view. The conversion retains generated-content provenance and uses generic node names in place of source UUIDs. The roadside carrier and museum twin had non-unit vertex normals. After normalization, the Khronos validator reported zero errors across the original 48 models. For 41 of those models it warns that the renderer generates tangents for the normal maps. Check shading again before changing rendering backends.
+The collection covers 96 downloaded vehicle projects. The first 62 comprise 49 road bodies shared across 50 choices, two helicopter bodies, the combine and ten museum aircraft. The [3D viewer](model-gallery.md) adds 34 more, including four military exhibits and [two vessels](fitted-vessels.md). Lotten has a separate fitted shell for gameplay. The 97 GLBs and 50 road portraits occupy about 670 MiB. The portraits include a separate police SUV view. The conversion retains generated-content provenance and uses generic node names in place of source UUIDs. The roadside carrier and museum twin had non-unit vertex normals. After normalization, the Khronos validator reported zero errors across the original 48 models. For 41 of those models it warns that the renderer generates tangents for the normal maps. Check shading again before changing rendering backends.
 
 ## Fitted fleet exports
 
-The runtime loads GLB and PNG bytes directly. Keep the directory excluded from automatic resource imports with `.gdignore`. The [export plugin](../../addons/fleet/plugin.gd) includes 112 fleet paths from the [catalog](../../scripts/vehicle_body_catalog.gd). The civilian and patrol cards share the X5 mesh and use different portraits. Existing IDs and mechanical rigs stay in place. The catalog adds approximately 562 MiB to a full pack.
+The runtime loads GLB and PNG bytes directly. Keep the directory excluded from automatic resource imports with `.gdignore`. The [export plugin](../../addons/fleet/plugin.gd) includes 147 fleet paths from the [catalog](../../scripts/vehicle_body_catalog.gd). The civilian and patrol cards share the X5 mesh and use different portraits. Existing IDs and mechanical rigs stay in place. The catalog adds approximately 670 MiB to a full pack.
 
 On Linux, run `tests/vehicle_body_catalog.gd` to check the required files. Run `tests/vehicle_gallery_drive.gd -- --local-bodies` with `HARBORTOWN_VEHICLE_BODIES=res://vehicle_bodies` to exercise the same paths used by exports. Use fresh XDG directories per run.
 
@@ -41,6 +41,41 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 
 | Key and reference | Shape | Detail | Colour | Material | Likeness | Integration | Score | Change and remaining work |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
+| [display_racer](#additional-models) | 78 | 69 | 80 | 71 | 74 | 70 | 69 | Rear wing edges. |
+| [display_scarlet](#additional-models) | 83 | 74 | 86 | 75 | 81 | 70 | 70 | Door graphics. |
+| [display_circuit](#additional-models) | 81 | 72 | 78 | 73 | 76 | 70 | 70 | Side stripes. |
+| [display_boxvan](#additional-models) | 80 | 66 | 75 | 65 | 74 | 70 | 65 | Box seams under bright light. |
+| [display_hauler](#additional-models) | 76 | 68 | 73 | 67 | 73 | 70 | 67 | Tarpaulin folds. |
+| [display_worktruck](#additional-models) | 79 | 71 | 82 | 71 | 76 | 70 | 70 | Tipper latches. |
+| [display_logs](#additional-models) | 78 | 73 | 74 | 69 | 75 | 70 | 69 | Log ends and straps. |
+| [display_antique](#additional-models) | 75 | 65 | 70 | 63 | 71 | 70 | 63 | Open cab and radiator. |
+| [display_telescopic](#additional-models) | 79 | 68 | 84 | 71 | 77 | 70 | 68 | Thin fork tips. |
+| [display_lift](#additional-models) | 74 | 68 | 78 | 66 | 72 | 70 | 66 | Mast channels. |
+| [display_compactlift](#additional-models) | 83 | 76 | 84 | 75 | 80 | 70 | 70 | Roll cage joints. |
+| [display_electric](#additional-models) | 84 | 72 | 79 | 70 | 79 | 70 | 70 | White panel separation. |
+| [display_mobilecrane](#additional-models) | 73 | 65 | 81 | 66 | 72 | 70 | 65 | Hook block and cables. |
+| [display_dozer](#additional-models) | 73 | 61 | 77 | 62 | 70 | 70 | 61 | Track links blend together. |
+| [display_dumper](#additional-models) | 81 | 71 | 82 | 70 | 77 | 70 | 70 | Hinge clearance. |
+| [display_loader](#additional-models) | 79 | 70 | 79 | 68 | 77 | 70 | 68 | Bucket teeth. |
+| [display_digger](#additional-models) | 81 | 73 | 82 | 72 | 79 | 70 | 70 | Hydraulic lines. |
+| [display_crawler](#additional-models) | 82 | 73 | 83 | 74 | 79 | 70 | 70 | Cab glazing. |
+| [display_shovel](#additional-models) | 81 | 70 | 79 | 72 | 78 | 70 | 70 | Boom pivots. |
+| [display_tanker](#additional-models) | 80 | 73 | 76 | 71 | 78 | 78 | 71 | Tank clamps. |
+| [display_school](#additional-models) | 82 | 75 | 87 | 73 | 81 | 70 | 70 | Window dividers. |
+| [display_patrolboat](#additional-models) | 80 | 72 | 84 | 69 | 78 | 82 | 69 | Glazing and lettering. |
+| [display_bike](#additional-models) | 83 | 74 | 81 | 74 | 79 | 70 | 70 | Spokes and brake rotors. |
+| [display_longnose](#additional-models) | 78 | 70 | 81 | 72 | 76 | 70 | 70 | Rear chassis rails. |
+| [display_launch](#additional-models) | 78 | 71 | 76 | 70 | 75 | 78 | 70 | Railings and aerials. |
+| [display_tracks](#additional-models) | 78 | 68 | 74 | 67 | 76 | 78 | 67 | Articulation coupling. |
+| [display_armour](#additional-models) | 79 | 70 | 76 | 69 | 77 | 78 | 69 | Track shadow. |
+| [display_ferry](#additional-models) | 81 | 74 | 84 | 73 | 80 | 70 | 70 | Upper railings. |
+| [display_camper](#additional-models) | 83 | 75 | 79 | 76 | 81 | 70 | 70 | Window reflections. |
+| [display_caravan](#additional-models) | 84 | 73 | 80 | 72 | 81 | 70 | 70 | Tow hitch. |
+| [display_classicblue](#additional-models) | 82 | 70 | 73 | 66 | 78 | 70 | 66 | Dark body edge separation. |
+| [display_veteran](#additional-models) | 85 | 78 | 84 | 77 | 82 | 70 | 70 | Spare wheel mount. |
+| [display_cabover](#additional-models) | 80 | 71 | 76 | 71 | 77 | 70 | 70 | Grille and graphics. |
+| [display_blackcab](#additional-models) | 81 | 74 | 78 | 72 | 79 | 70 | 70 | Cab steps. |
+| [lotten_fit](#additional-models) | 79 | 75 | 86 | 73 | 77 | 87 | 73 | White shell fitted to playable deck. Review scale and window surrounds. |
 | [trail](#classic-crossover) | 79 | 72 | 80 | 69 | 75 | 84 | 69 | Rebuilt cabin and wheel wells. Improve mirror edges, wipers and small markings. |
 | [midsize](#midsize-pickup) | 79 | 73 | 80 | 68 | 76 | 84 | 68 | Working instrument cluster, steering and lamps. Refine the door highlights, mirror glass and wheels. |
 | [sleeper](#sleeper-tractor) | 77 | 71 | 72 | 66 | 72 | 84 | 66 | [Moving gauges and seated fittings](#sleeper-instruments-and-supports). Refine the grille, mirror glass and service connections. |
@@ -50,11 +85,11 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [museum_spitfire](#tripo-aircraft) | 80 | 75 | 74 | 68 | 72 | 81 | 68 | The elliptical tips and glazing improve the silhouette. The markings disagree between sides. |
 | [museum_transport](#transport-cabin-and-exhibit-code) | 74 | 72 | 72 | 67 | 68 | 79 | 67 | Aligned the cabin and varied the metal finish. Refine the wing taper and tail highlights. |
 | [museum_triplane](#red-triplane) | 78 | 64 | 75 | 68 | 68 | 75 | 64 | [Red fabric finish](museum-triplane.md#red-fabric-finish). Check thin struts, the cockpit rim and the painted insignia at close range. |
-| [museum_chin_fighter](museum-annex.md) | 65 | 60 | 69 | 65 | 60 | 77 | 60 | Tail skew, canopy gap and uneven markings. |
-| [museum_camo_jet](museum-annex.md) | 67 | 62 | 73 | 65 | 62 | 76 | 62 | Staggered gear and distorted numbers. |
-| [museum_silver_jet](museum-annex.md) | 68 | 64 | 74 | 64 | 62 | 76 | 62 | Short wings and opaque cockpit. |
-| [museum_twin_tail](museum-annex.md) | 72 | 60 | 71 | 66 | 65 | 78 | 60 | Propeller blades appear fused. |
-| [museum_tall_tail](museum-annex.md) | 59 | 65 | 70 | 66 | 55 | 77 | 55 | Span too short compared with the reference. |
+| [museum_chin_fighter](#museum-annex) | 65 | 60 | 69 | 65 | 60 | 77 | 60 | Tail skew, canopy gap and uneven markings. |
+| [museum_camo_jet](#museum-annex) | 67 | 62 | 73 | 65 | 62 | 76 | 62 | Staggered gear and distorted numbers. |
+| [museum_silver_jet](#museum-annex) | 68 | 64 | 74 | 64 | 62 | 76 | 62 | Short wings and opaque cockpit. |
+| [museum_twin_tail](#museum-annex) | 72 | 60 | 71 | 66 | 65 | 78 | 60 | Propeller blades appear fused. |
+| [museum_tall_tail](#museum-annex) | 59 | 65 | 70 | 66 | 55 | 77 | 55 | Span too short compared with the reference. |
 | [museum_twin](#twin-engine-exhibit) | 81 | 70 | 72 | 66 | 74 | 82 | 66 | Refine the cloudy canopy, uneven wing seams and distorted fuselage markings. |
 | [roadster](#roadster-coupe-and-a-tractor) | 78 | 75 | 80 | 71 | 66 | 83 | 66 | [Bound the roof opening and centred the front plate](#roadster-canvas-and-two-door-trim). Mixed front and rear styling and a small rear window remain. |
 | [yellow](#roadster-coupe-and-a-tractor) | 82 | 75 | 72 | 68 | 77 | 84 | 68 | [Three-spoke wheel](#yellow-coupe-steering-wheel). Soft side mouldings and pale highlights. Refine the metallic finish. |
@@ -1767,3 +1802,12 @@ The pinned Linux renderer captured 22 comparison images, including eight signal 
 ## Red triplane
 
 See the [three-wing exhibit measurements and installation](museum-triplane.md). The separate display preserves all existing aircraft.
+
+
+## Museum annex
+
+The [museum notes](museum-annex.md) cover the model scales, aircraft identifications and four military displays.
+
+## Additional models
+
+The [viewer notes](model-gallery.md) list review limits and references. Likeness here estimates how clearly the vehicle family is recognisable. Integration measures the current display or vessel role. Viewer-only entries still lack driving rigs. See [vessel measurements](fitted-vessels.md) for the separate Lotten shell.

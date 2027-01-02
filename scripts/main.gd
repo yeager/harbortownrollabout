@@ -1777,10 +1777,10 @@ const LAUNCH_BERTH := Vector3(79,-.94,46)
 const POLICE_HULL_BOW_Z := -6.60
 const POLICE_HULL_STERN_Z := 5.90
 const POLICE_BOAT_HALF_LENGTH := 6.60
-const POLICE_BOAT_BERTH := Vector3(79.85,-.94,78)
+const POLICE_BOAT_BERTH := Vector3(79.37,-.94,78)
 const POLICE_BOAT_LANDING := Vector2(82.65,78)
 const POLICE_BOAT_PIER := Rect2(81.85,76.8,5.5,2.4)
-const POLICE_BEACON_OFFSET := Vector3(.79,2.43,-.94)
+var patrol_fit := preload("res://scripts/fitted_vessels.gd").new()
 const POLICE_PATROL_STOPS := [Vector3(67,-.94,97), Vector3(66,-.94,56), POLICE_BOAT_BERTH]
 const LAUNCH_BRAKE_FORCE := 2890.0
 const POLICE_PATROL_RADIUS := 3.2
@@ -3836,7 +3836,7 @@ func _launch_footprint(position_on_water: Vector3, yaw: float, civilian := false
 	var along := Vector2(absf(sin(yaw)), absf(cos(yaw)))
 	var across := Vector2(along.y, along.x)
 	var police_hull := police_boating and not civilian
-	var half_size := along * (POLICE_BOAT_HALF_LENGTH if police_hull else 2.7) + across * (1.42 if police_hull else 1.0)
+	var half_size := along * (POLICE_BOAT_HALF_LENGTH if police_hull else 2.7) + across * (patrol_fit.half_beam if police_hull else 1.0)
 	var center := Vector2(position_on_water.x, position_on_water.z)
 	return Rect2(center - half_size, half_size * 2.0)
 
@@ -3845,6 +3845,19 @@ func _launch_obstacle_overlap(position_on_water: Vector3, yaw: float) -> float:
 	var overlap := 0.0
 	for pier in pier_surfaces:
 		var footprint := Rect2(pier.position.x, pier.position.z, pier.size.x, pier.size.z)
+		if not footprint.intersects(hull):
+			continue
+		if police_boating:
+			# Check the two hull axes too. A diagonal boat can clear a pier
+			# with the empty corner of its axis-aligned bounds over the deck.
+			var along := Vector2(sin(yaw), cos(yaw))
+			var across := along.orthogonal()
+			var offset := footprint.get_center() - hull.get_center()
+			var extent := footprint.size * .5
+			if absf(offset.dot(across)) >= patrol_fit.half_beam + extent.dot(across.abs()):
+				continue
+			if absf(offset.dot(along)) >= POLICE_BOAT_HALF_LENGTH + extent.dot(along.abs()):
+				continue
 		overlap += footprint.intersection(hull).get_area()
 	for pier in bridge_pier_footprints:
 		overlap += pier.intersection(hull).get_area()
@@ -3852,7 +3865,7 @@ func _launch_obstacle_overlap(position_on_water: Vector3, yaw: float) -> float:
 		var civilian_hull := _launch_footprint(parked_launch.position, parked_launch.rotation.y, true)
 		overlap += civilian_hull.intersection(hull).get_area()
 	else:
-		overlap += Rect2(POLICE_BOAT_BERTH.x-1.42,POLICE_BOAT_BERTH.z-POLICE_BOAT_HALF_LENGTH,2.84,POLICE_BOAT_HALF_LENGTH*2.0).intersection(hull).get_area()
+		overlap += Rect2(POLICE_BOAT_BERTH.x-patrol_fit.half_beam,POLICE_BOAT_BERTH.z-POLICE_BOAT_HALF_LENGTH,patrol_fit.half_beam*2.0,POLICE_BOAT_HALF_LENGTH*2.0).intersection(hull).get_area()
 	for berth in south_berth_bounds:
 		overlap += berth.intersection(hull).get_area()
 	for berth in moorings:
@@ -12247,7 +12260,7 @@ func _build_police_boat(metal: StandardMaterial3D) -> void:
 		var spill := OmniLight3D.new()
 		spill.name = "Blue patrol boat spill"
 		_configure_blue_spill(spill)
-		spill.position = POLICE_BEACON_OFFSET * Vector3(side, 1, 1) + Vector3.UP * .12
+		spill.position = patrol_fit.beacon * Vector3(side, 1, 1) + Vector3.UP * .12
 		spill.hide()
 		police_boat.add_child(spill)
 		police_boat_spills.append(spill)
@@ -12268,6 +12281,9 @@ func _build_police_boat(metal: StandardMaterial3D) -> void:
 	var helm_pose := launch.global_transform.affine_inverse() * launch_helm.global_transform
 	police_helm.transform = helm_pose
 	police_helm.position.y += PATROL_SKIPPER_LIFT
+	patrol_fit.fit_patrol(police_boat, local_bodies)
+	for spill in police_boat_spills:
+		spill.position.z = patrol_fit.beacon.z
 	var dock_label := Label3D.new()
 	dock_label.name = "Police landing sign"
 	dock_label.text = "Police"
@@ -13675,8 +13691,11 @@ func _build_marina(rail_metal: Material) -> void:
 	_fit_occupant_glazing(ferry, "Pilot glass", "Wheelhouse glazing")
 	_fit_occupant_glazing(ferry, "Companionway*", "Wheelhouse glazing")
 	_fit_occupant_glazing(ferry, "Continuous tinted glazing", "Light sea-green saloon glass")
-	_fit_ferry_helm()
-	_fit_ferry_saloon()
+	var fitted := _ferry_vessel_name() == "Lotten" and preload("res://scripts/fitted_vessels.gd").fit_ferry(ferry, local_bodies)
+	_fit_ferry_helm(fitted)
+	_fit_ferry_saloon(fitted)
+	if fitted:
+		ferry_hull_bounds = _model_bounds(ferry, ferry)
 	if ferry_crew_factory.is_valid():
 		ferry_crew_factory.call(ferry)
 	ferry_access.build(self)
@@ -14467,7 +14486,7 @@ func _mooring_buoy_shell() -> ArrayMesh:
 	shell.generate_normals()
 	return shell.commit()
 
-func _fit_ferry_helm() -> void:
+func _fit_ferry_helm(fitted: bool) -> void:
 	var coaming := ferry.find_child("Wheelhouse coaming", true, false) as MeshInstance3D
 	var finish := coaming.get_active_material(0)
 	coaming.hide()
@@ -14481,16 +14500,17 @@ func _fit_ferry_helm() -> void:
 	var pedestal_height := seat_top - cushion_depth - floor_top
 	_make_box("Lotten wheelhouse floor", Vector3(1.98,.08,2.25),
 		Vector3(0,floor_top-.04,.46),Color("#454f52"),false,interior)
-	for side in [-1, 1]:
-		if side < 0:
-			for end in [-1, 1]:
-				_make_box("Lotten wheelhouse doorway side", Vector3(.075,.42,.73),
-					Vector3(-.9975,2.58,.46 + end * .815),Color.WHITE,false,interior).material_override = finish
-		else:
-			_make_box("Lotten wheelhouse side", Vector3(.075,.42,2.36),
-				Vector3(side*.9975,2.58,.46),Color.WHITE,false,interior).material_override = finish
-		_make_box("Lotten wheelhouse end", Vector3(1.92,.42,.075),
-			Vector3(0,2.58,.46+side*1.1425),Color.WHITE,false,interior).material_override = finish
+	if not fitted:
+		for side in [-1, 1]:
+			if side < 0:
+				for end in [-1, 1]:
+					_make_box("Lotten wheelhouse doorway side", Vector3(.075,.42,.73),
+						Vector3(-.9975,2.58,.46 + end * .815),Color.WHITE,false,interior).material_override = finish
+			else:
+				_make_box("Lotten wheelhouse side", Vector3(.075,.42,2.36),
+					Vector3(side*.9975,2.58,.46),Color.WHITE,false,interior).material_override = finish
+			_make_box("Lotten wheelhouse end", Vector3(1.92,.42,.075),
+				Vector3(0,2.58,.46+side*1.1425),Color.WHITE,false,interior).material_override = finish
 
 	ferry_helm.name = "FerryHelm"
 	ferry.add_child(ferry_helm)
@@ -14524,14 +14544,14 @@ func _fit_ferry_helm() -> void:
 		arm.rotation.x = 1.12
 		arm.get_child(0).material_override = uniform
 
-func _fit_ferry_saloon() -> void:
+func _fit_ferry_saloon(fitted: bool) -> void:
 	var shell := ferry.find_child("Main saloon", true, false) as MeshInstance3D
 	var finish := shell.get_active_material(0)
 	shell.hide()
-	for side in [-1, 1]:
-		_make_box("Lotten lower saloon side", Vector3(.085,1.03,8.55),
-			Vector3(side*1.841,1.05,0), Color.WHITE,false,ferry).material_override = finish
-		# Keep the modeled end-door opening clear for walking passengers.
+	if not fitted:
+		for side in [-1, 1]:
+			_make_box("Lotten lower saloon side", Vector3(.085,1.03,8.55),
+				Vector3(side*1.841,1.05,0), Color.WHITE,false,ferry).material_override = finish
 	var floor_top := .68
 	_make_box("Lotten saloon floor", Vector3(3.62,.12,8.42),
 		Vector3(0,floor_top-.06,0),Color("#535d5f"),false,ferry)
@@ -15049,7 +15069,7 @@ func _sound_incoming_wake(swell: Vector3) -> void:
 		if paused or mode != "playing" or wake_slap.playing:
 			return
 		var slope := Vector2(swell.x, swell.z).normalized()
-		var beam := 1.42 if police_boating else 1.0
+		var beam := patrol_fit.half_beam if police_boating else 1.0
 		var reach := POLICE_BOAT_HALF_LENGTH if police_boating else 2.4
 		wake_slap.global_position = launch.to_global(Vector3(slope.x * beam, .08, slope.y * reach))
 		wake_slap.pitch_scale = .81 if police_boating else 1.0
@@ -35401,6 +35421,7 @@ func _update_camera(delta: float, snap_to_car := false) -> void:
 	var previous_cabin := cabin_first_person
 	cabin_first_person = false
 	_frame_camera(delta, snap_to_car)
+	patrol_fit.show_helm(boating and police_boating and boat_cab_view and not idle_camera_active)
 	if is_instance_valid(camera) and is_instance_valid(walker):
 		local_portraits.pose(walker)
 		graphics_quality.optics.update(self, delta)
@@ -36477,7 +36498,7 @@ func _update_police_boat_reflections() -> void:
 	var lamps := PackedVector4Array()
 	for index in police_boat_beacons.size():
 		var side := -1.0 if index == 0 else 1.0
-		var point := police_boat.to_global(POLICE_BEACON_OFFSET * Vector3(side,1,1))
+		var point := police_boat.to_global(patrol_fit.beacon * Vector3(side,1,1))
 		lamps.append(Vector4(point.x,point.y,point.z,float(police_boat_beacons[index].emission_enabled)))
 	water_finish.set_shader_parameter("police_reflections", lamps)
 
@@ -37731,6 +37752,12 @@ func _build_overlay() -> void:
 	gallery_scroll.add_child(vehicle_selector)
 	var player_row := HBoxContainer.new()
 	player_row.alignment=BoxContainer.ALIGNMENT_CENTER
+	var models_button := _button("3D models", 128)
+	models_button.name = "ModelGalleryButton"
+	models_button.pressed.connect(func():
+		preload("res://scripts/model_gallery.gd").new().present(self, local_bodies)
+	)
+	header.add_child(models_button)
 	header.add_child(player_row)
 	var drivers := ButtonGroup.new()
 	for index in 2:

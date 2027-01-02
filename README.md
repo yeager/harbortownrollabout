@@ -4,6 +4,8 @@
 
 Choose Axel or Alma and explore a waterfront neighbourhood inspired by Hammarby Sjöstad in Stockholm. Drive a bus, collect the bins or leave your vehicle at the quay and take the ferry. You can follow a job or just see where the road goes.
 
+Select **3D models** in the main menu to inspect 34 additional models. Drag to rotate, scroll to zoom and use the arrow keys to switch models. Viewing a model leaves your driving selection unchanged.
+
 ## What's new in v0.3.13
 
 - Choose from 105 gallery entries. The nine new vehicles include a tuk-tuk, a classic pickup, a V12 grand tourer and a motocross bike. Try the monster truck course on a bike, an ATV or a buggy.

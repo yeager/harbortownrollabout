@@ -71,6 +71,15 @@ func verify() -> void:
 			kinds[kind] = exhibit.name
 	var absent: int = museum.SCALE_GALLERY.size() - gallery.size() + int(not triplane)
 	assert(kinds.size() == museum.Aircraft.size() - absent and kinds.size() == exhibits.size())
+	var services := []
+	for entry in museum.SERVICE_GALLERY:
+		var available := not local_path.is_empty() and FileAccess.file_exists(local_path.path_join(entry[1] + ".glb"))
+		assert(museum.has_node(entry[0]) == available)
+		if available:
+			assert(museum.get_node(entry[0]).get_meta("service_model") == entry[1])
+			services.append(entry[0])
+	assert(not museum.has_node("display_longnose"))
+	exhibits.append_array(services)
 	check_hangar_shadows(game, museum, exhibits)
 	check_radial_display(museum.get_node("P-47 Thunderbolt"))
 	check_tempest(museum.get_node("Hawker Tempest"))
@@ -140,7 +149,7 @@ func verify() -> void:
 	var minimum_suspended_clearance := INF
 	for index in names.size():
 		var title: String = names[index]
-		var public_title: String = game.VehicleLabels.canonical_name(title)
+		var public_title: String = museum.HISTORICAL_TITLES[title]
 		var plane := museum.get_node_or_null(title) as Node3D
 		if not plane or labels.count(public_title) != 1:
 			printerr("Exhibit missing or label missing or repeated: ", title)
@@ -224,6 +233,9 @@ func verify() -> void:
 	for title: String in gallery:
 		assert(labels.count(title) == 1)
 		check_scale_model(game, museum, museum.get_node(title), signs[labels.find(title)])
+	for title: String in services:
+		assert(labels.count(title) == 1)
+		check_service_model(game, museum, museum.get_node(title), signs[labels.find(title)])
 	# Whole-aircraft bounding boxes can overlap between tapered wings.
 	# Compare the individual model parts wherever those larger boxes meet.
 	for index in exhibits.size():
@@ -452,7 +464,7 @@ func verify() -> void:
 				quit(1)
 				return
 	for title in ["Douglas DC-3", "Viggen", "Draken"]:
-		var public_title: String = preload("res://scripts/vehicle_labels.gd").canonical_name(title)
+		var public_title: String = museum.HISTORICAL_TITLES[title]
 		var plaque: Label3D = signs[labels.find(public_title)]
 		var route_x := -30.0 if title == "Douglas DC-3" else 34.3 if title == "Draken" else 30.0
 		var point := museum.to_global(Vector3(route_x, 0, plaque.position.z - 2.8))
@@ -467,6 +479,67 @@ func verify() -> void:
 	print("Minimum walking clearance under a suspended exhibit: %.2f m" % minimum_suspended_clearance)
 	print("%d exhibits, separation between aircraft parts, suspension cables and the walking route through the main hangar passed." % exhibits.size())
 	game._finish_quit(false)
+
+func check_service_model(game, museum, display: Node3D, caption: Label3D) -> void:
+	var dimensions := {
+		"Military tanker": Vector2(.701,.276),
+		"Patrol launch": Vector2(1.59,.38),
+		"Tracked carrier": Vector2(.69,.21),
+		"Infantry fighting vehicle": Vector2(.655,.317),
+	}
+	var title := String(display.name)
+	var model := display.get_node("Service model") as Node3D
+	var part := model.find_children("*","MeshInstance3D",true,false)[0] as MeshInstance3D
+	var local := display.global_transform.affine_inverse() * part.global_transform
+	var bounds := local * part.get_aabb()
+	assert(Vector2(bounds.size.x, bounds.size.z).distance_to(dimensions[title]) < .001)
+	var stand := display.get_node("Gallery plinth") as MeshInstance3D
+	var base := stand.get_aabb()
+	assert(bounds.position.x > base.position.x + .1 and bounds.end.x < base.end.x - .1)
+	assert(bounds.position.z > base.position.z + .1 and bounds.end.z < base.end.z - .1)
+	assert(display.position.z + base.end.z < 16.98)
+	var visitor: Vector3 = museum.to_global(Vector3(display.position.x,-.011,14.4))
+	assert(game._on_foot_clear(visitor))
+	assert(not game._on_foot_clear(museum.to_global(Vector3(display.position.x,-.011,display.position.z))))
+	var scale_mark := display.find_children("*","Label3D",false,false)[0] as Label3D
+	assert(scale_mark.text == "1:10" and scale_mark.is_visible_in_tree())
+	for label: Label3D in [caption,scale_mark]:
+		assert(label.global_basis.z.dot(visitor - label.global_position) > 0)
+		assert(absf(label.global_position.x - display.global_position.x) < .001)
+		assert(absf(label.global_position.z - display.global_position.z + .37) < .001)
+	if title == "Tracked carrier":
+		var olive := part.material_override as ShaderMaterial
+		for parameter in ["paint", "normal_map", "orm"]:
+			assert(olive.get_shader_parameter(parameter) is Texture2D)
+	var mounts := display.get_node_or_null("Display mounts") as MeshInstance3D
+	var tips: Array[Vector3] = []
+	if title == "Patrol launch":
+		assert(mounts and absf(bounds.position.y - .08) < .001)
+		tips.assign([Vector3(-.273491,.083091,-.000231), Vector3(.233774,.081607,.000528)])
+		for tip in tips:
+			var anchored := false
+			for vertex in mounts.mesh.get_faces():
+				if vertex.distance_to(tip) < .0001:
+					anchored = true
+			assert(anchored)
+	else:
+		assert(not mounts and absf(bounds.position.y + .002) < .001)
+	var contacts := {}
+	for vertex: Vector3 in part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		var point := local * vertex
+		for i in range(tips.size()-1,-1,-1):
+			if tips[i].distance_to(point) < .0001:
+				tips.remove_at(i)
+		if point.y < .0001:
+			var axle := (1 if point.x > 0 else -1)
+			if title == "Military tanker" and absf(point.x) < .155:
+				axle = 0
+			contacts[Vector2i(axle, signi(roundi(point.z*100)))] = true
+	assert(tips.is_empty())
+	if not mounts:
+		assert(contacts.size() == (6 if title == "Military tanker" else 4), title)
+	print(title, " scale, support and visitor clearance passed.")
+
 
 func check_scale_model(game, museum, plane: Node3D, caption: Label3D) -> void:
 	var expected := {

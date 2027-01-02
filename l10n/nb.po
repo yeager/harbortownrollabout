@@ -4246,3 +4246,57 @@ msgstr "Bombefly med dobbel hale"
 
 msgid "High-fin bomber"
 msgstr "Bombefly med høy halefinne"
+
+msgid "3D models"
+msgstr "3D-modeller"
+
+msgid "Drag to rotate. Scroll to zoom."
+msgstr "Dra for å rotere. Rull for å zoome."
+
+msgid "Previous model"
+msgstr "Forrige modell"
+
+msgid "Next model"
+msgstr "Neste modell"
+
+msgid "Model unavailable"
+msgstr "Modellen er ikke tilgjengelig"
+
+msgid "Box truck"
+msgstr "Skapbil"
+
+msgid "Cargo truck"
+msgstr "Lastebil med presenning"
+
+msgid "Classic truck"
+msgstr "Veteranlastebil"
+
+msgid "Electric hatchback"
+msgstr "Elektrisk kombikupé"
+
+msgid "Military tanker"
+msgstr "Militær tankbil"
+
+msgid "School bus"
+msgstr "Skolebuss"
+
+msgid "Sport motorcycle"
+msgstr "Sportsmotorsykkel"
+
+msgid "Patrol launch"
+msgstr "Patruljebåt"
+
+msgid "Tracked carrier"
+msgstr "Beltevogn"
+
+msgid "Infantry fighting vehicle"
+msgstr "Stormpanservogn"
+
+msgid "Lotten"
+msgstr "Lotten"
+
+msgid "Caravan"
+msgstr "Campingvogn"
+
+msgid "Tractor unit"
+msgstr "Trekkvogn"

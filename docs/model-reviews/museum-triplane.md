@@ -1,6 +1,6 @@
 # Red triplane
 
-The [fitted Tripo airframe](../../vehicle_bodies/museum_triplane.glb) hangs above the rear west side of the aviation museum. Its public label is **Triplane**. The ten previous exhibits keep their locations. A source comparison with the fitted fleet disabled retains those ten exhibits.
+The [fitted Tripo airframe](../../vehicle_bodies/museum_triplane.glb) hangs above the rear west side of the aviation museum. Its museum plaque reads **Fokker Dr.I**. The ten previous exhibits keep their locations. A source comparison with the fitted fleet disabled retains those ten exhibits.
 
 ## Shape and finish
 

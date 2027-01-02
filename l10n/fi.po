@@ -4242,3 +4242,57 @@ msgstr "Kaksoispyrstöinen pommikone"
 
 msgid "High-fin bomber"
 msgstr "Korkeapyrstöinen pommikone"
+
+msgid "3D models"
+msgstr "3D-mallit"
+
+msgid "Drag to rotate. Scroll to zoom."
+msgstr "Pyöritä vetämällä. Zoomaa vierittämällä."
+
+msgid "Previous model"
+msgstr "Edellinen malli"
+
+msgid "Next model"
+msgstr "Seuraava malli"
+
+msgid "Model unavailable"
+msgstr "Malli ei ole saatavilla"
+
+msgid "Box truck"
+msgstr "Umpikorikuorma-auto"
+
+msgid "Cargo truck"
+msgstr "Kapellikuorma-auto"
+
+msgid "Classic truck"
+msgstr "Museokuorma-auto"
+
+msgid "Electric hatchback"
+msgstr "Sähkökäyttöinen viistoperä"
+
+msgid "Military tanker"
+msgstr "Sotilassäiliöauto"
+
+msgid "School bus"
+msgstr "Koulubussi"
+
+msgid "Sport motorcycle"
+msgstr "Urheilumoottoripyörä"
+
+msgid "Patrol launch"
+msgstr "Partiovene"
+
+msgid "Tracked carrier"
+msgstr "Tela-ajoneuvo"
+
+msgid "Infantry fighting vehicle"
+msgstr "Rynnäkköpanssarivaunu"
+
+msgid "Lotten"
+msgstr "Lotten"
+
+msgid "Caravan"
+msgstr "Asuntovaunu"
+
+msgid "Tractor unit"
+msgstr "Vetoauto"

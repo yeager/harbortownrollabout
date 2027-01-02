@@ -4253,3 +4253,57 @@ msgstr "Bombardero de doble deriva"
 
 msgid "High-fin bomber"
 msgstr "Bombardero de deriva alta"
+
+msgid "3D models"
+msgstr "Modelos 3D"
+
+msgid "Drag to rotate. Scroll to zoom."
+msgstr "Arrastra para girar. Usa la rueda para acercar o alejar."
+
+msgid "Previous model"
+msgstr "Modelo anterior"
+
+msgid "Next model"
+msgstr "Modelo siguiente"
+
+msgid "Model unavailable"
+msgstr "Modelo no disponible"
+
+msgid "Box truck"
+msgstr "Camión furgón"
+
+msgid "Cargo truck"
+msgstr "Camión con lona"
+
+msgid "Classic truck"
+msgstr "Camión clásico"
+
+msgid "Electric hatchback"
+msgstr "Compacto eléctrico"
+
+msgid "Military tanker"
+msgstr "Camión cisterna militar"
+
+msgid "School bus"
+msgstr "Autobús escolar"
+
+msgid "Sport motorcycle"
+msgstr "Moto deportiva"
+
+msgid "Patrol launch"
+msgstr "Lancha patrullera"
+
+msgid "Tracked carrier"
+msgstr "Transporte de orugas"
+
+msgid "Infantry fighting vehicle"
+msgstr "Vehículo de combate de infantería"
+
+msgid "Lotten"
+msgstr "Lotten"
+
+msgid "Caravan"
+msgstr "Caravana"
+
+msgid "Tractor unit"
+msgstr "Cabeza tractora"

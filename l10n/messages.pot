@@ -4175,3 +4175,57 @@ msgstr ""
 
 msgid "High-fin bomber"
 msgstr ""
+
+msgid "3D models"
+msgstr ""
+
+msgid "Drag to rotate. Scroll to zoom."
+msgstr ""
+
+msgid "Previous model"
+msgstr ""
+
+msgid "Next model"
+msgstr ""
+
+msgid "Model unavailable"
+msgstr ""
+
+msgid "Box truck"
+msgstr ""
+
+msgid "Cargo truck"
+msgstr ""
+
+msgid "Classic truck"
+msgstr ""
+
+msgid "Electric hatchback"
+msgstr ""
+
+msgid "Military tanker"
+msgstr ""
+
+msgid "School bus"
+msgstr ""
+
+msgid "Sport motorcycle"
+msgstr ""
+
+msgid "Patrol launch"
+msgstr ""
+
+msgid "Tracked carrier"
+msgstr ""
+
+msgid "Infantry fighting vehicle"
+msgstr ""
+
+msgid "Lotten"
+msgstr ""
+
+msgid "Caravan"
+msgstr ""
+
+msgid "Tractor unit"
+msgstr ""

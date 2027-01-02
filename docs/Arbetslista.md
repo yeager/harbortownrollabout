@@ -1,5 +1,9 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit Lotten and the police boat](model-reviews/fitted-vessels.md). Verified both ferry crossings, the walking route, police lights, helm, wakes and the complete 15-coin patrol. Moving the berth west and checking the rotated hull against the pier fixed two steering failures.
+- [x] [Show 34 additional models](model-reviews/model-gallery.md). Inspected Linux previews and checked the Swedish window at 960 × 760. Pinned Linux debug pack audit passed for 5,407 files including 147 fleet assets and 18 character assets.
+- [x] [Add four military exhibits and identify eleven aircraft](model-reviews/museum-annex.md). Inspected the rear gallery and checked 20 fitted exhibits.
+- [ ] Inspect the dozer tracks against close photographs. Check the 28 viewer-only models for suitable driving rigs, articulated parts, lighting and cabin clearance before promoting them to playable vehicles.
 - [x] [Place the five additional aircraft in the aviation museum](model-reviews/museum-annex.md). Inspected six views and verified 16 exhibits with fitted bodies and ten without.
 - [x] [Soften reflections on the red triplane](model-reviews/museum-triplane.md#red-fabric-finish). Check the delivered surface map, five camera pairs and the museum route.
 - [x] [Share fixed nozzle parts across both sides of each dispenser](test-reviews/nozzle-racks.md). Saved 240 nodes and 244–488 draws per view. Median paired frame time fell 3.41% on the Linux forecourt test, with mixed daytime results.

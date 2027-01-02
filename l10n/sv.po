@@ -4176,3 +4176,57 @@ msgstr "Bombplan med dubbelfena"
 
 msgid "High-fin bomber"
 msgstr "Bombplan med hög fena"
+
+msgid "3D models"
+msgstr "3D-modeller"
+
+msgid "Drag to rotate. Scroll to zoom."
+msgstr "Dra för att rotera. Rulla för att zooma."
+
+msgid "Previous model"
+msgstr "Föregående modell"
+
+msgid "Next model"
+msgstr "Nästa modell"
+
+msgid "Model unavailable"
+msgstr "Modellen är inte tillgänglig"
+
+msgid "Box truck"
+msgstr "Skåplastbil"
+
+msgid "Cargo truck"
+msgstr "Lastbil med kapell"
+
+msgid "Classic truck"
+msgstr "Veteranlastbil"
+
+msgid "Electric hatchback"
+msgstr "Eldriven halvkombi"
+
+msgid "Military tanker"
+msgstr "Militär tankbil"
+
+msgid "School bus"
+msgstr "Skolbuss"
+
+msgid "Sport motorcycle"
+msgstr "Sportmotorcykel"
+
+msgid "Patrol launch"
+msgstr "Patrullbåt"
+
+msgid "Tracked carrier"
+msgstr "Bandvagn"
+
+msgid "Infantry fighting vehicle"
+msgstr "Stridsfordon"
+
+msgid "Lotten"
+msgstr "Lotten"
+
+msgid "Caravan"
+msgstr "Husvagn"
+
+msgid "Tractor unit"
+msgstr "Dragbil"
