@@ -31,14 +31,14 @@ static func _mount(host: Node3D, body: Node3D, fleet = null) -> ShaderMaterial:
 	coating.set_shader_parameter("front_beam", 0.0)
 	coating.set_shader_parameter("lamps", Vector4.ZERO)
 	panel.set_surface_override_material(0, coating)
+	# Exiting duplicates the mesh. Keep parked pointers independent at zero.
+	var dials := ShaderMaterial.new()
+	dials.shader = preload("res://scripts/sleeper_dials.gdshader")
+	dials.set_shader_parameter("scales", preload("res://art/sleeper_scales.svg"))
+	dials.set_shader_parameter("dial_turn", Vector2.ZERO)
+	panel.set_surface_override_material(2, dials)
 	if fleet:
-		fleet.sleeper_dials = ShaderMaterial.new()
-		fleet.sleeper_dials.shader = preload("res://scripts/sleeper_dials.gdshader")
-		fleet.sleeper_dials.set_shader_parameter("dial_turn", Vector2.ZERO)
-		panel.set_surface_override_material(2, fleet.sleeper_dials)
-	else:
-		# A first exit duplicates the driven mesh with its material overrides.
-		panel.set_surface_override_material(2, null)
+		fleet.sleeper_dials = dials
 	for pod: MeshInstance3D in hitch.find_children("Trailer tail lamps*", "MeshInstance3D", true, false):
 		var lens := ShaderMaterial.new()
 		lens.shader = preload("res://scripts/sleeper_tail.gdshader")

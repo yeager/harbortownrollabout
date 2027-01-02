@@ -202,7 +202,11 @@ func check_sleeper_dials(game, panel: MeshInstance3D, parked: MeshInstance3D) ->
 	var fleet = game.local_bodies
 	var dials := panel.get_surface_override_material(2) as ShaderMaterial
 	assert(dials and dials == fleet.sleeper_dials)
-	assert(not parked.get_surface_override_material(2))
+	var idle := parked.get_surface_override_material(2) as ShaderMaterial
+	assert(idle and idle != dials)
+	var scales := dials.get_shader_parameter("scales") as Texture2D
+	assert(scales and scales.get_size() == Vector2(768, 384))
+	assert(idle.get_shader_parameter("scales") == scales)
 	var actor = game.speedometer_actor
 	var speed: float = game.measured_speed
 	var load_before: float = game.road_engine_load
@@ -211,6 +215,7 @@ func check_sleeper_dials(game, panel: MeshInstance3D, parked: MeshInstance3D) ->
 		game.measured_speed = sample.x / 3.6
 		game.road_engine_load = sample.y
 		fleet.update(game)
+		assert(idle.get_shader_parameter("dial_turn") == Vector2.ZERO)
 		var turn: Vector2 = dials.get_shader_parameter("dial_turn")
 		assert(turn.is_equal_approx(Vector2(sample.y, sample.z) * deg_to_rad(248.)))
 	game.speedometer_actor = actor

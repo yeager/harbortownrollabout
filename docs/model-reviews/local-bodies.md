@@ -1687,11 +1687,21 @@ On Linux Radeon Compatibility, Godot NG 26443087b read zero collapsed exterior t
 
 ### Sleeper instruments and supports
 
-Compared the [LT625 instrument panel](https://www.soarr.com/for-sale/trucks/specs/16384513/2026-International-LT625) with the two prominent round dials in the fitted cab. The game simplifies the readouts to engine load and measured speed from 0 to 120 km/h. Both needles had a 2 mm air gap and sat 10 mm off centre. Tapered needles now turn through 248° on [Bob spindles](../../tools/sleeper_pivot.pipe) centred on the printed scales. The driven cab rotates the pointer vertices in its existing lining surface. The parked copy shares the geometry but drops the live material.
+Compared the [LT625 instrument panel](https://www.soarr.com/for-sale/trucks/specs/16384513/2026-International-LT625) with the two prominent round dials in the fitted cab. The game simplifies the readouts to engine load and measured speed from 0 to 120 km/h. Both needles had a 2 mm air gap and sat 10 mm off centre. Tapered needles now turn through 248° on [Bob spindles](../../tools/sleeper_pivot.pipe) centred on the printed scales. The driven cab rotates the pointer vertices in its existing lining surface. The parked copy shares the geometry and keeps its own zero reading.
 
 [Before and at rest above, two driving inputs below](../verification/sleeper-gauges.png). Pinned Linux Radeon Compatibility at 960 × 760. The gallery and instrument tests exercised independent responses, reverse speed and the upper limit. The pictures use controlled inputs for repeatability.
 
 The other detached group was the left wheel liner. [Folded supports](../../tools/sleeper_support.pipe) connect both liner crowns to the shell. Bob 1.3.1 validated both parts as watertight. Recessed the inner roof corner by 2 mm and separated the grille fold by 0.6 mm. Added 216 triangles, keeping three surfaces and all existing maps. The fitted GLB is 5,368,016 bytes.
+
+### Sleeper scales
+
+The [LT625 dashboard](https://www.rushtruckcenters.com/truck-inventory/608975-international-lt625) inspired white numerals and warm pointers. The left instrument shows engine load in percent, the right shows km/h. Each minor interval represents five units. The [comparison](../verification/sleeper-scales.png) shows the original on the left. The forward seat view cuts off the lower dial halves. Keep the 66/100 rating pending further review.
+
+Replaced 22 blocks with one shared mipmapped SVG in the existing lining shader. The GLB now has 54,559 triangles and weighs 5,359,392 bytes. Khronos reported no issues. Blender found no floating parts or coplanar conflicts. Its generic check still flags 6,599 faces on the glass and lining without stored UVs, duplicate vertices, 902 potential back-to-back pairs and the wheel-free body's ground clearance. The shader generates dial coordinates from local positions.
+
+Adapted [MatDuet’s lighting and viewpoint checks](https://github.com/iamNCJ/MatDuet) locally in Godot. Six fixed-camera lighting samples and six fixed-light camera samples used controlled readings. No material extraction or upload. On pinned Linux Radeon Compatibility at 960 × 760, median GPU time across the close-ups rose from 1.659 to 1.771 ms. Each view used ten warm-up frames and 35 timed frames.
+
+Two runs in opposite order over 12 wider views showed 264 fewer primitives with identical draw counts. Ten views matched pixel for pixel in each run. Only the two interior views changed, costing an extra 0.041–0.054 ms each. This improves legibility up close without demonstrating a frame rate gain.
 
 Blender 5.3.1 game QA found no remaining detached groups or overlapping same-facing pairs. It still reports 6,863 untextured triangles as missing UV area, duplicate vertices, possible back-to-back contacts and the cab-only ground offset. Godot checked all 47,960 textured triangles. Khronos validation returned zero errors and warnings. Checked 12 fixed views and four close-ups. The wheel and grille close-ups matched exactly. The cab scenario passed on Linux 26443087b and 84f437b4b, and the latter drove the fitted choice from the gallery. No FPS gain claimed.
 
