@@ -44,7 +44,7 @@ Provisional human estimates out of 100. The lowest dimension sets the overall sc
 | [trail](#classic-crossover) | 79 | 72 | 80 | 69 | 75 | 84 | 69 | Rebuilt cabin and wheel wells. Improve mirror edges, wipers and small markings. |
 | [midsize](#midsize-pickup) | 79 | 73 | 80 | 68 | 76 | 84 | 68 | Working instrument cluster, steering and lamps. Refine the door highlights, mirror glass and wheels. |
 | [sleeper](#sleeper-tractor) | 77 | 68 | 72 | 66 | 72 | 82 | 66 | Working cab and trailer lights. Refine the grille, mirror glass and service connections. |
-| [cart](#electric-golf-cart) | 77 | 68 | 72 | 66 | 72 | 82 | 66 | New windscreen and steering controls. Refine the moulded dash and mirror finish. |
+| [cart](#electric-golf-cart) | 78 | 71 | 72 | 68 | 73 | 82 | 68 | [Paired mirrors](#golf-cart-mirrors) and steering controls. Refine the moulded dash and dark roof lining. |
 | [steel](#stainless-coupe) | 80 | 70 | 74 | 66 | 77 | 83 | 66 | New cabin, glazing, radial wheels and light circuits. Smooth the sill reflections and refine the dashboard. |
 | [museum_mustang](#tripo-aircraft) | 82 | 76 | 75 | 69 | 73 | 82 | 69 | The scoop, spinner and exhausts read clearly. Refine the lettering and reflective skin. |
 | [museum_spitfire](#tripo-aircraft) | 80 | 75 | 74 | 68 | 72 | 81 | 68 | The elliptical tips and glazing improve the silhouette. The markings disagree between sides. |
@@ -1653,6 +1653,18 @@ The conversion reduces 4,861,030 source triangles to 29,095 across three surface
 
 Local Linux checks passed on Godot NG 28e967b39 and the pinned 26443087b. The catalog checked all 100 files. The golf cart scenario ran with both stock and fitted assets. The gallery scenario prepared 24 parked bodies, selected the fitted cart and exercised driving, turning, braking and reversing. Captures used the local Radeon Compatibility renderer on 28e967b39. An earlier capture exceeded the memory guard at shutdown. The final set uses the repeated run after adjusting the amber signals.
 
+### Golf cart mirrors
+
+The [Club Car accessory photos](https://www.clubcar.com/en-us/club-car-accessories/personal-golf-cart-accessories/golf-cart-side-mirrors) informed the upright cases and stalk position. The new Bob housings attach to sloped brackets on both pillars. The convex lenses have a 6 mm return at the edge and face inward. They reflect the environment only. They cannot show live traffic behind the cart.
+
+The fitted body now has 29,278 triangles across four surfaces. Welding identical trim vertices kept the file 12,612 bytes smaller despite the 183 extra triangles. The full span remains 1,238 mm. Khronos validation reported no errors or warnings.
+
+The first driving test caught a hidden steering wheel. Cabin detection now checks the named trim at index 2 even when another surface follows it. The gallery checks both lens positions, normals and finish alongside the existing grip, headroom and sightline checks.
+
+[Before on the left and after on the right](../verification/cart-mirrors.jpg) shows both lenses, Axel and Alma at the wheel and a night close-up. Nine pairs used Linux Radeon Compatibility at 960 × 760 on 26443087b. The left close-up and front exterior took two and three additional draw calls respectively. With four interleaved 20-frame samples per mesh per view, median frame times went from 14.81 to 14.42 ms close up, 12.92 to 13.17 ms outside and 62.36 to 60.92 ms in the driver's seat. These mixed results do not establish an FPS improvement.
+
+Both the cart and the orange Compact crossover passed the menu drive on Linux 26443087b and 84f437b4b. The pinned engine also checked all 106 catalog files and both cart speed modes.
+
 ## Sleeper tractor
 
 The supplied white Tripo sleeper replaces the Long-nose truck cab on card 51. Compare the [LT gallery](https://www.international.com/products/trucks/series/lt), [sleeper specifications](https://www.international.com/-/media/project/tratongroup/international/international/brochures-and-collateral/lt-series/pm_int_ltseries-sleeperspecs-2024-9-23-1.pdf?rev=ffcc29310699419ea794bab49b50627a) and [vehicle photograph](https://www.rushtruckcenters.com/truck-inventory/626886-international-lt625). This is a family-level match. The existing 6×4 rig measures 5.405 m from the steering axle to the tandem centre, within the published 173–256 inch range. The tandem spacing is 1.350 m. The fitted shell measures 2.866 m across the mirrors and reaches 4.102 m above the road before the warning beacon. The full rig length in the dimensions register includes the trailer.
@@ -1677,7 +1689,7 @@ The Linux gallery drove both choices on 26443087b and 84f437b4b. Both builds che
 
 ## Classic crossover
 
-Card 73 uses the supplied orange Tripo crossover when fitted bodies are enabled. The [Rancho gallery](https://www.auto-forever.com/voitures/matra-simca-rancho-histoire-et-fiche-technique/) and [dimensions](https://fr.wikipedia.org/wiki/Matra-Simca_Rancho) informed the raised rear roof, glass and track. The fitted shell measures 4250 × 1782 × 1735 mm over mirrors with a 2520 mm wheelbase. The body target is 1665 mm. The front and rear tracks are 1410 and 1350 mm. Four separate wheels retain the generated rims with rebuilt shoulders, shorter inner barrels and arch liners.
+The **Compact crossover** on card 73 uses the supplied orange Tripo body when fitted bodies are enabled. Its mesh node is named Classic crossover. The [Rancho gallery](https://www.auto-forever.com/voitures/matra-simca-rancho-histoire-et-fiche-technique/) and [dimensions](https://fr.wikipedia.org/wiki/Matra-Simca_Rancho) informed the raised rear roof, glass and track. The fitted shell measures 4250 × 1782 × 1735 mm over mirrors with a 2520 mm wheelbase. The body target is 1665 mm. The front and rear tracks are 1410 and 1350 mm. Four separate wheels retain the generated rims with rebuilt shoulders, shorter inner barrels and arch liners.
 
 The [front](https://images.autoreview.nl/original/matra-rancho-697211.jpg), [rear](https://public.carjager.com/content/2020/10/14162416/Matra-Simca-Rancho-12.jpg) and [1980 interior](https://www.gieldaklasykow.pl/talbot-matra-rancho-1980-poznan/) informed the lens masks, checked seats and tilted twin instruments. The speed needle uses road speed. Revs approximate engine load and four virtual gears. Both profiles have their own leg pose. The gallery checks grip, headroom, shoe height, sight lines, steering and both needles. The original card keeps its existing camera options when the fitted body is disabled.
 

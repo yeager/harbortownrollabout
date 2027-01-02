@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Rebuild the golf cart mirrors](model-reviews/local-bodies.md#golf-cart-mirrors) and keep the steering wheel visible with the fourth material. Drive the cart and [orange Compact crossover](model-reviews/local-bodies.md#classic-crossover) on both Linux builds.
 - [x] [Group fixed chassis fittings on the parked ladder truck](test-reviews/ladder-station.md#parked-chassis-fittings). Check 144 transforms, distance switches, rescue and the station replay. Mean draws fell by 164–169 per frame on the longer replay.
 - [x] [Print curved strokes on seven projecting library signs](model-reviews/library-book-sign-20261220.md#printed-pages). Check ribbon clearance from both sides at noon and midnight, library approaches on both Linux builds and street addresses on the pinned engine.
 - [x] [Reduce junction CPU time on closed traffic circuits](test-reviews/junction-closed-circuits.md). Preserve open jumps, blocker order and all 28 paired replay frames. Overall FPS remains unresolved.

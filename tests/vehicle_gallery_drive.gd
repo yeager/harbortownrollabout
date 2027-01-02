@@ -1810,7 +1810,21 @@ func check_driving(game) -> void:
 				tyre_width = .205
 				tyre_diameter = .452
 				var panel := game.local_bodies.shell.find_child("Electric golf cart", true, false) as MeshInstance3D
-				assert(index == game.GOLF_CART and panel and panel.mesh.get_surface_count() == 3)
+				assert(index == game.GOLF_CART and panel and panel.mesh.get_surface_count() == 4)
+				var mirror := panel.get_active_material(3) as StandardMaterial3D
+				assert(mirror and mirror.resource_name == "Convex mirror glass")
+				assert(mirror.metallic > .8 and mirror.roughness < .2)
+				var lenses := panel.mesh.surface_get_arrays(3)
+				var points: PackedVector3Array = lenses[Mesh.ARRAY_VERTEX]
+				var normals: PackedVector3Array = lenses[Mesh.ARRAY_NORMAL]
+				var sides := Vector2i.ZERO
+				for i in points.size():
+					var point := points[i]
+					assert(absf(absf(point.x) - .544) < .055 and absf(point.y - 1.332) < .071)
+					assert(absf(point.z + .464) < .014)
+					assert(normals[i].z > .9 and point.x * normals[i].x < 0.)
+					sides[int(point.x > 0.)] += 1
+				assert(sides.x >= 16 and sides.x == sides.y)
 				assert(panel.get_active_material(2).resource_name == "Cart trim")
 				var bounds := panel.get_aabb()
 				assert(absf(bounds.size.z - 2.320) < .005 and absf(bounds.size.x - 1.238) < .005)

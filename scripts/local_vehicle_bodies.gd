@@ -515,7 +515,8 @@ func fit(city, parked_rig: Dictionary = {}, prepared: Node3D = null) -> void:
 	}.get(key,0.0)
 	var glazed_pickup := key == "crew" and mesh.mesh.get_surface_count() >= 4 and mesh.get_active_material(2) != null \
 			and mesh.get_active_material(2).resource_name == "Crew upholstery"
-	var glazed_car := (electric or executive or matched or key in ["citrine", "rallyec", "medkl"] or red_coupe or turbo_saloon) and mesh.mesh.get_surface_count() == 3 and mesh.get_active_material(2) != null \
+	# Extra surfaces such as mirror glass follow the cabin trim at index 2.
+	var glazed_car := (electric or executive or matched or key in ["citrine", "rallyec", "medkl"] or red_coupe or turbo_saloon) and mesh.mesh.get_surface_count() >= 3 and mesh.get_active_material(2) != null \
 			and mesh.get_active_material(2).resource_name in ["Trail trim", "Midsize trim", "Cart trim", "Stainless upholstery", "Pearl upholstery", "Graphite upholstery", "Citrus upholstery", "Red coupe upholstery", "Turbo column", "Rally trim", "Ambulance cabin", "Saloon upholstery", "Roadster upholstery", "Yellow coupe upholstery", "Farm pickup upholstery", "Response upholstery"]
 	var glazed_van := medium_van and mesh.mesh.get_surface_count() == 3 and mesh.get_active_material(2) != null \
 			and mesh.get_active_material(2).resource_name == "Pressed cargo panels"
