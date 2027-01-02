@@ -36,7 +36,7 @@ func _initialize() -> void:
 			assert(part.get_active_material(0) == batch.get_active_material(0))
 			expected.append_array(part.transform * Geometry.triangles(part.mesh))
 	var actual := Geometry.triangles(batch.mesh)
-	var valid := count == 182 and fittings == 42 and grouped == 16 and actual.size() == expected.size()
+	var valid := count == 198 and fittings == 42 and grouped == 16 and actual.size() == expected.size()
 	if valid:
 		for i in actual.size():
 			if actual[i].distance_to(expected[i]) > .00001:
@@ -74,7 +74,7 @@ func _initialize() -> void:
 				break
 		corners += points.size()
 		by_finish.erase(finish)
-	valid = valid and grouped_exterior == 166 and by_finish.is_empty()
+	valid = valid and grouped_exterior == 182 and by_finish.is_empty()
 	print("Exterior parts ", grouped_exterior, " vertices ", corners, " match ", valid)
 	var live := preload("res://vehicles/ambulance.glb").instantiate()
 	var live_body := live.get_node("Ambulans | Pickup 9310")

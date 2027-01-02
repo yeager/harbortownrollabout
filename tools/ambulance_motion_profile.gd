@@ -15,7 +15,7 @@ func run() -> void:
 			var model := preload("res://vehicles/ambulance.glb").instantiate()
 			pair.add_child(model)
 			var grouped := Trim.build(model, retain)
-			assert(grouped == 182)
+			assert(grouped == 198)
 		pairs.append(pair)
 	var timings := [[], []]
 	var flip := int("--flip" in OS.get_cmdline_user_args())

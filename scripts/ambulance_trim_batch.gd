@@ -1,6 +1,6 @@
 extends RefCounted
 ## Keep fixed fittings in one surface per finish, without changing its geometry.
-## Names deliberately exclude moving equipment, glazing, paint and light elements.
+## Names deliberately exclude moving equipment, glazing, paint and active lights.
 # Fixed fittings inside the patient compartment. Keep the enclosing panels as casters.
 # This drawer affects the rear camera view at daylight phase 0.18.
 const EXPOSED_DRAWER := "Cabinet drawer_002"
@@ -18,6 +18,12 @@ const FIXED_TRIM := [
 	"Spoilerns vinklade lamell",
 ]
 const FIXED_FINISHES := {
+	"Dörrhandtagets stöd": "Lettering black",
+	"Dörrhandtagets grepp": "Lettering black",
+	"Dimljusets infattning": "Lettering black",
+	"Främre blåljusinfattning": "Lettering black",
+	"Grillblåljusets gummiram": "Lettering black",
+	"Dörrreflex": "Ambulance reflective green",
 	"Lucklåsets nyckelspår": "Lettering black",
 	"Lucklåsets infattning": "Lettering black",
 	"Lucklåsets låscylinder": "Vårdskåpets borstade gångjärnsstål",
