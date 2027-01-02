@@ -546,7 +546,26 @@ func check_siding(museum: Node3D, cores: Array[MeshInstance3D]) -> void:
 	var wings := panels.filter(func(panel): return is_equal_approx(panel.get_aabb().size.y, 4.4))
 	assert(wings.size() == 2 and wings[0].material_override == wings[1].material_override)
 
+func check_mustang_canopy(plane: Node3D) -> void:
+	var hood := plane.get_node("Canopy") as MeshInstance3D
+	var hull := plane.get_node("Fuselage") as MeshInstance3D
+	assert(hood.mesh.get_surface_count() == 1 and hull.mesh.get_surface_count() == 1)
+	var metal := {}
+	for vertex in hull.mesh.get_faces():
+		metal[vertex.snappedf(.001)] = true
+	# Both sides of the swept hoop must meet the glass at the crown and sills.
+	var joins := [0, 0]
+	for vertex: Vector3 in hood.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		if vertex.z > -.54 and vertex.z < -.35:
+			assert(metal.has((hood.position + vertex).snappedf(.001)))
+			joins[int(vertex.x > 0)] += 1
+	assert(joins[0] >= 8 and joins[1] >= 8)
+	assert(hood.mesh.get_faces().size() < 196 * 3)
+
 func check_jet_fittings(museum: Node3D) -> void:
+	var mustang := museum.get_node("P-51 Mustang") as Node3D
+	if not mustang.has_node("Measured airframe"):
+		check_mustang_canopy(mustang)
 	var trainer := museum.get_node("SK 60") as Node3D
 	var exhausts := 0
 	var count := 0

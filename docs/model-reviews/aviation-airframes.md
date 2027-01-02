@@ -211,3 +211,23 @@ With all ten original aircraft at their museum placements, all four paired views
 The aviation_museum scenario passed with both stock and fitted aircraft on Linux builds `26443087b` and `84f437b4b`. The test now verifies both tips and the complete triangle count of each paired stabilizer. Minimum walking clearance under suspended aircraft remained 5.72 m stock and 5.58 m fitted.
 
 [Six in-game views](../verification/aviation-aisle.jpg) show the stock Mosquito above the Mustang. The isolated front camera sits behind the hangar wall in the game. For these visual checks only, move the front viewpoint into the aisle to (−3.4, 2.4, −5.7) and (3.4, 2.4, −5.7) respectively. Both models still have opaque canopies and simplified finishes.
+
+## Stock Mustang canopy
+
+The [side photograph](https://commons.wikimedia.org/wiki/File:P-51-361.jpg) and [Smithsonian exhibit](https://airandspace.si.edu/collection-objects/north-american-p-51d-30-na-mustang/nasm_A19600300000) guided the transition from a sloping windscreen to a rounded sliding hood. The previous pointed dome had no visible division. The new swept hoop and two sill strips share edges with the glazing and draw with the fuselage. Only the upper half of the profile is needed. Both ends terminate inside the fuselage. This change leaves fitted aircraft alone.
+
+[Before on the left and after on the right](../verification/mustang-hood.jpg). The outline and modeled detail each move from 65 to 70. Color and materials still limit the overall estimate to 60/100. The glazing remains opaque and the aluminum lacks panel seams and variation in roughness.
+
+The stock geometry uses 112 glass and 48 frame triangles in place of 196 glass triangles. The museum scenario checks the joins to the metal on both sides to millimetre precision. The isolated front, overhead, side and rear views retained 14, 14, 9 and 12 draws respectively.
+
+On Radeon Linux with Compatibility at 960 × 760, compare the pinned build to itself with the exhibit from a0de6fbf and the revised exhibit, both at 55° FOV. The front, overhead and side cameras respectively sit at (4, 2.4, −9), (−2, 3.8, −4) and (2.4, 2.48, −0.62) relative to the exhibit. After a warm-up pair, alternate eight pairs per camera with 16 settling and 48 measured frames per block. Four completed runs cover both construction orders and both initial display orders. Two additional private Wayland tests stalled at shutdown and were excluded.
+
+| View | GPU block median before (ms) | GPU block median after (ms) |
+| --- | --- | --- |
+| Front | 0.109–0.113 | 0.110–0.119 |
+| Overhead | 0.388–0.394 | 0.390–0.397 |
+| Close side | 0.538–0.548 | 0.555–0.567 |
+
+The side view fills more pixels and costs 0.015–0.025 ms more. Median paired elapsed frame changes across all three views ranged from −5.3% to +17.6% under load. This is a visual improvement with a small close-up GPU cost. No overall FPS gain or Windows result is established.
+
+Both stock and fitted museum scenarios passed on Linux with 26443087b and 84f437b4b. Minimum clearance below the suspended aircraft remained 5.72 m and 5.58 m respectively.

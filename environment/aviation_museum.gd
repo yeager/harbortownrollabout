@@ -348,9 +348,6 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 				[Vector3(.23,.377,.516),Vector3(.76,.352,.387),Vector3(2.18,.215,.171)],body,shell)
 		_loft("Windshield hoop",plane,canopy,
 				[Vector3(-.544,.423,.513),Vector3(-.496,.431,.524)],body,shell)
-	elif kind == Aircraft.MUSTANG:
-		canopy.z = -.48
-		canopy_profile = [Vector3(-1.03,.13,.08),Vector3(-.63,.44,.38),Vector3(-.12,.52,.66),Vector3(.45,.40,.47),Vector3(1.03,.12,.09)]
 	elif tempest:
 		canopy = Vector3(0,body_y+.64,-.20)
 		canopy_profile = [Vector3(-1.01,.19,.09),Vector3(-.62,.39,.45),
@@ -377,7 +374,10 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 			[Vector3(.45,.32,.24), Vector3(1.2,.30,.32), Vector3(3.18,.23,.29), Vector3(6.5,.12,.12)], body, shell)
 		_loft("Windshield hoop", plane, canopy,
 			[Vector3(-.34,.392,.46),Vector3(-.29,.395,.47)], body, shell)
-	_loft("Canopy", plane, canopy, canopy_profile, glass)
+	if kind == Aircraft.MUSTANG:
+		_mustang_canopy(plane, Vector3(0,body_y+.48,-.48), glass, shell)
+	else:
+		_loft("Canopy", plane, canopy, canopy_profile, glass)
 	var wing := _wing_profile(kind)
 	var wing_height := body_y - (.58 if transport else .22)
 	if kind == Aircraft.DRAKEN:
@@ -1028,6 +1028,44 @@ func _passenger_windows(parent: Node3D, body_y: float, profile: Array, steel: Ma
 	part.mesh = panes.commit(frames.commit())
 	part.position.y = body_y
 	parent.add_child(part)
+
+func _mustang_canopy(plane: Node3D, center: Vector3, glass: Material, shell: SurfaceTool) -> void:
+	# Half sections run from the buried windscreen foot to the tapered hood.
+	# Share the two hoop boundaries with the glazing so there is no overlay.
+	const SECTIONS := [
+		Vector3(-1.12,.24,.14), Vector3(-.53,.435,.683), Vector3(-.47,.443,.694),
+		Vector3(-.22,.462,.736), Vector3(.06,.46,.726), Vector3(.43,.426,.633),
+		Vector3(.78,.365,.475), Vector3(1.09,.258,.28), Vector3(1.29,.115,.09)]
+	const STEPS := LOFT_SIDES / 2
+	var panes := SurfaceTool.new()
+	panes.begin(Mesh.PRIMITIVE_TRIANGLES)
+	panes.set_material(glass)
+	var frame := SurfaceTool.new()
+	frame.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var previous := PackedVector3Array()
+	for i in SECTIONS.size():
+		var section: Vector3 = SECTIONS[i]
+		var arc := PackedVector3Array()
+		for step in range(STEPS + 1):
+			var angle := PI * step / STEPS
+			var sweep := .105 * sin(angle) if i in [1,2] else 0.0
+			arc.append(Vector3(cos(angle)*section.y, sin(angle)*section.z, section.x+sweep))
+		if i > 0:
+			for step in STEPS:
+				var surface := frame if i == 2 or step == 0 or step == STEPS-1 else panes
+				for point in [previous[step], arc[step], previous[step+1],
+						previous[step+1], arc[step], arc[step+1]]:
+					surface.add_vertex(point)
+		previous = arc
+	for mesh: SurfaceTool in [panes, frame]:
+		mesh.index()
+		mesh.generate_normals()
+	shell.append_from(frame.commit(), 0, Transform3D(Basis.IDENTITY, center))
+	var hood := MeshInstance3D.new()
+	hood.name = "Canopy"
+	hood.mesh = panes.commit()
+	hood.position = center
+	plane.add_child(hood)
 
 func _loft(title: String, parent: Node3D, center: Vector3, profile: Array, finish: Material, batch: SurfaceTool = null, open_tail := false) -> void:
 	const SIDES := LOFT_SIDES

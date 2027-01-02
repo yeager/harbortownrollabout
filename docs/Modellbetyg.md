@@ -206,7 +206,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Douglas DC-3](model-reviews/aviation-airframes.md#stock-propellers-and-landing-gear) | 60 | 65 | 65 | 60 | 60 | 70 | **60/100** |
 | [Viggen](model-reviews/aviation-airframes.md#delta-jet-exhausts-and-landing-gear) | 65 | 65 | 65 | 60 | 60 | 70 | **60/100** |
 | [Draken](model-reviews/aviation-airframes.md#delta-jet-exhausts-and-landing-gear) | 65 | 65 | 65 | 60 | 60 | 70 | **60/100** |
-| [P-51 Mustang](model-reviews/aviation-airframes.md#stock-propellers-and-landing-gear) | 65 | 65 | 60 | 60 | 65 | 70 | **60/100** |
+| [P-51 Mustang](model-reviews/aviation-airframes.md#stock-mustang-canopy) | 70 | 70 | 60 | 60 | 65 | 70 | **60/100** |
 | [Mosquito](model-reviews/aviation-airframes.md#stock-propellers-and-landing-gear) | 60 | 65 | 65 | 60 | 60 | 70 | **60/100** |
 | [P-47 Thunderbolt](model-reviews/aviation-airframes.md#radial-fighter-in-the-rear-gallery) | 65 | 65 | 65 | 60 | 60 | 70 | **60/100** |
 | [Hawker Hurricane](model-reviews/aviation-airframes.md#hurricane-in-the-rear-gallery) | 65 | 65 | 65 | 60 | 60 | 75 | **60/100** |

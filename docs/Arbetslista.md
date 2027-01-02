@@ -45,6 +45,7 @@
 - [x] [Compare museum aircraft vertex ordering and reduced meshes](test-reviews/museum-aircraft-cost.md). Retain the original geometry because timing improvements did not repeat.
 - [x] [Fit three more Tripo aircraft](model-reviews/local-bodies.md#tripo-aircraft) alongside the Mosquito and keep unmatched exhibits. Check full, partial and stock installations.
 - [ ] Correct the generated aircraft codes and inspect wing seams, cockpit glazing and propeller tips. Identify the remaining three downloads before replacing more exhibits.
+- [x] [Refine the stock Mustang canopy](model-reviews/aviation-airframes.md#stock-mustang-canopy). Check hoop seams, compare four camera angles and measure the close-up GPU cost.
 - [x] [Review all ten museum aircraft](model-reviews/aviation-airframes.md). Seat the SK 60 exhausts and wing cables, contain the Viggen markings and draw each painted pair in one surface. Check both stock and fitted twins.
 - [x] [Rebuild the east apron delta jets](model-reviews/aviation-airframes.md#east-apron-delta-jets) at a common display scale within the existing pad. Verify separation, signs, parking access and pedestrian clearance.
 - [x] [Recess both jet exhausts and rebuild the hubs and struts](model-reviews/aviation-airframes.md#delta-jet-exhausts-and-landing-gear). Verify the open ducts, upper reverser, metal faces and wheel alignment.
