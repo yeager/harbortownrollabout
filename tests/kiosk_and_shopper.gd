@@ -10,22 +10,34 @@ func check() -> void:
 	for shop in [0, 1, 4]:
 		var display: MultiMeshInstance3D = sign_shop.get_node("Display tins %d" % shop)
 		var tins := display.multimesh
-		var paper := display.material_override as StandardMaterial3D
-		assert(paper.vertex_color_use_as_albedo and paper.albedo_texture == preload("res://art/surfaces/tin_print.svg"))
-		assert(is_equal_approx(paper.uv1_scale.y, 2.0))
-		assert(is_equal_approx(paper.uv1_offset.x * 3.0, {0: -1.0, 1: 0.0, 4: 1.0}[shop]))
-		var lids: MultiMesh = sign_shop.get_node("Tin lids %d" % shop).multimesh
-		assert(tins.instance_count == 16 and lids.instance_count == 16)
+		var finish := display.material_override as ShaderMaterial
+		assert(finish.shader == preload("res://environment/shop_tin.gdshader"))
+		assert(finish.get_shader_parameter("print_wrap") == preload("res://art/surfaces/tin_print.svg"))
+		var offset: float = finish.get_shader_parameter("motif_offset")
+		assert(is_equal_approx(offset * 3.0, {0: -1.0, 1: 0.0, 4: 1.0}[shop]))
+		assert(tins.instance_count == 16 and tins.mesh == sign_shop.tin_mesh)
+		assert(tins.mesh.get_surface_count() == 1 and tins.use_colors)
+		var surface := tins.mesh.surface_get_arrays(0)
+		var vertices: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
+		var uv: PackedVector2Array = surface[Mesh.ARRAY_TEX_UV]
+		# The label meets both metal edges without a gap or shared texture coordinates.
+		for j in 17:
+			for ring in [4, 6]:
+				var k: int = ring * 17 + j
+				assert(vertices[k] == vertices[k - 17])
+				assert((uv[k].y < 0.) != (uv[k - 17].y < 0.))
+			var lip := vertices[8 * 17 + j]
+			assert(is_equal_approx(Vector2(lip.x, lip.z).length(), .127))
+			assert(is_equal_approx(vertices[12 * 17 + j].y - vertices[15 * 17 + j].y, .005))
 		# The dummy renderer returns identity for every MultiMesh transform.
 		if DisplayServer.get_name() == "headless":
 			continue
 		for i in tins.instance_count:
 			var body := tins.get_instance_transform(i) * tins.mesh.get_aabb()
-			var lid := lids.get_instance_transform(i) * lids.mesh.get_aabb()
 			assert(is_equal_approx(body.position.y, 1.595 if i < 8 else 2.225))
-			assert(is_equal_approx(body.end.y, lid.position.y))
-			assert(lid.position.x < body.position.x and lid.end.x > body.end.x)
-			assert(lid.position.z < body.position.z and lid.end.z > body.end.z)
+			assert(is_equal_approx(body.size.y, .30))
+			if i < 8:
+				assert(tins.get_instance_color(i) != tins.get_instance_color(i + 8))
 	for interval in [2.9,.8]:
 		sign_shop.advance_grill_sign(interval)
 		if sign_shop.grill_neon_light.visible != (interval < 1):

@@ -933,44 +933,77 @@ func _pizzeria(x: float) -> void:
 	opening.rotation.x = PI/2
 	part("Oven hearth",Vector3(x+1.85,1.23,47.91),Vector3(1.6,.15,.78),walnut)
 
+var tin_mesh: ArrayMesh
+
+func _tin_mesh() -> ArrayMesh:
+	if tin_mesh:
+		return tin_mesh
+	# Bob lathe profile in millimetres. Each ring specifies radius, height
+	# and normal elevation in degrees. Duplicate the two paper boundaries.
+	const PROFILE := [
+		Vector3(121, 0, -55), Vector3(125, 2, -25), Vector3(125, 6, 25), Vector3(121, 9, 60),
+		Vector3(121, 9, 0), Vector3(121, 270, 0),
+		Vector3(121, 270, -90), Vector3(125, 270, -65), Vector3(127, 272, -20),
+		Vector3(127, 275, 20), Vector3(125, 277, 30), Vector3(125, 296, 0),
+		Vector3(123, 300, 58), Vector3(119, 300, 112), Vector3(115, 296, 118), Vector3(111, 295, 90)
+	]
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var uv := PackedVector2Array()
+	for ring in PROFILE.size():
+		var profile: Vector3 = PROFILE[ring]
+		var angle := deg_to_rad(profile.z)
+		for j in 17:
+			var theta := (j % 16) * TAU / 16.0
+			var radial := Vector3(sin(theta), 0, cos(theta))
+			vertices.append((radial * profile.x + Vector3.UP * profile.y) * .001)
+			normals.append(radial * cos(angle) + Vector3.UP * sin(angle))
+			uv.append(Vector2(j / 16.0, 1 if ring == 4 else (0 if ring == 5 else -1)))
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TEX_UV] = uv
+	arrays[Mesh.ARRAY_INDEX] = _tin_indices(range(PROFILE.size()), 1)
+	# At shelf distance omit the rolled edges, then halve the radial segments.
+	var simple := [0, 3, 4, 5, 6, 8, 12, 15]
+	tin_mesh = ArrayMesh.new()
+	tin_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [],
+			{.004: _tin_indices(simple, 1), .012: _tin_indices(simple, 2)})
+	return tin_mesh
+
+func _tin_indices(rings: Array, stride: int) -> PackedInt32Array:
+	var indices := PackedInt32Array()
+	for i in range(1, rings.size()):
+		if rings[i] in [4, 6]:
+			continue
+		for j in range(0, 16, stride):
+			var lower: int = rings[i-1] * 17 + j
+			var upper: int = rings[i] * 17 + j
+			indices.append_array([lower, upper, lower + stride, upper, upper + stride, lower + stride])
+	# The shelf covers the underside. Close only the recessed top.
+	var top: int = rings.back() * 17
+	for j in range(stride, 16 - stride, stride):
+		indices.append_array([top, top + j + stride, top + j])
+	return indices
+
 func _stock_tins(index: int, x: float, cream: Color) -> void:
 	var bodies: Array[Transform3D] = []
-	var lids: Array[Transform3D] = []
 	var colors := PackedColorArray()
 	for shelf in [1.55, 2.18]:
 		part("Display shelf", Vector3(x, shelf, 49.135), Vector3(6, .09, .45), cream)
 		for jar in 8:
 			var base := Vector3(x + (jar - 3.5) * .70, shelf + .045, 49.08)
-			bodies.append(Transform3D(Basis.IDENTITY, base + Vector3.UP * .135))
-			lids.append(Transform3D(Basis.IDENTITY, base + Vector3.UP * .285))
-			colors.append(Color.from_hsv(fmod(.08 * index + .105 * jar, 1), .52, .86))
+			bodies.append(Transform3D(Basis.IDENTITY, base))
+			var label := jar if shelf < 2.0 else (jar + 3) % 8
+			colors.append(Color.from_hsv(fmod(.08 * index + .105 * label, 1), .52, .86))
 	# Keep each store independent so its rear wall can cull both shelves.
-	var tin := CylinderMesh.new()
-	tin.radial_segments = 16
-	tin.rings = 0
-	tin.top_radius = .121
-	tin.bottom_radius = .121
-	tin.height = .27
-	tin.cap_bottom = false
-	tin.cap_top = false
-	var stock := _stamp_meshes("Display tins %d" % index, tin, bodies, colors)
-	var paper := stock.material_override as StandardMaterial3D
-	paper.albedo_texture = preload("res://art/surfaces/tin_print.svg")
-	# Cylinder walls occupy the upper half of the UV layout. Face one motif per shop.
-	paper.uv1_scale = Vector3(1, 2, 1)
-	paper.uv1_offset.x = (-1.0 if index == 0 else (1.0 if index == 4 else 0.0)) / 3.0
-	var lid := CylinderMesh.new()
-	lid.radial_segments = 16
-	lid.rings = 0
-	lid.top_radius = .123
-	lid.bottom_radius = .127
-	lid.height = .03
-	var metal := StandardMaterial3D.new()
-	metal.albedo_color = Color("#c2c8ce")
-	metal.metallic = .72
-	metal.roughness = .32
-	lid.material = metal
-	_stamp_meshes("Tin lids %d" % index, lid, lids, PackedColorArray())
+	var stock := _stamp_meshes("Display tins %d" % index, _tin_mesh(), bodies, colors)
+	var finish := ShaderMaterial.new()
+	finish.shader = preload("res://environment/shop_tin.gdshader")
+	finish.set_shader_parameter("print_wrap", preload("res://art/surfaces/tin_print.svg"))
+	finish.set_shader_parameter("motif_offset", (index - 1) / 3.0 if index < 2 else 1.0 / 3.0)
+	stock.material_override = finish
 
 func _grocery(x: float) -> void:
 	var wood := Color("#a67647")

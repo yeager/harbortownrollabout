@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Press rolled lids and lower seams on 48 shop tins](model-reviews/shop-tins.md#rolled-rims-and-pressed-lids). Verify shelf contact, purchases and checkpoint recovery. Six shelf views saved two or three draw calls.
 - [ ] Time a driving route with and without [stand-ins for distant parked vehicles](test-reviews/distant-parked-fleet.md) on a real GPU, using `--no-distant-stand-ins`. Software render-thread CPU medians fell 12–36% in five views. Check the first minute for hitches and the 50 m boundary for visible changes.
 - [x] [Reuse bridge tyre samples](test-reviews/bridge-tyre-samples.md). Verify wheel reset, 23,136 matching poses and 24 matching views. Mean bridge placement cost fell 4.8–5.3% on Linux.
 - [x] [Compact 23 fitted vehicle files](test-reviews/fitted-road-20270102.md#compact-triangle-indices). Verify identical mesh arrays and 69 rendered pairs, then drive all affected choices.
