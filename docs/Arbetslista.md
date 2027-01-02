@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Fit the split roll and move the cook behind the grill](model-reviews/grill-display.md). Check tray support, serving poses and both city views. The food display uses 20,340 fewer triangles.
 - [x] [Match bin and cone bounce heights to offline Physika samples](test-reviews/loose-prop-physics.md). Check four throw distances, upright landings and pedestrian protection.
 - [x] [Rebuild the kiosk awning and uncover the address](model-reviews/kiosk-awning.md). Check both detail levels and compare the street and shopfront render costs.
 - [x] [Resize and batch the six café rolls](model-reviews/cafe-rolls.md). Check the rimmed tray, pearl sugar, both detail levels and shop interactions. The street view saves 11 draws with mixed frame times.

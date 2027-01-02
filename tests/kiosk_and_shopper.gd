@@ -9,6 +9,7 @@ func check() -> void:
 	var sign_shop = game.shops
 	_check_cafe_tray(sign_shop)
 	_check_kiosk_awning(sign_shop)
+	_check_grill_display(sign_shop)
 	for shop in [0, 1, 4]:
 		var display: MultiMeshInstance3D = sign_shop.get_node("Display tins %d" % shop)
 		var tins := display.multimesh
@@ -373,3 +374,61 @@ func _check_kiosk_awning(shops: Node3D) -> void:
 			assert(plate.position.is_equal_approx(canvas.position + Vector3(-1.75, 1.86, -.096)))
 			found = true
 	assert(found)
+
+func _check_grill_display(shops: Node3D) -> void:
+	var rolls := (shops.get_node("Grill rolls") as MultiMeshInstance3D).multimesh
+	var rollers := (shops.get_node("Grill rollers") as MultiMeshInstance3D).multimesh
+	var sausages := (shops.get_node("Grill sausages") as MultiMeshInstance3D).multimesh
+	var tray := shops.get_node("Bread tray") as MeshInstance3D
+	var paper := shops.get_node("Folded paper tray") as MeshInstance3D
+	var bread := shops.get_node("Split roll") as MeshInstance3D
+	var sauce := shops.get_node("Grill mustard/Mustard") as MeshInstance3D
+	assert(rolls.instance_count == 3 and rollers.instance_count == 6 and sausages.instance_count == 6)
+	var poses: Dictionary = shops.grill_poses(shops.grill_counter().x)
+	# The dummy renderer returns identity for every MultiMesh transform.
+	if DisplayServer.get_name() != "headless":
+		for batch: MultiMesh in [rolls,rollers,sausages]:
+			var expected: Array = poses.rolls if batch == rolls else (poses.rollers if batch == rollers else poses.sausages)
+			for i in batch.instance_count:
+				assert(batch.get_instance_transform(i).is_equal_approx(expected[i]))
+	var tray_box := tray.transform * tray.get_aabb()
+	for i in 3:
+		var roll: AABB = poses.rolls[i] * rolls.mesh.get_aabb()
+		assert(is_equal_approx(roll.position.y,tray_box.end.y))
+		assert(roll.position.x > tray_box.position.x and roll.end.x < tray_box.end.x)
+		assert(roll.position.z > tray_box.position.z and roll.end.z < tray_box.end.z)
+	var frank := sausages.mesh as CapsuleMesh
+	var roller := rollers.mesh as CylinderMesh
+	for i in 5:
+		var center: Vector3 = poses.sausages[i].origin
+		for row in [i,i+1]:
+			var offset: Vector3 = center - poses.rollers[row].origin
+			assert(absf(Vector2(offset.y,offset.z).length() - frank.radius - roller.top_radius) < .0002)
+	var filling: Transform3D = poses.sausages[5]
+	assert(absf(filling.basis.y.x) > .9999)
+	assert(is_equal_approx((bread.transform * bread.get_aabb()).position.y,(paper.transform * paper.get_aabb()).end.y))
+	var triangles := bread.mesh.get_faces()
+	assert(triangles.size() == 444 * 3 and rolls.mesh.get_faces().size() == 236 * 3)
+	# Sample each bread face against the capsule axis, including the rounded ends.
+	var closest := INF
+	var half_axis := frank.height * .5 - frank.radius
+	for i in range(0,triangles.size(),3):
+		var a := triangles[i]
+		var b := triangles[i+1]
+		var c := triangles[i+2]
+		assert((b-a).cross(c-a).length() > .000001)
+		var center := filling.origin - bread.position
+		for u in 13:
+			for v in 13-u:
+				var point := a + (b-a) * (u/12.) + (c-a) * (v/12.) - center
+				var axis := Vector3(clampf(point.x,-half_axis,half_axis),0,0)
+				closest = minf(closest,point.distance_to(axis))
+	assert(closest >= frank.radius - .0001 and closest < frank.radius + .0015,str(closest))
+	var sauce_box := bread.global_transform.affine_inverse() * sauce.global_transform * sauce.get_aabb()
+	assert(sauce_box.size.x > .24 and sauce_box.size.z < .04)
+	assert(sauce_box.end.y > .125 and sauce_box.end.y < .131)
+	var cook := shops.get_node("Grill cook") as Node3D
+	var worktop := shops.get_node("Kitchen prep counter") as MeshInstance3D
+	var kitchen := worktop.transform * worktop.get_aabb()
+	assert(cook.position.z > kitchen.end.z + .30 and cook.position.z < 45)
+	assert(is_equal_approx(kitchen.end.y,tray_box.position.y))

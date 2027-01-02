@@ -147,6 +147,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Route 74 sign at Sickla Udde](model-reviews/bus-flag-20261220.md#stop-visibility) | 75 | 70 | 70 | 65 | 65 | 70 | **65/100** |
 | [Stroller](model-reviews/walking-aid-wheels.md#stroller) | 70 | 70 | 70 | 66 | 65 | 80 | **65/100** |
 | [Rollator](model-reviews/walking-aid-wheels.md#rollator) | 74 | 75 | 70 | 67 | 65 | 80 | **65/100** |
+| [Hot dog stand display](model-reviews/grill-display.md) | 65 | 65 | 70 | 60 | 60 | 70 | **60/100** |
 | [Kiosk awning and address](model-reviews/kiosk-awning.md) | 70 | 70 | 70 | 65 | 65 | 75 | **65/100** |
 | [Café cinnamon rolls and tray](model-reviews/cafe-rolls.md) | 70 | 70 | 70 | 65 | 65 | 75 | **65/100** |
 | [Street oak](model-reviews/street-oak.md#leaves-attached-to-shoots) | 65 | 65 | 65 | 65 | 65 | 70 | **65/100** |

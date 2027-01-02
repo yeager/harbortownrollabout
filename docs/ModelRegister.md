@@ -1,6 +1,6 @@
 # Runtime mesh source register
 
-362 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
+363 tracked files. See [assembled model scores](Modellbetyg.md). Each mesh is counted once before instancing. OBJ counts assume triangulated polygons. Material and image counts are GLB declarations. Runtime overrides, generated geometry and private local avatars fall outside this inventory. Counts do not measure quality.
 
 ## Characters (32)
 
@@ -39,7 +39,7 @@
 | [UpperSleeve.obj](<../characters/UpperSleeve.obj>) | 768 | — | — |
 | [commuter.glb](<../characters/commuter.glb>) | 24,472 | 1 | 3 |
 
-## Environment (118)
+## Environment (119)
 
 | Source | Triangles | Materials | Images |
 | --- | ---: | ---: | ---: |
@@ -84,6 +84,7 @@
 | [fire_hose.glb](<../environment/fire_hose.glb>) | 9,132 | 5 | 0 |
 | [fleet_sign.glb](<../environment/fleet_sign.glb>) | 556 | 4 | 0 |
 | [gran.glb](<../environment/gran.glb>) | 84,044 | 4 | 0 |
+| [grill_mustard.glb](<../environment/grill_mustard.glb>) | 268 | 1 | 0 |
 | [hangar_marker.glb](<../environment/hangar_marker.glb>) | 28 | 1 | 0 |
 | [hangar_shoe.glb](<../environment/hangar_shoe.glb>) | 82 | 1 | 0 |
 | [helipad_light.glb](<../environment/helipad_light.glb>) | 1,128 | 3 | 0 |

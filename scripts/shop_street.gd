@@ -747,7 +747,7 @@ func _staff_grill_hatch(x: float) -> void:
 	game._make_walker("Grill cook",0,0,1,Color("#e6dfc9"),Color("#42484c"))
 	var cook: Node3D = game.walker_data.pop_back().actor
 	cook.reparent(self,false)
-	cook.position = Vector3(x,.21,42.96)
+	cook.position = Vector3(x,.21,44.55)
 	cook.rotation.y = 0
 	serving_arm = cook.get_meta("arms")[1]
 	serving_arm.add_child(serving_dish)
@@ -769,6 +769,84 @@ func _serve_grill_order(item: int) -> void:
 	serving_motion.tween_interval(.9)
 	serving_motion.tween_callback(serving_dish.hide)
 	serving_motion.tween_property(serving_arm,"rotation:x",0.0,.4)
+
+func _grill_bread(split: bool) -> ArrayMesh:
+	# Cross sections in millimetres, from the flat base around the crust.
+	# Each split face follows the frankfurter, centred 72 mm above the paper.
+	var section := [
+		Vector2(0,0), Vector2(68,0), Vector2(80,7), Vector2(86,24),
+		Vector2(86,57), Vector2(81,81), Vector2(70,96), Vector2(56,100),
+		Vector2(43,98), Vector2(49,83), Vector2(50,67), Vector2(46,51),
+		Vector2(34,34), Vector2(18,24), Vector2(0,22),
+	] if split else [
+		Vector2(-56,0), Vector2(56,0), Vector2(72,7), Vector2(80,22),
+		Vector2(80,54), Vector2(74,76), Vector2(60,93), Vector2(36,105),
+		Vector2(0,110), Vector2(-36,105), Vector2(-60,93), Vector2(-74,76),
+		Vector2(-80,54), Vector2(-80,22), Vector2(-72,7),
+	]
+	var bread := SurfaceTool.new()
+	bread.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var finish := StandardMaterial3D.new()
+	finish.vertex_color_use_as_albedo = true
+	finish.vertex_color_is_srgb = true
+	finish.roughness = .83
+	bread.set_material(finish)
+	var stations := [Vector2(-165,.22), Vector2(-161,.55), Vector2(-149,.84),
+		Vector2(-130,1), Vector2(130,1), Vector2(149,.84), Vector2(161,.55), Vector2(165,.22)]
+	var n := section.size()
+	var index := 0
+	for side in ([-1,1] if split else [1]):
+		var first := index
+		var outline := PackedVector2Array()
+		for station: Vector2 in stations:
+			for i in n:
+				var p: Vector2 = section[i]
+				var crust := Color("#f6cb84").lerp(Color("#b65a1e"), smoothstep(46,106,p.y))
+				if split and i >= 8:
+					crust = Color("#ffe4ac")
+				bread.set_color(crust)
+				var z := lerpf(63 if split else 0, p.x, station.y)
+				var y := lerpf(46,p.y,station.y)
+				if split and p.y == 0:
+					y = lerpf(14,p.y,station.y)
+				if split and p.x == 0:
+					z = 0
+					y = minf(22,y)
+				if station == stations.front():
+					outline.append(Vector2(z,y))
+				bread.add_vertex(Vector3(station.x,y,side*z) * .001)
+				if index >= first + n and not (split and i == n - 1):
+					var next := index - i + (i + 1) % n
+					if side == 1:
+						_surface_quad(bread,index-n,next-n,next,index)
+					else:
+						_surface_quad(bread,index-n,index,next,next-n)
+				index += 1
+		var ends := Geometry2D.triangulate_polygon(outline)
+		for i in range(0,ends.size(),3):
+			for cap in [first,index-n]:
+				var forward: bool = (cap == first) == (side < 0)
+				bread.add_index(cap + ends[i])
+				bread.add_index(cap + ends[i + (1 if forward else 2)])
+				bread.add_index(cap + ends[i + (2 if forward else 1)])
+	bread.generate_normals()
+	return bread.commit()
+
+func grill_poses(x: float) -> Dictionary:
+	var rolls := []
+	for i in 3:
+		rolls.append(Transform3D(Basis(Vector3.UP,PI*.5), Vector3(x-.86+.25*i,1.12,43.1)))
+	var across := Basis(Vector3.BACK,PI*.5)
+	var rollers := []
+	for row in 6:
+		rollers.append(Transform3D(across,Vector3(x+.62,1.186,42.82+row*.10)))
+	var tray := Vector3(x+.03,1.119,42.39)
+	var sausages := []
+	for i in 5:
+		var center := Vector3(x+.62+(.22 if i%2 else -.22),1.262,42.87+i*.10)
+		sausages.append(Transform3D(across,center))
+	sausages.append(Transform3D(across,tray+Vector3.UP*.081))
+	return {"rolls": rolls, "rollers": rollers, "sausages": sausages, "tray": tray}
 
 func _hot_dog_stand(x: float) -> void:
 	_staff_grill_hatch(x)
@@ -848,14 +926,9 @@ func _hot_dog_stand(x: float) -> void:
 		_turned("Pickle jar",Vector3(x-1.3+jar*.25,1.91,45.91),.082,.082,.22,Color("#849852"))
 		_turned("Jar lid",Vector3(x-1.3+jar*.25,2.04,45.91),.086,.086,.034,red)
 	part("Kitchen prep counter",Vector3(x, .54,43.42),Vector3(3.90,1.06,.79),cream)
-	part("Bread tray",Vector3(x-.61,1.10,43.1),Vector3(.91,.05,.61),steel)
-	for i in 3:
-		var bun := MeshInstance3D.new()
-		bun.mesh = SphereMesh.new()
-		bun.scale = Vector3(.19,.13,.39)
-		bun.material_override = get_parent()._material(Color("#d89a58"),.8)
-		bun.position = Vector3(x-.89+.25*i,1.18,43.11)
-		add_child(bun)
+	part("Bread tray",Vector3(x-.61,1.095,43.1),Vector3(.91,.05,.61),steel)
+	var poses := grill_poses(x)
+	_stamp_meshes("Grill rolls",_grill_bread(false),poses.rolls,PackedColorArray())
 	part("Grill hotplate",Vector3(x+.62,1.09,43.07),Vector3(1.22,.13,.70),Color("#484343"))
 	var roller_mesh := CylinderMesh.new()
 	roller_mesh.top_radius = .042
@@ -865,12 +938,7 @@ func _hot_dog_stand(x: float) -> void:
 	var roller_finish: StandardMaterial3D = get_parent()._material(steel,.29)
 	roller_finish.metallic = .77
 	roller_mesh.material = roller_finish
-	for row in 6:
-		var roller := MeshInstance3D.new()
-		roller.mesh = roller_mesh
-		roller.rotation.z = PI*.5
-		roller.position = Vector3(x+.62,1.186,42.82+row*.10)
-		add_child(roller)
+	_stamp_meshes("Grill rollers",roller_mesh,poses.rollers,PackedColorArray())
 	for side in [-1,1]:
 		part("Roller bearing cover",Vector3(x+.62+side*.555,1.17,43.07),Vector3(.063,.14,.65),steel)
 	var frank := CapsuleMesh.new()
@@ -879,34 +947,21 @@ func _hot_dog_stand(x: float) -> void:
 	frank.radial_segments = 16
 	frank.rings = 5
 	frank.material = get_parent()._material(Color("#ac5032"),.43)
-	for i in 6:
-		var sausage := MeshInstance3D.new()
-		sausage.mesh = frank
-		add_child(sausage)
-		if i < 5:
-			sausage.position = Vector3(x+.62+(.22 if i%2 else -.22),1.262,42.87+i*.10)
-			sausage.rotation.z = PI*.5
-		else:
-			sausage.position = Vector3(x+.03,1.20,42.39)
-			sausage.rotation.z = PI*.5
-	var tray := Vector3(x+.03,1.119,42.39)
+	_stamp_meshes("Grill sausages",frank,poses.sausages,PackedColorArray())
+	var tray: Vector3 = poses.tray
 	part("Folded paper tray",tray,Vector3(.40,.018,.18),cream)
 	for side in [-1,1]:
 		var fold := part("Paper tray lip",tray+Vector3(0,.019,side*.095),Vector3(.40,.046,.009),cream)
 		fold.rotation.x = side*.32
-		var half_roll := MeshInstance3D.new()
-		half_roll.mesh = SphereMesh.new()
-		half_roll.position = tray+Vector3(0,.052,side*.046)
-		half_roll.scale = Vector3(.33,.103,.090)
-		half_roll.material_override = get_parent()._material(Color("#dfaa61"),.80)
-		add_child(half_roll)
-	var mustard_finish: StandardMaterial3D = get_parent()._material(Color("#f5c22b"),.5)
-	var previous := tray+Vector3(-.12,.129,0)
-	for step in range(1,17):
-		var t := step/16.0
-		var point := tray+Vector3(lerpf(-.12,.12,t),.129,.012*sin(t*TAU*2))
-		get_parent()._tube_between(self,previous,point,.006,mustard_finish)
-		previous = point
+	var split := MeshInstance3D.new()
+	split.name = "Split roll"
+	split.mesh = _grill_bread(true)
+	split.position = tray + Vector3.UP*.009
+	add_child(split)
+	var dressing := preload("res://environment/grill_mustard.glb").instantiate() as Node3D
+	dressing.name = "Grill mustard"
+	dressing.position = tray
+	add_child(dressing)
 	for i in 2:
 		var sauce := Color("#c9442e") if i == 0 else Color("#eabe36")
 		_turned("Condiment bottle",Vector3(x-.85+i*.16,1.25,42.49),.058,.062,.26,sauce)
@@ -987,7 +1042,7 @@ func _kiosk_canvas(detailed: bool) -> ArrayMesh:
 				cloth.set_uv(Vector2(edge, distance / .26))
 				cloth.add_vertex(Vector3(left + edge * .52, p.y, p.x))
 			if row > 0:
-				_canvas_quad(cloth, index - 2, index, index + 1, index - 1)
+				_surface_quad(cloth, index - 2, index, index + 1, index - 1)
 			index += 2
 		# Fan the valance out from the left corner. Each scallop has a sewn border.
 		var corner := index - 2
@@ -1005,7 +1060,7 @@ func _kiosk_canvas(detailed: bool) -> ArrayMesh:
 				cloth.add_index(index - stride)
 				cloth.add_index(index)
 				if detailed:
-					_canvas_quad(cloth, index - 2, index - 1, index + 1, index)
+					_surface_quad(cloth, index - 2, index - 1, index + 1, index)
 			index += stride
 		cloth.add_index(corner)
 		cloth.add_index(index - stride)
@@ -1013,7 +1068,7 @@ func _kiosk_canvas(detailed: bool) -> ArrayMesh:
 	cloth.generate_normals()
 	return cloth.commit()
 
-func _canvas_quad(cloth: SurfaceTool, a: int, b: int, c: int, d: int) -> void:
+func _surface_quad(cloth: SurfaceTool, a: int, b: int, c: int, d: int) -> void:
 	for vertex in [a, b, c, a, c, d]:
 		cloth.add_index(vertex)
 
