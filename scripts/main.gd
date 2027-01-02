@@ -20449,6 +20449,11 @@ func _build_depot() -> void:
 				(model_ready_usec - vehicle_started_usec) / 1000.0,
 				(vehicle_ready_usec - model_ready_usec) / 1000.0])
 	_snapshot_fleet_homes()
+	if "--no-distant-stand-ins" not in OS.get_cmdline_user_args():
+		var distant_fleet := preload("res://scripts/parked_far_models.gd").new()
+		distant_fleet.name = "Distant parked fleet"
+		add_child(distant_fleet)
+		distant_fleet.track([parked_cars, parked_displays], culled_parked_layers)
 	# Build before gameplay can attach cargo or change any parked parts.
 	if "--experimental-parked-batching" in OS.get_cmdline_user_args():
 		var batch_indices := [QUATTRO, RECOVERY, BUS, LADDER_TRUCK, PORSJE_917, 2, DAM_PICKUP]
